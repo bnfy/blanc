@@ -38,3 +38,23 @@ test("the build guard takes the nightly's output and builds the APK there", () =
   assert.equal(NIGHTLY_OUT, 'AndroidNightlyX64');
   assert.deepEqual(buildLane(['--lane=android', `--out=${NIGHTLY_OUT}`]), { lane: 'android', out: NIGHTLY_OUT, target: 'chrome_public_apk' });
 });
+
+test('the nightly fetches the last applied commit when it was never on main', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const fs = await import('node:fs'), os = await import('node:os'), path = await import('node:path');
+  const { ensureCommit } = await import('../android/release/nightly.mjs');
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'nightly-prev-'));
+  const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { encoding: 'utf8' }).trim();
+  try {
+    const origin = path.join(temp, 'origin'), clone = path.join(temp, 'clone');
+    fs.mkdirSync(origin); git(origin, 'init', '-q', '-b', 'main'); git(origin, 'commit', '-q', '--allow-empty', '-m', 'main');
+    git(origin, 'checkout', '-q', '-b', 'pull'); git(origin, 'commit', '-q', '--allow-empty', '-m', 'squashed away');
+    const side = git(origin, 'rev-parse', 'HEAD');
+    git(origin, 'checkout', '-q', 'main'); git(origin, 'update-ref', 'refs/pull/1/head', side); git(origin, 'branch', '-q', '-D', 'pull');
+    execFileSync('git', ['clone', '-q', '--single-branch', '-b', 'main', `file://${origin}`, clone]);
+    assert.throws(() => git(clone, 'cat-file', '-e', `${side}^{commit}`));
+    ensureCommit(clone, side);
+    assert.equal(git(clone, 'cat-file', '-t', side), 'commit');
+    ensureCommit(clone, side); // already there: no fetch, no error
+  } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+});
