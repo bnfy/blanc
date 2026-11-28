@@ -51,11 +51,13 @@ async function main(argv) {
     mse: MediaSource.isTypeSupported('video/mp4; codecs="avc1.42E01E, mp4a.40.2"'),
   })`);
   adb('forward', '--remove', `tcp:${port}`);
+  // Only booleans derived from the page's answer reach the evidence file, never its text.
+  const playable = seen?.canPlay === 'probably', mse = seen?.mse === true;
   const results = [
-    {case: 'an H.264 MP4 is playable', problems: seen?.canPlay === 'probably' ? [] : [`canPlayType said "${seen?.canPlay}"`]},
-    {case: 'MediaSource takes H.264 with AAC', problems: seen?.mse === true ? [] : ['isTypeSupported was false']},
+    {case: 'an H.264 MP4 is playable', problems: playable ? [] : ['canPlayType did not say "probably"']},
+    {case: 'MediaSource takes H.264 with AAC', problems: mse ? [] : ['isTypeSupported was not true']},
   ];
-  fs.writeFileSync(path.join(evidence, 'codecs.json'), JSON.stringify({results, seen, checkedAt: new Date().toISOString()}, null, 2) + '\n');
+  fs.writeFileSync(path.join(evidence, 'codecs.json'), JSON.stringify({results, seen: {playable, mse}, checkedAt: new Date().toISOString()}, null, 2) + '\n');
   for (const r of results) console.log(`${r.problems.length ? 'FAIL' : 'pass'} ${r.case}${r.problems.length ? ': ' + r.problems.join('; ') : ''}`);
   if (results.some(r => r.problems.length)) process.exitCode = 1;
 }
