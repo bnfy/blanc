@@ -99,7 +99,8 @@ export function outputName(options) {
 }
 // The lane decides the output, the target and the machine. Desktop keeps its
 // defaults; Android (chromium/android/) builds the APK on x86-64 Linux only.
-export const ANDROID_OUTPUTS = ['AndroidDebug', 'AndroidDebugX64', 'AndroidRelease', 'AndroidReleaseX64'];
+// AndroidNightlyX64 is the nightly's own output (chromium/android/release/nightly.mjs), built like AndroidReleaseX64.
+export const ANDROID_OUTPUTS = ['AndroidDebug', 'AndroidDebugX64', 'AndroidRelease', 'AndroidReleaseX64', 'AndroidNightlyX64'];
 const linuxRepositoryKey = fileURLToPath(new URL('../linux/keys/blanc-repository.asc', import.meta.url));
 export function buildLane(options, hasLinuxKey) {
   const lanes = options.filter(option => option.startsWith('--lane='));

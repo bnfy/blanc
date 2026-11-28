@@ -14,6 +14,9 @@ from the owner's Mac through `op run` (A7).
 | `~/chromium-android/src` | Chromium for Android at `chromium/lanes/android.json`'s `upstream`, without history (`gclient sync --no-history`), with the lane's Blanc source applied. A new pin is fetched the same way. |
 | `~/chromium-android/src/out/AndroidDebug` | arm64 debug build (`args/debug-arm64.gn`), for the Pixel. |
 | `~/chromium-android/src/out/AndroidDebugX64` | x86_64 debug build (`args/debug-x64.gn`), for the emulators. |
+| `~/chromium-android/src/out/AndroidRelease` | arm64 release bundle (`args/release-arm64.gn` plus the build's version), built by `release-build.sh` for Play. |
+| `~/chromium-android/src/out/AndroidReleaseX64` | x86_64 release APK (`args/release-x64.gn` plus the version), built by `release-build.sh --gates` for emulator checks. |
+| `~/chromium-android/src/out/AndroidNightlyX64` | x86_64 release APK named `0.0.0-nightly` (`args/release-x64.gn` through `nightlyArgs`), built by the nightly (below). |
 | `~/blanc-evidence/android/` | Raw evidence (gate reports, screenshots, NetLogs) and `apply.py` backups. Never in Git. |
 
 ## Setting up
@@ -159,7 +162,8 @@ and the next release build's `--previous-map` is that commit.
 by hand like any output: write its arguments with the version above, run `gn gen`, review the
 plan, record its environment with `build.mjs --record-environment`, and build it once with
 `--allow-large-build`. The first release build after this change writes
-`.blanc-applied-commit` (or write the last applied commit there by hand). Then:
+`.blanc-applied-commit` (or write the last applied commit there by hand); a night fetches that
+commit by its id when `main` doesn't have it (a squash-merged PR's head). Then:
 
 The service runs `nightly.sh` from the nightly's own clone, never from `~/blanc`, which other work
 checks out on other branches:

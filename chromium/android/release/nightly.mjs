@@ -11,9 +11,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { competingBuild, processListArgs } from '../../tools/build.mjs';
 import { applyToCheckout, appliedFile, archive, withAndroidLock } from './record.mjs';
-import { nightVerdict, nightlyArgs, skipReason } from './nightly-rules.mjs';
+import { NIGHTLY_OUT as OUT, nightVerdict, nightlyArgs, skipReason } from './nightly-rules.mjs';
 
-const OUT = 'AndroidNightlyX64';
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, ...options });
   if (result.error) throw result.error;
@@ -21,6 +20,13 @@ function run(command, args, options = {}) {
   return result.stdout?.trim() ?? '';
 }
 const readText = file => { try { return fs.readFileSync(file, 'utf8').trim(); } catch (error) { if (error.code === 'ENOENT') return null; throw error; } };
+// nightly.sh fetches only main, but the last applied commit can be one main never had (a squash-merged
+// PR's head, a tag cut from a branch): fetch it by id, since apply reads its source maps from the clone.
+export function ensureCommit(clone, commit) {
+  const has = () => spawnSync('git', ['-C', clone, 'cat-file', '-e', `${commit}^{commit}`]).status === 0;
+  if (!has()) run('git', ['-C', clone, 'fetch', '--quiet', '--filter=blob:none', 'origin', commit]);
+  check(has(), `the last applied commit ${commit} isn't in the nightly clone`);
+}
 const stampOf = iso => iso.slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
 
 function main() {
@@ -45,6 +51,7 @@ function main() {
       startedAt, unchangedSinceLastPass: lastPass?.sourceCommit === commit, appliedUnknown: !/^[a-f0-9]{40}$/.test(previous ?? ''),
     });
     if (reason) { result.verdict = 'skip'; result.skip = reason; return; }
+    ensureCommit(clone, previous);
     withAndroidLock(home, () => {
       const attempt = path.join(dir, 'attempt'), exported = path.join(attempt, 'source');
       fs.mkdirSync(attempt);
