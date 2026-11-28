@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { skipReason, nightVerdict, nightlyArgs, NIGHTLY_NAME } from '../android/release/nightly-rules.mjs';
+import { skipReason, nightVerdict, nightlyArgs, NIGHTLY_NAME, NIGHTLY_OUT } from '../android/release/nightly-rules.mjs';
+import { buildLane } from './build.mjs';
 import { NAME } from '../android/release/versions.mjs';
 
 // 01:00 US Eastern in late November is 06:00 UTC (EST, UTC−5); in July it is 05:00 UTC (EDT).
@@ -31,4 +32,9 @@ test('a night passes only with a built APK and a passing gate for that APK', () 
 test('nightly builds carry a name no release can have', () => {
   assert.equal(NAME.test(NIGHTLY_NAME), false);
   assert.match(nightlyArgs('is_official_build = true\n'), /android_override_version_name = "0\.0\.0-nightly"\n/);
+});
+
+test("the build guard takes the nightly's output and builds the APK there", () => {
+  assert.equal(NIGHTLY_OUT, 'AndroidNightlyX64');
+  assert.deepEqual(buildLane(['--lane=android', `--out=${NIGHTLY_OUT}`]), { lane: 'android', out: NIGHTLY_OUT, target: 'chrome_public_apk' });
 });

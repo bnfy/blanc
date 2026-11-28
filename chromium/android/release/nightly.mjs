@@ -11,9 +11,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { competingBuild, processListArgs } from '../../tools/build.mjs';
 import { applyToCheckout, appliedFile, archive, withAndroidLock } from './record.mjs';
-import { nightVerdict, nightlyArgs, skipReason } from './nightly-rules.mjs';
+import { NIGHTLY_OUT as OUT, nightVerdict, nightlyArgs, skipReason } from './nightly-rules.mjs';
 
-const OUT = 'AndroidNightlyX64';
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, ...options });
   if (result.error) throw result.error;

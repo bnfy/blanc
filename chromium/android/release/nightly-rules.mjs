@@ -5,6 +5,8 @@ import { releaseArgs } from './record.mjs';
 // A night is never a release: this name fails versions.mjs's NAME, so no ledger, tag or upload takes it.
 export const NIGHTLY_NAME = '0.0.0-nightly';
 export const nightlyArgs = template => releaseArgs(template, NIGHTLY_NAME, 1);
+// The output the nightly builds; the build guard must list it (build.mjs ANDROID_OUTPUTS).
+export const NIGHTLY_OUT = 'AndroidNightlyX64';
 
 // US Eastern wall-clock minutes since midnight.
 function easternMinutes(iso) {
