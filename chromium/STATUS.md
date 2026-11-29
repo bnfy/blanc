@@ -20,6 +20,34 @@ and its incremental rebuilds, and one GN regeneration on the Mac Studio
 hardware stays pending.
 
 ## Current work
+- **2026-11-29 — Auto-hide: the page's top takes clicks past the Island on
+  Windows and Linux (bnfy/blanc#1808, patch 0122, `4470b37a8`).** With
+  Auto-hide on, the Island's web view still spans its band (80px with the
+  floating pill away), and Aura gave every event there to the Island whatever
+  `IslandView`'s targeter claimed: on public Windows Beta 913 (maximized and
+  windowed) and Linux Beta 915, the top 80px of every page took no click or
+  hover with the Island hidden. macOS never had it (the baseline's
+  `WebContentsViewCocoa` hitTest). Patch 0122 makes
+  `BrowserView::ShouldDescendIntoChildForEventHandling` decline the Island's
+  native window wherever the root view would not target the Island
+  (`IslandPassesThrough`, as `NativeViewHostMac::IsPointTarget`), so the page
+  beneath takes the event. A click on the shown pill still goes to the
+  Island, and a revealed floating Island still stays while the pointer is in
+  the top 68px (the shared shipping policy). Evidence, by real input on
+  prototypes built by hand from `4470b37a8`: the Windows VM (candidate
+  `windows-x64-06132fbce1b6eb85`) with YouTube, maximized and windowed: the
+  search box takes the click and typing with the Island hidden, and beside
+  the shown pill; the Ubuntu VM (ARM64 prototype .deb) with a local page:
+  the same, where Beta 915 gets nothing. `tests/windows-frame.mjs` now
+  requires both directions (`autoHideTopBandReachesPage`,
+  `autoHidePillTakesClick`), and on a hosted runner the whole frame check
+  passes on the fixed candidate (run 46288181079) and fails on the night's
+  prototype from `9a80a47b9`, the commit before the fix, on
+  `autoHideTopBandReachesPage` alone (run 46289430002, the positive
+  control). Not checked: touchscreens (a tap a few pixels outside the pill
+  now reaches the page) and the Linux x64 build.
+  With 0122 the desktop lane has 120 incremental patches covering 229 paths
+  and 779 hunks (263 paths and 968 hunks with the foundation baseline).
 - **2026-11-28 — Mini window: links from other apps open in one (#1734 part 3,
   shipping bnfy/blanc#1792).** Settings → Appearance has "Open links from
   other apps in a mini window" under the mini window shortcut, off,
