@@ -23,6 +23,7 @@ import { CHROME_VERSION, check, equal, sha256, reason } from './policy.mjs';
 import { ROOT } from './preflight.mjs';
 import { REPO, COSIGN_IDENTITY, COSIGN_ISSUER, COSIGN_REDIRECT, realIO as ownerIO, confirmAbsent } from './release.mjs';
 import { claimProblem } from './build-claims.mjs';
+import { followRun } from './follow-run.mjs';
 import { betaArgsFor } from './beta-args.mjs';
 import { ASSET_NAME, candidateId } from '../linux/candidate.mjs';
 
@@ -417,7 +418,8 @@ export function realIO(commands = ownerIO()) {
       check(attempt < 30, 'workflow ' + id + ' never became visible; inspect the dispatch before rerunning');
       sleep(2000);
     }
-    gh(['run', 'watch', id, '--exit-status'], 'workflow ' + id + ' did not pass', { interactive: true });
+    // The run's own conclusion decides, never the watch's exit (follow-run.mjs).
+    check(followRun({ exec: commands.exec, sleep, run: id, repo: REPO, options: commands.follow }) === 'success', 'workflow ' + id + ' did not pass');
     const dir = scratch(ctx.work, 'run-' + id);
     gh(['run', 'download', id, '--dir', dir], 'could not download workflow evidence for ' + id);
     return { run: Number(id), files: artifactFiles(dir), dir };
