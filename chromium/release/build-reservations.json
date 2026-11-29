@@ -89,6 +89,14 @@
           "linux"
         ],
         "purpose": "release"
+      },
+      {
+        "build": 916,
+        "sourceCommit": "18a444031aeb39ece29353aeb318de434a32a25a",
+        "platforms": [
+          "windows"
+        ],
+        "purpose": "release"
       }
     ]
   }
