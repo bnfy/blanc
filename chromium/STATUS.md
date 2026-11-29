@@ -4332,6 +4332,17 @@ opened a local page into the running browser (`chromium/linux/hand-checks-l3.md`
 listed yet; the resumed stage finished it. Production pkg.blanc.day is on generation 915; latest
 stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
 
+**Blanc Beta for Linux 159.0.8154.918 is public (November 29, 2026)**, published at 23:18 UTC from
+`18a444031` with 917 as its proof-only N-1. It carries patch 0122 (#1808): with Auto-hide on, clicks
+along the top of the page reach it past the hidden Island; also a click in the page closes the open
+Island, and the Island stays clickable during a permission prompt. Update proof 46314267079 and
+repository lifecycle 46314572069 passed, the VM hand check moved 917 to 918 through Restart to
+update and clicked through the top band by real input (`chromium/linux/hand-checks-l3.md`), and
+verify-public 46323285969 passed on all six legs. Update-proof and verify-public each stopped once on
+a GitHub API error reading a run's jobs while the run passed; `c4d1ff608` (`follow-run.mjs`) makes
+both release scripts follow a run's own result instead. Production pkg.blanc.day is on generation
+918; latest stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
+
 ## Android
 Betas and stable on Play, once production exists: `docs/android/channels.md` (nightly, weekly beta, four-weekly stable, security releases).
 
