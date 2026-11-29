@@ -4052,6 +4052,23 @@ disabled by default in Blanc builds. Seen in the owner's VM with a fresh profile
 whose Local State says .903: the signed .904 showed the toast; with `chrome.dll`
 `213bab3c…` placed over it, no toast in two captures 4 s apart.
 
+**Seventh Windows beta public (2026-11-29):** Blanc Beta 159.0.8154.916, GitHub
+pre-release `chromium-beta-windows-159.0.8154.916` at `18a444031` (never latest;
+v1.53.0 stayed latest), published 22:33 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261129-1237` passed 635 suite cases
+(glance:7 and link-routing:37 on the rerun), signing run 46306343137
+(owner-approved), owner-signed package `c3b6d95d…`, staging gate 46314045380,
+Sigstore-signed `SHA256SUMS`, verify-public 46318937232 (its first run,
+46318510917, passed, but the stage stopped on a GitHub 404 reading its jobs).
+Candidate `windows-x64-6e0debc686882c30`. Its changes: clicks along the top of the
+page reach it with Auto-hide on (#1808, 0122), a click in the page closes the open
+Island, the Island stays clickable during a permission prompt, Open With opens
+local HTML files (#1630, 0120) and typed addresses fall back to HTTP (#1790). Before
+the draft, the signed installer was checked in the Windows 11 VM: Open With opened a
+file cold and into the running browser (one browser process), and typing
+`keurig.com`, whose bare host refuses HTTPS, ended on `https://www.keurig.com/`.
+blanc.day offers 159.0.8154.916.
+
 **Sixth Windows beta public (2026-11-28):** Blanc Beta 159.0.8154.913, GitHub
 pre-release `chromium-beta-windows-159.0.8154.913` at `d77142ae9` (never latest;
 v1.53.0 stayed latest), published 15:51 UTC through `windows-beta-prep.mjs` and
