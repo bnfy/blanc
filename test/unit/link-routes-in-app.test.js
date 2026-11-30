@@ -119,6 +119,7 @@ test('a background routed link shows a window it must open without focusing it',
   assert.match(main, /openSpace: \(target\) => openSpaceInProfile\(target, \{ background \}\)\.runtime \?\? null,\s*openProfileWindow: \(profileId\) => newRoutedProfileRuntime\(profileId, \{ background \}\),/);
   assert.match(main, /createMainWindow\(target, \{ inactive: background \}\);/);
   assert.match(main, /createMainWindow\(runtime, \{ ensureStartTab: false, inactive: background \}\);/);
-  assert.match(main, /show: !inactive,/);
+  // Blanc Player's startup window also stays hidden until a handoff claims it.
+  assert.match(main, /show: !inactive && !\(isPlayer\(\) && !runtime\.player\),/);
   assert.match(main, /if \(inactive\) newWindow\.showInactive\(\);/);
 });
