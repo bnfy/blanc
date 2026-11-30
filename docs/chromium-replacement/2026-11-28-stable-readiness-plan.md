@@ -133,14 +133,18 @@ which shipping skips too. Every fork exclusion has a recorded decision:
 The owner signed off on November 29, 2026, with one change: Blanc 2.0
 requires `https:` for a custom search engine, as shipping does, amending
 V12, so navigation-and-context-menu :83 leaves the lists once the fork
-enforces it. Every other exclusion stays. A stable release can't carry the nights' known
-failures, which are bugs and gaps, not exclusions, and are Claude's to close
-by Dec 19: vertical-tabs :58 on the Mac (the rail can reopen at its narrow
-cap after a relaunch), supporter-and-session :12 on the Mac (no fork step
-adapter yet), and on Windows supporter-and-session :18 and F41 :203 (the
-Spaces menu fades at the wrong place). The Mac's known-failures list still
-names platform-services :25 and private-tabs :40, which are now excluded;
-those two entries are stale.
+enforces it. Every other exclusion stays. A stable release can't carry the nights' known failures, which are bugs and
+gaps, not exclusions. The Mac's were all stale, and its list is empty since
+November 29, 2026: platform-services :25 and private-tabs :40 are excluded, and
+vertical-tabs :58 (the rail reopening at its narrow cap after a relaunch) and
+supporter-and-session :12 (once undefined, for want of a fork step adapter)
+had passed every full Mac night since November 20; the one night both failed,
+`20261128-1556`, lost 519 cases to a candidate identity mismatch. Windows'
+list is empty too, from the same day: supporter-and-session :18 had passed in
+all nine Windows nights, and F41 :203 (the Spaces menu fading at the wrong
+place) had passed every night since its one failure on November 24, its cause
+never found; if it returns, the night fails and `40cf3f206` records the menu.
+No platform carries a known failure now.
 
 ### G3. Intel Macs
 
