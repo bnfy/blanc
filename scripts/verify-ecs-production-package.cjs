@@ -5,6 +5,20 @@ const { extractFile } = require('@electron/asar');
 const { getCurrentFuseWire, FuseV1Options } = require('@electron/fuses');
 const base = require('../package.json');
 const pin = require('../build/ecs-runtime.json');
+const { flavorOf } = require('../src/main/flavor');
+// The packaged main executable: Blanc's, or Blanc Player's (its own names on
+// every platform, build/player.config.cjs). The flavor comes from the packaged
+// package.json, the same value the app reads, so the names can't disagree.
+function packagedExecutable(app, metadata, platform = process.platform) {
+  const flavor = flavorOf(metadata);
+  if (flavor === 'player' && (metadata.blancFlavor !== 'player' || metadata.productName !== 'Blanc Player')) {
+    throw Error('Packaged flavor is ambiguous: a non-Blanc package must be Blanc Player with blancFlavor player');
+  }
+  const name = flavor === 'player' ? 'Blanc Player' : 'Blanc';
+  if (platform === 'darwin') return path.join(app, 'Contents/MacOS', name);
+  if (platform === 'win32') return path.join(app, `${name}.exe`);
+  return path.join(app, flavor === 'player' ? 'blanc-player' : 'blanc');
+}
 async function verify(app, { release = false } = {}) {
   const mac = process.platform === 'darwin';
   const resources = path.join(app, mac ? 'Contents/Resources' : 'resources');
@@ -29,7 +43,7 @@ async function verify(app, { release = false } = {}) {
     assert.equal(metadata.blancEcsNativePatch?.experimental, true);
     assert.equal(metadata.blancEcsNativePatch?.patchedSha256, metadata.blancEcsFrameworkSha256);
   }
-  const executable = path.join(app, mac ? 'Contents/MacOS/Blanc' : process.platform === 'win32' ? 'Blanc.exe' : 'blanc');
+  const executable = packagedExecutable(app, metadata);
   const wire = await getCurrentFuseWire(executable);
   assert.equal(wire.version, '1');
   for (const [key, expected] of Object.entries({ ...base.build.electronFuses, grantFileProtocolExtraPrivileges: true })) {
@@ -47,4 +61,4 @@ if (require.main === module) {
   if (!target || args.length !== (release ? 2 : 1)) { console.error('usage: verify-ecs-production-package.cjs [--release] <app>'); process.exitCode = 1; }
   else verify(path.resolve(target), { release }).catch(error => { console.error(error); process.exitCode = 1; });
 }
-module.exports = { verify };
+module.exports = { verify, packagedExecutable };
