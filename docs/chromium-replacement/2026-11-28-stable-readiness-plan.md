@@ -87,7 +87,7 @@ targets, not promises; each moves only with a recorded reason.
 | Build the X2 notice and handoff to Electron Blanc (needed in either case, and for the betas) | Claude | Dec 19 |
 | Owner hand check of X2 on live sites, with the real handoff | Owner | Dec 22 |
 | Decide the protected-video companion: because Blanc 2.0 takes over Electron Blanc's identity (G4), the update replaces the Electron app in place, so the handoff needs the Electron build as a separate companion app with its own identity, installed beside 2.0 | Owner | Decided Nov 29: a companion app |
-| Name the companion and give it its own identity (bundle ID, Windows publisher entry, Linux package), separate from Blanc 2.0's; the name is the owner's choice | Claude proposes, owner chooses the name | Dec 12 |
+| Name the companion and give it its own identity (bundle ID, Windows publisher entry, Linux package), separate from Blanc 2.0's | Owner named it Nov 29: **Blanc Player**; Claude sets the identity | Dec 12 |
 | The Electron build's reduced role as that companion (still updated, opened by the handoff), how people get it, and what Blanc 2.0 tells them about it | Claude, owner approves the copy | Jan 9 |
 
 ### G2. Parity on all three platforms (spec §10.1)
@@ -192,8 +192,8 @@ of January 2027, with protected-video sites handed to the Electron companion.
    Electron build lives on as a small separate companion app with its own
    name and identity, offered the first time Blanc 2.0 meets a
    protected-video site, which then opens there; it keeps castLabs' EVS
-   signing and gets security releases, on Mac, Windows and Linux. Its name
-   is still the owner's to choose (by Dec 12).
+   signing and gets security releases, on Mac, Windows and Linux. The owner
+   named it **Blanc Player** the same day.
 2. ~~Intel Macs: build them, or leave them on Electron (G3).~~ Decided
    November 29, 2026: leave them on Electron.
 3. ~~The replacement's version, channel and identity (G4).~~ Decided
