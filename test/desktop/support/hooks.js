@@ -557,6 +557,18 @@ After({ tags: '@test-platform-linux' }, async function () {
   await ctx.relaunch();
 });
 
+// Scenarios tagged @test-flavor-player run the development app as Blanc Player
+// (spec 2026-11-30-blanc-player-reduced-role; flavor.js honours
+// BLANC_TEST_FLAVOR only in an unpackaged test run), then Blanc comes back.
+Before({ tags: '@test-flavor-player' }, async function () {
+  await ctx.relaunch({ BLANC_TEST_FLAVOR: 'player' });
+  await callTestHook(ctx.app, 'reset');
+});
+
+After({ tags: '@test-flavor-player' }, async function () {
+  await ctx.relaunch();
+});
+
 // The New Tab reuse scenarios (#1505) need the setting on; the reset turns it
 // off so every other scenario's New Tab opens a tab. F37-8 turns it off itself.
 Before({ tags: '@F37-5 or @F37-6 or @F37-7 or @F37-9' }, async function () {
