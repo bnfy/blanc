@@ -14,6 +14,7 @@ import {installDriver} from './lib/test-driver.mjs';
 import {assertRendering,assertNodeRuntime} from './lib/render-guard.mjs';
 import {createWorld} from './world.mjs';
 import {jsLiteral} from './lib/js-literal.mjs';
+import {inSettings} from './adapters/commands.mjs';
 const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
 assertNodeRuntime();assert.equal(fs.existsSync(out),false,'expected a new output folder');fs.mkdirSync(out,{recursive:true});
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,checks:[]};
@@ -247,6 +248,23 @@ try{
  assert.deepEqual(await w.native('playerSites'),['netflix.com',...many.slice(0,99)]);
  await w.native('setPlayerSites',[[]]);
  result.checks.push('a stored list with junk, a shared site and over 100 entries is read back clean');
+
+ // 24. Settings → Privacy lists the sites, and Remove takes one out.
+ await w.native('setPlayerSites',[['localhost','netflix.com']]);
+ const listed=await inSettings(w,'privacy',async(a,d)=>{
+  const rows=()=>d.all('.blanc-player-site').map(r=>r.textContent.trim());
+  const before={title:d.find('#blancPlayerSitesTitle')?.textContent.trim()??null,rows:rows(),
+   label:d.find('.blanc-player-site-remove[data-site="localhost"]')?.getAttribute('aria-label')??null};
+  d.find('.blanc-player-site-remove[data-site="localhost"]')?.click();
+  for(let i=0;i<50&&rows().length===before.rows.length;i++)await new Promise(r=>setTimeout(r,100));
+  return {value:{...before,after:rows()}};
+ });
+ assert.deepEqual(listed,{title:'Sites that open in Blanc Player',rows:['localhost','netflix.com'],label:'Remove localhost',after:['netflix.com']});
+ assert.deepEqual(await w.native('playerSites'),['netflix.com']);
+ await w.native('setPlayerSites',[[]]);
+ const empty=await inSettings(w,'privacy',(a,d)=>({value:d.find('#blancPlayerSites')===null}));
+ assert.equal(empty,true,'expected no Blanc Player list when it is empty');
+ result.checks.push('Settings → Privacy lists the sites that open in Blanc Player, Remove takes one out, and an empty list shows nothing');
 
  await visible();result.result='pass';
 }catch(error){result.result=error.code==='BLANC_ENVIRONMENT_STOP'?'blocked-environment':'fail';result.error=String(error.stack);process.exitCode=1;}
