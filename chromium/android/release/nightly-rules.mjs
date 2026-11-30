@@ -30,3 +30,11 @@ export function skipReason({ desktopLock, sisoRunning, androidLock, startedAt, u
 export function nightVerdict({ buildOk, apkSHA256, gate }) {
   return buildOk && gate?.schema === 1 && gate.verdict === 'pass' && gate.apkSHA256 === apkSHA256 ? 'pass' : 'fail';
 }
+
+// When the gate leaves no report (it never started, or died before writing one), the night's record
+// says so; otherwise the report itself explains the verdict.
+export function gateError({ error, status, signal }, report) {
+  if (report) return null;
+  if (error) return `the release gate could not start: ${error.message}`;
+  return `the release gate exited ${status ?? signal} without a report`;
+}
