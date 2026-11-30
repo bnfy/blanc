@@ -39,6 +39,46 @@
     "it": "Scarica Blanc pubblicato",
     "pt-BR": "Baixar o Blanc lançado"
   },
+  "protectedMedia.player.title": {
+    "en": "Blanc can't play this video",
+    "de": "Blanc kann dieses Video nicht abspielen",
+    "es": "Blanc no puede reproducir este vídeo",
+    "fr": "Blanc ne peut pas lire cette vidéo",
+    "it": "Blanc non può riprodurre questo video",
+    "pt-BR": "O Blanc não consegue reproduzir este vídeo"
+  },
+  "protectedMedia.player.body": {
+    "en": "Protected video plays in Blanc Player, a small companion app.",
+    "de": "Geschützte Videos laufen in Blanc Player, einer kleinen Begleit-App.",
+    "es": "El vídeo protegido se reproduce en Blanc Player, una pequeña app complementaria.",
+    "fr": "Les vidéos protégées se lisent dans Blanc Player, une petite app compagnon.",
+    "it": "I video protetti si riproducono in Blanc Player, una piccola app complementare.",
+    "pt-BR": "Vídeo protegido é reproduzido no Blanc Player, um pequeno app complementar."
+  },
+  "protectedMedia.player.always": {
+    "en": "Always for {site}",
+    "de": "Immer für {site}",
+    "es": "Siempre para {site}",
+    "fr": "Toujours pour {site}",
+    "it": "Sempre per {site}",
+    "pt-BR": "Sempre para {site}"
+  },
+  "protectedMedia.player.open": {
+    "en": "Open in Blanc Player",
+    "de": "In Blanc Player öffnen",
+    "es": "Abrir en Blanc Player",
+    "fr": "Ouvrir dans Blanc Player",
+    "it": "Apri in Blanc Player",
+    "pt-BR": "Abrir no Blanc Player"
+  },
+  "protectedMedia.player.get": {
+    "en": "Get Blanc Player",
+    "de": "Blanc Player laden",
+    "es": "Obtener Blanc Player",
+    "fr": "Obtenir Blanc Player",
+    "it": "Scarica Blanc Player",
+    "pt-BR": "Baixar o Blanc Player"
+  },
   "settings.profileImport.title": {
     "en": "Bring your data from the released Blanc app",
     "de": "Daten aus der veröffentlichten Blanc-App übernehmen",
