@@ -11,10 +11,31 @@ import {NativeFixture} from './lib/fixture.mjs';
 import {installDriver} from './lib/test-driver.mjs';
 import {assertRendering,assertNodeRuntime} from './lib/render-guard.mjs';
 import {createWorld} from './world.mjs';
+import {execFileSync} from 'node:child_process';
 const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
 assertNodeRuntime();assert.equal(fs.existsSync(out),false);fs.mkdirSync(out,{recursive:true});
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,checks:[]};
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-player-rules-'));
+// Linux: a desktop entry for Player in a temporary XDG_DATA_HOME, pointing at
+// a script that exists, as an AppImage integrator writes it. The browser
+// inherits this process's environment.
+let linuxProgram=null;
+if(process.platform==='linux'){
+ const data=path.join(parent,'xdg-data'),apps=path.join(data,'applications');fs.mkdirSync(apps,{recursive:true});
+ linuxProgram=path.join(parent,'Blanc Player.AppImage');fs.writeFileSync(linuxProgram,'#!/bin/sh\nexit 0\n',{mode:0o755});
+ fs.writeFileSync(path.join(apps,'blanc-player.desktop'),`[Desktop Entry]\nName=Blanc Player\nExec="${linuxProgram}" --no-sandbox %U\nStartupWMClass=blanc-player\n`);
+ process.env.XDG_DATA_HOME=data;process.env.XDG_DATA_DIRS=path.join(parent,'none');
+}
+// Windows: Player's uninstall entry (electron-builder's key for its app ID)
+// naming a folder that holds a Blanc Player.exe.
+const winKey='HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\00191a1f-3e00-50bf-8b77-4eb452c0a7ec';
+const reg=args=>execFileSync('reg',args,{stdio:'ignore'});
+let winExe=null;
+if(process.platform==='win32'){
+ const dir=path.join(parent,'Blanc Player');fs.mkdirSync(dir);winExe=path.join(dir,'Blanc Player.exe');
+ fs.copyFileSync(path.join(process.env.SystemRoot,'System32','cmd.exe'),winExe);
+ reg(['add',winKey,'/v','DisplayName','/d','Blanc Player 1.0.0','/f']);reg(['add',winKey,'/v','InstallLocation','/d',dir,'/f']);
+}
 try{
  await f.launch(config,path.join(parent,'fixture'),{testHooks:true,diskAssets:false});
  await installDriver(f.host);await assertRendering(e=>f.host.eval(e));await w.reset();
@@ -49,6 +70,24 @@ try{
  assert.equal(await command('[Desktop Entry]\nStartupWMClass=blanc-player\n','https://a.example/'),null);
  result.checks.push('a desktop entry for blanc-player gives its Exec with the address for %U or %u, other field codes dropped');
 
+ // 5. Finding Player: the real lookup, which never launches.
+ const location=()=>w.native('blancPlayerLocation');
+ if(process.platform==='linux'){
+  assert.match(await location()??'',/blanc-player\.desktop$/);
+  fs.rmSync(linuxProgram);assert.equal(await location(),null,'an entry whose program is gone does not count');
+  result.checks.push('Linux: an integrated desktop entry for blanc-player counts, and not once its program is gone');
+ }else if(process.platform==='win32'){
+  assert.equal(await location(),winExe);
+  reg(['add',winKey,'/v','DisplayName','/d','Something Else','/f']);assert.equal(await location(),null,'another app under the key does not count');
+  result.checks.push('Windows: Player\'s uninstall entry and its Blanc Player.exe count, and nothing else under the key');
+ }else{
+  // The Mac Studio has no Player installed; a copy anywhere must not be in the Trash.
+  const found=await location();
+  assert.ok(found===null||(/\.app$/.test(found)&&!/\/\.Trash(es)?\//.test(found)),String(found));
+  result.checks.push('Mac: the lookup answers by bundle ID, never with a copy in the Trash'+(found?'':' (none installed here)'));
+ }
+
  result.result='pass';console.log(JSON.stringify(result,null,1));
 }catch(error){result.result='fail';result.error=String(error?.stack??error);process.exitCode=1;console.error(error);}
-finally{fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,1)+'\n');await f.close?.().catch(()=>0);fs.rmSync(parent,{recursive:true,force:true});}
+finally{if(process.platform==='win32'){try{reg(['delete',winKey,'/f']);}catch{}}
+ fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,1)+'\n');await f.close?.().catch(()=>0);fs.rmSync(parent,{recursive:true,force:true});}
