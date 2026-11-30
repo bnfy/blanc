@@ -33,6 +33,13 @@ hardware stays pending.
   As in Chromium, no page counts as restricted while no extension is
   installed, so then the button is never dimmed. Other windows keep
   Chromium's icons. Test: `tools/extensions-icon-dim.test.mjs`.
+  Checked on the real build (candidate `macos-e41705a59d0955fb`, an
+  incremental build of 52 steps after the 0123 GN regeneration) with a
+  test extension loaded: full ink on an ordinary site, dimmed on
+  `chrome://version` and the Start Page, in light and dark
+  (`tests/native-extensions-icon-dim.mjs`, captured on the MacBook Pro
+  because the Studio refuses screen captures over SSH). The owner approved
+  the captures on 2026-11-30.
   With 0124 the desktop lane has 122 incremental patches covering 233 paths
   and 790 hunks (266 paths and 979 hunks with the foundation baseline).
 - **2026-11-29 — Search engines must send searches encrypted (V12 amended
