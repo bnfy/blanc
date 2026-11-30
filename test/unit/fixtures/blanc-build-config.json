@@ -1,0 +1,116 @@
+{
+  "appId": "me.bnfy.bowser",
+  "productName": "Blanc",
+  "publish": {
+    "provider": "github",
+    "owner": "bnfy",
+    "repo": "blanc",
+    "releaseType": "release"
+  },
+  "directories": {
+    "output": "dist"
+  },
+  "electronFuses": {
+    "runAsNode": false,
+    "enableCookieEncryption": true,
+    "enableNodeOptionsEnvironmentVariable": false,
+    "enableNodeCliInspectArguments": false,
+    "enableEmbeddedAsarIntegrityValidation": true,
+    "onlyLoadAppFromAsar": true,
+    "loadBrowserProcessSpecificV8Snapshot": false,
+    "grantFileProtocolExtraPrivileges": false
+  },
+  "protocols": [
+    {
+      "name": "Web URL",
+      "schemes": [
+        "http",
+        "https"
+      ],
+      "role": "Viewer"
+    },
+    {
+      "name": "Blanc Tab Handoff",
+      "schemes": [
+        "blanc-import"
+      ],
+      "role": "Viewer"
+    }
+  ],
+  "files": [
+    "src/**/*",
+    "!src/renderer/pages/icon.svg",
+    "!src/renderer/pages/icon-{paper,ink,graphite,default,midnight,cream,forest,sage,ember,plum,gold}.png",
+    "adblock/sources/**/*",
+    "ublock/**/*",
+    "scripts/check-ublock-package.cjs",
+    "scripts/build-ublock-adaptation.cjs",
+    "package.json",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md",
+    "ASSET-LICENSE.md"
+  ],
+  "afterPack": "scripts/after-pack-app-icons.js",
+  "beforePack": "scripts/before-pack.js",
+  "afterSign": "scripts/after-sign-verify.js",
+  "mac": {
+    "bundleVersion": "1530",
+    "category": "public.app-category.productivity",
+    "icon": "build/app-icons/Icon.icon",
+    "hardenedRuntime": true,
+    "sign": "scripts/sign-mac.js",
+    "identity": "55283A84D3706D5A22386D5F002A0CD4845ECFD4",
+    "entitlements": "build/entitlements.mac.plist",
+    "entitlementsInherit": "build/entitlements.mac.inherit.plist",
+    "provisioningProfile": "build/embedded.provisionprofile",
+    "extendInfo": {
+      "CFBundleDisplayName": "Blanc Browser",
+      "NSMicrophoneUsageDescription": "Blanc allows websites you approve to use your microphone.",
+      "NSCameraUsageDescription": "Blanc allows websites you approve to use your camera.",
+      "NSAudioCaptureUsageDescription": "Blanc lets you share this Mac’s screen and system audio with a website after you choose a source.",
+      "NSDownloadsFolderUsageDescription": "Blanc saves the files you download to your Downloads folder.",
+      "CFBundleDocumentTypes": [
+        {
+          "CFBundleTypeRole": "Viewer",
+          "LSHandlerRank": "Alternate",
+          "LSItemContentTypes": [
+            "public.html"
+          ]
+        },
+        {
+          "CFBundleTypeRole": "Viewer",
+          "LSHandlerRank": "Alternate",
+          "LSItemContentTypes": [
+            "public.xhtml"
+          ]
+        }
+      ]
+    },
+    "target": [
+      "dmg",
+      "zip"
+    ]
+  },
+  "win": {
+    "icon": "build/windows-icons/icon-sunrise.ico",
+    "target": [
+      "nsis"
+    ]
+  },
+  "nsis": {
+    "artifactName": "${productName}-Setup-${version}.${ext}"
+  },
+  "appImage": {
+    "executableArgs": []
+  },
+  "toolsets": {
+    "appimage": "1.0.3"
+  },
+  "linux": {
+    "icon": "build/icon.png",
+    "target": [
+      "AppImage"
+    ],
+    "category": "Network;WebBrowser"
+  }
+}
