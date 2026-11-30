@@ -1407,7 +1407,7 @@
 
   const appIconPlatform = navigator.platform;
   const supportsNativeAppIcon = appIconPlatform.startsWith('Mac');
-  if (!supports('appIcon') || !supportsNativeAppIcon) {
+  if (!supports('appIcon') || !supportsNativeAppIcon || !Object.keys(appIcons ?? {}).length) {
     appIconSetting.remove();
   } else {
     document.getElementById('appIconHint').textContent =

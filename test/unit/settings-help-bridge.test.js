@@ -29,6 +29,7 @@ function harness(extraHooks = {}) {
     // Built at setup time, so the real (Electron-free) module is needed.
     if (name === './default-browser-status') return require('../../src/main/default-browser-status');
     if (name === './download-folder') return require('../../src/main/download-folder');
+    if (name === './flavor') return require('../../src/main/flavor');
     if (name.startsWith('./')) return {};
     return require(name);
   };

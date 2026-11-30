@@ -345,10 +345,12 @@ const { setupWebAuthn } = require('./webauthn');
 const { classifyExternalNavigation, createExternalHandoff } = require('./external-protocols');
 const { isTrustedSender } = require('./ipc-trust');
 const {
+  appIconCatalogEnabled,
   createDockIconApplier,
   setWindowsAppUserModelId,
   windowsDevelopmentIconPath,
 } = require('./app-icon');
+const { shouldMigrateBowserData } = require('./flavor');
 const { createSearchSuggestionService } = require('./search-suggestions');
 const { createAdblockStartupController } = require('./adblock-startup');
 const {
@@ -1541,7 +1543,7 @@ if (!app.isPackaged) {
 // start every existing user on an empty profile. Copy the old directory
 // forward exactly once, before anything (JsonStores, adblock cache,
 // single-instance lock) touches the new one.
-if (app.isPackaged) {
+if (shouldMigrateBowserData({ isPackaged: app.isPackaged })) {
   const oldUserDataDir = path.join(app.getPath('appData'), 'Bowser');
   const newUserDataDir = app.getPath('userData');
   if (!fs.existsSync(newUserDataDir) && fs.existsSync(oldUserDataDir)) {
@@ -2441,6 +2443,8 @@ function handleNativeThemeUpdated() {
 // Dock would show changes.
 let applyDockIcon;
 function applyAppIcon({ force = false } = {}) {
+  // Blanc Player shows its bundle's one icon and never swaps the Dock's.
+  if (!appIconCatalogEnabled()) return;
   // getSettings() already falls back a stale retired icon id (hand-edited or
   // copied settings.json) to the default — nothing further to validate here.
   const { appIcon } = settings.getSettings();
