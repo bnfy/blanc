@@ -470,7 +470,7 @@
     "blanc/browser/ui/app_menus_mac.mm": "39c298ff4c36630326476388b54ba2146d0e6fa82271059b83b53c6f083c63dc",
     "blanc/browser/ui/billboard_clock_settings.inc": "57ce0ed0160903e1b90c3d65fd5cd7cd33218d5774a3b2d8fdb448b0d49c9892",
     "blanc/browser/ui/blanc_extensions_branding.h": "e345532fee447641682ba164475892cb84477fe793331235041e704d8d07841e",
-    "blanc/browser/ui/blanc_prototype_ui.cc": "232f00c7c6b04ea97b3b03e25f0487d333e49bc19e15e87a71e790c349bca819",
+    "blanc/browser/ui/blanc_prototype_ui.cc": "06fdb5f16009ee1a73d6c55c8fccdce89e6c1d5a30d154c1d8a45244835d5be3",
     "blanc/browser/ui/blanc_prototype_ui.h": "24aceb41a1c1955f200911998dc750bbf200972586fd1699c0042d5a35706032",
     "blanc/browser/ui/blanc_quiet_media.h": "f7fadb778aef96b28c8fb80dda2104897789b510ad2a34abc5adf9cde8761c5f",
     "blanc/browser/ui/blanc_quiet_probe.h": "47467fe0a2004e804cda235613a0aea6b88d494b84b3608bf6af991a6aa07dfd",
@@ -523,6 +523,10 @@
     "blanc/browser/ui/modules/selected_shipping_browser.cc": "950d071452d53421a68f9887eb65226c8919c31bfa9536b92e81c258cf08a882",
     "blanc/browser/ui/mouse_gesture_controller.inc": "dce84b2e74b7ad486c9a5631f4d4d9961e123ba40c3e7d9db2658f7a9b630a0d",
     "blanc/browser/ui/permission_prompt.inc": "113d0806e5e9bf52be9cb0570fe45e88f05945cb8baf5f65c0e76d2947a9dbfa",
+    "blanc/browser/ui/player_handoff.h": "691bec4ce50b835d4f9169c949d4a6b3a31bf8a0d0b4d0529dcef375c4c13286",
+    "blanc/browser/ui/player_handoff_lookup.h": "f2df9d76fc841420da6835494cce62fa74cc1b5577e33c6359155489c77b2124",
+    "blanc/browser/ui/player_handoff_mac.mm": "3d802b375eb79c046920d50037fd91c9a61869ebbbaa705d42e2207ebf5c4538",
+    "blanc/browser/ui/player_handoff_rules.h": "01646b57837cb97c0b918a36055c96a43b8afbc7d326d6d52f9f35c76a7f4aac",
     "blanc/browser/ui/profile_import.inc": "a95e2f97266ac80f7bf83dcb9a1cf08050a2e9c2b6c5dbfe773b092ab4360306",
     "blanc/browser/ui/protected_media.inc": "f3dfe2c204a2cb148115d682b3a1f8a4a58bb23729cc35bdf7d740ccc1156499",
     "blanc/browser/ui/spaces_across_profiles.h": "0ab47e9e8eacc8477a13a6a4573c4cc21c9dc3e72aa716b99f1ef09caeed9613",
@@ -871,7 +875,7 @@
     "blanc/third_party/sparkle/README.chromium": "2003e66319a8bad6aef7ad30665fdb380aaeceaf481464de186b3cc4a121800a",
     "blanc/third_party/sparkle/README.md": "417d8855bc37c6eeebedb80601968937f7fb44ba1e89200c28642654c166cd29",
     "blanc/third_party/sparkle/verify.py": "146fc2e1053deb0f3b1aad1d3719edc4d87d7b2fb6936fff717d5ea953a2312d",
-    "blanc/ui.gni": "def3338ad5827a1920529e4c274f55fa54aa2de05b4cd984cefa1fbf3603d403"
+    "blanc/ui.gni": "d36e3a1f0e788d0bcd91191936ac0365b139a4c53299605544c96f48c5d48a56"
   },
   "targetOwnership": "//blanc:ui routes to browser-boundary template target, respecting existing upstream visibility",
   "upstreamFiles": {
