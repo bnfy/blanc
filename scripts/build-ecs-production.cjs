@@ -25,16 +25,21 @@ function configuration({ release = false, flavor = 'blanc' } = {}) {
     electronFuses: { ...source.electronFuses, grantFileProtocolExtraPrivileges: true },
     beforePack: hooks.beforePack, afterPack: hooks.afterPack, afterSign: hooks.afterSign,
   };
-  if (process.platform === 'win32') {
-    const keys = ['AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET', 'AZURE_ENDPOINT',
-      'AZURE_CODE_SIGNING_ACCOUNT', 'AZURE_CERT_PROFILE', 'AZURE_PUBLISHER_NAME'];
-    if (keys.every(key => process.env[key])) config.win = { ...source.win, azureSignOptions: {
-      publisherName: process.env.AZURE_PUBLISHER_NAME, endpoint: process.env.AZURE_ENDPOINT,
-      certificateProfileName: process.env.AZURE_CERT_PROFILE, codeSigningAccountName: process.env.AZURE_CODE_SIGNING_ACCOUNT,
-    } };
-    else if (!process.env.CSC_LINK || !process.env.CSC_KEY_PASSWORD) throw Error('A complete Windows signing configuration is required');
-  }
+  if (process.platform === 'win32' && AZURE_KEYS.every(key => process.env[key])) config.win = { ...source.win, azureSignOptions: {
+    publisherName: process.env.AZURE_PUBLISHER_NAME, endpoint: process.env.AZURE_ENDPOINT,
+    certificateProfileName: process.env.AZURE_CERT_PROFILE, codeSigningAccountName: process.env.AZURE_CODE_SIGNING_ACCOUNT,
+  } };
   return config;
+}
+const AZURE_KEYS = ['AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET', 'AZURE_ENDPOINT',
+  'AZURE_CODE_SIGNING_ACCOUNT', 'AZURE_CERT_PROFILE', 'AZURE_PUBLISHER_NAME'];
+// A Windows build signs through Azure Trusted Signing or a complete CSC pair,
+// never unsigned. Checked when building, so reading the configuration (tests,
+// the Player configuration file) needs no credentials.
+function requireWindowsSigning(env = process.env) {
+  if (AZURE_KEYS.every(key => env[key])) return 'azure';
+  if (env.CSC_LINK && env.CSC_KEY_PASSWORD) return 'csc';
+  throw Error('A complete Windows signing configuration is required');
 }
 async function main() {
   const args = process.argv.slice(2);
@@ -61,6 +66,7 @@ async function main() {
   if (flavor === 'player' && platform === Platform.MAC && arches.some(arch => arch !== Arch.arm64)) {
     throw Error('Blanc Player ships for Apple Silicon only; Intel Macs keep Electron Blanc');
   }
+  if (process.platform === 'win32') requireWindowsSigning();
   if (release) process.env.BLANC_ECS_RELEASE = '1';
   else process.env.BLANC_UBLOCK_INTERNAL_BUILD = '1';
   // Player passes a file: electron-builder merges an object onto package.json's
@@ -69,4 +75,4 @@ async function main() {
     targets: platform.createTarget(args.includes('--dir') ? ['dir'] : undefined, ...arches) });
 }
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
-module.exports = { configuration };
+module.exports = { configuration, requireWindowsSigning };

@@ -64,11 +64,13 @@ test('Player on the Mac: its name, Apple Silicon only, Blanc\'s signer, no profi
 });
 
 test('Player\'s entitlements are Blanc\'s without the profile-bound keys', () => {
-  // Comments may explain what was removed; only the plist itself counts.
-  const player = read('build/entitlements.player.mac.plist').replace(/<!--[\s\S]*?-->/g, '');
-  for (const key of ['keychain-access-groups', 'com.apple.application-identifier', 'com.apple.developer.team-identifier', 'me.bnfy.bowser']) {
-    assert.doesNotMatch(player, new RegExp(key.replace(/\./g, '\\.')), key);
+  // Comments may explain what was removed; only the plist's keys and values count.
+  const player = read('build/entitlements.player.mac.plist');
+  const values = [...player.matchAll(/<(key|string)>([^<]*)<\/\1>/g)].map((m) => m[2]);
+  for (const key of ['keychain-access-groups', 'com.apple.application-identifier', 'com.apple.developer.team-identifier']) {
+    assert.ok(!values.includes(key), key);
   }
+  assert.ok(!values.some((value) => value.includes('me.bnfy.bowser')), 'no value names Blanc\'s app ID');
   const keys = (text) => [...text.matchAll(/<key>([^<]+)<\/key>/g)].map((m) => m[1]);
   const removed = new Set(['keychain-access-groups', 'com.apple.application-identifier', 'com.apple.developer.team-identifier']);
   assert.deepEqual(keys(player), keys(read('build/entitlements.mac.plist')).filter((k) => !removed.has(k)));

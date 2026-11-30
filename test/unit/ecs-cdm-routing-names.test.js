@@ -23,7 +23,8 @@ for (const [app, name] of [['/apps/Blanc.app', 'Blanc'], ['/apps/Blanc Player.ap
   test(`the routing check reads ${name}'s own helper names`, () => {
     const calls = [];
     const result = verify(app, '/runtime', { exec: fakeExec(calls) });
-    const all = calls.join('\n');
+    // Tool paths are joined by the host's path module; compare them as POSIX.
+    const all = calls.join('\n').replaceAll('\\', '/');
     assert.match(all, new RegExp(`${name} Helper\\.app/Contents/MacOS/${name} Core Helper`));
     assert.match(all, new RegExp(`${name} Helper \\(Plugin\\)\\.app/Contents/MacOS/${name} Helper \\(Plugin\\)`));
     assert.match(all, new RegExp(`Contents/MacOS/${name}(\\s|$)`));

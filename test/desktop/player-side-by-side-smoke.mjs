@@ -88,8 +88,10 @@ try {
   assert.equal(blanc.exitedState(), null, 'Blanc is still running beside Player');
   assert.equal(player.exitedState(), null, 'Player is still running beside Blanc');
   Object.assign(evidence, {
-    blanc: { bundleId: blanc.who.bundleId, dataFolder: blanc.who.productName, pid: blanc.child.pid, pages: blancPages.length },
-    player: { bundleId: player.who.bundleId, dataFolder: player.who.productName, pid: player.child.pid, pages: playerPages.length },
+    // Only names from the packages and booleans: nothing read from the apps'
+    // debugging endpoints is written to the evidence file.
+    blanc: { bundleId: blanc.who.bundleId, dataFolder: blanc.who.productName, window: true },
+    player: { bundleId: player.who.bundleId, dataFolder: player.who.productName, window: true },
     result: 'pass',
   });
   console.log('player-side-by-side-smoke: Blanc and Blanc Player ran together, each with its own window and lock');

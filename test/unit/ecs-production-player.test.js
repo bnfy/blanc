@@ -57,3 +57,15 @@ test('Player\'s ECS build hands electron-builder a configuration file, never an 
     assert.equal(config.extraMetadata.blancEcsUblockQualification, undefined, 'release mode from BLANC_ECS_RELEASE');
   } finally { delete process.env.BLANC_ECS_RELEASE; delete require.cache[file]; }
 });
+
+test('a Windows ECS build still refuses to build unsigned, checked when building', () => {
+  const { requireWindowsSigning } = require('../../scripts/build-ecs-production.cjs');
+  assert.throws(() => requireWindowsSigning({}), /complete Windows signing configuration/);
+  assert.throws(() => requireWindowsSigning({ AZURE_TENANT_ID: 'x', CSC_LINK: 'x' }), /complete Windows signing configuration/);
+  assert.equal(requireWindowsSigning({ CSC_LINK: 'x', CSC_KEY_PASSWORD: 'y' }), 'csc');
+  const azure = Object.fromEntries(['AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET', 'AZURE_ENDPOINT',
+    'AZURE_CODE_SIGNING_ACCOUNT', 'AZURE_CERT_PROFILE', 'AZURE_PUBLISHER_NAME'].map((key) => [key, 'x']));
+  assert.equal(requireWindowsSigning(azure), 'azure');
+  const source = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../scripts/build-ecs-production.cjs'), 'utf8');
+  assert.ok(source.indexOf("if (process.platform === 'win32') requireWindowsSigning();") < source.indexOf('await build('), 'checked before building');
+});
