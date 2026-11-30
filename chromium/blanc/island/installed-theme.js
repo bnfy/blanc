@@ -3,7 +3,7 @@
 (() => {
   const hex = value => /^#[0-9a-f]{6}$/i.test(value) ? value : null;
   const keys = ['bg', 'surface', 'surface-raised', 'island-resting-surface', 'text', 'text-dim',
-    'accent', 'accent-dim', 'border'];
+    'accent', 'accent-dim', 'border', 'island-resting-edge'];
   function apply(doc, theme, start = false) {
     if (!doc?.documentElement) return;
     const root = doc.documentElement;
@@ -11,7 +11,7 @@
     const surface = start ? theme?.background : theme?.surface;
     const text = start ? theme?.backgroundText : theme?.text;
     const values = [surface, surface, surface, surface, text, text,
-      start ? theme?.link : text, `${text}18`, `${text}50`];
+      start ? theme?.link : text, `${text}18`, `${text}50`, `${text}1a`];
     keys.forEach((key, i) => {
       for (const name of [`--${key}`, `--sunrise-${key}`]) {
         for (const target of start && doc.body ? [root, doc.body] : [root]) {
