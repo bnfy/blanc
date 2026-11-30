@@ -70,6 +70,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "blanc/common/browser_api/browser_api_factory_base.h"
 #include "services/network/public/mojom/web_sandbox_flags.mojom.h"
 #include "blanc/browser/ui/blanc_tab_name_rules.h"
+#include "blanc/browser/ui/player_handoff.h"
 #include "blanc/browser/ui/player_handoff_rules.h"
 #include "blanc/browser/ui/spaces_across_profiles.h"
 #include "blanc/browser/ui/blanc_quiet_probe.h"
@@ -7508,6 +7509,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       base::ListValue list;
       if (command) for (const auto& arg : *command) list.Append(arg);
       Reply(id, true, command ? base::Value(std::move(list)) : base::Value()); return;
+    }
+    if (quiet_method == "blancPlayerLocation" && quiet_args.empty()) {
+      auto location = blanc::player::BlancPlayerLocationForTest();
+      Reply(id, true, location ? base::Value(*location) : base::Value()); return;
     }
     if (quiet_method == "addSharedVideoSiteForTest" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
       blanc::player::TestSharedVideoSites().insert(quiet_args[0].GetString()); Reply(id, true, base::Value(true)); return;
