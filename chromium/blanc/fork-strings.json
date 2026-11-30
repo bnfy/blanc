@@ -278,5 +278,21 @@
     "fr": "Les liens qui correspondent à une règle vont toujours là où la règle les envoie.",
     "it": "I link che corrispondono a una regola vanno comunque dove dice la regola.",
     "pt-BR": "Links que correspondem a uma regra continuam indo para onde a regra manda."
+  },
+  "settings.playerSites.title": {
+    "en": "Sites that open in Blanc Player",
+    "de": "Websites, die in Blanc Player öffnen",
+    "es": "Sitios que se abren en Blanc Player",
+    "fr": "Sites qui s'ouvrent dans Blanc Player",
+    "it": "Siti che si aprono in Blanc Player",
+    "pt-BR": "Sites que abrem no Blanc Player"
+  },
+  "settings.playerSites.remove": {
+    "en": "Remove {site}",
+    "de": "{site} entfernen",
+    "es": "Quitar {site}",
+    "fr": "Retirer {site}",
+    "it": "Rimuovi {site}",
+    "pt-BR": "Remover {site}"
   }
 }

@@ -31,3 +31,16 @@ test('every name the settings patch reads is generated', () => {
   for (const name of used) assert.ok(names.has(name), name);
   assert.ok(used.size >= 25);
 });
+
+// Sites that open in Blanc Player (design 2026-11-30-protected-video-player-handoff):
+// the list's title and its Remove button's name, in every language.
+test('the Blanc Player sites list has its strings in every language', () => {
+  const header = fs.readFileSync(path.join(root, 'blanc/common/settings_strings.h'), 'utf8');
+  for (const language of ['en', 'de', 'es', 'fr', 'it', 'pt_BR']) {
+    const block = header.split(`kStrings_${language} = {{`)[1]?.split('}};')[0] ?? '';
+    assert.match(block, /\{"blancPlayerSitesTitle", u"[^"]+"\}/, language);
+    assert.match(block, /\{"blancPlayerSitesRemove", u"[^"]*\{site\}[^"]*"\}/, language);
+  }
+  assert.match(header, /\{"blancPlayerSitesTitle", u"Sites that open in Blanc Player"\}/);
+  assert.match(header, /\{"blancPlayerSitesRemove", u"Remove \{site\}"\}/);
+});
