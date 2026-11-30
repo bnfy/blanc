@@ -1,8 +1,9 @@
 # Blanc Player's reduced role: a video window, not a second Blanc
 
-Design for the owner's approval, November 30, 2026. Decisions in the Decisions
+Design approved by the owner on November 30, 2026. Decisions in the Decisions
 section are the owner's, from a brainstorm with mockups on the same day; every
-other choice is marked as Claude's call.
+other choice is marked as Claude's call, and the owner approved those with the
+document. No implementation plan yet.
 
 ## Why
 
