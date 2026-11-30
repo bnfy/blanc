@@ -199,13 +199,19 @@ try {
     // Any other error (a 404, a bad checksum, no network) fails the smoke,
     // because it proves nothing about refusal.
     const SIGNATURE_REFUSAL = /code signature|designated requirement|did not pass validation|code failed to satisfy/i;
+    // Squirrel first looks in the download for a bundle with the running
+    // app's own identifier; the other app's update has none.
+    const escaped = oldBundleId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const IDENTITY_REFUSAL = new RegExp(`^Could not locate update bundle for ${escaped} within `);
     let refused = false;
     await waitFor(
       () => fs.existsSync(statusFile) ? JSON.parse(fs.readFileSync(statusFile, 'utf8')) : null,
       (status) => {
         if (status?.phase === 'not-available' && status.updateVersion === expectedVersion) { refused = 'app'; return true; }
         if (status?.phase === 'error') {
-          if (!SIGNATURE_REFUSAL.test(String(status.error ?? ''))) throw new Error(`the update failed for an unrelated reason: ${status.error}`);
+          const message = String(status.error ?? '');
+          if (IDENTITY_REFUSAL.test(message)) { refused = 'identity'; return true; }
+          if (!SIGNATURE_REFUSAL.test(message)) throw new Error(`the update failed for an unrelated reason: ${status.error}`);
           refused = 'signature';
           return true;
         }
@@ -228,7 +234,7 @@ try {
     });
     await waitFor(() => runningVersion(packagedApp), (version) => version === oldVersion,
       'the app did not relaunch as itself after refusing the update', 30_000);
-    console.log(`packaged-update-staging-smoke OK: ${oldBundleId} ${oldVersion} refused ${expectedVersion} (${refused === 'app' ? 'by its own check' : 'by the code-signature requirement'})`);
+    console.log(`packaged-update-staging-smoke OK: ${oldBundleId} ${oldVersion} refused ${expectedVersion} (${{ app: 'by its own check', identity: 'by Squirrel: no bundle with its identifier', signature: 'by the code-signature requirement' }[refused]})`);
   } else {
   // An update of this same app: it downloads, installs and relaunches.
   await waitFor(
