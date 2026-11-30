@@ -87,8 +87,36 @@ targets, not promises; each moves only with a recorded reason.
 | Build the X2 notice and handoff to Electron Blanc (needed in either case, and for the betas) | Claude | Dec 19 |
 | Owner hand check of X2 on live sites, with the real handoff | Owner | Dec 22 |
 | Decide the protected-video companion: because Blanc 2.0 takes over Electron Blanc's identity (G4), the update replaces the Electron app in place, so the handoff needs the Electron build as a separate companion app with its own identity, installed beside 2.0 | Owner | Decided Nov 29: a companion app |
-| Name the companion and give it its own identity (bundle ID, Windows publisher entry, Linux package), separate from Blanc 2.0's | Owner named it Nov 29: **Blanc Player**; Claude sets the identity | Dec 12 |
+| Name the companion and give it its own identity (bundle ID, Windows publisher entry, Linux package), separate from Blanc 2.0's | Owner named it Nov 29: **Blanc Player**; Claude sets the identity | Done Nov 30, on `main`'s branch `claude/blanc-player-identity-spec` (below); its icon is still open |
 | The Electron build's reduced role as that companion (still updated, opened by the handoff), how people get it, and what Blanc 2.0 tells them about it | Claude, owner approves the copy | Jan 9 |
+
+**Blanc Player's identity (November 30, 2026).** The Electron build, built
+as Blanc Player (spec `docs/superpowers/specs/2026-11-29-blanc-player-identity-design.md`
+on branch `claude/blanc-player-identity-spec`): `me.bnfy.blanc.player`, data
+folder `Blanc Player`, updates from `bnfy/blanc-player`, Apple Silicon only on
+the Mac, never a browser (no schemes, file types, browser registration or
+WebBrowser category), no passkeys, Sync, telemetry or What's New. Private
+candidates only; nothing about it is public.
+
+- Mac 1.53.0 (notarized, from `94d62272a`): DMG SHA-256 `f09345ac…`, zip
+  `2e74f83a…`. Every packaged check passed (Gatekeeper, strict signature, the
+  pinned leaf, stapled ticket, arm64, bundle ID, no profile or keychain group,
+  no URL or document types, fuses, blocker payload); protected playback played
+  with the CDM in `Blanc Player Helper (Plugin)`, sandboxed; ECS production
+  and installed uBO acceptance passed; it ran beside Blanc 1.53.0 with its own
+  window, bundle ID and data folder.
+- Updates on the Mac: Player 1.53.0 updated itself to `1.53.1-staging.1`
+  through its real updater; Player refused Blanc's update and Blanc refused
+  Player's, each relaunching as itself.
+- Windows (run 46337117093, signed, artifact `sha256:55458b84…`): the
+  Bananify Creative publisher, and Player installed and uninstalled beside the
+  public Blanc with Blanc's browser registration and the http/https choice
+  unchanged. Linux (run 46335728542, artifact `sha256:f3f30d1b…`): ECS
+  identity, fuses, and a desktop entry under AudioVideo with no MIME claims.
+- Open: Player's icon (the owner turned down every play-mark direction drawn
+  so far; the candidates carry a temporary copy of Blanc's), and the Windows
+  updater handoff, which needs a second signed Windows build and a real
+  Restart Now on the VM before Player's first release.
 
 ### G2. Parity on all three platforms (spec §10.1)
 
@@ -96,7 +124,7 @@ targets, not promises; each moves only with a recorded reason.
 | --- | --- | --- |
 | Build N2, N3, N16, N18 and N20, Mac first, then Windows and Linux | Claude | Dec 31 |
 | Review each platform's suite exclusions (30 Mac, 32 Windows, 31 Linux) and keep only those with an owner decision | Claude, owner signs off | Signed off Nov 29 (below) |
-| A custom search engine must use `https:`, as shipping requires (owner, Nov 29, amending V12); then drop navigation-and-context-menu :83 from all three exclusion lists, so it runs and passes | Claude | Dec 19 |
+| A custom search engine must use `https:`, as shipping requires (owner, Nov 29, amending V12); then drop navigation-and-context-menu :83 from all three exclusion lists, so it runs and passes | Claude | Done Nov 29: patch 0123 (`STATUS.md`) |
 | A row-by-row tracker for Windows and Linux like the Mac's | Claude | Dec 12 |
 | Close the Windows known limits: last-window process exit, version resources naming The Chromium Authors | Claude | Dec 19 |
 | Manual accessibility and visual check of every Integrated row, per platform (VoiceOver, Narrator, Orca, keyboard only), which is what moves a row to Verified | Owner, with Claude preparing each session's list | Jan 15 |
