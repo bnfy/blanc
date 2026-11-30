@@ -176,6 +176,19 @@ in the lane file in its place. Numbering starts at 0101.
   `tools/refresh-upstream.py --lane android --patched-only`. Read every entry
   its report lists under `carriedWithoutTheName` and update the reviewed list
   in `tools/android-interstitial-strings.test.mjs`.
+- `0131-android-interstitial-island-room.patch`: leaves room for the Island on
+  Chromium's warning and error pages (`interstitial_common.css`: certificate,
+  clock and other warnings, and the network error page). On a phone they pin
+  their buttons to the bottom of a page that usually doesn't scroll, so the
+  Island never tucked away and covered most of **Advanced** (found checking
+  0130 on the emulator). No Blanc page reserves room for the Island on Android;
+  it floats over every page and tucks away while one scrolls. The fixed
+  buttons now sit `env(safe-area-inset-bottom)` plus 62px (the Island's 44px
+  pill, the 10px under it and 8px more) above the page's bottom, the text
+  scrolls clear of them, and on small screens, where the buttons scroll with
+  the page, its end leaves the same room. With the Island at the top the room
+  stays, unused. `tests/android/a6-small.mjs` checks that Advanced is clear of
+  the Island and opens the details when tapped at its center.
 
 
 A Chromium file dropped from the lane keeps its applied edits in an existing
