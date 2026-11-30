@@ -10450,5 +10450,17 @@
   "settings.general.hardwareVideoDecoding.hint": {
     "message": "If videos flicker, turn this off. Quit and reopen Blanc to apply the change.",
     "note": "Windows video playback setting in Settings → General → Browsing."
+  },
+  "player.menu.window": {
+    "message": "Window",
+    "note": "Blanc Player: top-level Window menu name (macOS)."
+  },
+  "player.menu.zoomWindow": {
+    "message": "Zoom",
+    "note": "Blanc Player: Window menu item that zooms the window (macOS), not page zoom."
+  },
+  "player.menu.fullScreen": {
+    "message": "Enter Full Screen",
+    "note": "Blanc Player: View menu item; macOS retitles it while in full screen."
   }
 }

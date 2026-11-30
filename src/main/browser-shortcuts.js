@@ -86,12 +86,15 @@ function createBrowserCommandExecutor(actions, { platform = process.platform } =
  * press takes the following key releases with it), and whose repeats step.
  * `defers(id)` true leaves the press alone entirely, for the application
  * menu's accelerator to run: Ctrl+W during a Ctrl+Tab switch, which must
- * neither be consumed nor run twice. */
-function installBrowserShortcuts({ webContents, getRuntime, ownsSurface, execute, platform = process.platform, observe = () => {}, consumes = () => true, defers = () => false }) {
+ * neither be consumed nor run twice. `allows(id)` false leaves the press to
+ * the page: a command Blanc Player doesn't have. */
+function installBrowserShortcuts({ webContents, getRuntime, ownsSurface, execute, platform = process.platform, observe = () => {}, consumes = () => true, defers = () => false, allows = () => true }) {
   if (platform !== 'win32' && platform !== 'linux') return;
   webContents.on('before-input-event', (event, input) => {
     const id = matchBrowserShortcut(input, platform);
-    if (!id || webContents.isDestroyed()) return;
+    // `allows(id)` false: the command doesn't exist here (Blanc Player), so the
+    // key is left alone for the page.
+    if (!id || webContents.isDestroyed() || !allows(id)) return;
     const runtime = getRuntime();
     if (!runtime || !ownsSurface(runtime, webContents)) return;
     if (defers(id, runtime)) return;

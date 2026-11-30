@@ -10154,5 +10154,17 @@
   "settings.general.hardwareVideoDecoding.hint": {
     "message": "Se os vídeos piscarem, desative esta opção. Feche e abra o Blanc novamente para aplicar a alteração.",
     "source": "sha256:568eded8e4b9444b294ec570895d202ac997064f1af4731da01d10f9f8ef5fdf"
+  },
+  "player.menu.window": {
+    "message": "Janela",
+    "source": "sha256:9073e380dfbfb9d53ce863eaf1935c44cf17751b2beac71cb5020ea67f208b2e"
+  },
+  "player.menu.zoomWindow": {
+    "message": "Zoom",
+    "source": "sha256:798c35234147c2c5f2a4c9790600ce64d82ca84ed1fd0b8008bba941d2c82367"
+  },
+  "player.menu.fullScreen": {
+    "message": "Entrar em Tela Cheia",
+    "source": "sha256:883cd20d2e3a2d7ca912e9f0b5ccac10a73f4e6b64ebcd61e5bc3630a9b06d43"
   }
 }

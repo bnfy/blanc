@@ -304,7 +304,8 @@
       "settings.sync.devices.platform.linux",
       "settings.sync.devices.platform.ios",
       "settings.general.miniWindow.shortcut.altCmdN",
-      "start.widgets.heading"
+      "start.widgets.heading",
+      "player.menu.zoomWindow"
     ],
     "fr": [
       "about.chromium",
@@ -429,7 +430,8 @@
       "settings.sync.devices.platform.linux",
       "settings.sync.devices.platform.ios",
       "settings.general.miniWindow.shortcut.altCmdN",
-      "start.widgets.heading"
+      "start.widgets.heading",
+      "player.menu.zoomWindow"
     ],
     "it": [
       "about.chromium",
@@ -498,7 +500,8 @@
       "settings.sync.devices.platform.win32",
       "settings.sync.devices.platform.linux",
       "settings.sync.devices.platform.ios",
-      "settings.general.miniWindow.shortcut.altCmdN"
+      "settings.general.miniWindow.shortcut.altCmdN",
+      "player.menu.zoomWindow"
     ]
   }
 }

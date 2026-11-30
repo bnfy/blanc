@@ -5,6 +5,7 @@ const fs = require('fs');
 const { pathToFileURL } = require('url');
 const bookmarks = require('./bookmarks');
 const { isPlayer } = require('./flavor');
+const { allowsChannel } = require('./player-surface');
 const { pageIds, pageKeys, pagePath, pageEdit } = require('./favorites-page-args');
 const { parseNetscapeBookmarks } = require('./bookmark-import');
 const { createBrowserDataImportService } = require('./browser-data-import');
@@ -207,6 +208,8 @@ function setupPages(hooks = {}) {
   const handle = (channel, hosts, fn) => {
     const expectedHosts = new Set(Array.isArray(hosts) ? hosts : [hosts]);
     ipcMain.handle(channel, (event, ...args) => {
+      // Blanc Player keeps only its own pages' calls (player-surface.js).
+      if (!allowsChannel(channel)) throw new Error(`${channel}: not in Blanc Player`);
       const trusted = isTrustedPagesEvent(event, {
         hosts: expectedHosts,
         sessions: expectedSessions,
@@ -222,6 +225,8 @@ function setupPages(hooks = {}) {
   const handleEvent = (channel, hosts, fn) => {
     const expectedHosts = new Set(Array.isArray(hosts) ? hosts : [hosts]);
     ipcMain.handle(channel, (event, ...args) => {
+      // Blanc Player keeps only its own pages' calls (player-surface.js).
+      if (!allowsChannel(channel)) throw new Error(`${channel}: not in Blanc Player`);
       const trusted = isTrustedPagesEvent(event, {
         hosts: expectedHosts,
         sessions: expectedSessions,

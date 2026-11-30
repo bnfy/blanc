@@ -2797,4 +2797,7 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="start_mahjong_play">Blanc Mahjong spielen</string>
     <string name="settings_general_hardware_video_decoding_label">Hardwarebeschleunigte Videodekodierung verwenden</string>
     <string name="settings_general_hardware_video_decoding_hint">Wenn Videos flackern, schalte diese Option aus. Beende Blanc und öffne es erneut, um die Änderung zu übernehmen.</string>
+    <string name="player_menu_window">Fenster</string>
+    <string name="player_menu_zoom_window">Zoomen</string>
+    <string name="player_menu_full_screen">Vollbildmodus aktivieren</string>
 </resources>

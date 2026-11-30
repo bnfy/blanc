@@ -351,6 +351,9 @@ const {
   windowsDevelopmentIconPath,
 } = require('./app-icon');
 const { shouldMigrateBowserData, isPlayer } = require('./flavor');
+// What exists in Blanc Player; in Blanc every check allows everything
+// (spec 2026-11-30-blanc-player-reduced-role).
+const playerSurface = require('./player-surface');
 const { createSearchSuggestionService } = require('./search-suggestions');
 const { createAdblockStartupController } = require('./adblock-startup');
 const {
@@ -5904,6 +5907,7 @@ function refocusOverlayAfterMenu() {
 
 function showOverlay(mode, { prefill, purpose } = {}) {
   if (!hasLiveWindow() || !rt().overlayView) return;
+  if (!playerSurface.allowsOverlayMode(mode)) return;
   if (acceptanceTestMode) rt().testOverlayShowCount = (rt().testOverlayShowCount ?? 0) + 1;
   // Every overlay is drawn from the Island, so the strip comes back first:
   // the bounds computed below (find, the popovers) sit under it.
@@ -7782,11 +7786,13 @@ function installMacTabSwitchKeys(webContents, getRuntime) {
   });
 }
 
-const executeBrowserCommand = createBrowserCommandExecutor({
+const executeAnyBrowserCommand = createBrowserCommandExecutor({
   'new-window': runtime => openNewWindow({ profileId: runtime.profileId }),
   'new-tab': () => openOrReuseNewTab(),
   'new-private-tab': () => openOrReuseNewTab({ private: true }),
   'close-tab': (runtime, sender) => {
+    // A Player window has one page: ⌘W / Ctrl+W closes the window.
+    if (isPlayer()) return runtime.window?.close();
     if (tabSwitcher.isSwitching(runtime)) return closeSwitcherPick(runtime);
     const tab = browserCommandTab(runtime, sender);
     if (tab) closeTab(tab.id);
@@ -7817,6 +7823,9 @@ const executeBrowserCommand = createBrowserCommandExecutor({
   downloads: () => openInternalPage('blanc://downloads/'),
   settings: () => openInternalPage('blanc://settings/'),
 });
+// Blanc Player runs only the commands its allowlist keeps; the rest do
+// nothing there, from the keyboard or the menu.
+const executeBrowserCommand = (id, ...args) => playerSurface.allowsCommand(id) && executeAnyBrowserCommand(id, ...args);
 
 // Test-only, bounded, credential-free command delivery diagnostics.
 const browserCommandDeliveries = [];
@@ -7880,13 +7889,15 @@ function installChromeShortcuts(webContents, owner = rt()) {
     // Likewise Ctrl+W while switching: the Tab menu's accelerator closes the
     // pick (the close-tab command), and the release still lands (D4).
     defers: (id, runtime) => id === 'close-tab' && tabSwitcher.isSwitching(runtime),
+    // Player's dropped keys (⌘T, ⌘L, ⌘1…) aren't consumed: they reach the page.
+    allows: (id) => playerSurface.allowsCommand(id),
   });
   // Only where most-recent order can run; elsewhere no surface carries these.
   if (RECENT_TAB_ORDER_AVAILABLE) installTabSwitchRelease(webContents, getRuntime);
   if (RECENT_TAB_ORDER_AVAILABLE && process.platform === 'darwin') installMacTabSwitchKeys(webContents, getRuntime);
-  installVerticalTabsShortcut(webContents, owner);
-  installIslandAutoHideShortcut(webContents, owner);
-  installGlanceShortcut(webContents, owner);
+  if (playerSurface.allowsMenuAccelerator('toggle-vertical-tabs')) installVerticalTabsShortcut(webContents, owner);
+  if (playerSurface.allowsMenuAccelerator('toggle-island-autohide')) installIslandAutoHideShortcut(webContents, owner);
+  if (playerSurface.allowsMenuAccelerator('toggle-glance')) installGlanceShortcut(webContents, owner);
   installOnePasswordShortcut(webContents, owner);
   // Escape dismisses a visible fill capsule no matter which surface holds
   // focus (the capsule's own document also handles Escape when focused).
@@ -11310,6 +11321,7 @@ function isFavoritesPageUrl(url) {
 
 /** Focus an existing tab already on this internal page, or open one. */
 function openInternalPage(url) {
+  if (!playerSurface.allowsPage(url)) return false;
   if (isUtilityUrl(url)) return showUtilityPage(url);
   const existing = rt().tabOrder.find((id) => tabs.get(id)?.url?.startsWith(url));
   const tab = existing ? tabs.get(existing) : null;
@@ -11637,6 +11649,7 @@ function isTrustedChromeSender(event) {
 
 function chromeHandle(channel, handler) {
   ipcMain.handle(channel, (event, ...args) => {
+    if (!playerSurface.allowsChannel(channel)) throw new Error(`${channel}: not in Blanc Player`);
     const runtime = windowRuntimes.runtimeForChromeWebContentsId(event.sender.id);
     if (!runtime) {
       // Unregistered surface: either untrusted, or a window mid-close. Never
@@ -11653,6 +11666,7 @@ function chromeHandle(channel, handler) {
 
 function chromeOn(channel, handler) {
   ipcMain.on(channel, (event, ...args) => {
+    if (!playerSurface.allowsChannel(channel)) return;
     const runtime = windowRuntimes.runtimeForChromeWebContentsId(event.sender.id);
     if (!runtime) {
       if (!app.isPackaged) console.warn(`[ipc] ${channel}: sender has no runtime`);
@@ -13250,7 +13264,81 @@ function buildMenuForRuntime(runtime) {
       ],
     },
   ];
+  if (isPlayer()) {
+    const editMenu = template.find((menu) => menu.label === t('menu.edit'));
+    Menu.setApplicationMenu(Menu.buildFromTemplate(playerMenuTemplate({ isMac, t, bound, command, editMenu })));
+    return;
+  }
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+/** Blanc Player's menus (spec 2026-11-30-blanc-player-reduced-role): the app
+ * or File menu, Edit, View, Window and Help, with only what a video window
+ * keeps. Its keys come from the same tables as Blanc's (player-surface.js). */
+function playerMenuTemplate({ isMac, t, bound, command, editMenu }) {
+  const about = { label: t('menu.app.about', { app: app.name }), click: bound(() => showAboutPanel({ app, t })) };
+  const closeWindow = { ...command('close-tab'), label: t('menu.closeWindow') };
+  return [
+    ...(isMac ? [{
+      label: app.name,
+      submenu: [
+        about,
+        { label: t('menu.checkForUpdates'), click: bound(checkForUpdatesManually) },
+        { type: 'separator' },
+        command('settings'),
+        { type: 'separator' },
+        { role: 'services', label: t('menu.app.services') },
+        { type: 'separator' },
+        { role: 'hide', label: t('menu.app.hide', { app: app.name }) },
+        { role: 'hideOthers', label: t('menu.app.hideOthers') },
+        { role: 'unhide', label: t('menu.app.unhide') },
+        { type: 'separator' },
+        { role: 'quit', label: t('menu.app.quit', { app: app.name }) },
+      ],
+    }] : [{
+      label: t('menu.file'),
+      submenu: [
+        command('settings'),
+        { label: t('menu.checkForUpdates'), click: bound(checkForUpdatesManually) },
+        { type: 'separator' },
+        closeWindow,
+        { role: 'quit', label: t('menu.app.quit', { app: app.name }) },
+      ],
+    }]),
+    ...(editMenu ? [editMenu] : []),
+    {
+      label: t('menu.view'),
+      submenu: [
+        command('find'),
+        ...(ONE_PASSWORD_AVAILABLE ? [{
+          label: t('menu.fillOnePassword'),
+          accelerator: menuAccelerator('fill-onepassword'),
+          click: bound(fillLoginFromOnePassword),
+        }] : []),
+        { type: 'separator' },
+        command('back'),
+        command('forward'),
+        command('reload'),
+        command('hard-reload'),
+        { type: 'separator' },
+        { id: 'zoom-reset', label: t('menu.actualSize'), accelerator: menuAccelerator('zoom-reset'), click: bound(resetZoomForActiveTab) },
+        { id: 'zoom-in', label: t('menu.zoomIn'), accelerator: menuAccelerator('zoom-in'), click: bound(() => zoomActiveTab(1)) },
+        { label: t('menu.zoomIn'), accelerator: menuAccelerator('zoom-in-alternate'), visible: false, click: bound(() => zoomActiveTab(1)) },
+        { id: 'zoom-out', label: t('menu.zoomOut'), accelerator: menuAccelerator('zoom-out'), click: bound(() => zoomActiveTab(-1)) },
+        { type: 'separator' },
+        { role: 'togglefullscreen', label: t('player.menu.fullScreen') },
+        ...(app.isPackaged ? [] : [{ type: 'separator' }, { role: 'toggleDevTools', label: t('menu.toggleDevTools') }]),
+      ],
+    },
+    {
+      label: t('player.menu.window'),
+      submenu: [
+        { role: 'minimize', label: t('window.minimize') },
+        ...(isMac ? [{ role: 'zoom', label: t('player.menu.zoomWindow') }, { type: 'separator' }, closeWindow] : []),
+      ],
+    },
+    { label: t('menu.help'), submenu: [about] },
+  ];
 }
 
 /** The tab fields + window facts the shared context-menu model reads. `owner`
@@ -14329,6 +14417,8 @@ let miniWindowShortcutRegistered = null;
 let miniWindowShortcutStatus = 'off';
 let appliedMiniWindowShortcut = null;
 function syncMiniWindowShortcut(choice = settings.getSettings().miniWindowShortcut) {
+  // Blanc Player has no mini windows, so it never claims a global shortcut.
+  if (isPlayer()) choice = 'off';
   appliedMiniWindowShortcut = choice;
   const accelerator = miniWindow.miniWindowAccelerator(choice, process.platform);
   if (accelerator === miniWindowShortcutRegistered && miniWindowShortcutStatus !== 'unavailable') return miniWindowShortcutStatus;
@@ -15803,7 +15893,9 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
   if (process.platform === 'darwin' && !app.isPackaged) {
     app.once('browser-window-created', () => applyAppIcon({ force: true }));
   }
-  dockMenuHandle = installDockMenu({
+  // Blanc Player's Dock menu holds only Recent Sites (playerDockMenu, set
+  // where Player's windows are made); Blanc's new-window items aren't Player's.
+  if (!isPlayer()) dockMenuHandle = installDockMenu({
     app, Menu, nativeImage,
     t: mainI18n.t,
     actions: {
