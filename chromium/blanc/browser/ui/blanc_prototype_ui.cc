@@ -15,6 +15,7 @@
 #include "content/public/browser/service_process_host.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "build/build_config.h"
+#include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
 #if BUILDFLAG(IS_WIN)
 #include "chrome/browser/about_flags.h"
 #include "components/webui/flags/flags_ui_pref_names.h"
@@ -1253,6 +1254,15 @@ bool OpenFavoritesTab(BrowserWindowInterface* browser) {
         Navigate(&params);
       }, browser->GetWeakPtr(), profile->GetOriginalProfile()->GetWeakPtr()));
   return true;
+}
+// A page's address as the mini window's switcher lists it (#1734 part 2),
+// as the snapshot reads it: a start page as blanc://newtab/, Favorites as
+// blanc://bookmarks/.
+std::string MiniSwitchUrl(content::WebContents* page) {
+  const GURL visible = page->GetVisibleURL();
+  if (visible == GURL("chrome://newtab/") || IsRegularStartPage(page->GetLastCommittedURL()) || IsRegularStartPage(visible))
+    return "blanc://newtab/";
+  return IsFavoritesPage(visible) ? "blanc://bookmarks/" : visible.spec();
 }
 
 // Which sheet page (and section) a chrome:// address is, if any: shipping's
@@ -7447,6 +7457,20 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       g_browser_process->local_state()->SetBoolean(kLinkRoutesInAppPref, quiet_args[0].GetBool());
       Reply(id, true, quiet_args[0].Clone()); return;
     }
+    if (quiet_method == "setMiniWindowLinks" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
+      g_browser_process->local_state()->SetBoolean(kMiniLinksPref, quiet_args[0].GetBool());
+      Reply(id, true, quiet_args[0].Clone()); return;
+    }
+#if BUILDFLAG(IS_MAC)
+    // The system's open-URL delivery, exactly as LaunchServices hands a link
+    // to the app controller (application:openURLs:).
+    if (quiet_method == "systemOpenURL" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      Reply(id, true, base::Value(blanc::OpenURLsAsTheSystem(quiet_args[0].GetString()))); return;
+    }
+#endif
+    if (quiet_method == "startupLink" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      Reply(id, true, base::Value(ClaimStartupLink(GURL(quiet_args[0].GetString())))); return;
+    }
     if (quiet_method == "externalLink" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
       Reply(id, true, base::Value(OpenExternalLink(GURL(quiet_args[0].GetString())))); return;
     }
@@ -10879,6 +10903,96 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           args[3].GetString(), SpaceElsewhereReply(id));
       return;
     }
+    // Switch to tabs elsewhere from a mini window (#1734 part 2): the
+    // profile's other ordinary windows (never mini or hold windows) with
+    // their Space and tabs, its Spaces held live, the Spaces list and the
+    // saved Space records, for the host's listMiniSwitchTabs. Rows read as
+    // in the snapshot: a start page as blanc://newtab/, a renamed tab by its
+    // name. "elsewhere" names every Space another window shows, closing
+    // ones too, as spaceMeta does.
+    if (method == "miniSwitchList" && args.empty()) {
+      const auto row = [](content::WebContents* page, int slot) {
+        const auto custom = CustomTabName(page);
+        return base::DictValue().Set("id", sessions::SessionTabHelper::IdForTab(page).id())
+            .Set("title", custom.empty() ? base::UTF16ToUTF8(page->GetTitle()) : custom).Set("url", MiniSwitchUrl(page))
+            .Set("private", blanc::private_tabs::IsPrivateTab(page)).Set("slot", slot);
+      };
+      base::ListValue windows, held, elsewhere;
+      for (auto* other : Owner::Live()) {
+        auto* other_browser = other->browser.get();
+        if (!other_browser || other == owner || other_browser->GetProfile() != profile) continue;
+        if (!other->space_name.empty()) elsewhere.Append(other->space_name);
+        if (IsMiniWindow(other_browser) || IsHoldWindow(other_browser) || other_browser->IsDeleteScheduled()) continue;
+        base::ListValue rows;
+        auto* other_model = other_browser->GetTabStripModel();
+        for (int i = 0; i < other_model->count(); ++i) rows.Append(row(other_model->GetWebContentsAt(i), i));
+        windows.Append(base::DictValue().Set("space", other->space_name).Set("tabs", std::move(rows)));
+      }
+      if (auto* hold = SpaceHold::Get(profile->GetOriginalProfile())) {
+        for (const auto& space : hold->spaces()) {
+          base::ListValue rows;
+          int slot = 0;
+          for (const auto& tab : space.tabs) {
+            // The held tab's own id: a page rebuilt after a crash gets a new
+            // one, so the host falls back to the address and slot.
+            if (auto* page = hold->Contents(tab)) rows.Append(row(page, slot).Set("id", tab.id));
+            ++slot;
+          }
+          held.Append(base::DictValue().Set("space", space.name).Set("tabs", std::move(rows)));
+        }
+      }
+      auto listed = base::DictValue().Set("windows", std::move(windows)).Set("held", std::move(held))
+          .Set("elsewhere", std::move(elsewhere)).Set("meta", profile->GetPrefs()->GetDict(kSpacesMetaPref).Clone());
+      auto* regular = profile->GetOriginalProfile();
+      SpaceRunner()->PostTaskAndReplyWithResult(FROM_HERE,
+          base::BindOnce(&SpaceDisk, regular->GetPath().AppendASCII("BlancPrototypeSpaces.json"), "sharedRecords", "", base::DictValue()),
+          base::BindOnce([](base::WeakPtr<Handler> self, std::string id, base::DictValue listed, base::DictValue read) {
+            if (!self) return;
+            if (const auto* records = read.FindDict("records")) listed.Set("records", records->Clone());
+            self->Reply(id, true, base::Value(std::move(listed)));
+          }, weak_factory_.GetWeakPtr(), id, std::move(listed)));
+      return;
+    }
+    // Brings forward the ordinary window holding the tab with this id, with
+    // the tab selected (#1734 part 2); false when no such tab is open.
+    if (method == "miniSwitchFocus" && args.size() == 1 && args[0].is_int()) {
+      for (auto* other : Owner::Live()) {
+        auto* other_browser = other->browser.get();
+        if (!other_browser || other_browser->GetProfile() != profile || IsMiniWindow(other_browser) ||
+            IsHoldWindow(other_browser) || other_browser->IsDeleteScheduled()) continue;
+        auto* other_model = other_browser->GetTabStripModel();
+        for (int i = 0; i < other_model->count(); ++i) {
+          if (sessions::SessionTabHelper::IdForTab(other_model->GetWebContentsAt(i)).id() != args[0].GetInt()) continue;
+          other_model->ActivateTabAt(i);
+          auto* window = other_browser->GetWindow();
+          if (window->IsMinimized()) window->Restore();
+          window->Activate();
+          reply(true, base::Value(true)); return;
+        }
+      }
+      reply(true, base::Value(false)); return;
+    }
+    // In the window showing Space args[0], selects the tab with address
+    // args[1] nearest its saved place args[2] (#1734 part 2: restoring can
+    // drop or reorder rows) and brings the window forward.
+    if (method == "miniSwitchFocusUrl" && args.size() == 3 && args[0].is_string() && args[1].is_string() && args[2].is_int()) {
+      for (auto* other : Owner::Live()) {
+        auto* other_browser = other->browser.get();
+        if (!other_browser || other_browser->GetProfile() != profile || IsMiniWindow(other_browser) ||
+            IsHoldWindow(other_browser) || other_browser->IsDeleteScheduled() || other->space_name != args[0].GetString()) continue;
+        auto* other_model = other_browser->GetTabStripModel();
+        int best = -1;
+        for (int i = 0; i < other_model->count(); ++i)
+          if (MiniSwitchUrl(other_model->GetWebContentsAt(i)) == args[1].GetString() &&
+              (best < 0 || std::abs(i - args[2].GetInt()) < std::abs(best - args[2].GetInt()))) best = i;
+        if (best >= 0) other_model->ActivateTabAt(best);
+        auto* window = other_browser->GetWindow();
+        if (window->IsMinimized()) window->Restore();
+        window->Activate();
+        reply(true, base::Value(best >= 0)); return;
+      }
+      reply(true, base::Value(false)); return;
+    }
     // Answers whether a window showing the Space came forward, so the
     // caller's Island leaves the focus with it only when one did.
     if (method == "spaceFocus" && args.size() == 1 && args[0].is_string()) {
@@ -13716,7 +13830,7 @@ bool RouteNewTabLink(NavigateParams* params) {
 bool IsMiniWindow(BrowserWindowInterface* browser) { return MiniState(browser) != nullptr; }
 void OpenMiniWindow() { CreateMiniWindow(); }
 
-bool OpenExternalLink(const GURL& url) {
+bool OpenExternalLink(const GURL& url, bool startup_complete, bool trusted) {
   // A blanc-import: link is a tab handoff (N20), never a page to load.
   if (IsEnabled() && TabHandoff::Get()->Queue(url)) return true;
   // A local file never reaches Chromium's own startup tabs: Blanc opens a
@@ -13725,10 +13839,17 @@ bool OpenExternalLink(const GURL& url) {
   if (!g_browser_process || !g_browser_process->local_state() || !g_browser_process->profile_manager() || !url.SchemeIsHTTPOrHTTPS()) return false;
   if (const auto rule = MatchingLinkRoute(url); rule && BeginLinkRoute(url, *rule, nullptr, false)) return true;
   auto* browser = RouteWindow();
+  if (trusted && (startup_complete || browser) && OpenLinkInMiniWindow(url)) return true;
   if (!browser && !MiniWindows().empty()) browser = EnsureRouteWindow();
   if (!browser) return false; // Native startup retains ownership if no ordinary window exists yet.
   OpenRoutedURL(browser, url, false, false);
   return true;
+}
+bool ClaimStartupLink(const GURL& url) {
+  if (!g_browser_process || !g_browser_process->local_state() || !g_browser_process->profile_manager() ||
+      !url.SchemeIsHTTPOrHTTPS()) return false;
+  if (const auto rule = MatchingLinkRoute(url); rule && BeginLinkRoute(url, *rule, nullptr, false)) return true;
+  return OpenLinkInMiniWindow(url);
 }
 base::DictValue RouteActiveSite(BrowserWindowInterface* browser, const std::string& mode) {
   if (!browser || (mode != "on" && mode != "off" && mode != "toggle")) return base::DictValue().Set("ok", false).Set("error", "unavailable");
