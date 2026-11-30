@@ -95,10 +95,48 @@ targets, not promises; each moves only with a recorded reason.
 | Step | Owner | Target |
 | --- | --- | --- |
 | Build N2, N3, N16, N18 and N20, Mac first, then Windows and Linux | Claude | Dec 31 |
-| Review each platform's suite exclusions (30 Mac, 32 Windows, 31 Linux) and keep only those with an owner decision | Claude, owner signs off | Dec 12 |
+| Review each platform's suite exclusions (30 Mac, 32 Windows, 31 Linux) and keep only those with an owner decision | Claude, owner signs off | Reviewed Nov 29 (below) |
 | A row-by-row tracker for Windows and Linux like the Mac's | Claude | Dec 12 |
 | Close the Windows known limits: last-window process exit, version resources naming The Chromium Authors | Claude | Dec 19 |
 | Manual accessibility and visual check of every Integrated row, per platform (VoiceOver, Narrator, Orca, keyboard only), which is what moves a row to Verified | Owner, with Claude preparing each session's list | Jan 15 |
+
+**Exclusion review, November 29, 2026.** The counts are each platform's own
+list (`chromium/tests/{macos,windows,linux}-fork-exclusions.mjs`: 24, 26 and
+25 cases) plus six scenarios the spec itself marks mobile-only
+(`chromium/scenarios/inventory.json`, `desktopApplicability: excluded`:
+platform-services :30 and :42, quiet-tabs :130, tab-gestures :9, :18 and :28),
+which shipping skips too. Every fork exclusion has a recorded decision:
+
+- Owner product decisions, all three platforms: no 1Password SDK fill
+  capsule, the Web Store extension instead (9 cases, Nov 2); Chromium's
+  Reading Mode (3, Nov 2); no built-in Dark Reader (4, Nov 2); no updater in
+  the test build, proven instead by each platform's update gate
+  (platform-services :25; Mac Nov 17, Windows as the Mac, Linux by apt and
+  dnf at L3); and a private-window passkey left to each platform's hand check
+  (private-tabs :40; Mac Nov 17, Windows W2 decision 2 Nov 18, Linux L2
+  decision 4 Nov 21).
+- Owner decisions for Windows and Linux: no app icon catalog (3 cases each,
+  Oct 19, W2 B4 Nov 18, L2 decision 5), and native caption buttons with no
+  floating window controls (island-and-commands :320, W1 Nov 17, L2
+  decision 6).
+- Approved spec decisions: V18, Chromium's profile management, whose delete
+  dialog has Cancel and Remove instead of typing the profile's name
+  (local-profiles :17); and V12, Chromium's search-engine checks, which
+  accept an `http:` custom engine that shipping refuses
+  (navigation-and-context-menu :83).
+- Not applicable, no decision needed: an outline row asserting Electron's own
+  listener counts (quiet-tabs :28, example 45); Linux's Arc file import on Mac
+  and Windows (arc-spaces-import :53); and Windows/Linux-only window controls
+  on the Mac (island-and-commands :320, vertical-tabs :239).
+
+So every exclusion stays. A stable release can't carry the nights' known
+failures, which are bugs and gaps, not exclusions, and are Claude's to close
+by Dec 19: vertical-tabs :58 on the Mac (the rail can reopen at its narrow
+cap after a relaunch), supporter-and-session :12 on the Mac (no fork step
+adapter yet), and on Windows supporter-and-session :18 and F41 :203 (the
+Spaces menu fades at the wrong place). The Mac's known-failures list still
+names platform-services :25 and private-tabs :40, which are now excluded;
+those two entries are stale.
 
 ### G3. Intel Macs
 
