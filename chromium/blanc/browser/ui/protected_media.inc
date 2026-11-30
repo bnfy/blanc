@@ -271,8 +271,8 @@ void CloseHandedOffTab(base::WeakPtr<content::WebContents> page) {
 // is installed. Checked at the start and at every redirect.
 class PlayerSiteThrottle : public content::NavigationThrottle {
  public:
-  explicit PlayerSiteThrottle(content::NavigationThrottleRegistry& registry)
-      : content::NavigationThrottle(registry) {}
+  explicit PlayerSiteThrottle(content::NavigationThrottleRegistry& registry);
+  ~PlayerSiteThrottle() override;
   const char* GetNameForLogging() override;
   ThrottleCheckResult WillStartRequest() override;
   ThrottleCheckResult WillRedirectRequest() override;
@@ -284,6 +284,10 @@ class PlayerSiteThrottle : public content::NavigationThrottle {
   void HandoffDone(base::WeakPtr<content::WebContents> page, bool close_if_opened, bool opened);
   base::WeakPtrFactory<PlayerSiteThrottle> weak_factory_{this};
 };
+
+PlayerSiteThrottle::PlayerSiteThrottle(content::NavigationThrottleRegistry& registry)
+    : content::NavigationThrottle(registry) {}
+PlayerSiteThrottle::~PlayerSiteThrottle() = default;
 
 const char* PlayerSiteThrottle::GetNameForLogging() {
   return "BlancPlayerSiteThrottle";
