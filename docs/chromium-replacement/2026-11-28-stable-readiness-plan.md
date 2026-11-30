@@ -31,15 +31,15 @@ below stays the owner's until they make it.
   - N20 tab import and handoff pages;
   - the replacement update channel;
   - the Electron bridge release;
-  - an Intel Mac build;
   - the automatic import on the replacement's first launch.
 - **Data import.** Blanc Beta's importer worked on the owner's real Electron
   profile on November 24, 2026. It has run only on synthetic fixtures
   otherwise.
 - **Standing waivers that a stable release cannot carry:**
   - `production-sync-real-device`;
-  - the beta-only D3 exception for protected video;
-  - the Intel waiver.
+  - the beta-only D3 exception for protected video.
+- **Intel Macs stay on Electron** (owner, November 29, 2026). The replacement
+  is Apple Silicon only on the Mac; see G3.
 
 ## The critical path: protected video
 
@@ -102,9 +102,22 @@ targets, not promises; each moves only with a recorded reason.
 
 | Step | Owner | Target |
 | --- | --- | --- |
-| Measure the Intel share of active Macs from the launch ping's `arch` field (aggregate counts only) | Claude | Dec 2 |
-| Decide: build Intel, or drop Intel at the cutover (Electron stays for Intel Macs, with notice) | Owner | Dec 5 |
-| If built: an x64 output on the Mac Studio, which is a cold build and needs the owner's approval | Claude, owner approves the build | Dec 31 |
+| Measure the Intel share of active Macs | Claude | Done Nov 29 |
+| Decide: build Intel, or drop Intel at the cutover (Electron stays for Intel Macs, with notice) | Owner | Decided Nov 29: Electron stays |
+| Keep Intel Macs on Electron at the cutover: the bridge release moves only Apple Silicon Macs, Electron keeps shipping its Intel build with security releases, and Intel users are told why, in copy the owner approves | Claude, owner approves the copy | Jan 9 |
+
+**Measured November 29, 2026.** The ping Worker keeps no architecture count
+(launch pings send `arch`, but the Worker only forwards it to Google
+Analytics), so the share comes from aggregate counts. Over v1.49.1 to v1.53.0,
+53 of 373 Mac update zips (14%) and 85 of 378 DMGs (22%) were Intel; each
+release's own verification downloads every asset a few times, which inflates
+the Intel share at these counts, so updating Intel Macs are about 10–14%. Of
+all Mac launches counted, 61% ran macOS 27, which has no Intel support, so at
+most about a third can be Intel.
+
+**Decided November 29, 2026 (owner: "Leave Intel Macs on Electron").** No x64
+fork build: the replacement is Apple Silicon only on the Mac, and Intel Macs
+keep Electron Blanc.
 
 ### G4. Moving existing users (spec §8, §10.4)
 
@@ -160,7 +173,8 @@ or by the eventual replacement.
 
 1. D3 for the replacement: ship without protected video and keep Electron
    for those sites, or wait (G1).
-2. Intel Macs: build them, or leave them on Electron (G3).
+2. ~~Intel Macs: build them, or leave them on Electron (G3).~~ Decided
+   November 29, 2026: leave them on Electron.
 3. The replacement's version, channel and identity (G4).
 4. Each exclusion that stays in a platform's suite (G2).
 
