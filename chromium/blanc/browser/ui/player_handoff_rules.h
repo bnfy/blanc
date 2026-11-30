@@ -15,7 +15,6 @@
 #include <string_view>
 #include <vector>
 
-#include "base/containers/contains.h"
 #include "base/no_destructor.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
@@ -48,7 +47,7 @@ inline std::string SiteKeyFor(const GURL& url) {
 // rule there would send a site's shopping or search to Player. amazon.* and
 // google.* by the name before the public suffix, so amazon.co.uk counts.
 inline bool IsSharedVideoSite(std::string_view domain) {
-  if (base::Contains(TestSharedVideoSites(), std::string(domain))) return true;
+  if (TestSharedVideoSites().contains(std::string(domain))) return true;
   static constexpr std::string_view kShared[] = {"youtube.com", "apple.com", "microsoft.com", "facebook.com"};
   for (std::string_view shared : kShared) {
     if (domain == shared) return true;
