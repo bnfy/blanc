@@ -167,15 +167,23 @@ try{
  assert.deepEqual(fit.cut,[],'expected no German label cut: '+JSON.stringify(fit));
  assert.match(fit.always,/localhost/);assert.ok(fit.cardBottom<=fit.frameHeight,'expected the card unclipped: '+JSON.stringify(fit));
  assert.ok(fit.cardRight<=fit.frameWidth&&fit.cardWidth<=440,'expected the card within its frame and at most 440px: '+JSON.stringify(fit));
- const tall=fit.frameHeight;
+ // A longer site name wraps the buttons: the frame grows with the card and
+ // nothing is cut; the short name again, and the frame shrinks back, so no
+ // empty part of it covers the page.
+ const measure=()=>w.hostEval(`(()=>{const fr=document.getElementById('protectedNotice'),d=fr.contentDocument;
+  return {frame:fr.getBoundingClientRect().height,card:d.getElementById('protectedNotice').getBoundingClientRect().bottom,
+   cut:[...d.querySelectorAll('button')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.id)};})()`);
+ const setAlways=label=>w.hostEval(`(()=>{document.getElementById('protectedNotice').contentDocument.getElementById('protectedAlways').textContent=${JSON.stringify(label)};return true;})()`);
+ const one=await measure();
+ await setAlways(own['protectedMedia.player.always'].de.replace('{site}','streaming-service.example'));
+ const grown=await w.waitFor(measure,r=>r.frame>one.frame,'the notice frame growing with wrapped buttons',6000);
+ assert.deepEqual(grown.cut,[],'expected no label cut when the buttons wrap: '+JSON.stringify(grown));
+ assert.ok(grown.card<=grown.frame,'expected the wrapped card unclipped: '+JSON.stringify(grown));
+ await setAlways(own['protectedMedia.player.always'].de.replace('{site}','localhost'));
+ const back=await w.waitFor(measure,r=>r.frame<grown.frame,'the notice frame shrinking back',6000);
+ assert.ok(back.frame<=one.frame,'expected the frame back to its one-row height: '+JSON.stringify({one,back}));
  await w.call('setWindowContentSize',size.width,size.height);
- // Wide again, the buttons fit one row: the frame shrinks back with the card, so
- // no empty part of it covers the page.
- const back=await w.waitFor(()=>w.hostEval(`(()=>{const fr=document.getElementById('protectedNotice'),d=fr.contentDocument;
-  return {frame:fr.getBoundingClientRect().height,card:d.getElementById('protectedNotice').getBoundingClientRect().bottom};})()`),
-  r=>r.frame<tall&&r.frame-r.card<=40,'the notice frame shrinking back',6000).catch(e=>{throw Error(e.message+' (was '+tall+')');});
- assert.ok(back.frame-back.card<=40,JSON.stringify(back));
- result.checks.push('in German at a 520px window no button label is cut, the site is whole and the card is unclipped');
+ result.checks.push('in German at a 520px window no button label is cut and the site is whole; wrapped buttons grow the notice and it shrinks back after');
 
  // ---- Always sites: later visits the person starts go straight to Player.
  const handoffs=()=>w.native('protectedMediaHandoffs');
