@@ -95,7 +95,8 @@ targets, not promises; each moves only with a recorded reason.
 | Step | Owner | Target |
 | --- | --- | --- |
 | Build N2, N3, N16, N18 and N20, Mac first, then Windows and Linux | Claude | Dec 31 |
-| Review each platform's suite exclusions (30 Mac, 32 Windows, 31 Linux) and keep only those with an owner decision | Claude, owner signs off | Reviewed Nov 29 (below) |
+| Review each platform's suite exclusions (30 Mac, 32 Windows, 31 Linux) and keep only those with an owner decision | Claude, owner signs off | Signed off Nov 29 (below) |
+| A custom search engine must use `https:`, as shipping requires (owner, Nov 29, amending V12); then drop navigation-and-context-menu :83 from all three exclusion lists, so it runs and passes | Claude | Dec 19 |
 | A row-by-row tracker for Windows and Linux like the Mac's | Claude | Dec 12 |
 | Close the Windows known limits: last-window process exit, version resources naming The Chromium Authors | Claude | Dec 19 |
 | Manual accessibility and visual check of every Integrated row, per platform (VoiceOver, Narrator, Orca, keyboard only), which is what moves a row to Verified | Owner, with Claude preparing each session's list | Jan 15 |
@@ -129,7 +130,10 @@ which shipping skips too. Every fork exclusion has a recorded decision:
   and Windows (arc-spaces-import :53); and Windows/Linux-only window controls
   on the Mac (island-and-commands :320, vertical-tabs :239).
 
-So every exclusion stays. A stable release can't carry the nights' known
+The owner signed off on November 29, 2026, with one change: Blanc 2.0
+requires `https:` for a custom search engine, as shipping does, amending
+V12, so navigation-and-context-menu :83 leaves the lists once the fork
+enforces it. Every other exclusion stays. A stable release can't carry the nights' known
 failures, which are bugs and gaps, not exclusions, and are Claude's to close
 by Dec 19: vertical-tabs :58 on the Mac (the rail can reopen at its narrow
 cap after a relaunch), supporter-and-session :12 on the Mac (no fork step
@@ -237,7 +241,9 @@ of January 2027, with protected-video sites handed to the Electron companion.
 3. ~~The replacement's version, channel and identity (G4).~~ Decided
    November 29, 2026: it takes over Electron's identity, as Blanc 2.0.0, by
    staged automatic update.
-4. Each exclusion that stays in a platform's suite (G2).
+4. ~~Each exclusion that stays in a platform's suite (G2).~~ Signed off
+   November 29, 2026: all stay, except that custom search engines must use
+   `https:` (V12 amended).
 
 ## Not in this plan
 
