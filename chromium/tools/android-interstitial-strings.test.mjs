@@ -63,11 +63,16 @@ const xtbs = Object.fromEntries(fs.readdirSync(XTB_DIR).map(file => {
   return [lang, {text, translations}];
 }));
 
-test('patch 0130 is the last Android patch and changes only the grd, its inputs list and the three .grdp files', () => {
+test('patch 0130 changes only the grd, its inputs list and the three .grdp files, and no later Android patch touches them', () => {
   const lane = JSON.parse(fs.readFileSync(path.join(ROOT, 'lanes/android.json'), 'utf8'));
-  assert.equal(lane.patches.at(-1), PATCH);
-  const files = [...fs.readFileSync(path.join(ROOT, PATCH), 'utf8').matchAll(/^\+\+\+ b\/(.+)$/gm)].map(m => m[1]).sort();
+  const at = lane.patches.indexOf(PATCH);
+  assert.ok(at >= 0, `${PATCH} is in the Android lane`);
+  const changed = patch => [...fs.readFileSync(path.join(ROOT, patch), 'utf8').matchAll(/^\+\+\+ b\/(.+)$/gm)].map(m => m[1]);
+  const files = changed(PATCH).sort();
   assert.deepEqual(files, [config.grd, GRITDEPS, ...config.files].sort());
+  for (const later of lane.patches.slice(at + 1)) {
+    assert.deepEqual(changed(later).filter(file => files.includes(file)), [], `${later} leaves 0130's files alone`);
+  }
 });
 
 test('each changed message names Blanc in English, and only in its Blanc variant', () => {
