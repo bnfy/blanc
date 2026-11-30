@@ -107,7 +107,8 @@ try{
  const playerButtons=['Not now','Always for localhost','Open in Blanc Player'];
 
  // 9. The owner's words, three buttons, and Open hands the page to Player.
- await w.native('resetProtectedMedia');
+ // (Check 8 left the download page's tab in front.)
+ await w.native('resetProtectedMedia');await w.call('activateTab',second);
  await w.call('navigateTab',second,other+'/protected?p=1');n=await shown('in Blanc 2.0 with Player installed');
  assert.equal(n.title,"Blanc can't play this video");assert.equal(n.body,'Protected video plays in Blanc Player, a small companion app.');
  assert.deepEqual(n.buttons,playerButtons);assert.equal(n.focused,false);
