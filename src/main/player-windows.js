@@ -55,4 +55,11 @@ function playerRuntimeForSite(runtimes, site) {
     && runtime.window && !runtime.window.isDestroyed()) ?? null;
 }
 
-module.exports = { defaultPlayerBounds, playerBoundsFor, playerRuntimeForSite, normalizeSavedBounds };
+/** Player's open windows: every live window, minimized or behind another
+ * app included, except the unclaimed hidden startup window. Player quits
+ * when this is empty. */
+function playerOpenWindows(windows, dormantWindow) {
+  return windows.filter((window) => window && !window.isDestroyed() && window !== dormantWindow);
+}
+
+module.exports = { defaultPlayerBounds, playerBoundsFor, playerRuntimeForSite, normalizeSavedBounds, playerOpenWindows };

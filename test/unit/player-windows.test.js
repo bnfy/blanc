@@ -46,3 +46,15 @@ test('a site has at most one live window', () => {
   assert.equal(playerRuntimeForSite([closing, destroyed], 'netflix.com'), null);
   assert.equal(playerRuntimeForSite([{ mini: true, window: { isDestroyed: () => false } }], 'netflix.com'), null);
 });
+
+test("Player's open windows count minimized and hidden ones, never the unclaimed startup window", () => {
+  const { playerOpenWindows } = require('../../src/main/player-windows');
+  const win = (name, { destroyed = false, visible = true } = {}) => ({ name, isDestroyed: () => destroyed, isVisible: () => visible });
+  const dormant = win('startup', { visible: false });
+  const minimized = win('netflix', { visible: false });
+  const settingsWindow = win('settings');
+  const gone = win('closed', { destroyed: true });
+  assert.deepEqual(playerOpenWindows([dormant, minimized, settingsWindow, gone], dormant).map((w) => w.name), ['netflix', 'settings']);
+  assert.deepEqual(playerOpenWindows([dormant], dormant), []);
+  assert.deepEqual(playerOpenWindows([minimized], null).map((w) => w.name), ['netflix']);
+});

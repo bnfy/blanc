@@ -1237,6 +1237,8 @@ function install(refs) {
     playerOpenSettings() { return playerTest.openSettings(); },
     playerMenuItem(id, options) { return playerTest.menuItem(id, options); },
     playerAdExceptions() { return playerTest.adExceptions(); },
+    playerCanGoBack(site) { return playerTest.canGoBack(site); },
+    playerLivePages() { return playerTest.livePages(); },
     playerDownloadFinished(site) { return playerTest.downloadFinished(site); },
     playerUpdateReady() { return playerTest.updateReady(); },
     playerRestartRequests() { return playerTest.restartRequests(); },

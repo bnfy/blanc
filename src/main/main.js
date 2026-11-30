@@ -13314,7 +13314,19 @@ function playerMenuTemplate({ isMac, t, bound, command, editMenu, runtime }) {
     label: t(adsAllowed ? 'player.menu.blockAds' : 'player.menu.allowAds', { site: adsHost }),
     click: bound(async () => { await (adsAllowed ? runBlockAdsCommand() : runAllowAdsCommand()); buildMenu(runtime); }),
   }] : [];
-  const closeWindow = { ...command('close-tab'), label: t('menu.closeWindow') };
+  // Close Window and Settings… work from any Player window: a site window, or
+  // its Settings, recent-sites and pop-up windows, which have no runtime.
+  const closeWindow = {
+    ...command('close-tab'),
+    label: t('menu.closeWindow'),
+    click: (_item, window) => {
+      const target = window ?? BrowserWindow.getFocusedWindow();
+      const owner = windowRuntimes.all().find((candidate) => candidate.window === target);
+      if (owner) bindWindowRuntime(owner, () => executeBrowserCommand('close-tab', owner))();
+      else if (target && !target.isDestroyed()) target.close();
+    },
+  };
+  const openSettings = { ...command('settings'), click: () => openPlayerSettings() };
   return [
     ...(isMac ? [{
       label: app.name,
@@ -13322,7 +13334,7 @@ function playerMenuTemplate({ isMac, t, bound, command, editMenu, runtime }) {
         about,
         { label: t('menu.checkForUpdates'), click: bound(checkForUpdatesManually) },
         { type: 'separator' },
-        command('settings'),
+        openSettings,
         { type: 'separator' },
         { role: 'services', label: t('menu.app.services') },
         { type: 'separator' },
@@ -13335,7 +13347,7 @@ function playerMenuTemplate({ isMac, t, bound, command, editMenu, runtime }) {
     }] : [{
       label: t('menu.file'),
       submenu: [
-        command('settings'),
+        openSettings,
         { label: t('menu.checkForUpdates'), click: bound(checkForUpdatesManually) },
         { type: 'separator' },
         closeWindow,
@@ -13737,11 +13749,11 @@ function dormantPlayerRuntime() {
     ? runtime : null;
 }
 
+// Blanc's own bring-to-front (window-activation.js): a handoff arrives while
+// Blanc is in front, so Player usually has to take focus from the background.
 function revealPlayerWindow(window) {
   if (!window || window.isDestroyed()) return;
-  if (window.isMinimized()) window.restore();
-  window.show();
-  window.focus();
+  bringExternalWindowToFront(app, window);
 }
 
 function loadPlayerUrl(tabId, url) {
@@ -13761,10 +13773,12 @@ function openPlayerSite(url) {
   const site = playerSites.siteOf(url);
   if (!site) return null;
   let runtime = playerWindows.playerRuntimeForSite(windowRuntimes.all(), site);
+  let claimed = false;
   if (!runtime) {
     const dormant = dormantPlayerRuntime();
     if (dormant) {
       runtime = dormant;
+      claimed = true;
       runtime.player = { site };
       runtime.window.setBounds(playerWindowBounds(site));
       runtime.window.setTitle(playerWindowTitle(runtime));
@@ -13778,7 +13792,13 @@ function openPlayerSite(url) {
   return withWindowRuntime(runtime, () => {
     const tabId = [runtime.activeTabId, ...runtime.tabOrder].find((id) => id != null && tabs.has(id));
     if (tabId == null) setActiveTab(createTab(url), { focusContent: true });
-    else {
+    else if (claimed) {
+      // The startup window's own tab (Blanc's start page) goes, so Back in
+      // the site's window never leads to a Blanc page.
+      const startup = [...runtime.tabOrder];
+      setActiveTab(createTab(url), { focusContent: true });
+      for (const id of startup) if (tabs.has(id)) closeTab(id, { record: false });
+    } else {
       if (runtime.activeTabId !== tabId) setActiveTab(tabId, { focusContent: true });
       loadPlayerUrl(tabId, url);
     }
@@ -13896,8 +13916,9 @@ function playerPageWindowFor(wc) {
 
 /** Remember the site a Player window is showing (its host and title; never
  * the page's address). */
-function notePlayerSite(runtime) {
-  if (runtime === focusedRuntime) buildMenu(runtime);
+function notePlayerSite(runtime, { navigated = false } = {}) {
+  // The View menu's Allow/Block Ads item names the page's site.
+  if (navigated && runtime === focusedRuntime) buildMenu(runtime);
   const tab = tabs.get(runtime?.activeTabId);
   const url = liveContents(tab)?.getURL();
   const site = playerSites.siteOf(url);
@@ -13905,8 +13926,13 @@ function notePlayerSite(runtime) {
   let parsed = null;
   try { parsed = new URL(url); } catch { return; }
   ensurePlayerSitesStore().update((data) => {
+    // The site's name, never the page title itself (which can name what's
+    // playing); a title without the name keeps the one already known.
+    const known = playerRecentSites.normalizeSites(data.sites).find((row) => row.site === site)?.title;
+    const derived = playerRecentSites.siteNameFromTitle(tab.title, site);
     data.sites = playerRecentSites.recordSite(data.sites, {
-      site, host: parsed.host, scheme: parsed.protocol.slice(0, -1), title: tab.title, at: Date.now(),
+      site, host: parsed.host, scheme: parsed.protocol.slice(0, -1),
+      title: derived === site && known ? known : derived, at: Date.now(),
     });
   });
 }
@@ -13915,9 +13941,8 @@ function watchPlayerSite(runtime, tabId) {
   const wc = liveContents(tabs.get(tabId));
   if (!wc || runtime.playerWatchedContents === wc) return;
   runtime.playerWatchedContents = wc;
-  const note = () => setImmediate(() => notePlayerSite(runtime));
-  wc.on('did-navigate', note);
-  wc.on('page-title-updated', note);
+  wc.on('did-navigate', () => setImmediate(() => notePlayerSite(runtime, { navigated: true })));
+  wc.on('page-title-updated', () => setImmediate(() => notePlayerSite(runtime)));
 }
 
 function openRecentPlayerSite(site) {
@@ -13964,10 +13989,10 @@ function openPlayerPageWindow(host, { width, height, resizable }) {
   return window;
 }
 
-/** Player's visible windows: site windows, pop-ups and its page windows,
- * never the hidden startup window. */
-function playerVisibleWindows() {
-  return BrowserWindow.getAllWindows().filter((window) => !window.isDestroyed() && window.isVisible());
+/** Player's open windows: site windows (minimized ones too), pop-ups and its
+ * page windows, never the unclaimed hidden startup window. */
+function currentPlayerWindows() {
+  return playerWindows.playerOpenWindows(BrowserWindow.getAllWindows(), dormantPlayerRuntime()?.window ?? null);
 }
 
 // Player quits with its last visible window (the hidden startup window keeps
@@ -13977,7 +14002,7 @@ let playerQuitArmed = !acceptanceTestMode;
 function quitPlayerIfNoWindows() {
   if (!isPlayer() || isQuitting || !playerQuitArmed) return;
   setImmediate(() => {
-    if (!isQuitting && !BrowserWindow.getAllWindows().some((window) => !window.isDestroyed() && window.isVisible())) app.quit();
+    if (!isQuitting && !currentPlayerWindows().length) app.quit();
   });
 }
 if (isPlayer()) {
@@ -14185,7 +14210,8 @@ function createMainWindowForRuntime(runtime, { ensureStartTab = false, inactive 
   const dockReopenLifecycle = createDockReopenLifecycle({
     platform: process.platform,
     runtime,
-    primaryRuntime,
+    // Blanc Player has no Dock reopen: its first window keeps no page alive.
+    primaryRuntime: isPlayer() ? null : primaryRuntime,
     window: newWindow,
     tabs,
     liveContents,
@@ -14203,6 +14229,8 @@ function createMainWindowForRuntime(runtime, { ensureStartTab = false, inactive 
       platform: process.platform,
       isPrimaryWindow: runtime === primaryRuntime,
       isMiniWindow: runtime.mini === true,
+      // A closed Blanc Player window goes with its page, never kept playing.
+      isPlayerWindow: isPlayer(),
       // Mini windows don't count (#1138): closing the last ordinary Windows or
       // Linux window still quits Blanc, closing them too.
       otherOpenWindows: windowRuntimes.all().filter((candidate) => candidate !== runtime && !candidate.mini
@@ -14280,7 +14308,11 @@ function createMainWindowForRuntime(runtime, { ensureStartTab = false, inactive 
       isQuitting,
       isPrimaryWindow: runtime === primaryRuntime,
       closeEffect: dockReopenLifecycle.closeSessionEffect(),
+      isPlayerWindow: isPlayer(),
     });
+    // A closed Player window no longer shows its site: a later handoff opens
+    // a fresh window for it.
+    if (isPlayer()) runtime.player = null;
     // The last ordinary Windows or Linux window quits Blanc: mini windows go
     // with it (they are never saved), so window-all-closed still quits.
     if (dockReopenLifecycle.closeSessionEffect() === 'quit') closeMiniWindows();
@@ -17240,6 +17272,12 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
           return { label: item.label };
         },
         adExceptions: () => [...(settings.getSettings().adblockExceptions ?? [])],
+        canGoBack: (site) => {
+          const runtime = playerWindows.playerRuntimeForSite(windowRuntimes.all(), site);
+          return liveContents(tabs.get(runtime?.activeTabId))?.navigationHistory.canGoBack() ?? null;
+        },
+        // Every page still loaded in a tab, whether or not its window is open.
+        livePages: () => [...tabs.values()].map((tab) => liveContents(tab)?.getURL()).filter((url) => url && /^https?:/.test(url)),
         // The lines under the Island, as a finished download or a downloaded
         // update would raise them.
         downloadFinished: (site) => {
@@ -18368,7 +18406,8 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
       ?? savedStartupRuntimes.at(-1)
       ?? primaryRuntime);
   setFocusedLocalProfile(focusedRuntime.profileId);
-  focusedRuntime.window?.focus();
+  // Blanc Player's startup window stays hidden until a handoff claims it.
+  if (!dormantPlayerRuntime()) focusedRuntime.window?.focus();
 
   let startupReleased = false;
   let pendingStartupRelease = null;
@@ -18568,7 +18607,8 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
       error: null,
     };
     broadcastStartPageStatus();
-    focusedRuntime.window?.focus();
+    // Blanc Player's startup window stays hidden until a handoff claims it.
+    if (!dormantPlayerRuntime()) focusedRuntime.window?.focus();
 
     // The icon sidecar's first authoritative snapshot must be the restored
     // workspace, never the disposable startup tab above.
@@ -18693,7 +18733,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     if (isQuitting) return;
     // Blanc Player: a Dock click with no window open shows the recent sites.
     if (isPlayer()) {
-      if (!playerVisibleWindows().length) openPlayerHome();
+      if (!currentPlayerWindows().length) openPlayerHome();
       return;
     }
     const runtime = resolveExternalRuntime();

@@ -415,3 +415,25 @@ Then('the line {string} shows under the Island with {string}', async function (t
 Then('Player was asked to restart to update', async function () {
   await waitForValue(() => this.call('playerRestartRequests'), (count) => count === 1, 'the restart');
 });
+
+// ---- Review fixes (F64-1, F64-8, F64-23) ----
+
+Then("the first site's window has nothing to go back to", async function () {
+  assert.equal(await this.call('playerCanGoBack', '127.0.0.1'), false);
+});
+
+When('the page opens the second site in a new tab with a script', async function () {
+  this.secondUrl = secondSiteUrl('/player/script-tab');
+  const page = await playerPage(this, this.sameSiteUrl ?? this.playerUrl);
+  await page.evaluate((url) => { window.open(url); }, this.secondUrl);
+});
+
+When("I close the first site's window", async function () {
+  const list = await waitForValue(() => visibleWindows(this), (all) => all.length === 2, 'two site windows');
+  await this.call('playerClose', list.find((entry) => entry.site === '127.0.0.1').id);
+});
+
+Then("only the second site's page is still running", async function () {
+  const pages = await waitForValue(() => this.call('playerLivePages'), (urls) => Array.isArray(urls) && urls.length === 1, 'one live page');
+  assert.equal(pages[0], this.secondUrl);
+});

@@ -272,7 +272,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "ce83cf10e3bd851d67a3589abe189911a21134540bc1548e1c6214e96b281db1",
+      "sha256": "834d743ccf3817d1e593e6ce7be774b0367f61f0468c9acd36deae0547728d1a",
       "literalChannels": [
         "activate",
         "bang-icons:changed",
@@ -1220,7 +1220,7 @@
     },
     {
       "file": "src/main/tab-view.js",
-      "sha256": "a44dda87c3489bbc2487271563364624b4efcfff6487f0708290f6741b04b70b",
+      "sha256": "611fe78706c583306c2e0a6a10223736461e585ddd18f0aa2ed1c6c4a2e39154",
       "literalChannels": [
         "audio-state-changed",
         "before-input-event",

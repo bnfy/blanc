@@ -46,7 +46,9 @@ test('player refuses Blanc features', () => {
 
 test('player keeps the video window', () => {
   for (const channel of ['tabs:back', 'tabs:forward', 'tabs:reload', 'tabs:stop', 'chrome:open-find',
-    'chrome:layout', 'chrome:island-rect', 'permissions:respond', 'fill:reply', 'window:close']) {
+    'chrome:layout', 'chrome:island-rect', 'permissions:respond', 'fill:reply', 'window:close',
+    // A certificate warning's Continue (the spec keeps certificate warnings).
+    'pages:error:continue-unsafe']) {
     assert.equal(allowsChannel(channel, 'player'), true, channel);
   }
   assert.equal(allowsPage('blanc://player-settings/', 'player'), true);

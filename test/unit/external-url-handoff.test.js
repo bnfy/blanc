@@ -264,7 +264,7 @@ test('app activate preserves the chosen runtime/profile and flushes its pending 
     withWindowRuntime: (rt, fn) => { assert.equal(rt, secondary); fn(); },
     refocusAddressBarIfWanted() {}, flushExternalUrls: () => calls.push(['flush']), flushTabHandoffs() {},
     isPlayer: () => false,
-    playerVisibleWindows: () => [],
+    currentPlayerWindows: () => [],
     openPlayerHome: () => calls.push(['player-home']),
   };
   vm.runInNewContext(source, context);
@@ -280,7 +280,7 @@ test('app activate preserves the chosen runtime/profile and flushes its pending 
   context.isPlayer = () => true;
   context.app.activate();
   assert.deepEqual(calls.slice(3), [['player-home']]);
-  context.playerVisibleWindows = () => [{}];
+  context.currentPlayerWindows = () => [{}];
   context.app.activate();
   assert.equal(calls.length, 4);
 });

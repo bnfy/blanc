@@ -9,6 +9,7 @@ Feature: Blanc Player is a video window, not a second Blanc
   Scenario: a handoff opens a site window
     When Blanc hands Player a page on the first site
     Then Player shows one window, for the first site, on that page
+    And the first site's window has nothing to go back to
 
   @F64-2 @F64
   Scenario: a second handoff for the same site reuses its window, another site opens a second
@@ -61,6 +62,9 @@ Feature: Blanc Player is a video window, not a second Blanc
     Then a pop-up window shows the second site's page
     When I click a new-tab link on the page to the first site
     Then the first site's window shows that page, still with one page
+    When the page opens the second site in a new tab with a script
+    Then a pop-up window shows the second site's page
+    And the first site's window shows that page, still with one page
     And Blanc was asked to open nothing
 
   @F64-9 @F64
@@ -180,3 +184,10 @@ Feature: Blanc Player is a video window, not a second Blanc
     Then the line "A Blanc Player update is ready." shows under the Island with "Restart to Update"
     When I press "Restart to Update" on that line
     Then Player was asked to restart to update
+
+  @F64-23 @F64
+  Scenario: a closed site window's page stops, while another window stays open
+    Given Blanc hands Player a page on the first site
+    And Blanc hands Player a page on the second site
+    When I close the first site's window
+    Then only the second site's page is still running

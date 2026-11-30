@@ -29,6 +29,8 @@ const PLAYER_CHANNELS = Object.freeze(new Set([
   'pages:settings:get', 'pages:settings:set', 'pages:settings:language', 'pages:settings:check-for-updates',
   'pages:permissions:list', 'pages:permissions:remove',
   'pages:player-settings:sites', 'pages:player-settings:clear-site-data',
+  // The certificate warning page's Continue (its tab check scopes it).
+  'pages:error:continue-unsafe',
 ]));
 
 // blanc:// hosts Player may load: its recent sites and its own Settings

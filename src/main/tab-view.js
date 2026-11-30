@@ -736,9 +736,11 @@ function wireTabView(tab, view, { owner, adopted }) {
       // posts and anything a page opened on its own stay (routeInAppLink).
       if (!managedExtension && deps.routeInAppLink?.(tab, targetWc, targetUrl, disposition, { postBody })) return { action: 'deny' };
       // Blanc Player: another site's link goes to Blanc; a same-site new tab
-      // loads in this window, which has no tabs.
-      if (!managedExtension && ['blanc', 'same-window'].includes(deps.playerLinkRule?.(tab, targetWc, targetUrl, disposition))) return { action: 'deny' };
-      if (disposition === 'new-window') {
+      // loads in this window, which has no tabs; any other new-tab request
+      // opens as a plain pop-up, never a second, hidden tab.
+      const playerDecision = managedExtension ? 'allow' : deps.playerLinkRule?.(tab, targetWc, targetUrl, disposition);
+      if (playerDecision === 'blanc' || playerDecision === 'same-window') return { action: 'deny' };
+      if (disposition === 'new-window' || playerDecision === 'popup') {
         return {
           action: 'allow',
           outlivesOpener: true,

@@ -107,7 +107,7 @@ test('main routes only a reported link to exactly this URL, once, from the tab\'
 test('the page\'s window-open handler and context menu ask before opening a tab', () => {
   const view = read('src/main/tab-view.js');
   assert.match(view, /setWindowOpenHandler\(boundToTab\(\(\{ url: targetUrl, disposition, referrer, postBody \}\) => \{/);
-  assert.match(view, /if \(!managedExtension && deps\.routeInAppLink\?\.\(tab, targetWc, targetUrl, disposition, \{ postBody \}\)\) return \{ action: 'deny' \};\s*(?:\/\/[^\n]*\n\s*)*(?:if \(!managedExtension && \['blanc', 'same-window'\]\.includes\(deps\.playerLinkRule[^\n]*\n\s*)?if \(disposition === 'new-window'\)/);
+  assert.match(view, /if \(!managedExtension && deps\.routeInAppLink\?\.\(tab, targetWc, targetUrl, disposition, \{ postBody \}\)\) return \{ action: 'deny' \};\s*(?:\/\/[^\n]*\n\s*)*(?:const playerDecision = [^\n]*\n\s*if \(playerDecision === 'blanc'[^\n]*\n\s*)?if \(disposition === 'new-window'(?: \|\| playerDecision === 'popup')?\)/);
   assert.match(view, /if \(deps\.routeInAppLink\?\.\(tab, null, targetUrl, 'background-tab', \{ fromMenu: true \}\)\) return;\s*createTab\(targetUrl, \{ private: tab\.private \}\);/);
   assert.match(view, /if \(deps\.routeInAppLink\?\.\(tab, null, targetUrl, 'foreground-tab', \{ fromMenu: true \}\)\) return;/);
 });

@@ -44,4 +44,16 @@ function removeSite(list, site) {
   return normalizeSites(list).filter((item) => item.site !== site);
 }
 
-module.exports = { MAX_SITES, normalizeSites, recordSite, removeSite };
+const letters = (text) => String(text).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+/** The site's own name from a page title ("Stranger Things | Netflix" →
+ * "Netflix"): the title part whose letters match the domain's first label
+ * (primevideo.com → "Prime Video"), else the domain. Never what's playing. */
+function siteNameFromTitle(title, site) {
+  const label = letters(String(site).split('.')[0]);
+  const parts = String(title ?? '').split(/\s+[|–—·•:-]\s+|^\s+|\s+$/).map((part) => part.trim()).filter(Boolean);
+  const match = label ? parts.find((part) => letters(part) === label) : null;
+  return match ? match.slice(0, MAX_TITLE) : site;
+}
+
+module.exports = { MAX_SITES, normalizeSites, recordSite, removeSite, siteNameFromTitle };

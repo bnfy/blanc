@@ -70,10 +70,21 @@ test('sameSiteNewTabUsesWindow', () => {
   }), 'allow');
 });
 
-test('a page opening another site in a new tab without a click opens as a pop-up', () => {
+test('a page opening another site in a new tab without a click opens as a pop-up, never a second tab', () => {
   assert.equal(playerLinkDecision({
     windowSite: 'netflix.com', sourceUrl: NETFLIX, targetUrl: 'https://example.com/', activated: false, disposition: 'foreground-tab',
-  }), 'allow');
+  }), 'popup');
+  // window.open() with no address.
+  assert.equal(playerLinkDecision({
+    windowSite: 'netflix.com', sourceUrl: NETFLIX, targetUrl: 'about:blank', activated: false, disposition: 'foreground-tab',
+  }), 'popup');
+  // A target=_blank sign-in link stays in Player, as a pop-up.
+  assert.equal(playerLinkDecision({
+    windowSite: 'netflix.com', sourceUrl: NETFLIX, targetUrl: 'https://accounts.google.com/o/oauth2/auth', activated: true, disposition: 'foreground-tab',
+  }), 'popup');
+  assert.equal(playerLinkDecision({
+    windowSite: 'netflix.com', sourceUrl: NETFLIX, targetUrl: 'https://example.com/', activated: false, disposition: 'other',
+  }), 'popup');
 });
 
 test('amazonSignInPathOnly', () => {

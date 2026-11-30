@@ -52,19 +52,23 @@ function isSignInTarget(url) {
 
 /** Where a navigation or new-window request in a Player window goes:
  * 'blanc' (open it in Blanc instead), 'same-window' (a new-tab request loads
- * in this window, which has no tabs) or 'allow' (as the page asked).
+ * in this window, which has no tabs), 'popup' (any other new-tab request
+ * opens as a plain pop-up, never a second, hidden tab) or 'allow' (a
+ * navigation, or a pop-up the page asked for, as the page asked).
  * `activated`: link-route-preload.js reported exactly this address as a link
  * the person clicked in the window's top-level page. */
 function playerLinkDecision({ windowSite, sourceUrl, targetUrl, activated, disposition }) {
   if (disposition === 'new-window') return 'allow';
+  const opensWindow = disposition !== 'navigate';
+  const stay = opensWindow ? 'popup' : 'allow';
   const targetSite = siteOf(targetUrl);
   const sameSite = targetSite !== null && targetSite === windowSite;
   if (NEW_TAB_DISPOSITIONS.has(disposition) && sameSite) return 'same-window';
-  if (!activated) return 'allow';
-  if (siteOf(sourceUrl) !== windowSite) return 'allow';
-  if (isSignInTarget(targetUrl)) return 'allow';
+  if (!activated) return stay;
+  if (siteOf(sourceUrl) !== windowSite) return stay;
+  if (isSignInTarget(targetUrl)) return stay;
   if (targetSite !== null && !sameSite) return 'blanc';
-  return 'allow';
+  return stay;
 }
 
 module.exports = { SIGN_IN_TARGETS, siteOf, isSignInTarget, playerLinkDecision };

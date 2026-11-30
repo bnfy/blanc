@@ -60,3 +60,15 @@ test('a row keeps whether its site was http or https, https by default', () => {
   assert.equal(https.scheme, 'https');
   assert.equal(unknown.scheme, 'https');
 });
+
+test("a row is named after the site, never after what's playing", () => {
+  const { siteNameFromTitle } = require('../../src/main/player-recent-sites');
+  assert.equal(siteNameFromTitle('Stranger Things | Netflix', 'netflix.com'), 'Netflix');
+  assert.equal(siteNameFromTitle('Netflix', 'netflix.com'), 'Netflix');
+  assert.equal(siteNameFromTitle('Bohemian Rhapsody - song and lyrics by Queen | Spotify', 'spotify.com'), 'Spotify');
+  assert.equal(siteNameFromTitle('Watch Movies & TV Shows Online – Prime Video', 'primevideo.com'), 'Prime Video');
+  // No part of the title names the site: the domain.
+  assert.equal(siteNameFromTitle('Bohemian Rhapsody', 'spotify.com'), 'spotify.com');
+  assert.equal(siteNameFromTitle('', 'disneyplus.com'), 'disneyplus.com');
+  assert.equal(siteNameFromTitle(null, '127.0.0.1'), '127.0.0.1');
+});
