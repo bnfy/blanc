@@ -1,9 +1,9 @@
 'use strict';
 
-// Blanc Player's icon: Picture Reel (owner's pick, November 29, 2026, from a
-// Codex design round). assets/player-icon/ holds the vector sources and
-// scripts/player-icons.mjs renders build/player-icons/ from them; SVG
-// rendering differs between machines, so a lock pins every file.
+// Blanc Player's icon: Stillwater Play (owner's pick, November 30, 2026, from
+// a Codex design round, replacing Picture Reel). assets/player-icon/ holds the
+// vector sources and scripts/player-icons.mjs renders build/player-icons/ from
+// them; SVG rendering differs between machines, so a lock pins every file.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -18,7 +18,7 @@ const { ICON_SIZES } = require('../../scripts/build-windows-icons.js');
 test('every Player icon file matches its lock', () => {
   const files = Object.values(lock).map((entry) => entry.path).sort();
   assert.deepEqual(files, [
-    'assets/player-icon/picture-reel-16.svg', 'assets/player-icon/picture-reel-32.svg', 'assets/player-icon/picture-reel.svg',
+    'assets/player-icon/stillwater-play-16.svg', 'assets/player-icon/stillwater-play-32.svg', 'assets/player-icon/stillwater-play.svg',
     'build/player-icons/icon.ico', 'build/player-icons/icon.png',
   ]);
   for (const entry of Object.values(lock)) {
