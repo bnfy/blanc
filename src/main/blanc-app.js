@@ -46,7 +46,8 @@ function execProgram(exec) {
 async function findBlancApps({ platform = process.platform, probe }) {
   const found = [];
   if (platform === 'darwin') {
-    const trash = path.join(probe.home, '.Trash') + path.sep;
+    // macOS paths, whatever system runs this (the unit suite runs on Windows too).
+    const trash = `${path.posix.join(probe.home, '.Trash')}/`;
     for (const kind of KIND_ORDER) {
       const { bundleId } = BLANC_KINDS[kind];
       for (const appPath of await probe.bundlePaths(bundleId)) {
