@@ -7489,6 +7489,17 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (quiet_method == "setProtectedMediaBlancInstalled" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
       TestElectronBlancInstalled() = quiet_args[0].GetBool(); Reply(id, true, base::Value(true)); return;
     }
+    if (quiet_method == "setProtectedMediaPlayerInstalled" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
+      TestBlancPlayerInstalled() = quiet_args[0].GetBool(); RefreshAllOwners(); Reply(id, true, base::Value(true)); return;
+    }
+    if (quiet_method == "setProtectedMediaChannel" && quiet_args.size() == 1 &&
+        (quiet_args[0].is_none() || quiet_args[0].is_string())) {
+      TestProtectedChannel() = quiet_args[0].is_string() ? std::optional(quiet_args[0].GetString()) : std::nullopt;
+      RefreshAllOwners(); Reply(id, true, base::Value(true)); return;
+    }
+    if (quiet_method == "setProtectedMediaHandoffFails" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
+      TestProtectedHandoffFails() = quiet_args[0].GetBool(); Reply(id, true, base::Value(true)); return;
+    }
     if (quiet_method == "protectedMediaHandoffs" && quiet_args.empty()) {
       Reply(id, true, base::Value(TestProtectedHandoffs().Clone())); return;
     }
@@ -10821,7 +10832,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       DismissProtectedMedia(browser); reply(true, base::Value(true)); return;
     }
     if (method == "protectedMediaOpen" && args.empty()) {
-      reply(true, base::Value(OpenProtectedMediaInBlanc(browser))); return;
+      reply(true, base::Value(OpenProtectedMedia(browser, /*always=*/false))); return;
+    }
+    if (method == "protectedMediaAlways" && args.empty()) {
+      reply(true, base::Value(OpenProtectedMedia(browser, /*always=*/true))); return;
     }
     if (method == "tabHandoffCancel" && args.empty()) {
       TabHandoff::Get()->Cancel(browser); reply(true, base::Value(true)); return;
