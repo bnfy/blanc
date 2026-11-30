@@ -55,6 +55,14 @@
     "it": "I video protetti si riproducono in Blanc Player, una piccola app complementare.",
     "pt-BR": "Vídeo protegido é reproduzido no Blanc Player, um pequeno app complementar."
   },
+  "protectedMedia.player.privateBody": {
+    "en": "Protected video doesn't play in private tabs.",
+    "de": "Geschützte Videos laufen nicht in privaten Tabs.",
+    "es": "El vídeo protegido no se reproduce en pestañas privadas.",
+    "fr": "Les vidéos protégées ne se lisent pas dans les onglets privés.",
+    "it": "I video protetti non si riproducono nelle schede private.",
+    "pt-BR": "Vídeo protegido não é reproduzido em abas privadas."
+  },
   "protectedMedia.player.always": {
     "en": "Always for {site}",
     "de": "Immer für {site}",

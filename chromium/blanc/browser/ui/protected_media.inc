@@ -122,14 +122,18 @@ base::Value ProtectedMediaFor(BrowserWindowInterface* browser) {
   const bool player = PlayerNotice();
   const bool player_installed = player && BlancPlayerAvailable();
   const std::optional<std::string> site = blanc::player::AlwaysSiteFor(url);
-  const bool always = player && player_installed && site && !active->GetBrowserContext()->IsOffTheRecord();
+  const bool private_tab = active->GetBrowserContext()->IsOffTheRecord();
+  const bool always = player && player_installed && site && !private_tab;
   return base::Value(base::DictValue()
                          .Set("host", data->host)
                          .Set("mode", player ? "player" : "beta")
                          .Set("blancInstalled", ElectronBlancAvailable())
                          .Set("playerInstalled", player_installed)
                          .Set("site", site ? base::Value(*site) : base::Value())
-                         .Set("alwaysOffered", always));
+                         .Set("alwaysOffered", always)
+                         // Blanc 2.0 hands nothing from a private tab to Player
+                         // (Player reduced-role spec decision 8, 2026-11-30).
+                         .Set("privateTab", private_tab));
 }
 
 void DismissProtectedMedia(BrowserWindowInterface* browser) {
@@ -199,9 +203,11 @@ void HandOffToPlayer(content::WebContents* contents, const GURL& url) {
 
 // Open in released Blanc / Open in Blanc Player / Always for site: the current
 // page's address goes to the other app, which opens it as any link from
-// another app. A private tab's address goes too (owner, 2026-11-16): the click
-// is the person's own choice. Where the app is absent, its page opens in a new
-// tab instead. Returns whether it was handed off.
+// another app. A private tab's address goes to released Blanc (owner,
+// 2026-11-16: the click is the person's own choice), never to Blanc Player,
+// which has no private mode (owner, 2026-11-30): the Player notice offers only
+// Not now there. Where the app is absent, its page opens in a new tab instead.
+// Returns whether it was handed off.
 bool OpenProtectedMedia(BrowserWindowInterface* browser, bool always) {
   auto* active = browser->GetTabStripModel()->GetActiveWebContents();
   base::Value state = ProtectedMediaFor(browser);
@@ -210,6 +216,7 @@ bool OpenProtectedMedia(BrowserWindowInterface* browser, bool always) {
   if (always && !notice.FindBool("alwaysOffered").value_or(false)) return false;
   const GURL url = active->GetLastCommittedURL();
   const bool player = *notice.FindString("mode") == "player";
+  if (player && notice.FindBool("privateTab").value_or(false)) return false;
   const bool installed = player ? notice.FindBool("playerInstalled").value_or(false) : ElectronBlancAvailable();
   DismissProtectedMedia(browser);
   if (blanc::BlancTestLaunch()) {

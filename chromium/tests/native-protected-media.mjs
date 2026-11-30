@@ -138,13 +138,22 @@ try{
  assert.equal((await notice()).visible,false,'expected the notice to stay away for the site after Get Blanc Player');
  result.checks.push('with Player absent the notice offers Get Blanc Player, which opens blanc.day/player, and stays away for that site');
 
- // 12. A private tab gets no Always.
+ // 12. A private tab hands nothing to Player (reduced-role spec decision 8,
+ // 2026-11-30): the notice says protected video doesn't play there and
+ // offers only Not now, and even a forced Open hands nothing off.
  await w.native('resetProtectedMedia');await w.native('setProtectedMediaPlayerInstalled',[true]);
  const privateTab=await w.call('openTab',other+'/protected?p=4',{private:true});
  await w.waitForState(s=>s.activeTabId===privateTab);n=await shown('in a private tab');
- assert.deepEqual(n.buttons,['Not now','Open in Blanc Player']);
+ assert.equal(n.body,text('protectedMedia.player.privateBody'));
+ assert.deepEqual(n.buttons,['Not now']);
+ await w.hostEval(`BlancPrototypeHost.protectedNotice('open')`);
+ assert.deepEqual(await w.native('protectedMediaHandoffs'),[]);
+ await w.native('setProtectedMediaPlayerInstalled',[false]);await w.native('resetProtectedMedia');
+ await w.call('navigateTab',privateTab,other+'/protected?p=5');n=await shown('in a private tab without Player');
+ assert.deepEqual(n.buttons,['Not now']);
+ await w.native('setProtectedMediaPlayerInstalled',[true]);
  await w.call('closeTab',privateTab);
- result.checks.push('a private tab is offered Open in Blanc Player but never Always');
+ result.checks.push('a private tab is offered only Not now, says protected video does not play there, and hands nothing off');
 
  // 13. A shared site gets no Always.
  await w.native('resetProtectedMedia');await w.native('addSharedVideoSiteForTest',['127.0.0.1']);

@@ -3879,7 +3879,7 @@
       const want = snapshot?.protectedMedia ?? null;
       return { visible: !protectedFrame.hidden, host: want?.host ?? null, mode: want?.mode ?? null,
         blancInstalled: want?.blancInstalled === true, playerInstalled: want?.playerInstalled === true,
-        site: want?.site ?? null, alwaysOffered: want?.alwaysOffered === true };
+        site: want?.site ?? null, alwaysOffered: want?.alwaysOffered === true, privateTab: want?.privateTab === true };
     },
     openSheet: (name, section) => showSheet(name, section),
     closeSheet: () => hideSheet(),

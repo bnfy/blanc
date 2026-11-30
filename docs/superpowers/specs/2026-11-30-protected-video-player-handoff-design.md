@@ -3,6 +3,14 @@
 Design approved by the owner on November 30, 2026. Plan:
 `docs/superpowers/plans/2026-11-30-protected-video-player-handoff.md`.
 
+**Amended November 30, 2026 (owner, Blanc Player reduced-role spec,
+decision 8):** in a private tab the notice hands nothing to Player. It says
+"Protected video doesn't play in private tabs." and offers only **Not now**,
+whether or not Player is installed (no **Open in Blanc Player**, no **Get
+Blanc Player**), because Player has no private mode. See
+`docs/superpowers/specs/2026-11-30-blanc-player-reduced-role-design.md` on
+`main`. Beta builds still showing the released-Blanc notice are unchanged.
+
 ## Why
 
 Blanc 2.0 is the Chromium fork that replaces Electron Blanc in place. It ships
