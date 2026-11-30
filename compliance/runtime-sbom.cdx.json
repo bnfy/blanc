@@ -2161,7 +2161,8 @@
         "pkg:npm/%40mozilla/readability@0.6.0",
         "pkg:npm/dompurify@3.4.18",
         "pkg:npm/electron-updater@6.8.11",
-        "pkg:npm/electron@45.2.1"
+        "pkg:npm/electron@45.2.1",
+        "pkg:npm/tldts-experimental@7.4.10"
       ]
     },
     {
