@@ -64,7 +64,7 @@ hardware stays pending.
   MacBook Pro: `real-player-handoff.mjs` 2 of 2 against an installed,
   ad-hoc-signed Player built from main (Open, Always, then a typed address
   reaching Player, on candidate macos-5f27410f50eee870, before the review
-  fixes, which don't touch the Mac path); captures
+  fixes, which the 25 checks cover); captures
   `docs/chromium-replacement/images/player-{light,dark}-notice-{player,get}.png`
   and `player-sites-settings.png`.
   **Not done:** the Windows and Linux files have not been compiled or run
