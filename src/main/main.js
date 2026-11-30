@@ -13734,10 +13734,10 @@ function watchPlayerWindowBounds(runtime) {
   window.on('moved', save);
   window.on('resized', save);
   // The Island has nothing to type into: keys always go to the page (Space
-  // pauses the video), even when showing the window focused the Island.
-  window.on('focus', () => setImmediate(() => {
-    // Only when the Island's own document took the keyboard: focusing the page
-    // can raise this event again, and it must not loop.
+  // pauses the video). React to the Island's own document taking focus (as
+  // showing the window does), never to the window's focus event, which fires
+  // around a minimize too: focusing the page then brought the window back.
+  window.webContents.on('focus', () => setImmediate(() => {
     if (window.isDestroyed() || window.isMinimized() || !window.webContents.isFocused()) return;
     liveContents(tabs.get(runtime.activeTabId))?.focus();
   }));
