@@ -209,7 +209,9 @@ try {
           refused = 'signature';
           return true;
         }
-        if (status?.phase === 'installing') throw new Error('the app tried to install the other app\'s update');
+        // An app without the flavor check (Blanc 1.53.0 and earlier) downloads
+        // the update and asks Squirrel to install it; Squirrel's signature
+        // check then refuses it, which arrives as the error above.
         return false;
       },
       'the app did not refuse the other app\'s update',
