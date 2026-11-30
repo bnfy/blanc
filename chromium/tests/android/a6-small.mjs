@@ -5,13 +5,15 @@
 //   - Plain words shared into Blanc search with Blanc's engine (DuckDuckGo by default).
 // Fails closed: a missing page or an unexpected dialog fails.
 //
-//   node chromium/tests/android/a6-small.mjs --apk <ChromePublic.apk> --evidence <dir>
+//   [BLANC_ANDROID_PACKAGE=me.bnfy.blanc] node chromium/tests/android/a6-small.mjs --apk <ChromePublic.apk> --evidence <dir>
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {nodeBounds} from './island-menu.mjs';
 
-const PACKAGE = 'me.bnfy.blanc.dev';
+// The dev package by default; BLANC_ANDROID_PACKAGE=me.bnfy.blanc checks a release build.
+const PACKAGE = process.env.BLANC_ANDROID_PACKAGE ?? 'me.bnfy.blanc.dev';
+if (!['me.bnfy.blanc.dev', 'me.bnfy.blanc'].includes(PACKAGE)) throw Error('Unsupported Android package');
 
 // A web page's element by its HTML id (uiautomator gives it as a bare resource-id).
 function webBounds(xml, id) {
@@ -36,6 +38,11 @@ function main(argv) {
   adb('shell', 'pm', 'clear', PACKAGE);
   adb('shell', 'monkey', '-p', PACKAGE, '-c', 'android.intent.category.LAUNCHER', '1');
   sleep(8);
+  // A fresh install opens with the first-run card over the Island: go through it without pairing.
+  for (const text of ['Browse without pairing', 'Continue', 'Not now']) {
+    const b = nodeBounds(dump(), {text});
+    if (b) { adb('shell', 'input', 'tap', String(Math.round((b.left + b.right) / 2)), String(Math.round((b.top + b.bottom) / 2))); sleep(1.5); }
+  }
 
   open('https://httpbin.org/basic-auth/user/pass');
   let xml = dump(); shot('http-auth');
