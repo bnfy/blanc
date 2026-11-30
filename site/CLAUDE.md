@@ -248,8 +248,9 @@ Patron still unlocks no browser features.
 **Mail hero (`/mail`, owner, November 24, 2026):** centred copy, one primary
 action (Reserve your address while `mail-reservations.json` says `open`, the
 waitlist once it closes) with the waitlist as a quiet `<details>` link, then the
-real app. The hero pairs the owner's November 28 dark Mac capture with the
-iPhone Inbox QA capture. At desktop widths, the iPhone tilts slightly over
+real app. The hero pairs the owner-approved November 29 dark Mac capture
+(`capture-public-shots.sh website-hero` in bnfy/blanc-mail) with the iPhone
+Inbox QA capture. At desktop widths, the iPhone tilts slightly over
 the right edge of the Mac window. The screenshots stack upright on phones.
 `MailShot` gives the pair one "Preview builds" caption.
 `scripts/build-display-images.mjs` produces the 1100px Mac and 640px iPhone
