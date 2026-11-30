@@ -20,6 +20,27 @@ and its incremental rebuilds, and one GN regeneration on the Mac Studio
 hardware stays pending.
 
 ## Current work
+- **2026-11-29 — Search engines must send searches encrypted (V12 amended
+  by the owner, patch 0123, `58b562b58`).** Reviewing the suite exclusions,
+  the owner chose to require HTTPS for custom search engines in the fork, as
+  shipping does. Patch 0123 applies shipping's rule to Chromium's search
+  engine settings: an engine's address must be `https://`, or plain `http://`
+  only to this computer or the home network
+  (`blanc::custom_search::SendsSearchesSecurely`, the rule the custom-address
+  validator already used for Sync and the Island). The Add and Edit dialog
+  refuses such an address, checked on the fixed-up address a search would go
+  to (`EditSearchEngineController::IsURLValid`), and Make default is neither
+  offered nor carried out for such an engine (`KeywordEditorController`).
+  F5-10 (`navigation-and-context-menu.feature:83`) left the Mac, Windows and
+  Linux exclusion lists, and the suite adapter answers a refused address with
+  the engine still selected, as shipping's step expects. Evidence, on a
+  Windows candidate built from the patch (SHA-256 `4f190e5b…`): F5-9 and
+  F5-10 pass (run 46330615869) and F5-11 passes (run 46331689747); the
+  positive control, last night's Windows build without the patch
+  (`6a538f43…`), fails F5-10 (run 46334196623). Not checked by hand: the
+  dialog's wording on the Mac and Linux.
+  With 0123 the desktop lane has 121 incremental patches covering 232 paths
+  and 787 hunks (266 paths and 976 hunks with the foundation baseline).
 - **2026-11-29 — Auto-hide: the page's top takes clicks past the Island on
   Windows and Linux (bnfy/blanc#1808, patch 0122, `4470b37a8`).** With
   Auto-hide on, the Island's web view still spans its band (80px with the
