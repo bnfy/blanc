@@ -69,6 +69,7 @@ function install(refs) {
     bindRoot,
     rearmLaunchSunrise,
     miniWindowTest,
+    playerTest,
     pairingProtectedWindow,
     bangIcons,
     clearRecentBangsAndIcons,
@@ -1222,6 +1223,10 @@ function install(refs) {
     setAdblock(on) { settings.setSettings({ adblockEnabled: !!on }); },
     setIslandTabIcons(on) { return settings.setSettings({ islandTabIcons: !!on }).islandTabIcons; },
     // Mini Window (#1138).
+    playerWindows() { return playerTest.windows(); },
+    playerMinimize(id) { return playerTest.minimize(id); },
+    playerClose(id) { return playerTest.close(id); },
+    playerSessionFile() { return playerTest.sessionFile(); },
     openMiniWindow() { return miniWindowTest.open(); },
     keepMiniWindow(id) { return miniWindowTest.keep(id); },
     expireMiniWindow(id) { return miniWindowTest.expire(id); },

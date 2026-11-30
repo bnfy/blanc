@@ -272,7 +272,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "a1ad18036a757236d1e3a91545c954deb7d3cea47e97afafbfc39ee69149d314",
+      "sha256": "019225690b9c3c74d9ec6afdf21a337769f955048833e826709ce601b97310b0",
       "literalChannels": [
         "activate",
         "bang-icons:changed",
@@ -408,6 +408,7 @@
         "local-network:permission-changed",
         "local-network:permission-query",
         "login",
+        "moved",
         "open-file",
         "open-url",
         "overlay:close",
@@ -437,6 +438,7 @@
         "permissions:respond",
         "render-process-gone",
         "resize",
+        "resized",
         "resume",
         "second-instance",
         "tabs:activate-from-rail",

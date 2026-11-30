@@ -354,6 +354,8 @@ const { shouldMigrateBowserData, isPlayer } = require('./flavor');
 // What exists in Blanc Player; in Blanc every check allows everything
 // (spec 2026-11-30-blanc-player-reduced-role).
 const playerSurface = require('./player-surface');
+const playerSites = require('./player-sites');
+const playerWindows = require('./player-windows');
 const { createSearchSuggestionService } = require('./search-suggestions');
 const { createAdblockStartupController } = require('./adblock-startup');
 const {
@@ -2130,6 +2132,9 @@ function createRoutedTab(url, destination, options) {
 
 function openExternalUrls(urls) {
   if (urls?.length) launchHandedUrls = true;
+  // Blanc Player opens each web address in its site's window, never through
+  // Blanc's link routing or into an ordinary window.
+  if (isPlayer()) return openPlayerUrls(urls);
   externalUrlHandoff.open(urls);
 }
 
@@ -13649,6 +13654,107 @@ function menuContextActions(owner) {
   };
 }
 
+// ---- Blanc Player windows (spec 2026-11-30-blanc-player-reduced-role) ----
+// One window per site. A handoff for a site that has a window loads there and
+// brings it forward; the first handoff claims the hidden startup window; any
+// other site opens a new window, placed where that site was last left.
+let playerWindowStore = null;
+const ensurePlayerWindowStore = () => (playerWindowStore ??= new JsonStore('player-windows', {}));
+const playerPendingUrls = [];
+
+function playerWindowBounds(site) {
+  const pointer = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+  return playerWindows.playerBoundsFor(site, ensurePlayerWindowStore().data,
+    screen.getAllDisplays().map((display) => display.workArea), pointer);
+}
+
+function playerWindowTitle(runtime) {
+  return runtime.player ? `${runtime.player.site} — ${app.name}` : app.name;
+}
+
+function watchPlayerWindowBounds(runtime) {
+  const window = runtime.window;
+  if (!window || window.isDestroyed() || runtime.playerBoundsWatched === window) return;
+  runtime.playerBoundsWatched = window;
+  const save = () => {
+    if (window.isDestroyed() || window.isMinimized() || window.isFullScreen() || !runtime.player) return;
+    const site = runtime.player.site;
+    ensurePlayerWindowStore().update((data) => {
+      data[site] = window.getNormalBounds();
+      Object.assign(data, playerWindows.normalizeSavedBounds(data));
+    });
+  };
+  window.on('moved', save);
+  window.on('resized', save);
+}
+
+function dormantPlayerRuntime() {
+  const runtime = primaryRuntime;
+  return isPlayer() && !runtime.player && !runtime.closing && runtime.window && !runtime.window.isDestroyed()
+    ? runtime : null;
+}
+
+function revealPlayerWindow(window) {
+  if (!window || window.isDestroyed()) return;
+  if (window.isMinimized()) window.restore();
+  window.show();
+  window.focus();
+}
+
+function loadPlayerUrl(tabId, url) {
+  const tab = tabs.get(tabId);
+  const wc = liveContents(tab);
+  if (!wc) return;
+  const owner = windowRuntimes.runtimeForTab(tabId);
+  return queueTabNavigation(wc, {
+    isCurrent: () => tabs.get(tabId) === tab && liveContents(tab) === wc && windowRuntimes.runtimeForTab(tabId) === owner,
+    run: (contents) => contents.loadURL(url),
+  });
+}
+
+/** Open `url` in its site's Player window. Returns the runtime, or null for
+ * an address that isn't http(s). */
+function openPlayerSite(url) {
+  const site = playerSites.siteOf(url);
+  if (!site) return null;
+  let runtime = playerWindows.playerRuntimeForSite(windowRuntimes.all(), site);
+  if (!runtime) {
+    const dormant = dormantPlayerRuntime();
+    if (dormant) {
+      runtime = dormant;
+      runtime.player = { site };
+      runtime.window.setBounds(playerWindowBounds(site));
+      runtime.window.setTitle(playerWindowTitle(runtime));
+      watchPlayerWindowBounds(runtime);
+    } else {
+      runtime = windowRuntimes.createRuntime({ id: createWindowRuntimeId(), profileId: DEFAULT_PROFILE_ID });
+      runtime.player = { site };
+      createMainWindow(runtime);
+    }
+  }
+  return withWindowRuntime(runtime, () => {
+    const tabId = [runtime.activeTabId, ...runtime.tabOrder].find((id) => id != null && tabs.has(id));
+    if (tabId == null) setActiveTab(createTab(url), { focusContent: true });
+    else {
+      if (runtime.activeTabId !== tabId) setActiveTab(tabId, { focusContent: true });
+      loadPlayerUrl(tabId, url);
+    }
+    revealPlayerWindow(runtime.window);
+    return runtime;
+  });
+}
+
+function openPlayerUrls(urls) {
+  for (const url of webUrlsFromArgv(urls ?? [])) {
+    if (externalUrlsFlushable) openPlayerSite(url);
+    else playerPendingUrls.push(url);
+  }
+}
+
+function flushPlayerUrls() {
+  for (const url of playerPendingUrls.splice(0)) openPlayerSite(url);
+}
+
 function createMainWindow(runtime = primaryRuntime, options = {}) {
   return withWindowRuntime(runtime, () => createMainWindowForRuntime(runtime, options));
 }
@@ -13686,9 +13792,12 @@ function createMainWindowForRuntime(runtime, { ensureStartTab = false, inactive 
     // windows, which is exactly the native persistence API's naming contract.
     // A mini window (#1138) isn't saved, so it keeps no placement either: it
     // opens small on the display under the pointer.
-    ...(runtime.mini ? miniWindowPlacement() : windowStatePersistenceOptions(runtime.id)),
-    title: profileWindowTitle(localProfile),
-    show: !inactive,
+    ...(runtime.player ? playerWindowBounds(runtime.player.site)
+      : runtime.mini ? miniWindowPlacement() : windowStatePersistenceOptions(runtime.id)),
+    title: isPlayer() ? playerWindowTitle(runtime) : profileWindowTitle(localProfile),
+    // Blanc Player's startup window stays hidden until a handoff claims it
+    // for a site (openPlayerSite).
+    show: !inactive && !(isPlayer() && !runtime.player),
     backgroundColor: chromeBackgroundColor(),
     frame: false,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
@@ -13709,8 +13818,10 @@ function createMainWindowForRuntime(runtime, { ensureStartTab = false, inactive 
   // native window title bound to profile identity across loads and reloads.
   newWindow.on('page-title-updated', bindWindowRuntime(runtime, (event) => {
     event.preventDefault();
-    newWindow.setTitle(profileWindowTitle(localProfiles.getLocalProfile(runtime.profileId)));
+    newWindow.setTitle(isPlayer() ? playerWindowTitle(runtime)
+      : profileWindowTitle(localProfiles.getLocalProfile(runtime.profileId)));
   }));
+  if (runtime.player) watchPlayerWindowBounds(runtime);
   // The strip's own 68px band. Its document IS the window, so no offset.
   watchCursorFor(newWindow.webContents, { x: 0, y: 0 },
     (fn) => bindWindowRuntime(runtime, fn));
@@ -16762,6 +16873,31 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
       rearmLaunchSunrise: () => launchSunrise.rearm(Date.now()),
       // Mini Window (#1138). `expire` runs the hour's check now, as if the
       // window had been left unused that long.
+      // Blanc Player's windows (spec 2026-11-30-blanc-player-reduced-role).
+      playerTest: {
+        windows: () => windowRuntimes.all()
+          .filter((runtime) => runtime.window && !runtime.window.isDestroyed() && !runtime.closing)
+          .map((runtime) => ({
+            id: runtime.id,
+            site: runtime.player?.site ?? null,
+            url: liveContents(tabs.get(runtime.activeTabId))?.getURL() ?? null,
+            tabCount: runtime.tabOrder.length,
+            visible: runtime.window.isVisible(),
+            minimized: runtime.window.isMinimized(),
+            title: runtime.window.getTitle(),
+            bounds: runtime.window.getBounds(),
+          })),
+        minimize: (id) => windowRuntimes.all().find((runtime) => String(runtime.id) === String(id))?.window?.minimize(),
+        close: (id) => windowRuntimes.all().find((runtime) => String(runtime.id) === String(id))?.window?.close(),
+        // The session file's modification time and size (or null): Player
+        // never writes it, though the shared test profile may hold Blanc's.
+        sessionFile: () => {
+          try {
+            const stat = fs.statSync(path.join(app.getPath('userData'), 'session.json'));
+            return { mtimeMs: stat.mtimeMs, size: stat.size };
+          } catch { return null; }
+        },
+      },
       miniWindowTest: {
         open: () => openMiniWindow(),
         keep: (id) => keepMiniWindow(windowRuntimes.all().find((runtime) => String(runtime.id) === String(id))),
@@ -17668,8 +17804,10 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
   // broadcasts are temporarily prevented from overwriting this snapshot.
   await resumePendingProfileDeletions();
   recaseSavedGroupNamesOnce();
-  const { windows, activeWindowId, readOnly } = loadWorkspace(ensureSessionStore().data);
-  sessionReadOnly = readOnly;
+  // Blanc Player restores nothing and never writes session.json (spec
+  // 2026-11-30-blanc-player-reduced-role): its windows come from handoffs.
+  const { windows, activeWindowId, readOnly } = loadWorkspace(isPlayer() ? {} : ensureSessionStore().data);
+  sessionReadOnly = isPlayer() || readOnly;
   const pendingProfileIds = new Set(profileDeletions.pendingProfileDeletions());
   // Read the crash ledger once, before either recovery branch can resolve it.
   // A clean launch returns pinned tabs home; recovery keeps their last pages.
@@ -18032,6 +18170,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     openLocalHtmlFiles(localHtmlPathsFromArgv(process.argv.slice(1)));
     if (!isPlayer()) pendingTabHandoffUrls.push(...tabImportUrlsFromArgv(process.argv.slice(1)));
     externalUrlsFlushable = true;
+    if (isPlayer()) flushPlayerUrls();
     withWindowRuntime(focusedRuntime, flushExternalUrls);
     tabHandoffsFlushable = true;
     withWindowRuntime(focusedRuntime, flushTabHandoffs);
@@ -18147,5 +18286,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
 }));
 
 app.on('window-all-closed', () => {
-  if (process.platform !== 'darwin') app.quit();
+  // Blanc Player quits with its last window on the Mac too: it never sits
+  // idle in the Dock (spec 2026-11-30-blanc-player-reduced-role).
+  if (process.platform !== 'darwin' || isPlayer()) app.quit();
 });
