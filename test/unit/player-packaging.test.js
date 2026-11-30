@@ -91,3 +91,9 @@ test('Player keeps Blanc\'s runtime, fuses and hooks', () => {
 test('Blanc\'s own build configuration is unchanged', () => {
   assert.deepEqual(blanc, JSON.parse(read('test/unit/fixtures/blanc-build-config.json')));
 });
+
+test('Player is built through the ECS production builder, after its signing preflight', () => {
+  const { scripts } = require('../../package.json');
+  assert.equal(scripts['dist:player'], 'node scripts/preflight-mac-signing.mjs --flavor player && node scripts/build-ecs-production.cjs --flavor player');
+  assert.equal(scripts['dist:player:dir'], 'node scripts/preflight-mac-signing.mjs --flavor player && node scripts/build-ecs-production.cjs --flavor player --dir');
+});

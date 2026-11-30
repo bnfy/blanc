@@ -12,19 +12,23 @@ const base = require('../package.json');
 const pin = require('../build/ecs-runtime.json');
 const hooks = require('./ecs-production-packaging.cjs');
 const { prepareEcsRuntime } = require('./prepare-ecs-runtime.cjs');
-function configuration({ release = false } = {}) {
-  const config = { ...base.build, electronVersion: pin.version,
+// flavor 'player': Blanc Player's identity (build/player.config.cjs) on every
+// ECS setting, the only path with protected video (owner, 2026-11-29).
+function configuration({ release = false, flavor = 'blanc' } = {}) {
+  const source = flavor === 'player' ? require('../build/player.config.cjs') : base.build;
+  const metadata = source.extraMetadata ?? {};
+  const config = { ...source, electronVersion: pin.version,
     electronDist: async options => (await prepareEcsRuntime(options.platformName, options.arch)).directory,
     directories: { output: path.join(__dirname, release ? '../dist' : '../dist-ecs') },
-    extraMetadata: release ? { blancRuntime: 'ecs', blancEcsRuntime: pin.version }
-      : { blancRuntime: 'ecs', blancEcsRuntime: pin.version, blancEcsUblockQualification: true },
-    electronFuses: { ...base.build.electronFuses, grantFileProtocolExtraPrivileges: true },
+    extraMetadata: release ? { ...metadata, blancRuntime: 'ecs', blancEcsRuntime: pin.version }
+      : { ...metadata, blancRuntime: 'ecs', blancEcsRuntime: pin.version, blancEcsUblockQualification: true },
+    electronFuses: { ...source.electronFuses, grantFileProtocolExtraPrivileges: true },
     beforePack: hooks.beforePack, afterPack: hooks.afterPack, afterSign: hooks.afterSign,
   };
   if (process.platform === 'win32') {
     const keys = ['AZURE_TENANT_ID', 'AZURE_CLIENT_ID', 'AZURE_CLIENT_SECRET', 'AZURE_ENDPOINT',
       'AZURE_CODE_SIGNING_ACCOUNT', 'AZURE_CERT_PROFILE', 'AZURE_PUBLISHER_NAME'];
-    if (keys.every(key => process.env[key])) config.win = { ...base.build.win, azureSignOptions: {
+    if (keys.every(key => process.env[key])) config.win = { ...source.win, azureSignOptions: {
       publisherName: process.env.AZURE_PUBLISHER_NAME, endpoint: process.env.AZURE_ENDPOINT,
       certificateProfileName: process.env.AZURE_CERT_PROFILE, codeSigningAccountName: process.env.AZURE_CODE_SIGNING_ACCOUNT,
     } };
@@ -34,6 +38,10 @@ function configuration({ release = false } = {}) {
 }
 async function main() {
   const args = process.argv.slice(2);
+  const flavorAt = args.indexOf('--flavor');
+  const flavor = flavorAt === -1 ? 'blanc' : args[flavorAt + 1];
+  if (flavorAt !== -1 && flavor !== 'player') throw Error("Only '--flavor', 'player' is accepted");
+  if (flavorAt !== -1) args.splice(flavorAt, 2);
   if (args.some(arg => !['--dir', '--arm64', '--x64', '--mac', '--win', '--linux', '--release'].includes(arg))) throw Error('Only explicit platform/architecture, --dir and --release are accepted; publication is forbidden');
   const release = args.includes('--release');
   const archArgs = args.filter(arg => ['--arm64', '--x64'].includes(arg));
@@ -50,9 +58,14 @@ async function main() {
     : args.includes('--mac') ? Platform.MAC : { darwin: Platform.MAC, win32: Platform.WINDOWS, linux: Platform.LINUX }[process.platform];
   if (!platform) throw Error('Unsupported host platform');
   const arches = archArgs.length ? archArgs.map(arg => Arch[arg.slice(2)]) : [Arch[process.arch]];
+  if (flavor === 'player' && platform === Platform.MAC && arches.some(arch => arch !== Arch.arm64)) {
+    throw Error('Blanc Player ships for Apple Silicon only; Intel Macs keep Electron Blanc');
+  }
   if (release) process.env.BLANC_ECS_RELEASE = '1';
   else process.env.BLANC_UBLOCK_INTERNAL_BUILD = '1';
-  await build({ config: configuration({ release }), publish: 'never',
+  // Player passes a file: electron-builder merges an object onto package.json's
+  // build (build/player-ecs.config.cjs explains).
+  await build({ config: flavor === 'player' ? path.join(__dirname, '../build/player-ecs.config.cjs') : configuration({ release }), publish: 'never',
     targets: platform.createTarget(args.includes('--dir') ? ['dir'] : undefined, ...arches) });
 }
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
