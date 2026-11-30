@@ -55,6 +55,27 @@ test('the classifier defaults to the app and treats packaged notices as app file
     'the packaged notices match before the root Markdown rule');
 });
 
+// Runs the classifier's own case statement, as the `changes` job does, over the given paths.
+function electronJobsRun(paths) {
+  const changes = jobs(workflow('parity-guards.yml')).changes;
+  const loop = changes.slice(changes.indexOf('while IFS= read -r f; do'), changes.indexOf('done < "$RUNNER_TEMP/changed.txt"'));
+  const script = 'app=false\n' + loop.replace(/^ {12}/gm, '') + 'done\necho "$app"\n';
+  return execFileSync('bash', ['-c', script], { encoding: 'utf8', input: paths.join('\n') + '\n' }).trim().split('\n').pop() === 'true';
+}
+
+test('a beta download update skips the Electron jobs; anything in the app still runs them (2026-11-29)', () => {
+  // #1788 and #1810: the Download page data, its claims ledger, the ping
+  // Worker's /dl redirects and the audit inventory's hash of them.
+  assert.equal(electronJobsRun(['site/src/data/blanc-beta-windows.json', 'docs/website-blanc-beta-windows-159.0.8154.916-claims.json',
+    'cloudflare/ping-worker/src/dl.js', 'security/audit-surface-inventory.json']), false);
+  assert.equal(electronJobsRun(['cloudflare/ping-worker/wrangler.toml', 'cloudflare/ping-worker/package.json']), false);
+  for (const appFile of ['src/main/main.js', 'cloudflare/sync-worker/src/index.js', 'cloudflare/tab-import-worker/src/index.js',
+    'security/other-policy.json', 'scripts/audit-surface-inventory.mjs', 'cloudflare/ping-worker-old/src/dl.js', 'THIRD-PARTY-NOTICES.md']) {
+    assert.equal(electronJobsRun(['cloudflare/ping-worker/src/dl.js', appFile]), true, appFile);
+  }
+  assert.equal(electronJobsRun(['README.md', 'docs/x.md', 'site/a.astro']), false);
+});
+
 test('the merge workflow reports on every PR and keeps cross-platform tests on main', () => {
   const text = workflow('unit-tests.yml');
   const on = text.slice(text.indexOf('\non:\n'), text.indexOf('\npermissions:'));

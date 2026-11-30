@@ -345,10 +345,12 @@ const { setupWebAuthn } = require('./webauthn');
 const { classifyExternalNavigation, createExternalHandoff } = require('./external-protocols');
 const { isTrustedSender } = require('./ipc-trust');
 const {
+  appIconCatalogEnabled,
   createDockIconApplier,
   setWindowsAppUserModelId,
   windowsDevelopmentIconPath,
 } = require('./app-icon');
+const { shouldMigrateBowserData, isPlayer } = require('./flavor');
 const { createSearchSuggestionService } = require('./search-suggestions');
 const { createAdblockStartupController } = require('./adblock-startup');
 const {
@@ -1541,7 +1543,7 @@ if (!app.isPackaged) {
 // start every existing user on an empty profile. Copy the old directory
 // forward exactly once, before anything (JsonStores, adblock cache,
 // single-instance lock) touches the new one.
-if (app.isPackaged) {
+if (shouldMigrateBowserData({ isPackaged: app.isPackaged })) {
   const oldUserDataDir = path.join(app.getPath('appData'), 'Bowser');
   const newUserDataDir = app.getPath('userData');
   if (!fs.existsSync(newUserDataDir) && fs.existsSync(oldUserDataDir)) {
@@ -1583,6 +1585,9 @@ if (!ownsInstanceLock) {
 } else {
   // Blanc holds the user-data lock now, so no other instance owns orphan temps.
   if (!acceptanceTestMode) enableTempSweep();
+  if (process.platform === 'win32' && settings.getSettings().hardwareVideoDecoding === false) {
+    app.commandLine.appendSwitch('disable-accelerated-video-decode');
+  }
   diagnostics.start();
   app.on('second-instance', (_e, commandLine) => {
     const runtime = resolveExternalRuntime();
@@ -1590,7 +1595,8 @@ if (!ownsInstanceLock) {
       const files = localHtmlPathsFromArgv(commandLine);
       openExternalUrls(urlsFromArgv(commandLine));
       openLocalHtmlFiles(files);
-      for (const url of tabImportUrlsFromArgv(commandLine)) queueTabHandoff(url);
+      // Tab handoff belongs to Blanc; Blanc Player never takes blanc-import links.
+      if (!isPlayer()) for (const url of tabImportUrlsFromArgv(commandLine)) queueTabHandoff(url);
       // A handed-over file opens its own preview window; raising the browser
       // window then would bury it.
       if (!urlsFromArgv(commandLine).length && !files.length && rt().window && !rt().window.isDestroyed()) {
@@ -2438,6 +2444,8 @@ function handleNativeThemeUpdated() {
 // Dock would show changes.
 let applyDockIcon;
 function applyAppIcon({ force = false } = {}) {
+  // Blanc Player shows its bundle's one icon and never swaps the Dock's.
+  if (!appIconCatalogEnabled()) return;
   // getSettings() already falls back a stale retired icon id (hand-edited or
   // copied settings.json) to the default — nothing further to validate here.
   const { appIcon } = settings.getSettings();
@@ -17930,7 +17938,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     // restore are both complete.
     openExternalUrls(urlsFromArgv(process.argv.slice(1)));
     openLocalHtmlFiles(localHtmlPathsFromArgv(process.argv.slice(1)));
-    pendingTabHandoffUrls.push(...tabImportUrlsFromArgv(process.argv.slice(1)));
+    if (!isPlayer()) pendingTabHandoffUrls.push(...tabImportUrlsFromArgv(process.argv.slice(1)));
     externalUrlsFlushable = true;
     withWindowRuntime(focusedRuntime, flushExternalUrls);
     tabHandoffsFlushable = true;

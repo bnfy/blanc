@@ -1,5 +1,373 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.13",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.13",
+    "name": "Blanc Beta 2.0.0-beta.13",
+    "publishedAt": "2026-11-30T15:55:15.000Z",
+    "humanDate": "November 30, 2026",
+    "machineDate": "2026-11-30",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.13",
+    "anchor": "beta-mac-2-0-0-beta-13",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A click in the page closes the open Island."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The open panel now closes whenever you click the page, even when the page already had the focus."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Island works while a site asks for permission."
+                  },
+                  {
+                    "type": "text",
+                    "value": " While a permission prompt, such as a location request, waited for your answer, clicks on the Island moved the window instead. They now reach the Island."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "No more \"Move your tabs to the side\" tip."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Chromium's tip no longer appears over windows with many tabs."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Switch from a mini window."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Searching in a mini window lists your tabs in other windows and your Spaces. Pick one to go straight there, and an untouched mini window closes."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Open links from other apps in a mini window."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → Appearance has a new switch, off by default. With it on, a link from another app opens in your most recent mini window, or in a new one."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-linux-159.0.8154.918",
+    "product": "beta",
+    "platform": "linux",
+    "version": "159.0.8154.918",
+    "name": "Blanc Beta 159.0.8154.918 for Linux",
+    "publishedAt": "2026-11-29T23:18:07.000Z",
+    "humanDate": "November 29, 2026",
+    "machineDate": "2026-11-29",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-159.0.8154.918",
+    "anchor": "beta-linux-159-0-8154-918",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The top of the page takes clicks with Auto-hide on."
+                  },
+                  {
+                    "type": "text",
+                    "value": " With the Island hidden, clicks and pointer moves along the top of the page (such as a site's search box) reached nothing. They now reach the page."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A click in the page closes the open Island"
+                  },
+                  {
+                    "type": "text",
+                    "value": ", even when the page already had focus."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Island stays clickable while a site asks for a permission."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A waiting prompt no longer makes clicks on the Island move the window."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "No tab-strip tip."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Chromium's \"Move your tabs to the side\" tip no longer appears."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-windows-159.0.8154.916",
+    "product": "beta",
+    "platform": "windows",
+    "version": "159.0.8154.916",
+    "name": "Blanc Beta 159.0.8154.916 for Windows",
+    "publishedAt": "2026-11-29T22:33:43.000Z",
+    "humanDate": "November 29, 2026",
+    "machineDate": "2026-11-29",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-159.0.8154.916",
+    "anchor": "beta-windows-159-0-8154-916",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "The top of the page takes clicks with Auto-hide on."
+              },
+              {
+                "type": "text",
+                "value": " With the Island hidden, clicks and pointer moves along the top of the page (such as a site's search box) reached nothing. They now reach the page, maximized or not."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "A click in the page closes the open Island"
+              },
+              {
+                "type": "text",
+                "value": ", even when the page already had focus."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "The Island stays clickable while a site asks for a permission."
+              },
+              {
+                "type": "text",
+                "value": " A waiting prompt no longer makes clicks on the Island move the window. Chromium's \"Move your tabs to the side\" tip no longer appears."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Open With opens local pages."
+              },
+              {
+                "type": "text",
+                "value": " Opening an HTML file from File Explorer, or with Open With, shows the page in a tab instead of an empty New Tab."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Sites without HTTPS still open."
+              },
+              {
+                "type": "text",
+                "value": " If a site you type doesn't answer over HTTPS, Blanc Beta tries the same address over HTTP once instead of stopping on an error page. Searches never do this."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 159.0.8154.913, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-159.0.8154.916.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-linux-159.0.8154.915",
     "product": "beta",
     "platform": "linux",

@@ -5,6 +5,8 @@ import { releaseArgs } from './record.mjs';
 // A night is never a release: this name fails versions.mjs's NAME, so no ledger, tag or upload takes it.
 export const NIGHTLY_NAME = '0.0.0-nightly';
 export const nightlyArgs = template => releaseArgs(template, NIGHTLY_NAME, 1);
+// The output the nightly builds; the build guard must list it (build.mjs ANDROID_OUTPUTS).
+export const NIGHTLY_OUT = 'AndroidNightlyX64';
 
 // US Eastern wall-clock minutes since midnight.
 function easternMinutes(iso) {
@@ -27,4 +29,12 @@ export function skipReason({ desktopLock, sisoRunning, androidLock, startedAt, u
 
 export function nightVerdict({ buildOk, apkSHA256, gate }) {
   return buildOk && gate?.schema === 1 && gate.verdict === 'pass' && gate.apkSHA256 === apkSHA256 ? 'pass' : 'fail';
+}
+
+// When the gate leaves no report (it never started, or died before writing one), the night's record
+// says so; otherwise the report itself explains the verdict.
+export function gateError({ error, status, signal }, report) {
+  if (report) return null;
+  if (error) return `the release gate could not start: ${error.message}`;
+  return `the release gate exited ${status ?? signal} without a report`;
 }

@@ -211,7 +211,7 @@
   },
   {
     "source": "mail/screens/hero-dark.webp",
-    "sourceSha256": "68700a02066412dbabfd4ef3ced3254a11474b2df62f0ab84eb35bfff6dc5df1",
+    "sourceSha256": "8d40df87893a41c97e789b867faa79e5e0f71df7fc726c587c7cd767fcf5bb9d",
     "output": "mail/screens/hero-dark-1100.webp",
     "width": 1100,
     "height": 710
