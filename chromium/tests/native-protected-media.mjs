@@ -22,6 +22,7 @@ const visible=()=>assertRendering(e=>f.host.eval(e));
 const here=path.dirname(fileURLToPath(import.meta.url));
 const own=JSON.parse(fs.readFileSync(path.join(here,'../blanc/fork-strings.json'),'utf8'));
 const shipping=JSON.parse(fs.readFileSync(path.join(here,'../../copy/messages/en.json'),'utf8'));
+const shippingDe=JSON.parse(fs.readFileSync(path.join(here,'../../copy/messages/de.json'),'utf8'));
 const text=key=>own[key]?.en??shipping[key].message;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // A page that asks for Widevine, as a streaming site does, and one that asks for nothing.
@@ -45,6 +46,7 @@ try{
  await f.launch(config,path.join(parent,'fixture'),{testHooks:true,diskAssets:false});await installDriver(f.host);await visible();await w.reset();
  f.server.removeAllListeners('request');f.server.on('request',serve);
  const other=f.base.replace('127.0.0.1','localhost');
+ await w.native('setProtectedMediaChannel',['beta']);await w.native('setProtectedMediaPlayerInstalled',[false]);
  await w.native('setProtectedMediaBlancInstalled',[true]);
 
  // 1. An ordinary page: nothing.
@@ -88,7 +90,7 @@ try{
  await w.native('resetProtectedMedia');const before=await urls();
  await w.call('navigateTab',second,other+'/protected?watch=1');await shown('before Open in Blanc');
  await press('protectedOpen');await hidden('after Open in Blanc');
- assert.deepEqual(await w.native('protectedMediaHandoffs'),[{url:other+'/protected?watch=1',handedOff:true}]);
+ assert.deepEqual(await w.native('protectedMediaHandoffs'),[{url:other+'/protected?watch=1',handedOff:true,target:'blanc'}]);
  assert.equal((await urls()).length,before.length,'expected no tab opened by the handoff');
  result.checks.push('Open in Blanc hands the current page\'s address to the Electron app and puts the notice away');
 
@@ -98,8 +100,71 @@ try{
  assert.deepEqual(n.buttons,[text('sharedSpaces.notNow'),text('protectedMedia.getBlanc')]);
  await press('protectedOpen');
  await w.waitForState(s=>s.tabs.some(t=>/blanc\.day\/download/.test(t.url)||/blanc\.day\/download/.test(t.loadedUrl||'')));
- assert.deepEqual(await w.native('protectedMediaHandoffs'),[{url:other+'/protected?watch=2',handedOff:false}]);
+ assert.deepEqual(await w.native('protectedMediaHandoffs'),[{url:other+'/protected?watch=2',handedOff:false,target:'blanc'}]);
  result.checks.push('with the released app absent the button reads Get released Blanc and opens its download page');
+ // ---- Blanc 2.0: the Player notice (design 2026-11-30-protected-video-player-handoff).
+ await w.native('setProtectedMediaChannel',['release']);await w.native('setProtectedMediaPlayerInstalled',[true]);
+ const playerButtons=['Not now','Always for localhost','Open in Blanc Player'];
+
+ // 9. The owner's words, three buttons, and Open hands the page to Player.
+ await w.native('resetProtectedMedia');
+ await w.call('navigateTab',second,other+'/protected?p=1');n=await shown('in Blanc 2.0 with Player installed');
+ assert.equal(n.title,"Blanc can't play this video");assert.equal(n.body,'Protected video plays in Blanc Player, a small companion app.');
+ assert.deepEqual(n.buttons,playerButtons);assert.equal(n.focused,false);
+ await press('protectedOpen');await hidden('after Open in Blanc Player');
+ assert.deepEqual(await w.native('protectedMediaHandoffs'),[{url:other+'/protected?p=1',handedOff:true,target:'player'}]);
+ result.checks.push('Blanc 2.0: "Blanc can\'t play this video", Not now / Always for the site / Open in Blanc Player, and Open hands the page to Player');
+
+ // 10. Always hands the page off too and puts the notice away.
+ await w.native('resetProtectedMedia');
+ await w.call('navigateTab',second,other+'/protected?p=2');await shown('before Always');
+ await press('protectedAlways');await hidden('after Always');
+ assert.deepEqual(await w.native('protectedMediaHandoffs'),[{url:other+'/protected?p=2',handedOff:true,target:'player'}]);
+ result.checks.push('Always for the site hands the page to Player and puts the notice away');
+
+ // 11. Player absent: Get Blanc Player opens its page, and the notice stays away for the site.
+ await w.native('resetProtectedMedia');await w.native('setProtectedMediaPlayerInstalled',[false]);
+ await w.call('navigateTab',second,other+'/protected?p=3');n=await shown('with Player absent');
+ assert.deepEqual(n.buttons,['Not now','Get Blanc Player']);
+ await press('protectedOpen');
+ await w.waitForState(s=>s.tabs.some(t=>/blanc\.day\/player/.test(t.url)||/blanc\.day\/player/.test(t.loadedUrl||'')));
+ assert.deepEqual(await w.native('protectedMediaHandoffs'),[{url:other+'/protected?p=3',handedOff:false,target:'player'}]);
+ await w.call('activateTab',second);await sleep(1500);
+ assert.equal((await notice()).visible,false,'expected the notice to stay away for the site after Get Blanc Player');
+ result.checks.push('with Player absent the notice offers Get Blanc Player, which opens blanc.day/player, and stays away for that site');
+
+ // 12. A private tab gets no Always.
+ await w.native('resetProtectedMedia');await w.native('setProtectedMediaPlayerInstalled',[true]);
+ const privateTab=await w.call('openTab',other+'/protected?p=4',{private:true});
+ await w.waitForState(s=>s.activeTabId===privateTab);n=await shown('in a private tab');
+ assert.deepEqual(n.buttons,['Not now','Open in Blanc Player']);
+ await w.call('closeTab',privateTab);
+ result.checks.push('a private tab is offered Open in Blanc Player but never Always');
+
+ // 13. A shared site gets no Always.
+ await w.native('resetProtectedMedia');await w.native('addSharedVideoSiteForTest',['127.0.0.1']);
+ const shared=await open(f.base+'/protected?p=5');n=await shown('on a shared site');
+ assert.deepEqual(n.buttons,['Not now','Open in Blanc Player']);
+ await w.call('closeTab',shared);
+ result.checks.push('a shared site (amazon.com and the like) is offered Open in Blanc Player but never Always');
+
+ // 14. German labels at a narrow window: nothing cut, the site whole, the card unclipped.
+ await w.native('resetProtectedMedia');await w.call('activateTab',second);
+ const size=await w.call('windowContentBounds');await w.call('setWindowContentSize',520,size.height);
+ await w.call('navigateTab',second,other+'/protected?p=6');await shown('at a narrow window');
+ const fit=await w.hostEval(`(()=>{const frame=document.getElementById('protectedNotice'),d=frame.contentDocument;
+  const labels={protectedLater:${jsLiteral(shippingDe['sharedSpaces.notNow'].message)},protectedAlways:${jsLiteral(own['protectedMedia.player.always'].de.replace('{site}','localhost'))},protectedOpen:${jsLiteral(own['protectedMedia.player.open'].de)}};
+  for(const [id,label] of Object.entries(labels))d.getElementById(id).textContent=label;
+  return new Promise(r=>setTimeout(()=>{const card=d.getElementById('protectedNotice').getBoundingClientRect();
+   r({cut:[...d.querySelectorAll('button')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.id),
+    always:d.getElementById('protectedAlways').textContent,cardBottom:card.bottom,cardRight:card.right,
+    frameHeight:frame.getBoundingClientRect().height,frameWidth:frame.getBoundingClientRect().width,cardWidth:card.width});},600));})()`);
+ assert.deepEqual(fit.cut,[],'expected no German label cut: '+JSON.stringify(fit));
+ assert.match(fit.always,/localhost/);assert.ok(fit.cardBottom<=fit.frameHeight,'expected the card unclipped: '+JSON.stringify(fit));
+ assert.ok(fit.cardRight<=fit.frameWidth&&fit.cardWidth<=440,'expected the card within its frame and at most 440px: '+JSON.stringify(fit));
+ await w.call('setWindowContentSize',size.width,size.height);
+ result.checks.push('in German at a 520px window no button label is cut, the site is whole and the card is unclipped');
+
  await visible();result.result='pass';
 }catch(error){result.result=error.code==='BLANC_ENVIRONMENT_STOP'?'blocked-environment':'fail';result.error=String(error.stack);process.exitCode=1;}
 finally{
