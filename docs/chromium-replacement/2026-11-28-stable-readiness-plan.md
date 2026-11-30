@@ -83,10 +83,11 @@ targets, not promises; each moves only with a recorded reason.
 
 | Step | Owner | Target |
 | --- | --- | --- |
-| Decide D3 for the replacement: ship without protected video (Electron kept for those sites), or wait | Owner | Jan 5 |
+| Decide D3 for the replacement: ship without protected video (Electron kept for those sites), or wait | Owner | Decided Nov 29: ship without it |
 | Build the X2 notice and handoff to Electron Blanc (needed in either case, and for the betas) | Claude | Dec 19 |
 | Owner hand check of X2 on live sites, with the real handoff | Owner | Dec 22 |
-| If shipping without it: the Electron build's reduced role (still updated, opened by the handoff), and what the replacement tells people about it | Claude, owner approves the copy | Jan 9 |
+| Decide the protected-video companion: because Blanc 2.0 takes over Electron Blanc's identity (G4), the update replaces the Electron app in place, so the handoff needs the Electron build as a separate companion app with its own identity, installed beside 2.0 | Owner | Dec 12 |
+| The Electron build's reduced role as that companion (still updated, opened by the handoff), how people get it, and what Blanc 2.0 tells them about it | Claude, owner approves the copy | Jan 9 |
 
 ### G2. Parity on all three platforms (spec §10.1)
 
@@ -175,20 +176,19 @@ keep Electron Blanc.
 
 ## The release candidate
 
-Every gate other than G1 is targeted for January 15, 2027. If the owner
-decides by then to ship without protected video, the first replacement
-release candidate builds on Chromium 160 stable (released January 5) and
-goes out by staged rollout through the bridge release in the second half of
-January 2027.
-
-If the owner decides to wait, the candidate waits and the betas carry on.
-The work in G2 to G8 is not wasted: every item is also needed by the betas
-or by the eventual replacement.
+Every gate is targeted for January 15, 2027. The owner decided on November
+29, 2026 to ship without protected video, so the first replacement release
+candidate, Blanc 2.0.0, builds on Chromium 160 stable (released January 5)
+and goes out by staged rollout through the bridge release in the second half
+of January 2027, with protected-video sites handed to the Electron companion.
 
 ## Decisions this plan needs from the owner
 
-1. D3 for the replacement: ship without protected video and keep Electron
-   for those sites, or wait (G1).
+1. ~~D3 for the replacement: ship without protected video and keep Electron
+   for those sites, or wait (G1).~~ Decided November 29, 2026: ship without
+   it.
+5. The protected-video companion: the Electron build's identity, name and
+   installation beside Blanc 2.0 (G1), and Linux's answer within it.
 2. ~~Intel Macs: build them, or leave them on Electron (G3).~~ Decided
    November 29, 2026: leave them on Electron.
 3. ~~The replacement's version, channel and identity (G4).~~ Decided
