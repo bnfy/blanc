@@ -34,7 +34,7 @@ const serve=(q,r)=>{if(q.url.startsWith('/redirect?to=')){r.writeHead(302,{locat
   :`<title>Plain ${q.url}</title><p>${q.url}</p>`);};
 // The notice as a person reads it.
 const notice=()=>w.hostEval(`(()=>{const frame=document.getElementById('protectedNotice');const d=frame.contentDocument;
- if(frame.hidden||!d||d.readyState!=='complete'||!d.getElementById('protectedOpen'))return {visible:false};
+ if(frame.hidden||!d||d.readyState!=='complete'||!d.getElementById('protectedLater'))return {visible:false};
  const r=frame.getBoundingClientRect(),strip=document.getElementById('strip').getBoundingClientRect();
  return {visible:true,title:d.getElementById('protectedTitle').textContent,body:d.getElementById('protectedBody').textContent,
   buttons:[...d.querySelectorAll('button')].map(b=>b.textContent.trim()),belowIsland:r.top>=strip.bottom,centered:Math.abs((r.left+r.width/2)-innerWidth/2)<=2,
