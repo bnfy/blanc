@@ -123,10 +123,26 @@ keep Electron Blanc.
 
 | Step | Owner | Target |
 | --- | --- | --- |
-| Decide the replacement's version number and channel, and confirm it takes Electron's identity (`me.bnfy.bowser`, the Windows publisher, the Linux desktop entry) | Owner | Dec 5 |
+| Decide the replacement's version number and channel, and confirm it takes Electron's identity (`me.bnfy.bowser`, the Windows publisher, the Linux desktop entry) | Owner | Decided Nov 29 (below) |
 | The replacement update channel on each platform: Sparkle (Mac), the fork's Windows updater, AppImage replacement (Linux), with staged rollout and a withdrawal flag | Claude | Dec 31 |
 | The Electron bridge release: a normal Electron release that installs the fork through `electron-updater` | Claude | Jan 9 |
 | Cutover and rollback rehearsal on each platform, Electron → fork → rollback → fork, showing every identity outcome in §8.1 and Electron's data folder byte-identical before and after | Claude, owner on the Mac and Windows machines | Jan 15 |
+
+**Decided November 29, 2026 (owner).**
+
+- **Identity:** the replacement takes over Electron Blanc's identity and
+  updates it in place: the name Blanc, macOS bundle ID `me.bnfy.bowser` and
+  the same Developer ID team, the Windows publisher and uninstall entry, and
+  the Linux desktop entry. Each outcome in spec §8.1 is still shown by the
+  cutover rehearsal, never assumed.
+- **Version:** Blanc 2.0.0 on every platform, following the Mac beta's
+  2.0.0-beta numbering. Windows installers and Linux packages keep Chromium's
+  four-part number underneath, as the betas do, with 2.0.0 as the name
+  people see.
+- **Channel:** 2.0.0 is the normal latest release and blanc.day's download;
+  the bridge release moves existing users by staged automatic update (for
+  example 10%, then 50%, then everyone), pausable and withdrawable at each
+  step. Blanc Beta stays the channel for early builds.
 
 ### G5. Data migration (spec §7, §10.3)
 
@@ -175,7 +191,9 @@ or by the eventual replacement.
    for those sites, or wait (G1).
 2. ~~Intel Macs: build them, or leave them on Electron (G3).~~ Decided
    November 29, 2026: leave them on Electron.
-3. The replacement's version, channel and identity (G4).
+3. ~~The replacement's version, channel and identity (G4).~~ Decided
+   November 29, 2026: it takes over Electron's identity, as Blanc 2.0.0, by
+   staged automatic update.
 4. Each exclusion that stays in a platform's suite (G2).
 
 ## Not in this plan
