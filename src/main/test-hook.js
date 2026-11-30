@@ -1227,6 +1227,8 @@ function install(refs) {
     playerMinimize(id) { return playerTest.minimize(id); },
     playerClose(id) { return playerTest.close(id); },
     playerSessionFile() { return playerTest.sessionFile(); },
+    playerSetBlancApps(apps) { return playerTest.setBlancApps(apps); },
+    playerBlancRequests() { return playerTest.blancRequests(); },
     openMiniWindow() { return miniWindowTest.open(); },
     keepMiniWindow(id) { return miniWindowTest.keep(id); },
     expireMiniWindow(id) { return miniWindowTest.expire(id); },

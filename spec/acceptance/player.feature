@@ -36,3 +36,29 @@ Feature: Blanc Player is a video window, not a second Blanc
     When I note the session file
     And Blanc hands Player a page on the first site
     Then Player has left the session file as it was
+
+  @F64-6 @F64
+  Scenario: a clicked link to another site opens in Blanc
+    Given Blanc is installed
+    And Blanc hands Player a page on the first site
+    When I click a link on the page to the second site
+    Then Blanc was asked to open the second site's page
+    And the first site's window stayed on its page
+
+  @F64-7 @F64
+  Scenario: a page's own move to another site stays in Player
+    Given Blanc is installed
+    And Blanc hands Player a page on the first site
+    When the page sends itself to the second site
+    Then the first site's window shows the second site's page
+    And Blanc was asked to open nothing
+
+  @F64-8 @F64
+  Scenario: a pop-up opens, and a same-site new-tab link loads in the window
+    Given Blanc is installed
+    And Blanc hands Player a page on the first site
+    When the page opens a pop-up on the second site
+    Then a pop-up window shows the second site's page
+    When I click a new-tab link on the page to the first site
+    Then the first site's window shows that page, still with one page
+    And Blanc was asked to open nothing

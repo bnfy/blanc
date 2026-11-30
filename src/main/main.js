@@ -356,6 +356,7 @@ const { shouldMigrateBowserData, isPlayer } = require('./flavor');
 const playerSurface = require('./player-surface');
 const playerSites = require('./player-sites');
 const playerWindows = require('./player-windows');
+const blancApp = require('./blanc-app');
 const { createSearchSuggestionService } = require('./search-suggestions');
 const { createAdblockStartupController } = require('./adblock-startup');
 const {
@@ -9605,6 +9606,8 @@ initTabView({
   // Optional: the page context menu's Open Link in Glance (runs bound to the
   // opener's window runtime, so createTab and setGlanceTab act there).
   openLinkInGlance, linkSpaceMenuItems, routeInAppLink,
+  // Optional: Blanc Player's link rule (clicked links to other sites go to Blanc).
+  playerLinkRule,
   // Optional ambient-hint triggers (fill-hint.js owns all revalidation).
   onFillHintLoad: (tab) => fillHintScheduler?.notePageLoad(tab),
   onFillHintInPageNavigation: (tab) => fillHintScheduler?.noteInPageNavigation(tab),
@@ -13744,6 +13747,50 @@ function openPlayerSite(url) {
   });
 }
 
+// Blanc (or Blanc Beta), found per platform (blanc-app.js). The acceptance
+// suite never launches another app: it sets the installed copies and reads
+// what would have been opened.
+let playerBlancAppsForTest = [];
+const playerBlancRequests = [];
+
+async function currentBlancApp() {
+  if (acceptanceTestMode) return blancApp.pickBlancApp(playerBlancAppsForTest);
+  return blancApp.pickBlancApp(await blancApp.findBlancApps({ probe: blancApp.systemProbe() }));
+}
+
+/** Bring Blanc forward, opening `url` there when given. Without Blanc, an
+ * address opens in the system's default browser. */
+async function bringBlancForward(url = null) {
+  const target = await currentBlancApp();
+  if (acceptanceTestMode) {
+    playerBlancRequests.push({ kind: target?.kind ?? null, url });
+    return !!(target || url);
+  }
+  if (target) return blancApp.launchBlancApp(target, url);
+  if (url) { void shell.openExternal(url); return true; }
+  return false;
+}
+
+/** Blanc Player's link rule for a navigation or new-window request in a site
+ * window (player-sites.js). 'blanc' opens it in Blanc; 'same-window' loads a
+ * same-site new-tab request in this window; 'allow' leaves it to the page. */
+function playerLinkRule(tab, wc, targetUrl, disposition) {
+  if (!isPlayer() || !tab || !wc) return 'allow';
+  const runtime = windowRuntimes.runtimeForTab(tab.id);
+  const windowSite = runtime?.player?.site;
+  if (!windowSite) return 'allow';
+  const activation = linkActivations.get(wc.id);
+  const activated = !!activation && activation.url === String(targetUrl)
+    && Date.now() - activation.at <= IN_APP_ROUTE_ACTIVATION_MS;
+  const decision = playerSites.playerLinkDecision({
+    windowSite, sourceUrl: wc.getURL(), targetUrl: String(targetUrl), activated, disposition,
+  });
+  if (activated && decision !== 'allow') linkActivations.delete(wc.id);
+  if (decision === 'blanc') setImmediate(() => { bringBlancForward(String(targetUrl)).catch(() => {}); });
+  if (decision === 'same-window') setImmediate(bindWindowRuntime(runtime, () => loadPlayerUrl(tab.id, String(targetUrl))));
+  return decision;
+}
+
 function openPlayerUrls(urls) {
   for (const url of webUrlsFromArgv(urls ?? [])) {
     if (externalUrlsFlushable) openPlayerSite(url);
@@ -16891,6 +16938,8 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
         close: (id) => windowRuntimes.all().find((runtime) => String(runtime.id) === String(id))?.window?.close(),
         // The session file's modification time and size (or null): Player
         // never writes it, though the shared test profile may hold Blanc's.
+        setBlancApps: (apps) => { playerBlancAppsForTest = Array.isArray(apps) ? apps : []; return true; },
+        blancRequests: () => playerBlancRequests.splice(0),
         sessionFile: () => {
           try {
             const stat = fs.statSync(path.join(app.getPath('userData'), 'session.json'));

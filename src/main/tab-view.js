@@ -543,6 +543,8 @@ function wireTabView(tab, view, { owner, adopted }) {
     }
     if (/^chrome-extension:/i.test(targetUrl) && !wc.getURL().startsWith('chrome-extension://')) { event.preventDefault(); return; }
     if (getOwner().resident && !/^https?:/i.test(targetUrl)) { event.preventDefault(); return; }
+    // Blanc Player: a link the person clicked to another site opens in Blanc.
+    if (deps.playerLinkRule?.(tab, wc, String(targetUrl), 'navigate') === 'blanc') { event.preventDefault(); return; }
     if (isForbiddenTopLevelUrl(targetUrl)) {
       event.preventDefault();
       return;
@@ -733,6 +735,9 @@ function wireTabView(tab, view, { owner, adopted }) {
       // profile or Space (#1199). Popups ('new-window', opener intact), form
       // posts and anything a page opened on its own stay (routeInAppLink).
       if (!managedExtension && deps.routeInAppLink?.(tab, targetWc, targetUrl, disposition, { postBody })) return { action: 'deny' };
+      // Blanc Player: another site's link goes to Blanc; a same-site new tab
+      // loads in this window, which has no tabs.
+      if (!managedExtension && ['blanc', 'same-window'].includes(deps.playerLinkRule?.(tab, targetWc, targetUrl, disposition))) return { action: 'deny' };
       if (disposition === 'new-window') {
         return {
           action: 'allow',
