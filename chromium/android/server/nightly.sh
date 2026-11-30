@@ -7,7 +7,10 @@ if [[ "$(uname -s)" != Linux || "$(uname -m)" != x86_64 ]]; then
   exit 1
 fi
 CLONE="${HOME}/blanc-nightly"
-NODE="${HOME}/chromium-android/src/third_party/node/linux/node-linux-x64/bin/node"
+SRC="${HOME}/chromium-android/src"
+NODE="${SRC}/third_party/node/linux/node-linux-x64/bin/node"
+# systemd gives the service only the system PATH; the release gate runs node, adb and aapt2 by name.
+export PATH="${SRC}/third_party/node/linux/node-linux-x64/bin:${SRC}/third_party/android_sdk/public/platform-tools:${SRC}/third_party/android_build_tools/aapt2/cipd:${HOME}/depot_tools:${PATH}"
 if [[ ! -d "${CLONE}/.git" ]]; then
   git clone --filter=blob:none "$(git -C "${HOME}/blanc" remote get-url origin)" "${CLONE}"
 fi

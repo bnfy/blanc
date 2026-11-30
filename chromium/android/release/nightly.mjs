@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { competingBuild, processListArgs } from '../../tools/build.mjs';
 import { applyToCheckout, appliedFile, archive, withAndroidLock } from './record.mjs';
-import { NIGHTLY_OUT as OUT, nightVerdict, nightlyArgs, skipReason } from './nightly-rules.mjs';
+import { NIGHTLY_OUT as OUT, gateError, nightVerdict, nightlyArgs, skipReason } from './nightly-rules.mjs';
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, ...options });
@@ -68,10 +68,12 @@ function main() {
     fs.copyFileSync(path.join(src, 'out', OUT, 'apks/ChromePublic.apk'), apk);
     result.apkSHA256 = crypto.createHash('sha256').update(fs.readFileSync(apk)).digest('hex');
     // The gate vouches for the clone's own commit (it refuses a dirty runner tree).
-    spawnSync('bash', [path.join(clone, 'chromium/tests/android/release-gate.sh'), apk, path.join(dir, 'gate')],
+    const gateRun = spawnSync('bash', [path.join(clone, 'chromium/tests/android/release-gate.sh'), apk, path.join(dir, 'gate')],
       { cwd: clone, stdio: 'inherit', env: { ...process.env, ANDROID_SERIAL: process.env.ANDROID_SERIAL ?? 'emulator-5556' } });
     const gate = JSON.parse(readText(path.join(dir, 'gate/release-gate.json')) ?? 'null');
     result.gate = gate && { verdict: gate.verdict, results: gate.results };
+    const gateFailure = gateError(gateRun, gate);
+    if (gateFailure) result.error = gateFailure;
     result.verdict = nightVerdict({ buildOk: true, apkSHA256: result.apkSHA256, gate });
   } catch (error) {
     result.error = error.message;
