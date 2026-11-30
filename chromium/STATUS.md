@@ -21,7 +21,7 @@ hardware stays pending.
 
 ## Current work
 - **2026-11-30 — The protected-video notice hands off to Blanc Player
-  (X2 for Blanc 2.0; patches 0125–0126; candidate macos-5f27410f50eee870).**
+  (X2 for Blanc 2.0; patches 0125–0126; candidate macos-b0e1408685e10b79).**
   Design `docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md`
   (owner decisions 2026-11-30), plan
   `docs/superpowers/plans/2026-11-30-protected-video-player-handoff.md`.
@@ -37,7 +37,8 @@ hardware stays pending.
   0125, never synced, at most 100); a navigation the person starts (typed,
   a clicked link, a Favorite, a link from another app) to one waits for
   Player's answer and then goes to Player, closing a tab opened only for it,
-  or loads in Blanc if the launch fails. Restored tabs (session restore,
+  or loads in Blanc if the launch fails; a link from another app
+  (`AUTO_TOPLEVEL`) counts as started by the person. Restored tabs (session restore,
   Reopen Closed Tab, Spaces and synced tabs, all through `AddRestoredTab`),
   reloads, Back and Forward, private tabs and a missing Player load in
   Blanc with the notice. Settings → Privacy lists them with Remove (patch
@@ -50,13 +51,20 @@ hardware stays pending.
   Linux needs a desktop entry with `StartupWMClass=blanc-player` whose
   program exists, as AppImage integrators write. Strings in six languages,
   not reviewed by native speakers.
-  Evidence on the Mac Studio: `native-protected-media.mjs` 24 of 24 (the
+  Evidence on the Mac Studio: `native-protected-media.mjs` 25 of 25 (the
   beta's eight checks unchanged), `native-player-handoff-rules.mjs` 5 of 5,
   `native-tab-handoff` 9, `native-new-tab-reuse` 9,
-  `native-capture-indicator` 5; fork unit suite 1657 pass, 0 fail. On the
+  `native-capture-indicator` 5, `native-mini-links` 5; fork unit suite 1657
+  pass, 0 fail (a later full run on the MacBook Pro hit Playwright's own
+  Chrome launch timeout in `linux-window-buttons.test.mjs`, 17 of 17 on
+  rerun). A fresh review of the whole branch found the Windows folder read
+  from the wrong key, the Linux launch blocked from mounting the AppImage,
+  links from other apps not handed off, and the notice frame unable to
+  follow its card; all four were fixed with a failing test first. On the
   MacBook Pro: `real-player-handoff.mjs` 2 of 2 against an installed,
   ad-hoc-signed Player built from main (Open, Always, then a typed address
-  reaching Player); captures
+  reaching Player, on candidate macos-5f27410f50eee870, before the review
+  fixes, which don't touch the Mac path); captures
   `docs/chromium-replacement/images/player-{light,dark}-notice-{player,get}.png`
   and `player-sites-settings.png`.
   **Not done:** the Windows and Linux files have not been compiled or run

@@ -84,7 +84,7 @@ targets, not promises; each moves only with a recorded reason.
 | Step | Owner | Target |
 | --- | --- | --- |
 | Decide D3 for the replacement: ship without protected video (Electron kept for those sites), or wait | Owner | Decided Nov 29: ship without it |
-| Build the X2 notice and handoff to Electron Blanc (needed in either case, and for the betas) | Claude | Dec 19 |
+| Build the X2 notice and handoff to Electron Blanc (needed in either case, and for the betas) | Claude | Dec 19. Built for Blanc Player Nov 30 (Mac checked, real handoff included; Windows and Linux not yet compiled or run): `chromium/STATUS.md`, design `docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md` |
 | Owner hand check of X2 on live sites, with the real handoff | Owner | Dec 22 |
 | Decide the protected-video companion: because Blanc 2.0 takes over Electron Blanc's identity (G4), the update replaces the Electron app in place, so the handoff needs the Electron build as a separate companion app with its own identity, installed beside 2.0 | Owner | Decided Nov 29: a companion app |
 | Name the companion and give it its own identity (bundle ID, Windows publisher entry, Linux package), separate from Blanc 2.0's | Owner named it Nov 29: **Blanc Player**; Claude sets the identity | Done Nov 30: merged in bnfy/blanc#1816, candidates checked (below); icon Picture Reel |
