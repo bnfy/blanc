@@ -140,8 +140,11 @@ vertical-tabs :58 (the rail reopening at its narrow cap after a relaunch) and
 supporter-and-session :12 (once undefined, for want of a fork step adapter)
 had passed every full Mac night since November 20; the one night both failed,
 `20261128-1556`, lost 519 cases to a candidate identity mismatch. Windows'
-two remain Claude's to close by Dec 19: supporter-and-session :18 and F41 :203
-(the Spaces menu fades at the wrong place).
+list is empty too, from the same day: supporter-and-session :18 had passed in
+all nine Windows nights, and F41 :203 (the Spaces menu fading at the wrong
+place) had passed every night since its one failure on November 24, its cause
+never found; if it returns, the night fails and `40cf3f206` records the menu.
+No platform carries a known failure now.
 
 ### G3. Intel Macs
 

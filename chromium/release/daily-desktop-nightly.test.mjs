@@ -344,14 +344,19 @@ test('an exception still releases the night\'s own hold', () => {
   assert.throws(() => go(w), /boom/);
   assert.equal(w.hold(), null);
 });
-test('the Windows known failures are inventory cases, each with a reason that cites the W2 triage', () => {
+// Since 2026-11-29 the list is empty: supporter-and-session :18 had passed in
+// every Windows night (nine since 2026-11-22), and F41 :203 had passed every
+// night since its one failure on 2026-11-24. A stable release can't carry an
+// entry here, and an excluded case must never be listed.
+test('the Windows known failures are inventory cases with reasons, none of them excluded', async () => {
+  const { windowsForkExclusions } = await import('../tests/windows-fork-exclusions.mjs');
   const known = JSON.parse(fs.readFileSync(file('release/daily/windows-known-failures.json'), 'utf8'));
   const ids = new Set(inventory.scenarios.flatMap(s => s.cases.map(c => c.id)));
-  assert.ok(known.cases.length > 0);
   for (const entry of known.cases) {
     assert.ok(ids.has(entry.id), entry.id);
     assert.ok(entry.results.every(r => ['fail', 'undefined'].includes(r)));
-    assert.match(entry.reason, /w2-windows/);
+    assert.ok(entry.reason.length > 20, entry.id);
+    assert.ok(!windowsForkExclusions[entry.id], entry.id);
   }
 });
 
