@@ -125,6 +125,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   let glancePickerSelectedId = null;
   let glancePickerError = '';
   let glancePickerBusy = false;
+  let openingTabId = null;
   /** The tab a context-menu "New Group…" is naming via the /group command
    * (arrives in overlay:show's purpose payload; cleared once used, dismissed,
    * or the command is edited away from /group). */
@@ -592,6 +593,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     if (glancePickerBusy || mode !== 'glance') return;
     const tab = filteredGlanceTabs().find((candidate) => candidate.id === tabId);
     if (!tab) return;
+    if (platform !== 'darwin') openingTabId = tab.asleep ? tab.id : null;
     glancePickerBusy = true;
     glancePickerError = '';
     renderGlancePicker();
@@ -655,7 +657,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       // secondary line is the host and group.
       const metadata = [tabDomain(tab), groupById(tab.groupId)?.name].filter(Boolean);
       // Only a quiet tab has anything to wait for; an awake one attaches at once.
-      const opening = glancePickerBusy && tab.id === glancePickerSelectedId && !!tab.asleep;
+      const opening = glancePickerBusy && (platform !== 'darwin' ? tab.id === openingTabId : tab.id === glancePickerSelectedId && !!tab.asleep);
       const sub = document.createElement('span');
       sub.className = 'glance-picker-option-sub';
       sub.textContent = opening
@@ -1880,18 +1882,27 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return /^(?!\.)[^\s./?#:]+(?:\.[^\s./?#:]+)+(?::\d+)?([/?#][^\s]*)?$/u.test(trimmed);
   }
 
+  // Move to Space (#1734): the tabs a mini window's move would take, for the
+  // New space… editor (an unused start page stays behind).
+  function movingTabCount(payload) {
+    return (payload.tabs ?? []).filter((tab) => tab.private || tab.url !== 'blanc://newtab/').length;
+  }
+
   function switcherResults(query) {
     const results = [];
+    // A mini window holds no Space and switches to none (#1734): its Spaces
+    // button moves it instead, so typing a Space's name offers no Space here.
+    const spaceResults = state.miniWindow !== true;
     // Spaces rank with groups: typing a space's name switches to it. The
     // current space is already here, so it never appears.
-    for (const w of wsWorkspaces) {
+    for (const w of spaceResults ? wsWorkspaces : []) {
       if (w.active) continue;
       const s = matchScore(query, w.name);
       if (s) results.push({ kind: 'space', title: w.name, sub: blancI18n.t('result.groupCount', { count: w.tabCount }), workspace: w, score: s + 0.3 });
     }
     // Other profiles' Spaces open in a window of their profile; they rank
     // just below this profile's.
-    for (const profile of wsOtherProfiles) {
+    for (const profile of spaceResults ? wsOtherProfiles : []) {
       for (const w of profile.items ?? []) {
         const s = matchScore(query, w.name);
         if (s) results.push({ kind: 'space', title: w.name, sub: blancI18n.t('ws.switcher.profileLabel', { profile: profile.name }), workspace: { ...w, profileId: profile.id, profileName: profile.name }, score: s + 0.2 });
@@ -3063,6 +3074,10 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
         // From Move Group to Space ▸ the editor names the group (user data).
         workspaceUI.begin('new', null, { start: 'tabs', tabId: purpose.newSpaceTabIds,
           tabTitle: typeof purpose.newSpaceGroupName === 'string' ? purpose.newSpaceGroupName : blancI18n.t('tabsMenu.header', { count: purpose.newSpaceTabIds.length }) });
+      } else if (purpose?.miniNewSpace) {
+        // File → Move to Space ▸ → New space… in a mini window (#1734).
+        workspaceUI.begin('new', null, { start: 'mini', thisProfile: true,
+          tabTitle: blancI18n.t('tabsMenu.header', { count: movingTabCount(state) }) });
       } else if (purpose?.newSpaceTabId != null) {
         const tab = state.tabs.find((item) => item.id === purpose.newSpaceTabId);
         workspaceUI.begin('new', null, { start: 'tab', tabId: purpose.newSpaceTabId, tabTitle: tab?.customTitle || tab?.title || tab?.url || '' });
@@ -3425,6 +3440,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   const MORPH_MS = 320;          // the contents' 60 ms delay + 160 ms fade in styles.css finish inside this
   const MORPH_MAX_STEP_MS = 50;  // a longer gap between frames is a stall, not time to make up
   const RETRACT_MS = 200; // keep in step with OVERLAY_RETRACT_MS in main.js
+  const SPACES_EXIT_MS = 340; // the Spaces menu's display transition in styles.css
   let lastPillRect = null;
   let morphTimer = null;
   // Closing, the Spaces menu fades back into the Island's mark from where it
@@ -3678,7 +3694,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     if (leaving) {
       endOverlayExit();
       document.body.dataset.closing = leaving;
-      overlayExitTimer = setTimeout(endOverlayExit, RETRACT_MS);
+      overlayExitTimer = setTimeout(endOverlayExit, leaving === 'spaces' ? SPACES_EXIT_MS : RETRACT_MS);
     }
     mode = null;
     glancePickerPurpose = null;
@@ -4065,6 +4081,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     applyIslandSize(payload.islandSize);
     // Mini Window (#1138): no Spaces button in a mini window (CSS).
     document.documentElement.toggleAttribute('data-mini-window', payload.miniWindow === true);
+    // Move to Space (#1734): from a mini window the Spaces menu moves its tabs.
+    workspaceUI.setMoveMode(payload.miniWindow === true, { tabCount: movingTabCount(payload) });
     const activeTabChanged = payload.activeTabId !== state.activeTabId;
     if (JSON.stringify(payload.selectedTabIds ?? []) !== JSON.stringify(state.selectedTabIds ?? [])) {
       const count = payload.selectedTabIds?.length ?? 0;
@@ -4128,6 +4146,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     state = payload;
     applyIslandSize(payload.islandSize);
     document.documentElement.toggleAttribute('data-mini-window', payload.miniWindow === true);
+    // Move to Space (#1734): from a mini window the Spaces menu moves its tabs.
+    workspaceUI.setMoveMode(payload.miniWindow === true, { tabCount: movingTabCount(payload) });
     if (mode === 'glance') renderGlancePicker();
   });
 

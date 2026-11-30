@@ -178,6 +178,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   const pillPrivateChip = document.getElementById('pillPrivateChip');
   const pillSourceChip = document.getElementById('pillSourceChip');
   const pillMiniOpen = document.getElementById('pillMiniOpen');
+  const pillMiniSpaces = document.getElementById('pillMiniSpaces');
   const windowControls = document.getElementById('windowControls');
   const mainMenuButton = document.getElementById('mainMenuButton');
   const glanceCard = document.getElementById('glanceCard');
@@ -624,6 +625,31 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   let lastActiveTab = null;
   let pillNoticeTimer = null;
   function showPillNotice(kind) {
+    if (platform === 'linux' && kind?.kind === 'update-ready') {
+      if (frameElement?.id !== 'strip' && frameElement?.id !== 'floatPill') return;
+      let button = document.getElementById('pillRestartToUpdate');
+      if (!kind.version) {
+        if (!button) return;
+        button.remove();
+      } else if (button) {
+        button.dataset.version = kind.version;
+        return;
+      } else {
+        button = document.createElement('button');
+        button.id = 'pillRestartToUpdate';
+        button.type = 'button';
+        button.textContent = blancI18n.t('pill.restartToUpdate');
+        button.dataset.version = kind.version;
+        button.addEventListener('click', event => {
+          event.stopPropagation();
+          if (event.isTrusted) location.assign('/restartToUpdate?' + encodeURIComponent(button.dataset.version));
+        });
+        pillDomain.after(button);
+      }
+      fitIslandDots();
+      requestAnimationFrame(reportIslandRect);
+      return;
+    }
     const key = PILL_NOTICE_KEYS[kind];
     if (!key) return;
     pillNoticeKey = key;
@@ -1135,7 +1161,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   // covers neither. With the mark hidden (it is
   // never shown on the Island) the menu lines up with the Island instead.
   function spacesAnchor() {
-    const anchor = pillSpace.hidden ? islandPill : pillSpace;
+    const anchor = !pillMiniSpaces.hidden ? pillMiniSpaces : pillSpace.hidden ? islandPill : pillSpace;
     const bottom = Math.max(stageRect(anchor).bottom, stageRect(islandPill).bottom);
     return { left: stageRect(anchor).left, bottom };
   }
@@ -1231,6 +1257,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     const miniWindow = state.miniWindow === true;
     document.documentElement.toggleAttribute('data-mini-window', miniWindow);
     pillMiniOpen.hidden = !miniWindow;
+    pillMiniSpaces.hidden = !miniWindow;
+    pillMiniSpaces.disabled = !state.miniWindowCanMove;
     requestAnimationFrame(() => reportIslandRect());
     // Split View headers follow their pages (title, Back, loading).
     // The rail is a presentation of this same trusted payload, not another
@@ -1348,6 +1376,16 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   pillMiniOpen.addEventListener('click', (e) => {
     e.stopPropagation();
     window.browserAPI.keepMiniWindow();
+  });
+  // Move to Space (#1734): the Spaces menu, in its move mode. A press while
+  // the menu is open closes it, as the Space mark's does.
+  let miniSpacesPressedWhileOpen = false;
+  pillMiniSpaces.addEventListener('pointerdown', () => { miniSpacesPressedWhileOpen = pillMiniSpaces.getAttribute('aria-expanded') === 'true'; });
+  pillMiniSpaces.addEventListener('mousedown', (e) => e.preventDefault());
+  pillMiniSpaces.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const closing = miniSpacesPressedWhileOpen; miniSpacesPressedWhileOpen = false;
+    window.browserAPI.openSpacesMenu({ ...spacesAnchor(), closing });
   });
 
   for (const chip of [pillPrivateChip, pillSourceChip]) {
@@ -1549,11 +1587,11 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   // Double-click on empty strip area zooms the window (desktop convention).
   // Not in a float view: its bare strip is the margin around its one element.
   stripEl.addEventListener('dblclick', (e) => {
-    if (e.target === stripEl && !floatSurface) window.browserAPI.maximizeWindow();
+    if (platform !== 'linux' && e.target === stripEl && !floatSurface) window.browserAPI.maximizeWindow();
   });
   // The covered strip's top band zooms the window the same way.
   const dragBand = document.getElementById('dragBand');
-  dragBand.addEventListener('dblclick', () => window.browserAPI.maximizeWindow());
+  if (platform !== 'linux') dragBand.addEventListener('dblclick', () => window.browserAPI.maximizeWindow());
 
   // Permission prompts render in their own floating bottom-center view
   // (permission.html/permission.js) — the strip no longer hosts them.
@@ -1668,6 +1706,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     islandPill.classList.toggle('shield-open', shieldOpen && !nativePopup);
     pillShield.setAttribute('aria-expanded', String(shieldOpen && trigger === 'shield'));
     pillSpace.setAttribute('aria-expanded', String(mode === 'spaces'));
+    pillMiniSpaces.setAttribute('aria-expanded', String(mode === 'spaces'));
     islandPill.classList.toggle('spaces-open', mode === 'spaces');
     pillInsecure.setAttribute('aria-expanded', String(shieldOpen && trigger === 'insecure'));
     pillCapture.setAttribute('aria-expanded', String(mode === 'capture'));
@@ -1777,6 +1816,20 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     lastIslandReport = serialized;
     window.browserAPI.reportIslandRect(rect);
   };
+  if (platform === 'linux') {
+    window.addEventListener('blanc-window-buttons', ({ detail: { leading, trailing, buttons, zoom } }) => {
+      const style = document.documentElement.style;
+      style.setProperty('--window-controls-leading-w', leading / zoom + 'px');
+      style.setProperty('--window-controls-w', trailing / zoom + 'px');
+      dragBand.style.height = 'calc(var(--drag-band-h) / ' + zoom + ')';
+      // A narrow vertical rail puts its menu row below a left-hand cluster.
+      const bottom = Math.max(0, ...buttons.filter(b => b.x < leading).map(b => b.y + b.height));
+      style.setProperty('--window-controls-leading-h', bottom / zoom + 'px');
+      dotFitKey = '';
+      fitIslandDots();
+      requestAnimationFrame(reportIslandRect);
+    });
+  }
   new ResizeObserver(reportIslandRect).observe(islandPill);
   // The observer only sees the pill's SIZE change. A window resize re-centers
   // the pill without resizing it, which left this rect stale — and the ⌘L

@@ -20,6 +20,7 @@ source_set(target_name) {
               "//blanc/browser/ui/browser_api/bang_icon_policy.cc", "//blanc/browser/ui/browser_api/bang_icon_policy.h",
               "//blanc/browser/ui/browser_api/search.cc", "//blanc/browser/ui/browser_api/search.h",
               "//blanc/browser/ui/browser_api/suggestion_policy.cc", "//blanc/browser/ui/browser_api/suggestion_policy.h",
+              "//blanc/browser/ui/browser_api/typed_https_fallback.cc", "//blanc/browser/ui/browser_api/typed_https_fallback.h",
               "//blanc/browser/ui/browser_api/appearance.cc", "//blanc/browser/ui/browser_api/appearance.h",
               "//blanc/browser/ui/browser_api/theme_choice.h" ]
   public_deps = [ "//chrome/browser/ui/views/frame:browser_view_header" ]
@@ -120,11 +121,9 @@ source_set(target_name) {
     "//chrome/browser/ui:browser_init_state",
     "//chrome/browser/ui:browser_tabstrip",
     "//chrome/browser/ui:browser_window_state",
-    "//chrome/browser/ui:browser_window_theme_observer",
     "//chrome/browser/ui:layout_constants",
     "//chrome/browser/ui:recently_audible_helper",
     "//chrome/browser/ui:sad_tab",
-    "//chrome/browser/ui:ui_controller_factory",
     "//chrome/browser/ui:ui_features",
     "//chrome/browser/ui:unload_controller",
     "//chrome/browser/ui:view_ids",
@@ -138,6 +137,7 @@ source_set(target_name) {
     "//chrome/browser/ui/browser_active_state_manager",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/browser_window:create_browser_window",
+    "//chrome/browser/ui/browser_window_theme_observer",
     "//chrome/browser/ui/color:color_headers",
     "//chrome/browser/ui/dialogs:browser_dialogs",
     "//chrome/browser/ui/exclusive_access",
@@ -326,12 +326,36 @@ source_set(target_name) {
       "//components/remote_cocoa/browser",
     ]
   }
+  if (is_win || is_linux) {
+    sources += [
+      "//blanc/browser/ui/tab_switch_keys.h",
+      "//blanc/browser/ui/tab_switch_keys_aura.cc",
+      "//blanc/browser/ui/tab_switch_keys_aura.h",
+    ]
+  }
+  if (is_linux) {
+    if (blanc_beta_channel) {
+      deps += [
+        "//chrome/browser:buildflags",
+        "//chrome/browser/lifetime",
+        "//chrome/browser/upgrade_detector",
+        "//components/version_info",
+      ]
+    }
+    sources += [
+      "//blanc/browser/ui/tab_switch_keys_linux.cc",
+      "//blanc/browser/ui/window_buttons_linux.cc",
+      "//blanc/browser/ui/window_buttons_linux.h",
+    ]
+  }
   if (is_win) {
-    sources += [ "//blanc/browser/ui/tab_switch_keys.h", "//blanc/browser/ui/tab_switch_keys_win.cc" ]
+    sources += [ "//blanc/browser/ui/tab_switch_keys_win.cc" ]
     if (blanc_beta_channel) {
       deps += [ "//blanc:beta_blocker_engine_win" ]
     }
     deps += [
+      "//chrome/browser:flags",
+      "//components/webui/flags",
       "//chrome/browser/taskbar",
       "//chrome/browser/win:jumplist",
       "//ui/native_theme",

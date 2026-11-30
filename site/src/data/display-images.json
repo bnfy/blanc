@@ -203,6 +203,27 @@
     "height": 585
   },
   {
+    "source": "mail/screens/hero-light.webp",
+    "sourceSha256": "4b7b25a6e73ec63fb76bbe6095803511cd5d8868093dbe9112c0d864e2e9bfcd",
+    "output": "mail/screens/hero-light-1100.webp",
+    "width": 1100,
+    "height": 728
+  },
+  {
+    "source": "mail/screens/hero-dark.webp",
+    "sourceSha256": "8d40df87893a41c97e789b867faa79e5e0f71df7fc726c587c7cd767fcf5bb9d",
+    "output": "mail/screens/hero-dark-1100.webp",
+    "width": 1100,
+    "height": 710
+  },
+  {
+    "source": "mail/screens/iphone-inbox.webp",
+    "sourceSha256": "922c06a3e6395d8317715c227fe21cca8f0dfc6ba16a1de9278d10039579c0b4",
+    "output": "mail/screens/iphone-inbox-640.webp",
+    "width": 640,
+    "height": 1385
+  },
+  {
     "source": "mail/teasers/address-offer.webp",
     "sourceSha256": "f479caa4b690060faed24b27213a2ac04f91270232e33fb7ff39483693921b04",
     "output": "mail/teasers/address-offer-512.webp",

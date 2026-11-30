@@ -171,11 +171,20 @@ static fs::path component(const fs::path& profile) {
   }
   return {};
 }
+// The production app this launcher starts: Blanc by default, or Blanc Player
+// when ecs-production-packaging.cjs builds Player (owner, 2026-11-29). Each
+// keeps its own executable and its own profile folder under ~/.config.
+#ifndef BLANC_ECS_CORE
+#define BLANC_ECS_CORE "blanc"
+#endif
+#ifndef BLANC_ECS_PROFILE
+#define BLANC_ECS_PROFILE "Blanc"
+#endif
 int main(int argc, char** argv) {
   try {
     const fs::path appDir = fs::canonical("/proc/self/exe").parent_path();
 #ifdef BLANC_ECS_PRODUCTION
-    const fs::path core = appDir / "blanc";
+    const fs::path core = appDir / BLANC_ECS_CORE;
 #else
     const fs::path core = appDir / "blanc-ecs-full-candidate";
 #endif
@@ -201,7 +210,7 @@ int main(int argc, char** argv) {
       fs::path config = env("XDG_CONFIG_HOME");
       if (config.empty()) config = fs::path(env("HOME")) / ".config";
       if (!config.is_absolute()) throw std::runtime_error("absolute config directory required");
-      profile = config / "Blanc";
+      profile = config / BLANC_ECS_PROFILE;
     }
     if (!profile.is_absolute()) throw std::runtime_error("absolute profile required");
     // Do not create the profile before main.js performs legacy migration.

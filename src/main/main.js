@@ -29,6 +29,7 @@ const {
   windowStatePersistenceOptions,
 } = require('./window-state-persistence');
 const miniWindow = require('./mini-window');
+const miniSwitch = require('./mini-switch');
 
 // Electron's default uncaught-exception path raises a native modal dialog,
 // which can leave the acceptance runner reporting green while app.close()
@@ -71,7 +72,9 @@ const { blockableHostname, resolveBlockAdsCommand } = require('./adblock-excepti
 const { createReaderMode } = require('./reader-mode');
 const { createDarkWebsitesService } = require('./dark-websites-service');
 const { browserCommandDefinition, createBrowserCommandExecutor, installBrowserShortcuts, matchBrowserShortcut } = require('./browser-shortcuts');
+const { inputMatchesAccelerator, menuAccelerator } = require('./menu-accelerators');
 const { queueTabNavigation, reloadContents } = require('./tab-navigation');
+const { typedHttpsFallback } = require('./typed-https-fallback');
 const { outageReloadTarget } = require('./ublock-recovery');
 const islandProximity = require('./island-proximity');
 const {
@@ -204,6 +207,7 @@ const siteMutes = createSiteMutes();
 const { shouldSamplePageTint, isPageTintSignal } = require('./page-tint-policy');
 const { createPageTintController } = require('./page-tint-controller');
 const { validFavicon } = require('./bookmark-validate');
+const { resolveDownloadFolder, normalizeDownloadFolder } = require('./download-folder');
 const {
   setupDownloads,
   setDownloadRequesterCheck,
@@ -341,10 +345,12 @@ const { setupWebAuthn } = require('./webauthn');
 const { classifyExternalNavigation, createExternalHandoff } = require('./external-protocols');
 const { isTrustedSender } = require('./ipc-trust');
 const {
+  appIconCatalogEnabled,
   createDockIconApplier,
   setWindowsAppUserModelId,
   windowsDevelopmentIconPath,
 } = require('./app-icon');
+const { shouldMigrateBowserData, isPlayer } = require('./flavor');
 const { createSearchSuggestionService } = require('./search-suggestions');
 const { createAdblockStartupController } = require('./adblock-startup');
 const {
@@ -1537,7 +1543,7 @@ if (!app.isPackaged) {
 // start every existing user on an empty profile. Copy the old directory
 // forward exactly once, before anything (JsonStores, adblock cache,
 // single-instance lock) touches the new one.
-if (app.isPackaged) {
+if (shouldMigrateBowserData({ isPackaged: app.isPackaged })) {
   const oldUserDataDir = path.join(app.getPath('appData'), 'Bowser');
   const newUserDataDir = app.getPath('userData');
   if (!fs.existsSync(newUserDataDir) && fs.existsSync(oldUserDataDir)) {
@@ -1579,6 +1585,9 @@ if (!ownsInstanceLock) {
 } else {
   // Blanc holds the user-data lock now, so no other instance owns orphan temps.
   if (!acceptanceTestMode) enableTempSweep();
+  if (process.platform === 'win32' && settings.getSettings().hardwareVideoDecoding === false) {
+    app.commandLine.appendSwitch('disable-accelerated-video-decode');
+  }
   diagnostics.start();
   app.on('second-instance', (_e, commandLine) => {
     const runtime = resolveExternalRuntime();
@@ -1586,7 +1595,8 @@ if (!ownsInstanceLock) {
       const files = localHtmlPathsFromArgv(commandLine);
       openExternalUrls(urlsFromArgv(commandLine));
       openLocalHtmlFiles(files);
-      for (const url of tabImportUrlsFromArgv(commandLine)) queueTabHandoff(url);
+      // Tab handoff belongs to Blanc; Blanc Player never takes blanc-import links.
+      if (!isPlayer()) for (const url of tabImportUrlsFromArgv(commandLine)) queueTabHandoff(url);
       // A handed-over file opens its own preview window; raising the browser
       // window then would bury it.
       if (!urlsFromArgv(commandLine).length && !files.length && rt().window && !rt().window.isDestroyed()) {
@@ -1645,13 +1655,26 @@ const externalUrlHandoff = createExternalUrlHandoff({
   isReady: () => externalUrlsFlushable,
   isQuitting: () => isQuitting,
   getRuntime: (preferred, destination, placement) => destination
-    ? routedExternalRuntime(destination, preferred, placement) : resolveExternalRuntime(preferred),
-  ensureWindow: (runtime, { background = false } = {}) => createMainWindow(runtime, { ensureStartTab: true, inactive: background }),
+    ? routedExternalRuntime(destination, preferred, placement) : externalFallbackRuntime(preferred, placement),
+  // A mini window made for a link (#1734 part 3) opens without a start tab:
+  // the link is its only tab.
+  ensureWindow: (runtime, { background = false } = {}) => {
+    const fresh = runtime.miniForLink === true;
+    runtime.miniForLink = false;
+    createMainWindow(runtime, { ensureStartTab: !fresh, inactive: background });
+  },
   isWindowReady: (runtime) => runtime.chromeReady && !runtime.closing
     && runtime.window && !runtime.window.isDestroyed(),
   withRuntime: withWindowRuntime,
   routeFor: linkRouteDestination,
-  createTab: (url, { destination, ...options } = {}) => createRoutedTab(url, destination, options),
+  createTab: (url, { destination, ...options } = {}) => {
+    const id = createRoutedTab(url, destination, options);
+    // A link joining a mini window that isn't in front restarts its hour, so
+    // it doesn't close with a tab nobody has seen (#1734 part 3).
+    const runtime = rt();
+    if (runtime.mini && !runtime.window?.isFocused()) armMiniWindowIdle(runtime);
+    return id;
+  },
   activateTab: (id) => setActiveTab(id),
   revealWindow: (window) => bringExternalWindowToFront(app, window),
 });
@@ -2421,6 +2444,8 @@ function handleNativeThemeUpdated() {
 // Dock would show changes.
 let applyDockIcon;
 function applyAppIcon({ force = false } = {}) {
+  // Blanc Player shows its bundle's one icon and never swaps the Dock's.
+  if (!appIconCatalogEnabled()) return;
   // getSettings() already falls back a stale retired icon id (hand-edited or
   // copied settings.json) to the default — nothing further to validate here.
   const { appIcon } = settings.getSettings();
@@ -6723,6 +6748,12 @@ function navigateTabToAddress(id, rawText, { shared = false } = {}) {
     return;
   }
   rt().tabsWantingAddressBarFocus.delete(id);
+  // An address from the address bar (a bare domain, an https:// address or a
+  // bang) drops back to HTTP once if HTTPS fails to connect or fails TLS
+  // (typed-https-fallback.js; the fork's typed_https_fallback.h agrees). A
+  // Shared Space tab following another device's navigation never does: nobody
+  // typed that address here.
+  tab.typedHttpsFallback = shared ? null : typedHttpsFallback(bang ? bang.url : rawText, target);
   // A quiet tab navigates in one step: restore() and a navigation are mutually
   // exclusive, so this spends the snapshot and loads the target directly.
   if (tab.asleep) {
@@ -7367,6 +7398,7 @@ function currentTabsPayload() {
     islandTabIcons,
     islandSize,
     miniWindow: rt().mini === true,
+    miniWindowCanMove: !!miniWindowMoveCandidates(rt()),
     adblockEnabled: settings.getSettings().adblockEnabled,
     shieldPopover: activeShieldPopover(serialized),
     ...captureBroadcastState(serialized),
@@ -7543,17 +7575,7 @@ function toggleTabLayout() {
 
 function installVerticalTabsShortcut(webContents, owner = rt()) {
   webContents.on('before-input-event', bindWindowRuntime(owner, (event, input) => {
-    const primaryModifier = process.platform === 'darwin'
-      ? input.meta && !input.control
-      : input.control && !input.meta;
-    if (
-      input.type !== 'keyDown' ||
-      input.isAutoRepeat ||
-      String(input.key).toLowerCase() !== 'v' ||
-      !input.alt ||
-      !primaryModifier ||
-      input.shift
-    ) return;
+    if (input.isAutoRepeat || !inputMatchesAccelerator(input, menuAccelerator('toggle-vertical-tabs'))) return;
     // Handle this before page dispatch so the shortcut is reliable no matter
     // which WebContentsView owns focus. preventDefault also suppresses the
     // duplicate native-menu accelerator dispatch for this same key event.
@@ -7562,24 +7584,13 @@ function installVerticalTabsShortcut(webContents, owner = rt()) {
   }));
 }
 
-// Cmd/Ctrl+Alt+B: same before-dispatch handling as the vertical tabs shortcut.
+// ⇧⌘B on macOS (⌥⌘B is Favorites), Ctrl+Alt+B on Windows and Linux: same
+// before-dispatch handling as the vertical tabs shortcut. On Windows and Linux
+// Ctrl+Alt is AltGr, and AltGr+B types a character on some layouts
+// (Hungarian: {), so only the letter counts there (inputMatchesAccelerator).
 function installIslandAutoHideShortcut(webContents, owner = rt()) {
   webContents.on('before-input-event', bindWindowRuntime(owner, (event, input) => {
-    const primaryModifier = process.platform === 'darwin'
-      ? input.meta && !input.control
-      : input.control && !input.meta;
-    // On macOS Option changes the key value (⌥B is ∫), so the physical key
-    // counts too. On Windows and Linux Ctrl+Alt is AltGr, and AltGr+B types a
-    // character on some layouts (Hungarian: {), so only the letter counts.
-    const keyMatches = String(input.key).toLowerCase() === 'b'
-      || (process.platform === 'darwin' && input.code === 'KeyB');
-    if (
-      input.type !== 'keyDown' ||
-      !keyMatches ||
-      !input.alt ||
-      !primaryModifier ||
-      input.shift
-    ) return;
+    if (!inputMatchesAccelerator(input, menuAccelerator('toggle-island-autohide'))) return;
     event.preventDefault();
     if (input.isAutoRepeat) return;
     toggleIslandAutoHide();
@@ -7601,17 +7612,7 @@ function installOnePasswordShortcut(webContents, owner = rt()) {
 
 function installGlanceShortcut(webContents, owner = rt()) {
   webContents.on('before-input-event', bindWindowRuntime(owner, (event, input) => {
-    const primaryModifier = process.platform === 'darwin'
-      ? input.meta && !input.control
-      : input.control && !input.meta;
-    if (
-      input.type !== 'keyDown' ||
-      input.isAutoRepeat ||
-      String(input.key).toLowerCase() !== 'g' ||
-      !input.shift ||
-      input.alt ||
-      !primaryModifier
-    ) return;
+    if (input.isAutoRepeat || !inputMatchesAccelerator(input, menuAccelerator('toggle-glance'))) return;
     // Browser-level shortcut: handle it whichever page or trusted surface has
     // focus, then suppress the duplicate native-menu accelerator dispatch.
     event.preventDefault();
@@ -12164,6 +12165,7 @@ function registerIpcHandlers() {
     islandTabIcons,
     islandSize,
     miniWindow: rt().mini === true,
+    miniWindowCanMove: !!miniWindowMoveCandidates(rt()),
     ...verticalTabsMetrics(),
   }));
   chromeHandle('tabs:find', (_e, id, query, options) => {
@@ -12472,8 +12474,17 @@ function registerIpcHandlers() {
     return { ok: true, workspaceId: result.workspace.id, ...workspacesProjection() };
   });
   chromeHandle('chrome:workspaces-open', (_e, id, opts) => {
-    // A mini window (#1138) holds no Space and reaches no other profile's.
-    if (rt().mini) return { ok: false, error: 'busy' };
+    // A mini window (#1138) holds no Space. Its Spaces menu's move mode
+    // (`move`) files its tabs into one of its profile's (#1734); a Space
+    // picked by name (the Quick Switcher, /space) is gone to, any profile's,
+    // and nothing moves (#1734 part 2).
+    if (rt().mini) {
+      if (opts?.move === true) return otherProfileTarget(opts) ? { ok: false, error: 'busy' } : { ...moveMiniWindowToSpace(rt(), id, null, { showError: false }), ...workspacesProjection() };
+      const mini = rt();
+      const { result: went } = openSpaceInProfile({ profileId: otherProfileTarget(opts) ?? mini.profileId, spaceId: id });
+      if (went.ok) { hideOverlay({ refocusContent: false }); closeMiniWindowIfUntouched(mini); }
+      return went.ok ? { ...went, ...workspacesProjection() } : went;
+    }
     // Another profile's Space opens in a window of that profile; this window
     // and its tabs are never touched (spec 2026-11-19 D1).
     const otherProfile = otherProfileTarget(opts);
@@ -12493,7 +12504,13 @@ function registerIpcHandlers() {
     return { ...result, ...workspacesProjection() };
   });
   chromeHandle('chrome:workspaces-create-blank', (_e, name, opts) => {
-    if (rt().mini) return { ok: false, error: 'busy' };
+    // New Space… from a mini window makes the Space with its tabs (#1734).
+    if (rt().mini) {
+      if (opts?.move !== true || otherProfileTarget(opts)) return { ok: false, error: 'busy' };
+      return { ...moveMiniWindowToSpace(rt(), null, { name,
+        color: typeof opts?.color === 'string' ? opts.color : undefined,
+        symbol: typeof opts?.symbol === 'string' ? opts.symbol : undefined }, { showError: false }), ...workspacesProjection() };
+    }
     const otherProfile = otherProfileTarget(opts);
     if (otherProfile) {
       const made = createSpaceInProfile(otherProfile, name, {
@@ -12653,6 +12670,14 @@ function registerIpcHandlers() {
   chromeHandle('chrome:sleep-background-tabs', () => sleepBackgroundTabsNow());
   // Mini Window (#1138): the Island's Open in Blanc keeps this window.
   chromeHandle('chrome:mini-keep', () => keepMiniWindow(rt()));
+  // Switch to tabs elsewhere (#1734 part 2): never while a private tab is
+  // in front, as the Archive (F52).
+  chromeHandle('chrome:mini-switch-tabs', () => {
+    const runtime = rt();
+    if (!runtime.mini || tabs.get(runtime.activeTabId)?.private) return [];
+    return miniSwitch.miniSwitchRows(miniSwitchInputs(runtime));
+  });
+  chromeHandle('chrome:mini-switch-go', (_e, key) => goToMiniSwitchTab(rt(), key));
   chromeHandle('chrome:invite-friend', () => inviteFriendNow());
   chromeHandle('chrome:cycle-theme', (_event, requestedTheme) => {
     const order = ['system', 'light', 'dark'];
@@ -12853,14 +12878,10 @@ const SLASH_COMMANDS = [
 // exhaustive by design, "Show All Shortcuts…" links to the rest.
 // This chord is deliberately macOS-only: Ctrl+Alt is AltGr on international
 // Windows/Linux layouts, where Ctrl+Alt+Z may be ordinary text input.
-const LAST_ACTIVE_TAB_ACCELERATOR = process.platform === 'darwin'
-  ? 'Cmd+Alt+Z'
-  : null;
+const LAST_ACTIVE_TAB_ACCELERATOR = menuAccelerator('switch-last-active-tab');
 // macOS-only for the same reason: Ctrl+Alt+Shift+C is AltGr+Shift+C on
 // international layouts, which types a character (Ć on Polish keyboards).
-const COPY_CLEAN_LINK_ACCELERATOR = process.platform === 'darwin'
-  ? 'Cmd+Alt+Shift+C'
-  : null;
+const COPY_CLEAN_LINK_ACCELERATOR = menuAccelerator('copy-clean-link');
 const ONE_PASSWORD_ACCELERATOR = onePasswordAccelerator();
 // [catalog key, accelerator]; labels are translated when the menu is built.
 const COMMON_KEYSTROKES = [
@@ -12878,8 +12899,8 @@ const COMMON_KEYSTROKES = [
   ...(ONE_PASSWORD_ACCELERATOR
     ? [['menu.fillOnePassword', ONE_PASSWORD_ACCELERATOR]]
     : []),
-  ['menu.toggleVerticalTabs', 'CmdOrCtrl+Alt+V'],
-  ['menu.toggleGlance', 'CmdOrCtrl+Shift+G'],
+  ['menu.toggleVerticalTabs', menuAccelerator('toggle-vertical-tabs')],
+  ['menu.toggleGlance', menuAccelerator('toggle-glance')],
   ...(LAST_ACTIVE_TAB_ACCELERATOR
     ? [['menu.switchLastTab', LAST_ACTIVE_TAB_ACCELERATOR]]
     : []),
@@ -12967,7 +12988,10 @@ function buildMenuForRuntime(runtime) {
         // Mini Window (#1138): a small window that isn't saved; "Open in
         // Blanc" (shown in one) keeps it as an ordinary window.
         { label: t('menu.newMiniWindow'), click: bound(() => openMiniWindow()) },
-        ...(runtime.mini ? [{ label: t('mini.openInBlanc'), click: bound(() => keepMiniWindow(runtime)) }] : []),
+        ...(runtime.mini ? [
+          { label: t('mini.openInBlanc'), click: bound(() => keepMiniWindow(runtime)) },
+          { label: t('mini.moveToSpace.menu'), submenu: miniWindowSpaceMenu(runtime) },
+        ] : []),
         { label: t('menu.newProfileWindow'), click: bound(() => openNewProfileWindow()) },
         command('new-tab'),
         command('new-private-tab'),
@@ -12976,14 +13000,14 @@ function buildMenuForRuntime(runtime) {
           ...command('reopen-tab'),
           enabled: (runtime.closedEntries?.length ?? 0) > 0,
         },
-        { id: 'print', label: t('menu.print'), accelerator: 'CmdOrCtrl+P', click: bound(() => presentationContents(browserCommandTab(rt()))?.print()) },
+        { id: 'print', label: t('menu.print'), accelerator: menuAccelerator('print'), click: bound(() => presentationContents(browserCommandTab(rt()))?.print()) },
         { type: 'separator' },
         command('downloads'),
         command('settings'),
         { type: 'separator' },
         ...(isMac ? [] : [{ label: t('menu.checkForUpdates'), click: bound(checkForUpdatesManually) }, { type: 'separator' }]),
         // Electron's own labels for these roles: Close Window; Exit on Windows, Quit on Linux.
-        isMac ? { role: 'close', label: t('menu.closeWindow') }
+        isMac ? { role: 'close', label: t('menu.closeWindow'), accelerator: menuAccelerator('close-window') }
           : { role: 'quit', label: t(process.platform === 'win32' ? 'menu.exit' : 'menu.quit') },
       ],
     },
@@ -13059,23 +13083,23 @@ function buildMenuForRuntime(runtime) {
         { label: t('reader.title'), click: bound(() => toggleReaderMode(browserCommandTab(rt()))) },
         ...(ONE_PASSWORD_AVAILABLE ? [{
           label: t('menu.fillOnePassword'),
-          accelerator: ONE_PASSWORD_ACCELERATOR,
+          accelerator: menuAccelerator('fill-onepassword'),
           click: bound(fillLoginFromOnePassword),
         }] : []),
         command('back'),
         command('forward'),
         command('reload'),
         command('hard-reload'),
-        { id: 'zoom-in', label: t('menu.zoomIn'), accelerator: 'CmdOrCtrl+Plus', click: bound(() => zoomActiveTab(1)) },
+        { id: 'zoom-in', label: t('menu.zoomIn'), accelerator: menuAccelerator('zoom-in'), click: bound(() => zoomActiveTab(1)) },
         // Plus requires Shift on most keyboards; Cmd/Ctrl+= is the common alternate, bound silently to the same action.
-        { label: t('menu.zoomIn'), accelerator: 'CmdOrCtrl+=', visible: false, click: bound(() => zoomActiveTab(1)) },
-        { id: 'zoom-out', label: t('menu.zoomOut'), accelerator: 'CmdOrCtrl+-', click: bound(() => zoomActiveTab(-1)) },
-        { id: 'zoom-reset', label: t('menu.actualSize'), accelerator: 'CmdOrCtrl+0', click: bound(resetZoomForActiveTab) },
+        { label: t('menu.zoomIn'), accelerator: menuAccelerator('zoom-in-alternate'), visible: false, click: bound(() => zoomActiveTab(1)) },
+        { id: 'zoom-out', label: t('menu.zoomOut'), accelerator: menuAccelerator('zoom-out'), click: bound(() => zoomActiveTab(-1)) },
+        { id: 'zoom-reset', label: t('menu.actualSize'), accelerator: menuAccelerator('zoom-reset'), click: bound(resetZoomForActiveTab) },
         { type: 'separator' },
         {
           id: 'toggle-vertical-tabs',
           label: t('menu.toggleVerticalTabs'),
-          accelerator: 'CmdOrCtrl+Alt+V',
+          accelerator: menuAccelerator('toggle-vertical-tabs'),
           click: bound(toggleTabLayout),
         },
         {
@@ -13100,13 +13124,13 @@ function buildMenuForRuntime(runtime) {
           label: t('menu.autoHideIsland'),
           type: 'checkbox',
           checked: islandAutoHide,
-          accelerator: 'CmdOrCtrl+Alt+B',
+          accelerator: menuAccelerator('toggle-island-autohide'),
           click: bound(toggleIslandAutoHide),
         },
         {
           id: 'toggle-glance',
           label: t(activeGlanceTab() ? 'menu.closeGlance' : 'menu.openGlance'),
-          accelerator: 'CmdOrCtrl+Shift+G',
+          accelerator: menuAccelerator('toggle-glance'),
           click: bound(toggleGlance),
         },
         { type: 'separator' },
@@ -13130,10 +13154,10 @@ function buildMenuForRuntime(runtime) {
         command('previous-tab'),
         command('next-tab-in-order'),
         command('previous-tab-in-order'),
-        { label: t('menu.nextTabInGroup'), accelerator: 'Alt+CmdOrCtrl+Right', click: bound(() => cycleTabInCluster(1)) },
-        { label: t('menu.previousTabInGroup'), accelerator: 'Alt+CmdOrCtrl+Left', click: bound(() => cycleTabInCluster(-1)) },
-        { label: t('menu.nextGroup'), accelerator: 'Alt+CmdOrCtrl+Down', click: bound(() => cycleCluster(1)) },
-        { label: t('menu.previousGroup'), accelerator: 'Alt+CmdOrCtrl+Up', click: bound(() => cycleCluster(-1)) },
+        { label: t('menu.nextTabInGroup'), accelerator: menuAccelerator('next-tab-in-group'), click: bound(() => cycleTabInCluster(1)) },
+        { label: t('menu.previousTabInGroup'), accelerator: menuAccelerator('previous-tab-in-group'), click: bound(() => cycleTabInCluster(-1)) },
+        { label: t('menu.nextGroup'), accelerator: menuAccelerator('next-group'), click: bound(() => cycleCluster(1)) },
+        { label: t('menu.previousGroup'), accelerator: menuAccelerator('previous-group'), click: bound(() => cycleCluster(-1)) },
         { type: 'separator' },
         { label: t('tabMenu.duplicate'), enabled: !!rt().activeTabId && !tabs.get(rt().activeTabId)?.inheritsDocumentPolicy, click: bound(() => rt().activeTabId && duplicateTab(rt().activeTabId)) },
         { label: t(pinLabelKey(tabs.get(rt().activeTabId))), enabled: !!rt().activeTabId, click: bound(() => rt().activeTabId && toggleTabPinned(rt().activeTabId)) },
@@ -13161,7 +13185,7 @@ function buildMenuForRuntime(runtime) {
         // "Tab or Group": with groups these jump to the nth pill cluster.
         ...Array.from({ length: 9 }, (_, i) => ({
           label: i === 8 ? t('menu.lastTabOrGroup') : t('menu.tabOrGroup', { number: i + 1 }),
-          accelerator: `CmdOrCtrl+${i + 1}`,
+          accelerator: menuAccelerator(`tab-${i + 1}`),
           click: bound(() => selectTabAtIndex(i)),
         })),
         { type: 'separator' },
@@ -13173,7 +13197,7 @@ function buildMenuForRuntime(runtime) {
       submenu: [
         {
           label: t(tabs.get(rt().activeTabId)?.bookmarked ? 'tabMenu.removeFavorite' : 'menu.addFavorite'),
-          accelerator: 'CmdOrCtrl+D',
+          accelerator: menuAccelerator('favorites-add'),
           // Same guard as toggleBookmarkForActiveTab itself — blanc://
           // pages and blank tabs can't be favorited, so don't offer to.
           enabled: /^https?:\/\//.test(tabs.get(rt().activeTabId)?.url ?? ''),
@@ -13192,7 +13216,7 @@ function buildMenuForRuntime(runtime) {
         // Only divide the favorites list from Show Favorites when there ARE
         // favorites — otherwise the two separators would collapse into one gap.
         ...(favItems.length ? [{ type: 'separator' }] : []),
-        { id: 'favorites-show', label: t('menu.showFavorites'), accelerator: isMac ? 'Cmd+Alt+B' : 'Ctrl+Shift+O', click: bound(() => openInternalPage('blanc://bookmarks/')) },
+        { id: 'favorites-show', label: t('menu.showFavorites'), accelerator: menuAccelerator('favorites-show'), click: bound(() => openInternalPage('blanc://bookmarks/')) },
         command('history'),
       ],
     },
@@ -13214,7 +13238,7 @@ function buildMenuForRuntime(runtime) {
             ...COMMON_KEYSTROKES.map(([key, accelerator]) => ({ label: mn(`${t(key)} — ${formatAccelerator(accelerator)}`) })),
             { label: `${t('menu.tabOrGroupRange')} — ${formatAccelerator('CmdOrCtrl+1')}–9` },
             { type: 'separator' },
-            { label: t('menu.showAllShortcuts'), accelerator: 'CmdOrCtrl+/', click: bound(() => openInternalPage('blanc://shortcuts/')) },
+            { label: t('menu.showAllShortcuts'), accelerator: menuAccelerator('show-shortcuts'), click: bound(() => openInternalPage('blanc://shortcuts/')) },
           ],
         },
         { type: 'separator' },
@@ -14046,13 +14070,41 @@ function miniWindowPlacement() {
 
 /** The profile a mini window opens in: the last ordinary window's. */
 function miniWindowProfileId() {
-  const candidates = windowRuntimes.all().filter((runtime) => !runtime.mini && !runtime.resident && !runtime.closing);
+  // A primary closed to the Dock (macOS) still names the profile.
+  const candidates = windowRuntimes.all().filter((runtime) => !runtime.mini && !runtime.resident && (!runtime.closing || runtime.dockClosed));
   const recent = [focusedRuntime, ...candidates.sort((a, b) =>
     (runtimeFocusSerials.get(b) ?? 0) - (runtimeFocusSerials.get(a) ?? 0))]
     .find((runtime) => runtime && !runtime.mini && candidates.includes(runtime));
   const profileId = recent?.profileId ?? DEFAULT_PROFILE_ID;
   return localProfiles.getLocalProfile(profileId) && !profileDeletions.hasPendingProfileDeletion(profileId)
     ? profileId : DEFAULT_PROFILE_ID;
+}
+
+/** Where a link from another app goes when no rule claims it: a mini window
+ * with the setting on (#1734 part 3), else the ordinary fallback. A new mini
+ * window is made only at the routed step (with a placement), never when the
+ * link is first queued, so a link a rule claims leaves none behind. */
+function externalFallbackRuntime(preferred, placement) {
+  // Local HTML files never go to a mini window (they're not web links).
+  if (placement?.localFile) return resolveExternalRuntime(preferred);
+  if (settings.getSettings().miniWindowForLinks) {
+    // A re-queued link keeps the mini window it started with.
+    if (preferred?.mini && !preferred.closing && windowRuntimes.all().includes(preferred)) return preferred;
+    return miniLinkRuntime({ create: !!placement }) ?? resolveExternalRuntime(preferred);
+  }
+  return resolveExternalRuntime(preferred);
+}
+
+/** The mini window a link joins, or (with `create`) a new mini runtime whose
+ * window the handoff opens without a start tab. */
+function miniLinkRuntime({ create = false } = {}) {
+  const profileId = miniWindowProfileId();
+  const open = miniWindow.miniWindowForLink(windowRuntimes.all(), profileId, (r) => runtimeFocusSerials.get(r) ?? 0);
+  if (open || !create) return open;
+  const runtime = windowRuntimes.createRuntime({ id: createWindowRuntimeId(), profileId });
+  runtime.mini = true;
+  runtime.miniForLink = true;
+  return runtime;
 }
 
 /** Open a mini window: a blank page with the Island's search focused. */
@@ -14127,6 +14179,148 @@ function keepMiniWindow(runtime = rt()) {
     buildMenu(runtime);
   });
   return true;
+}
+
+/** Move to Space (#1734): the tabs a mini window would take into a Space
+ * (all but an unused start page), or null when there is nothing to move.
+ * The Spaces button and File menu offer the move whenever there is. */
+function miniWindowMoveCandidates(runtime) {
+  if (!runtime?.mini || runtime.closing || !runtime.window || runtime.window.isDestroyed()) return null;
+  const ids = miniWindow.miniWindowMoveIds(runtime.tabOrder.map((id) => {
+    const tab = tabs.get(id);
+    return { id, blank: !!tab && tab.url === NEW_TAB_URL && !newTabPageUsed(tab) };
+  }));
+  return ids.length ? ids : null;
+}
+
+/** Move to Space from a mini window (#1734, spec 2026-11-25 D1): every tab
+ * joins `workspaceId` (or a new Space, `creation`) through the write-first
+ * Space move, then the mini window closes and the Space comes forward in its
+ * profile. A refused or failed move leaves the window as it was and shows
+ * why in its Spaces menu; a name the editor refused is shown by the editor. */
+function moveMiniWindowToSpace(runtime, workspaceId, creation = null, { showError = true } = {}) {
+  const candidates = miniWindowMoveCandidates(runtime);
+  // All or nothing: one page that can't go to a Space now stops the move.
+  const ids = candidates?.every((id) => canMoveTabToSpace(tabs.get(id), runtime, true)) ? candidates : null;
+  const spaceName = () => creation?.name ?? namedWorkspaces.get(workspaceId)?.name ?? '';
+  // From the Spaces menu (`showError` false) the menu renders the reply
+  // itself; from the File menu the Spaces menu opens to say why.
+  const fail = (result) => {
+    if (showError) withWindowRuntime(runtime, () => showOverlay('spaces', { purpose: { spaceMoveError: {
+      name: spaceName(), error: result.error, movedCount: result.movedCount ?? 0,
+    } } }));
+    return result;
+  };
+  if (!ids) return fail({ ok: false, error: candidates ? 'unmovable' : 'busy', movedCount: 0 });
+  if (workspaceId && !namedWorkspaces.get(workspaceId)) return fail({ ok: false, error: 'not-found', movedCount: 0 });
+  const result = withWindowRuntime(runtime, () => moveTabsToSpace(ids, workspaceId, creation, { keepGroups: true }));
+  if (!result.ok) return creation && !result.workspaceId && !result.movedCount ? result : fail(result);
+  const spaceId = workspaceId ?? result.workspaceId;
+  const { profileId } = runtime;
+  runtime.window.close();
+  openSpaceInProfile({ profileId, spaceId });
+  return result;
+}
+
+/** Switch to tabs elsewhere (#1734 part 2, spec 2026-11-28): the inputs of
+ * miniSwitchRows. Every live runtime of the mini window's profile (a held
+ * Space's set-aside runtime included, named by its Space), and the Space
+ * records no runtime holds. */
+function miniSwitchInputs(runtime) {
+  // A window closed to the Dock (macOS) keeps its tabs and comes back for one.
+  const live = windowRuntimes.all().filter((r) => r.profileId === runtime.profileId && (!r.closing || r.dockClosed));
+  const shown = new Set(live.map((r) => r.workspaceId).filter(Boolean));
+  return {
+    windows: live.map((r) => ({
+      self: r === runtime, mini: r.mini === true, spaceId: r.workspaceId ?? null,
+      place: r.workspaceId ? namedWorkspaces.get(r.workspaceId)?.name ?? null : null,
+      tabs: r.tabOrder.map((id) => tabs.get(id)).filter(Boolean)
+        .map((t) => ({ id: t.id, title: displayTitle(t) || '', url: t.url, favicon: t.favicon, private: !!t.private })),
+    })),
+    saved: namedWorkspaces.list().filter((w) => !shown.has(w.id))
+      .map((w) => ({ id: w.id, name: w.name, urls: w.urls, meta: w.meta })),
+  };
+}
+
+/** After going somewhere from a mini window, it closes if it is untouched:
+ * nothing in it but an unused start page (part 1's test). */
+function closeMiniWindowIfUntouched(runtime) {
+  if (!runtime?.mini || miniWindowMoveCandidates(runtime)) return false;
+  runtime.window.close();
+  return true;
+}
+
+function focusMiniSwitchTarget(target) {
+  if (!target?.window || target.window.isDestroyed()) return;
+  if (target.window.isMinimized()) target.window.restore();
+  target.window.show();
+  target.window.focus();
+}
+
+/** A pick from a mini window's switcher: the key is resolved again here.
+ * A tab in a window on screen brings that window forward with it selected;
+ * one in a Space set aside (held, or saved only) opens the Space with it
+ * selected. Nothing moves or is duplicated; a tab gone since the list was
+ * built answers `gone`. */
+function goToMiniSwitchTab(runtime, key) {
+  const gone = { ok: false, error: 'gone' };
+  const parsed = miniSwitch.parseMiniSwitchKey(key);
+  if (!runtime?.mini || !parsed) return gone;
+  const { profileId } = runtime;
+  // A window on screen; a held Space's runtime, or a window closed to the
+  // Dock (closing, its window gone), opens through the Spaces controller.
+  const live = (r) => !!r && !r.resident && !r.closing && !!r.window && !r.window.isDestroyed();
+  const open = (spaceId) => {
+    const { result, runtime: shown } = openSpaceInProfile({ profileId, spaceId });
+    return result.ok && shown ? shown : null;
+  };
+  let target = null, select = null;
+  if (parsed.kind === 'tab') {
+    const tab = tabs.get(parsed.tabId), owner = windowRuntimes.runtimeForTab(parsed.tabId);
+    if (!tab || !owner) {
+      // Gone since the list was built (closed, or its held Space let go):
+      // its Space, if it had one, is still worth showing.
+      // A Space still on screen only lost the tab: say so rather than show it.
+      if (!parsed.spaceId || !namedWorkspaces.get(parsed.spaceId) || live(workspaceOwner(runtime, parsed.spaceId))) return gone;
+      target = open(parsed.spaceId);
+    } else {
+      if (tab.private || owner === runtime || owner.mini || owner.profileId !== profileId) return gone;
+      if (owner.dockClosed && !owner.workspaceId) { createMainWindow(owner, { ensureStartTab: false }); target = owner; }
+      else if (!live(owner) && !owner.workspaceId) return gone;
+      else target = live(owner) ? owner : open(owner.workspaceId);
+      select = parsed.tabId;
+    }
+  } else {
+    const record = namedWorkspaces.get(parsed.spaceId), url = record?.urls?.[parsed.index];
+    if (!record || !url) return gone;
+    const owner = workspaceOwner(runtime, parsed.spaceId);
+    target = live(owner) ? owner : open(parsed.spaceId);
+    // Restoring can drop or reorder rows: the tab with the address nearest
+    // its saved place.
+    if (target) select = miniSwitch.nearestTabByUrl(target.tabOrder.map((id) => ({ id, url: tabs.get(id)?.url })), url, parsed.index);
+  }
+  if (!target) return { ok: false, error: 'busy' };
+  // The mini window's panel closes without taking focus back from the window
+  // it sent you to (settleElsewhere's rule, F41-86).
+  withWindowRuntime(runtime, () => hideOverlay({ refocusContent: false }));
+  if (select && target.tabOrder.includes(select)) withWindowRuntime(target, () => setActiveTab(select));
+  focusMiniSwitchTarget(target);
+  closeMiniWindowIfUntouched(runtime);
+  return { ok: true };
+}
+
+/** File → Move to Space ▸ in a mini window: the profile's Spaces, then New
+ * Space…, which opens the Spaces menu's editor in move mode. */
+function miniWindowSpaceMenu(runtime) {
+  const movable = !!miniWindowMoveCandidates(runtime);
+  const spaces = spaceMoveTargets(runtime);
+  return [
+    ...spaces.map((space) => ({ label: space.name, enabled: movable && space.enabled,
+      click: () => withWindowRuntime(runtime, () => moveMiniWindowToSpace(runtime, space.id, null)) })),
+    ...(spaces.length ? [{ type: 'separator' }] : []),
+    { label: mainI18n.t('tabMenu.newSpace'), enabled: movable && spaces.length < MAX_WORKSPACES,
+      click: () => withWindowRuntime(runtime, () => showOverlay('spaces', { purpose: { miniNewSpace: true } })) },
+  ];
 }
 
 // The global shortcut (Settings → General → Mini window shortcut). Off by
@@ -14430,13 +14624,17 @@ function moveTabToSpace(id, workspaceId, creation = null) {
  * With `group` (Move Group to Space ▸, D8) the tabs arrive as that group,
  * with its name and colour, or join the target's group of the same name
  * (two groups never differ only by case); the window's selection is kept. */
-function moveTabsToSpace(ids, workspaceId, creation = null, { group = null } = {}) {
+function moveTabsToSpace(ids, workspaceId, creation = null, { group = null, keepGroups = false } = {}) {
   const source = rt(), members = batchMembers(ids);
   if (!members || !members.every(tab => canMoveTabToSpace(tab, source, true))) return { ok: false, error: 'busy', movedCount: 0 };
   ids = source.tabOrder.filter(id => ids.includes(id));
   const origin = { order: [...source.tabOrder], groups: structuredClone(source.groups), splits: structuredClone(source.splits), active: source.activeTabId,
     fields: new Map(ids.map(id => [id, { groupId: tabs.get(id).groupId, splitId: tabs.get(id).splitId }])) };
   const units = selectionRows(members);
+  // `keepGroups` (a whole mini window moving, #1734): each moved tab keeps
+  // its group, which lands as a fresh group or joins the target's group of
+  // the same name, as Move Group to Space ▸ does for one group.
+  const keptGroups = new Map();
   let workspace = creation ? null : namedWorkspaces.get(workspaceId);
   let target = null, materialized = false, targetFloor = null, sourceFloor = null;
   let movedCount = 0, reconciled = false, landing = null;
@@ -14476,6 +14674,22 @@ function moveTabsToSpace(ids, workspaceId, creation = null, { group = null } = {
           next.groupIds = next.groupIds.map((gid, index) => index >= before ? id : gid);
           if (landing.record) next.groups = [...(next.groups ?? []), landing.record];
         }
+        if (keepGroups) {
+          keptGroups.clear();
+          next.groupIds = [...next.groupIds];
+          ids.forEach((id, k) => {
+            const sourceGroup = origin.groups.find((g) => g.id === origin.fields.get(id).groupId);
+            if (!sourceGroup) return;
+            if (!keptGroups.has(sourceGroup.id)) {
+              const same = target.groups.find((g) => sameGroupName(g.name, sourceGroup.name));
+              const landed = same?.id ?? crypto.randomUUID();
+              const record = same ? null : { ...groupRecord(sourceGroup), id: landed };
+              keptGroups.set(sourceGroup.id, { id: landed, record });
+              if (record) next.groups = [...(next.groups ?? []), record];
+            }
+            next.groupIds[before + k] = keptGroups.get(sourceGroup.id).id;
+          });
+        }
         const captured = captureSplits(origin.splits, ids);
         if (captured.splits.length) {
           next.splits = [...(next.splits ?? []), ...captured.splits];
@@ -14501,6 +14715,11 @@ function moveTabsToSpace(ids, workspaceId, creation = null, { group = null } = {
             if (landing) {
               tabs.get(id).groupId = landing.id;
               if (!target.groups.some(g => g.id === landing.id)) target.groups.push({ ...landing.record });
+            }
+            const kept = keptGroups.get(origin.fields.get(id).groupId);
+            if (kept) {
+              tabs.get(id).groupId = kept.id;
+              if (kept.record && !target.groups.some(g => g.id === kept.id)) target.groups.push({ ...kept.record });
             }
             if (takeSpaceMoveFault('transfer-pane')) throw new Error('injected: incomplete split transfer');
           }
@@ -15148,7 +15367,7 @@ function windowRuntimeSnapshots() {
     closedEntryCount: (runtime.closedEntries ?? []).length,
     tabs: runtime.tabOrder.map((id) => {
       const tab = tabs.get(id);
-      return tab ? { id, url: tab.url, private: !!tab.private } : null;
+      return tab ? { id, url: tab.url, private: !!tab.private, groupId: tab.groupId ?? null } : null;
     }).filter(Boolean),
     groups: runtime.groups.map(({ id, name, collapsed, color }) => ({ id, name, collapsed, color: color ?? null })),
     attached: !!runtime.window && !runtime.window.isDestroyed(),
@@ -15946,10 +16165,12 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
   setDownloadRequesterCheck((wc) => runtimeForPageWebContents(wc)?.resident !== true);
   setDownloadActivityObserver(peekIslandForDownload);
   // #1591: unless the person asked to choose, downloads save straight to the
-  // Downloads folder under a free name.
+  // download folder under a free name: the system's Downloads folder, or the
+  // one chosen in Settings (#1780), where Save As also opens.
   setDownloadSavePolicy({
     askWhereToSave: () => settings.getSettings().askWhereToSave === true,
-    folder: () => app.getPath('downloads'),
+    folder: () => resolveDownloadFolder(settings.getSettings().downloadFolder, app.getPath('downloads')),
+    dialogFolder: () => normalizeDownloadFolder(settings.getSettings().downloadFolder, app.getPath('downloads')),
   });
   setupDownloads(ses, broadcastDownloadsActivity, {
     private: false,
@@ -16480,6 +16701,26 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
             };
           })()`);
         },
+        // Move to Space (#1734): the Island's Spaces button in that window's
+        // strip, and a read or click in that window's own overlay.
+        spaces: async (id, { click = false } = {}) => {
+          const runtime = windowRuntimes.all().find((candidate) => String(candidate.id) === String(id));
+          const wc = runtime?.window && !runtime.window.isDestroyed() ? runtime.window.webContents : null;
+          if (!wc) return null;
+          return wc.executeJavaScript(`(() => {
+            const button = document.getElementById('pillMiniSpaces');
+            const visible = !!button && !button.hidden && button.getBoundingClientRect().width > 0;
+            const enabled = visible && !button.disabled;
+            if (${click === true} && enabled) button.click();
+            return { visible, enabled, clicked: ${click === true} && enabled };
+          })()`);
+        },
+        overlay: async (id, script) => {
+          const runtime = windowRuntimes.all().find((candidate) => String(candidate.id) === String(id));
+          const wc = runtime?.overlayView?.webContents;
+          return wc && !wc.isDestroyed() ? wc.executeJavaScript(String(script)) : null;
+        },
+        overlayMode: (id) => windowRuntimes.all().find((candidate) => String(candidate.id) === String(id))?.overlayMode ?? null,
       },
       // The window Blanc last asked to be left out of capture. Electron 44's
       // isContentProtected() keeps reporting true after setContentProtection(false)
@@ -17697,7 +17938,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     // restore are both complete.
     openExternalUrls(urlsFromArgv(process.argv.slice(1)));
     openLocalHtmlFiles(localHtmlPathsFromArgv(process.argv.slice(1)));
-    pendingTabHandoffUrls.push(...tabImportUrlsFromArgv(process.argv.slice(1)));
+    if (!isPlayer()) pendingTabHandoffUrls.push(...tabImportUrlsFromArgv(process.argv.slice(1)));
     externalUrlsFlushable = true;
     withWindowRuntime(focusedRuntime, flushExternalUrls);
     tabHandoffsFlushable = true;

@@ -21,13 +21,28 @@ if (process.platform !== 'darwin') process.exit(0);
 
 const root = path.join(import.meta.dirname, '..');
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
-const profileRel = pkg.build?.mac?.provisioningProfile;
-if (!profileRel) process.exit(0);
 
 function fail(message) {
   console.error(`preflight-mac-signing: ${message}`);
   process.exit(1);
 }
+
+// Blanc Player (spec 2026-11-29) embeds no provisioning profile, so nothing
+// restricted can go unauthorized: it only needs Blanc's pinned identity
+// installed, which build/player.config.cjs signs with.
+const flavorAt = process.argv.indexOf('--flavor');
+if (flavorAt !== -1 && process.argv[flavorAt + 1] === 'player') {
+  const pinned = String(pkg.build?.mac?.identity ?? '');
+  const installed = execFileSync('security', ['find-identity', '-v', '-p', 'codesigning'], { encoding: 'utf8' });
+  if (!/^[0-9A-F]{40}$/.test(pinned) || !new RegExp(`^\\s*\\d+\\) ${pinned} "`, 'm').test(installed)) {
+    fail(`Blanc Player signs with the pinned build.mac.identity ${pinned.slice(0, 8)}…, which is not installed.`);
+  }
+  console.log(`preflight-mac-signing: ok — Blanc Player signs with the pinned ${pinned.slice(0, 8)}…; no provisioning profile to check.`);
+  process.exit(0);
+}
+
+const profileRel = pkg.build?.mac?.provisioningProfile;
+if (!profileRel) process.exit(0);
 
 const profilePath = path.join(root, profileRel);
 if (!existsSync(profilePath)) fail(`configured provisioning profile is missing: ${profileRel}`);

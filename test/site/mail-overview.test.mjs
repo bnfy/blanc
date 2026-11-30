@@ -41,34 +41,45 @@ async function openBarWaitlist(page) {
   await page.waitForFunction(() => document.activeElement?.id === 'bar-waitlistEmail');
 }
 
-test('the hero shows both ways to use Mail with equal actions before pricing', async () => {
+test('the hero leads with one action, a quiet waitlist link and the real app before pricing', async () => {
   for (const width of [390, 1440]) {
     const { page, context } = await openPage('/mail', width, { viewport: { width, height: 844 } });
     try {
+      const hero = page.locator('.offer-hero');
       assert.equal(await page.locator('h1').innerText(), 'A little less inbox.');
-      assert.match(await page.locator('.mail-eyebrow').innerText(), /coming soon/i);
-      const paths = page.locator('.offer-path');
-      assert.deepEqual(await paths.locator('h2').allTextContents(), ['Keep your email address', 'Get a Blanc address']);
-      assert.match(await paths.first().innerText(), /Proton Mail Bridge/);
+      assert.match(await hero.locator('.mail-eyebrow').innerText(), /coming soon/i);
+      assert.match(await hero.locator('.offer-intro').innerText(), /Bring your Gmail account/);
+      assert.doesNotMatch(await page.locator('main').innerText(), /Proton/);
       const open = JSON.parse(readFileSync(new URL('../../site/src/data/mail-reservations.json', import.meta.url))).open;
-      const address = paths.last().getByRole('link');
-      assert.equal(await address.getAttribute('href'), open ? '/mail/reserve' : '#address');
-      assert.equal(await address.innerText(), open ? 'Reserve your address' : 'Explore Blanc addresses');
-      assert.equal(/is free/i.test(await paths.last().innerText()), open);
-      const [wait, reserve] = await paths.locator('.offer-action').evaluateAll(actions => actions.map(action => action.getBoundingClientRect().toJSON()));
-      assert.equal(wait.height, reserve.height);
-      assert.equal(wait.width, reserve.width);
-      assert.ok(reserve.bottom <= 844);
-      if (width === 390) assert.ok(reserve.top > wait.bottom);
-      else assert.equal(wait.top, reserve.top);
-      assert.ok((await page.locator('#pricing').boundingBox()).y >= reserve.bottom);
-      assert.equal(await page.locator('.offer-jump').getAttribute('href'), '#pricing');
+      // One primary action: Reserve while reservations are open, the waitlist once they close.
+      const primary = hero.locator('.offer-action');
+      assert.equal(await primary.count(), 1);
+      assert.equal(await primary.innerText(), open ? 'Reserve your address' : 'Join the app waitlist');
+      if (open) assert.equal(await primary.getAttribute('href'), '/mail/reserve');
+      assert.equal(/is free/i.test(await hero.locator('.offer-note').innerText()), open);
+      const link = hero.locator('.offer-link');
+      assert.equal(await link.innerText(), open ? 'Keeping your Gmail? Join the waitlist' : 'Explore Blanc addresses');
+      const action = await primary.boundingBox();
+      assert.ok(action.y + action.height <= 844, 'the primary action is on the first screen');
+      // The real app, captioned as a preview with sample mail.
+      const shot = hero.locator('.mail-shot');
+      assert.deepEqual(await shot.locator('figcaption').allTextContents(), ['Preview builds']);
+      assert.equal(await shot.locator('img').count(), 2);
+      const mac = shot.getByRole('img', { name: /Blanc Mail on Mac in dark mode/ });
+      assert.equal(await mac.getAttribute('fetchpriority'), 'high');
+      assert.match(await mac.evaluate(async el => {
+        await el.decode();
+        return new URL(el.currentSrc).pathname;
+      }), /\/mail\/screens\/hero-dark(?:-1100)?\.webp$/);
+      assert.equal(await page.locator('.offer-paths, .offer-jump').count(), 0);
       assert.equal(await page.locator('.offer-hero + section').getAttribute('id'), 'pricing');
+      assert.ok((await page.locator('#pricing').boundingBox()).y >= action.y + action.height);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (open) {
-        await address.click();
+        await primary.click();
         assert.equal(new URL(page.url()).pathname, '/mail/reserve');
       } else {
-        await address.click();
+        await link.click();
         assert.equal(new URL(page.url()).hash, '#address');
         assert.equal(await page.locator('main a[href="/mail/reserve"]').count(), 0);
       }
@@ -80,7 +91,7 @@ test('the example address shimmers in the hero and address section and stays gol
   const { page, context } = await openPage('/mail');
   try {
     const { endings } = JSON.parse(readFileSync(new URL('../../site/src/data/mail-reservations.json', import.meta.url)));
-    for (const section of ['.offer-paths', '#address']) {
+    for (const section of ['.offer-hero', '#address']) {
       const address = page.locator(section).getByText(`mira@${endings[0]}`, { exact: true });
       assert.ok(await address.isVisible());
       const { backgroundClip, backgroundImage, animationName } = await address.evaluate(el => {
@@ -114,16 +125,23 @@ test('the envelope holds still under reduced motion, and otherwise leans toward 
     return [m13, m23, m31, m32].some(v => Math.abs(v) > 1e-4);
   });
 
-  const reduced = await openPage('/mail');
+  // The envelope closes the page now (November 24, 2026), so each check
+  // scrolls the closing section into view first.
+  const reduced = await openPage('/mail#download');
   try {
+    await reduced.page.locator('.envelope-stage').scrollIntoViewIfNeeded();
     await reduced.page.mouse.move(40, 200);
     await reduced.page.waitForTimeout(400);
     assert.equal(await leaning(reduced.page), false, 'no lean');
     assert.equal(await reduced.page.evaluate(() => document.querySelector('.envelope-stage').getAnimations({ subtree: true }).length), 0, 'nothing animates');
   } finally { await reduced.context.close(); }
 
-  const full = await openPage('/mail', 1440, { reducedMotion: 'no-preference' });
+  const full = await openPage('/mail#download', 1440, { reducedMotion: 'no-preference' });
   try {
+    await full.page.locator('.envelope-stage').scrollIntoViewIfNeeded();
+    // Scrolled into view, the light sweeps across it once.
+    await full.page.waitForFunction(() => document.querySelector('.mail-envelope').hasAttribute('data-lit'));
+    assert.ok(await full.page.evaluate(() => document.getAnimations().some(a => a.animationName === 'mail-envelope-sweep')), 'the sweep plays in view');
     await full.page.mouse.move(40, 200);
     await full.page.waitForFunction(() => getComputedStyle(document.querySelector('.mail-envelope')).getPropertyValue('--mx').trim() !== '0.5');
     await full.page.waitForTimeout(1000);
@@ -169,9 +187,45 @@ test('mailbox features and the reservation action are visible before opening a d
       assert.equal(await page.locator('#address-features + a[href="/mail/reserve"]').count(), open ? 1 : 0);
       assert.equal(await page.locator('.address-preview').getAttribute('open'), null);
       assert.equal(await page.locator('#pricing + section').getAttribute('id'), 'address');
-      assert.equal(await page.locator('main .mail-shot, #design, #island').count(), 0);
+      assert.equal(await page.locator('#design, #island').count(), 0);
       assert.equal(await page.getByRole('heading', { name: 'Inside Blanc Mail' }).count(), 0);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    } finally { await context.close(); }
+  }
+});
+
+test('the iPhone preview tilts over the Mac on desktop and stacks upright on phones', async () => {
+  for (const [width, density, assetWidth] of [[320, 2, 640], [390, 3, 1170], [601, 1, 640], [1440, 1, 640]]) {
+    const { page, context } = await openPage('/mail#iphone', width, { deviceScaleFactor: density });
+    try {
+      const hero = page.locator('.offer-hero');
+      const shot = hero.getByRole('figure', { name: 'Preview builds' });
+      const img = shot.getByRole('img', { name: /sample inbox on iPhone in dark mode/ });
+      assert.equal(await img.getAttribute('loading'), 'eager');
+      const filename = assetWidth === 640 ? 'iphone-inbox-640.webp' : 'iphone-inbox.webp';
+      assert.equal(await img.evaluate(async el => {
+        await el.decode();
+        return new URL(el.currentSrc).pathname;
+      }), `/mail/screens/${filename}`);
+      const box = await img.boundingBox();
+      assert.ok(box.x >= 0 && box.x + box.width <= width);
+      const { aspect, angle } = await img.evaluate(el => {
+        const { transform } = getComputedStyle(el.parentElement);
+        const matrix = new DOMMatrixReadOnly(transform === 'none' ? undefined : transform);
+        return { aspect: el.offsetHeight / el.offsetWidth, angle: Math.atan2(matrix.b, matrix.a) * 180 / Math.PI };
+      });
+      assert.ok(Math.abs(aspect - 2532 / 1170) < 0.01);
+      const mac = await shot.getByRole('img', { name: /Blanc Mail on Mac in dark mode/ }).boundingBox();
+      if (width <= 600) {
+        assert.equal(angle, 0);
+        assert.ok(box.y >= mac.y + mac.height);
+        assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 1);
+      } else {
+        assert.ok(angle > 0 && angle < 5);
+        const overlap = mac.x + mac.width - box.x;
+        assert.ok(overlap > 0 && overlap < box.width / 3);
+        assert.ok(box.y < mac.y + mac.height && box.y + box.height > mac.y);
+      }
     } finally { await context.close(); }
   }
 });
@@ -184,7 +238,7 @@ test('the app grid shows mail tools and privacy protections at each breakpoint',
       const grid = section.getByRole('list');
       assert.deepEqual(await grid.getByRole('heading', { level: 3 }).allTextContents(), [
         'Every account together', 'Groups', 'Read with scripts blocked',
-        'Gmail and Proton Mail', 'Blanc adds no tracking', 'Later, on your terms',
+        'Your Gmail account', 'Blanc adds no tracking', 'Later, on your terms',
         'Ghost Mode', 'Share photos without geotags', 'Drafts that keep up',
       ]);
       assert.equal(await grid.locator('.mail-feature-badge svg').count(), 9);
@@ -214,36 +268,49 @@ test('the address setup previews stay labelled and switch by mouse or keyboard',
   } finally { await context.close(); }
 });
 
-test('visitors can compare the three launch plans and their billing periods without opening checkout', async () => {
+test('visitors see one plan, the address add-on and the Patron upgrade without opening checkout', async () => {
   const { page, context } = await openPage('/mail');
   try {
     assert.match(await page.locator('#pricing .section-intro').innerText(), /Planned pricing at launch.*Purchases are not open/);
-    const plans = page.locator('.offer-plan');
-    assert.deepEqual(await plans.locator('h3').allTextContents(), ['Blanc Mail', 'Blanc Mail + Address', 'Blanc Bundle']);
-    assert.deepEqual(await plans.locator('.offer-prices p').allTextContents(), [
-      '$49.99 / year', 'or $4.99 / month', '$69.99 / year', 'Annual billing only', '$79.99 / year', 'or $7.99 / month',
-    ]);
-    assert.match(await plans.first().innerText(), /existing email accounts/);
-    assert.match(await plans.nth(1).innerText(), /15 GB/);
-    assert.match(await plans.last().innerText(), /Nodding Off/);
-    assert.equal(await plans.getByRole('link', { name: 'Nodding Off' }).getAttribute('href'), 'https://noddingoffapp.com/');
+    const plan = page.locator('.offer-plan');
+    assert.equal(await plan.count(), 1);
+    assert.equal(await plan.locator('h3').innerText(), 'Blanc Mail');
+    assert.match(await plan.innerText(), /Use your existing Gmail accounts in the Mac app/);
+    const prices = plan.locator('.offer-prices');
+    assert.deepEqual(await prices.locator('dt').allTextContents(), ['Annual', 'Monthly']);
+    assert.deepEqual(await prices.locator('dd p').allTextContents(), ['$49.99 / year', '$4.99 / month']);
+    assert.equal(await plan.locator('.offer-prices + .plan-trial').innerText(), '14-day trial on your Mac. No payment card needed.');
+    const addOn = plan.locator('.plan-addon');
+    assert.equal(await addOn.locator('h4').innerText(), 'Add a Blanc address');
+    assert.equal(await addOn.locator('h4 + p').innerText(), '$69.99/year total for Blanc Mail + Address');
+    assert.match(await addOn.innerText(), /\$20 more than annual Blanc Mail\. Includes 15 GB for mail and attachments\. Annual billing only\./);
+    const upgrade = page.locator('#pricing .offer-plan + .plan-upgrade');
+    assert.match(await upgrade.innerText(), /Browser Patrons can upgrade to Blanc Bundle for \$79\.99\/year or \$7\.99\/month\. It adds Blanc Mail, a Blanc address and Nodding Off/);
+    assert.equal(await upgrade.getByRole('link', { name: 'Nodding Off' }).getAttribute('href'), 'https://noddingoffapp.com/');
     assert.equal(await page.locator('main a[href*="polar.sh"]').count(), 0);
-    assert.doesNotMatch(await plans.allInnerTexts().then(lines => lines.join(' ')), /recommended|most popular/i);
+    assert.doesNotMatch(await page.locator('#pricing').innerText(), /recommended|most popular/i);
   } finally { await context.close(); }
 });
 
-test('pricing cards share a row from 640px and stack on narrow phones', async () => {
+test('the plan card fits and its billing choices group at wider widths', async () => {
   const { page, context } = await openPage('/mail#pricing');
   try {
-    for (const width of [320, 390, 639, 640, 768, 884, 901, 1440]) {
+    for (const width of [320, 390, 519, 520, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      const cards = await page.locator('.offer-plan').evaluateAll(elements => elements.map(card => {
-        const { top, left, right } = card.getBoundingClientRect();
-        return { top, left, right, fits: card.scrollWidth <= card.clientWidth };
-      }));
-      assert.equal(cards.length, 3);
-      assert.ok(cards.every(card => card.fits && card.left >= 0 && card.right <= width), `content fits at ${width}px`);
-      assert.equal(new Set(cards.map(card => card.top)).size, width < 640 ? 3 : 1, `rows at ${width}px`);
+      const card = await page.locator('.offer-plan').evaluate(el => {
+        const { left, right } = el.getBoundingClientRect();
+        return { left, right, fits: el.scrollWidth <= el.clientWidth };
+      });
+      assert.ok(card.fits && card.left >= 0 && card.right <= width, `content fits at ${width}px`);
+      const [annual, monthly] = await Promise.all((await page.locator('.offer-prices > div').all()).map(option => option.boundingBox()));
+      if (width < 520) {
+        assert.equal(annual.x, monthly.x);
+        assert.ok(annual.y < monthly.y);
+      } else {
+        assert.equal(annual.y, monthly.y);
+        assert.ok(annual.x < monthly.x);
+        assert.ok(Math.abs(annual.width - monthly.width) < 1);
+      }
     }
   } finally { await context.close(); }
 });

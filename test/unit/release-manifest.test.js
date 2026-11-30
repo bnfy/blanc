@@ -167,13 +167,17 @@ test('Windows releases fail closed and carry a verified signature attestation', 
   assert.match(releaseWorkflow, /Get-AuthenticodeSignature/);
   assert.match(releaseWorkflow, /verify-electron-fuses\.mjs/);
   assert.match(releaseWorkflow, /Verify packaged blocker inputs\s+run: npm run adblock:check/);
+  // Blanc's own jobs; Blanc Player's (appended last) have their own test,
+  // release-windows-linux-player.test.js.
+  const blancJobs = releaseWorkflow.slice(0, releaseWorkflow.indexOf('\n  player-windows:'));
+  assert.ok(blancJobs.length < releaseWorkflow.length, 'Player jobs follow Blanc\'s');
   assert.equal(
-    (releaseWorkflow.match(/Verify dependency compliance inputs/g) ?? []).length,
+    (blancJobs.match(/Verify dependency compliance inputs/g) ?? []).length,
     2,
     'Windows and Linux must verify deterministic compliance inputs'
   );
   assert.equal(
-    (releaseWorkflow.match(/Verify packaged blocker payload/g) ?? []).length,
+    (blancJobs.match(/Verify packaged blocker payload/g) ?? []).length,
     2,
     'Windows and Linux must both inspect the packaged app.asar blocker payload'
   );
@@ -181,7 +185,7 @@ test('Windows releases fail closed and carry a verified signature attestation', 
   assert.match(releaseScript, /verify-packaged-adblock\.js/);
   assert.match(releaseScript, /verify-packaged-compliance\.js/);
   assert.equal(
-    (releaseWorkflow.match(/Verify packaged compliance payload/g) ?? []).length,
+    (blancJobs.match(/Verify packaged compliance payload/g) ?? []).length,
     2,
     'Windows and Linux must verify packaged notices, licenses, and runtime SBOM'
   );
@@ -315,7 +319,7 @@ test('release authentication uses an explicit interactive operator, 1Password de
     assert.match(instructions, /gh auth status/);
     assert.match(instructions, /before asking the user to reauthenticate|Do not ask the user to run `gh auth login`/);
   }
-  assert.ok(releaseScript.includes('${BLANC_MIGRATION_BASE_VERSION:-1.52.0}'));
+  assert.ok(releaseScript.includes('${BLANC_MIGRATION_BASE_VERSION:-1.53.0}'));
   assert.ok(releaseScript.includes('${BLANC_COSIGN_REDIRECT_PORT:-49197}'));
   assert.ok(releaseScript.includes('http://127.0.0.1:$COSIGN_REDIRECT_PORT/auth/callback'));
   assert.match(releaseScript, /Sigstore callback port \$COSIGN_REDIRECT_PORT is already in use/);

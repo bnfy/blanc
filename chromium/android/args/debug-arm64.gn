@@ -9,6 +9,9 @@ is_debug = false
 # work on a non-rooted Pixel (the outbound gate). It also skips the stable
 # channel's release-size manifest checks, which expect 32-bit variants.
 is_java_debug = true
+# Chromium 159 marks an APK debuggable only with wrap.sh on, so say it: `run-as` (every
+# emulator gate reads the app's files with it) needs a debuggable APK.
+debuggable_apks = true
 is_component_build = false
 symbol_level = 1
 # Run lint, Error Prone and bytecode checks inside the build. The default,
@@ -23,3 +26,7 @@ android_channel = "stable"
 chrome_public_manifest_package = "me.bnfy.blanc.dev"
 # No Google API keys: features that need them stay off (design §2).
 use_official_google_api_keys = false
+# MP4, H.264 and AAC, which many sites need for ordinary video and audio, as Chrome, Brave,
+# Edge and Vivaldi ship them (owner, A6 spike §7). Decoding mostly uses Android's own codecs.
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"

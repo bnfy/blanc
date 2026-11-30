@@ -27,6 +27,10 @@
   }
   let serialized = '';
   let pillRect = null;
+  let windowButtons = null;  // Linux frame bounds in DIPs.
+  let updateVersion = '';  // Kept for pill frames that load after the recommendation.
+  let islandZoom = 1;
+  const islandDip = cssPixels => Math.round(cssPixels * islandZoom);
   let opened = false;
   let miniSearchOpened = false;
   let overlayMode = null;
@@ -57,6 +61,7 @@
   let geometry = "";
   // No menu button until the strip reports one (the Mac never does).
   let menuButtonGeometry = '[0,0,0,0]';
+  let pillGeometry = '[0,0,0,0]';
   // Rail hover previews (set up with the rail hooks below; null until then).
   let railHover = null;
   let blockerRecoveryShown = false;
@@ -145,6 +150,12 @@
       overlayShowDocuments.set(callback, ownerDocument);
     }
     subscribers.get(event).add(callback);
+    if (event === 'onPillNotice' && updateVersion) {
+      queueMicrotask(() => {
+        if (updateVersion && subscribers.get(event)?.has(callback))
+          callback({kind: 'update-ready', version: updateVersion});
+      });
+    }
     // The renderer can subscribe after a Find request was opened. Deliver the
     // pending handoff once its handler has finished registering.
     if (event === 'onOverlayShow' && pendingFindShow) {
@@ -418,8 +429,9 @@
   const SPACE_SCRATCH = '__scratch__';
   const SPACE_LIMIT = 25;
   let spacesBound = '';
+  // A mini window reads the list too: its Spaces menu moves its tabs into one
+  // (#1734). Saving or switching the mini window itself stays refused.
   const spaceList = async () => {
-    if (snapshot?.miniWindow) return {meta:{order:[],items:{},deleted:[]},elsewhere:new Set(),held:new Set()};
     const { meta, elsewhere, held } = await request('spaceMeta');
     return { meta: { order: [], items: {}, deleted: [], ...meta }, elsewhere: new Set(elsewhere), held: new Set(held) };
   };
@@ -535,6 +547,9 @@
     return spaceResult({ workspaceId: id, action: 'swap' });
   }
   async function openSpace(id, options = {}) {
+    // A mini window switches to no Space; only its menu's move mode (`move`)
+    // files its tabs into one of this profile's (#1734).
+    if (snapshot?.miniWindow) return options.move === true && !otherProfileTarget(options) ? moveMiniWindowToSpace(id, null) : { ok: false, error: 'busy' };
     // Another profile's Space opens (or comes forward) in a window of that
     // profile; this window's tabs and Space stay as they are.
     const target = otherProfileTarget(options);
@@ -604,6 +619,7 @@
     return spaceResult(shown);
   }
   async function createBlankSpace(rawName, options = {}) {
+    if (snapshot?.miniWindow) return options.move === true && !otherProfileTarget(options) ? moveMiniWindowToSpace(null, { name: rawName, color: options.color, symbol: options.symbol }) : { ok: false, error: 'busy' };
     // Another profile's new Space is made by a window of that profile
     // (openPendingSpace there); this window stays as it is.
     const target = otherProfileTarget(options);
@@ -646,6 +662,91 @@
     const opened = newWindow ? await openSpaceElsewhere(id) : await swapToSpace(id);
     // The saved Space stays findable, so a retry can't fail as a duplicate.
     return opened.ok ? { ...opened, workspaceId: id } : { ok: false, error: 'saved-not-opened', cause: opened.error, detail: opened.detail, workspaceId: id };
+  }
+  // Move to Space from a mini window (#1734, shipping's moveMiniWindowToSpace):
+  // the runs of tabs it moves, in order, each with its group (Chromium's
+  // groups are contiguous). A start page stays and closes with the window,
+  // used or not: a Space's record here holds only web pages, so one would
+  // refuse the whole move (shipping keeps a used one; the fork can't).
+  const stayingStartPage = tab => !tab.private && tab.url === 'blanc://newtab/';
+  function miniMoveRuns(tabs) {
+    const runs = [];
+    for (const tab of tabs) {
+      const groupId = tab.groupId ?? null;
+      // A private tab's start page also reads as blanc://newtab/; it is never
+      // left behind to close with the window (canPlace refuses it instead).
+      if (stayingStartPage(tab)) continue;
+      const last = runs.at(-1);
+      if (last && last.groupId === groupId) last.ids.push(tab.id);
+      else runs.push({ ids: [tab.id], groupId });
+    }
+    return runs;
+  }
+  // Every run joins the Space (or a new one, `creation`) through the native
+  // batch move, then the Space comes forward and the mini window closes. All
+  // or nothing: one page that can't go to a Space stops it (canPlace). The
+  // Spaces menu renders a failure itself.
+  async function moveMiniWindowToSpace(id, creation) {
+    await refresh();
+    let runs = miniMoveRuns(snapshot.tabs);
+    const ids = runs.flatMap(run => run.ids);
+    if (!ids.length) return { ok: false, error: 'busy', movedCount: 0 };
+    const state = await request('batchTabsMenuState', [ids.map(nativeId)]);
+    if (!state?.canPlace) return { ok: false, error: 'unmovable', movedCount: 0 };
+    const list = await spaceList();
+    let target = id, checked = null;
+    if (creation) {
+      checked = checkSpaceName(list, creation.name);
+      if (checked.error) return { ok: false, error: checked.error };
+      if (list.meta.order.length >= SPACE_LIMIT) return { ok: false, error: 'limit' };
+      target = crypto.randomUUID();
+    } else if (!list.meta.items[id] || list.meta.deleted.includes(id)) return { ok: false, error: 'not-found', movedCount: 0 };
+    // A group moves only with all its members, so a start page in one leaves
+    // the group, now that nothing can refuse the move before it starts (the
+    // same tabs move either way: miniMoveRuns leaves every start page out).
+    const grouped = snapshot.tabs.filter(tab => tab.groupId && stayingStartPage(tab));
+    for (const tab of grouped) await request('setTabGroup', [nativeId(tab.id), null]);
+    if (grouped.length) { await refresh(); runs = miniMoveRuns(snapshot.tabs); }
+    let moved = 0, tabCount = 0, failure = null;
+    for (const [index, run] of runs.entries()) {
+      const create = !!creation && index === 0;
+      const move = () => request('spaceMoveTabs', [run.ids.map(nativeId), target, create, ...(run.groupId ? [run.groupId] : [])]);
+      let result = await move();
+      // Another window's Space write (an autosave, a switch) can land between
+      // two runs; a later run waits it out rather than leaving tabs behind.
+      for (let attempt = 0; index > 0 && attempt < 10 && !result.ok && !result.movedCount && ['busy', 'refused'].includes(result.error); attempt++) {
+        await new Promise(resolve => setTimeout(resolve, 300));
+        result = await move();
+      }
+      moved += result.movedCount ?? 0;
+      if (result.tabCount) tabCount = result.tabCount;
+      // A new Space is listed once its record is saved, so it stays findable.
+      if (create && result.saved) {
+        const fresh = await spaceList();
+        fresh.meta.items[target] = { name: checked.name, ...spaceIdentity(fresh, creation), tabCount };
+        fresh.meta.order.push(target);
+        await request('spaceMetaSave', [fresh.meta]);
+      }
+      if (!result.ok) {
+        // A new Space saved before anything moved is listed, so the editor
+        // must not invite a retry that can only be a duplicate name.
+        failure = create && result.saved && !moved ? 'saved-not-moved'
+          : ({ refused: 'busy', 'prepare-failed': 'activation-failed' }[result.error] ?? result.error);
+        break;
+      }
+    }
+    const after = await spaceList();
+    if (after.meta.items[target] && tabCount) after.meta.items[target].tabCount = tabCount;
+    await writeSpaces(after);
+    await refresh();
+    if (failure) return { ok: false, error: moved ? 'moved-partly' : failure, movedCount: moved, ...(after.meta.items[target] ? { workspaceId: target } : {}) };
+    const focused = after.elsewhere.has(target) && await request('spaceFocus', [target]) === true;
+    if (!focused) {
+      const opened = await openSpaceElsewhere(target);
+      if (!opened.ok) return { ok: false, error: 'saved-not-opened', workspaceId: target, movedCount: moved };
+    }
+    await request('closeWindow');
+    return { ok: true, workspaceId: target, movedCount: moved, action: 'focus' };
   }
   async function updateSpace(id, patch = {}) {
     const list = await spaceList();
@@ -1153,6 +1254,7 @@
       // Island hands focus to this window's page again.
       if (lastWindowActive === false && snapshot.windowActive === true) focusLeftWindow = false;
       lastWindowActive = snapshot.windowActive;
+      snapshot.miniWindowCanMove = !!snapshot.miniWindow && miniMoveRuns(snapshot.tabs).length > 0;
       if (snapshot.miniWindow && !miniSearchOpened) {
         miniSearchOpened = true;
         setTimeout(() => window.BlancPrototypeHost.open(true), 50);
@@ -1283,8 +1385,11 @@
       else if (sheet.tabs) sheet.tabs.count = snapshot.tabs.length;
       paintHeader();
       paintSplitHeaders();
-      const slot = strip.contentDocument?.getElementById('nativeExtensions');
-      if (slot) slot.style.width = `${snapshot.extensionsWidth / 1.15}px`;
+      const slotFrames = hostPlatform === 'linux' ? [strip, floatPill] : [strip];
+      for (const frame of slotFrames) {
+        const slot = frame.contentDocument?.getElementById('nativeExtensions');
+        if (slot) slot.style.width = `${snapshot.extensionsWidth / 1.15}px`;
+      }
       reportGeometry();
       syncRailHover();
       warmRailPictures();
@@ -1370,8 +1475,32 @@
     emit('onShieldAnchor', {x: Math.max(32, Math.min(width - 32, center - x)), connected: !!rect});
   }
 
-  function reportGeometry() {
+  function panelSideClearance() {
+    const rail = effectiveRailWidth();
+    if (windowButtons)
+      return 12 + Math.max(0, windowButtons.leading / islandZoom - rail, windowButtons.trailing / islandZoom);
+    return Math.max(12, hostPlatform === 'darwin' ? 92 - rail : 0);
+  }
+
+  function positionOverlay() {
     positionShield();
+    if (windowButtons && opened && (overlayMode === 'panel' || overlayMode === 'palette')) {
+      const root = overlay.contentDocument?.documentElement;
+      const clearance = panelSideClearance();
+      root?.style.setProperty('--panel-side-clear', clearance + 'px');
+      // The footer's tools need 197px plus 26px of panel padding and borders.
+      // If caption clearance leaves less, put the card below the buttons.
+      const below = overlay.clientWidth - 2 * clearance < 223;
+      root?.toggleAttribute('data-linux-panel-below-controls', below);
+      if (below) {
+        const bottom = Math.max(0, ...windowButtons.buttons.map(b => b.y + b.height));
+        root?.style.setProperty('--linux-panel-top', (bottom / islandZoom + 8) + 'px');
+      }
+    }
+  }
+
+  function reportGeometry() {
+    positionOverlay();
     placeProtected();
     const slot = strip.contentDocument?.getElementById('nativeExtensions');
     const panel = paneMenu ?? (extensionsOpened ? document.getElementById('extensionsPanel')
@@ -1391,12 +1520,24 @@
     const overlayRect = opened ? overlay.getBoundingClientRect() : {x: 0, y: 0};
     const offsetY = opened && overlayMode !== 'palette' ? overlayRect.y : 0;
     const offsetX = opened && overlayMode !== 'palette' ? overlayRect.x : 0;
-    const values = [a.x, a.y, a.width, a.height, b.x + offsetX, b.y + offsetY, b.width, b.height, ...splitCornerWidths].map(Math.round);
+    const values = [a.x, a.y, a.width, a.height, b.x + offsetX, b.y + offsetY, b.width, b.height].map(islandDip);
+    values.push(...splitCornerWidths);
     const next = JSON.stringify(values);
     // Where the strip draws its menu button (Windows and Linux): a press
     // there is the button's, not the start of a window drag.
     const menu = pillRect?.menuButtonRect;
-    const menuNext = JSON.stringify(menu ? [menu.x, menu.y, menu.width, menu.height].map(Math.round) : [0, 0, 0, 0]);
+    const menuNext = JSON.stringify(menu ? [menu.x, menu.y, menu.width, menu.height].map(islandDip) : [0, 0, 0, 0]);
+    // The resting Island: a press there is the Island's even while the
+    // reported surface is something else (a site's permission prompt, a
+    // sheet), never the start of a window drag.
+    const pillBox = pill && !pill.hidden ? pill.getBoundingClientRect() : null;
+    const stripBox = strip.getBoundingClientRect();
+    const pillNext = JSON.stringify(pillBox && pillBox.width > 0
+      ? [stripBox.x + pillBox.x, stripBox.y + pillBox.y, pillBox.width, pillBox.height].map(islandDip) : [0, 0, 0, 0]);
+    if (pillNext !== pillGeometry) {
+      pillGeometry = pillNext;
+      request('pillBounds', JSON.parse(pillNext)).catch(error => notice(error.message));
+    }
     if (menuNext !== menuButtonGeometry) {
       menuButtonGeometry = menuNext;
       request('menuButtonBounds', JSON.parse(menuNext)).catch(error => notice(error.message));
@@ -1447,13 +1588,12 @@
     // have that text overwritten by this deferred initialization.
     await new Promise(resolve => requestAnimationFrame(() => {
       if (epoch !== findShowEpoch || !opened || overlayMode !== mode) { resolve(); return; }
+      // The renderer measures its morph target synchronously in onOverlayShow.
+      if (windowButtons && (mode === 'panel' || mode === 'palette')) positionOverlay();
       // Search priority results (S1.7) is read where the panel opens, as
       // shipping's overlay:show carries it.
       emit('onOverlayShow', { mode, prefill, pillRect, ...(purpose ? { purpose } : {}),
-        // Shipping v1.49.1's chrome-layout.js: the panel keeps 12px from each
-        // side, and on macOS 92px less the rail, so it never runs under the
-        // window buttons in a narrow window (the rail holds them otherwise).
-        panelSideClearance: Math.max(12, /Mac/.test(navigator.platform) ? 92 - effectiveRailWidth() : 0),
+        panelSideClearance: panelSideClearance(),
         searchPriorityResults: snapshot?.searchPriorityResults === true });
       reportGeometry();
       if (prefill !== undefined) {
@@ -2080,7 +2220,7 @@
     // The strip's menu button and window commands (Windows and Linux; the
     // Mac has its menu bar and traffic lights). The menu is Chromium's own.
     openMainMenu: point => {
-      const at = { x: Math.round(Number(point?.x) || 0), y: Math.round(Number(point?.y) || 0) };
+      const at = { x: islandDip(Number(point?.x) || 0), y: islandDip(Number(point?.y) || 0) };
       // Shipping's main-menu requests as its tests read them (the last few).
       mainMenuRequests.push({ from: 'strip', point: at });
       if (mainMenuRequests.length > 20) mainMenuRequests.shift();
@@ -2760,6 +2900,7 @@
   // 2026-11-02): absent, so the Island offers neither /dark-site nor
   // /1password, as shipping does where a member is missing.
   const ABSENT = new Set(['toggleDarkSiteOnActiveSite', 'fillLoginFromOnePassword']);
+  if (hostPlatform === 'linux') ABSENT.add('restartToUpdate');
   const api = new Proxy(implemented, {
     get(target, property) {
       if (property in target) return target[property];
@@ -3235,7 +3376,36 @@
     hookHover(overlay.contentDocument, overlay);
     if (hover.state.dwelling && !hoverEligible()) hoverStepWith({ type: 'ineligible' });
   }
-  window.blancPrototypeEvent = (kind) => {
+  function forwardWindowButtons(frame) {
+    if (windowButtons) frame.contentWindow?.dispatchEvent(
+      new CustomEvent('blanc-window-buttons', { detail: { ...windowButtons, zoom: islandZoom } }));
+  }
+  function refreshWindowButtons() {
+    if (!windowButtons) return;
+    // Blink's CSS pixel ratio includes WebUI zoom. The compositor scale does not.
+    islandZoom = devicePixelRatio / windowButtons.deviceScaleFactor;
+    forwardWindowButtons(strip);
+    forwardWindowButtons(floatPill);
+    reportGeometry();
+    syncFloat();
+  }
+  function watchIslandZoom() {
+    matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => {
+      refreshWindowButtons();
+      watchIslandZoom();
+    }, { once: true });
+  }
+  window.blancPrototypeEvent = (kind, payload) => {
+    if (hostPlatform === 'linux' && (kind === 'update-ready' || kind === 'update-refused') &&
+        typeof payload === 'string' &&
+        payload !== updateVersion) {
+      updateVersion = payload;
+      emit('onPillNotice', {kind: 'update-ready', version: payload});
+    }
+    if (kind === 'windowButtons' && hostPlatform === 'linux') {
+      windowButtons = payload;
+      refreshWindowButtons();
+    }
     if (kind === 'settings') refresh().then(settleHover, settleHover);
     // Native revealed or hid the Island (island_autohide_controller.inc).
     if (kind === 'autohide') refresh().catch(() => {});
@@ -3309,7 +3479,9 @@
   }
   function claimFloat() {
     const frame = floatPill.dataset.wanted === 'true' && floatView.frame;
-    const args = frame ? [floatView.shown, frame.x, frame.y, frame.width, frame.height] : [false, 0, 0, 0, 0];
+    const args = frame
+      ? [floatView.shown, islandDip(frame.x), islandDip(frame.y), islandDip(frame.width), islandDip(frame.height)]
+      : [false, 0, 0, 0, 0];
     const key = JSON.stringify(args);
     if (key === floatView.claimKey) return;
     floatView.claimKey = key;
@@ -3486,6 +3658,7 @@
   }
 
   window.BlancPrototypeHost = {
+    ...(hostPlatform === 'linux' && { windowButtons: () => windowButtons }),
     mainMenuRequests: () => mainMenuRequests.map(r => ({ from: r.from, point: { ...r.point } })),
     api,
     tabSwitch,
@@ -3506,6 +3679,15 @@
     tabThumbnail: (id, image) => railThumbnail(id, image),
     // A key or click in the page closes the rail's hover cards (native OnInputEvent).
     railDismiss: (reason) => railDismiss(String(reason)),
+    // A click in the page (native OnInputEvent) closes the open Island, as
+    // the focus loss does (dismissOnFocusLoss), but also once the page
+    // already has focus, when a click moves none. A click reaching the page
+    // means no right-click menu of the panel's is up.
+    pageClick: () => {
+      overlayMenuOpen = false;
+      if (!opened || !overlayMode || overlayMode === 'find' || overlayMode === 'display-share' || overlayDragging) return;
+      close(false);
+    },
     toggleGlance: () => (snapshot?.glanceTabId != null ? api.closeGlance() : api.openGlancePicker()),
     focusGlanceCard,
     spaceHeldState: () => request('spaceMeta'),
@@ -3601,6 +3783,12 @@
   // The strip and overlay adapters read parent.BlancPrototypeHost as they
   // load, so the frames start only once it exists. A src in the markup let a
   // fast relaunch load the overlay first and leave its bridge undefined.
+  if (hostPlatform === 'linux') {
+    watchIslandZoom();
+    for (const frame of [strip, floatPill])
+      frame.addEventListener('load', () => forwardWindowButtons(frame));
+    request('observeWindowButtons').catch(error => notice(error.message));
+  }
   strip.src = strip.dataset.src;
   floatPill.src = floatPill.dataset.src;
   glanceCardFrame.src = glanceCardFrame.dataset.src;

@@ -42638,43 +42638,295 @@
       }
     },
     "settings.general.askWhereToSave.hint": {
-      "comment": "Settings → General → Browsing: hint under Ask where to save each file. Downloads is the name of the system's Downloads folder; use the folder's name on that platform in this language.",
+      "comment": "Settings → General → Browsing: hint under Ask where to save each file. \"The folder above\" is the folder shown in the Save files to row just above this switch.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When this is off, downloads go straight to your Downloads folder, and a file with the same name gets a number added."
+            "value": "When this is off, downloads go straight to the folder above, and a file with the same name gets a number added."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn das aus ist, landen Downloads direkt in deinem Ordner „Downloads“, und eine Datei mit demselben Namen bekommt eine Nummer angehängt."
+            "value": "Wenn das aus ist, landen Downloads direkt im Ordner oben, und eine Datei mit demselben Namen bekommt eine Nummer angehängt."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si está desactivado, las descargas van directamente a tu carpeta Descargas, y un archivo con el mismo nombre recibe un número."
+            "value": "Si está desactivado, las descargas van directamente a la carpeta de arriba, y un archivo con el mismo nombre recibe un número."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorsque cette option est désactivée, les téléchargements vont directement dans votre dossier Téléchargements, et un fichier portant le même nom reçoit un numéro."
+            "value": "Lorsque cette option est désactivée, les téléchargements vont directement dans le dossier ci-dessus, et un fichier portant le même nom reçoit un numéro."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se è disattivato, i download vanno direttamente nella cartella Download e un file con lo stesso nome riceve un numero."
+            "value": "Se è disattivato, i download vanno direttamente nella cartella qui sopra e un file con lo stesso nome riceve un numero."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quando está desativado, os downloads vão direto para a sua pasta Downloads, e um arquivo com o mesmo nome recebe um número."
+            "value": "Quando está desativado, os downloads vão direto para a pasta acima, e um arquivo com o mesmo nome recebe um número."
+          }
+        }
+      }
+    },
+    "settings.general.downloadFolder.label": {
+      "comment": "Settings → General → Browsing: label of the row showing the folder downloads go to (#1780), with Change… and Use Downloads buttons. The row's hint is the folder's path.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save files to"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateien speichern in"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar archivos en"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer les fichiers dans"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva i file in"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvar arquivos em"
+          }
+        }
+      }
+    },
+    "settings.general.downloadFolder.change": {
+      "comment": "Settings → General → Browsing, Save files to: button that opens a folder dialog to choose where downloads go.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändern…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alterar…"
+          }
+        }
+      }
+    },
+    "settings.general.downloadFolder.reset": {
+      "comment": "Settings → General → Browsing, Save files to: button shown when another folder is chosen; sends downloads to the system's Downloads folder again. Use the folder's name on that platform in this language.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use Downloads"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloads verwenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar Descargas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser Téléchargements"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa Download"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar Downloads"
+          }
+        }
+      }
+    },
+    "settings.general.downloadFolder.chooseTitle": {
+      "comment": "Title of the folder dialog opened by Settings → Save files to → Change….",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose where to save downloads"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle, wo Downloads gespeichert werden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige dónde guardar las descargas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez où enregistrer les téléchargements"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli dove salvare i download"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha onde salvar os downloads"
+          }
+        }
+      }
+    },
+    "settings.general.downloadFolder.missing": {
+      "comment": "Settings → General → Browsing: hint under Save files to when the chosen folder is missing (an unplugged drive, a deleted folder). {path} is the folder's path.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ can't be found right now, so downloads ask where to save until it's back or you choose another folder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ist gerade nicht zu finden. Bis der Ordner wieder da ist oder du einen anderen wählst, fragen Downloads, wo sie gespeichert werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encuentra %1$@ ahora mismo, así que las descargas preguntan dónde guardarse hasta que vuelva o elijas otra carpeta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ est introuvable pour le moment : les téléchargements demandent où les enregistrer jusqu’à ce qu’il revienne ou que vous choisissiez un autre dossier."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al momento %1$@ non si trova, quindi i download chiedono dove salvare finché non torna o non scegli un’altra cartella."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível encontrar %1$@ agora, então os downloads perguntam onde salvar até que ela volte ou você escolha outra pasta."
+          }
+        }
+      }
+    },
+    "settings.general.downloadFolder.unwritable": {
+      "comment": "Settings → General → Browsing: hint under Save files to when the chosen folder exists but Blanc can't write to it (read-only, or access refused). {path} is the folder's path.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc can't save to %1$@, so downloads ask where to save until it can or you choose another folder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc kann nicht in %1$@ speichern. Bis das wieder geht oder du einen anderen Ordner wählst, fragen Downloads, wo sie gespeichert werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc no puede guardar en %1$@, así que las descargas preguntan dónde guardarse hasta que pueda o elijas otra carpeta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc ne peut pas enregistrer dans %1$@ : les téléchargements demandent où les enregistrer jusqu’à ce que ce soit possible ou que vous choisissiez un autre dossier."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc non può salvare in %1$@, quindi i download chiedono dove salvare finché non sarà possibile o non scegli un’altra cartella."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc não consegue salvar em %1$@, então os downloads perguntam onde salvar até que consiga ou você escolha outra pasta."
           }
         }
       }
@@ -57722,7 +57974,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Already sync on another device?"
+            "value": "Already syncing on another device?"
           }
         },
         "de": {
@@ -58562,7 +58814,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Already sync on another computer?"
+            "value": "Already syncing on another computer?"
           }
         },
         "de": {
@@ -110533,6 +110785,342 @@
         }
       }
     },
+    "mini.moveToSpace.label": {
+      "comment": "Accessible name of the Spaces button beside Open in Blanc on a mini window's Island (#1734): moves every tab of the mini window into a Space, then closes it.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to Space — move this mini window's tabs to a Space"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Space verschieben – die Tabs dieses Mini-Fensters in einen Space verschieben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover al Space: mover las pestañas de esta miniventana a un Space"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer dans le Space : déplacer les onglets de cette mini-fenêtre dans un Space"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sposta nello Space: sposta le schede di questa minifinestra in uno Space"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover para o Space: mover as abas desta minijanela para um Space"
+          }
+        }
+      }
+    },
+    "mini.moveToSpace.title": {
+      "comment": "Tooltip of the Spaces button beside Open in Blanc on a mini window's Island (#1734).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move this mini window's tabs to a Space"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Tabs dieses Mini-Fensters in einen Space verschieben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover las pestañas de esta miniventana a un Space"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer les onglets de cette mini-fenêtre dans un Space"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sposta le schede di questa minifinestra in uno Space"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover as abas desta minijanela para um Space"
+          }
+        }
+      }
+    },
+    "mini.moveToSpace.menu": {
+      "comment": "File menu submenu in a mini window (#1734): lists the profile's Spaces and New space…; choosing one moves the mini window's tabs there.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move to Space"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Space verschieben"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover al Space"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer dans le Space"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sposta nello Space"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover para o Space"
+          }
+        }
+      }
+    },
+    "mini.switch.anotherWindow": {
+      "comment": "Quick Switcher row in a mini window (#1734): where a tab elsewhere is, when its window shows no Space. Shown after the site, e.g. \"example.com · Another window\".",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another window"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anderes Fenster"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otra ventana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autre fenêtre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un'altra finestra"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outra janela"
+          }
+        }
+      }
+    },
+    "mini.switch.gone": {
+      "comment": "Quick Switcher notice in a mini window (#1734): the tab picked closed since the list was built; the panel stays open.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That tab isn't open anymore."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Tab ist nicht mehr geöffnet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esa pestaña ya no está abierta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet onglet n'est plus ouvert."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quella scheda non è più aperta."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essa aba não está mais aberta."
+          }
+        }
+      }
+    },
+    "mini.switch.busy": {
+      "comment": "Quick Switcher notice in a mini window (#1734): the picked tab's Space couldn't open now (busy, or its profile unavailable); the row stays for another try.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc couldn't open that Space just now. Try again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc konnte diesen Space gerade nicht öffnen. Versuche es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc no pudo abrir ese Space ahora mismo. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc n'a pas pu ouvrir ce Space pour le moment. Réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blanc non è riuscito ad aprire quello Space in questo momento. Riprova."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Blanc não conseguiu abrir esse Space agora. Tente de novo."
+          }
+        }
+      }
+    },
+    "ws.moveMode.header": {
+      "comment": "Heading of the Spaces menu opened from a mini window (#1734): choosing a Space moves the window's tabs there and closes the window.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move this window to…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Fenster verschieben nach …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover esta ventana a…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer cette fenêtre vers…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sposta questa finestra in…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover esta janela para…"
+          }
+        }
+      }
+    },
+    "ws.error.miniUnmovable": {
+      "comment": "Spaces menu error in a mini window (#1734): a page that can't go to a Space stops the move; nothing moved.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A private tab, or a page that's playing sound, using the camera or microphone, sharing the screen or showing a pop-up, can't move to a space. Close or stop it, then try again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein privater Tab oder eine Seite, die Ton abspielt, Kamera oder Mikrofon nutzt, den Bildschirm teilt oder ein Pop-up zeigt, kann nicht in einen Space verschoben werden. Schließe oder beende sie und versuche es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una pestaña privada, o una página que reproduce sonido, usa la cámara o el micrófono, comparte la pantalla o muestra una ventana emergente, no se puede mover a un Space. Ciérrala o detenla e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un onglet privé, ou une page qui joue du son, utilise la caméra ou le micro, partage l'écran ou affiche une fenêtre pop-up, ne peut pas être déplacé dans un Space. Fermez-le ou arrêtez-le, puis réessayez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una scheda privata, o una pagina che riproduce audio, usa la fotocamera o il microfono, condivide lo schermo o mostra un pop-up, non può essere spostata in uno Space. Chiudila o interrompila e riprova."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma aba privada, ou uma página que está tocando som, usando a câmera ou o microfone, compartilhando a tela ou mostrando um pop-up, não pode ir para um Space. Feche ou pare essa página e tente de novo."
+          }
+        }
+      }
+    },
     "mini.openInBlanc.label": {
       "comment": "Accessible name of the Island's Open in Blanc button in a mini window.",
       "extractionState": "manual",
@@ -110907,6 +111495,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ctrl+Shift+Espaço"
+          }
+        }
+      }
+    },
+    "settings.general.miniWindowLinks.label": {
+      "comment": "Settings → General switch (#1734): links from other apps that match no link rule open in a mini window (a small window that isn't saved).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open links from other apps in a mini window"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links aus anderen Apps in einem Mini-Fenster öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir los enlaces de otras apps en una miniventana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les liens d'autres apps dans une mini-fenêtre"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri i link di altre app in una minifinestra"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir links de outros apps em uma minijanela"
+          }
+        }
+      }
+    },
+    "settings.general.miniWindowLinks.hint": {
+      "comment": "Hint under that switch: link rules (Settings → Profiles) still win over the mini window.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links that match a rule still go where the rule says."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links, die zu einer Regel passen, gehen weiterhin dorthin, wo die Regel sie hinschickt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los enlaces que coinciden con una regla siguen yendo a donde dice la regla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les liens qui correspondent à une règle vont toujours là où la règle les envoie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I link che corrispondono a una regola vanno comunque dove dice la regola."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links que correspondem a uma regra continuam indo para onde a regra manda."
           }
         }
       }
@@ -113559,6 +114231,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jogar Blanc Mahjong"
+          }
+        }
+      }
+    },
+    "settings.general.hardwareVideoDecoding.label": {
+      "comment": "Windows video playback setting in Settings → General → Browsing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use hardware video decoding"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hardwarebeschleunigte Videodekodierung verwenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar decodificación de vídeo por hardware"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser le décodage vidéo matériel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa la decodifica video hardware"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar decodificação de vídeo por hardware"
+          }
+        }
+      }
+    },
+    "settings.general.hardwareVideoDecoding.hint": {
+      "comment": "Windows video playback setting in Settings → General → Browsing.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If videos flicker, turn this off. Quit and reopen Blanc to apply the change."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn Videos flackern, schalte diese Option aus. Beende Blanc und öffne es erneut, um die Änderung zu übernehmen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si los vídeos parpadean, desactiva esta opción. Cierra Blanc y vuelve a abrirlo para aplicar el cambio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si les vidéos scintillent, désactivez cette option. Quittez Blanc et rouvrez-le pour appliquer la modification."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se i video sfarfallano, disattiva questa opzione. Chiudi e riapri Blanc per applicare la modifica."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se os vídeos piscarem, desative esta opção. Feche e abra o Blanc novamente para aplicar a alteração."
           }
         }
       }

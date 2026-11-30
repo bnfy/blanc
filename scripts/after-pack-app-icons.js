@@ -12,7 +12,7 @@ const { verifyPackagedUblock } = require('./verify-packaged-ublock');
 const { packageCompliance } = require('./package-compliance');
 const { verifyPackagedCompliance } = require('./verify-packaged-compliance');
 const { verifyPackagedCaptureRuntime } = require('./verify-packaged-capture-runtime');
-const { verifyPackagedBrowserRole } = require('./verify-packaged-browser-role');
+const { verifyPackagedBrowserRole, verifyPackagedNoBrowserRole } = require('./verify-packaged-browser-role');
 
 function iconComposerColor(hex) {
   const match = /^#([0-9a-f]{6})$/i.exec(hex);
@@ -146,6 +146,41 @@ function run(command, args) {
   });
 }
 
+async function writeMacIconPackages(workDir, names = {}) {
+  const root = path.join(__dirname, '..');
+  const sourceIcon = path.join(root, 'build/app-icons/Icon.icon');
+  const defaultIcon = path.join(workDir, 'Icon.icon');
+  await fs.cp(sourceIcon, defaultIcon, { recursive: true });
+  const iconPaths = [defaultIcon];
+
+  for (const definition of Object.values(APP_ICON_ASSETS)) {
+    if (definition.nativeName === 'Icon') continue; // committed default source
+    const iconDir = path.join(workDir, `${names[definition.nativeName] ?? definition.nativeName}.icon`);
+    const assetsDir = path.join(iconDir, 'Assets');
+    await fs.mkdir(assetsDir, { recursive: true });
+    const imageDir = definition.imageDir
+      ? path.join(root, definition.imageDir)
+      : path.join(sourceIcon, 'Assets');
+    const images = [
+      definition.imageName ?? 'sunrise-mark.png',
+      ...(definition.extraLayers ?? []).map((extra) => extra.imageName),
+      definition.rimImageName,
+      definition.darkRimImageName,
+      definition.tileImageName,
+      definition.darkTileImageName,
+    ].filter(Boolean);
+    for (const imageName of images) {
+      await fs.copyFile(path.join(imageDir, imageName), path.join(assetsDir, imageName));
+    }
+    await fs.writeFile(
+      path.join(iconDir, 'icon.json'),
+      `${JSON.stringify(createIconDocument(definition), null, 2)}\n`,
+    );
+    iconPaths.push(iconDir);
+  }
+  return iconPaths;
+}
+
 module.exports = async function afterPackAppIcons(context) {
   const macAppPath = path.join(
     context.appOutDir,
@@ -165,42 +200,22 @@ module.exports = async function afterPackAppIcons(context) {
   // Apple reviews the packaged Info.plist, and LaunchServices only offers Blanc
   // as a default browser when the built bundle claims both the web schemes and
   // HTML documents. Fail here rather than ship a bundle that cannot be default.
+  // Blanc Player (spec 2026-11-29) is never a browser and has one icon, its
+  // bundle's (build/player-icons/icon.png): check the opposite role and skip
+  // Blanc's adaptive icon catalog.
+  const player = context.packager.appInfo.id === 'me.bnfy.blanc.player';
+  if (player) {
+    verifyPackagedNoBrowserRole(macAppPath);
+    return;
+  }
   verifyPackagedBrowserRole(macAppPath);
 
-  const root = path.join(__dirname, '..');
-  const sourceIcon = path.join(root, 'build/app-icons/Icon.icon');
   const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'blanc-app-icons-'));
   const outputDir = path.join(workDir, 'compiled');
 
   try {
     await fs.mkdir(outputDir);
-    const iconPaths = [sourceIcon];
-
-    for (const definition of Object.values(APP_ICON_ASSETS)) {
-      if (definition.nativeName === 'Icon') continue; // committed default source
-      const iconDir = path.join(workDir, `${definition.nativeName}.icon`);
-      const assetsDir = path.join(iconDir, 'Assets');
-      await fs.mkdir(assetsDir, { recursive: true });
-      const imageDir = definition.imageDir
-        ? path.join(root, definition.imageDir)
-        : path.join(sourceIcon, 'Assets');
-      const images = [
-        definition.imageName ?? 'sunrise-mark.png',
-        ...(definition.extraLayers ?? []).map((extra) => extra.imageName),
-        definition.rimImageName,
-        definition.darkRimImageName,
-        definition.tileImageName,
-        definition.darkTileImageName,
-      ].filter(Boolean);
-      for (const imageName of images) {
-        await fs.copyFile(path.join(imageDir, imageName), path.join(assetsDir, imageName));
-      }
-      await fs.writeFile(
-        path.join(iconDir, 'icon.json'),
-        `${JSON.stringify(createIconDocument(definition), null, 2)}\n`,
-      );
-      iconPaths.push(iconDir);
-    }
+    const iconPaths = await writeMacIconPackages(workDir);
 
     await run('/usr/bin/xcrun', [
       'actool',
@@ -228,3 +243,4 @@ module.exports = async function afterPackAppIcons(context) {
 
 module.exports.createIconDocument = createIconDocument;
 module.exports.iconComposerColor = iconComposerColor;
+module.exports.writeMacIconPackages = writeMacIconPackages;

@@ -1083,7 +1083,13 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="settings_general_reuse_new_tab_label">Ir a una pestaña nueva sin usar</string>
     <string name="settings_general_reuse_new_tab_hint">Nueva pestaña va a una pestaña nueva de esta ventana que aún no has usado, en lugar de abrir otra. Nueva pestaña privada hace lo mismo con las pestañas privadas.</string>
     <string name="settings_general_ask_where_to_save_label">Preguntar dónde guardar cada archivo</string>
-    <string name="settings_general_ask_where_to_save_hint">Si está desactivado, las descargas van directamente a tu carpeta Descargas, y un archivo con el mismo nombre recibe un número.</string>
+    <string name="settings_general_ask_where_to_save_hint">Si está desactivado, las descargas van directamente a la carpeta de arriba, y un archivo con el mismo nombre recibe un número.</string>
+    <string name="settings_general_download_folder_label">Guardar archivos en</string>
+    <string name="settings_general_download_folder_change">Cambiar…</string>
+    <string name="settings_general_download_folder_reset">Usar Descargas</string>
+    <string name="settings_general_download_folder_choose_title">Elige dónde guardar las descargas</string>
+    <string name="settings_general_download_folder_missing">No se encuentra %1$s ahora mismo, así que las descargas preguntan dónde guardarse hasta que vuelva o elijas otra carpeta.</string>
+    <string name="settings_general_download_folder_unwritable">Blanc no puede guardar en %1$s, así que las descargas preguntan dónde guardarse hasta que pueda o elijas otra carpeta.</string>
     <string name="settings_general_tab_switch_order_recent">En el orden en que las usaste</string>
     <string name="settings_general_tab_switch_order_list">En el orden de la lista de pestañas</string>
     <string name="settings_general_tab_archive_label">Archivar las pestañas inactivas</string>
@@ -2787,6 +2793,14 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="menu_new_mini_window">Nueva miniventana</string>
     <string name="mini_open_in_blanc">Abrir en Blanc</string>
     <string name="mini_open_in_blanc_title">Conservar esta miniventana como una ventana normal de Blanc</string>
+    <string name="mini_move_to_space_label">Mover al Space: mover las pestañas de esta miniventana a un Space</string>
+    <string name="mini_move_to_space_title">Mover las pestañas de esta miniventana a un Space</string>
+    <string name="mini_move_to_space_menu">Mover al Space</string>
+    <string name="mini_switch_another_window">Otra ventana</string>
+    <string name="mini_switch_gone">Esa pestaña ya no está abierta.</string>
+    <string name="mini_switch_busy">Blanc no pudo abrir ese Space ahora mismo. Inténtalo de nuevo.</string>
+    <string name="ws_move_mode_header">Mover esta ventana a…</string>
+    <string name="ws_error_mini_unmovable">Una pestaña privada, o una página que reproduce sonido, usa la cámara o el micrófono, comparte la pantalla o muestra una ventana emergente, no se puede mover a un Space. Ciérrala o detenla e inténtalo de nuevo.</string>
     <string name="mini_open_in_blanc_label">Abrir en Blanc: conservar esta miniventana como una ventana normal de Blanc</string>
     <string name="settings_general_mini_window_label">Atajo de la miniventana</string>
     <string name="settings_general_mini_window_hint">Abre una pequeña ventana de Blanc sobre la app en la que estás, mientras Blanc está abierto. Una miniventana no se guarda y se cierra tras una hora sin usarla. Abrir en Blanc la conserva.</string>
@@ -2796,6 +2810,8 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="settings_general_mini_window_shortcut_ctrl_alt_space_mac">⌃⌥Espacio</string>
     <string name="settings_general_mini_window_shortcut_ctrl_alt_space">Ctrl+Alt+Espacio</string>
     <string name="settings_general_mini_window_shortcut_ctrl_shift_space">Ctrl+Mayús+Espacio</string>
+    <string name="settings_general_mini_window_links_label">Abrir los enlaces de otras apps en una miniventana</string>
+    <string name="settings_general_mini_window_links_hint">Los enlaces que coinciden con una regla siguen yendo a donde dice la regla.</string>
     <string name="shared_spaces_switch_android">Mantener Spaces y grupos sincronizados en este teléfono</string>
     <string name="shared_spaces_switch_line_android">Las pestañas de tus Spaces compartidos se sincronizan desde este teléfono.</string>
     <string name="shared_spaces_save_this_phone">Guardar Este teléfono como Space</string>
@@ -2866,4 +2882,6 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     </plurals>
     <string name="start_devices_fewer">Mostrar menos</string>
     <string name="start_mahjong_play">Jugar a Blanc Mahjong</string>
+    <string name="settings_general_hardware_video_decoding_label">Usar decodificación de vídeo por hardware</string>
+    <string name="settings_general_hardware_video_decoding_hint">Si los vídeos parpadean, desactiva esta opción. Cierra Blanc y vuelve a abrirlo para aplicar el cambio.</string>
 </resources>

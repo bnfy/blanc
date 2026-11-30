@@ -12,10 +12,15 @@ export PATH="$PWD/third_party/android_sdk/public/platform-tools:$PWD/third_party
 mkdir -p "$EVIDENCE"
 failed=()
 source "$(dirname "${BASH_SOURCE[0]}")/gate-lib.sh"
+gate_accessibility_on
 run() { local name=$1; shift; gate_wants "$name" || return 0; echo "== $name"; if "$@" > "$EVIDENCE/$name.log" 2>&1; then echo pass; else echo FAIL; failed+=("$name"); fi; tail -2 "$EVIDENCE/$name.log"; }
 adb shell touch /data/local/tmp/blanc-walkthrough-off && adb shell chmod 644 /data/local/tmp/blanc-walkthrough-off
 run walkthrough node "$TREE/chromium/tests/android/walkthrough.mjs" --apk "$APK" --evidence "$EVIDENCE/walkthrough"
 run launch-ping node "$TREE/chromium/tests/android/launch-ping.mjs" --apk "$APK" --evidence "$EVIDENCE/launch-ping"
+# A6's HTTP sign-in, certificate warning and shared words (patches 0127–0129).
+run a6-small node "$TREE/chromium/tests/android/a6-small.mjs" --apk "$APK" --evidence "$EVIDENCE/a6-small"
+# MP4, H.264 and AAC are built in (args/*.gn).
+run codecs node "$TREE/chromium/tests/android/codecs.mjs" --apk "$APK" --evidence "$EVIDENCE/codecs"
 # A5b's Start Page checks, which the A5a gate predates.
 run pages-phone node "$TREE/chromium/tests/android/pages-phone.mjs" --apk "$APK" --evidence "$EVIDENCE/pages-phone"
 run start-shortcuts node "$TREE/chromium/tests/android/start-shortcuts.mjs" --apk "$APK" --evidence "$EVIDENCE/start-shortcuts"

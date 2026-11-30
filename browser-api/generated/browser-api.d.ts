@@ -58,6 +58,8 @@ export interface OpenWorkspaceOptions {
   decision?: string;
   /** Open in a new window instead of this one. */
   newWindow?: boolean;
+  /** From a mini window's Spaces menu (#1734): move the window's tabs into the Space and close it. Without it a mini window refuses. */
+  move?: boolean;
   color?: string;
   symbol?: string;
   /** Another local profile whose Space this is (spec 2026-11-19-spaces-across-profiles): opens or creates it in a window of that profile. Omitted, or this window’s own profile, keeps today’s path. */
@@ -320,6 +322,8 @@ export interface TabsSnapshot {
   islandTabIcons: boolean;
   /** This window is a mini window (#1138): small, never saved, with Open in Blanc on the Island. */
   miniWindow: boolean;
+  /** A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable. */
+  miniWindowCanMove: boolean;
   /** The resting Island's size: default, large or extra-large (device-local setting, #1292). */
   islandSize: string;
   verticalTabsWidth: number;
@@ -348,6 +352,8 @@ export interface TabsUpdatedPayload {
   islandTabIcons: boolean;
   /** This window is a mini window (#1138): small, never saved, with Open in Blanc on the Island. */
   miniWindow: boolean;
+  /** A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable. */
+  miniWindowCanMove: boolean;
   /** The resting Island's size: default, large or extra-large (device-local setting, #1292). */
   islandSize: string;
   adblockEnabled: boolean;
@@ -996,6 +1002,26 @@ export interface OtherProfileSpaces {
   /** The profile holds the most Spaces it can. */
   full: boolean;
   items: OtherProfileSpace[];
+}
+
+/** A tab elsewhere in a mini window's Quick Switcher (#1734 part 2), from miniSwitchRows() in mini-switch.js: display data and an opaque key main resolves again when it is picked. */
+export interface MiniSwitchRow {
+  /** Opaque: t:<tabId>[:<spaceId>] for a live tab (with its Space, if any), s:<spaceId>:<index> for a tab in a saved Space. */
+  key: string;
+  /** The tab's name, else its address. */
+  title: string;
+  url: string;
+  /** A PNG data URL, or null. */
+  favicon: string | null;
+  /** The Space's name, or null for a window in no Space. */
+  place: string | null;
+}
+
+/** Result of goToMiniSwitchTab, built by goToMiniSwitchTab() in main.js. */
+export interface MiniSwitchResult {
+  ok: boolean;
+  /** Present when ok is false: the tab or its Space is gone, or the Space couldn't open now. */
+  error?: 'gone' | 'busy';
 }
 
 export interface BlancBrowserAPI {
@@ -1682,6 +1708,16 @@ export interface BlancBrowserAPI {
    * IPC: invoke `chrome:mini-keep`.
    */
   keepMiniWindow(): Promise<boolean>;
+  /**
+   * In a mini window (#1734 part 2): the profile's tabs in its other windows and in its Spaces set aside or saved, never private ones or other mini windows'. Empty in an ordinary window or while the active tab is private.
+   * IPC: invoke `chrome:mini-switch-tabs`.
+   */
+  listMiniSwitchTabs(): Promise<MiniSwitchRow[]>;
+  /**
+   * Go to a tab listMiniSwitchTabs listed: bring its window forward, or open its Space, with the tab selected; an untouched mini window then closes.
+   * IPC: invoke `chrome:mini-switch-go`.
+   */
+  goToMiniSwitchTab(key: string): Promise<MiniSwitchResult>;
   /**
    * Open a prefilled invite email in the person's own mail app (/invite). Blanc sends nothing; without a mail app the invite is copied instead.
    * IPC: invoke `chrome:invite-friend`.

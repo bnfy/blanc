@@ -71,6 +71,10 @@ jobs:
             while IFS= read -r f; do
               case "$f" in
                 site/*|test/site/*|docs/*) ;;
+                # The download-counting Worker behind the website's /dl routes and
+                # the audit inventory's hashes of it: not in the app, and checked
+                # by the unit suite and drift guards in `substrate`, which always run.
+                cloudflare/ping-worker/*|security/audit-surface-inventory.json) ;;
                 # Packaged into app.asar and checked by the compliance gates.
                 THIRD-PARTY-NOTICES.md|ASSET-LICENSE.md) app=true; echo "app: $f" ;;
                 */*) app=true; echo "app: $f" ;;

@@ -92,6 +92,7 @@ export class SettingsMainElement extends SettingsMainElementBase {
       inSearchMode_: {type: Boolean},
       showNoResultsFound_: {type: Boolean},
       showResetProfileBanner_: {type: Boolean},
+      settingsRefresh2026Enabled_: {type: Boolean},
       toolbarSpinnerActive: {
         type: Boolean,
         notify: true,
@@ -100,18 +101,22 @@ export class SettingsMainElement extends SettingsMainElementBase {
   }
 
   protected accessor pageVisibility_: PageVisibility = pageVisibility || {};
-  protected accessor lastRoute_: Route|null = null;
+  private accessor lastRoute_: Route|null = null;
   protected accessor routes_: SettingsRoutes = routes;
   protected accessor inSearchMode_: boolean = false;
   protected accessor showNoResultsFound_: boolean = false;
   protected accessor showResetProfileBanner_: boolean =
       loadTimeData.getBoolean('showResetProfileBanner');
+  protected accessor settingsRefresh2026Enabled_: boolean =
+      loadTimeData.getString('settingsRefresh2026') !== '';
   accessor toolbarSpinnerActive: boolean = false;
 
   private eventTracker_: EventTracker = new EventTracker();
   private pendingViewSwitching_: PromiseResolver<void> = new PromiseResolver();
   private topLevelEquivalentRoute_: Route = getTopLevelRoute();
   private currentQuery_: string = '';
+  private hasSearched_: boolean = false;
+  private renderedRoutes_: Set<Route> = new Set();
 
   override connectedCallback() {
     super.connectedCallback();
@@ -125,6 +130,21 @@ export class SettingsMainElement extends SettingsMainElementBase {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.eventTracker_.removeAll();
+  }
+
+  override willUpdate(changedProperties: PropertyValues<this>) {
+    super.willUpdate(changedProperties);
+
+    const changedPrivateProperties =
+        changedProperties as Map<PropertyKey, unknown>;
+    if (changedPrivateProperties.has('inSearchMode_')) {
+      this.hasSearched_ ||= this.inSearchMode_;
+    }
+    if (changedPrivateProperties.has('lastRoute_') && this.lastRoute_) {
+      for (let r: Route|null = this.lastRoute_; r !== null; r = r.parent) {
+        this.renderedRoutes_.add(r);
+      }
+    }
   }
 
   override updated(changedProperties: PropertyValues<this>) {
@@ -275,8 +295,7 @@ export class SettingsMainElement extends SettingsMainElementBase {
   }
 
   protected renderPlugin_(route: Route): boolean {
-    return this.inSearchMode_ ||
-        (!!this.lastRoute_ && route.contains(this.lastRoute_));
+    return this.hasSearched_ || this.renderedRoutes_.has(route);
   }
 
   protected showPage_(

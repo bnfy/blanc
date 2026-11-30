@@ -17,8 +17,9 @@ import {fileURLToPath} from 'node:url';
 const chromium = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIST = path.join(chromium, 'blanc/android/pages.json');
 export const PAGES_DIR = path.join(chromium, 'blanc/android/pages');
-// The pages Android 1.0 opens, as the iPhone's BlancPageResolver lists them (without Downloads).
-export const PAGES = ['newtab', 'bookmarks', 'history', 'shortcuts', 'error', 'mahjong'];
+// The pages Android 1.0 opens, as the iPhone's BlancPageResolver lists them (without Downloads),
+// and without Mahjong, which Blanc doesn't offer on phones yet (owner, November 14 and 24, 2026).
+export const PAGES = ['newtab', 'bookmarks', 'history', 'shortcuts', 'error'];
 
 // The file's bytes, or null if it isn't there: one read, so nothing can change between a check and it.
 function readIfPresent(file) {
@@ -51,9 +52,15 @@ const shipped = (commit, file) =>
 
 // Every file the tool writes, as [target, bytes, where it came from].
 export function wanted() {
-  const {commit, files, start} = pinned();
+  const {commit, files, start, brandFiles} = pinned();
   const out = [];
-  for (const file of files) out.push([path.join(PAGES_DIR, file), () => shipped(commit, file), commit.slice(0, 9)]);
+  for (const file of files) {
+    if (brandFiles.includes(file)) {
+      out.push([path.join(PAGES_DIR, file), () => fs.readFileSync(path.join(chromium, '../src/renderer/pages', file)), 'shared Browser artwork']);
+    } else {
+      out.push([path.join(PAGES_DIR, file), () => shipped(commit, file), commit.slice(0, 9)]);
+    }
+  }
   for (const file of start.files)
     out.push([path.join(START_DIR, file), () => fs.readFileSync(path.join(chromium, start.from, file)), start.from]);
   for (const {file, from} of start.alongside || [])

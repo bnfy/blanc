@@ -21,8 +21,15 @@ above (`revamp.css`; see `docs/brand-usage.md`). The masthead is
 the small lockup and the direct links fed by `src/data/navigation.mjs` and kept
 in step by `test/unit/site-navigation.test.js`. At 920px and narrower the links
 fold behind a Menu button (an inline script, so phones never flash the full
-row; without scripting they wrap onto a second row). It never hides on scroll:
-the homepage's sticky Island stage sits just below it. While `src/data/mail-reservations.json`
+row; without scripting they wrap onto a second row). From 921px up it is three
+columns (#1735): the lockup, the links centered, and search, Download and Menu
+held together on the right; the Browser menu's All features link is its one
+primary button (`primary: true` in `navigation.mjs`). It never hides on scroll:
+the homepage's sticky Island stage sits just below it. On the homepage and on
+the night heroes of Privacy & Security (`/trust`, #1721) and Support
+(`/support`, #1741) the bar starts clear over the first screen and turns solid
+once the page scrolls (`overlayTone`, chosen by path in Header.astro; dark-tone
+pages only from 921px up); without scripting it stays solid. While `src/data/mail-reservations.json`
 says `open`, `components/MailReserveBanner.astro` puts a slim dark strip above
 the bar, one link to `/mail/reserve` naming the default ending, which scrolls
 away while the bar stays put; Header.astro leaves it off the Mail, legal and
@@ -90,7 +97,7 @@ is public, so they are never committed: they live in the git-ignored
 refuses to deploy a build without them (`scripts/blubird-fonts.mjs check
 --dist`). The lockup's word is committed as outlines (`assets/wordmark/`), and
 `scripts/build-lockup-assets.mjs` copies it beside WebP exports of the Sunrise,
-rendered from the vector `assets/sunrise-mark.svg` (2048px for the homepage,
+rendered from the textured master `assets/sunrise-mark-4096.png` (2048px for the homepage,
 256px for lockups), into `public/lockup/`; `site:build` runs its `--check`. Construction and
 licence: *Blanc lockup* in `docs/brand-usage.md`.
 
@@ -238,6 +245,37 @@ law needs), and offers Patrons priority feature requests: requests emailed to
 support@blanc.day from the checkout address are read and answered first.
 Patron still unlocks no browser features.
 
+**Mail hero (`/mail`, owner, November 24, 2026):** centred copy, one primary
+action (Reserve your address while `mail-reservations.json` says `open`, the
+waitlist once it closes) with the waitlist as a quiet `<details>` link, then the
+real app. The hero pairs the owner-approved November 29 dark Mac capture
+(`capture-public-shots.sh website-hero` in bnfy/blanc-mail) with the iPhone
+Inbox QA capture. At desktop widths, the iPhone tilts slightly over
+the right edge of the Mac window. The screenshots stack upright on phones.
+`MailShot` gives the pair one "Preview builds" caption.
+`scripts/build-display-images.mjs` produces the 1100px Mac and 640px iPhone
+display copies. The gold envelope closes the page above "Get Blanc Mail at launch."
+and its one light sweep starts when it first scrolls into view (`data-lit`, set
+by the page's envelope script). The bar's "Mail" word is the lighter Text-cut
+outline (owner, November 24, 2026) and its URL carries `?v=` plus the SVG's
+SHA-256 prefix, which `test/site/mail-bar.test.mjs` checks: change both
+together, because Cloudflare lets browsers keep a lockup for four hours.
+
+**Mail pricing and providers (owner, November 24, 2026):** the page shows one
+plan, Blanc Mail ($4.99 a month or $49.99 a year), with the Blanc address as an
+annual add-on inside its card (the Blanc Mail + Address product, $20 more a
+year) and Blanc Bundle as one line under it, the upgrade for Browser Patrons.
+The Mail pages name Gmail only, never Proton Mail: Proton accounts exist only in
+the Mail repository's owner Debug builds, and no customer build may contain
+them (`docs/website-mail-no-proton-2026-11-24.md`); the survey's Proton choice
+stays, as market evidence. Prices come from `src/data/mail-commerce.mjs`.
+
+**Running the site tests:** `test/site/*.test.mjs` default to
+`http://127.0.0.1:4322`, the port CI serves the build on. Locally, another
+worktree's dev server may already hold that port, so set `BLANC_SITE_URL` to the
+server for the checkout you changed (for example `http://localhost:4321`),
+or every page test fails or, worse, passes against the wrong branch.
+
 **Blanc Mail waitlist:** `components/MailWaitlistForm.astro` (on `/mail`, twice,
 and in the Mail bar) posts `{email, website}` to the same Worker's
 `/mail-waitlist` route. It is a separate double opt-in list under its own
@@ -341,6 +379,33 @@ until a release ships it; `test/unit/site-slash-commands.test.js` compares
 that list with the latest release in `releases.json`, so the post-release
 changelog refresh is also when a shipped command comes off it.
 
+**Support (`/support`, redesigned November 23, 2026, #1741, spec
+`docs/superpowers/specs/2026-11-23-support-page-redesign-design.md`):** one
+page for all of Blanc, with product tabs for desktop, iPhone & iPad, Blanc Beta
+and Mail. The tabs are radios that switch their panels in CSS with `:has()`
+(`styles/support.css`), so the page works without scripting; where `:has()` is
+missing every panel shows under its name. `scripts/answers.js` (shared with
+`/trust`) adds search across every tab, deep links that open the right tab
+(`/support#iphone-pair`, and the legacy `/faq#…`), `?product=desktop|iphone|beta|mail`
+and an iPhone & iPad preselect for iOS visitors, read from the page itself.
+Which row sits in which tab and group is `src/data/support-products.json`; the
+desktop guides and answers keep their text and ids (`support-questions.json`
+keeps its first 22 answers in order, new `iphone-`/`beta-` answers are
+appended), and Mail's questions come from `src/data/mail-questions.mjs`, which
+`/mail` renders too. Every `<details id>` is a deep link that other pages, the
+site search and `verify-seo.mjs` rely on: never drop or rename one. Every new
+string is in `docs/website-support-redesign-2026-11-23-claims.json`, which
+`test/unit/site-support-page.test.js` checks word for word; the Beta answers
+name no version, say updates are offered, and keep the protected-video and
+Sync caveats. The App Store listing's Support URL and the Windows beta's
+`help_center_url` still open the desktop tab (`?product=iphone` and
+`?product=beta` would open theirs).
+
+**Features (`/features`, November 23, 2026, #1736):** a two-column header ("A
+quiet browser with a lot built in.", a lead, Download and See what's new) over
+the bento, which covers features through public v1.52.0; its sentences are in
+`docs/website-features-bento-claims-v1.52.json`.
+
 **Download page (`/download`, reimagined November 14, 2026):** the owner
 asked for far fewer words. One button for the visitor's system sits under a
 Mac / Windows / Linux / iPhone segmented control (radios that switch the
@@ -359,7 +424,14 @@ without scripting) opens the full versions, the requirement and release day,
 what isn't in the beta yet and the release notes; Linux shows an x64 / arm64
 switch (two radios, CSS `:has()`) beside .deb and .rpm buttons; then rows
 without details for the iPhone and iPad TestFlight beta and the Android beta
-signup. The iPhone and iPad and Homebrew tiles were removed on November 23,
+signup. A click anywhere on a desktop beta row opens its details, and each
+beta row shows "Last updated" as a relative date filled in by
+`src/scripts/beta-rows.js` from the data's published day (hidden without
+scripting). The iPhone and iPad row names the newest build in the public
+TestFlight group from `src/data/ios-testflight.json`: after a build reaches
+that group, run `npm run site:ios-testflight` on the owner's Mac (App Store
+Connect through 1Password), which also rewrites that row's claim in the
+Download ledger. The iPhone and iPad and Homebrew tiles were removed on November 23,
 2026: the App Store button stays in the iPhone tab, and Homebrew moved into the
 Mac panel. Keep every `/dl/*`
 link, the `#download-options` anchor the rest of the site links to, the
@@ -387,7 +459,7 @@ height), `apple-touch-icon.png` (180², mark at 66%), the favicon family,
 `components/BrandMark.astro`, and the two launch cards are generated by the
 root `scripts/build-brand-assets.js` (`npm run brand:build`; `brand:check`
 guards drift) from the Sunrise motifs, cut from the master rendered from the
-vector `assets/sunrise-mark.svg` — painted as an ink
+transparent `assets/sunrise-mark-4096.png` — painted as an ink
 silhouette through its alpha; the ≤16px favicons use the rays-only crop, the
 app's own small-size rule. Never hand-edit those outputs. `og-image.png` and
 `feature-*.png` are Sunrise share cards rendered by
