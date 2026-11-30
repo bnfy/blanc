@@ -17,7 +17,19 @@ const XTB_DIR = path.join(ROOT, 'blanc/android/interstitial_strings');
 const PATCH = 'patches/android/0130-android-interstitial-wording.patch';
 const BLANC_LANGUAGES = ['de', 'en-GB', 'es', 'es-419', 'fr', 'fr-CA', 'it', 'pt-BR', 'pt-PT'];
 // Chrome or Chromium in any form a translation uses, or Google.
-const OTHER_NAME = /Chrom|Хром|хром|क्रोम|クローム|크롬|כרום|كروم|Google/;
+const OTHER_NAME = /Chrom|Хром|хром|क्रोम|クローム|크롬|כרום|كروم|کروم|ক্রোম|โครม|குரோம்|Google/;
+// Translations that don't name the product and so carry over unchanged, each
+// read by hand (Chromium 159.0.8154.18): a new entry fails until someone reads it.
+const REVIEWED_WITHOUT_THE_NAME = {
+  az: ['IDS_SSL_NONOVERRIDABLE_INVALID'],
+  fr: ['IDS_ERRORPAGES_CANCEL_SAVE_PAGE_BUTTON'],
+  ja: ['IDS_ABH_PROMPT_SITE_ENGAGEMENT_PRIMARY_PARAGRAPH', 'IDS_ABH_PROMPT_TYPICALLY_SECURE_BROWSING_PRIMARY_PARAGRAPH',
+    'IDS_ERRORPAGES_CANCEL_SAVE_PAGE_BUTTON', 'IDS_HTTPS_ONLY_MODE_FOR_TYPICALLY_SECURE_BROWSING_PRIMARY_PARAGRAPH',
+    'IDS_HTTPS_ONLY_MODE_WITH_SITE_ENGAGEMENT_PRIMARY_PARAGRAPH'],
+  ru: ['IDS_ERRORPAGES_CANCEL_SAVE_PAGE_BUTTON', 'IDS_KNOWN_INTERCEPTION_BODY2'],
+  sv: ['IDS_ERRORPAGES_CANCEL_SAVE_PAGE_BUTTON'],
+  uz: ['IDS_KNOWN_INTERCEPTION_BODY2'],
+};
 
 const unescape = text => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
   .replace(/&apos;/g, "'").replace(/&amp;/g, '&');
@@ -111,4 +123,14 @@ test('Blanc\'s languages have every message, naming Blanc', () => {
     // France's French leaves the name out of the offline page's line, as Chromium's does.
     assert.deepEqual(unnamed, lang === 'fr' ? [messages.IDS_ERRORPAGES_CANCEL_SAVE_PAGE_BUTTON.id] : [], lang);
   }
+});
+
+test('every translation that doesn\'t name Blanc is one read by hand', () => {
+  const nameOf = Object.fromEntries(Object.entries(messages).map(([name, m]) => [m.id, name]));
+  const unnamed = {};
+  for (const [lang, {translations}] of Object.entries(xtbs)) {
+    const names = translations.filter(t => !/Blanc/.test(t.text)).map(t => nameOf[t.id]).sort();
+    if (names.length) unnamed[lang] = names;
+  }
+  assert.deepEqual(unnamed, REVIEWED_WITHOUT_THE_NAME);
 });

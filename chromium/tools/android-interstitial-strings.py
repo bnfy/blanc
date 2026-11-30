@@ -13,6 +13,16 @@ doesn't name the product carries over as it is. Uses grit from
 --src to read the messages and compute their ids, then checks its own output by
 parsing the patched files with grit again.
 
+--src must hold Chromium's files as the lane pins them, without the lane's
+patches: a build checkout has them applied, so export what the tool reads from
+its HEAD first, for example
+  git -C SRC archive HEAD tools/grit components/strings $(git -C SRC ls-files \
+    'components/*.grd' 'components/*.grdp' 'components/*.gritdeps' \
+    'components/**/*.grd' 'components/**/*.grdp') | tar -x -C EXPORT
+and pass EXPORT. Review every entry the report lists under
+carriedWithoutTheName: those translations carry over unchanged, so none may
+name the product, and the test pins the reviewed list.
+
 Without --write it prints what it would write. With --write it writes
 patches/android/0130-android-interstitial-wording.patch (the grd, its
 .gritdeps list of inputs and the three .grdp files), the pinned copies of
@@ -59,7 +69,7 @@ BRAND = re.compile(r'(?<![A-Za-z])Chrom(?:ium|e)(?![A-Za-z])')
 # The product (or Google) named another way: inflected ("Chromea", "iChrome")
 # or in another script. A translation that still has one after the swap is
 # left out.
-OTHER_NAME = re.compile(r'Chrom|Хром|хром|क्रोम|クローム|크롬|כרום|كروم|Google')
+OTHER_NAME = re.compile(r'Chrom|Хром|хром|क्रोम|クローム|크롬|כרום|كروم|کروم|ক্রোম|โครม|குரோம்|Google')
 # A placeholder: <ph name="X">$1<ex>…</ex></ph> in a grd, <ph name="X"/> in an xtb.
 PLACEHOLDER = re.compile(r'<ph\b[^>]*?(?:/>|>.*?</ph>)', re.S)
 MESSAGE = r'<message name="{}"[^>]*>(.*?)</message>'
@@ -213,12 +223,16 @@ def main():
     manifest = json.loads((upstream / 'manifest.json').read_text())
     for name in edited:
         if edited[name] == originals[name]:
+            # A file the patch no longer changes needs no pin.
+            manifest['files'].pop(name, None)
+            (upstream / name).unlink(missing_ok=True)
             continue
         (upstream / name).parent.mkdir(parents=True, exist_ok=True)
         (upstream / name).write_bytes((src / name).read_bytes())
         manifest['files'][name] = hashlib.sha256((src / name).read_bytes()).hexdigest()
     manifest['files'] = dict(sorted(manifest['files'].items()))
     (upstream / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+    (ROOT / 'lanes' / 'android.json').write_text(json.dumps({**lane, 'fileCount': len(manifest['files'])}, indent=2, ensure_ascii=False) + '\n')
     print(f'wrote {PATCH.relative_to(ROOT)}, {len(xtbs)} translation files and the pinned copies')
 
 

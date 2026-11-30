@@ -170,9 +170,12 @@ in the lane file in its place. Numbering starts at 0101.
   language shows the English, and one that doesn't name the product carries
   over as it is. Safe Browsing's warnings and `chrome://connection-help` stay
   as Chromium wrote them (`android/interstitial-strings.json` says why). Both
-  come from `tools/android-interstitial-strings.py --src <checkout> --write`;
-  run it again after every rebase of the lane, then
-  `tools/refresh-upstream.py --lane android --patched-only`.
+  come from `tools/android-interstitial-strings.py --src <export> --write`, run
+  on the server after every rebase of the lane against an export of the
+  checkout's unpatched files (its docstring has the command), then
+  `tools/refresh-upstream.py --lane android --patched-only`. Read every entry
+  its report lists under `carriedWithoutTheName` and update the reviewed list
+  in `tools/android-interstitial-strings.test.mjs`.
 
 
 A Chromium file dropped from the lane keeps its applied edits in an existing
