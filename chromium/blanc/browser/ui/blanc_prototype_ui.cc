@@ -70,6 +70,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "blanc/common/browser_api/browser_api_factory_base.h"
 #include "services/network/public/mojom/web_sandbox_flags.mojom.h"
 #include "blanc/browser/ui/blanc_tab_name_rules.h"
+#include "blanc/browser/ui/player_handoff_rules.h"
 #include "blanc/browser/ui/spaces_across_profiles.h"
 #include "blanc/browser/ui/blanc_quiet_probe.h"
 #include "blanc/browser/ui/blanc_quiet_strings.h"
@@ -7492,6 +7493,24 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     }
     if (quiet_method == "resetProtectedMedia" && quiet_args.empty()) {
       ProtectedMediaDismissed().clear(); TestProtectedHandoffs().clear(); Reply(id, true, base::Value(true)); return;
+    }
+    // The Blanc Player handoff's pure rules (player_handoff_rules.h).
+    if (quiet_method == "playerSiteFor" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      auto site = blanc::player::AlwaysSiteFor(GURL(quiet_args[0].GetString()));
+      Reply(id, true, site ? base::Value(*site) : base::Value()); return;
+    }
+    if (quiet_method == "cleanPlayerSites" && quiet_args.size() == 1 && quiet_args[0].is_list()) {
+      Reply(id, true, base::Value(blanc::player::CleanPlayerSites(quiet_args[0].GetList()))); return;
+    }
+    if (quiet_method == "playerCommandFromDesktopEntry" && quiet_args.size() == 2 && quiet_args[0].is_string() &&
+        quiet_args[1].is_string()) {
+      auto command = blanc::player::PlayerCommandFromDesktopEntry(quiet_args[0].GetString(), GURL(quiet_args[1].GetString()));
+      base::ListValue list;
+      if (command) for (const auto& arg : *command) list.Append(arg);
+      Reply(id, true, command ? base::Value(std::move(list)) : base::Value()); return;
+    }
+    if (quiet_method == "addSharedVideoSiteForTest" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      blanc::player::TestSharedVideoSites().insert(quiet_args[0].GetString()); Reply(id, true, base::Value(true)); return;
     }
     // The Electron profile importer (profile_import.inc): run it on a folder,
     // and read back what it wrote.
