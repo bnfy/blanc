@@ -8,6 +8,7 @@
     "it": "Informal tu throughout (standard Italian software convention); sentence case; typographic quotes «…» or “…”; elide articles and prepositions before vowels (l’, dell’)."
   },
   "fixed": [
+    "Blanc Player",
     "Blanc",
     "Blanc Blocker",
     "Blanc Patron",
@@ -246,7 +247,8 @@
       "settings.sync.devices.platform.ios",
       "settings.general.miniWindow.shortcut.altCmdN",
       "ios.settings.islandPosition",
-      "start.widgets.heading"
+      "start.widgets.heading",
+      "player.settings.version"
     ],
     "es": [
       "about.chromium",
@@ -373,7 +375,9 @@
       "settings.sync.devices.platform.ios",
       "settings.general.miniWindow.shortcut.altCmdN",
       "ios.settings.islandPosition",
-      "start.widgets.heading"
+      "start.widgets.heading",
+      "player.settings.sites",
+      "player.settings.version"
     ],
     "pt-BR": [
       "about.chromium",
@@ -431,7 +435,8 @@
       "settings.sync.devices.platform.ios",
       "settings.general.miniWindow.shortcut.altCmdN",
       "start.widgets.heading",
-      "player.menu.zoomWindow"
+      "player.menu.zoomWindow",
+      "player.settings.sites"
     ],
     "it": [
       "about.chromium",

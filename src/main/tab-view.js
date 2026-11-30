@@ -842,6 +842,8 @@ function wireTabView(tab, view, { owner, adopted }) {
     spaceItems: boundToTab((url, text) => deps.linkSpaceMenuItems?.(tab, url, text) ?? []),
     // Open Link in Glance: main owns the guards and the role change.
     openInGlance: boundToTab((targetUrl) => deps.openLinkInGlance?.(tab, targetUrl)),
+    // Blanc Player: its own short menu (Open Link in Blanc, no new tabs).
+    player: deps.playerContextMenu ?? null,
   }, () => {
     if (!gestureSettings().enabled) return true;
     if (Date.now() < suppressMenuUntil) return false;

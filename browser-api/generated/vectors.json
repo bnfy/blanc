@@ -1624,6 +1624,14 @@
           "islandTabIcons": true,
           "miniWindow": true,
           "miniWindowCanMove": true,
+          "player": {
+            "site": "player-island-1",
+            "blancAvailable": true,
+            "notice": {
+              "kind": "player-notice-1",
+              "action": "player-notice-1"
+            }
+          },
           "islandSize": "tabs-snapshot-1",
           "verticalTabsWidth": 1,
           "verticalTabsPreferredWidth": 1,
@@ -1719,6 +1727,14 @@
           "islandTabIcons": true,
           "miniWindow": true,
           "miniWindowCanMove": true,
+          "player": {
+            "site": "player-island-1",
+            "blancAvailable": true,
+            "notice": {
+              "kind": "player-notice-1",
+              "action": "player-notice-1"
+            }
+          },
           "islandSize": "tabs-snapshot-1",
           "verticalTabsWidth": 1,
           "verticalTabsPreferredWidth": 1,
@@ -6896,6 +6912,72 @@
         false
       ]
     },
+    "switchToBlanc": {
+      "kind": "send",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:player-blanc",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:player-blanc",
+              "args": []
+            }
+          ]
+        }
+      ]
+    },
+    "dismissPlayerNotice": {
+      "kind": "send",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:player-notice-dismiss",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:player-notice-dismiss",
+              "args": []
+            }
+          ]
+        }
+      ]
+    },
+    "runPlayerNoticeAction": {
+      "kind": "send",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:player-notice-action",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:player-notice-action",
+              "args": []
+            }
+          ]
+        }
+      ]
+    },
     "listMiniSwitchTabs": {
       "kind": "invoke",
       "platforms": [
@@ -7233,6 +7315,14 @@
               "islandTabIcons": true,
               "miniWindow": true,
               "miniWindowCanMove": true,
+              "player": {
+                "site": "player-island-1",
+                "blancAvailable": true,
+                "notice": {
+                  "kind": "player-notice-1",
+                  "action": "player-notice-1"
+                }
+              },
               "islandSize": "tabs-updated-payload-1",
               "adblockEnabled": true,
               "shieldPopover": {
@@ -7297,6 +7387,14 @@
                 "islandTabIcons": true,
                 "miniWindow": true,
                 "miniWindowCanMove": true,
+                "player": {
+                  "site": "player-island-1",
+                  "blancAvailable": true,
+                  "notice": {
+                    "kind": "player-notice-1",
+                    "action": "player-notice-1"
+                  }
+                },
                 "islandSize": "tabs-updated-payload-1",
                 "adblockEnabled": true,
                 "shieldPopover": {
@@ -7436,6 +7534,14 @@
               "islandTabIcons": true,
               "miniWindow": true,
               "miniWindowCanMove": true,
+              "player": {
+                "site": "player-island-1",
+                "blancAvailable": true,
+                "notice": {
+                  "kind": "player-notice-1",
+                  "action": "player-notice-1"
+                }
+              },
               "islandSize": "tabs-updated-payload-1",
               "adblockEnabled": true,
               "shieldPopover": {
@@ -7607,6 +7713,14 @@
                 "islandTabIcons": true,
                 "miniWindow": true,
                 "miniWindowCanMove": true,
+                "player": {
+                  "site": "player-island-1",
+                  "blancAvailable": true,
+                  "notice": {
+                    "kind": "player-notice-1",
+                    "action": "player-notice-1"
+                  }
+                },
                 "islandSize": "tabs-updated-payload-1",
                 "adblockEnabled": true,
                 "shieldPopover": {

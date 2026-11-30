@@ -10166,5 +10166,137 @@
   "player.menu.fullScreen": {
     "message": "Entrar em Tela Cheia",
     "source": "sha256:883cd20d2e3a2d7ca912e9f0b5ccac10a73f4e6b64ebcd61e5bc3630a9b06d43"
+  },
+  "player.island.brand": {
+    "message": "Blanc Player",
+    "source": "sha256:4a668d61389f56a2c0c9893a4eb0fae0336fe0a5cbbec4d60638e3994743586a"
+  },
+  "player.island.blanc": {
+    "message": "Blanc",
+    "source": "sha256:433eb00f483346c66b0404af2bde0afb49de8792bcc35aa094b8064f84d967c2"
+  },
+  "player.island.blancLabel": {
+    "message": "Mudar para o Blanc",
+    "source": "sha256:ad4e7ae04364609cfec7744646cc1cd4ce57613f4431124b762bc9af6d75fba5"
+  },
+  "player.notice.firstVisit.lead": {
+    "message": "O Blanc Player reproduz vídeos protegidos para o Blanc.",
+    "source": "sha256:ee7a7d1288a45571310adc0ea13e66d3ed8c211b68ea257b225605c023409b26"
+  },
+  "player.notice.firstVisit.body": {
+    "message": "Suas abas, Favoritos e Spaces ficam no Blanc.",
+    "source": "sha256:76c8b05ebfef4e7eba6bc018687171bc67f4be3dd3c4286c0cf3f819ec8361a5"
+  },
+  "player.notice.gotIt": {
+    "message": "Entendi",
+    "source": "sha256:ac60d37d2af45eeab3216b260db0e9bb9f1c1e0fcf912c87959ecb19805fc54c"
+  },
+  "player.notice.saved": {
+    "message": "Salvo em Downloads",
+    "source": "sha256:6f91399501eadf5d53e01ac0279c928a5fb9780b9ac197d04d18ea08da8939a8"
+  },
+  "player.notice.show": {
+    "message": "Mostrar",
+    "source": "sha256:a66921d160d7e3b1d02e38c3d6fbc68eb4f6d8d27436cb0a5f12874e07d35dec"
+  },
+  "player.notice.updateReady": {
+    "message": "Uma atualização do Blanc Player está pronta.",
+    "source": "sha256:e40aa1913c78caa619c6ad2b28df8507a67e3cdfb41ba6f6b5179574677c60ee"
+  },
+  "player.notice.restart": {
+    "message": "Reiniciar para atualizar",
+    "source": "sha256:821f940ffaf1ad0045bf57b04188669a1c7524e2a9435040f8b5209446e6de40"
+  },
+  "player.home.subtitle": {
+    "message": "Reproduz vídeos protegidos para o Blanc. Os sites abrem aqui quando o Blanc os envia.",
+    "source": "sha256:ca406be06b6f55b4b125c51381c693be8c357c059a909bdfc18c829c54c24c78"
+  },
+  "player.home.empty": {
+    "message": "Abra um vídeo protegido no Blanc e ele será reproduzido aqui.",
+    "source": "sha256:9330cc953144c14fd80fe4c5f8718c33559be62c7a82ee5e9c859310dd050e6b"
+  },
+  "player.home.openBlanc": {
+    "message": "Abrir o Blanc",
+    "source": "sha256:02980cd46ba8a722a10ae342fe7ce3464a8f1520f48c0fa8371ec3568059a241"
+  },
+  "player.home.list": {
+    "message": "Sites recentes",
+    "source": "sha256:63b629c91e64185fadb2c2332907ef0abd9a750ade1d9ab6c16fd78150a69d11"
+  },
+  "player.home.remove": {
+    "message": "Remover {site} da lista",
+    "source": "sha256:cd8c7a3f1b86ddbf158b33b34aabf971df72039c8a0a15a360ee27b464058697"
+  },
+  "player.menu.recentSites": {
+    "message": "Sites recentes",
+    "source": "sha256:23f485ec556df408b0ab540e500ccc5947c5a7cab36fcdd5264622238e284ce8"
+  },
+  "player.settings.sites": {
+    "message": "Sites",
+    "source": "sha256:410c0c500aa5534b268d77ca9046fe9845dbab419f0b305bbd6ea309b0032abc"
+  },
+  "player.settings.sitesHint": {
+    "message": "Apagar os dados de um site encerra sua sessão nele no Blanc Player.",
+    "source": "sha256:2ca2c0b72d79baac3cdf1ad3fafb810055435ba1e042cc12c308f6b6c75e8b7f"
+  },
+  "player.settings.clearData": {
+    "message": "Apagar dados do site",
+    "source": "sha256:d9a5b57b61ea97f0d3616c981fe25f84d3c185d1e52d6cb7d74e7932695dda32"
+  },
+  "player.settings.cleared": {
+    "message": "Apagado",
+    "source": "sha256:243405e8fb353df19489d9adb5f20e1107f5fdc7e3ce76a4f6a16844420fba67"
+  },
+  "player.settings.noSites": {
+    "message": "Nenhum site ainda.",
+    "source": "sha256:839373d8c85b9b6abe515c88440c6a00281973720ee5a8b17f822ebe40191886"
+  },
+  "player.settings.blockAds": {
+    "message": "Bloquear anúncios e rastreadores",
+    "source": "sha256:614399f42e2b5046ab2768cd45b47f35e70994865bb8b77a2879c548970e7460"
+  },
+  "player.settings.allowedSites": {
+    "message": "Sites que podem mostrar anúncios",
+    "source": "sha256:e7e946344b1bbc577be0d217f95a907db83db1f61e1e46a40d338b24cba1157a"
+  },
+  "player.settings.noneAllowed": {
+    "message": "Nenhum.",
+    "source": "sha256:1befe41c46b0b1ab39960b724e72abd982dab3a5f20bcc3d5336d509e18313bd"
+  },
+  "player.settings.permissions": {
+    "message": "Permissões",
+    "source": "sha256:1dda0bae66739c603caabdf382f6b9c59d4792326c413159646cd137d151b45b"
+  },
+  "player.settings.onePasswordFill": {
+    "message": "Preencher logins do 1Password",
+    "source": "sha256:11ce7d346effeba8c64286f0ab13373342f58766885055be0fac2675221a1fb2"
+  },
+  "player.settings.onePasswordAccount": {
+    "message": "Conta do 1Password",
+    "source": "sha256:ec260e94f31dc713aaa4f5f6ee425dbabf4930aab8c2097ebfc062a63129813e"
+  },
+  "player.settings.languageHint": {
+    "message": "Vale na próxima vez que o Blanc Player abrir.",
+    "source": "sha256:48421cfbf37f907e9a75a90410142949ccfea133238d8f28daa1e773e247463e"
+  },
+  "player.settings.about": {
+    "message": "Sobre",
+    "source": "sha256:2795ea42c05838a8ad7230a79c6048839173b1661e9ceb5bc20571d0f615a18d"
+  },
+  "player.settings.version": {
+    "message": "Versão {version}",
+    "source": "sha256:d8959532d896c456a46cb8ce3f52a5a59c005bc60f5dd0edb318178d0b8e01fa"
+  },
+  "player.menu.allowAds": {
+    "message": "Permitir anúncios em {site}",
+    "source": "sha256:851f4c1d6359ced5d702a350f46be1298f3e6d9617bf1804f578ce751e148cbd"
+  },
+  "player.menu.blockAds": {
+    "message": "Bloquear anúncios em {site}",
+    "source": "sha256:62719cf97045e2b43cf2bdf2e3938fa843ab35d858049dbf47b90361cd78da42"
+  },
+  "player.menu.openLinkInBlanc": {
+    "message": "Abrir link no Blanc",
+    "source": "sha256:f7b9c98b1fc851add1c871ffcdd75ce6d3d001de296968df3d714a08e6e7e97b"
   }
 }

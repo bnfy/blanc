@@ -9,7 +9,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const {
-  allowsChannel, allowsPage, allowsCommand, allowsMenuAccelerator, allowsOverlayMode,
+  allowsChannel, allowsPage, allowsCommand, allowsMenuAccelerator, allowsOverlayMode, playerSettingsPatch,
   PLAYER_CHANNELS, PLAYER_COMMANDS, PLAYER_MENU_ACCELERATORS,
 } = require('../../src/main/player-surface');
 const { BROWSER_COMMAND_IDS } = require('../../src/main/browser-shortcuts');
@@ -30,7 +30,7 @@ test('player refuses Blanc features', () => {
     assert.equal(allowsChannel(channel, 'player'), false, channel);
   }
   for (const page of ['blanc://history/', 'blanc://newtab/', 'blanc://mahjong/', 'blanc://bookmarks/',
-    'blanc://downloads/', 'blanc://shortcuts/']) {
+    'blanc://downloads/', 'blanc://shortcuts/', 'blanc://settings/']) {
     assert.equal(allowsPage(page, 'player'), false, page);
   }
   for (const command of ['new-tab', 'new-window', 'new-private-tab', 'reopen-tab', 'next-tab', 'address', 'history', 'downloads']) {
@@ -49,9 +49,9 @@ test('player keeps the video window', () => {
     'chrome:layout', 'chrome:island-rect', 'permissions:respond', 'fill:reply', 'window:close']) {
     assert.equal(allowsChannel(channel, 'player'), true, channel);
   }
-  assert.equal(allowsPage('blanc://settings/', 'player'), true);
-  assert.equal(allowsPage('blanc://settings/#group-privacy', 'player'), true);
+  assert.equal(allowsPage('blanc://player-settings/', 'player'), true);
   assert.equal(allowsPage('blanc://player-home/', 'player'), true);
+  assert.equal(allowsPage('blanc://player-home/', 'blanc'), true);
   for (const command of ['reload', 'back', 'forward', 'find', 'close-tab', 'settings']) {
     assert.equal(allowsCommand(command, 'player'), true, command);
   }
@@ -74,4 +74,26 @@ test('every name Player keeps exists in Blanc', () => {
   for (const id of PLAYER_COMMANDS) assert.ok(BROWSER_COMMAND_IDS.includes(id), id);
   for (const id of PLAYER_MENU_ACCELERATORS) assert.ok(MENU_ACCELERATOR_IDS.includes(id), id);
   assert.ok(PLAYER_CHANNELS.size > 0);
+});
+
+test('player settings writes keep only the keys Player has', () => {
+  assert.deepEqual(playerSettingsPatch({
+    adblockEnabled: false, adblockExceptions: ['netflix.com'], onePasswordEnabled: true, onePasswordAccount: 'me',
+    syncEnabled: true, theme: 'light', blockingProvider: 'ublock-origin', linkRoutes: [], usagePing: true,
+  }, 'player'), { adblockEnabled: false, adblockExceptions: ['netflix.com'], onePasswordEnabled: true, onePasswordAccount: 'me' });
+  assert.deepEqual(playerSettingsPatch(null, 'player'), {});
+  assert.deepEqual(playerSettingsPatch({ theme: 'light' }, 'blanc'), { theme: 'light' });
+});
+
+test('player never selects uBlock Origin', () => {
+  const { blockingSettingsFor } = require('../../src/main/player-surface');
+  const stored = { adblockProvider: 'ublock-origin', adblockEnabled: true };
+  const settings = { getSettings: () => ({ ...stored }), setSettings: (patch) => Object.assign(stored, patch) };
+  assert.equal(blockingSettingsFor(settings, 'blanc'), settings);
+  const player = blockingSettingsFor(settings, 'player');
+  assert.equal(player.getSettings().adblockProvider, 'blanc');
+  assert.equal(player.getSettings().adblockEnabled, true);
+  player.setSettings({ adblockEnabled: false });
+  assert.equal(stored.adblockEnabled, false);
+  assert.equal(stored.adblockProvider, 'ublock-origin', "Player never rewrites Blanc's stored choice");
 });

@@ -167,7 +167,7 @@
     },
     {
       "file": "src/main/chrome-protocol.js",
-      "sha256": "a91da5f48e4c15721fddf93ea81cb8799508b2e1d216accc20dcd9167e03c563",
+      "sha256": "310b5310158026b8d301ed274538a281dfb1cd032e9f6a3ca799b59943249f25",
       "literalChannels": [
         "blanc-chrome"
       ],
@@ -272,7 +272,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "554c8c59553f82b48771fcea0e8c0bfa35352485927e6c6e275623e28a0d36cf",
+      "sha256": "ce83cf10e3bd851d67a3589abe189911a21134540bc1548e1c6214e96b281db1",
       "literalChannels": [
         "activate",
         "bang-icons:changed",
@@ -283,6 +283,7 @@
         "before-quit-for-update",
         "blur",
         "browser-window-blur",
+        "browser-window-created",
         "browser-window-focus",
         "capture:permission-changed",
         "capture:permission-query",
@@ -339,6 +340,9 @@
         "chrome:page-backdrop",
         "chrome:page-tint",
         "chrome:pill-notice",
+        "chrome:player-blanc",
+        "chrome:player-notice-action",
+        "chrome:player-notice-dismiss",
         "chrome:preview-vertical-tabs-width",
         "chrome:remote-tabs-list",
         "chrome:remote-tabs-updated",
@@ -539,7 +543,7 @@
     },
     {
       "file": "src/main/pages.js",
-      "sha256": "8973e685653e82f7ba78cef5e8dd78ab8870508a18145b761d4209479eac0235",
+      "sha256": "12afc7e476c813a804a62b948310d4daa844d3a7da331f10b6b60f15e4bec82d",
       "literalChannels": [
         "blanc",
         "pages:app-version",
@@ -594,6 +598,12 @@
         "pages:pins:list",
         "pages:pins:pin",
         "pages:pins:unpin",
+        "pages:player-home:list",
+        "pages:player-home:open",
+        "pages:player-home:open-blanc",
+        "pages:player-home:remove",
+        "pages:player-settings:clear-site-data",
+        "pages:player-settings:sites",
         "pages:profiles:create",
         "pages:profiles:list",
         "pages:profiles:open",
@@ -709,7 +719,7 @@
     },
     {
       "file": "src/main/preload.js",
-      "sha256": "f4f275a9bbfd7b1ce889070447cc5d7d69880a5201ed0146b1d517597de67b1b",
+      "sha256": "f253a66eddeb65dd5517e1a432e94b5ad9d36a6116e681f7c75f36dc0ce224be",
       "literalChannels": [
         "bang-icons:changed",
         "bangs:changed",
@@ -764,6 +774,9 @@
         "chrome:page-backdrop",
         "chrome:page-tint",
         "chrome:pill-notice",
+        "chrome:player-blanc",
+        "chrome:player-notice-action",
+        "chrome:player-notice-dismiss",
         "chrome:preview-vertical-tabs-width",
         "chrome:remote-tabs-list",
         "chrome:remote-tabs-updated",
@@ -1026,7 +1039,7 @@
     },
     {
       "file": "src/main/tab-preload.js",
-      "sha256": "8bb5d1bd1c070b572f7031e06a788f65498a004b1cc2ca85b28b265f2ca8743f",
+      "sha256": "0955b80c6f34e1aff808de80b53756621793ebd0be6e4f71cdd14df6c3916b38",
       "literalChannels": [
         "page-tint:changed",
         "pages:app-version",
@@ -1083,6 +1096,12 @@
         "pages:pins:list",
         "pages:pins:pin",
         "pages:pins:unpin",
+        "pages:player-home:list",
+        "pages:player-home:open",
+        "pages:player-home:open-blanc",
+        "pages:player-home:remove",
+        "pages:player-settings:clear-site-data",
+        "pages:player-settings:sites",
         "pages:profiles:create",
         "pages:profiles:list",
         "pages:profiles:open",
@@ -1201,7 +1220,7 @@
     },
     {
       "file": "src/main/tab-view.js",
-      "sha256": "5dc4f809f5f3c66cb0fcb95e122dc8411857b243b2676d5038f49cf23e2aea4b",
+      "sha256": "a44dda87c3489bbc2487271563364624b4efcfff6487f0708290f6741b04b70b",
       "literalChannels": [
         "audio-state-changed",
         "before-input-event",
@@ -1264,7 +1283,7 @@
     },
     {
       "file": "src/main/updater.js",
-      "sha256": "7ace56825bf79659adfc07e4725a5d0ebd0ed176c6fd7b171d87c498f74040eb",
+      "sha256": "33b7e16b2872fdea3c982453b7d2347c52f2a396ba5640dc04e933978d146c55",
       "literalChannels": [
         "browser-window-focus",
         "checking-for-update",

@@ -4791,3 +4791,118 @@ html[data-surface="glance"] .glance-header {
 .band-sunrise[hidden] { display: none; }
 @keyframes band-sunrise-sky { 0% { background-color: rgb(11 10 9 / 0); } 10%, 20% { background-color: #0b0a09; } 48% { background-color: #3a2a17; } 76% { background-color: #a9814f; } 100% { background-color: rgb(248 242 232 / 0); } }
 @keyframes band-sunrise-out { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- Blanc Player (spec 2026-11-30-blanc-player-reduced-role) ----------
+   A video window: the Picture Reel's warm black and gold on Blanc's Island,
+   always dark whatever the system appearance (pages keep their own colors).
+   renderer.js sets data-flavor="player" from the tabs payload. Only the name,
+   Back, Forward, Reload, the site and the Blanc button show; everything else
+   on the Island is a Blanc feature Player doesn't have. Text on the face is
+   checked at 4.5:1 by test/unit/player-island-contrast.test.js. */
+.player-brand, .player-brand-sep, .player-blanc-sep, .player-blanc { display: none; }
+
+:root[data-flavor="player"] {
+  color-scheme: dark;
+  --player-face-top: #2a2725;
+  --player-face: #1c1b19;
+  --player-edge: rgba(214, 176, 104, 0.30);
+  --player-text: #f3ead9;
+  --player-text-dim: #b9ab95;
+  --player-accent: #f1d9a6;
+  --player-accent-tint: rgba(214, 176, 104, 0.16);
+  --island-resting-surface: linear-gradient(180deg, var(--player-face-top), var(--player-face));
+  --island-resting-edge: var(--player-edge);
+  --shadow-island-resting: inset 0 1px 0 rgba(255, 235, 200, 0.10), 0 5px 18px -12px rgba(0, 0, 0, 0.6);
+  --text: var(--player-text);
+  --text-dim: var(--player-text-dim);
+  --border: rgba(243, 234, 217, 0.16);
+  --bg: #121110;
+}
+
+:root[data-flavor="player"] :is(#pillSpace, #pillMiniOpen, #pillMiniSpaces, #pillDots, #pillInsecure,
+  #pillShortcuts, #pillPrivateChip, #pillSourceChip, #pillCapture, #pillDisplayShare, #pillFillHint,
+  #pillShield, #pillActions, #islandPill > .pill-sep:not(.player-brand-sep, .player-blanc-sep)) {
+  display: none !important;
+}
+
+:root[data-flavor="player"] #islandPill { color: var(--player-text); cursor: default; }
+
+:root[data-flavor="player"] .player-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+:root[data-flavor="player"] .player-brand[hidden] { display: none; }
+
+.player-brand-mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: url("pages/player-mark.png") center / cover no-repeat;
+  flex: 0 0 auto;
+}
+
+:root[data-flavor="player"] .player-brand-sep { display: block; }
+:root[data-flavor="player"] .player-blanc-sep:has(+ #pillBlanc:not([hidden])) { display: block; }
+
+:root[data-flavor="player"] .player-blanc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px 5px 7px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--player-accent-tint);
+  color: var(--player-accent);
+  font: inherit;
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+:root[data-flavor="player"] .player-blanc[hidden] { display: none; }
+:root[data-flavor="player"] .player-blanc:hover { background: rgba(214, 176, 104, 0.26); }
+:root[data-flavor="player"] .player-blanc:focus-visible { outline: 2px solid var(--player-accent); outline-offset: 1px; }
+
+.player-blanc-mark {
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
+  mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
+}
+
+/* One line under the Island, part of the chrome band (the page sits below it
+   while it shows). */
+.player-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 32px));
+  margin: 0 auto 8px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--player-edge);
+  border-radius: 12px;
+  background: var(--player-face);
+  color: var(--player-text);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.player-notice[hidden] { display: none; }
+.player-notice-text strong { font-weight: 650; }
+.player-notice-action {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(243, 234, 217, 0.10);
+  color: var(--player-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.player-notice-action:hover { background: rgba(243, 234, 217, 0.16); }

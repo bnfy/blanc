@@ -2,6 +2,7 @@ const { app, dialog, BrowserWindow } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const { createUpdateCheckCoordinator } = require('./update-checks');
 const { createUpdateRestarter } = require('./update-restart');
+const { presentUpdateReady } = require('./update-ready-prompt');
 const { createUpdaterLog } = require('./updater-log');
 const { createWindowsSignatureVerifier } = require('./updater-signature');
 const { createWindowsUpdateTrustGate } = require('./windows-update-trust');
@@ -149,22 +150,26 @@ const updateChecks = createUpdateCheckCoordinator({
   isUpdateDownloaded: () => updateDownloaded,
 });
 
+// Blanc Player shows a ready update under its Island (setupAutoUpdater's
+// notifyReady); Blanc asks in a dialog (update-ready-prompt.js).
+let notifyUpdateReady = null;
+
 function promptRestart(info) {
   if (windowsTrustGate && !windowsTrustGate.isReady()) return Promise.resolve();
-  return showDialog({
-    type: 'info',
-    buttons: [t('update.ready.restart'), t('update.ready.later')],
-    defaultId: 0,
-    message: t('update.ready.message', { version: info.version }),
-    detail: t('update.ready.detail'),
-  }).then(({ response }) => {
-    if (response === 0 && updateDownloaded && downloadedUpdateInfo === info
-      && (!windowsTrustGate || windowsTrustGate.isReady())) restartToInstallUpdate();
+  return presentUpdateReady({
+    info,
+    t,
+    notifyReady: notifyUpdateReady,
+    showDialog,
+    canRestart: () => updateDownloaded && downloadedUpdateInfo === info
+      && (!windowsTrustGate || windowsTrustGate.isReady()),
+    restart: () => restartToInstallUpdate(),
   });
 }
 
-function setupAutoUpdater({ t: translate }) {
+function setupAutoUpdater({ t: translate, notifyReady = null }) {
   t = translate;
+  notifyUpdateReady = typeof notifyReady === 'function' ? notifyReady : null;
   if (!app.isPackaged) return; // dev builds have nothing to update against
 
   activePolicy = resolveUpdaterPolicy({ isPackaged: app.isPackaged });

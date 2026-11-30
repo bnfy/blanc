@@ -480,6 +480,46 @@ export interface TabHandoffPagesAPI {
   };
 }
 
+/** window.bowserPages on blanc://player-home/ */
+export interface PlayerHomePagesAPI {
+  playerHome: {
+    /** Blanc Player: the recent sites (newest first, no page addresses) and whether Blanc is installed. IPC: invoke `pages:player-home:list`. */
+    list: () => Promise<unknown>;
+    /** Blanc Player: open a recent site's window at its origin, then close the recent-sites window. IPC: invoke `pages:player-home:open`. */
+    open: (site: string) => Promise<unknown>;
+    /** Blanc Player: remove a site from the list (its sign-ins stay). IPC: invoke `pages:player-home:remove`. */
+    remove: (site: string) => Promise<unknown>;
+    /** Blanc Player: bring Blanc forward. IPC: invoke `pages:player-home:open-blanc`. */
+    openBlanc: () => Promise<unknown>;
+  };
+}
+
+/** window.bowserPages on blanc://player-settings/ */
+export interface PlayerSettingsPagesAPI {
+  playerSettings: {
+    /** Blanc Player: the recent sites, for Settings → Sites. IPC: invoke `pages:player-settings:sites`. */
+    sites: () => Promise<unknown>;
+    /** Blanc Player: clear one site's cookies and storage (signs out of it); the row stays. IPC: invoke `pages:player-settings:clear-site-data`. */
+    clearSiteData: (site: string) => Promise<unknown>;
+  };
+  settings: {
+    /** Current settings plus derived status for the Settings page. IPC: invoke `pages:settings:get`. */
+    get: () => Promise<unknown>;
+    /** Write a partial settings update. IPC: invoke `pages:settings:set`. */
+    set: (partial: unknown) => Promise<unknown>;
+    /** Choose the interface language; optionally relaunch to apply it. IPC: invoke `pages:settings:language`. */
+    language: (code: unknown, restart: unknown) => Promise<unknown>;
+    /** Check for an app update now. IPC: invoke `pages:settings:check-for-updates`. */
+    checkForUpdates: () => Promise<unknown>;
+  };
+  permissions: {
+    /** Remembered site permission decisions. IPC: invoke `pages:permissions:list`. */
+    list: () => Promise<unknown>;
+    /** Forget one permission decision. IPC: invoke `pages:permissions:remove`. */
+    remove: (key: unknown) => Promise<unknown>;
+  };
+}
+
 /** A fixed capsule message kind, keyed in FILL_KINDS (src/main/fill-status-kinds.js). */
 export type FillKind = 'setup-enable' | 'setup-account' | 'confirm-heuristic' | 'busy' | 'unsupported-device' | 'unsupported-page' | 'page-changed' | 'no-form' | 'no-match' | 'empty-login' | 'nothing-filled' | 'unexpected' | 'desktop-unavailable' | 'account-not-found' | 'not-authorized' | 'session-expired' | 'timed-out' | 'broker-stopped' | 'sdk-error' | 'selection-changed' | 'filled';
 

@@ -216,6 +216,8 @@ const {
   downloadsActivity,
   acknowledgeDownloads,
   discardProfileDownloads,
+  listDownloads,
+  showDownloadInFolder,
 } = require('./downloads');
 const { attachAddressMenu } = require('./address-menu');
 const { installDockMenu } = require('./dock-menu');
@@ -356,6 +358,7 @@ const { shouldMigrateBowserData, isPlayer } = require('./flavor');
 const playerSurface = require('./player-surface');
 const playerSites = require('./player-sites');
 const playerWindows = require('./player-windows');
+const playerRecentSites = require('./player-recent-sites');
 const blancApp = require('./blanc-app');
 const { createSearchSuggestionService } = require('./search-suggestions');
 const { createAdblockStartupController } = require('./adblock-startup');
@@ -1603,6 +1606,11 @@ if (!ownsInstanceLock) {
       openLocalHtmlFiles(files);
       // Tab handoff belongs to Blanc; Blanc Player never takes blanc-import links.
       if (!isPlayer()) for (const url of tabImportUrlsFromArgv(commandLine)) queueTabHandoff(url);
+      // Blanc Player opened again with no address: the recent sites.
+      if (isPlayer()) {
+        if (!urlsFromArgv(commandLine).length) openPlayerHome();
+        return;
+      }
       // A handed-over file opens its own preview window; raising the browser
       // window then would bury it.
       if (!urlsFromArgv(commandLine).length && !files.length && rt().window && !rt().window.isDestroyed()) {
@@ -7409,6 +7417,8 @@ function currentTabsPayload() {
     islandSize,
     miniWindow: rt().mini === true,
     miniWindowCanMove: !!miniWindowMoveCandidates(rt()),
+    // Blanc Player's Island: its site, the Blanc button, the line under it.
+    player: playerPayload(rt()),
     adblockEnabled: settings.getSettings().adblockEnabled,
     shieldPopover: activeShieldPopover(serialized),
     ...captureBroadcastState(serialized),
@@ -7827,7 +7837,8 @@ const executeAnyBrowserCommand = createBrowserCommandExecutor({
   },
   history: () => openInternalPage('blanc://history/'),
   downloads: () => openInternalPage('blanc://downloads/'),
-  settings: () => openInternalPage('blanc://settings/'),
+  // Blanc Player has its own short Settings, in a window of its own.
+  settings: () => (isPlayer() ? openPlayerSettings() : openInternalPage('blanc://settings/')),
 });
 // Blanc Player runs only the commands its allowlist keeps; the rest do
 // nothing there, from the keyboard or the menu.
@@ -9608,6 +9619,8 @@ initTabView({
   openLinkInGlance, linkSpaceMenuItems, routeInAppLink,
   // Optional: Blanc Player's link rule (clicked links to other sites go to Blanc).
   playerLinkRule,
+  // Optional: Blanc Player's page context menu (Open Link in Blanc).
+  playerContextMenu: isPlayer() ? { openInBlanc: (url) => { void bringBlancForward(url); }, inspect: !app.isPackaged } : null,
   // Optional ambient-hint triggers (fill-hint.js owns all revalidation).
   onFillHintLoad: (tab) => fillHintScheduler?.notePageLoad(tab),
   onFillHintInPageNavigation: (tab) => fillHintScheduler?.noteInPageNavigation(tab),
@@ -12188,6 +12201,8 @@ function registerIpcHandlers() {
     islandSize,
     miniWindow: rt().mini === true,
     miniWindowCanMove: !!miniWindowMoveCandidates(rt()),
+    // Blanc Player's Island: its site, the Blanc button, the line under it.
+    player: playerPayload(rt()),
     ...verticalTabsMetrics(),
   }));
   chromeHandle('tabs:find', (_e, id, query, options) => {
@@ -12692,6 +12707,10 @@ function registerIpcHandlers() {
   chromeHandle('chrome:sleep-background-tabs', () => sleepBackgroundTabsNow());
   // Mini Window (#1138): the Island's Open in Blanc keeps this window.
   chromeHandle('chrome:mini-keep', () => keepMiniWindow(rt()));
+  // Blanc Player's Island (player-surface.js lists these for Player only).
+  chromeOn('chrome:player-blanc', () => { if (isPlayer()) bringBlancForward().catch(() => {}); });
+  chromeOn('chrome:player-notice-dismiss', () => { if (isPlayer()) dismissPlayerNotice(rt()); });
+  chromeOn('chrome:player-notice-action', () => { if (isPlayer()) rt().playerNotice?.run?.(); });
   // Switch to tabs elsewhere (#1734 part 2): never while a private tab is
   // in front, as the Archive (F52).
   chromeHandle('chrome:mini-switch-tabs', () => {
@@ -13274,7 +13293,7 @@ function buildMenuForRuntime(runtime) {
   ];
   if (isPlayer()) {
     const editMenu = template.find((menu) => menu.label === t('menu.edit'));
-    Menu.setApplicationMenu(Menu.buildFromTemplate(playerMenuTemplate({ isMac, t, bound, command, editMenu })));
+    Menu.setApplicationMenu(Menu.buildFromTemplate(playerMenuTemplate({ isMac, t, bound, command, editMenu, runtime })));
     return;
   }
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
@@ -13283,8 +13302,18 @@ function buildMenuForRuntime(runtime) {
 /** Blanc Player's menus (spec 2026-11-30-blanc-player-reduced-role): the app
  * or File menu, Edit, View, Window and Help, with only what a video window
  * keeps. Its keys come from the same tables as Blanc's (player-surface.js). */
-function playerMenuTemplate({ isMac, t, bound, command, editMenu }) {
+function playerMenuTemplate({ isMac, t, bound, command, editMenu, runtime }) {
   const about = { label: t('menu.app.about', { app: app.name }), click: bound(() => showAboutPanel({ app, t })) };
+  // Allow or block ads on the page's site (no shield chip in Player): the
+  // same paths as /allow-ads and /block-ads.
+  const current = settings.getSettings();
+  const adsHost = runtime?.player && current.adblockEnabled ? blockableHostname(tabs.get(runtime.activeTabId)?.url) : null;
+  const adsAllowed = !!adsHost && (current.adblockExceptions ?? []).includes(adsHost);
+  const adsItem = adsHost ? [{
+    id: 'player-ads',
+    label: t(adsAllowed ? 'player.menu.blockAds' : 'player.menu.allowAds', { site: adsHost }),
+    click: bound(async () => { await (adsAllowed ? runBlockAdsCommand() : runAllowAdsCommand()); buildMenu(runtime); }),
+  }] : [];
   const closeWindow = { ...command('close-tab'), label: t('menu.closeWindow') };
   return [
     ...(isMac ? [{
@@ -13335,6 +13364,7 @@ function playerMenuTemplate({ isMac, t, bound, command, editMenu }) {
         { id: 'zoom-out', label: t('menu.zoomOut'), accelerator: menuAccelerator('zoom-out'), click: bound(() => zoomActiveTab(-1)) },
         { type: 'separator' },
         { role: 'togglefullscreen', label: t('player.menu.fullScreen') },
+        ...(adsItem.length ? [{ type: 'separator' }, ...adsItem] : []),
         ...(app.isPackaged ? [] : [{ type: 'separator' }, { role: 'toggleDevTools', label: t('menu.toggleDevTools') }]),
       ],
     },
@@ -13343,6 +13373,8 @@ function playerMenuTemplate({ isMac, t, bound, command, editMenu }) {
       submenu: [
         { role: 'minimize', label: t('window.minimize') },
         ...(isMac ? [{ role: 'zoom', label: t('player.menu.zoomWindow') }, { type: 'separator' }, closeWindow] : []),
+        { type: 'separator' },
+        { label: t('player.menu.recentSites'), click: () => openPlayerHome() },
       ],
     },
     { label: t('menu.help'), submenu: [about] },
@@ -13689,6 +13721,14 @@ function watchPlayerWindowBounds(runtime) {
   };
   window.on('moved', save);
   window.on('resized', save);
+  // The Island has nothing to type into: keys always go to the page (Space
+  // pauses the video), even when showing the window focused the Island.
+  window.on('focus', () => setImmediate(() => {
+    // Only when the Island's own document took the keyboard: focusing the page
+    // can raise this event again, and it must not loop.
+    if (window.isDestroyed() || window.isMinimized() || !window.webContents.isFocused()) return;
+    liveContents(tabs.get(runtime.activeTabId))?.focus();
+  }));
 }
 
 function dormantPlayerRuntime() {
@@ -13742,7 +13782,12 @@ function openPlayerSite(url) {
       if (runtime.activeTabId !== tabId) setActiveTab(tabId, { focusContent: true });
       loadPlayerUrl(tabId, url);
     }
+    if (playerPendingUpdate && !runtime.playerNotice) {
+      runtime.playerNotice = { kind: 'update', action: 'restart', run: () => playerPendingUpdate?.restart() };
+    }
     revealPlayerWindow(runtime.window);
+    watchPlayerSite(runtime, runtime.activeTabId);
+    void refreshPlayerBlancAvailable(runtime);
     return runtime;
   });
 }
@@ -13789,6 +13834,218 @@ function playerLinkRule(tab, wc, targetUrl, disposition) {
   if (decision === 'blanc') setImmediate(() => { bringBlancForward(String(targetUrl)).catch(() => {}); });
   if (decision === 'same-window') setImmediate(bindWindowRuntime(runtime, () => loadPlayerUrl(tab.id, String(targetUrl))));
   return decision;
+}
+
+// The line under a Player window's Island: the first-visit line until the
+// person presses Got it (player-state.json), then download and update lines
+// (playerNotice). Never focused, so the page keeps the keyboard.
+let playerStateStore = null;
+const ensurePlayerStateStore = () => (playerStateStore ??= new JsonStore('player-state', {}));
+
+function playerPayload(runtime) {
+  if (!isPlayer() || !runtime?.player) return null;
+  const firstVisit = ensurePlayerStateStore().data.firstVisitSeen !== true;
+  const notice = runtime.playerNotice
+    ? { kind: runtime.playerNotice.kind, action: runtime.playerNotice.action }
+    : firstVisit ? { kind: 'first-visit', action: 'dismiss' } : null;
+  return { site: runtime.player.site, blancAvailable: runtime.playerBlancAvailable === true, notice };
+}
+
+function broadcastPlayerWindow(runtime) {
+  if (runtime?.window && !runtime.window.isDestroyed()) withWindowRuntime(runtime, broadcastTabs);
+}
+
+/** Show a line under `runtime`'s Island: { kind, action, run }. */
+function playerNotice(runtime, notice) {
+  if (!isPlayer() || !runtime?.player) return;
+  runtime.playerNotice = notice;
+  broadcastPlayerWindow(runtime);
+}
+
+function dismissPlayerNotice(runtime) {
+  if (runtime.playerNotice) {
+    runtime.playerNotice = null;
+    broadcastPlayerWindow(runtime);
+    return;
+  }
+  ensurePlayerStateStore().updateAndFlush((data) => { data.firstVisitSeen = true; });
+  for (const candidate of windowRuntimes.all()) if (candidate.player) broadcastPlayerWindow(candidate);
+}
+
+async function refreshPlayerBlancAvailable(runtime) {
+  const available = !!(await currentBlancApp().catch(() => null));
+  if (runtime.playerBlancAvailable === available) return;
+  runtime.playerBlancAvailable = available;
+  broadcastPlayerWindow(runtime);
+}
+
+// ---- Blanc Player's recent sites (player-sites.json) and its own windows ----
+let playerSitesStore = null;
+const ensurePlayerSitesStore = () => (playerSitesStore ??= new JsonStore('player-sites', { sites: [] }));
+let playerHomeBlancAvailable = false;
+// Player's page windows that belong to no site window: { window, host }.
+const playerPageWindows = new Map();
+
+function playerPageWindowFor(wc) {
+  if (!wc) return null;
+  for (const entry of playerPageWindows.values()) {
+    if (!entry.window.isDestroyed() && entry.window.webContents === wc) return entry;
+  }
+  return null;
+}
+
+/** Remember the site a Player window is showing (its host and title; never
+ * the page's address). */
+function notePlayerSite(runtime) {
+  if (runtime === focusedRuntime) buildMenu(runtime);
+  const tab = tabs.get(runtime?.activeTabId);
+  const url = liveContents(tab)?.getURL();
+  const site = playerSites.siteOf(url);
+  if (!site || site !== runtime.player?.site) return;
+  let parsed = null;
+  try { parsed = new URL(url); } catch { return; }
+  ensurePlayerSitesStore().update((data) => {
+    data.sites = playerRecentSites.recordSite(data.sites, {
+      site, host: parsed.host, scheme: parsed.protocol.slice(0, -1), title: tab.title, at: Date.now(),
+    });
+  });
+}
+
+function watchPlayerSite(runtime, tabId) {
+  const wc = liveContents(tabs.get(tabId));
+  if (!wc || runtime.playerWatchedContents === wc) return;
+  runtime.playerWatchedContents = wc;
+  const note = () => setImmediate(() => notePlayerSite(runtime));
+  wc.on('did-navigate', note);
+  wc.on('page-title-updated', note);
+}
+
+function openRecentPlayerSite(site) {
+  const row = playerRecentSites.normalizeSites(ensurePlayerSitesStore().data.sites).find((item) => item.site === site);
+  if (!row) return false;
+  openPlayerSite(`${row.scheme}://${row.host}/`);
+  playerPageWindows.get('player-home')?.window.close();
+  return true;
+}
+
+/** A Player window that belongs to no site: the recent-sites window, or
+ * Settings. One of each; opening it again brings it forward. */
+function openPlayerPageWindow(host, { width, height, resizable }) {
+  const existing = playerPageWindows.get(host);
+  if (existing && !existing.window.isDestroyed()) {
+    revealPlayerWindow(existing.window);
+    return existing.window;
+  }
+  const window = new BrowserWindow({
+    width, height, resizable,
+    minWidth: Math.min(width, 380),
+    minHeight: Math.min(height, 360),
+    show: false,
+    title: app.name,
+    backgroundColor: '#171615',
+    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
+    autoHideMenuBar: true,
+    webPreferences: {
+      session: profileSessionRegistry.forProfile(DEFAULT_PROFILE_ID).normal,
+      preload: path.join(__dirname, 'tab-preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  playerPageWindows.set(host, { window, host });
+  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  window.webContents.on('will-navigate', (event) => event.preventDefault());
+  window.once('ready-to-show', () => revealPlayerWindow(window));
+  window.on('closed', () => {
+    if (playerPageWindows.get(host)?.window === window) playerPageWindows.delete(host);
+  });
+  void window.loadURL(`blanc://${host}/`);
+  return window;
+}
+
+/** Player's visible windows: site windows, pop-ups and its page windows,
+ * never the hidden startup window. */
+function playerVisibleWindows() {
+  return BrowserWindow.getAllWindows().filter((window) => !window.isDestroyed() && window.isVisible());
+}
+
+// Player quits with its last visible window (the hidden startup window keeps
+// window-all-closed from firing). The acceptance suite arms this only in the
+// scenario that checks it, so its own resets never quit the app under test.
+let playerQuitArmed = !acceptanceTestMode;
+function quitPlayerIfNoWindows() {
+  if (!isPlayer() || isQuitting || !playerQuitArmed) return;
+  setImmediate(() => {
+    if (!isQuitting && !BrowserWindow.getAllWindows().some((window) => !window.isDestroyed() && window.isVisible())) app.quit();
+  });
+}
+if (isPlayer()) {
+  app.on('browser-window-created', (_event, window) => window.on('closed', quitPlayerIfNoWindows));
+}
+
+function openPlayerSettings() {
+  if (!isPlayer()) return null;
+  return openPlayerPageWindow('player-settings', { width: 640, height: 680, resizable: true });
+}
+
+/** Clear one site's cookies and storage in Player's session (signs out of
+ * it). Its row in the recent sites stays. */
+async function clearPlayerSiteData(site) {
+  if (!isPlayer() || !playerSites.siteOf(`https://${site}/`)) return false;
+  const target = profileSessionRegistry.forProfile(DEFAULT_PROFILE_ID).normal;
+  const row = playerRecentSites.normalizeSites(ensurePlayerSitesStore().data.sites).find((item) => item.site === site);
+  const origins = new Set([`https://${site}`, `https://www.${site}`, `http://${site}`, `http://www.${site}`]);
+  if (row) origins.add(`${row.scheme}://${row.host}`);
+  for (const origin of origins) await target.clearStorageData({ origin }).catch(() => {});
+  const cookies = await target.cookies.get({}).catch(() => []);
+  for (const cookie of cookies) {
+    const domain = String(cookie.domain ?? '').replace(/^\./, '');
+    if (domain !== site && !domain.endsWith(`.${site}`)) continue;
+    const url = `${cookie.secure ? 'https' : 'http'}://${domain}${cookie.path ?? '/'}`;
+    await target.cookies.remove(url, cookie.name).catch(() => {});
+  }
+  return true;
+}
+
+function openPlayerHome() {
+  if (!isPlayer()) return null;
+  void currentBlancApp().then((target) => { playerHomeBlancAvailable = !!target; }).catch(() => {});
+  return openPlayerPageWindow('player-home', { width: 420, height: 520, resizable: false });
+}
+
+/** "Saved to Downloads" with Show, under the Island of the window whose page
+ * asked for the download, for a few seconds. */
+function playerDownloadFinished(event, requester) {
+  if (event !== 'completed') return null;
+  const tabId = requester && !requester.isDestroyed?.() ? tabIdByWebContentsId.get(requester.id) : null;
+  const runtime = (tabId ? windowRuntimes.runtimeForTab(tabId) : null)
+    ?? windowRuntimes.all().find((candidate) => candidate.player && candidate === focusedRuntime)
+    ?? windowRuntimes.all().find((candidate) => candidate.player && candidate.window && !candidate.window.isDestroyed());
+  if (!runtime?.player) return null;
+  const notice = {
+    kind: 'download',
+    action: 'show',
+    run: () => {
+      const latest = listDownloads().find((record) => record.state === 'completed');
+      if (latest) showDownloadInFolder(latest.id);
+      dismissPlayerNotice(runtime);
+    },
+  };
+  playerNotice(runtime, notice);
+  setTimeout(() => { if (runtime.playerNotice === notice) dismissPlayerNotice(runtime); }, 6000);
+  return null;
+}
+
+/** A downloaded update in Blanc Player: Restart to Update under the front
+ * site window's Island (and every new one) until it restarts. */
+let playerPendingUpdate = null;
+let playerRestartRequests = 0; // acceptance only
+function playerUpdateReady(update) {
+  playerPendingUpdate = update;
+  for (const runtime of windowRuntimes.all()) {
+    if (runtime.player) playerNotice(runtime, { kind: 'update', action: 'restart', run: () => playerPendingUpdate?.restart() });
+  }
 }
 
 function openPlayerUrls(urls) {
@@ -15761,7 +16018,8 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
   const privateSes = personalSessions.private;
   const browsingSessions = profileSessionRegistry.all();
   blockingProviders = createBlockingProviders({
-    settings,
+    // Blanc Player always uses Blanc Blocker (player-surface.js).
+    settings: playerSurface.blockingSettingsFor(settings),
     hooks: {
       startupStatus: () => adblockStartupState,
       // Blanc's text in uBO's popup and Dashboard follows the interface language.
@@ -16053,6 +16311,9 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
   }
   // Blanc Player's Dock menu holds only Recent Sites (playerDockMenu, set
   // where Player's windows are made); Blanc's new-window items aren't Player's.
+  if (isPlayer() && process.platform === 'darwin') {
+    app.dock?.setMenu(Menu.buildFromTemplate([{ label: mainI18n.t('player.menu.recentSites'), click: () => openPlayerHome() }]));
+  }
   if (!isPlayer()) dockMenuHandle = installDockMenu({
     app, Menu, nativeImage,
     t: mainI18n.t,
@@ -16413,7 +16674,10 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
   // a native event boundary main.js doesn't control — so the callback must
   // rebind the runtime itself rather than rely on setupDownloads' call site.
   setDownloadRequesterCheck((wc) => runtimeForPageWebContents(wc)?.resident !== true);
-  setDownloadActivityObserver(peekIslandForDownload);
+  // Blanc Player has no Downloads page or button: a finished download shows a
+  // short line under its window's Island instead (playerDownloadFinished).
+  setDownloadActivityObserver((event, requester, context) => (isPlayer()
+    ? playerDownloadFinished(event, requester) : peekIslandForDownload(event, requester, context)));
   // #1591: unless the person asked to choose, downloads save straight to the
   // download folder under a free name: the system's Downloads folder, or the
   // one chosen in Settings (#1780), where Save As also opens.
@@ -16604,7 +16868,10 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
       return [owned.normal, owned.private];
     },
     runInPageRuntime: (event, work) => {
-      const runtime = runtimeForPageWebContents(event.sender);
+      // Blanc Player's own page windows (recent sites, Settings) belong to no
+      // site window; they run in the primary runtime's context.
+      const runtime = runtimeForPageWebContents(event.sender)
+        ?? (playerPageWindowFor(event.sender) ? primaryRuntime : null);
       if (!runtime) throw new Error('pages IPC sender has no window runtime');
       return withWindowRuntime(runtime, work);
     },
@@ -16646,8 +16913,23 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
       },
     },
     errorPage: { continueUnsafe: continueUnsafeForSender },
+    playerSettings: { clearSiteData: (site) => clearPlayerSiteData(site) },
+    playerHome: {
+      list: () => ({
+        sites: playerRecentSites.normalizeSites(ensurePlayerSitesStore().data.sites),
+        blancAvailable: playerHomeBlancAvailable,
+      }),
+      open: (site) => openRecentPlayerSite(String(site)),
+      remove: (site) => {
+        ensurePlayerSitesStore().update((data) => { data.sites = playerRecentSites.removeSite(data.sites, String(site)); });
+        return true;
+      },
+      openBlanc: () => { void bringBlancForward(); return true; },
+    },
     pageSurfaces: {
       owns: (host, wc) => {
+        const playerPage = playerPageWindowFor(wc);
+        if (playerPage) return playerPage.host === host;
         const runtime = runtimeForPageWebContents(wc);
         if (!runtime) return false;
         return withWindowRuntime(runtime, () => {
@@ -16939,6 +17221,85 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
         // The session file's modification time and size (or null): Player
         // never writes it, though the shared test profile may hold Blanc's.
         setBlancApps: (apps) => { playerBlancAppsForTest = Array.isArray(apps) ? apps : []; return true; },
+        armQuit: () => { playerQuitArmed = true; return true; },
+        home: () => {
+          const entry = playerPageWindows.get('player-home');
+          if (!entry || entry.window.isDestroyed()) return null;
+          return { visible: entry.window.isVisible(), url: entry.window.webContents.getURL() };
+        },
+        homeScript: (script) => {
+          const entry = playerPageWindows.get('player-home');
+          return entry && !entry.window.isDestroyed() ? entry.window.webContents.executeJavaScript(String(script)) : null;
+        },
+        closeHome: () => { playerPageWindows.get('player-home')?.window.close(); return true; },
+        openSettings: () => { openPlayerSettings(); return true; },
+        menuItem: (id, { click = false } = {}) => {
+          const item = Menu.getApplicationMenu()?.getMenuItemById(String(id));
+          if (!item) return null;
+          if (click) item.click();
+          return { label: item.label };
+        },
+        adExceptions: () => [...(settings.getSettings().adblockExceptions ?? [])],
+        // The lines under the Island, as a finished download or a downloaded
+        // update would raise them.
+        downloadFinished: (site) => {
+          const runtime = playerWindows.playerRuntimeForSite(windowRuntimes.all(), site);
+          return playerDownloadFinished('completed', liveContents(tabs.get(runtime?.activeTabId)) ?? null) ?? true;
+        },
+        updateReady: () => {
+          playerRestartRequests = 0;
+          playerUpdateReady({ version: '99.0.0', restart: () => { playerRestartRequests += 1; } });
+          return true;
+        },
+        restartRequests: () => playerRestartRequests,
+        settingsScript: (script) => {
+          const entry = playerPageWindows.get('player-settings');
+          return entry && !entry.window.isDestroyed() ? entry.window.webContents.executeJavaScript(String(script)) : null;
+        },
+        sheetShown: () => windowRuntimes.all().some((runtime) => !!runtime.utilitySheetUrl),
+        recentSites: () => playerRecentSites.normalizeSites(ensurePlayerSitesStore().data.sites),
+        resetRecentSites: () => { ensurePlayerSitesStore().updateAndFlush((data) => { data.sites = []; }); return true; },
+        running: () => !isQuitting,
+        resetFirstVisit: () => { ensurePlayerStateStore().updateAndFlush((data) => { delete data.firstVisitSeen; }); return true; },
+        menuAccelerators: () => {
+          const out = [];
+          const walk = (menu) => {
+            for (const item of menu?.items ?? []) {
+              if (item.accelerator) out.push({ id: item.id ?? null, accelerator: String(item.accelerator) });
+              walk(item.submenu);
+            }
+          };
+          walk(Menu.getApplicationMenu());
+          return out;
+        },
+        // The Island in a site's window: what shows, and an optional click.
+        island: async (site, { click = null } = {}) => {
+          const runtime = playerWindows.playerRuntimeForSite(windowRuntimes.all(), site);
+          const wc = runtime?.window?.webContents;
+          if (!wc) return null;
+          const state = await wc.executeJavaScript(`(() => {
+            const shown = (id) => {
+              const el = document.getElementById(id);
+              return !!el && !el.hidden && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
+            };
+            const text = (id) => (shown(id) ? document.getElementById(id).textContent.replace(/\\s+/g, ' ').trim() : null);
+            const target = ${JSON.stringify(click)};
+            if (target) document.querySelector(target)?.click();
+            return {
+              flavor: document.documentElement.dataset.flavor ?? null,
+              brand: text('pillPlayerBrand'),
+              blanc: shown('pillBlanc'),
+              blancLabel: document.getElementById('pillBlanc')?.getAttribute('aria-label') ?? null,
+              navButtons: [...document.querySelectorAll('#pillNav .pill-btn')].filter((b) => b.getBoundingClientRect().width > 0).length,
+              domain: text('pillDomain'),
+              dots: shown('pillDots'), shield: shown('pillShield'), space: shown('pillSpace'),
+              actions: shown('pillActions'), shortcuts: shown('pillShortcuts'),
+              notice: text('playerNoticeText'),
+              noticeAction: text('playerNoticeAction'),
+            };
+          })()`);
+          return { ...state, overlayMode: runtime.overlayMode ?? null, stripFocused: wc.isFocused() };
+        },
         blancRequests: () => playerBlancRequests.splice(0),
         sessionFile: () => {
           try {
@@ -18219,7 +18580,10 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     openLocalHtmlFiles(localHtmlPathsFromArgv(process.argv.slice(1)));
     if (!isPlayer()) pendingTabHandoffUrls.push(...tabImportUrlsFromArgv(process.argv.slice(1)));
     externalUrlsFlushable = true;
-    if (isPlayer()) flushPlayerUrls();
+    if (isPlayer()) {
+      if (playerPendingUrls.length) flushPlayerUrls();
+      else openPlayerHome();
+    }
     withWindowRuntime(focusedRuntime, flushExternalUrls);
     tabHandoffsFlushable = true;
     withWindowRuntime(focusedRuntime, flushTabHandoffs);
@@ -18295,7 +18659,11 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     });
   }
 
-  setupAutoUpdater({ t: mainI18n.t });
+  setupAutoUpdater({
+    t: mainI18n.t,
+    // Blanc Player: Restart to Update under the front site window's Island.
+    notifyReady: isPlayer() ? playerUpdateReady : null,
+  });
   // A macOS update restart closes every window before it emits before-quit
   // (Electron's autoUpdater.quitAndInstall, which electron-updater's MacUpdater
   // calls). Start the quit first, so those closes keep their windows saved as
@@ -18323,6 +18691,11 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
 
   app.on('activate', () => {
     if (isQuitting) return;
+    // Blanc Player: a Dock click with no window open shows the recent sites.
+    if (isPlayer()) {
+      if (!playerVisibleWindows().length) openPlayerHome();
+      return;
+    }
     const runtime = resolveExternalRuntime();
     createMainWindow(runtime, { ensureStartTab: true });
     focusedRuntime = runtime;
