@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Stillwater Play</title>
+  <defs>
+    <linearGradient id="graphite" x2=".79" y2="1">
+      <stop stop-color="#35322f"/><stop offset=".49" stop-color="#272624"/><stop offset="1" stop-color="#181817"/>
+    </linearGradient>
+    <radialGradient id="surround">
+      <stop stop-color="#836d4e" stop-opacity=".19"/><stop offset="1" stop-color="#836d4e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wall" x1=".15" x2=".76" y2=".90">
+      <stop stop-color="#785730"/><stop offset=".26" stop-color="#d5ad73"/><stop offset=".48" stop-color="#684821"/>
+      <stop offset=".76" stop-color="#77562b"/><stop offset="1" stop-color="#d1ae74"/>
+    </linearGradient>
+    <linearGradient id="bevel" x1=".04" y1=".04" x2=".89" y2=".79">
+      <stop stop-color="#f8e7c2"/><stop offset=".16" stop-color="#e4c78b"/><stop offset=".30" stop-color="#a57a41"/>
+      <stop offset=".50" stop-color="#f5daa2"/><stop offset=".72" stop-color="#a57a44"/><stop offset=".91" stop-color="#f6dfaf"/><stop offset="1" stop-color="#ac814c"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".02" y1=".92" x2=".82" y2=".04">
+      <stop stop-color="#aa7c43"/><stop offset=".21" stop-color="#d3ad70"/><stop offset=".45" stop-color="#edcf93"/>
+      <stop offset=".59" stop-color="#d9b577"/><stop offset=".81" stop-color="#be955c"/><stop offset="1" stop-color="#dcbc7e"/>
+    </linearGradient>
+    <radialGradient id="crown" cx=".11" cy=".04" r=".94">
+      <stop stop-color="#fff4d2" stop-opacity=".57"/><stop offset=".68" stop-color="#fff4d2" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="brush" patternUnits="userSpaceOnUse" width="133" height="13" patternTransform="rotate(-12) scale(.52 .42)">
+      <path d="M-2 1h36m19 0h60M13 7h67m12 0h22M-9 11h24m40 0h61" fill="none" stroke="#fff1bf" stroke-width=".75" opacity=".085"/>
+      <path d="M2 3.5h65m20 0h46M30 9h40m24 0h19" fill="none" stroke="#755530" stroke-width=".8" opacity=".075"/>
+    </pattern>
+    <linearGradient id="water" x2="1" y2=".05">
+      <stop stop-color="#795c36"/><stop offset=".20" stop-color="#d3b67f"/><stop offset=".47" stop-color="#eed39b"/>
+      <stop offset=".69" stop-color="#b89359"/><stop offset="1" stop-color="#6b553c"/>
+    </linearGradient>
+    <path id="body" d="M332 231 C332 181 369 154 414 178 L791 396 C838 423 841 469 795 496 L412 715 C368 740 332 716 332 666Z"/>
+    <path id="field" d="M345 231 C345 190 373 170 409 190 L785 407 C824 429 826 459 788 482 L406 702 C370 722 345 704 345 666Z"/>
+    <linearGradient id="rimFade" gradientUnits="userSpaceOnUse" x1="0" y1="200" x2="0" y2="600">
+      <stop stop-color="#fff1c9" stop-opacity=".86"/><stop offset=".55" stop-color="#fff1c9" stop-opacity=".5"/><stop offset="1" stop-color="#fff1c9" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="innerFade" gradientUnits="userSpaceOnUse" x1="0" y1="220" x2="0" y2="680">
+      <stop stop-color="#fff4ce" stop-opacity=".64"/><stop offset=".6" stop-color="#fff4ce" stop-opacity=".3"/><stop offset="1" stop-color="#fff4ce" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-.35" y="-.3" width="1.7" height="1.8"><feGaussianBlur stdDeviation="17"/></filter>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#graphite)"/>
+  <g transform="translate(4 48)">
+  <ellipse cx="455" cy="435" rx="477" ry="462" fill="url(#surround)"/>
+  <use xlink:href="#body" transform="translate(4 28)" fill="#0f0e0d" opacity=".77" filter="url(#shadow)"/>
+  <use xlink:href="#body" transform="translate(0 10)" fill="url(#wall)" stroke="#4a371f" stroke-width="2"/>
+  <use xlink:href="#body" fill="url(#bevel)"/>
+  <use xlink:href="#field" fill="url(#face)"/>
+  <use xlink:href="#field" fill="url(#crown)"/>
+  <use xlink:href="#field" fill="url(#brush)"/>
+  <path d="M334 600V235 C334 185 368 157 413 180 L601 289" fill="none" stroke="url(#rimFade)" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M345 680V233 C345 191 373 171 409 191 L749 387" fill="none" stroke="url(#innerFade)" stroke-width="1.5"/>
+  <!-- Each reflection swells near the middle and meets the tile at a fine point. -->
+  <path d="M268 772 C332 768 439 761 516 762 C591 762 692 770 750 771 C704 775 602 783 508 784 C426 784 329 778 268 772Z" fill="url(#water)"/>
+  <path d="M364 817 C408 815 468 811 513 812 C562 812 608 815 646 817 C605 821 556 825 510 825 C456 825 402 821 364 817Z" fill="url(#water)" opacity=".80"/>
+  <path d="M352 769 Q481 757 575 764" fill="none" stroke="#f5dda6" stroke-width="1.5" opacity=".67"/>
+  </g>
+</svg>
