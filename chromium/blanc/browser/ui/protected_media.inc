@@ -293,12 +293,25 @@ class PlayerSiteThrottle : public content::NavigationThrottle {
  public:
   explicit PlayerSiteThrottle(content::NavigationThrottleRegistry& registry)
       : content::NavigationThrottle(registry) {}
-  const char* GetNameForLogging() override { return "BlancPlayerSiteThrottle"; }
-  ThrottleCheckResult WillStartRequest() override { return Check(); }
-  ThrottleCheckResult WillRedirectRequest() override { return Check(); }
+  const char* GetNameForLogging() override;
+  ThrottleCheckResult WillStartRequest() override;
+  ThrottleCheckResult WillRedirectRequest() override;
 
  private:
-  ThrottleCheckResult Check() {
+  ThrottleCheckResult Check();
+};
+
+const char* PlayerSiteThrottle::GetNameForLogging() {
+  return "BlancPlayerSiteThrottle";
+}
+content::NavigationThrottle::ThrottleCheckResult PlayerSiteThrottle::WillStartRequest() {
+  return Check();
+}
+content::NavigationThrottle::ThrottleCheckResult PlayerSiteThrottle::WillRedirectRequest() {
+  return Check();
+}
+
+content::NavigationThrottle::ThrottleCheckResult PlayerSiteThrottle::Check() {
     content::NavigationHandle& navigation = *navigation_handle();
     content::WebContents* contents = navigation.GetWebContents();
     const GURL& url = navigation.GetURL();
@@ -322,8 +335,7 @@ class PlayerSiteThrottle : public content::NavigationThrottle {
         },
         contents->GetWeakPtr(), url, close_if_opened));
     return CANCEL_AND_IGNORE;
-  }
-};
+}
 
 void MaybeAddPlayerSiteThrottle(content::NavigationThrottleRegistry& registry) {
   content::NavigationHandle& navigation = registry.GetNavigationHandle();

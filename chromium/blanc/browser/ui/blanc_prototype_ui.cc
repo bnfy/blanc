@@ -1375,9 +1375,9 @@ class UtilityPageGate : public content::NavigationThrottle {
     return CANCEL_AND_IGNORE;
   }
 };
+}  // namespace
 // Always sites for Blanc Player (protected_media.inc).
 void MaybeAddPlayerSiteThrottle(content::NavigationThrottleRegistry& registry);
-}  // namespace
 void AddUtilityPageGate(content::NavigationThrottleRegistry& registry) {
   MaybeAddPlayerSiteThrottle(registry);
 #if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
