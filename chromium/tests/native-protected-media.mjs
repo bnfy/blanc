@@ -167,7 +167,14 @@ try{
  assert.deepEqual(fit.cut,[],'expected no German label cut: '+JSON.stringify(fit));
  assert.match(fit.always,/localhost/);assert.ok(fit.cardBottom<=fit.frameHeight,'expected the card unclipped: '+JSON.stringify(fit));
  assert.ok(fit.cardRight<=fit.frameWidth&&fit.cardWidth<=440,'expected the card within its frame and at most 440px: '+JSON.stringify(fit));
+ const tall=fit.frameHeight;
  await w.call('setWindowContentSize',size.width,size.height);
+ // Wide again, the buttons fit one row: the frame shrinks back with the card, so
+ // no empty part of it covers the page.
+ const back=await w.waitFor(()=>w.hostEval(`(()=>{const fr=document.getElementById('protectedNotice'),d=fr.contentDocument;
+  return {frame:fr.getBoundingClientRect().height,card:d.getElementById('protectedNotice').getBoundingClientRect().bottom};})()`),
+  r=>r.frame<tall&&r.frame-r.card<=40,'the notice frame shrinking back',6000).catch(e=>{throw Error(e.message+' (was '+tall+')');});
+ assert.ok(back.frame-back.card<=40,JSON.stringify(back));
  result.checks.push('in German at a 520px window no button label is cut, the site is whole and the card is unclipped');
 
  // ---- Always sites: later visits the person starts go straight to Player.
@@ -182,6 +189,14 @@ try{
  assert.deepEqual(await handoffs(),[{url:other+'/plain?a=1',handedOff:true,target:'player'}]);
  assert.equal(await tabUrl(second),f.base+'/plain?start');
  result.checks.push('a typed address on an Always site goes to Player, and the tab stays on its page');
+
+ // 15b. A link from another app (the OS hands Blanc the address) goes to Player.
+ await w.native('resetProtectedMedia');const appCount=(await w.snapshot()).tabs.length;
+ assert.equal(await w.native(process.platform==='darwin'?'systemOpenURL':'externalLink',[other+'/plain?app=1']),true);
+ await w.waitFor(handoffs,h=>h.length===1,'the handoff of a link from another app',8000);
+ await w.waitForState(s=>s.tabs.length===appCount);
+ assert.deepEqual(await handoffs(),[{url:other+'/plain?app=1',handedOff:true,target:'player'}]);
+ result.checks.push('a link from another app to an Always site goes to Player, leaving no tab behind');
 
  // 16. A new tab opened for an Always site goes to Player and closes.
  await w.native('resetProtectedMedia');const count=(await w.snapshot()).tabs.length;
