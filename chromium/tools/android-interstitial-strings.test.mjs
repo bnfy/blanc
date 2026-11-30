@@ -28,7 +28,8 @@ const messageId = text => String(BigInt('0x' + crypto.createHash('md5').update(t
   & 0x7FFFFFFFFFFFFFFFn);
 const placeholders = text => [...text.matchAll(/<ph name="([^"]+)"/g)].map(m => m[1]).sort();
 
-const patched = Object.fromEntries([config.grd, ...config.files].map(f => [f, patchedChromiumFile(f)]));
+const GRITDEPS = `${config.grd}.gritdeps`;
+const patched = Object.fromEntries([config.grd, GRITDEPS, ...config.files].map(f => [f, patchedChromiumFile(f)]));
 function occurrences(name) {
   const out = [];
   for (const f of config.files) {
@@ -50,11 +51,11 @@ const xtbs = Object.fromEntries(fs.readdirSync(XTB_DIR).map(file => {
   return [lang, {text, translations}];
 }));
 
-test('patch 0130 is the last Android patch and changes only the four string files', () => {
+test('patch 0130 is the last Android patch and changes only the grd, its inputs list and the three .grdp files', () => {
   const lane = JSON.parse(fs.readFileSync(path.join(ROOT, 'lanes/android.json'), 'utf8'));
   assert.equal(lane.patches.at(-1), PATCH);
   const files = [...fs.readFileSync(path.join(ROOT, PATCH), 'utf8').matchAll(/^\+\+\+ b\/(.+)$/gm)].map(m => m[1]).sort();
-  assert.deepEqual(files, [config.grd, ...config.files].sort());
+  assert.deepEqual(files, [config.grd, GRITDEPS, ...config.files].sort());
 });
 
 test('each changed message names Blanc in English, and only in its Blanc variant', () => {
@@ -80,6 +81,13 @@ test('every translation file is listed in the grd once, for its own language', (
     assert.match(xtbs[lang].text, new RegExp(`<translationbundle lang="${lang}">`));
   }
   assert.equal((grd.match(/interstitial_strings_/g) || []).length, Object.keys(xtbs).length);
+});
+
+test('the grd\'s inputs list names every translation file, still sorted, as the build checks', () => {
+  const inputs = patched[GRITDEPS].split('\n').filter(l => l && !l.startsWith('#'));
+  assert.deepEqual(inputs, [...inputs].sort());
+  const ours = inputs.filter(l => l.startsWith('blanc/'));
+  assert.deepEqual(ours, Object.keys(xtbs).map(lang => `blanc/android/interstitial_strings/interstitial_strings_${lang}.xtb`).sort());
 });
 
 test('every translation is of a changed message, keeps its placeholders, and names no Chrome or Google', () => {

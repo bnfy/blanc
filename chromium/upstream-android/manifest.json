@@ -61,6 +61,7 @@
     "components/background_task_scheduler/android/java/src/org/chromium/components/background_task_scheduler/BackgroundTaskSchedulerExternalUma.java": "cf0da55d7f90621104b962f56de92751a0af9100f499dbd88f8c63a040805494",
     "components/background_task_scheduler/task_ids.h": "a009e174b1ec44c1f750c426a5ef6b20b7472291725ffdaa5bea9304413f8c89",
     "components/components_strings.grd": "dc07275b7b94ecdef12dac5b43e4d83e7ef16253785c0afc8a6c8f59a093c179",
+    "components/components_strings.grd.gritdeps": "659b292f18f85f9e68d6974a4efa1398f8f4386f78ef747f543badae1b6d9f36",
     "components/error_page_strings.grdp": "e8f4761e01b56a08de67ba1570ce2a87343d236254243f837b1ea6e9a8b4f856",
     "components/security_interstitials_strings.grdp": "20b02f4a00e5c43a188f9a3bc403939c99d75673ec3d5a0fb5e8aaee4c59cbd3",
     "components/signin/internal/identity_manager/gaia_cookie_manager_service.cc": "1037c2042e4f2b9ecaa34183b44c0f8f9bc836117ea12f1980fe4bf2cc89af04",

@@ -14,7 +14,8 @@ doesn't name the product carries over as it is. Uses grit from
 parsing the patched files with grit again.
 
 Without --write it prints what it would write. With --write it writes
-patches/android/0130-android-interstitial-wording.patch, the pinned copies of
+patches/android/0130-android-interstitial-wording.patch (the grd, its
+.gritdeps list of inputs and the three .grdp files), the pinned copies of
 the files the patch changes (upstream-android/, manifest included) and
 blanc/android/interstitial_strings/*.xtb. Run it on an unpatched checkout at
 the Android lane's pin, then tools/refresh-upstream.py --lane android
@@ -29,6 +30,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -171,6 +173,15 @@ def main():
         indent = re.search(r'([ \t]*)' + re.escape(line), grd).group(1)
         grd = grd.replace(line, f'{line}\n{indent}<file path="{XTB_FROM_GRD}/interstitial_strings_{lang}.xtb" lang="{lang}" />')
     edited[config['grd']] = grd
+    # The grd's list of inputs, which the build checks (grit_info.py --check-grit-deps).
+    deps_name = config['grd'] + '.gritdeps'
+    originals[deps_name] = edited[deps_name] = (src / deps_name).read_text(encoding='utf-8')
+    header = [l for l in originals[deps_name].splitlines() if l.startswith('#')]
+    inputs = [l for l in originals[deps_name].splitlines() if l and not l.startswith('#')]
+    if inputs != sorted(inputs):
+        sys.exit(f'{deps_name} is no longer sorted; update how its new lines are placed')
+    inputs = sorted(inputs + [f'blanc/android/interstitial_strings/interstitial_strings_{lang}.xtb' for lang in bundles])
+    edited[deps_name] = '\n'.join(header + inputs) + '\n'
     xtbs = {lang: ''.join(['<?xml version="1.0" ?>\n<!DOCTYPE translationbundle>\n',
                            f'<translationbundle lang="{lang}">\n',
                            *[f'<translation id="{msg["newId"]}">{text}</translation>\n' for msg, text in items],
@@ -179,7 +190,7 @@ def main():
     verify(grit, src, config, edited, xtbs, messages)
 
     patch = ''
-    for name in [config['grd'], *config['files']]:
+    for name in edited:
         if edited[name] == originals[name]:
             continue
         diff = difflib.unified_diff(originals[name].splitlines(True), edited[name].splitlines(True),
@@ -200,7 +211,7 @@ def main():
     lane = json.loads((ROOT / 'lanes' / 'android.json').read_text())
     upstream = ROOT / lane['upstreamDir']
     manifest = json.loads((upstream / 'manifest.json').read_text())
-    for name in [config['grd'], *config['files']]:
+    for name in edited:
         if edited[name] == originals[name]:
             continue
         (upstream / name).parent.mkdir(parents=True, exist_ok=True)
@@ -228,6 +239,12 @@ def verify(grit, src, config, edited, xtbs, messages):
         (work / 'blanc' / 'android' / 'interstitial_strings').mkdir(parents=True)
         for lang, text in xtbs.items():
             (work / 'blanc/android/interstitial_strings' / f'interstitial_strings_{lang}.xtb').write_text(text, encoding='utf-8')
+        stamp = work / 'gritdeps.stamp'
+        check = subprocess.run([sys.executable, str(src / 'tools/grit/grit_info.py'), '--check-grit-deps',
+                                config['grd'] + '.gritdeps', '--stamp', str(stamp), '--source-root', '.', config['grd']],
+                               cwd=work, capture_output=True, text=True)
+        if check.returncode != 0:
+            sys.exit('grit_info.py --check-grit-deps: ' + (check.stdout + check.stderr)[-2000:])
         root = parse(grit, work / config['grd'])
         nodes = active_messages(grit, root, config['messages'])
         for msg in messages:
