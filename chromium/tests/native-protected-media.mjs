@@ -175,7 +175,7 @@ try{
    cut:[...d.querySelectorAll('button')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.id)};})()`);
  const setAlways=label=>w.hostEval(`(()=>{document.getElementById('protectedNotice').contentDocument.getElementById('protectedAlways').textContent=${JSON.stringify(label)};return true;})()`);
  const one=await measure();
- await setAlways(own['protectedMedia.player.always'].de.replace('{site}','streaming-service.example'));
+ await setAlways(own['protectedMedia.player.always'].de.replace('{site}','a-rather-long-streaming-service-name.example'));
  const grown=await w.waitFor(measure,r=>r.frame>one.frame,'the notice frame growing with wrapped buttons',6000);
  assert.deepEqual(grown.cut,[],'expected no label cut when the buttons wrap: '+JSON.stringify(grown));
  assert.ok(grown.card<=grown.frame,'expected the wrapped card unclipped: '+JSON.stringify(grown));
