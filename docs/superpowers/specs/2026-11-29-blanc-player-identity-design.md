@@ -1,6 +1,6 @@
 # Blanc Player: its own identity
 
-Design, November 29, 2026. Status: written for the owner's approval.
+Design, November 29, 2026. Status: **approved by the owner on November 29, 2026.**
 
 ## Why
 
