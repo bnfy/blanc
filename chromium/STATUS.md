@@ -20,6 +20,21 @@ and its incremental rebuilds, and one GN regeneration on the Mac Studio
 hardware stays pending.
 
 ## Current work
+- **2026-11-30 — The Island's Extensions button: the plain puzzle piece,
+  dimmed where no extension may run (owner, patch 0124).** The owner didn't
+  like Chromium's checkmark on the button ("Extensions allowed on this
+  site"). In Island windows `ExtensionsToolbarButton::UpdateState` now
+  always draws the default icon and dims it when Chromium's state is
+  `kAllExtensionsBlocked`: a restricted page (`chrome://`, Blanc's own
+  pages, the Web Store) or a site the person blocked every extension on.
+  Dimmed is the pill's disabled ink (`.pill-btn:disabled`, the dim color at
+  45%); hover and pressed stay full ink, because the button still opens the
+  Extensions panel. The accessible name and tooltip still follow the state.
+  As in Chromium, no page counts as restricted while no extension is
+  installed, so then the button is never dimmed. Other windows keep
+  Chromium's icons. Test: `tools/extensions-icon-dim.test.mjs`.
+  With 0124 the desktop lane has 122 incremental patches covering 233 paths
+  and 790 hunks (266 paths and 979 hunks with the foundation baseline).
 - **2026-11-29 — Search engines must send searches encrypted (V12 amended
   by the owner, patch 0123, `58b562b58`).** Reviewing the suite exclusions,
   the owner chose to require HTTPS for custom search engines in the fork, as
