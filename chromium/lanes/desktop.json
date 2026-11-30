@@ -129,6 +129,7 @@
     "patches/0121-blanc-mini-window-links.patch",
     "patches/0122-blanc-island-click-through.patch",
     "patches/0123-blanc-search-engines-https.patch",
-    "patches/0124-blanc-extensions-icon-dim.patch"
+    "patches/0124-blanc-extensions-icon-dim.patch",
+    "patches/0125-blanc-player-sites-pref.patch"
   ]
 }

@@ -1375,8 +1375,11 @@ class UtilityPageGate : public content::NavigationThrottle {
     return CANCEL_AND_IGNORE;
   }
 };
+// Always sites for Blanc Player (protected_media.inc).
+void MaybeAddPlayerSiteThrottle(content::NavigationThrottleRegistry& registry);
 }  // namespace
 void AddUtilityPageGate(content::NavigationThrottleRegistry& registry) {
+  MaybeAddPlayerSiteThrottle(registry);
 #if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
   const GURL& url = registry.GetNavigationHandle().GetURL();
   if (url.SchemeIs(content::kChromeUIScheme) && url.host() == kHost &&
@@ -7496,6 +7499,16 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         (quiet_args[0].is_none() || quiet_args[0].is_string())) {
       TestProtectedChannel() = quiet_args[0].is_string() ? std::optional(quiet_args[0].GetString()) : std::nullopt;
       RefreshAllOwners(); Reply(id, true, base::Value(true)); return;
+    }
+    if (quiet_method == "playerSites" && quiet_args.empty()) {
+      auto* browser = GlobalBrowserCollection::GetInstance()->GetActiveBrowser();
+      Reply(id, true, base::Value(ReadPlayerSites(browser ? browser->GetProfile() : nullptr))); return;
+    }
+    if (quiet_method == "setPlayerSites" && quiet_args.size() == 1 && quiet_args[0].is_list()) {
+      auto* browser = GlobalBrowserCollection::GetInstance()->GetActiveBrowser();
+      Profile* profile = browser ? browser->GetProfile()->GetOriginalProfile() : nullptr;
+      if (profile) profile->GetPrefs()->SetList(kPlayerSitesPref, quiet_args[0].GetList().Clone());
+      Reply(id, true, base::Value(profile != nullptr)); return;
     }
     if (quiet_method == "setProtectedMediaHandoffFails" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
       TestProtectedHandoffFails() = quiet_args[0].GetBool(); Reply(id, true, base::Value(true)); return;

@@ -138,9 +138,41 @@ void DismissProtectedMedia(BrowserWindowInterface* browser) {
   if (data) ProtectedMediaDismissed().insert(data->host);
 }
 
-// The profile's Always list. Not stored yet: the next change keeps it.
+// The profile's Always list (design: per profile, never synced, at most 100,
+// never a shared site). Off-the-record profiles have none.
+constexpr char kPlayerSitesPref[] = "blanc.protected_media.player_sites";
+
+base::ListValue ReadPlayerSites(Profile* profile) {
+  if (!profile || profile->IsOffTheRecord()) return base::ListValue();
+  return blanc::player::CleanPlayerSites(profile->GetPrefs()->GetList(kPlayerSitesPref));
+}
+
 bool AddPlayerSite(Profile* profile, const std::string& site) {
-  return false;
+  if (!profile || profile->IsOffTheRecord() || blanc::player::IsSharedVideoSite(site)) return false;
+  base::ListValue sites = ReadPlayerSites(profile);
+  for (const auto& entry : sites) {
+    if (entry.GetString() == site) return true;
+  }
+  sites.Append(site);
+  base::ListValue clean = blanc::player::CleanPlayerSites(sites);
+  const bool kept = clean.size() > 0 && clean.back().GetString() == site;
+  profile->GetPrefs()->SetList(kPlayerSitesPref, std::move(clean));
+  return kept;
+}
+
+bool RemovePlayerSite(Profile* profile, const std::string& site) {
+  if (!profile || profile->IsOffTheRecord()) return false;
+  base::ListValue kept;
+  bool removed = false;
+  for (auto& entry : ReadPlayerSites(profile)) {
+    if (entry.GetString() == site) {
+      removed = true;
+    } else {
+      kept.Append(std::move(entry));
+    }
+  }
+  profile->GetPrefs()->SetList(kPlayerSitesPref, std::move(kept));
+  return removed;
 }
 
 // A handoff that failed: the notice comes back for that page.
@@ -201,6 +233,111 @@ bool OpenProtectedMedia(BrowserWindowInterface* browser, bool always) {
   }
   HandOffToPlayer(active, url);
   return true;
+}
+
+// A navigation the person started: a typed address, a link they clicked, a
+// Favorite, a link from another app. Not a restored tab (session restore,
+// Reopen Closed Tab, Spaces and synced tabs all come back through
+// AddRestoredTab), a reload, Back or Forward, or a page's own navigation
+// without a click.
+bool PersonStartedNavigation(content::NavigationHandle& navigation) {
+  if (navigation.GetRestoreType() == content::RestoreType::kRestored) return false;
+  const ui::PageTransition transition = navigation.GetPageTransition();
+  if (ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_RELOAD) ||
+      (transition & ui::PAGE_TRANSITION_FORWARD_BACK)) {
+    return false;
+  }
+  if (navigation.IsRendererInitiated() && !navigation.HasUserGesture()) return false;
+  if (transition & ui::PAGE_TRANSITION_FROM_API) return true;
+  return ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_TYPED) ||
+         ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_AUTO_BOOKMARK) ||
+         ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_GENERATED) ||
+         ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_LINK);
+}
+
+// Set on a tab whose next navigation must load in Blanc after a failed launch.
+constexpr char kPlayerSkipKey = 0;
+struct PlayerSkipData : public base::SupportsUserData::Data {};
+
+// A failed launch for an Always site: the address loads in its tab, past the
+// throttle, and the notice shows there when the page asks again.
+void LoadAfterFailedHandoff(base::WeakPtr<content::WebContents> page, GURL url) {
+  if (!page) return;
+  page->SetUserData(&kPlayerSkipKey, std::make_unique<PlayerSkipData>());
+  page->GetController().LoadURL(url, content::Referrer(), ui::PAGE_TRANSITION_TYPED, std::string());
+}
+
+// After a successful handoff, a tab opened only for that page closes, unless
+// it is the window's last.
+void CloseHandedOffTab(base::WeakPtr<content::WebContents> page) {
+  if (!page) return;
+  auto* window = GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(page.get());
+  if (!window) return;
+  auto* model = window->GetTabStripModel();
+  const int index = model->GetIndexOfWebContents(page.get());
+  if (index != TabStripModel::kNoTab && model->count() > 1) model->CloseWebContentsAt(index, TabCloseTypes::CLOSE_NONE);
+}
+
+void SiteHandoffDone(base::WeakPtr<content::WebContents> page, GURL url, bool close_if_opened, bool opened) {
+  if (!opened) {
+    LoadAfterFailedHandoff(page, url);
+  } else if (close_if_opened) {
+    CloseHandedOffTab(page);
+  }
+}
+
+// Always sites (the notice's third button): a navigation the person started,
+// in an ordinary tab, to a site on the profile's list goes to Player when it
+// is installed. Checked at the start and at every redirect.
+class PlayerSiteThrottle : public content::NavigationThrottle {
+ public:
+  explicit PlayerSiteThrottle(content::NavigationThrottleRegistry& registry)
+      : content::NavigationThrottle(registry) {}
+  const char* GetNameForLogging() override { return "BlancPlayerSiteThrottle"; }
+  ThrottleCheckResult WillStartRequest() override { return Check(); }
+  ThrottleCheckResult WillRedirectRequest() override { return Check(); }
+
+ private:
+  ThrottleCheckResult Check() {
+    content::NavigationHandle& navigation = *navigation_handle();
+    content::WebContents* contents = navigation.GetWebContents();
+    const GURL& url = navigation.GetURL();
+    if (!contents || !url.SchemeIsHTTPOrHTTPS() || !PersonStartedNavigation(navigation)) return PROCEED;
+    if (contents->GetUserData(&kPlayerSkipKey)) return PROCEED;
+    Profile* profile = Profile::FromBrowserContext(contents->GetBrowserContext());
+    if (!blanc::player::MatchesPlayerSite(url, ReadPlayerSites(profile))) return PROCEED;
+    if (!PlayerNotice() || !BlancPlayerAvailable()) return PROCEED;
+    const bool close_if_opened = contents->GetController().IsInitialNavigation();
+    if (blanc::BlancTestLaunch()) {
+      TestProtectedHandoffs().Append(
+          base::DictValue().Set("url", url.spec()).Set("handedOff", true).Set("target", "player"));
+    }
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE, base::BindOnce(
+        [](base::WeakPtr<content::WebContents> page, GURL url, bool close_if_opened) {
+          if (blanc::BlancTestLaunch()) {
+            SiteHandoffDone(page, url, close_if_opened, !TestProtectedHandoffFails());
+            return;
+          }
+          blanc::player::OpenInBlancPlayer(url, base::BindOnce(&SiteHandoffDone, page, url, close_if_opened));
+        },
+        contents->GetWeakPtr(), url, close_if_opened));
+    return CANCEL_AND_IGNORE;
+  }
+};
+
+void MaybeAddPlayerSiteThrottle(content::NavigationThrottleRegistry& registry) {
+  content::NavigationHandle& navigation = registry.GetNavigationHandle();
+  if (!navigation.IsInPrimaryMainFrame()) return;
+  content::WebContents* contents = navigation.GetWebContents();
+  if (!contents || contents->GetBrowserContext()->IsOffTheRecord()) return;
+  // The skip set after a failed launch covers that one navigation.
+  if (contents->GetUserData(&kPlayerSkipKey) && !navigation.IsRendererInitiated() &&
+      ui::PageTransitionCoreTypeIs(navigation.GetPageTransition(), ui::PAGE_TRANSITION_TYPED)) {
+    contents->RemoveUserData(&kPlayerSkipKey);
+    return;
+  }
+  contents->RemoveUserData(&kPlayerSkipKey);
+  registry.AddThrottle(std::make_unique<PlayerSiteThrottle>(registry));
 }
 
 class ProtectedMediaObserver : public page_load_metrics::PageLoadMetricsObserver {
