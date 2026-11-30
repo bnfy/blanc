@@ -172,7 +172,18 @@ test('the Windows registration check has a Player mode beside a real Blanc insta
   // http/https choice snapshotted, unchanged after Player installs and after
   // Player uninstalls, with no browser key of Player's at any point.
   for (const needle of ['RegisteredApplications', 'StartMenuInternet', 'UserChoice', 'OpenWithProgids',
-    'Blanc Player', 'player installed', 'player uninstalled']) {
+    'Blanc Player', 'player installed', 'player uninstalled', 'player launched']) {
     assert.ok(ps.includes(needle), needle);
   }
+  // Blanc's own files: Player installs into its own folder and leaves Blanc's
+  // executable and app.asar byte-identical through install, launch and uninstall.
+  assert.match(ps, /InstallLocation/);
+  assert.match(ps, /Get-FileHash/);
+  assert.match(ps, /resources\\app\.asar/);
+  assert.match(ps, /Player installed into Blanc's folder/);
+  // Launching Player must not claim Blanc's private tab-handoff scheme.
+  assert.match(ps, /Classes\\blanc-import/);
+  assert.match(ps, /Start-Process -FilePath \$playerExe/);
+  // Registry text compares case-sensitively.
+  assert.match(ps, /-cne/);
 });

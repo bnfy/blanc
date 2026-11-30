@@ -36,7 +36,8 @@ async function verify(app, { release = false } = {}) {
     assert.equal(metadata.blancUblockInternalValidation, true);
   }
   assert.equal(metadata.blancUblockBundled, true);
-  assert.equal(metadata.name, base.name);
+  // Blanc Player has its own npm name (build/player.config.cjs).
+  assert.equal(metadata.name, flavorOf(metadata) === 'player' ? 'blanc-player' : base.name);
   assert.equal(metadata.main, base.main);
   assert.equal(pin.archives[metadata.blancEcsTarget], metadata.blancEcsArchiveSha256);
   if (process.platform === 'linux') {

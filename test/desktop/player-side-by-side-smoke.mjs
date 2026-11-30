@@ -18,6 +18,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { extractFile } = require('@electron/asar');
+const { flavorOf } = require('../../src/main/flavor.js');
 
 const option = (name) => { const at = process.argv.indexOf(name); return at === -1 ? null : process.argv[at + 1]; };
 const blancApp = option('--blanc');
@@ -31,7 +32,7 @@ if (process.platform !== 'darwin' || !blancApp || !playerApp) {
 function identity(app) {
   const metadata = JSON.parse(extractFile(path.join(app, 'Contents/Resources/app.asar'), 'package.json'));
   const info = JSON.parse(execFileSync('plutil', ['-convert', 'json', '-o', '-', path.join(app, 'Contents/Info.plist')], { encoding: 'utf8' }));
-  return { productName: metadata.productName, flavor: metadata.blancFlavor ?? 'blanc', bundleId: info.CFBundleIdentifier,
+  return { productName: metadata.productName, flavor: flavorOf(metadata), bundleId: info.CFBundleIdentifier,
     executable: path.join(app, 'Contents/MacOS', info.CFBundleExecutable) };
 }
 

@@ -18,8 +18,11 @@ const NAME = 'Blanc Player';
 build.appId = 'me.bnfy.blanc.player';
 build.productName = NAME;
 // Baked into the packaged package.json: src/main/flavor.js reads it, and the
-// product name sets the data folder (Blanc Player, never Blanc's).
-build.extraMetadata = { productName: NAME, blancFlavor: 'player' };
+// product name sets the data folder (Blanc Player, never Blanc's). The npm
+// name must differ too: electron-builder names the per-user Windows install
+// folder, the updater's download cache and the Linux desktop file after it,
+// so with Blanc's "blanc" Player would install into Blanc's folder.
+build.extraMetadata = { name: 'blanc-player', productName: NAME, blancFlavor: 'player' };
 build.publish = { provider: 'github', owner: 'bnfy', repo: 'blanc-player', releaseType: 'release' };
 // Never a browser: no http/https/blanc-import handler, no file types.
 build.protocols = [];

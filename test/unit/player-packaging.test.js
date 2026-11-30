@@ -19,7 +19,24 @@ test('Player is its own app, built as the player flavor', () => {
   assert.equal(config.appId, 'me.bnfy.blanc.player');
   assert.equal(config.appId, appIdFor('player'));
   assert.equal(config.productName, 'Blanc Player');
-  assert.deepEqual(config.extraMetadata, { productName: 'Blanc Player', blancFlavor: 'player' });
+  assert.deepEqual(config.extraMetadata, { name: 'blanc-player', productName: 'Blanc Player', blancFlavor: 'player' });
+});
+
+test('Player shares no install folder, updater cache or desktop ID with Blanc', () => {
+  // electron-builder names a per-user one-click Windows install folder, the
+  // updater's download cache and the Linux desktop file from the npm name,
+  // not the product name (targetUtil.getWindowsInstallationDirName,
+  // AppInfo.updaterCacheDirName): with Blanc's "blanc" both apps would install
+  // to %LOCALAPPDATA%\\Programs\\blanc and Player's uninstaller would remove Blanc.
+  const { getWindowsInstallationDirName } = require('app-builder-lib/out/targets/targetUtil');
+  const blancName = require('../../package.json').name;
+  const name = config.extraMetadata.name;
+  assert.notEqual(name, blancName);
+  const oneClickPerUser = config.nsis.oneClick !== false && config.nsis.perMachine !== true;
+  assert.ok(oneClickPerUser, 'Player installs like Blanc: one click, per user');
+  assert.equal(getWindowsInstallationDirName({ productFilename: 'Blanc Player', sanitizedName: name }, !oneClickPerUser), 'blanc-player');
+  assert.equal(getWindowsInstallationDirName({ productFilename: 'Blanc', sanitizedName: blancName }, false), 'blanc');
+  assert.equal(`${name}-updater`, 'blanc-player-updater');
 });
 
 test('Player updates from its own release repository', () => {

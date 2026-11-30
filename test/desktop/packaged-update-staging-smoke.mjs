@@ -193,18 +193,27 @@ try {
     (code, signal) => resolve({ code, signal }),
   ));
   if (expectRefused) {
-    // The other app's update must fail its signature requirement, whether
-    // Squirrel refuses it while staging (an updater error) or at install.
+    // The other app's update is refused for one of two reasons only: the
+    // app's own check (update-flavor.js) reports it not available for this
+    // very version, or Squirrel.Mac's code-signature requirement rejects it.
+    // Any other error (a 404, a bad checksum, no network) fails the smoke,
+    // because it proves nothing about refusal.
+    const SIGNATURE_REFUSAL = /code signature|designated requirement|did not pass validation|code failed to satisfy/i;
     let refused = false;
     await waitFor(
       () => fs.existsSync(statusFile) ? JSON.parse(fs.readFileSync(statusFile, 'utf8')) : null,
       (status) => {
-        if (status?.phase === 'error') { refused = true; return true; }
-        return status?.phase === 'installing';
+        if (status?.phase === 'not-available' && status.updateVersion === expectedVersion) { refused = 'app'; return true; }
+        if (status?.phase === 'error') {
+          if (!SIGNATURE_REFUSAL.test(String(status.error ?? ''))) throw new Error(`the update failed for an unrelated reason: ${status.error}`);
+          refused = 'signature';
+          return true;
+        }
+        if (status?.phase === 'installing') throw new Error('the app tried to install the other app\'s update');
+        return false;
       },
-      'the app neither refused nor tried to install the other app\'s update',
+      'the app did not refuse the other app\'s update',
     );
-    if (!refused) await Promise.race([processExit, new Promise((resolve) => setTimeout(resolve, 60_000))]);
     await new Promise((resolve) => setTimeout(resolve, 15_000));
     assert.equal(plistValue(appPath, 'CFBundleIdentifier'), oldBundleId, 'the app was replaced by the other app');
     assert.equal(appVersion(), oldVersion, 'the app\'s version changed');
@@ -217,7 +226,7 @@ try {
     });
     await waitFor(() => runningVersion(packagedApp), (version) => version === oldVersion,
       'the app did not relaunch as itself after refusing the update', 30_000);
-    console.log(`packaged-update-staging-smoke OK: ${oldBundleId} ${oldVersion} refused ${expectedVersion}`);
+    console.log(`packaged-update-staging-smoke OK: ${oldBundleId} ${oldVersion} refused ${expectedVersion} (${refused === 'app' ? 'by its own check' : 'by the code-signature requirement'})`);
   } else {
   // An update of this same app: it downloads, installs and relaunches.
   await waitFor(

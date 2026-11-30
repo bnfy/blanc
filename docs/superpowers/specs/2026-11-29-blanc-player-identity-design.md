@@ -1,7 +1,7 @@
 # Blanc Player: its own identity
 
 
-Implemented November 30, 2026 on `claude/blanc-player-identity-spec`: Mac, Windows and Linux candidates built and checked (evidence in `docs/chromium-replacement/2026-11-28-stable-readiness-plan.md`, G1). Open: the icon, and the Windows updater handoff before Player's first release.
+Implemented November 29, 2026 on `claude/blanc-player-identity-spec`: Mac, Windows and Linux candidates built and checked (evidence in `docs/chromium-replacement/2026-11-28-stable-readiness-plan.md`, G1). Open: the icon, and the Windows updater handoff before Player's first release.
 
 ## Why
 

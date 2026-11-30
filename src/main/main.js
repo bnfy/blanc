@@ -350,7 +350,7 @@ const {
   setWindowsAppUserModelId,
   windowsDevelopmentIconPath,
 } = require('./app-icon');
-const { shouldMigrateBowserData } = require('./flavor');
+const { shouldMigrateBowserData, isPlayer } = require('./flavor');
 const { createSearchSuggestionService } = require('./search-suggestions');
 const { createAdblockStartupController } = require('./adblock-startup');
 const {
@@ -1595,7 +1595,8 @@ if (!ownsInstanceLock) {
       const files = localHtmlPathsFromArgv(commandLine);
       openExternalUrls(urlsFromArgv(commandLine));
       openLocalHtmlFiles(files);
-      for (const url of tabImportUrlsFromArgv(commandLine)) queueTabHandoff(url);
+      // Tab handoff belongs to Blanc; Blanc Player never takes blanc-import links.
+      if (!isPlayer()) for (const url of tabImportUrlsFromArgv(commandLine)) queueTabHandoff(url);
       // A handed-over file opens its own preview window; raising the browser
       // window then would bury it.
       if (!urlsFromArgv(commandLine).length && !files.length && rt().window && !rt().window.isDestroyed()) {
@@ -17937,7 +17938,7 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     // restore are both complete.
     openExternalUrls(urlsFromArgv(process.argv.slice(1)));
     openLocalHtmlFiles(localHtmlPathsFromArgv(process.argv.slice(1)));
-    pendingTabHandoffUrls.push(...tabImportUrlsFromArgv(process.argv.slice(1)));
+    if (!isPlayer()) pendingTabHandoffUrls.push(...tabImportUrlsFromArgv(process.argv.slice(1)));
     externalUrlsFlushable = true;
     withWindowRuntime(focusedRuntime, flushExternalUrls);
     tabHandoffsFlushable = true;

@@ -45,11 +45,20 @@ if ($Flavor -eq 'player') {
     return $lines | Sort-Object
   }
 
+  # Registry text and file hashes compare exactly, case included.
+  function Assert-Same([string]$Actual, [string]$Expected, [string]$Label) {
+    if ($Actual -cne $Expected) { throw "$Label changed:`n--- before`n$Expected`n--- after`n$Actual" }
+  }
+
   # The browser registration that matters to Blanc and to the person: Blanc's
-  # keys, the registered-application list, every browser client, the
-  # Open with lists for local HTML, and the user's http/https choice.
+  # keys, its private tab-handoff scheme, the registered-application list,
+  # every browser client, the Open with lists for local HTML, and the user's
+  # http/https choice. On a hosted runner no UserChoice exists (Windows
+  # protects it with a hash no script can write), so that part proves only
+  # that Player creates none.
   function Get-BrowserState {
     $state = @()
+    $state += Get-KeyText 'HKCU:\Software\Classes\blanc-import'
     $state += Get-KeyText 'HKCU:\Software\RegisteredApplications'
     $state += Get-KeyText 'HKCU:\Software\Clients\StartMenuInternet'
     $state += Get-KeyText 'HKCU:\Software\Classes\BlancURL'
@@ -79,14 +88,43 @@ if ($Flavor -eq 'player') {
   if (-not (Test-Path 'HKCU:\Software\Clients\StartMenuInternet\Blanc')) { throw 'the public Blanc did not register as a browser' }
   $blancUninstall = Get-UninstallFor 'Blanc'
   if (-not $blancUninstall) { throw 'the public Blanc has no uninstall entry' }
+  $blancDir = $blancUninstall.InstallLocation
+  if (-not $blancDir -or -not (Test-Path (Join-Path $blancDir 'Blanc.exe'))) { throw "the public Blanc's install folder is unknown: $blancDir" }
+  # Blanc's own files, which Player must never overwrite or remove.
+  function Get-BlancFiles {
+    $lines = @()
+    foreach ($file in @('Blanc.exe', 'resources\app.asar')) {
+      $path = Join-Path $blancDir $file
+      $lines += if (Test-Path $path) { "$file $((Get-FileHash -Algorithm SHA256 $path).Hash)" } else { "$file <missing>" }
+    }
+    return ($lines -join "`n")
+  }
   $before = Get-BrowserState
+  $blancFiles = Get-BlancFiles
 
   $player = Start-Process -FilePath (Resolve-Path $Installer).Path -ArgumentList '/S' -Wait -PassThru
   Assert-Equal $player.ExitCode 0 'Player installer exit code'
   $playerUninstall = Get-UninstallFor $ProductName
   if (-not $playerUninstall) { throw "uninstall entry is missing for $ProductName $Version" }
+  $playerDir = $playerUninstall.InstallLocation
+  if (-not $playerDir -or ([System.IO.Path]::GetFullPath($playerDir).TrimEnd('\') -ieq [System.IO.Path]::GetFullPath($blancDir).TrimEnd('\'))) {
+    throw "Player installed into Blanc's folder: $playerDir"
+  }
   Assert-NoPlayerBrowserKeys 'player installed'
-  Assert-Equal (Get-BrowserState) $before "Blanc's browser registration after player installed"
+  Assert-Same (Get-BrowserState) $before "Blanc's browser registration after player installed"
+  Assert-Same (Get-BlancFiles) $blancFiles "Blanc's files after player installed"
+
+  # Player runs once, as a person would start it: it must claim nothing then
+  # either (tab handoff's blanc-import stays Blanc's).
+  $playerExe = Join-Path $playerDir "$ProductName.exe"
+  if (-not (Test-Path $playerExe)) { throw "Player's executable is missing: $playerExe" }
+  $run = Start-Process -FilePath $playerExe -PassThru
+  Start-Sleep -Seconds 20
+  Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($playerDir, [System.StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force
+  if (-not $run.HasExited) { $run.WaitForExit(10000) | Out-Null }
+  Assert-NoPlayerBrowserKeys 'player launched'
+  Assert-Same (Get-BrowserState) $before "Blanc's browser registration after player launched"
+  Assert-Same (Get-BlancFiles) $blancFiles "Blanc's files after player launched"
 
   if ($playerUninstall.QuietUninstallString -notmatch '^"([^"]+)"\s*(.*)$') {
     throw "unexpected QuietUninstallString: $($playerUninstall.QuietUninstallString)"
@@ -97,7 +135,8 @@ if ($Flavor -eq 'player') {
   while ((Get-UninstallFor $ProductName) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 1 }
   if (Get-UninstallFor $ProductName) { throw "$ProductName's uninstall entry remains after player uninstalled" }
   Assert-NoPlayerBrowserKeys 'player uninstalled'
-  Assert-Equal (Get-BrowserState) $before "Blanc's browser registration after player uninstalled"
+  Assert-Same (Get-BrowserState) $before "Blanc's browser registration after player uninstalled"
+  Assert-Same (Get-BlancFiles) $blancFiles "Blanc's files after player uninstalled"
   if (-not (Get-UninstallFor 'Blanc')) { throw "Blanc's uninstall entry is gone after player uninstalled" }
 
   Write-Host "verify-windows-browser-registration: $ProductName installed and uninstalled beside Blanc without a browser registration"
