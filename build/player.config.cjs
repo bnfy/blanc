@@ -48,7 +48,8 @@ build.nsis = { ...build.nsis, artifactName: 'Blanc-Player-Setup-${version}.${ext
 build.linux.icon = 'build/player-icons/icon.png';
 build.linux.executableName = 'blanc-player';
 build.linux.artifactName = 'Blanc-Player-${version}.${ext}';
-delete build.linux.category;
-build.linux.desktop = { entry: { Name: NAME, Categories: 'AudioVideo;Network;', StartupWMClass: 'blanc-player' } };
+// electron-builder writes Categories from linux.category, over the entry's own.
+build.linux.category = 'AudioVideo;Network';
+build.linux.desktop = { entry: { Name: NAME, StartupWMClass: 'blanc-player' } };
 
 module.exports = build;

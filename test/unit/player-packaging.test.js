@@ -69,8 +69,11 @@ test('Player\'s Windows installer writes no browser registration', () => {
 
 test('Player on Linux: its own desktop entry, never a browser', () => {
   assert.equal(config.linux.executableName, 'blanc-player');
-  assert.equal(config.linux.category, undefined);
-  assert.equal(config.linux.desktop.entry.Categories, 'AudioVideo;Network;');
+  // electron-builder writes Categories from linux.category alone, over any
+  // Categories in the desktop entry (LinuxTargetHelper), so the category is
+  // where Player's role lives.
+  assert.equal(config.linux.category, 'AudioVideo;Network');
+  assert.equal(config.linux.desktop.entry.Categories, undefined);
   assert.equal(config.linux.desktop.entry.StartupWMClass, 'blanc-player');
   assert.equal(config.linux.desktop.entry.MimeType, undefined);
 });
