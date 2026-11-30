@@ -20,6 +20,53 @@ and its incremental rebuilds, and one GN regeneration on the Mac Studio
 hardware stays pending.
 
 ## Current work
+- **2026-11-30 — The protected-video notice hands off to Blanc Player
+  (X2 for Blanc 2.0; patches 0125–0126; candidate macos-5f27410f50eee870).**
+  Design `docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md`
+  (owner decisions 2026-11-30), plan
+  `docs/superpowers/plans/2026-11-30-protected-video-player-handoff.md`.
+  Release and prototype builds show "Blanc can't play this video" /
+  "Protected video plays in Blanc Player, a small companion app." with
+  **Not now**, **Always for *site*** and **Open in Blanc Player**, or
+  **Get Blanc Player** (`https://blanc.day/player`, which goes live with
+  Player's first public release) when Player isn't installed. **Always**
+  isn't offered in a private tab or on a shared site (`amazon.*`, `google.*`,
+  YouTube, Apple, Microsoft, Facebook). A beta keeps the released-Blanc
+  notice until Player is installed or public (`kBlancPlayerPublic`, false).
+  Always sites are per profile (`blanc.protected_media.player_sites`, patch
+  0125, never synced, at most 100); a navigation the person starts (typed,
+  a clicked link, a Favorite, a link from another app) to one waits for
+  Player's answer and then goes to Player, closing a tab opened only for it,
+  or loads in Blanc if the launch fails. Restored tabs (session restore,
+  Reopen Closed Tab, Spaces and synced tabs, all through `AddRestoredTab`),
+  reloads, Back and Forward, private tabs and a missing Player load in
+  Blanc with the notice. Settings → Privacy lists them with Remove (patch
+  0126). Finding Player (`player_handoff_*`): the Mac asks LaunchServices
+  for `me.bnfy.blanc.player`, skipping copies in the Trash or on read-only
+  volumes, and opens it with NSWorkspace (proved for an app that claims no
+  scheme, `tests/player-open-url-spike.md`); Windows reads Player's per-user
+  uninstall key (`00191a1f-3e00-50bf-8b77-4eb452c0a7ec`, pinned by
+  `tools/player-handoff.test.mjs`) and runs `"Blanc Player.exe" -- <address>`;
+  Linux needs a desktop entry with `StartupWMClass=blanc-player` whose
+  program exists, as AppImage integrators write. Strings in six languages,
+  not reviewed by native speakers.
+  Evidence on the Mac Studio: `native-protected-media.mjs` 24 of 24 (the
+  beta's eight checks unchanged), `native-player-handoff-rules.mjs` 5 of 5,
+  `native-tab-handoff` 9, `native-new-tab-reuse` 9,
+  `native-capture-indicator` 5; fork unit suite 1657 pass, 0 fail. On the
+  MacBook Pro: `real-player-handoff.mjs` 2 of 2 against an installed,
+  ad-hoc-signed Player built from main (Open, Always, then a typed address
+  reaching Player); captures
+  `docs/chromium-replacement/images/player-{light,dark}-notice-{player,get}.png`
+  and `player-sites-settings.png`.
+  **Not done:** the Windows and Linux files have not been compiled or run
+  (their lookup checks are in `native-player-handoff-rules.mjs` and run with
+  the next Windows candidate and Linux nightly); the real handoff on Windows
+  and Linux and with a signed, notarized Player; live sites (owner, Dec 22);
+  the `blanc.day/player` page; and the `no-drm-handoff` gate's carried
+  evidence, due again before the next beta because the notice changed.
+  With 0126 the desktop lane has 124 incremental patches covering 233 paths
+  and 797 hunks (266 paths and 986 hunks with the foundation baseline).
 - **2026-11-30 — The Island's Extensions button: the plain puzzle piece,
   dimmed where no extension may run (owner, patch 0124).** The owner didn't
   like Chromium's checkmark on the button ("Extensions allowed on this

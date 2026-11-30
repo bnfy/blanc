@@ -69,7 +69,8 @@ void OpenInBlancPlayer(const GURL& url, base::OnceCallback<void(bool opened)> do
   }
   // Looked up again: a Player removed since the last lookup is not launched.
   base::ThreadPool::PostTaskAndReplyWithResult(
-      FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_BLOCKING},
+      // Linux waits briefly on the launched AppImage (player_handoff_linux.cc).
+      FROM_HERE, {base::MayBlock(), base::WithBaseSyncPrimitives(), base::TaskPriority::USER_BLOCKING},
       base::BindOnce(
           [](const GURL& url) {
             std::optional<std::string> location = FindBlancPlayerBlocking();

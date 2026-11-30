@@ -37,8 +37,12 @@
   if (always.hidden) always.remove();
   document.getElementById('protectedLater').addEventListener('click', () => host?.protectedNotice('later'));
   open.addEventListener('click', () => host?.protectedNotice('open'));
-  // The frame follows the card's height (the buttons may wrap).
-  const report = () => host?.protectedNoticeSize?.(document.documentElement.scrollHeight);
-  new ResizeObserver(report).observe(document.getElementById('protectedNotice'));
+  // The frame follows the card's height both ways (the buttons may wrap): the
+  // card's bottom plus the room left below it for its shadow. The document
+  // itself never scrolls, so its scrollHeight can't tell.
+  const card = document.getElementById('protectedNotice');
+  const report = () => host?.protectedNoticeSize?.(
+    card.getBoundingClientRect().bottom + parseFloat(getComputedStyle(document.body).paddingBottom || '0'));
+  new ResizeObserver(report).observe(card);
   report();
 })();

@@ -17,21 +17,26 @@
 
 namespace blanc::player {
 
-// electron-builder's NSIS key for appId me.bnfy.blanc.player: UUID v5 of the
+// electron-builder's NSIS keys for appId me.bnfy.blanc.player: UUID v5 of the
 // app ID in its namespace 50e065bc-3134-11e6-9bab-38c9862bdaf3
-// (app-builder-lib NsisTarget.js, ELECTRON_BUILDER_NS_UUID). Pinned by
+// (app-builder-lib NsisTarget.js, ELECTRON_BUILDER_NS_UUID). The uninstall
+// entry names the app; the install key, Software\<guid>, holds its folder
+// (templates/nsis/include/installer.nsh, registryAddInstallInfo). Pinned by
 // chromium/tools/player-handoff.test.mjs.
 constexpr wchar_t kPlayerUninstallKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\00191a1f-3e00-50bf-8b77-4eb452c0a7ec";
+constexpr wchar_t kPlayerInstallKey[] = L"Software\\00191a1f-3e00-50bf-8b77-4eb452c0a7ec";
 
 std::optional<std::string> FindBlancPlayerBlocking() {
-  base::win::RegKey key(HKEY_CURRENT_USER, kPlayerUninstallKey, KEY_READ);
-  std::wstring name, location;
-  if (!key.Valid() || key.ReadValue(L"DisplayName", &name) != ERROR_SUCCESS ||
-      key.ReadValue(L"InstallLocation", &location) != ERROR_SUCCESS) {
+  base::win::RegKey uninstall(HKEY_CURRENT_USER, kPlayerUninstallKey, KEY_READ);
+  std::wstring name;
+  if (!uninstall.Valid() || uninstall.ReadValue(L"DisplayName", &name) != ERROR_SUCCESS ||
+      !base::StartsWith(name, L"Blanc Player", base::CompareCase::SENSITIVE)) {
     return std::nullopt;
   }
-  if (!base::StartsWith(name, L"Blanc Player", base::CompareCase::SENSITIVE)) return std::nullopt;
+  base::win::RegKey install(HKEY_CURRENT_USER, kPlayerInstallKey, KEY_READ);
+  std::wstring location;
+  if (!install.Valid() || install.ReadValue(L"InstallLocation", &location) != ERROR_SUCCESS) return std::nullopt;
   const base::FilePath exe = base::FilePath(location).Append(L"Blanc Player.exe");
   if (!base::PathExists(exe) || base::DirectoryExists(exe)) return std::nullopt;
   return base::WideToUTF8(exe.value());

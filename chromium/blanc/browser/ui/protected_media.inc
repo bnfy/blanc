@@ -236,7 +236,7 @@ bool OpenProtectedMedia(BrowserWindowInterface* browser, bool always) {
 }
 
 // A navigation the person started: a typed address, a link they clicked, a
-// Favorite, a link from another app. Not a restored tab (session restore,
+// Favorite, a link from another app (AUTO_TOPLEVEL, below). Not a restored tab (session restore,
 // Reopen Closed Tab, Spaces and synced tabs all come back through
 // AddRestoredTab), a reload, Back or Forward, or a page's own navigation
 // without a click.
@@ -249,6 +249,13 @@ bool PersonStartedNavigation(content::NavigationHandle& navigation) {
   }
   if (navigation.IsRendererInitiated() && !navigation.HasUserGesture()) return false;
   if (transition & ui::PAGE_TRANSITION_FROM_API) return true;
+  // A link from another app: Chromium opens addresses the system hands it
+  // (open-url, the command line, a second launch) as AUTO_TOPLEVEL
+  // (startup_browser_creator_impl.cc).
+  if (!navigation.IsRendererInitiated() &&
+      ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_AUTO_TOPLEVEL)) {
+    return true;
+  }
   return ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_TYPED) ||
          ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_AUTO_BOOKMARK) ||
          ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_GENERATED) ||

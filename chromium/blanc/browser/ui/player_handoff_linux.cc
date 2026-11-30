@@ -92,9 +92,15 @@ bool LaunchBlancPlayerBlocking(const std::string& location, const GURL& url) {
   if (!command) return false;
   base::LaunchOptions options;
   options.new_process_group = true;
+  // A type-2 AppImage mounts itself through the setuid fusermount, which
+  // no-new-privs forbids (Chromium's own xdg-open launch allows them too).
+  options.allow_new_privs = true;
   base::Process process = base::LaunchProcess(*command, options);
   if (!process.IsValid()) return false;
-  // An AppImage that hands off to a running Player exits at once.
+  // An AppImage that hands off to a running Player exits 0 at once; one that
+  // can't start exits nonzero quickly, which counts as a failed launch.
+  int exit_code = 0;
+  if (process.WaitForExitWithTimeout(base::Milliseconds(1500), &exit_code)) return exit_code == 0;
   base::EnsureProcessGetsReaped(std::move(process));
   return true;
 }
