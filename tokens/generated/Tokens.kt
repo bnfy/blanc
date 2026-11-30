@@ -27,6 +27,11 @@ object BlancTokens {
         BlancTheme.DARK -> "rgba(31,31,31,.94)"
         BlancTheme.PRIVATE -> "rgba(25,25,25,.94)"
     }
+    fun islandRestingEdge(theme: BlancTheme): String = when (theme) {
+        BlancTheme.LIGHT -> "rgba(14,14,14,.10)"
+        BlancTheme.DARK -> "rgba(245,245,245,.10)"
+        BlancTheme.PRIVATE -> "rgba(245,245,245,.10)"
+    }
     fun border(theme: BlancTheme): String = when (theme) {
         BlancTheme.LIGHT -> "#dedede"
         BlancTheme.DARK -> "#2e2e2e"
@@ -109,12 +114,12 @@ object BlancTokens {
     }
     fun shadowIslandResting(theme: BlancTheme): String = when (theme) {
         BlancTheme.LIGHT -> "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)"
-        BlancTheme.DARK -> "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)"
+        BlancTheme.DARK -> "inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5)"
         BlancTheme.PRIVATE -> "inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)"
     }
     fun shadowIslandFloat(theme: BlancTheme): String = when (theme) {
         BlancTheme.LIGHT -> "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28)"
-        BlancTheme.DARK -> "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28)"
+        BlancTheme.DARK -> "inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 6px 20px -6px rgba(0,0,0,.5)"
         BlancTheme.PRIVATE -> "inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28)"
     }
     fun shadowGlanceCard(theme: BlancTheme): String = when (theme) {
@@ -162,6 +167,6 @@ object BlancTokens {
     const val radiusXl: String = "20px"
     const val radiusFull: String = "999px"
     const val islandRestingHeight: String = "44px"
-    const val islandRestingRadius: String = "17px"
+    const val islandRestingRadius: String = "14px"
     const val islandPanelRadius: String = "18px"
 }

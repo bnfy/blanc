@@ -39,6 +39,13 @@ public enum BlancTokens {
         case .privateBrowsing: return "rgba(25,25,25,.94)"
         }
     }
+    public static func islandRestingEdge(_ theme: BlancTheme) -> String {
+        switch theme {
+        case .light: return "rgba(14,14,14,.10)"
+        case .dark: return "rgba(245,245,245,.10)"
+        case .privateBrowsing: return "rgba(245,245,245,.10)"
+        }
+    }
     public static func border(_ theme: BlancTheme) -> String {
         switch theme {
         case .light: return "#dedede"
@@ -154,14 +161,14 @@ public enum BlancTokens {
     public static func shadowIslandResting(_ theme: BlancTheme) -> String {
         switch theme {
         case .light: return "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)"
-        case .dark: return "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)"
+        case .dark: return "inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5)"
         case .privateBrowsing: return "inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)"
         }
     }
     public static func shadowIslandFloat(_ theme: BlancTheme) -> String {
         switch theme {
         case .light: return "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28)"
-        case .dark: return "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28)"
+        case .dark: return "inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 6px 20px -6px rgba(0,0,0,.5)"
         case .privateBrowsing: return "inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28)"
         }
     }
@@ -214,6 +221,6 @@ public enum BlancTokens {
     public static let radiusXl = "20px"
     public static let radiusFull = "999px"
     public static let islandRestingHeight = "44px"
-    public static let islandRestingRadius = "17px"
+    public static let islandRestingRadius = "14px"
     public static let islandPanelRadius = "18px"
 }
