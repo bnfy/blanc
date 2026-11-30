@@ -31,3 +31,9 @@ for (const [app, name] of [['/apps/Blanc.app', 'Blanc'], ['/apps/Blanc Player.ap
     if (name === 'Blanc Player') assert.doesNotMatch(all, /Frameworks\/Blanc Helper/);
   });
 }
+
+test('the DRM playback smoke expects the CDM in the app\'s own Plugin helper', () => {
+  const { expectedCdmHelper } = require('../../test/desktop/ecs-drm-playback-smoke.cjs');
+  assert.equal(expectedCdmHelper('/Applications/Blanc.app'), 'Blanc Helper (Plugin)');
+  assert.equal(expectedCdmHelper('/tmp/x/Blanc Player.app'), 'Blanc Player Helper (Plugin)');
+});

@@ -10,6 +10,10 @@ const { connect, targets, waitFor } = require('./ecs-local-html-smoke.cjs');
 const { candidatePaths } = require('./ecs-candidate-paths.cjs');
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+// The CDM runs in the app's own Plugin helper: Blanc's, or Blanc Player's
+// (ecs-cdm-dispatch.c routes it by the app's name).
+const expectedCdmHelper = app => `${path.basename(app, '.app')} Helper (Plugin)`;
+
 async function inspectCdmProcess(mainPid, app) {
   if (process.platform === 'linux') return require('./ecs-linux-sandbox.cjs').inspectLinuxCdm(mainPid);
   // Never inspect process arguments: other processes can carry credentials.
@@ -22,7 +26,7 @@ async function inspectCdmProcess(mainPid, app) {
   });
   assert.equal(loaded.length, 1, 'exactly one CDM process must hold the library');
   const pid = Number(loaded[0][1]);
-  assert.equal(path.basename(loaded[0][3]), 'Blanc Helper (Plugin)', 'CDM must not load in the ordinary helper');
+  assert.equal(path.basename(loaded[0][3]), expectedCdmHelper(app), 'CDM must not load in the ordinary helper');
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'blanc-cdm-sandbox-probe-'));
   try {
     const probe = path.join(dir, 'probe'), canary = path.join(dir, 'canary');
@@ -220,4 +224,4 @@ async function run(appPath, output) {
   console.log(JSON.stringify(evidence, null, 2));
 }
 if (require.main === module) run(process.argv[2], path.resolve(process.argv[3] || 'output/playwright/ecs-local-html/drm.json')).catch(error => { console.error(error); process.exitCode = 1; });
-module.exports = { run, inspectCdmProcess, waitFor };
+module.exports = { run, inspectCdmProcess, expectedCdmHelper, waitFor };
