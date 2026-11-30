@@ -1,9 +1,9 @@
 # Unreleased notes
 
-v1.53.0 is the current public release ([notes](v1.53.0.md)). Changes merged
+v1.54.0 is the current public release ([notes](v1.54.0.md)). Changes merged
 since then are below as they're recorded.
 
-## Still open for 1.54
+## Still open from 1.54
 
 - **Switch to tabs and Spaces from a mini window** (#1734) by hand in a
   packaged build: a tab in another window, a tab in a Space set aside, and a
