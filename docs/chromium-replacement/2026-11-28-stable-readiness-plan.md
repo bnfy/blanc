@@ -87,36 +87,47 @@ targets, not promises; each moves only with a recorded reason.
 | Build the X2 notice and handoff to Electron Blanc (needed in either case, and for the betas) | Claude | Dec 19 |
 | Owner hand check of X2 on live sites, with the real handoff | Owner | Dec 22 |
 | Decide the protected-video companion: because Blanc 2.0 takes over Electron Blanc's identity (G4), the update replaces the Electron app in place, so the handoff needs the Electron build as a separate companion app with its own identity, installed beside 2.0 | Owner | Decided Nov 29: a companion app |
-| Name the companion and give it its own identity (bundle ID, Windows publisher entry, Linux package), separate from Blanc 2.0's | Owner named it Nov 29: **Blanc Player**; Claude sets the identity | Done Nov 30, on `main`'s branch `claude/blanc-player-identity-spec` (below); its icon is still open |
+| Name the companion and give it its own identity (bundle ID, Windows publisher entry, Linux package), separate from Blanc 2.0's | Owner named it Nov 29: **Blanc Player**; Claude sets the identity | Done Nov 30: merged in bnfy/blanc#1816, candidates checked (below); icon Picture Reel |
 | The Electron build's reduced role as that companion (still updated, opened by the handoff), how people get it, and what Blanc 2.0 tells them about it | Claude, owner approves the copy | Jan 9 |
 
-**Blanc Player's identity (November 30, 2026).** The Electron build, built
-as Blanc Player (spec `docs/superpowers/specs/2026-11-29-blanc-player-identity-design.md`
-on branch `claude/blanc-player-identity-spec`): `me.bnfy.blanc.player`, data
-folder `Blanc Player`, updates from `bnfy/blanc-player`, Apple Silicon only on
-the Mac, never a browser (no schemes, file types, browser registration or
-WebBrowser category), no passkeys, Sync, telemetry or What's New. Private
-candidates only; nothing about it is public.
+**Blanc Player's identity (November 29–30, 2026; merged in bnfy/blanc#1816).**
+The Electron build, built as Blanc Player (spec
+`docs/superpowers/specs/2026-11-29-blanc-player-identity-design.md`):
+`me.bnfy.blanc.player`, npm name `blanc-player`, data folder `Blanc Player`,
+updates from `bnfy/blanc-player`, Apple Silicon only on the Mac, never a
+browser (no schemes, file types, browser registration, `blanc-import` handler
+or WebBrowser category), no passkeys, Sync, telemetry, Bananify services or
+What's New. Icon: Picture Reel, a gold film reel on a warm black tile (owner's
+pick from a Codex design round). Private candidates only; nothing about it is
+public.
 
-- Mac 1.53.0 (notarized, from `94d62272a`): DMG SHA-256 `f09345ac…`, zip
-  `2e74f83a…`. Every packaged check passed (Gatekeeper, strict signature, the
-  pinned leaf, stapled ticket, arm64, bundle ID, no profile or keychain group,
-  no URL or document types, fuses, blocker payload); protected playback played
-  with the CDM in `Blanc Player Helper (Plugin)`, sandboxed; ECS production
-  and installed uBO acceptance passed; it ran beside Blanc 1.53.0 with its own
-  window, bundle ID and data folder.
+A whole-branch review found that the first candidates would have installed
+Player into Blanc's Windows folder (electron-builder names it after the npm
+name) and claimed `blanc-import`; both were fixed, with each app's updater now
+refusing the other's update. The candidates rebuilt after the fixes passed on
+November 30, 2026:
+
+- Mac 1.53.0 (notarized, from `d4c74c3c8`): DMG SHA-256 `f64c3c9f…`, zip
+  `b51d5873…`. Every packaged check passed; the packaged `package.json` names
+  `blanc-player` and `app-update.yml` the cache `blanc-player-updater`;
+  protected playback played with the CDM in `Blanc Player Helper (Plugin)`,
+  sandboxed; ECS production and installed-uBO acceptance passed; it ran beside
+  Blanc 1.53.0 with its own window, bundle ID and data folder; macOS drew its
+  icon in the Dock without a legacy frame.
 - Updates on the Mac: Player 1.53.0 updated itself to `1.53.1-staging.1`
-  through its real updater; Player refused Blanc's update and Blanc refused
-  Player's, each relaunching as itself.
-- Windows (run 46337117093, signed, artifact `sha256:55458b84…`): the
-  Bananify Creative publisher, and Player installed and uninstalled beside the
-  public Blanc with Blanc's browser registration and the http/https choice
-  unchanged. Linux (run 46335728542, artifact `sha256:f3f30d1b…`): ECS
+  through its real updater; Player refused Blanc's update by its own check
+  before downloading; a copy of Blanc 1.53.0 refused Player's update (Squirrel
+  found no bundle with Blanc's identifier). The installed Blanc stayed 1.53.0
+  and validly signed. This smoke needs the privileged installer: run it from
+  the owner's Terminal; from an agent's sandboxed shell Player never quits to
+  install.
+- Windows (run 46345654640, signed, Bananify Creative): Player installed into
+  its own folder, launched once and uninstalled beside the public Blanc, with
+  Blanc's executable and `app.asar`, its browser registration and its
+  `blanc-import` handler unchanged throughout. Linux (run 46341511665): ECS
   identity, fuses, and a desktop entry under AudioVideo with no MIME claims.
-- Open: Player's icon (the owner turned down every play-mark direction drawn
-  so far; the candidates carry a temporary copy of Blanc's), and the Windows
-  updater handoff, which needs a second signed Windows build and a real
-  Restart Now on the VM before Player's first release.
+- Open: the Windows updater handoff (a second signed Windows build and a real
+  Restart Now on the VM) before Player's first release.
 
 ### G2. Parity on all three platforms (spec §10.1)
 
