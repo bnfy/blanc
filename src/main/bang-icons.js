@@ -7,6 +7,7 @@
 // Design: docs/superpowers/specs/2026-10-17-bang-icons-in-app-design.md.
 
 const policy = require('./bang-icons-policy');
+const { bananifyServiceAllowed } = require('./bananify-services');
 const { validIconData } = require('./tabicons-model');
 
 /**
@@ -16,9 +17,11 @@ const { validIconData } = require('./tabicons-model');
  *   sanitizeIconBytes: Function,
  *   catalogHosts: Set<string>,
  *   now?: () => number,
+ *   serviceAllowed?: (url: string) => boolean,
  * }} options
  */
-function createBangIcons({ store, readIconBytes, sanitizeIconBytes, catalogHosts, now = Date.now }) {
+function createBangIcons({ store, readIconBytes, sanitizeIconBytes, catalogHosts, now = Date.now,
+  serviceAllowed = (url) => bananifyServiceAllowed(url) }) {
   let run = policy.createRunState();
   const listeners = new Set();
   const queue = [];
@@ -115,7 +118,9 @@ function createBangIcons({ store, readIconBytes, sanitizeIconBytes, catalogHosts
           run,
           now: now(),
         });
-        if (!allowed) continue;
+        // The icon server is a Bananify service: a build that may not call
+        // them (Blanc Player, a renamed fork) never asks it.
+        if (!allowed || !serviceAllowed(policy.iconUrl(host))) continue;
         run.started(host);
         queue.push(host);
       }

@@ -140,3 +140,24 @@ test('production launcher uses normal profile paths without creating them before
   assert.equal(run([`--user-data-dir=${explicit}`]).status, 126, 'shared writable profile rejected');
   for (const flag of ['--no-sandbox', '--no-zygote-sandbox', '--disable-setuid-sandbox', '--disable-seccomp-filter-sandbox']) assert.equal(run([flag]).status, 126);
 });
+
+// Blanc Player (owner, 2026-11-29: "Player's own names"): the production
+// launcher runs Player's own executable and opens Player's own profile folder;
+// Blanc's build passes nothing and keeps blanc and ~/.config/Blanc.
+test('the production launcher takes its executable and profile names at build time, Blanc\'s by default', () => {
+  const { buildLauncher } = require('../../scripts/linux-native-build.cjs');
+  const calls = [];
+  const exec = (cmd, args) => calls.push([cmd, ...args]);
+  buildLauncher('src.cc', 'out', { exec });
+  buildLauncher('src.cc', 'out', { exec, appName: 'Blanc Player', executableName: 'blanc-player' });
+  const isName = (arg) => /^-DBLANC_ECS_(CORE|PROFILE)=/.test(arg);
+  assert.ok(!calls[0].some(isName), 'Blanc passes no names');
+  assert.ok(calls[1].includes('-DBLANC_ECS_CORE="blanc-player"'));
+  assert.ok(calls[1].includes('-DBLANC_ECS_PROFILE="Blanc Player"'));
+  assert.deepEqual(calls[1].filter((arg) => !isName(arg)), calls[0]);
+  const source = fs.readFileSync(path.join(__dirname, '../../scripts/ecs-linux-launcher.cc'), 'utf8');
+  assert.match(source, /#define BLANC_ECS_CORE "blanc"/);
+  assert.match(source, /#define BLANC_ECS_PROFILE "Blanc"/);
+  assert.match(source, /appDir \/ BLANC_ECS_CORE/);
+  assert.match(source, /config \/ BLANC_ECS_PROFILE/);
+});

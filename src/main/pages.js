@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
 const bookmarks = require('./bookmarks');
+const { isPlayer } = require('./flavor');
 const { pageIds, pageKeys, pagePath, pageEdit } = require('./favorites-page-args');
 const { parseNetscapeBookmarks } = require('./bookmark-import');
 const { createBrowserDataImportService } = require('./browser-data-import');
@@ -497,7 +498,8 @@ function setupPages(hooks = {}) {
     searchEngines: Object.fromEntries(
       Object.entries(settings.SEARCH_ENGINES).map(([key, { label }]) => [key, label])
     ),
-    appIcons: settings.APP_ICON_LABELS,
+    // Blanc Player has one icon and no catalog to choose from.
+    appIcons: isPlayer() ? {} : settings.APP_ICON_LABELS,
     languages: hooks.i18n?.languagesInfo() ?? { active: 'en', system: 'en', options: [] },
     downloadFolder: settingsDownloadFolder(),
   }));

@@ -272,7 +272,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "aef246e4a1f4cc7acffb4421e0e24be534c8d8d6290a3951399494a7e5aa3e55",
+      "sha256": "67f2647a045361fbbdb81ac8fa29ff1f60101f823e4522c387916687b6a778ba",
       "literalChannels": [
         "activate",
         "bang-icons:changed",
@@ -537,7 +537,7 @@
     },
     {
       "file": "src/main/pages.js",
-      "sha256": "eaf0313d19f5e2093a31d31a2306b4b509f9416f5ec7f09242d4220394b44b85",
+      "sha256": "68fe9b2217dbd3a6ff4c1fab2c7ade1cc0930a82bf0166c3a98f7c67241c6aa5",
       "literalChannels": [
         "blanc",
         "pages:app-version",
@@ -1018,7 +1018,7 @@
     },
     {
       "file": "src/main/tab-import-protocol.js",
-      "sha256": "29c20bf58fa911068cf8e91299bd22a234e907375c263c8fad131416a6a1ae4b",
+      "sha256": "fe7aa2159f401dbc20181208b6a92a71a2f72a6c6034537522c226c49720ba55",
       "literalChannels": [],
       "role": "privileged implementation or service"
     },
@@ -1262,7 +1262,7 @@
     },
     {
       "file": "src/main/updater.js",
-      "sha256": "4512ff51ed0be90ddff2ae13e1912e41fc57d197a873ed7735bc7aa275e2341e",
+      "sha256": "7ace56825bf79659adfc07e4725a5d0ebd0ed176c6fd7b171d87c498f74040eb",
       "literalChannels": [
         "browser-window-focus",
         "checking-for-update",
@@ -1276,7 +1276,7 @@
     },
     {
       "file": "src/main/webauthn.js",
-      "sha256": "24d2465c172b05495344bde155b6a224e419f7957d985a838aaaeef3e3fa3a44",
+      "sha256": "2bda34f2f67e2514abaa6cff6fadffb18994edcc1c1fe3d6f6ff6f78118981a3",
       "literalChannels": [
         "select-webauthn-account"
       ],

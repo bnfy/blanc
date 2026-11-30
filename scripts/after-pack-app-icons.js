@@ -12,7 +12,7 @@ const { verifyPackagedUblock } = require('./verify-packaged-ublock');
 const { packageCompliance } = require('./package-compliance');
 const { verifyPackagedCompliance } = require('./verify-packaged-compliance');
 const { verifyPackagedCaptureRuntime } = require('./verify-packaged-capture-runtime');
-const { verifyPackagedBrowserRole } = require('./verify-packaged-browser-role');
+const { verifyPackagedBrowserRole, verifyPackagedNoBrowserRole } = require('./verify-packaged-browser-role');
 
 function iconComposerColor(hex) {
   const match = /^#([0-9a-f]{6})$/i.exec(hex);
@@ -200,6 +200,14 @@ module.exports = async function afterPackAppIcons(context) {
   // Apple reviews the packaged Info.plist, and LaunchServices only offers Blanc
   // as a default browser when the built bundle claims both the web schemes and
   // HTML documents. Fail here rather than ship a bundle that cannot be default.
+  // Blanc Player (spec 2026-11-29) is never a browser and has one icon, its
+  // bundle's (build/player-icons/icon.png): check the opposite role and skip
+  // Blanc's adaptive icon catalog.
+  const player = context.packager.appInfo.id === 'me.bnfy.blanc.player';
+  if (player) {
+    verifyPackagedNoBrowserRole(macAppPath);
+    return;
+  }
   verifyPackagedBrowserRole(macAppPath);
 
   const workDir = await fs.mkdtemp(path.join(os.tmpdir(), 'blanc-app-icons-'));

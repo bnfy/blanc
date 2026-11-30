@@ -6,6 +6,7 @@ const { createUpdaterLog } = require('./updater-log');
 const { createWindowsSignatureVerifier } = require('./updater-signature');
 const { createWindowsUpdateTrustGate } = require('./windows-update-trust');
 const { FLATPAK_CHANNEL, resolveUpdaterPolicy } = require('./updater-policy');
+const { updateBelongsTo } = require('./update-flavor');
 const { buildStagingStatus, writeStagingStatus } = require('./updater-staging-status');
 const {
   createDownloadProgressLogger,
@@ -219,6 +220,16 @@ function setupAutoUpdater({ t: translate }) {
   // electron-updater defaults that can change between dependency upgrades.
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = !windowsTrustGate;
+  // Blanc and Blanc Player never take each other's update (update-flavor.js):
+  // the other app's update counts as not available, before any download.
+  const builtinSupport = autoUpdater.isUpdateSupported;
+  autoUpdater.isUpdateSupported = async (info) => {
+    if (!updateBelongsTo(info)) {
+      updaterLogger().warn?.(`[updater] ignoring ${info?.version}: its files belong to the other app (Blanc or Blanc Player)`);
+      return false;
+    }
+    return typeof builtinSupport === 'function' ? builtinSupport(info) : true;
+  };
   // Differential (delta) download over GitHub Releases is disabled outright.
   // Blanc bumps Chromium nearly every release, so almost every block changes
   // and the delta downloader refetches ~the whole installer anyway — but through
