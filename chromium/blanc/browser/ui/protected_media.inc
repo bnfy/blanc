@@ -255,18 +255,6 @@ bool PersonStartedNavigation(content::NavigationHandle& navigation) {
          ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_LINK);
 }
 
-// Set on a tab whose next navigation must load in Blanc after a failed launch.
-constexpr char kPlayerSkipKey = 0;
-struct PlayerSkipData : public base::SupportsUserData::Data {};
-
-// A failed launch for an Always site: the address loads in its tab, past the
-// throttle, and the notice shows there when the page asks again.
-void LoadAfterFailedHandoff(base::WeakPtr<content::WebContents> page, GURL url) {
-  if (!page) return;
-  page->SetUserData(&kPlayerSkipKey, std::make_unique<PlayerSkipData>());
-  page->GetController().LoadURL(url, content::Referrer(), ui::PAGE_TRANSITION_TYPED, std::string());
-}
-
 // After a successful handoff, a tab opened only for that page closes, unless
 // it is the window's last.
 void CloseHandedOffTab(base::WeakPtr<content::WebContents> page) {
@@ -276,14 +264,6 @@ void CloseHandedOffTab(base::WeakPtr<content::WebContents> page) {
   auto* model = window->GetTabStripModel();
   const int index = model->GetIndexOfWebContents(page.get());
   if (index != TabStripModel::kNoTab && model->count() > 1) model->CloseWebContentsAt(index, TabCloseTypes::CLOSE_NONE);
-}
-
-void SiteHandoffDone(base::WeakPtr<content::WebContents> page, GURL url, bool close_if_opened, bool opened) {
-  if (!opened) {
-    LoadAfterFailedHandoff(page, url);
-  } else if (close_if_opened) {
-    CloseHandedOffTab(page);
-  }
 }
 
 // Always sites (the notice's third button): a navigation the person started,
@@ -299,6 +279,10 @@ class PlayerSiteThrottle : public content::NavigationThrottle {
 
  private:
   ThrottleCheckResult Check();
+  // The navigation waits for Player's answer: opened, it is cancelled (and a
+  // tab opened only for it closes); not, it goes on and loads in Blanc.
+  void HandoffDone(base::WeakPtr<content::WebContents> page, bool close_if_opened, bool opened);
+  base::WeakPtrFactory<PlayerSiteThrottle> weak_factory_{this};
 };
 
 const char* PlayerSiteThrottle::GetNameForLogging() {
@@ -312,29 +296,37 @@ content::NavigationThrottle::ThrottleCheckResult PlayerSiteThrottle::WillRedirec
 }
 
 content::NavigationThrottle::ThrottleCheckResult PlayerSiteThrottle::Check() {
-    content::NavigationHandle& navigation = *navigation_handle();
-    content::WebContents* contents = navigation.GetWebContents();
-    const GURL& url = navigation.GetURL();
-    if (!contents || !url.SchemeIsHTTPOrHTTPS() || !PersonStartedNavigation(navigation)) return PROCEED;
-    if (contents->GetUserData(&kPlayerSkipKey)) return PROCEED;
-    Profile* profile = Profile::FromBrowserContext(contents->GetBrowserContext());
-    if (!blanc::player::MatchesPlayerSite(url, ReadPlayerSites(profile))) return PROCEED;
-    if (!PlayerNotice() || !BlancPlayerAvailable()) return PROCEED;
-    const bool close_if_opened = contents->GetController().IsInitialNavigation();
-    if (blanc::BlancTestLaunch()) {
-      TestProtectedHandoffs().Append(
-          base::DictValue().Set("url", url.spec()).Set("handedOff", true).Set("target", "player"));
-    }
-    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE, base::BindOnce(
-        [](base::WeakPtr<content::WebContents> page, GURL url, bool close_if_opened) {
-          if (blanc::BlancTestLaunch()) {
-            SiteHandoffDone(page, url, close_if_opened, !TestProtectedHandoffFails());
-            return;
-          }
-          blanc::player::OpenInBlancPlayer(url, base::BindOnce(&SiteHandoffDone, page, url, close_if_opened));
-        },
-        contents->GetWeakPtr(), url, close_if_opened));
-    return CANCEL_AND_IGNORE;
+  content::NavigationHandle& navigation = *navigation_handle();
+  content::WebContents* contents = navigation.GetWebContents();
+  const GURL& url = navigation.GetURL();
+  if (!contents || !url.SchemeIsHTTPOrHTTPS() || !PersonStartedNavigation(navigation)) return PROCEED;
+  Profile* profile = Profile::FromBrowserContext(contents->GetBrowserContext());
+  if (!blanc::player::MatchesPlayerSite(url, ReadPlayerSites(profile))) return PROCEED;
+  if (!PlayerNotice() || !BlancPlayerAvailable()) return PROCEED;
+  const bool close_if_opened = contents->GetController().IsInitialNavigation();
+  auto done = base::BindOnce(&PlayerSiteThrottle::HandoffDone, weak_factory_.GetWeakPtr(),
+                             contents->GetWeakPtr(), close_if_opened);
+  if (blanc::BlancTestLaunch()) {
+    TestProtectedHandoffs().Append(
+        base::DictValue().Set("url", url.spec()).Set("handedOff", true).Set("target", "player"));
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(std::move(done), !TestProtectedHandoffFails()));
+  } else {
+    blanc::player::OpenInBlancPlayer(url, std::move(done));
+  }
+  return DEFER;
+}
+
+void PlayerSiteThrottle::HandoffDone(base::WeakPtr<content::WebContents> page, bool close_if_opened, bool opened) {
+  if (!opened) {
+    Resume();
+    return;
+  }
+  // Cancelling may destroy this throttle: nothing of it is used after.
+  if (close_if_opened) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE, base::BindOnce(&CloseHandedOffTab, page));
+  }
+  CancelDeferredNavigation(content::NavigationThrottle::CANCEL_AND_IGNORE);
 }
 
 void MaybeAddPlayerSiteThrottle(content::NavigationThrottleRegistry& registry) {
@@ -342,13 +334,6 @@ void MaybeAddPlayerSiteThrottle(content::NavigationThrottleRegistry& registry) {
   if (!navigation.IsInPrimaryMainFrame()) return;
   content::WebContents* contents = navigation.GetWebContents();
   if (!contents || contents->GetBrowserContext()->IsOffTheRecord()) return;
-  // The skip set after a failed launch covers that one navigation.
-  if (contents->GetUserData(&kPlayerSkipKey) && !navigation.IsRendererInitiated() &&
-      ui::PageTransitionCoreTypeIs(navigation.GetPageTransition(), ui::PAGE_TRANSITION_TYPED)) {
-    contents->RemoveUserData(&kPlayerSkipKey);
-    return;
-  }
-  contents->RemoveUserData(&kPlayerSkipKey);
   registry.AddThrottle(std::make_unique<PlayerSiteThrottle>(registry));
 }
 

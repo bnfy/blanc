@@ -531,7 +531,7 @@
     "blanc/browser/ui/player_handoff_rules.h": "01646b57837cb97c0b918a36055c96a43b8afbc7d326d6d52f9f35c76a7f4aac",
     "blanc/browser/ui/player_handoff_win.cc": "88a6b55056731b658df2ad6845e0aa0cf9f8000ef5753e70c06d5217fbed59f2",
     "blanc/browser/ui/profile_import.inc": "a95e2f97266ac80f7bf83dcb9a1cf08050a2e9c2b6c5dbfe773b092ab4360306",
-    "blanc/browser/ui/protected_media.inc": "1d4cdf05b5e5009aa5b93c389b69694139e4d46458138f8d4642e71697c3261d",
+    "blanc/browser/ui/protected_media.inc": "35c5b82b5dccd6c2b115fc89393edff36c6e1ed90f680fd86047cdf07392ea0d",
     "blanc/browser/ui/spaces_across_profiles.h": "0ab47e9e8eacc8477a13a6a4573c4cc21c9dc3e72aa716b99f1ef09caeed9613",
     "blanc/browser/ui/spaces_across_profiles.inc": "a54a0c091a2f447c84558a70e61e9c80ca0f00e4b8b9a74393012eea4161644d",
     "blanc/browser/ui/start_page_import.inc": "c977e0b822a71577f858586bf6778121c855b0fb36102cbbf23dcb305f31eda2",
