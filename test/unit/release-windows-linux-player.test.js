@@ -177,7 +177,8 @@ test('the Windows registration check has a Player mode beside a real Blanc insta
   }
   // Blanc's own files: Player installs into its own folder and leaves Blanc's
   // executable and app.asar byte-identical through install, launch and uninstall.
-  assert.match(ps, /InstallLocation/);
+  assert.match(ps, /function Get-InstallFolder/);
+  assert.doesNotMatch(ps, /\$\w+Uninstall\.InstallLocation/, 'the uninstall entry carries no InstallLocation');
   assert.match(ps, /Get-FileHash/);
   assert.match(ps, /resources\\app\.asar/);
   assert.match(ps, /Player installed into Blanc's folder/);

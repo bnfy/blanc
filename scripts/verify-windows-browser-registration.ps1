@@ -34,6 +34,14 @@ if ($Flavor -eq 'player') {
       Select-Object -First 1
   }
 
+  # electron-builder keeps InstallLocation under its own Software\<guid> key,
+  # not the uninstall entry; the uninstaller sits in the install folder, so
+  # its path names the folder.
+  function Get-InstallFolder($Entry) {
+    if ($Entry.QuietUninstallString -match '^"([^"]+)"') { return Split-Path -Parent $Matches[1] }
+    return $null
+  }
+
   # Every value under a key, recursively, as sorted text lines.
   function Get-KeyText([string]$Path) {
     if (-not (Test-Path $Path)) { return @("$Path <absent>") }
@@ -88,7 +96,7 @@ if ($Flavor -eq 'player') {
   if (-not (Test-Path 'HKCU:\Software\Clients\StartMenuInternet\Blanc')) { throw 'the public Blanc did not register as a browser' }
   $blancUninstall = Get-UninstallFor 'Blanc'
   if (-not $blancUninstall) { throw 'the public Blanc has no uninstall entry' }
-  $blancDir = $blancUninstall.InstallLocation
+  $blancDir = Get-InstallFolder $blancUninstall
   if (-not $blancDir -or -not (Test-Path (Join-Path $blancDir 'Blanc.exe'))) { throw "the public Blanc's install folder is unknown: $blancDir" }
   # Blanc's own files, which Player must never overwrite or remove.
   function Get-BlancFiles {
@@ -106,7 +114,7 @@ if ($Flavor -eq 'player') {
   Assert-Equal $player.ExitCode 0 'Player installer exit code'
   $playerUninstall = Get-UninstallFor $ProductName
   if (-not $playerUninstall) { throw "uninstall entry is missing for $ProductName $Version" }
-  $playerDir = $playerUninstall.InstallLocation
+  $playerDir = Get-InstallFolder $playerUninstall
   if (-not $playerDir -or ([System.IO.Path]::GetFullPath($playerDir).TrimEnd('\') -ieq [System.IO.Path]::GetFullPath($blancDir).TrimEnd('\'))) {
     throw "Player installed into Blanc's folder: $playerDir"
   }
