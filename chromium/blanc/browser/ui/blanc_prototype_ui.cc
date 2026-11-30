@@ -7504,6 +7504,11 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       auto* browser = GlobalBrowserCollection::GetInstance()->GetActiveBrowser();
       Reply(id, true, base::Value(ReadPlayerSites(browser ? browser->GetProfile() : nullptr))); return;
     }
+    if (quiet_method == "removePlayerSite" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      auto* browser = GlobalBrowserCollection::GetInstance()->GetActiveBrowser();
+      Reply(id, true, base::Value(RemovePlayerSite(browser ? browser->GetProfile() : nullptr, quiet_args[0].GetString())));
+      return;
+    }
     if (quiet_method == "setPlayerSites" && quiet_args.size() == 1 && quiet_args[0].is_list()) {
       auto* browser = GlobalBrowserCollection::GetInstance()->GetActiveBrowser();
       Profile* profile = browser ? browser->GetProfile()->GetOriginalProfile() : nullptr;
