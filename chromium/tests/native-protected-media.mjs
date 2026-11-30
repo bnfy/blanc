@@ -26,7 +26,8 @@ const shippingDe=JSON.parse(fs.readFileSync(path.join(here,'../../copy/messages/
 const text=key=>own[key]?.en??shipping[key].message;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // A page that asks for Widevine, as a streaming site does, and one that asks for nothing.
-const serve=(q,r)=>{r.writeHead(200,{'content-type':'text/html'});
+const serve=(q,r)=>{if(q.url.startsWith('/redirect?to=')){r.writeHead(302,{location:decodeURIComponent(q.url.slice(13))});r.end();return;}
+ r.writeHead(200,{'content-type':'text/html'});
  r.end(q.url.startsWith('/protected')
   ?`<title>Protected</title><video></video><script>navigator.requestMediaKeySystemAccess('com.widevine.alpha',[{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}]}]).then(()=>{document.title='granted'},e=>{document.title='refused '+e.name});</script>`
   :`<title>Plain ${q.url}</title><p>${q.url}</p>`);};
@@ -121,7 +122,9 @@ try{
  await w.call('navigateTab',second,other+'/protected?p=2');await shown('before Always');
  await press('protectedAlways');await hidden('after Always');
  assert.deepEqual(await w.native('protectedMediaHandoffs'),[{url:other+'/protected?p=2',handedOff:true,target:'player'}]);
- result.checks.push('Always for the site hands the page to Player and puts the notice away');
+ assert.deepEqual(await w.native('playerSites'),['localhost']);
+ result.checks.push('Always for the site hands the page to Player, puts the notice away and stores the site');
+ await w.native('setPlayerSites',[[]]);
 
  // 11. Player absent: Get Blanc Player opens its page, and the notice stays away for the site.
  await w.native('resetProtectedMedia');await w.native('setProtectedMediaPlayerInstalled',[false]);
@@ -165,6 +168,85 @@ try{
  assert.ok(fit.cardRight<=fit.frameWidth&&fit.cardWidth<=440,'expected the card within its frame and at most 440px: '+JSON.stringify(fit));
  await w.call('setWindowContentSize',size.width,size.height);
  result.checks.push('in German at a 520px window no button label is cut, the site is whole and the card is unclipped');
+
+ // ---- Always sites: later visits the person starts go straight to Player.
+ const handoffs=()=>w.native('protectedMediaHandoffs');
+ const tabUrl=async id=>(await w.snapshot()).tabs.find(t=>String(t.id)===String(id))?.url;
+ const settle=()=>sleep(1500);
+ await w.native('setPlayerSites',[['localhost']]);await w.native('setProtectedMediaPlayerInstalled',[true]);
+ await w.call('navigateTab',second,f.base+'/plain?start');await w.native('resetProtectedMedia');
+
+ // 15. A typed address to an Always site goes to Player; the tab stays on its page.
+ await w.call('navigateTab',second,other+'/plain?a=1').catch(()=>0);await settle();
+ assert.deepEqual(await handoffs(),[{url:other+'/plain?a=1',handedOff:true,target:'player'}]);
+ assert.equal(await tabUrl(second),f.base+'/plain?start');
+ result.checks.push('a typed address on an Always site goes to Player, and the tab stays on its page');
+
+ // 16. A new tab opened for an Always site goes to Player and closes.
+ await w.native('resetProtectedMedia');const count=(await w.snapshot()).tabs.length;
+ await w.native('createTab',[other+'/plain?a=2']);
+ await w.waitFor(handoffs,h=>h.length===1,'the new tab\'s handoff',8000);
+ await w.waitForState(s=>s.tabs.length===count);
+ assert.deepEqual(await handoffs(),[{url:other+'/plain?a=2',handedOff:true,target:'player'}]);
+ result.checks.push('a new tab opened for an Always site hands it to Player and closes');
+
+ // 17. A redirect into an Always site hands off the redirect's address.
+ await w.native('resetProtectedMedia');await w.call('activateTab',second);
+ await w.call('navigateTab',second,f.base+'/redirect?to='+encodeURIComponent(other+'/plain?a=3')).catch(()=>0);await settle();
+ assert.deepEqual(await handoffs(),[{url:other+'/plain?a=3',handedOff:true,target:'player'}]);
+ assert.equal(await tabUrl(second),f.base+'/plain?start');
+ result.checks.push('a redirect into an Always site hands Player the redirect\'s address');
+
+ // 18. Reload and Back to an Always page load in Blanc, with the notice.
+ await w.native('setProtectedMediaPlayerInstalled',[false]);
+ await w.call('navigateTab',second,other+'/protected?a=4');await shown('on an Always page loaded without Player');
+ await w.native('setProtectedMediaPlayerInstalled',[true]);await w.native('resetProtectedMedia');
+ await w.api('reload',[String(second)]);await settle();
+ assert.equal(await tabUrl(second),other+'/protected?a=4');await shown('after a reload of an Always page');
+ await w.call('navigateTab',second,f.base+'/plain?b=1');await w.call('goBack',second);await settle();
+ assert.equal(await tabUrl(second),other+'/protected?a=4');
+ assert.deepEqual(await handoffs(),[],'expected a reload and Back not to hand off');
+ result.checks.push('a reload or Back to an Always page loads it in Blanc with the notice, nothing handed off');
+
+ // 19. A tab brought back (Reopen Closed Tab; Spaces and synced tabs restore the same way) stays.
+ const restoredCount=(await w.snapshot()).tabs.length;
+ await w.call('closeTab',second);await w.waitForState(s=>s.tabs.length===restoredCount-1);
+ await w.call('reopenClosed');await w.waitForState(s=>s.tabs.length===restoredCount);await settle();
+ assert.ok((await w.snapshot()).tabs.some(t=>t.url===other+'/protected?a=4'),'expected the restored tab on its Always page');
+ assert.deepEqual(await handoffs(),[],'expected a restored tab not to hand off');
+ const third=(await w.snapshot()).tabs.find(t=>t.url===other+'/protected?a=4').id;
+ result.checks.push('a restored tab on an Always site stays in Blanc (Reopen Closed Tab; Spaces and synced tabs restore the same way)');
+
+ // 20. Player removed: the Always site loads in Blanc with Get Blanc Player, and the rule stays.
+ await w.native('setProtectedMediaPlayerInstalled',[false]);await w.native('resetProtectedMedia');
+ await w.call('activateTab',third);await w.call('navigateTab',third,other+'/protected?a=5');n=await shown('with Player removed');
+ assert.deepEqual(n.buttons,['Not now','Get Blanc Player']);assert.deepEqual(await w.native('playerSites'),['localhost']);
+ assert.deepEqual(await handoffs(),[]);
+ result.checks.push('with Player removed an Always site loads in Blanc and offers Get Blanc Player; the rule stays');
+
+ // 21. A launch that fails loads the page in Blanc, with the notice.
+ await w.native('setProtectedMediaPlayerInstalled',[true]);await w.native('setProtectedMediaHandoffFails',[true]);
+ await w.native('resetProtectedMedia');await w.call('navigateTab',third,f.base+'/plain?c=1');
+ await w.call('navigateTab',third,other+'/protected?a=6').catch(()=>0);
+ await w.waitFor(()=>tabUrl(third),u=>u===other+'/protected?a=6','the page loaded after a failed launch',10000);
+ await shown('after a failed launch');
+ assert.deepEqual(await handoffs(),[{url:other+'/protected?a=6',handedOff:true,target:'player'}]);
+ await w.native('setProtectedMediaHandoffFails',[false]);
+ result.checks.push('when Player fails to open, the Always page loads in Blanc with the notice');
+
+ // 22. A private tab loads an Always site in Blanc.
+ await w.native('resetProtectedMedia');
+ const privateAlways=await w.call('openTab',other+'/plain?a=7',{private:true});await settle();
+ assert.equal(await tabUrl(privateAlways),other+'/plain?a=7');assert.deepEqual(await handoffs(),[]);
+ await w.call('closeTab',privateAlways);
+ result.checks.push('a private tab loads an Always site in Blanc, never handing it off');
+
+ // 23. A stored list is read back clean.
+ const many=Array.from({length:120},(_,i)=>`s${i}.example`);
+ await w.native('setPlayerSites',[['Netflix.com','amazon.com','https://x.example/',...many]]);
+ assert.deepEqual(await w.native('playerSites'),['netflix.com',...many.slice(0,99)]);
+ await w.native('setPlayerSites',[[]]);
+ result.checks.push('a stored list with junk, a shared site and over 100 entries is read back clean');
 
  await visible();result.result='pass';
 }catch(error){result.result=error.code==='BLANC_ENVIRONMENT_STOP'?'blocked-environment':'fail';result.error=String(error.stack);process.exitCode=1;}
