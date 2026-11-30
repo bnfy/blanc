@@ -162,6 +162,34 @@ if (window.location.protocol === 'blanc:') {
     api = {
       errorPage: { continueUnsafe: () => invoke('pages:error:continue-unsafe') },
     };
+  } else if (host === 'player-settings') {
+    // Blanc Player's own Settings: only what Player keeps.
+    api = {
+      settings: {
+        get: () => invoke('pages:settings:get'),
+        set: (partial) => invoke('pages:settings:set', partial),
+        language: (code, restart) => invoke('pages:settings:language', code, restart),
+        checkForUpdates: () => invoke('pages:settings:check-for-updates'),
+      },
+      permissions: {
+        list: () => invoke('pages:permissions:list'),
+        remove: (key) => invoke('pages:permissions:remove', key),
+      },
+      playerSettings: {
+        sites: () => invoke('pages:player-settings:sites'),
+        clearSiteData: (site) => invoke('pages:player-settings:clear-site-data', site),
+      },
+    };
+  } else if (host === 'player-home') {
+    // Blanc Player's recent-sites window: the list, and nothing else.
+    api = {
+      playerHome: {
+        list: () => invoke('pages:player-home:list'),
+        open: (site) => invoke('pages:player-home:open', site),
+        remove: (site) => invoke('pages:player-home:remove', site),
+        openBlanc: () => invoke('pages:player-home:open-blanc'),
+      },
+    };
   } else if (host === 'tab-handoff') {
     api = {
       surface,

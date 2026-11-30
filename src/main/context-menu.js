@@ -3,6 +3,7 @@ const settings = require('./settings');
 const { VIEW_SOURCE_PREFIX, canViewSource } = require('./view-source');
 const { linkMenuItems } = require('./glance-open-link');
 const { requestSaveDialog } = require('./downloads');
+const { playerLinkMenuItems } = require('./player-context-menu');
 
 /**
  * Right-click menu for tab web content. Electron ships NO default context
@@ -24,19 +25,25 @@ function attachContextMenu(wc, actions, menuGate = null) {
       if (items.length && items[items.length - 1].type !== 'separator') push({ type: 'separator' });
     };
 
-    const linkItems = linkMenuItems(params, {
-      openBackgroundTab: actions.openBackgroundTab,
-      openInGlance: actions.openInGlance,
-      spaceItems: actions.spaceItems,
-      copyLink: (url) => clipboard.writeText(url),
-    }, t);
+    // Blanc Player (actions.player): a link opens in Blanc, and nothing
+    // here opens a tab, a search or a page source (spec
+    // 2026-11-30-blanc-player-reduced-role).
+    const player = actions.player ?? null;
+    const linkItems = player
+      ? playerLinkMenuItems(params, { openInBlanc: player.openInBlanc, copyLink: (url) => clipboard.writeText(url) }, t)
+      : linkMenuItems(params, {
+        openBackgroundTab: actions.openBackgroundTab,
+        openInGlance: actions.openInGlance,
+        spaceItems: actions.spaceItems,
+        copyLink: (url) => clipboard.writeText(url),
+      }, t);
     if (linkItems.length) {
       linkItems.forEach(push);
       sep();
     }
 
     if (params.mediaType === 'image' && params.srcURL) {
-      push({ label: t('contextMenu.openImageInNewTab'), click: () => actions.openBackgroundTab(params.srcURL) });
+      if (!player) push({ label: t('contextMenu.openImageInNewTab'), click: () => actions.openBackgroundTab(params.srcURL) });
       push({ label: t('contextMenu.copyImage'), click: () => wc.copyImageAt(params.x, params.y) });
       push({ label: t('contextMenu.copyImageAddress'), click: () => clipboard.writeText(params.srcURL) });
       push({
@@ -75,7 +82,7 @@ function attachContextMenu(wc, actions, menuGate = null) {
       push({ label: t('menu.copy'), accelerator: 'CmdOrCtrl+C', click: () => wc.copy() });
       const query = params.selectionText.trim().slice(0, 100);
       const shown = query.length > 30 ? `${query.slice(0, 30)}…` : query;
-      push({ label: t('contextMenu.searchFor', { query: shown }), click: () => actions.openTab(settings.searchUrlFor(query)) });
+      if (!player) push({ label: t('contextMenu.searchFor', { query: shown }), click: () => actions.openTab(settings.searchUrlFor(query)) });
       sep();
     }
 
@@ -84,7 +91,7 @@ function attachContextMenu(wc, actions, menuGate = null) {
       push({ label: t('contextMenu.back'), enabled: actions.canGoBack?.() ?? wc.navigationHistory.canGoBack(), click: () => actions.goBack ? actions.goBack() : wc.navigationHistory.goBack() });
       push({ label: t('contextMenu.forward'), enabled: actions.canGoForward?.() ?? wc.navigationHistory.canGoForward(), click: () => actions.goForward ? actions.goForward() : wc.navigationHistory.goForward() });
       push({ label: t('menu.reload'), click: () => actions.reload ? actions.reload() : wc.reload() });
-      const reader = actions.readerAction?.();
+      const reader = player ? null : actions.readerAction?.();
       if (reader && (reader.active || /^https?:/.test(wc.getURL()))) {
         push({ label: t(reader.active ? 'reader.exit' : 'reader.enter'), click: reader.click });
       }
@@ -96,7 +103,7 @@ function attachContextMenu(wc, actions, menuGate = null) {
       // dead instead, which the pill's "source" chip exists to escape.
       // `pageURL` is the top-level document even when the right-click
       // landed inside a subframe.
-      if (canViewSource(params.pageURL)) {
+      if (!player && canViewSource(params.pageURL)) {
         push({
           label: t('contextMenu.viewSource'),
           click: () => actions.openTab(`${VIEW_SOURCE_PREFIX}${params.pageURL}`),
@@ -105,7 +112,8 @@ function attachContextMenu(wc, actions, menuGate = null) {
       sep();
     }
 
-    push({ label: t('contextMenu.inspect'), click: () => wc.inspectElement(params.x, params.y) });
+    // Blanc Player offers Inspect only in development builds.
+    if (!player || player.inspect) push({ label: t('contextMenu.inspect'), click: () => wc.inspectElement(params.x, params.y) });
     const extensionItems = actions.extensionItems?.(params) ?? [];
     if (extensionItems.length) { sep(); for (const item of extensionItems) push(item); }
 

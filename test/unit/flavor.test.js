@@ -7,7 +7,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-const { flavorOf, shouldMigrateBowserData } = require('../../src/main/flavor');
+const { flavorOf, shouldMigrateBowserData, testFlavorFromEnv } = require('../../src/main/flavor');
 const { appIdFor } = require('../../src/main/app-identity');
 const { bananifyServiceAllowed } = require('../../src/main/bananify-services');
 const { canSetDefaultBrowser } = require('../../src/main/default-browser-status');
@@ -52,4 +52,16 @@ test('only Blanc copies the old Bowser data folder forward', () => {
   assert.equal(shouldMigrateBowserData({ isPackaged: true, flavor: 'player' }), false);
   assert.equal(shouldMigrateBowserData({ isPackaged: true, flavor: 'blanc' }), true);
   assert.equal(shouldMigrateBowserData({ isPackaged: false, flavor: 'blanc' }), false);
+});
+
+// The acceptance harness runs the development app as Player
+// (spec 2026-11-30-blanc-player-reduced-role). The switch only exists in an
+// unpackaged test run, and it can only turn Player on, never Blanc.
+test('the test flavor applies only to an unpackaged test run and only turns Player on', () => {
+  assert.equal(testFlavorFromEnv({ BLANC_TEST: '1', BLANC_TEST_FLAVOR: 'player' }, { defaultApp: true }), 'player');
+  assert.equal(testFlavorFromEnv({ BLANC_TEST: '1', BLANC_TEST_FLAVOR: 'player' }, { defaultApp: false }), null);
+  assert.equal(testFlavorFromEnv({ BLANC_TEST_FLAVOR: 'player' }, { defaultApp: true }), null);
+  assert.equal(testFlavorFromEnv({ BLANC_TEST: '1', BLANC_TEST_FLAVOR: 'blanc' }, { defaultApp: true }), null);
+  assert.equal(flavorOf({ productName: 'Blanc' }, { testFlavor: 'player' }), 'player');
+  assert.equal(flavorOf({ productName: 'Blanc Player', blancFlavor: 'player' }, { testFlavor: null }), 'player');
 });

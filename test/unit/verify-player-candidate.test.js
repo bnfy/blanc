@@ -44,7 +44,7 @@ test('a correct Player app passes every Mac check, and the Blanc-only ones are n
     'no-provisioning-profile', 'no-keychain-entitlement', 'no-url-types', 'no-document-types', 'electron-fuses', 'blocker-payload']) {
     assert.equal(checks[name]?.result, 'pass', name);
   }
-  for (const name of ['whats-new-page', 'blanc-changelog', 'update-from-previous-player']) {
+  for (const name of ['whats-new-page', 'blanc-changelog', 'update-from-previous-player', 'installed-ublock-acceptance']) {
     assert.equal(checks[name]?.result, 'not-applicable', name);
   }
 });

@@ -671,6 +671,10 @@
           "type": "boolean",
           "doc": "A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable."
         },
+        "player": {
+          "type": "PlayerIsland | null",
+          "doc": "Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window."
+        },
         "islandSize": {
           "type": "string",
           "doc": "The resting Island's size: default, large or extra-large (device-local setting, #1292)."
@@ -741,6 +745,10 @@
         "miniWindowCanMove": {
           "type": "boolean",
           "doc": "A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable."
+        },
+        "player": {
+          "type": "PlayerIsland | null",
+          "doc": "Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window."
         },
         "islandSize": {
           "type": "string",
@@ -2089,6 +2097,35 @@
           "type": "'gone' | 'busy'",
           "doc": "Present when ok is false: the tab or its Space is gone, or the Space couldn't open now.",
           "optional": true
+        }
+      }
+    },
+    "PlayerIsland": {
+      "doc": "A Blanc Player window's Island.",
+      "fields": {
+        "site": {
+          "type": "string",
+          "doc": "The window's site: a registrable domain, or the host when there is none."
+        },
+        "blancAvailable": {
+          "type": "boolean",
+          "doc": "Blanc or Blanc Beta is installed, so the Blanc button shows."
+        },
+        "notice": {
+          "type": "PlayerNotice | null"
+        }
+      }
+    },
+    "PlayerNotice": {
+      "doc": "The line under a Blanc Player Island.",
+      "fields": {
+        "kind": {
+          "type": "string",
+          "doc": "first-visit, download or update."
+        },
+        "action": {
+          "type": "string",
+          "doc": "dismiss, show or restart: what its button does."
         }
       }
     }
@@ -3907,6 +3944,30 @@
       "params": [],
       "returns": "boolean",
       "doc": "Open in Blanc (#1138): keep this mini window as an ordinary, saved Blanc window. Resolves to false when this window isn't a mini window."
+    },
+    {
+      "name": "switchToBlanc",
+      "group": "island",
+      "kind": "send",
+      "channel": "chrome:player-blanc",
+      "params": [],
+      "doc": "Blanc Player: bring Blanc (or Blanc Beta) forward, opening it if needed; the page stays in Player."
+    },
+    {
+      "name": "dismissPlayerNotice",
+      "group": "island",
+      "kind": "send",
+      "channel": "chrome:player-notice-dismiss",
+      "params": [],
+      "doc": "Blanc Player: dismiss the line under the Island (Got it on the first-visit line ends it for good)."
+    },
+    {
+      "name": "runPlayerNoticeAction",
+      "group": "island",
+      "kind": "send",
+      "channel": "chrome:player-notice-action",
+      "params": [],
+      "doc": "Blanc Player: the action of the line under the Island (Show a download, Restart to Update)."
     },
     {
       "name": "listMiniSwitchTabs",

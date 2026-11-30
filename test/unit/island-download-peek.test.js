@@ -55,7 +55,8 @@ test('more downloads extend a peek, never past its cap', () => {
 
 test('main pins the Island for the peek and drops it with the setting or the window', () => {
   assert.match(main, /peeking: !!runtime\.islandDownloadPeek,/);
-  assert.match(main, /setDownloadActivityObserver\(peekIslandForDownload\);/);
+  // Blanc peeks the Island; Blanc Player shows its own line instead.
+  assert.match(main, /: peekIslandForDownload\(event, requester, context\)\)\);/);
   const apply = main.slice(main.indexOf('function applyIslandAutoHide(next)'), main.indexOf('function setIslandAutoHide('));
   assert.match(apply, /endIslandDownloadPeek\(runtime\);/);
   const closed = main.slice(main.indexOf("rt().window.on('closed'"), main.indexOf('destroyIslandFloatViews(runtime);', main.indexOf("rt().window.on('closed'")));

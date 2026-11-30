@@ -33,6 +33,9 @@ const BLANC_ONLY = [
   notApplicable('whats-new-page', 'Blanc Player has no What\'s New page; it opens none after an update'),
   notApplicable('blanc-changelog', 'Blanc Player is not on Blanc\'s changelog'),
   notApplicable('update-from-previous-player', 'the first Player candidate has no earlier Player to update from'),
+  // uBlock Origin stays packaged but Player never selects it (spec
+  // 2026-11-30-blanc-player-reduced-role): Blanc Blocker only.
+  notApplicable('installed-ublock-acceptance', 'Blanc Player always uses Blanc Blocker; uBlock Origin is never selected'),
 ];
 
 export function judgeMac(facts) {

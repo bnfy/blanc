@@ -23,6 +23,7 @@ feature's row in [`../parity-matrix.md`](../parity-matrix.md) shouldn't reach
 | Private tabs | `private-tabs.feature` | F4 |
 | Navigation & context menu | `navigation-and-context-menu.feature` | F5, F19 |
 | Find / favorites / history | `find-favorites-history.feature` | F8, F9, F10, F63 (D40) |
+| Blanc Player (desktop companion) | `player.feature` | F64 |
 | Downloads | `downloads.feature` | F11 |
 | Ad/tracker blocking | `ad-blocking.feature` | F12 |
 | Settings & theming | `settings-and-theming.feature` | F14, F15, F42 |
@@ -323,6 +324,28 @@ feature's row in [`../parity-matrix.md`](../parity-matrix.md) shouldn't reach
 | F63-1 | The Favorites menu shows nested folders as submenus | D40 | ✅ | ⬜ | ⬜ |
 | F63-2 | /save files the page into a nested folder by its name or by a path | D40 | ✅ | ⬜ | ⬜ |
 | F63-3 | Editing a favorite changes its name and address, and its Start Page pin follows | D40 | ✅ | ⬜ | ⬜ |
+| F64-1 | A handoff opens a site window | — | ✅ | ➖ | ➖ |
+| F64-2 | A second handoff for the same site reuses its window; another site opens a second | — | ✅ | ➖ | ➖ |
+| F64-3 | A handoff restores a minimized site window | — | ✅ | ➖ | ➖ |
+| F64-4 | A cold launch with an address opens the site | — | ✅ | ➖ | ➖ |
+| F64-5 | Player saves no session | — | ✅ | ➖ | ➖ |
+| F64-6 | A clicked link to another site opens in Blanc | — | ✅ | ➖ | ➖ |
+| F64-7 | A page's own move to another site stays in Player | — | ✅ | ➖ | ➖ |
+| F64-8 | A pop-up opens; a same-site new-tab link loads in the window | — | ✅ | ➖ | ➖ |
+| F64-9 | The Island is Player's | — | ✅ | ➖ | ➖ |
+| F64-10 | The Blanc button brings Blanc forward, and hides without Blanc | — | ✅ | ➖ | ➖ |
+| F64-11 | The first-visit line shows once | — | ✅ | ➖ | ➖ |
+| F64-12 | Player's menus have none of Blanc's browsing keys | — | ✅ | ➖ | ➖ |
+| F64-13 | Opened directly, Player lists the sites it has played | — | ✅ | ➖ | ➖ |
+| F64-14 | A recent site opens its window and closes the list | — | ✅ | ➖ | ➖ |
+| F64-15 | Removing a recent site | — | ✅ | ➖ | ➖ |
+| F64-16 | Before any site, the list explains itself | — | ✅ | ➖ | ➖ |
+| F64-17 | Player quits with its last window | — | ✅ | ➖ | ➖ |
+| F64-18 | Player's Settings shows only Player's sections, in its own window | — | ✅ | ➖ | ➖ |
+| F64-19 | Clear Site Data signs out of a site | — | ✅ | ➖ | ➖ |
+| F64-20 | Ads are allowed on a site from the View menu | — | ✅ | ➖ | ➖ |
+| F64-21 | A finished download shows a short line with Show | — | ✅ | ➖ | ➖ |
+| F64-22 | A downloaded update offers Restart to Update | — | ✅ | ➖ | ➖ |
 
 > **M0–M1 note (2026-07-08):** F5 (address/search + OS hand-off) and F1 (minimal
 > address surface) are implemented and unit-tested on iOS, but the iOS acceptance

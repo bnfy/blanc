@@ -263,6 +263,9 @@ test('app activate preserves the chosen runtime/profile and flushes its pending 
     refreshDockMenu() {},
     withWindowRuntime: (rt, fn) => { assert.equal(rt, secondary); fn(); },
     refocusAddressBarIfWanted() {}, flushExternalUrls: () => calls.push(['flush']), flushTabHandoffs() {},
+    isPlayer: () => false,
+    currentPlayerWindows: () => [],
+    openPlayerHome: () => calls.push(['player-home']),
   };
   vm.runInNewContext(source, context);
   context.app.activate();
@@ -271,6 +274,15 @@ test('app activate preserves the chosen runtime/profile and flushes its pending 
   context.isQuitting = true;
   context.app.activate();
   assert.equal(calls.length, 3);
+  // Blanc Player (spec 2026-11-30-blanc-player-reduced-role): a Dock click with
+  // no window open shows the recent sites, and opens no browser window.
+  context.isQuitting = false;
+  context.isPlayer = () => true;
+  context.app.activate();
+  assert.deepEqual(calls.slice(3), [['player-home']]);
+  context.currentPlayerWindows = () => [{}];
+  context.app.activate();
+  assert.equal(calls.length, 4);
 });
 
 test('routed links go to their destination window; others keep the window used last', () => {

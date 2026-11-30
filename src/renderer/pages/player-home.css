@@ -1,0 +1,129 @@
+/* Blanc Player's recent-sites window (spec
+   docs/superpowers/specs/2026-11-30-blanc-player-reduced-role-design.md):
+   the Picture Reel's warm dark, always, whatever the system appearance. */
+body.player-home {
+  --player-face-top: #23211f;
+  --player-face: #171615;
+  --player-edge: rgba(214, 176, 104, 0.18);
+  --player-text: #f3ead9;
+  --player-text-dim: #b9ab95;
+  --player-accent: #f1d9a6;
+  --player-accent-tint: rgba(214, 176, 104, 0.16);
+  color-scheme: dark;
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(180deg, var(--player-face-top), var(--player-face));
+  color: var(--player-text);
+  -webkit-app-region: drag;
+}
+
+.player-home-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 44px 22px 20px;
+}
+
+.player-home-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.player-home-mark {
+  width: 64px;
+  height: 64px;
+  border-radius: 15px;
+  background: url("player-mark.png") center / cover no-repeat;
+}
+.player-home-head h1 { margin: 0; font-size: 18px; font-weight: 650; }
+.player-home-head p { margin: 0; max-width: 320px; font-size: 13px; color: var(--player-text-dim); }
+
+.player-home-sites { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.player-home-sites[hidden], .player-home-empty[hidden], .player-home-blanc[hidden] { display: none; }
+
+.player-home-row {
+  display: flex;
+  align-items: center;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.05);
+  -webkit-app-region: no-drag;
+}
+.player-home-row:hover { background: rgba(255, 255, 255, 0.08); }
+
+.player-home-open {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 6px 11px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.player-home-initial {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(243, 234, 217, 0.14);
+  font-size: 12px;
+  font-weight: 700;
+}
+.player-home-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-home-host {
+  margin-left: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--player-text-dim);
+  font-size: 12.5px;
+}
+.player-home-remove {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--player-text-dim);
+  font: inherit;
+  cursor: pointer;
+}
+.player-home-remove:hover { color: var(--player-text); }
+
+.player-home-empty { margin: 0; text-align: center; font-size: 13px; color: var(--player-text-dim); }
+
+.player-home-foot { display: flex; justify-content: flex-end; }
+.player-home-blanc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px 6px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--player-accent-tint);
+  color: var(--player-accent);
+  font: inherit;
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.player-home-blanc-mark {
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("sunrise-favicon-mark.png") center / contain no-repeat;
+  mask: url("sunrise-favicon-mark.png") center / contain no-repeat;
+}
+:is(.player-home-open, .player-home-remove, .player-home-blanc):focus-visible {
+  outline: 2px solid var(--player-accent);
+  outline-offset: 1px;
+}

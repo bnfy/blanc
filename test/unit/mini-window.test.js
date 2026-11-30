@@ -99,7 +99,7 @@ test('a mini window is never saved, never a link\'s window, and its close writes
   assert.match(main, /const isLiveBrowserRuntime = \(runtime\) => windowRuntimes\.all\(\)\.includes\(runtime\)\s*&& !runtime\.closing && !runtime\.resident && !runtime\.mini/);
   assert.match(main, /if \(preferred\?\.window && !preferred\.window\.isDestroyed\(\) && !preferred\.mini\) return preferred;/);
   // It keeps no native placement.
-  assert.match(main, /\.\.\.\(runtime\.mini \? miniWindowPlacement\(\) : windowStatePersistenceOptions\(runtime\.id\)\),/);
+  assert.match(main, /: runtime\.mini \? miniWindowPlacement\(\) : windowStatePersistenceOptions\(runtime\.id\)\),/);
 });
 
 test('a mini window holds no Space', () => {

@@ -156,6 +156,12 @@
   const pillDomain = document.getElementById('pillDomain');
   const pillSlash = document.getElementById('pillSlash');
   const pillShortcuts = document.getElementById('pillShortcuts');
+  // Blanc Player (spec 2026-11-30-blanc-player-reduced-role).
+  const pillPlayerBrand = document.getElementById('pillPlayerBrand');
+  const pillBlanc = document.getElementById('pillBlanc');
+  const playerNotice = document.getElementById('playerNotice');
+  const playerNoticeText = document.getElementById('playerNoticeText');
+  const playerNoticeAction = document.getElementById('playerNoticeAction');
   const pillFillHint = document.getElementById('pillFillHint');
   const fillHintLabel = blancI18n.t('pill.fillHint', {
     shortcut: isMac ? '⌥⌘P' : `${blancI18n.t('key.ctrl')}+${blancI18n.t('key.shift')}+P`,
@@ -1221,7 +1227,63 @@
     window.browserAPI.openSpacesMenu({ ...spacesAnchor(), closing });
   });
 
+  // Blanc Player's Island: its name first, Back, Forward and Reload, the
+  // site, and the Blanc button; everything else hides (styles.css
+  // :root[data-flavor="player"]), and the pill opens nothing. The line under
+  // it never takes focus, so the page keeps the keyboard.
+  const PLAYER_NOTICES = {
+    'first-visit': { lead: 'player.notice.firstVisit.lead', body: 'player.notice.firstVisit.body', action: 'player.notice.gotIt' },
+    download: { body: 'player.notice.saved', action: 'player.notice.show' },
+    update: { body: 'player.notice.updateReady', action: 'player.notice.restart' },
+  };
+  let playerNoticeKey = null;
+  function renderPlayer(player) {
+    const root = document.documentElement;
+    if (!player) {
+      if (root.dataset.flavor === 'player') delete root.dataset.flavor;
+      pillPlayerBrand.hidden = true;
+      pillBlanc.hidden = true;
+      playerNotice.hidden = true;
+      return;
+    }
+    if (root.dataset.flavor !== 'player') {
+      root.dataset.flavor = 'player';
+      // A video window's Island is a title, not a button.
+      islandPill.setAttribute('role', 'group');
+      islandPill.setAttribute('tabindex', '-1');
+      islandPill.setAttribute('aria-label', blancI18n.t('player.island.brand'));
+      islandPill.removeAttribute('data-tooltip');
+    }
+    if (reloadBtn.parentElement !== pillNav) pillNav.append(reloadBtn);
+    pillPlayerBrand.hidden = false;
+    pillBlanc.hidden = !player.blancAvailable;
+    const notice = player.notice && PLAYER_NOTICES[player.notice.kind];
+    playerNotice.hidden = !notice;
+    const key = notice ? player.notice.kind : null;
+    if (!notice || key === playerNoticeKey) { playerNoticeKey = key; return; }
+    playerNoticeKey = key;
+    playerNoticeText.replaceChildren();
+    if (notice.lead) {
+      const lead = document.createElement('strong');
+      lead.textContent = blancI18n.t(notice.lead);
+      playerNoticeText.append(lead, ' ');
+    }
+    playerNoticeText.append(blancI18n.t(notice.body));
+    playerNoticeAction.textContent = blancI18n.t(notice.action);
+  }
+  pillBlanc.addEventListener('mousedown', (e) => e.preventDefault());
+  pillBlanc.addEventListener('click', (e) => {
+    e.stopPropagation(); // the pill's own click opens nothing in Player
+    window.browserAPI.switchToBlanc();
+  });
+  playerNoticeAction.addEventListener('mousedown', (e) => e.preventDefault());
+  playerNoticeAction.addEventListener('click', () => {
+    if (playerNoticeKey === 'first-visit') window.browserAPI.dismissPlayerNotice();
+    else window.browserAPI.runPlayerNoticeAction();
+  });
+
   function render() {
+    renderPlayer(state.player ?? null);
     // Mini Window (#1138): Open in Blanc leads the Island, and the rail's
     // Space mark hides (CSS), since a mini window holds no Space.
     const miniWindow = state.miniWindow === true;
@@ -1526,7 +1588,9 @@
     edge.addEventListener('pointercancel', endCardDrag);
   }
 
-  islandPill.addEventListener('click', () => window.browserAPI.openIsland());
+  islandPill.addEventListener('click', () => {
+    if (document.documentElement.dataset.flavor !== 'player') window.browserAPI.openIsland();
+  });
   islandPill.addEventListener('keydown', (e) => {
     // Only when the pill itself is focused — a focused child button (tab
     // dot, folded group capsule) must keep its own Enter/Space activation.

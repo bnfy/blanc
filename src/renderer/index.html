@@ -34,6 +34,10 @@
         </svg>
       </button>
       <div id="islandPill" class="no-drag" role="button" tabindex="0" aria-label="Search, tabs & commands (Ctrl/Cmd+L)" data-tooltip="Search, tabs & commands (Ctrl/Cmd+L)" data-i18n-aria-label="pill.title" data-i18n-tooltip="pill.title">
+        <!-- Blanc Player (spec 2026-11-30-blanc-player-reduced-role): its name
+             leads its Island; data-flavor="player" on <html> shows it. -->
+        <span id="pillPlayerBrand" class="player-brand" hidden><span class="player-brand-mark" aria-hidden="true"></span><span data-i18n="player.island.brand">Blanc Player</span></span>
+        <span class="pill-sep player-brand-sep" aria-hidden="true" hidden></span>
         <button id="pillSpace" class="space-mark" type="button" aria-haspopup="dialog" aria-expanded="false" data-state="none" hidden>
           <span id="pillSpaceSymbol" class="space-mark-symbol" aria-hidden="true"></span>
           <span id="pillSpaceName" class="space-mark-name" data-i18n-ignore></span>
@@ -87,6 +91,10 @@
         </button>
         <span class="pill-sep"></span>
         <div id="pillActions" class="pill-btns"></div>
+        <span class="pill-sep player-blanc-sep" aria-hidden="true" hidden></span>
+        <button id="pillBlanc" class="player-blanc" type="button" data-tooltip="Switch to Blanc" aria-label="Switch to Blanc" data-i18n-tooltip="player.island.blancLabel" data-i18n-aria-label="player.island.blancLabel" hidden>
+          <span class="player-blanc-mark" aria-hidden="true"></span><span data-i18n="player.island.blanc">Blanc</span>
+        </button>
       </div>
       <!-- The floating Glance card (blanc-chrome://glance/ only): its border,
            shadow and resize ring around the Glance page, and its header. -->
@@ -142,6 +150,13 @@
     <!-- Split View (F53): one header band per pane and the dividers, drawn in
          the space the page views leave free (spec D5). -->
     <div id="splitPanes" class="split-panes no-drag" hidden></div>
+    <!-- Blanc Player: one line under the Island (first visit, a download, an
+         update). Part of the chrome band, so the page sits below it; never
+         focused (spec 2026-11-30-blanc-player-reduced-role). -->
+    <div id="playerNotice" class="player-notice no-drag" role="status" hidden>
+      <span id="playerNoticeText" class="player-notice-text"></span>
+      <button id="playerNoticeAction" class="player-notice-action" type="button" tabindex="-1"></button>
+    </div>
   </div>
   <aside id="verticalTabsRail" class="vertical-tabs-rail no-drag" aria-label="Vertical tabs" data-i18n-aria-label="rail.label" hidden>
     <div class="vertical-tabs-toolbar">

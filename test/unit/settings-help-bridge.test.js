@@ -30,6 +30,7 @@ function harness(extraHooks = {}) {
     if (name === './default-browser-status') return require('../../src/main/default-browser-status');
     if (name === './download-folder') return require('../../src/main/download-folder');
     if (name === './flavor') return require('../../src/main/flavor');
+    if (name === './player-surface') return require('../../src/main/player-surface');
     if (name.startsWith('./')) return {};
     return require(name);
   };

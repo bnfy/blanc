@@ -42,6 +42,8 @@ const SHARED_ASSETS = new Set([
   '/styles.css',
   '/panel-left.svg',
   '/pages/sunrise-favicon-mark.png',
+  // Blanc Player's Island mark (styles.css :root[data-flavor="player"]).
+  '/pages/player-mark.png',
   '/pages/inter-latin.woff2',
   '/pages/instrument-sans-latin-wdth-normal.woff2',
   '/pages/jetbrains-mono-latin.woff2',
