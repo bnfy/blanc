@@ -916,7 +916,7 @@
     "chrome/browser/page_load_metrics/page_load_metrics_initialize.cc": "34cbc075a4d2ea44988c311f897bf7c85dd716e03d6270ddd58c1a7babbfb070",
     "chrome/browser/performance_manager/policies/transient_keep_alive_policy.cc": "d2df40cbc71aaa96aae223e17d1dae56eca994e19e81a4417fdbd3c4fbf88095",
     "chrome/browser/performance_manager/policies/transient_keep_alive_policy.h": "bedc76730a0df37041bae3e0d14be3e9de8ac49a8f23a1f168e8bf824eda237e",
-    "chrome/browser/prefs/browser_prefs.cc": "96831f1cbb2c57982ed8f1dffac4644882599112ac6f5e08742138428b25a1f8",
+    "chrome/browser/prefs/browser_prefs.cc": "0dcccb08f62e1985847283a374112bf27f8e0459e5d2f0bd3a427136d1510d26",
     "chrome/browser/prefs/session_startup_pref.cc": "636a59b4ac18b26a95cbf72baccc31989ec9e4759c26a3d80740aac11e4a3851",
     "chrome/browser/profiles/profile_manager.cc": "9eed4c458892e1c2656f0a58c89decfd533305b7b7386f8fa222703ad99739bd",
     "chrome/browser/renderer_context_menu/render_view_context_menu.cc": "6068c35fb840aaa2a93a2a4256122ee82553f33dd95e62650490f436937031a7",
