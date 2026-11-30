@@ -1,0 +1,22 @@
+{
+  "master": {
+    "path": "assets/player-icon/picture-reel.svg",
+    "sha256": "e7aa82288c38279e4f1594c89ca160a2c9826f1a0cff01106bd7e0067394b3cb"
+  },
+  "small16": {
+    "path": "assets/player-icon/picture-reel-16.svg",
+    "sha256": "4a9283f9f7249c694563d13c85ff9e95a06f689fdf5b317bec9d1b59e4b140fc"
+  },
+  "small32": {
+    "path": "assets/player-icon/picture-reel-32.svg",
+    "sha256": "c062c18026ee1d4df3d5a69c309ef3d98668db2c5993a92fd89447339a8b365e"
+  },
+  "png": {
+    "path": "build/player-icons/icon.png",
+    "sha256": "d04d9b14b2a68d5907bdeaf3eb72e51921720ed12b4a61ad22069e82ae63221f"
+  },
+  "ico": {
+    "path": "build/player-icons/icon.ico",
+    "sha256": "d5612ab4330c73802b26578ce497f155fee34cadd556f3120f2e71cb4326168a"
+  }
+}
