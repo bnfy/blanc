@@ -668,6 +668,19 @@ original reports:
   packaged build on Windows or Linux before release, and card dragging was
   never tried with a real mouse or finger, so don't claim either. Describe
   all of it as since v1.51.0.
+- **1.54.0:** A mini window's search finds tabs in the profile's other
+  windows and Spaces, and the Spaces themselves; picking one goes there, and
+  an untouched mini window closes. An opt-in Settings → General switch opens
+  links from other apps in a mini window, with link rules still winning.
+  **Save files to** (Settings → General → Browsing) sets the download
+  folder, and a missing folder makes downloads ask rather than fall back.
+  A typed address that doesn't answer over HTTPS is tried once over plain
+  HTTP. On Windows, **Use hardware video decoding** can be turned off for
+  video flicker, taking effect after a relaunch. The closed Island has
+  14px corners and a translucent edge. None of the mini window changes or
+  the real folder dialog were checked by hand in a packaged build, and the
+  decoding switch was checked only in a Windows VM, so don't claim more than
+  the notes say. Describe all of it as since v1.54.0.
 - **1.53.0:** The Spaces button in a mini window and **File → Move to Space**
   move its tabs, groups and splits to an existing or new Space in the current
   profile. Blanc brings the destination forward. A tab that cannot move,
