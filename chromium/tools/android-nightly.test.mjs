@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { skipReason, nightVerdict, nightlyArgs, NIGHTLY_NAME, NIGHTLY_OUT } from '../android/release/nightly-rules.mjs';
+import { skipReason, nightVerdict, nightlyArgs, gateError, NIGHTLY_NAME, NIGHTLY_OUT } from '../android/release/nightly-rules.mjs';
 import { buildLane } from './build.mjs';
 import { NAME } from '../android/release/versions.mjs';
 
@@ -27,6 +27,24 @@ test('a night passes only with a built APK and a passing gate for that APK', () 
   assert.equal(nightVerdict({ buildOk: true, apkSHA256: 'b'.repeat(64), gate }), 'fail');
   assert.equal(nightVerdict({ buildOk: true, apkSHA256: 'a'.repeat(64), gate: { ...gate, verdict: 'fail' } }), 'fail');
   assert.equal(nightVerdict({ buildOk: true, apkSHA256: 'a'.repeat(64), gate: null }), 'fail');
+});
+
+test('a gate that leaves no report says why in the night\'s record', () => {
+  assert.equal(gateError({ status: 127 }, null), 'the release gate exited 127 without a report');
+  assert.equal(gateError({ status: null, signal: 'SIGKILL' }, null), 'the release gate exited SIGKILL without a report');
+  assert.equal(gateError({ error: new Error('spawn bash ENOENT') }, null), 'the release gate could not start: spawn bash ENOENT');
+  assert.equal(gateError({ status: 1 }, { schema: 1, verdict: 'fail' }), null); // its report says why
+  assert.equal(gateError({ status: 0 }, { schema: 1, verdict: 'pass' }), null);
+});
+
+test("the nightly service finds the gate's tools without a login shell", async () => {
+  const fs = await import('node:fs');
+  const script = fs.readFileSync(new URL('../android/server/nightly.sh', import.meta.url), 'utf8');
+  const line = script.split('\n').find(l => l.startsWith('export PATH='));
+  assert.ok(line, 'nightly.sh exports PATH');
+  for (const dir of ['third_party/node/linux/node-linux-x64/bin', 'third_party/android_sdk/public/platform-tools',
+    'third_party/android_build_tools/aapt2/cipd', 'depot_tools']) assert.ok(line.includes(dir), `PATH has ${dir}`);
+  assert.ok(script.indexOf('export PATH=') < script.indexOf('exec '), 'PATH is set before nightly.mjs runs');
 });
 
 test('nightly builds carry a name no release can have', () => {
