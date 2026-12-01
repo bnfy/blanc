@@ -251,6 +251,7 @@ struct TabsSnapshot {
   bool island_tab_icons;
   bool mini_window;
   bool mini_window_can_move;
+  PlayerIsland? player;
   string island_size;
   double vertical_tabs_width;
   double vertical_tabs_preferred_width;
@@ -274,6 +275,7 @@ struct TabsUpdatedPayload {
   bool island_tab_icons;
   bool mini_window;
   bool mini_window_can_move;
+  PlayerIsland? player;
   string island_size;
   bool adblock_enabled;
   ShieldPopover? shield_popover;
@@ -733,6 +735,17 @@ struct MiniSwitchResult {
   bool ok;
   string? error;
 };
+
+struct PlayerIsland {
+  string site;
+  bool blanc_available;
+  PlayerNotice? notice;
+};
+
+struct PlayerNotice {
+  string kind;
+  string action;
+};
 // Contract group "tabs".
 interface Tabs {
   CreateTab(string? url, CreateTabOptions? opts) => (string result);
@@ -875,6 +888,9 @@ interface Island {
   OpenFindBar();
   SiteInfoForgetCertificateException() => (bool result);
   KeepMiniWindow() => (bool result);
+  SwitchToBlanc();
+  DismissPlayerNotice();
+  RunPlayerNoticeAction();
   ListMiniSwitchTabs() => (array<MiniSwitchRow> result);
   GoToMiniSwitchTab(string key) => (MiniSwitchResult result);
   InviteFriend() => (string result);

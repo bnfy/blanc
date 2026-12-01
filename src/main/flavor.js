@@ -11,13 +11,24 @@ const pkg = require('../../package.json');
 
 const OFFICIAL_APP_NAME = 'Blanc';
 
-function flavorOf(packageJson) {
+// The acceptance harness runs the development app as Player
+// (BLANC_TEST_FLAVOR=player, spec 2026-11-30-blanc-player-reduced-role). Only
+// an unpackaged test run (Electron's default app, BLANC_TEST=1) honours it, and
+// it can only turn Player on: nothing here makes any build Blanc.
+function testFlavorFromEnv(env, { defaultApp = false } = {}) {
+  return defaultApp === true && env?.BLANC_TEST === '1' && env?.BLANC_TEST_FLAVOR === 'player' ? 'player' : null;
+}
+
+function flavorOf(packageJson, { testFlavor = null } = {}) {
+  if (testFlavor === 'player') return 'player';
   const official = packageJson?.productName === OFFICIAL_APP_NAME
     && (packageJson.blancFlavor === undefined || packageJson.blancFlavor === 'blanc');
   return official ? 'blanc' : 'player';
 }
 
-const FLAVOR = flavorOf(pkg);
+const FLAVOR = flavorOf(pkg, {
+  testFlavor: testFlavorFromEnv(process.env, { defaultApp: process.defaultApp === true }),
+});
 
 function isPlayer(flavor = FLAVOR) {
   return flavor !== 'blanc';
@@ -29,4 +40,4 @@ function shouldMigrateBowserData({ isPackaged, flavor = FLAVOR }) {
   return Boolean(isPackaged) && !isPlayer(flavor);
 }
 
-module.exports = { OFFICIAL_APP_NAME, FLAVOR, flavorOf, isPlayer, shouldMigrateBowserData };
+module.exports = { OFFICIAL_APP_NAME, FLAVOR, flavorOf, testFlavorFromEnv, isPlayer, shouldMigrateBowserData };

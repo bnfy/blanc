@@ -148,9 +148,8 @@ in the lane file in its place. Numbering starts at 0101.
   in" dialog, and the 401 or 407 reaches the page like any response.
 - `0128-android-certificate-warning.patch`: the certificate warnings never
   offer Google's enhanced protection (A6 ruling S1): Safe Browsing is off in
-  Blanc, and the line named Chrome. Other warnings that still name Chrome
-  (another app interfering, a wrong clock, a site that needs HTTPS) are a
-  follow-up.
+  Blanc, and the line named Chrome. The other warnings name Blanc since
+  0130.
 - `0129-android-shared-text.patch`: text shared into Blanc with no http(s)
   address opens what the Island opens for the same typed text
   (`org.chromium.blanc.address.SharedText`, A6 ruling SH1): an address, or a
@@ -158,6 +157,39 @@ in the lane file in its place. Numbering starts at 0101.
   default engine (Google), and never a link for another app. It needs no native
   code, so a share that starts Blanc works too. A spoken query handed to Blanc
   (`RecognizerResultsIntent`) searches with Blanc's engine as well.
+- `0130-android-interstitial-wording.patch`: the warning and error pages an
+  Android build shows name Blanc, not Chrome or Chromium (A6 ruling W1): a
+  wrong clock, a site whose credentials Blanc can't process, a certificate
+  installed to monitor the network, an app interfering, a site that usually
+  uses HTTPS, an untrusted certificate and the offline page's "will let you
+  know" line. It changes the English in the three `.grdp` files and lists
+  Blanc's own translation files (`blanc/android/interstitial_strings/`) in
+  `components_strings.grd`, beside Chromium's. Those carry Chromium's
+  translations over with the name swapped; a translation that names Chrome
+  another way (inflected, in another script, or as Google) is left out, so that
+  language shows the English, and one that doesn't name the product carries
+  over as it is. Safe Browsing's warnings and `chrome://connection-help` stay
+  as Chromium wrote them (`android/interstitial-strings.json` says why). Both
+  come from `tools/android-interstitial-strings.py --src <export> --write`, run
+  on the server after every rebase of the lane against an export of the
+  checkout's unpatched files (its docstring has the command), then
+  `tools/refresh-upstream.py --lane android --patched-only`. Read every entry
+  its report lists under `carriedWithoutTheName` and update the reviewed list
+  in `tools/android-interstitial-strings.test.mjs`.
+- `0131-android-interstitial-island-room.patch`: leaves room for the Island on
+  Chromium's warning and error pages (`interstitial_common.css`: certificate,
+  clock and other warnings, and the network error page). On a phone they pin
+  their buttons to the bottom of a page that usually doesn't scroll, so the
+  Island never tucked away and covered most of **Advanced** (found checking
+  0130 on the emulator). No Blanc page reserves room for the Island on Android;
+  it floats over every page and tucks away while one scrolls. The fixed
+  buttons now sit `env(safe-area-inset-bottom)` plus 62px (the Island's 44px
+  pill, the 10px under it and 8px more) above the page's bottom, the text
+  scrolls clear of them, and on small screens, where the buttons scroll with
+  the page, its end leaves the same room. With the Island at the top the room
+  stays, unused. `tests/android/a6-small.mjs` checks that Advanced is clear of
+  the Island and opens the details when tapped at its center.
+
 
 A Chromium file dropped from the lane keeps its applied edits in an existing
 checkout: restore it with `git checkout` there. A Blanc file the source drops or

@@ -324,6 +324,8 @@ export interface TabsSnapshot {
   miniWindow: boolean;
   /** A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable. */
   miniWindowCanMove: boolean;
+  /** Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window. */
+  player: PlayerIsland | null;
   /** The resting Island's size: default, large or extra-large (device-local setting, #1292). */
   islandSize: string;
   verticalTabsWidth: number;
@@ -354,6 +356,8 @@ export interface TabsUpdatedPayload {
   miniWindow: boolean;
   /** A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable. */
   miniWindowCanMove: boolean;
+  /** Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window. */
+  player: PlayerIsland | null;
   /** The resting Island's size: default, large or extra-large (device-local setting, #1292). */
   islandSize: string;
   adblockEnabled: boolean;
@@ -1022,6 +1026,23 @@ export interface MiniSwitchResult {
   ok: boolean;
   /** Present when ok is false: the tab or its Space is gone, or the Space couldn't open now. */
   error?: 'gone' | 'busy';
+}
+
+/** A Blanc Player window's Island. */
+export interface PlayerIsland {
+  /** The window's site: a registrable domain, or the host when there is none. */
+  site: string;
+  /** Blanc or Blanc Beta is installed, so the Blanc button shows. */
+  blancAvailable: boolean;
+  notice: PlayerNotice | null;
+}
+
+/** The line under a Blanc Player Island. */
+export interface PlayerNotice {
+  /** first-visit, download or update. */
+  kind: string;
+  /** dismiss, show or restart: what its button does. */
+  action: string;
 }
 
 export interface BlancBrowserAPI {
@@ -1708,6 +1729,21 @@ export interface BlancBrowserAPI {
    * IPC: invoke `chrome:mini-keep`.
    */
   keepMiniWindow(): Promise<boolean>;
+  /**
+   * Blanc Player: bring Blanc (or Blanc Beta) forward, opening it if needed; the page stays in Player.
+   * IPC: send `chrome:player-blanc`.
+   */
+  switchToBlanc(): void;
+  /**
+   * Blanc Player: dismiss the line under the Island (Got it on the first-visit line ends it for good).
+   * IPC: send `chrome:player-notice-dismiss`.
+   */
+  dismissPlayerNotice(): void;
+  /**
+   * Blanc Player: the action of the line under the Island (Show a download, Restart to Update).
+   * IPC: send `chrome:player-notice-action`.
+   */
+  runPlayerNoticeAction(): void;
   /**
    * In a mini window (#1734 part 2): the profile's tabs in its other windows and in its Spaces set aside or saved, never private ones or other mini windows'. Empty in an ordinary window or while the active tab is private.
    * IPC: invoke `chrome:mini-switch-tabs`.

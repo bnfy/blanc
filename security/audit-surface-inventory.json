@@ -65,7 +65,7 @@
     },
     {
       "file": "cloudflare/ping-worker/src/dl.js",
-      "sha256": "a4dcfbec0b4d52e7f5c9b143336fd492eafb4d4ebb1b319b01ef1bf0860cc02d",
+      "sha256": "6e0af59167f399d98aad8d6e8fe9ca417bc2572967b9286eef90e99bdc3bc10d",
       "literalChannels": [],
       "role": "privileged implementation or service"
     },
@@ -167,7 +167,7 @@
     },
     {
       "file": "src/main/chrome-protocol.js",
-      "sha256": "a91da5f48e4c15721fddf93ea81cb8799508b2e1d216accc20dcd9167e03c563",
+      "sha256": "310b5310158026b8d301ed274538a281dfb1cd032e9f6a3ca799b59943249f25",
       "literalChannels": [
         "blanc-chrome"
       ],
@@ -272,7 +272,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "67f2647a045361fbbdb81ac8fa29ff1f60101f823e4522c387916687b6a778ba",
+      "sha256": "ab9333017624309a310876004e54df4f7dc2adce10cdd470274ce964c1a8cc58",
       "literalChannels": [
         "activate",
         "bang-icons:changed",
@@ -283,6 +283,7 @@
         "before-quit-for-update",
         "blur",
         "browser-window-blur",
+        "browser-window-created",
         "browser-window-focus",
         "capture:permission-changed",
         "capture:permission-query",
@@ -339,6 +340,9 @@
         "chrome:page-backdrop",
         "chrome:page-tint",
         "chrome:pill-notice",
+        "chrome:player-blanc",
+        "chrome:player-notice-action",
+        "chrome:player-notice-dismiss",
         "chrome:preview-vertical-tabs-width",
         "chrome:remote-tabs-list",
         "chrome:remote-tabs-updated",
@@ -408,6 +412,7 @@
         "local-network:permission-changed",
         "local-network:permission-query",
         "login",
+        "moved",
         "open-file",
         "open-url",
         "overlay:close",
@@ -437,6 +442,7 @@
         "permissions:respond",
         "render-process-gone",
         "resize",
+        "resized",
         "resume",
         "second-instance",
         "tabs:activate-from-rail",
@@ -537,7 +543,7 @@
     },
     {
       "file": "src/main/pages.js",
-      "sha256": "68fe9b2217dbd3a6ff4c1fab2c7ade1cc0930a82bf0166c3a98f7c67241c6aa5",
+      "sha256": "12afc7e476c813a804a62b948310d4daa844d3a7da331f10b6b60f15e4bec82d",
       "literalChannels": [
         "blanc",
         "pages:app-version",
@@ -592,6 +598,12 @@
         "pages:pins:list",
         "pages:pins:pin",
         "pages:pins:unpin",
+        "pages:player-home:list",
+        "pages:player-home:open",
+        "pages:player-home:open-blanc",
+        "pages:player-home:remove",
+        "pages:player-settings:clear-site-data",
+        "pages:player-settings:sites",
         "pages:profiles:create",
         "pages:profiles:list",
         "pages:profiles:open",
@@ -707,7 +719,7 @@
     },
     {
       "file": "src/main/preload.js",
-      "sha256": "f4f275a9bbfd7b1ce889070447cc5d7d69880a5201ed0146b1d517597de67b1b",
+      "sha256": "f253a66eddeb65dd5517e1a432e94b5ad9d36a6116e681f7c75f36dc0ce224be",
       "literalChannels": [
         "bang-icons:changed",
         "bangs:changed",
@@ -762,6 +774,9 @@
         "chrome:page-backdrop",
         "chrome:page-tint",
         "chrome:pill-notice",
+        "chrome:player-blanc",
+        "chrome:player-notice-action",
+        "chrome:player-notice-dismiss",
         "chrome:preview-vertical-tabs-width",
         "chrome:remote-tabs-list",
         "chrome:remote-tabs-updated",
@@ -1024,7 +1039,7 @@
     },
     {
       "file": "src/main/tab-preload.js",
-      "sha256": "8bb5d1bd1c070b572f7031e06a788f65498a004b1cc2ca85b28b265f2ca8743f",
+      "sha256": "0955b80c6f34e1aff808de80b53756621793ebd0be6e4f71cdd14df6c3916b38",
       "literalChannels": [
         "page-tint:changed",
         "pages:app-version",
@@ -1081,6 +1096,12 @@
         "pages:pins:list",
         "pages:pins:pin",
         "pages:pins:unpin",
+        "pages:player-home:list",
+        "pages:player-home:open",
+        "pages:player-home:open-blanc",
+        "pages:player-home:remove",
+        "pages:player-settings:clear-site-data",
+        "pages:player-settings:sites",
         "pages:profiles:create",
         "pages:profiles:list",
         "pages:profiles:open",
@@ -1199,7 +1220,7 @@
     },
     {
       "file": "src/main/tab-view.js",
-      "sha256": "5655641e87df51575f12cbe9d53313b822fd25688d461f16607b58609f071297",
+      "sha256": "611fe78706c583306c2e0a6a10223736461e585ddd18f0aa2ed1c6c4a2e39154",
       "literalChannels": [
         "audio-state-changed",
         "before-input-event",
@@ -1262,7 +1283,7 @@
     },
     {
       "file": "src/main/updater.js",
-      "sha256": "7ace56825bf79659adfc07e4725a5d0ebd0ed176c6fd7b171d87c498f74040eb",
+      "sha256": "33b7e16b2872fdea3c982453b7d2347c52f2a396ba5640dc04e933978d146c55",
       "literalChannels": [
         "browser-window-focus",
         "checking-for-update",

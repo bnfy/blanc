@@ -3512,9 +3512,9 @@
     // Scaling warps the corners: a round corner under a non-uniform scale
     // renders as an ellipse, and no amount of pre-compensating the radius
     // holds it steady, because the radius interpolates linearly while the
-    // scale does not. The panel moves from the resting island's canonical
-    // 17px corner to its own 18px corner, so the corner barely moves at all —
-    // and with real width and height it doesn't.
+    // scale does not. The panel moves from the resting island's 14px corner
+    // to its own 18px corner, a small ease that real width and height keep
+    // round all the way.
     //
     // It also means the contents are revealed rather than squashed, so they
     // never rubber out on the way in.

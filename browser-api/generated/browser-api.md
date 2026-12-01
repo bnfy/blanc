@@ -2,7 +2,7 @@
 
 # browserAPI reference
 
-160 members, exposed only to `blanc-chrome://index/`, `blanc-chrome://overlay/`, `blanc-chrome://permission/`, `blanc-chrome://float/`, `blanc-chrome://glance/`.
+163 members, exposed only to `blanc-chrome://index/`, `blanc-chrome://overlay/`, `blanc-chrome://permission/`, `blanc-chrome://float/`, `blanc-chrome://glance/`.
 
 | Member | Group | Kind | Channel | Signature | Platforms |
 | --- | --- | --- | --- | --- | --- |
@@ -142,6 +142,9 @@
 | `siteInfoForgetCertificateException` | island | invoke | `chrome:site-info-forget-certificate-exception` | `() => Promise<boolean>` | all |
 | `sleepBackgroundTabs` | tabs | invoke | `chrome:sleep-background-tabs` | `() => Promise<TabId[]>` | all |
 | `keepMiniWindow` | island | invoke | `chrome:mini-keep` | `() => Promise<boolean>` | all |
+| `switchToBlanc` | island | send | `chrome:player-blanc` | `()` | all |
+| `dismissPlayerNotice` | island | send | `chrome:player-notice-dismiss` | `()` | all |
+| `runPlayerNoticeAction` | island | send | `chrome:player-notice-action` | `()` | all |
 | `listMiniSwitchTabs` | island | invoke | `chrome:mini-switch-tabs` | `() => Promise<MiniSwitchRow[]>` | all |
 | `goToMiniSwitchTab` | island | invoke | `chrome:mini-switch-go` | `(key: string) => Promise<MiniSwitchResult>` | all |
 | `inviteFriend` | island | invoke | `chrome:invite-friend` | `() => Promise<InviteFriendResult>` | all |
@@ -576,6 +579,7 @@ Result of getAllTabs, built by the tabs:get-all handler in main.js.
 | `islandTabIcons` | `boolean` | Draw each direct tab on the Island as its site icon instead of a dot (device-local setting). |
 | `miniWindow` | `boolean` | This window is a mini window (#1138): small, never saved, with Open in Blanc on the Island. |
 | `miniWindowCanMove` | `boolean` | A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable. |
+| `player` | `PlayerIsland \| null` | Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window. |
 | `islandSize` | `string` | The resting Island's size: default, large or extra-large (device-local setting, #1292). |
 | `verticalTabsWidth` | `number` |  |
 | `verticalTabsPreferredWidth` | `number` |  |
@@ -603,6 +607,7 @@ The tabs:updated broadcast, built by currentTabsPayload() in main.js.
 | `islandTabIcons` | `boolean` | Draw each direct tab on the Island as its site icon instead of a dot (device-local setting). |
 | `miniWindow` | `boolean` | This window is a mini window (#1138): small, never saved, with Open in Blanc on the Island. |
 | `miniWindowCanMove` | `boolean` | A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable. |
+| `player` | `PlayerIsland \| null` | Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window. |
 | `islandSize` | `string` | The resting Island's size: default, large or extra-large (device-local setting, #1292). |
 | `adblockEnabled` | `boolean` |  |
 | `shieldPopover` | `ShieldPopover \| null` |  |
@@ -1387,3 +1392,22 @@ Result of goToMiniSwitchTab, built by goToMiniSwitchTab() in main.js.
 | --- | --- | --- |
 | `ok` | `boolean` |  |
 | `error?` | `'gone' \| 'busy'` | Present when ok is false: the tab or its Space is gone, or the Space couldn't open now. |
+
+### `PlayerIsland`
+
+A Blanc Player window's Island.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `site` | `string` | The window's site: a registrable domain, or the host when there is none. |
+| `blancAvailable` | `boolean` | Blanc or Blanc Beta is installed, so the Blanc button shows. |
+| `notice` | `PlayerNotice \| null` |  |
+
+### `PlayerNotice`
+
+The line under a Blanc Player Island.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `kind` | `string` | first-visit, download or update. |
+| `action` | `string` | dismiss, show or restart: what its button does. |

@@ -25,6 +25,9 @@
   --surface: #f7f7f7;
   --surface-raised: #ffffff;
   --island-resting-surface: rgba(255,255,255,.94);
+  /* The resting Island's edge: a translucent ink, so it picks up the page
+     beneath rather than drawing a flat grey line. */
+  --island-resting-edge: rgba(14,14,14,.10);
   --border: #dedede;
   --text: #0e0e0e;
   --text-dim: #6b6b6b;
@@ -81,7 +84,7 @@
      fits the card's 12/20/28 px ring (glance-card.js CARD_RING). */
   --shadow-glance-card: 0 1px 3px rgba(14,14,14,.12), 0 8px 18px -6px rgba(14,14,14,.32);
   --island-resting-height: 44px;
-  --island-resting-radius: 17px;
+  --island-resting-radius: 14px;
   --island-panel-radius: 18px;
   --strip-h: 68px;
   --radius: 6px;
@@ -93,7 +96,8 @@
   /* The resting pill's proportional scale-up (see #islandPill). Lives here so
      counter-scaled children (#pillDomain's font, #pillFavicon's pixel-grid
      snap) stay coupled to the one factor. Fixed outer geometry below is also
-     counter-scaled so the rendered island remains exactly 44px × 17px. */
+     counter-scaled so the rendered island remains exactly 44px tall with
+     14px corners. */
   --pill-zoom: 1.15;
 }
 
@@ -104,13 +108,17 @@
     --surface: #171717;
     --surface-raised: #1f1f1f;
     --island-resting-surface: rgba(31,31,31,.94);
+    --island-resting-edge: rgba(245,245,245,.10);
     --border: #2e2e2e;
     --text: #f5f5f5;
     --text-dim: #9c9c9c;
     --accent: #f5f5f5;
     --accent-dim: rgba(245, 245, 245, 0.12);
-    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24);
-    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28);
+    /* The top catch-light dims to a faint line on the dark surface, where
+       light mode's bright edge reads as a glare; the drop shadow takes a
+       deeper ink so it still shows on a near-black page. */
+    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5);
+    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 6px 20px -6px rgba(0,0,0,.5);
     --shadow-glance-card: 0 1px 3px rgba(0,0,0,.3), 0 8px 18px -6px rgba(0,0,0,.42);
     --sunrise-bg: #17130f;
     --sunrise-surface: #2d251d;
@@ -134,13 +142,14 @@
   --surface: #131313;
   --surface-raised: #191919;
   --island-resting-surface: rgba(25,25,25,.94);
+  --island-resting-edge: rgba(245,245,245,.10);
   --border: #333333;
   --text: #f5f5f5;
   --text-dim: #9c9c9c;
   --accent: #f5f5f5;
   --accent-dim: rgba(245, 245, 245, 0.12);
   /* The Island's top catch-light, toned down to a hairline on the deeper
-     private ink, where the light themes' bright edge reads as a glare. */
+     private ink, as in dark mode. */
   --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24);
   --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28);
   --shadow-glance-card: 0 1px 3px rgba(0,0,0,.3), 0 8px 18px -6px rgba(0,0,0,.42);
@@ -1265,7 +1274,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   /* The address grows with the Island: 1.3 / 1.15 (14.1px). */
   --island-text-scale: 1.1304;
   --island-resting-height: 50px;
-  --island-resting-radius: 19px;
+  --island-resting-radius: 16px;
   --strip-h: 76px;
 }
 :root[data-island-size="extra-large"] {
@@ -1273,7 +1282,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   /* 1.45 / 1.15 (15.8px). */
   --island-text-scale: 1.2609;
   --island-resting-height: 56px;
-  --island-resting-radius: 21px;
+  --island-resting-radius: 18px;
   --strip-h: 84px;
 }
 
@@ -1342,7 +1351,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   z-index: -1;
   pointer-events: none;
   background: var(--island-resting-surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--island-resting-edge);
   border-radius: inherit;
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
@@ -4782,3 +4791,118 @@ html[data-surface="glance"] .glance-header {
 .band-sunrise[hidden] { display: none; }
 @keyframes band-sunrise-sky { 0% { background-color: rgb(11 10 9 / 0); } 10%, 20% { background-color: #0b0a09; } 48% { background-color: #3a2a17; } 76% { background-color: #a9814f; } 100% { background-color: rgb(248 242 232 / 0); } }
 @keyframes band-sunrise-out { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- Blanc Player (spec 2026-11-30-blanc-player-reduced-role) ----------
+   A video window: the Picture Reel's warm black and gold on Blanc's Island,
+   always dark whatever the system appearance (pages keep their own colors).
+   renderer.js sets data-flavor="player" from the tabs payload. Only the name,
+   Back, Forward, Reload, the site and the Blanc button show; everything else
+   on the Island is a Blanc feature Player doesn't have. Text on the face is
+   checked at 4.5:1 by test/unit/player-island-contrast.test.js. */
+.player-brand, .player-brand-sep, .player-blanc-sep, .player-blanc { display: none; }
+
+:root[data-flavor="player"] {
+  color-scheme: dark;
+  --player-face-top: #2a2725;
+  --player-face: #1c1b19;
+  --player-edge: rgba(214, 176, 104, 0.30);
+  --player-text: #f3ead9;
+  --player-text-dim: #b9ab95;
+  --player-accent: #f1d9a6;
+  --player-accent-tint: rgba(214, 176, 104, 0.16);
+  --island-resting-surface: linear-gradient(180deg, var(--player-face-top), var(--player-face));
+  --island-resting-edge: var(--player-edge);
+  --shadow-island-resting: inset 0 1px 0 rgba(255, 235, 200, 0.10), 0 5px 18px -12px rgba(0, 0, 0, 0.6);
+  --text: var(--player-text);
+  --text-dim: var(--player-text-dim);
+  --border: rgba(243, 234, 217, 0.16);
+  --bg: #121110;
+}
+
+:root[data-flavor="player"] :is(#pillSpace, #pillMiniOpen, #pillMiniSpaces, #pillDots, #pillInsecure,
+  #pillShortcuts, #pillPrivateChip, #pillSourceChip, #pillCapture, #pillDisplayShare, #pillFillHint,
+  #pillShield, #pillActions, #islandPill > .pill-sep:not(.player-brand-sep, .player-blanc-sep)) {
+  display: none !important;
+}
+
+:root[data-flavor="player"] #islandPill { color: var(--player-text); cursor: default; }
+
+:root[data-flavor="player"] .player-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+:root[data-flavor="player"] .player-brand[hidden] { display: none; }
+
+.player-brand-mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: url("pages/player-mark.png") center / cover no-repeat;
+  flex: 0 0 auto;
+}
+
+:root[data-flavor="player"] .player-brand-sep { display: block; }
+:root[data-flavor="player"] .player-blanc-sep:has(+ #pillBlanc:not([hidden])) { display: block; }
+
+:root[data-flavor="player"] .player-blanc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px 5px 7px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--player-accent-tint);
+  color: var(--player-accent);
+  font: inherit;
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+:root[data-flavor="player"] .player-blanc[hidden] { display: none; }
+:root[data-flavor="player"] .player-blanc:hover { background: rgba(214, 176, 104, 0.26); }
+:root[data-flavor="player"] .player-blanc:focus-visible { outline: 2px solid var(--player-accent); outline-offset: 1px; }
+
+.player-blanc-mark {
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
+  mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
+}
+
+/* One line under the Island, part of the chrome band (the page sits below it
+   while it shows). */
+.player-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 32px));
+  margin: 0 auto 8px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--player-edge);
+  border-radius: 12px;
+  background: var(--player-face);
+  color: var(--player-text);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.player-notice[hidden] { display: none; }
+.player-notice-text strong { font-weight: 650; }
+.player-notice-action {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(243, 234, 217, 0.10);
+  color: var(--player-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.player-notice-action:hover { background: rgba(243, 234, 217, 0.16); }

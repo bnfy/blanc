@@ -1,8 +1,10 @@
-// Blanc Player's icons: Picture Reel (owner's pick, November 29, 2026, from a
-// Codex design round), a machined gold film reel on a warm black tile.
-//   assets/player-icon/picture-reel.svg       the 1024-unit master
-//   assets/player-icon/picture-reel-{16,32}.svg simplified drawings for small
-//                                              sizes (wider openings, fewer rings)
+// Blanc Player's icons: Stillwater Play (owner's pick, November 30, 2026, from
+// a Codex design round, replacing Picture Reel), a brushed-gold play triangle
+// over two tapered reflections on a warm graphite tile, set on its optical
+// center.
+//   assets/player-icon/stillwater-play.svg          the 1024-unit master
+//   assets/player-icon/stillwater-play-{16,32}.svg  simplified drawings for
+//                                                   small sizes, on whole pixels
 // Renders:
 //   build/player-icons/icon.png  1024 px full-bleed tile (Mac and Linux), as
 //                                build/icon.png is for Blanc
@@ -25,8 +27,8 @@ const sharp = require('sharp');
 const { ICON_SIZES, createIco } = require('./build-windows-icons.js');
 
 const ROOT = path.join(import.meta.dirname, '..');
-const MASTER = 'assets/player-icon/picture-reel.svg';
-const SMALL = { 16: 'assets/player-icon/picture-reel-16.svg', 32: 'assets/player-icon/picture-reel-32.svg' };
+const MASTER = 'assets/player-icon/stillwater-play.svg';
+const SMALL = { 16: 'assets/player-icon/stillwater-play-16.svg', 32: 'assets/player-icon/stillwater-play-32.svg' };
 const PNG = 'build/player-icons/icon.png';
 const ICO = 'build/player-icons/icon.ico';
 const LOCK = 'assets/player-icon/lock.json';

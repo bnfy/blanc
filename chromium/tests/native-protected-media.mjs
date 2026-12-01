@@ -182,7 +182,7 @@ try{
  const measure=()=>w.hostEval(`(()=>{const fr=document.getElementById('protectedNotice'),d=fr.contentDocument;
   return {frame:fr.getBoundingClientRect().height,card:d.getElementById('protectedNotice').getBoundingClientRect().bottom,
    cut:[...d.querySelectorAll('button')].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.id)};})()`);
- const setAlways=label=>w.hostEval(`(()=>{document.getElementById('protectedNotice').contentDocument.getElementById('protectedAlways').textContent=${JSON.stringify(label)};return true;})()`);
+ const setAlways=label=>w.hostEval(`(()=>{document.getElementById('protectedNotice').contentDocument.getElementById('protectedAlways').textContent=${jsLiteral(label)};return true;})()`);
  const one=await measure();
  await setAlways(own['protectedMedia.player.always'].de.replace('{site}','a-rather-long-streaming-service-name.example'));
  const grown=await w.waitFor(measure,r=>r.frame>one.frame,'the notice frame growing with wrapped buttons',6000);

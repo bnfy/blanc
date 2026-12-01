@@ -137,3 +137,18 @@ test('the pinned Electron major supports native window-state persistence', () =>
   assert.ok(match, 'Electron version must be pinned in devDependencies');
   assert.ok(Number(match[1]) >= 44, 'windowStatePersistence requires Electron 44 or newer');
 });
+
+// Blanc Player (spec 2026-11-30-blanc-player-reduced-role): closing a Player
+// window always removes it and destroys its page, on every platform, so a
+// closed video window never keeps playing; Player saves no session.
+test('a closed Blanc Player window is removed and its page destroyed', () => {
+  const { windowCloseSessionEffect, shouldClearPersistedWindowState } = require('../../src/main/window-state-persistence');
+  for (const platform of ['darwin', 'win32', 'linux']) {
+    for (const otherOpenWindows of [0, 2]) {
+      const effect = windowCloseSessionEffect({ platform, isPrimaryWindow: true, otherOpenWindows, isPlayerWindow: true });
+      assert.equal(effect, 'remove', `${platform} with ${otherOpenWindows} others`);
+      assert.equal(shouldClearPersistedWindowState({ platform, isQuitting: false, isPrimaryWindow: true, closeEffect: effect, isPlayerWindow: true }), true, platform);
+    }
+  }
+  assert.equal(windowCloseSessionEffect({ platform: 'darwin', isPrimaryWindow: true, otherOpenWindows: 0 }), 'dock', 'Blanc keeps its Dock close');
+});

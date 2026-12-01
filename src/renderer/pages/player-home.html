@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:;" />
+  <script src="strings.js"></script>
+  <script src="i18n.js"></script>
+  <title data-i18n="player.island.brand">Blanc Player</title>
+  <link rel="stylesheet" href="pages.css" />
+  <link rel="stylesheet" href="player-home.css" />
+</head>
+<!-- Blanc Player's window when it is opened directly (spec
+     docs/superpowers/specs/2026-11-30-blanc-player-reduced-role-design.md):
+     the sites it has played, and a way back to Blanc. -->
+<body class="player-home">
+  <main class="player-home-card">
+    <header class="player-home-head">
+      <span class="player-home-mark" aria-hidden="true"></span>
+      <h1 data-i18n="player.island.brand">Blanc Player</h1>
+      <p data-i18n="player.home.subtitle">Plays protected video for Blanc. Sites open here when Blanc sends them.</p>
+    </header>
+    <ul id="sites" class="player-home-sites" aria-label="Recent sites" data-i18n-aria-label="player.home.list" hidden></ul>
+    <p id="empty" class="player-home-empty" data-i18n="player.home.empty" hidden>Open a protected video in Blanc and it will play here.</p>
+    <footer class="player-home-foot">
+      <button id="openBlanc" class="player-home-blanc" type="button" hidden>
+        <span class="player-home-blanc-mark" aria-hidden="true"></span><span data-i18n="player.home.openBlanc">Open Blanc</span>
+      </button>
+    </footer>
+  </main>
+  <script src="player-home.js"></script>
+</body>
+</html>

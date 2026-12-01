@@ -114,3 +114,34 @@ test('Favorites keeps ⌥⌘B on the Mac and Auto-hide moved to ⇧⌘B', () => 
   assert.equal(menuAccelerator('close-window', 'linux'), null);
   assert.ok(BROWSER_COMMAND_IDS.includes('close-tab'));
 });
+
+// Blanc Player's keys (spec 2026-11-30-blanc-player-reduced-role): only the
+// commands and menu keys its allowlist keeps, with no clash among them, and
+// none of the browser keys it dropped, which reach the page instead.
+const { PLAYER_COMMANDS, PLAYER_MENU_ACCELERATORS } = require('../../src/main/player-surface');
+
+function playerBindings(platform) {
+  return [
+    ...PLAYER_COMMANDS.flatMap((id) => {
+      const definition = browserCommandDefinition(id, platform);
+      return [definition.primary, ...definition.aliases].map((accelerator) => [`browser-${id}`, accelerator]);
+    }),
+    ...PLAYER_MENU_ACCELERATORS.map((id) => [ALTERNATES[id] ?? id, menuAccelerator(id, platform)]),
+    ...Object.entries(roleAccelerators(platform)).map(([role, accelerator]) => [`role-${role}`, accelerator]),
+  ].filter(([, accelerator]) => accelerator);
+}
+
+for (const platform of PLATFORMS) {
+  test(`player shortcut table drops removed commands on ${platform}`, () => {
+    const owners = new Map();
+    for (const [owner, accelerator] of playerBindings(platform)) {
+      const chord = acceleratorChord(accelerator, platform);
+      const previous = owners.get(chord);
+      assert.ok(!previous || previous === owner, `${chord} is both ${previous} and ${owner} in Player on ${platform}`);
+      owners.set(chord, owner);
+    }
+    for (const removed of ['CmdOrCtrl+T', 'CmdOrCtrl+L', 'CmdOrCtrl+Shift+T', 'CmdOrCtrl+1', 'CmdOrCtrl+N', 'CmdOrCtrl+Shift+N']) {
+      assert.equal(owners.get(acceleratorChord(removed, platform)), undefined, `${removed} is bound in Player on ${platform}`);
+    }
+  });
+}

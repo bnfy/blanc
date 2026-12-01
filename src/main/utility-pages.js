@@ -5,7 +5,8 @@
 // route into a tab checks it. The rest (newtab, error, mahjong, and
 // bookmarks: Favorites became a page of its own on November 18, 2026)
 // open as ordinary tab pages.
-const KNOWN_PAGES = new Set(['newtab', 'bookmarks', 'history', 'downloads', 'settings', 'error', 'shortcuts', 'mahjong', 'tab-import', 'tab-handoff']);
+// player-home: Blanc Player's recent-sites window (spec 2026-11-30-blanc-player-reduced-role).
+const KNOWN_PAGES = new Set(['newtab', 'bookmarks', 'history', 'downloads', 'settings', 'error', 'shortcuts', 'mahjong', 'tab-import', 'tab-handoff', 'player-home', 'player-settings']);
 const UTILITY_PAGES = new Set(['history', 'downloads', 'settings', 'shortcuts', 'tab-import', 'tab-handoff']);
 
 /** Exact-host blanc:// match: true only for utility sheet pages. */
