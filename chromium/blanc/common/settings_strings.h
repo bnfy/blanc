@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 235> kStrings_en = {{
+inline constexpr std::array<String, 237> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -250,8 +250,10 @@ inline constexpr std::array<String, 235> kStrings_en = {{
     {"blancProfileImportSyncFailed", u"Your data is here, but Sync couldn't be set up. Try again to set up Sync."},
     {"blancMiniLinks", u"Open links from other apps in a mini window"},
     {"blancMiniLinksHint", u"Links that match a rule still go where the rule says."},
+    {"blancPlayerSitesTitle", u"Sites that open in Blanc Player"},
+    {"blancPlayerSitesRemove", u"Remove {site}"},
 }};
-inline constexpr std::array<String, 235> kStrings_de = {{
+inline constexpr std::array<String, 237> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -487,8 +489,10 @@ inline constexpr std::array<String, 235> kStrings_de = {{
     {"blancProfileImportSyncFailed", u"Deine Daten sind da, aber Sync konnte nicht eingerichtet werden. Versuche es erneut, um Sync einzurichten."},
     {"blancMiniLinks", u"Links aus anderen Apps in einem Mini-Fenster öffnen"},
     {"blancMiniLinksHint", u"Links, die zu einer Regel passen, gehen weiterhin dorthin, wo die Regel sie hinschickt."},
+    {"blancPlayerSitesTitle", u"Websites, die in Blanc Player öffnen"},
+    {"blancPlayerSitesRemove", u"{site} entfernen"},
 }};
-inline constexpr std::array<String, 235> kStrings_es = {{
+inline constexpr std::array<String, 237> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -724,8 +728,10 @@ inline constexpr std::array<String, 235> kStrings_es = {{
     {"blancProfileImportSyncFailed", u"Tus datos ya están aquí, pero no se pudo configurar Sync. Vuelve a intentarlo para configurar Sync."},
     {"blancMiniLinks", u"Abrir los enlaces de otras apps en una miniventana"},
     {"blancMiniLinksHint", u"Los enlaces que coinciden con una regla siguen yendo a donde dice la regla."},
+    {"blancPlayerSitesTitle", u"Sitios que se abren en Blanc Player"},
+    {"blancPlayerSitesRemove", u"Quitar {site}"},
 }};
-inline constexpr std::array<String, 235> kStrings_fr = {{
+inline constexpr std::array<String, 237> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -961,8 +967,10 @@ inline constexpr std::array<String, 235> kStrings_fr = {{
     {"blancProfileImportSyncFailed", u"Vos données sont là, mais Sync n’a pas pu être configuré. Réessayez pour configurer Sync."},
     {"blancMiniLinks", u"Ouvrir les liens d'autres apps dans une mini-fenêtre"},
     {"blancMiniLinksHint", u"Les liens qui correspondent à une règle vont toujours là où la règle les envoie."},
+    {"blancPlayerSitesTitle", u"Sites qui s'ouvrent dans Blanc Player"},
+    {"blancPlayerSitesRemove", u"Retirer {site}"},
 }};
-inline constexpr std::array<String, 235> kStrings_it = {{
+inline constexpr std::array<String, 237> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -1198,8 +1206,10 @@ inline constexpr std::array<String, 235> kStrings_it = {{
     {"blancProfileImportSyncFailed", u"I tuoi dati sono qui, ma non è stato possibile configurare Sync. Riprova per configurare Sync."},
     {"blancMiniLinks", u"Apri i link di altre app in una minifinestra"},
     {"blancMiniLinksHint", u"I link che corrispondono a una regola vanno comunque dove dice la regola."},
+    {"blancPlayerSitesTitle", u"Siti che si aprono in Blanc Player"},
+    {"blancPlayerSitesRemove", u"Rimuovi {site}"},
 }};
-inline constexpr std::array<String, 235> kStrings_pt_BR = {{
+inline constexpr std::array<String, 237> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -1435,6 +1445,8 @@ inline constexpr std::array<String, 235> kStrings_pt_BR = {{
     {"blancProfileImportSyncFailed", u"Seus dados estão aqui, mas não foi possível configurar o Sync. Tente de novo para configurar o Sync."},
     {"blancMiniLinks", u"Abrir links de outros apps em uma minijanela"},
     {"blancMiniLinksHint", u"Links que correspondem a uma regra continuam indo para onde a regra manda."},
+    {"blancPlayerSitesTitle", u"Sites que abrem no Blanc Player"},
+    {"blancPlayerSitesRemove", u"Remover {site}"},
 }};
 
 // Chromium's application locale chooses, as for the settings page around

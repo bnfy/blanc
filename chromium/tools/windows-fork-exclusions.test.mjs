@@ -14,7 +14,6 @@ const EXPECTED = [
   ...feature('reader-mode', '7:plain', '13:plain', '20:plain'),
   ...feature('settings-and-theming', '49:plain', '57:plain', '65:plain', '74:plain'),
   ...feature('platform-services', '25:plain'),
-  ...feature('navigation-and-context-menu', '83:plain'),
   ...feature('local-profiles', '17:plain'),
   ...feature('quiet-tabs', '28:example-45'),
   ...feature('private-tabs', '40:plain'),
@@ -28,7 +27,7 @@ const EXPECTED = [
 ];
 // A case that ran and failed on Windows may be excluded only where the
 // failure is the decided behavior itself.
-const EXECUTED_BY_DECISION = new Set([...feature('navigation-and-context-menu', '83:plain'),
+const EXECUTED_BY_DECISION = new Set([
   ...feature('settings-and-theming', '12:plain'), ...feature('supporter-and-session', '7:plain', '12:plain')]);
 
 test('Windows excludes exactly the owner\'s product decisions and the Linux-only case', () => {
@@ -39,7 +38,7 @@ test('each Windows exclusion was not a pass on Windows and names its decision', 
   const cases = new Map(baseline.scenarios.flatMap(s => s.cases).map(c => [c.id, c]));
   for (const [id, reason] of Object.entries(windowsForkExclusions)) {
     assert.equal(cases.get(id)?.result, EXECUTED_BY_DECISION.has(id) ? 'fail' : 'undefined', id);
-    assert.match(reason, /Owner decision|V1[28]|Linux|Electron WebContents/, id);
+    assert.match(reason, /Owner decision|V18|Linux|Electron WebContents/, id);
     if (macosForkExclusions[id] && !/Windows\/Linux-only|Touch ID/.test(macosForkExclusions[id])) assert.equal(reason, macosForkExclusions[id], id);
   }
 });

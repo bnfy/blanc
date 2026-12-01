@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -2199,6 +2199,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+   registry->RegisterDictionaryPref("blanc.spaces.meta");
+   // The Start Page's weekly blocked counter (shipping's adblock-stats.json).
+   registry->RegisterDictionaryPref("blanc.blocking.week_stats");
++  // Sites that open in Blanc Player: the protected-video notice's Always
++  // (protected_media.inc), per profile and never synced.
++  registry->RegisterListPref("blanc.protected_media.player_sites");
+   registry->RegisterBooleanPref("blanc.island.hover_open", false);
+   registry->RegisterBooleanPref("blanc.island.auto_hide", false);
+   registry->RegisterStringPref("blanc.island.auto_hide_style", "float");

@@ -187,14 +187,20 @@ async function addNativeEngine(w,name,template){
    input.dispatchEvent(new CustomEvent('value-changed',{detail:{value},bubbles:true,composed:true}));
    input.dispatchEvent(new Event('input',{bubbles:true,composed:true}));
   }
-  const submit=d.find('#actionButton',root);
-  await wait(()=>submit.disabled,disabled=>!disabled,'valid engine inputs');submit.click();
+  const submit=d.find('#actionButton',root),url=d.find('#queryUrl',root);
+  // V12 as amended (owner, 2026-11-29): Chromium's check now refuses an
+  // address that sends searches over the internet unencrypted, as shipping
+  // does, so a refused address is the step's answer, not a timeout.
+  const state=await wait(()=>!submit.disabled?'valid':url.invalid?'refused':null,Boolean,'valid or refused engine address');
+  if(state==='refused'){d.find('#cancel',root).click();return {value:false,refused:true};}
+  submit.click();
   const entry=await wait(()=>d.all('settings-search-engine-entry').find(e=>e.engine?.displayName===a.name),Boolean,'added engine');
   d.find('.icon-more-vert',entry.shadowRoot).click();
   const makeDefault=await wait(()=>d.find('#makeDefault',entry.shadowRoot),Boolean,'Make default');
   if(makeDefault.disabled)throw Error('Native engine cannot be made default');makeDefault.click();
   return {value:true};
  },{name,template},{full:true});
+ if(result.refused)return w.call('searchEngine');
  if(result.value!==true)throw Error('Native search engine was not selected');
  return w.waitFor(()=>w.call('searchEngine'),engine=>engine===engineOf(name),'selected native search engine',8000);
 }

@@ -1950,24 +1950,38 @@
       innerHeight >= stripH() + 150;
     protectedFrame.hidden = !show;
     if (!show) return;
-    // The frame holds the 380px card and room for its shadow (protected-notice.css).
-    const width = Math.min(416, Math.max(0, innerWidth - 24));
+    // The frame holds the card and room for its shadow (protected-notice.css):
+    // 380px for the beta's two buttons, up to 440px for Blanc Player's three.
+    // Its height follows the card, which grows when the buttons wrap.
+    const wide = snapshot?.protectedMedia?.mode === 'player';
+    const width = Math.min(wide ? 476 : 416, Math.max(0, innerWidth - 24));
     Object.assign(protectedFrame.style, { left: `${Math.round((innerWidth - width) / 2)}px`,
-      top: `${stripH() + 4}px`, width: `${width}px`, height: '142px' });
+      top: `${stripH() + 4}px`, width: `${width}px`, height: `${protectedHeight}px` });
+  }
+  let protectedHeight = 142;
+  // The notice document reports its height once laid out (protected-notice.js).
+  function protectedNoticeSize(height) {
+    if (!Number.isFinite(height)) return;
+    const next = Math.max(96, Math.min(320, Math.ceil(height)));
+    if (next === protectedHeight) return;
+    protectedHeight = next;
+    placeProtected();
   }
   function syncProtected() {
     const want = snapshot?.protectedMedia ?? null;
-    const key = want ? `${want.host}|${want.blancInstalled ? 1 : 0}` : null;
+    const key = want ? JSON.stringify(want) : null;
     if (key === protectedKey) return;
     protectedKey = key;
+    protectedHeight = 142;
     // Loaded afresh for each notice: the document asks protectedNoticeState
     // which action it carries (the browser serves its pages without queries).
     if (key) protectedFrame.src = protectedFrame.dataset.src;
     syncPermission().catch(error => notice(error.message));
   }
   async function protectedNotice(action) {
-    if (action !== 'later' && action !== 'open') return false;
-    const result = await request(action === 'open' ? 'protectedMediaOpen' : 'protectedMediaDismiss');
+    const methods = { later: 'protectedMediaDismiss', open: 'protectedMediaOpen', always: 'protectedMediaAlways' };
+    if (!Object.hasOwn(methods, action)) return false;
+    const result = await request(methods[action]);
     await refreshNow();
     return result;
   }
@@ -3859,10 +3873,14 @@
     sheetBridge, sheetLink, sheetEscape,
     // Native's permission requests (permission_prompt.inc).
     permissionPrompt, permissionGone,
-    // The protected-video notice's two buttons, and its state for tests.
-    protectedNotice,
-    protectedNoticeState: () => ({ visible: !protectedFrame.hidden, host: snapshot?.protectedMedia?.host ?? null,
-      blancInstalled: snapshot?.protectedMedia?.blancInstalled === true }),
+    // The protected-video notice's buttons, its height, and its state.
+    protectedNotice, protectedNoticeSize,
+    protectedNoticeState: () => {
+      const want = snapshot?.protectedMedia ?? null;
+      return { visible: !protectedFrame.hidden, host: want?.host ?? null, mode: want?.mode ?? null,
+        blancInstalled: want?.blancInstalled === true, playerInstalled: want?.playerInstalled === true,
+        site: want?.site ?? null, alwaysOffered: want?.alwaysOffered === true, privateTab: want?.privateTab === true };
+    },
     openSheet: (name, section) => showSheet(name, section),
     closeSheet: () => hideSheet(),
     sheetState: () => ({ visible: sheet.page === 'settings' ? !settingsSheet.hidden
