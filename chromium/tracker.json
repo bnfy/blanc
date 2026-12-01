@@ -696,8 +696,8 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); 2 excluded by approved divergence or platform; its native checks are not yet reviewed on Windows"
+          "stage": "implemented",
+          "basis": "Beta channel only: Blanc Beta for Windows updates itself through Chromium's updater from blanc.day, proven on every release by its staging gate and verify-public (159.0.8154.919: staging gate 46659803799, verify-public 46662721430). Not started: the replacement channel and the Electron bridge release"
         },
         "linux": {
           "stage": "not-started",
@@ -1395,8 +1395,8 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "native-recheck-f49.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1426,8 +1426,8 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "native-recheck-f50.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1457,8 +1457,8 @@
           "basis": "Still inert in real builds: nothing runs until a release channel reports a Blanc version. With a test version, native-recheck-f51.mjs passes 4 of 4 checks on macos-f581c659f1207624 (2026-11-16): no pill without a version; after an update the pill with the version and its changelog link; opening the link or closing the pill ends it across a reload and a relaunch; the next update shows it again. Not exercised: the page-found path and its one-time tab (offline). No shipping scenario maps to this row."
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "implemented",
+          "basis": "native-recheck-f51.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified; held at implemented, as on macOS (see the macOS basis)"
         },
         "linux": {
           "stage": "not-started",
@@ -1552,8 +1552,8 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "native-recheck-f54.mjs passes 7 of 7 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1583,8 +1583,8 @@
           "candidate": "macos-b6c8f300a889d3a1"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); 3 excluded by approved divergence or platform; its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "native-recheck-f58.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1614,8 +1614,8 @@
           "candidate": "macos-9d3053da65b5aea9"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "native-tab-switch.mjs (through the app's key events) and windows-tab-switch-keys.mjs (real keys: a tap lands on the previous tab, another app's focus cancels) pass in the Windows night 20261201-0400 (run 46614469543) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1743,8 +1743,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "Launch Sunrise is F35-19: 1 of 1 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1774,8 +1775,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "implemented",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "Desktop Sync (sync.feature, against the local Worker; production Sync with a real iPhone is the waived gate): 18 of 18 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; held at implemented, as on macOS (see the macOS basis); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1866,8 +1868,8 @@
           "candidate": "macos-e1f8cb12fc0a503f"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "implemented",
+          "basis": "native-protected-media.mjs passes 25 of 25 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881), including the Blanc Player notice and handoff with Player installed by the test; protected video itself doesn't play (no Widevine); manual accessibility/visual checklist pending for Verified; held at implemented, as on macOS (see the macOS basis)"
         },
         "linux": {
           "stage": "not-started",
@@ -1906,8 +1908,8 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "native-recheck-n1.mjs passes 5 of 5 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1937,8 +1939,8 @@
           "candidate": "macos-039ca82eb0d47756"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "native-capture-indicator.mjs passes 5 of 5 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); shipping's permissions-and-auth.feature:13 (F13) passes in the night too; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1968,8 +1970,8 @@
           "candidate": "macos-039ca82eb0d47756"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "implemented",
+          "basis": "native-display-share.mjs passes 3 of 3 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified; held at implemented, as on macOS (see the macOS basis)"
         },
         "linux": {
           "stage": "not-started",
@@ -2187,8 +2189,8 @@
           "basis": "S2 (2026-11-05): in candidate macos-86a75dc4b5d45861; Chromium's Default browser section under V20; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "implemented",
+          "basis": "Windows hand check 4 (chromium/windows/hand-checks-w3.md, 2026-11-21, on the public 158.0.8127.902 in the owner's Windows 11 VM): Blanc Beta is listed in Settings \u2192 Default apps, Set default works and a link from another app opens in it. Not rechecked on the current candidate"
         },
         "linux": {
           "stage": "not-started",
@@ -2218,8 +2220,9 @@
           "basis": "S2 (2026-11-05): in candidate macos-27de7410e9f9d890; lists the default-browser task only until Sync, Bring your tabs, Spaces and the iPhone land; F35-7 and F35-8 pass; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "The moving-in checklist is F35-7 and F35-8: 2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2249,8 +2252,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "Mahjong is F35-3 and F35-4 (sound cues not checked): 2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2280,8 +2284,8 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "native-recheck-n13.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2311,8 +2315,8 @@
           "candidate": "macos-1f6cbe46be1f2dfd"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); 3 excluded by approved divergence or platform; its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "native-mouse-gestures.mjs passes 13 of 13 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2342,8 +2346,8 @@
           "candidate": "macos-1f6cbe46be1f2dfd"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "implemented",
+          "basis": "native-local-files.mjs on windows-x64-60d7b7d607614d33 (run 46699962649, 2026-12-01): a local HTML file opens in a tab that holds the grant for it, but a symlink to that file opens at link.html, titled with its file name, instead of the canonical address of its file as on macOS; the rest of the check did not run. tabs-and-groups.feature:292 passes in the night"
         },
         "linux": {
           "stage": "not-started",
@@ -2373,8 +2377,8 @@
           "candidate": "macos-1f6cbe46be1f2dfd"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "native-trust-receipt.mjs passes 3 of 3 checks on windows-x64-60d7b7d607614d33 (run 46699962649, 2026-12-01, fork 41f5cf767): the receipt names Windows, the crash ledger records a renderer crash and Clear crash history empties it; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2404,8 +2408,8 @@
           "candidate": "macos-f581c659f1207624"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "native-recheck-n17.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2497,8 +2501,8 @@
           "candidate": "macos-6e37801aafbe77a1"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "implemented",
+          "basis": "native-tab-handoff.mjs passes 9 of 9 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified; held at implemented, as on macOS (see the macOS basis)"
         },
         "linux": {
           "stage": "not-started",

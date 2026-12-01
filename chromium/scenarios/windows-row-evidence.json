@@ -1,0 +1,103 @@
+{
+  "about": "Windows evidence for rows the suite's own cases don't cover (chromium/tools/platform-rows.mjs --evidence). Each entry names its run and candidate; every stage is capped at the row's macOS stage.",
+  "rows": {
+    "F22": {
+      "stage": "implemented",
+      "basis": "Beta channel only: Blanc Beta for Windows updates itself through Chromium's updater from blanc.day, proven on every release by its staging gate and verify-public (159.0.8154.919: staging gate 46659803799, verify-public 46662721430). Not started: the replacement channel and the Electron bridge release"
+    },
+    "F49": {
+      "stage": "integrated",
+      "basis": "native-recheck-f49.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "F50": {
+      "stage": "integrated",
+      "basis": "native-recheck-f50.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "F51": {
+      "stage": "integrated",
+      "basis": "native-recheck-f51.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "F54": {
+      "stage": "integrated",
+      "basis": "native-recheck-f54.mjs passes 7 of 7 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "F58": {
+      "stage": "integrated",
+      "basis": "native-recheck-f58.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "F59": {
+      "stage": "integrated",
+      "basis": "native-tab-switch.mjs (through the app's key events) and windows-tab-switch-keys.mjs (real keys: a tap lands on the previous tab, another app's focus cancels) pass in the Windows night 20261201-0400 (run 46614469543) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
+    },
+    "N1": {
+      "stage": "integrated",
+      "basis": "native-recheck-n1.mjs passes 5 of 5 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N10": {
+      "stage": "implemented",
+      "basis": "Windows hand check 4 (chromium/windows/hand-checks-w3.md, 2026-11-21, on the public 158.0.8127.902 in the owner's Windows 11 VM): Blanc Beta is listed in Settings \u2192 Default apps, Set default works and a link from another app opens in it. Not rechecked on the current candidate"
+    },
+    "N11": {
+      "scenarios": [
+        "spec/acceptance/newtab-layouts.feature:143",
+        "spec/acceptance/newtab-layouts.feature:150"
+      ],
+      "why": "The moving-in checklist is F35-7 and F35-8"
+    },
+    "N12": {
+      "scenarios": [
+        "spec/acceptance/newtab-layouts.feature:21",
+        "spec/acceptance/newtab-layouts.feature:35"
+      ],
+      "why": "Mahjong is F35-3 and F35-4 (sound cues not checked)"
+    },
+    "N13": {
+      "stage": "integrated",
+      "basis": "native-recheck-n13.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N14": {
+      "stage": "integrated",
+      "basis": "native-mouse-gestures.mjs passes 13 of 13 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N15": {
+      "stage": "implemented",
+      "basis": "native-local-files.mjs on windows-x64-60d7b7d607614d33 (run 46699962649, 2026-12-01): a local HTML file opens in a tab that holds the grant for it, but a symlink to that file opens at link.html, titled with its file name, instead of the canonical address of its file as on macOS; the rest of the check did not run. tabs-and-groups.feature:292 passes in the night"
+    },
+    "N16": {
+      "stage": "integrated",
+      "basis": "native-trust-receipt.mjs passes 3 of 3 checks on windows-x64-60d7b7d607614d33 (run 46699962649, 2026-12-01, fork 41f5cf767): the receipt names Windows, the crash ledger records a renderer crash and Clear crash history empties it; manual accessibility/visual checklist pending for Verified"
+    },
+    "N17": {
+      "stage": "integrated",
+      "basis": "native-recheck-n17.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N2": {
+      "stage": "integrated",
+      "basis": "native-capture-indicator.mjs passes 5 of 5 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); shipping's permissions-and-auth.feature:13 (F13) passes in the night too; manual accessibility/visual checklist pending for Verified"
+    },
+    "N20": {
+      "stage": "integrated",
+      "basis": "native-tab-handoff.mjs passes 9 of 9 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N3": {
+      "stage": "integrated",
+      "basis": "native-display-share.mjs passes 3 of 3 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "R1": {
+      "scenarios": [
+        "spec/acceptance/newtab-layouts.feature:240"
+      ],
+      "why": "Launch Sunrise is F35-19"
+    },
+    "R2": {
+      "scenarios": [
+        "spec/acceptance/sync.feature"
+      ],
+      "why": "Desktop Sync (sync.feature, against the local Worker; production Sync with a real iPhone is the waived gate)"
+    },
+    "X2": {
+      "stage": "integrated",
+      "basis": "native-protected-media.mjs passes 25 of 25 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881), including the Blanc Player notice and handoff with Player installed by the test; protected video itself doesn't play (no Widevine); manual accessibility/visual checklist pending for Verified"
+    }
+  }
+}
