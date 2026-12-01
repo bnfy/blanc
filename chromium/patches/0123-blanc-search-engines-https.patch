@@ -1,0 +1,116 @@
+diff --git a/chrome/browser/ui/search_engines/BUILD.gn b/chrome/browser/ui/search_engines/BUILD.gn
+index a6cd224..5069b9f 100644
+--- a/chrome/browser/ui/search_engines/BUILD.gn
++++ b/chrome/browser/ui/search_engines/BUILD.gn
+@@ -39,6 +39,7 @@ source_set("search_engines") {
+ 
+   deps = [
+     "//base:i18n",
++    "//blanc/browser/sync:search_validation",
+     "//chrome/browser/autocomplete:aim_eligibility_service",
+     "//chrome/browser/favicon",
+     "//chrome/browser/profiles:profile",
+diff --git a/chrome/browser/ui/search_engines/edit_search_engine_controller.cc b/chrome/browser/ui/search_engines/edit_search_engine_controller.cc
+index eeb3bde..c431da3 100644
+--- a/chrome/browser/ui/search_engines/edit_search_engine_controller.cc
++++ b/chrome/browser/ui/search_engines/edit_search_engine_controller.cc
+@@ -8,9 +8,12 @@
+ #include "base/metrics/user_metrics.h"
+ #include "base/strings/string_util.h"
+ #include "base/strings/utf_string_conversions.h"
++#include "blanc/browser/ui/modules/custom_template.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/search_engines/template_url_service_factory.h"
++#include "components/search_engines/search_terms_data.h"
+ #include "components/search_engines/template_url.h"
++#include "components/search_engines/template_url_data.h"
+ #include "components/search_engines/template_url_service.h"
+ #include "components/search_engines/util.h"
+ #include "url/gurl.h"
+@@ -36,7 +39,20 @@ bool EditSearchEngineController::IsURLValid(
+     const std::string& url_input) const {
+   TemplateURLService* service =
+       TemplateURLServiceFactory::GetForProfile(profile_);
+-  return IsSearchEngineURLValidToUse(url_input, service, template_url_);
++  if (!IsSearchEngineURLValidToUse(url_input, service, template_url_)) {
++    return false;
++  }
++  // Blanc (owner, 2026-11-29, amending V12): as in shipping Blanc, a search
++  // engine may not send searches over the internet unencrypted. Plain http://
++  // only reaches this computer or the home network. Checked on the address a
++  // search would actually go to, after Chromium's fix-up adds a scheme.
++  TemplateURLData data;
++  data.SetURL(GetFixedUpSearchEngineUrl(url_input, service->search_terms_data()));
++  const TemplateURL candidate(data);
++  return blanc::custom_search::SendsSearchesSecurely(
++      GURL(candidate.url_ref().ReplaceSearchTerms(
++          TemplateURLRef::SearchTermsArgs(u"blanc"),
++          service->search_terms_data(), nullptr)));
+ }
+ 
+ bool EditSearchEngineController::IsKeywordValid(
+diff --git a/chrome/browser/ui/search_engines/keyword_editor_controller.cc b/chrome/browser/ui/search_engines/keyword_editor_controller.cc
+index b8d1122..9870ca9 100644
+--- a/chrome/browser/ui/search_engines/keyword_editor_controller.cc
++++ b/chrome/browser/ui/search_engines/keyword_editor_controller.cc
+@@ -5,6 +5,7 @@
+ #include "chrome/browser/ui/search_engines/keyword_editor_controller.h"
+ 
+ #include "base/metrics/user_metrics.h"
++#include "blanc/browser/ui/modules/custom_template.h"
+ #include "chrome/browser/autocomplete/aim_eligibility_service_factory.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/search_engines/template_url_service_factory.h"
+@@ -13,11 +14,13 @@
+ #include "components/optimization_guide/core/feature_registry/feature_registration.h"
+ #include "components/prefs/pref_registry_simple.h"
+ #include "components/search_engines/search_engines_switches.h"
++#include "components/search_engines/search_terms_data.h"
+ #include "components/search_engines/template_url.h"
+ #include "components/search_engines/template_url_data.h"
+ #include "components/search_engines/template_url_service.h"
+ #include "components/search_engines/ui_utils.h"
+ #include "components/search_engines/util.h"
++#include "url/gurl.h"
+ 
+ using base::UserMetricsAction;
+ 
+@@ -27,6 +30,16 @@ bool IsPrepopulatedEngine(const TemplateURL* url) {
+   return url->prepopulate_id() > 0;
+ }
+ 
++// Blanc (owner, 2026-11-29, amending V12): only an engine that sends searches
++// encrypted, or plain http:// to this computer or the home network, can be the
++// default, as in shipping Blanc.
++bool BlancSendsSearchesSecurely(const TemplateURL* url,
++                                const SearchTermsData& data) {
++  return blanc::custom_search::SendsSearchesSecurely(
++      GURL(url->url_ref().ReplaceSearchTerms(
++          TemplateURLRef::SearchTermsArgs(u"blanc"), data, nullptr)));
++}
++
+ bool ShouldUpdateTemplateURL(TemplateURLService* url_model,
+                              TemplateURL* template_url,
+                              const std::u16string& title,
+@@ -118,7 +131,9 @@ bool KeywordEditorController::CanEdit(const TemplateURL* url) const {
+ }
+ 
+ bool KeywordEditorController::CanMakeDefault(const TemplateURL* url) const {
+-  return template_url_service_->CanMakeDefault(url);
++  return template_url_service_->CanMakeDefault(url) &&
++         BlancSendsSearchesSecurely(url,
++                                    template_url_service_->search_terms_data());
+ }
+ 
+ bool KeywordEditorController::CanRemove(const TemplateURL* url) const {
+@@ -187,6 +202,10 @@ void KeywordEditorController::MakeDefaultTemplateURL(
+     NOTREACHED(base::NotFatalUntil::M165);
+     return;
+   }
++  if (!BlancSendsSearchesSecurely(template_url,
++                                  template_url_service_->search_terms_data())) {
++    return;
++  }
+ 
+   template_url_service_->SetUserSelectedDefaultSearchProvider(template_url,
+                                                               choice_location);

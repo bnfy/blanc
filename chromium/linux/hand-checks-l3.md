@@ -115,3 +115,22 @@ valid until it was. `prlctl exec` passes `bash -c '…'` arguments unquoted, so 
 script files in the shared folder.
 
 Screens: `chromium/reports/l3-hand-check-915/`.
+
+## 918: the top of the page takes clicks with Auto-hide on (November 29, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-159.0.8154.918` (Chromium 159.0.8154.33, source `18a444031`): `B-1` is 917
+(`blanc-beta_159.0.8154.917-1_arm64.deb`, SHA-256
+`e6d7eb73f469171b6478b86d45ec26c177e4e254c9b78a96040cf9bd75e7539b`, the hash in the owner-signed
+approval, verified in the VM), staging generation 918, digest
+`467d11df42d83348e22132f659950d5cf81f4b0dc4236d96b3375230f07880eb`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Install 917 over the VM's public 915, staging source | Pass. 917 installed; apt and PackageKit verified staging's `InRelease` and offered 918. |
+| 2 | Restart to update | Pass. With 917 running (started 16:59:41), apt installed 918 from staging; the Island showed **Restart to update**; a real click relaunched Blanc (started 17:02:55, the old executable deleted) into 918 with no update button. |
+| 3 | Auto-hide top band (#1808, patch 0122) | Pass. With Auto-hide on (float) and the Island hidden, real clicks at three points along the top band (below the Island's middle and left, and at the top edge) reached a text field on a local test page; public 915 missed all three that morning. Log: `autohide-top-band-918.log`. |
+| 4 | Dock, keyring | Pass. One Sunrise icon before and after; no keyring prompt. |
+| 5 | Restore | Test profiles deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 918 installed (now production's generation); the prototype's source, set aside during the check because apt refuses one URL with two keys, put back. |
+
+Screens and log: `chromium/reports/l3-hand-check-918/`.

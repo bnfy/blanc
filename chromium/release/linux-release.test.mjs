@@ -166,8 +166,8 @@ test('lifecycle dispatch requires distinct passing mode reports with the staged 
         assert.ok(args.includes(field), field);
       return {status: 0, stdout: 'https://github.com/bnfy/blanc/actions/runs/13'};
     }
-    if (args[0] === 'run' && args[1] === 'view') return {status: 0, stdout: '{}'};
-    if (args.includes('watch')) { assert.ok(args.includes('--exit-status')); return {status: 0}; }
+    if (args[0] === 'run' && args[1] === 'view') return {status: 0, stdout: JSON.stringify({status: 'completed', conclusion: 'success'})};
+    if (args.includes('watch')) return {status: 0};
     assert.ok(args.includes('download'));
     const dest = args[args.indexOf('--dir') + 1];
     for (const arch of arches) for (const system of ['ubuntu', 'debian', 'fedora']) {
@@ -198,14 +198,14 @@ test('workflow dispatch watches the returned run and rejects skipped or missing 
       if (args.includes('workflow')) return { status: 0, stdout: '', stderr: 'https://github.com/bnfy/blanc/actions/runs/2345\n' };
       if (args.includes('download')) return { status: 0, stdout: '' };
       if (args.includes('watch')) return { status: 0, stdout: '' };
-      if (args[0] === 'run' && args[1] === 'view') return { status: 0, stdout: '{}' };
+      if (args[0] === 'run' && args[1] === 'view') return { status: 0, stdout: JSON.stringify({status: 'completed', conclusion: 'success'}) };
       throw Error('Unexpected command');
     }
   });
   await assert.rejects(adapter.verifyPublic({ work: w.work, r }), /evidence|report/);
   assert.match(calls[0], /workflow run .*--ref chromium\/next.*check=verify-public.*version=/);
   assert.ok(calls[0].includes(`version=${PIN}.906`));
-  assert.match(calls.join('\n'), /run watch 2345.*--exit-status/);
+  assert.match(calls.join('\n'), /run watch 2345/);
   assert.ok(!calls.some(c => c.includes('run list')));
 });
 
@@ -304,7 +304,7 @@ test('the command adapter checks draft tar bytes, per-build GN args and installe
           };
           fs.writeFileSync(path.join(dest, 'linux-beta-smoke-' + (deb ? 'deb' : 'rpm') + '.json'), JSON.stringify(e));
         }
-      } else if (argv[0] === 'run' && argv[1] === 'view') stdout = '{}';
+      } else if (argv[0] === 'run' && argv[1] === 'view') stdout = JSON.stringify({status: 'completed', conclusion: 'success'});
       else assert.deepEqual(argv.slice(0, 2), ['run', 'watch']);
       return { status: 0, stdout };
     }
@@ -617,7 +617,7 @@ test('a just-dispatched run that GitHub doesn\'t list yet is waited for, not fai
       exec(command, args) {
         calls.push([command, ...args].join(' '));
         if (args.includes('workflow')) return { status: 0, stdout: '', stderr: 'https://github.com/bnfy/blanc/actions/runs/45067527269\n' };
-        if (args[0] === 'run' && args[1] === 'view') return ++views > missing ? { status: 0, stdout: '{}' } : { status: 1, stdout: '', stderr: 'HTTP 404: Not Found' };
+        if (args[0] === 'run' && args[1] === 'view') return ++views > missing ? { status: 0, stdout: JSON.stringify({status: 'completed', conclusion: 'success'}) } : { status: 1, stdout: '', stderr: 'HTTP 404: Not Found' };
         if (args.includes('download')) return { status: 0, stdout: '' };
         if (args.includes('watch')) return { status: 0, stdout: '' };
         throw Error('Unexpected command');
@@ -626,12 +626,41 @@ test('a just-dispatched run that GitHub doesn\'t list yet is waited for, not fai
     const run = adapter.verifyPublic({ work: w.work, r });
     if (outcome === 'watched') {
       await assert.rejects(run, /evidence|report/);
-      assert.equal(views, 3);
+      assert.equal(views, 4);
       assert.equal(slept, 2);
       assert.match(calls.join('\n'), /run watch 45067527269/);
     } else {
       await assert.rejects(run, /never became visible/);
       assert.ok(!calls.some(c => c.includes('run watch')));
     }
+  }
+});
+
+test('a watch stopped by a GitHub API error follows the run to its real result (2026-11-29)', async t => {
+  const { realIO } = await import('./linux-release.mjs');
+  const w = world(t);
+  for (const conclusion of ['success', 'failure']) {
+    const calls = [];
+    let views = 0, watches = 0;
+    const adapter = realIO({
+      sleep: () => {},
+      follow: {readAttempts: 3, readDelayMs: 1, maxWatches: 3, rewatchDelayMs: 1},
+      exec(command, args) {
+        calls.push([command, ...args].join(' '));
+        if (args.includes('workflow')) return { status: 0, stdout: '', stderr: 'https://github.com/bnfy/blanc/actions/runs/46322591309\n' };
+        if (args[0] === 'run' && args[1] === 'watch') return ++watches === 1 ? { status: 1, stdout: '', stderr: 'failed to get jobs: HTTP 500' } : { status: 0, stdout: '' };
+        if (args[0] === 'run' && args[1] === 'view') {
+          if (!args.includes('status,conclusion')) return { status: 0, stdout: JSON.stringify({status: 'queued'}) };
+          views++;
+          return { status: 0, stdout: JSON.stringify(views === 1 ? {status: 'in_progress', conclusion: ''} : {status: 'completed', conclusion}) };
+        }
+        if (args.includes('download')) return { status: 0, stdout: '' };
+        throw Error('Unexpected command ' + args.join(' '));
+      }
+    });
+    const run = adapter.verifyPublic({ work: w.work, r });
+    await assert.rejects(run, conclusion === 'success' ? /evidence|report/ : /workflow 46322591309 did not pass/);
+    assert.equal(watches, 2);
+    assert.equal(calls.some(c => c.includes('run download')), conclusion === 'success');
   }
 });

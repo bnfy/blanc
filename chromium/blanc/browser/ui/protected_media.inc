@@ -1,9 +1,10 @@
 // Copyright 2026 Bananify Creative. MIT; see the Blanc repository LICENSE.
 //
 // The protected-video notice (replacement spec D3/X2; design by the owner,
-// 2026-11-16). Blanc Beta has no Widevine, so a page that asks for protected
-// playback gets a notice under the Island with one action: open this page in
-// the released (Electron) Blanc app, or get that app where it is absent.
+// 2026-11-16, and for Blanc 2.0 on 2026-11-30). The fork has no Widevine, so a
+// page that asks for protected playback gets a notice under the Island. Blanc
+// 2.0 offers Blanc Player (Open, Always for the site, or Get Blanc Player); a
+// beta without Player offers the released (Electron) Blanc app.
 //
 // The signal is Blink's own use counter for requestMediaKeySystemAccess
 // (WebFeature::kEncryptedMediaSecureOrigin), read through a page-load
@@ -22,11 +23,30 @@ std::set<std::string>& ProtectedMediaDismissed() {
   static base::NoDestructor<std::set<std::string>> hosts;
   return *hosts;
 }
+// Blanc Player's first public release flips this (design
+// docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md):
+// from then on, beta builds show the Player notice whether or not Player is
+// installed. Until then a beta without Player keeps the released-Blanc notice.
+constexpr bool kBlancPlayerPublic = false;
+constexpr char kBlancPlayerPage[] = "https://blanc.day/player";
+
 // Test launches never start another app: what would have been handed off is
-// recorded, and the Electron app's presence can be set.
+// recorded, and the apps' presence, the channel and a failed launch can be set.
 std::optional<bool>& TestElectronBlancInstalled() {
   static std::optional<bool> installed;
   return installed;
+}
+std::optional<bool>& TestBlancPlayerInstalled() {
+  static std::optional<bool> installed;
+  return installed;
+}
+std::optional<std::string>& TestProtectedChannel() {
+  static base::NoDestructor<std::optional<std::string>> channel;
+  return *channel;
+}
+bool& TestProtectedHandoffFails() {
+  static bool fails = false;
+  return fails;
 }
 base::ListValue& TestProtectedHandoffs() {
   static base::NoDestructor<base::ListValue> handoffs;
@@ -40,6 +60,33 @@ bool ElectronBlancAvailable() {
 #else
   return false;
 #endif
+}
+
+void RefreshOwnersOf(content::WebContents* contents);
+void RefreshAllOwners() {
+  for (auto* owner : Owner::Live()) RefreshHostSoon(owner);
+}
+
+bool BlancPlayerAvailable() {
+  if (blanc::BlancTestLaunch()) return TestBlancPlayerInstalled().value_or(false);
+  static bool watching = false;
+  if (!watching) {
+    watching = true;
+    // Windows and Linux learn of Player in the background: redraw the notice then.
+    blanc::player::SetBlancPlayerChangedCallback(base::BindRepeating(&RefreshAllOwners));
+  }
+  return blanc::player::BlancPlayerInstalled();
+}
+
+bool BetaNoticeChannel() {
+  if (blanc::BlancTestLaunch() && TestProtectedChannel()) return *TestProtectedChannel() == "beta";
+  return BUILDFLAG(BLANC_BETA_CHANNEL);
+}
+
+// Release and prototype builds offer Blanc Player; a beta does when Player is
+// installed or public, and otherwise keeps the released-Blanc notice.
+bool PlayerNotice() {
+  return !BetaNoticeChannel() || kBlancPlayerPublic || BlancPlayerAvailable();
 }
 
 void RefreshOwnersOf(content::WebContents* contents) {
@@ -62,7 +109,8 @@ void NoteProtectedMedia(content::WebContents* contents) {
 
 // The window's current tab, when it asked for protected playback on the site
 // it is still showing and the person has not put the notice away: null
-// otherwise.
+// otherwise. `mode` is "player" (Blanc 2.0) or "beta" (the released-Blanc
+// notice); `site` is what an Always rule would store, null on a shared site.
 base::Value ProtectedMediaFor(BrowserWindowInterface* browser) {
   auto* active = browser ? browser->GetTabStripModel()->GetActiveWebContents() : nullptr;
   auto* data = active ? static_cast<ProtectedMediaData*>(active->GetUserData(&kProtectedMediaKey)) : nullptr;
@@ -71,7 +119,21 @@ base::Value ProtectedMediaFor(BrowserWindowInterface* browser) {
   if (!url.SchemeIsHTTPOrHTTPS() || url.host() != data->host || ProtectedMediaDismissed().contains(data->host)) {
     return base::Value();
   }
-  return base::Value(base::DictValue().Set("host", data->host).Set("blancInstalled", ElectronBlancAvailable()));
+  const bool player = PlayerNotice();
+  const bool player_installed = player && BlancPlayerAvailable();
+  const std::optional<std::string> site = blanc::player::AlwaysSiteFor(url);
+  const bool private_tab = active->GetBrowserContext()->IsOffTheRecord();
+  const bool always = player && player_installed && site && !private_tab;
+  return base::Value(base::DictValue()
+                         .Set("host", data->host)
+                         .Set("mode", player ? "player" : "beta")
+                         .Set("blancInstalled", ElectronBlancAvailable())
+                         .Set("playerInstalled", player_installed)
+                         .Set("site", site ? base::Value(*site) : base::Value())
+                         .Set("alwaysOffered", always)
+                         // Blanc 2.0 hands nothing from a private tab to Player
+                         // (Player reduced-role spec decision 8, 2026-11-30).
+                         .Set("privateTab", private_tab));
 }
 
 void DismissProtectedMedia(BrowserWindowInterface* browser) {
@@ -80,27 +142,217 @@ void DismissProtectedMedia(BrowserWindowInterface* browser) {
   if (data) ProtectedMediaDismissed().insert(data->host);
 }
 
-// Open in Blanc: the current page's address goes to the Electron app, which
-// opens it as any link from another app. A private tab's address goes too
-// (owner, 2026-11-16): the click is the person's own choice. Where that app is absent, its
-// download page opens in a new tab instead. Returns whether it was handed off.
-bool OpenProtectedMediaInBlanc(BrowserWindowInterface* browser) {
+// The profile's Always list (design: per profile, never synced, at most 100,
+// never a shared site). Off-the-record profiles have none.
+constexpr char kPlayerSitesPref[] = "blanc.protected_media.player_sites";
+
+base::ListValue ReadPlayerSites(Profile* profile) {
+  if (!profile || profile->IsOffTheRecord()) return base::ListValue();
+  return blanc::player::CleanPlayerSites(profile->GetPrefs()->GetList(kPlayerSitesPref));
+}
+
+bool AddPlayerSite(Profile* profile, const std::string& site) {
+  if (!profile || profile->IsOffTheRecord() || blanc::player::IsSharedVideoSite(site)) return false;
+  base::ListValue sites = ReadPlayerSites(profile);
+  for (const auto& entry : sites) {
+    if (entry.GetString() == site) return true;
+  }
+  sites.Append(site);
+  base::ListValue clean = blanc::player::CleanPlayerSites(sites);
+  const bool kept = clean.size() > 0 && clean.back().GetString() == site;
+  profile->GetPrefs()->SetList(kPlayerSitesPref, std::move(clean));
+  return kept;
+}
+
+bool RemovePlayerSite(Profile* profile, const std::string& site) {
+  if (!profile || profile->IsOffTheRecord()) return false;
+  base::ListValue kept;
+  bool removed = false;
+  for (auto& entry : ReadPlayerSites(profile)) {
+    if (entry.GetString() == site) {
+      removed = true;
+    } else {
+      kept.Append(std::move(entry));
+    }
+  }
+  profile->GetPrefs()->SetList(kPlayerSitesPref, std::move(kept));
+  return removed;
+}
+
+// A handoff that failed: the notice comes back for that page.
+void ProtectedHandoffFailed(base::WeakPtr<content::WebContents> page, std::string host) {
+  ProtectedMediaDismissed().erase(host);
+  if (page) RefreshOwnersOf(page.get());
+}
+
+// Hands an address to Player. A launch that fails brings the notice back for
+// the page, so the site never ends up unreachable from Blanc.
+void HandOffToPlayer(content::WebContents* contents, const GURL& url) {
+  base::WeakPtr<content::WebContents> page = contents ? contents->GetWeakPtr() : nullptr;
+  std::string host(url.host());
+  if (blanc::BlancTestLaunch()) {
+    if (TestProtectedHandoffFails()) ProtectedHandoffFailed(page, host);
+    return;
+  }
+  blanc::player::OpenInBlancPlayer(url, base::BindOnce(
+      [](base::WeakPtr<content::WebContents> page, std::string host, bool opened) {
+        if (!opened) ProtectedHandoffFailed(page, std::move(host));
+      },
+      page, host));
+}
+
+// Open in released Blanc / Open in Blanc Player / Always for site: the current
+// page's address goes to the other app, which opens it as any link from
+// another app. A private tab's address goes to released Blanc (owner,
+// 2026-11-16: the click is the person's own choice), never to Blanc Player,
+// which has no private mode (owner, 2026-11-30): the Player notice offers only
+// Not now there. Where the app is absent, its page opens in a new tab instead.
+// Returns whether it was handed off.
+bool OpenProtectedMedia(BrowserWindowInterface* browser, bool always) {
   auto* active = browser->GetTabStripModel()->GetActiveWebContents();
-  if (!active || !ProtectedMediaFor(browser).is_dict()) return false;
+  base::Value state = ProtectedMediaFor(browser);
+  if (!active || !state.is_dict()) return false;
+  const base::DictValue& notice = state.GetDict();
+  if (always && !notice.FindBool("alwaysOffered").value_or(false)) return false;
   const GURL url = active->GetLastCommittedURL();
-  const bool installed = ElectronBlancAvailable();
+  const bool player = *notice.FindString("mode") == "player";
+  if (player && notice.FindBool("privateTab").value_or(false)) return false;
+  const bool installed = player ? notice.FindBool("playerInstalled").value_or(false) : ElectronBlancAvailable();
   DismissProtectedMedia(browser);
   if (blanc::BlancTestLaunch()) {
-    TestProtectedHandoffs().Append(base::DictValue().Set("url", url.spec()).Set("handedOff", installed));
+    TestProtectedHandoffs().Append(
+        base::DictValue().Set("url", url.spec()).Set("handedOff", installed).Set("target", player ? "player" : "blanc"));
   }
   if (!installed) {
-    chrome::AddAndReturnTabAt(browser, GURL("https://blanc.day/download"), -1, true);
+    chrome::AddAndReturnTabAt(browser, GURL(player ? kBlancPlayerPage : "https://blanc.day/download"), -1, true);
     return false;
   }
+  if (!player) {
 #if BUILDFLAG(IS_MAC)
-  if (!blanc::BlancTestLaunch()) blanc::OpenInElectronBlanc(url);
+    if (!blanc::BlancTestLaunch()) blanc::OpenInElectronBlanc(url);
 #endif
+    return true;
+  }
+  if (always) {
+    if (const std::string* site = notice.FindString("site")) {
+      AddPlayerSite(Profile::FromBrowserContext(active->GetBrowserContext()), *site);
+    }
+  }
+  HandOffToPlayer(active, url);
   return true;
+}
+
+// A navigation the person started: a typed address, a link they clicked, a
+// Favorite, a link from another app (AUTO_TOPLEVEL, below). Not a restored tab (session restore,
+// Reopen Closed Tab, Spaces and synced tabs all come back through
+// AddRestoredTab), a reload, Back or Forward, or a page's own navigation
+// without a click.
+bool PersonStartedNavigation(content::NavigationHandle& navigation) {
+  if (navigation.GetRestoreType() == content::RestoreType::kRestored) return false;
+  const ui::PageTransition transition = navigation.GetPageTransition();
+  if (ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_RELOAD) ||
+      (transition & ui::PAGE_TRANSITION_FORWARD_BACK)) {
+    return false;
+  }
+  if (navigation.IsRendererInitiated() && !navigation.HasUserGesture()) return false;
+  if (transition & ui::PAGE_TRANSITION_FROM_API) return true;
+  // A link from another app: Chromium opens addresses the system hands it
+  // (open-url, the command line, a second launch) as AUTO_TOPLEVEL
+  // (startup_browser_creator_impl.cc).
+  if (!navigation.IsRendererInitiated() &&
+      ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_AUTO_TOPLEVEL)) {
+    return true;
+  }
+  return ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_TYPED) ||
+         ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_AUTO_BOOKMARK) ||
+         ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_GENERATED) ||
+         ui::PageTransitionCoreTypeIs(transition, ui::PAGE_TRANSITION_LINK);
+}
+
+// After a successful handoff, a tab opened only for that page closes, unless
+// it is the window's last.
+void CloseHandedOffTab(base::WeakPtr<content::WebContents> page) {
+  if (!page) return;
+  auto* window = GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(page.get());
+  if (!window) return;
+  auto* model = window->GetTabStripModel();
+  const int index = model->GetIndexOfWebContents(page.get());
+  if (index != TabStripModel::kNoTab && model->count() > 1) model->CloseWebContentsAt(index, TabCloseTypes::CLOSE_NONE);
+}
+
+// Always sites (the notice's third button): a navigation the person started,
+// in an ordinary tab, to a site on the profile's list goes to Player when it
+// is installed. Checked at the start and at every redirect.
+class PlayerSiteThrottle : public content::NavigationThrottle {
+ public:
+  explicit PlayerSiteThrottle(content::NavigationThrottleRegistry& registry);
+  ~PlayerSiteThrottle() override;
+  const char* GetNameForLogging() override;
+  ThrottleCheckResult WillStartRequest() override;
+  ThrottleCheckResult WillRedirectRequest() override;
+
+ private:
+  ThrottleCheckResult Check();
+  // The navigation waits for Player's answer: opened, it is cancelled (and a
+  // tab opened only for it closes); not, it goes on and loads in Blanc.
+  void HandoffDone(base::WeakPtr<content::WebContents> page, bool close_if_opened, bool opened);
+  base::WeakPtrFactory<PlayerSiteThrottle> weak_factory_{this};
+};
+
+PlayerSiteThrottle::PlayerSiteThrottle(content::NavigationThrottleRegistry& registry)
+    : content::NavigationThrottle(registry) {}
+PlayerSiteThrottle::~PlayerSiteThrottle() = default;
+
+const char* PlayerSiteThrottle::GetNameForLogging() {
+  return "BlancPlayerSiteThrottle";
+}
+content::NavigationThrottle::ThrottleCheckResult PlayerSiteThrottle::WillStartRequest() {
+  return Check();
+}
+content::NavigationThrottle::ThrottleCheckResult PlayerSiteThrottle::WillRedirectRequest() {
+  return Check();
+}
+
+content::NavigationThrottle::ThrottleCheckResult PlayerSiteThrottle::Check() {
+  content::NavigationHandle& navigation = *navigation_handle();
+  content::WebContents* contents = navigation.GetWebContents();
+  const GURL& url = navigation.GetURL();
+  if (!contents || !url.SchemeIsHTTPOrHTTPS() || !PersonStartedNavigation(navigation)) return PROCEED;
+  Profile* profile = Profile::FromBrowserContext(contents->GetBrowserContext());
+  if (!blanc::player::MatchesPlayerSite(url, ReadPlayerSites(profile))) return PROCEED;
+  if (!PlayerNotice() || !BlancPlayerAvailable()) return PROCEED;
+  const bool close_if_opened = contents->GetController().IsInitialNavigation();
+  auto done = base::BindOnce(&PlayerSiteThrottle::HandoffDone, weak_factory_.GetWeakPtr(),
+                             contents->GetWeakPtr(), close_if_opened);
+  if (blanc::BlancTestLaunch()) {
+    TestProtectedHandoffs().Append(
+        base::DictValue().Set("url", url.spec()).Set("handedOff", true).Set("target", "player"));
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(std::move(done), !TestProtectedHandoffFails()));
+  } else {
+    blanc::player::OpenInBlancPlayer(url, std::move(done));
+  }
+  return DEFER;
+}
+
+void PlayerSiteThrottle::HandoffDone(base::WeakPtr<content::WebContents> page, bool close_if_opened, bool opened) {
+  if (!opened) {
+    Resume();
+    return;
+  }
+  // Cancelling may destroy this throttle: nothing of it is used after.
+  if (close_if_opened) {
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(FROM_HERE, base::BindOnce(&CloseHandedOffTab, page));
+  }
+  CancelDeferredNavigation(content::NavigationThrottle::CANCEL_AND_IGNORE);
+}
+
+void MaybeAddPlayerSiteThrottle(content::NavigationThrottleRegistry& registry) {
+  content::NavigationHandle& navigation = registry.GetNavigationHandle();
+  if (!navigation.IsInPrimaryMainFrame()) return;
+  content::WebContents* contents = navigation.GetWebContents();
+  if (!contents || contents->GetBrowserContext()->IsOffTheRecord()) return;
+  registry.AddThrottle(std::make_unique<PlayerSiteThrottle>(registry));
 }
 
 class ProtectedMediaObserver : public page_load_metrics::PageLoadMetricsObserver {

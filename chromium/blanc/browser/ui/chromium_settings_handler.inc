@@ -95,6 +95,17 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     ResolveJavascriptCallback(args[0], base::Value(MiniKeys().Apply(
         args[1].GetString().empty() ? std::nullopt : std::make_optional(args[1].GetString()))));
   }
+  // Sites that open in Blanc Player (protected_media.inc): read, or remove
+  // one; both answer with the list. The window's own profile, as Sync's.
+  void HandlePlayerSitesGet(const base::ListValue& args) {
+    if (!Begin(args, 0)) return;
+    ResolveJavascriptCallback(args[0], base::Value(ReadPlayerSites(SyncProfile())));
+  }
+  void HandlePlayerSitesRemove(const base::ListValue& args) {
+    if (!Begin(args, 1)) return;
+    RemovePlayerSite(SyncProfile(), args[1].GetString());
+    ResolveJavascriptCallback(args[0], base::Value(ReadPlayerSites(SyncProfile())));
+  }
   void HandleMiniWindowLinks(const base::ListValue& args) {
     if (!Begin(args, 1)) return;
     auto* prefs = g_browser_process->local_state();
@@ -615,6 +626,8 @@ void ChromiumSettingsHandler::RegisterMessages() {
   bind("blancMouseGestures", &ChromiumSettingsHandler::HandleMouseGestures);
   bind("blancMiniWindowShortcut", &ChromiumSettingsHandler::HandleMiniWindowShortcut);
   bind("blancMiniWindowLinks", &ChromiumSettingsHandler::HandleMiniWindowLinks);
+  bind("blancPlayerSitesGet", &ChromiumSettingsHandler::HandlePlayerSitesGet);
+  bind("blancPlayerSitesRemove", &ChromiumSettingsHandler::HandlePlayerSitesRemove);
   bind("blancLinkRouteState", &ChromiumSettingsHandler::HandleLinkRouteState);
   bind("blancLinkRouteValidate", &ChromiumSettingsHandler::HandleLinkRouteValidate);
   bind("blancLinkRouteSet", &ChromiumSettingsHandler::HandleLinkRouteSet);

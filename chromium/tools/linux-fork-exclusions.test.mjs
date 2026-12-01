@@ -20,7 +20,6 @@ test('Linux excludes exactly the shared decisions and gives its own updater reas
     ...feature('platform-services', 50, 64, 76, 88, 98, 105, 112),
     ...feature('reader-mode', 7, 13, 20),
     ...feature('settings-and-theming', 49, 57, 65, 74),
-    ...feature('navigation-and-context-menu', 83),
     ...feature('local-profiles', 17),
     'spec/acceptance/quiet-tabs.feature:28:example-45',
   ];

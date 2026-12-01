@@ -90,6 +90,21 @@
       "signingRun": 46160207457,
       "stagingGateRun": 46161452889,
       "note": "Sixth Windows Blanc Beta, from night 20261128-0400 (635 suite cases, none rerun), published 2026-11-28 15:51 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: the hardware video decoding switch in Settings → System (patch 0118), the Settings polish (patches 0117 and 0119) and the refined Sunrise icon (#1773). Signed by Bananify Creative, owner-signed update package, staging gate passed, Sigstore-signed checksums; verify-public run 46162064035."
+    },
+    {
+      "build": 916,
+      "version": "159.0.8154.916",
+      "tag": "chromium-beta-windows-159.0.8154.916",
+      "date": "2026-11-29",
+      "sourceCommit": "18a444031aeb39ece29353aeb318de434a32a25a",
+      "candidate": "windows-x64-6e0debc686882c30",
+      "candidateZipSha256": "a15897a9035faeaaf8738d6a75c485aa77aa386e00c6715a3ee75884629e4cd7",
+      "setupSHA256": "f0470c8f0b7b77a83640b7e5ea1fd005072089ec4fb900b5e9f45649c7724941",
+      "installerSHA256": "2e2859b50ac9ba5bc1726d2344e6e6bf04099c3d25639bc70df60e9433dbe750",
+      "packageSHA256": "c3b6d95d016f67c572aaf3f7b2760b3289a580f1a0452a322db57ba65c978f96",
+      "signingRun": 46306343137,
+      "stagingGateRun": 46314045380,
+      "note": "Seventh Windows Blanc Beta, from night 20261129-1237 (635 suite cases; glance:7 and link-routing:37 passed on the rerun), published 2026-11-29 22:33 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: clicks along the top of the page reach it with Auto-hide on (#1808, patch 0122), a click in the page closes the open Island, the Island stays clickable during a permission prompt, Open With opens local HTML files (#1630, patch 0120) and typed addresses fall back to HTTP (#1790). Open With and the HTTP fallback were checked on the signed installer in the Windows 11 VM before the draft. Signed by Bananify Creative, owner-signed update package, staging gate passed, Sigstore-signed checksums; verify-public run 46318937232 (its first run, 46318510917, passed, but the stage stopped on a GitHub 404 reading its jobs)."
     }
   ]
 }

@@ -20,6 +20,136 @@ and its incremental rebuilds, and one GN regeneration on the Mac Studio
 hardware stays pending.
 
 ## Current work
+- **2026-11-30 — The protected-video notice hands off to Blanc Player
+  (X2 for Blanc 2.0; patches 0125–0126; candidate macos-b0e1408685e10b79).**
+  Design `docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md`
+  (owner decisions 2026-11-30), plan
+  `docs/superpowers/plans/2026-11-30-protected-video-player-handoff.md`.
+  Release and prototype builds show "Blanc can't play this video" /
+  "Protected video plays in Blanc Player, a small companion app." with
+  **Not now**, **Always for *site*** and **Open in Blanc Player**, or
+  **Get Blanc Player** (`https://blanc.day/player`, which goes live with
+  Player's first public release) when Player isn't installed. **Always**
+  isn't offered on a shared site (`amazon.*`, `google.*`, YouTube, Apple,
+  Microsoft, Facebook). In a private tab the notice hands nothing to Player
+  (owner, November 30, 2026, Player reduced-role spec decision 8): it says
+  "Protected video doesn't play in private tabs." and offers only **Not now**,
+  and native refuses an Open from one; checked on the Mac Studio Prototype
+  (`macos-ab3ecb11680e7e34`), `native-protected-media.mjs` 25 of 25. A beta keeps the released-Blanc
+  notice until Player is installed or public (`kBlancPlayerPublic`, false).
+  Always sites are per profile (`blanc.protected_media.player_sites`, patch
+  0125, never synced, at most 100); a navigation the person starts (typed,
+  a clicked link, a Favorite, a link from another app) to one waits for
+  Player's answer and then goes to Player, closing a tab opened only for it,
+  or loads in Blanc if the launch fails; a link from another app
+  (`AUTO_TOPLEVEL`) counts as started by the person. Restored tabs (session restore,
+  Reopen Closed Tab, Spaces and synced tabs, all through `AddRestoredTab`),
+  reloads, Back and Forward, private tabs and a missing Player load in
+  Blanc with the notice. Settings → Privacy lists them with Remove (patch
+  0126). Finding Player (`player_handoff_*`): the Mac asks LaunchServices
+  for `me.bnfy.blanc.player`, skipping copies in the Trash or on read-only
+  volumes, and opens it with NSWorkspace (proved for an app that claims no
+  scheme, `tests/player-open-url-spike.md`); Windows reads Player's per-user
+  uninstall key (`00191a1f-3e00-50bf-8b77-4eb452c0a7ec`, pinned by
+  `tools/player-handoff.test.mjs`) and runs `"Blanc Player.exe" -- <address>`;
+  Linux needs a desktop entry with `StartupWMClass=blanc-player` whose
+  program exists, as AppImage integrators write. Strings in six languages,
+  not reviewed by native speakers.
+  Evidence on the Mac Studio: `native-protected-media.mjs` 25 of 25 (the
+  beta's eight checks unchanged), `native-player-handoff-rules.mjs` 5 of 5,
+  `native-tab-handoff` 9, `native-new-tab-reuse` 9,
+  `native-capture-indicator` 5, `native-mini-links` 5; fork unit suite 1657
+  pass, 0 fail (a later full run on the MacBook Pro hit Playwright's own
+  Chrome launch timeout in `linux-window-buttons.test.mjs`, 17 of 17 on
+  rerun). A fresh review of the whole branch found the Windows folder read
+  from the wrong key, the Linux launch blocked from mounting the AppImage,
+  links from other apps not handed off, and the notice frame unable to
+  follow its card; all four were fixed with a failing test first. On the
+  MacBook Pro: `real-player-handoff.mjs` 2 of 2 against an installed,
+  ad-hoc-signed Player built from main (Open, Always, then a typed address
+  reaching Player, on candidate macos-5f27410f50eee870, before the review
+  fixes, which the 25 checks cover); captures
+  `docs/chromium-replacement/images/player-{light,dark}-notice-{player,get}.png`
+  and `player-sites-settings.png`.
+  **Not done:** the Windows and Linux files have not been compiled or run
+  (their lookup checks are in `native-player-handoff-rules.mjs` and run with
+  the next Windows candidate and Linux nightly); the real handoff on Windows
+  and Linux and with a signed, notarized Player; live sites (owner, Dec 22);
+  the `blanc.day/player` page; and the `no-drm-handoff` gate's carried
+  evidence, due again before the next beta because the notice changed.
+  With 0126 the desktop lane has 124 incremental patches covering 233 paths
+  and 797 hunks (266 paths and 986 hunks with the foundation baseline).
+- **2026-11-30 — The Island's Extensions button: the plain puzzle piece,
+  dimmed where no extension may run (owner, patch 0124).** The owner didn't
+  like Chromium's checkmark on the button ("Extensions allowed on this
+  site"). In Island windows `ExtensionsToolbarButton::UpdateState` now
+  always draws the default icon and dims it when Chromium's state is
+  `kAllExtensionsBlocked`: a restricted page (`chrome://`, Blanc's own
+  pages, the Web Store) or a site the person blocked every extension on.
+  Dimmed is the pill's disabled ink (`.pill-btn:disabled`, the dim color at
+  45%); hover and pressed stay full ink, because the button still opens the
+  Extensions panel. The accessible name and tooltip still follow the state.
+  As in Chromium, no page counts as restricted while no extension is
+  installed, so then the button is never dimmed. Other windows keep
+  Chromium's icons. Test: `tools/extensions-icon-dim.test.mjs`.
+  Checked on the real build (candidate `macos-e41705a59d0955fb`, an
+  incremental build of 52 steps after the 0123 GN regeneration) with a
+  test extension loaded: full ink on an ordinary site, dimmed on
+  `chrome://version` and the Start Page, in light and dark
+  (`tests/native-extensions-icon-dim.mjs`, captured on the MacBook Pro
+  because the Studio refuses screen captures over SSH). The owner approved
+  the captures on 2026-11-30.
+  With 0124 the desktop lane has 122 incremental patches covering 233 paths
+  and 790 hunks (266 paths and 979 hunks with the foundation baseline).
+- **2026-11-29 — Search engines must send searches encrypted (V12 amended
+  by the owner, patch 0123, `58b562b58`).** Reviewing the suite exclusions,
+  the owner chose to require HTTPS for custom search engines in the fork, as
+  shipping does. Patch 0123 applies shipping's rule to Chromium's search
+  engine settings: an engine's address must be `https://`, or plain `http://`
+  only to this computer or the home network
+  (`blanc::custom_search::SendsSearchesSecurely`, the rule the custom-address
+  validator already used for Sync and the Island). The Add and Edit dialog
+  refuses such an address, checked on the fixed-up address a search would go
+  to (`EditSearchEngineController::IsURLValid`), and Make default is neither
+  offered nor carried out for such an engine (`KeywordEditorController`).
+  F5-10 (`navigation-and-context-menu.feature:83`) left the Mac, Windows and
+  Linux exclusion lists, and the suite adapter answers a refused address with
+  the engine still selected, as shipping's step expects. Evidence, on a
+  Windows candidate built from the patch (SHA-256 `4f190e5b…`): F5-9 and
+  F5-10 pass (run 46330615869) and F5-11 passes (run 46331689747); the
+  positive control, last night's Windows build without the patch
+  (`6a538f43…`), fails F5-10 (run 46334196623). Not checked by hand: the
+  dialog's wording on the Mac and Linux.
+  With 0123 the desktop lane has 121 incremental patches covering 232 paths
+  and 787 hunks (266 paths and 976 hunks with the foundation baseline).
+- **2026-11-29 — Auto-hide: the page's top takes clicks past the Island on
+  Windows and Linux (bnfy/blanc#1808, patch 0122, `4470b37a8`).** With
+  Auto-hide on, the Island's web view still spans its band (80px with the
+  floating pill away), and Aura gave every event there to the Island whatever
+  `IslandView`'s targeter claimed: on public Windows Beta 913 (maximized and
+  windowed) and Linux Beta 915, the top 80px of every page took no click or
+  hover with the Island hidden. macOS never had it (the baseline's
+  `WebContentsViewCocoa` hitTest). Patch 0122 makes
+  `BrowserView::ShouldDescendIntoChildForEventHandling` decline the Island's
+  native window wherever the root view would not target the Island
+  (`IslandPassesThrough`, as `NativeViewHostMac::IsPointTarget`), so the page
+  beneath takes the event. A click on the shown pill still goes to the
+  Island, and a revealed floating Island still stays while the pointer is in
+  the top 68px (the shared shipping policy). Evidence, by real input on
+  prototypes built by hand from `4470b37a8`: the Windows VM (candidate
+  `windows-x64-06132fbce1b6eb85`) with YouTube, maximized and windowed: the
+  search box takes the click and typing with the Island hidden, and beside
+  the shown pill; the Ubuntu VM (ARM64 prototype .deb) with a local page:
+  the same, where Beta 915 gets nothing. `tests/windows-frame.mjs` now
+  requires both directions (`autoHideTopBandReachesPage`,
+  `autoHidePillTakesClick`), and on a hosted runner the whole frame check
+  passes on the fixed candidate (run 46288181079) and fails on the night's
+  prototype from `9a80a47b9`, the commit before the fix, on
+  `autoHideTopBandReachesPage` alone (run 46289430002, the positive
+  control). Not checked: touchscreens (a tap a few pixels outside the pill
+  now reaches the page) and the Linux x64 build.
+  With 0122 the desktop lane has 120 incremental patches covering 229 paths
+  and 779 hunks (263 paths and 968 hunks with the foundation baseline).
 - **2026-11-28 — Mini window: links from other apps open in one (#1734 part 3,
   shipping bnfy/blanc#1792).** Settings → Appearance has "Open links from
   other apps in a mini window" under the mini window shortcut, off,
@@ -4024,6 +4154,23 @@ disabled by default in Blanc builds. Seen in the owner's VM with a fresh profile
 whose Local State says .903: the signed .904 showed the toast; with `chrome.dll`
 `213bab3c…` placed over it, no toast in two captures 4 s apart.
 
+**Seventh Windows beta public (2026-11-29):** Blanc Beta 159.0.8154.916, GitHub
+pre-release `chromium-beta-windows-159.0.8154.916` at `18a444031` (never latest;
+v1.53.0 stayed latest), published 22:33 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261129-1237` passed 635 suite cases
+(glance:7 and link-routing:37 on the rerun), signing run 46306343137
+(owner-approved), owner-signed package `c3b6d95d…`, staging gate 46314045380,
+Sigstore-signed `SHA256SUMS`, verify-public 46318937232 (its first run,
+46318510917, passed, but the stage stopped on a GitHub 404 reading its jobs).
+Candidate `windows-x64-6e0debc686882c30`. Its changes: clicks along the top of the
+page reach it with Auto-hide on (#1808, 0122), a click in the page closes the open
+Island, the Island stays clickable during a permission prompt, Open With opens
+local HTML files (#1630, 0120) and typed addresses fall back to HTTP (#1790). Before
+the draft, the signed installer was checked in the Windows 11 VM: Open With opened a
+file cold and into the running browser (one browser process), and typing
+`keurig.com`, whose bare host refuses HTTPS, ended on `https://www.keurig.com/`.
+blanc.day offers 159.0.8154.916.
+
 **Sixth Windows beta public (2026-11-28):** Blanc Beta 159.0.8154.913, GitHub
 pre-release `chromium-beta-windows-159.0.8154.913` at `d77142ae9` (never latest;
 v1.53.0 stayed latest), published 15:51 UTC through `windows-beta-prep.mjs` and
@@ -4286,6 +4433,17 @@ opened a local page into the running browser (`chromium/linux/hand-checks-l3.md`
 46180961512 passed on all six legs. The first draft run stopped reading back a draft GitHub hadn't
 listed yet; the resumed stage finished it. Production pkg.blanc.day is on generation 915; latest
 stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 159.0.8154.918 is public (November 29, 2026)**, published at 23:18 UTC from
+`18a444031` with 917 as its proof-only N-1. It carries patch 0122 (#1808): with Auto-hide on, clicks
+along the top of the page reach it past the hidden Island; also a click in the page closes the open
+Island, and the Island stays clickable during a permission prompt. Update proof 46314267079 and
+repository lifecycle 46314572069 passed, the VM hand check moved 917 to 918 through Restart to
+update and clicked through the top band by real input (`chromium/linux/hand-checks-l3.md`), and
+verify-public 46323285969 passed on all six legs. Update-proof and verify-public each stopped once on
+a GitHub API error reading a run's jobs while the run passed; `c4d1ff608` (`follow-run.mjs`) makes
+both release scripts follow a run's own result instead. Production pkg.blanc.day is on generation
+918; latest stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
 
 ## Android
 Betas and stable on Play, once production exists: `docs/android/channels.md` (nightly, weekly beta, four-weekly stable, security releases).

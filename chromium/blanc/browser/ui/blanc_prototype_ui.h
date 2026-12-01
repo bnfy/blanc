@@ -35,6 +35,8 @@ class View;
 struct ProposedLayout;
 class WebView;
 }
+namespace aura { class Window; }
+namespace gfx { class Point; }
 
 namespace blanc_prototype {
 base::OnceClosure ShowBlockerRecovery();
@@ -206,6 +208,11 @@ bool HasIsland(views::View* parent);
 int RailWidth(views::View* parent);
 int HeaderHeight(views::View* parent);
 bool IsCaption(views::View* parent, int x, int y);
+#if defined(USE_AURA)
+// Whether an event at `location` (root view coordinates) skips `child`, the
+// Island's native window, for the page beneath (#1808).
+bool IslandPassesThrough(views::View* parent, aura::Window* child, const gfx::Point& location);
+#endif
 #if BUILDFLAG(IS_LINUX)
 void LinuxWindowButtonsChanged(views::View* parent);
 int LinuxWindowButtonAt(views::View* parent, int x, int y);

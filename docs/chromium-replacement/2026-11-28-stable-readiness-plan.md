@@ -31,15 +31,15 @@ below stays the owner's until they make it.
   - N20 tab import and handoff pages;
   - the replacement update channel;
   - the Electron bridge release;
-  - an Intel Mac build;
   - the automatic import on the replacement's first launch.
 - **Data import.** Blanc Beta's importer worked on the owner's real Electron
   profile on November 24, 2026. It has run only on synthetic fixtures
   otherwise.
 - **Standing waivers that a stable release cannot carry:**
   - `production-sync-real-device`;
-  - the beta-only D3 exception for protected video;
-  - the Intel waiver.
+  - the beta-only D3 exception for protected video.
+- **Intel Macs stay on Electron** (owner, November 29, 2026). The replacement
+  is Apple Silicon only on the Mac; see G3.
 
 ## The critical path: protected video
 
@@ -83,37 +83,153 @@ targets, not promises; each moves only with a recorded reason.
 
 | Step | Owner | Target |
 | --- | --- | --- |
-| Decide D3 for the replacement: ship without protected video (Electron kept for those sites), or wait | Owner | Jan 5 |
-| Build the X2 notice and handoff to Electron Blanc (needed in either case, and for the betas) | Claude | Dec 19 |
+| Decide D3 for the replacement: ship without protected video (Electron kept for those sites), or wait | Owner | Decided Nov 29: ship without it |
+| Build the X2 notice and handoff to Electron Blanc (needed in either case, and for the betas) | Claude | Dec 19. Built for Blanc Player Nov 30 (Mac checked, real handoff included; Windows and Linux not yet compiled or run): `chromium/STATUS.md`, design `docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md` |
 | Owner hand check of X2 on live sites, with the real handoff | Owner | Dec 22 |
-| If shipping without it: the Electron build's reduced role (still updated, opened by the handoff), and what the replacement tells people about it | Claude, owner approves the copy | Jan 9 |
+| Decide the protected-video companion: because Blanc 2.0 takes over Electron Blanc's identity (G4), the update replaces the Electron app in place, so the handoff needs the Electron build as a separate companion app with its own identity, installed beside 2.0 | Owner | Decided Nov 29: a companion app |
+| Name the companion and give it its own identity (bundle ID, Windows publisher entry, Linux package), separate from Blanc 2.0's | Owner named it Nov 29: **Blanc Player**; Claude sets the identity | Done Nov 30: merged in bnfy/blanc#1816, candidates checked (below); icon Picture Reel |
+| The Electron build's reduced role as that companion (still updated, opened by the handoff), how people get it, and what Blanc 2.0 tells them about it | Claude, owner approves the copy | Jan 9 |
+
+**Blanc Player's identity (November 29–30, 2026; merged in bnfy/blanc#1816).**
+The Electron build, built as Blanc Player (spec
+`docs/superpowers/specs/2026-11-29-blanc-player-identity-design.md`):
+`me.bnfy.blanc.player`, npm name `blanc-player`, data folder `Blanc Player`,
+updates from `bnfy/blanc-player`, Apple Silicon only on the Mac, never a
+browser (no schemes, file types, browser registration, `blanc-import` handler
+or WebBrowser category), no passkeys, Sync, telemetry, Bananify services or
+What's New. Icon: Picture Reel, a gold film reel on a warm black tile (owner's
+pick from a Codex design round). Private candidates only; nothing about it is
+public.
+
+A whole-branch review found that the first candidates would have installed
+Player into Blanc's Windows folder (electron-builder names it after the npm
+name) and claimed `blanc-import`; both were fixed, with each app's updater now
+refusing the other's update. The candidates rebuilt after the fixes passed on
+November 30, 2026:
+
+- Mac 1.53.0 (notarized, from `d4c74c3c8`): DMG SHA-256 `f64c3c9f…`, zip
+  `b51d5873…`. Every packaged check passed; the packaged `package.json` names
+  `blanc-player` and `app-update.yml` the cache `blanc-player-updater`;
+  protected playback played with the CDM in `Blanc Player Helper (Plugin)`,
+  sandboxed; ECS production and installed-uBO acceptance passed; it ran beside
+  Blanc 1.53.0 with its own window, bundle ID and data folder; macOS drew its
+  icon in the Dock without a legacy frame.
+- Updates on the Mac: Player 1.53.0 updated itself to `1.53.1-staging.1`
+  through its real updater; Player refused Blanc's update by its own check
+  before downloading; a copy of Blanc 1.53.0 refused Player's update (Squirrel
+  found no bundle with Blanc's identifier). The installed Blanc stayed 1.53.0
+  and validly signed. This smoke needs the privileged installer: run it from
+  the owner's Terminal; from an agent's sandboxed shell Player never quits to
+  install.
+- Windows (run 46345654640, signed, Bananify Creative): Player installed into
+  its own folder, launched once and uninstalled beside the public Blanc, with
+  Blanc's executable and `app.asar`, its browser registration and its
+  `blanc-import` handler unchanged throughout. Linux (run 46341511665): ECS
+  identity, fuses, and a desktop entry under AudioVideo with no MIME claims.
+- Open: the Windows updater handoff (a second signed Windows build and a real
+  Restart Now on the VM) before Player's first release.
 
 ### G2. Parity on all three platforms (spec §10.1)
 
 | Step | Owner | Target |
 | --- | --- | --- |
 | Build N2, N3, N16, N18 and N20, Mac first, then Windows and Linux | Claude | Dec 31 |
-| Review each platform's suite exclusions (30 Mac, 32 Windows, 31 Linux) and keep only those with an owner decision | Claude, owner signs off | Dec 12 |
+| Review each platform's suite exclusions (30 Mac, 32 Windows, 31 Linux) and keep only those with an owner decision | Claude, owner signs off | Signed off Nov 29 (below) |
+| A custom search engine must use `https:`, as shipping requires (owner, Nov 29, amending V12); then drop navigation-and-context-menu :83 from all three exclusion lists, so it runs and passes | Claude | Done Nov 29: patch 0123 (`STATUS.md`) |
 | A row-by-row tracker for Windows and Linux like the Mac's | Claude | Dec 12 |
 | Close the Windows known limits: last-window process exit, version resources naming The Chromium Authors | Claude | Dec 19 |
 | Manual accessibility and visual check of every Integrated row, per platform (VoiceOver, Narrator, Orca, keyboard only), which is what moves a row to Verified | Owner, with Claude preparing each session's list | Jan 15 |
+
+**Exclusion review, November 29, 2026.** The counts are each platform's own
+list (`chromium/tests/{macos,windows,linux}-fork-exclusions.mjs`: 24, 26 and
+25 cases) plus six scenarios the spec itself marks mobile-only
+(`chromium/scenarios/inventory.json`, `desktopApplicability: excluded`:
+platform-services :30 and :42, quiet-tabs :130, tab-gestures :9, :18 and :28),
+which shipping skips too. Every fork exclusion has a recorded decision:
+
+- Owner product decisions, all three platforms: no 1Password SDK fill
+  capsule, the Web Store extension instead (9 cases, Nov 2); Chromium's
+  Reading Mode (3, Nov 2); no built-in Dark Reader (4, Nov 2); no updater in
+  the test build, proven instead by each platform's update gate
+  (platform-services :25; Mac Nov 17, Windows as the Mac, Linux by apt and
+  dnf at L3); and a private-window passkey left to each platform's hand check
+  (private-tabs :40; Mac Nov 17, Windows W2 decision 2 Nov 18, Linux L2
+  decision 4 Nov 21).
+- Owner decisions for Windows and Linux: no app icon catalog (3 cases each,
+  Oct 19, W2 B4 Nov 18, L2 decision 5), and native caption buttons with no
+  floating window controls (island-and-commands :320, W1 Nov 17, L2
+  decision 6).
+- Approved spec decisions: V18, Chromium's profile management, whose delete
+  dialog has Cancel and Remove instead of typing the profile's name
+  (local-profiles :17); and V12, Chromium's search-engine checks, which
+  accept an `http:` custom engine that shipping refuses
+  (navigation-and-context-menu :83).
+- Not applicable, no decision needed: an outline row asserting Electron's own
+  listener counts (quiet-tabs :28, example 45); Linux's Arc file import on Mac
+  and Windows (arc-spaces-import :53); and Windows/Linux-only window controls
+  on the Mac (island-and-commands :320, vertical-tabs :239).
+
+The owner signed off on November 29, 2026, with one change: Blanc 2.0
+requires `https:` for a custom search engine, as shipping does, amending
+V12, so navigation-and-context-menu :83 leaves the lists once the fork
+enforces it. Every other exclusion stays. A stable release can't carry the nights' known failures, which are bugs and
+gaps, not exclusions. The Mac's were all stale, and its list is empty since
+November 29, 2026: platform-services :25 and private-tabs :40 are excluded, and
+vertical-tabs :58 (the rail reopening at its narrow cap after a relaunch) and
+supporter-and-session :12 (once undefined, for want of a fork step adapter)
+had passed every full Mac night since November 20; the one night both failed,
+`20261128-1556`, lost 519 cases to a candidate identity mismatch. Windows'
+list is empty too, from the same day: supporter-and-session :18 had passed in
+all nine Windows nights, and F41 :203 (the Spaces menu fading at the wrong
+place) had passed every night since its one failure on November 24, its cause
+never found; if it returns, the night fails and `40cf3f206` records the menu.
+No platform carries a known failure now.
 
 ### G3. Intel Macs
 
 | Step | Owner | Target |
 | --- | --- | --- |
-| Measure the Intel share of active Macs from the launch ping's `arch` field (aggregate counts only) | Claude | Dec 2 |
-| Decide: build Intel, or drop Intel at the cutover (Electron stays for Intel Macs, with notice) | Owner | Dec 5 |
-| If built: an x64 output on the Mac Studio, which is a cold build and needs the owner's approval | Claude, owner approves the build | Dec 31 |
+| Measure the Intel share of active Macs | Claude | Done Nov 29 |
+| Decide: build Intel, or drop Intel at the cutover (Electron stays for Intel Macs, with notice) | Owner | Decided Nov 29: Electron stays |
+| Keep Intel Macs on Electron at the cutover: the bridge release moves only Apple Silicon Macs, Electron keeps shipping its Intel build with security releases, and Intel users are told why, in copy the owner approves | Claude, owner approves the copy | Jan 9 |
+
+**Measured November 29, 2026.** The ping Worker keeps no architecture count
+(launch pings send `arch`, but the Worker only forwards it to Google
+Analytics), so the share comes from aggregate counts. Over v1.49.1 to v1.53.0,
+53 of 373 Mac update zips (14%) and 85 of 378 DMGs (22%) were Intel; each
+release's own verification downloads every asset a few times, which inflates
+the Intel share at these counts, so updating Intel Macs are about 10–14%. Of
+all Mac launches counted, 61% ran macOS 27, which has no Intel support, so at
+most about a third can be Intel.
+
+**Decided November 29, 2026 (owner: "Leave Intel Macs on Electron").** No x64
+fork build: the replacement is Apple Silicon only on the Mac, and Intel Macs
+keep Electron Blanc.
 
 ### G4. Moving existing users (spec §8, §10.4)
 
 | Step | Owner | Target |
 | --- | --- | --- |
-| Decide the replacement's version number and channel, and confirm it takes Electron's identity (`me.bnfy.bowser`, the Windows publisher, the Linux desktop entry) | Owner | Dec 5 |
+| Decide the replacement's version number and channel, and confirm it takes Electron's identity (`me.bnfy.bowser`, the Windows publisher, the Linux desktop entry) | Owner | Decided Nov 29 (below) |
 | The replacement update channel on each platform: Sparkle (Mac), the fork's Windows updater, AppImage replacement (Linux), with staged rollout and a withdrawal flag | Claude | Dec 31 |
 | The Electron bridge release: a normal Electron release that installs the fork through `electron-updater` | Claude | Jan 9 |
 | Cutover and rollback rehearsal on each platform, Electron → fork → rollback → fork, showing every identity outcome in §8.1 and Electron's data folder byte-identical before and after | Claude, owner on the Mac and Windows machines | Jan 15 |
+
+**Decided November 29, 2026 (owner).**
+
+- **Identity:** the replacement takes over Electron Blanc's identity and
+  updates it in place: the name Blanc, macOS bundle ID `me.bnfy.bowser` and
+  the same Developer ID team, the Windows publisher and uninstall entry, and
+  the Linux desktop entry. Each outcome in spec §8.1 is still shown by the
+  cutover rehearsal, never assumed.
+- **Version:** Blanc 2.0.0 on every platform, following the Mac beta's
+  2.0.0-beta numbering. Windows installers and Linux packages keep Chromium's
+  four-part number underneath, as the betas do, with 2.0.0 as the name
+  people see.
+- **Channel:** 2.0.0 is the normal latest release and blanc.day's download;
+  the bridge release moves existing users by staged automatic update (for
+  example 10%, then 50%, then everyone), pausable and withdrawable at each
+  step. Blanc Beta stays the channel for early builds.
 
 ### G5. Data migration (spec §7, §10.3)
 
@@ -146,23 +262,31 @@ targets, not promises; each moves only with a recorded reason.
 
 ## The release candidate
 
-Every gate other than G1 is targeted for January 15, 2027. If the owner
-decides by then to ship without protected video, the first replacement
-release candidate builds on Chromium 160 stable (released January 5) and
-goes out by staged rollout through the bridge release in the second half of
-January 2027.
-
-If the owner decides to wait, the candidate waits and the betas carry on.
-The work in G2 to G8 is not wasted: every item is also needed by the betas
-or by the eventual replacement.
+Every gate is targeted for January 15, 2027. The owner decided on November
+29, 2026 to ship without protected video, so the first replacement release
+candidate, Blanc 2.0.0, builds on Chromium 160 stable (released January 5)
+and goes out by staged rollout through the bridge release in the second half
+of January 2027, with protected-video sites handed to the Electron companion.
 
 ## Decisions this plan needs from the owner
 
-1. D3 for the replacement: ship without protected video and keep Electron
-   for those sites, or wait (G1).
-2. Intel Macs: build them, or leave them on Electron (G3).
-3. The replacement's version, channel and identity (G4).
-4. Each exclusion that stays in a platform's suite (G2).
+1. ~~D3 for the replacement: ship without protected video and keep Electron
+   for those sites, or wait (G1).~~ Decided November 29, 2026: ship without
+   it.
+5. ~~The protected-video companion (G1).~~ Decided November 29, 2026: the
+   Electron build lives on as a small separate companion app with its own
+   name and identity, offered the first time Blanc 2.0 meets a
+   protected-video site, which then opens there; it keeps castLabs' EVS
+   signing and gets security releases, on Mac, Windows and Linux. The owner
+   named it **Blanc Player** the same day.
+2. ~~Intel Macs: build them, or leave them on Electron (G3).~~ Decided
+   November 29, 2026: leave them on Electron.
+3. ~~The replacement's version, channel and identity (G4).~~ Decided
+   November 29, 2026: it takes over Electron's identity, as Blanc 2.0.0, by
+   staged automatic update.
+4. ~~Each exclusion that stays in a platform's suite (G2).~~ Signed off
+   November 29, 2026: all stay, except that custom search engines must use
+   `https:` (V12 amended).
 
 ## Not in this plan
 
