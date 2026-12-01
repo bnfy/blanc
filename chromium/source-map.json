@@ -644,7 +644,7 @@
     "blanc/common/held_page.h": "17a8a52715b24536ca0c9ca4fedd10d77eda601d063e883c7511388dce7cc918",
     "blanc/common/host_platform.h": "00d4b6ded47c404a78d973bd81af0170ca41f01c33c4a0fa577fac9bdd74cfd4",
     "blanc/common/island_mode.h": "e0bee373b84221917aaccbc8b465e6755797b6145ed5fe3e593360213e532503",
-    "blanc/common/local_file_gate.h": "30255187d0107d31c3c16fc1a3cb5d880627d95241b62a401bf4947a1ef9c22a",
+    "blanc/common/local_file_gate.h": "2b197cb215c6c14583fc7d1078ab8173cc82adbd7a68cb63f8566e38aa673c96",
     "blanc/common/menu_strings.h": "c379b8c6cac8d2813e94fe8cc3377ca6d58b7e4756cc38c28426054aed52d3e8",
     "blanc/common/product_name.h": "fb67c34f8b47476b0857baa036a4758e59d5cde84e3c1e4f690727589298d3b0",
     "blanc/common/settings_strings.h": "91382e46ef3b67c654c30563d5039f5b62d4c75e61d4b00093c8958eeed1fb63",
