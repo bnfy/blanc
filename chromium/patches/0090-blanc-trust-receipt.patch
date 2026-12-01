@@ -74,7 +74,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
      void this.refreshBetaUpdater_().catch(() => { this.betaUpdateState_ = null; });
      if (this.betaBuild_ && this.betaUpdaterTimer_ === null) {
        this.betaUpdaterTimer_ = window.setInterval(() => {
-@@ -258,8 +264,117 @@
+@@ -258,8 +264,118 @@
    protected onBlancPatronClick_() {
      BlancOpenWindow.getInstance().openUrl(
          'https://buy.polar.sh/polar_cl_auwRq39Q2hIVLJwANEqFWgWuZ8DGjdJmEI4mE0JaNDf');
@@ -122,6 +122,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
 +          observed: signature.observed || t('blancTrustSignatureUnknownPublisher')}),
 +        unavailable: () => t('blancTrustSignatureUnavailable', {expected: signature.expected}),
 +        development: () => t('blancTrustSignatureDevelopment'),
++        'manifest-backed': () => t('blancTrustSignatureManifestBacked'),
 +      } as Record<string, () => string>)[signature.status]?.() ?? t('blancTrustSignatureUnknown');
 +      const dns = ({auto: t('blancTrustDnsAuto'), off: t('blancTrustOff'), custom: t('blancTrustDnsCustom')} as
 +          Record<string, string>)[choices.secureDns] ?? choices.secureDns;

@@ -121,6 +121,7 @@ export const STRINGS = [
   ['blancTrustSignatureUnknownPublisher', 'settings.trust.signature.unknownPublisher'],
   ['blancTrustSignatureUnavailable', 'settings.trust.signature.unavailable'],
   ['blancTrustSignatureDevelopment', 'settings.trust.signature.development'],
+  ['blancTrustSignatureManifestBacked', 'settings.trust.signature.manifestBacked'],
   ['blancTrustSignatureUnknown', 'settings.trust.signature.unknown'],
   ['blancTrustFactBuild', 'settings.trust.fact.build'],
   ['blancTrustFactRuntime', 'settings.trust.fact.runtime'],

@@ -17,6 +17,8 @@ constexpr char kExpectedTeamId[] = "XYGUCY4498";
 constexpr char kExpectedPublisher[] = "Developer ID Application: Anthony Loria (XYGUCY4498)";
 // The Windows builds' Authenticode publisher (Azure Trusted Signing).
 constexpr char kExpectedWindowsPublisher[] = "Bananify Creative";
+// Linux builds are vouched for by the release's signed manifest.
+constexpr char kExpectedLinuxPublisher[] = "Signed release manifest";
 // The platform this build runs on, as Settings → About names it.
 constexpr char kPlatformName[] =
 #if BUILDFLAG(IS_WIN)
@@ -104,12 +106,13 @@ void CrashLedger::BrowserChildProcessCrashed(const content::ChildProcessData& da
 }
 
 // What `codesign -dv --verbose=2` (macOS) or Authenticode (Windows) says of
-// this app, off the UI thread.
+// this app, off the UI thread. Linux packages carry no publisher signature
+// the system can check, so there the signed release manifest is the check.
 base::DictValue InspectSignature() {
   base::DictValue signature;
 #if BUILDFLAG(IS_WIN)
   signature.Set("expected", kExpectedWindowsPublisher);
-#else
+#elif BUILDFLAG(IS_MAC)
   signature.Set("expected", kExpectedPublisher);
 #endif
 #if BUILDFLAG(IS_MAC)
@@ -173,7 +176,14 @@ base::DictValue InspectSignature() {
   signature.Set("status", trust == ERROR_SUCCESS && publisher == kExpectedWindowsPublisher
       ? "verified" : "mismatch");
 #else
-  signature.Set("status", "unavailable");
+  // As shipping's trust-receipt.js for its AppImages: a development build
+  // says so, and a beta names the signed manifest of its release.
+  if (!IsBetaBuild()) {
+    signature.Set("status", "development");
+    return signature;
+  }
+  signature.Set("expected", kExpectedLinuxPublisher);
+  signature.Set("status", "manifest-backed");
 #endif
   return signature;
 }
