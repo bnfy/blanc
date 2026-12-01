@@ -107,7 +107,7 @@ function privateWork(work) {
   check(work !== ROOT && !work.startsWith(ROOT + path.sep) && (fs.statSync(work).mode & 0o077) === 0, 'owner-only work folder outside the repository required');
   return work;
 }
-function load(work) {
+export function load(work) {
   const record = fs.readFileSync(path.join(work, 'linux-release.json'));
   const binding = sha256(record), r = JSON.parse(record);
   const statePath = path.join(work, 'state.json'), journalPath = path.join(work, 'journal.json');
