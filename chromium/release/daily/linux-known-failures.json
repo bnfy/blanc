@@ -1,0 +1,4 @@
+{
+  "note": "Linux cases a night may leave failing, each with why (linux-nightly-rules.mjs judgeLinuxNight via judgeSuite). A case may name the arches it fails on (x64, arm64); without arches it applies to both. Seeded only from cases the Linux triage lists as open and not intermittent; intermittent ones get the night's one rerun instead. Anything else that fails twice fails the night. Add a case only with its reason and the evidence for it; remove it once fixed.",
+  "cases": []
+}
