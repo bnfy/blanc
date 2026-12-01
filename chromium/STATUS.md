@@ -5174,5 +5174,5 @@ Android's Bar A counts the shared scenarios bound in `chromium/tests/android/acc
 
 Legacy macOS stages come from the approved spec; they await verification on the canonical candidate. No legacy stage counts as Verified.
 
-Candidate identities: macOS: macos-1400e3914b1a7bdf; Windows: windows-x64-60d7b7d607614d33; Linux: linux-x64-435fe7054393ac0a, linux-arm64-00d2e79e6743b649; Android: android-arm64-7bd35e94ef746069.
+Candidate identities: macOS: macos-1400e3914b1a7bdf; Windows: windows-x64-60d7b7d607614d33; Linux: linux-x64-7f354fa1a89eb9d1, linux-arm64-9025050080019ee0; Android: android-arm64-7bd35e94ef746069.
 <!-- END GENERATED PROGRESS -->
