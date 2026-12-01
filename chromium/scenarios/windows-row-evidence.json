@@ -61,7 +61,7 @@
     },
     "N15": {
       "stage": "implemented",
-      "basis": "native-local-files.mjs on windows-x64-60d7b7d607614d33 (run 46699962649, 2026-12-01): a local HTML file opens in a tab that holds the grant for it, but a symlink to that file opens at link.html, titled with its file name, instead of the canonical address of its file as on macOS; the rest of the check did not run. tabs-and-groups.feature:292 passes in the night"
+      "basis": "native-local-files.mjs passes 9 of 9 checks on windows-x64-ace0a41b54b58401 (run 46709077163, 2026-12-01, the night's source plus the fix merged in 6acdaa020): a local HTML file opens in a tab that holds the grant for it, a symlink opens at its file's canonical address (it opened at link.html before the fix, run 46699962649), and the grant survives session restore, Reopen and Duplicate. tabs-and-groups.feature:292 passes in the night. Held at implemented as on macOS (no public.html association or isolated preview window)"
     },
     "N16": {
       "stage": "integrated",
