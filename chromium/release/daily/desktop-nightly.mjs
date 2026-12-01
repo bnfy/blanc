@@ -284,12 +284,23 @@ const LINUX_DRAFTS = Object.freeze(['fork-linux-candidate', 'fork-linux-candidat
 // from inherited environment, so a rehearsal stays isolated. A rehearsal (a
 // non-default --records or --draft) must also name the Linux records and
 // draft, or it would reach the real ones.
-export function nightPaths(argv, {home, worktree}) {
+function physicalPath(file) {
+  try { return fs.realpathSync(file); } catch { return path.resolve(file); }
+}
+export function nightPaths(argv, {home, worktree, realpath = physicalPath}) {
   const base = path.join(home, 'Projects/Blanc');
-  const arg = name => { const at = argv.indexOf(name); return at >= 0 ? argv[at + 1] : null; };
-  // The launcher always passes --records, so a rehearsal is another folder.
-  const records = arg('--records') ?? path.join(base, 'records/nightly/windows');
-  const rehearsal = path.resolve(records) !== path.join(base, 'records/nightly/windows') || (arg('--draft') ?? DEFAULT_DRAFT) !== DEFAULT_DRAFT;
+  const arg = name => {
+    const at = argv.indexOf(name);
+    if (at < 0) return null;
+    const value = argv[at + 1];
+    if (value === undefined || value === '' || value.startsWith('--')) throw new Error(`${name} needs a value.`);
+    return value;
+  };
+  // The launcher always passes --records (its physical path), so a rehearsal
+  // is another folder, compared as physical paths.
+  const realRecords = path.join(base, 'records/nightly/windows');
+  const records = arg('--records') ?? realRecords;
+  const rehearsal = realpath(records) !== realpath(realRecords) || (arg('--draft') ?? DEFAULT_DRAFT) !== DEFAULT_DRAFT;
   if (rehearsal && (arg('--linux-records') === null || arg('--linux-draft') === null))
     throw new Error('A rehearsal names --linux-records and --linux-draft too, or it would reach the real Linux records and draft.');
   const linuxDraft = arg('--linux-draft') ?? LINUX_DRAFTS[0];

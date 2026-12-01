@@ -313,13 +313,14 @@ test('a case that fails once is rerun on its architecture only and passes the ni
 
 test('a pass removes the previous pass\'s betas, but never a claimed build\'s or its own', () => {
   const prev = {stamp: '20261201-0400', sourceCommit: 'b'.repeat(40), proofBuild: 914, build: 915};
-  const reservations = {schema: 1, sequences: {'desktop-158': [{build: 919, sourceCommit: NIGHT, platforms: ['windows'], purpose: 'release'},
-    {build: 914, sourceCommit: prev.sourceCommit, platforms: ['linux'], purpose: 'proof'}]}};
-  const w = linuxWorld({lastPass: prev, reservations, draftAssets: [['blanc-linux-beta-x64-914-candidate.tar.gz', 'p'], ['blanc-linux-beta-x64-915-candidate.tar.gz', 'p'],
-    ['blanc-linux-beta-arm64-915-candidate.tar.gz', 'p']]});
+  const reservations = {schema: 1, sequences: {'desktop-158': [{build: 913, sourceCommit: 'c'.repeat(40), platforms: ['linux'], purpose: 'release'},
+    {build: 919, sourceCommit: NIGHT, platforms: ['windows'], purpose: 'release'}]}};
+  const w = linuxWorld({lastPass: prev, reservations, draftAssets: [['blanc-linux-beta-x64-913-candidate.tar.gz', 'p'], ['blanc-linux-beta-x64-914-candidate.tar.gz', 'p'],
+    ['blanc-linux-beta-x64-915-candidate.tar.gz', 'p'], ['blanc-linux-beta-arm64-915-candidate.tar.gz', 'p']]});
   const {result} = drive(w, {windowsBuild: 920});
   assert.equal(result.status, 'pass', result.reason);
-  assert.ok(w.draft.has('blanc-linux-beta-x64-914-candidate.tar.gz'), 'claimed: kept');
+  assert.ok(w.draft.has('blanc-linux-beta-x64-913-candidate.tar.gz'), 'claimed: kept');
+  assert.ok(!w.draft.has('blanc-linux-beta-x64-914-candidate.tar.gz'));
   assert.ok(!w.draft.has('blanc-linux-beta-x64-915-candidate.tar.gz'));
   assert.ok(!w.draft.has('blanc-linux-beta-arm64-915-candidate.tar.gz'));
   assert.ok(w.draft.has(`blanc-linux-beta-x64-${result.build}-candidate.tar.gz`), 'its own: kept');
@@ -358,4 +359,69 @@ test('Linux runs after Windows in one desktop night and numbers above it', () =>
   const results = runNights({io: w.io, paths: w.paths, token: 'tok'}, [{name: 'windows', night: windows}, {name: 'linux', night: linuxNight}]);
   assert.equal(results[1].status, 'pass', results[1].reason);
   assert.equal(results[1].proofBuild, 921);
+});
+
+// Final review fixes (2026-12-01).
+test('a cleanup that fails after a pass leaves the pass recorded', () => {
+  const prev = {stamp: '20261201-0400', sourceCommit: 'b'.repeat(40), proofBuild: 914, build: 915};
+  const w = linuxWorld({lastPass: prev, draftAssets: [['blanc-linux-beta-x64-915-candidate.tar.gz', 'p']]});
+  const exec = w.io.exec;
+  let uploadsDone = false;
+  w.io.exec = (command, args, options) => {
+    if (command === 'gh' && args[0] === 'workflow') uploadsDone = true;
+    // After the dispatches, a person's ship command takes the x64 lock: cleanup can't take the hold.
+    if (uploadsDone && command === 'gh' && args[1] === 'upload' && args[3].endsWith('blanc-linux-x64-candidate.lock') && !w.draft.has('person')) {
+      w.draft.set('person', {name: 'person', body: '', apiUrl: 'https://api/person'});
+      w.draft.set('blanc-linux-x64-candidate.lock', {name: 'blanc-linux-x64-candidate.lock', body: 'Writing the x64 candidate\n', apiUrl: 'https://api/x64lock'});
+      return {status: 1, stdout: '', stderr: 'exists'};
+    }
+    return exec(command, args, options);
+  };
+  const {result} = drive(w, {windowsBuild: 920});
+  assert.equal(result.status, 'pass', result.reason);
+  const saved = JSON.parse(w.files.get(`/lrec/${result.stamp}/result.json`));
+  assert.equal(saved.status, 'pass');
+  assert.equal(saved.build, result.build);
+  assert.equal(w.files.get('/lrec/LAST-PASS').trim(), result.stamp);
+  assert.ok(w.draft.has('blanc-linux-beta-x64-915-candidate.tar.gz'), 'nothing removed without the hold');
+});
+
+test('when the claims can\'t be fetched, cleanup removes nothing but the rerun lists', () => {
+  const prev = {stamp: '20261201-0400', sourceCommit: 'b'.repeat(40), proofBuild: 914, build: 915};
+  const w = linuxWorld({lastPass: prev, draftAssets: [['blanc-linux-beta-x64-915-candidate.tar.gz', 'p']]});
+  const exec = w.io.exec;
+  w.io.exec = (command, args, options) => command === 'git' && args.includes('fetch') ? {status: 1, stdout: '', stderr: 'offline'} : exec(command, args, options);
+  const {result} = drive(w, {windowsBuild: 920});
+  assert.equal(result.status, 'pass', result.reason);
+  assert.ok(w.draft.has('blanc-linux-beta-x64-915-candidate.tar.gz'));
+});
+
+test('a previous pass with either build claimed keeps both its tarballs', () => {
+  const prev = {stamp: '20261201-0400', sourceCommit: 'b'.repeat(40), proofBuild: 914, build: 915};
+  const reservations = {schema: 1, sequences: {'desktop-158': [{build: 919, sourceCommit: NIGHT, platforms: ['windows'], purpose: 'release'},
+    {build: 914, sourceCommit: prev.sourceCommit, platforms: ['linux'], purpose: 'proof'}]}};
+  const w = linuxWorld({lastPass: prev, reservations, draftAssets: [['blanc-linux-beta-x64-914-candidate.tar.gz', 'p'], ['blanc-linux-beta-x64-915-candidate.tar.gz', 'p']]});
+  assert.equal(drive(w, {windowsBuild: 920}).result.status, 'pass');
+  assert.ok(w.draft.has('blanc-linux-beta-x64-915-candidate.tar.gz'), 'a release between its two claims keeps B');
+});
+
+test('an unexpected failure is recorded with the night\'s commit and numbers', () => {
+  const w = linuxWorld();
+  const exec = w.io.exec;
+  w.io.exec = (command, args, options) => { if (command === 'gh' && args[0] === 'run' && args[1] === 'download') throw new Error('disk full'); return exec(command, args, options); };
+  assert.throws(() => drive(w, {windowsBuild: 920}), /disk full/);
+  const saved = JSON.parse(w.files.get('/lrec/20261202-0400/result.json'));
+  assert.equal(saved.status, 'fail');
+  assert.equal(saved.sourceCommit, NIGHT);
+  assert.equal(saved.build, 922);
+});
+
+test('the launcher\'s physical records path is the real night, and a flag without a value is refused', async () => {
+  const {nightPaths} = await import('./daily/desktop-nightly.mjs');
+  const realpath = p => p.startsWith('/h/') ? '/private' + p : p;
+  const base = {home: '/h', worktree: '/wt', realpath};
+  assert.equal(nightPaths(['--records', '/private/h/Projects/Blanc/records/nightly/windows', '--linux-records', '/private/h/Projects/Blanc/records/nightly/linux'], base).linuxDraft,
+    'fork-linux-candidate');
+  assert.throws(() => nightPaths(['--records', '/tmp/r', '--linux-records', '/tmp/l', '--linux-draft'], base), /needs a value/);
+  assert.throws(() => nightPaths(['--records', '/tmp/r', '--linux-records', '--linux-draft', 'fork-linux-candidate-rehearsal'], base), /needs a value/);
 });

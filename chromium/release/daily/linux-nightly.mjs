@@ -76,10 +76,13 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
   const started = [], finished = new Set(), uploadedBetas = [];
   const localTars = [];
   let serverRan = false, result = null;
+  // What the record names; filled in as the night learns it, so even an
+  // unexpected failure says which commit and numbers it was.
+  const base = {};
   try {
     const commit = exec('git', ['-C', worktree, 'rev-parse', 'HEAD']).stdout.trim();
     if (!/^[0-9a-f]{40}$/.test(commit)) stopWith({status: 'fail', reason: 'could not read the night\'s commit'});
-    const base = {sourceCommit: commit};
+    base.sourceCommit = commit;
 
     let hold;
     try { hold = readLinuxHold(io, draft); } catch { stopWith({...base, status: 'fail', reason: 'could not read the Linux candidate draft'}); }
@@ -236,11 +239,13 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
       io.write(path.join(records, 'LAST-PASS.tmp'), stamp + '\n');
       io.rename(path.join(records, 'LAST-PASS.tmp'), path.join(records, 'LAST-PASS'));
     }
-    cleanUp(result.status === 'pass' ? {previous: lastPass, keepBuilds: [proofBuild, build]} : {previous: null, keepBuilds: []});
+    // Best effort: a cleanup that can't finish (a person's command holds the
+    // draft, GitHub errs) never undoes the night's verdict.
+    try { cleanUp(result.status === 'pass' ? {previous: lastPass, keepBuilds: [proofBuild, build]} : {previous: null, keepBuilds: []}); } catch { /* the next night's cleanup tries again */ }
     return result;
   } catch (error) {
     if (error instanceof Outcome) { result = error.result; return result; }
-    result = record({status: 'fail', reason: 'the night failed unexpectedly'});
+    result = record({...base, status: 'fail', reason: 'the night failed unexpectedly'});
     throw error;
   } finally {
     for (const local of localTars) { try { io.remove(local); } catch { /* best effort */ } }
@@ -263,15 +268,22 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
   function cleanUp({previous, keepBuilds}) {
     if (cleanUp.done) return;
     cleanUp.done = true;
-    if (reservationsRef.startsWith('origin/')) exec('git', ['-C', worktree, 'fetch', '-q', 'origin', reservationsRef.slice('origin/'.length)]);
-    const claims = readReservations();
-    if (claims === undefined) return;  // can't tell what is claimed: delete nothing
-    let ledgerBuilds = [];
-    try { ledgerBuilds = (readJSON(path.join(worktree, 'chromium/release/linux-ledger.json')).builds ?? []).map(b => b.build); } catch { return; }
-    const protectedBuilds = new Set([...ledgerBuilds, ...claimedBuilds(claims), ...keepBuilds]);
+    // Only claims fetched now count: a stale copy could miss a release
+    // prepared during the night. Without them, only the rerun lists go.
+    const fetched = !reservationsRef.startsWith('origin/') ||
+      exec('git', ['-C', worktree, 'fetch', '-q', 'origin', reservationsRef.slice('origin/'.length)]).status === 0;
+    const claims = fetched ? readReservations() : undefined;
+    let ledgerBuilds = null;
+    try { ledgerBuilds = (readJSON(path.join(worktree, 'chromium/release/linux-ledger.json')).builds ?? []).map(b => b.build); } catch { ledgerBuilds = null; }
     const names = [...ARCHES.map(rerunAsset)];
-    if (result?.status !== 'pass') names.push(...uploadedBetas);
-    if (previous) for (const n of [previous.proofBuild, previous.build]) for (const arch of ARCHES) if (Number.isInteger(n)) names.push(ASSET_NAME(arch, 'beta', n));
+    const protectedBuilds = new Set([...(ledgerBuilds ?? []), ...(claims ? claimedBuilds(claims) : []), ...keepBuilds]);
+    if (claims !== undefined && ledgerBuilds !== null) {
+      if (result?.status !== 'pass') names.push(...uploadedBetas);
+      // A release claims B-1, then B: once either is claimed, both stay.
+      const previousBuilds = previous ? [previous.proofBuild, previous.build].filter(Number.isInteger) : [];
+      if (previousBuilds.some(n => protectedBuilds.has(n))) previousBuilds.forEach(n => protectedBuilds.add(n));
+      for (const n of previousBuilds) for (const arch of ARCHES) names.push(ASSET_NAME(arch, 'beta', n));
+    }
     const removable = names.filter(name => { const m = BETA_NAME.exec(name); return !m || !protectedBuilds.has(Number(m[2])); });
     underHold('cleanup', owner => { for (const name of removable) deleteUnderLinuxHold(io, owner, name, draft); });
     if (previous?.stamp && previous.stamp !== stamp) { try { ssh(`rm -rf ${SERVER_EVIDENCE}/nightly-${previous.stamp}`); } catch { /* kept */ } }
