@@ -65,7 +65,7 @@
     },
     {
       "file": "cloudflare/ping-worker/src/dl.js",
-      "sha256": "a4dcfbec0b4d52e7f5c9b143336fd492eafb4d4ebb1b319b01ef1bf0860cc02d",
+      "sha256": "593d467ea1293c6d21af3a1d93ce48f56eb936bfc02f75f146ee208c84abe622",
       "literalChannels": [],
       "role": "privileged implementation or service"
     },
