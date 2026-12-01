@@ -1,7 +1,7 @@
 # Blanc Beta for Linux in the desktop nightly: design
 
 **Date:** 2026-12-01
-**Status:** draft for the owner's approval; owner decisions 1 and 2 taken on 2026-12-01.
+**Status:** approved by the owner on 2026-12-01 (decisions 1 and 2 taken the same day).
 **Background:** the Windows nightly ([2026-11-21 design](2026-11-21-windows-nightly-design.md),
 plan `docs/superpowers/plans/2026-11-21-windows-nightly.md`), whose design already said Linux would
 join "by adding a platform entry"; the Linux lane (`docs/superpowers/specs/2026-11-21-linux-fork-design.md`,
