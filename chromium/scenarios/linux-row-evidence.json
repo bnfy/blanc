@@ -114,8 +114,8 @@
       "basis": "startup-gate-smoke.mjs passes on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: with the blocker engine's bundle missing, Blanc Blocker reports unavailable and no request a tab makes reaches the network; manual accessibility/visual checklist pending for Verified"
     },
     "N3": {
-      "stage": "implemented",
-      "basis": "native-display-share.mjs passes 3 of 3 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and on linux-arm64-9025050080019ee0 in run 46729328658, but failed on arm64 in run 46745157073: after the popover row went to the sharing tab, the popover's Stop button wasn't visible. Held at implemented until that is explained"
+      "stage": "integrated",
+      "basis": "native-display-share.mjs passes 3 of 3 checks on linux-x64-60461701011608e3 (run 46756330220) and linux-arm64-fdb3196357b6ab39 (run 46755579338), 2026-12-01, built from 5e8c6be7b, after 5e8c6be7b (a tab switch closes the capture popover, as shipping's; it had failed once on arm64 in run 46745157073); manual accessibility/visual checklist pending for Verified"
     },
     "N7": {
       "stage": "implemented",
@@ -126,8 +126,8 @@
       "basis": "native-local-files.mjs passes 9 of 9 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: a local HTML file opens in a tab that holds the grant for it, a symlink opens at its file's canonical address, and the grant survives session restore, Reopen and Duplicate. Open With from a file manager was checked by hand for 915 (chromium/linux/hand-checks-l3.md). Held at implemented as on macOS (no isolated preview window)"
     },
     "N16": {
-      "stage": "implemented",
-      "basis": "native-trust-receipt.mjs fails on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: the receipt's publisher line names the Mac's expected Developer ID with \"local inspection unavailable\", where shipping's Linux receipt says \"Development build\" when unpackaged and points to the signed release manifest when packaged (src/main/trust-receipt.js). The platform and architecture lines are right (Linux · x86_64, Linux · aarch64)"
+      "stage": "integrated",
+      "basis": "native-trust-receipt.mjs passes 3 of 3 checks on linux-x64-60461701011608e3 (run 46756330220) and linux-arm64-fdb3196357b6ab39 (run 46755579338), 2026-12-01, built from 5e8c6be7b: the receipt names Linux and the architecture (x86_64, aarch64), says \"Development build\" in a prototype (b5b229f4c: Linux names the signed release manifest in a packaged build, as shipping's receipt does), the crash ledger records a renderer crash and Clear crash history empties it; manual accessibility/visual checklist pending for Verified"
     },
     "N18": {
       "stage": "implemented",
