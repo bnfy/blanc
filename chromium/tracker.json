@@ -24,8 +24,9 @@
           "basis": "43 of 43 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "43 of 43 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -55,8 +56,9 @@
           "basis": "14 of 14 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "14 of 14 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -86,8 +88,9 @@
           "basis": "51 of 51 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "51 of 51 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -117,8 +120,9 @@
           "basis": "5 of 6 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; not passing: private-tabs.feature:40 undefined (runner gap: no fork step adapter); manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "5 of 5 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -148,8 +152,9 @@
           "basis": "14 of 14 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "15 of 15 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -179,8 +184,9 @@
           "basis": "2 of 2 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -210,8 +216,9 @@
           "basis": "9 of 9 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "9 of 9 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -241,8 +248,9 @@
           "basis": "1 of 1 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "1 of 1 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -272,8 +280,9 @@
           "basis": "4 of 4 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "4 of 4 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -303,8 +312,9 @@
           "basis": "3 of 3 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "3 of 3 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -334,8 +344,9 @@
           "basis": "5 of 5 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "5 of 5 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -365,8 +376,9 @@
           "basis": "10 of 10 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "10 of 10 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -396,8 +408,9 @@
           "basis": "2 of 2 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -427,8 +440,9 @@
           "basis": "6 of 6 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "5 of 5 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -458,8 +472,9 @@
           "basis": "2 of 2 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -489,8 +504,9 @@
           "basis": "10 of 10 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "10 of 10 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -520,8 +536,9 @@
           "basis": "2 of 3 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; not passing: supporter-and-session.feature:12 undefined (runner gap: no fork step adapter); manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "1 of 1 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 2 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -551,8 +568,9 @@
           "basis": "1 of 1 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "1 of 1 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -582,8 +600,9 @@
           "basis": "3 of 3 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "3 of 3 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -613,8 +632,9 @@
           "basis": "4 of 4 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "4 of 4 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -644,8 +664,9 @@
           "basis": "2 of 2 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -676,7 +697,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); 2 excluded by approved divergence or platform; its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -706,8 +727,9 @@
           "basis": "1 of 1 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "1 of 1 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -737,8 +759,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "18 of 18 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -768,8 +791,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "21 of 21 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -799,8 +823,9 @@
           "basis": "13 of 13 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "13 of 13 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -830,8 +855,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "32 of 32 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 2 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -861,8 +887,9 @@
           "basis": "2 of 2 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -892,8 +919,9 @@
           "basis": "2 of 2 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -923,8 +951,9 @@
           "basis": "69 of 69 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; 2 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "69 of 69 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 2 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -954,8 +983,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "25 of 25 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -985,8 +1015,9 @@
           "basis": "9 of 9 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "9 of 9 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1016,8 +1047,9 @@
           "basis": "9 of 9 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "9 of 9 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1047,7 +1079,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "As on macOS: owner 2026-11-02: no 1Password SDK in the fork; people install 1Password from the Chrome Web Store"
         },
         "linux": {
           "stage": "not-started",
@@ -1077,8 +1109,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "15 of 15 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1108,8 +1141,9 @@
           "basis": "84 of 84 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified. Spaces across profiles (2026-11-19): the native check tests/native-spaces-across-profiles.mjs passes 20 of 20 (F41-83 to F41-92 through the real menu, plus the mirror, open, create and deletion checks), and the F41 slice still passes 84 of 84, on macos-8614a3a373fe16f9"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "84 of 84 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1139,8 +1173,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "33 of 33 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1170,7 +1205,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "As on macOS: owner 2026-11-02: no built-in Dark Reader in the fork; people install it from the Chrome Web Store"
         },
         "linux": {
           "stage": "not-started",
@@ -1200,8 +1235,9 @@
           "basis": "5 of 5 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "5 of 5 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1231,8 +1267,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "7 of 7 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1262,8 +1299,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "10 of 10 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1293,8 +1331,9 @@
           "basis": "18 of 18 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "18 of 18 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1324,8 +1363,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "7 of 7 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1356,7 +1396,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1387,7 +1427,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1418,7 +1458,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1448,8 +1488,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "20 of 20 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1479,8 +1520,9 @@
           "basis": "34 of 34 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "34 of 34 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1511,7 +1553,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1542,7 +1584,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); 3 excluded by approved divergence or platform; its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1573,7 +1615,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1603,8 +1645,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "7 of 7 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1635,8 +1678,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "5 of 5 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1667,8 +1711,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "11 of 11 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -1699,7 +1744,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1730,7 +1775,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1761,7 +1806,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1790,8 +1835,8 @@
           "basis": "approved spec macOS inventory; awaiting candidate verification"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "research",
+          "basis": "As on macOS: approved spec macOS inventory; awaiting candidate verification"
         },
         "linux": {
           "stage": "not-started",
@@ -1822,7 +1867,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1862,7 +1907,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1893,7 +1938,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1924,7 +1969,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1955,7 +2000,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -1985,8 +2030,9 @@
           "basis": "11 of 11 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "11 of 11 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2017,7 +2063,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2048,7 +2094,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); 1 excluded by approved divergence or platform; its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2079,7 +2125,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2109,8 +2155,9 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "8 of 8 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2141,7 +2188,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2172,7 +2219,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2203,7 +2250,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2234,7 +2281,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2265,7 +2312,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); 3 excluded by approved divergence or platform; its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2296,7 +2343,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2327,7 +2374,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2358,7 +2405,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2389,7 +2436,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2420,7 +2467,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2451,7 +2498,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2482,7 +2529,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2513,7 +2560,7 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
         },
         "linux": {
           "stage": "not-started",
@@ -2543,11 +2590,11 @@
       "qualification": "debug build; launches and loads pages on the emulator; Pixel pending"
     },
     "windows": {
-      "id": "windows-x64-dd191713b8f2ad9b",
-      "exeSha256": "3c64c87528d4f6ec5939564fddae1b000de323fbea4cc38fb95f3c0c14b57b54",
-      "dllSha256": "dd191713b8f2ad9bcdb28eb99232e04c63c1f2c040dee58810df6138227cf626",
+      "id": "windows-x64-60d7b7d607614d33",
+      "exeSha256": "54616d71703f583540e3ec99a20c0cee9df4609e291f41952fa40f7b68d1c3b1",
+      "dllSha256": "60d7b7d607614d33e333003fd173ed7fcb0a6b43e64e0240a79fb129f48186b0",
       "version": "159.0.8154.33",
-      "treeCommit": "09978a576f3d456649e338d1e3d091fa9136899a",
+      "treeCommit": "624dee881d944b51081f884e573c2d635d745ba5",
       "qualification": "cross-compiled candidate; runtime acceptance pending"
     },
     "linux": {
@@ -2571,7 +2618,7 @@
   },
   "baselines": {
     "macos": "scenarios/baseline-macos-1400e3914b1a7bdf.json",
-    "windows": "scenarios/baseline-windows-x64-e42f9e5a532cdf96.json",
+    "windows": "scenarios/baseline-windows-x64-60d7b7d607614d33.json",
     "linux": {
       "x64": "scenarios/baseline-linux-x64-2fcae33ab6ecf405.json"
     }

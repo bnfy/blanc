@@ -5148,7 +5148,7 @@ on that site, and a wrong search address still fails it.
 | Platform | Current-candidate baseline |
 | --- | --- |
 | macOS | 635/667 executable cases pass; 1 failed; 3 undefined/not run; 28 excluded — [baseline](scenarios/baseline-macos-1400e3914b1a7bdf.json)<br>S1 rows: 260/263 pass; 0 failed; 1 undefined; 2 excluded |
-| Windows | Not run for current candidate (previous baseline is stale) |
+| Windows | 636/667 executable cases pass; 0 failed; 0 undefined/not run; 31 excluded — [baseline](scenarios/baseline-windows-x64-60d7b7d607614d33.json)<br>S1 rows: 260/263 pass; 0 failed; 0 undefined; 3 excluded |
 | Linux x64 | Not run for current candidate (previous baseline is stale) |
 | Linux arm64 | Not run (667 cases) |
 
@@ -5160,13 +5160,13 @@ Android's Bar A counts the shared scenarios bound in `chromium/tests/android/acc
 
 | State | macOS | Windows | Linux | Android |
 | --- | ---: | ---: | ---: | ---: |
-| Not started / unassessed | 2 | 81 | 81 | 69 |
-| Research only | 1 | 0 | 0 | 0 |
+| Not started / unassessed | 2 | 33 | 81 | 69 |
+| Research only | 1 | 1 | 0 | 0 |
 | Drafted | 0 | 0 | 0 | 0 |
 | Implemented | 8 | 0 | 0 | 12 |
 | Built, isolated (legacy) | 0 | 0 | 0 | 0 |
 | Integrated, partial (legacy) | 0 | 0 | 0 | 0 |
-| Integrated | 70 | 0 | 0 | 0 |
+| Integrated | 70 | 47 | 0 | 0 |
 | Verification needs recheck | 0 | 0 | 0 | 0 |
 | Verified | 0 | 0 | 0 | 0 |
 | Release-ready | 0 | 0 | 0 | 0 |
@@ -5174,5 +5174,5 @@ Android's Bar A counts the shared scenarios bound in `chromium/tests/android/acc
 
 Legacy macOS stages come from the approved spec; they await verification on the canonical candidate. No legacy stage counts as Verified.
 
-Candidate identities: macOS: macos-1400e3914b1a7bdf; Windows: windows-x64-dd191713b8f2ad9b; Linux: linux-x64-435fe7054393ac0a, linux-arm64-00d2e79e6743b649; Android: android-arm64-7bd35e94ef746069.
+Candidate identities: macOS: macos-1400e3914b1a7bdf; Windows: windows-x64-60d7b7d607614d33; Linux: linux-x64-435fe7054393ac0a, linux-arm64-00d2e79e6743b649; Android: android-arm64-7bd35e94ef746069.
 <!-- END GENERATED PROGRESS -->
