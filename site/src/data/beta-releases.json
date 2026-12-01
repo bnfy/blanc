@@ -1,5 +1,121 @@
 [
   {
+    "tag": "chromium-beta-linux-159.0.8154.921",
+    "product": "beta",
+    "platform": "linux",
+    "version": "159.0.8154.921",
+    "name": "Blanc Beta 159.0.8154.921 for Linux",
+    "publishedAt": "2026-12-01T20:27:23.000Z",
+    "humanDate": "December 1, 2026",
+    "machineDate": "2026-12-01",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-159.0.8154.921",
+    "anchor": "beta-linux-159-0-8154-921",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A calmer closed Island."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The closed Island has smaller corners and a quieter edge, matching Blanc 1.54."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A plainer Extensions button."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Island's Extensions button is always the plain puzzle piece. It's dimmed on pages where no extension can run, such as Blanc's own pages, and still opens the Extensions panel there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Search engines must use HTTPS."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A search engine you add or edit in Settings needs an "
+                  },
+                  {
+                    "type": "code",
+                    "value": "https://"
+                  },
+                  {
+                    "type": "text",
+                    "value": " address, so your searches never cross the internet unencrypted. Plain "
+                  },
+                  {
+                    "type": "code",
+                    "value": "http://"
+                  },
+                  {
+                    "type": "text",
+                    "value": " still works for an address on this computer or your home network."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.14",
     "product": "beta",
     "platform": "mac",
