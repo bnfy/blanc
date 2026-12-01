@@ -90,14 +90,30 @@ try {
   await waitForValue(() => app.evaluate(() => typeof globalThis.__blancCall === 'function'), Boolean, 'the test hook');
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setContentSize(1280, 800));
 
-  // The launch Sunrise: its sky plays over the band too, then goes.
-  const sunrise0 = await waitForValue(() => chrome.evaluate(() => window.__bandSunriseSeen || null), Boolean, 'the Sunrise sky over the band');
+  // The launch Sunrise: its sky plays over the band too, then goes. The band
+  // shows the sky only if the page's start reaches it within 2.75 s, and on a
+  // slow runner a cold launch can miss that (renderer.js paintBandSunrise
+  // then keeps it hidden). If it does, play it again on a fresh Start Page,
+  // with this window warm and the watcher above already in place.
+  const seen = () => chrome.evaluate(() => window.__bandSunriseSeen || null);
+  let sunrisePage = page;
+  let replayTab = null;
+  let sunrise0 = await waitForValue(seen, Boolean, 'the launch Sunrise sky over the band', 8000).catch(() => null);
+  if (!sunrise0) {
+    console.log('the launch Sunrise missed the band on this runner; playing it on a fresh Start Page');
+    await callTestHook(app, 'setLaunchSunrise', [true]);
+    const before = new Set(await app.windows());
+    replayTab = await callTestHook(app, 'openTab', ['blanc://newtab/']);
+    sunrisePage = await waitForValue(async () => (await app.windows()).find((p) => !before.has(p) && p.url() === 'blanc://newtab/'), Boolean, 'the fresh Start Page');
+    sunrise0 = await waitForValue(seen, Boolean, 'the Sunrise sky over the band');
+  }
   assert.deepEqual(sunrise0.animations, ['band-sunrise-out', 'band-sunrise-sky']);
-  await page.waitForFunction(() => !document.getElementById('launchSunrise'), null, { timeout: 10_000 });
+  await sunrisePage.waitForFunction(() => !document.getElementById('launchSunrise'), null, { timeout: 10_000 });
   await waitForValue(async () => {
     const chrome = (await app.windows()).find((p) => p.url().startsWith('blanc-chrome://index'));
     return chrome.evaluate(() => document.querySelector('#bandBackdrop .band-sunrise').hidden);
   }, Boolean, 'the Sunrise sky gone from the band');
+  if (replayTab) await callTestHook(app, 'closeTab', [replayTab]);
 
   // Sunrise: the band continues the page.
   await page.waitForFunction(() => document.documentElement.hasAttribute('data-island-band'));
