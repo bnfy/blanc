@@ -71,6 +71,12 @@
       "stage": "integrated",
       "basis": "native-recheck-n17.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
     },
+    "N19": {
+      "scenarios": [
+        "spec/acceptance/navigation-and-context-menu.feature:108"
+      ],
+      "why": "Copy Clean Link is shipping case F19 :108 (Copy Clean Link strips tracking parameters, keeping the rest)"
+    },
     "N2": {
       "stage": "integrated",
       "basis": "native-capture-indicator.mjs passes 5 of 5 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); shipping's permissions-and-auth.feature:13 (F13) passes in the night too; manual accessibility/visual checklist pending for Verified"
@@ -78,6 +84,15 @@
     "N20": {
       "stage": "integrated",
       "basis": "native-tab-handoff.mjs passes 9 of 9 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N21": {
+      "scenarios": [
+        "spec/acceptance/island-and-commands.feature:621",
+        "spec/acceptance/island-and-commands.feature:632",
+        "spec/acceptance/island-and-commands.feature:640",
+        "spec/acceptance/island-and-commands.feature:651"
+      ],
+      "why": "Bang icons are shipping's F47 cases :621, :632, :640 and :651 (the icon server stubbed under the test hook; a real request to blanc.day isn't exercised)"
     },
     "N3": {
       "stage": "integrated",
