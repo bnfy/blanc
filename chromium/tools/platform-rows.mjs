@@ -29,50 +29,69 @@ const ORDER = ['not-started', 'research', 'drafted', 'implemented', 'legacy-buil
 const NAMES = { windows: 'Windows', linux: 'Linux' };
 const CHECKLIST = 'manual accessibility/visual checklist pending for Verified';
 
-export function platformRows(tracker, platform, baselines, label) {
+// evidence (optional): {ROW: {scenarios: [scenario id or feature file], why}}
+// counts the baseline's cases for scenarios the inventory files under other
+// rows; {ROW: {stage, basis}} records evidence from outside the suite (a hand
+// check, a release gate). Both are capped at the row's macOS stage.
+export function platformRows(tracker, platform, baselines, label, evidence = {}) {
   if (!NAMES[platform]) throw Error(`Unknown platform ${platform}`);
   const arches = Object.keys(baselines);
   if (!arches.length) throw Error('No baseline');
   const known = new Set(tracker.rows.map(r => r.id));
-  const byRow = new Map();
+  for (const [rowId, e] of Object.entries(evidence)) {
+    if (!known.has(rowId)) throw Error(`Evidence names unknown row ${rowId}`);
+    if (!e.scenarios && (!e.stage || !e.basis)) throw Error(`Evidence for ${rowId} needs a basis with its stage, or scenarios`);
+    if (e.scenarios && !e.why) throw Error(`Evidence for ${rowId} needs why it cites those scenarios`);
+  }
+  const byRow = new Map(), all = [];
   for (const arch of arches) {
     const b = baselines[arch];
     if (b.platform !== platform || !b.candidate?.startsWith(`${platform}-`)) throw Error(`The ${arch} baseline's platform is ${b.platform}, not ${platform}`);
-    for (const s of b.scenarios) for (const rowId of s.featureRows ?? []) {
-      if (!known.has(rowId)) throw Error(`Baseline names unknown row ${rowId}`);
-      for (const c of s.cases) {
-        if (!byRow.has(rowId)) byRow.set(rowId, []);
-        byRow.get(rowId).push({ arch, id: c.id, result: c.result });
+    for (const s of b.scenarios) {
+      for (const c of s.cases) all.push({ scenario: s.id, arch, id: c.id, result: c.result });
+      for (const rowId of s.featureRows ?? []) {
+        if (!known.has(rowId)) throw Error(`Baseline names unknown row ${rowId}`);
+        for (const c of s.cases) {
+          if (!byRow.has(rowId)) byRow.set(rowId, []);
+          byRow.get(rowId).push({ arch, id: c.id, result: c.result });
+        }
       }
     }
   }
   const multi = arches.length > 1;
   const candidates = arches.map(a => multi ? `${a} ${baselines[a].candidate}` : baselines[a].candidate).join(' and ');
+  const cap = (stage, macStage) => ORDER.indexOf(stage) > ORDER.indexOf(macStage)
+    ? [macStage, `; held at ${macStage}, as on macOS (see the macOS basis)`] : [stage, ''];
+  const fromCases = (cases, macStage, prefix) => {
+    const applicable = cases.filter(c => c.result !== 'excluded');
+    const excluded = cases.length - applicable.length;
+    const note = excluded ? `; ${excluded} excluded by approved divergence or platform` : '';
+    if (!applicable.length) return { stage: 'not-started', basis: `${prefix}No applicable shipping case covers this row on ${NAMES[platform]} in ${label}${note}; its native checks are not yet reviewed on ${NAMES[platform]}` };
+    const passing = applicable.filter(c => c.result === 'pass');
+    const failing = applicable.filter(c => c.result !== 'pass');
+    const [stage, held] = cap(failing.length ? 'implemented' : 'integrated', macStage);
+    const unit = multi ? ' (counted per architecture)' : '';
+    const notPassing = failing.length ? `; not passing: ${failing.map(c => `${c.id} ${c.result}${multi ? ` on ${c.arch}` : ''}`).join(', ')}` : '';
+    const next = { stage, candidate: multi ? undefined : baselines[arches[0]].candidate,
+      basis: `${prefix}${passing.length} of ${applicable.length} applicable cases${unit} pass in ${label} on ${candidates}${note}${notPassing}${held}; ${CHECKLIST}` };
+    if (multi) next.candidates = Object.fromEntries(arches.map(a => [a, baselines[a].candidate]));
+    return next;
+  };
   for (const row of tracker.rows) {
     const mac = row.platformProgress.macos;
+    const e = evidence[row.id];
     let next;
-    if (['not-started', 'research'].includes(mac.stage)) {
+    if (e?.scenarios) {
+      const cited = all.filter(c => e.scenarios.some(id => c.scenario === id || c.scenario.startsWith(`${id}:`)));
+      for (const id of e.scenarios) if (!all.some(c => c.scenario === id || c.scenario.startsWith(`${id}:`))) throw Error(`${row.id} cites ${id}, which has no case in the baseline`);
+      next = fromCases(cited, mac.stage, `${e.why}: `);
+    } else if (e) {
+      const [stage, held] = cap(e.stage, mac.stage);
+      next = { stage, basis: `${e.basis}${held}` };
+    } else if (['not-started', 'research'].includes(mac.stage)) {
       next = { stage: mac.stage, basis: `As on macOS: ${mac.basis}` };
     } else {
-      const cases = byRow.get(row.id) ?? [];
-      const applicable = cases.filter(c => c.result !== 'excluded');
-      const excluded = cases.length - applicable.length;
-      const note = excluded ? `; ${excluded} excluded by approved divergence or platform` : '';
-      if (!applicable.length) {
-        next = { stage: 'not-started', basis: `No applicable shipping case covers this row on ${NAMES[platform]} in ${label}${note}; its native checks are not yet reviewed on ${NAMES[platform]}` };
-      } else {
-        // Count a case once per architecture it ran on.
-        const passing = applicable.filter(c => c.result === 'pass');
-        const failing = applicable.filter(c => c.result !== 'pass');
-        let stage = failing.length ? 'implemented' : 'integrated';
-        let held = '';
-        if (ORDER.indexOf(stage) > ORDER.indexOf(mac.stage)) { stage = mac.stage; held = `; held at ${stage}, as on macOS (see the macOS basis)`; }
-        const unit = multi ? ' (counted per architecture)' : '';
-        const notPassing = failing.length ? `; not passing: ${failing.map(c => `${c.id} ${c.result}${multi ? ` on ${c.arch}` : ''}`).join(', ')}` : '';
-        next = { stage, candidate: multi ? undefined : baselines[arches[0]].candidate,
-          basis: `${passing.length} of ${applicable.length} applicable cases${unit} pass in ${label} on ${candidates}${note}${notPassing}${held}; ${CHECKLIST}` };
-        if (multi) next.candidates = Object.fromEntries(arches.map(a => [a, baselines[a].candidate]));
-      }
+      next = fromCases(byRow.get(row.id) ?? [], mac.stage, '');
     }
     row.platformProgress[platform] = Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined));
   }
@@ -84,7 +103,7 @@ function main() {
   const args = process.argv.slice(2);
   const value = name => args.find(a => a.startsWith(`--${name}=`))?.slice(name.length + 3);
   const platform = value('platform'), label = value('label');
-  if (!platform || !label) throw Error('Usage: platform-rows.mjs --platform=windows|linux --label=TEXT --baseline=ARCH:PATH [--baseline=ARCH:PATH]');
+  if (!platform || !label) throw Error('Usage: platform-rows.mjs --platform=windows|linux --label=TEXT --baseline=ARCH:PATH [--baseline=ARCH:PATH] [--evidence=PATH]');
   const refs = Object.fromEntries(args.filter(a => a.startsWith('--baseline=')).map(a => {
     const [arch, ref] = a.slice('--baseline='.length).split(/:(.*)/s);
     if (!['x64', 'arm64'].includes(arch) || !ref) throw Error(`Bad --baseline ${a}`);
@@ -93,7 +112,9 @@ function main() {
   const trackerFile = path.join(root, 'tracker.json');
   const tracker = JSON.parse(fs.readFileSync(trackerFile));
   const baselines = Object.fromEntries(Object.entries(refs).map(([arch, ref]) => [arch, JSON.parse(fs.readFileSync(path.resolve(root, ref)))]));
-  platformRows(tracker, platform, baselines, label);
+  const evidenceFile = value('evidence');
+  const evidence = evidenceFile ? JSON.parse(fs.readFileSync(path.resolve(root, evidenceFile))).rows : {};
+  platformRows(tracker, platform, baselines, label, evidence);
   tracker.baselines = { ...tracker.baselines, [platform]: platform === 'linux' ? refs : refs.x64 };
   fs.writeFileSync(trackerFile, trackerText(tracker));
   const counts = {};

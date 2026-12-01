@@ -71,6 +71,42 @@ test('other platforms and the macOS stage are untouched', () => {
   assert.equal(tracker.rows[0].platformProgress.linux.stage, 'not-started');
 });
 
+test('evidence can cite cases the inventory files under another row', () => {
+  const tracker = { rows: [row('F35', 'integrated'), row('R1', 'integrated')] };
+  platformRows(tracker, 'windows', { x64: baseline('windows-x64-aaa', [scenario('spec/acceptance/F35.feature:19', ['F35'], ['pass'])]) }, label,
+    { R1: { scenarios: ['spec/acceptance/F35.feature:19'], why: 'Launch Sunrise is F35-19' } });
+  const p = tracker.rows[1].platformProgress.windows;
+  assert.equal(p.stage, 'integrated');
+  assert.match(p.basis, /^Launch Sunrise is F35-19: 1 of 1 applicable cases pass/);
+});
+
+test('evidence can cite a whole feature file', () => {
+  const tracker = { rows: [row('S', 'integrated'), row('R2', 'implemented', 'waived real iPhone')] };
+  platformRows(tracker, 'windows', { x64: baseline('windows-x64-aaa', [
+    scenario('spec/acceptance/sync.feature:4', ['S'], ['pass']), scenario('spec/acceptance/sync.feature:9', ['S'], ['pass', 'pass'])]) }, label,
+    { R2: { scenarios: ['spec/acceptance/sync.feature'], why: 'Desktop Sync' } });
+  const p = tracker.rows[1].platformProgress.windows;
+  assert.equal(p.stage, 'implemented');
+  assert.match(p.basis, /^Desktop Sync: 3 of 3 applicable cases pass .*held at implemented, as on macOS/);
+});
+
+test('evidence from outside the suite sets the stage, capped at macOS', () => {
+  const tracker = { rows: [row('F22', 'implemented'), row('N10', 'integrated')] };
+  platformRows(tracker, 'windows', { x64: baseline('windows-x64-aaa', []) }, label, {
+    F22: { stage: 'integrated', basis: 'Every Windows beta release proves the update' },
+    N10: { stage: 'implemented', basis: 'Default apps checked in the VM' } });
+  assert.deepEqual(tracker.rows.map(r => r.platformProgress.windows.stage), ['implemented', 'implemented']);
+  assert.match(tracker.rows[0].platformProgress.windows.basis, /^Every Windows beta release proves the update; held at implemented, as on macOS/);
+});
+
+test('evidence naming a missing scenario or an unknown row is refused', () => {
+  const t = () => ({ rows: [row('R1', 'integrated')] });
+  const b = { x64: baseline('windows-x64-aaa', []) };
+  assert.throws(() => platformRows(t(), 'windows', b, label, { R1: { scenarios: ['spec/acceptance/x.feature:1'], why: 'x' } }), /no case in the baseline/);
+  assert.throws(() => platformRows(t(), 'windows', b, label, { R9: { stage: 'implemented', basis: 'x' } }), /unknown row R9/);
+  assert.throws(() => platformRows(t(), 'windows', b, label, { R1: { stage: 'integrated' } }), /needs a basis/);
+});
+
 test('a baseline for the wrong platform or an unknown row is refused', () => {
   assert.throws(() => platformRows({ rows: [row('F1', 'integrated')] }, 'windows', { x64: baseline('linux-x64-aaa', []) }, label), /platform/);
   assert.throws(() => platformRows({ rows: [row('F1', 'integrated')] }, 'windows',
