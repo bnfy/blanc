@@ -1,0 +1,149 @@
+{
+  "about": "Linux evidence for rows the suite's own cases don't cover (chromium/tools/platform-rows.mjs --evidence). Each entry names its run and candidates; every stage is capped at the row's macOS stage.",
+  "rows": {
+    "N11": {
+      "scenarios": [
+        "spec/acceptance/newtab-layouts.feature:143",
+        "spec/acceptance/newtab-layouts.feature:150"
+      ],
+      "why": "The moving-in checklist is F35-7 and F35-8"
+    },
+    "N12": {
+      "scenarios": [
+        "spec/acceptance/newtab-layouts.feature:21",
+        "spec/acceptance/newtab-layouts.feature:35"
+      ],
+      "why": "Mahjong is F35-3 and F35-4 (sound cues not checked)"
+    },
+    "N19": {
+      "scenarios": [
+        "spec/acceptance/navigation-and-context-menu.feature:108"
+      ],
+      "why": "Copy Clean Link is shipping case F19 :108 (Copy Clean Link strips tracking parameters, keeping the rest)"
+    },
+    "N21": {
+      "scenarios": [
+        "spec/acceptance/island-and-commands.feature:621",
+        "spec/acceptance/island-and-commands.feature:632",
+        "spec/acceptance/island-and-commands.feature:640",
+        "spec/acceptance/island-and-commands.feature:651"
+      ],
+      "why": "Bang icons are shipping's F47 cases :621, :632, :640 and :651 (the icon server stubbed under the test hook; a real request to blanc.day isn't exercised)"
+    },
+    "R1": {
+      "scenarios": [
+        "spec/acceptance/newtab-layouts.feature:240"
+      ],
+      "why": "Launch Sunrise is F35-19"
+    },
+    "R2": {
+      "scenarios": [
+        "spec/acceptance/sync.feature"
+      ],
+      "why": "Desktop Sync (sync.feature, against the local Worker; production Sync with a real iPhone is the waived gate)"
+    },
+    "R3": {
+      "scenarios": [
+        "spec/acceptance/sync.feature:162",
+        "spec/acceptance/sync.feature:210"
+      ],
+      "why": "Pairing an iPhone is shipping's F27 cases :210 (Connect your iPhone shows the code as a QR) and :162 (the Add device sheet says when the new device joined), against the local Worker; a real iPhone is the waived gate production-sync-real-device"
+    },
+    "F49": {
+      "stage": "integrated",
+      "basis": "native-recheck-f49.mjs passes 4 of 4 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
+    },
+    "F50": {
+      "stage": "integrated",
+      "basis": "native-recheck-f50.mjs passes 4 of 4 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
+    },
+    "F51": {
+      "stage": "integrated",
+      "basis": "native-recheck-f51.mjs passes 4 of 4 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
+    },
+    "F54": {
+      "stage": "integrated",
+      "basis": "native-recheck-f54.mjs passes 7 of 7 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
+    },
+    "F58": {
+      "stage": "integrated",
+      "basis": "native-recheck-f58.mjs passes 2 of 2 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
+    },
+    "N1": {
+      "stage": "integrated",
+      "basis": "native-recheck-n1.mjs passes 5 of 5 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
+    },
+    "N13": {
+      "stage": "integrated",
+      "basis": "native-recheck-n13.mjs passes 4 of 4 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
+    },
+    "N14": {
+      "stage": "integrated",
+      "basis": "native-mouse-gestures.mjs passes 13 of 13 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
+    },
+    "N17": {
+      "stage": "integrated",
+      "basis": "native-recheck-n17.mjs passes 2 of 2 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
+    },
+    "N2": {
+      "stage": "integrated",
+      "basis": "native-capture-indicator.mjs passes 5 of 5 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
+    },
+    "N20": {
+      "stage": "integrated",
+      "basis": "native-tab-handoff.mjs passes 9 of 9 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
+    },
+    "X2": {
+      "stage": "integrated",
+      "basis": "native-protected-media.mjs passes 25 of 25 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7, including the Blanc Player notice and handoff with Player installed by the test; protected playback itself is out of the fork (D3); manual accessibility/visual checklist pending for Verified"
+    },
+    "N4": {
+      "stage": "integrated",
+      "basis": "document-policy-smoke.mjs passes 12 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: a page-opened tab keeps an opaque or same-origin sandbox live, after Reopen Closed Tab and after session restore, and an unsandboxed child stays unmarked. It failed once on arm64 (run 46729328658) when its click reached the sandboxed frame before it took input; 0768b7ea7 clicks again; manual accessibility/visual checklist pending for Verified"
+    },
+    "N6": {
+      "stage": "integrated",
+      "basis": "external-launch-smoke.mjs passes 9 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
+    },
+    "N8": {
+      "stage": "integrated",
+      "basis": "network-privacy-smoke.mjs passes 4 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: a new profile has secure DNS automatic and WebRTC default_public_interface_only, through Chromium's own preferences (V11); manual accessibility/visual checklist pending for Verified"
+    },
+    "N22": {
+      "stage": "integrated",
+      "basis": "startup-gate-smoke.mjs passes on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: with the blocker engine's bundle missing, Blanc Blocker reports unavailable and no request a tab makes reaches the network; manual accessibility/visual checklist pending for Verified"
+    },
+    "N3": {
+      "stage": "implemented",
+      "basis": "native-display-share.mjs passes 3 of 3 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and on linux-arm64-9025050080019ee0 in run 46729328658, but failed on arm64 in run 46745157073: after the popover row went to the sharing tab, the popover's Stop button wasn't visible. Held at implemented until that is explained"
+    },
+    "N7": {
+      "stage": "implemented",
+      "basis": "native-passkeys.mjs passes 2 of 2 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: a site registers a discoverable platform passkey and signs in with it, in an ordinary and a private tab, through Chromium's WebAuthn with a DevTools virtual authenticator. Not checked: a real authenticator, such as a security key"
+    },
+    "N15": {
+      "stage": "implemented",
+      "basis": "native-local-files.mjs passes 9 of 9 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: a local HTML file opens in a tab that holds the grant for it, a symlink opens at its file's canonical address, and the grant survives session restore, Reopen and Duplicate. Open With from a file manager was checked by hand for 915 (chromium/linux/hand-checks-l3.md). Held at implemented as on macOS (no isolated preview window)"
+    },
+    "N16": {
+      "stage": "implemented",
+      "basis": "native-trust-receipt.mjs fails on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: the receipt's publisher line names the Mac's expected Developer ID with \"local inspection unavailable\", where shipping's Linux receipt says \"Development build\" when unpackaged and points to the signed release manifest when packaged (src/main/trust-receipt.js). The platform and architecture lines are right (Linux · x86_64, Linux · aarch64)"
+    },
+    "N18": {
+      "stage": "implemented",
+      "basis": "native-about.mjs passes 4 of 4 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: About opens in the Settings sheet, names Blanc with Chromium only in its credits, shows no importer row and, in a prototype, no update row. The Linux beta's Restart to update was seen in the Island in the 921 VM hand check (chromium/linux/hand-checks-l3.md). Not checked: the launcher's right-click menu, Linux's counterpart of the Dock menu"
+    },
+    "N10": {
+      "stage": "implemented",
+      "basis": "Linux hand check 7 (chromium/linux/hand-checks-l3.md, in the owner's Ubuntu 26.04 VM): Blanc Beta doesn't make itself the default, writing nothing to mimeapps.list; where no default is chosen, gio names it for https as the only registered browser. Choosing it in Settings → Apps → Default Apps wasn't checked"
+    },
+    "F22": {
+      "stage": "implemented",
+      "basis": "Beta channel only: Blanc Beta for Linux is offered through Blanc's signed apt and dnf repository at pkg.blanc.day, proven on every release by its update proof, repository lifecycle and verify-public (159.0.8154.921: update proof 46727521215, lifecycle 46728448407, verify-public 46743392032), and the Island shows Restart to update (921 VM hand check). Not started: the replacement channel and the Electron bridge release"
+    },
+    "F59": {
+      "stage": "implemented",
+      "basis": "native-tab-switch.mjs passes 10 of 10 checks (through the app's key events) on linux-x64-7f354fa1a89eb9d1 (run 46747469472) and linux-arm64-9025050080019ee0 (run 46747475741), 2026-12-01: Ctrl+Tab picks the previously used tab, walks back by last use, a quick tap flips without the card, Esc and other keys cancel, AltGr+Tab is left alone and deactivation cancels. Not checked on these candidates: real keys (linux-tab-switch-keys.mjs, the workflow's keys check), which installs from an owner-signed candidate approval; the only one on the draft (signed-candidate-*.json, 2026-11-22) names an older build (runs 46747547591 and 46747552596)"
+    }
+  }
+}

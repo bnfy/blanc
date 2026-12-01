@@ -5149,8 +5149,8 @@ on that site, and a wrong search address still fails it.
 | --- | --- |
 | macOS | 635/667 executable cases pass; 1 failed; 3 undefined/not run; 28 excluded — [baseline](scenarios/baseline-macos-1400e3914b1a7bdf.json)<br>S1 rows: 260/263 pass; 0 failed; 1 undefined; 2 excluded |
 | Windows | 636/667 executable cases pass; 0 failed; 0 undefined/not run; 31 excluded — [baseline](scenarios/baseline-windows-x64-60d7b7d607614d33.json)<br>S1 rows: 260/263 pass; 0 failed; 0 undefined; 3 excluded |
-| Linux x64 | Not run for current candidate (previous baseline is stale) |
-| Linux arm64 | Not run (667 cases) |
+| Linux x64 | 637/667 executable cases pass; 0 failed; 0 undefined/not run; 30 excluded — [baseline](scenarios/baseline-linux-x64-7f354fa1a89eb9d1.json)<br>S1 rows: 260/263 pass; 0 failed; 0 undefined; 3 excluded |
+| Linux arm64 | 636/667 executable cases pass; 1 failed; 0 undefined/not run; 30 excluded — [baseline](scenarios/baseline-linux-arm64-9025050080019ee0.json)<br>S1 rows: 259/263 pass; 1 failed; 0 undefined; 3 excluded |
 
 667 executable cases from 618 declarations. Exclusions stay visible in the fixed total; inventory is not a fork run.
 
@@ -5160,13 +5160,13 @@ Android's Bar A counts the shared scenarios bound in `chromium/tests/android/acc
 
 | State | macOS | Windows | Linux | Android |
 | --- | ---: | ---: | ---: | ---: |
-| Not started / unassessed | 2 | 2 | 81 | 69 |
-| Research only | 1 | 1 | 0 | 0 |
+| Not started / unassessed | 2 | 2 | 2 | 69 |
+| Research only | 1 | 1 | 1 | 0 |
 | Drafted | 0 | 0 | 0 | 0 |
-| Implemented | 8 | 11 | 0 | 12 |
+| Implemented | 8 | 11 | 14 | 12 |
 | Built, isolated (legacy) | 0 | 0 | 0 | 0 |
 | Integrated, partial (legacy) | 0 | 0 | 0 | 0 |
-| Integrated | 70 | 67 | 0 | 0 |
+| Integrated | 70 | 67 | 64 | 0 |
 | Verification needs recheck | 0 | 0 | 0 | 0 |
 | Verified | 0 | 0 | 0 | 0 |
 | Release-ready | 0 | 0 | 0 | 0 |
