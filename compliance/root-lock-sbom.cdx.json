@@ -7584,14 +7584,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/cross-spawn@7.0.6",
+      "bom-ref": "pkg:npm/cross-spawn@7.1.2",
       "name": "cross-spawn",
-      "version": "7.0.6",
+      "version": "7.1.2",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "b95d903963f69d6ceccb668ca7c69189b862f5d9731791e0879487681f4e893184c834e2249cb1d2ecb9d505ddc966ed00736e6b85c9cd429c6b73b3294777bc"
+          "content": "f013cadabfac2960bcb038a74702f0ac532ada55d3041c33618101f4b882ce77ccbab3a2e053af41f96add738b186f873dd3125697be93fb3debe02d0c43a03e"
         }
       ],
       "licenses": [
@@ -7601,7 +7601,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/cross-spawn@7.0.6",
+      "purl": "pkg:npm/cross-spawn@7.1.2",
       "properties": [
         {
           "name": "blanc:development",
@@ -7623,7 +7623,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz"
+          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz"
         }
       ]
     },
@@ -21486,7 +21486,7 @@
     {
       "ref": "pkg:npm/%40malept/cross-spawn-promise@2.0.0",
       "dependsOn": [
-        "pkg:npm/cross-spawn@7.0.6"
+        "pkg:npm/cross-spawn@7.1.2"
       ]
     },
     {
@@ -21840,7 +21840,7 @@
         "pkg:npm/%40types/debug@4.1.13",
         "pkg:npm/builder-util-runtime@9.7.0",
         "pkg:npm/chalk@4.1.2",
-        "pkg:npm/cross-spawn@7.0.6",
+        "pkg:npm/cross-spawn@7.1.2",
         "pkg:npm/debug@4.4.3",
         "pkg:npm/fs-extra@10.1.0",
         "pkg:npm/http-proxy-agent@7.0.2",
@@ -21979,7 +21979,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/cross-spawn@7.0.6",
+      "ref": "pkg:npm/cross-spawn@7.1.2",
       "dependsOn": [
         "pkg:npm/path-key@3.1.1",
         "pkg:npm/shebang-command@2.0.0",
@@ -22253,7 +22253,7 @@
         "pkg:npm/%40humanwhocodes/retry@0.4.3",
         "pkg:npm/%40types/estree@1.0.9",
         "pkg:npm/ajv@6.15.0",
-        "pkg:npm/cross-spawn@7.0.6",
+        "pkg:npm/cross-spawn@7.1.2",
         "pkg:npm/debug@4.4.3",
         "pkg:npm/escape-string-regexp@4.0.0",
         "pkg:npm/eslint-scope@9.1.2",
