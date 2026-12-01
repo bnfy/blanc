@@ -7,37 +7,58 @@ work with one owner each, so the first stable fork release can replace the
 Electron builds. It changes no gate and records no decision; every decision
 below stays the owner's until they make it.
 
-## Where things stand (November 28, 2026)
+## Where things stand (December 1, 2026)
 
-- **Public betas on Chromium 159.**
-  - Mac: 2.0.0-beta.11.
-  - Windows: 159.0.8154.910, with 913 being released today.
-  - Linux: 159.0.8154.912.
-  - All three share one pin, 159.0.8154.33.
+Updated December 1, 2026 (owner: "Yes, update it"). The November 28 list of
+what wasn't built had been copied from the November 17 close-out and missed
+the Mac work recorded in `chromium/STATUS.md` on November 16.
+
+- **Public betas on Chromium 159**, all on one pin, 159.0.8154.33:
+  - Mac: 2.0.0-beta.14 (December 1).
+  - Windows: 159.0.8154.919 (December 1).
+  - Linux: 159.0.8154.918 (November 29).
 - **Suite (latest full runs on 159).**
-  - Mac: 637 pass, 0 fail, 30 excluded.
-  - Windows: the November 28 night passed all 635 judged cases on the first try.
-  - Linux x64 and arm64: 634 pass, 2 timing cases that pass on rerun, 31 excluded.
-- **Feature rows on macOS** (close-out of November 17):
+  - Mac: night `20261201-0700`, 638 pass, 0 fail, 29 excluded, none rerun.
+  - Windows: night `20261201-0400`, all 636 judged cases on the first try.
+  - Linux x64 and arm64: 634 pass, 2 timing cases that pass on rerun, 31
+    excluded (before patch 0123 took a case off the exclusion list).
+  - No platform carries a known failure.
+- **Feature rows on macOS** (`chromium/tracker.json`):
   - 70 Integrated and 8 Implemented.
-  - 2 not started by owner decision (F38, F42), and 1 still in research (X1 uBO).
-  - **None is Verified**, because the manual accessibility and visual check hasn't been run for any row.
-  - Windows and Linux have no row-by-row tracker yet.
+  - 2 not started by owner decision (F38, F42), and 1 still in research (X1
+    uBO).
+  - **None is Verified**, because the manual accessibility and visual check
+    hasn't been run for any row.
+  - Windows and Linux have no row-by-row tracker yet, so the tracker lists
+    them as not started; their parity is unmeasured, not absent.
+- **Built on the Mac, not yet proven end to end** (Implemented): N3 screen
+  sharing (Chromium's own picker; real devices unchecked), N15 local HTML
+  (no `public.html` association or isolated preview window), N20 tab import
+  and handoff pages (the `blanc-import:` link works; the pages are half
+  done), F22 updates (beta channel only), F51 What's New, R2 and R3 Sync
+  with a real iPhone, and X2, the protected-video notice and its handoff to
+  Blanc Player (Mac checked with a real handoff; Windows and Linux not yet
+  compiled or run).
+- **Integrated on the Mac**, though the November 28 list called them unbuilt:
+  N2 capture indicator, N16 trust receipt and diagnostics (the Windows beta
+  shows the receipt too, since 158.0.8127.904), and N18 Dock menu, badge and
+  Check for Updates.
 - **Not built:**
-  - the X2 protected-video notice and handoff;
-  - N2 capture indicator and N3 screen-sharing picker;
-  - N16 trust receipt and diagnostics export;
-  - N18 Dock menu, badge and Check for updates;
-  - N20 tab import and handoff pages;
   - the replacement update channel;
   - the Electron bridge release;
   - the automatic import on the replacement's first launch.
+- **Blanc Player**, the Electron build as the protected-video companion, is
+  merged with its identity (#1816) and reduced role (#1828), with private
+  candidates only. Its first release is still ahead, and with it the
+  switch in `protected_media.inc` (`kBlancPlayerPublic`) that turns the
+  betas' notice over to Player.
 - **Data import.** Blanc Beta's importer worked on the owner's real Electron
   profile on November 24, 2026. It has run only on synthetic fixtures
   otherwise.
-- **Standing waivers that a stable release cannot carry:**
-  - `production-sync-real-device`;
-  - the beta-only D3 exception for protected video.
+- **Standing waiver that a stable release cannot carry:**
+  `production-sync-real-device`. Protected video is no longer a waiver: the
+  owner decided on November 29 to ship without it (G1), and the
+  `no-drm-handoff` gate passes on each beta.
 - **Intel Macs stay on Electron** (owner, November 29, 2026). The replacement
   is Apple Silicon only on the Mac; see G3.
 
