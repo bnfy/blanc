@@ -1375,73 +1375,139 @@ it in the commit. Retire a waiver with `until` (the first beta it no longer
 covers); never delete it, so earlier releases still verify. A changed waiver
 needs a new night, because the evidence binds the descriptor.
 
-### Windows nightly (2026-11-21)
+### Desktop nightly (Windows 2026-11-21, Linux 2026-12-01)
 
-Design `docs/superpowers/specs/2026-11-21-windows-nightly-design.md`, plan
-`docs/superpowers/plans/2026-11-21-windows-nightly.md`. Every day at 04:00 the
+Designs `docs/superpowers/specs/2026-11-21-windows-nightly-design.md` and
+`docs/superpowers/specs/2026-12-01-linux-nightly-design.md`, plans
+`docs/superpowers/plans/2026-11-21-windows-nightly.md` and
+`docs/superpowers/plans/2026-12-01-linux-nightly.md`. Every day at 04:00 the
 Mac Studio's LaunchAgent `me.bnfy.blanc.desktop-nightly` runs
 `~/Projects/Blanc/scripts/desktop-nightly.sh` (written by
 `chromium/release/daily/install-desktop-nightly.sh`; `--remove` uninstalls).
-The script takes the night lock (`records/nightly/windows/RUNNING/`), moves its
-own worktree `~/Projects/Blanc/desktop-nightly` to chromium/next's tip and runs
-`chromium/release/daily/desktop-nightly.mjs`. One night takes the candidate
-draft's hold, has the build server build `BlancWinPrototype` and `BlancWinBeta`
-(the next free build number) under the checkout lock, uploads both zips, runs
-the beta's install and installer-capture checks and the prototype's full suite
-on GitHub's Windows runners, reruns once what failed, judges, records, and
-lets go of the hold. It never signs, pushes or publishes. The Mac Studio needs
-the build server's key (`~/.ssh/id_ed25519_blanc_android`) and a
-`blanc-android-build` alias in `~/.ssh/config`; the address stays out of this
-repository.
+The script takes the night lock (`records/nightly/windows/RUNNING/`, which
+guards the whole night), moves its own worktree `~/Projects/Blanc/desktop-nightly`
+to chromium/next's tip and runs `chromium/release/daily/desktop-nightly.mjs`.
+It never signs, pushes or publishes. The Mac Studio needs the build server's
+key (`~/.ssh/id_ed25519_blanc_android`) and a `blanc-android-build` alias in
+`~/.ssh/config`; the address stays out of this repository.
 
-**Reading a night.** `records/nightly/windows/<stamp>/result.json` holds the
-status (`pass`, `fail`, `skipped`), the reason, the build, the run ids and the
-judged suite; `LAST-PASS` names the newest passing night, whose `beta.zip` and
-`prototype.zip` are kept (older passes' zips are removed, and a failed night
-keeps none). `launcher.log` says when each night started and ended. A skip
-gives one of these reasons: the candidate draft is held; a Mac release is
-prepared on the Mac Studio; the desktop checkout is locked on the build server;
-a build is running on the server; nothing new since the last passing night. A
-draft that can't be read, a server that can't be reached or a hold that can't
-be taken fails the night instead. A lock left by a process that ended stops
-every later night until a person clears it (`draft-hold.mjs break`).
+**One night, both platforms, interleaved.** Each platform's night starts,
+then each finishes: Windows takes the Windows draft's hold, has the build
+server build `BlancWinPrototype` and `BlancWinBeta` under the checkout lock,
+uploads both zips and starts its three hosted runs; while those run, Linux has
+the server build `BlancLinuxPrototype`, `BlancLinuxArm64Prototype` and both
+betas at B-1 and B (`chromium/windows/server/nightly-bootstrap.sh … linux` runs
+`chromium/linux/server/nightly-build.mjs` in `~/blanc-desktop`, never
+`~/blanc-linux`), uploads the six tarballs and starts six hosted runs (the full
+suite on each prototype, with its X11 and Wayland launch checks, and
+`beta-install` on Ubuntu, Debian and Fedora for each beta). Then Windows
+finishes (wait, rerun, judge, record, hold release) and Linux finishes (wait,
+one rerun per architecture, judge, record, cleanup). A failure on one platform
+is recorded by that platform and never changes the other's result. Both nights
+pass the guard `--max-actions=3000`, so after a Chromium pin move rebuild all
+six outputs by hand before 04:00.
 
-**Releasing from a night.** On the MacBook Pro:
+**Build numbers.** Windows takes N, Linux N+1 (proof) and N+2 (public): each
+night numbers above every ledger build and every claim in
+`build-reservations.json`, above what Windows took that night, and above the
+builds an unreleased passing night of either platform holds (owner decision,
+2026-12-01: numbers are skipped rather than reused, so the Linux draft can be
+the only copy of a passing night's tarballs). Failed nights' numbers are reused.
+A claim at a higher number blocks a lower one claimed later, so release
+Windows from a night before Linux from the same or an earlier night;
+`linux-beta-prep.mjs` warns when it would leave a lower, unclaimed Windows
+night unreleasable.
+
+**Reading a night.** `records/nightly/windows/<stamp>/result.json` and
+`records/nightly/linux/<stamp>/result.json` hold the status (`pass`, `fail`,
+`skipped`), the reason, the build numbers, the run ids and the judged suites
+(Linux per architecture); each folder's `LAST-PASS` names its newest passing
+night. Windows keeps the passing night's `beta.zip` and `prototype.zip`; Linux
+keeps nothing on the Mac Studio, since its tarballs stay on
+`fork-linux-candidate` under one name per build
+(`blanc-linux-beta-<arch>-<build>-candidate.tar.gz`; the night's prototypes are
+`blanc-linux-<arch>-nightly-prototype.tar.gz`, never the hand-shipped
+`blanc-linux-<arch>-candidate.tar.gz`). `launcher.log` says when each night
+started and ended. A skip gives one of these reasons: the candidate draft is
+held (for Linux, a lock asset is present, including a person's
+`ship-candidate.sh` or signing command); a Mac release is prepared on the Mac
+Studio; the desktop checkout is locked on the build server; a build is running
+on the server; nothing new since the last passing night. A draft that can't be
+read, a server that can't be reached or a hold that can't be taken fails the
+night instead. A lock left by a process that ended stops every later night
+until a person clears it (`draft-hold.mjs break`). Linux known failures are in
+`chromium/release/daily/linux-known-failures.json` (a case may name the
+architectures it fails on).
+
+**Linux draft cleanup.** The Linux night holds `fork-linux-candidate` only
+while it writes: its hold is both `blanc-linux-<arch>-candidate.lock` assets,
+each naming the night, so `ship-candidate.sh` and the signing command wait for
+it. After a failed night it removes the beta tarballs it uploaded; after a pass
+it removes the previous passing night's. It never removes a build the Linux
+ledger or a claim on chromium/next names, so a release prepared from an older
+night keeps its files. Rerun lists (`nightly-rerun-<arch>.json`) go after each
+night.
+
+**Releasing Windows from a night.** On the MacBook Pro:
 `node chromium/release/daily/windows-beta-prep.mjs` takes the draft's hold for
-the release, reads the Mac Studio's `LAST-PASS` night, claims the night's
-build number for Windows and its exact source on `chromium/next`
-(`chromium/release/build-claims.mjs` `claimExact`, shared with Linux; an
-identical claim is a no-op, and a number already held for other source or
-below a later claim stops prep before it touches the draft), puts that night's
-beta back on the draft if a later night replaced it, writes the schema-2 work
-folder under `~/Projects/Blanc/records/windows-release/<version>` and points
-`CURRENT` at it. Preflight checks the claim again at `chromium/next`'s tip.
-A night whose number is taken can't be released; the next night numbers
-itself above every claim. Rewrite `release-notes.md`, then run the ten
-`windows-release.mjs` stages as before. The release holds the draft until
-`verify-public` is saved, so no night runs meanwhile; `status WORK` reports a
-finished release that still holds it, with the command that frees it.
+the release, reads the Mac Studio's Windows `LAST-PASS` night, claims the
+night's build number for Windows and its exact source on `chromium/next`
+(`chromium/release/build-claims.mjs` `claimExact`; an identical claim is a
+no-op, and a number already held for other source or below a later claim stops
+prep before it touches the draft), puts that night's beta back on the draft if
+a later night replaced it, writes the schema-2 work folder under
+`~/Projects/Blanc/records/windows-release/<version>` and points `CURRENT` at
+it. Preflight checks the claim again at `chromium/next`'s tip. A night whose
+number is taken can't be released; the next night numbers itself above every
+claim. Rewrite `release-notes.md`, then run the ten `windows-release.mjs`
+stages as before. The release holds the draft until `verify-public` is saved,
+so no Windows night runs meanwhile; `status WORK` reports a finished release
+that still holds it, with the command that frees it.
 
-**Hold commands** (`chromium/windows/draft-hold.mjs`, from the MacBook Pro;
-each takes `--draft fork-windows-candidate-rehearsal` for a rehearsal):
-`status` shows who holds the draft and since when; `acquire-manual NOTE` takes
-it for hand work, and every signing run needs a hold (the signing job refuses
-without `hold_owner_sha256`); `release OWNER` lets go of a hold you own (a prep
-that could not release its own leaves the owner in
-`records/windows-release/PREP-HOLD`, which stops the next prep until it is
-released and removed); `break --confirm [--records ~/DIR]` removes a dead
-night's hold and clears its lock (or the lock alone, when a launcher died
-before taking the hold), and refuses while that night still runs.
+**Releasing Linux from a night.** On the MacBook Pro:
+`node chromium/release/daily/linux-beta-prep.mjs` reads the Mac Studio's Linux
+`LAST-PASS` night, checks that it passed and that its four beta tarballs are
+B-1 and B of one commit, checks `fork-linux-candidate` still holds exactly
+those bytes, validates the release record, claims B-1 (`proof`) then B
+(`release`) for Linux on `chromium/next`, writes
+`~/Projects/Blanc/records/linux-release/<version>/linux-release.json` (with
+both pairs of candidates pinned) and a draft `release-notes.md`, and points
+`CURRENT` at it. It takes no hold: the release reads only its own
+build-numbered tarballs. Rewrite `release-notes.md`, then run the eleven
+`linux-release.mjs` stages from `chromium/linux/owner/linux-release.command`
+as before (build-check, sign, staging, update-proof, hand-check, …). The night
+already ran `beta-install` on all four tarballs, so build-check should pass;
+it runs its own anyway.
 
-**Abandoning a release.** `draft-hold.mjs break --confirm --work WORK` marks
-that release abandoned and removes its hold, only when WORK's state names the
-live hold and no stage of it is running. An abandoned release runs no more
-stages; the next prep of the same version moves its folder aside
+**Hold commands.** Windows (`chromium/windows/draft-hold.mjs`, from the
+MacBook Pro; each takes `--draft fork-windows-candidate-rehearsal` for a
+rehearsal): `status` shows who holds the draft and since when;
+`acquire-manual NOTE` takes it for hand work, and every signing run needs a
+hold (the signing job refuses without `hold_owner_sha256`); `release OWNER`
+lets go of a hold you own (a prep that could not release its own leaves the
+owner in `records/windows-release/PREP-HOLD`, which stops the next prep until
+it is released and removed); `break --confirm [--records ~/DIR]` removes a
+dead night's hold and clears its lock (or the lock alone, when a launcher died
+before taking the hold), and refuses while that night still runs. Linux
+(`chromium/linux/draft-hold.mjs`, `--draft fork-linux-candidate-rehearsal` for
+a rehearsal): `status`, `release OWNER` and `break --confirm [--records ~/DIR]`
+the same way; `break` refuses a lock a person's command holds.
+
+**Abandoning a Windows release.** `draft-hold.mjs break --confirm --work WORK`
+marks that release abandoned and removes its hold, only when WORK's state
+names the live hold and no stage of it is running. An abandoned release runs
+no more stages; the next prep of the same version moves its folder aside
 (`<version>.abandoned-<time>`) and starts fresh.
 
 **Rehearsing.** Every path comes from arguments, never the environment:
-`desktop-nightly.sh --records DIR --draft fork-windows-candidate-rehearsal
---reservations-ref REF`, then `windows-beta-prep.mjs --records DIR --nights
-~/DIR --draft fork-windows-candidate-rehearsal`. Nothing touches the real
-draft, `LAST-PASS`, `CURRENT` or the reservations. A rehearsal's work folder
-answers `status` only: its stages would sign, tag and offer for real.
+`desktop-nightly.sh --records DIR --linux-records DIR2 --draft
+fork-windows-candidate-rehearsal --linux-draft fork-linux-candidate-rehearsal
+--reservations-ref REF`; a rehearsal that names other records or another
+Windows draft without both Linux arguments refuses before anything runs. Then
+`windows-beta-prep.mjs --records DIR --nights ~/DIR --draft
+fork-windows-candidate-rehearsal` and `linux-beta-prep.mjs --records DIR
+--nights ~/DIR2 --draft fork-linux-candidate-rehearsal`. Nothing touches the
+real drafts, either `LAST-PASS`, `CURRENT` or the reservations. A rehearsal's
+work folder answers `status` only: its stages would sign, tag and offer for
+real. A rehearsal builds on the shared server like any build: run it outside
+03:30–08:30 local time and only while the checkout lock is free.

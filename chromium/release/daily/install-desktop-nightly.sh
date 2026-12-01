@@ -1,11 +1,11 @@
 #!/bin/bash
-# Installs (or with --remove, removes) the Windows nightly on the Mac Studio
-# (docs/superpowers/plans/2026-11-21-windows-nightly.md, Task 7): a LaunchAgent
+# Installs (or with --remove, removes) the desktop nightly (Windows and Linux) on the Mac Studio
+# (docs/superpowers/plans/2026-11-21-windows-nightly.md, Task 7; Linux: 2026-12-01-linux-nightly.md): a LaunchAgent
 # in the owner's login session, every day at 04:00 local time, after the Mac
 # nightly's 02:00 start. Its entry script lives outside any checkout; it takes
 # the night lock, moves its own worktree (BASE/desktop-nightly) to
 # chromium/next's tip, and runs desktop-nightly.mjs there. Run from the Mac
-# Studio's repo checkout. docs/chromium-beta-release.md, "Windows nightly".
+# Studio's repo checkout. docs/chromium-beta-release.md, "Desktop nightly".
 #
 # The build server is reached as blanc@blanc-android-build: an alias in
 # ~/.ssh/config (its address stays out of this repository) and the key
