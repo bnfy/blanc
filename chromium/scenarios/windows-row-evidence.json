@@ -98,9 +98,29 @@
       ],
       "why": "Bang icons are shipping's F47 cases :621, :632, :640 and :651 (the icon server stubbed under the test hook; a real request to blanc.day isn't exercised)"
     },
+    "N22": {
+      "stage": "integrated",
+      "basis": "startup-gate-smoke.mjs passes on windows-x64-60d7b7d607614d33 (run 46704140889, 2026-12-01): with the blocker engine's bundle missing, Blanc Blocker reports unavailable and no request a tab makes reaches the network (fails closed); manual accessibility/visual checklist pending for Verified"
+    },
     "N3": {
       "stage": "integrated",
       "basis": "native-display-share.mjs passes 3 of 3 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
+    },
+    "N4": {
+      "stage": "integrated",
+      "basis": "document-policy-smoke.mjs passes 12 checks on windows-x64-60d7b7d607614d33 (run 46703889635, 2026-12-01): a page-opened tab keeps an opaque or same-origin sandbox live, after Reopen Closed Tab and after session restore, Duplicate is refused for it, and an unsandboxed child is never marked; manual accessibility/visual checklist pending for Verified"
+    },
+    "N6": {
+      "stage": "integrated",
+      "basis": "external-launch-smoke.mjs passes on windows-x64-60d7b7d607614d33 (run 46703889635, 2026-12-01): ms-settings:, search-ms:, ssh: and x-apple.systempreferences: links are refused by Blanc's rule, mailto:, zoommtg: and claude: reach Chromium's prompt, and the page stays; manual accessibility/visual checklist pending for Verified"
+    },
+    "N7": {
+      "stage": "implemented",
+      "basis": "native-passkeys.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46704590606, 2026-12-01): a site registers a discoverable platform passkey and signs in with it, in an ordinary and a private tab, through Chromium's WebAuthn with a DevTools virtual authenticator (the same check passes on macos-ab3ecb11680e7e34). Not checked: a real Windows Hello passkey (chromium/windows/hand-checks-w3.md check 5, the owner's)"
+    },
+    "N8": {
+      "stage": "integrated",
+      "basis": "network-privacy-smoke.mjs passes on windows-x64-60d7b7d607614d33 (run 46703889635, 2026-12-01): a new profile has secure DNS automatic and WebRTC default_public_interface_only, through Chromium's own preferences (V11); manual accessibility/visual checklist pending for Verified"
     },
     "R1": {
       "scenarios": [

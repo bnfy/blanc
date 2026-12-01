@@ -5160,13 +5160,13 @@ Android's Bar A counts the shared scenarios bound in `chromium/tests/android/acc
 
 | State | macOS | Windows | Linux | Android |
 | --- | ---: | ---: | ---: | ---: |
-| Not started / unassessed | 2 | 11 | 81 | 69 |
+| Not started / unassessed | 2 | 2 | 81 | 69 |
 | Research only | 1 | 1 | 0 | 0 |
 | Drafted | 0 | 0 | 0 | 0 |
-| Implemented | 8 | 8 | 0 | 12 |
+| Implemented | 8 | 11 | 0 | 12 |
 | Built, isolated (legacy) | 0 | 0 | 0 | 0 |
 | Integrated, partial (legacy) | 0 | 0 | 0 | 0 |
-| Integrated | 70 | 61 | 0 | 0 |
+| Integrated | 70 | 67 | 0 | 0 |
 | Verification needs recheck | 0 | 0 | 0 | 0 |
 | Verified | 0 | 0 | 0 | 0 |
 | Release-ready | 0 | 0 | 0 | 0 |

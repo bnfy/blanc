@@ -1807,8 +1807,9 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "implemented",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "Pairing an iPhone is shipping's F27 cases :210 (Connect your iPhone shows the code as a QR) and :162 (the Add device sheet says when the new device joined), against the local Worker; a real iPhone is the waived gate production-sync-real-device: 2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; held at implemented, as on macOS (see the macOS basis); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2001,8 +2002,8 @@
           "basis": "S1 close-out (2026-11-04): in candidate macos-41cadf1e05df1804, on by default and reachable through shipping UI; runs evidence/foundation/s18*, s1c-*; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "document-policy-smoke.mjs passes 12 checks on windows-x64-60d7b7d607614d33 (run 46703889635, 2026-12-01): a page-opened tab keeps an opaque or same-origin sandbox live, after Reopen Closed Tab and after session restore, Duplicate is refused for it, and an unsandboxed child is never marked; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2064,8 +2065,8 @@
           "basis": "S1 close-out (2026-11-04): in candidate macos-41cadf1e05df1804, on by default and reachable through shipping UI; runs evidence/foundation/s18*, s1c-*; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "external-launch-smoke.mjs passes on windows-x64-60d7b7d607614d33 (run 46703889635, 2026-12-01): ms-settings:, search-ms:, ssh: and x-apple.systempreferences: links are refused by Blanc's rule, mailto:, zoommtg: and claude: reach Chromium's prompt, and the page stays; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2095,8 +2096,8 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); 1 excluded by approved divergence or platform; its native checks are not yet reviewed on Windows"
+          "stage": "implemented",
+          "basis": "native-passkeys.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46704590606, 2026-12-01): a site registers a discoverable platform passkey and signs in with it, in an ordinary and a private tab, through Chromium's WebAuthn with a DevTools virtual authenticator (the same check passes on macos-ab3ecb11680e7e34). Not checked: a real Windows Hello passkey (chromium/windows/hand-checks-w3.md check 5, the owner's)"
         },
         "linux": {
           "stage": "not-started",
@@ -2126,8 +2127,8 @@
           "basis": "S1 close-out (2026-11-04): in candidate macos-41cadf1e05df1804, on by default and reachable through shipping UI; runs evidence/foundation/s18*, s1c-*; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "network-privacy-smoke.mjs passes on windows-x64-60d7b7d607614d33 (run 46703889635, 2026-12-01): a new profile has secure DNS automatic and WebRTC default_public_interface_only, through Chromium's own preferences (V11); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2439,8 +2440,8 @@
           "candidate": "macos-23064fbfabd20e7b"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "implemented",
+          "basis": "native-about.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46702994078, 2026-12-01): About opens in the Settings sheet, names Blanc with Chromium only in its credits, shows no importer row and, in a prototype, no update row. Check for Updates\u2026 on the Windows beta (patch 0111) was seen working in the owner's VM on 2026-11-21 (chrome.dll over the signed public .903; STATUS 'About on Windows'). Not checked: Chromium's taskbar jump list, Windows' counterpart of the Dock menu"
         },
         "linux": {
           "stage": "not-started",
@@ -2470,8 +2471,9 @@
           "basis": "S1 close-out (2026-11-04): in candidate macos-41cadf1e05df1804, on by default and reachable through shipping UI; runs evidence/foundation/s18*, s1c-*; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "Copy Clean Link is shipping case F19 :108 (Copy Clean Link strips tracking parameters, keeping the rest): 1 of 1 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2532,8 +2534,9 @@
           "basis": "S1 close-out (2026-11-04): in candidate macos-41cadf1e05df1804, on by default and reachable through shipping UI; runs evidence/foundation/s18*, s1c-*; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "Bang icons are shipping's F47 cases :621, :632, :640 and :651 (the icon server stubbed under the test hook; a real request to blanc.day isn't exercised): 4 of 4 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
@@ -2563,8 +2566,8 @@
           "basis": "S1 close-out (2026-11-04): in candidate macos-41cadf1e05df1804, on by default and reachable through shipping UI; runs evidence/foundation/s18*, s1c-*; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "No applicable shipping case covers this row on Windows in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0); its native checks are not yet reviewed on Windows"
+          "stage": "integrated",
+          "basis": "startup-gate-smoke.mjs passes on windows-x64-60d7b7d607614d33 (run 46704140889, 2026-12-01): with the blocker engine's bundle missing, Blanc Blocker reports unavailable and no request a tab makes reaches the network (fails closed); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
           "stage": "not-started",
