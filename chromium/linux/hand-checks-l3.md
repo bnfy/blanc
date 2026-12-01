@@ -134,3 +134,21 @@ approval, verified in the VM), staging generation 918, digest
 | 5 | Restore | Test profiles deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 918 installed (now production's generation); the prototype's source, set aside during the check because apt refuses one URL with two keys, put back. |
 
 Screens and log: `chromium/reports/l3-hand-check-918/`.
+
+## 921: the update path, and the plainer Extensions button (December 1, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-159.0.8154.921` (Chromium 159.0.8154.33, source `624dee881`): `B-1` is 920
+(`blanc-beta_159.0.8154.920-1_arm64.deb`, SHA-256
+`2096e469069f018f97c1633a7caecd7611faad7041209aad97793cd54f6420bd`, the hash in the owner-signed
+approval, verified in the VM), staging generation 921, digest
+`c833733e0f3e307e8219c15337233a85ab07a9076e0b03b35e5890b965838f95`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Install 920 over the VM's public 918, staging source | Pass. 920 installed; apt verified staging's `InRelease`, and PackageKit (which App Center reads) offered `blanc-beta;159.0.8154.921-1;arm64`. |
+| 2 | Restart to update | Pass. With 920 running on blanc.day, apt installed 921 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 921 with no update button. |
+| 3 | Extensions button | Pass. With a test extension loaded, the Island's Extensions button was the plain puzzle piece on example.com and dimmed on Blanc's own page. |
+| 4 | Restore | Test profiles and the extension deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 921 installed (now production's generation); the prototype's source, set aside during the check, put back. |
+
+Screens: `chromium/reports/l3-hand-check-921/`.
