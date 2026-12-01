@@ -76,6 +76,11 @@ on:
         required: false
         type: string
         default: ''
+      native_checks:
+        description: Native or smoke checks to run on the candidate after the suite, comma-separated (native-<name>.mjs or <name>-smoke.mjs), for the Linux row tracker
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -98,6 +103,7 @@ jobs:
       CANDIDATE_SHA256: ${{ inputs.sha256 }}
       SUITE: ${{ inputs.suite }}
       ONLY: ${{ inputs.only }}
+      NATIVE_CHECKS: ${{ inputs.native_checks }}
       DRAFT_TAG: fork-linux-candidate
     steps:
       - &validate
@@ -110,6 +116,8 @@ jobs:
           [[ $CANDIDATE_SHA256 =~ ^[0-9a-f]{64}$ ]] || { echo 'sha256 must be 64 lowercase hex digits.' >&2; exit 1; }
           [[ $SUITE == none || $SUITE == f0 ]] || { echo 'suite must be none or f0.' >&2; exit 1; }
           [[ $ONLY =~ $only_pattern ]] || { echo 'only holds unsupported characters or exceeds 600 characters.' >&2; exit 1; }
+          native_pattern='^(((native-[a-z0-9-]+)|([a-z0-9-]+-smoke))\.mjs(,|$)){0,40}$'
+          [[ $NATIVE_CHECKS =~ $native_pattern ]] || { echo 'native_checks must be native-<name>.mjs or <name>-smoke.mjs names, comma-separated.' >&2; exit 1; }
       - &checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -182,7 +190,7 @@ jobs:
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
           sudo apt-get update
           sudo apt-get install -y xvfb weston
-          if [[ $SUITE == f0 ]]; then
+          if [[ $SUITE == f0 || -n $NATIVE_CHECKS ]]; then
             sudo apt-get install -y xdotool x11-utils xsel locales dbus-daemon gnome-keyring libsecret-tools
             sudo localedef -i de_DE -f UTF-8 de_DE.UTF-8
             sudo localedef -i en_US -f UTF-8 en_US.UTF-8
@@ -230,6 +238,11 @@ jobs:
             args+=("--only=$ONLY")
           fi
           xvfb-run -a --server-args='-screen 0 1920x1080x24' node "${args[@]}"
+      # Native and smoke checks named in native_checks, after the suite, each
+      # into results/native/<name>, for the Linux row tracker (readiness plan G2).
+      - name: Native checks
+        if: ${{ !cancelled() && inputs.native_checks != '' && steps.dependencies.outcome == 'success' }}
+        run: xvfb-run -a --server-args='-screen 0 1920x1080x24' node chromium/linux/run-native-check.mjs "$CANDIDATE_DIR" "$NATIVE_CHECKS" "$RESULTS"
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

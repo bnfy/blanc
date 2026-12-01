@@ -71,6 +71,10 @@
       "stage": "integrated",
       "basis": "native-recheck-n17.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
     },
+    "N18": {
+      "stage": "implemented",
+      "basis": "native-about.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46702994078, 2026-12-01): About opens in the Settings sheet, names Blanc with Chromium only in its credits, shows no importer row and, in a prototype, no update row. Check for Updates\u2026 on the Windows beta (patch 0111) was seen working in the owner's VM on 2026-11-21 (chrome.dll over the signed public .903; STATUS 'About on Windows'). Not checked: Chromium's taskbar jump list, Windows' counterpart of the Dock menu"
+    },
     "N19": {
       "scenarios": [
         "spec/acceptance/navigation-and-context-menu.feature:108"
@@ -109,6 +113,13 @@
         "spec/acceptance/sync.feature"
       ],
       "why": "Desktop Sync (sync.feature, against the local Worker; production Sync with a real iPhone is the waived gate)"
+    },
+    "R3": {
+      "scenarios": [
+        "spec/acceptance/sync.feature:162",
+        "spec/acceptance/sync.feature:210"
+      ],
+      "why": "Pairing an iPhone is shipping's F27 cases :210 (Connect your iPhone shows the code as a QR) and :162 (the Add device sheet says when the new device joined), against the local Worker; a real iPhone is the waived gate production-sync-real-device"
     },
     "X2": {
       "stage": "integrated",
