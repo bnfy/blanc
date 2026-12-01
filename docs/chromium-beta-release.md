@@ -1511,3 +1511,16 @@ real drafts, either `LAST-PASS`, `CURRENT` or the reservations. A rehearsal's
 work folder answers `status` only: its stages would sign, tag and offer for
 real. A rehearsal builds on the shared server like any build: run it outside
 03:30–08:30 local time and only while the checkout lock is free.
+
+The first rehearsal, night `20261201-1335` from `049c8d494` (records
+`~/Projects/Blanc/records/rehearsal-1201`, drafts `fork-windows-candidate-rehearsal`
+and `fork-linux-candidate-rehearsal`), passed on December 1, 2026. Windows built
+922; its beta checks (46720214942, 46720220949) and the full suite (46720227355,
+636 cases) passed on the first try. Linux built 923 (proof) and 924; all four
+beta installs (46733326455, 46733331098, 46733337195, 46733344693) and both
+suites passed (x64 46733315920, arm64 46733321017, 637 cases each), x64 with
+`glance.feature:234` passing only on its rerun (46755980339). Afterwards the real
+drafts, the Windows `LAST-PASS` and `build-reservations.json` matched their
+snapshots from before it (the Linux draft's only changes were the 921 release's
+own), and `linux-beta-prep.mjs` in rehearsal mode on the MacBook Pro wrote a
+valid 924 work folder (previous build 921) and claimed nothing.
