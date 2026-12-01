@@ -4154,6 +4154,21 @@ disabled by default in Blanc builds. Seen in the owner's VM with a fresh profile
 whose Local State says .903: the signed .904 showed the toast; with `chrome.dll`
 `213bab3c…` placed over it, no toast in two captures 4 s apart.
 
+**Eighth Windows beta public (2026-12-01):** Blanc Beta 159.0.8154.919, GitHub
+pre-release `chromium-beta-windows-159.0.8154.919` at `624dee881` (never latest;
+v1.54.0 stayed latest), published 14:01 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261201-0400` passed 636 suite cases
+(none rerun), signing run 46656355102 (owner-approved), owner-signed package
+`dc4988c9…`, staging gate 46659803799, Sigstore-signed `SHA256SUMS`,
+verify-public 46662721430. Candidate `windows-x64-b81e3f12efb7226c`. Its changes:
+the closed Island's 14px corners and quieter edge (#1822), the Extensions button
+as the plain puzzle piece, dimmed where no extension may run (0124), and search
+engines must send searches encrypted (0123). Blanc Player's handoff is in the
+source but off in the beta. Before the draft, the signed installer was checked in
+the Windows 11 VM against the installed 916: the new Island, and with a test
+extension loaded the Extensions button at full ink on example.com and dimmed on
+`chrome://settings`. blanc.day offers 159.0.8154.919.
+
 **Seventh Windows beta public (2026-11-29):** Blanc Beta 159.0.8154.916, GitHub
 pre-release `chromium-beta-windows-159.0.8154.916` at `18a444031` (never latest;
 v1.53.0 stayed latest), published 22:33 UTC through `windows-beta-prep.mjs` and
