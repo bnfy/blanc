@@ -23,7 +23,7 @@ host="$(ssh -G blanc-android-build 2>/dev/null | awk '$1 == "hostname" {print $2
 [ -n "$host" ] && [ "$host" != blanc-android-build ] || { echo "No blanc-android-build alias in ~/.ssh/config." >&2; exit 1; }
 [ -x /usr/local/bin/node ] && [ -x /opt/homebrew/bin/gh ] || { echo "Node (/usr/local/bin) and gh (/opt/homebrew/bin) are required." >&2; exit 1; }
 
-mkdir -p "$BASE/records/nightly/windows" "$HOME/Library/LaunchAgents" "$BASE/scripts"
+mkdir -p "$BASE/records/nightly/windows" "$BASE/records/nightly/linux" "$HOME/Library/LaunchAgents" "$BASE/scripts"
 if [ ! -d "$BASE/desktop-nightly" ]; then
   git -C "$BASE/repo" fetch -q origin chromium/next
   git -C "$BASE/repo" worktree add -q --detach "$BASE/desktop-nightly" origin/chromium/next
@@ -31,24 +31,37 @@ fi
 
 cat > "$BASE/scripts/desktop-nightly.sh" <<'BOOT'
 #!/bin/bash
-# The Windows nightly's entry point (install-desktop-nightly.sh writes it).
-#   desktop-nightly.sh [--records DIR] [--draft TAG] [--reservations-ref REF] [--server USER@HOST]
+# The desktop nightly's entry point (install-desktop-nightly.sh writes it).
+#   desktop-nightly.sh [--records DIR] [--linux-records DIR] [--draft TAG] [--linux-draft TAG] [--reservations-ref REF] [--server USER@HOST]
 # Arguments pass to desktop-nightly.mjs, with --records always given as the
-# absolute folder whose lock this script took.
+# absolute folder whose lock this script took, and --linux-records as an
+# absolute folder: the real one only when --records wasn't given (a rehearsal
+# names its own, or desktop-nightly.mjs refuses it).
 set -uo pipefail
 export PATH="/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 BASE="${BLANC_STUDIO_BASE:-$HOME/Projects/Blanc}"
 TREE="$BASE/desktop-nightly"
 RECORDS="$BASE/records/nightly/windows"
+LINUX_RECORDS=""
+records_given=""
 args=("$@")
-for ((i = 0; i < ${#args[@]}; i++)); do [ "${args[$i]}" = --records ] && RECORDS="${args[$((i + 1))]:-}"; done
+for ((i = 0; i < ${#args[@]}; i++)); do
+  [ "${args[$i]}" = --records ] && { RECORDS="${args[$((i + 1))]:-}"; records_given=1; }
+  [ "${args[$i]}" = --linux-records ] && LINUX_RECORDS="${args[$((i + 1))]:--}"
+done
 [ -n "$RECORDS" ] || { echo "--records needs a folder" >&2; exit 1; }
 mkdir -p "$RECORDS" && RECORDS="$(cd "$RECORDS" && pwd -P)" || { echo "--records is not a usable folder" >&2; exit 1; }
+[ -n "$LINUX_RECORDS" ] || [ -n "$records_given" ] || LINUX_RECORDS="$BASE/records/nightly/linux"
+if [ -n "$LINUX_RECORDS" ]; then
+  [ "$LINUX_RECORDS" != - ] || { echo "--linux-records needs a folder" >&2; exit 1; }
+  mkdir -p "$LINUX_RECORDS" && LINUX_RECORDS="$(cd "$LINUX_RECORDS" && pwd -P)" || { echo "--linux-records is not a usable folder" >&2; exit 1; }
+fi
 night_args=()
 for ((i = 0; i < ${#args[@]}; i++)); do
-  if [ "${args[$i]}" = --records ]; then i=$((i + 1)); else night_args+=("${args[$i]}"); fi
+  if [ "${args[$i]}" = --records ] || [ "${args[$i]}" = --linux-records ]; then i=$((i + 1)); else night_args+=("${args[$i]}"); fi
 done
 night_args+=(--records "$RECORDS")
+[ -z "$LINUX_RECORDS" ] || night_args+=(--linux-records "$LINUX_RECORDS")
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*" >> "$RECORDS/launcher.log"; }
 LOCK="$RECORDS/RUNNING"
 # One night at a time. A lock whose process is gone stays until a person looks

@@ -20,6 +20,7 @@ import {fileURLToPath} from 'node:url';
 import {nextWindowsBuild, skipReason, judgeWindowsNight} from './desktop-nightly-rules.mjs';
 import {acquireHold, readHold, uploadUnderHold, deleteUnderHold, releaseHold, REPO} from '../../windows/draft-hold.mjs';
 import {CHROME_VERSION} from '../policy.mjs';
+import {linuxNight} from './linux-nightly.mjs';
 
 const WORKFLOW = 'chromium-windows-candidate.yml';
 const SERVER_EVIDENCE = '~/blanc-evidence/windows';
@@ -33,7 +34,11 @@ export function parseRunId(result) {
   return match[1];
 }
 
-export function runNight({io, paths, token}) {
+// The Windows night as a generator: it yields once, after its three
+// dispatches, so runNights can start Linux's server work while Windows's
+// hosted checks run (docs/superpowers/plans/2026-12-01-linux-nightly.md). The
+// number it takes goes into |night| for Linux to number above.
+export function* windowsNight({io, paths, token, night: shared = {}}) {
   const {records, worktree} = paths;
   const draft = paths.draft ?? DEFAULT_DRAFT;
   const reservationsRef = paths.reservationsRef ?? 'origin/chromium/next';
@@ -97,7 +102,8 @@ export function runNight({io, paths, token}) {
   let rerunUploaded = false, keepHold = false, result = null;
   try {
     const ledger = readJSON(path.join(worktree, 'chromium/release/windows-ledger.json'));
-    const build = nextWindowsBuild(ledger, reservations);
+    const build = nextWindowsBuild(ledger, reservations, linuxLastPassBuilds(io, paths));
+    shared.windowsBuild = build;
     const version = `${VERSION_PREFIX}${build}`;
     const base = {sourceCommit: commit, build, version};
 
@@ -143,6 +149,7 @@ export function runNight({io, paths, token}) {
     runs.betaSmoke = dispatch({sha256: zips.beta.zipSha256, suite: 'smoke'});
     runs.betaCapture = dispatch({sha256: zips.beta.zipSha256, suite: 'smoke', update_expect: `capture:${version}`});
     runs.suite = dispatch({sha256: zips.prototype.zipSha256, asset: 'blanc-windows-prototype.zip', suite: 'f0', nightly: 'true'});
+    yield;
     const smoke = finish(runs.betaSmoke), capture = finish(runs.betaCapture), suiteRun = finish(runs.suite);
     const install = receipt(smoke.dir, 'install/install.json');
     const checks = {
@@ -210,10 +217,48 @@ export function runNight({io, paths, token}) {
   }
 }
 
-// The platforms a night runs, in order. Linux joins here once its beta is released.
-export const PLATFORMS = Object.freeze([{name: 'windows', run: runNight}]);
+// The whole Windows night at once (the generator run to its end).
+export function runNight(options) {
+  const night = windowsNight(options);
+  let step = night.next();
+  while (!step.done) step = night.next();
+  return step.value;
+}
+
+// The builds the Linux LAST-PASS night holds (B-1 and B), which a Windows
+// night never takes (owner decision 2, 2026-12-01). None without Linux records.
+export function linuxLastPassBuilds(io, paths) {
+  if (!paths.linuxRecords) return [];
+  try {
+    const stamp = io.read(path.join(paths.linuxRecords, 'LAST-PASS')).trim();
+    const pass = JSON.parse(io.read(path.join(paths.linuxRecords, stamp, 'result.json')));
+    return [pass.proofBuild, pass.build].filter(Number.isInteger);
+  } catch { return []; }
+}
+
+// The platforms a night runs, in order. Each night is a generator that yields
+// after it has started its hosted checks; runNights starts every platform,
+// then finishes each, so a later platform's server work runs while an earlier
+// platform's checks do. One platform's exception never stops the next: it is
+// recorded by that platform (each records its own failed night) and the
+// result says so here.
+export const PLATFORMS = Object.freeze([{name: 'windows', night: windowsNight}, {name: 'linux', night: linuxNight}]);
 export function runNights(options, platforms = PLATFORMS) {
-  return platforms.map(platform => platform.run(options));
+  const shared = {};
+  const states = platforms.map(platform => ({platform, generator: null, result: undefined}));
+  const advance = state => {
+    try {
+      state.generator ??= state.platform.night({...options, night: shared});
+      const step = state.generator.next();
+      if (step.done) state.result = step.value;
+    } catch (error) {
+      state.result = {platform: state.platform.name, status: 'fail', reason: 'the night failed unexpectedly'};
+      console.error(`desktop-nightly (${state.platform.name}): ${error.message}`);
+    }
+  };
+  for (const state of states) advance(state);
+  for (const state of states) while (state.result === undefined) advance(state);
+  return states.map(state => state.result);
 }
 
 export function realIO() {
@@ -225,6 +270,7 @@ export function realIO() {
     remove: file => fs.rmSync(file, {recursive: true, force: true}),
     rename: (from, to) => fs.renameSync(from, to),
     mkdir: dir => fs.mkdirSync(dir),
+    list: dir => { try { return fs.readdirSync(dir, {recursive: true}).map(entry => path.join(dir, entry)); } catch { return []; } },
     sha256: file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'),
     exec(command, args, {input} = {}) {
       const result = spawnSync(command, args, {input, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
@@ -233,25 +279,43 @@ export function realIO() {
   };
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
-  // Paths come from the launcher's arguments over fixed defaults, never from
-  // inherited environment, so a rehearsal stays isolated.
-  const base = path.join(os.homedir(), 'Projects/Blanc');
-  const arg = name => { const at = process.argv.indexOf(name); return at > 0 ? process.argv[at + 1] : null; };
-  const worktree = path.resolve(fileURLToPath(new URL('../../..', import.meta.url)));
-  const paths = {
-    records: arg('--records') ?? path.join(base, 'records/nightly/windows'),
+const LINUX_DRAFTS = Object.freeze(['fork-linux-candidate', 'fork-linux-candidate-rehearsal']);
+// The night's paths from the launcher's arguments over fixed defaults, never
+// from inherited environment, so a rehearsal stays isolated. A rehearsal (a
+// non-default --records or --draft) must also name the Linux records and
+// draft, or it would reach the real ones.
+export function nightPaths(argv, {home, worktree}) {
+  const base = path.join(home, 'Projects/Blanc');
+  const arg = name => { const at = argv.indexOf(name); return at >= 0 ? argv[at + 1] : null; };
+  // The launcher always passes --records, so a rehearsal is another folder.
+  const records = arg('--records') ?? path.join(base, 'records/nightly/windows');
+  const rehearsal = path.resolve(records) !== path.join(base, 'records/nightly/windows') || (arg('--draft') ?? DEFAULT_DRAFT) !== DEFAULT_DRAFT;
+  if (rehearsal && (arg('--linux-records') === null || arg('--linux-draft') === null))
+    throw new Error('A rehearsal names --linux-records and --linux-draft too, or it would reach the real Linux records and draft.');
+  const linuxDraft = arg('--linux-draft') ?? LINUX_DRAFTS[0];
+  if (!LINUX_DRAFTS.includes(linuxDraft)) throw new Error('--linux-draft must be a Linux candidate draft.');
+  return {
+    records,
+    linuxRecords: arg('--linux-records') ?? path.join(base, 'records/nightly/linux'),
     draft: arg('--draft') ?? DEFAULT_DRAFT,
+    linuxDraft,
     reservationsRef: arg('--reservations-ref') ?? 'origin/chromium/next',
     worktree,
     bootstrap: path.join(worktree, 'chromium/windows/server/nightly-bootstrap.sh'),
     server: arg('--server') ?? 'blanc@blanc-android-build',
-    sshKey: path.join(os.homedir(), '.ssh/id_ed25519_blanc_android'),
+    sshKey: path.join(home, '.ssh/id_ed25519_blanc_android'),
     macMarker: path.join(base, 'records/RELEASE-IN-PROGRESS'),
-    knownFailures: JSON.parse(fs.readFileSync(path.join(worktree, 'chromium/release/daily/windows-known-failures.json'), 'utf8')),
-    inventory: JSON.parse(fs.readFileSync(path.join(worktree, 'chromium/scenarios/inventory.json'), 'utf8')),
   };
+}
+
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
+  const worktree = path.resolve(fileURLToPath(new URL('../../..', import.meta.url)));
+  const readTreeJSON = rel => JSON.parse(fs.readFileSync(path.join(worktree, rel), 'utf8'));
   try {
+    const paths = {...nightPaths(process.argv.slice(2), {home: os.homedir(), worktree}),
+      knownFailures: readTreeJSON('chromium/release/daily/windows-known-failures.json'),
+      linuxKnownFailures: readTreeJSON('chromium/release/daily/linux-known-failures.json'),
+      inventory: readTreeJSON('chromium/scenarios/inventory.json')};
     const results = runNights({io: realIO(), paths, token: process.env.BLANC_NIGHT_TOKEN});
     console.log(JSON.stringify(results));
     if (results.some(r => r.status === 'fail')) process.exitCode = 1;

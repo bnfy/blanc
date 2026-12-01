@@ -119,3 +119,243 @@ test('the Linux known failures are inventory cases with reasons, none of them ex
     if (entry.arches) assert.ok(entry.arches.length && entry.arches.every(a => a === 'x64' || a === 'arm64'), entry.id);
   }
 });
+
+// Task 5: the Linux night, against a simulated Mac Studio, build server and GitHub.
+import crypto from 'node:crypto';
+import {linuxNight} from './daily/linux-nightly.mjs';
+import {runNights} from './daily/desktop-nightly.mjs';
+import {CHROME_VERSION} from './policy.mjs';
+
+const PREFIX = CHROME_VERSION.split('.').slice(0, 3).join('.');
+const sha = text => crypto.createHash('sha256').update(text).digest('hex');
+const NIGHT = 'a'.repeat(40);
+const FPR = 'F'.repeat(40);
+const LOCKS = ['blanc-linux-x64-candidate.lock', 'blanc-linux-arm64-candidate.lock'];
+
+function linuxWorld({serverReply = null, lastPass = null, windowsLastPass = null, draftAssets = [], reservations = {schema: 1, sequences: {'desktop-158': [{build: 919, sourceCommit: NIGHT, platforms: ['windows'], purpose: 'release'}]}},
+                     suiteResult = () => 'pass', rerunResult = () => 'pass', installOk = true, probe = {status: 0, stdout: 'free\n'}, treeCommit = NIGHT} = {}) {
+  const files = new Map(), calls = [], runs = new Map(), draft = new Map();
+  for (const [name, body] of draftAssets) draft.set(name, {name, body, apiUrl: `https://api/${name}`});
+  files.set('/rec/RUNNING/owner', JSON.stringify({pid: 1, token: 'tok', stamp: '20261202-0400'}));
+  files.set('/wt/chromium/release/linux-ledger.json', JSON.stringify({schema: 1, builds: [{build: 917, proofOnly: true}, {build: 918}]}));
+  if (lastPass) { files.set('/lrec/LAST-PASS', lastPass.stamp); files.set(`/lrec/${lastPass.stamp}/result.json`, JSON.stringify({status: 'pass', ...lastPass})); }
+  if (windowsLastPass) { files.set('/rec/LAST-PASS', windowsLastPass.stamp); files.set(`/rec/${windowsLastPass.stamp}/result.json`, JSON.stringify({status: 'pass', ...windowsLastPass})); }
+  let nextRun = 500;
+  const keyOf = remote => remote.split('/').pop().replace('.tar.gz', '');
+  const record = (key, extra) => ({id: `linux-${key.includes('arm64') ? 'arm64' : 'x64'}-${sha(key).slice(0, 16)}`, tarSha256: sha(key), tar: `/ev/${key}.tar.gz`, ...extra});
+  const reply = b => ({status: 'built', phase: 'build',
+    prototype: {x64: record('proto-x64'), arm64: record('proto-arm64')},
+    beta: {proof: {x64: record(`beta-${b - 1}-x64`, {packages: [{file: 'packages/p.deb', sha256: 'd'.repeat(64)}]}), arm64: record(`beta-${b - 1}-arm64`, {packages: []})},
+      release: {x64: record(`beta-${b}-x64`, {packages: []}), arm64: record(`beta-${b}-arm64`, {packages: []})}}});
+  const report = (arch, runId, result, subset) => ({...linuxReport({arch, runId: String(runId), result, subset}), candidate: `linux-${arch}-${sha(`proto-${arch}`).slice(0, 16)}`, forkCommit: NIGHT});
+  let rerunBody = {};
+  const io = {
+    read: p => { if (!files.has(p)) throw Object.assign(new Error('ENOENT ' + p), {code: 'ENOENT'}); return files.get(p); },
+    write: (p, t) => files.set(p, t), exists: p => files.has(p) || [...files.keys()].some(k => k.startsWith(p + '/')),
+    remove: p => { for (const k of [...files.keys()]) if (k === p || k.startsWith(p + '/')) files.delete(k); },
+    rename: (a, b) => { files.set(b, files.get(a)); files.delete(a); },
+    mkdir: p => { if (files.has(p + '/.dir')) throw Object.assign(new Error('EEXIST'), {code: 'EEXIST'}); files.set(p + '/.dir', ''); },
+    sha256: p => sha(files.get(p)), list: dir => [...files.keys()].filter(k => k.startsWith(dir + '/')),
+    copyFile: (from, to) => fs.writeFileSync(to, files.get(from) ?? ''),
+    exec(command, args, options = {}) {
+      calls.push([command, ...args]);
+      const joined = args.join(' ');
+      if (command === 'git' && args.includes('rev-parse')) return {status: 0, stdout: NIGHT + '\n', stderr: ''};
+      if (command === 'git' && args.includes('fetch')) return {status: 0, stdout: '', stderr: ''};
+      if (command === 'git' && args.includes('cat-file')) return {status: 0, stdout: '', stderr: ''};
+      if (command === 'git' && args.includes('show') && joined.includes('repository.md')) return {status: 0, stdout: `Fingerprint: ${FPR}\n`, stderr: ''};
+      if (command === 'git' && args.includes('show')) return {status: 0, stdout: JSON.stringify(reservations), stderr: ''};
+      if (command === 'ssh' && options.input) {
+        const b = Number(args.at(-1).split(' ')[4]);
+        assert.equal(args.at(-1).split(' ').at(-1), 'linux');
+        return {status: 0, stdout: JSON.stringify(serverReply ?? reply(b)) + '\n', stderr: ''};
+      }
+      if (command === 'ssh' && args.some(a => a.includes('pgrep'))) return {stderr: '', ...probe};
+      if (command === 'ssh') return {status: 0, stdout: '', stderr: ''};
+      if (command === 'scp') { files.set(args.at(-1), keyOf(args.at(-2))); return {status: 0, stdout: '', stderr: ''}; }
+      if (command === 'tar') {
+        const key = files.get(args[1]), arch = key.includes('arm64') ? 'arm64' : 'x64';
+        const beta = /^beta-(\d+)/.exec(key);
+        return {status: 0, stdout: JSON.stringify({id: `linux-${arch}-${sha(key).slice(0, 16)}`, arch, treeCommit, channel: beta ? 'beta' : 'preview',
+          ...(beta ? {build: Number(beta[1]), version: `${PREFIX}.${beta[1]}`} : {})}), stderr: ''};
+      }
+      if (command !== 'gh') return {status: 1, stdout: '', stderr: 'unexpected ' + command};
+      if (args[0] === 'release' && args[1] === 'view') {
+        if (args.includes('isDraft')) return {status: 0, stdout: 'true', stderr: ''};
+        return {status: 0, stdout: JSON.stringify({assets: [...draft.values()].map(a => ({name: a.name, apiUrl: a.apiUrl}))}), stderr: ''};
+      }
+      if (args[0] === 'release' && args[1] === 'upload') {
+        const name = args[3].split('/').pop();
+        if (draft.has(name) && !args.includes('--clobber')) return {status: 1, stdout: '', stderr: 'exists'};
+        const body = fs.readFileSync(args[3], 'utf8');
+        if (name.startsWith('nightly-rerun')) rerunBody[name] = JSON.parse(body);
+        draft.set(name, {name, body, apiUrl: `https://api/${name}`});
+        return {status: 0, stdout: '', stderr: ''};
+      }
+      if (args[0] === 'api') {
+        const url = args.at(-1), asset = [...draft.values()].find(a => a.apiUrl === url);
+        if (args.includes('DELETE')) { if (asset) draft.delete(asset.name); return {status: asset ? 0 : 1, stdout: '', stderr: ''}; }
+        return {status: asset ? 0 : 1, stdout: asset?.body ?? '', stderr: ''};
+      }
+      if (args[0] === 'workflow') {
+        const id = nextRun++;
+        runs.set(id, Object.fromEntries(args.filter((a, i) => args[i - 1] === '-f').map(kv => [kv.slice(0, kv.indexOf('=')), kv.slice(kv.indexOf('=') + 1)])));
+        return {status: 0, stdout: '', stderr: `https://github.com/bnfy/blanc/actions/runs/${id}\n`};
+      }
+      if (args[0] === 'run' && args[1] === 'watch') return {status: 0, stdout: '', stderr: ''};
+      if (args[0] === 'run' && args[1] === 'cancel') return {status: 0, stdout: '', stderr: ''};
+      if (args[0] === 'run' && args[1] === 'view') {
+        const inputs = runs.get(Number(args[2]));
+        return {status: 0, stdout: JSON.stringify({status: 'completed', conclusion: inputs.check === 'beta-install' && !installOk ? 'failure' : 'success'}), stderr: ''};
+      }
+      if (args[0] === 'run' && args[1] === 'download') {
+        const id = Number(args[2]), inputs = runs.get(id), dir = args[args.indexOf('--dir') + 1];
+        if (inputs.check === 'candidate') {
+          const subset = inputs.case_list_asset ? rerunBody[inputs.case_list_asset] : null;
+          files.set(`${dir}/chromium-linux-candidate-${id}-1/f0/baseline.json`, JSON.stringify(report(inputs.arch, id, subset ? rerunResult : suiteResult, subset)));
+        } else files.set(`${dir}/chromium-linux-install-ubuntu-${inputs.arch}-${id}-1/linux-beta-smoke-deb.json`, '{}');
+        return {status: 0, stdout: '', stderr: ''};
+      }
+      return {status: 1, stdout: '', stderr: 'unexpected gh ' + joined};
+    },
+  };
+  const paths = {records: '/rec', linuxRecords: '/lrec', linuxDraft: 'fork-linux-candidate', worktree: '/wt', bootstrap: '/wt/boot.sh',
+    server: 'blanc@server', sshKey: '/k', macMarker: '/mac/RELEASE-IN-PROGRESS', reservationsRef: 'origin/chromium/next',
+    linuxKnownFailures: {cases: []}, inventory, checkInstallEvidence: () => { if (!installOk) throw new Error('bad evidence'); }};
+  files.set('/wt/boot.sh', '#!/bin/bash');
+  return {io, files, calls, runs, draft, paths};
+}
+function drive(w, shared = {}) {
+  const night = linuxNight({io: w.io, paths: w.paths, token: 'tok', night: shared});
+  let step = night.next();
+  const started = step.done ? null : w.calls.length;
+  while (!step.done) step = night.next();
+  return {result: step.value, started};
+}
+
+test('a passing Linux night uploads six tarballs, dispatches six runs pinned to its commit, and records the pass', () => {
+  const w = linuxWorld();
+  const {result} = drive(w, {windowsBuild: 920});
+  assert.equal(result.status, 'pass', result.reason);
+  assert.deepEqual([result.proofBuild, result.build], [921, 922]);
+  assert.equal(result.version, `${PREFIX}.922`);
+  const names = [...w.draft.keys()].sort();
+  assert.deepEqual(names, ['blanc-linux-arm64-nightly-prototype.tar.gz', 'blanc-linux-beta-arm64-921-candidate.tar.gz', 'blanc-linux-beta-arm64-922-candidate.tar.gz',
+    'blanc-linux-beta-x64-921-candidate.tar.gz', 'blanc-linux-beta-x64-922-candidate.tar.gz', 'blanc-linux-x64-nightly-prototype.tar.gz']);
+  assert.equal(w.runs.size, 6);
+  for (const inputs of w.runs.values()) { assert.equal(inputs.sourceCommit, NIGHT); assert.equal(inputs.draft_tag, 'fork-linux-candidate'); }
+  const suites = [...w.runs.values()].filter(i => i.check === 'candidate');
+  assert.deepEqual(suites.map(i => [i.arch, i.asset, i.nightly, i.suite]), [['x64', 'nightly-prototype', 'true', 'f0'], ['arm64', 'nightly-prototype', 'true', 'f0']]);
+  assert.deepEqual([...w.runs.values()].filter(i => i.check === 'beta-install').map(i => i.version).sort(),
+    [`${PREFIX}.921`, `${PREFIX}.921`, `${PREFIX}.922`, `${PREFIX}.922`]);
+  assert.equal(w.files.get('/lrec/LAST-PASS').trim(), '20261202-0400');
+  assert.equal(result.candidates.release.x64.tarSha256, sha('beta-922-x64'));
+  assert.ok(!LOCKS.some(name => w.draft.has(name)), 'the hold is let go');
+  assert.ok(![...w.files.keys()].some(k => k.endsWith('.tar.gz')), 'no tarball kept on the Mac Studio');
+});
+
+test('the night yields after its dispatches, before waiting on any run', () => {
+  const w = linuxWorld();
+  const night = linuxNight({io: w.io, paths: w.paths, token: 'tok', night: {}});
+  const first = night.next();
+  assert.equal(first.done, false);
+  assert.equal(w.runs.size, 6);
+  assert.ok(!w.calls.some(c => c[0] === 'gh' && c[1] === 'run'), 'no run is watched before the yield');
+});
+
+test('numbers skip an unreleased passing night of either platform', () => {
+  assert.deepEqual([drive(linuxWorld({lastPass: {stamp: '20261201-0400', sourceCommit: 'b'.repeat(40), proofBuild: 921, build: 922}}), {windowsBuild: 920}).result.build], [924]);
+  assert.equal(drive(linuxWorld({windowsLastPass: {stamp: '20261201-0400', build: 923}}), {}).result.proofBuild, 924);
+});
+
+test('a tarball an earlier failed night left with the same name is replaced', () => {
+  const w = linuxWorld({draftAssets: [['blanc-linux-beta-x64-921-candidate.tar.gz', 'old']]});
+  const {result} = drive(w, {windowsBuild: 920});
+  assert.equal(result.status, 'pass', result.reason);
+  assert.notEqual(w.draft.get('blanc-linux-beta-x64-921-candidate.tar.gz').body, 'old');
+});
+
+test('a person\'s lock on the draft skips the night without touching it', () => {
+  const w = linuxWorld({draftAssets: [['blanc-linux-x64-candidate.lock', 'Writing the x64 candidate\n']]});
+  const {result} = drive(w);
+  assert.equal(result.status, 'skipped');
+  assert.match(result.reason, /Linux candidate draft is held/);
+  assert.equal(w.draft.size, 1);
+  assert.ok(!w.calls.some(c => c[0] === 'ssh' && c.some(a => String(a).includes('bash -s'))));
+});
+
+test('a package from another commit stops the night before any upload', () => {
+  const w = linuxWorld({treeCommit: 'b'.repeat(40)});
+  const {result} = drive(w);
+  assert.equal(result.status, 'fail');
+  assert.equal(result.reason, 'a tarball is not this night\'s build');
+  assert.equal(w.draft.size, 0);
+});
+
+test('a failed install check fails the night, and a failed night takes its betas off the draft', () => {
+  const w = linuxWorld({installOk: false});
+  const {result} = drive(w);
+  assert.equal(result.status, 'fail');
+  assert.equal(result.reason, 'a release-path check did not pass');
+  assert.ok(![...w.draft.keys()].some(name => name.startsWith('blanc-linux-beta-')), 'its betas are gone');
+  assert.ok(!w.files.has('/lrec/LAST-PASS'));
+});
+
+test('a case that fails once is rerun on its architecture only and passes the night', () => {
+  const failed = applicable[0];
+  const w = linuxWorld({suiteResult: id => id === failed ? 'fail' : 'pass'});
+  const {result} = drive(w);
+  assert.equal(result.status, 'pass', result.reason);
+  const reruns = [...w.runs.values()].filter(i => i.case_list_asset);
+  assert.deepEqual(reruns.map(i => [i.arch, i.case_list_asset]), [['x64', 'nightly-rerun-x64.json'], ['arm64', 'nightly-rerun-arm64.json']]);
+  assert.ok(!w.draft.has('nightly-rerun-x64.json'), 'the rerun lists are taken off the draft');
+});
+
+test('a pass removes the previous pass\'s betas, but never a claimed build\'s or its own', () => {
+  const prev = {stamp: '20261201-0400', sourceCommit: 'b'.repeat(40), proofBuild: 914, build: 915};
+  const reservations = {schema: 1, sequences: {'desktop-158': [{build: 919, sourceCommit: NIGHT, platforms: ['windows'], purpose: 'release'},
+    {build: 914, sourceCommit: prev.sourceCommit, platforms: ['linux'], purpose: 'proof'}]}};
+  const w = linuxWorld({lastPass: prev, reservations, draftAssets: [['blanc-linux-beta-x64-914-candidate.tar.gz', 'p'], ['blanc-linux-beta-x64-915-candidate.tar.gz', 'p'],
+    ['blanc-linux-beta-arm64-915-candidate.tar.gz', 'p']]});
+  const {result} = drive(w, {windowsBuild: 920});
+  assert.equal(result.status, 'pass', result.reason);
+  assert.ok(w.draft.has('blanc-linux-beta-x64-914-candidate.tar.gz'), 'claimed: kept');
+  assert.ok(!w.draft.has('blanc-linux-beta-x64-915-candidate.tar.gz'));
+  assert.ok(!w.draft.has('blanc-linux-beta-arm64-915-candidate.tar.gz'));
+  assert.ok(w.draft.has(`blanc-linux-beta-x64-${result.build}-candidate.tar.gz`), 'its own: kept');
+});
+
+test('nothing new since the last Linux pass skips the night', () => {
+  const w = linuxWorld({lastPass: {stamp: '20261201-0400', sourceCommit: NIGHT, proofBuild: 921, build: 922}});
+  assert.equal(drive(w).result.status, 'skipped');
+});
+
+test('a server that stops is a failed night with its reason, and nothing is uploaded', () => {
+  const w = linuxWorld({serverReply: {status: 'stopped', phase: 'build', reason: 'the arm64 sysroot is missing'}});
+  const {result} = drive(w);
+  assert.equal(result.reason, 'server: the arm64 sysroot is missing');
+  assert.equal(w.draft.size, 0);
+});
+
+test('a rehearsal must name the Linux records and draft too', async () => {
+  const {nightPaths} = await import('./daily/desktop-nightly.mjs');
+  const base = {home: '/h', worktree: '/wt'};
+  assert.throws(() => nightPaths(['--records', '/tmp/r'], base), /--linux-records and --linux-draft/);
+  assert.throws(() => nightPaths(['--draft', 'fork-windows-candidate-rehearsal', '--linux-records', '/tmp/l'], base), /--linux-records and --linux-draft/);
+  const rehearsal = nightPaths(['--records', '/tmp/r', '--linux-records', '/tmp/l', '--draft', 'fork-windows-candidate-rehearsal', '--linux-draft', 'fork-linux-candidate-rehearsal'], base);
+  assert.equal(rehearsal.linuxRecords, '/tmp/l');
+  assert.equal(rehearsal.linuxDraft, 'fork-linux-candidate-rehearsal');
+  assert.equal(nightPaths(['--records', '/h/Projects/Blanc/records/nightly/windows'], base).linuxDraft, 'fork-linux-candidate', 'the launcher\'s real --records is no rehearsal');
+  const real = nightPaths([], base);
+  assert.equal(real.linuxRecords, '/h/Projects/Blanc/records/nightly/linux');
+  assert.equal(real.linuxDraft, 'fork-linux-candidate');
+  assert.throws(() => nightPaths(['--linux-draft', 'fork-windows-candidate'], base), /Linux candidate draft/);
+});
+
+test('Linux runs after Windows in one desktop night and numbers above it', () => {
+  const w = linuxWorld();
+  const windows = function* ({night}) { night.windowsBuild = 920; yield; return {platform: 'windows', status: 'pass'}; };
+  const results = runNights({io: w.io, paths: w.paths, token: 'tok'}, [{name: 'windows', night: windows}, {name: 'linux', night: linuxNight}]);
+  assert.equal(results[1].status, 'pass', results[1].reason);
+  assert.equal(results[1].proofBuild, 921);
+});

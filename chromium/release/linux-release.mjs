@@ -198,6 +198,28 @@ async function checkSource(ctx, io) {
   return {fingerprint};
 }
 
+// The beta-install workflow's evidence for one candidate: from Ubuntu and
+// Debian for the .deb and Fedora for the .rpm, each installed smoke passing
+// for exactly this version, architecture, package file and bytes, scanned
+// with |fingerprint|. Throws ReleaseCheckError otherwise. The release's
+// build-check stage and the desktop nightly both use it.
+export function checkInstallEvidence(files, {arch, version, packages, fingerprint}, read = json) {
+  for (const p of packages) {
+    const deb = p.name.endsWith('.deb');
+    const systems = deb ? ['debian', 'ubuntu'] : ['fedora'];
+    const reports = files.filter(f => path.basename(f) === 'linux-beta-smoke-' + (deb ? 'deb' : 'rpm') + '.json').map(read);
+    equal(reports.map(e => e.system).sort(), systems, 'expected installed smoke evidence from ' + systems.join(' and '));
+    for (const e of reports) {
+      verifySmoke(e);
+      check(e.pass === true && e.version === version && e.arch === arch && hashPattern.test(e.exeSha256) &&
+        e.exeSha256 === e.package?.exeSha256 &&
+        e.package?.scan === true && e.package.fingerprint === fingerprint && e.package.file === p.name &&
+        e.package.sha256 === p.sha256, 'installed package evidence differs from candidate');
+      equal(e.package.header, ['blanc-beta', version + '-1', arches[arch][deb ? 0 : 1]], 'package header mismatch');
+    }
+  }
+}
+
 const stages = {
   async preflight(ctx, io) {
     const source = await checkSource(ctx, io);
@@ -539,20 +561,7 @@ export function realIO(commands = ownerIO()) {
         const { run, files } = workflow(ctx, { check: 'beta-install', arch: c.arch, version: c.version,
           sha256: tarSha256, sourceCommit: ctx.r.sourceCommit });
         const fingerprint = ctx.state.done.preflight.fingerprint;
-        for (const p of packages) {
-          const deb = p.name.endsWith('.deb');
-          const systems = deb ? ['debian', 'ubuntu'] : ['fedora'];
-          const reports = files.filter(f => path.basename(f) === 'linux-beta-smoke-' + (deb ? 'deb' : 'rpm') + '.json').map(json);
-          equal(reports.map(e => e.system).sort(), systems, 'expected installed smoke evidence from ' + systems.join(' and '));
-          for (const e of reports) {
-            verifySmoke(e);
-            check(e.pass === true && e.version === c.version && e.arch === c.arch && hashPattern.test(e.exeSha256) &&
-              e.exeSha256 === e.package?.exeSha256 &&
-              e.package?.scan === true && e.package.fingerprint === fingerprint && e.package.file === p.name &&
-              e.package.sha256 === p.sha256, 'installed package evidence differs from candidate');
-            equal(e.package.header, ['blanc-beta', c.version + '-1', arches[c.arch][deb ? 0 : 1]], 'package header mismatch');
-          }
-        }
+        checkInstallEvidence(files, {arch: c.arch, version: c.version, packages, fingerprint});
         return { ...c, treeCommit: meta.treeCommit, version: meta.version, id, tarSha256, run, fingerprint, packages, headers: true, scan: true, smoke: true };
       } finally { fs.rmSync(dir, { recursive: true, force: true }); }
     },
