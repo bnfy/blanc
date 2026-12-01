@@ -4460,6 +4460,16 @@ a GitHub API error reading a run's jobs while the run passed; `c4d1ff608` (`foll
 both release scripts follow a run's own result instead. Production pkg.blanc.day is on generation
 918; latest stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
 
+**Blanc Beta for Linux 159.0.8154.921 is public (December 1, 2026)**, published at 20:27 UTC from
+`624dee881` with 920 as its proof-only N-1. It carries the calmer closed Island (14px corners and a
+quieter edge), the plainer Extensions button (always the plain puzzle piece, dimmed where no
+extension can run) and HTTPS-only search engines in Settings. Update proof 46727521215 and
+repository lifecycle 46728448407 passed, the VM hand check moved 920 to 921 through Restart to
+update and checked the Extensions button with a test extension (`chromium/linux/hand-checks-l3.md`),
+and verify-public 46743392032 passed on all six legs. The first draft run stopped reading back a
+draft GitHub hadn't listed yet; the resumed stage finished it. Production pkg.blanc.day is on
+generation 921; latest stayed v1.54.0. Ledger: `chromium/release/linux-ledger.json`.
+
 ## Android
 Betas and stable on Play, once production exists: `docs/android/channels.md` (nightly, weekly beta, four-weekly stable, security releases).
 
