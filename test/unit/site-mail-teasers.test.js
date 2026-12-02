@@ -47,7 +47,7 @@ test('public Mail artwork contains only the address dialogs and the approved cap
   assert.deepEqual(files('screens'), [
     'hero-dark-1100.webp', 'hero-dark.webp',
     'hero-light-1100.webp', 'hero-light.webp',
-    'iphone-inbox-640.webp', 'iphone-inbox.webp',
+    'iphone-inbox-640.webp', 'iphone-inbox.webp', 'iphone-welcome-640.webp', 'iphone-welcome.webp',
     'rule-editor-1100.webp', 'rule-editor.webp',
   ]);
 });

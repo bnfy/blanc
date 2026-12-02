@@ -211,17 +211,24 @@
   },
   {
     "source": "mail/screens/hero-dark.webp",
-    "sourceSha256": "8d40df87893a41c97e789b867faa79e5e0f71df7fc726c587c7cd767fcf5bb9d",
+    "sourceSha256": "903bb2aa851c32205ad25f1b7d26f5b19c6b7df4acb688086133c873e3f26228",
     "output": "mail/screens/hero-dark-1100.webp",
     "width": 1100,
-    "height": 710
+    "height": 668
   },
   {
     "source": "mail/screens/iphone-inbox.webp",
-    "sourceSha256": "922c06a3e6395d8317715c227fe21cca8f0dfc6ba16a1de9278d10039579c0b4",
+    "sourceSha256": "f04b4cd4ead823f9a15c6947579f3d6b9893c91cff2ad75380282805a7d85362",
     "output": "mail/screens/iphone-inbox-640.webp",
     "width": 640,
-    "height": 1385
+    "height": 1391
+  },
+  {
+    "source": "mail/screens/iphone-welcome.webp",
+    "sourceSha256": "1235ca83a150c004eb0e3a001ea1307e43f3562d767dd798a9b1e4d945546d68",
+    "output": "mail/screens/iphone-welcome-640.webp",
+    "width": 640,
+    "height": 1391
   },
   {
     "source": "mail/teasers/address-offer.webp",
