@@ -19,6 +19,6 @@
     "three": "0.186.1"
   },
   "devDependencies": {
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.6"
   }
 }
