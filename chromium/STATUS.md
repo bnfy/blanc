@@ -4178,6 +4178,20 @@ disabled by default in Blanc builds. Seen in the owner's VM with a fresh profile
 whose Local State says .903: the signed .904 showed the toast; with `chrome.dll`
 `213bab3c…` placed over it, no toast in two captures 4 s apart.
 
+**Ninth Windows beta public (2026-12-02):** Blanc Beta 159.0.8154.922, GitHub
+pre-release `chromium-beta-windows-159.0.8154.922` at `8e287a0ad` (never latest;
+v1.54.0 stayed latest), published 16:58 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261202-0400` passed 636 suite cases
+(`permissions-and-auth.feature:13` only on its rerun), signing run 46919846487
+(owner-approved), owner-signed package `7716ccf9…`, staging gate 46922314458,
+Sigstore-signed `SHA256SUMS`, verify-public 46930346656. Candidate
+`windows-x64-7c2412b60827d01e`. Its change: the open panel holds still under a
+resting pointer (8e287a0ad), checked on the night's prototype with
+`native-panel-rest.mjs` (run 46919691943, no row replaced or rebuilt in 4 s). Its
+Sigstore stage first stopped because the Mac beta.15 release's SSH connection held
+the callback port 127.0.0.1:49197; it ran again once that release finished.
+blanc.day offers 159.0.8154.922.
+
 **Eighth Windows beta public (2026-12-01):** Blanc Beta 159.0.8154.919, GitHub
 pre-release `chromium-beta-windows-159.0.8154.919` at `624dee881` (never latest;
 v1.54.0 stayed latest), published 14:01 UTC through `windows-beta-prep.mjs` and

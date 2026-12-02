@@ -120,6 +120,21 @@
       "signingRun": 46656355102,
       "stagingGateRun": 46659803799,
       "note": "Eighth Windows Blanc Beta, from night 20261201-0400 (636 suite cases, none rerun), published 2026-12-01 14:01 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: the closed Island's 14px corners and quieter edge (#1822), the Island's Extensions button as the plain puzzle piece, dimmed where no extension may run (patch 0124), and search engines that must send searches encrypted (patch 0123). The Island and the Extensions button (with a test extension loaded) were checked on the signed installer in the Windows 11 VM before the draft. Blanc Player's handoff is in the source but off in the beta (kBlancPlayerPublic false). Signed by Bananify Creative, owner-signed update package, staging gate passed, Sigstore-signed checksums; verify-public run 46662721430."
+    },
+    {
+      "build": 922,
+      "version": "159.0.8154.922",
+      "tag": "chromium-beta-windows-159.0.8154.922",
+      "date": "2026-12-02",
+      "sourceCommit": "8e287a0ad0c6d8213fa434a9ca6ea23b342429f7",
+      "candidate": "windows-x64-7c2412b60827d01e",
+      "candidateZipSha256": "461db2c735987de7b58e3b0ab3bfd210b04ce40f7f1ab9fadd75f0a965f9d490",
+      "setupSHA256": "74e2e88818375dfe4836fef1ed80c15702c970e9b626c1c7d93fbc61f969aef7",
+      "installerSHA256": "3dd1140c80ee6e1428455e7776f71ef6558cbf73b4d43808aedc2f99b585b246",
+      "packageSHA256": "7716ccf97bd9fe9468d8845eab530ebc022897972b4bb6c9ac2ebf7fa27a80d7",
+      "signingRun": 46919846487,
+      "stagingGateRun": 46922314458,
+      "note": "Ninth Windows Blanc Beta, from night 20261202-0400 (636 suite cases, permissions-and-auth.feature:13 passing only on its rerun), published 2026-12-02 16:58 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: the open panel holds still under a resting pointer (8e287a0ad), checked on the night's prototype by native-panel-rest.mjs (run 46919691943) before the notes were written. Signed by Bananify Creative, owner-signed update package, staging gate passed, Sigstore-signed checksums; verify-public run 46930346656."
     }
   ]
 }
