@@ -33,13 +33,14 @@ const billingOptions = [
   { product: 'mail-monthly', label: 'Monthly' },
 ];
 const addressCheckout = checkoutHrefFor('mail-address-annual');
-// The owner-approved Mac window and the iPhone Inbox QA capture.
+// The owner-approved Mac window, and the iPhone Inbox and welcome screen
+// from the iOS preview (December 2, 2026), crossfading every 5 seconds.
 const macShot = {
   class: 'offer-shot',
   name: 'hero-dark',
-  alt: 'Blanc Mail on Mac in dark mode, showing Mira’s sample inbox and the “Your Blanc Mail preview” email with a gold envelope and the headline “A little less inbox.”',
+  alt: 'Blanc Mail on Mac in dark mode, showing Mira’s sample inbox and the “Your Blanc Mail preview” email with a gold envelope in a beam of light on dark cloth and the gold headline “A little less inbox.”',
   width: 2200,
-  height: 1421,
+  height: 1335,
   sizes: '(max-width: 600px) calc(100vw - 44px), (max-width: 1124px) calc(85vw - 48px), 910px',
   priority: true,
 };
@@ -47,9 +48,13 @@ const iphoneShot = {
   class: 'iphone-shot',
   name: 'iphone-inbox',
   alt: 'Blanc Mail’s sample inbox on iPhone in dark mode, with a sign-in code ready to copy, a PDF attachment, and swipe actions for moving, archiving, or trashing a message.',
-  width: 1170,
-  height: 2532,
+  width: 1206,
+  height: 2622,
   displayWidth: 640,
+  next: {
+    name: 'iphone-welcome',
+    alt: 'Blanc Mail’s welcome screen on iPhone in dark mode: a gold envelope over “A little less inbox.”, with a Create an Address button and a link to sign in with an existing address.',
+  },
   sizes: '(max-width: 600px) 240px, (max-width: 1124px) max(144px, 21vw), 227px',
 };
 ---

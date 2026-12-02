@@ -347,5 +347,8 @@
       ],
       "category": "Network;WebBrowser"
     }
+  },
+  "overrides": {
+    "tar": "8.0.5"
   }
 }
