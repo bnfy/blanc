@@ -1,41 +1,41 @@
 {
-  "version": "159.0.8154.921",
-  "build": 921,
-  "tag": "chromium-beta-linux-159.0.8154.921",
-  "published": "2026-12-01",
-  "releaseUrl": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-159.0.8154.921",
+  "version": "159.0.8154.924",
+  "build": 924,
+  "tag": "chromium-beta-linux-159.0.8154.924",
+  "published": "2026-12-02",
+  "releaseUrl": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-159.0.8154.924",
   "packages": [
     {
       "arch": "x64",
       "format": "deb",
-      "name": "blanc-beta_159.0.8154.921-1_amd64.deb",
-      "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-159.0.8154.921/blanc-beta_159.0.8154.921-1_amd64.deb",
-      "bytes": 157019644,
-      "sha256": "0c1029db3b9987d2022346bb431ac8f9e0777c7b242a337cc61ca2fd8d1abe7d"
+      "name": "blanc-beta_159.0.8154.924-1_amd64.deb",
+      "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-159.0.8154.924/blanc-beta_159.0.8154.924-1_amd64.deb",
+      "bytes": 157052436,
+      "sha256": "a40fcd5d007644e534f022ecde842e1ab9e121d9e655d06bfec22d2f328731ba"
     },
     {
       "arch": "x64",
       "format": "rpm",
-      "name": "blanc-beta-159.0.8154.921-1.x86_64.rpm",
-      "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-159.0.8154.921/blanc-beta-159.0.8154.921-1.x86_64.rpm",
-      "bytes": 158659373,
-      "sha256": "4b499158d6732881d83ef5271db4eb6925d662250e3d649c16c626498006cad3"
+      "name": "blanc-beta-159.0.8154.924-1.x86_64.rpm",
+      "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-159.0.8154.924/blanc-beta-159.0.8154.924-1.x86_64.rpm",
+      "bytes": 158675817,
+      "sha256": "21dc58fd2a4a9ca812b6207fbbc9cb52b2af54358f0f264475f10a3c4749ee45"
     },
     {
       "arch": "arm64",
       "format": "deb",
-      "name": "blanc-beta_159.0.8154.921-1_arm64.deb",
-      "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-159.0.8154.921/blanc-beta_159.0.8154.921-1_arm64.deb",
-      "bytes": 140373424,
-      "sha256": "0c094557fccd7f8b1d327bd25190c3a652b4419d0dd88caccaa11f16f3448f0c"
+      "name": "blanc-beta_159.0.8154.924-1_arm64.deb",
+      "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-159.0.8154.924/blanc-beta_159.0.8154.924-1_arm64.deb",
+      "bytes": 140361760,
+      "sha256": "252829df2ab2cfe4666b6b2636c06c7ee8515f18195e99f281814e7b1df6fa95"
     },
     {
       "arch": "arm64",
       "format": "rpm",
-      "name": "blanc-beta-159.0.8154.921-1.aarch64.rpm",
-      "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-159.0.8154.921/blanc-beta-159.0.8154.921-1.aarch64.rpm",
-      "bytes": 141601945,
-      "sha256": "9acc140b683f38911d2aead633e7d42d117477b99fbc135cba9dbaf4323c9378"
+      "name": "blanc-beta-159.0.8154.924-1.aarch64.rpm",
+      "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-159.0.8154.924/blanc-beta-159.0.8154.924-1.aarch64.rpm",
+      "bytes": 141610497,
+      "sha256": "6855a8ddf9a873b961d7b3ffde3cff6318a18c712d669b5237ae27631cb914cc"
     }
   ],
   "requirement": "Debian, Ubuntu and Fedora · x64 and arm64",
