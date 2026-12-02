@@ -25,6 +25,11 @@ test('the closed Island draws a translucent edge and no dark-mode glare', () => 
   assert.match(dark, /--shadow-island-float: inset 0 1px 0 rgba\(255,255,255,\.10\)/);
 });
 
+test('the open panel and popovers take the same faint top line in dark and private', () => {
+  const lines = [...styles.matchAll(/--shadow-popover: inset 0 1px 0 rgba\(255,255,255,([.\d]+)\)/g)].map(m => m[1]);
+  assert.deepEqual(lines, ['0.55', '.10', '.07'], 'light, dark and private');
+});
+
 // The Island's own copy only: pages/installed-theme.js is mirrored byte for
 // byte into the Android lane, whose Island stays as it is (owner, 2026-11-30).
 for (const file of ['installed-theme.js']) {

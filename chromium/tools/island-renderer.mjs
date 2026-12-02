@@ -60,14 +60,15 @@ const PREVIEW_META = fs.readFileSync(path.join(root, 'tools/preview-build-meta.h
 // The closed Island's 14px corners and quiet edge (shipping #1822, owner
 // 2026-11-30), ahead of the release that carries them: the corner steps down
 // in proportion at each size, the outline becomes a translucent ink, and dark
-// mode's bright top catch-light dims as private's already does. Delete these
+// mode's bright top catch-light dims as private's already does, on the closed
+// Island and on the open panel and popovers (--shadow-popover, #1849). Delete these
 // once the release in blanc/island-renderer.json includes #1822.
 const DARK_ISLAND_SHADOWS = ['    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24);\n    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28);\n',
   '    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5);\n    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 6px 20px -6px rgba(0,0,0,.5);\n'];
 const ISLAND_REFINEMENT = [
   ['  --island-resting-surface: rgba(255,255,255,.94);\n', '  --island-resting-surface: rgba(255,255,255,.94);\n  --island-resting-edge: rgba(14,14,14,.10);\n'],
-  ['    --island-resting-surface: rgba(31,31,31,.94);\n', '    --island-resting-surface: rgba(31,31,31,.94);\n    --island-resting-edge: rgba(245,245,245,.10);\n'],
-  ['  --island-resting-surface: rgba(25,25,25,.94);\n', '  --island-resting-surface: rgba(25,25,25,.94);\n  --island-resting-edge: rgba(245,245,245,.10);\n'],
+  ['    --island-resting-surface: rgba(31,31,31,.94);\n', '    --island-resting-surface: rgba(31,31,31,.94);\n    --island-resting-edge: rgba(245,245,245,.10);\n    --shadow-popover: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);\n'],
+  ['  --island-resting-surface: rgba(25,25,25,.94);\n', '  --island-resting-surface: rgba(25,25,25,.94);\n  --island-resting-edge: rgba(245,245,245,.10);\n  --shadow-popover: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);\n'],
   DARK_ISLAND_SHADOWS,
   ['  --island-resting-radius: 17px;', '  --island-resting-radius: 14px;'],
   ['  --island-resting-radius: 19px;', '  --island-resting-radius: 16px;'],
