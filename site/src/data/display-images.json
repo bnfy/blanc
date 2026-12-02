@@ -211,10 +211,10 @@
   },
   {
     "source": "mail/screens/hero-dark.webp",
-    "sourceSha256": "8d40df87893a41c97e789b867faa79e5e0f71df7fc726c587c7cd767fcf5bb9d",
+    "sourceSha256": "903bb2aa851c32205ad25f1b7d26f5b19c6b7df4acb688086133c873e3f26228",
     "output": "mail/screens/hero-dark-1100.webp",
     "width": 1100,
-    "height": 710
+    "height": 668
   },
   {
     "source": "mail/screens/iphone-inbox.webp",
