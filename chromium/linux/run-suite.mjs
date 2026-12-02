@@ -38,10 +38,14 @@ export function withNightlyTracker({trackerFile, config, arch, runId, results = 
     fs.writeFileSync(trackerFile, JSON.stringify(linuxNightlyTracker(JSON.parse(original), config, arch, runId), null, 2) + '\n');
     console.log(`run-suite: nightly run ${runId}; tracker pointed at ${config.candidate} for this run only.`);
     run();
+    // Read the baseline directly: checking for it first and reading it after
+    // would leave a window in which the file could change.
     const baseline = results && path.join(results, 'baseline.json');
-    if (baseline && fs.existsSync(baseline)) {
-      fs.writeFileSync(baseline, JSON.stringify(stampNightly(JSON.parse(fs.readFileSync(baseline, 'utf8')), runId), null, 2) + '\n');
+    let text = null;
+    if (baseline) {
+      try { text = fs.readFileSync(baseline, 'utf8'); } catch (e) { if (e.code !== 'ENOENT') throw e; }
     }
+    if (text !== null) fs.writeFileSync(baseline, JSON.stringify(stampNightly(JSON.parse(text), runId), null, 2) + '\n');
   } finally {
     fs.writeFileSync(trackerFile, original);
   }
