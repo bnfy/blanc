@@ -1,5 +1,146 @@
 [
   {
+    "tag": "chromium-beta-windows-159.0.8154.922",
+    "product": "beta",
+    "platform": "windows",
+    "version": "159.0.8154.922",
+    "name": "Blanc Beta 159.0.8154.922 for Windows",
+    "publishedAt": "2026-12-02T16:58:17.000Z",
+    "humanDate": "December 2, 2026",
+    "machineDate": "2026-12-02",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-159.0.8154.922",
+    "anchor": "beta-windows-159-0-8154-922",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "The Ctrl+L panel holds still."
+              },
+              {
+                "type": "text",
+                "value": " With the panel open and the pointer resting on a tab, that row's highlight no longer flickers. The panel had been redrawing its rows about once a second."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 159.0.8154.919, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-159.0.8154.922.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-2.0.0-beta.15",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.15",
+    "name": "Blanc Beta 2.0.0-beta.15",
+    "publishedAt": "2026-12-02T16:20:33.000Z",
+    "humanDate": "December 2, 2026",
+    "machineDate": "2026-12-02",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.15",
+    "anchor": "beta-mac-2-0-0-beta-15",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The ⌘L panel holds still."
+                  },
+                  {
+                    "type": "text",
+                    "value": " With the panel open and the pointer resting on a tab, that row's highlight no longer flickers. The panel had been redrawing its rows about once a second."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-linux-159.0.8154.921",
     "product": "beta",
     "platform": "linux",
