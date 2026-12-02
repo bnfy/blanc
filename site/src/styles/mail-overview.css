@@ -109,6 +109,22 @@
   box-shadow: 0 0 0 1px var(--line), 0 0 28px var(--screenshot-glow), 0 20px 54px #0007;
 }
 .iphone-shot img { border-radius: inherit; }
+/* The iPhone preview shows the Inbox, then the welcome screen, 5 seconds each. */
+.shot-cycle { position: relative; }
+.offer-devices .shot-cycle .shot-next {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .offer-devices .shot-cycle .shot-next { animation: shot-cycle 10s ease-in-out infinite; }
+}
+@keyframes shot-cycle {
+  0%, 45% { opacity: 0; }
+  50%, 95% { opacity: 1; }
+  100% { opacity: 0; }
+}
 @media (min-width: 601px) {
   .offer-devices {
     --screenshot-overlap: clamp(32px, 6%, 66px);

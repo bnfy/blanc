@@ -2,6 +2,9 @@
 // Real Blanc Mail screenshots from preview builds running with sample mail.
 // One caption labels the screenshots together per docs/marketing-claims.md.
 // Each screenshot has a smaller copy from site/scripts/build-display-images.mjs.
+// A shot with `next` crossfades to that second screen of the same size and back,
+// every 5 seconds (mail-overview.css); with reduced motion only the first shows.
+interface Frame { name: string; alt: string }
 interface Shot {
   name: string;
   alt: string;
@@ -11,14 +14,15 @@ interface Shot {
   class: string;
   priority?: boolean;
   sizes: string;
+  next?: Frame;
 }
 interface Props { shots: Shot[] }
 const { shots } = Astro.props;
 ---
 <figure id="iphone" class="mail-shot">
   <div class="offer-devices">
-    {shots.map(({ name, alt, width, height, displayWidth = 1100, class: className, priority, sizes }) => (
-      <div class={className}>
+    {shots.map(({ name, alt, width, height, displayWidth = 1100, class: className, priority, sizes, next }) => (
+      <div class:list={[className, next && 'shot-cycle']}>
         <img
           src={`/mail/screens/${name}.webp`}
           srcset={`/mail/screens/${name}-${displayWidth}.webp ${displayWidth}w, /mail/screens/${name}.webp ${width}w`}
@@ -30,6 +34,19 @@ const { shots } = Astro.props;
           fetchpriority={priority ? 'high' : undefined}
           decoding="async"
         />
+        {next && (
+          <img
+            class="shot-next"
+            src={`/mail/screens/${next.name}.webp`}
+            srcset={`/mail/screens/${next.name}-${displayWidth}.webp ${displayWidth}w, /mail/screens/${next.name}.webp ${width}w`}
+            sizes={sizes}
+            alt={next.alt}
+            width={width}
+            height={height}
+            loading="eager"
+            decoding="async"
+          />
+        )}
       </div>
     ))}
   </div>

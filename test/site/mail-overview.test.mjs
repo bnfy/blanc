@@ -64,7 +64,7 @@ test('the hero leads with one action, a quiet waitlist link and the real app bef
       // The real app, captioned as a preview with sample mail.
       const shot = hero.locator('.mail-shot');
       assert.deepEqual(await shot.locator('figcaption').allTextContents(), ['Preview builds']);
-      assert.equal(await shot.locator('img').count(), 2);
+      assert.equal(await shot.locator('img').count(), 3); // Mac, iPhone Inbox, iPhone welcome
       const mac = shot.getByRole('img', { name: /Blanc Mail on Mac in dark mode/ });
       assert.equal(await mac.getAttribute('fetchpriority'), 'high');
       assert.match(await mac.evaluate(async el => {
@@ -214,7 +214,7 @@ test('the iPhone preview tilts over the Mac on desktop and stacks upright on pho
         const matrix = new DOMMatrixReadOnly(transform === 'none' ? undefined : transform);
         return { aspect: el.offsetHeight / el.offsetWidth, angle: Math.atan2(matrix.b, matrix.a) * 180 / Math.PI };
       });
-      assert.ok(Math.abs(aspect - 2532 / 1170) < 0.01);
+      assert.ok(Math.abs(aspect - 2622 / 1206) < 0.01);
       const mac = await shot.getByRole('img', { name: /Blanc Mail on Mac in dark mode/ }).boundingBox();
       if (width <= 600) {
         assert.equal(angle, 0);
@@ -225,6 +225,31 @@ test('the iPhone preview tilts over the Mac on desktop and stacks upright on pho
         const overlap = mac.x + mac.width - box.x;
         assert.ok(overlap > 0 && overlap < box.width / 3);
         assert.ok(box.y < mac.y + mac.height && box.y + box.height > mac.y);
+      }
+    } finally { await context.close(); }
+  }
+});
+
+test('the iPhone preview crossfades to the welcome screen every 5 seconds, unless motion is reduced', async () => {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const { page, context } = await openPage('/mail#iphone', 1440, { reducedMotion });
+    try {
+      const shot = page.locator('.offer-hero').getByRole('figure', { name: 'Preview builds' });
+      const welcome = shot.getByRole('img', { name: /welcome screen on iPhone in dark mode/ });
+      const inbox = shot.getByRole('img', { name: /sample inbox on iPhone in dark mode/ });
+      assert.equal(await welcome.evaluate(el => new URL(el.currentSrc || el.src).pathname.startsWith('/mail/screens/iphone-welcome')), true);
+      const [a, b] = await Promise.all([inbox.boundingBox(), welcome.boundingBox()]);
+      assert.ok(Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1 && Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1);
+      const { name, duration, opacity } = await welcome.evaluate(el => {
+        const style = getComputedStyle(el);
+        return { name: style.animationName, duration: style.animationDuration, opacity: style.opacity };
+      });
+      if (reducedMotion === 'reduce') {
+        assert.equal(name, 'none');
+        assert.equal(opacity, '0');
+      } else {
+        assert.equal(name, 'shot-cycle');
+        assert.equal(duration, '10s');
       }
     } finally { await context.close(); }
   }
