@@ -1,5 +1,79 @@
 [
   {
+    "tag": "chromium-beta-linux-159.0.8154.924",
+    "product": "beta",
+    "platform": "linux",
+    "version": "159.0.8154.924",
+    "name": "Blanc Beta 159.0.8154.924 for Linux",
+    "publishedAt": "2026-12-02T23:23:09.000Z",
+    "humanDate": "December 2, 2026",
+    "machineDate": "2026-12-02",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-159.0.8154.924",
+    "anchor": "beta-linux-159-0-8154-924",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Ctrl+L panel holds still."
+                  },
+                  {
+                    "type": "text",
+                    "value": " With the panel open and the pointer resting on a tab, that row's highlight no longer flickers. The panel had been redrawing its rows about once a second."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-windows-159.0.8154.922",
     "product": "beta",
     "platform": "windows",
