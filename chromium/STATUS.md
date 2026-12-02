@@ -20,6 +20,30 @@ and its incremental rebuilds, and one GN regeneration on the Mac Studio
 hardware stays pending.
 
 ## Current work
+- **2026-12-02 — The ⌘L panel holds still under a resting pointer.** The
+  owner saw a tab row's highlight flicker over and over in Blanc Beta
+  2.0.0-beta.14 on the Mac. Cause: the panel rebuilt every row about once a
+  second, replacing the row under the pointer. The host polls `Snapshot()`
+  every 300 ms, which runs `DesktopSpaces::Refresh()` (at most once a
+  second); each pass's `Library()` saved the Spaces file and called
+  `spacesChanged()` in every window of the profile whether or not anything
+  had changed, and each announcement made `overlay.js` rebuild its list. A
+  second, slower source: `refreshSyncSurfaces` emits other devices' tabs and
+  pages sent here every 5 seconds, changed or not. Fix: `Library()` returns
+  before saving or announcing when no record, no metadata and no restore
+  changed (`desktop_shared_spaces.inc`), and three `EDITS['overlay.js']`
+  anchors in `tools/island-renderer.mjs` make the panel ignore a Spaces list,
+  remote-tab list or sent list identical to what it holds. All three desktop
+  platforms run this code; the flicker was reported only on the Mac.
+  `tests/native-panel-rest.mjs` rests a CDP pointer on a grouped row for 4 s:
+  on the night `20261201-0700` Prototype (`macos-ab3ecb11680e7e34`) it fails
+  (5 rebuilds, the row replaced 4 times, 3 announcements of an unchanged
+  list); with the new `overlay.js` served from disk the row stays put
+  (0 rebuilds) and only the native check fails, as it must until a build
+  carries `Library()`'s change (syntax-checked against the Prototype's flags).
+  Real pointer input couldn't be used: the Studio refuses posted mouse events
+  from SSH (no Accessibility for sshd or Terminal). `tools/panel-rest.test.mjs`
+  pins both guards.
 - **2026-11-30 — The protected-video notice hands off to Blanc Player
   (X2 for Blanc 2.0; patches 0125–0126; candidate macos-b0e1408685e10b79).**
   Design `docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md`
@@ -4154,6 +4178,21 @@ disabled by default in Blanc builds. Seen in the owner's VM with a fresh profile
 whose Local State says .903: the signed .904 showed the toast; with `chrome.dll`
 `213bab3c…` placed over it, no toast in two captures 4 s apart.
 
+**Eighth Windows beta public (2026-12-01):** Blanc Beta 159.0.8154.919, GitHub
+pre-release `chromium-beta-windows-159.0.8154.919` at `624dee881` (never latest;
+v1.54.0 stayed latest), published 14:01 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261201-0400` passed 636 suite cases
+(none rerun), signing run 46656355102 (owner-approved), owner-signed package
+`dc4988c9…`, staging gate 46659803799, Sigstore-signed `SHA256SUMS`,
+verify-public 46662721430. Candidate `windows-x64-b81e3f12efb7226c`. Its changes:
+the closed Island's 14px corners and quieter edge (#1822), the Extensions button
+as the plain puzzle piece, dimmed where no extension may run (0124), and search
+engines must send searches encrypted (0123). Blanc Player's handoff is in the
+source but off in the beta. Before the draft, the signed installer was checked in
+the Windows 11 VM against the installed 916: the new Island, and with a test
+extension loaded the Extensions button at full ink on example.com and dimmed on
+`chrome://settings`. blanc.day offers 159.0.8154.919.
+
 **Seventh Windows beta public (2026-11-29):** Blanc Beta 159.0.8154.916, GitHub
 pre-release `chromium-beta-windows-159.0.8154.916` at `18a444031` (never latest;
 v1.53.0 stayed latest), published 22:33 UTC through `windows-beta-prep.mjs` and
@@ -4444,6 +4483,16 @@ verify-public 46323285969 passed on all six legs. Update-proof and verify-public
 a GitHub API error reading a run's jobs while the run passed; `c4d1ff608` (`follow-run.mjs`) makes
 both release scripts follow a run's own result instead. Production pkg.blanc.day is on generation
 918; latest stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 159.0.8154.921 is public (December 1, 2026)**, published at 20:27 UTC from
+`624dee881` with 920 as its proof-only N-1. It carries the calmer closed Island (14px corners and a
+quieter edge), the plainer Extensions button (always the plain puzzle piece, dimmed where no
+extension can run) and HTTPS-only search engines in Settings. Update proof 46727521215 and
+repository lifecycle 46728448407 passed, the VM hand check moved 920 to 921 through Restart to
+update and checked the Extensions button with a test extension (`chromium/linux/hand-checks-l3.md`),
+and verify-public 46743392032 passed on all six legs. The first draft run stopped reading back a
+draft GitHub hadn't listed yet; the resumed stage finished it. Production pkg.blanc.day is on
+generation 921; latest stayed v1.54.0. Ledger: `chromium/release/linux-ledger.json`.
 
 ## Android
 Betas and stable on Play, once production exists: `docs/android/channels.md` (nightly, weekly beta, four-weekly stable, security releases).
@@ -5133,9 +5182,9 @@ on that site, and a wrong search address still fails it.
 | Platform | Current-candidate baseline |
 | --- | --- |
 | macOS | 635/667 executable cases pass; 1 failed; 3 undefined/not run; 28 excluded — [baseline](scenarios/baseline-macos-1400e3914b1a7bdf.json)<br>S1 rows: 260/263 pass; 0 failed; 1 undefined; 2 excluded |
-| Windows | Not run for current candidate (previous baseline is stale) |
-| Linux x64 | Not run for current candidate (previous baseline is stale) |
-| Linux arm64 | Not run (667 cases) |
+| Windows | 636/667 executable cases pass; 0 failed; 0 undefined/not run; 31 excluded — [baseline](scenarios/baseline-windows-x64-60d7b7d607614d33.json)<br>S1 rows: 260/263 pass; 0 failed; 0 undefined; 3 excluded |
+| Linux x64 | 637/667 executable cases pass; 0 failed; 0 undefined/not run; 30 excluded — [baseline](scenarios/baseline-linux-x64-7f354fa1a89eb9d1.json)<br>S1 rows: 260/263 pass; 0 failed; 0 undefined; 3 excluded |
+| Linux arm64 | 636/667 executable cases pass; 1 failed; 0 undefined/not run; 30 excluded — [baseline](scenarios/baseline-linux-arm64-9025050080019ee0.json)<br>S1 rows: 259/263 pass; 1 failed; 0 undefined; 3 excluded |
 
 667 executable cases from 618 declarations. Exclusions stay visible in the fixed total; inventory is not a fork run.
 
@@ -5145,13 +5194,13 @@ Android's Bar A counts the shared scenarios bound in `chromium/tests/android/acc
 
 | State | macOS | Windows | Linux | Android |
 | --- | ---: | ---: | ---: | ---: |
-| Not started / unassessed | 2 | 81 | 81 | 69 |
-| Research only | 1 | 0 | 0 | 0 |
+| Not started / unassessed | 2 | 2 | 2 | 69 |
+| Research only | 1 | 1 | 1 | 0 |
 | Drafted | 0 | 0 | 0 | 0 |
-| Implemented | 8 | 0 | 0 | 12 |
+| Implemented | 8 | 11 | 13 | 12 |
 | Built, isolated (legacy) | 0 | 0 | 0 | 0 |
 | Integrated, partial (legacy) | 0 | 0 | 0 | 0 |
-| Integrated | 70 | 0 | 0 | 0 |
+| Integrated | 70 | 67 | 65 | 0 |
 | Verification needs recheck | 0 | 0 | 0 | 0 |
 | Verified | 0 | 0 | 0 | 0 |
 | Release-ready | 0 | 0 | 0 | 0 |
@@ -5159,5 +5208,5 @@ Android's Bar A counts the shared scenarios bound in `chromium/tests/android/acc
 
 Legacy macOS stages come from the approved spec; they await verification on the canonical candidate. No legacy stage counts as Verified.
 
-Candidate identities: macOS: macos-1400e3914b1a7bdf; Windows: windows-x64-dd191713b8f2ad9b; Linux: linux-x64-435fe7054393ac0a, linux-arm64-00d2e79e6743b649; Android: android-arm64-7bd35e94ef746069.
+Candidate identities: macOS: macos-1400e3914b1a7bdf; Windows: windows-x64-60d7b7d607614d33; Linux: linux-x64-7f354fa1a89eb9d1, linux-arm64-9025050080019ee0; Android: android-arm64-7bd35e94ef746069.
 <!-- END GENERATED PROGRESS -->

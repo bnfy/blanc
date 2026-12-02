@@ -1,21 +1,23 @@
 #!/usr/bin/env bash
-# The Windows nightly's first step on the build server (docs/superpowers/plans/
-# 2026-11-21-windows-nightly.md, Task 4). The Mac Studio sends this script over
-# SSH (bash -s -- COMMIT BUILD STAMP), because the night's own copy of the server
-# script exists only after the checkout this makes. It takes the desktop
-# checkout lock with an owner token, checks out the night's commit, and runs
-# nightly-build.mjs under that lock. The lock is removed only while it still
+# The desktop nightly's first step on the build server (docs/superpowers/plans/
+# 2026-11-21-windows-nightly.md, Task 4; Linux: 2026-12-01-linux-nightly.md,
+# Task 3). The Mac Studio sends this script over SSH (bash -s -- COMMIT BUILD
+# STAMP [windows|linux]), because the night's own copy of the server script
+# exists only after the checkout this makes. It takes the desktop checkout lock
+# with an owner token, checks out the night's commit, and runs the platform's
+# nightly-build.mjs under that lock (Linux's BUILD is its public build B). The lock is removed only while it still
 # holds this token, and only after every process of the server phase ended: it
 # runs in its own process group (setsid), a TERM, INT or HUP goes to the whole
 # group, and the lock stays until the group is empty. Prints one JSON line.
 set -uo pipefail
 export PATH="${HOME}/chromium-desktop/src/third_party/node/linux/node-linux-x64/bin:${HOME}/depot_tools-desktop:${PATH}"
-commit="${1:-}"; build="${2:-}"; stamp="${3:-}"
+commit="${1:-}"; build="${2:-}"; stamp="${3:-}"; platform="${4:-windows}"
 TREE="${HOME}/blanc-desktop"
 LOCK="${HOME}/chromium-desktop/.blanc-checkout.lock"
 say() { printf '{"status":"%s","reason":"%s"}\n' "$1" "$2"; }
 
 [[ "${commit}" =~ ^[0-9a-f]{40}$ && "${build}" =~ ^[1-9][0-9]{0,3}$ && "${stamp}" =~ ^[0-9]{8}-[0-9]{4}$ ]] || { say stopped "bad arguments"; exit 0; }
+[[ "${platform}" == windows || "${platform}" == linux ]] || { say stopped "bad arguments"; exit 0; }
 pgrep -f '[s]iso ninja' >/dev/null; rc=$?
 if [ "${rc}" -eq 0 ]; then say busy "a build is running on the server"; exit 0; fi
 if [ "${rc}" -ne 1 ]; then say stopped "could not check for a running build"; exit 0; fi
@@ -42,7 +44,9 @@ git -C "${TREE}" checkout -q --detach "${commit}" || { say stopped "could not ch
 status_out="$(git -C "${TREE}" status --porcelain)" || { say stopped "git status failed in the server's fork checkout"; exit 0; }
 test -z "${status_out}" || { say stopped "the server's fork checkout has local changes"; exit 0; }
 
-BLANC_CHECKOUT_LOCK_OWNER="${token}" PYTHONDONTWRITEBYTECODE=1 setsid node "${TREE}/chromium/windows/server/nightly-build.mjs" "${commit}" "${build}" "${stamp}" &
+SERVER_PHASE="${TREE}/chromium/windows/server/nightly-build.mjs"
+[ "${platform}" = linux ] && SERVER_PHASE="${TREE}/chromium/linux/server/nightly-build.mjs"
+BLANC_CHECKOUT_LOCK_OWNER="${token}" PYTHONDONTWRITEBYTECODE=1 setsid node "${SERVER_PHASE}" "${commit}" "${build}" "${stamp}" &
 child=$!
 wait "${child}"
 drain

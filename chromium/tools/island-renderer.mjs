@@ -273,6 +273,24 @@ export const EDITS = {
      "      overlayExitTimer = setTimeout(endOverlayExit, leaving === 'spaces' ? SPACES_EXIT_MS : RETRACT_MS);"],
     ['  const RETRACT_MS = 200; // keep in step with OVERLAY_RETRACT_MS in main.js\n',
      "  const RETRACT_MS = 200; // keep in step with OVERLAY_RETRACT_MS in main.js\n  const SPACES_EXIT_MS = 340; // the Spaces menu's display transition in styles.css\n"],
+    // The fork's host announces lists that haven't changed: the Spaces list
+    // after each Shared Spaces pass, other devices' tabs and pages sent here
+    // every 5 seconds. Each announcement rebuilt every row of the open panel,
+    // so the row under a resting pointer was replaced and its highlight
+    // flickered. The same list again changes nothing. The Spaces list last
+    // applied (announced or pulled) is remembered; the other two compare with
+    // what the panel holds.
+    ['  function applyWorkspacesPayload(payload) {\n',
+     '  let workspacesPayloadKey = null;\n' +
+     '  const sameWorkspacesPayload = (payload) => JSON.stringify(payload ?? null) === workspacesPayloadKey;\n' +
+     '  function applyWorkspacesPayload(payload) {\n' +
+     '    workspacesPayloadKey = JSON.stringify(payload ?? null);\n'],
+    ['  window.browserAPI.onWorkspacesUpdated((payload) => {\n    applyWorkspacesPayload(payload);\n',
+     '  window.browserAPI.onWorkspacesUpdated((payload) => {\n    if (sameWorkspacesPayload(payload)) return;\n    applyWorkspacesPayload(payload);\n'],
+    ['  window.browserAPI.onRemoteTabsUpdated((devices) => {\n',
+     '  window.browserAPI.onRemoteTabsUpdated((devices) => {\n    if (JSON.stringify(devices) === JSON.stringify(remoteDevices)) return;\n'],
+    ['  window.browserAPI.onSentToThisDeviceUpdated((items) => {\n',
+     '  window.browserAPI.onSentToThisDeviceUpdated((items) => {\n    if (JSON.stringify(Array.isArray(items) ? items : []) === JSON.stringify(sentItems)) return;\n'],
   ],
 };
 

@@ -1257,7 +1257,10 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     wsOtherProfiles = Array.isArray(payload?.otherProfiles) ? payload.otherProfiles : [];
     workspaceUI.apply({ ...payload, items: wsWorkspaces });
   }
+  let workspacesPayloadKey = null;
+  const sameWorkspacesPayload = (payload) => JSON.stringify(payload ?? null) === workspacesPayloadKey;
   function applyWorkspacesPayload(payload) {
+    workspacesPayloadKey = JSON.stringify(payload ?? null);
     // A workspace status/autosave push can land between pointerdown and click.
     // Replacing the pressed row in that interval drops the click, so share the
     // tab list's pointer hold and apply only the newest queued projection.
@@ -4160,10 +4163,12 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // Cached-first: the panel renders the cache instantly, and this repaints
   // when the panel-open refresh's pull lands (tab sync).
   window.browserAPI.onRemoteTabsUpdated((devices) => {
+    if (JSON.stringify(devices) === JSON.stringify(remoteDevices)) return;
     remoteDevices = devices;
     if (mode === 'panel' || mode === 'palette') renderList();
   });
   window.browserAPI.onSentToThisDeviceUpdated((items) => {
+    if (JSON.stringify(Array.isArray(items) ? items : []) === JSON.stringify(sentItems)) return;
     sentItems = Array.isArray(items) ? items : [];
     if (mode === 'panel' || mode === 'palette') renderList();
   });
@@ -4179,6 +4184,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // (another window, or this one) must not leave a pull-once list showing a
   // stale "active" row or a name that no longer matches.
   window.browserAPI.onWorkspacesUpdated((payload) => {
+    if (sameWorkspacesPayload(payload)) return;
     applyWorkspacesPayload(payload);
     if (mode === 'panel' || mode === 'palette') renderList();
   });
