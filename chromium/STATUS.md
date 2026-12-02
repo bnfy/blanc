@@ -20,6 +20,30 @@ and its incremental rebuilds, and one GN regeneration on the Mac Studio
 hardware stays pending.
 
 ## Current work
+- **2026-12-02 — The ⌘L panel holds still under a resting pointer.** The
+  owner saw a tab row's highlight flicker over and over in Blanc Beta
+  2.0.0-beta.14 on the Mac. Cause: the panel rebuilt every row about once a
+  second, replacing the row under the pointer. The host polls `Snapshot()`
+  every 300 ms, which runs `DesktopSpaces::Refresh()` (at most once a
+  second); each pass's `Library()` saved the Spaces file and called
+  `spacesChanged()` in every window of the profile whether or not anything
+  had changed, and each announcement made `overlay.js` rebuild its list. A
+  second, slower source: `refreshSyncSurfaces` emits other devices' tabs and
+  pages sent here every 5 seconds, changed or not. Fix: `Library()` returns
+  before saving or announcing when no record, no metadata and no restore
+  changed (`desktop_shared_spaces.inc`), and three `EDITS['overlay.js']`
+  anchors in `tools/island-renderer.mjs` make the panel ignore a Spaces list,
+  remote-tab list or sent list identical to what it holds. All three desktop
+  platforms run this code; the flicker was reported only on the Mac.
+  `tests/native-panel-rest.mjs` rests a CDP pointer on a grouped row for 4 s:
+  on the night `20261201-0700` Prototype (`macos-ab3ecb11680e7e34`) it fails
+  (5 rebuilds, the row replaced 4 times, 3 announcements of an unchanged
+  list); with the new `overlay.js` served from disk the row stays put
+  (0 rebuilds) and only the native check fails, as it must until a build
+  carries `Library()`'s change (syntax-checked against the Prototype's flags).
+  Real pointer input couldn't be used: the Studio refuses posted mouse events
+  from SSH (no Accessibility for sshd or Terminal). `tools/panel-rest.test.mjs`
+  pins both guards.
 - **2026-11-30 — The protected-video notice hands off to Blanc Player
   (X2 for Blanc 2.0; patches 0125–0126; candidate macos-b0e1408685e10b79).**
   Design `docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md`
