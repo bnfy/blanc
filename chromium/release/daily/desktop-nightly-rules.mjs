@@ -11,11 +11,16 @@ const BUILD_LINE = /^[ \t]*blanc_beta_build[ \t]*=/;
 export const NIGHT_CHECKS = Object.freeze(['betaWorkflow', 'installPass', 'installed', 'installedLaunches', 'installedHashesMatch',
   'betaIcon', 'prototypeLaunch', 'prototypeFrame']);
 
-// One above every Windows build in the ledger and every build claimed in the
-// shared desktop sequence (any platform).
-export function nextWindowsBuild(ledger, reservations = null) {
-  const claimed = (reservations?.sequences?.[SEQUENCE] ?? []).map(entry => entry.build);
-  const builds = [...(ledger?.builds ?? []).map(entry => entry.build), ...claimed].filter(Number.isInteger);
+// Every build claimed in the shared desktop sequence (any platform).
+export function claimedBuilds(reservations) {
+  return (reservations?.sequences?.[SEQUENCE] ?? []).map(entry => entry.build);
+}
+
+// One above every Windows build in the ledger, every build claimed in the
+// shared desktop sequence (any platform) and |extraBuilds|: the builds an
+// unreleased passing Linux night holds (owner decision 2, 2026-12-01).
+export function nextWindowsBuild(ledger, reservations = null, extraBuilds = []) {
+  const builds = [...(ledger?.builds ?? []).map(entry => entry.build), ...claimedBuilds(reservations), ...extraBuilds].filter(Number.isInteger);
   return Math.max(0, ...builds) + 1;
 }
 
@@ -82,12 +87,12 @@ const fail = reason => ({status: 'fail', reason});
 const casesOf = report => (report?.scenarios ?? []).flatMap(scenario => scenario.cases ?? []);
 
 // Whether a report's rows are exactly the inventory. An approved exclusion is
-// one the inventory (a scenario not applicable to desktop) or the Windows list
-// names. In a full run every row is terminal or an approved exclusion; in a
+// one the inventory (a scenario not applicable to desktop) or the platform's
+// list names. In a full run every row is terminal or an approved exclusion; in a
 // rerun unselected rows may be not-run. Returns a fixed reason, or null.
-function coverageProblem(report, inventory, {full}) {
+export function coverageProblem(report, inventory, {full, exclusions = windowsForkExclusions}) {
   const scenarioExcluded = new Map(inventory.scenarios.map(s => [s.id, s.desktopApplicability === 'excluded']));
-  const approved = new Map(inventory.scenarios.flatMap(s => s.cases.map(c => [c.id, scenarioExcluded.get(s.id) || Object.hasOwn(windowsForkExclusions, c.id)])));
+  const approved = new Map(inventory.scenarios.flatMap(s => s.cases.map(c => [c.id, scenarioExcluded.get(s.id) || Object.hasOwn(exclusions, c.id)])));
   const seen = new Set();
   for (const row of casesOf(report)) {
     if (!approved.has(row.id)) return 'the report has a case the inventory does not';
@@ -100,10 +105,14 @@ function coverageProblem(report, inventory, {full}) {
   return null;
 }
 
-function identityProblem(report, runId, expect) {
+const PLATFORM_NAMES = Object.freeze({windows: 'Windows', linux: 'Linux'});
+// Whether |report| is the named run's, on this platform (and architecture),
+// for the expected candidate and harness commit. Returns a fixed reason, or null.
+export function identityProblem(report, runId, expect, {platform = 'windows', arch = null} = {}) {
   if (runId === undefined || runId === null || report?.runId === undefined || report?.runId === null) return 'a run id is missing';
   if (String(report.runId) !== String(runId)) return 'the report is from another run';
-  if (report.platform !== 'windows') return 'the report is not for Windows';
+  if (report.platform !== platform) return `the report is not for ${PLATFORM_NAMES[platform]}`;
+  if (arch !== null && report.arch !== arch) return 'the report is not for this architecture';
   if (report.candidate !== expect.prototypeId) return 'the report tested another candidate';
   if (report.forkCommit !== expect.sourceCommit) return 'the report ran another harness commit';
   return null;
@@ -114,15 +123,23 @@ function identityProblem(report, runId, expect) {
 // that passed their one rerun, allowed).
 export function judgeWindowsNight({checks, suite, rerun = null, known, inventory, expect}) {
   for (const name of NIGHT_CHECKS) if (checks?.[name] !== true) return fail('a release-path check did not pass');
-  const identity = identityProblem(suite, expect.runIds?.suite, expect);
+  return judgeSuiteEvidence({suite, rerun, known, inventory, expect, platform: 'windows', exclusions: windowsForkExclusions});
+}
+
+// One prototype's full suite (and its optional rerun) for one platform and
+// architecture: this night's, complete, and passing with known failures and
+// cases that passed their one rerun allowed. Shared by the Windows and Linux
+// judges; every reason is fixed text.
+export function judgeSuiteEvidence({suite, rerun = null, known, inventory, expect, platform, arch = null, exclusions}) {
+  const identity = identityProblem(suite, expect.runIds?.suite, expect, {platform, arch});
   if (identity) return fail(identity);
   if (Object.hasOwn(suite, 'developmentSubset')) return fail('the suite run was a subset, not the full suite');
-  const coverage = coverageProblem(suite, inventory, {full: true});
+  const coverage = coverageProblem(suite, inventory, {full: true, exclusions});
   if (coverage) return fail(coverage);
   if (rerun) {
-    const rerunIdentity = identityProblem(rerun, expect.runIds?.rerun, expect);
+    const rerunIdentity = identityProblem(rerun, expect.runIds?.rerun, expect, {platform, arch});
     if (rerunIdentity) return fail(`rerun: ${rerunIdentity}`);
-    const rerunCoverage = coverageProblem(rerun, inventory, {full: false});
+    const rerunCoverage = coverageProblem(rerun, inventory, {full: false, exclusions});
     if (rerunCoverage) return fail(`rerun: ${rerunCoverage}`);
     const requested = [...new Set(expect.rerunCases ?? [])].sort();
     const listed = [...new Set(rerun.developmentSubset?.caseList ?? [])].sort();

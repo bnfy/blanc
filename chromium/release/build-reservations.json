@@ -113,6 +113,30 @@
           "linux"
         ],
         "purpose": "release"
+      },
+      {
+        "build": 919,
+        "sourceCommit": "624dee881d944b51081f884e573c2d635d745ba5",
+        "platforms": [
+          "windows"
+        ],
+        "purpose": "release"
+      },
+      {
+        "build": 920,
+        "sourceCommit": "624dee881d944b51081f884e573c2d635d745ba5",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "proof"
+      },
+      {
+        "build": 921,
+        "sourceCommit": "624dee881d944b51081f884e573c2d635d745ba5",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "release"
       }
     ]
   }

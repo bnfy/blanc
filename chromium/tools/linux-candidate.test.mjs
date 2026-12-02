@@ -302,3 +302,12 @@ test('Linux run config binds the candidate ID to its executable hash', () => {
   }
   assert.throws(() => runtimeConfig('unpacked', { id }));
 });
+
+test('Linux native checks: a comma list of native and smoke checks, each into its own folder', async () => {
+  const { nativeCheckList, checkFolder } = await import('../linux/run-native-check.mjs');
+  assert.deepEqual(nativeCheckList('native-about.mjs,network-privacy-smoke.mjs'), ['native-about.mjs', 'network-privacy-smoke.mjs']);
+  assert.equal(checkFolder('/out', 'network-privacy-smoke.mjs'), path.join('/out', 'native', 'network-privacy-smoke'));
+  for (const bad of ['', 'native-about.mjs,,x', '../native-a.mjs', 'runner.mjs', 'native-about.mjs,native-about.mjs']) {
+    assert.throws(() => nativeCheckList(bad));
+  }
+});

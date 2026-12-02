@@ -1353,6 +1353,7 @@
   async function refreshNow() {
     const attempt = ++snapshotRefreshAttempt;
     try {
+      const previousActiveTabId = snapshot?.activeTabId ?? null;
       snapshot = await request('snapshot');
       // Back in front after a Space came forward elsewhere: closing the
       // Island hands focus to this window's page again.
@@ -1510,7 +1511,11 @@
         emit('onTabsUpdated', snapshot);
         emit('onSplitLayout', currentSplitLayout());
       }
-      if (opened && overlayMode === 'capture' && !snapshot.capturePopover?.rows.length && !snapshot.displayShares?.length)
+      // As shipping's: an emptied list closes the capture popover, and so does
+      // a tab switch (its setActiveTab), a share row's Go included, without
+      // waiting for the page to take focus.
+      if (opened && overlayMode === 'capture' && ((!snapshot.capturePopover?.rows.length && !snapshot.displayShares?.length) ||
+          (previousActiveTabId !== null && snapshot.activeTabId !== previousActiveTabId)))
         await close(false);
       // A newer fully processed snapshot can retire only its own older timeout.
       // Preserve any later unrelated notice and wait while any snapshot is pending.

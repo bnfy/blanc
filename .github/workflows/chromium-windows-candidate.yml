@@ -29,6 +29,11 @@ on:
         required: false
         default: ''
         type: string
+      native_checks:
+        description: "Native or smoke checks to run on a prototype, comma-separated (native-<name>.mjs or <name>-smoke.mjs from chromium/tests), for the Windows row tracker"
+        required: false
+        default: ''
+        type: string
       update_expect:
         description: "W3 update proof for a beta candidate: the version blanc.day's update server should move it to, 'refused', or 'online:<version>' (the online installer)"
         required: false
@@ -113,6 +118,7 @@ jobs:
       CANDIDATE_SHA256: ${{ inputs.sha256 }}
       SUITE: ${{ inputs.suite }}
       ONLY: ${{ inputs.only }}
+      NATIVE_CHECKS: ${{ inputs.native_checks }}
       DRAFT_TAG: ${{ inputs.draft_tag || 'fork-windows-candidate' }}
       ASSET: ${{ inputs.asset || 'blanc-windows-candidate.zip' }}
       SOURCE_COMMIT: ${{ inputs.source_commit }}
@@ -124,6 +130,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           if ($env:CANDIDATE_SHA256 -notmatch '^[0-9a-f]{64}$') { throw 'sha256 must be 64 lowercase hex digits.' }
           if ($env:ONLY -notmatch '^[A-Za-z0-9 _.,:@/-]{0,4000}$') { throw 'only holds unsupported characters.' }
+          if ($env:NATIVE_CHECKS -cnotmatch '^((native-[a-z0-9-]+|[a-z0-9-]+-smoke)\.mjs)?(,(native-[a-z0-9-]+|[a-z0-9-]+-smoke)\.mjs){0,40}$') { throw 'native_checks must be native-<name>.mjs or <name>-smoke.mjs names, comma-separated.' }
           if ($env:SOURCE_COMMIT -and $env:SOURCE_COMMIT -cnotmatch '^[0-9a-f]{40}$') { throw 'source_commit must be a full lowercase commit.' }
           if ($env:CASE_LIST_ASSET -and $env:CASE_LIST_ASSET -cne 'nightly-rerun.json') { throw 'case_list_asset can only be nightly-rerun.json.' }
           if ($env:HOLD_OWNER_SHA256 -and $env:HOLD_OWNER_SHA256 -cnotmatch '^[0-9a-f]{64}$') { throw 'hold_owner_sha256 must be 64 lowercase hex digits.' }
@@ -270,6 +277,20 @@ jobs:
         if: ${{ !cancelled() && env.CANDIDATE_CHANNEL != 'beta' }}
         run: |
           if (Test-Path chromium/windows/run-native-check.mjs) { node chromium/windows/run-native-check.mjs "$env:CANDIDATE_DIR" native-tab-switch.mjs "$env:RESULTS\tab-switch" } else { 'No Ctrl+Tab check on this ref.' }
+      # Native checks named in native_checks, each into its own folder, for
+      # the Windows row tracker (readiness plan G2). Every one runs even if an
+      # earlier one fails; the step fails if any did.
+      - name: Native checks
+        if: ${{ !cancelled() && env.NATIVE_CHECKS != '' && env.CANDIDATE_CHANNEL != 'beta' }}
+        run: |
+          $failed = @()
+          foreach ($check in $env:NATIVE_CHECKS.Split(',')) {
+            $name = [System.IO.Path]::GetFileNameWithoutExtension($check)
+            Write-Output "== $check"
+            node chromium/windows/run-native-check.mjs "$env:CANDIDATE_DIR" $check "$env:RESULTS\native\$name"
+            if ($LASTEXITCODE -ne 0) { $failed += $check }
+          }
+          if ($failed.Count) { throw "Native checks failed: $($failed -join ', ')" }
       - name: Ctrl+Tab with real keys
         if: ${{ !cancelled() && env.CANDIDATE_CHANNEL != 'beta' }}
         run: |

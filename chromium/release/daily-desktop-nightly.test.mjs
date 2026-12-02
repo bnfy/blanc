@@ -412,10 +412,35 @@ test('the record names the beta\'s executable hash as executableSha256', () => {
   assert.equal(result.beta.executableSha256, 'e'.repeat(64));
   assert.equal(result.beta.exeSha256, undefined);
 });
-test('nights run through the platform list, Windows first and only for now', () => {
-  assert.deepEqual(PLATFORMS.map(p => p.name), ['windows']);
-  const results = runNights({io: world().io, paths: world().paths, token: 'tok'}, PLATFORMS.map(p => ({...p, run: () => ({status: 'pass', platform: p.name})})));
-  assert.deepEqual(results.map(r => r.platform), ['windows']);
+test('nights run through the platform list, Windows then Linux, interleaved', () => {
+  assert.deepEqual(PLATFORMS.map(p => p.name), ['windows', 'linux']);
+  const order = [];
+  const night = name => function* ({night: shared}) {
+    order.push(`${name} start`);
+    if (name === 'windows') shared.windowsBuild = 920;
+    yield;
+    order.push(`${name} finish ${shared.windowsBuild}`);
+    return {status: 'pass', platform: name};
+  };
+  const results = runNights({io: world().io, paths: world().paths, token: 'tok'}, PLATFORMS.map(p => ({...p, night: night(p.name)})));
+  assert.deepEqual(results.map(r => r.platform), ['windows', 'linux']);
+  assert.deepEqual(order, ['windows start', 'linux start', 'windows finish 920', 'linux finish 920']);
+});
+test('one platform\'s exception never stops the other', () => {
+  const boom = function* () { throw new Error('boom'); };
+  const fine = function* () { yield; return {status: 'pass', platform: 'linux'}; };
+  const results = runNights({io: world().io, paths: world().paths, token: 'tok'}, [{name: 'windows', night: boom}, {name: 'linux', night: fine}]);
+  assert.deepEqual(results.map(r => r.status), ['fail', 'pass']);
+  const late = function* () { yield; throw new Error('late'); };
+  const after = runNights({io: world().io, paths: world().paths, token: 'tok'}, [{name: 'windows', night: fine}, {name: 'linux', night: late}]);
+  assert.deepEqual(after.map(r => r.status), ['pass', 'fail']);
+});
+test('a Windows night numbers above the Linux LAST-PASS night\'s builds', () => {
+  const w = world();
+  w.files.set('/lrec/LAST-PASS', '20261121-0400\n');
+  w.files.set('/lrec/20261121-0400/result.json', JSON.stringify({status: 'pass', proofBuild: 905, build: 906}));
+  const result = runNight({io: w.io, paths: {...w.paths, linuxRecords: '/lrec'}, token: 'tok'});
+  assert.equal(result.build, 907, result.reason);
 });
 
 // Codex final review (2026-11-21).

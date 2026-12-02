@@ -174,7 +174,8 @@ async function main() {
   }
   if (process.platform !== 'linux' || process.arch !== 'x64') throw new Error('Packaging runs on the x86-64 Linux build server.');
   const src = fs.realpathSync(source);
-  const releaseCheckout = acquireCheckoutLock(src);
+  // A night runs this under the lock its bootstrap holds (BLANC_CHECKOUT_LOCK_OWNER).
+  const releaseCheckout = acquireCheckoutLock(src, fs.mkdirSync, process.env.BLANC_CHECKOUT_LOCK_OWNER);
   try {
     console.log(JSON.stringify(await packageCandidate(src, path.resolve(destination), outName, LINUX_OUTPUT_ARCH[outName]), null, 2));
   } finally { releaseCheckout(); }

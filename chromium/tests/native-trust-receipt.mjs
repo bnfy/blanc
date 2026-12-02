@@ -40,7 +40,8 @@ try{
  assert.deepEqual(Object.values(about.rows).map(r=>r.label),['Build','Runtime','Platform','Publisher','Combined blocker digest','Sync','Open-tab sharing','Usage measurement','Search suggestions','Secure DNS','Crash ledger']);
  assert.match(about.rows.build.value,/^\S+ \(\S*\) · development$/,`expected this preview build named a development build; found ${about.rows.build.value}`);
  assert.match(about.rows.runtime.value,/^Chromium \d+\.\d+\.\d+\.\d+$/);
- assert.equal(about.rows.platform.value,'macOS · '+(process.arch==='arm64'?'arm64':'x86_64'));
+ // base::SysInfo::OperatingSystemArchitecture() is uname's machine on Linux (aarch64), arm64 on the Mac.
+ assert.equal(about.rows.platform.value,({darwin:'macOS',win32:'Windows'}[process.platform]??'Linux')+' · '+(process.arch==='arm64'?(process.platform==='linux'?'aarch64':'arm64'):'x86_64'));
  assert.equal(about.rows.publisher.value,'Development build — not a signed release build','expected an ad hoc signed build reported as one');
  assert.equal(about.rows.blocker.value,DIGEST,'expected the embedded blocker bundle\'s digest');
  assert.equal(about.rows.sync.value,'Off');assert.equal(about.rows.openTabs.value,'Off');

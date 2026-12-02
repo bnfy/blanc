@@ -13,7 +13,9 @@ import {tabPage} from './adapters/core.mjs';
 const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
 assertNodeRuntime();assert.equal(fs.existsSync(out),false);fs.mkdirSync(out,{recursive:true});
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,checks:[]};
-const parent=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'blanc-local-files-')));
+// The native realpath also expands a Windows short name (RUNNER~1), whose ~
+// a file URL would spell %7E while Chromium shows ~.
+const parent=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'blanc-local-files-')));
 const files=path.join(parent,'files');fs.mkdirSync(files);
 const write=(name,title)=>{const file=path.join(files,name);fs.writeFileSync(file,`<!doctype html><title>${title}</title><h1>${title}</h1>`);return pathToFileURL(file).href;};
 const home=write('home.html','Granted home'),sibling=write('sibling.html','Sibling'),xhtml=write('page.XHTML','Upper case type');

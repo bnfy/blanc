@@ -171,7 +171,8 @@ test('the bootstrap takes the lock before checkout, keeps its token, and runs th
   assert.match(boot, /trap release EXIT/);
   assert.match(boot, /release\(\) \{[^}]*"\$\(cat "\$\{LOCK\}\/owner" 2>\/dev\/null\)" = "\$\{token\}"/);
   assert.match(boot, /test -z "\$\{status_out\}"/);
-  assert.match(boot, /BLANC_CHECKOUT_LOCK_OWNER="\$\{token\}" PYTHONDONTWRITEBYTECODE=1 setsid node "\$\{TREE\}\/chromium\/windows\/server\/nightly-build\.mjs"/);
+  assert.match(boot, /SERVER_PHASE="\$\{TREE\}\/chromium\/windows\/server\/nightly-build\.mjs"/);
+  assert.match(boot, /BLANC_CHECKOUT_LOCK_OWNER="\$\{token\}" PYTHONDONTWRITEBYTECODE=1 setsid node "\$\{SERVER_PHASE\}"/);
   assert.match(boot, /export PATH="\$\{HOME\}\/chromium-desktop\/src\/third_party\/node\/linux\/node-linux-x64\/bin:\$\{HOME\}\/depot_tools-desktop:/);
 });
 
@@ -252,7 +253,7 @@ test('the bootstrap forwards signals, checks its own commands, and stops when it
 // Codex final review (2026-11-21): the lock outlives every process of the night.
 test('the server phase runs in its own process group, and the lock goes only when the whole group has ended', () => {
   const boot = fs.readFileSync(file('windows/server/nightly-bootstrap.sh'), 'utf8');
-  assert.match(boot, /setsid node "\$\{TREE\}\/chromium\/windows\/server\/nightly-build\.mjs"/);
+  assert.match(boot, /setsid node "\$\{SERVER_PHASE\}"/);
   assert.match(boot, /kill -"\$1" -- -"\$\{child\}"/, 'a signal reaches the whole group');
   const forward = boot.slice(boot.indexOf('forward()'), boot.indexOf('\n', boot.indexOf('forward()')));
   assert.ok(forward.indexOf('drain') >= 0 && forward.indexOf('drain') < forward.indexOf('release'), 'forward drains the group before releasing');

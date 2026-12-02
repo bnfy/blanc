@@ -24,12 +24,17 @@
           "basis": "43 of 43 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "43 of 43 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "86 of 86 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; 2 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "implemented",
@@ -55,12 +60,17 @@
           "basis": "14 of 14 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "14 of 14 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "28 of 28 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "implemented",
@@ -86,12 +96,17 @@
           "basis": "51 of 51 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "51 of 51 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "102 of 102 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "implemented",
@@ -117,12 +132,17 @@
           "basis": "5 of 6 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; not passing: private-tabs.feature:40 undefined (runner gap: no fork step adapter); manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "5 of 5 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "10 of 10 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; 2 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "implemented",
@@ -148,12 +168,17 @@
           "basis": "14 of 14 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "15 of 15 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "30 of 30 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "implemented",
@@ -179,12 +204,17 @@
           "basis": "2 of 2 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "4 of 4 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "implemented",
@@ -210,12 +240,17 @@
           "basis": "9 of 9 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "9 of 9 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "18 of 18 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "implemented",
@@ -241,12 +276,17 @@
           "basis": "1 of 1 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "1 of 1 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "2 of 2 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "implemented",
@@ -272,12 +312,17 @@
           "basis": "4 of 4 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "4 of 4 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "8 of 8 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -303,12 +348,17 @@
           "basis": "3 of 3 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "3 of 3 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "6 of 6 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -334,12 +384,17 @@
           "basis": "5 of 5 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "5 of 5 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "10 of 10 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -365,12 +420,17 @@
           "basis": "10 of 10 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "10 of 10 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "20 of 20 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "implemented",
@@ -396,12 +456,17 @@
           "basis": "2 of 2 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "3 of 4 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; not passing: spec/acceptance/permissions-and-auth.feature:13:plain fail on arm64; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -427,12 +492,17 @@
           "basis": "6 of 6 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "5 of 5 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "10 of 10 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; 2 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -458,12 +528,17 @@
           "basis": "2 of 2 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "4 of 4 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -489,12 +564,17 @@
           "basis": "10 of 10 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "10 of 10 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "20 of 20 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "implemented",
@@ -520,12 +600,17 @@
           "basis": "2 of 3 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; not passing: supporter-and-session.feature:12 undefined (runner gap: no fork step adapter); manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "1 of 1 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 2 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "2 of 2 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; 4 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -551,12 +636,17 @@
           "basis": "1 of 1 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "1 of 1 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "2 of 2 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "implemented",
@@ -582,12 +672,17 @@
           "basis": "3 of 3 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "3 of 3 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "6 of 6 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -613,12 +708,17 @@
           "basis": "4 of 4 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "4 of 4 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "8 of 8 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -644,12 +744,17 @@
           "basis": "2 of 2 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "4 of 4 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -675,12 +780,12 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "Beta channel only: Blanc Beta for Windows updates itself through Chromium's updater from blanc.day, proven on every release by its staging gate and verify-public (159.0.8154.919: staging gate 46659803799, verify-public 46662721430). Not started: the replacement channel and the Electron bridge release"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "Beta channel only: Blanc Beta for Linux is offered through Blanc's signed apt and dnf repository at pkg.blanc.day, proven on every release by its update proof, repository lifecycle and verify-public (159.0.8154.921: update proof 46727521215, lifecycle 46728448407, verify-public 46743392032), and the Island shows Restart to update (921 VM hand check). Not started: the replacement channel and the Electron bridge release"
         },
         "android": {
           "stage": "not-started",
@@ -706,12 +811,17 @@
           "basis": "1 of 1 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "1 of 1 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "2 of 2 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -737,12 +847,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "18 of 18 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "36 of 36 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -768,12 +883,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "21 of 21 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "42 of 42 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -799,12 +919,17 @@
           "basis": "13 of 13 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "13 of 13 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "26 of 26 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -830,12 +955,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "32 of 32 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 2 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "64 of 64 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; 4 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "implemented",
@@ -861,12 +991,17 @@
           "basis": "2 of 2 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "4 of 4 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -892,12 +1027,17 @@
           "basis": "2 of 2 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "4 of 4 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; 2 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -923,12 +1063,17 @@
           "basis": "69 of 69 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; 2 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "69 of 69 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 2 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "138 of 138 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; 4 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -954,12 +1099,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "25 of 25 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "50 of 50 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -985,12 +1135,17 @@
           "basis": "9 of 9 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "9 of 9 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "18 of 18 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1016,12 +1171,17 @@
           "basis": "9 of 9 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "9 of 9 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "18 of 18 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1047,11 +1207,11 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "As on macOS: owner 2026-11-02: no 1Password SDK in the fork; people install 1Password from the Chrome Web Store"
         },
         "linux": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "As on macOS: owner 2026-11-02: no 1Password SDK in the fork; people install 1Password from the Chrome Web Store"
         },
         "android": {
           "stage": "not-started",
@@ -1077,12 +1237,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "15 of 15 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "30 of 30 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1108,12 +1273,17 @@
           "basis": "84 of 84 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified. Spaces across profiles (2026-11-19): the native check tests/native-spaces-across-profiles.mjs passes 20 of 20 (F41-83 to F41-92 through the real menu, plus the mirror, open, create and deletion checks), and the F41 slice still passes 84 of 84, on macos-8614a3a373fe16f9"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "84 of 84 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "168 of 168 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1139,12 +1309,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "33 of 33 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "66 of 66 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1170,11 +1345,11 @@
         },
         "windows": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "As on macOS: owner 2026-11-02: no built-in Dark Reader in the fork; people install it from the Chrome Web Store"
         },
         "linux": {
           "stage": "not-started",
-          "basis": "no fork build"
+          "basis": "As on macOS: owner 2026-11-02: no built-in Dark Reader in the fork; people install it from the Chrome Web Store"
         },
         "android": {
           "stage": "not-started",
@@ -1200,12 +1375,17 @@
           "basis": "5 of 5 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "5 of 5 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "10 of 10 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1231,12 +1411,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "7 of 7 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; 1 excluded by approved divergence or platform; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "16 of 16 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1262,12 +1447,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "10 of 10 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "20 of 20 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1293,12 +1483,17 @@
           "basis": "18 of 18 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "18 of 18 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "36 of 36 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1324,12 +1519,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "7 of 7 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "14 of 14 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1355,12 +1555,12 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-f49.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-f49.mjs passes 4 of 4 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -1386,12 +1586,12 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-f50.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-f50.mjs passes 4 of 4 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -1417,12 +1617,12 @@
           "basis": "Still inert in real builds: nothing runs until a release channel reports a Blanc version. With a test version, native-recheck-f51.mjs passes 4 of 4 checks on macos-f581c659f1207624 (2026-11-16): no pill without a version; after an update the pill with the version and its changelog link; opening the link or closing the pill ends it across a reload and a relaunch; the next update shows it again. Not exercised: the page-found path and its one-time tab (offline). No shipping scenario maps to this row."
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-recheck-f51.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified; held at implemented, as on macOS (see the macOS basis)"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-recheck-f51.mjs passes 4 of 4 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified; held at implemented, as on macOS (see the macOS basis)"
         },
         "android": {
           "stage": "not-started",
@@ -1448,12 +1648,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "20 of 20 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "40 of 40 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1479,12 +1684,17 @@
           "basis": "34 of 34 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "34 of 34 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "68 of 68 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1510,12 +1720,12 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-f54.mjs passes 7 of 7 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-f54.mjs passes 7 of 7 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -1541,12 +1751,12 @@
           "candidate": "macos-b6c8f300a889d3a1"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-f58.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-f58.mjs passes 2 of 2 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -1572,12 +1782,12 @@
           "candidate": "macos-9d3053da65b5aea9"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-tab-switch.mjs (through the app's key events) and windows-tab-switch-keys.mjs (real keys: a tap lands on the previous tab, another app's focus cancels) pass in the Windows night 20261201-0400 (run 46614469543) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-tab-switch.mjs passes 10 of 10 checks (through the app's key events) on linux-x64-7f354fa1a89eb9d1 (run 46747469472) and linux-arm64-9025050080019ee0 (run 46747475741), 2026-12-01: Ctrl+Tab picks the previously used tab, walks back by last use, a quick tap flips without the card, Esc and other keys cancel, AltGr+Tab is left alone and deactivation cancels. Not checked on these candidates: real keys (linux-tab-switch-keys.mjs, the workflow's keys check), which installs from an owner-signed candidate approval; the only one on the draft (signed-candidate-*.json, 2026-11-22) names an older build (runs 46747547591 and 46747552596)"
         },
         "android": {
           "stage": "not-started",
@@ -1603,12 +1813,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "7 of 7 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "14 of 14 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1635,12 +1850,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "5 of 5 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "10 of 10 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1667,12 +1887,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "11 of 11 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "22 of 22 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1698,12 +1923,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "Launch Sunrise is F35-19: 1 of 1 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "Launch Sunrise is F35-19: 2 of 2 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1729,12 +1959,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "Desktop Sync (sync.feature, against the local Worker; production Sync with a real iPhone is the waived gate): 18 of 18 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; held at implemented, as on macOS (see the macOS basis); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "Desktop Sync (sync.feature, against the local Worker; production Sync with a real iPhone is the waived gate): 36 of 36 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; held at implemented, as on macOS (see the macOS basis); manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1760,12 +1995,17 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "Pairing an iPhone is shipping's F27 cases :210 (Connect your iPhone shows the code as a QR) and :162 (the Add device sheet says when the new device joined), against the local Worker; a real iPhone is the waived gate production-sync-real-device: 2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; held at implemented, as on macOS (see the macOS basis); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "Pairing an iPhone is shipping's F27 cases :210 (Connect your iPhone shows the code as a QR) and :162 (the Add device sheet says when the new device joined), against the local Worker; a real iPhone is the waived gate production-sync-real-device: 4 of 4 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; held at implemented, as on macOS (see the macOS basis); manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -1790,12 +2030,12 @@
           "basis": "approved spec macOS inventory; awaiting candidate verification"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "research",
+          "basis": "As on macOS: approved spec macOS inventory; awaiting candidate verification"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "research",
+          "basis": "As on macOS: approved spec macOS inventory; awaiting candidate verification"
         },
         "android": {
           "stage": "not-started",
@@ -1821,12 +2061,12 @@
           "candidate": "macos-e1f8cb12fc0a503f"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-protected-media.mjs passes 25 of 25 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881), including the Blanc Player notice and handoff with Player installed by the test; protected video itself doesn't play (no Widevine); manual accessibility/visual checklist pending for Verified; held at implemented, as on macOS (see the macOS basis)"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-protected-media.mjs passes 25 of 25 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7, including the Blanc Player notice and handoff with Player installed by the test; protected playback itself is out of the fork (D3); manual accessibility/visual checklist pending for Verified; held at implemented, as on macOS (see the macOS basis)"
         },
         "android": {
           "stage": "not-started",
@@ -1861,12 +2101,12 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-n1.mjs passes 5 of 5 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-n1.mjs passes 5 of 5 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -1892,12 +2132,12 @@
           "candidate": "macos-039ca82eb0d47756"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-capture-indicator.mjs passes 5 of 5 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); shipping's permissions-and-auth.feature:13 (F13) passes in the night too; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-capture-indicator.mjs passes 5 of 5 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -1923,12 +2163,12 @@
           "candidate": "macos-039ca82eb0d47756"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-display-share.mjs passes 3 of 3 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified; held at implemented, as on macOS (see the macOS basis)"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-display-share.mjs passes 3 of 3 checks on linux-x64-60461701011608e3 (run 46756330220) and linux-arm64-fdb3196357b6ab39 (run 46755579338), 2026-12-01, built from 5e8c6be7b, after 5e8c6be7b (a tab switch closes the capture popover, as shipping's; it had failed once on arm64 in run 46745157073); manual accessibility/visual checklist pending for Verified; held at implemented, as on macOS (see the macOS basis)"
         },
         "android": {
           "stage": "not-started",
@@ -1954,12 +2194,12 @@
           "basis": "S1 close-out (2026-11-04): in candidate macos-41cadf1e05df1804, on by default and reachable through shipping UI; runs evidence/foundation/s18*, s1c-*; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "document-policy-smoke.mjs passes 12 checks on windows-x64-60d7b7d607614d33 (run 46703889635, 2026-12-01): a page-opened tab keeps an opaque or same-origin sandbox live, after Reopen Closed Tab and after session restore, Duplicate is refused for it, and an unsandboxed child is never marked; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "document-policy-smoke.mjs passes 12 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: a page-opened tab keeps an opaque or same-origin sandbox live, after Reopen Closed Tab and after session restore, and an unsandboxed child stays unmarked. It failed once on arm64 (run 46729328658) when its click reached the sandboxed frame before it took input; 0768b7ea7 clicks again; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -1985,12 +2225,17 @@
           "basis": "11 of 11 applicable cases pass in the nightly full suite 20261117-0700 (2026-11-17, fork ded39777f, shipping 673ff2eb0) on macos-1400e3914b1a7bdf; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "11 of 11 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "22 of 22 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -2016,12 +2261,12 @@
           "basis": "S1 close-out (2026-11-04): in candidate macos-41cadf1e05df1804, on by default and reachable through shipping UI; runs evidence/foundation/s18*, s1c-*; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "external-launch-smoke.mjs passes on windows-x64-60d7b7d607614d33 (run 46703889635, 2026-12-01): ms-settings:, search-ms:, ssh: and x-apple.systempreferences: links are refused by Blanc's rule, mailto:, zoommtg: and claude: reach Chromium's prompt, and the page stays; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "external-launch-smoke.mjs passes 9 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -2047,12 +2292,12 @@
           "candidate": "macos-bed55af2cf2cf43d"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-passkeys.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46704590606, 2026-12-01): a site registers a discoverable platform passkey and signs in with it, in an ordinary and a private tab, through Chromium's WebAuthn with a DevTools virtual authenticator (the same check passes on macos-ab3ecb11680e7e34). Not checked: a real Windows Hello passkey (chromium/windows/hand-checks-w3.md check 5, the owner's)"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-passkeys.mjs passes 2 of 2 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: a site registers a discoverable platform passkey and signs in with it, in an ordinary and a private tab, through Chromium's WebAuthn with a DevTools virtual authenticator. Not checked: a real authenticator, such as a security key"
         },
         "android": {
           "stage": "not-started",
@@ -2078,12 +2323,12 @@
           "basis": "S1 close-out (2026-11-04): in candidate macos-41cadf1e05df1804, on by default and reachable through shipping UI; runs evidence/foundation/s18*, s1c-*; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "network-privacy-smoke.mjs passes on windows-x64-60d7b7d607614d33 (run 46703889635, 2026-12-01): a new profile has secure DNS automatic and WebRTC default_public_interface_only, through Chromium's own preferences (V11); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "network-privacy-smoke.mjs passes 4 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: a new profile has secure DNS automatic and WebRTC default_public_interface_only, through Chromium's own preferences (V11); manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -2109,12 +2354,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "8 of 8 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "16 of 16 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -2140,12 +2390,12 @@
           "basis": "S2 (2026-11-05): in candidate macos-86a75dc4b5d45861; Chromium's Default browser section under V20; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "Windows hand check 4 (chromium/windows/hand-checks-w3.md, 2026-11-21, on the public 158.0.8127.902 in the owner's Windows 11 VM): Blanc Beta is listed in Settings \u2192 Default apps, Set default works and a link from another app opens in it. Not rechecked on the current candidate"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "Linux hand check 7 (chromium/linux/hand-checks-l3.md, in the owner's Ubuntu 26.04 VM): Blanc Beta doesn't make itself the default, writing nothing to mimeapps.list; where no default is chosen, gio names it for https as the only registered browser. Choosing it in Settings \u2192 Apps \u2192 Default Apps wasn't checked"
         },
         "android": {
           "stage": "not-started",
@@ -2171,12 +2421,17 @@
           "basis": "S2 (2026-11-05): in candidate macos-27de7410e9f9d890; lists the default-browser task only until Sync, Bring your tabs, Spaces and the iPhone land; F35-7 and F35-8 pass; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "The moving-in checklist is F35-7 and F35-8: 2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "The moving-in checklist is F35-7 and F35-8: 4 of 4 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -2202,12 +2457,17 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "Mahjong is F35-3 and F35-4 (sound cues not checked): 2 of 2 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "Mahjong is F35-3 and F35-4 (sound cues not checked): 4 of 4 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -2233,12 +2493,12 @@
           "candidate": "macos-1400e3914b1a7bdf"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-n13.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-n13.mjs passes 4 of 4 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -2264,12 +2524,12 @@
           "candidate": "macos-1f6cbe46be1f2dfd"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-mouse-gestures.mjs passes 13 of 13 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-mouse-gestures.mjs passes 13 of 13 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -2295,12 +2555,12 @@
           "candidate": "macos-1f6cbe46be1f2dfd"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-local-files.mjs passes 9 of 9 checks on windows-x64-ace0a41b54b58401 (run 46709077163, 2026-12-01, the night's source plus the fix merged in 6acdaa020): a local HTML file opens in a tab that holds the grant for it, a symlink opens at its file's canonical address (it opened at link.html before the fix, run 46699962649), and the grant survives session restore, Reopen and Duplicate. tabs-and-groups.feature:292 passes in the night. Held at implemented as on macOS (no public.html association or isolated preview window)"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-local-files.mjs passes 9 of 9 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: a local HTML file opens in a tab that holds the grant for it, a symlink opens at its file's canonical address, and the grant survives session restore, Reopen and Duplicate. Open With from a file manager was checked by hand for 915 (chromium/linux/hand-checks-l3.md). Held at implemented as on macOS (no isolated preview window)"
         },
         "android": {
           "stage": "not-started",
@@ -2326,12 +2586,12 @@
           "candidate": "macos-1f6cbe46be1f2dfd"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-trust-receipt.mjs passes 3 of 3 checks on windows-x64-60d7b7d607614d33 (run 46699962649, 2026-12-01, fork 41f5cf767): the receipt names Windows, the crash ledger records a renderer crash and Clear crash history empties it; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-trust-receipt.mjs passes 3 of 3 checks on linux-x64-60461701011608e3 (run 46756330220) and linux-arm64-fdb3196357b6ab39 (run 46755579338), 2026-12-01, built from 5e8c6be7b: the receipt names Linux and the architecture (x86_64, aarch64), says \"Development build\" in a prototype (b5b229f4c: Linux names the signed release manifest in a packaged build, as shipping's receipt does), the crash ledger records a renderer crash and Clear crash history empties it; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -2357,12 +2617,12 @@
           "candidate": "macos-f581c659f1207624"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-n17.mjs passes 2 of 2 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "native-recheck-n17.mjs passes 2 of 2 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -2388,12 +2648,12 @@
           "candidate": "macos-23064fbfabd20e7b"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-about.mjs passes 4 of 4 checks on windows-x64-60d7b7d607614d33 (run 46702994078, 2026-12-01): About opens in the Settings sheet, names Blanc with Chromium only in its credits, shows no importer row and, in a prototype, no update row. Check for Updates\u2026 on the Windows beta (patch 0111) was seen working in the owner's VM on 2026-11-21 (chrome.dll over the signed public .903; STATUS 'About on Windows'). Not checked: Chromium's taskbar jump list, Windows' counterpart of the Dock menu"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-about.mjs passes 4 of 4 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: About opens in the Settings sheet, names Blanc with Chromium only in its credits, shows no importer row and, in a prototype, no update row. The Linux beta's Restart to update was seen in the Island in the 921 VM hand check (chromium/linux/hand-checks-l3.md). Not checked: the launcher's right-click menu, Linux's counterpart of the Dock menu"
         },
         "android": {
           "stage": "not-started",
@@ -2419,12 +2679,17 @@
           "basis": "S1 close-out (2026-11-04): in candidate macos-41cadf1e05df1804, on by default and reachable through shipping UI; runs evidence/foundation/s18*, s1c-*; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "Copy Clean Link is shipping case F19 :108 (Copy Clean Link strips tracking parameters, keeping the rest): 1 of 1 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "Copy Clean Link is shipping case F19 :108 (Copy Clean Link strips tracking parameters, keeping the rest): 2 of 2 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -2450,12 +2715,12 @@
           "candidate": "macos-6e37801aafbe77a1"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-tab-handoff.mjs passes 9 of 9 checks on windows-x64-60d7b7d607614d33 (run 46697713349, 2026-12-01, fork 624dee881); manual accessibility/visual checklist pending for Verified; held at implemented, as on macOS (see the macOS basis)"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "implemented",
+          "basis": "native-tab-handoff.mjs passes 9 of 9 checks on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7; manual accessibility/visual checklist pending for Verified; held at implemented, as on macOS (see the macOS basis)"
         },
         "android": {
           "stage": "not-started",
@@ -2481,12 +2746,17 @@
           "basis": "S1 close-out (2026-11-04): in candidate macos-41cadf1e05df1804, on by default and reachable through shipping UI; runs evidence/foundation/s18*, s1c-*; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "candidate": "windows-x64-60d7b7d607614d33",
+          "basis": "Bang icons are shipping's F47 cases :621, :632, :640 and :651 (the icon server stubbed under the test hook; a real request to blanc.day isn't exercised): 4 of 4 applicable cases pass in the Windows night 20261201-0400 (suite run 46614469543, fork 624dee881, shipping 673ff2eb0) on windows-x64-60d7b7d607614d33; manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "Bang icons are shipping's F47 cases :621, :632, :640 and :651 (the icon server stubbed under the test hook; a real request to blanc.day isn't exercised): 8 of 8 applicable cases (counted per architecture) pass in full Linux suites of 2026-12-01 (runs 46702332818 and 46702349913, fork 6c06143f5, shipping 673ff2eb0) on x64 linux-x64-7f354fa1a89eb9d1 and arm64 linux-arm64-9025050080019ee0; manual accessibility/visual checklist pending for Verified",
+          "candidates": {
+            "x64": "linux-x64-7f354fa1a89eb9d1",
+            "arm64": "linux-arm64-9025050080019ee0"
+          }
         },
         "android": {
           "stage": "not-started",
@@ -2512,12 +2782,12 @@
           "basis": "S1 close-out (2026-11-04): in candidate macos-41cadf1e05df1804, on by default and reachable through shipping UI; runs evidence/foundation/s18*, s1c-*; manual accessibility/visual checklist pending for Verified"
         },
         "windows": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "startup-gate-smoke.mjs passes on windows-x64-60d7b7d607614d33 (run 46704140889, 2026-12-01): with the blocker engine's bundle missing, Blanc Blocker reports unavailable and no request a tab makes reaches the network (fails closed); manual accessibility/visual checklist pending for Verified"
         },
         "linux": {
-          "stage": "not-started",
-          "basis": "no fork build"
+          "stage": "integrated",
+          "basis": "startup-gate-smoke.mjs passes on linux-x64-7f354fa1a89eb9d1 (run 46745151850) and linux-arm64-9025050080019ee0 (run 46745157073), 2026-12-01, checks at fork 0768b7ea7: with the blocker engine's bundle missing, Blanc Blocker reports unavailable and no request a tab makes reaches the network; manual accessibility/visual checklist pending for Verified"
         },
         "android": {
           "stage": "not-started",
@@ -2543,37 +2813,38 @@
       "qualification": "debug build; launches and loads pages on the emulator; Pixel pending"
     },
     "windows": {
-      "id": "windows-x64-dd191713b8f2ad9b",
-      "exeSha256": "3c64c87528d4f6ec5939564fddae1b000de323fbea4cc38fb95f3c0c14b57b54",
-      "dllSha256": "dd191713b8f2ad9bcdb28eb99232e04c63c1f2c040dee58810df6138227cf626",
+      "id": "windows-x64-60d7b7d607614d33",
+      "exeSha256": "54616d71703f583540e3ec99a20c0cee9df4609e291f41952fa40f7b68d1c3b1",
+      "dllSha256": "60d7b7d607614d33e333003fd173ed7fcb0a6b43e64e0240a79fb129f48186b0",
       "version": "159.0.8154.33",
-      "treeCommit": "09978a576f3d456649e338d1e3d091fa9136899a",
+      "treeCommit": "624dee881d944b51081f884e573c2d635d745ba5",
       "qualification": "cross-compiled candidate; runtime acceptance pending"
     },
     "linux": {
       "x64": {
-        "id": "linux-x64-435fe7054393ac0a",
+        "id": "linux-x64-7f354fa1a89eb9d1",
         "arch": "x64",
-        "exeSha256": "435fe7054393ac0ad41833bdcab86378a0c732b96371f3121292c3da76f075ce",
+        "exeSha256": "7f354fa1a89eb9d1ed579aafbf47cfbcdc237651f405a79526c856c591d062a2",
         "version": "159.0.8154.33",
-        "treeCommit": "09978a576f3d456649e338d1e3d091fa9136899a",
+        "treeCommit": "6c06143f5263db43162964ca51901cc04c450e99",
         "qualification": "compiled candidate; runtime acceptance pending"
       },
       "arm64": {
-        "id": "linux-arm64-00d2e79e6743b649",
+        "id": "linux-arm64-9025050080019ee0",
         "arch": "arm64",
-        "exeSha256": "00d2e79e6743b64975c442c068eb48c4b079a3677861bde5823297a049df8c02",
+        "exeSha256": "9025050080019ee09fd3995f953397c9569797a9a8630d06ff967e5b4a5091ba",
         "version": "159.0.8154.33",
-        "treeCommit": "09978a576f3d456649e338d1e3d091fa9136899a",
+        "treeCommit": "6c06143f5263db43162964ca51901cc04c450e99",
         "qualification": "compiled candidate; runtime acceptance pending"
       }
     }
   },
   "baselines": {
     "macos": "scenarios/baseline-macos-1400e3914b1a7bdf.json",
-    "windows": "scenarios/baseline-windows-x64-e42f9e5a532cdf96.json",
+    "windows": "scenarios/baseline-windows-x64-60d7b7d607614d33.json",
     "linux": {
-      "x64": "scenarios/baseline-linux-x64-2fcae33ab6ecf405.json"
+      "x64": "scenarios/baseline-linux-x64-7f354fa1a89eb9d1.json",
+      "arm64": "scenarios/baseline-linux-arm64-9025050080019ee0.json"
     }
   },
   "scenarioIds": [

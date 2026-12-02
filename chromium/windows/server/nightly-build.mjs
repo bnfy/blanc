@@ -24,8 +24,8 @@ const OUTPUTS = [{name: 'BlancWinPrototype', args: 'prototype-x64.gn', beta: fal
 export const GUARD_FLAGS = Object.freeze(['--allow-large-build', '--max-actions=3000', '--reject-buildflags']);
 const NO_BYTECODE = {...process.env, PYTHONDONTWRITEBYTECODE: '1'};
 
-class Stop extends Error {}
-const stop = reason => { throw new Stop(reason); };
+export class Stop extends Error {}
+export const stop = reason => { throw new Stop(reason); };
 const hashOf = data => crypto.createHash('sha256').update(data).digest('hex');
 
 // A fixed reason for each refusal the guard is known to give.
@@ -39,6 +39,55 @@ export function guardReason(output, text) {
   return `${output}: the build guard refused it`;
 }
 
+// Applies the desktop lane to the shared checkout exactly as the Windows night
+// always has (both platforms' nights call it): the pin unchanged, retired files
+// back to the pin's bytes, the apply check and apply with a backup, the applied
+// map recorded, the tree equal to the pin plus the map and a clean status.
+// |undo| collects what to put back if the night stops before it records the
+// map. Throws Stop with a fixed reason; returns the lane's source map.
+export function applyDesktopLane({io, paths, undo}) {
+  const {src, tree, applied, evidence} = paths;
+  const readJSON = file => JSON.parse(io.read(file));
+  const run = (command, args, options) => io.exec(command, args, options);
+  const must = (result, reason) => { if (result.status !== 0) stop(reason); return result; };
+  const lane = readJSON(path.join(tree, 'chromium/lanes/desktop.json'));
+  const current = readJSON(path.join(tree, 'chromium', lane.sourceMap));
+  const previous = io.exists(applied) ? readJSON(applied) : null;
+  if (previous && previous.upstream !== current.upstream) stop('the Chromium pin changed; a rebase is a person\'s job');
+  const head = must(run('git', ['-C', src, 'rev-parse', 'HEAD']), 'could not read the Chromium checkout').stdout.trim();
+  if (head !== current.upstream) stop('the Chromium checkout is not at the lane\'s pin');
+
+  // A file the previous lane patched and this one no longer does goes back to
+  // the pin's bytes (or away, if the pin never had it), but only if it is
+  // exactly as the previous map left it.
+  for (const [name, placed] of Object.entries(previous?.upstreamFiles ?? {})) {
+    if (Object.hasOwn(current.upstreamFiles, name)) continue;
+    const file = path.join(src, name);
+    if (io.sha256(file) !== placed) stop('a retired patched file was changed by something else');
+    const before = io.readBytes(file);  // exact bytes: a retired file may be binary
+    undo.push(() => io.write(file, before));
+    if (run('git', ['-C', src, 'cat-file', '-e', `${previous.upstream}:${name}`]).status === 0) {
+      const pristine = must(run('git', ['-C', src, 'show', `${previous.upstream}:${name}`], {binary: true}), 'could not read a retired file from the pin');
+      io.write(file, pristine.stdout);
+    } else {
+      io.remove(file);
+    }
+  }
+
+  const apply = extra => run('python3', [path.join(tree, 'chromium/tools/apply.py'), '--lane', 'desktop', '--src', src,
+    '--previous-map', applied, ...extra], {env: NO_BYTECODE});
+  must(apply([]), 'the apply check refused the checkout');
+  must(apply(['--apply', '--backup', path.join(evidence, 'apply-backup')]), 'the apply step failed');
+  io.write(applied, JSON.stringify({upstream: current.upstream, upstreamFiles: current.upstreamFiles, canonicalSha256: current.canonicalSha256}, null, 2));
+  undo.length = 0;  // the new map now describes the tree
+  const after = JSON.parse(must(apply([]), 'the post-apply check failed').stdout || '{}');
+  if (after.changes !== 0) stop('the applied tree does not equal the pin plus the map');
+
+  const statusProblem = checkoutStatusProblem(src, current, io);
+  if (statusProblem) stop(statusProblem);
+  return current;
+}
+
 export function defaultPaths(stamp, home = os.homedir()) {
   const src = path.join(home, 'chromium-desktop/src');
   return {src, tree: path.join(home, 'blanc-desktop'), applied: path.join(home, 'chromium-desktop/.blanc-applied-source-map.json'),
@@ -50,7 +99,7 @@ export function runNightBuild({commit, build, stamp, io, paths, token}) {
   const undo = [];  // what to put back if the night stops before it can record it
   try {
     if (!/^[0-9a-f]{40}$/.test(commit) || !Number.isInteger(build) || !/^[0-9]{8}-[0-9]{4}$/.test(stamp)) stop('bad arguments');
-    const {src, tree, applied, evidence, gn, node, lock} = paths;
+    const {src, tree, evidence, gn, node, lock} = paths;
     // Nothing is touched unless the checkout lock holds this night's token.
     let held = null;
     try { held = io.read(path.join(lock, 'owner')).trim(); } catch { held = null; }
@@ -62,41 +111,7 @@ export function runNightBuild({commit, build, stamp, io, paths, token}) {
 
     must(run('bash', [path.join(tree, 'chromium/windows/server/mount-toolchain.sh')]), 'the toolchain mount failed');
 
-    const lane = readJSON(path.join(tree, 'chromium/lanes/desktop.json'));
-    const current = readJSON(path.join(tree, 'chromium', lane.sourceMap));
-    const previous = io.exists(applied) ? readJSON(applied) : null;
-    if (previous && previous.upstream !== current.upstream) stop('the Chromium pin changed; a rebase is a person\'s job');
-    const head = must(run('git', ['-C', src, 'rev-parse', 'HEAD']), 'could not read the Chromium checkout').stdout.trim();
-    if (head !== current.upstream) stop('the Chromium checkout is not at the lane\'s pin');
-
-    // A file the previous lane patched and this one no longer does goes back to
-    // the pin's bytes (or away, if the pin never had it), but only if it is
-    // exactly as the previous map left it.
-    for (const [name, placed] of Object.entries(previous?.upstreamFiles ?? {})) {
-      if (Object.hasOwn(current.upstreamFiles, name)) continue;
-      const file = path.join(src, name);
-      if (io.sha256(file) !== placed) stop('a retired patched file was changed by something else');
-      const before = io.readBytes(file);  // exact bytes: a retired file may be binary
-      undo.push(() => io.write(file, before));
-      if (run('git', ['-C', src, 'cat-file', '-e', `${previous.upstream}:${name}`]).status === 0) {
-        const pristine = must(run('git', ['-C', src, 'show', `${previous.upstream}:${name}`], {binary: true}), 'could not read a retired file from the pin');
-        io.write(file, pristine.stdout);
-      } else {
-        io.remove(file);
-      }
-    }
-
-    const apply = extra => run('python3', [path.join(tree, 'chromium/tools/apply.py'), '--lane', 'desktop', '--src', src,
-      '--previous-map', applied, ...extra], {env: NO_BYTECODE});
-    must(apply([]), 'the apply check refused the checkout');
-    must(apply(['--apply', '--backup', path.join(evidence, 'apply-backup')]), 'the apply step failed');
-    io.write(applied, JSON.stringify({upstream: current.upstream, upstreamFiles: current.upstreamFiles, canonicalSha256: current.canonicalSha256}, null, 2));
-    undo.length = 0;  // the new map now describes the tree
-    const after = JSON.parse(must(apply([]), 'the post-apply check failed').stdout || '{}');
-    if (after.changes !== 0) stop('the applied tree does not equal the pin plus the map');
-
-    const statusProblem = checkoutStatusProblem(src, current, io);
-    if (statusProblem) stop(statusProblem);
+    applyDesktopLane({io, paths, undo});
 
     // Arguments: each output's args.gn must still be what its environment
     // recorded, and match the committed file (the beta apart from its version).
