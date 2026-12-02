@@ -152,3 +152,21 @@ approval, verified in the VM), staging generation 921, digest
 | 4 | Restore | Test profiles and the extension deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 921 installed (now production's generation); the prototype's source, set aside during the check, put back. |
 
 Screens: `chromium/reports/l3-hand-check-921/`.
+
+## 924: the update path, and the open panel at rest (December 2, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-159.0.8154.924` (Chromium 159.0.8154.33, source `8e287a0ad`): `B-1` is 923
+(`blanc-beta_159.0.8154.923-1_arm64.deb`, SHA-256
+`222a5a8bc4e6857c01446993277da5d261613ba99e210c96bd798057f0d827f4`, the hash in the owner-signed
+approval, verified in the VM), staging generation 924, digest
+`cd4e099900941ff4f9ae8b901c4daac56a10196e4f164ab7edb2d662421830e3`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Install 923 over the VM's public 921, staging source | Pass. 923 installed; apt verified staging's `InRelease`, and PackageKit (which App Center reads) offered `blanc-beta;159.0.8154.924-1;arm64`. |
+| 2 | Restart to update | Pass. With 923 running on blanc.day, apt installed 924 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 924 with no update button. |
+| 3 | The open panel at rest | Pass. With two tabs, Ctrl+L open and the pointer resting on a tab row, five captures over about 3 s showed the row's highlight unchanged (only the row's tooltip went after the first). |
+| 4 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 924 installed (now production's generation); the prototype's source, set aside during the check, put back. |
+
+Screens: `chromium/reports/l3-hand-check-924/`.

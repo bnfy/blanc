@@ -4498,6 +4498,18 @@ a GitHub API error reading a run's jobs while the run passed; `c4d1ff608` (`foll
 both release scripts follow a run's own result instead. Production pkg.blanc.day is on generation
 918; latest stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
 
+**Blanc Beta for Linux 159.0.8154.924 is public (December 2, 2026)**, published at 23:23 UTC from
+`8e287a0ad` with 923 as its proof-only N-1, the first Linux beta released from a desktop night
+(`20261202-0400`) through `linux-beta-prep.mjs`. It carries the open panel that holds still under a
+resting pointer (checked on the night's x64 prototype, `native-panel-rest.mjs` run 46919699204).
+Update proof 46926022805 and repository lifecycle 46926543186 passed, the VM hand check moved 923 to
+924 through Restart to update (`chromium/linux/hand-checks-l3.md`), and verify-public 46994131528
+passed on all six legs. The first sign run's repo-metadata job lost its package download to a
+connection reset; the rerun passed. During GitHub's Actions outage the draft stage twice stopped
+reading back a draft GitHub hadn't listed, and the second run created a duplicate empty draft,
+deleted with the owner's approval; the stage finished once GitHub listed the first. Production
+pkg.blanc.day is on generation 924; latest stayed v1.54.0. Ledger: `chromium/release/linux-ledger.json`.
+
 **Blanc Beta for Linux 159.0.8154.921 is public (December 1, 2026)**, published at 20:27 UTC from
 `624dee881` with 920 as its proof-only N-1. It carries the calmer closed Island (14px corners and a
 quieter edge), the plainer Extensions button (always the plain puzzle piece, dimmed where no
