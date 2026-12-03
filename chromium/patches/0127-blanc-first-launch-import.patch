@@ -75,7 +75,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -282,9 +282,11 @@
+@@ -282,9 +282,15 @@
    // consent copy are recorded in CODEX-NOTES-s4a-sync-ui.md.
    html_source->AddBoolean("blancBetaUpdater", blanc_prototype::IsBetaBuild() && BUILDFLAG(IS_MAC));
    // Blanc: the Windows beta updates through Chromium's own updater (W3), whose
@@ -85,7 +85,11 @@ diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui
 +  // been checked on a real install (the replacement imports on first launch).
    html_source->AddBoolean("blancWindowsUpdater", blanc_prototype::IsBetaBuild() && BUILDFLAG(IS_WIN));
 -  html_source->AddBoolean("blancProfileImportAvailable", BUILDFLAG(IS_MAC));
-+  html_source->AddBoolean("blancProfileImportAvailable", BUILDFLAG(IS_MAC) || !blanc_prototype::IsBetaBuild());
++#if BUILDFLAG(IS_MAC)
++  html_source->AddBoolean("blancProfileImportAvailable", true);
++#else
++  html_source->AddBoolean("blancProfileImportAvailable", !blanc_prototype::IsBetaBuild());
++#endif
    html_source->AddString("blancVerticalTabsTextSize", u"Vertical tab text size");
    html_source->AddString("blancVerticalTabsTextSizeHint", u"Make tab titles and group names easier to read in the vertical tab rail.");
    html_source->AddString("blancSyncStartWithPassphrase", u"Start with a name and passphrase");
