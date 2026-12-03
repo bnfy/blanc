@@ -145,7 +145,7 @@ try {
 
   // A folder with nothing of the released app's in it is no source either:
   // recorded once, never shown, so later launches don't ask again.
-  const empty = path.join(parent, 'empty-folder');
+  const empty = path.join(parent, 'empty-source');
   fs.mkdirSync(empty);
   await launch('empty-folder', [replacement, sourceFlag(empty)]);
   await world.waitFor(marker, m => m.firstLaunch === 'no-source', 'empty folder recorded as no source');
