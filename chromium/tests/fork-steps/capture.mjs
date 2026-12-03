@@ -28,20 +28,18 @@ export default function register(step){
   // Window-wide: a background capturing tab must still light the chip.
   await this.call('newTab');
   assert.equal((await this.snapshot()).captureChip.audio,true);
+  // The pill draws the new tab twice: first loading, then, about 100 ms later,
+  // as the Start Page's placeholder, whose wider label moves the chip by its
+  // own width. A click measured before that second draw lands on the pill,
+  // which opens the panel and covers the chip (Linux arm64 2026-12-01, the
+  // Windows night behind 922). The slash hint shows only in the placeholder.
+  await this.frame('strip').locator('#pillSlash:not([hidden])').waitFor({state:'visible'});
   await this.frame('strip').locator('#pillCapture:not([hidden])').waitFor({state:'visible'});
  });
  step('I stop capture for that site from the capture popover',async function(){
-  // The step before opened a tab, and the Island re-renders for it; under a
-  // full suite's load on a slow runner (Linux arm64, 2026-12-01) a click in
-  // that moment can land on the chip mid-render and open nothing. Click again,
-  // up to three times, until the popover shows.
   const pop=this.frame('overlay');
-  for(let attempt=1;;attempt++){
-   await this.frame('strip').locator('#pillCapture:not([hidden])').waitFor({state:'visible'});
-   await this.frame('strip').locator('#pillCapture').click();
-   try{await pop.locator('#capturePop').waitFor({state:'visible',timeout:4000});break;}
-   catch(error){if(attempt>=3)throw error;}
-  }
+  await this.frame('strip').locator('#pillCapture').click();
+  await pop.locator('#capturePop').waitFor({state:'visible'});
   const rows=await this.snapshot();assert.equal(rows.capturePopover.rows.length,1);
   assert.equal(rows.capturePopover.rows[0].surfaceId,String(this.captureTabId));
   await pop.locator('.capture-pop-stop').click();
