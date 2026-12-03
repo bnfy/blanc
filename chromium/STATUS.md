@@ -43,7 +43,13 @@ hardware stays pending.
   for the release channel (`--blanc-test-replacement-import`) in the new
   `native-profile-import-first-launch.mjs`. The desktop lane now has 125
   incremental patches across 233 paths and 803 hunks (266 paths and 992 hunks
-  including the foundation baseline). Not yet checked: a real install's
+  including the foundation baseline). Evidence on the Mac Studio (candidate
+  macos-70855bf6d1f98f56): `native-profile-import-first-launch.mjs` 9 of 9,
+  and `native-profile-import-settings.mjs`, `native-profile-import.mjs`,
+  `native-profile-import-sync.mjs`, `native-profile-import-start.mjs` and
+  `native-about.mjs` still pass. The test launch's running state comes from
+  its hook, so the check that leaves out this process isn't exercised there.
+  Not yet checked: a real install's
   folders and process detection on Windows and Linux, the January G5 fixture
   matrix, and the owner's real profile with the Keychain prompt.
 - **2026-12-02 — The ⌘L panel holds still under a resting pointer.** The
