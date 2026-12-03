@@ -198,7 +198,7 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
           <div class="dl-beta-name">
             <h3 id="beta-title">Mac</h3>
             <p class="dl-beta-brief"><span>Beta {betaNumber}</span><span>Chromium {chromiumMajor}</span></p>
-            <p class="dl-beta-updated" hidden>Last updated: <time datetime={beta.published} data-beta-updated></time></p>
+            <p class="dl-beta-updated" hidden>Last updated: <time datetime={beta.publishedAt ?? beta.published} data-beta-updated></time></p>
           </div>
           <a class="dl-tile-button" href="/dl/beta" data-download-link data-track="download_click" data-platform="beta" data-cta-position="beta"><PlatformLogo platform="apple" />Download Beta for Mac</a>
         </div>
@@ -238,7 +238,7 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
           <div class="dl-beta-name">
             <h3 id="beta-windows-title">Windows</h3>
             <p class="dl-beta-brief"><span>Build {winBuild}</span><span>Chromium {winChromiumMajor}</span></p>
-            <p class="dl-beta-updated" hidden>Last updated: <time datetime={betaWin.published} data-beta-updated></time></p>
+            <p class="dl-beta-updated" hidden>Last updated: <time datetime={betaWin.publishedAt ?? betaWin.published} data-beta-updated></time></p>
           </div>
           <a class="dl-tile-button" href="/dl/beta-win" data-download-link data-track="download_click" data-platform="beta-win" data-cta-position="beta-windows"><PlatformLogo platform="windows" />Download Beta for Windows</a>
         </div>
@@ -281,7 +281,7 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
           <div class="dl-beta-name">
             <h3 id="beta-linux-title">Linux</h3>
             <p class="dl-beta-brief"><span>Build {linuxBuild}</span><span>Chromium {linuxChromiumMajor}</span></p>
-            <p class="dl-beta-updated" hidden>Last updated: <time datetime={betaLinux.published} data-beta-updated></time></p>
+            <p class="dl-beta-updated" hidden>Last updated: <time datetime={betaLinux.publishedAt ?? betaLinux.published} data-beta-updated></time></p>
           </div>
           <div class="dl-beta-linux">
             <div class="dl-beta-arch" role="radiogroup" aria-label="Architecture">
