@@ -8,6 +8,13 @@ export const nightlyArgs = template => releaseArgs(template, NIGHTLY_NAME, 1);
 // The output the nightly builds; the build guard must list it (build.mjs ANDROID_OUTPUTS).
 export const NIGHTLY_OUT = 'AndroidNightlyX64';
 
+// A night's APK has version code 1, so Android refuses it over any released beta on the emulator
+// (INSTALL_FAILED_VERSION_DOWNGRADE); the night uninstalls Blanc there before the gate.
+export function uninstallArgs(serial) {
+  if (!/^[\w.:-]+$/.test(serial)) throw new Error(`not an adb serial: ${serial}`);
+  return ['-s', serial, 'uninstall', 'me.bnfy.blanc'];
+}
+
 // US Eastern wall-clock minutes since midnight.
 function easternMinutes(iso) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso));

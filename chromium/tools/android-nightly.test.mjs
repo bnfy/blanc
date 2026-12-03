@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { skipReason, nightVerdict, nightlyArgs, gateError, NIGHTLY_NAME, NIGHTLY_OUT } from '../android/release/nightly-rules.mjs';
+import { skipReason, nightVerdict, nightlyArgs, gateError, uninstallArgs, NIGHTLY_NAME, NIGHTLY_OUT } from '../android/release/nightly-rules.mjs';
 import { buildLane } from './build.mjs';
 import { NAME } from '../android/release/versions.mjs';
 
@@ -75,4 +75,12 @@ test('the nightly fetches the last applied commit when it was never on main', as
     assert.equal(git(clone, 'cat-file', '-t', side), 'commit');
     ensureCommit(clone, side); // already there: no fetch, no error
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+});
+
+// A night's APK carries version code 1, and Android refuses to install it over a released beta
+// (INSTALL_FAILED_VERSION_DOWNGRADE), which failed every night from Nov 29, 2026: the night
+// removes Blanc from the gate's emulator first.
+test('the night removes the installed Blanc from the gate\'s emulator before the gate', () => {
+  assert.deepEqual(uninstallArgs('emulator-5556'), ['-s', 'emulator-5556', 'uninstall', 'me.bnfy.blanc']);
+  assert.throws(() => uninstallArgs('emulator-5556; rm -rf ~'), /serial/);
 });
