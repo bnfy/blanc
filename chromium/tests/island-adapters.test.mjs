@@ -24,14 +24,14 @@ test('Linux window geometry covers native buttons on both sides and the actual I
 });
 
 test('a Glance resize waits for the Island snapshot to catch up with the native window', async () => {
- const {waitForLinuxGlanceResize} = await import('./fork-steps/window-layout.mjs');
+ const {waitForGlanceResize} = await import('./fork-steps/window-layout.mjs');
  const snapshots = [945,1440].map(width=>({glanceTabId:'2',splitGeometry:{pageArea:{x:0,y:68,width,height:792},islandY:0}}));
  let reads = 0;
  const w = {
    hostEval:async expression => {assert.ok(expression.includes('refresh()')); return snapshots[reads++];},
    waitFor:async (read,accepts) => {assert.equal(accepts(await read()),false);assert.equal(accepts(await read()),true);},
  };
- await waitForLinuxGlanceResize(w,1440,860);
+ await waitForGlanceResize(w,1440,860);
  assert.equal(reads,2);
 });
 
@@ -77,4 +77,14 @@ test('a state wait outlasted by the blocker starting waits for the blocker, then
   await assert.rejects(waitForStateThroughBlocker({read:async()=>state,health:async()=>health,blockerReady:async()=>{blocker=true;},predicate:()=>true,timeout:5000,waitFor:timeout}),/shipping state assertion/);
   assert.equal(blocker,false,health+' '+JSON.stringify(state));
  }
+});
+
+// Windows night 20261203-0929 (glance:506 example 516): the card was read
+// at the old page width and moved at the new one, as on Linux before.
+test('Windows and Linux wait for the Glance layout after a page resize; macOS needs no wait', async () => {
+ const {windowLayoutSteps} = await import('./fork-steps/window-layout.mjs');
+ const has = platform => windowLayoutSteps(platform).has("the window's page is {int} by {int}");
+ assert.equal(has('win32'), true);
+ assert.equal(has('linux'), true);
+ assert.equal(has('darwin'), false);
 });

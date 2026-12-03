@@ -160,6 +160,16 @@ test('New Space writes the complete bound selection and adds its list entry',asy
  assert.equal(ctx.writes[0].meta.items['new-space'].name,'Reading');
  assert.deepEqual(plain(ctx.tabSelection.selectedTabIds),[]);
 });
+// A reader that sees the tabs leave (the refresh) must find the Space named
+// (Windows night 20261203-0929, F41-named-workspaces:571).
+test('New Space names itself before the refresh that shows its tabs leaving',async()=>{
+ const ctx=newSpaceHost({ok:true,movedCount:3,saved:true,tabCount:3});
+ const order=[];const write=ctx.writeSpaces;
+ ctx.writeSpaces=async list=>{order.push('write');return write(list);};
+ ctx.refresh=async()=>{order.push('refresh');};
+ await ctx.createSpaceWithTabs('Reading',{},['a','b','c']);
+ assert.deepEqual(order.slice(0,2),['write','refresh']);
+});
 test('New Space retains a failed draft; a saved partial move remains findable',async()=>{
  const failed=newSpaceHost({ok:false,error:'storage-failed',movedCount:0,saved:false});
  assert.equal((await failed.createSpaceWithTabs('Reading',{},['a','b','c'])).error,'storage-failed');
