@@ -3,6 +3,7 @@
   "build": 922,
   "tag": "chromium-beta-windows-159.0.8154.922",
   "published": "2026-12-02",
+  "publishedAt": "2026-12-02T16:58:17Z",
   "releaseUrl": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-159.0.8154.922",
   "setup": {
     "name": "Blanc-Beta-Setup-159.0.8154.922.exe",

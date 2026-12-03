@@ -3,6 +3,7 @@
   "build": 15,
   "tag": "chromium-beta-2.0.0-beta.15",
   "published": "2026-12-02",
+  "publishedAt": "2026-12-02T16:20:33Z",
   "releaseUrl": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.15",
   "dmg": {
     "name": "Blanc-Beta-2.0.0-beta.15-mac-arm64.dmg",
