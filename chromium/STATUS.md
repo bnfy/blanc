@@ -20,6 +20,26 @@ and its incremental rebuilds, and one GN regeneration on the Mac Studio
 hardware stays pending.
 
 ## Current work
+
+- **2026-12-02 — Automatic Electron import on the replacement’s first launch
+  (P1, G5, patch 0127).** The first regular Island on the release channel
+  checks the source and opens Settings → About to show progress or ask the
+  person to quit the released app. Local State remembers completion, decline
+  and an absent source. A blocked, failed or interrupted import stays pending
+  across launches. Each retry uses the existing per-profile markers and Sync
+  retry state. Beta and preview keep the manual Settings command. A preview
+  test launch can exercise the release path with a fixture.
+  Discovery uses the existing Mac lookup, roaming AppData and `Blanc.exe`
+  on Windows, and the XDG configuration directory (default `~/.config`)
+  and the AppImage’s `blanc` executable on Linux. The system-compiler
+  decision test and both patch reconstructions passed. The full fork unit suite
+  passed with 1,747 passing and 16 skipped. The desktop lane now
+  has 125 incremental patches across 233 paths and 805 hunks (266 paths
+  and 994 hunks including the foundation baseline).
+  **Pending native qualification:** Chromium compilation, the new
+  `native-profile-import-first-launch.mjs` fixture check, and verification of
+  the installed source folders and process detection on all three platforms.
+  The January G5 fixture matrix and real-profile/Keychain trial remain open.
 - **2026-12-02 — The ⌘L panel holds still under a resting pointer.** The
   owner saw a tab row's highlight flicker over and over in Blanc Beta
   2.0.0-beta.14 on the Mac. Cause: the panel rebuilt every row about once a
