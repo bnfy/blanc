@@ -594,7 +594,7 @@
     "blanc/browser/ui/island_autohide.h": "8263860867bb1a4e09d8236ad4436afe25f36492bf76391cbe19ce5f4b884f91",
     "blanc/browser/ui/island_autohide_controller.inc": "f58f2b780030b6172bf3f1d5abb8392c4668ee9bd6c938102d23ff6739648b36",
     "blanc/browser/ui/island_permission_prompt.h": "050012601b31573167182f23d8b818f5841c97f8cb8ae222eb33741b6118c686",
-    "blanc/browser/ui/island_proximity.h": "e8befae41ef77507b1c93547641c20b2dc4ed4358c9b4cf63ce7b601b0695561",
+    "blanc/browser/ui/island_proximity.h": "ebab76ccbc1b2762282638dc0fa9ef97847f098d3747180395198349019d1b17",
     "blanc/browser/ui/island_proximity_controller.inc": "b5fa9a9c28b3c5bc91cdb51d772bd7a2e6d321703ad3d52b77757c754c580a3f",
     "blanc/browser/ui/mini_window_controller.inc": "caca37554abe01592513a7003733368b39d6d056ec860f47fdc977882b11f7db",
     "blanc/browser/ui/modules/custom_template.cc": "c4580bdee5b5e368ef8e251ffc752e8c6b99506e068d2509036f91af719d87f2",
