@@ -29,3 +29,15 @@ test('every preference the shared blocker reads is registered on Android', () =>
   const patch = fs.readFileSync(path.join(root, 'patches/android/0106-android-blocker.patch'), 'utf8');
   for (const pref of new Set(prefs)) assert.ok(patch.includes(`"${pref}"`), `${pref} isn't registered in patch 0106`);
 });
+
+test('every APK asset Blanc opens is looked up in the chrome split', () => {
+  // A Play install puts Blanc's assets in split_chrome.apk; an open without a split name looks only
+  // in base.apk, so blocking failed closed on every page of every Play install (beta.8, Dec 3, 2026).
+  // ApkAssets.open falls back to base.apk when the split isn't installed (the universal APK).
+  const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'blanc');
+  const files = fs.readdirSync(root, {recursive: true}).filter(f => /\.(cc|h|inc)$/.test(f));
+  const calls = files.flatMap(f => [...fs.readFileSync(path.join(root, f), 'utf8').matchAll(/OpenApkAsset\(([^;]*?)\);/gs)]
+    .map(m => ({file: f, args: m[1]})));
+  assert.ok(calls.length >= 2);
+  for (const {file, args} of calls) assert.match(args, /^\s*"[^"]+",\s*"chrome",/, `${file} opens an asset without the chrome split`);
+});

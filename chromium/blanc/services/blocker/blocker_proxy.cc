@@ -128,7 +128,7 @@ std::string ReadBundle() {
   std::string script;
 #if BUILDFLAG(IS_ANDROID)
   base::MemoryMappedFile::Region region;
-  const int fd = base::android::OpenApkAsset("assets/blanc_blocker/engine.js", &region);
+  const int fd = base::android::OpenApkAsset("assets/blanc_blocker/engine.js", "chrome", &region);
   if (fd < 0 || region.size > 16 * 1024 * 1024) return std::string();
   // For the emulator check: a wrong bundle must fail closed. Preview builds only: a release build
   // never reads this switch, whatever the command-line file holds.
