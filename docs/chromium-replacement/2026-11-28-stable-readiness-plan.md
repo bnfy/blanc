@@ -7,38 +7,54 @@ work with one owner each, so the first stable fork release can replace the
 Electron builds. It changes no gate and records no decision; every decision
 below stays the owner's until they make it.
 
-## Where things stand (December 1, 2026)
+## Where things stand (December 2, 2026)
 
 Updated December 1, 2026 (owner: "Yes, update it"). The November 28 list of
 what wasn't built had been copied from the November 17 close-out and missed
-the Mac work recorded in `chromium/STATUS.md` on November 16.
+the Mac work recorded in `chromium/STATUS.md` on November 16. Updated again
+December 2, 2026: the Windows and Linux rows, assessed on December 1 after
+the first update, and the December 2 betas.
 
 - **Public betas on Chromium 159**, all on one pin, 159.0.8154.33:
-  - Mac: 2.0.0-beta.14 (December 1).
-  - Windows: 159.0.8154.919 (December 1).
-  - Linux: 159.0.8154.918 (November 29).
+  - Mac: 2.0.0-beta.15 (December 2).
+  - Windows: 159.0.8154.922 (December 2).
+  - Linux: 159.0.8154.924 (December 2).
 - **Suite (latest full runs on 159).**
   - Mac: night `20261201-0700`, 638 pass, 0 fail, 29 excluded, none rerun.
   - Windows: night `20261201-0400`, all 636 judged cases on the first try.
   - Linux x64 and arm64: 634 pass, 2 timing cases that pass on rerun, 31
     excluded (before patch 0123 took a case off the exclusion list).
   - No platform carries a known failure.
-- **Feature rows on macOS** (`chromium/tracker.json`):
-  - 70 Integrated and 8 Implemented.
-  - 2 not started by owner decision (F38, F42), and 1 still in research (X1
-    uBO).
-  - **None is Verified**, because the manual accessibility and visual check
-    hasn't been run for any row.
-  - Windows and Linux have no row-by-row tracker yet, so the tracker lists
-    them as not started; their parity is unmeasured, not absent.
+- **Feature rows** (`chromium/tracker.json`, 81 rows on each platform):
+  - macOS: 70 Integrated and 8 Implemented.
+  - Windows: 67 Integrated and 11 Implemented, from night `20261201-0400`
+    and the native checks on its candidate (assessed December 1).
+  - Linux: 65 Integrated and 13 Implemented, from the December 1 suites on
+    x64 and arm64 and the native checks on those candidates (assessed
+    December 1).
+  - On every platform, 2 not started by owner decision (F38, F42), and 1
+    still in research (X1 uBO).
+  - A Windows or Linux row is never staged above its Mac row
+    (`chromium/tools/platform-rows.mjs`), so their Implemented rows are the
+    Mac's eight plus N7 passkeys, N10 default browser and N18 About on both
+    (each checked by a native script or by hand, not by the suite), and on
+    Linux F13, where permissions-and-auth :13 (the capture chip) failed on
+    arm64, and F59, whose real-key Ctrl+Tab check hasn't run on the current
+    candidates. That capture-chip case also passed only on rerun in the
+    night behind Windows 922, so it is a flaky case to fix, not a fork gap.
+  - **None is Verified on any platform**, because the manual accessibility
+    and visual check hasn't been run for any row.
 - **Built on the Mac, not yet proven end to end** (Implemented): N3 screen
   sharing (Chromium's own picker; real devices unchecked), N15 local HTML
   (no `public.html` association or isolated preview window), N20 tab import
   and handoff pages (the `blanc-import:` link works; the pages are half
   done), F22 updates (beta channel only), F51 What's New, R2 and R3 Sync
   with a real iPhone, and X2, the protected-video notice and its handoff to
-  Blanc Player (Mac checked with a real handoff; Windows and Linux not yet
-  compiled or run).
+  Blanc Player (Mac checked with a real handoff; Windows and Linux pass the
+  same 25 checks of `native-protected-media.mjs` with Player installed by
+  the test, Windows run 46697713349 and Linux runs 46745151850 and
+  46745157073 on December 1, but the real handoff to a signed Player hasn't
+  run there).
 - **Integrated on the Mac**, though the November 28 list called them unbuilt:
   N2 capture indicator, N16 trust receipt and diagnostics (the Windows beta
   shows the receipt too, since 158.0.8127.904), and N18 Dock menu, badge and
@@ -105,7 +121,7 @@ targets, not promises; each moves only with a recorded reason.
 | Step | Owner | Target |
 | --- | --- | --- |
 | Decide D3 for the replacement: ship without protected video (Electron kept for those sites), or wait | Owner | Decided Nov 29: ship without it |
-| Build the X2 notice and handoff to Electron Blanc (needed in either case, and for the betas) | Claude | Dec 19. Built for Blanc Player Nov 30 (Mac checked, real handoff included; Windows and Linux not yet compiled or run): `chromium/STATUS.md`, design `docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md` |
+| Build the X2 notice and handoff to Electron Blanc (needed in either case, and for the betas) | Claude | Dec 19. Built for Blanc Player Nov 30 (Mac checked, real handoff included; Windows and Linux pass the 25 notice and handoff checks with Player installed by the test, Dec 1, the real handoff to a signed Player still to run): `chromium/STATUS.md`, design `docs/superpowers/specs/2026-11-30-protected-video-player-handoff-design.md` |
 | Owner hand check of X2 on live sites, with the real handoff | Owner | Dec 22 |
 | Decide the protected-video companion: because Blanc 2.0 takes over Electron Blanc's identity (G4), the update replaces the Electron app in place, so the handoff needs the Electron build as a separate companion app with its own identity, installed beside 2.0 | Owner | Decided Nov 29: a companion app |
 | Name the companion and give it its own identity (bundle ID, Windows publisher entry, Linux package), separate from Blanc 2.0's | Owner named it Nov 29: **Blanc Player**; Claude sets the identity | Done Nov 30: merged in bnfy/blanc#1816, candidates checked (below); icon Picture Reel |
@@ -157,7 +173,7 @@ November 30, 2026:
 | Build N2, N3, N16, N18 and N20, Mac first, then Windows and Linux | Claude | Dec 31 |
 | Review each platform's suite exclusions (30 Mac, 32 Windows, 31 Linux) and keep only those with an owner decision | Claude, owner signs off | Signed off Nov 29 (below) |
 | A custom search engine must use `https:`, as shipping requires (owner, Nov 29, amending V12); then drop navigation-and-context-menu :83 from all three exclusion lists, so it runs and passes | Claude | Done Nov 29: patch 0123 (`STATUS.md`) |
-| A row-by-row tracker for Windows and Linux like the Mac's | Claude | Dec 12 |
+| A row-by-row tracker for Windows and Linux like the Mac's | Claude | Done Dec 1: every row assessed (`a81ca9fcb` Windows, `27f9a6ab2` and `b89a90f21` Linux, by `chromium/tools/platform-rows.mjs`) |
 | Close the Windows known limits: last-window process exit, version resources naming The Chromium Authors | Claude | Dec 19 |
 | Manual accessibility and visual check of every Integrated row, per platform (VoiceOver, Narrator, Orca, keyboard only), which is what moves a row to Verified | Owner, with Claude preparing each session's list | Jan 15 |
 
