@@ -70,9 +70,11 @@ export function versionClaims(r, published) {
 }
 
 // r: the public release.json; appcast: its appcast-arm64.xml text; dmg: {bytes, sha256};
-// published: YYYY-MM-DD; files: the current contents on main.
-export function siteFiles({ r, appcast, dmg, published, files, standing = loadStanding() }) {
+// published: YYYY-MM-DD; publishedAt: GitHub's exact publish time, which the
+// Download page counts its Last updated line from; files: the current contents on main.
+export function siteFiles({ r, appcast, dmg, published, publishedAt, files, standing = loadStanding() }) {
   validateRelease(r);
+  if (publishedAt !== undefined) check(publishedAt.slice(0, 10) === published, 'the publish time is not on the published day');
   equal(r.arches, ['arm64'], 'the site offers the Apple Silicon beta only');
   const n = betaNumber(r.version), name = assetName(r, 'arm64');
   const url = `https://github.com/${REPO}/releases/download/${r.tag}/${name}`;
@@ -87,7 +89,7 @@ export function siteFiles({ r, appcast, dmg, published, files, standing = loadSt
   equal(listed, shown, 'the release\'s waivers differ from the limitations the page lists; the page text changes, so this PR needs the owner');
 
   const betaJson = JSON.stringify({
-    version: r.version, build: r.build, tag: r.tag, published,
+    version: r.version, build: r.build, tag: r.tag, published, publishedAt,
     releaseUrl: `https://github.com/${REPO}/releases/tag/${r.tag}`,
     dmg: { name, url, bytes: dmg.bytes, sha256: dmg.sha256 },
     feed: before.feed, requirement: before.requirement, chromium: r.chromiumVersion,
@@ -175,7 +177,7 @@ function main(tag, dry = false) {
     try {
       const read = rel => fs.readFileSync(path.join(tree, rel), 'utf8');
       const before = JSON.parse(read('site/src/data/blanc-beta.json'));
-      const out = siteFiles({ r, appcast, dmg, published, files: {
+      const out = siteFiles({ r, appcast, dmg, published, publishedAt: view.published_at, files: {
         betaJson: read('site/src/data/blanc-beta.json'), dlJs: read('cloudflare/ping-worker/src/dl.js'),
         inventory: read('security/audit-surface-inventory.json'), prevLedger: read(`docs/website-blanc-beta-${before.version}-claims.json`) } });
       for (const [rel, text] of Object.entries(out)) fs.writeFileSync(path.join(tree, rel), text);
