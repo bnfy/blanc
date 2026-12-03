@@ -6,7 +6,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/c
        <div class="secondary" id="blancImportStatus" role="status">${this.blancImportStatus_}</div>
      </div>
 +    <cr-button id="blancImportDecline" ?hidden="${!this.blancImportAutomatic_ || this.blancImportBusy_}"
-+        @click="${this.onBlancImportDecline_}">$i18n{blancProfileImportDecline}</cr-button>
++        @click="${this.onBlancImportDeclineClick_}">$i18n{blancProfileImportDecline}</cr-button>
      <cr-button id="blancImportStart" ?disabled="${this.blancImportBusy_}" @click="${this.onBlancImportClick_}">
        ${this.blancImportButton_}
      </cr-button>
@@ -55,7 +55,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
 +    }
 +  }
 +
-+  protected async onBlancImportDecline_() {
++  protected async onBlancImportDeclineClick_() {
 +    await sendWithPromise('blancImportDecline');
 +    this.blancImportAutomatic_ = false;
 +    this.blancImportStatus_ = loadTimeData.getString('blancProfileImportHint');
