@@ -155,6 +155,20 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "ui/shell_dialogs/selected_file_info.h"
 #include "base/base64url.h"
 #include "base/base_paths.h"
+#include "base/files/file_path.h"
+#include "blanc/browser/ui/browser_api/first_launch_import.h"
+#if BUILDFLAG(IS_LINUX)
+#include "base/environment.h"
+#endif
+#if BUILDFLAG(IS_WIN)
+#include "base/base_paths_win.h"
+#endif
+#if BUILDFLAG(IS_MAC)
+#include "base/base_paths_mac.h"
+#endif
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+#include "base/process/process_iterator.h"
+#endif
 #include "base/files/file.h"
 #include "base/files/file_enumerator.h"
 #include "base/path_service.h"
@@ -173,6 +187,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/json/json_writer.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/callback_list.h"
 #include "base/functional/callback_helpers.h"
 #include "base/i18n/case_conversion.h"
@@ -10577,6 +10592,31 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       return;
     }
 #endif
+    if (method == "firstLaunchImport" && args.empty()) {
+      // Every regular window gets an Island. Only one probes the source.
+      static bool checked = false;
+      // Skip even the filesystem/process probe on an ineligible launch.
+      if (checked || !profile->IsRegularProfile() ||
+          !blanc::browser_api::ShouldProbeImportSource(ReplacementImportEnabled(), ReadImportLaunchState())) {
+        reply(true, base::Value(false));
+        return;
+      }
+      checked = true;
+      ProbeImportSource(base::BindOnce([](base::WeakPtr<Handler> self, std::string id,
+                                          ImportSourceState source) {
+        using Action = blanc::browser_api::ImportLaunchAction;
+        auto action = blanc::browser_api::DecideFirstLaunchImport(
+            ReplacementImportEnabled(), ReadImportLaunchState(), !source.path.empty(), source.running);
+        if (action == Action::kRecordNoSource) SetImportLaunchState("no-source");
+        const bool show = action == Action::kStart || action == Action::kAskToQuit;
+        if (show) {
+          SetImportLaunchState("pending");
+          PendingImportAction() = action;
+        }
+        if (self) self->Reply(id, true, base::Value(show));
+      }, weak_factory_.GetWeakPtr(), id));
+      return;
+    }
     if (base::StartsWith(method, "import")) {
       if (!tab_importer_) tab_importer_ = std::make_unique<TabImporter>(browser);
       tab_importer_->Handle(method, args, base::BindOnce([](base::WeakPtr<Handler> self, std::string id, base::Value result) {

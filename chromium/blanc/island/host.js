@@ -4009,6 +4009,9 @@
     await request('spacePendingDone', [!!result.ok, result.detail ?? result.error ?? '', extra]);
     if (!result.ok) await request('previewPageCommand', ['closeWindow']);
   }
+  request('firstLaunchImport').then(show => {
+    if (show) return showSheet('settings', 'help');
+  }).catch(error => notice(error.message));
   openPendingSpace().catch(error => notice(error.message));
   // A handoff link that arrived before this window's host was up (N20).
   request('tabHandoffGet').then(data => { if (data?.state && data.state !== 'empty') return handoffSheet('show'); })

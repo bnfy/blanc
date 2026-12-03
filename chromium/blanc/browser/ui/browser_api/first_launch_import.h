@@ -8,6 +8,8 @@ namespace blanc::browser_api {
 enum class ImportLaunchState { kFirst, kPending, kComplete, kDeclined, kNoSource };
 enum class ImportLaunchAction { kQuiet, kRecordNoSource, kAskToQuit, kStart };
 
+bool ShouldProbeImportSource(bool replacement, ImportLaunchState state);
+
 ImportLaunchAction DecideFirstLaunchImport(bool replacement,
                                          ImportLaunchState state,
                                          bool source_present,

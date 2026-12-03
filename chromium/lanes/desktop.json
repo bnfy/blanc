@@ -131,6 +131,7 @@
     "patches/0123-blanc-search-engines-https.patch",
     "patches/0124-blanc-extensions-icon-dim.patch",
     "patches/0125-blanc-player-sites-pref.patch",
-    "patches/0126-blanc-player-sites-settings.patch"
+    "patches/0126-blanc-player-sites-settings.patch",
+    "patches/0127-blanc-first-launch-import.patch"
   ]
 }

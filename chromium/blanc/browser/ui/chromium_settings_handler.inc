@@ -22,6 +22,19 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
   // The Electron profile importer (profile_import.inc), from Settings. The
   // released app's own folder is the source: the page sends no path. The
   // reply is counts and codes only.
+  void HandleImportLaunchAction(const base::ListValue& args) {
+    if (!Begin(args, 0)) return;
+    using Action = blanc::browser_api::ImportLaunchAction;
+    auto action = std::exchange(PendingImportAction(), Action::kQuiet);
+    ResolveJavascriptCallback(args[0], base::Value(action == Action::kStart ? "start" :
+        action == Action::kAskToQuit ? "running" : ""));
+  }
+  void HandleImportDecline(const base::ListValue& args) {
+    if (!Begin(args, 0)) return;
+    if (ReplacementImportEnabled() && ReadImportLaunchState() == ImportLaunchState::kPending)
+      SetImportLaunchState("declined");
+    ResolveJavascriptCallback(args[0], base::Value(true));
+  }
   void HandleProfileImport(const base::ListValue& args) {
     if (!Begin(args, 0)) return;
     auto* personal = g_browser_process->profile_manager()->GetProfileByPath(
@@ -30,7 +43,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
       ResolveJavascriptCallback(args[0], base::Value(base::DictValue().Set("ok", false).Set("error", "failed")));
       return;
     }
-    base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()}, base::BindOnce(&FindImportSource),
+    ProbeImportSource(
         base::BindOnce([](base::WeakPtr<ChromiumSettingsHandler> self, base::WeakPtr<Profile> personal,
                           base::Value callback, ImportSourceState source) {
           if (!self || !self->IsJavascriptAllowed()) return;
@@ -42,8 +55,13 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
           if (source.path.empty()) { fail("no-source"); return; }
           ProfileImport::Get()->Start(source.path, personal.get(),
               base::BindOnce([](base::WeakPtr<ChromiumSettingsHandler> self, base::Value callback, base::Value result) {
+                auto summary = ImportSummary(result);
+                if (ReplacementImportEnabled() && summary.FindBool("ok").value_or(false) &&
+                    summary.FindInt("failed") == 0 && *summary.FindString("sync") != "failed") {
+                  SetImportLaunchState("complete");
+                }
                 if (self && self->IsJavascriptAllowed()) {
-                  self->ResolveJavascriptCallback(callback, base::Value(ImportSummary(result)));
+                  self->ResolveJavascriptCallback(callback, base::Value(std::move(summary)));
                 }
               }, self, std::move(callback)));
         }, weak_factory_.GetWeakPtr(), personal->GetWeakPtr(), args[0].Clone()));
@@ -619,6 +637,8 @@ void ChromiumSettingsHandler::RegisterMessages() {
   bind("blancSetHardwareVideoDecoding", &ChromiumSettingsHandler::HandleSetHardwareVideoDecoding);
 #endif
   bind("blancSettingsGet", &ChromiumSettingsHandler::HandleGet);
+  bind("blancImportLaunchAction", &ChromiumSettingsHandler::HandleImportLaunchAction);
+  bind("blancImportDecline", &ChromiumSettingsHandler::HandleImportDecline);
   bind("blancProfileImport", &ChromiumSettingsHandler::HandleProfileImport);
   bind("blancTrustReceipt", &ChromiumSettingsHandler::HandleTrustReceipt);
   bind("blancDiagnosticsClear", &ChromiumSettingsHandler::HandleDiagnosticsClear);

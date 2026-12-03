@@ -3,7 +3,7 @@
 // native-app-menu-about.mjs, drives the macOS menu bar; this one opens About
 // as the Island's menu does, in the Settings sheet. It checks that About names
 // the browser Blanc and keeps Chromium's credits (patch 0077), that the
-// importer row shows only on the Mac (patch 0111, blancProfileImportAvailable),
+// importer row is available on all three desktop platforms,
 // and that Check for Updates… shows only in a Windows beta build (patch 0111,
 // blancWindowsUpdater), so a prototype shows no update row at all.
 import fs from 'node:fs';
@@ -46,8 +46,8 @@ try{
  assert.deepEqual(stray,[],'About names Chromium only in its credits');
  result.checks.push('About names the browser Blanc and keeps Chromium\'s credits');
 
- assert.equal(about.importRow,process.platform==='darwin','the Electron importer row shows only on the Mac');
- result.checks.push(`the importer row ${process.platform==='darwin'?'shows':'is absent'} on this platform`);
+ assert.equal(about.importRow,true,'the released app can be imported on this platform');
+ result.checks.push('About offers the Electron import');
 
  // A prototype is never a beta build, so no platform shows the update row here.
  assert.equal(about.checkButton,false,'a prototype shows no Check for Updates… button');

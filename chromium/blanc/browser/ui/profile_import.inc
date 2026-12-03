@@ -864,19 +864,78 @@ struct ImportSourceState {
   base::FilePath path;
   bool running = false;
 };
-ImportSourceState FindImportSource() {
+// The installed name is package.json's productName on Windows and the
+// lower-case package name on Linux (electron-builder's AppImage).
+ImportSourceState FindImportSource(std::optional<ImportSourceState> fixture) {
   ImportSourceState state;
-  if (blanc::BlancTestLaunch()) {
-    if (TestImportSource()) state.path = *TestImportSource();
-    state.running = TestImportElectronRunning().value_or(false);
-    return state;
-  }
+  if (fixture) {
+    state = std::move(*fixture);
+  } else {
+    base::FilePath support;
 #if BUILDFLAG(IS_MAC)
-  base::FilePath support;
-  if (base::PathService::Get(base::DIR_APP_DATA, &support)) state.path = support.AppendASCII("Blanc");
-  state.running = blanc::ElectronBlancRunning();
+    base::PathService::Get(base::DIR_APP_DATA, &support);
+    state.running = blanc::ElectronBlancRunning();
+#elif BUILDFLAG(IS_WIN)
+    base::PathService::Get(base::DIR_ROAMING_APP_DATA, &support);
+    state.running = base::NamedProcessIterator(L"Blanc.exe", nullptr).NextProcessEntry() != nullptr;
+#elif BUILDFLAG(IS_LINUX)
+    auto config = base::Environment::Create()->GetVar("XDG_CONFIG_HOME");
+    if (config && base::FilePath(*config).IsAbsolute()) {
+      support = base::FilePath(*config);
+    } else {
+      support = base::GetHomeDir().AppendASCII(".config");
+    }
+    state.running = base::NamedProcessIterator("blanc", nullptr).NextProcessEntry() != nullptr;
 #endif
+    if (!support.empty()) state.path = support.AppendASCII("Blanc");
+  }
+  if (!state.path.empty() && !base::DirectoryExists(state.path)) state.path.clear();
   return state;
+}
+
+// Snapshot the preview hooks on the UI sequence before posting the probe.
+void ProbeImportSource(base::OnceCallback<void(ImportSourceState)> done) {
+  std::optional<ImportSourceState> fixture;
+  if (blanc::BlancTestLaunch()) {
+    const auto* cmd = base::CommandLine::ForCurrentProcess();
+    fixture.emplace();
+    fixture->path = TestImportSource().value_or(cmd->GetSwitchValuePath("blanc-test-import-source"));
+    fixture->running = TestImportElectronRunning().value_or(cmd->HasSwitch("blanc-test-import-running"));
+  }
+  base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()},
+      base::BindOnce(&FindImportSource, std::move(fixture)), std::move(done));
+}
+
+bool ReplacementImportEnabled() {
+  return BUILDFLAG(BLANC_RELEASE_CHANNEL) ||
+         (blanc::BlancTestLaunch() &&
+          base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test-replacement-import"));
+}
+
+using ImportLaunchState = blanc::browser_api::ImportLaunchState;
+ImportLaunchState ReadImportLaunchState() {
+  const auto& marker = g_browser_process->local_state()->GetDict(kProfileImportPref);
+  const auto* state = marker.FindString("firstLaunch");
+  if (!state) return ImportLaunchState::kFirst;
+  if (*state == "pending") return ImportLaunchState::kPending;
+  if (*state == "declined") return ImportLaunchState::kDeclined;
+  if (*state == "no-source") return ImportLaunchState::kNoSource;
+  return ImportLaunchState::kComplete;
+}
+
+void SetImportLaunchState(const char* state) {
+  auto* prefs = g_browser_process->local_state();
+  auto marker = prefs->GetDict(kProfileImportPref).Clone();
+  marker.Set("firstLaunch", state);
+  prefs->SetDict(kProfileImportPref, std::move(marker));
+  prefs->CommitPendingWrite();
+}
+
+// Consumed once by the Settings row when it appears. A quit before the row
+// loads leaves the durable state pending for the next process.
+blanc::browser_api::ImportLaunchAction& PendingImportAction() {
+  static auto action = blanc::browser_api::ImportLaunchAction::kQuiet;
+  return action;
 }
 
 // What Settings shows of a finished import: counts and codes, no content.
