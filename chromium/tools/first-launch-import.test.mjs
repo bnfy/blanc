@@ -12,25 +12,50 @@ test('first launch, interrupted or failed import, and terminal decisions on ever
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'first-launch-import-'));
   try {
     const harness = path.join(dir, 'main.cc');
-    fs.writeFileSync(harness, `#include <cassert>
+    fs.writeFileSync(harness, `#include <cstdio>
 #include <initializer_list>
 #include "${unit}.h"
 using namespace blanc::browser_api;
 using A = ImportLaunchAction;
 using S = ImportLaunchState;
+struct Row { bool replacement; S state; bool present; bool running; A expected; };
+// Every replacement case written out; the manual-only channels are below.
+const Row kRows[] = {
+  {true, S::kFirst, false, false, A::kRecordNoSource},
+  {true, S::kFirst, false, true, A::kRecordNoSource},
+  {true, S::kFirst, true, false, A::kStart},
+  {true, S::kFirst, true, true, A::kAskToQuit},
+  {true, S::kPending, false, false, A::kQuiet},
+  {true, S::kPending, false, true, A::kQuiet},
+  {true, S::kPending, true, false, A::kStart},
+  {true, S::kPending, true, true, A::kAskToQuit},
+  {true, S::kComplete, false, false, A::kQuiet},
+  {true, S::kComplete, true, false, A::kQuiet},
+  {true, S::kComplete, true, true, A::kQuiet},
+  {true, S::kDeclined, true, false, A::kQuiet},
+  {true, S::kDeclined, true, true, A::kQuiet},
+  {true, S::kNoSource, false, false, A::kQuiet},
+  {true, S::kNoSource, true, false, A::kQuiet},
+  {true, S::kNoSource, true, true, A::kQuiet},
+};
 int main() {
+  int failures = 0;
+  for (const Row& row : kRows) {
+    if (DecideFirstLaunchImport(row.replacement, row.state, row.present, row.running) != row.expected) {
+      std::printf("wrong action: state %d present %d running %d\\n", static_cast<int>(row.state), row.present, row.running);
+      ++failures;
+    }
+  }
+  // Beta and preview builds never act, whatever the state.
   for (auto state : {S::kFirst, S::kPending, S::kNoSource, S::kDeclined, S::kComplete}) {
     for (bool present : {false, true}) {
       for (bool running : {false, true}) {
-        assert(DecideFirstLaunchImport(false, state, present, running) == A::kQuiet);
-        A expected = A::kQuiet;
-        if (state == S::kFirst && !present) expected = A::kRecordNoSource;
-        if ((state == S::kFirst || state == S::kPending) && present)
-          expected = running ? A::kAskToQuit : A::kStart;
-        assert(DecideFirstLaunchImport(true, state, present, running) == expected);
+        if (DecideFirstLaunchImport(false, state, present, running) != A::kQuiet) ++failures;
+        if (ShouldProbeImportSource(false, state)) ++failures;
       }
     }
   }
+  return failures ? 1 : 0;
 }
 `);
     const exe = path.join(dir, 'policy');

@@ -210,7 +210,13 @@ std::optional<std::string> ReadElectronSafeStoragePassword() {
 }
 
 bool ElectronBlancRunning() {
-  return [NSRunningApplication runningApplicationsWithBundleIdentifier:@"me.bnfy.bowser"].count > 0;
+  // The replacement build takes over Electron Blanc's bundle ID (G4), so this
+  // process carries it too and must not count as the released app.
+  const pid_t self = NSProcessInfo.processInfo.processIdentifier;
+  for (NSRunningApplication* app in [NSRunningApplication runningApplicationsWithBundleIdentifier:@"me.bnfy.bowser"]) {
+    if (app.processIdentifier != self) return true;
+  }
+  return false;
 }
 
 bool ElectronBlancInstalled() {

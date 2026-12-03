@@ -60,6 +60,12 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
                     summary.FindInt("failed") == 0 && *summary.FindString("sync") != "failed") {
                   SetImportLaunchState("complete");
                 }
+                // Nothing to import after all: stop asking on later launches.
+                const auto* error = summary.FindString("error");
+                if (ReplacementImportEnabled() && error && *error == "no-source" &&
+                    ReadImportLaunchState() == ImportLaunchState::kPending) {
+                  SetImportLaunchState("no-source");
+                }
                 if (self && self->IsJavascriptAllowed()) {
                   self->ResolveJavascriptCallback(callback, base::Value(std::move(summary)));
                 }

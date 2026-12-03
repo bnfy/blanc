@@ -866,6 +866,18 @@ struct ImportSourceState {
 };
 // The installed name is package.json's productName on Windows and the
 // lower-case package name on Linux (electron-builder's AppImage).
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+// Another process with the released app's executable name. This process is
+// never counted, should the replacement's executable ever share that name.
+bool OtherProcessNamed(const base::FilePath::StringType& name) {
+  base::NamedProcessIterator processes(name, nullptr);
+  while (const base::ProcessEntry* entry = processes.NextProcessEntry()) {
+    if (entry->pid() != base::GetCurrentProcId()) return true;
+  }
+  return false;
+}
+#endif
+
 ImportSourceState FindImportSource(std::optional<ImportSourceState> fixture) {
   ImportSourceState state;
   if (fixture) {
@@ -877,7 +889,7 @@ ImportSourceState FindImportSource(std::optional<ImportSourceState> fixture) {
     state.running = blanc::ElectronBlancRunning();
 #elif BUILDFLAG(IS_WIN)
     base::PathService::Get(base::DIR_ROAMING_APP_DATA, &support);
-    state.running = base::NamedProcessIterator(L"Blanc.exe", nullptr).NextProcessEntry() != nullptr;
+    state.running = OtherProcessNamed(L"Blanc.exe");
 #elif BUILDFLAG(IS_LINUX)
     auto config = base::Environment::Create()->GetVar("XDG_CONFIG_HOME");
     if (config && base::FilePath(*config).IsAbsolute()) {
@@ -885,11 +897,17 @@ ImportSourceState FindImportSource(std::optional<ImportSourceState> fixture) {
     } else {
       support = base::GetHomeDir().AppendASCII(".config");
     }
-    state.running = base::NamedProcessIterator("blanc", nullptr).NextProcessEntry() != nullptr;
+    state.running = OtherProcessNamed("blanc");
 #endif
     if (!support.empty()) state.path = support.AppendASCII("Blanc");
   }
-  if (!state.path.empty() && !base::DirectoryExists(state.path)) state.path.clear();
+  // A folder without the released app's settings holds nothing to import
+  // (the plan builder would answer no-source), so it counts as no source and
+  // the first launch records it quietly instead of asking on every launch.
+  if (!state.path.empty() &&
+      (!base::DirectoryExists(state.path) || !base::PathExists(state.path.AppendASCII("settings.json")))) {
+    state.path.clear();
+  }
   return state;
 }
 

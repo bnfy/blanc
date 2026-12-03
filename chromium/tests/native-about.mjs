@@ -3,7 +3,8 @@
 // native-app-menu-about.mjs, drives the macOS menu bar; this one opens About
 // as the Island's menu does, in the Settings sheet. It checks that About names
 // the browser Blanc and keeps Chromium's credits (patch 0077), that the
-// importer row is available on all three desktop platforms,
+// importer row shows in this prototype on all three platforms (on Windows
+// and Linux the betas leave it out, patch 0127),
 // and that Check for Updates… shows only in a Windows beta build (patch 0111,
 // blancWindowsUpdater), so a prototype shows no update row at all.
 import fs from 'node:fs';

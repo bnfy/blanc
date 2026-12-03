@@ -1,16 +1,7 @@
 diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
 --- a/chrome/browser/resources/settings/about_page/about_page.html.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
-@@ -113,7 +113,7 @@
-   <cr-link-row class="hr" id="blancWelcomeTour" @click="${this.onBlancWelcomeTourClick_}"
-       label="$i18n{blancWelcomeTour}" sub-label="$i18n{blancWelcomeTourHint}">
-   </cr-link-row>
--  ${this.profileImportAvailable_ ? html`
-+
-   <!-- Blanc: bring a person's data across from the released (Electron) app.
-        The browser picks that app's own folder; this page names nothing. -->
-   <div class="cr-row" id="blancImport">
-@@ -121,11 +121,12 @@
+@@ -121,11 +121,13 @@
        <div>$i18n{blancProfileImportTitle}</div>
        <div class="secondary" id="blancImportStatus" role="status">${this.blancImportStatus_}</div>
      </div>
@@ -20,7 +11,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/c
        ${this.blancImportButton_}
      </cr-button>
    </div>
--  ` : ''}
+   ` : ''}
    <!-- What the last import brought across, a row for each profile. -->
    ${this.blancImportDetails_.map(row => html`
      <div class="cr-row blanc-import-row" data-kind="${row.kind}">
@@ -35,15 +26,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
        blancImportStatus_: {type: String},
        blancImportBusy_: {type: Boolean},
        blancImportButton_: {type: String},
-@@ -150,7 +151,6 @@
-   // Blanc: the Windows beta's updates are Chromium's own updater (W3). The page
-   // shows its status, and Check for Updates… runs its check again.
-   protected readonly windowsUpdater_ = loadTimeData.getBoolean('blancWindowsUpdater');
--  protected readonly profileImportAvailable_ = loadTimeData.getBoolean('blancProfileImportAvailable');
-   protected windowsCheckBusy_(): boolean {
-     const status = this.currentUpdateStatusEvent_?.status;
-     return status === UpdateStatus.CHECKING || status === UpdateStatus.UPDATING;
-@@ -177,6 +177,7 @@
+@@ -177,6 +178,7 @@
      super.connectedCallback();
  
      this.aboutBrowserProxy_.pageReady();
@@ -51,7 +34,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
      void this.loadBlancTrust_();
      void this.refreshBetaUpdater_().catch(() => { this.betaUpdateState_ = null; });
      if (this.betaBuild_ && this.betaUpdaterTimer_ === null) {
-@@ -362,6 +363,29 @@
+@@ -362,6 +364,29 @@
    protected accessor blancImportBusy_: boolean = false;
    protected accessor blancImportButton_: string = loadTimeData.getString('blancProfileImportStart');
    protected accessor blancImportDetails_: Array<{kind: string, label: string, value: string}> = [];
@@ -81,7 +64,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
  
    protected async onBlancImportClick_() {
      if (this.blancImportBusy_) return;
-@@ -417,6 +441,7 @@
+@@ -417,6 +442,7 @@
      } catch {
        this.blancImportStatus_ = t('blancProfileImportFailed');
      }
@@ -92,14 +75,17 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -282,9 +282,8 @@
+@@ -282,9 +282,11 @@
    // consent copy are recorded in CODEX-NOTES-s4a-sync-ui.md.
    html_source->AddBoolean("blancBetaUpdater", blanc_prototype::IsBetaBuild() && BUILDFLAG(IS_MAC));
    // Blanc: the Windows beta updates through Chromium's own updater (W3), whose
 -  // status About shows; the Electron importer reads that app's data on the Mac.
-+  // status About shows.
++  // status About shows. The Electron importer's row shows on the Mac, and on
++  // Windows and Linux everywhere but the betas, whose import there has not
++  // been checked on a real install (the replacement imports on first launch).
    html_source->AddBoolean("blancWindowsUpdater", blanc_prototype::IsBetaBuild() && BUILDFLAG(IS_WIN));
 -  html_source->AddBoolean("blancProfileImportAvailable", BUILDFLAG(IS_MAC));
++  html_source->AddBoolean("blancProfileImportAvailable", BUILDFLAG(IS_MAC) || !blanc_prototype::IsBetaBuild());
    html_source->AddString("blancVerticalTabsTextSize", u"Vertical tab text size");
    html_source->AddString("blancVerticalTabsTextSizeHint", u"Make tab titles and group names easier to read in the vertical tab rail.");
    html_source->AddString("blancSyncStartWithPassphrase", u"Start with a name and passphrase");

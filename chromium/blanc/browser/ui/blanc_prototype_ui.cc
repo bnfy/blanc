@@ -167,6 +167,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/base_paths_mac.h"
 #endif
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+#include "base/process/process_handle.h"
 #include "base/process/process_iterator.h"
 #endif
 #include "base/files/file.h"

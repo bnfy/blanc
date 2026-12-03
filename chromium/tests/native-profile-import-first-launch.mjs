@@ -106,16 +106,22 @@ try {
   assert.deepEqual(await favorites(), []);
   result.checks.push('declining in the notice keeps the next launch quiet');
 
-  const empty = path.join(parent, 'unrecognized');
-  fs.mkdirSync(empty);
-  await launch('failed', [replacement, sourceFlag(empty)]);
-  assert.equal((await rowWith('noSource')).button, text('retry'));
+  // A released app older than 1.40 can't be imported until it is updated,
+  // so the first launch shows why and keeps asking; Try again then finishes.
+  const old = makeImportSource(parent, folder => {
+    fs.unlinkSync(path.join(folder, 'session.json'));
+    const file = path.join(folder, 'settings.json');
+    fs.writeFileSync(file, JSON.stringify({...JSON.parse(fs.readFileSync(file)), lastRunVersion: '1.39.0'}));
+  });
+  await launch('failed', [replacement, sourceFlag(old.userData)]);
+  assert.equal((await rowWith('old')).button, text('retry'));
+  assert.equal((await marker()).firstLaunch, 'pending');
   assert.deepEqual(await favorites(), []);
   await world.native('setImportSource', [userData]);
   await readSettings(world, (_, d) => d.find('#blancImportStart').click());
   await rowWith('done');
   assert.equal((await marker()).firstLaunch, 'complete');
-  result.checks.push('unrecognized source leaves fresh data and the Settings retry completes');
+  result.checks.push('an unsupported source leaves fresh data and the Settings retry completes');
 
   const named = 'profile_22222222222242228222222222222222';
   const damaged = makeImportSource(parent, folder => {
@@ -136,6 +142,15 @@ try {
   assert.ok(resumed.profiles[named]);
   assert.equal(digestTree(damaged.userData), damagedBefore);
   result.checks.push('after a partial failure the next launch fills only the missing profile');
+
+  // A folder with nothing of the released app's in it is no source either:
+  // recorded once, never shown, so later launches don't ask again.
+  const empty = path.join(parent, 'empty-folder');
+  fs.mkdirSync(empty);
+  await launch('empty-folder', [replacement, sourceFlag(empty)]);
+  await world.waitFor(marker, m => m.firstLaunch === 'no-source', 'empty folder recorded as no source');
+  await quiet();
+  result.checks.push('a folder without the released app\'s settings is silent');
 
   await launch('no-source', [replacement, sourceFlag(path.join(parent, 'absent'))]);
   await world.waitFor(marker, m => m.firstLaunch === 'no-source', 'absent source recorded');
