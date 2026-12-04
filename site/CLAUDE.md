@@ -39,7 +39,8 @@ plus `revamp.css`, both imported by `BaseLayout.astro`; pages add their own
 (bundled + hashed). **Every page's headings are Blubird Display** since October 15, 2026
 (owner direction: the fonts roll out across the whole site, not only the
 redesigned homepage), at regular weight and 0
-tracking (`--site-font-display` and `--site-font-patron`); a small Display title, 24px
+tracking (`--site-font-display` and `--site-font-patron`), except `/mail`, which is set in
+Allo (*Mail page* below); a small Display title, 24px
 and under, may open up to +0.03em (owner, October 22, 2026), never
 negative, and headlines stay at 0. **Text is Instrument Sans** (owner
 direction, November 15, 2026: Blubird's Text cuts read heavy in eyebrows and
@@ -245,30 +246,43 @@ law needs), and offers Patrons priority feature requests: requests emailed to
 support@blanc.day from the checkout address are read and answered first.
 Patron still unlocks no browser features.
 
-**Mail hero (`/mail`, owner, November 24, 2026):** centred copy, one primary
-action (Reserve your address while `mail-reservations.json` says `open`, the
-waitlist once it closes) with the waitlist as a quiet `<details>` link, then the
-real app. The hero pairs the owner-approved November 29 dark Mac capture
-(`capture-public-shots.sh website-hero` in bnfy/blanc-mail) with the iPhone
-Inbox QA capture. At desktop widths, the iPhone tilts slightly over
-the right edge of the Mac window. The screenshots stack upright on phones.
-`MailShot` gives the pair one "Preview builds" caption.
-`scripts/build-display-images.mjs` produces the 1100px Mac and 640px iPhone
-display copies. The gold envelope closes the page above "Get Blanc Mail at launch."
-and its one light sweep starts when it first scrolls into view (`data-lit`, set
-by the page's envelope script). The bar's "Mail" word is the lighter Text-cut
-outline (owner, November 24, 2026) and its URL carries `?v=` plus the SVG's
-SHA-256 prefix, which `test/site/mail-bar.test.mjs` checks: change both
-together, because Cloudflare lets browsers keep a lockup for four hours.
+**Mail page (`/mail`, owner, December 4, 2026):** rebuilt in the Blancmail
+brand as an Apple-style product page on warm paper (Direction A, chosen from
+three mockups). It is soft and light: no gold envelope, no dark gold stage, and
+gold only in the wordmark's Sunrise and small text ("we're softening up to
+target a wider demo"). The order is the hero (the Blancmail wordmark, "A better
+place for your mail.", one primary action: Reserve your address while
+`mail-reservations.json` says `open`, the waitlist once it closes, with the
+waitlist as a quiet `<details>` link; then the Mac capture with the iPhone
+standing at its right edge), the Blanc address (the lead feature), one chapter
+per feature (`chapters` in `mail.astro`: a Mac | iPhone radio switch where both
+apps have it, one device otherwise), "And the details" as a two-column list,
+pricing, questions and a light closing with the waitlist. `/mail` is set in
+**Allo**, the Mail apps' typeface, not Blubird and Instrument Sans: Allo
+Variable 1.2.3 (OFL) cut to Latin and to the weights and roundness the page
+uses by `scripts/build-mail-brand.py`, which also writes the web copies of the
+approved wordmark into `public/mail/wordmark/` (their `?v=` is the SVG's SHA-256
+prefix). `styles/mail-brand.css` holds the face and the paper tokens; the Mail
+bar loads it, so `/mail/privacy` and `/mail/terms` get the paper bar too, while
+their own text stays in the site's faces. Every sentence is in
+`docs/website-mail-redesign-2026-12-04.md`, and
+`test/unit/site-mail-brand.test.js` fails on a sentence the ledgers don't hold.
+`MailShot` gives each group of captures one "Preview builds" caption; a capture
+not yet taken is `pending` (an empty frame saying what goes there), and
+`scripts/check-mail-captures.mjs`, run by `site:deploy`, refuses to deploy
+while one is left. The Mac and iPhone are recaptured in light mode only when the
+owner says, because the Mac must sit idle.
 
-**Mail pricing and providers (owner, November 24, 2026):** the page shows one
-plan, Blanc Mail ($4.99 a month or $49.99 a year), with the Blanc address as an
-annual add-on inside its card (the Blanc Mail + Address product, $20 more a
-year) and Blanc Bundle as one line under it, the upgrade for Browser Patrons.
-The Mail pages name Gmail only, never Proton Mail: Proton accounts exist only in
-the Mail repository's owner Debug builds, and no customer build may contain
-them (`docs/website-mail-no-proton-2026-11-24.md`); the survey's Proton choice
-stays, as market evidence. Prices come from `src/data/mail-commerce.mjs`.
+**Mail pricing and providers (owner, November 24 and December 4, 2026):** the
+page shows one plan, Blanc Mail ($4.99 a month or $49.99 a year), with the Blanc
+address as an annual add-on inside its card (the Blanc Mail + Address product,
+$20 more a year) and Blanc Bundle as one line under it, the upgrade for Browser
+Patrons. The owner committed on December 4, 2026 to launching with Gmail and
+Proton Mail, so the Mail pages name both again, always as Mac accounts, with
+Proton through Proton Mail Bridge (reversing
+`docs/website-mail-no-proton-2026-11-24.md`). The Mail repository still builds
+customer releases without Proton; it must follow before launch. Spaces may be
+named too. Prices come from `src/data/mail-commerce.mjs`.
 
 **Running the site tests:** `test/site/*.test.mjs` default to
 `http://127.0.0.1:4322`, the port CI serves the build on. Locally, another

@@ -2,7 +2,7 @@
 //
 // The Blanc Mail product bar on /mail and its Privacy and Terms
 // (docs/superpowers/specs/2026-10-12-mail-pages-redesign-design.md §3, §12):
-// the Blanc Mail lockup, which leads back to /mail, links to the page's
+// the Blancmail wordmark (December 4, 2026), which leads back to /mail, links to the page's
 // notable sections (November 18, 2026; behind a ≡ menu at 960px and
 // narrower), and a "Join the waitlist" popover. /mail has been one page since
 // October 22, 2026, so the bar lists sections, not pages; at 480px and
@@ -14,7 +14,7 @@ import { chromium, webkit } from 'playwright';
 import { createHash } from 'node:crypto';
 import { readFileSync as readWord } from 'node:fs';
 // The bar's word carries its own content hash, so a changed SVG reaches every browser.
-const WORD_VERSION = createHash('sha256').update(readWord(new URL('../../site/public/lockup/mail-word-small-white.svg', import.meta.url))).digest('hex').slice(0, 8);
+const WORD_VERSION = createHash('sha256').update(readWord(new URL('../../site/public/mail/wordmark/blancmail-wordmark-light.svg', import.meta.url))).digest('hex').slice(0, 8);
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 const isWebKit = process.env.BLANC_SITE_BROWSER === 'webkit';
@@ -51,9 +51,9 @@ test('every Mail page names the product, leads back to /mail and links to its se
         const nav = document.querySelector('.mail-bar nav');
         return {
           name: nav.getAttribute('aria-label'),
-          // The bar displays “Mail” and names the full product to assistive technology.
-          title: nav.querySelector('.mail-bar-title .mail-lockup-word').alt,
-          word: nav.querySelector('.mail-lockup-word').getAttribute('src'),
+          // The wordmark's alt text is its own name, as its SVG's <title> says.
+          title: nav.querySelector('.mail-bar-title .mail-bar-wordmark').alt,
+          word: nav.querySelector('.mail-bar-wordmark').getAttribute('src'),
           href: nav.querySelector('.mail-bar-title').getAttribute('href'),
           sections: [...nav.querySelectorAll('.mail-bar-links a')].map(a => a.getAttribute('href')),
           labels: [...nav.querySelectorAll('.mail-bar-links a')].map(a => a.textContent.trim()),
@@ -61,13 +61,13 @@ test('every Mail page names the product, leads back to /mail and links to its se
           popovers: [...document.querySelectorAll('.mail-bar [popover]')].map(pop => pop.id),
         };
       });
-      const sections = ['/mail#pricing', '/mail#address', '/mail#features', '/mail#support'];
-      assert.deepEqual(bar, { name: 'Blanc Mail', title: 'Blanc Mail', word: `/lockup/mail-word-small-white.svg?v=${WORD_VERSION}`, href: '/mail', sections, labels: ['Plans', 'Blanc addresses', 'App features', 'FAQ'], menu: sections, popovers: ['mail-bar-menu', 'mail-bar-waitlist'] }, path);
+      const sections = ['/mail#address', '/mail#features', '/mail#pricing', '/mail#support'];
+      assert.deepEqual(bar, { name: 'Blanc Mail', title: 'Blancmail', word: `/mail/wordmark/blancmail-wordmark-light.svg?v=${WORD_VERSION}`, href: '/mail', sections, labels: ['Addresses', 'Features', 'Pricing', 'FAQ'], menu: sections, popovers: ['mail-bar-menu', 'mail-bar-waitlist'] }, path);
     }
   } finally { await context.close(); }
 });
 
-test('the bar is smoked black, with light text and a gold Join button', async () => {
+test('the bar is warm paper glass, with an ink Join button', async () => {
   for (const width of [1440, 390]) {
     const { page, context } = await openPage('/mail/privacy', width);
     try {
@@ -75,14 +75,13 @@ test('the bar is smoked black, with light text and a gold Join button', async ()
         const css = selector => getComputedStyle(document.querySelector(selector));
         return {
           bar: css('.mail-bar').backgroundColor,
-          title: css('.mail-bar-title').color,
-          join: [css('.mail-bar-join').backgroundImage, css('.mail-bar-join').color],
+          blur: css('.mail-bar').backdropFilter,
+          join: [css('.mail-bar-join').backgroundColor, css('.mail-bar-join').color],
         };
       });
-      assert.equal(colors.bar, 'rgba(9, 7, 4, 0.95)', `${width}px: bar`);
-      assert.equal(colors.title, 'rgb(242, 233, 218)', `${width}px: title`);
-      assert.match(colors.join[0], /^linear-gradient\(rgb\(246, 231, 189\)/, `${width}px: Join is gold`);
-      assert.equal(colors.join[1], 'rgb(27, 19, 6)', `${width}px: Join text`);
+      assert.equal(colors.bar, 'rgba(251, 248, 242, 0.78)', `${width}px: bar`);
+      assert.match(colors.blur, /blur\(20px\)/, `${width}px: the bar is glass`);
+      assert.deepEqual(colors.join, ['rgb(36, 33, 31)', 'rgb(251, 248, 242)'], `${width}px: Join is ink on paper`);
     } finally { await context.close(); }
   }
 });
@@ -166,7 +165,7 @@ test('the ≡ menu lists the sections, and choosing one closes it and lands the 
     await page.locator('.mail-bar-sections').click();
     await waitOpen(page, 'mail-bar-menu');
     // Focus moves in the popover's toggle event, a task after it opens.
-    await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Plans');
+    await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Addresses');
     assert.equal(await page.locator('.mail-bar-sections').getAttribute('aria-label'), 'Sections');
     await page.locator('#mail-bar-menu a[href="/mail#pricing"]').click();
     await waitOpen(page, 'mail-bar-menu', false);
@@ -182,7 +181,7 @@ test('the link for the section in view is marked as the current location', async
   try {
     const current = () => page.evaluate(() => [...document.querySelectorAll('.mail-bar-links a[aria-current="location"]')].map(a => a.getAttribute('href')));
     assert.deepEqual(await current(), [], 'none at the top of the page');
-    for (const id of ['pricing', 'address', 'features', 'support']) {
+    for (const id of ['address', 'features', 'pricing', 'support']) {
       await page.evaluate(id => document.getElementById(id).scrollIntoView(), id);
       await page.waitForFunction(id => document.querySelector(`.mail-bar-links a[href="/mail#${id}"]`).getAttribute('aria-current') === 'location', id);
       assert.deepEqual(await current(), [`/mail#${id}`], id);
@@ -308,7 +307,7 @@ test('reduced transparency makes the bar solid',
         const bar = getComputedStyle(document.querySelector('.mail-bar'));
         return { background: bar.backgroundColor, blur: bar.backdropFilter };
       });
-      assert.equal(style.background, 'rgb(9, 7, 4)');
+      assert.equal(style.background, 'rgb(251, 248, 242)');
       assert.equal(style.blur, 'none');
     } finally { await context.close(); }
   });

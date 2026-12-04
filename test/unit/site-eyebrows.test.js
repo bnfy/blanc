@@ -28,7 +28,13 @@ const ALLOWED = [
   'pages/features/workspaces.astro → Blanc Spaces',
   // The cinematic homepage carries none: the owner cut its four on October 15,
   // 2026 ("we need to cool it with all the eyebrow usage").
-  'pages/mail.astro → Blanc Mail · for Mac · Coming soon',
+  // The Mail page (owner, December 4, 2026, Direction A): status and platform
+  // above the tagline, and each chapter's feature name above its tagline.
+  'pages/mail.astro → And the details',
+  'pages/mail.astro → Blanc addresses',
+  'pages/mail.astro → Mac and iPhone · Coming soon',
+  'pages/mail.astro → Pricing',
+  'pages/mail.astro → {chapter.eyebrow}',
   'pages/mail/privacy.astro → Blanc Mail · Pre-release policy',
   'pages/mail/reserve.astro → Blanc Mail · Your address',
   'pages/mail/reserve/release.astro → Blanc Mail · Reservation',

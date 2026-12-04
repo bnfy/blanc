@@ -70,7 +70,9 @@ test('the homepage, header and footer are Blubird over Inter, and other pages sh
 // Legal pages set their headline in Blubird Display; their section headings
 // read as part of the legal text, in Instrument Sans.
 const legalRoutes = ['/privacy', '/terms'];
-const routes = ['/features', '/features/island', '/features/security', '/mail', '/features/ad-blocking', '/download', '/changelog', '/about', '/faq', '/media', '/ambassadors', '/roadmap', '/compare', '/support', '/patron', '/privacy', '/terms'];
+// /mail is set in Allo, the Blanc Mail apps' typeface (owner, December 4,
+// 2026); its own test is test/site/mail-overview.test.mjs.
+const routes = ['/features', '/features/island', '/features/security', '/features/ad-blocking', '/download', '/changelog', '/about', '/faq', '/media', '/ambassadors', '/roadmap', '/compare', '/support', '/patron', '/privacy', '/terms'];
 
 test('every page headline and section heading is Blubird Display at 0 tracking, text is Instrument Sans, and nothing overflows', { timeout: 180000 }, async () => {
   const { page, context } = await openPage('/');

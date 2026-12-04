@@ -28,16 +28,28 @@ test('MailShot is the only way to show a Mail screenshot, and its caption is not
   }
 });
 
-test('only the Mail overview hero shows native app previews, for Mac and iPhone', () => {
+test('only /mail shows native app previews, every one a real capture or a labelled pending frame', () => {
   for (const file of mailPages) {
     const shots = read(file).match(/<MailShot\b[^>]*>/g) ?? [];
     if (file !== 'src/pages/mail.astro') {
       assert.equal(shots.length, 0, file);
       continue;
     }
-    assert.deepEqual(shots, ['<MailShot shots={[macShot, iphoneShot]} />']);
-    assert.match(read(file), /name: 'hero-dark'/);
-    assert.match(read(file), /name: 'iphone-inbox'/);
-    assert.doesNotMatch(read(file), /alt: 'PENDING'/);
+    // The hero, and one stage per feature chapter (owner, December 4, 2026).
+    assert.deepEqual(shots, ['<MailShot variant="hero" shots={heroShots} />', '<MailShot shots={chapter.shots} />']);
+    const page = read(file);
+    assert.match(page, /name: 'hero-light', priority: true/);
+    // A capture is either a named file with alt text, or pending with what it will show.
+    for (const [, body] of page.matchAll(/\{ \.\.\.(?:MAC|IPHONE), ([^}]*)\}/g)) {
+      assert.ok(/pending: '[^']{8,}'/.test(body) || (/name: '[a-z-]+'/.test(body) && /alt: '[^']{20,}'/.test(body)), body);
+    }
   }
+  const shot = read('src/components/MailShot.astro');
+  assert.match(shot, /aria-label=\{`Screenshot to come: \$\{pending\}`\}/);
+});
+
+test('a deploy refuses /mail while a capture is still pending', () => {
+  const scripts = JSON.parse(fs.readFileSync(path.join(SITE, '../package.json'), 'utf8')).scripts;
+  assert.match(scripts['site:deploy'], /npm run site:build && .*node site\/scripts\/check-mail-captures\.mjs && npx wrangler pages deploy/);
+  assert.match(read('scripts/check-mail-captures.mjs'), /aria-label="Screenshot to come: /);
 });
