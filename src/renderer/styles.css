@@ -84,8 +84,8 @@
      fits the card's 12/20/28 px ring (glance-card.js CARD_RING). */
   --shadow-glance-card: 0 1px 3px rgba(14,14,14,.12), 0 8px 18px -6px rgba(14,14,14,.32);
   --island-resting-height: 44px;
-  --island-resting-radius: 14px;
-  --island-panel-radius: 18px;
+  --island-resting-radius: 20px;
+  --island-panel-radius: 26px;
   --strip-h: 68px;
   --radius: 6px;
   --radius-sm: 8px;
@@ -1277,7 +1277,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   /* The address grows with the Island: 1.3 / 1.15 (14.1px). */
   --island-text-scale: 1.1304;
   --island-resting-height: 50px;
-  --island-resting-radius: 16px;
+  --island-resting-radius: 23px;
   --strip-h: 76px;
 }
 :root[data-island-size="extra-large"] {
@@ -1285,7 +1285,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   /* 1.45 / 1.15 (15.8px). */
   --island-text-scale: 1.2609;
   --island-resting-height: 56px;
-  --island-resting-radius: 18px;
+  --island-resting-radius: 26px;
   --strip-h: 84px;
 }
 
@@ -1318,7 +1318,12 @@ body > .tab-drag-ghost[aria-hidden="true"] {
      ::after. The resting pill has no transform, which keeps the URL and
      glyphs as crisp as the website until the unified proximity response. */
   border: 1px solid transparent;
+  /* Continuous (squircle) corners, like the system's own surfaces. A squircle
+     reads tighter than a round corner of the same radius, which is why the
+     Island's radii (20px closed, 26px open) are larger than the 14px and 18px
+     round corners they replaced: the corners keep about the same size. */
   border-radius: calc(var(--island-resting-radius) / var(--pill-zoom));
+  corner-shape: squircle;
   white-space: nowrap;
   cursor: pointer;
 
@@ -1356,6 +1361,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   background: var(--island-resting-surface);
   border: 1px solid var(--island-resting-edge);
   border-radius: inherit;
+  corner-shape: inherit;
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow: var(--shadow-island-resting);
@@ -2238,6 +2244,7 @@ body.overlay-body { background: transparent; }
   padding: 24px;
   border: 1px solid var(--border);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   background: var(--surface-raised);
   box-shadow: var(--shadow-popover);
   -webkit-app-region: no-drag;
@@ -2332,6 +2339,7 @@ body[data-mode="palette"] #backdrop {
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-popover);
   padding: 10px 12px 8px;
 }
@@ -2343,8 +2351,8 @@ body[data-mode="palette"] #backdrop {
    SIZE, not transform scale. Scaling warps the corners — a round corner under
    a non-uniform scale renders as an ellipse, and pre-compensating the radius
    can only ever approximate it, because the radius interpolates linearly and
-   the scale doesn't. The panel's corner (18px) and the pill's (~19px) are
-   nearly the same, so the corner should barely move; with real width and
+   the scale doesn't. The panel's corner (26px) and the pill's (20px) are
+   close, so the corner should barely move; with real width and
    height it doesn't. It also means the contents are revealed as the box grows
    rather than squashed and rubbering back out. */
 #islandPanel.morph-start,
@@ -2396,6 +2404,7 @@ body[data-mode=""] #backdrop, #backdrop[hidden] { animation: none; }
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-popover);
   /* The Spaces menu's enter and exit, growing out of the top centre; the
      Change picker grows out of the Change caret instead (below). While
@@ -3623,6 +3632,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   /* Keep the shadow inside this native view's 10px top / 12px side
      gutters. The shared 44px popover blur clips to a visible rectangle. */
   box-shadow: 0 4px 12px -6px rgba(14,14,14,0.12);
@@ -4107,6 +4117,7 @@ body.fill-status-surface { background: transparent; }
   background: var(--surface-raised);
   border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-popover);
   pointer-events: auto;
   transform-origin: var(--ws-origin, 85% 100%);
@@ -4438,6 +4449,7 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
   background: var(--surface-raised);
   border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-popover);
   pointer-events: auto;
 }

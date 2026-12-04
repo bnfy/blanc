@@ -227,6 +227,6 @@ public enum BlancTokens {
     public static let radiusXl = "20px"
     public static let radiusFull = "999px"
     public static let islandRestingHeight = "44px"
-    public static let islandRestingRadius = "14px"
-    public static let islandPanelRadius = "18px"
+    public static let islandRestingRadius = "20px"
+    public static let islandPanelRadius = "26px"
 }
