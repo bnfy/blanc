@@ -272,7 +272,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "a20a7b737167761a40df1265a0a398e6649702c9714fe8ff9f34f49e4eddd795",
+      "sha256": "32fdd06a9153aa6c2778ba834d7c28e6f0d8655589ac29bfd74160b2a02bc309",
       "literalChannels": [
         "activate",
         "bang-icons:changed",
