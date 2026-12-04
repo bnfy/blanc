@@ -34,12 +34,18 @@ test('the wordmark files are versioned by their own content', () => {
     assert.match(read(file), /<title id="name">Blancmail<\/title>/);
     assert.ok(fs.statSync(path.join(ROOT, file)).size < 64 * 1024, `${file} stays light`);
   }
-  const version = sha256('site/public/mail/wordmark/blancmail-wordmark-light.svg').slice(0, 8);
-  for (const file of ['site/src/pages/mail.astro', 'site/src/components/MailBar.astro']) {
-    const uses = [...read(file).matchAll(/blancmail-wordmark-light\.svg\?v=([0-9a-f]{8})/g)].map((match) => match[1]);
+  // The page shows the whole wordmark; the bar shows the lettering alone,
+  // without the Sunrise (owner, December 4, 2026).
+  const lettering = read('site/public/mail/wordmark/blancmail-lettering-light.svg');
+  assert.match(lettering, /<title id="name">Blancmail<\/title>/);
+  assert.doesNotMatch(lettering, /<image/, 'the lettering carries no Sunrise');
+  for (const [file, svg] of [['site/src/pages/mail.astro', 'blancmail-wordmark-light'], ['site/src/components/MailBar.astro', 'blancmail-lettering-light']]) {
+    const version = sha256(`site/public/mail/wordmark/${svg}.svg`).slice(0, 8);
+    const uses = [...read(file).matchAll(new RegExp(`${svg}\\.svg\\?v=([0-9a-f]{8})`, 'g'))].map((match) => match[1]);
     assert.ok(uses.length > 0, file);
     for (const used of uses) assert.equal(used, version, `${file}: bump ?v= with the SVG`);
   }
+  assert.doesNotMatch(read('site/src/components/MailBar.astro'), /blancmail-wordmark-/, 'the bar has no Sunrise');
 });
 
 test('/mail retires the gold envelope and the dark stage', () => {

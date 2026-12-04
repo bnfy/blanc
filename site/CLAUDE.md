@@ -263,7 +263,9 @@ pricing, questions and a light closing with the waitlist. `/mail` is set in
 Variable 1.2.3 (OFL) cut to Latin and to the weights and roundness the page
 uses by `scripts/build-mail-brand.py`, which also writes the web copies of the
 approved wordmark into `public/mail/wordmark/` (their `?v=` is the SVG's SHA-256
-prefix). `styles/mail-brand.css` holds the face and the paper tokens; the Mail
+prefix), plus `blancmail-lettering-light.svg`, the lettering alone: the Mail bar
+shows no Sunrise (owner, December 4, 2026), only the `/mail` hero shows the whole
+wordmark. `styles/mail-brand.css` holds the face and the paper tokens; the Mail
 bar loads it, so every `/mail/*` page gets the paper bar too. **Blubird is never
 used with Blanc Mail** (owner, December 4, 2026): every `/mail/*` page's `<main>`
 carries `.mail-type`, so its headings are Allo Black (the reserve page keeps its

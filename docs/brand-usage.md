@@ -361,7 +361,10 @@ appears without the icon, and it is never recoloured, re-spaced or stacked.
   `docs/brand/wordmark/blancmail-wordmark-{light,dark}.svg` there). The web
   copies in `site/public/mail/wordmark/` are built by
   `site/scripts/build-mail-brand.py`, which keeps the lettering paths and
-  redraws only the embedded Sunrise at 192px; their alt text is “Blancmail”,
+  redraws only the embedded Sunrise at 192px. The website's Mail bar uses
+  `blancmail-lettering-light.svg`, the same lettering without the Sunrise
+  (owner, December 4, 2026); the whole wordmark leads only the `/mail` hero.
+  Their alt text is “Blancmail”,
   as the SVG's own title, while prose keeps “Blanc Mail”. The page is set in
   Allo, the Mail apps' typeface, on warm paper, with no gold envelope or dark
   stage (*Mail page* in `site/CLAUDE.md`). Blubird is never used with Blanc

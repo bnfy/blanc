@@ -51,7 +51,7 @@ body .revamp-nav .site-nav-cta:hover{background:none;color:#000}
 .mail-bar{position:sticky;top:var(--mail-header-h);z-index:29;background:rgba(251,248,242,.78);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:0 1px 0 #24211f0f,0 8px 24px -18px #24211f40;font-family:var(--mail-font,inherit);font-variation-settings:"ROND" 50;font-feature-settings:"clig" 0,"calt" 0}
 .mail-bar-inner{display:flex;align-items:center;gap:16px;max-width:1120px;height:var(--mail-bar-h);margin:0 auto;padding:0 24px}
 .mail-bar-title{display:flex;align-items:center;flex:none;text-decoration:none}
-.mail-bar-wordmark{display:block;width:auto;height:30px}
+.mail-bar-wordmark{display:block;width:auto;height:15px}
 .mail-bar-join{flex:none;margin-left:auto;padding:8px 16px;border:0;border-radius:999px;background:#24211f;color:#fbf8f2;font:inherit;font-size:.875rem;font-weight:700;white-space:nowrap;cursor:pointer;transition:background-color 160ms ease,transform 100ms ease-out}
 .mail-bar-join:active{transform:scale(.96)}
 @media(hover:hover){.mail-bar-join:hover{background:#3a3530}}
@@ -85,7 +85,7 @@ body .revamp-nav .site-nav-cta:hover{background:none;color:#000}
 
 @media(max-width:480px){
   .mail-bar-inner{gap:6px;padding:0 16px}
-  .mail-bar-wordmark{height:26px}
+  .mail-bar-wordmark{height:13px}
   .mail-bar-join-tail{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 

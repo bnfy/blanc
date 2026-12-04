@@ -42,6 +42,10 @@ WORDMARKS = {
     "dark": "6f0fb4e0e948fca9771b56fe6f3883b6646b5de4c74b47bef914a80898320924",
 }
 SUNRISE_PX = 192
+# The Mail bar shows the lettering alone, without the Sunrise (owner, December
+# 4, 2026). Its box in the pinned light wordmark's units: the lettering group's
+# bounds (getBBox x 0, y -0.5, 635.5 by 102.5) moved by its translate(7.15 94).
+LETTERING_BOX = "7.15 93.5 635.5 102.5"
 
 SITE = Path(__file__).resolve().parents[1]
 FONT_DIR = SITE / "public/fonts/allo"
@@ -105,6 +109,18 @@ def build_wordmark(svg):
     return svg[: match.start(1)] + encoded + svg[match.end(1):]
 
 
+def build_lettering(svg):
+    """The light wordmark without its Sunrise, cropped to the lettering."""
+    svg, images = re.subn(r'<image [^>]*/>', '', svg)
+    svg, boxes = re.subn(r'viewBox="[^"]+" width="[^"]+" height="[^"]+"',
+                         'viewBox="{}" width="{}" height="{}"'.format(LETTERING_BOX, *LETTERING_BOX.split()[2:]), svg)
+    svg, descs = re.subn(r'<desc id="description">[^<]*</desc>',
+                         '<desc id="description">Custom upright Blancmail lettering.</desc>', svg)
+    if (images, boxes, descs) != (1, 1, 1):
+        raise SystemExit("light wordmark changed shape; update build_lettering")
+    return svg
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mail-repo", type=Path, required=True, help="a checkout of bnfy/blanc-mail")
@@ -128,6 +144,10 @@ def main():
         out = build_wordmark(data.decode("utf-8")).encode("utf-8")
         (BRAND_DIR / path.name).write_bytes(out)
         print(f"{path.name}: source {digest}, web {len(out):,} bytes, SHA-256 {hashlib.sha256(out).hexdigest()}")
+        if tone == "light":
+            lettering = build_lettering(data.decode("utf-8")).encode("utf-8")
+            (BRAND_DIR / "blancmail-lettering-light.svg").write_bytes(lettering)
+            print(f"blancmail-lettering-light.svg: {len(lettering):,} bytes, SHA-256 {hashlib.sha256(lettering).hexdigest()}")
 
 
 if __name__ == "__main__":
