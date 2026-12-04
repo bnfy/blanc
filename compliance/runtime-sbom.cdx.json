@@ -1480,14 +1480,14 @@
     },
     {
       "type": "framework",
-      "bom-ref": "pkg:npm/electron@45.2.1",
+      "bom-ref": "pkg:npm/electron@45.5.0",
       "name": "electron",
-      "version": "45.2.1",
+      "version": "45.5.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "b78df7caea3c2a1f161bf9934ad9cf453fcdb695b0f00f9c68d2c981e534b52fc595f3a478d127b45b1a7385622e00f164e9837bb05e4a4380355aaba8d1e10c"
+          "content": "ac14340b3bb542bb6bb3a17282aed0b5f720921a6defd4b294c91a15bd4086d5c8b5dc61d16ab71114283df05810261ff85c69b4089728267ba7e1ffdfd09620"
         }
       ],
       "licenses": [
@@ -1497,7 +1497,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/electron@45.2.1",
+      "purl": "pkg:npm/electron@45.5.0",
       "properties": [
         {
           "name": "blanc:declaration",
@@ -1511,7 +1511,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/electron/-/electron-45.2.1.tgz"
+          "url": "https://registry.npmjs.org/electron/-/electron-45.5.0.tgz"
         }
       ]
     },
@@ -2161,7 +2161,7 @@
         "pkg:npm/%40mozilla/readability@0.6.0",
         "pkg:npm/dompurify@3.5.1",
         "pkg:npm/electron-updater@6.8.11",
-        "pkg:npm/electron@45.2.1",
+        "pkg:npm/electron@45.5.0",
         "pkg:npm/tldts-experimental@7.4.10"
       ]
     },
@@ -2352,7 +2352,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/electron@45.2.1",
+      "ref": "pkg:npm/electron@45.5.0",
       "dependsOn": []
     },
     {
