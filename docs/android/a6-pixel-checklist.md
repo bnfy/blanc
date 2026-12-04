@@ -82,6 +82,10 @@ signing certificate). Until then the gate is that they fail safely.
 
 ## Recording
 
+First run: December 3, 2026 on 1.0.0-beta.9 (9), results in
+`docs/android/a6-platform-spike.md` ("Pixel hands-on, 2026-12-03").
+
+
 Put the results in the audit table of `docs/android/a6-platform-spike.md`
 (one line per section, with the date and build) and the Pixel rows in
 `chromium/STATUS.md`'s Android section.
