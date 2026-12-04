@@ -9,6 +9,10 @@
 // (owner, December 4, 2026). site/scripts/check-mail-captures.mjs, run by
 // site:deploy, refuses to deploy a page that still has one.
 //
+// `nextName` and `nextAlt` add a second capture that crossfades in over the
+// first and back, 5 seconds each, looping; with reduced motion only the first
+// shows (mail-overview.css).
+//
 // `device` names the frame. In a chapter with a Mac | iPhone switch, the
 // chapter's radios show one device at a time (mail-overview.css).
 interface Shot {
@@ -16,6 +20,8 @@ interface Shot {
   name?: string;
   alt?: string;
   pending?: string;
+  nextName?: string;
+  nextAlt?: string;
   width: number;
   height: number;
   displayWidth?: number;
@@ -27,24 +33,27 @@ const { shots, variant = 'stage' } = Astro.props;
 ---
 <figure class:list={['mail-shot', `mail-shot-${variant}`]}>
   <div class="mail-devices">
-    {shots.map(({ device, name, alt, pending, width, height, displayWidth = device === 'iphone' ? 640 : 1100, priority, sizes }) => (
+    {shots.map(({ device, name, alt, pending, nextName, nextAlt, width, height, displayWidth = device === 'iphone' ? 640 : 1100, priority, sizes }) => (
       <div class={`mail-device mail-device-${device}`} data-device={device}>
         {pending ? (
           <div class="mail-capture-pending" role="img" aria-label={`Screenshot to come: ${pending}`}>
             <span>{pending}</span>
           </div>
         ) : (
-          <img
-            src={`/mail/screens/${name}.webp`}
-            srcset={`/mail/screens/${name}-${displayWidth}.webp ${displayWidth}w, /mail/screens/${name}.webp ${width}w`}
-            sizes={sizes}
-            alt={alt}
-            width={width}
-            height={height}
-            loading={priority ? 'eager' : 'lazy'}
-            fetchpriority={priority ? 'high' : undefined}
-            decoding="async"
-          />
+          [[name, alt], ...(nextName ? [[nextName, nextAlt]] : [])].map(([file, text], index) => (
+            <img
+              class={index === 1 ? 'mail-shot-next' : undefined}
+              src={`/mail/screens/${file}.webp`}
+              srcset={`/mail/screens/${file}-${displayWidth}.webp ${displayWidth}w, /mail/screens/${file}.webp ${width}w`}
+              sizes={sizes}
+              alt={text}
+              width={width}
+              height={height}
+              loading={priority ? 'eager' : 'lazy'}
+              fetchpriority={priority && index === 0 ? 'high' : undefined}
+              decoding="async"
+            />
+          ))
         )}
       </div>
     ))}

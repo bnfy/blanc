@@ -62,8 +62,9 @@ const jobs = [
   { source: 'mail/screens/iphone-inbox.webp', output: 'mail/screens/iphone-inbox-640.webp', width: 640 },
   { source: 'mail/screens/iphone-welcome.webp', output: 'mail/screens/iphone-welcome-640.webp', width: 640 },
   // The iPhone shots /mail shows (December 4, 2026): mira@inbox.day's sample
-  // mailbox, varied between light and dark and the Ink and Floating tab bars.
-  ...['iphone-inbox-light', 'iphone-mailboxes-dark', 'iphone-spaces-light'].map(name => ({
+  // mailbox, varied between light and dark and the Ink and Floating tab bars,
+  // and the dark welcome screen the hero crossfades to.
+  ...['iphone-inbox-light', 'iphone-welcome-dark', 'iphone-mailboxes-dark', 'iphone-spaces-light'].map(name => ({
     source: `mail/screens/${name}.webp`,
     output: `mail/screens/${name}-640.webp`,
     width: 640,

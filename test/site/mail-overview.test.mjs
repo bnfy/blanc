@@ -72,10 +72,18 @@ test('the hero shows the wordmark, the tagline, the address first and one action
       // iPhone first, with no Mac visuals for now: the hero is the iPhone alone.
       assert.equal(await shot.locator('.mail-device-mac').count(), 0);
       // mira@inbox.day's sample Inbox, light with the Ink tab bar.
-      const inbox = shot.locator('img');
-      assert.equal(await inbox.count(), 1);
+      // It crossfades to the dark welcome screen and back, looping.
+      const [inbox, welcome] = await shot.locator('img').all();
+      assert.equal(await shot.locator('img').count(), 2);
       assert.match(await inbox.getAttribute('src'), /\/mail\/screens\/iphone-inbox-light\.webp$/);
       assert.match(await inbox.getAttribute('alt'), /mira@inbox\.day/);
+      assert.match(await welcome.getAttribute('src'), /\/mail\/screens\/iphone-welcome-dark\.webp$/);
+      // With reduced motion only the Inbox shows; otherwise the two loop.
+      assert.equal(await welcome.isVisible(), false);
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      assert.equal(await welcome.evaluate(el => getComputedStyle(el).animationIterationCount), 'infinite');
+      const [a, b] = await Promise.all([inbox.boundingBox(), welcome.boundingBox()]);
+      assert.deepEqual([a.x, a.y, a.width, a.height].map(Math.round), [b.x, b.y, b.width, b.height].map(Math.round), 'the welcome screen lies exactly over the Inbox');
       assert.equal(await page.locator('.mail-capture-pending').count(), 0, 'no capture is pending');
       // The address comes straight after the hero.
       assert.equal(await page.locator('.mail-hero + section').getAttribute('id'), 'address');

@@ -169,10 +169,18 @@ builds” caption.
 | Capture | Look | What it shows | Alt text |
 | --- | --- | --- | --- |
 | `iphone-inbox-light.webp` (hero) | Light, Ink tab bar (`-PhoneTabBarStyle ink`, the default) | Mira's Inbox: the sample sign-in code with its copy button, the print proofs PDF, the Sunrise sender icon on “Your Blancmail preview”, Search mail and the Space and account button | The Blancmail Inbox on iPhone in light mode for mira@inbox.day, with a sign-in code ready to copy and a PDF attachment |
+| `iphone-welcome-dark.webp` (hero, crossfading with the Inbox) | Dark, launched with `--fixture-sign-in` | The welcome screen: the Blancmail wordmark, “A better place for your mail.”, “Your own @inbox.day address / Free while Blancmail is in beta.”, “Only you can unlock it”, “Plenty of notice … at least 30 days to upgrade or export.”, Create an Address, Sign In, Add Gmail, Using Proton Mail?, Privacy Policy and Open demo mailbox | The Blancmail welcome screen on iPhone in dark mode: your own @inbox.day address, free while Blancmail is in beta, with Create an Address and Sign In |
 | `iphone-mailboxes-dark.webp` (Collections) | Dark, Floating tab bar | Mailboxes: Inbox, Starred, Drafts, Sent, Archive, Spam, Snoozed, Trash, the sample Studio Collection (green, 2 conversations), Other collections and a Receipts folder | Blancmail Mailboxes on iPhone in dark mode, with a Studio Collection beside the Inbox, Starred, Drafts and other mailboxes |
 | `iphone-spaces-light.webp` (Spaces) | Light, Floating tab bar | The Space switcher open over the Inbox: the sample Studio Space (selected) and Personal Space, No Space, New Space…, Edit Spaces, Add Account and Settings | The Blancmail Space switcher on iPhone in light mode, with Studio and Personal Spaces for mira@inbox.day |
 
-Every control shown is in the iPhone app on `main`; the shots show no Gmail,
-Proton Mail, Rules, Ghost Mode or AI feature. The December 2 captures
+The welcome screen was the owner's pick (December 4, 2026: "Use this on the
+hero iPhone that transitions to the one currently there. You can loop this"),
+retaken on the same simulator at full size to match the Inbox. It crossfades
+in over the Inbox and back, 5 seconds each, looping; with reduced motion only
+the Inbox shows. Its Add Gmail, Using Proton Mail? and Open demo mailbox
+links are those of the Debug build; the page's own words still promise
+neither Gmail nor Proton Mail on iPhone. Every control in the other shots is
+in the iPhone app on `main`; they show no Gmail, Proton Mail, Rules, Ghost
+Mode or AI feature. The December 2 captures
 (`iphone-inbox`, `iphone-welcome`) stay in place for the live page until this
 one deploys.
