@@ -82,8 +82,8 @@
      fits the card's 12/20/28 px ring (glance-card.js CARD_RING). */
   --shadow-glance-card: 0 1px 3px rgba(14,14,14,.12), 0 8px 18px -6px rgba(14,14,14,.32);
   --island-resting-height: 44px;
-  --island-resting-radius: 14px;
-  --island-panel-radius: 18px;
+  --island-resting-radius: 20px;
+  --island-panel-radius: 26px;
   --strip-h: 68px;
   --radius: 6px;
   --radius-sm: 8px;
@@ -1270,7 +1270,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   /* The address grows with the Island: 1.3 / 1.15 (14.1px). */
   --island-text-scale: 1.1304;
   --island-resting-height: 50px;
-  --island-resting-radius: 16px;
+  --island-resting-radius: 23px;
   --strip-h: 76px;
 }
 :root[data-island-size="extra-large"] {
@@ -1278,7 +1278,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   /* 1.45 / 1.15 (15.8px). */
   --island-text-scale: 1.2609;
   --island-resting-height: 56px;
-  --island-resting-radius: 18px;
+  --island-resting-radius: 26px;
   --strip-h: 84px;
 }
 
@@ -1312,6 +1312,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
      glyphs as crisp as the website until the unified proximity response. */
   border: 1px solid transparent;
   border-radius: calc(var(--island-resting-radius) / var(--pill-zoom));
+  corner-shape: squircle;
   white-space: nowrap;
   cursor: pointer;
 
@@ -1349,6 +1350,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   background: var(--island-resting-surface);
   border: 1px solid var(--island-resting-edge);
   border-radius: inherit;
+  corner-shape: inherit;
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow: var(--shadow-island-resting);
@@ -2340,6 +2342,12 @@ body[data-mode="palette"] #backdrop {
    nearly the same, so the corner should barely move; with real width and
    height it doesn't. It also means the contents are revealed as the box grows
    rather than squashed and rubbering back out. */
+#islandPanel,
+.display-share-picker,
+.glance-picker,
+#shieldPop,
+#workspaceSwitcher.ws-switcher,
+.group-menu { corner-shape: squircle; }
 #islandPanel.morph-start,
 #islandPanel.morph-run {
   overflow: hidden;

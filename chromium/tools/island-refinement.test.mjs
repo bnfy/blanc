@@ -1,6 +1,7 @@
-// The closed Island's 14px corners and quiet edge (shipping #1822, owner
-// 2026-11-30) reach the fork ahead of its renderer pin; an installed Chrome
-// theme recolors that edge as it recolors --border.
+// The closed Island's quiet edge (shipping #1822, owner 2026-11-30) and the
+// Island's continuous corners (owner 2026-12-04) reach the fork ahead of its
+// renderer pin; an installed Chrome theme recolors that edge as it recolors
+// --border.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,10 +12,14 @@ import {fileURLToPath} from 'node:url';
 const island = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../blanc/island');
 const styles = fs.readFileSync(path.join(island, 'styles.css'), 'utf8');
 
-test('the closed Island has 14px corners, in proportion at each size', () => {
-  assert.match(styles, /:root \{[^}]*--island-resting-radius: 14px;/);
-  assert.match(styles, /:root\[data-island-size="large"\] \{[^}]*--island-resting-radius: 16px;/);
-  assert.match(styles, /:root\[data-island-size="extra-large"\] \{[^}]*--island-resting-radius: 18px;/);
+test('the Island has continuous corners, 20px closed (in proportion at each size) and 26px open', () => {
+  assert.match(styles, /:root \{[^}]*--island-resting-radius: 20px;/);
+  assert.match(styles, /:root \{[^}]*--island-panel-radius: 26px;/);
+  assert.match(styles, /:root\[data-island-size="large"\] \{[^}]*--island-resting-radius: 23px;/);
+  assert.match(styles, /:root\[data-island-size="extra-large"\] \{[^}]*--island-resting-radius: 26px;/);
+  assert.match(styles, /#islandPill \{[^}]*corner-shape: squircle;/);
+  assert.match(styles, /#islandPill::after \{[^}]*corner-shape: inherit;/);
+  assert.match(styles, /#islandPanel,\n\.display-share-picker,\n\.glance-picker,\n#shieldPop,\n#workspaceSwitcher\.ws-switcher,\n\.group-menu \{ corner-shape: squircle; \}/);
 });
 
 test('the closed Island draws a translucent edge and no dark-mode glare', () => {

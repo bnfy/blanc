@@ -57,12 +57,13 @@ const MINI_SPACES_BUTTON = `        <button id="pillMiniSpaces" class="mini-spac
 `;
 const PREVIEW_META = fs.readFileSync(path.join(root, 'tools/preview-build-meta.html'), 'utf8').trimEnd();
 
-// The closed Island's 14px corners and quiet edge (shipping #1822, owner
-// 2026-11-30), ahead of the release that carries them: the corner steps down
-// in proportion at each size, the outline becomes a translucent ink, and dark
-// mode's bright top catch-light dims as private's already does, on the closed
-// Island and on the open panel and popovers (--shadow-popover, #1849). Delete these
-// once the release in blanc/island-renderer.json includes #1822.
+// The closed Island's quiet edge (shipping #1822, owner 2026-11-30) and the
+// Island's continuous corners (owner 2026-12-04), ahead of the release that
+// carries them: the outline becomes a translucent ink, dark mode's bright top
+// catch-light dims as private's already does, on the closed Island and on the
+// open panel and popovers (--shadow-popover, #1849), and the corners become
+// squircles. Delete these once the release in blanc/island-renderer.json
+// includes both.
 const DARK_ISLAND_SHADOWS = ['    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24);\n    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28);\n',
   '    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5);\n    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 6px 20px -6px rgba(0,0,0,.5);\n'];
 const ISLAND_REFINEMENT = [
@@ -70,10 +71,17 @@ const ISLAND_REFINEMENT = [
   ['    --island-resting-surface: rgba(31,31,31,.94);\n', '    --island-resting-surface: rgba(31,31,31,.94);\n    --island-resting-edge: rgba(245,245,245,.10);\n    --shadow-popover: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);\n'],
   ['  --island-resting-surface: rgba(25,25,25,.94);\n', '  --island-resting-surface: rgba(25,25,25,.94);\n  --island-resting-edge: rgba(245,245,245,.10);\n  --shadow-popover: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);\n'],
   DARK_ISLAND_SHADOWS,
-  ['  --island-resting-radius: 17px;', '  --island-resting-radius: 14px;'],
-  ['  --island-resting-radius: 19px;', '  --island-resting-radius: 16px;'],
-  ['  --island-resting-radius: 21px;', '  --island-resting-radius: 18px;'],
-  ['  border: 1px solid var(--border);\n  border-radius: inherit;\n  -webkit-backdrop-filter: blur(16px);', '  border: 1px solid var(--island-resting-edge);\n  border-radius: inherit;\n  -webkit-backdrop-filter: blur(16px);'],
+  // Continuous (squircle) corners (owner, 2026-12-04): a squircle reads
+  // tighter than a round corner of the same radius, so the radii move up to
+  // keep about the same corner size: 20px closed (Large 23, Extra Large 26)
+  // and 26px open, on the Island and the popovers sharing its panel radius.
+  ['  --island-resting-radius: 17px;', '  --island-resting-radius: 20px;'],
+  ['  --island-resting-radius: 19px;', '  --island-resting-radius: 23px;'],
+  ['  --island-resting-radius: 21px;', '  --island-resting-radius: 26px;'],
+  ['  --island-panel-radius: 18px;', '  --island-panel-radius: 26px;'],
+  ['  border-radius: calc(var(--island-resting-radius) / var(--pill-zoom));\n', '  border-radius: calc(var(--island-resting-radius) / var(--pill-zoom));\n  corner-shape: squircle;\n'],
+  ['  border: 1px solid var(--border);\n  border-radius: inherit;\n  -webkit-backdrop-filter: blur(16px);', '  border: 1px solid var(--island-resting-edge);\n  border-radius: inherit;\n  corner-shape: inherit;\n  -webkit-backdrop-filter: blur(16px);'],
+  ['#islandPanel.morph-start,\n#islandPanel.morph-run {', '#islandPanel,\n.display-share-picker,\n.glance-picker,\n#shieldPop,\n#workspaceSwitcher.ws-switcher,\n.group-menu { corner-shape: squircle; }\n#islandPanel.morph-start,\n#islandPanel.morph-run {'],
 ];
 
 // The fork's edits to shipping's files. Each `find` must occur exactly once.
