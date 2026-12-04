@@ -5827,6 +5827,30 @@
     "message": "Einladung zu Blanc Patron für 90 Tage ausblenden",
     "source": "sha256:04a0a1e02ff9336de15171f566dca19334d81e04c7d45d681cd0f761354eadd4"
   },
+  "newtab.blancmail.name": {
+    "message": "Blancmail",
+    "source": "sha256:cd84cab22efae3da651434c3b98f6093e3fff406601c8d7ba352cc38b2e3a5d1"
+  },
+  "newtab.blancmail.title": {
+    "message": "Private E-Mail von Blanc kommt bald.",
+    "source": "sha256:7e982d154ac97dee4993ead251ab6808e1f4dd73538a24e180712ba9079485bd"
+  },
+  "newtab.blancmail.body": {
+    "message": "Reserviere jetzt kostenlos deine {ending}-Adresse.",
+    "source": "sha256:b34b662d679a54f284aec03df24598f7f88ee6ae08f575f05134da4806582f8a"
+  },
+  "newtab.blancmail.reserve": {
+    "message": "Adresse reservieren",
+    "source": "sha256:52a0afc9b6305a795922af8fadbb860bbadb46848e711f42ab81159456fc2ee0"
+  },
+  "newtab.blancmail.minimize": {
+    "message": "Blancmail-Einladung minimieren",
+    "source": "sha256:6cf144524ce212222acc71127bedbc965161bf62c47b20fceb914df7ffae9e5a"
+  },
+  "newtab.blancmail.expand": {
+    "message": "Blancmail-Einladung anzeigen",
+    "source": "sha256:9f684e793d5069342d055b4e2f06e9a3f36bcd0881ee1724bfc64dd2ca24b893"
+  },
   "newtab.whatsNew.label": {
     "message": "Neu in {version}",
     "source": "sha256:8987c31b7707a91e32be215c9e185ab853e5b532c962547de0fa2b303c6389fc"
