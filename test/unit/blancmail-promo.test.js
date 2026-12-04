@@ -21,7 +21,7 @@ test('the card minimizes and opens again, and nothing closes it for good (owner,
   assert.match(js, /blancmailPromoMinimize\.addEventListener\('click', \(\) => \{\s*setBlancmailPromoMinimized\(true\);/);
   assert.match(js, /blancmailPromoPill\.addEventListener\('click', \(\) => \{\s*setBlancmailPromoMinimized\(false\);/);
   // Following Reserve folds it away for next time, never retires it.
-  assert.match(js, /blancmailPromoReserve\.addEventListener\('click', \(\) => \{\s*blancmailPromo\.minimized = true;/);
+  assert.match(js, /blancmailPromoReserve\.addEventListener\('click', \(\) => \{\s*setBlancmailPromoMinimized\(true\);/);
 });
 
 test('its state is device-local, validated, and reaches every start page', () => {

@@ -16810,7 +16810,8 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
       // The Blancmail card shows open or folded down to its pill; it can't
       // be closed. Only the acceptance hook (test-hook.js) leaves the key out,
       // so the card stays off scenarios that aren't about it.
-      ...(globalThis.__blancTestBlancmailPromoOff === true ? {} : {
+      ...(!app.isPackaged && process.env.BLANC_TEST === '1' &&
+        globalThis.__blancTestBlancmailPromoOff === true ? {} : {
         blancmailPromoMinimized: current.blancmailPromoMinimized === true,
       }),
       // The What's new pill after an update: { version, url } or null.

@@ -218,6 +218,7 @@ function renderWhatsNew() {
 function dismissWhatsNew() {
   whatsNew = null;
   renderWhatsNew();
+  renderBlancmailPromo();
   renderPatronCallout();
   window.bowserPages?.start.dismissWhatsNew().catch(() => {});
 }
@@ -367,9 +368,9 @@ blancmailPromoPill.addEventListener('click', () => {
   if (blancmailPromoForm() === 'card') blancmailPromoReserve.focus({ preventScroll: true });
 });
 // Following the link folds the card away for next time; the link still navigates.
+// A link opened in another tab folds it here too.
 blancmailPromoReserve.addEventListener('click', () => {
-  blancmailPromo.minimized = true;
-  window.bowserPages?.start.setBlancmailPromoMinimized(true).catch(() => {});
+  setBlancmailPromoMinimized(true);
 });
 
 function applyPatronStatus(status) {
@@ -598,7 +599,11 @@ async function chooseRecovery(choice) {
   recoveryFresh.disabled = true;
   try {
     const result = await window.bowserPages?.start.recoverSession(choice);
-    if (result?.recovery) renderLaunchStatus({ recovery: result.recovery });
+    if (result?.recovery) {
+      renderLaunchStatus({ recovery: result.recovery });
+      renderBlancmailPromo();
+      renderPatronCallout();
+    }
   } finally {
     recoveryRestore.disabled = false;
     recoveryFresh.disabled = false;
