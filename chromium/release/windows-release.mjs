@@ -24,6 +24,7 @@ import {releaseData} from './windows-release-data.mjs';
 import {claimProblem as desktopClaimProblem} from './build-claims.mjs';
 import {verifyCrx3} from './windows-crx3.mjs';
 import {parseRunId} from './daily/desktop-nightly.mjs';
+import {followRun, blockingSleep} from './follow-run.mjs';
 import {readHold, releaseHold} from '../windows/draft-hold.mjs';
 
 export const STAGES = ['preflight', 'sign', 'package', 'upload', 'staging-gate', 'manifest', 'draft', 'sigstore', 'publish', 'verify-public'];
@@ -188,9 +189,10 @@ async function workflowRun(io, inputs, message, ctx = null) {
   const run = Number(parseRunId(dispatched));
   check(run, 'the workflow run did not appear');
   console.log(`${message}: https://github.com/${REPO}/actions/runs/${run}`);
-  io.exec('gh', ['run', 'watch', String(run), '--repo', REPO, '--interval', '30'], {interactive: true});
-  const view = JSON.parse(must(io, 'gh', ['run', 'view', String(run), '--repo', REPO, '--json', 'conclusion'], 'GitHub did not show the run'));
-  return {run, success: view.conclusion === 'success'};
+  // The run's own conclusion decides, never the watch's exit (follow-run.mjs).
+  const conclusion = followRun({exec: (cmd, args, options) => io.exec(cmd, args, options), sleep: io.sleep ?? blockingSleep,
+    run, repo: REPO, watchArgs: ['--interval', '30'], options: io.follow});
+  return {run, success: conclusion === 'success'};
 }
 
 // A Cloudflare command (op run masks the token in what it prints). If it fails,

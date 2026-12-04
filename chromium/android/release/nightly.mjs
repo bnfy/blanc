@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { competingBuild, processListArgs } from '../../tools/build.mjs';
 import { applyToCheckout, appliedFile, archive, withAndroidLock } from './record.mjs';
-import { NIGHTLY_OUT as OUT, gateError, nightVerdict, nightlyArgs, skipReason } from './nightly-rules.mjs';
+import { NIGHTLY_OUT as OUT, NIGHTLY_SERIAL, gateError, nightVerdict, nightlyArgs, skipReason, uninstallArgs } from './nightly-rules.mjs';
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, ...options });
@@ -67,9 +67,12 @@ function main() {
     const apk = path.join(dir, 'ChromePublic.apk');
     fs.copyFileSync(path.join(src, 'out', OUT, 'apks/ChromePublic.apk'), apk);
     result.apkSHA256 = crypto.createHash('sha256').update(fs.readFileSync(apk)).digest('hex');
+    const serial = process.env.ANDROID_SERIAL ?? NIGHTLY_SERIAL;
+    // Fails harmlessly when Blanc isn't installed; a real failure shows up as the gate's install error.
+    spawnSync('adb', uninstallArgs(serial), { stdio: 'inherit' });
     // The gate vouches for the clone's own commit (it refuses a dirty runner tree).
     const gateRun = spawnSync('bash', [path.join(clone, 'chromium/tests/android/release-gate.sh'), apk, path.join(dir, 'gate')],
-      { cwd: clone, stdio: 'inherit', env: { ...process.env, ANDROID_SERIAL: process.env.ANDROID_SERIAL ?? 'emulator-5556' } });
+      { cwd: clone, stdio: 'inherit', env: { ...process.env, ANDROID_SERIAL: serial } });
     const gate = JSON.parse(readText(path.join(dir, 'gate/release-gate.json')) ?? 'null');
     result.gate = gate && { verdict: gate.verdict, results: gate.results };
     const gateFailure = gateError(gateRun, gate);

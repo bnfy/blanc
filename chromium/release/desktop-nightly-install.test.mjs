@@ -113,3 +113,14 @@ test('a worktree lock left by an ended process is cleared (the worktree is check
   assert.ok(seen, 'the night ran');
   assert.equal(fs.existsSync(path.join(base, 'desktop-nightly.lock')), false);
 });
+
+// The Linux night (docs/superpowers/plans/2026-12-01-linux-nightly.md, Task 5).
+test('the real night gets the absolute Linux records; a rehearsal gets only the ones it names', () => {
+  const plain = fakeNight(undefined);
+  assert.equal(plain.result.status, 0, plain.result.stderr);
+  assert.equal(plain.seen.args[plain.seen.args.indexOf('--linux-records') + 1], fs.realpathSync(path.join(plain.base, 'records/nightly/linux')));
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-dn-'));
+  const rehearsal = fakeNight(path.join(base, 'rehearsal'), {base});
+  assert.equal(rehearsal.seen.args.includes('--linux-records'), false, 'never the real Linux records for a rehearsal');
+  assert.match(source, /mkdir -p "\$BASE\/records\/nightly\/windows" "\$BASE\/records\/nightly\/linux"/);
+});

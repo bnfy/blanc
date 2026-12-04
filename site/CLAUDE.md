@@ -426,8 +426,14 @@ switch (two radios, CSS `:has()`) beside .deb and .rpm buttons; then rows
 without details for the iPhone and iPad TestFlight beta and the Android beta
 signup. A click anywhere on a desktop beta row opens its details, and each
 beta row shows "Last updated" as a relative date filled in by
-`src/scripts/beta-rows.js` from the data's published day (hidden without
-scripting). The iPhone and iPad row names the newest build in the public
+`src/scripts/beta-rows.js` (hidden without scripting). It counts calendar
+days where the viewer is from the data's `publishedAt`, the release's exact
+publish time from GitHub (`gh release view <tag> --json publishedAt`), and
+falls back to the UTC `published` day; counting UTC days alone made the three
+betas published on December 2, 2026 read "yesterday" in New York from 7 p.m.
+that evening. A Windows or Linux beta's website PR sets both fields
+(`test/unit/site-beta-rows.test.js` requires it), and the Mac generator
+(`site-pr.mjs`) writes them. The iPhone and iPad row names the newest build in the public
 TestFlight group from `src/data/ios-testflight.json`: after a build reaches
 that group, run `npm run site:ios-testflight` on the owner's Mac (App Store
 Connect through 1Password), which also rewrites that row's claim in the

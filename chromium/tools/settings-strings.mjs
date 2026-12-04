@@ -121,6 +121,7 @@ export const STRINGS = [
   ['blancTrustSignatureUnknownPublisher', 'settings.trust.signature.unknownPublisher'],
   ['blancTrustSignatureUnavailable', 'settings.trust.signature.unavailable'],
   ['blancTrustSignatureDevelopment', 'settings.trust.signature.development'],
+  ['blancTrustSignatureManifestBacked', 'settings.trust.signature.manifestBacked'],
   ['blancTrustSignatureUnknown', 'settings.trust.signature.unknown'],
   ['blancTrustFactBuild', 'settings.trust.fact.build'],
   ['blancTrustFactRuntime', 'settings.trust.fact.runtime'],
@@ -265,6 +266,9 @@ export const FORK_STRINGS = [
   // Shipping's words since bnfy/blanc#1792 (#1734 part 3), after this pin.
   ['blancMiniLinks', 'settings.general.miniWindowLinks.label'],
   ['blancMiniLinksHint', 'settings.general.miniWindowLinks.hint'],
+  // Sites that open in Blanc Player (the protected-video notice's Always).
+  ['blancPlayerSitesTitle', 'settings.playerSites.title'],
+  ['blancPlayerSitesRemove', 'settings.playerSites.remove'],
 ];
 const ALL = [...STRINGS, ...FORK_STRINGS];
 export function withForkStrings(rows) {

@@ -22,7 +22,6 @@ export const linuxForkExclusions = Object.freeze({
   "spec/acceptance/settings-and-theming.feature:65:plain": "Owner decision 2026-11-02: no built-in Dark Reader; use the Web Store extension.",
   "spec/acceptance/settings-and-theming.feature:74:plain": "Owner decision 2026-11-02: no built-in Dark Reader; use the Web Store extension.",
   "spec/acceptance/platform-services.feature:25:plain": "The test build has no updater; Linux betas update through apt and dnf from Blanc's repository (spec owner decision 2), proven at L3.",
-  "spec/acceptance/navigation-and-context-menu.feature:83:plain": "V12 explicitly uses Chromium validation; it accepts HTTP custom engine URLs, unlike this shipping-only HTTPS policy.",
   "spec/acceptance/local-profiles.feature:17:plain": "V18 approves Chromium profile management: its native deletion dialog has Cancel/Remove, not shipping typed-name confirmation or profile-name window titles.",
   "spec/acceptance/quiet-tabs.feature:28:example-45": "This outline row asserts Electron WebContents listener counts, which do not exist in Chromium; native protection rows remain applicable.",
 });

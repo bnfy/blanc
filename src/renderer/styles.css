@@ -119,6 +119,8 @@
        deeper ink so it still shows on a near-black page. */
     --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5);
     --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 6px 20px -6px rgba(0,0,0,.5);
+    /* The open Island and every popover take the same faint line. */
+    --shadow-popover: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);
     --shadow-glance-card: 0 1px 3px rgba(0,0,0,.3), 0 8px 18px -6px rgba(0,0,0,.42);
     --sunrise-bg: #17130f;
     --sunrise-surface: #2d251d;
@@ -152,6 +154,7 @@
      private ink, as in dark mode. */
   --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24);
   --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28);
+  --shadow-popover: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);
   --shadow-glance-card: 0 1px 3px rgba(0,0,0,.3), 0 8px 18px -6px rgba(0,0,0,.42);
   --sunrise-bg: #100d0b;
   --sunrise-surface: #251d17;

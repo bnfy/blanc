@@ -260,6 +260,136 @@
       "checksumsSigstoreSha256": "7dd54e29283fc9100071dbad43b4b86e40bd8ba0582376b66459747dce7745d8",
       "publishedAt": "2026-11-28T19:23:35Z",
       "note": "Open With (or a file manager) opens a local HTML file in a tab instead of an empty New Tab (patch 0120, #1630); a typed address that doesn't answer HTTPS falls back to HTTP once; the Settings polish (0117, 0119) and the refined Sunrise. VM hand check 914 -> 915: apt offered 915 from staging, Restart to update relaunched into it, and a local page opened into the running 915 as a tab with its scripts, image and a real click working. Two build breaks in the typed-HTTPS change were fixed first (e8b2939b4, 83a118d5b), so the claims moved from 7744b2bb0. The first draft run stopped on a draft read-back before GitHub listed it; the resumed stage finished it."
+    },
+    {
+      "build": 917,
+      "version": "159.0.8154.917",
+      "date": "2026-11-29",
+      "sourceCommit": "18a444031aeb39ece29353aeb318de434a32a25a",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-c10242408d848272",
+          "tarSha256": "7a72f64e49c37aa7b741063e0f1f69cf097624e774ec6a5989b9f3ddb40feb67"
+        },
+        "arm64": {
+          "id": "linux-arm64-7480da56a7eee873",
+          "tarSha256": "478e48720b4f2fb9a022124e74dbd49b8cc7452ddaf675e8c0e4fc70c0da63d4"
+        }
+      },
+      "packages": {
+        "blanc-beta_159.0.8154.917-1_amd64.deb": "c47958b695873a2e38c5be097fddcf71ba20ae19fbbc14e0d48731cc87f41640",
+        "blanc-beta-159.0.8154.917-1.x86_64.rpm": "f1f8bbf6267ae25ae011b2514a50a784e9e68b098c2f11bd4a85daca0aabb17f",
+        "blanc-beta_159.0.8154.917-1_arm64.deb": "e6d7eb73f469171b6478b86d45ec26c177e4e254c9b78a96040cf9bd75e7539b",
+        "blanc-beta-159.0.8154.917-1.aarch64.rpm": "def2e91cc9b7be493423b8446e170cabc0065ed5bbfcc2781598a4b730e103a4"
+      },
+      "buildCheckRuns": {
+        "x64": 46303638905,
+        "arm64": 46303904503
+      },
+      "note": "Proof-only N-1 for 918's update proof and VM hand check; never published."
+    },
+    {
+      "build": 918,
+      "version": "159.0.8154.918",
+      "tag": "chromium-beta-linux-159.0.8154.918",
+      "date": "2026-11-29",
+      "sourceCommit": "18a444031aeb39ece29353aeb318de434a32a25a",
+      "chromiumVersion": "159.0.8154.33",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-b42cb2672503ee1a",
+          "tarSha256": "64b8951263d272ec99919a7339dc0f3d1cfffa71a9069e5fef0daee6dd07664d"
+        },
+        "arm64": {
+          "id": "linux-arm64-3d04a9d41d6516df",
+          "tarSha256": "6b9aa6b4ce794fed01c937f6a65c3bdafc6a8dde9750104b07444976be9d5841"
+        }
+      },
+      "packages": {
+        "blanc-beta_159.0.8154.918-1_amd64.deb": "d6a0afc0d607607999043fd75dded2582e2cbc8d873f42b6b1a3e00fa6c0717a",
+        "blanc-beta-159.0.8154.918-1.x86_64.rpm": "223dead963164a31654736f1ea612588511e11ed3b06999a37b156b716d766fa",
+        "blanc-beta_159.0.8154.918-1_arm64.deb": "f4117dfbdd3507a497c2b2966fc752d4188b433f3f1d54cedec4447082fbf5dd",
+        "blanc-beta-159.0.8154.918-1.aarch64.rpm": "ac38a80c2c8ceee441de9b6bad7647451e0ffdbd697673cbb2453b4eb0bc0fe2"
+      },
+      "buildCheckRuns": {
+        "x64": 46304198604,
+        "arm64": 46304525022
+      },
+      "repositoryGeneration": 918,
+      "repositoryDigest": "467d11df42d83348e22132f659950d5cf81f4b0dc4236d96b3375230f07880eb",
+      "updateProofRun": 46314267079,
+      "repoLifecycleRun": 46314572069,
+      "verifyPublicRun": 46323285969,
+      "checksumsSigstoreSha256": "66386e03ccddf38a3147b57883afcbb0aa1f6bd933542f4120a553aeaef7ccae",
+      "publishedAt": "2026-11-29T23:18:07Z",
+      "note": "Clicks along the top of the page reach it with Auto-hide on (#1808, patch 0122), a click in the page closes the open Island, and the Island stays clickable during a permission prompt, with Chromium's vertical-tabs tip off. VM hand check 917 -> 918: apt and PackageKit offered 918 from staging, Restart to update relaunched into it, and with Auto-hide on and the Island hidden, real clicks at three points along the top band reached a text field on the page (public 915 missed all three). Update-proof and verify-public stopped on GitHub API errors reading a run's jobs while their runs passed (46313609072, 46322591309); each stage was rerun, and c4d1ff608 makes the stages follow a run's own result instead. The first draft run stopped on a draft read-back before GitHub listed it; the resumed stage finished it."
+    },
+    {
+      "build": 920,
+      "version": "159.0.8154.920",
+      "date": "2026-12-01",
+      "sourceCommit": "624dee881d944b51081f884e573c2d635d745ba5",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-823163f9d4b1fa2e",
+          "tarSha256": "1d16bb4e5743a83967aa4f79b72c9db164885ddc8b887b54513422259cd2b04d"
+        },
+        "arm64": {
+          "id": "linux-arm64-f6c46d3c5dd23dd9",
+          "tarSha256": "0f0d4a486fdf5cc1de16ef85870fc9fe06f8717512c3f929b379b941a5c13886"
+        }
+      },
+      "packages": {
+        "blanc-beta_159.0.8154.920-1_amd64.deb": "8928da4fd26aaf84e30d2d0a8980a3487917c80178aef88d3be7449aa49acc22",
+        "blanc-beta-159.0.8154.920-1.x86_64.rpm": "0e911882cdd870f20ddff446628fc3a7b4d29a66ab88b87016d8ab239106dc0c",
+        "blanc-beta_159.0.8154.920-1_arm64.deb": "2096e469069f018f97c1633a7caecd7611faad7041209aad97793cd54f6420bd",
+        "blanc-beta-159.0.8154.920-1.aarch64.rpm": "14721f19358060dfe3244f28d8019fbb6303fa7dfc4ce5b3c0cb3773c44dabfd"
+      },
+      "buildCheckRuns": {
+        "x64": 46719979533,
+        "arm64": 46720977921
+      },
+      "note": "Proof-only N-1 for 921's update proof and VM hand check; never published."
+    },
+    {
+      "build": 921,
+      "version": "159.0.8154.921",
+      "tag": "chromium-beta-linux-159.0.8154.921",
+      "date": "2026-12-01",
+      "sourceCommit": "624dee881d944b51081f884e573c2d635d745ba5",
+      "chromiumVersion": "159.0.8154.33",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-3d1684efafb42e8a",
+          "tarSha256": "15bebeb8a10df41e22505c98e54d2e88828c28f14dd3a038580ded74e57ee9e7"
+        },
+        "arm64": {
+          "id": "linux-arm64-18bc53df0cc44e07",
+          "tarSha256": "937684f1d8f250933b1f53cd00e31abb908207d0e9a4fde17d67e87e9af7a46c"
+        }
+      },
+      "packages": {
+        "blanc-beta_159.0.8154.921-1_amd64.deb": "0c1029db3b9987d2022346bb431ac8f9e0777c7b242a337cc61ca2fd8d1abe7d",
+        "blanc-beta-159.0.8154.921-1.x86_64.rpm": "4b499158d6732881d83ef5271db4eb6925d662250e3d649c16c626498006cad3",
+        "blanc-beta_159.0.8154.921-1_arm64.deb": "0c094557fccd7f8b1d327bd25190c3a652b4419d0dd88caccaa11f16f3448f0c",
+        "blanc-beta-159.0.8154.921-1.aarch64.rpm": "9acc140b683f38911d2aead633e7d42d117477b99fbc135cba9dbaf4323c9378"
+      },
+      "buildCheckRuns": {
+        "x64": 46722386325,
+        "arm64": 46722996080
+      },
+      "repositoryGeneration": 921,
+      "repositoryDigest": "c833733e0f3e307e8219c15337233a85ab07a9076e0b03b35e5890b965838f95",
+      "updateProofRun": 46727521215,
+      "repoLifecycleRun": 46728448407,
+      "verifyPublicRun": 46743392032,
+      "checksumsSigstoreSha256": "ec06e42ab05b27fc58ac8d1d30e1a80baf60e24f375342b9a13d08a9c6c0e8d4",
+      "publishedAt": "2026-12-01T20:27:23Z",
+      "note": "The calmer closed Island (14px corners, a quieter edge), the plainer Extensions button (always the plain puzzle piece, dimmed where no extension can run) and HTTPS-only search engines in Settings. VM hand check 920 -> 921: apt and PackageKit offered 921 from staging, Restart to update relaunched into it, and with a test extension loaded the Extensions button was the plain puzzle piece on a website and dimmed on Blanc's own page. The first draft run stopped on a draft read-back before GitHub listed it; the resumed stage finished it."
     }
   ]
 }

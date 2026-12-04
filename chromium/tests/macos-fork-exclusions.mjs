@@ -6,7 +6,6 @@ export const macosForkExclusions = Object.freeze({
   "spec/acceptance/glance.feature:187:plain": "Owner decision 2026-11-02: no 1Password SDK/fill capsule; use the Web Store extension.",
   "spec/acceptance/glance.feature:197:plain": "Owner decision 2026-11-02: no 1Password SDK/fill capsule; use the Web Store extension.",
   "spec/acceptance/island-and-commands.feature:320:plain": "Windows/Linux-only UI or Linux import; not applicable on macOS.",
-  "spec/acceptance/navigation-and-context-menu.feature:83:plain": "V12 explicitly uses Chromium validation; it accepts HTTP custom engine URLs, unlike this shipping-only HTTPS policy.",
   "spec/acceptance/platform-services.feature:50:plain": "Owner decision 2026-11-02: no 1Password SDK/fill capsule; use the Web Store extension.",
   "spec/acceptance/platform-services.feature:64:plain": "Owner decision 2026-11-02: no 1Password SDK/fill capsule; use the Web Store extension.",
   "spec/acceptance/platform-services.feature:76:plain": "Owner decision 2026-11-02: no 1Password SDK/fill capsule; use the Web Store extension.",

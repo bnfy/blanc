@@ -70,6 +70,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "blanc/common/browser_api/browser_api_factory_base.h"
 #include "services/network/public/mojom/web_sandbox_flags.mojom.h"
 #include "blanc/browser/ui/blanc_tab_name_rules.h"
+#include "blanc/browser/ui/player_handoff.h"
+#include "blanc/browser/ui/player_handoff_rules.h"
 #include "blanc/browser/ui/spaces_across_profiles.h"
 #include "blanc/browser/ui/blanc_quiet_probe.h"
 #include "blanc/browser/ui/blanc_quiet_strings.h"
@@ -352,6 +354,9 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "content/public/browser/render_widget_host_observer.h"
 #include "third_party/blink/public/common/input/web_input_event.h"
 #include "ui/views/widget/widget.h"
+#if defined(USE_AURA)
+#include "ui/aura/window.h"
+#endif
 #include "third_party/skia/include/core/SkColorSpace.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
@@ -1371,7 +1376,10 @@ class UtilityPageGate : public content::NavigationThrottle {
   }
 };
 }  // namespace
+// Always sites for Blanc Player (protected_media.inc).
+void MaybeAddPlayerSiteThrottle(content::NavigationThrottleRegistry& registry);
 void AddUtilityPageGate(content::NavigationThrottleRegistry& registry) {
+  MaybeAddPlayerSiteThrottle(registry);
 #if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
   const GURL& url = registry.GetNavigationHandle().GetURL();
   if (url.SchemeIs(content::kChromeUIScheme) && url.host() == kHost &&
@@ -7484,11 +7492,59 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (quiet_method == "setProtectedMediaBlancInstalled" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
       TestElectronBlancInstalled() = quiet_args[0].GetBool(); Reply(id, true, base::Value(true)); return;
     }
+    if (quiet_method == "setProtectedMediaPlayerInstalled" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
+      TestBlancPlayerInstalled() = quiet_args[0].GetBool(); RefreshAllOwners(); Reply(id, true, base::Value(true)); return;
+    }
+    if (quiet_method == "setProtectedMediaChannel" && quiet_args.size() == 1 &&
+        (quiet_args[0].is_none() || quiet_args[0].is_string())) {
+      TestProtectedChannel() = quiet_args[0].is_string() ? std::optional(quiet_args[0].GetString()) : std::nullopt;
+      RefreshAllOwners(); Reply(id, true, base::Value(true)); return;
+    }
+    if (quiet_method == "playerSites" && quiet_args.empty()) {
+      auto* browser = GlobalBrowserCollection::GetInstance()->GetActiveBrowser();
+      Reply(id, true, base::Value(ReadPlayerSites(browser ? browser->GetProfile() : nullptr))); return;
+    }
+    if (quiet_method == "removePlayerSite" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      auto* browser = GlobalBrowserCollection::GetInstance()->GetActiveBrowser();
+      Reply(id, true, base::Value(RemovePlayerSite(browser ? browser->GetProfile() : nullptr, quiet_args[0].GetString())));
+      return;
+    }
+    if (quiet_method == "setPlayerSites" && quiet_args.size() == 1 && quiet_args[0].is_list()) {
+      auto* browser = GlobalBrowserCollection::GetInstance()->GetActiveBrowser();
+      Profile* profile = browser ? browser->GetProfile()->GetOriginalProfile() : nullptr;
+      if (profile) profile->GetPrefs()->SetList(kPlayerSitesPref, quiet_args[0].GetList().Clone());
+      Reply(id, true, base::Value(profile != nullptr)); return;
+    }
+    if (quiet_method == "setProtectedMediaHandoffFails" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
+      TestProtectedHandoffFails() = quiet_args[0].GetBool(); Reply(id, true, base::Value(true)); return;
+    }
     if (quiet_method == "protectedMediaHandoffs" && quiet_args.empty()) {
       Reply(id, true, base::Value(TestProtectedHandoffs().Clone())); return;
     }
     if (quiet_method == "resetProtectedMedia" && quiet_args.empty()) {
       ProtectedMediaDismissed().clear(); TestProtectedHandoffs().clear(); Reply(id, true, base::Value(true)); return;
+    }
+    // The Blanc Player handoff's pure rules (player_handoff_rules.h).
+    if (quiet_method == "playerSiteFor" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      auto site = blanc::player::AlwaysSiteFor(GURL(quiet_args[0].GetString()));
+      Reply(id, true, site ? base::Value(*site) : base::Value()); return;
+    }
+    if (quiet_method == "cleanPlayerSites" && quiet_args.size() == 1 && quiet_args[0].is_list()) {
+      Reply(id, true, base::Value(blanc::player::CleanPlayerSites(quiet_args[0].GetList()))); return;
+    }
+    if (quiet_method == "playerCommandFromDesktopEntry" && quiet_args.size() == 2 && quiet_args[0].is_string() &&
+        quiet_args[1].is_string()) {
+      auto command = blanc::player::PlayerCommandFromDesktopEntry(quiet_args[0].GetString(), GURL(quiet_args[1].GetString()));
+      base::ListValue list;
+      if (command) for (const auto& arg : *command) list.Append(arg);
+      Reply(id, true, command ? base::Value(std::move(list)) : base::Value()); return;
+    }
+    if (quiet_method == "blancPlayerLocation" && quiet_args.empty()) {
+      auto location = blanc::player::BlancPlayerLocationForTest();
+      Reply(id, true, location ? base::Value(*location) : base::Value()); return;
+    }
+    if (quiet_method == "addSharedVideoSiteForTest" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      blanc::player::TestSharedVideoSites().insert(quiet_args[0].GetString()); Reply(id, true, base::Value(true)); return;
     }
     // The Electron profile importer (profile_import.inc): run it on a folder,
     // and read back what it wrote.
@@ -10794,7 +10850,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       DismissProtectedMedia(browser); reply(true, base::Value(true)); return;
     }
     if (method == "protectedMediaOpen" && args.empty()) {
-      reply(true, base::Value(OpenProtectedMediaInBlanc(browser))); return;
+      reply(true, base::Value(OpenProtectedMedia(browser, /*always=*/false))); return;
+    }
+    if (method == "protectedMediaAlways" && args.empty()) {
+      reply(true, base::Value(OpenProtectedMedia(browser, /*always=*/true))); return;
     }
     if (method == "tabHandoffCancel" && args.empty()) {
       TabHandoff::Get()->Cancel(browser); reply(true, base::Value(true)); return;
@@ -15078,6 +15137,30 @@ bool IsCaption(views::View* parent, int x, int y) {
       !owner->pill_bounds.Contains(x, y - view->y()) &&
       !owner->menu_button_bounds.Contains(x, y - view->y());
 }
+
+#if defined(USE_AURA)
+// #1808: the Island's web view spans its whole band (80px and more while the
+// floating pill is away), but the Island owns only what IslandView's
+// targeter claims there. On macOS WebContentsViewCocoa's hitTest lets AppKit
+// look past it elsewhere; Aura asks the window's delegate instead, so tell it
+// the Island's native window is not the target and the page beneath takes the
+// event. Without this a hidden Island swallowed every click and hover along
+// the top of the page.
+bool IslandPassesThrough(views::View* parent, aura::Window* child, const gfx::Point& location) {
+  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* contents = view && view->GetVisible() ? view->GetWebContents() : nullptr;
+  aura::Window* native = contents ? contents->GetNativeView() : nullptr;
+  if (!native || !child || !(child == native || child->Contains(native) || native->Contains(child)))
+    return false;
+  auto* widget = parent->GetWidget();
+  auto* root = widget ? widget->GetRootView() : nullptr;
+  if (!root) return false;
+  // As NativeViewHostMac::IsPointTarget: the Island is the target only where
+  // views would hand it the event.
+  views::View* handler = root->GetEventHandlerForPoint(location);
+  return !handler || !view->Contains(handler);
+}
+#endif
 
 std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar) {
   const auto* widget = infobar ? infobar->GetWidget() : nullptr;

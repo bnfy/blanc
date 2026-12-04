@@ -79,6 +79,40 @@
           "editId": "09435764683150773716"
         }
       ]
+    },
+    {
+      "versionCode": 8,
+      "versionName": "1.0.0-beta.8",
+      "tag": "android-v1.0.0-beta.8-8",
+      "commit": "760a153862896210a79b1582e8c75a452e4541c2",
+      "state": "uploaded",
+      "date": "2026-12-03T19:21:54.971Z",
+      "note": "Verified local Android handoff; release/device evidence pending.",
+      "published": [
+        {
+          "track": "alpha",
+          "status": "completed",
+          "date": "2026-12-03T20:14:14.553Z",
+          "editId": "06754035646669284658"
+        }
+      ]
+    },
+    {
+      "versionCode": 9,
+      "versionName": "1.0.0-beta.9",
+      "tag": "android-v1.0.0-beta.9-9",
+      "commit": "cf3a4db8dda40f52e10247aadc6baf1f2278787b",
+      "state": "uploaded",
+      "date": "2026-12-03T23:30:08.560Z",
+      "note": "Verified local Android handoff; release/device evidence pending.",
+      "published": [
+        {
+          "track": "alpha",
+          "status": "completed",
+          "date": "2026-12-04T00:31:13.160Z",
+          "editId": "16240347352846402860"
+        }
+      ]
     }
   ]
 }

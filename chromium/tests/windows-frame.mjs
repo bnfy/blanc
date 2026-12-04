@@ -1,6 +1,7 @@
 // The Windows window-frame check (W1 Part A gate, items 1 to 5): the Island
 // fills the window under Windows' own caption buttons, and the window behaves
-// as one, by real mouse and keyboard input.
+// as one, by real mouse and keyboard input. With Auto-hide (float), the top
+// band belongs to the page while the Island is hidden (#1808).
 //
 //   node chromium/tests/windows-frame.mjs CANDIDATE_FOLDER RESULTS_FOLDER
 import fs from 'node:fs';
@@ -89,7 +90,7 @@ async function launched(name,extraArgs=[],{fresh=true}={}){
   const closed=await waitFor(expanded,v=>v==='false','menu button marked closed').then(()=>true,()=>false);
   return {button,opened,closed};
  };
- return {fixture,win,strip,fills,closeByButton,menuByButton};
+ return {fixture,win,page,strip,fills,closeByButton,menuByButton};
 }
 
 let failure=null;
@@ -167,6 +168,44 @@ try{
  record.checks.closeAfterMenuEndsBrowser=afterMenu.windowGone&&afterMenu.exit?.code===0;
  await d.fixture.close().catch(()=>{});
 
+ // ---- Auto-hide, float style (#1808) ----
+ // The hidden Island's web view still spans the top band. By real input, a
+ // click there reaches the page (Aura used to give it to the Island), and a
+ // click on the shown pill still reaches the Island.
+ const e=await launched('autohide');
+ await nativeCall(e.fixture.host,'setIslandAutoHideStyle',['float']);
+ await nativeCall(e.fixture.host,'setIslandAutoHide',[true]);
+ let ew=await e.win();
+ // The pointer rests mid-page, so only the intro holds the Island; then it hides.
+ realInput([{do:'move',x:Math.round(ew.left+ew.width/2),y:Math.round(ew.top+ew.height*0.6)},{do:'sleep',ms:300}]);
+ await waitFor(()=>nativeCall(e.fixture.host,'autoHideState'),s=>s.floating&&!s.revealed&&!s.introducing&&!s.sliding,'the floating Island hidden',15000);
+ await e.page.eval(`window.__downs=[];addEventListener('mousedown',event=>__downs.push({x:event.clientX,y:event.clientY}),true);true`);
+ ew=await e.win();
+ const pageTop=ew.height-(await e.page.eval('innerHeight'));
+ // Under where the pill shows, below the 10px drag band.
+ const band={x:Math.round(ew.width/2),y:30};
+ realInput(clickSteps(ew.left+band.x,ew.top+band.y));
+ const bandDowns=await waitFor(()=>e.page.eval('__downs'),d=>d.length>0,'the page took the click',3000).catch(()=>[]);
+ const afterBand=await nativeCall(e.fixture.host,'autoHideState');
+ record.checks.autoHideTopBandReachesPage=bandDowns.length===1&&near(bandDowns[0].y,band.y-pageTop,3)&&afterBand.revealed===false;
+ record.details.autoHideTopBand={at:band,pageTop,downs:bandDowns,revealedAfter:afterBand.revealed};
+ await e.page.eval('__downs.length=0;true');
+ await nativeCall(e.fixture.host,'holdIsland',[true]);
+ const shown=await waitFor(()=>e.fixture.host.eval('window.BlancPrototypeHost.floatViewState()'),s=>s?.visible===true&&!!s.bounds,'the floating Island shown',8000);
+ await pause(400);
+ await e.fixture.host.eval(`window.__pillDowns=0;document.getElementById('floatPill').contentDocument.addEventListener('mousedown',()=>window.__pillDowns++,true);true`);
+ const f=shown.bounds,pill={x:Math.round(f.x+f.width/2),y:Math.round(f.y+f.height*0.4)};
+ realInput(clickSteps(ew.left+pill.x,ew.top+pill.y));
+ await pause(400);
+ const pillDowns=await e.fixture.host.eval('window.__pillDowns'),pageDowns=await e.page.eval('__downs.length');
+ record.checks.autoHidePillTakesClick=pillDowns===1&&pageDowns===0;
+ record.details.autoHidePill={at:pill,frame:f,pillDowns,pageDowns};
+ desktopCapture(path.join(out,'autohide-pill.png'));
+ realInput(keySteps(0x1B));
+ await nativeCall(e.fixture.host,'holdIsland',[false]);
+ await nativeCall(e.fixture.host,'setIslandAutoHide',[false]);
+ await e.fixture.close().catch(()=>{});
+
  // ---- at 150% ----
  const b=await launched('scale-150',['--force-device-scale-factor=1.5']);
  const scaled=await b.fills();
@@ -187,7 +226,7 @@ finally{
  try{fs.rmSync(scratch,{recursive:true,force:true,maxRetries:10,retryDelay:300});}catch(error){record.tidyError=String(error.message||error);}
 }
 const required=['contentFillsWindow','islandDrawsNoWindowButtons','maximizeButton','contentFillsWhenMaximized','restoreButton','minimizeButton',
- 'dragByStrip','resizeByTopEdge','doubleClickMaximizes','menuButtonOpensAndCloses','closeButtonClosesWindow','closeButtonEndsBrowser','closeAfterMenuEndsBrowser','contentFillsAt150','cleanExitAt150'];
+ 'dragByStrip','resizeByTopEdge','doubleClickMaximizes','menuButtonOpensAndCloses','closeButtonClosesWindow','closeButtonEndsBrowser','closeAfterMenuEndsBrowser','autoHideTopBandReachesPage','autoHidePillTakesClick','contentFillsAt150','cleanExitAt150'];
 record.pass=!failure&&required.every(name=>record.checks[name]===true);
 fs.writeFileSync(path.join(out,'frame.json'),JSON.stringify(record,null,2)+'\n');
 console.log(JSON.stringify({candidate:record.candidate,pass:record.pass,checks:record.checks,error:record.error},null,2));

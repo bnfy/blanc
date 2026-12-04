@@ -57,6 +57,24 @@ const MINI_SPACES_BUTTON = `        <button id="pillMiniSpaces" class="mini-spac
 `;
 const PREVIEW_META = fs.readFileSync(path.join(root, 'tools/preview-build-meta.html'), 'utf8').trimEnd();
 
+// The closed Island's 14px corners and quiet edge (shipping #1822, owner
+// 2026-11-30), ahead of the release that carries them: the corner steps down
+// in proportion at each size, the outline becomes a translucent ink, and dark
+// mode's bright top catch-light dims as private's already does. Delete these
+// once the release in blanc/island-renderer.json includes #1822.
+const DARK_ISLAND_SHADOWS = ['    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24);\n    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28);\n',
+  '    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5);\n    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 6px 20px -6px rgba(0,0,0,.5);\n'];
+const ISLAND_REFINEMENT = [
+  ['  --island-resting-surface: rgba(255,255,255,.94);\n', '  --island-resting-surface: rgba(255,255,255,.94);\n  --island-resting-edge: rgba(14,14,14,.10);\n'],
+  ['    --island-resting-surface: rgba(31,31,31,.94);\n', '    --island-resting-surface: rgba(31,31,31,.94);\n    --island-resting-edge: rgba(245,245,245,.10);\n'],
+  ['  --island-resting-surface: rgba(25,25,25,.94);\n', '  --island-resting-surface: rgba(25,25,25,.94);\n  --island-resting-edge: rgba(245,245,245,.10);\n'],
+  DARK_ISLAND_SHADOWS,
+  ['  --island-resting-radius: 17px;', '  --island-resting-radius: 14px;'],
+  ['  --island-resting-radius: 19px;', '  --island-resting-radius: 16px;'],
+  ['  --island-resting-radius: 21px;', '  --island-resting-radius: 18px;'],
+  ['  border: 1px solid var(--border);\n  border-radius: inherit;\n  -webkit-backdrop-filter: blur(16px);', '  border: 1px solid var(--island-resting-edge);\n  border-radius: inherit;\n  -webkit-backdrop-filter: blur(16px);'],
+];
+
 // The fork's edits to shipping's files. Each `find` must occur exactly once.
 export const EDITS = {
   // The sheet's window.bowserPages answers from the Island host
@@ -188,6 +206,7 @@ export const EDITS = {
   // commit) draw with; the rest of styles.css stays at the release, since
   // later shipping changes to it (#1622, #1624) aren't in the fork yet.
   'styles.css': [
+    ...ISLAND_REFINEMENT,
     // Both text actions use the shipping pill's button dimensions.
     // (and the mini window's Spaces button, #1734, #1763's styles.css hunk)
     ['#pillMiniOpen {', '#pillMiniOpen,\n#pillMiniSpaces,\n:root[data-platform="linux"] #pillRestartToUpdate {'],
@@ -254,6 +273,24 @@ export const EDITS = {
      "      overlayExitTimer = setTimeout(endOverlayExit, leaving === 'spaces' ? SPACES_EXIT_MS : RETRACT_MS);"],
     ['  const RETRACT_MS = 200; // keep in step with OVERLAY_RETRACT_MS in main.js\n',
      "  const RETRACT_MS = 200; // keep in step with OVERLAY_RETRACT_MS in main.js\n  const SPACES_EXIT_MS = 340; // the Spaces menu's display transition in styles.css\n"],
+    // The fork's host announces lists that haven't changed: the Spaces list
+    // after each Shared Spaces pass, other devices' tabs and pages sent here
+    // every 5 seconds. Each announcement rebuilt every row of the open panel,
+    // so the row under a resting pointer was replaced and its highlight
+    // flickered. The same list again changes nothing. The Spaces list last
+    // applied (announced or pulled) is remembered; the other two compare with
+    // what the panel holds.
+    ['  function applyWorkspacesPayload(payload) {\n',
+     '  let workspacesPayloadKey = null;\n' +
+     '  const sameWorkspacesPayload = (payload) => JSON.stringify(payload ?? null) === workspacesPayloadKey;\n' +
+     '  function applyWorkspacesPayload(payload) {\n' +
+     '    workspacesPayloadKey = JSON.stringify(payload ?? null);\n'],
+    ['  window.browserAPI.onWorkspacesUpdated((payload) => {\n    applyWorkspacesPayload(payload);\n',
+     '  window.browserAPI.onWorkspacesUpdated((payload) => {\n    if (sameWorkspacesPayload(payload)) return;\n    applyWorkspacesPayload(payload);\n'],
+    ['  window.browserAPI.onRemoteTabsUpdated((devices) => {\n',
+     '  window.browserAPI.onRemoteTabsUpdated((devices) => {\n    if (JSON.stringify(devices) === JSON.stringify(remoteDevices)) return;\n'],
+    ['  window.browserAPI.onSentToThisDeviceUpdated((items) => {\n',
+     '  window.browserAPI.onSentToThisDeviceUpdated((items) => {\n    if (JSON.stringify(Array.isArray(items) ? items : []) === JSON.stringify(sentItems)) return;\n'],
   ],
 };
 

@@ -7,6 +7,16 @@ export const NIGHTLY_NAME = '0.0.0-nightly';
 export const nightlyArgs = template => releaseArgs(template, NIGHTLY_NAME, 1);
 // The output the nightly builds; the build guard must list it (build.mjs ANDROID_OUTPUTS).
 export const NIGHTLY_OUT = 'AndroidNightlyX64';
+// The emulator the night gates on: the one every release gate has used and passed on. The same
+// APK fails half the acceptance scenarios on emulator-5556 (Dec 3, 2026; cause not found).
+export const NIGHTLY_SERIAL = 'emulator-5554';
+
+// A night's APK has version code 1, so Android refuses it over any released beta on the emulator
+// (INSTALL_FAILED_VERSION_DOWNGRADE); the night uninstalls Blanc there before the gate.
+export function uninstallArgs(serial) {
+  if (!/^[\w.:-]+$/.test(serial)) throw new Error(`not an adb serial: ${serial}`);
+  return ['-s', serial, 'uninstall', 'me.bnfy.blanc'];
+}
 
 // US Eastern wall-clock minutes since midnight.
 function easternMinutes(iso) {

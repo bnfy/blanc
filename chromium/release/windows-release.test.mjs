@@ -95,14 +95,15 @@ test('preflight needs the candidate on the draft with the recorded digest, and n
   await assert.rejects(runStage('preflight', workFolder(), world([['--is-ancestor', {status: 1}], ...absent, draftAssets(release.candidate.zipSha256)])), /chromium\/next/);
 });
 
-function signWorld({record, installer = Buffer.from('MZ signed installer'), setup = Buffer.from('MZ tagged setup'), served = setup, conclusion = 'success'} = {}) {
+function signWorld({record, installer = Buffer.from('MZ signed installer'), setup = Buffer.from('MZ tagged setup'), served = setup, conclusion = 'success', first = []} = {}) {
   record ??= {schemaVersion: 1, candidateZipSha256: release.candidate.zipSha256, installer: 'blanc-windows-installer-signed.exe',
     files: [{file: 'blanc-windows-installer-signed.exe', sha256: sha(installer), publisher: PUBLISHER},
       {file: 'Blanc-Beta-Setup.exe', sha256: sha(setup), publisher: PUBLISHER}]};
   return world([
+    ...first,
     ...heldBy('hand'),
     ['workflow run', {stderr: 'https://github.com/bnfy/blanc/actions/runs/77\n'}],
-    ['run view 77', {stdout: JSON.stringify({conclusion})}],
+    ['run view 77', {stdout: JSON.stringify({status: 'completed', conclusion})}],
     ['release download fork-windows-candidate', args => {
       const dir = args[args.indexOf('--dir') + 1];
       fs.writeFileSync(path.join(dir, 'blanc-windows-installer-signed.exe'), installer);
@@ -210,7 +211,7 @@ function gateWorld({proof, smoke = {pass: true, updatecheck: 'ok', nextversion: 
     draftAssets(release.candidate.zipSha256),
     ['smoke.mjs', {stdout: JSON.stringify(smoke)}],
     ['workflow run', {stderr: 'https://github.com/bnfy/blanc/actions/runs/88\n'}],
-    ['run view 88', {stdout: JSON.stringify({conclusion: proof.pass ? 'success' : 'failure'})}],
+    ['run view 88', {stdout: JSON.stringify({status: 'completed', conclusion: proof.pass ? 'success' : 'failure'})}],
     ['run download 88', args => {
       const dir = path.join(args[args.indexOf('-D') + 1], 'chromium-windows-candidate-88', 'update-proof');
       fs.mkdirSync(dir, {recursive: true});
@@ -312,7 +313,7 @@ test('verify-public runs the published setup alone on a clean runner, after chec
     ['/usr/bin/curl', args => { fs.writeFileSync(args[args.indexOf('-o') + 1], files[path.basename(args.at(-1))]); return {}; }],
     ['smoke.mjs', {stdout: JSON.stringify({pass: true, updatecheck: 'ok', nextversion: release.version})}],
     ['workflow run', {stderr: 'https://github.com/bnfy/blanc/actions/runs/99\n'}],
-    ['run view 99', {stdout: JSON.stringify({conclusion: 'success'})}],
+    ['run view 99', {stdout: JSON.stringify({status: 'completed', conclusion: 'success'})}],
     ['run download 99', args => { const d = path.join(args[args.indexOf('-D') + 1], 'a'); fs.mkdirSync(d); fs.writeFileSync(path.join(d, 'update-proof.json'), JSON.stringify(proof)); return {}; }],
   ];
   const io = world(answers);
@@ -352,4 +353,21 @@ test('every 1Password step asks for Touch ID instead of needing a signed-in sess
   ]);
   await runStage('publish', work, io);
   assert.deepEqual(seen, ['true']);
+});
+
+test('a signing run whose watch GitHub stops is followed to its real result (2026-11-29)', async () => {
+  const signFolder = () => workFolder(done(['preflight']), release, {owner: 'hand'});
+  let views = 0;
+  const w = signWorld({first: [
+    ['run watch 77', {status: 1, stderr: 'failed to get jobs: HTTP 404: Not Found'}],
+    ['run view 77', () => (++views === 1 ? {status: 1, stderr: 'HTTP 500'}
+      : {stdout: JSON.stringify(views === 2 ? {status: 'in_progress', conclusion: ''} : {status: 'completed', conclusion: 'success'})})],
+  ]});
+  w.sleep = () => {};
+  w.follow = {readAttempts: 3, readDelayMs: 1, maxWatches: 3, rewatchDelayMs: 1};
+  const work = signFolder();
+  await runStage('sign', work, w);
+  assert.equal(load(work, {ledger}).state.done.sign.run, 77);
+  assert.equal(w.calls.filter(c => c.includes('run watch 77')).length, 2);
+  assert.equal(views, 3);
 });
