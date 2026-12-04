@@ -154,14 +154,25 @@ against this file.
 
 No Mac visuals for now (decision 7): the light Mac window (`hero-light`,
 November 29, 2026) and the Mac address setup previews are off the page, their
-files kept for when the Mac app returns. The iPhone captures are pending,
-empty frames labelled with what they will show, until the owner calls the
-recapture:
+files kept for when the Mac app returns.
 
-| Capture | Device |
-| --- | --- |
-| iPhone Inbox, light mode, with a Blanc address | iPhone (hero) |
-| A Collection | iPhone |
-| The Space switcher | iPhone |
+The iPhone captures were taken on December 4, 2026 at the owner's request
+("take screenshots for the website. make sure to vary use of light/dark modes
+and floating/Ink tab bar styles"; "screens need to be taken from
+mira@inbox.day demo account"). Each is a Debug build of the Mail repository's
+`main` at `2f8f74d7`, launched with `--fixture` on the iPhone 17 simulator, so
+it shows the in-memory sample mailbox for `mira@inbox.day`: no network, no
+real account, no real mail. The status bar reads 9:41. Each has a 640px copy
+from `site/scripts/build-display-images.mjs` and carries the page's “Preview
+builds” caption.
 
-Each new capture is recorded here with its alt text when it replaces a frame.
+| Capture | Look | What it shows | Alt text |
+| --- | --- | --- | --- |
+| `iphone-inbox-light.webp` (hero) | Light, Ink tab bar (`-PhoneTabBarStyle ink`, the default) | Mira's Inbox: the sample sign-in code with its copy button, the print proofs PDF, the Sunrise sender icon on “Your Blancmail preview”, Search mail and the Space and account button | The Blancmail Inbox on iPhone in light mode for mira@inbox.day, with a sign-in code ready to copy and a PDF attachment |
+| `iphone-mailboxes-dark.webp` (Collections) | Dark, Floating tab bar | Mailboxes: Inbox, Starred, Drafts, Sent, Archive, Spam, Snoozed, Trash, the sample Studio Collection (green, 2 conversations), Other collections and a Receipts folder | Blancmail Mailboxes on iPhone in dark mode, with a Studio Collection beside the Inbox, Starred, Drafts and other mailboxes |
+| `iphone-spaces-light.webp` (Spaces) | Light, Floating tab bar | The Space switcher open over the Inbox: the sample Studio Space (selected) and Personal Space, No Space, New Space…, Edit Spaces, Add Account and Settings | The Blancmail Space switcher on iPhone in light mode, with Studio and Personal Spaces for mira@inbox.day |
+
+Every control shown is in the iPhone app on `main`; the shots show no Gmail,
+Proton Mail, Rules, Ghost Mode or AI feature. The December 2 captures
+(`iphone-inbox`, `iphone-welcome`) stay in place for the live page until this
+one deploys.

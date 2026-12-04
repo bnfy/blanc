@@ -71,7 +71,12 @@ test('the hero shows the wordmark, the tagline, the address first and one action
       assert.deepEqual(await shot.locator('figcaption').allTextContents(), ['Preview builds']);
       // iPhone first, with no Mac visuals for now: the hero is the iPhone alone.
       assert.equal(await shot.locator('.mail-device-mac').count(), 0);
-      assert.equal(await shot.getByRole('img', { name: /^Screenshot to come: iPhone Inbox/ }).count(), 1);
+      // mira@inbox.day's sample Inbox, light with the Ink tab bar.
+      const inbox = shot.locator('img');
+      assert.equal(await inbox.count(), 1);
+      assert.match(await inbox.getAttribute('src'), /\/mail\/screens\/iphone-inbox-light\.webp$/);
+      assert.match(await inbox.getAttribute('alt'), /mira@inbox\.day/);
+      assert.equal(await page.locator('.mail-capture-pending').count(), 0, 'no capture is pending');
       // The address comes straight after the hero.
       assert.equal(await page.locator('.mail-hero + section').getAttribute('id'), 'address');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

@@ -32,11 +32,11 @@ const addressCheckout = checkoutHrefFor('mail-address-annual');
 
 // Captures. iPhone comes first (owner, December 4, 2026), so the page shows
 // no Mac visuals for now; MailShot still takes a Mac shot when the Mac app
-// returns. The iPhone is recaptured in light mode when the owner says; until
-// then a capture to come is `pending`, which MailShot draws as an empty frame.
+// returns. The iPhone shots come from mira@inbox.day's sample mailbox and vary
+// light and dark, and the Ink and Floating tab bars (owner, December 4, 2026).
 const IPHONE = { device: 'iphone', width: 1206, height: 2622, sizes: '(max-width: 600px) 240px, 300px' } as const;
 const heroShots = [
-  { ...IPHONE, priority: true, pending: 'iPhone Inbox, light mode, with a Blanc address' },
+  { ...IPHONE, priority: true, name: 'iphone-inbox-light', alt: 'The Blancmail Inbox on iPhone in light mode for mira@inbox.day, with a sign-in code ready to copy and a PDF attachment' },
 ];
 
 // One chapter per iPhone feature. A chapter with both a Mac and an iPhone
@@ -45,12 +45,12 @@ const chapters = [
   {
     id: 'collections', eyebrow: 'Collections', title: 'A place for mail that can wait.',
     text: 'Move conversations into a named Collection, like “Read on the flight”, and they leave your Inbox to wait there until you’re ready. Give each one a color.',
-    shots: [{ ...IPHONE, pending: 'iPhone: a Collection' }],
+    shots: [{ ...IPHONE, name: 'iphone-mailboxes-dark', alt: 'Blancmail Mailboxes on iPhone in dark mode, with a Studio Collection beside the Inbox, Starred, Drafts and other mailboxes' }],
   },
   {
     id: 'spaces', eyebrow: 'Spaces', title: 'Work in one Space, home in another.',
     text: 'A Space is a saved set of your accounts and Collections. Switch Spaces to see just the mail that belongs there.',
-    shots: [{ ...IPHONE, pending: 'iPhone: the Space switcher' }],
+    shots: [{ ...IPHONE, name: 'iphone-spaces-light', alt: 'The Blancmail Space switcher on iPhone in light mode, with Studio and Personal Spaces for mira@inbox.day' }],
   },
 ];
 
