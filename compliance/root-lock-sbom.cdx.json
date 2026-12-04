@@ -8079,14 +8079,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/dompurify@3.4.18",
+      "bom-ref": "pkg:npm/dompurify@3.5.1",
       "name": "dompurify",
-      "version": "3.4.18",
+      "version": "3.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a1f7b7c08fee366ebc1c89c005814962a431470d4468a02335dac554aaa3518f9466eaef35dd8bfc7b907b4f7bb3fe118af5a26723fab53edaa13f1ab637e1c2"
+          "content": "f5f45333440985a483cd1db2e189b9f405b7277c2f348b10ac54260e2942b04c4403f0da92cdade545e1ef9b44dfc3c1eeff12dbfdfe24fd544fcf59a3d62f12"
         }
       ],
       "licenses": [
@@ -8094,7 +8094,7 @@
           "expression": "(MPL-2.0 OR Apache-2.0)"
         }
       ],
-      "purl": "pkg:npm/dompurify@3.4.18",
+      "purl": "pkg:npm/dompurify@3.5.1",
       "properties": [
         {
           "name": "blanc:development",
@@ -8116,7 +8116,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.4.18.tgz"
+          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.1.tgz"
         }
       ]
     },
@@ -20765,7 +20765,7 @@
         "pkg:npm/%40ghostery/adblocker-electron@2.20.3",
         "pkg:npm/%40ghostery/adblocker@2.20.3",
         "pkg:npm/%40mozilla/readability@0.6.0",
-        "pkg:npm/dompurify@3.4.18",
+        "pkg:npm/dompurify@3.5.1",
         "pkg:npm/electron-builder@26.17.0",
         "pkg:npm/electron-updater@6.8.11",
         "pkg:npm/electron@45.2.1",
@@ -21865,7 +21865,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/dompurify@3.4.18",
+      "ref": "pkg:npm/dompurify@3.5.1",
       "dependsOn": [
         "pkg:npm/%40types/trusted-types@2.0.7"
       ]
