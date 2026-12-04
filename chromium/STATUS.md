@@ -5148,6 +5148,23 @@ case failed on main as well: the A5b Start Page (#1506) shows the week's blocked
 and both still read the On/Off field it dropped. #1535 changed the tests; the reruns above are from that change
 on the same APK. Shared Spaces passed 6 of 6 with #1531, after failing on November 11 (A5a, above).
 
+### A6 Pixel hands-on
+
+December 3, 2026, on the owner's Pixel 10 Pro with 1.0.0-beta.9 (9) from Play's alpha track (`cf3a4db`), driven over
+wireless adb. Results per row are in `docs/android/a6-platform-spike.md` ("Pixel hands-on, 2026-12-03").
+
+- **Found first:** beta.8 from Play blocked every page. Play splits the app and the blocker and sync bundles are in
+  `split_chrome.apk`, which `OpenApkAsset` without a split name doesn't read; every gate installed the single x64 APK.
+  #1861 opens them from the `chrome` split (falling back to base.apk), and a source test rejects any split-less call.
+  Checked on emulator-5554 with the x64 bundle's split set (blocked before, loads after) and on the Pixel from Play.
+- **Pass:** blocking from a Play install, Widevine test streams (W-1, W-2), back within Blanc (B-2 to B-4), the
+  long-press menus (C-1 to C-3), sharing (SH-1, SH-2), HTTP sign-in (H-1), the certificate warning (S-1), passkeys
+  failing safely (K-1).
+- **Partial:** a held back swipe shows no preview of the previous page (B-1); passwords only as far as Dashlane's
+  suggestions showing in Blanc's field (P).
+- **Owner:** P-2 to P-6 (Google Password Manager, Bitwarden), W-3 (a real service), K1.
+- **Follow-ups:** a gate that installs the bundle's split set; the Island over the Preview page sheet.
+
 ### Shield count across a page's commit
 
 The count is fixed in the blocker code desktop shares. A page's first request can

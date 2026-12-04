@@ -194,3 +194,25 @@ Rechecked on `emulator-5554` (Android 16, Google APIs x86-64) with the debug bui
 | Passkeys (K6) | `isUserVerifyingPlatformAuthenticatorAvailable()` false with no screen lock; creation was refused by Play services in the spike | Waits on Google's and the providers' allowlists for the Play signing certificate |
 | Back (B1) | `enableOnBackInvokedCallback` is true; Back from a second page stays in Blanc | Pixel hands-on (gesture preview, first page, pull to refresh) |
 | Edge-to-edge | Done in A1 (24 of 24 layouts) | — |
+
+## Pixel hands-on, 2026-12-03
+
+Run on the owner's Pixel 10 Pro with **1.0.0-beta.9 (9) from Play's alpha
+track** (`cf3a4db`), driven over wireless adb, following
+`docs/android/a6-pixel-checklist.md`. Beta.8 from Play blocked every page
+("Blocking could not start"): a Play install splits the app, and the blocker
+and sync bundles live in `split_chrome.apk`, which `OpenApkAsset` without a
+split name never reads. Fixed in #1861 (beta.9); every gate had installed the
+single x64 APK, so none saw it.
+
+| Item | Result on beta.9 | Left |
+| --- | --- | --- |
+| Blocking from a Play install | Pass: pages load; `d3ward.github.io/toolz/adblock` shows "14 ads & trackers blocked on this page" | A release gate that installs the bundle's split set (bundletool), which needs an x64 libs-and-assets expectations file |
+| Passwords (P1) | Partial: the phone's service is Dashlane, whose inline suggestions ("View all logins", "Add new login") appear in Blanc's login field. No login was saved or filled, to keep the test out of the owner's vault | P-2 to P-6 with Google Password Manager and Bitwarden, by the owner |
+| Widevine (W1) | Pass: Shaka's Angel One (HLS, Widevine) and Sintel 4k (Widevine) play with sound in HD. The demo's All Content list was blank on first load with blocking on (2 requests blocked) and appeared once the site was allowed; with blocking back on, a reload still worked, so the blocker isn't proven to be the cause | W-3, one real service, by the owner; K1 stays the owner's call |
+| Back (B1) | B-2, B-3, B-4 pass: the swipe goes back within Blanc, the first page goes to the Home screen with no blank screen, pull to refresh and back each do only their own thing. B-1 partial: a held swipe shows Android's back arrow and dims the page, with no preview of the previous page | Decide whether Chromium's back-forward transition preview is wanted |
+| Long-press (C1, C2) | Pass: the link menu is exactly Open in new tab, Open in private tab, Preview page, Copy link address, Copy link text, Save link as…, Share link. Private tab ("Page actions, Private tab"), Preview page and Share all work. The image menu offers Open, Preview, Copy, Save image as… and Share image, with no search by image; Save wrote the file to Downloads | The Island floats over the Preview page sheet and covers part of the page's bottom (a cookie banner's buttons) |
+| Sharing (SH1) | Pass: shared words search DuckDuckGo, Blanc's engine; a shared link opens (sent as Android's share intent over adb, not from another app's sheet) | — |
+| HTTP sign-in (H1) | Pass: no dialog; `httpbin.org/basic-auth` shows its own HTTP 401 | — |
+| Certificate warning (S1) | Pass: no "enhanced protection" line; the Island no longer covers the buttons, Advanced opens with Proceed and Hide advanced | Chromium's "Your computer's clock" wording on a phone |
+| Passkeys (K-1) | Pass (fails safely): `webauthn.io` Register reports "An unknown error occurred while talking to the credential manager" and Blanc keeps running | K6 allowlists |
