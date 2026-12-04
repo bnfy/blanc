@@ -60,10 +60,6 @@ on:
         description: "Capture Linux native stacks from repeated isolated real-blocking fixtures"
         type: boolean
         default: false
-      ecs_signed_intel:
-        description: "TEMPORARY owner-approved signed Intel acceptance from a private draft"
-        type: boolean
-        default: false
 # A new push to a pull request cancels that PR's older run. Pushes to main,
 # schedules and manual dispatches each get their own group (run_id), so
 # none is ever cancelled or queued behind another.
@@ -100,7 +96,7 @@ jobs:
         run: echo "skip=$(sh scripts/ci-fork-only-push.sh)" >> "$GITHUB_OUTPUT"
   ordinary-package:
     needs: fork-only
-    if: ${{ !cancelled() && needs.fork-only.outputs.skip != 'true' && (github.event_name != 'workflow_dispatch' || (!inputs.ecs_signed_intel && !inputs.installed_intel && !inputs.linux_native_diagnostics && !inputs.intel_audio)) }}
+    if: ${{ !cancelled() && needs.fork-only.outputs.skip != 'true' && (github.event_name != 'workflow_dispatch' || (!inputs.installed_intel && !inputs.linux_native_diagnostics && !inputs.intel_audio)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -115,7 +111,7 @@ jobs:
         run: node scripts/verify-packaged-ublock.js dist/linux-unpacked/resources/app.asar
   desktop:
     needs: fork-only
-    if: ${{ !cancelled() && needs.fork-only.outputs.skip != 'true' && (github.event_name != 'workflow_dispatch' || (!inputs.ecs_signed_intel && !inputs.installed_intel && !inputs.linux_native_diagnostics && !inputs.intel_audio)) }}
+    if: ${{ !cancelled() && needs.fork-only.outputs.skip != 'true' && (github.event_name != 'workflow_dispatch' || (!inputs.installed_intel && !inputs.linux_native_diagnostics && !inputs.intel_audio)) }}
     strategy:
       fail-fast: false
       matrix:
@@ -220,81 +216,6 @@ jobs:
           path: output/ecs-production/intel-audio-comparison.json
           if-no-files-found: error
           retention-days: 3
-
-  ecs-signed-intel:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ecs_signed_intel && github.ref == 'refs/heads/codex/ecs-production-integration' }}
-    runs-on: macos-15-intel
-    timeout-minutes: 50
-    # Temporary owner-approved draft access, removed after this run.
-    # GitHub requires this permission to download an unpublished draft.
-    permissions:
-      contents: write
-    env:
-      BLANC_UPDATE_CHANNEL: ecs-qualification-disabled
-      BLANC_ECS_ALLOW_NATIVE_AUDIO_PROMPT: '1'
-      TRANSFER_TAG: ecs-private-mac-b11afd45e
-      SOURCE_SHA: b11afd45e541c88409ac2eee4aa9bff566fc4c51
-      DMG_SHA: c2b0a1568fbb92b05f5bfb440f5810d0c8529b0426f337011ad0ddf706bf9197
-      ASAR_SHA: 836facd29cca30cf067ee3ebb0509175bc2828069a96f83df5429f5194972727
-      EXECUTABLE_SHA: d5fc7c661531ffffc59222ecdd57e8838d8873dadad55d6e5824b0db9541627d
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
-        with:
-          node-version: 22
-      - run: npm ci --no-audit --no-fund
-      - name: Fetch the exact signed Intel DMG from the temporary draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          test "$(uname -m)" = x86_64
-          test "$(node -p 'process.arch')" = x64
-          test "$(sysctl -in sysctl.proc_translated 2>/dev/null || echo 0)" != 1
-          test "$(gh release view "$TRANSFER_TAG" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
-          test "$(gh release view "$TRANSFER_TAG" -R "$GITHUB_REPOSITORY" --json targetCommitish --jq .targetCommitish)" = "$SOURCE_SHA"
-          mkdir -p "$RUNNER_TEMP/signed/download" "$RUNNER_TEMP/signed/mount" "$RUNNER_TEMP/signed/app"
-          gh release download "$TRANSFER_TAG" -R "$GITHUB_REPOSITORY" -p Blanc-1.54.0.dmg -D "$RUNNER_TEMP/signed/download"
-          cd "$RUNNER_TEMP/signed/download"
-          echo "$DMG_SHA  Blanc-1.54.0.dmg" | shasum -a 256 -c -
-          hdiutil attach Blanc-1.54.0.dmg -mountpoint "$RUNNER_TEMP/signed/mount" -readonly -nobrowse
-          ditto "$RUNNER_TEMP/signed/mount/Blanc.app" "$RUNNER_TEMP/signed/app/Blanc.app"
-          hdiutil detach "$RUNNER_TEMP/signed/mount"
-          echo "BLANC_ECS_PACKAGE_ROOT=$RUNNER_TEMP/signed/app/Blanc.app" >> "$GITHUB_ENV"
-          echo "BLANC_PACKAGED_EXECUTABLE=$RUNNER_TEMP/signed/app/Blanc.app/Contents/MacOS/Blanc" >> "$GITHUB_ENV"
-          echo "BLANC_PACKAGED_ASAR=$RUNNER_TEMP/signed/app/Blanc.app/Contents/Resources/app.asar" >> "$GITHUB_ENV"
-      - name: Verify exact application payload and Apple trust
-        run: |
-          echo "$ASAR_SHA  $BLANC_PACKAGED_ASAR" | shasum -a 256 -c -
-          echo "$EXECUTABLE_SHA  $BLANC_PACKAGED_EXECUTABLE" | shasum -a 256 -c -
-          test "$(lipo -archs "$BLANC_PACKAGED_EXECUTABLE")" = x86_64
-          codesign --verify --deep --strict "$BLANC_ECS_PACKAGE_ROOT"
-          bash scripts/ci-intel-apple-tickets.sh "$BLANC_ECS_PACKAGE_ROOT"
-          node scripts/verify-ecs-production-package.cjs --release "$BLANC_ECS_PACKAGE_ROOT"
-          node scripts/verify-electron-fuses.mjs --ecs "$BLANC_PACKAGED_EXECUTABLE"
-      - name: Signed Intel uBO controls, persistence, restarts and Quit
-        env:
-          BLANC_UBLOCK_EVIDENCE: ${{ github.workspace }}/output/ecs-production/ublock-signed-intel.json
-        run: |
-          mkdir -p output/ecs-production
-          node test/desktop/support/installed-mac-native-quit.mjs
-      - name: Signed Intel uBO scripting policy
-        env:
-          BLANC_UBLOCK_EVIDENCE: ${{ github.workspace }}/output/ecs-production/ublock-noscript-signed-intel.json
-        run: npm run test:ublock-noscript:packaged
-      - name: Signed Intel ECS smoke and local file isolation
-        run: |
-          node test/desktop/ecs-production-smoke.mjs
-          node test/desktop/ecs-local-html-smoke.cjs "$BLANC_ECS_PACKAGE_ROOT" output/ecs-production/local-html-signed-intel.json
-      - name: Strict protected playback after the OS audio permission step
-        run: node test/desktop/support/run-with-mac-audio-permission.mjs test/desktop/ecs-production-drm-smoke.mjs
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
-        with:
-          name: signed-intel-observations-${{ github.run_id }}
-          path: output/ecs-production/
-          retention-days: 14
 
   installed-intel:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.installed_intel }}
