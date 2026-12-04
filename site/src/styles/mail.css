@@ -14,11 +14,12 @@
 /* ---------- Page base ---------- */
 .mail-page{max-width:1120px;margin:0 auto;padding:clamp(40px,7vw,96px) 24px 100px;color:var(--site-text,#111)}
 .mail-page .mail-eyebrow{margin:0;color:var(--mail-gold);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
-/* Headings are Blubird Display at 0 tracking, like every page
-   (test/site/blubird-reach.test.mjs). */
-.mail-page h1,.mail-page h2,.mail-page h3{font-family:var(--site-font-patron);font-weight:400;line-height:1.08;letter-spacing:0}
-.mail-page h1{font-size:clamp(44px,7vw,84px);line-height:1.02;letter-spacing:0;font-optical-sizing:auto;text-wrap:balance;margin:14px 0 18px}
-.mail-page h2{font-size:clamp(31px,4vw,52px);margin:0 0 16px}
+/* Headings are Allo, as across every Blanc Mail page: never Blubird
+   (owner, December 4, 2026). Their face comes from .mail-type in
+   mail-brand.css; these set size and tracking only. */
+.mail-page h1,.mail-page h2,.mail-page h3{line-height:1.08;letter-spacing:0}
+.mail-page h1{font-size:clamp(44px,7vw,84px);line-height:1.02;letter-spacing:-.012em;text-wrap:balance;margin:14px 0 18px}
+.mail-page h2{font-size:clamp(31px,4vw,52px);letter-spacing:-.01em;margin:0 0 16px}
 .mail-page h3{font-size:24px;line-height:1.2;margin:0 0 8px}
 .mail-page p,.mail-page li{font-size:17px;line-height:1.6}
 .mail-page .mail-muted{color:var(--mail-muted)}
@@ -121,7 +122,7 @@ body .revamp-nav .site-nav-cta:hover{background:none;color:#000}
 }
 
 .mail-stage .mail-eyebrow{margin:0;color:#cfb27a;font-size:12px;font-weight:500;letter-spacing:.24em;text-transform:uppercase}
-.mail-stage h1{margin:18px 0 0;font-family:var(--site-font-patron);font-size:clamp(44px,7vw,96px);font-weight:400;line-height:1.02;letter-spacing:0;text-wrap:balance}
+.mail-stage h1{margin:18px 0 0;font-size:clamp(44px,7vw,96px);line-height:1.02;letter-spacing:-.012em;text-wrap:balance}
 .mail-gold-text{background:var(--mail-gilt);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .mail-ending{color:#e0c084;font-weight:500}
 @media(max-width:640px){

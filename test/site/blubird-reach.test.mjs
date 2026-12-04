@@ -30,6 +30,7 @@ async function openPage(path = '/', width = 1440) {
 }
 
 const display = /^"?Blubird Display"?, "?Inter/;
+const allo = /^"?Allo"?,/;
 const text = /^"?Instrument Sans"?, "?Inter/;
 
 test('the homepage, header and footer are Blubird over Inter, and other pages share its stacks', async () => {
@@ -51,6 +52,7 @@ test('the homepage, header and footer are Blubird over Inter, and other pages sh
     assert.ok(['normal', '0px'].includes(type.h1Tracking), `h1 tracking ${type.h1Tracking}`);
     for (const [family, weight, title] of type.h2s) {
       if (title === 'Built by Bananify, an independent software studio.') { assert.match(family, text, title); continue; }
+      if (title === 'Reserve your Blanc Mail address.') { assert.match(family, allo, title); continue; }
       assert.match(family, display, title);
       assert.equal(weight, '400', title);
     }
@@ -107,6 +109,32 @@ test('every page headline and section heading is Blubird Display at 0 tracking, 
           assert.equal(type.h2Weight, '400', `${route} section heading weight`);
         }
       }
+    }
+  } finally { await context.close(); }
+});
+
+// Blanc Mail never uses Blubird (owner, December 4, 2026): its pages and the
+// homepage's Mail band set their headings in Allo, the Mail apps' typeface.
+test('no Blanc Mail surface uses Blubird, and its headings are Allo', { timeout: 120000 }, async () => {
+  const { page, context } = await openPage('/');
+  try {
+    for (const route of ['/', '/mail', '/mail/reserve', '/mail/reserve/release', '/mail/privacy', '/mail/terms', '/mail/survey']) {
+      const response = await page.goto(`${baseURL}${route}`);
+      assert.equal(response.status(), 200, route);
+      const scope = route === '/' ? '#blanc-mail' : 'main';
+      const type = await page.evaluate((scope) => {
+        const root = document.querySelector(scope);
+        if (!root) return null;
+        return {
+          headings: [...root.querySelectorAll('h1, h2, h3, .mail-promo-address')].map(el => [el.textContent.trim().slice(0, 40), getComputedStyle(el).fontFamily]),
+          blubird: [...root.querySelectorAll('*'), ...document.querySelectorAll('.mail-bar *')]
+            .filter(el => /Blubird/.test(getComputedStyle(el).fontFamily)).map(el => el.textContent.trim().slice(0, 40)),
+        };
+      }, scope);
+      if (!type) { assert.equal(route, '/', `${route} has a ${scope}`); continue; } // the homepage band shows only while reservations are open
+      assert.ok(type.headings.length > 0, route);
+      for (const [title, family] of type.headings) assert.match(family, allo, `${route}: ${title}`);
+      assert.deepEqual(type.blubird, [], `${route} uses no Blubird`);
     }
   } finally { await context.close(); }
 });

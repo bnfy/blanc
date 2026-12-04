@@ -12,7 +12,7 @@ const endings = reservations.endings;
 ---
 <BaseLayout title="Reserve your Blanc Mail address" description="Reserve the Blanc Mail address you want, like mira@inbox.day. Reserving is free. It’s held until addresses open, then 30 days while you claim it with a paid plan." path="/mail/reserve" header="solid">
   <MailBar />
-  <main id="main-content" class="mail-stage">
+  <main id="main-content" class="mail-stage mail-type">
     <section class:list={['mail-reserve-page', { 'is-open': open }]} aria-labelledby="mail-reserve-title">
       <div class="mail-reserve-intro">
         <p class="mail-eyebrow">Blanc Mail · Your address</p>

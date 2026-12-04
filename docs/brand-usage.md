@@ -364,7 +364,9 @@ appears without the icon, and it is never recoloured, re-spaced or stacked.
   redraws only the embedded Sunrise at 192px; their alt text is “Blancmail”,
   as the SVG's own title, while prose keeps “Blanc Mail”. The page is set in
   Allo, the Mail apps' typeface, on warm paper, with no gold envelope or dark
-  stage (*Mail page* in `site/CLAUDE.md`). The lockup below still serves the
+  stage (*Mail page* in `site/CLAUDE.md`). Blubird is never used with Blanc
+  Mail (owner, December 4, 2026): every Mail page and the homepage's Mail band
+  set their headings in Allo. The lockup below still serves the
   media kit and Blanc Mail's emails until they move to the wordmark.
 - Until December 4, 2026 the website product bar used the short form:
   `MailBar.astro` paired the gold app icon with “Mail” in white, the

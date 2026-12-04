@@ -39,8 +39,9 @@ plus `revamp.css`, both imported by `BaseLayout.astro`; pages add their own
 (bundled + hashed). **Every page's headings are Blubird Display** since October 15, 2026
 (owner direction: the fonts roll out across the whole site, not only the
 redesigned homepage), at regular weight and 0
-tracking (`--site-font-display` and `--site-font-patron`), except `/mail`, which is set in
-Allo (*Mail page* below); a small Display title, 24px
+tracking (`--site-font-display` and `--site-font-patron`), except Blanc Mail,
+which never uses Blubird (owner, December 4, 2026): `/mail`, its subpages and the
+homepage's Mail band are set in Allo (*Mail page* below); a small Display title, 24px
 and under, may open up to +0.03em (owner, October 22, 2026), never
 negative, and headlines stay at 0. **Text is Instrument Sans** (owner
 direction, November 15, 2026: Blubird's Text cuts read heavy in eyebrows and
@@ -263,8 +264,12 @@ Variable 1.2.3 (OFL) cut to Latin and to the weights and roundness the page
 uses by `scripts/build-mail-brand.py`, which also writes the web copies of the
 approved wordmark into `public/mail/wordmark/` (their `?v=` is the SVG's SHA-256
 prefix). `styles/mail-brand.css` holds the face and the paper tokens; the Mail
-bar loads it, so `/mail/privacy` and `/mail/terms` get the paper bar too, while
-their own text stays in the site's faces. Every sentence is in
+bar loads it, so every `/mail/*` page gets the paper bar too. **Blubird is never
+used with Blanc Mail** (owner, December 4, 2026): every `/mail/*` page's `<main>`
+carries `.mail-type`, so its headings are Allo Black (the reserve page keeps its
+dark gold stage, with an Allo title), and the homepage's Mail band sets its
+headline and address in Allo (`home.css`, which loads `mail-brand.css`);
+`test/site/blubird-reach.test.mjs` fails on Blubird anywhere on a Mail surface. Every sentence is in
 `docs/website-mail-redesign-2026-12-04.md`, and
 `test/unit/site-mail-brand.test.js` fails on a sentence the ledgers don't hold.
 `MailShot` gives each group of captures one "Preview builds" caption; a capture
