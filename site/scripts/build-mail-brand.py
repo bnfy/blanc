@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Build the Blanc Mail web brand files for /mail with fontTools 4.62.1 and Pillow.
+"""Build the Blancmail web brand files for /mail with fontTools 4.62.1 and Pillow.
 
 1. site/public/fonts/allo/allo-variable-latin.woff2 and OFL.txt: Allo
    Variable 1.2.3 (SIL OFL 1.1), Latin only, its weight axis cut to 400-900
    and its roundness axis to 10-50, the two settings the page uses (headings
    at ROND 10, text at ROND 50, as in the Mail apps).
 2. site/public/mail/wordmark/blancmail-wordmark-{light,dark}.svg: the approved
-   Blancmail wordmark (Blanc Mail repository, docs/brand/wordmark, December 3,
+   Blancmail wordmark (Blancmail repository, docs/brand/wordmark, December 3,
    2026) with its embedded Sunrise PNG redrawn at 192 px, enough for a 700 px
    wide wordmark on a 2x screen, so each file is a few kilobytes rather than
    a third of a megabyte. The lettering paths are copied unchanged.
@@ -36,7 +36,7 @@ RELEASE_URL = f"https://github.com/joshpuckett/allo/releases/download/v1.2.3/{RE
 SOURCE_SHA256 = "6a83a31e89f416bf843ec00ca03c54c85747409e2a4ec8c763313ae0feb75df2"
 FONT_TIMESTAMP = 2_082_844_800  # 1970-01-01 in the OpenType epoch.
 
-# Wordmark sources as approved on December 3, 2026 (Blanc Mail main, 4769d82).
+# Wordmark sources as approved on December 3, 2026 (Blancmail main, 4769d82).
 WORDMARKS = {
     "light": "8a7defab72f0c64524108c3d0ee1c609c50620ce766045743a7db919b27f2c49",
     "dark": "6f0fb4e0e948fca9771b56fe6f3883b6646b5de4c74b47bef914a80898320924",
