@@ -114,14 +114,24 @@ test('the page is soft and light: warm paper, ink actions, Allo, no envelope and
   } finally { await context.close(); }
 });
 
-test('the hero iPhone stands alone, centred at its full size', async () => {
+test('the iPhones stay compact: centred under the words on narrow screens, beside them on wide ones', async () => {
+  // Owner, December 4, 2026: the screenshots took up too much height.
   for (const width of [390, 701, 1440]) {
     const { page, context } = await openPage('/mail', width);
     try {
       const iphone = await page.locator('.mail-shot-hero .mail-device-iphone').boundingBox();
-      assert.ok(Math.abs(iphone.x + iphone.width / 2 - width / 2) <= 2, `${width}px: the iPhone is centred`);
-      // Full size, not the small phone that stood at the Mac's edge (236px at most).
-      assert.ok(iphone.width >= 250, `${width}px: the iPhone is full size (${iphone.width}px)`);
+      const heading = await page.locator('#mail-hero-title').boundingBox();
+      assert.ok(iphone.width >= 230 && iphone.width <= 262, `${width}px: the iPhone is compact (${iphone.width}px)`);
+      if (width >= 1000) {
+        assert.ok(iphone.x > heading.x + heading.width, `${width}px: the iPhone stands beside the words`);
+        for (const id of ['collections', 'spaces']) {
+          const chapter = await page.locator(`#${id}`).boundingBox();
+          assert.ok(chapter.height < 900, `${width}px: #${id} is ${chapter.height}px tall`);
+        }
+      } else {
+        assert.ok(Math.abs(iphone.x + iphone.width / 2 - width / 2) <= 2, `${width}px: the iPhone is centred`);
+        assert.ok(iphone.y > heading.y + heading.height, `${width}px: the iPhone follows the words`);
+      }
     } finally { await context.close(); }
   }
 });

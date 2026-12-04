@@ -81,30 +81,32 @@ const details = [
          are open that action is Reserve your address and the waitlist is a
          quiet link; once they close, the waitlist leads. -->
     <section class="mail-hero" aria-labelledby="mail-hero-title">
-      <img class="mail-hero-wordmark" src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23" width="650" height="205" alt="Blancmail" fetchpriority="high" />
-      <p class="mail-eyebrow">Coming to iPhone first</p>
-      <h1 id="mail-hero-title">A better place for your mail.</h1>
-      <p class="mail-hero-lead">Get a private address of your own, like <strong class="mail-address"><!--email_off-->{exampleAddress}<!--/email_off--></strong>. Blancmail comes to iPhone first, as a TestFlight beta. The Mac app follows, with Gmail and Proton Mail.</p>
-      {reservationsOpen ? (
-        <div class="mail-actions">
-          <a class="mail-button" href="/mail/reserve">Reserve your address</a>
-          <p class="mail-note">Reserving a name is free. The address and its 15 GB mailbox come with a paid plan at launch.</p>
-          <details class="mail-signup">
-            <summary class="mail-link">Just want the app? Join the waitlist</summary>
-            <MailWaitlistForm />
-          </details>
-        </div>
-      ) : (
-        <div class="mail-actions">
-          <details class="mail-signup">
-            <summary class="mail-button">Join the app waitlist</summary>
-            <MailWaitlistForm />
-          </details>
-          <p class="mail-note">The address and its 15 GB mailbox come with a paid plan at launch.</p>
-          <a class="mail-link" href="#address">Explore Blanc addresses</a>
-        </div>
-      )}
-      {survey.open && <p class="mail-survey-link"><a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a></p>}
+      <div class="mail-hero-copy">
+        <img class="mail-hero-wordmark" src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23" width="650" height="205" alt="Blancmail" fetchpriority="high" />
+        <p class="mail-eyebrow">Coming to iPhone first</p>
+        <h1 id="mail-hero-title">A better place for your mail.</h1>
+        <p class="mail-hero-lead">Get a private address of your own, like <strong class="mail-address"><!--email_off-->{exampleAddress}<!--/email_off--></strong>. Blancmail comes to iPhone first, as a TestFlight beta. The Mac app follows, with Gmail and Proton Mail.</p>
+        {reservationsOpen ? (
+          <div class="mail-actions">
+            <a class="mail-button" href="/mail/reserve">Reserve your address</a>
+            <p class="mail-note">Reserving a name is free. The address and its 15 GB mailbox come with a paid plan at launch.</p>
+            <details class="mail-signup">
+              <summary class="mail-link">Just want the app? Join the waitlist</summary>
+              <MailWaitlistForm />
+            </details>
+          </div>
+        ) : (
+          <div class="mail-actions">
+            <details class="mail-signup">
+              <summary class="mail-button">Join the app waitlist</summary>
+              <MailWaitlistForm />
+            </details>
+            <p class="mail-note">The address and its 15 GB mailbox come with a paid plan at launch.</p>
+            <a class="mail-link" href="#address">Explore Blanc addresses</a>
+          </div>
+        )}
+        {survey.open && <p class="mail-survey-link"><a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a></p>}
+      </div>
       <MailShot variant="hero" shots={heroShots} />
     </section>
 
