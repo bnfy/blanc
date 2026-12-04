@@ -198,5 +198,5 @@ test('main, the bridge and the start page are wired together', () => {
   assert.doesNotMatch(settings.match(/const SYNCED_KEYS = \[[^\]]*\]/)[0], /lastRunVersion|whatsNew/, 'never Profile Synced');
   assert.match(html, /<span id="whatsNew" class="whats-new-pill js-whats-new" hidden>/);
   assert.match(js, /const show = !isPrivate && /, 'private tabs never show it');
-  assert.match(js, /\|\| !whatsNewEl\.hidden;/, 'the Patron pill steps aside while it shows');
+  assert.match(js, /\|\|\s*!whatsNewEl\.hidden \|\| blancmailPromoDue\(\);/, 'the Patron pill steps aside while it shows');
 });

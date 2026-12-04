@@ -16807,6 +16807,13 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
       patronActive: settings.isPatronActive(),
       // A closed Patron pill stays away for 90 days on this device.
       patronCalloutSnoozedUntil: patronCalloutSnoozedUntil(current.patronCalloutDismissedAt, Date.now()),
+      // The Blancmail card shows open or folded down to its pill; it can't
+      // be closed. Only the acceptance hook (test-hook.js) leaves the key out,
+      // so the card stays off scenarios that aren't about it.
+      ...(!app.isPackaged && process.env.BLANC_TEST === '1' &&
+        globalThis.__blancTestBlancmailPromoOff === true ? {} : {
+        blancmailPromoMinimized: current.blancmailPromoMinimized === true,
+      }),
       // The What's new pill after an update: { version, url } or null.
       whatsNew: whatsNewState(current, { version: app.getVersion(), now: Date.now() }),
       dynamicWallpaperEnabled: settings.isDynamicWallpaperEnabled(),
@@ -17088,6 +17095,11 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
       },
       dismissPatronCallout: () => {
         settings.setSettings({ patronCalloutDismissedAt: Date.now() });
+        return true;
+      },
+      setBlancmailPromoMinimized: (minimized) => {
+        if (typeof minimized !== 'boolean') return false;
+        settings.setSettings({ blancmailPromoMinimized: minimized });
         return true;
       },
       dismissWhatsNew: () => {

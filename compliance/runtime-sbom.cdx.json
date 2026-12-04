@@ -19,6 +19,42 @@
   },
   "components": [
     {
+      "type": "file",
+      "bom-ref": "asset:allo-font",
+      "name": "Allo Latin variable webfont (Blancmail)",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "07c46d4c79b412f72da3d684800d3a8f28e32f3f1f386858a7db024f7e757c08"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "blanc:file",
+          "value": "src/renderer/pages/allo-variable-latin.woff2"
+        },
+        {
+          "name": "blanc:licenseFile",
+          "value": "src/renderer/pages/allo-OFL.txt"
+        }
+      ],
+      "version": "1.2.3",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/joshpuckett/allo"
+        }
+      ]
+    },
+    {
       "type": "data",
       "bom-ref": "asset:blanc-adblock-seed",
       "name": "Blanc compiled blocker seed",
@@ -2164,6 +2200,10 @@
         "pkg:npm/electron@45.5.0",
         "pkg:npm/tldts-experimental@7.4.10"
       ]
+    },
+    {
+      "ref": "asset:allo-font",
+      "dependsOn": []
     },
     {
       "ref": "asset:blanc-adblock-seed",

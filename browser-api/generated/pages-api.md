@@ -62,6 +62,7 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `start.openSettings` | invoke | `pages:start:open-settings` | newtab | Open Settings at a section. |
 | `start.dismissMigrationChecklist` | invoke | `pages:start:migration-checklist-dismiss` | newtab | Dismiss the migration checklist. |
 | `start.dismissPatronCallout` | invoke | `pages:start:patron-callout-dismiss` | newtab | Hide the start page's Patron upgrade pill for 90 days. |
+| `start.setBlancmailPromoMinimized` | invoke | `pages:start:blancmail-promo-minimize` | newtab | Fold the start page's Blancmail card down to its pill, or open it again. It can't be closed. |
 | `start.dismissWhatsNew` | invoke | `pages:start:whats-new-dismiss` | newtab | Hide the start page's What's new pill for the current update. |
 | `start.defaultBrowser` | invoke | `pages:default-browser:get` | newtab | Default-browser status, for onboarding. |
 | `start.setDefaultBrowser` | invoke | `pages:default-browser:set` | newtab | Ask to become the default browser (opens system settings on Windows). |

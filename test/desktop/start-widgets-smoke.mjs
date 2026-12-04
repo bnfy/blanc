@@ -44,6 +44,8 @@ try {
   // The test hook is installed once the first window is up.
   await waitForValue(() => app.evaluate(() => typeof globalThis.__blancCall === 'function'), Boolean, 'the test hook');
   for (let i = 0; i < 20; i += 1) await callTestHook(app, 'seedFavorite', [`https://fav-${i}.example/`, `Favorite ${i + 1}`]);
+  // The Blancmail card takes the left column's lower corner; this smoke is about the widgets.
+  await callTestHook(app, 'setBlancmailPromoState', [{ enabled: false }]);
   await page.setViewportSize({ width: 1600, height: 960 });
   await page.reload();
   await page.waitForFunction(() => document.body.classList.contains('layout-ready'));
