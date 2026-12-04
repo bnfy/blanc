@@ -113,6 +113,23 @@
           "editId": "16240347352846402860"
         }
       ]
+    },
+    {
+      "versionCode": 10,
+      "versionName": "1.0.0-beta.10",
+      "tag": "android-v1.0.0-beta.10-10",
+      "commit": "c624c99fc778d9b04914c5286ef4586f51f34b5a",
+      "state": "uploaded",
+      "date": "2026-12-04T18:45:39.388Z",
+      "note": "Verified local Android handoff; release/device evidence pending.",
+      "published": [
+        {
+          "track": "alpha",
+          "status": "completed",
+          "date": "2026-12-04T19:41:58.908Z",
+          "editId": "16712800036281283646"
+        }
+      ]
     }
   ]
 }
