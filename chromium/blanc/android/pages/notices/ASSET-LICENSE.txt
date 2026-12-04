@@ -93,6 +93,12 @@ lives with the Blanc Mail app, outside this repository):
 - `site/public/press/blanc-mail-lockup-{ink,white}{.svg,.png,-600.webp,-1200.webp}` —
   the Blanc Mail lockup as media-kit downloads and previews, built with the
   Blanc Mail app's `docs/brand/wordmark/source/build.py`
+- `site/public/mail/wordmark/blancmail-{wordmark-light,wordmark-dark,lettering-light}.svg` —
+  the Blancmail wordmark (the Sunrise above the upright Blancmail lettering),
+  approved December 3, 2026 and built by `site/scripts/build-mail-brand.py`;
+  the light and dark wordmarks are copied unchanged into
+  `src/renderer/pages/blancmail-wordmark-{light,dark}.svg` for the Start
+  Page's Blancmail card
 
 A build that replaces these files with its own artwork is unencumbered by this
 statement. Rebuilding Blanc from source without modification reproduces them,

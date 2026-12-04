@@ -61,7 +61,7 @@ update procedure.
 Copyright (c) 2024 1Password. Full licence text in
 [compliance/THIRD_PARTY_NOTICES.txt](compliance/THIRD_PARTY_NOTICES.txt).
 
-## Inter, Instrument Sans, JetBrains Mono, Caveat, and Roboto Flex fonts — SIL OFL 1.1
+## Inter, Instrument Sans, JetBrains Mono, Caveat, Roboto Flex, and Allo fonts — SIL OFL 1.1
 
 - `src/renderer/pages/inter-latin.woff2` — Copyright 2020 The Inter Project
   Authors. Full licence text:
@@ -84,10 +84,17 @@ Copyright (c) 2024 1Password. Full licence text in
   stay variable).
   Roboto Flex declares no Reserved Font Name. Full license text:
   [src/renderer/pages/roboto-flex-OFL.txt](src/renderer/pages/roboto-flex-OFL.txt).
+- `src/renderer/pages/allo-variable-latin.woff2` — Copyright 2026 Josh Puckett
+  and Copyright (c) 2016 The Inter Project Authors; a Modified Version of Allo
+  Variable 1.2.3, Latin only, its weight axis cut to 400–900 and its roundness
+  axis to 10–50 by `site/scripts/build-mail-brand.py`, byte-identical to the
+  website's `site/public/fonts/allo/allo-variable-latin.woff2`. Used only by
+  the Start Page's Blancmail card. Full license text:
+  [src/renderer/pages/allo-OFL.txt](src/renderer/pages/allo-OFL.txt).
 
 Reader Mode also offers the already bundled Inter and JetBrains Mono files above.
 
-All five font files remain under the SIL Open Font License, Version 1.1; Blanc's
+All six font files remain under the SIL Open Font License, Version 1.1; Blanc's
 MIT grant does not supersede those terms. The font files and their full licence texts
 ship together inside packaged builds.
 
