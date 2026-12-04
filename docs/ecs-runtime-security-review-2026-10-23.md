@@ -261,10 +261,17 @@ and then changed the rule (above).
    45.3.4 and 45.4.1 carry bug fixes only; 45.5.0 updates Chromium to
    156.0.8078.109 (electron/electron#55883). Upstream 45.6.0 and 45.6.1
    (December 2 and 3) have no ECS build yet.
-7. **Signed behaviour:** owed. The signed-package runs on all four targets
-   are still to be done for this pin.
+7. **Signed behaviour:** passed on December 4, 2026, on packages built from
+   `b11afd45e`. Apple Silicon: the notarized build on the Mac Studio passed
+   the four suites `release.sh` runs (uBO controls, restarts and Quit; the
+   ECS smoke; local file isolation; protected playback, with the CDM only in
+   `Blanc Helper (Plugin)` and OS sandboxed). The first playback run failed
+   in the harness, not the app: it matched helpers under `/tmp` while macOS
+   reports `/private/tmp`, and passed with the real path. Intel: the same
+   notarized build on a native Intel runner (run 47434356124, from a private
+   draft deleted afterwards). Windows x64: signed validation run 47431354656.
+   Linux x64: validation run 47431358535.
 
-**R2 passes for `45.5.0+wvcus` under the revised rule, steps 1–6.** Step 7
-is the release qualification that follows; nothing here is a release
-approval.
+**R2 passes for `45.5.0+wvcus` under the revised rule, steps 1–7.** This is
+runtime qualification, not a release approval.
 
