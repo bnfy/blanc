@@ -1,5 +1,5 @@
 ---
-// Reserve a Blanc Mail address (Blanc Mail repo spec
+// Reserve a Blancmail address (Blancmail repo spec
 // docs/superpowers/specs/2026-11-18-address-reservations-design.md). Talks to the Mail
 // Worker's /mail/api/v1/reservations/* routes on blanc.day (same origin). Steps: a name
 // with a live availability line, then an email and Cloudflare Turnstile, then a step that
@@ -9,7 +9,7 @@
 // the Mail page). Nothing renders until src/data/mail-reservations.json says "open",
 // so the block can't appear before the Worker can accept it. The widget's site key is
 // public and lives there too; its secret is the Worker's TURNSTILE_SECRET. The privacy page's
-// "Blanc Mail address reservations" section describes this contract — change them together.
+// "Blancmail address reservations" section describes this contract — change them together.
 import reservations from '../data/mail-reservations.json';
 import { priceFor } from '../data/mail-commerce.mjs';
 import '../styles/gold-ring.css';
@@ -37,7 +37,7 @@ const ending = endings[0];
       <input class="mail-reserve-input" id="mailReserveEmail" name="email" type="email" required maxlength="254" placeholder="you@example.com" autocomplete="email" aria-describedby="mailReserveEmailHint">
       <div class="mail-reserve-turnstile" data-turnstile></div>
       <button class="mail-reserve-button" type="submit" aria-describedby="mailReservePricing" disabled>Reserve</button>
-      <p class="mail-reserve-hint mail-reserve-pricing" id="mailReservePricing"><strong>Free to reserve.</strong> Claiming requires <span class="mail-reserve-plan">Blanc Mail + Address at {priceFor('mail-address-annual')}/year</span> or <span class="mail-reserve-plan">Blanc Bundle at {priceFor('suite-monthly')}/month</span>. <a href="/mail#pricing">Compare plans</a></p>
+      <p class="mail-reserve-hint mail-reserve-pricing" id="mailReservePricing"><strong>Free to reserve.</strong> Claiming requires <span class="mail-reserve-plan">Blancmail + Address at {priceFor('mail-address-annual')}/year</span> or <span class="mail-reserve-plan">Blanc Bundle at {priceFor('suite-monthly')}/month</span>. <a href="/mail#pricing">Compare plans</a></p>
     </div>
 
     <div class="mail-reserve-step" data-step="code" hidden>
@@ -50,11 +50,11 @@ const ending = endings[0];
 
     <div class="mail-reserve-step mail-reserve-done" data-step="done" hidden>
       <p class="mail-reserve-address" data-address></p>
-      <p>is yours until Blanc Mail addresses open. We’ve emailed you how to claim it. <a href="/mail#pricing">See the plans</a></p>
+      <p>is yours until Blancmail addresses open. We’ve emailed you how to claim it. <a href="/mail#pricing">See the plans</a></p>
     </div>
 
     <div class="mail-reserve-step" data-step="closed" hidden>
-      <p>Blanc Mail addresses are open: <a href="/mail#pricing">choose a plan</a> to get yours.</p>
+      <p>Blancmail addresses are open: <a href="/mail#pricing">choose a plan</a> to get yours.</p>
     </div>
 
     <p class="mail-reserve-status" role="status" aria-live="polite"></p>
@@ -69,7 +69,7 @@ const ending = endings[0];
     taken: 'That name is taken.',
     reserved: 'That address isn’t available.',
     format: 'Use 3 to 32 letters, numbers, dots, hyphens or underscores, without a dot at either end.',
-    backup_email: 'Use an email that isn’t a Blanc Mail address.',
+    backup_email: 'Use an email that isn’t a Blancmail address.',
     turnstile: 'We couldn’t check that you’re not a bot. Please try again.',
     code: 'That code isn’t right, or it has expired.',
     rate_limited: 'Too many tries. Try again in a minute.',

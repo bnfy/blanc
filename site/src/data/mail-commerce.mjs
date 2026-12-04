@@ -9,7 +9,7 @@ export const noddingOffBenefitId = '972583d1-c22d-415d-bd69-494ed63c5220';
 export const products = Object.freeze({
   'mail-monthly': Object.freeze({ id: 'b39dbdde-a607-4b94-bbba-f20c5acd6439', amount: 499, interval: 'month', benefits: Object.freeze([mailBenefitId]) }),
   'mail-annual': Object.freeze({ id: '72c489be-30a0-4dee-9a02-2a482458f17b', amount: 4999, interval: 'year', benefits: Object.freeze([mailBenefitId]) }),
-  // Blanc Mail with a hosted Blanc Mail address, annual only (created in Polar
+  // Blancmail with a hosted Blancmail address, annual only (created in Polar
   // production with the owner's go-ahead, 2026-11-17). The address itself is granted by
   // the Mail repository's Worker, not by a Polar benefit.
   'mail-address-annual': Object.freeze({ id: '77d31f96-aa36-4012-a2d9-7a1587fbf532', amount: 6999, interval: 'year', benefits: Object.freeze([mailBenefitId]) }),
@@ -20,7 +20,7 @@ export const products = Object.freeze({
 // These gates require a reviewed change after purchase and billing-period
 // key-continuity testing, including existing Patron subscribers. Private
 // Polar visibility alone does not close checkout through a direct link.
-// Keep checkout disabled until the approved Blanc Mail release ships.
+// Keep checkout disabled until the approved Blancmail release ships.
 export const purchaseTestingPassed = false;
 export const keyContinuityTestingPassed = false;
 export const checkoutEnabled = false;

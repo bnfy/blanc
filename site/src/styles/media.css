@@ -284,7 +284,7 @@ a.media-path:hover .media-path-go { transform: translateY(3px); }
 .media-kit-row {
   display: grid;
   /* The expanded capture takes a full row like the lead; the two logos
-     share the next one, the two marks the one after, and the two Blanc Mail
+     share the next one, the two marks the one after, and the two Blancmail
      icons the last. */
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;

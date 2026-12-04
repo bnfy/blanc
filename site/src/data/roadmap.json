@@ -9,8 +9,8 @@
     {
       "id": "blanc-mail",
       "stage": "now",
-      "product": "Blanc Mail",
-      "title": "Blanc Mail for Mac",
+      "product": "Blancmail",
+      "title": "Blancmail for Mac",
       "line": "A native Gmail app from the makers of Blanc.",
       "icon": "/blanc-mail-icon.webp?v=80583d44",
       "link": { "href": "/mail", "label": "Join the waitlist" }

@@ -29,7 +29,7 @@ test('the form posts to the Worker route, keeps the address out of the URL and h
 test('the privacy page describes the beta list', async () => {
   const privacy = await read('site/src/pages/privacy.astro');
   assert.match(privacy, /<h3 id="android-beta">Blanc for Android beta \(optional, double opt-in\)<\/h3>/);
-  assert.match(privacy, /does not subscribe you to the newsletter or the Blanc Mail waitlist/);
+  assert.match(privacy, /does not subscribe you to the newsletter or the Blancmail waitlist/);
   assert.match(privacy, /we delete the whole beta list and those notices/);
   assert.match(privacy, /Google Play receives the addresses of confirmed Android beta testers/);
 });

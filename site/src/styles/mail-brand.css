@@ -1,0 +1,45 @@
+/* The Blancmail brand on the web (owner, December 4, 2026): Allo, the Mail
+   apps' one typeface, and the soft warm-paper palette. Loaded by the Mail
+   pages only. Allo Variable 1.2.3 (SIL OFL 1.1) is built by
+   scripts/build-mail-brand.py, cut to the weights and roundness the page uses.
+   Headings set Allo Black at ROND 10 with the single-storey a (ss01) and
+   round dots (ss05), as the apps' headlines do; text sets ROND 50 with
+   contextual alternates off, as the apps do. */
+@font-face {
+  font-family: "Allo";
+  src: url("/fonts/allo/allo-variable-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --mail-font: "Allo", var(--font-app), system-ui, sans-serif;
+  --mail-paper-0: #fbf8f2;
+  --mail-paper-1: #ffffff;
+  --mail-paper-2: #f4efe6;
+  --mail-ink-0: #24211f;
+  --mail-ink-1: #645c51;
+  --mail-ink-2: #8a8174;
+  --mail-rule: #e3dcd1;
+  --mail-gold-ink: #805d28;
+  --mail-spring: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* Type, in rem so a larger browser text size scales the layout. */
+.mail-type {
+  font-family: var(--mail-font);
+  font-variation-settings: "ROND" 50;
+  font-feature-settings: "clig" 0, "calt" 0;
+  letter-spacing: 0;
+}
+.mail-type :is(h1, h2, h3, h4) {
+  font-family: var(--mail-font);
+  font-weight: 900;
+  font-optical-sizing: auto;
+  font-variation-settings: "ROND" 10;
+  font-feature-settings: "ss01", "ss05", "clig" 0, "calt" 0;
+  text-wrap: balance;
+}
+.mail-type :is(input, button, select, textarea) { font-family: inherit; font-feature-settings: inherit; font-variation-settings: inherit; }
+.mail-type .mail-num { font-variant-numeric: tabular-nums; }

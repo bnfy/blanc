@@ -35,7 +35,7 @@ h1{position:absolute;left:62px;top:178px;width:640px;font:400 112px/1.02 'Blubir
 .address{position:absolute;left:66px;bottom:98px;font:400 25px/1 'Blubird Text';color:#6b6257}
 img{position:absolute;right:56px;top:118px;width:360px;height:360px}
 </style></head><body>
-<p class="eyebrow">Blanc Mail · Coming soon for macOS</p>
+<p class="eyebrow">Blancmail · Coming soon for macOS</p>
 <h1>${TAGLINE}</h1>
 <p class="address">${ADDRESS}</p>
 <img src="${mark}" alt="">

@@ -78,7 +78,7 @@
     {
       "id": "support-1123-002",
       "source": "site/src/pages/support.astro",
-      "exactWording": "Answers for Blanc on Mac, Windows and Linux, Blanc for iPhone and iPad, Blanc Beta and Blanc Mail: import bookmarks, pair your iPhone, set up 1Password, and get in touch.",
+      "exactWording": "Answers for Blanc on Mac, Windows and Linux, Blanc for iPhone and iPad, Blanc Beta and Blancmail: import bookmarks, pair your iPhone, set up 1Password, and get in touch.",
       "evidenceGroups": [
         "pageLabel",
         "iosLedgers",
@@ -89,7 +89,7 @@
     {
       "id": "support-1123-003",
       "source": "site/src/pages/support.astro",
-      "exactWording": "Answers for Blanc on your computer, iPhone and iPad, Blanc Beta and Blanc Mail.",
+      "exactWording": "Answers for Blanc on your computer, iPhone and iPad, Blanc Beta and Blancmail.",
       "evidenceGroups": [
         "pageLabel",
         "iosLedgers",
