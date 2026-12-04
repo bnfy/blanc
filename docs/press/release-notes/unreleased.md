@@ -3,6 +3,17 @@
 v1.54.0 is the current public release ([notes](v1.54.0.md)). Changes merged
 since then are below as they're recorded.
 
+## Still open from 1.55
+
+- **The Blancmail card** by hand in a packaged build on Windows and Linux,
+  and with a real mouse: minimizing it, opening it again, and Reserve. It was
+  checked on macOS in a development build and in the fork's prototype, and
+  acceptance covers each state.
+- **The continuous Island corners** (#1865) on Windows and Linux, with
+  Auto-hide's floating Island and vertical tabs.
+- **Protected playback on real sites** (Spotify, Netflix) on the ECS 45.5.0
+  runtime. The signed packages passed the playback check on all four targets.
+
 ## Still open from 1.54
 
 - **Switch to tabs and Spaces from a mini window** (#1734) by hand in a
