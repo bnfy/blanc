@@ -1,6 +1,6 @@
 'use strict';
 
-// The Blanc Mail pages show real screenshots only through MailShot.astro,
+// The Blancmail pages show real screenshots only through MailShot.astro,
 // which labels the images "Preview builds" per docs/marketing-claims.md.
 // Each smaller copy is a display image built from its
 // capture (site/scripts/build-display-images.mjs), so a recapture cannot
@@ -38,7 +38,9 @@ test('only /mail shows native app previews, every one a real capture or a labell
     // The hero, and one stage per feature chapter (owner, December 4, 2026).
     assert.deepEqual(shots, ['<MailShot variant="hero" shots={heroShots} />', '<MailShot shots={chapter.shots} />']);
     const page = read(file);
-    assert.match(page, /name: 'hero-light', priority: true/);
+    // iPhone first, with no Mac visuals for now (owner, December 4, 2026).
+    assert.doesNotMatch(page, /device: 'mac'|\.\.\.MAC\b/, 'no Mac capture on /mail for now');
+    assert.match(page, /const heroShots = \[\s*\{ \.\.\.IPHONE, priority: true,/);
     // A capture is either a named file with alt text, or pending with what it will show.
     for (const [, body] of page.matchAll(/\{ \.\.\.(?:MAC|IPHONE), ([^}]*)\}/g)) {
       assert.ok(/pending: '[^']{8,}'/.test(body) || (/name: '[a-z-]+'/.test(body) && /alt: '[^']{20,}'/.test(body)), body);

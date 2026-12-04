@@ -1,6 +1,6 @@
 // BLANC_SITE_URL=http://127.0.0.1:4322 node --test test/site/mail-bar.test.mjs
 //
-// The Blanc Mail product bar on /mail and its Privacy and Terms
+// The Blancmail product bar on /mail and its Privacy and Terms
 // (docs/superpowers/specs/2026-10-12-mail-pages-redesign-design.md §3, §12):
 // the Blancmail wordmark (December 4, 2026), which leads back to /mail, links to the page's
 // notable sections (November 18, 2026; behind a ≡ menu at 960px and
@@ -62,7 +62,7 @@ test('every Mail page names the product, leads back to /mail and links to its se
         };
       });
       const sections = ['/mail#address', '/mail#features', '/mail#pricing', '/mail#support'];
-      assert.deepEqual(bar, { name: 'Blanc Mail', title: 'Blancmail', word: `/mail/wordmark/blancmail-lettering-light.svg?v=${WORD_VERSION}`, href: '/mail', sections, labels: ['Addresses', 'Features', 'Pricing', 'FAQ'], menu: sections, popovers: ['mail-bar-menu', 'mail-bar-waitlist'] }, path);
+      assert.deepEqual(bar, { name: 'Blancmail', title: 'Blancmail', word: `/mail/wordmark/blancmail-lettering-light.svg?v=${WORD_VERSION}`, href: '/mail', sections, labels: ['Addresses', 'Features', 'Pricing', 'FAQ'], menu: sections, popovers: ['mail-bar-menu', 'mail-bar-waitlist'] }, path);
     }
   } finally { await context.close(); }
 });
@@ -211,7 +211,7 @@ test('Join keeps its name, opens the waitlist under the button, and Escape hands
   for (const width of [1440, 390, 320]) {
     const { page, context } = await openPage('/mail', width);
     try {
-      const join = page.getByRole('navigation', { name: 'Blanc Mail' }).getByRole('button', { name: 'Join the waitlist', exact: true });
+      const join = page.getByRole('navigation', { name: 'Blancmail' }).getByRole('button', { name: 'Join the waitlist', exact: true });
       assert.equal(await join.count(), 1, `${width}px: Join keeps its full accessible name`);
       // From the keyboard: focus returns to the button that had it, and Safari
       // never focuses a button on click, so a click would test nothing there.

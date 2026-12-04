@@ -365,7 +365,8 @@ appears without the icon, and it is never recoloured, re-spaced or stacked.
   `blancmail-lettering-light.svg`, the same lettering without the Sunrise
   (owner, December 4, 2026); the whole wordmark leads only the `/mail` hero.
   Their alt text is “Blancmail”,
-  as the SVG's own title, while prose keeps “Blanc Mail”. The page is set in
+  as the SVG's own title, and prose says “Blancmail” too: the name is one
+  word everywhere (owner, December 4, 2026), never “Blanc Mail”. The page is set in
   Allo, the Mail apps' typeface, on warm paper, with no gold envelope or dark
   stage (*Mail page* in `site/CLAUDE.md`). Blubird is never used with Blanc
   Mail (owner, December 4, 2026): every Mail page and the homepage's Mail band

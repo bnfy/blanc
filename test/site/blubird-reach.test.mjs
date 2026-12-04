@@ -52,7 +52,7 @@ test('the homepage, header and footer are Blubird over Inter, and other pages sh
     assert.ok(['normal', '0px'].includes(type.h1Tracking), `h1 tracking ${type.h1Tracking}`);
     for (const [family, weight, title] of type.h2s) {
       if (title === 'Built by Bananify, an independent software studio.') { assert.match(family, text, title); continue; }
-      if (title === 'Reserve your Blanc Mail address.') { assert.match(family, allo, title); continue; }
+      if (title === 'Reserve your Blancmail address.') { assert.match(family, allo, title); continue; }
       assert.match(family, display, title);
       assert.equal(weight, '400', title);
     }
@@ -72,7 +72,7 @@ test('the homepage, header and footer are Blubird over Inter, and other pages sh
 // Legal pages set their headline in Blubird Display; their section headings
 // read as part of the legal text, in Instrument Sans.
 const legalRoutes = ['/privacy', '/terms'];
-// /mail is set in Allo, the Blanc Mail apps' typeface (owner, December 4,
+// /mail is set in Allo, the Blancmail apps' typeface (owner, December 4,
 // 2026); its own test is test/site/mail-overview.test.mjs.
 const routes = ['/features', '/features/island', '/features/security', '/features/ad-blocking', '/download', '/changelog', '/about', '/faq', '/media', '/ambassadors', '/roadmap', '/compare', '/support', '/patron', '/privacy', '/terms'];
 
@@ -113,9 +113,9 @@ test('every page headline and section heading is Blubird Display at 0 tracking, 
   } finally { await context.close(); }
 });
 
-// Blanc Mail never uses Blubird (owner, December 4, 2026): its pages and the
+// Blancmail never uses Blubird (owner, December 4, 2026): its pages and the
 // homepage's Mail band set their headings in Allo, the Mail apps' typeface.
-test('no Blanc Mail surface uses Blubird, and its headings are Allo', { timeout: 120000 }, async () => {
+test('no Blancmail surface uses Blubird, and its headings are Allo', { timeout: 120000 }, async () => {
   const { page, context } = await openPage('/');
   try {
     for (const route of ['/', '/mail', '/mail/reserve', '/mail/reserve/release', '/mail/privacy', '/mail/terms', '/mail/survey']) {

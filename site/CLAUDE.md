@@ -39,7 +39,7 @@ plus `revamp.css`, both imported by `BaseLayout.astro`; pages add their own
 (bundled + hashed). **Every page's headings are Blubird Display** since October 15, 2026
 (owner direction: the fonts roll out across the whole site, not only the
 redesigned homepage), at regular weight and 0
-tracking (`--site-font-display` and `--site-font-patron`), except Blanc Mail,
+tracking (`--site-font-display` and `--site-font-patron`), except Blancmail,
 which never uses Blubird (owner, December 4, 2026): `/mail`, its subpages and the
 homepage's Mail band are set in Allo (*Mail page* below); a small Display title, 24px
 and under, may open up to +0.03em (owner, October 22, 2026), never
@@ -267,7 +267,7 @@ prefix), plus `blancmail-lettering-light.svg`, the lettering alone: the Mail bar
 shows no Sunrise (owner, December 4, 2026), only the `/mail` hero shows the whole
 wordmark. `styles/mail-brand.css` holds the face and the paper tokens; the Mail
 bar loads it, so every `/mail/*` page gets the paper bar too. **Blubird is never
-used with Blanc Mail** (owner, December 4, 2026): every `/mail/*` page's `<main>`
+used with Blancmail** (owner, December 4, 2026): every `/mail/*` page's `<main>`
 carries `.mail-type`, so its headings are Allo Black (the reserve page keeps its
 dark gold stage, with an Allo title), and the homepage's Mail band sets its
 headline and address in Allo (`home.css`, which loads `mail-brand.css`);
@@ -281,8 +281,8 @@ while one is left. The Mac and iPhone are recaptured in light mode only when the
 owner says, because the Mac must sit idle.
 
 **Mail pricing and providers (owner, November 24 and December 4, 2026):** the
-page shows one plan, Blanc Mail ($4.99 a month or $49.99 a year), with the Blanc
-address as an annual add-on inside its card (the Blanc Mail + Address product,
+page shows one plan, Blancmail ($4.99 a month or $49.99 a year), with the Blanc
+address as an annual add-on inside its card (the Blancmail + Address product,
 $20 more a year) and Blanc Bundle as one line under it, the upgrade for Browser
 Patrons. The owner committed on December 4, 2026 to launching with Gmail and
 Proton Mail, so the Mail pages name both again, always as Mac accounts, with
@@ -297,7 +297,14 @@ worktree's dev server may already hold that port, so set `BLANC_SITE_URL` to the
 server for the checkout you changed (for example `http://localhost:4321`),
 or every page test fails or, worse, passes against the wrong branch.
 
-**Blanc Mail waitlist:** `components/MailWaitlistForm.astro` (on `/mail`, twice,
+**The name is one word: Blancmail** (owner, December 4, 2026): every page,
+heading, title, meta description, FAQ answer and alt text says Blancmail, never
+"Blanc Mail". Code, file and URL names (`/mail`, `mail-*`) and dated records
+(earlier claims ledgers, release incidents) keep what they had. The newsletter
+and survey Workers' emails still say "Blanc Mail" until they are changed and
+deployed on their own.
+
+**Blancmail waitlist:** `components/MailWaitlistForm.astro` (on `/mail`, twice,
 and in the Mail bar) posts `{email, website}` to the same Worker's
 `/mail-waitlist` route. It is a separate double opt-in list under its own
 `mailwait*` KV prefixes, never joins the newsletter, and is purged after the
@@ -305,7 +312,7 @@ Mail launch announcement (runbook in the Worker README). The form copy, the
 Worker contract and the privacy page's `#mail-waitlist` section must change
 together.
 
-**Blanc Mail survey:** `pages/mail/survey.astro` and
+**Blancmail survey:** `pages/mail/survey.astro` and
 `components/MailSurveyForm.astro` post anonymous answers to the separate
 `blanc-mail-survey` Worker (`cloudflare/mail-survey-worker/`), which keeps no
 request logs and stores only the answers and the ISO week. Its ids live in the

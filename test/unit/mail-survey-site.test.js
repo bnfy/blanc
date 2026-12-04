@@ -1,6 +1,6 @@
 'use strict';
 
-// The Blanc Mail survey page, its site flag and its headers, checked against
+// The Blancmail survey page, its site flag and its headers, checked against
 // the survey Worker's contract (cloudflare/mail-survey-worker/).
 // Spec: docs/superpowers/specs/2026-11-12-mail-feature-survey-design.md.
 
@@ -72,7 +72,7 @@ test('the page carries the spec privacy wording and never says what is built', (
   assert.match(text, /anonymous/i);
   assert.match(text, /Please don[’']t include personal details/);
   assert.match(text, /href="\/privacy#mail-survey"/);
-  assert.match(text, /Blanc Mail isn[’']t released yet/);
+  assert.match(text, /Blancmail isn[’']t released yet/);
   for (const { label } of [...accounts, ...speeds, ...features]) {
     assert.doesNotMatch(label, /\b(built|coming|available|soon|new)\b/i, label);
   }
@@ -104,24 +104,26 @@ test('the site flag decides between the form and the closed message', () => {
 
 test('the privacy page describes the survey contract', () => {
   const privacy = read('site/src/pages/privacy.astro');
-  assert.match(privacy, /<h3 id="mail-survey">Blanc Mail survey \(optional, anonymous\)<\/h3>/);
+  assert.match(privacy, /<h3 id="mail-survey">Blancmail survey \(optional, anonymous\)<\/h3>/);
   assert.match(privacy, /no email address, IP address or browser details/);
   assert.match(privacy, /keeps no request logs/);
-  assert.match(privacy, /only to decide what goes into Blanc Mail 1\.0/);
-  assert.match(privacy, /<li>[^<]*Blanc Mail survey[^<]*deleted when that decision is made[^<]*<\/li>/);
+  assert.match(privacy, /only to decide what goes into Blancmail 1\.0/);
+  assert.match(privacy, /<li>[^<]*Blancmail survey[^<]*deleted when that decision is made[^<]*<\/li>/);
 });
 
 // The launch copy names Gmail and Proton Mail, both on the Mac, with Proton
 // through Proton Mail Bridge (owner, December 4, 2026, reversing the
 // November 24 Gmail-only record: docs/website-mail-redesign-2026-12-04.md).
+// iPhone comes first with a Blanc address; Gmail and Proton Mail are named
+// only for the Mac app that follows (owner, December 4, 2026).
 const PROVIDER_LINES = [
-  'On the Mac, bring your Gmail and Proton Mail too.',
-  'Gmail and Proton Mail accounts are on the Mac. Proton Mail connects through Proton Mail Bridge.',
+  'The Mac app follows, with Gmail and Proton Mail.',
+  'Bring your Gmail and Proton Mail accounts into one inbox beside your Blanc address, each with its own color. Proton Mail connects through Proton Mail Bridge.',
 ];
-const SURVEY_LINK = 'Help shape Blanc Mail: tell us what you’d want, anonymously.';
-const WAITLIST_INVITE = 'While you’re here, you can tell us what you’d want in Blanc Mail.';
+const SURVEY_LINK = 'Help shape Blancmail: tell us what you’d want, anonymously.';
+const WAITLIST_INVITE = 'While you’re here, you can tell us what you’d want in Blancmail.';
 
-test('the Mail page names Gmail and Proton Mail as Mac accounts, and links the open survey', () => {
+test('the Mail page names Gmail and Proton Mail only for the Mac app, and links the open survey', () => {
   const mail = read('site/src/pages/mail.astro');
   for (const line of PROVIDER_LINES) assert.ok(mail.includes(line), line);
   assert.doesNotMatch(read('site/src/pages/mail/reserve.astro'), /Proton/);
@@ -142,7 +144,9 @@ test('joining the waitlist offers the survey without tracking', () => {
 
 test('every new Mail page sentence has a ledger row', () => {
   // Lines reworded later are recorded in the later ledger.
-  const ledger = read('docs/website-mail-claims-2026-11-12.md') + read('docs/website-mail-claims-2026-11-17.md') + read('docs/website-mail-offers-2026-11-20.md') + read('docs/website-mail-no-proton-2026-11-24.md') + read('docs/website-mail-hero-2026-11-24.md') + read('docs/website-mail-redesign-2026-12-04.md');
+  const ledger = (read('docs/website-mail-claims-2026-11-12.md') + read('docs/website-mail-claims-2026-11-17.md') + read('docs/website-mail-offers-2026-11-20.md') + read('docs/website-mail-no-proton-2026-11-24.md') + read('docs/website-mail-hero-2026-11-24.md') + read('docs/website-mail-redesign-2026-12-04.md'))
+    // The name is one word from December 4, 2026; earlier ledgers wrote two.
+    .replaceAll('Blanc Mail', 'Blancmail');
   for (const line of [...PROVIDER_LINES, SURVEY_LINK, WAITLIST_INVITE]) assert.ok(ledger.includes(line), line);
   assert.ok(ledger.includes('What would you want?'));
   assert.ok(ledger.includes('This survey has closed. Thank you to everyone who answered.'));
@@ -162,7 +166,7 @@ test('the invitation card is a quiet dialog whose chips start the survey', () =>
   assert.match(card, /role="dialog"/);
   assert.doesNotMatch(card, /aria-modal/);
   assert.match(card, /aria-labelledby="mail-survey-invite-title"/);
-  assert.match(card, /id="mail-survey-invite-title">Help shape Blanc Mail</);
+  assert.match(card, /id="mail-survey-invite-title">Help shape Blancmail</);
   assert.match(card, /Which accounts would you use\?/);
   const chips = [...card.matchAll(/href=\{`\/mail\/survey\?account=\$\{id\}`\}/g)];
   assert.equal(chips.length, 1, 'one chip template');

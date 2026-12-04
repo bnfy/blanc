@@ -1936,7 +1936,7 @@ details[open] .faq-sign::after {
   }
 }
 
-/* Blanc Mail address reservations: a dark band between the Island and Blanc
+/* Blancmail address reservations: a dark band between the Island and Blanc
    Spaces while reservations are open (src/data/mail-reservations.json). The
    card wears the reserve form's turning gold ring (gold-ring.css) and the
    example address cycles through the endings, so the band and
@@ -1976,7 +1976,7 @@ details[open] .faq-sign::after {
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
-/* Blanc Mail is set in Allo, never Blubird (owner, December 4, 2026): the
+/* Blancmail is set in Allo, never Blubird (owner, December 4, 2026): the
    headline and the address take the Mail apps' heading treatment
    (mail-brand.css), outranking .home-cinema h2. */
 .home-cinema .mail-promo :is(h2, .mail-promo-address) {

@@ -3,13 +3,6 @@
    Sunrise and a little text, never a surface. Tokens and Allo come from
    mail-brand.css. */
 
-/* The address setup previews switch in CSS, by radio. */
-.mail-teaser-set .mail-teaser:not(:first-of-type){display:none}
-.mail-teaser-set:has(input[value=choose]:checked) [data-teaser=offer],
-.mail-teaser-set:has(input[value=ready]:checked) [data-teaser=offer]{display:none}
-.mail-teaser-set:has(input[value=choose]:checked) [data-teaser=choose],
-.mail-teaser-set:has(input[value=ready]:checked) [data-teaser=ready]{display:block}
-
 .mail-overview {
   --band-pad: clamp(4.5rem, 9vw, 8rem);
   --measure: 1080px;
@@ -160,12 +153,14 @@ details[open] > .mail-link::after { transform: rotate(90deg); }
 .mail-device-iphone .mail-capture-pending { background: repeating-linear-gradient(135deg, #f7f3ec 0 12px, #efe9de 12px 24px); }
 .mail-device-mac .mail-capture-pending { width: calc(100% - 8%); margin: 0 auto; }
 
-/* The hero: the Mac window with the iPhone standing at its right edge. */
+/* The hero: the Mac window with the iPhone standing at its right edge. While
+   the iPhone leads alone (owner, December 4, 2026: iPhone first, no Mac
+   visuals for now) it stands centred at its full size. */
 .mail-shot-hero { width: min(100%, 1040px); }
 @media (min-width: 701px) {
-  .mail-shot-hero .mail-devices { grid-template-columns: 1fr; }
-  .mail-shot-hero .mail-device { grid-area: 1 / 1; }
-  .mail-shot-hero .mail-device-iphone {
+  .mail-shot-hero .mail-devices:has(.mail-device-mac) { grid-template-columns: 1fr; }
+  .mail-shot-hero .mail-devices:has(.mail-device-mac) .mail-device { grid-area: 1 / 1; }
+  .mail-shot-hero .mail-devices:has(.mail-device-mac) .mail-device-iphone {
     position: relative;
     z-index: 1;
     justify-self: end;
@@ -174,7 +169,7 @@ details[open] > .mail-link::after { transform: rotate(90deg); }
     border-radius: clamp(28px, 3.4vw, 40px);
     margin: 0 -1% 6% 0;
   }
-  .mail-shot-hero .mail-device-iphone :is(img, .mail-capture-pending) { border-radius: clamp(22px, 2.8vw, 33px); }
+  .mail-shot-hero .mail-devices:has(.mail-device-mac) .mail-device-iphone :is(img, .mail-capture-pending) { border-radius: clamp(22px, 2.8vw, 33px); }
 }
 @media (max-width: 700px) {
   .mail-shot-hero .mail-devices { gap: 2rem; }
@@ -219,8 +214,7 @@ details[open] > .mail-link::after { transform: rotate(90deg); }
   transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
 }
 .mail-segments input:checked + span { background: var(--mail-paper-1); color: var(--mail-ink-0); box-shadow: 0 1px 2px #24211f1f, 0 0 0 .5px #24211f14; }
-.mail-device-switch, .mail-device-only { display: flex; width: fit-content; margin: 2rem auto 0; }
-.mail-device-only { color: var(--mail-ink-2); font-size: 0.875rem; font-weight: 700; }
+.mail-device-switch { display: flex; width: fit-content; margin: 2rem auto 0; }
 .mail-chapter .mail-devices { grid-template-columns: 1fr; }
 /* The device not chosen leaves the layout, so the stage is always the shown
    device's height; the chosen one fades and settles in where it was. */
@@ -243,11 +237,8 @@ details[open] > .mail-link::after { transform: rotate(90deg); }
 .mail-facts li { padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--mail-rule); }
 .mail-facts p { margin-top: 0.4rem; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.55; text-wrap: pretty; }
 .mail-band-actions { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin-top: clamp(2rem, 4vw, 3rem); }
-.address-preview { width: min(100%, 512px); text-align: center; }
-.address-preview[open] .mail-segments { margin: 0.75rem 0 0; }
-.mail-overview .mail-teaser { margin: 1rem 0 0; }
-.mail-overview .mail-teaser img { display: block; width: 100%; height: auto; }
-.mail-overview .mail-teaser figcaption { margin-top: 0.5rem; color: var(--mail-ink-2); font-size: 0.8125rem; font-weight: 600; }
+/* What the Mac app adds: a plain section set off from the details by a rule. */
+.mail-mac { box-shadow: 0 -1px 0 var(--mail-rule); }
 
 /* ---------- Pricing ---------- */
 .mail-plan {

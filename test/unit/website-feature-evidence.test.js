@@ -447,7 +447,7 @@ test('the homepage device tour resolves to v1.52.0 and App Store version 1.1', (
 
 // The reservation banner shows on the homepage too, from the header, so the
 // homepage scan above never reads it: its sentences are checked here.
-test('every sentence in the Blanc Mail reservation banner is recorded in its ledger', () => {
+test('every sentence in the Blancmail reservation banner is recorded in its ledger', () => {
   const file = 'site/src/components/MailReserveBanner.astro';
   const recorded = JSON.parse(read('docs/website-homepage-mail-reservation-claims.json')).claims
     .filter(claim => claim.source === file).map(claim => claim.exactWording);

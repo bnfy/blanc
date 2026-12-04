@@ -1,6 +1,6 @@
 'use strict';
 
-// Blanc Mail design teasers are mockups of an approved but unshipped design,
+// Blancmail design teasers are mockups of an approved but unshipped design,
 // so the Mail pages show them only through MailTeaser.astro, which always
 // labels them "Design preview" (docs/marketing-claims.md: design mockups never
 // prove a capability). Each dialog has a 1024px WebP master and a 512px
@@ -26,10 +26,12 @@ test('MailTeaser is the only way to show a Mail teaser, and its caption is not o
   }
 });
 
+// The address dialogs are the Mac app's, so /mail shows none while it has no
+// Mac visuals (owner, December 4, 2026); the files stay for when it returns.
 test('every teaser the Mail page names exists, with its 512px display copy', () => {
   const page = read('src/pages/mail.astro');
   const named = [...page.matchAll(/\bname: '(address-[a-z]+)'/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(named)].sort(), TEASERS);
+  for (const name of named) assert.ok(TEASERS.includes(name), name);
   const manifest = JSON.parse(read('src/data/display-images.json'));
   for (const name of TEASERS) {
     assert.ok(fs.existsSync(path.join(SITE, 'public/mail/teasers', `${name}.webp`)), `${name}.webp`);

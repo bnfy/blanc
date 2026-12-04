@@ -1,6 +1,6 @@
 // BLANC_SITE_URL=http://127.0.0.1:4322 node --test test/site/mail-reserve-banner.test.mjs
 //
-// The Blanc Mail reservation banner (components/MailReserveBanner.astro): a
+// The Blancmail reservation banner (components/MailReserveBanner.astro): a
 // slim dark strip above the site header while site/src/data/mail-reservations.json
 // says reservations are open. It is one link to /mail/reserve, scrolls away
 // while the header stays put, and is left off the Mail, legal and What's New

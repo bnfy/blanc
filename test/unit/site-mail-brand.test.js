@@ -61,7 +61,10 @@ test('every sentence /mail shows is in the redesign ledger or an earlier Mail le
     'docs/website-mail-redesign-2026-12-04.md', 'docs/website-mail-claims-2026-11-12.md',
     'docs/website-mail-claims-2026-11-17.md', 'docs/website-mail-offers-2026-11-20.md',
     'docs/website-mail-hero-2026-11-24.md',
-  ].map(read).join('\n').replace(/[*`]/g, '');
+  ].map(read).join('\n').replace(/[*`]/g, '')
+    // Earlier ledgers wrote the name as two words; it is one word from December 4,
+    // 2026 (decision 8), so their sentences are compared with the name as one word.
+    .replaceAll('Blanc Mail', 'Blancmail');
   // Strings in the page's data: chapter and detail wording.
   const data = [...page.matchAll(/(?:eyebrow|title|text|note): '([^']+)'/g), ...page.matchAll(/\['([^']+)', '([^']+)'\]/g)]
     .flatMap((match) => match.slice(1)).filter((value) => / /.test(value));
@@ -70,5 +73,5 @@ test('every sentence /mail shows is in the redesign ledger or an earlier Mail le
     .map((match) => match[1].trim()).filter((value) => !/[;\n=]/.test(value) && value.split(/\s+/).length >= 3);
   const missing = [...new Set([...data, ...markup])].filter((value) => !ledger.includes(value));
   assert.deepEqual(missing, []);
-  assert.ok(data.length > 30 && markup.length > 10, 'the extraction found the page text');
+  assert.ok(data.length > 20 && markup.length > 10, 'the extraction found the page text');
 });

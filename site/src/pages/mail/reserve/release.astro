@@ -1,5 +1,5 @@
 ---
-// Releases a Blanc Mail address reservation from the link in its emails (Blanc
+// Releases a Blancmail address reservation from the link in its emails (Blanc
 // Mail repo spec 2026-11-18-address-reservations-design.md). Opening the page
 // does nothing: mail scanners open links, so the token is posted only when the
 // person presses Release.
@@ -8,11 +8,11 @@ import MailBar from '../../../components/MailBar.astro';
 import '../../../styles/mail.css';
 const apiBase = import.meta.env.PUBLIC_MAIL_API_BASE ?? '';
 ---
-<BaseLayout title="Release your Blanc Mail address" description="Release a Blanc Mail address name you reserved, so anyone can reserve it again." path="/mail/reserve/release" header="legal" analytics={false} social="none" robots="noindex,nofollow">
+<BaseLayout title="Release your Blancmail address" description="Release a Blancmail address name you reserved, so anyone can reserve it again." path="/mail/reserve/release" header="legal" analytics={false} social="none" robots="noindex,nofollow">
   <MailBar />
   <main id="main-content" class="mail-page mail-doc mail-type">
     <header class="mail-page-head">
-      <p class="mail-eyebrow">Blanc Mail · Reservation</p><h1>Release your address.</h1>
+      <p class="mail-eyebrow">Blancmail · Reservation</p><h1>Release your address.</h1>
     </header>
     <form class="mail-release" data-mail-release data-api={apiBase}>
       <p data-state="ask">This gives your reserved name back, so anyone can take it. You can reserve another name afterwards.</p>
