@@ -184,3 +184,14 @@ in the iPhone app on `main`; they show no Gmail, Proton Mail, Rules, Ghost
 Mode or AI feature. The December 2 captures
 (`iphone-inbox`, `iphone-welcome`) stay in place for the live page until this
 one deploys.
+
+## Share card
+
+`site/public/mail-og.png`, the share card for every /mail page, is redrawn
+from `site/scripts/render-mail-og-card.mjs` to match the page (owner,
+December 4, 2026: "Yes, redo it"). It shows, on warm paper, the Blancmail
+wordmark, “Coming to iPhone first”, “A better place for your mail.” in Allo
+Black, `blanc.day/mail`, and the `iphone-inbox-light` capture above (mira@inbox.day's sample
+Inbox) in an iPhone frame that runs off the bottom edge. It replaces the
+earlier card's “Blancmail · Coming soon for macOS” and “A little less
+inbox.” in Blubird; the card uses Allo only (`test/unit/og-cards.test.js`).

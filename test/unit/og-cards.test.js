@@ -79,13 +79,19 @@ test('the OG cards are generated, not hand-placed', () => {
 });
 
 test('the card generators set their titles in Blubird Display and their text in Blubird Text, like the website', () => {
-  for (const script of ['site/scripts/render-og-cards.mjs', 'site/scripts/render-press-card.mjs', 'site/scripts/render-mail-og-card.mjs']) {
+  for (const script of ['site/scripts/render-og-cards.mjs', 'site/scripts/render-press-card.mjs']) {
     const source = fs.readFileSync(path.join(ROOT, script), 'utf8');
     assert.match(source, /import \{ blubirdFontFaces \} from '\.\/blubird-card-fonts\.mjs';/, `${script} embeds Blubird`);
     assert.match(source, /h1[ ]?\{[^}]*'Blubird Display'[^}]*/, `${script} sets the title in Blubird Display`);
     assert.match(source, /h1[ ]?\{[^}]*letter-spacing:[ ]?0[;}]/, `${script} sets the title at 0 tracking`);
     assert.doesNotMatch(source, /Newsreader|newsreader/, `${script} no longer uses Newsreader`);
   }
+  // Blancmail's card is set in Allo, never Blubird (owner, December 4, 2026).
+  const mail = fs.readFileSync(path.join(ROOT, 'site/scripts/render-mail-og-card.mjs'), 'utf8');
+  assert.doesNotMatch(mail, /Blubird|blubird/, 'the Blancmail card uses no Blubird');
+  assert.match(mail, /fonts\/allo\/allo-variable-latin\.woff2/, 'the Blancmail card embeds Allo');
+  assert.match(mail, /'Coming to iPhone first'/);
+  assert.match(mail, /'A better place for your mail\.'/);
   const fonts = fs.readFileSync(path.join(ROOT, 'site/scripts/blubird-card-fonts.mjs'), 'utf8');
   // The licensed files are never committed, so rendering stops without them.
   assert.match(fonts, /Blubird is not installed/);

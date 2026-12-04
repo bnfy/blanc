@@ -1,5 +1,5 @@
-// Blubird @font-face rules for the card renderers (render-og-cards.mjs,
-// render-press-card.mjs, render-mail-og-card.mjs), embedded as data URLs so a
+// Blubird @font-face rules for the card renderers (render-og-cards.mjs and
+// render-press-card.mjs; the Blancmail card uses Allo), embedded as data URLs so a
 // card renders with no network. The cards set titles in Blubird Display and
 // everything else in Blubird Text, like the website. The licensed files are
 // never committed (see blubird-fonts.mjs): rendering a card needs them
