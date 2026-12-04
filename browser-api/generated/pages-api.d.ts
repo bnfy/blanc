@@ -89,6 +89,8 @@ export interface NewtabPagesAPI {
     dismissMigrationChecklist: () => Promise<unknown>;
     /** Hide the start page's Patron upgrade pill for 90 days. IPC: invoke `pages:start:patron-callout-dismiss`. */
     dismissPatronCallout: () => Promise<unknown>;
+    /** Fold the start page's Blancmail card down to its pill, or open it again. It can't be closed. IPC: invoke `pages:start:blancmail-promo-minimize`. */
+    setBlancmailPromoMinimized: (minimized: unknown) => Promise<unknown>;
     /** Hide the start page's What's new pill for the current update. IPC: invoke `pages:start:whats-new-dismiss`. */
     dismissWhatsNew: () => Promise<unknown>;
     /** Default-browser status, for onboarding. IPC: invoke `pages:default-browser:get`. */

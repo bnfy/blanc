@@ -1633,6 +1633,12 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="newtab_checklist_task_not_completed">%1$s: sin completar</string>
     <string name="newtab_patron_become">Hazte Blanc Patron</string>
     <string name="newtab_patron_hide">Ocultar la invitación a Blanc Patron durante 90 días</string>
+    <string name="newtab_blancmail_name">Blancmail</string>
+    <string name="newtab_blancmail_title">Llega el correo privado de Blanc.</string>
+    <string name="newtab_blancmail_body">Reserva gratis tu dirección %1$s.</string>
+    <string name="newtab_blancmail_reserve">Reserva tu dirección</string>
+    <string name="newtab_blancmail_minimize">Minimizar la invitación a Blancmail</string>
+    <string name="newtab_blancmail_expand">Mostrar la invitación a Blancmail</string>
     <string name="newtab_whats_new_label">Novedades de la %1$s</string>
     <string name="newtab_whats_new_hide">Ocultar las novedades</string>
     <string name="newtab_customize_button">Personalizar</string>

@@ -1624,6 +1624,75 @@ function install(refs) {
       return settings.getSettings().patronCalloutDismissedAt;
     },
     patronCalloutDismissedAt() { return settings.getSettings().patronCalloutDismissedAt; },
+    // The Blancmail card (2026-12-04). The scenario reset turns it off so
+    // other Start Page scenarios keep their corner; F35-20/21 turn it on.
+    setBlancmailPromoState({ minimized = false, enabled = true } = {}) {
+      globalThis.__blancTestBlancmailPromoOff = enabled !== true;
+      settings.setSettings({ blancmailPromoMinimized: minimized === true });
+      return { minimized: settings.getSettings().blancmailPromoMinimized, enabled: enabled === true };
+    },
+    blancmailPromoState() {
+      return { minimized: settings.getSettings().blancmailPromoMinimized };
+    },
+    readBlancmailPromo() {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return null;
+      return wc.executeJavaScript(`(() => {
+        const rect = (el) => {
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return r.width && r.height ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+        };
+        const settledEl = (el) => !!el && !el.hidden && !el.classList.contains('is-leaving') &&
+          getComputedStyle(el).opacity === '1';
+        const card = document.getElementById('blancmailPromo');
+        const pill = document.getElementById('blancmailPromoPill');
+        const patron = document.getElementById('patronCallout');
+        return {
+          private: document.documentElement.dataset.theme === 'private',
+          visible: settledEl(card),
+          pillVisible: settledEl(pill),
+          pillExpanded: pill?.getAttribute('aria-expanded') || '',
+          card: card && !card.hidden ? rect(card) : null,
+          pill: pill && !pill.hidden ? rect(pill) : null,
+          closeButtons: card ? card.querySelectorAll('[aria-label*="Hide"], [aria-label*="Close"]').length : 0,
+          footer: rect(document.getElementById('layoutFooter')),
+          footerLeft: rect(document.querySelector('#layoutFooter .footer-left')),
+          title: document.getElementById('blancmailPromoTitle')?.textContent || '',
+          reserveHref: document.getElementById('blancmailPromoReserve')?.href || '',
+          reserveText: document.getElementById('blancmailPromoReserve')?.textContent || '',
+          patronVisible: !!patron && !patron.hidden && !!rect(patron),
+          viewportWidth: innerWidth,
+        };
+      })()`);
+    },
+    clickBlancmailPromoButton(id) {
+      if (id !== 'blancmailPromoMinimize' && id !== 'blancmailPromoPill') return false;
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const btn = document.getElementById(${JSON.stringify(id)});
+        if (!btn || btn.hidden || btn.closest('[hidden]')) return false;
+        btn.click();
+        return true;
+      })()`);
+    },
+    // Follows the Reserve link without leaving for the website: the page's own
+    // handler runs on the link, then a document listener cancels navigation.
+    clickBlancmailPromoReserve() {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const link = document.getElementById('blancmailPromoReserve');
+        if (!link || link.closest('[hidden]')) return false;
+        document.addEventListener('click', (event) => event.preventDefault(), { once: true });
+        link.click();
+        return true;
+      })()`);
+    },
     clickPatronCalloutClose() {
       const tab = tabs.get(getActiveTabId());
       const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
@@ -4521,6 +4590,10 @@ function install(refs) {
         // in scenarios that expect a new tab (F7-2, F28-8). The reuse scenarios
         // turn it on in their Before hook (support/hooks.js).
         reuseNewTab: false,
+        // The Blancmail card would take the Start Page's lower-left corner
+        // and the Patron pill's turn in every scenario: it is switched off
+        // below (globalThis), and F35-20/21 bring it back.
+        blancmailPromoMinimized: false,
         islandAutoHide: false,
         islandAutoHideStyle: 'float',
         surfaceStyle: 'sunrise',
@@ -4529,6 +4602,7 @@ function install(refs) {
         // leak that seed into later scenarios.
         usagePing: false,
       });
+      globalThis.__blancTestBlancmailPromoOff = true;
       settings.setPatron(null);
       clearRecentBangsAndIcons();
       bangIcons.resetForTest();

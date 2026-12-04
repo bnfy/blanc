@@ -227,21 +227,177 @@ whatsNewLink.addEventListener('click', () => {
   window.bowserPages?.start.dismissWhatsNew().catch(() => {});
 });
 function renderPatronCallout() {
-  // One footer invitation at a time: the What's new pill wins while it shows.
-  const hide = patronCallout.active || Date.now() < patronCallout.snoozedUntil || isPrivate || !whatsNewEl.hidden;
+  // One invitation at a time: the What's new pill wins while it shows, and
+  // the Blancmail card (open or minimized) while it shows.
+  const hide = patronCallout.active || Date.now() < patronCallout.snoozedUntil || isPrivate ||
+    !whatsNewEl.hidden || blancmailPromoDue();
   patronCalloutEl.hidden = hide;
 }
+
+// Blancmail card (owner, 2026-12-04). It shows open or minimized to a small
+// pill in the same corner, and can't be closed for now; main remembers
+// which on this device. Never in private tabs, never before first-run setup
+// is done or over the startup card, and never beside the What's new pill.
+// It rises a moment after the page settles, out of the lower-left corner,
+// and folds back into it.
+const blancmailPromoEl = document.getElementById('blancmailPromo');
+const blancmailPromoMinimize = document.getElementById('blancmailPromoMinimize');
+const blancmailPromoPill = document.getElementById('blancmailPromoPill');
+const blancmailPromoReserve = document.getElementById('blancmailPromoReserve');
+const BLANCMAIL_PROMO_DELAY_MS = 600;
+const BLANCMAIL_PROMO_ENDING = '@inbox.day';
+// "Reserve yours for free {ending}." with the ending set bold, as /mail sets
+// addresses. Built from text nodes: a message is never parsed as markup.
+(function renderBlancmailPromoBody() {
+  const body = document.getElementById('blancmailPromoBody');
+  const marker = '\u0000';
+  const [before, after = ''] = t('newtab.blancmail.body', { ending: marker }).split(marker);
+  const address = document.createElement('strong');
+  address.className = 'blancmail-promo-address';
+  address.textContent = BLANCMAIL_PROMO_ENDING;
+  body.replaceChildren(document.createTextNode(before), address, document.createTextNode(after));
+})();
+const blancmailPromo = { known: false, minimized: false, setupPending: false };
+let blancmailPromoTimer = 0;
+function blancmailPromoDue() {
+  if (isPrivate || !blancmailPromo.known || blancmailPromo.setupPending) return false;
+  return whatsNewEl.hidden && startupCard.hidden;
+}
+// Which form shows: 'card', 'pill' or 'none'. The Finish setup list opens up
+// out of the same corner, so both step aside while it is open. A window too
+// small to keep the corner clear of the page's own clock, shortcuts and
+// cards shows the pill instead of the card, or neither.
+function blancmailPromoForm() {
+  if (!blancmailPromoDue() || migrationChecklistOpen()) return 'none';
+  if (!blancmailPromo.minimized && blancmailPromoHasRoom(blancmailPromoEl, 304, 250)) return 'card';
+  return blancmailPromoHasRoom(blancmailPromoPill, 120, 36) ? 'pill' : 'none';
+}
+function blancmailPromoShown(el) {
+  return !el.hidden && !el.classList.contains('is-leaving');
+}
+function blancmailPromoHasRoom(el, estWidth, estHeight) {
+  const root = document.documentElement;
+  const style = getComputedStyle(root);
+  const footer = parseFloat(style.getPropertyValue('--start-footer-h')) || 64;
+  const edge = parseFloat(getComputedStyle(el).left) || 24;
+  const shown = blancmailPromoShown(el);
+  const width = shown ? el.offsetWidth : Math.min(estWidth, innerWidth - 2 * edge);
+  const height = shown ? el.offsetHeight : estHeight;
+  const zone = { left: edge, right: edge + width, bottom: innerHeight - footer - 12 };
+  zone.top = zone.bottom - height;
+  if (zone.top < 0) return false;
+  // A wide window's left column sits beside the clock and ends above the
+  // card (--start-promo-h), so only the content in the page's flow counts.
+  const wide = innerWidth >= 1200;
+  const layout = document.getElementById('layoutBillboard');
+  for (const node of layout.querySelectorAll('a, button, .bb-clock, .bb-blocked, .bb-widget')) {
+    if (wide && node.closest('.bb-rail')) continue;
+    const r = node.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    if (r.left < zone.right && r.right > zone.left && r.top < zone.bottom && r.bottom > zone.top) return false;
+  }
+  return true;
+}
+function migrationChecklistOpen() {
+  const list = document.getElementById('migrationChecklist');
+  return !!list && list.matches(':popover-open');
+}
+function showBlancmailPromoPart(el) {
+  el.classList.remove('is-leaving');
+  el.hidden = false;
+}
+function hideBlancmailPromoPart(el) {
+  if (!blancmailPromoShown(el)) return;
+  el.classList.add('is-leaving');
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    el.removeEventListener('transitionend', onEnd);
+    if (!el.classList.contains('is-leaving')) return;
+    el.classList.remove('is-leaving');
+    el.hidden = true;
+  };
+  const onEnd = (event) => { if (event.target === el) finish(); };
+  el.addEventListener('transitionend', onEnd);
+  // Reduced motion, or a page in the background, may never end a transition.
+  setTimeout(finish, 320);
+}
+function renderBlancmailPromo() {
+  const form = blancmailPromoForm();
+  const parts = { card: blancmailPromoEl, pill: blancmailPromoPill };
+  for (const [name, el] of Object.entries(parts)) {
+    if (name !== form) hideBlancmailPromoPart(el);
+  }
+  blancmailPromoPill.setAttribute('aria-expanded', String(form === 'card'));
+  if (form === 'none') {
+    clearTimeout(blancmailPromoTimer);
+    blancmailPromoTimer = 0;
+    return;
+  }
+  const target = parts[form];
+  if (blancmailPromoShown(target)) return;
+  // Moving between the card and the pill is immediate; the first appearance
+  // waits for the page to settle.
+  const other = form === 'card' ? blancmailPromoPill : blancmailPromoEl;
+  if (target.classList.contains('is-leaving') || !other.hidden) {
+    clearTimeout(blancmailPromoTimer);
+    blancmailPromoTimer = 0;
+    showBlancmailPromoPart(target);
+    return;
+  }
+  if (blancmailPromoTimer) return;
+  blancmailPromoTimer = setTimeout(() => {
+    blancmailPromoTimer = 0;
+    if (blancmailPromoForm() === form) showBlancmailPromoPart(target);
+  }, BLANCMAIL_PROMO_DELAY_MS);
+}
+function setBlancmailPromoMinimized(minimized) {
+  blancmailPromo.minimized = minimized;
+  renderBlancmailPromo();
+  window.bowserPages?.start.setBlancmailPromoMinimized(minimized).catch(() => {});
+}
+blancmailPromoMinimize.addEventListener('click', () => {
+  setBlancmailPromoMinimized(true);
+  blancmailPromoPill.focus({ preventScroll: true });
+});
+blancmailPromoPill.addEventListener('click', () => {
+  setBlancmailPromoMinimized(false);
+  // A window too small for the card leaves the pill where it is.
+  if (blancmailPromoForm() === 'card') blancmailPromoReserve.focus({ preventScroll: true });
+});
+// Following the link folds the card away for next time; the link still navigates.
+blancmailPromoReserve.addEventListener('click', () => {
+  blancmailPromo.minimized = true;
+  window.bowserPages?.start.setBlancmailPromoMinimized(true).catch(() => {});
+});
+
 function applyPatronStatus(status) {
   if ('patronActive' in status) patronCallout.active = !!status.patronActive;
   if ('patronCalloutSnoozedUntil' in status) patronCallout.snoozedUntil = Number(status.patronCalloutSnoozedUntil) || 0;
   if ('whatsNew' in status) whatsNew = status.whatsNew;
+  if ('blancmailPromoMinimized' in status) {
+    blancmailPromo.known = true;
+    blancmailPromo.minimized = status.blancmailPromoMinimized === true;
+  }
+  if (status.privacy && typeof status.privacy === 'object') {
+    blancmailPromo.setupPending = status.privacy.required === true;
+  }
   renderWhatsNew();
+  renderBlancmailPromo();
   renderPatronCallout();
 }
-// A page left open past the snooze's end shows the pill the next time it is
-// on screen; the 90-day span is too long for a single timer.
+// A page left open past a snooze's end shows its invitation the next time
+// it is on screen; the spans are too long for a single timer.
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) renderPatronCallout();
+  if (document.hidden) return;
+  renderBlancmailPromo();
+  renderPatronCallout();
+});
+let blancmailPromoResizeFrame = 0;
+addEventListener('resize', () => {
+  cancelAnimationFrame(blancmailPromoResizeFrame);
+  blancmailPromoResizeFrame = requestAnimationFrame(renderBlancmailPromo);
 });
 patronCalloutHide.addEventListener('click', () => {
   patronCallout.snoozedUntil = Infinity;
@@ -404,6 +560,7 @@ migrationChecklistHide.addEventListener('click', () => {
 });
 migrationChecklist.addEventListener('toggle', (event) => {
   migrationChecklistCompact.setAttribute('aria-expanded', String(event.newState === 'open'));
+  renderBlancmailPromo();
 });
 window.addEventListener('focus', presentPendingMigrationChecklistCompletion);
 document.addEventListener('visibilitychange', () => {
@@ -2558,12 +2715,18 @@ function publishFrameHeights() {
   const root = document.documentElement.style;
   root.setProperty('--start-header-h', `${startHeader.offsetHeight}px`);
   root.setProperty('--start-footer-h', `${layoutFooter.offsetHeight}px`);
+  // The left widget column ends above the Blancmail card or its pill.
+  const promoHeight = !blancmailPromoEl.hidden ? blancmailPromoEl.offsetHeight
+    : (!blancmailPromoPill.hidden ? blancmailPromoPill.offsetHeight : 0);
+  root.setProperty('--start-promo-h', promoHeight ? `${promoHeight + 12}px` : '0px');
   observeUnderflow();
 }
 publishFrameHeights();
 const frameHeightObserver = new ResizeObserver(publishFrameHeights);
 frameHeightObserver.observe(startHeader);
 frameHeightObserver.observe(layoutFooter);
+frameHeightObserver.observe(blancmailPromoEl);
+frameHeightObserver.observe(blancmailPromoPill);
 
 // The pill's caret says keystrokes land somewhere. They do: a printable
 // character typed on a blank start page opens the island with that character

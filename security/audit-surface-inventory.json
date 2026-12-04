@@ -272,7 +272,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "ab9333017624309a310876004e54df4f7dc2adce10cdd470274ce964c1a8cc58",
+      "sha256": "a20a7b737167761a40df1265a0a398e6649702c9714fe8ff9f34f49e4eddd795",
       "literalChannels": [
         "activate",
         "bang-icons:changed",
@@ -543,7 +543,7 @@
     },
     {
       "file": "src/main/pages.js",
-      "sha256": "12afc7e476c813a804a62b948310d4daa844d3a7da331f10b6b60f15e4bec82d",
+      "sha256": "f6b022fa21c302fa76de1fb660639ad13a8b502850d060eda535fcc506544d7b",
       "literalChannels": [
         "blanc",
         "pages:app-version",
@@ -651,6 +651,7 @@
         "pages:settings:welcome-tour",
         "pages:shortcuts:list",
         "pages:start:backdrop",
+        "pages:start:blancmail-promo-minimize",
         "pages:start:choose-wallpaper",
         "pages:start:data",
         "pages:start:dismiss-sent",
@@ -1039,7 +1040,7 @@
     },
     {
       "file": "src/main/tab-preload.js",
-      "sha256": "0955b80c6f34e1aff808de80b53756621793ebd0be6e4f71cdd14df6c3916b38",
+      "sha256": "8b2cd584b57e54ef8f6623a1ef57f9e9a9d33d7863498c610c1f6b29bf090e7b",
       "literalChannels": [
         "page-tint:changed",
         "pages:app-version",
@@ -1152,6 +1153,7 @@
         "pages:shortcuts:list",
         "pages:start:backdrop",
         "pages:start:backdrop-band",
+        "pages:start:blancmail-promo-minimize",
         "pages:start:choose-wallpaper",
         "pages:start:data",
         "pages:start:dismiss-sent",
