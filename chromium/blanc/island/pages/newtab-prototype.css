@@ -231,6 +231,11 @@ body.widget-dragging .bb-rail { display: flex; min-height: 96px; }
     max-height: calc(100vh - var(--rail-top) - var(--start-footer-h, 64px) - 24px);
   }
   body.widget-dragging .bb-rail[data-side="right"] { min-height: calc(100vh - var(--rail-top) - var(--start-footer-h, 64px) - 24px); }
+  /* The left column ends above the Blancmail card or its pill (pages.css;
+     newtab.js publishes --start-promo-h), as in shipping. */
+  .bb-rail[data-side="left"] {
+    max-height: calc(100vh - var(--start-header-h, 96px) - var(--start-footer-h, 64px) - var(--start-promo-h, 0px) - 48px);
+  }
 }
 /* Shortcuts wrap into centered rows; newtab.js sets how many fit in a row
    (shipping's single row never wraps, at most six tiles there). */

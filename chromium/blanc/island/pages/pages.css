@@ -1,6 +1,17 @@
 /* Token roles mirror styles.css: neutral monochrome — pure paper/ink with
    graphite grays, no hue (matches the website redesign). Theme
    follows nativeTheme via prefers-color-scheme. */
+/* Allo Variable 1.2.3 (SIL OFL 1.1), the Blancmail typeface, used only by
+   the Start Page's Blancmail card. A byte-identical copy of the website's
+   site/public/fonts/allo/allo-variable-latin.woff2 (weights 400-900, ROND
+   10-50), built by site/scripts/build-mail-brand.py. */
+@font-face {
+  font-family: "Allo";
+  src: url("allo-variable-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: block;
+}
 @font-face {
   font-family: "Inter";
   src: url("inter-latin.woff2") format("woff2");
@@ -6195,3 +6206,170 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 
 .shared-spaces-notice { position: fixed; inset: auto 24px 24px auto; max-width: 28rem; padding: 1rem; border-radius: 16px; background: var(--surface, #fff); color: var(--text, #222); box-shadow: 0 8px 32px #0003; z-index: 100; }
 .shared-spaces-notice button { margin-inline-end: .5rem; }
+
+/* The Blancmail card (owner, 2026-12-04), in the Blancmail brand of
+   blanc.day/mail (site/src/styles/mail-brand.css): warm paper, the wordmark,
+   Allo (headings Black at ROND 10 with ss01 and ss05, text at ROND 50) and the
+   ink pill button. It rises out of the lower-left corner above the footer's
+   first items, settles without overshoot and leaves the way it came.
+   Minimized, it folds back into that corner as a small paper pill with the
+   wordmark, which opens it again (it can't be closed, owner 2026-12-04);
+   newtab.js publishes its height as --start-promo-h so the left widget
+   column ends above it. Dark mode uses the dark wordmark on warm graphite. */
+.blancmail-promo {
+  --bm-paper: #fbf8f2;
+  --bm-ink-0: #24211f;
+  --bm-ink-1: #645c51;
+  --bm-rule: #e3dcd1;
+  --bm-button: #24211f;
+  --bm-button-hover: #3a3530;
+  --bm-button-ink: #fbf8f2;
+  position: fixed;
+  z-index: 13;
+  left: var(--start-edge);
+  bottom: calc(var(--start-footer-h, 64px) + 12px);
+  display: grid;
+  justify-items: start;
+  box-sizing: border-box;
+  width: min(304px, calc(100vw - 2 * var(--start-edge)));
+  padding: 18px 20px 20px;
+  color: var(--bm-ink-0);
+  background: var(--bm-paper);
+  border: 1px solid var(--bm-rule);
+  border-radius: 22px;
+  box-shadow: 0 24px 56px -28px rgb(36 33 31 / 0.42), 0 2px 8px -4px rgb(36 33 31 / 0.14);
+  font-family: "Allo", var(--font-text);
+  font-variation-settings: "ROND" 50;
+  font-feature-settings: "clig" 0, "calt" 0;
+  letter-spacing: 0;
+  transform-origin: bottom left;
+  transition:
+    opacity 380ms var(--start-ease),
+    transform 380ms var(--start-ease),
+    filter 380ms var(--start-ease);
+}
+@media (prefers-color-scheme: dark) {
+  .blancmail-promo {
+    --bm-paper: #24211f;
+    --bm-ink-0: #f4efe6;
+    --bm-ink-1: #c9bfb2;
+    --bm-rule: rgb(244 239 230 / 0.12);
+    --bm-button: #fbf8f2;
+    --bm-button-hover: #ffffff;
+    --bm-button-ink: #24211f;
+    box-shadow: 0 24px 56px -24px rgb(0 0 0 / 0.7), 0 2px 8px -4px rgb(0 0 0 / 0.4);
+  }
+}
+.blancmail-promo[hidden] { display: none; }
+@starting-style {
+  .blancmail-promo { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(6px); }
+}
+.blancmail-promo.is-leaving {
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  filter: blur(6px);
+  pointer-events: none;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+}
+.blancmail-promo-minimize {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bm-ink-1);
+  cursor: pointer;
+}
+.blancmail-promo-minimize:hover { background: color-mix(in srgb, var(--bm-ink-0) 8%, transparent); color: var(--bm-ink-0); }
+.blancmail-promo-minimize:focus-visible { outline: 1px solid var(--bm-ink-1); outline-offset: 0; }
+.blancmail-promo-minimize svg,
+.blancmail-promo-pill svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* One centred column: wordmark, headline and line (owner, 2026-12-04). */
+.blancmail-promo-wordmark { display: block; justify-self: stretch; margin: 4px 0 16px; }
+.blancmail-promo-wordmark img { display: block; width: 156px; height: auto; margin: 0 auto; }
+.blancmail-promo-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  min-height: 36px;
+  padding: 0 12px 0 14px;
+  border-radius: 999px;
+  color: var(--bm-ink-1);
+  cursor: pointer;
+  transition:
+    opacity 380ms var(--start-ease),
+    transform 380ms var(--start-ease),
+    filter 380ms var(--start-ease),
+    background-color 120ms ease;
+}
+.blancmail-promo-pill:hover { color: var(--bm-ink-0); background: color-mix(in srgb, var(--bm-paper) 94%, var(--bm-ink-0)); }
+.blancmail-promo-pill:active { transform: scale(0.97); transition-duration: 0ms; }
+.blancmail-promo-pill:focus-visible { outline: 1px solid var(--bm-ink-1); outline-offset: 2px; }
+.blancmail-promo-pill-mark,
+.blancmail-promo-pill-mark img { display: block; width: 72px; height: auto; }
+.blancmail-promo-title {
+  justify-self: stretch;
+  margin: 0;
+  text-align: center;
+  color: var(--bm-ink-0);
+  font-size: 18px;
+  font-weight: 900;
+  font-optical-sizing: auto;
+  font-variation-settings: "ROND" 10;
+  font-feature-settings: "ss01", "ss05", "clig" 0, "calt" 0;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.blancmail-promo-body {
+  justify-self: stretch;
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--bm-ink-1);
+  font-size: 14px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.blancmail-promo-address { color: var(--bm-ink-0); font-weight: 700; white-space: nowrap; }
+.blancmail-promo-reserve {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: stretch;
+  min-height: 40px;
+  margin-top: 16px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--bm-button);
+  color: var(--bm-button-ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 120ms var(--start-ease), background-color 120ms ease;
+}
+.blancmail-promo-reserve:hover { background: var(--bm-button-hover); }
+.blancmail-promo-reserve:active { transform: scale(0.97); transition-duration: 0ms; }
+.blancmail-promo-reserve:focus-visible { outline: 1px solid var(--bm-ink-1); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .blancmail-promo,
+  .blancmail-promo.is-leaving { transform: none; filter: none; transition: opacity 150ms linear; }
+  .blancmail-promo-reserve:active,
+  .blancmail-promo-pill:active { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .blancmail-promo { transform: none; filter: none; }
+  }
+}
+@media (prefers-contrast: more) {
+  .blancmail-promo { border-color: var(--bm-ink-1); }
+}

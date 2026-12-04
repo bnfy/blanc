@@ -21,6 +21,26 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-04 — The Blancmail card on the Start Page (shipping #1870, F35-20/21).**
+  The fork's Start Page carries shipping's card and its pill: the same
+  markup, logic, CSS and motion in `island/pages/newtab.{html,js}` and
+  `pages.css` (the left column's limit is in `newtab-prototype.css`), with
+  Allo 1.2.3 (OFL-1.1, credited in the beta's notice through
+  `release/sbom-extra.json`) and the two wordmarks copied byte for byte and
+  served. Native answers `blancmailPromo` with `{minimized}` and writes
+  `blancmailPromoMinimize` (a boolean) to the Local State pref
+  `blanc.start.blancmail_promo_minimized`, registered in patch 0078 beside the
+  other Start Page prefs, and every open Start Page follows a change; private
+  pages ask nothing. The adapter keeps the status key out until native
+  answers, so the iPhone's null keeps it off its Start Page, and after first
+  run completes it reports privacy settled so the card can come in. The six
+  strings are shipping's in every language, in the pages catalog's fork
+  messages. The suite's reset turns the card off (quiet method
+  `blancmailPromoState`, test hooks only), as shipping's does. Static checks:
+  `tools/blancmail-promo.test.mjs`. Unverified until a guarded build: the C++
+  and the card on screen. Patch 0078 gains three lines in its existing hunk,
+  so the desktop lane still has 125 incremental patches across 233 paths and
+  803 hunks (266 paths and 992 hunks including the foundation baseline).
 - **2026-12-02 — Automatic Electron import on the replacement’s first launch
   (P1, G5, patch 0127).** On the release channel the first regular Island
   checks for the released app's data and opens Settings → About, which runs

@@ -406,6 +406,34 @@ export const pages={
  },
  setPatronCalloutDismissedAt:(w,ms)=>w.native('patronCalloutDismissedAt',[Number(ms)]),
  patronCalloutDismissedAt:w=>w.native('patronCalloutDismissedAt',[]),
+ // The Blancmail card (F35-20/21), as shipping's test hook drives it: the
+ // reset turns it off (world.mjs), these scenarios turn it on.
+ setBlancmailPromoState:async(w,{minimized=false,enabled=true}={})=>{
+  const state=await w.native('blancmailPromoState',[minimized===true,enabled===true]);
+  return {minimized:state.minimized,enabled:state.enabled};
+ },
+ blancmailPromoState:async w=>({minimized:(await w.native('blancmailPromoState',[])).minimized}),
+ readBlancmailPromo:onStart(null,`(()=>{const rect=el=>{if(!el)return null;const r=el.getBoundingClientRect();
+  return r.width&&r.height?{left:r.left,top:r.top,right:r.right,bottom:r.bottom}:null;};
+  const settledEl=el=>!!el&&!el.hidden&&!el.classList.contains('is-leaving')&&getComputedStyle(el).opacity==='1';
+  const card=document.getElementById('blancmailPromo');const pill=document.getElementById('blancmailPromoPill');const patron=document.getElementById('patronCallout');
+  return {private:document.documentElement.dataset.theme==='private',visible:settledEl(card),pillVisible:settledEl(pill),
+   pillExpanded:pill?.getAttribute('aria-expanded')||'',card:card&&!card.hidden?rect(card):null,pill:pill&&!pill.hidden?rect(pill):null,
+   closeButtons:card?card.querySelectorAll('[aria-label*="Hide"], [aria-label*="Close"]').length:0,
+   footer:rect(document.getElementById('layoutFooter')),footerLeft:rect(document.querySelector('#layoutFooter .footer-left')),
+   title:document.getElementById('blancmailPromoTitle')?.textContent||'',reserveHref:document.getElementById('blancmailPromoReserve')?.href||'',
+   reserveText:document.getElementById('blancmailPromoReserve')?.textContent||'',patronVisible:!!patron&&!patron.hidden&&!!rect(patron),viewportWidth:innerWidth};})()`),
+ clickBlancmailPromoButton:async(w,id)=>{
+  if(id!=='blancmailPromoMinimize'&&id!=='blancmailPromoPill')return false;
+  const page=await startPage(w);if(!page)return false;
+  return page.evalExpression(`(()=>{const btn=document.getElementById(${jsLiteral(id)});
+   if(!btn||btn.hidden||btn.closest('[hidden]'))return false;btn.click();return true;})()`);
+ },
+ // Follows Reserve without leaving for the website: the page's own handler
+ // runs on the link, then a document listener cancels the navigation.
+ clickBlancmailPromoReserve:onStart(false,`(()=>{const link=document.getElementById('blancmailPromoReserve');
+  if(!link||link.closest('[hidden]'))return false;
+  document.addEventListener('click',event=>event.preventDefault(),{once:true});link.click();return true;})()`),
  setLaunchSunrise:(w,enabled)=>w.native('setLaunchSunrise',[Boolean(enabled)]),
  // ---- utility pages: the facade's openPage is the production command ----
  // Favorites opens or switches to its own tab (F63, #1614).

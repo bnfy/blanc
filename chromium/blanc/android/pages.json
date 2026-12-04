@@ -46,7 +46,10 @@
   "start": {
     "from": "blanc/island/pages",
     "files": [
+      "allo-variable-latin.woff2",
       "billboard-clock-adapter.js",
+      "blancmail-wordmark-dark.svg",
+      "blancmail-wordmark-light.svg",
       "bookmark-file.js",
       "caveat-latin.woff2",
       "clock-art.js",

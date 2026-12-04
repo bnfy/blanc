@@ -4804,6 +4804,17 @@ LaunchSunriseState& LaunchSunrise() {
 }
 constexpr char kPatronCalloutDismissedAtPref[] = "blanc.start.patron_callout_dismissed_at";
 constexpr char kLaunchSunrisePref[] = "blanc.start.launch_sunrise";
+// The Start Page's Blancmail card (F35-20/21): open, or minimized to its pill,
+// device-local as shipping's blancmailPromoMinimized. It can't be closed.
+constexpr char kBlancmailPromoMinimizedPref[] = "blanc.start.blancmail_promo_minimized";
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+// The suite's reset turns the card off, as shipping's test hook does, so other
+// Start Page scenarios keep their lower-left corner; F35-20/21 bring it back.
+bool& BlancmailPromoTestOff() {
+  static bool off = false;
+  return off;
+}
+#endif
 
 class NewTabHandler : public content::WebUIMessageHandler,
                       public bookmarks::BaseBookmarkModelObserver,
@@ -5393,6 +5404,26 @@ class NewTabHandler : public content::WebUIMessageHandler,
         Reply(id, true, base::Value(base::DictValue().Set("active", false).Set("snoozedUntil", until)));
         return;
       }
+      if (method == "blancmailPromo" && args.empty()) {
+        // Every open Start Page follows the card being minimized or opened in
+        // another one, as shipping's status push does.
+        if (!blancmail_promo_observing_) {
+          blancmail_promo_observer_.Init(g_browser_process->local_state());
+          blancmail_promo_observer_.Add(kBlancmailPromoMinimizedPref,
+              base::BindRepeating(&NewTabHandler::Notify, base::Unretained(this), "blancmailPromo"));
+          blancmail_promo_observing_ = true;
+        }
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+        if (BlancmailPromoTestOff()) { Reply(id, true, base::Value()); return; }
+#endif
+        Reply(id, true, base::Value(base::DictValue().Set("minimized",
+            g_browser_process->local_state()->GetBoolean(kBlancmailPromoMinimizedPref))));
+        return;
+      }
+      if (method == "blancmailPromoMinimize" && args.size() == 1 && args[0].is_bool()) {
+        g_browser_process->local_state()->SetBoolean(kBlancmailPromoMinimizedPref, args[0].GetBool());
+        Reply(id, true, base::Value(true)); return;
+      }
       if (method == "patronCalloutDismiss" && args.empty()) {
         g_browser_process->local_state()->SetInt64(kPatronCalloutDismissedAtPref,
             base::Time::Now().InMillisecondsSinceUnixEpoch());
@@ -5635,6 +5666,8 @@ class NewTabHandler : public content::WebUIMessageHandler,
   bool widgets_observing_ = false;
   PrefChangeRegistrar patron_observer_;
   bool patron_observing_ = false;
+  PrefChangeRegistrar blancmail_promo_observer_;
+  bool blancmail_promo_observing_ = false;
   void ClockChanged() { Notify("clock"); }
   PrefChangeRegistrar clock_pref_observer_;
   bool clock_observing_ = false;
@@ -7144,6 +7177,21 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         reject("Expected one integer timestamp or no arguments."); return;
       }
       Reply(id, true, base::Value(static_cast<double>(prefs->GetInt64(kPatronCalloutDismissedAtPref))));
+      return;
+    }
+    // Shipping's setBlancmailPromoState and blancmailPromoState hooks
+    // (F35-20/21): [minimized, enabled] sets them, no arguments reads them.
+    if (quiet_method == "blancmailPromoState") {
+      auto* prefs = g_browser_process->local_state();
+      if (quiet_args.size() == 2 && quiet_args[0].is_bool() && quiet_args[1].is_bool()) {
+        BlancmailPromoTestOff() = !quiet_args[1].GetBool();
+        prefs->SetBoolean(kBlancmailPromoMinimizedPref, quiet_args[0].GetBool());
+      } else if (!quiet_args.empty()) {
+        reject("Expected minimized and enabled booleans, or no arguments."); return;
+      }
+      Reply(id, true, base::Value(base::DictValue()
+          .Set("minimized", prefs->GetBoolean(kBlancmailPromoMinimizedPref))
+          .Set("enabled", !BlancmailPromoTestOff())));
       return;
     }
     if (quiet_method == "setLaunchSunrise" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
