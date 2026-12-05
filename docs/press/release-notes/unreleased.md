@@ -3,6 +3,13 @@
 v1.55.1 is the current public release ([notes](v1.55.1.md)). Changes merged
 since then are below as they're recorded.
 
+## Added
+
+- **Swipe between pages.** Swipe left or right with two fingers on a
+  trackpad to go back or forward, as in Safari and Chrome (#1638). A swipe
+  that starts where the page can still scroll sideways scrolls the page. On a
+  Mac it follows System Settings → Trackpad → Swipe between pages.
+
 ## Fixed
 
 - **The Blancmail card shows beside What's new.** After an update, the
