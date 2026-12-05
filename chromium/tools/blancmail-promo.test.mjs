@@ -26,7 +26,7 @@ test('the Start Page carries the card, its pill and their served assets', () => 
   // Everything it draws comes from the page's own origin.
   assert.match(html, /font-src 'self'; img-src 'self'/);
   const served = fs.readFileSync(path.join(chromium, 'blanc/island_resources/served.txt'), 'utf8').split('\n');
-  for (const file of ['allo-variable-latin.woff2', 'blancmail-wordmark-light.svg', 'blancmail-wordmark-dark.svg']) {
+  for (const file of ['allo-variable-latin.woff2', 'blancmail-wordmark-light.svg', 'blancmail-wordmark-dark.svg', 'blancmail-lettering-light.svg', 'blancmail-lettering-dark.svg']) {
     assert.ok(served.includes(`pages/${file}`), `${file} is served`);
     assert.ok(html.includes(file) || read('pages/pages.css').includes(file), `${file} is used`);
   }
@@ -107,4 +107,23 @@ test('the card is an overlay: it opens unless minimized, whatever the page holds
   assert.match(page, /blancmailPromoTimer = setTimeout\(\(\) => \{\s*blancmailPromoTimer = 0;\s*blancmailPromoSettled = true;\s*renderBlancmailPromo\(\);/);
   // Android serves the same page.
   assert.equal(fs.readFileSync(path.join(chromium, 'blanc/android/pages/start/newtab.js'), 'utf8'), page);
+});
+
+// Minimized, the card is a capsule in the footer's left group, right after
+// the Mahjong pill, the Sunrise before the Blancmail lettering (shipping #1876).
+test('the minimized card is a footer capsule after Mahjong: the Sunrise, then the lettering', () => {
+  const html = read('pages/newtab.html');
+  assert.match(html, /<span id="mahjongPill"[\s\S]*?<\/span>\s*<button id="blancmailPromoPill"[\s\S]*?<\/button>\s*<span id="whatsNew"/);
+  const pill = /<button id="blancmailPromoPill"[\s\S]*?<\/button>/.exec(html)[0];
+  assert.deepEqual([...pill.matchAll(/<img [^>]*src="([^"]+)"/g)].map(m => m[1]), ['sunrise-mark.png', 'blancmail-lettering-light.svg']);
+  for (const tone of ['light', 'dark']) {
+    const wordmark = read(`pages/blancmail-wordmark-${tone}.svg`);
+    const lettering = read(`pages/blancmail-lettering-${tone}.svg`);
+    assert.doesNotMatch(lettering, /<image/);
+    assert.equal(/<g [\s\S]*<\/g>/.exec(lettering)[0], /<g [\s\S]*<\/g>/.exec(wordmark)[0]);
+  }
+  // The page's generic button:hover must not darken its paper edge.
+  assert.match(read('pages/pages.css'), /\.blancmail-promo-pill:hover \{[^}]*border-color: var\(--bm-rule\);/);
+  // Android serves the same page.
+  assert.equal(fs.readFileSync(path.join(chromium, 'blanc/android/pages/start/newtab.html'), 'utf8'), html);
 });

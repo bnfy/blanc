@@ -28,6 +28,8 @@ pages/allo-variable-latin.woff2
 pages/bangs-catalog.js
 pages/bangs.js
 pages/billboard-clock-adapter.js
+pages/blancmail-lettering-dark.svg
+pages/blancmail-lettering-light.svg
 pages/blancmail-wordmark-dark.svg
 pages/blancmail-wordmark-light.svg
 pages/bookmark-file.js
