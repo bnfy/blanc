@@ -154,6 +154,21 @@ export const pages={
  },
  seedBillboardHistory:w=>w.native('seedBillboardHistory',[]),
  seedBillboardOverflowHistory:w=>w.native('seedBillboardOverflowHistory',[]),
+ // F35-22: a Start Page as crowded as a real one, as shipping's
+ // setCrowdedStartPage makes it: twelve shortcuts from seeded visits, the
+ // tallest clock (Roboto Flex at 200%) and a narrower window, so the shortcut
+ // grid reaches the Blancmail card's corner. Each case has its own browser and
+ // profile, so nothing needs putting back.
+ async setCrowdedStartPage(w){
+  await w.native('seedBillboardOverflowHistory',[]);
+  const page=await anyStartPage(w);
+  const done=await page.evalExpression(`(async()=>{const start=window.bowserPages.start;
+   const widgets=await start.setShortcutCount(12);const clock=await start.setClock({font:'flex',height:200});
+   return widgets?.shortcutCount===12&&clock?.font==='flex'&&clock?.height===200;})()`);
+  if(done!==true)throw Error('The crowded Start Page settings did not take');
+  await w.call('setWindowContentSize',1180,820);
+  return true;
+ },
  // ---- Start Page layout (native layoutRead/layoutWrite via the page) ----
  setNewtabLayout:async(w,layout)=>{
   const want=LAYOUT_WIDGETS[String(layout)];if(!want)throw Error('Unknown start-page layout '+layout);
@@ -423,7 +438,8 @@ export const pages={
    footer:rect(document.getElementById('layoutFooter')),footerLeft:rect(document.querySelector('#layoutFooter .footer-left')),
    pillInFooterLeft:!!pill&&pill.parentElement?.classList.contains('footer-left')===true,pillMarks:pill?[...pill.querySelectorAll('img')].map(img=>img.getAttribute('src')):[],version:rect(document.getElementById('version')),
    title:document.getElementById('blancmailPromoTitle')?.textContent||'',reserveHref:document.getElementById('blancmailPromoReserve')?.href||'',
-   reserveText:document.getElementById('blancmailPromoReserve')?.textContent||'',patronVisible:!!patron&&!patron.hidden&&!!rect(patron),viewportWidth:innerWidth};})()`),
+   reserveText:document.getElementById('blancmailPromoReserve')?.textContent||'',patronVisible:!!patron&&!patron.hidden&&!!rect(patron),viewportWidth:innerWidth,
+   shortcuts:[...document.querySelectorAll('#bbFavorites .bb-site')].map(rect).filter(Boolean)};})()`),
  clickBlancmailPromoButton:async(w,id)=>{
   if(id!=='blancmailPromoMinimize'&&id!=='blancmailPromoPill')return false;
   const page=await startPage(w);if(!page)return false;
