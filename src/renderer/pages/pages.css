@@ -6358,11 +6358,12 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 .bb-rail[data-empty="true"] { display: none; }
 body.widget-dragging .bb-rail { display: flex; min-height: 96px; }
 /* ...and one each side of the Start Page on a wide one, beside the clock,
-   level with each other, clear of the header and the footer. */
+   level with each other, clear of the header and the footer. They belong to
+   the page, so they scroll with its clock and shortcuts (owner, 2026-12-04). */
 @media (min-width: 1200px) {
   .bb-widgets { display: contents; }
   .bb-rail {
-    position: fixed; z-index: 2;
+    position: absolute; z-index: 2;
     top: calc(var(--start-header-h, 96px) + 24px);
     width: clamp(240px, 20vw, 300px);
     max-height: calc(100vh - var(--start-header-h, 96px) - var(--start-footer-h, 64px) - 48px);
@@ -6457,6 +6458,9 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .customize-cols {
   display: grid; grid-template-columns: min(300px, calc(100vw - 64px)); gap: 0;
   flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  /* Scrolling clips at the padding edge, so leave room for the rings drawn
+     outside a control (a chosen widget's 3px ring) without moving the content. */
+  padding-inline: 4px; margin-inline: -4px;
 }
 .customize-cols[data-fade-end="true"] { mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
 .customize-cols[data-fade-start="true"] { mask-image: linear-gradient(to bottom, transparent, #000 28px); }
@@ -6590,10 +6594,11 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
    Allo (headings Black at ROND 10 with ss01 and ss05, text at ROND 50) and the
    ink pill button. It rises out of the lower-left corner above the footer's
    first items, settles without overshoot and leaves the way it came.
-   Minimized, it folds back into that corner as a small paper pill with the
-   wordmark, which opens it again (it can't be closed, owner 2026-12-04);
-   newtab.js publishes its height as --start-promo-h so the left widget
-   column ends above it. Dark mode uses the dark wordmark on warm graphite. */
+   Minimized, it becomes a small paper capsule in the footer's left group
+   (the fork's follows its Mahjong pill there), the Sunrise before the
+   Blancmail lettering, which opens it again (it can't
+   be closed, owner 2026-12-04); newtab.js publishes the card's height as
+   --start-promo-h so the left widget column ends above it. Dark mode uses the dark wordmark on warm graphite. */
 .blancmail-promo {
   --bm-paper: #fbf8f2;
   --bm-ink-0: #24211f;
@@ -6673,26 +6678,38 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .blancmail-promo-wordmark { display: block; justify-self: stretch; margin: 4px 0 16px; }
 .blancmail-promo-wordmark img { display: block; width: 156px; height: auto; margin: 0 auto; }
 .blancmail-promo-pill {
-  display: flex;
+  /* A footer item, not an overlay: it sits in the footer's row. */
+  position: static;
+  z-index: auto;
+  align-self: center;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   width: auto;
-  min-height: 36px;
-  padding: 0 12px 0 14px;
+  min-height: 28px;
+  padding: 0 10px 0 7px;
   border-radius: 999px;
   color: var(--bm-ink-1);
+  box-shadow: 0 6px 16px -10px rgb(36 33 31 / 0.35);
   cursor: pointer;
+  transform-origin: center;
   transition:
     opacity 380ms var(--start-ease),
     transform 380ms var(--start-ease),
     filter 380ms var(--start-ease),
     background-color 120ms ease;
 }
-.blancmail-promo-pill:hover { color: var(--bm-ink-0); background: color-mix(in srgb, var(--bm-paper) 94%, var(--bm-ink-0)); }
+@starting-style {
+  .blancmail-promo-pill { opacity: 0; transform: scale(0.94); filter: blur(4px); }
+}
+.blancmail-promo-pill.is-leaving { transform: scale(0.94); filter: blur(4px); }
+/* Keep the paper edge: the page's generic button:hover would darken it. */
+.blancmail-promo-pill:hover { color: var(--bm-ink-0); background: color-mix(in srgb, var(--bm-paper) 94%, var(--bm-ink-0)); border-color: var(--bm-rule); }
 .blancmail-promo-pill:active { transform: scale(0.97); transition-duration: 0ms; }
 .blancmail-promo-pill:focus-visible { outline: 1px solid var(--bm-ink-1); outline-offset: 2px; }
+.blancmail-promo-pill-sunrise { display: block; width: 16px; height: 16px; flex: none; object-fit: contain; }
 .blancmail-promo-pill-mark,
-.blancmail-promo-pill-mark img { display: block; width: 72px; height: auto; }
+.blancmail-promo-pill-mark img { display: block; width: auto; height: 12px; }
 .blancmail-promo-title {
   justify-self: stretch;
   margin: 0;

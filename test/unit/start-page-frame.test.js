@@ -242,3 +242,20 @@ test('Tally is two balanced columns with warm bars, data first when narrow', () 
   assert.match(css, /\.tally-bar\.today \{ background: var\(--accent\); \}/);
   assert.doesNotMatch(all, /\.tally-right \{ margin-top: 56px; max-width: 280px;/, 'the old 280px cap is gone');
 });
+
+// v1.51 to v1.55 pinned the wide window's widget columns to the window, so
+// they stood still while a crowded Start Page scrolled (owner, 2026-12-04).
+test('the wide window\'s widget columns scroll with the page', () => {
+  const css = read('src/renderer/pages/pages.css');
+  const wide = css.match(/@media \(min-width: 1200px\) \{\s*\.bb-widgets \{ display: contents; \}\s*\.bb-rail \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(wide, /position: absolute;/);
+  assert.doesNotMatch(css, /\.bb-rail[^{]*\{[^}]*position: fixed/s);
+});
+
+// The Customize columns scroll, and a scroller clips at its padding edge, so
+// a chosen widget's ring (drawn 3px outside its tile) lost its left side.
+test('the Customize columns leave room for rings drawn outside their controls', () => {
+  const cols = read('src/renderer/pages/pages.css').match(/\.customize-cols \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(cols, /overflow-y: auto;/);
+  assert.match(cols, /padding-inline: 4px; margin-inline: -4px;/);
+});

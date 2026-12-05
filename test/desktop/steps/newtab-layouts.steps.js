@@ -1228,6 +1228,23 @@ Then('the Patron upgrade waits while the Blancmail card shows', async function (
   assert.equal(promo.patronVisible, false, 'one invitation at a time');
 });
 
+Given('the Start Page is crowded with twelve shortcuts, the tallest clock and a narrower window', async function () {
+  assert.equal(await this.call('setCrowdedStartPage'), true);
+});
+
+// The card is an overlay: on a crowded page it covers part of the shortcut
+// grid rather than giving way to it (owner, December 4, 2026).
+Then('the Blancmail card sits over the page\'s shortcuts', async function () {
+  const promo = await waitForValue(
+    () => this.call('readBlancmailPromo'),
+    (value) => value?.card && value.shortcuts.length === 12,
+    'twelve shortcuts beside the Blancmail card',
+  );
+  const covered = promo.shortcuts.filter((r) => r.left < promo.card.right && r.right > promo.card.left
+    && r.top < promo.card.bottom && r.bottom > promo.card.top);
+  assert.ok(covered.length > 0, `the page is crowded enough to test: the card ${JSON.stringify(promo.card)} meets a shortcut`);
+});
+
 When('I minimize the Blancmail card', async function () {
   assert.equal(await this.call('clickBlancmailPromoButton', 'blancmailPromoMinimize'), true);
   await waitForValue(
@@ -1255,17 +1272,22 @@ When('I follow the Blancmail card\'s reserve link', async function () {
   );
 });
 
-Then('the Blancmail card is a pill above the footer\'s left', async function () {
+// Minimized, the card is a capsule in the footer's left group, the Sunrise
+// before the Blancmail lettering (owner, 2026-12-04).
+Then('the Blancmail card is a pill in the footer\'s left group', async function () {
   const promo = await waitForValue(
     () => this.call('readBlancmailPromo'),
     (value) => value?.pillVisible === true && value.card === null,
     'the Blancmail pill to settle on the start page',
   );
   assert.equal(promo.pillExpanded, 'false');
-  assert.ok(promo.pill.bottom <= promo.footer.top + 1,
-    `the pill ${JSON.stringify(promo.pill)} sits above the footer ${JSON.stringify(promo.footer)}`);
-  assert.ok(Math.abs(promo.pill.left - promo.footerLeft.left) <= 1,
-    `the pill lines up with the footer's left group (${promo.pill.left} vs ${promo.footerLeft.left})`);
+  assert.equal(promo.pillInFooterLeft, true, 'the pill is one of the footer\'s left items');
+  assert.deepEqual(promo.pillMarks, ['sunrise-mark.png', 'blancmail-lettering-light.svg']);
+  assert.ok(promo.pill.top >= promo.footer.top - 1 && promo.pill.bottom <= promo.footer.bottom + 1,
+    `the pill ${JSON.stringify(promo.pill)} sits within the footer ${JSON.stringify(promo.footer)}`);
+  const middle = (r) => (r.top + r.bottom) / 2;
+  assert.ok(promo.version && Math.abs(middle(promo.pill) - middle(promo.version)) <= 1.5,
+    `the pill is level with the version (${JSON.stringify(promo.pill)} vs ${JSON.stringify(promo.version)})`);
 });
 
 Then('the private start page shows no Blancmail card', async function () {

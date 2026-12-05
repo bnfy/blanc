@@ -554,6 +554,8 @@ function install(refs) {
     };
   }
 
+  // The settings setCrowdedStartPage() replaced, until the reset restores them.
+  let crowdedStartPageSaved = null;
   globalThis.__blanc = {
     blockingStatus() { return refs.blockingStatus(); },
     blockingStatusInWindow(id) { return refs.runInWindowRuntime(id, () => refs.blockingStatus()); },
@@ -1634,6 +1636,28 @@ function install(refs) {
     blancmailPromoState() {
       return { minimized: settings.getSettings().blancmailPromoMinimized };
     },
+    // A Start Page as crowded as a real one (#1870 follow-up): twelve
+    // shortcuts, the tallest clock and a narrower window put the shortcut grid
+    // under the Blancmail corner. The reset puts both settings back.
+    setCrowdedStartPage() {
+      if (!crowdedStartPageSaved) {
+        const saved = settings.getSettings();
+        crowdedStartPageSaved = {
+          widgets: settings.getNewtabWidgets(),
+          font: saved.newtabClockFont,
+          height: saved.newtabClockHeight,
+        };
+      }
+      history.clearHistory();
+      for (let index = 0; index < 12; index++) {
+        const key = `crowded-${String(index).padStart(2, '0')}.example`;
+        for (let visit = 0; visit < 12 - index; visit++) history.addVisit(`https://${key}/${visit}`, `Crowded ${index}`);
+      }
+      settings.setNewtabWidgets({ ...settings.getNewtabWidgets(), shortcutCount: 12 });
+      settings.setSettings({ newtabClockFont: 'flex', newtabClockHeight: 200 });
+      setWindowContentSize(1180, 820);
+      return true;
+    },
     readBlancmailPromo() {
       const tab = tabs.get(getActiveTabId());
       const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
@@ -1659,11 +1683,15 @@ function install(refs) {
           closeButtons: card ? card.querySelectorAll('[aria-label*="Hide"], [aria-label*="Close"]').length : 0,
           footer: rect(document.getElementById('layoutFooter')),
           footerLeft: rect(document.querySelector('#layoutFooter .footer-left')),
+          pillInFooterLeft: !!pill && pill.parentElement?.classList.contains('footer-left') === true,
+          pillMarks: pill ? [...pill.querySelectorAll('img')].map((img) => img.getAttribute('src')) : [],
+          version: rect(document.getElementById('version')),
           title: document.getElementById('blancmailPromoTitle')?.textContent || '',
           reserveHref: document.getElementById('blancmailPromoReserve')?.href || '',
           reserveText: document.getElementById('blancmailPromoReserve')?.textContent || '',
           patronVisible: !!patron && !patron.hidden && !!rect(patron),
           viewportWidth: innerWidth,
+          shortcuts: [...document.querySelectorAll('#bbFavorites .bb-site')].map(rect).filter(Boolean),
         };
       })()`);
     },
@@ -4603,6 +4631,11 @@ function install(refs) {
         usagePing: false,
       });
       globalThis.__blancTestBlancmailPromoOff = true;
+      if (crowdedStartPageSaved) {
+        settings.setNewtabWidgets(crowdedStartPageSaved.widgets);
+        settings.setSettings({ newtabClockFont: crowdedStartPageSaved.font, newtabClockHeight: crowdedStartPageSaved.height });
+        crowdedStartPageSaved = null;
+      }
       settings.setPatron(null);
       clearRecentBangsAndIcons();
       bangIcons.resetForTest();
