@@ -2,14 +2,15 @@ diff --git a/chrome/browser/resources/extensions/item_list.html.ts b/chrome/brow
 index 86b7602..ee0dd0b 100644
 --- a/chrome/browser/resources/extensions/item_list.html.ts
 +++ b/chrome/browser/resources/extensions/item_list.html.ts
-@@ -49,8 +49,8 @@ export function getHtml(this: ExtensionsItemListElement) {
+@@ -49,8 +49,10 @@ export function getHtml(this: ExtensionsItemListElement) {
        <h2 class="section-header items-container">
          <span class="section-header-contents">
            <span>$i18n{extensionsSectionHeader}</span>
--          <span id="pinned-toggle-container"
++          <!-- Blanc (owner): the Island has no toolbar to pin extensions to,
++               so the switch stays hidden whatever Chromium's flag says. -->
+           <span id="pinned-toggle-container"
 -              ?hidden="${!this.showExtensionsPinnedByDefault_}">
-+          <!-- Blanc (owner): the Island has no toolbar to pin extensions to. -->
-+          <span id="pinned-toggle-container" hidden>
++              ?hidden="${this.showExtensionsPinnedByDefault_ || true}">
              <span id="pinned-toggle-label">$i18n{pinNewExtensions}</span>
              <cr-toggle id="pinned-toggle"
                  ?checked="${this.extensionsPinnedByDefault}"

@@ -1021,7 +1021,7 @@
     "chrome/browser/resources/default_browser/default_browser_modal/header_background.svg": "c59be991d01399aa0fdda8a7cf7be6231cfbd18acd2b1291712c61d1b445d0f7",
     "chrome/browser/resources/default_browser/default_browser_modal/header_background_dark.svg": "2fdf1ff7c4f37392c003f89142f08baf74599c6c61aebf6ac2001d836cbdd5fa",
     "chrome/browser/resources/default_browser/default_browser_modal/settings_illustration.svg": "b56dcb75487a9f24a854d8e12de84f6e11c5427c85fc33adca63494d3a069222",
-    "chrome/browser/resources/extensions/item_list.html.ts": "ace1e63ac69dbfc9e1ee068d5ee21e85d6e08e163b263629a68d134f7945731f",
+    "chrome/browser/resources/extensions/item_list.html.ts": "3752ac1e7e0b5d0eb03aa8fa5ab45e7abfb12378b13f7ca8c8cb0f7a0b0ad907",
     "chrome/browser/resources/glic/glic_api_impl/generate_impl/BUILD.gn": "fbb0ab8c6cdef3e3b000b9c464f7432868b0a3acce5f8b77c3d0a42d25998d93",
     "chrome/browser/resources/settings/BUILD.gn": "cfb753c6ca2e877ae2bc91b685a2ab6a1ec9dd701cd5db39863817e715b68ed5",
     "chrome/browser/resources/settings/about_page/about_page.html.ts": "c65e24366ea131eee863f7c5f078153dbf192d63753da0f299fc05769a37421c",
