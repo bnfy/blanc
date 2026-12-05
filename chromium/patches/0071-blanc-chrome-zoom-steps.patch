@@ -1,17 +1,17 @@
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
+index b600ada..e12ba95 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -2674,26 +2674,9 @@
-     auto* controller = zoom::ZoomController::FromWebContents(contents);
+@@ -2744,25 +2744,8 @@ void Zoom(BrowserWindowInterface* browser, content::PageZoom zoom) {
      if (!controller ||
          controller->zoom_mode() == zoom::ZoomController::ZOOM_MODE_DISABLED)
--      return;
+       return;
 -    if (zoom == content::PAGE_ZOOM_RESET) {
 -      controller->SetZoomLevel(0.0);
 -      return;
 -    }
 -    if (zoom != content::PAGE_ZOOM_IN && zoom != content::PAGE_ZOOM_OUT)
-       return;
+-      return;
 -    const double current = controller->GetZoomLevel();
 -    if (!std::isfinite(current))
 -      return;

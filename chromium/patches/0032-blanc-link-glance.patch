@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-index e4600f1..9522245 100644
+index 153960c..8c4bd9e 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 @@ -4,6 +4,8 @@
@@ -11,7 +11,7 @@ index e4600f1..9522245 100644
  #include <stddef.h>
  
  #include <algorithm>
-@@ -2037,6 +2039,11 @@ void RenderViewContextMenu::AppendLinkItems() {
+@@ -2072,6 +2074,11 @@ void RenderViewContextMenu::AppendLinkItems() {
            in_app ? IDS_CONTENT_CONTEXT_OPENLINKNEWTAB_INAPP
                   : IDS_CONTENT_CONTEXT_OPENLINKNEWTAB);
      }
@@ -23,7 +23,7 @@ index e4600f1..9522245 100644
  
      if (show_open_in_new_window) {
        AddItemWithOptionalIcon(IDC_CONTENT_CONTEXT_OPENLINKNEWWINDOW,
-@@ -3478,6 +3485,7 @@ void RenderViewContextMenu::AppendLiveCaptionItem() {
+@@ -3561,6 +3568,7 @@ void RenderViewContextMenu::AppendLiveCaptionItem() {
  // Menu delegate functions -----------------------------------------------------
  
  bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
@@ -31,7 +31,7 @@ index e4600f1..9522245 100644
  #if BUILDFLAG(IS_CHROMEOS)
    // Disable context menu in locked fullscreen mode to prevent users from
    // exiting this mode (the menu is not really disabled as the user can still
-@@ -3914,6 +3922,10 @@ void RenderViewContextMenu::OpenURLWithExtraHeaders(
+@@ -4000,6 +4008,10 @@ void RenderViewContextMenu::OpenURLWithExtraHeaders(
  }
  
  void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {

@@ -137,7 +137,11 @@ BASE_FEATURE(kOmniboxEverywhere, DISABLED);
 // If enabled, defers creating the Omnibox Everywhere status tray icon and
 // context menu during `Profile` initialization until browser startup is
 // complete.
-BASE_FEATURE(kOmniboxEverywhereDeferStatusIcon, ENABLED);
+BASE_FEATURE(kOmniboxEverywhereDeferStatusIcon, DISABLED);
+// If enabled, shows the Send Feedback item in OmniboxEverywhere menus for
+// dogfooders/teamfooders (targeted via g/loomnibox-dogfood and
+// g/loomnibox-teamfood).
+BASE_FEATURE(kOmniboxEverywhereDogfoodFeedback, DISABLED);
 // If enabled, submitting a query with screenshots attached in Omnibox
 // Everywhere opens the result in a new browser window aligned with the
 // Omnibox Everywhere popup.
@@ -155,6 +159,9 @@ const base::FeatureParam<int> kOmniboxEverywhereScreenshotNewWindowHeightParam{
 const base::FeatureParam<int>
     kOmniboxEverywhereScreenshotNewWindowVerticalOffsetParam{
         &kOmniboxEverywhereScreenshotNewWindow, "VerticalOffset", 200};
+// If enabled, every query submitted from Omnibox Everywhere opens its result
+// in a new browser window, not just queries with screenshots attached.
+BASE_FEATURE(kOmniboxEverywhereNewWindowForAllQueries, DISABLED);
 // Controls multiline searchbox support in OmniboxEverywhere.
 const base::FeatureParam<bool> kOmniboxEverywhereMultilineParam{
     &kOmniboxEverywhere, "Multiline", true};
@@ -170,7 +177,7 @@ const base::FeatureParam<bool> kOmniboxEverywhereProfilePickerParam{
 // Controls showing most visited tiles in OmniboxEverywhere.
 const base::FeatureParam<bool> kOmniboxEverywhereMostVisitedParam{
     &kOmniboxEverywhere, "MostVisited", true};
-// Controls whether small Loomnibox (480px width) is enabled.
+// Controls whether small Loomnibox (408px width) is enabled.
 const base::FeatureParam<bool> kOmniboxEverywhereSmallLoomniboxParam{
     &kOmniboxEverywhere, "smallLoomnibox", false};
 // Controls whether dynamic sizing is enabled for OmniboxEverywhere.
@@ -187,6 +194,9 @@ const base::FeatureParam<bool> kOmniboxEverywhereSmallFontParam{
 // Controls showing titles under most visited tiles in OmniboxEverywhere.
 const base::FeatureParam<bool> kOmniboxEverywhereMostVisitedShowTitleParam{
     &kOmniboxEverywhere, "MostVisitedShowTitle", true};
+// Controls showing the New Tab Page promo for OmniboxEverywhere.
+const base::FeatureParam<bool> kOmniboxEverywhereNtpPromoParam{
+    &kOmniboxEverywhere, "NtpPromo", true};
 // Enables the WebUI for omnibox suggestions without modifying the popup UI.
 BASE_FEATURE(kWebUIOmniboxPopupDebug, DISABLED);
 // Enables side-by-side comparison omnibox suggestions in WebUI and Views.
@@ -341,11 +351,6 @@ bool ShouldUseWebUIOmniboxFullHandler() {
   return internal::IsWebUIOmniboxFullPopupEnabled() &&
          base::FeatureList::IsEnabled(
              omnibox::kWebUISearchboxWithoutModelController);
-}
-
-bool IsWebUIOmniboxInBrowserViewEnabled() {
-  return internal::IsWebUIOmniboxFullPopupEnabled() &&
-         kWebUIOmniboxFullPopupUseBrowserView.Get();
 }
 
 bool ShouldHostUnboundedOmniboxInLocationBar() {
@@ -537,10 +542,6 @@ CreateQueryControllerConfigParams() {
 
 const base::FeatureParam<std::string>
     kConfigParam(&internal::kWebUIOmniboxAimPopup, "Omnibox_ConfigParam", "");
-const base::FeatureParam<bool> kContextMenuEnableMultiTabSelection(
-    &internal::kWebUIOmniboxAimPopup,
-    "Omnibox_ContextMenuEnableMultiTabSelection",
-    true);
 const base::FeatureParam<int> kContextMenuMaxTabSuggestions(
     &internal::kWebUIOmniboxAimPopup,
     "Omnibox_ContextMenuMaxTabSuggestions",
@@ -594,8 +595,6 @@ const base::FeatureParam<bool> kContextButtonShapeIsOblong{
 const base::FeatureParam<bool> kContextButtonShowSuggestionLabel{
     &internal::kWebUIOmniboxSimplification,
     "Omnibox_ContextButtonShowSuggestionLabel", false};
-const base::FeatureParam<bool> kWebUIOmniboxFullPopupUseBrowserView{
-    &internal::kWebUIOmniboxFullPopup, "Omnibox_UseBrowserView", false};
 const base::FeatureParam<bool> kWebUIOmniboxFullPopupHostUnboundedInLocationBar{
     &internal::kWebUIOmniboxFullPopup, "Omnibox_HostUnboundedInLocationBar",
     false};

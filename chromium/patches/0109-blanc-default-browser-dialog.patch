@@ -1,5 +1,5 @@
 diff --git a/chrome/app/theme/chromium/product_logo.svg b/chrome/app/theme/chromium/product_logo.svg
-index 5e0b254..990c2ea 100644
+index 5e0b254..6524db0 100644
 --- a/chrome/app/theme/chromium/product_logo.svg
 +++ b/chrome/app/theme/chromium/product_logo.svg
 @@ -1 +1 @@
@@ -133,7 +133,7 @@ index a99480e..35fb4a4 100644
 +<circle cx="236" cy="150" r="2.5" fill="#4A3E31"/>
  </svg>
 diff --git a/chrome/browser/resources/default_browser/default_browser_modal/settings_illustration.svg b/chrome/browser/resources/default_browser/default_browser_modal/settings_illustration.svg
-index 707b422..55c00b4 100644
+index 707b422..bc8e417 100644
 --- a/chrome/browser/resources/default_browser/default_browser_modal/settings_illustration.svg
 +++ b/chrome/browser/resources/default_browser/default_browser_modal/settings_illustration.svg
 @@ -1,36 +1,16 @@
@@ -189,7 +189,7 @@ index 707b422..55c00b4 100644
 +<path d="M414 124v20.5l5.2-4.8 3.6 8.3 3.2-1.4-3.6-8.1 7-.4z" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="1.2" stroke-linejoin="round"/>
 +</svg>
 diff --git a/chrome/browser/ui/webui/default_browser/default_browser_modal_ui.cc b/chrome/browser/ui/webui/default_browser/default_browser_modal_ui.cc
-index f590a2e..b41fff6 100644
+index 462c2e3..ce97a9b 100644
 --- a/chrome/browser/ui/webui/default_browser/default_browser_modal_ui.cc
 +++ b/chrome/browser/ui/webui/default_browser/default_browser_modal_ui.cc
 @@ -24,8 +24,17 @@
@@ -209,8 +209,8 @@ index f590a2e..b41fff6 100644
 +
  DefaultBrowserModalUIConfig::DefaultBrowserModalUIConfig()
      : DefaultTopChromeWebUIConfig(content::kChromeUIScheme,
-                                   chrome::kChromeUIDefaultBrowserModalHost) {}
-@@ -72,20 +81,28 @@ DefaultBrowserModalUI::DefaultBrowserModalUI(content::WebUI* web_ui)
+                                   chrome::kChromeUIDefaultBrowserModalHost,
+@@ -76,20 +85,28 @@ DefaultBrowserModalUI::DefaultBrowserModalUI(content::WebUI* web_ui)
    };
    source->AddLocalizedStrings(kStrings);
  

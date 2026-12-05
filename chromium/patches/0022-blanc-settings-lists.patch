@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
-index 5bbc68b..954872a 100644
+index f5de261..d4f46ce 100644
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -232,6 +232,7 @@ build_webui("build") {
+@@ -243,6 +243,7 @@ build_webui("build") {
      "autofill_page/walletable_pass_detection_toggle.html.ts",
      "autofill_page/walletable_pass_detection_toggle.ts",
      "base_mixin.ts",
@@ -98,7 +98,7 @@ index 0000000..e482623
 +  return 'en';
 +}
 diff --git a/chrome/browser/resources/settings/languages_page/languages_page.html.ts b/chrome/browser/resources/settings/languages_page/languages_page.html.ts
-index 74fa237..f4e66e0 100644
+index b174aa8..b395079 100644
 --- a/chrome/browser/resources/settings/languages_page/languages_page.html.ts
 +++ b/chrome/browser/resources/settings/languages_page/languages_page.html.ts
 @@ -9,6 +9,31 @@ import type {SettingsLanguagesPageElement} from './languages_page.js';
@@ -134,7 +134,7 @@ index 74fa237..f4e66e0 100644
      <div class="cr-row continuation">
        <div id="languagesSectionHeader" class="flex">
 diff --git a/chrome/browser/resources/settings/languages_page/languages_page.ts b/chrome/browser/resources/settings/languages_page/languages_page.ts
-index f451ff7..83a427c 100644
+index d3563e8..5ded5c6 100644
 --- a/chrome/browser/resources/settings/languages_page/languages_page.ts
 +++ b/chrome/browser/resources/settings/languages_page/languages_page.ts
 @@ -29,6 +29,10 @@ import {focusWithoutInk} from 'chrome://resources/js/focus_without_ink.js';
@@ -145,10 +145,10 @@ index f451ff7..83a427c 100644
 +
 +import type {BlancSettingsState} from '../blanc_settings_proxy.js';
 +import {blancSettings, blancString, blancSystemLanguage} from '../blanc_settings_proxy.js';
- import {RelaunchMixinLit, RestartType} from '../relaunch_mixin_lit.js';
- import {routes} from '../route.js';
- import {RouteObserverMixinLit} from '../router.js';
-@@ -75,6 +79,7 @@ export class SettingsLanguagesPageElement extends
+ import {loadTimeData} from '../i18n_setup.js';
+ import {RelaunchMixinLit} from '../relaunch_mixin_lit.js';
+ // <if expr="is_win">
+@@ -79,6 +83,7 @@ export class SettingsLanguagesPageElement extends
  
    static override get properties() {
      return {
@@ -156,7 +156,7 @@ index f451ff7..83a427c 100644
        supportedLanguages_: {type: Array},
        enabledLanguages_: {type: Array},
        translateTarget_: {type: String},
-@@ -105,6 +110,14 @@ export class SettingsLanguagesPageElement extends
+@@ -109,6 +114,14 @@ export class SettingsLanguagesPageElement extends
    protected accessor prospectiveUILanguage_: string = '';
    // </if>
    protected accessor detailLanguage_: LanguageState|undefined = undefined;
@@ -171,7 +171,7 @@ index f451ff7..83a427c 100644
    protected accessor showAddLanguagesDialog_: boolean = false;
    protected accessor addLanguagesDialogLanguages_:
        chrome.languageSettingsPrivate.Language[] = [];
-@@ -132,10 +145,16 @@ export class SettingsLanguagesPageElement extends
+@@ -137,10 +150,16 @@ export class SettingsLanguagesPageElement extends
      if (this.languageHelper_.languages) {
        this.onLanguagesChanged_(this.languageHelper_.languages);
      }
@@ -188,7 +188,7 @@ index f451ff7..83a427c 100644
  
      if (this.boundOnLanguagesChanged_) {
        this.languageHelper_.removeEventListener(
-@@ -479,6 +498,49 @@ export class SettingsLanguagesPageElement extends
+@@ -484,6 +503,49 @@ export class SettingsLanguagesPageElement extends
            LanguageSettingsPageImpressionType.MAIN);
      }
    }
@@ -239,10 +239,10 @@ index f451ff7..83a427c 100644
  
  declare global {
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-index 1b9def7..9e605bb 100644
+index c137bad..a71d0f3 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-@@ -25,6 +25,38 @@ export function getHtml(this: SettingsPrivacyPageElement) {
+@@ -27,6 +27,38 @@ export function getHtml(this: SettingsPrivacyPageElement) {
        label="$i18n{blancBlocking}"
        sub-label="$i18n{blancBlockingHint}">
    </settings-toggle-button>
@@ -278,11 +278,11 @@ index 1b9def7..9e605bb 100644
 +      </cr-button>
 +    </div>
 +  </div>
-   <cr-link-row id="clearBrowsingData" class="hr" start-icon="cr:delete"
+   <cr-link-row id="clearBrowsingData" class="hr"
+       start-icon="${routes.CLEAR_BROWSER_DATA.getIcon()}"
        label="$i18n{clearBrowsingData}"
-       sub-label="$i18n{clearBrowsingDataDescription}"
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-index 9eb201d..c6559c3 100644
+index 31ad6b0..a390b40 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 @@ -14,6 +14,9 @@ import '../icons.html.js';
@@ -316,7 +316,7 @@ index 9eb201d..c6559c3 100644
        showClearBrowsingDataDialog_: {type: Boolean},
        showPrivacyGuideDialog_: {type: Boolean},
  
-@@ -86,6 +96,16 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -84,6 +94,16 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
    }
  
    protected accessor showClearBrowsingDataDialog_: boolean = false;
@@ -332,8 +332,8 @@ index 9eb201d..c6559c3 100644
 +  };
    protected accessor showPrivacyGuideDialog_: boolean = false;
    protected accessor dbdDeletionConfirmationToastLabel_: string = '';
-   private accessor showUniversalOptOutSettings_: boolean =
-@@ -101,6 +121,83 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+   private readonly showUniversalOptOutSettings_: boolean =
+@@ -99,6 +119,83 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
      super.connectedCallback();
  
      this.mirrorPref('profile.cookie_controls_mode', 'cookieControlsModePref_');
@@ -418,10 +418,10 @@ index 9eb201d..c6559c3 100644
  
    override currentRouteChanged(newRoute: Route, oldRoute?: Route) {
 diff --git a/chrome/browser/resources/settings/search_page/search_page.html.ts b/chrome/browser/resources/settings/search_page/search_page.html.ts
-index 1f26073..967f75d 100644
+index 9e417de..57dc885 100644
 --- a/chrome/browser/resources/settings/search_page/search_page.html.ts
 +++ b/chrome/browser/resources/settings/search_page/search_page.html.ts
-@@ -76,6 +76,54 @@ export function getHtml(this: SettingsSearchPageElement) {
+@@ -68,6 +68,54 @@ ${this.settingsRefresh2026Enabled_ ? html`
          label="$i18n{blancBangs}"
          sub-label="$i18n{blancBangsHint}">
      </settings-toggle-button>
@@ -477,7 +477,7 @@ index 1f26073..967f75d 100644
        ${this.searchSettingsUpdateEnabled_ ? html`
          <div class="cr-row">
 diff --git a/chrome/browser/resources/settings/search_page/search_page.ts b/chrome/browser/resources/settings/search_page/search_page.ts
-index 47e2f47..d322b5b 100644
+index 48c5d6a..97d427f 100644
 --- a/chrome/browser/resources/settings/search_page/search_page.ts
 +++ b/chrome/browser/resources/settings/search_page/search_page.ts
 @@ -17,6 +17,9 @@ import './search_engine_list_dialog.js';
@@ -512,7 +512,7 @@ index 47e2f47..d322b5b 100644
        defaultSearchProviderDataPref_: {type: Object},
  
        /**
-@@ -100,6 +111,11 @@ export class SettingsSearchPageElement extends SettingsSearchPageElementBase {
+@@ -92,6 +103,11 @@ export class SettingsSearchPageElement extends SettingsSearchPageElementBase {
    protected accessor showSearchEngineListDialog_: boolean = false;
    protected accessor showMoreEnginesDialog_: boolean = false;
    protected accessor saveGuestChoice_: boolean|null = null;
@@ -522,9 +522,9 @@ index 47e2f47..d322b5b 100644
 +  protected accessor blancBangNoticeKind_: string = '';
 +  private blancListener_: WebUiListener|null = null;
    protected accessor defaultSearchEngine_: SearchEngine|null = null;
-   protected accessor searchSettingsUpdateEnabled_: boolean =
-       loadTimeData.getBoolean('searchSettingsUpdate');
-@@ -113,6 +129,7 @@ export class SettingsSearchPageElement extends SettingsSearchPageElementBase {
+   // With this enabled, the shortcuts settings are present on this page
+   // rather than the search engines subpage.
+@@ -111,6 +127,7 @@ export class SettingsSearchPageElement extends SettingsSearchPageElementBase {
  
    override connectedCallback() {
      super.connectedCallback();
@@ -532,7 +532,7 @@ index 47e2f47..d322b5b 100644
  
      this.mirrorPref(
          'default_search_provider_data.template_url_data',
-@@ -142,6 +159,14 @@ export class SettingsSearchPageElement extends SettingsSearchPageElementBase {
+@@ -140,6 +157,14 @@ export class SettingsSearchPageElement extends SettingsSearchPageElementBase {
      this.addWebUiListener('search-engines-changed', updateSearchEngines);
    }
  
@@ -547,7 +547,7 @@ index 47e2f47..d322b5b 100644
    override willUpdate(changedProperties: PropertyValues<this>) {
      super.willUpdate(changedProperties);
  
-@@ -284,6 +309,73 @@ export class SettingsSearchPageElement extends SettingsSearchPageElementBase {
+@@ -279,6 +304,73 @@ export class SettingsSearchPageElement extends SettingsSearchPageElementBase {
          `Failed to find associated control for child '${childViewId}'`);
      return control;
    }
@@ -622,7 +622,7 @@ index 47e2f47..d322b5b 100644
  
  declare global {
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 135be42..ed2e9e7 100644
+index e641638..f298385 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
 @@ -4,6 +4,7 @@
@@ -633,7 +633,7 @@ index 135be42..ed2e9e7 100644
  #include "blanc/common/settings_strings.h"
  
  #include <stddef.h>
-@@ -274,6 +275,8 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -271,6 +272,8 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    }
  
    AddSettingsPageUIHandler(std::make_unique<AppearanceHandler>(web_ui));

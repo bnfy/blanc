@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index d38d2bb..4e78b85 100644
+index 1f6449b..5ee6f5a 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -515,6 +515,8 @@ if (!is_android) {
+@@ -512,6 +512,8 @@ if (!is_android) {
      deps = [
        ":chrome_browser_interface_binders_webui_parts",
        "//base",
@@ -12,10 +12,10 @@ index d38d2bb..4e78b85 100644
        "//chrome/browser/contextual_cueing/internals",
        "//chrome/browser/contextual_cueing/internals:mojo_bindings",
 diff --git a/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc b/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
-index 95fa3ac..a2e71a9 100644
+index 5c46894..8234051 100644
 --- a/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
 +++ b/chrome/browser/chrome_browser_interface_binders_webui_parts_desktop.cc
-@@ -38,6 +38,8 @@
+@@ -37,6 +37,8 @@
  #include "chrome/browser/ui/webui/data_sharing/data_sharing.mojom.h"
  #include "chrome/browser/ui/webui/data_sharing/data_sharing_ui.h"
  #include "chrome/browser/ui/webui/downloads/downloads.mojom.h"
@@ -24,7 +24,7 @@ index 95fa3ac..a2e71a9 100644
  #include "chrome/browser/ui/webui/downloads/downloads_ui.h"
  #include "chrome/browser/ui/webui/drive_picker_host/drive_picker_host.mojom.h"
  #include "chrome/browser/ui/webui/drive_picker_host/drive_picker_host_ui.h"
-@@ -226,6 +228,9 @@ void PopulateChromeWebUIFrameBindersPartsDesktop(
+@@ -221,6 +223,9 @@ void PopulateChromeWebUIFrameBindersPartsDesktop(
    RegisterWebUIControllerInterfaceBinder<downloads::mojom::PageHandlerFactory,
                                           DownloadsUI>(map);
  
@@ -35,10 +35,10 @@ index 95fa3ac..a2e71a9 100644
      RegisterWebUIControllerInterfaceBinder<
          lens::mojom::LensSidePanelPageHandlerFactory,
 diff --git a/chrome/browser/ui/views/frame/BUILD.gn b/chrome/browser/ui/views/frame/BUILD.gn
-index 01f69e7..79ed914 100644
+index 948bf80..2a77b7e 100644
 --- a/chrome/browser/ui/views/frame/BUILD.gn
 +++ b/chrome/browser/ui/views/frame/BUILD.gn
-@@ -710,6 +710,7 @@ source_set("windows_icon_painter") {
+@@ -716,6 +716,7 @@ source_set("windows_icon_painter") {
  source_set("browser_view_header") {
    public = [ "browser_view.h", "//blanc/browser/ui/blanc_prototype_ui.h" ]
    public_deps = [

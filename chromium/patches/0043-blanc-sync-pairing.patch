@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 773b60d..1b726ea 100644
+index 462c841..d23fdd7 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1731,6 +1731,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1841,6 +1841,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    registry->RegisterDictionaryPref("blanc.glance.frame");
    // The moving-in checklist (N11), device-wide as in shipping.
    registry->RegisterBooleanPref("blanc.checklist.dismissed", false);
@@ -11,10 +11,10 @@ index 773b60d..1b726ea 100644
    // What's New (F51): shipping's five device-local settings.
    registry->RegisterDictionaryPref("blanc.whats_new");
 diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
-index 87db570..f2c9e02 100644
+index 11ee5bf..7b78259 100644
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -156,6 +156,8 @@ build_webui("build") {
+@@ -127,6 +127,8 @@ build_webui("build") {
    # -----------------ts_files start ----------------------------
  
    ts_files = [
@@ -87,7 +87,7 @@ index 3301ecb..75fdfec 100644
 +  letter-spacing: .15em;
 +}
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-index a6988ac..988e101 100644
+index 00a5052..f260bcc 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 @@ -13,6 +13,8 @@
@@ -137,7 +137,7 @@ index a6988ac..988e101 100644
            ?hidden="${!this.state_?.status?.enabled || !this.state_?.pendingFirstUpload}">
          <h2 id="syncFirstUploadTitle">$i18n{blancSyncFirstUploadTitle}</h2>
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-index 6069988..ed07448 100644
+index 5c8253c..220a9ad 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 @@ -14,6 +14,8 @@ import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
@@ -290,7 +290,7 @@ index 6069988..ed07448 100644
    async searchContents(query: string) {
      const request = await getSearchManager().search(query, this);
      return request.getSearchResult();
-@@ -107,6 +215,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+@@ -117,6 +225,7 @@ export class BlancSyncPageElement extends CrLitElement implements
        this.notice_ = this.errorText_(String(event.value));
        this.confirming_ = false;
      }
@@ -298,7 +298,7 @@ index 6069988..ed07448 100644
      if (status?.enabled) {
        this.path_ = '';
        this.clearCredentials_();
-@@ -171,6 +280,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+@@ -181,6 +290,7 @@ export class BlancSyncPageElement extends CrLitElement implements
  
    protected errorText_(error: string): string {
      const names: Record<string, string> = {
@@ -758,10 +758,10 @@ index 0000000..ea326ad
 +  return { encode, svgPath, viewBoxSize };
 +})();
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 7930580..51792c5 100644
+index 5cdbe1a..f307ca4 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -322,6 +322,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -315,6 +315,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    html_source->AddString("blancSyncRecoveryTitle", u"Keep a way back in");
    html_source->AddString("blancSyncRecoveryBody", u"This sync has no passphrase. If you ever lose all your devices, its recovery code is the only way to reach your synced data. Save it in your password manager.");
    html_source->AddString("blancSyncOff", u"Sync is off.");

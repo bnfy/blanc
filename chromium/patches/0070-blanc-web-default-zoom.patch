@@ -1,7 +1,8 @@
 diff --git a/content/browser/host_zoom_map_impl.cc b/content/browser/host_zoom_map_impl.cc
+index 39273b7..1cad0c6 100644
 --- a/content/browser/host_zoom_map_impl.cc
 +++ b/content/browser/host_zoom_map_impl.cc
-@@ -220,6 +220,14 @@
+@@ -230,6 +230,14 @@ double HostZoomMapImpl::GetZoomLevelForHostAndScheme(const std::string& scheme,
        return i->second.level;
    }
  

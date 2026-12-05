@@ -1,5 +1,5 @@
 diff --git a/chrome/app/resources/manpage.1.in b/chrome/app/resources/manpage.1.in
-index 25d3a92..3d4b3d0 100644
+index d015b94..4044620 100644
 --- a/chrome/app/resources/manpage.1.in
 +++ b/chrome/app/resources/manpage.1.in
 @@ -3,16 +3,16 @@
@@ -22,7 +22,7 @@ index 25d3a92..3d4b3d0 100644
  .PP
  This manpage only describes invocation, environment, and arguments.
  
-@@ -156,10 +156,7 @@ Default directory for cache data.  (Why?  See
+@@ -160,10 +160,7 @@ Default directory for cache data.  (Why?  See
  .SH BUGS
  Bug tracker:
  .IP
@@ -36,10 +36,10 @@ index 25d3a92..3d4b3d0 100644
 -The Chromium team \- <http://www.chromium.org>
 +@@DEVELOPER_NAME and The Chromium Authors \- <@@PRODUCTURL>
 diff --git a/chrome/installer/linux/BUILD.gn b/chrome/installer/linux/BUILD.gn
-index 71b0e79..b60c3b3 100644
+index 2af5f1e..8384065 100644
 --- a/chrome/installer/linux/BUILD.gn
 +++ b/chrome/installer/linux/BUILD.gn
-@@ -28,47 +28,42 @@ declare_args() {
+@@ -29,51 +29,42 @@ declare_args() {
    # distributions.
    enable_distro_version_check = true
  
@@ -47,9 +47,14 @@ index 71b0e79..b60c3b3 100644
 +  # Retain the upstream GN argument for existing outputs. Blanc builds DEB and RPM.
    enable_flatpak = false
  
--  # Enable building snap packages
+-  # Enable building snap packages. Defaults to true when the snap runtime
+-  # libraries are checked out ("checkout_snap_runtime" in .gclient
+-  # custom_vars), which are available for x64 and arm64. arm64 also needs
+-  # "arm64" in the target_cpu list of .gclient.
+-  enable_snap_package =
+-      checkout_snap_runtime && (target_cpu == "x64" || target_cpu == "arm64")
 +  # Retain the upstream GN argument for existing outputs. Blanc builds DEB and RPM.
-   enable_snap_package = false
++  enable_snap_package = false
  }
  
  assert(is_linux)
@@ -92,7 +97,7 @@ index 71b0e79..b60c3b3 100644
  } else {
    assert(false, "Linux installer not configured for this architecture.")
  }
-@@ -114,6 +109,8 @@ packaging_files_binaries = packaging_files_executables + packaging_files_shlibs
+@@ -123,6 +114,8 @@ packaging_files_binaries = packaging_files_executables + packaging_files_shlibs
  # (e.g. all locales, resources, etc.)
  packaging_files = packaging_files_binaries + [
                      "common/installer.py",
@@ -101,7 +106,7 @@ index 71b0e79..b60c3b3 100644
                      "$root_out_dir/locales/en-US.pak",
                      "$root_out_dir/MEIPreload/manifest.json",
                      "$root_out_dir/MEIPreload/preloaded_data.pb",
-@@ -294,67 +291,17 @@ if (use_qt6) {
+@@ -311,74 +304,23 @@ if (use_qt6) {
  # This target builds all "normal" Linux installers.  You must set
  # is_component_build=false before building this target.
  group("linux") {
@@ -173,16 +178,15 @@ index 71b0e79..b60c3b3 100644
 +    "//blanc/notices/THIRD_PARTY_NOTICES.txt",
      "//chrome/app/resources/manpage.1.in",
      "common/apparmor.template",
-     "common/appdata.xml.template",
-@@ -362,7 +309,6 @@ copy("common_packaging_files") {
+     "common/apt.include",
      "common/default-app-block.template",
      "common/default-app.template",
      "common/desktop.template",
 -    "common/key.include",
+     "common/metainfo.xml.template",
      "common/postinst.include",
      "common/prerm.include",
-     "common/repo.cron",
-@@ -400,40 +346,13 @@ copy("deb_packaging_files") {
+@@ -419,40 +361,13 @@ copy("deb_packaging_files") {
  
  copy("theme_files") {
    visibility = [ ":*" ]
@@ -230,7 +234,7 @@ index 71b0e79..b60c3b3 100644
    }
    outputs = [ "$root_out_dir/installer/theme/{{source_file_part}}" ]
  }
-@@ -444,18 +363,6 @@ if (!is_chromeos) {
+@@ -463,18 +378,6 @@ if (!is_chromeos) {
      sources = [ "rpm/chrome.spec.template" ]
      outputs = [ "$root_out_dir/installer/rpm/{{source_file_part}}" ]
    }
@@ -249,7 +253,7 @@ index 71b0e79..b60c3b3 100644
  }
  
  process_version("save_build_info") {
-@@ -487,6 +394,12 @@ group("installer_deps") {
+@@ -506,6 +409,12 @@ group("installer_deps") {
      ":theme_files",
      "//chrome",
    ]
@@ -262,7 +266,7 @@ index 71b0e79..b60c3b3 100644
    public_deps += [
      "//chrome:packed_resources",
      "//chrome/browser/enterprise/connectors/device_trust/key_management/installer/management_service:chrome_management_service",
-@@ -527,9 +440,6 @@ group("installer_deps") {
+@@ -546,9 +455,6 @@ group("installer_deps") {
    }
    if (!is_chromeos) {
      public_deps += [ ":rpm_packaging_files" ]
@@ -270,9 +274,9 @@ index 71b0e79..b60c3b3 100644
 -      public_deps += [ ":flatpak_packaging_files" ]
 -    }
    }
-   if (build_with_internal_optimization_guide) {
+   if (is_chrome_branded) {
      public_deps += [
-@@ -557,19 +467,23 @@ group("installer_deps") {
+@@ -582,6 +488,11 @@ group("installer_deps") {
    }
  }
  
@@ -282,8 +286,9 @@ index 71b0e79..b60c3b3 100644
 +packaging_files += [ "$root_out_dir/installer/version.txt" ]
 +
  # Creates .deb and .rpm (RPM for non-ChromeOS only) installer packages.
- #
- # channel:
+ # Non-official builds omit $chrome_version_full from the output filename so
+ # incremental builds overwrite packages in place instead of leaking old
+@@ -591,13 +502,12 @@ group("installer_deps") {
  #   Name of the channel.
  template("linux_package") {
    assert(defined(invoker.channel))
@@ -302,18 +307,22 @@ index 71b0e79..b60c3b3 100644
  
    deb_target_name = "${target_name}_deb"
  
-@@ -577,8 +491,8 @@ template("linux_package") {
+@@ -605,12 +515,8 @@ template("linux_package") {
      visibility = [ ":*" ]
      script = "debian/build.py"
  
 -    inputs = packaging_files
--    outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}-1_${deb_arch}.deb" ]
+-    if (is_official_build) {
+-      outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}-1_${deb_arch}.deb" ]
+-    } else {
+-      outputs = [ "$root_out_dir/${package}-${channel}_${deb_arch}.deb" ]
+-    }
 +    inputs = packaging_files + get_target_outputs(":deb_packaging_files")
 +    outputs = [ "$root_out_dir/${package_name}_${chrome_version_full}-1_${deb_arch}.deb" ]
  
      args = [
        "-a",
-@@ -587,6 +501,8 @@ template("linux_package") {
+@@ -619,6 +525,8 @@ template("linux_package") {
        build_timestamp,
        "-c",
        invoker.channel,
@@ -322,18 +331,22 @@ index 71b0e79..b60c3b3 100644
        "-d",
        branding_path_component,
        "-o",
-@@ -615,8 +531,8 @@ template("linux_package") {
+@@ -647,12 +555,8 @@ template("linux_package") {
        visibility = [ ":*" ]
        script = "rpm/build.py"
  
 -      inputs = packaging_files
--      outputs = [ "$root_out_dir/${package}-${channel}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
+-      if (is_official_build) {
+-        outputs = [ "$root_out_dir/${package}-${channel}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
+-      } else {
+-        outputs = [ "$root_out_dir/${package}-${channel}.${rpm_arch}.rpm" ]
+-      }
 +      inputs = packaging_files + get_target_outputs(":rpm_packaging_files")
 +      outputs = [ "$root_out_dir/${package_name}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
  
        args = [
          "-a",
-@@ -625,6 +541,8 @@ template("linux_package") {
+@@ -661,6 +565,8 @@ template("linux_package") {
          build_timestamp,
          "-c",
          invoker.channel,
@@ -342,7 +355,7 @@ index 71b0e79..b60c3b3 100644
          "-d",
          branding_path_component,
          "-o",
-@@ -641,141 +559,18 @@ template("linux_package") {
+@@ -677,160 +583,18 @@ template("linux_package") {
          ":merge_rpm_dependencies",
        ]
      }
@@ -355,7 +368,12 @@ index 71b0e79..b60c3b3 100644
 -        script = "flatpak/build.py"
 -
 -        inputs = packaging_files
--        outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}-1_${flatpak_arch}.flatpak" ]
+-        if (is_official_build) {
+-          outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}-1_${flatpak_arch}.flatpak" ]
+-        } else {
+-          outputs =
+-              [ "$root_out_dir/${package}-${channel}_${flatpak_arch}.flatpak" ]
+-        }
 -
 -        args = [
 -          "-a",
@@ -401,11 +419,23 @@ index 71b0e79..b60c3b3 100644
 -          assert(false, "Snap package not configured for this architecture.")
 -        }
 -
+-        snap_runtime_dir = "snap/runtime/linux-${snap_arch}"
+-        assert(path_exists("$snap_runtime_dir/manifest.json"),
+-               "Missing snap runtime ($snap_runtime_dir). Set " +
+-                   "\"checkout_snap_runtime\": True in .gclient custom_vars " +
+-                   "and re-run \"gclient sync\".")
+-
 -        inputs = packaging_files + [
+-                   "$snap_runtime_dir/manifest.json",
+-                   "snap/build.py",
 -                   "snap/chrome.launcher.in",
--                   "snap/snapcraft.yaml.in",
+-                   "snap/snap.yaml.in",
 -                 ]
--        outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}_${snap_arch}.snap" ]
+-        if (is_official_build) {
+-          outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}_${snap_arch}.snap" ]
+-        } else {
+-          outputs = [ "$root_out_dir/${package}-${channel}_${snap_arch}.snap" ]
+-        }
 -
 -        args = [
 -          "-a",
@@ -420,6 +450,8 @@ index 71b0e79..b60c3b3 100644
 -          rebase_path(root_out_dir, root_build_dir),
 -          "-t",
 -          target_os,
+-          "--runtime-dir",
+-          rebase_path(snap_runtime_dir, root_build_dir),
 -          "--use-static-angle=$use_static_angle",
 -        ]
 -        if (is_official_build) {
@@ -487,23 +519,6 @@ index 71b0e79..b60c3b3 100644
 +    channel = blanc_linux_channel
    }
  }
-diff --git a/chrome/installer/linux/common/appdata.xml.template b/chrome/installer/linux/common/appdata.xml.template
-index ce6e867..94a2b8c 100644
---- a/chrome/installer/linux/common/appdata.xml.template
-+++ b/chrome/installer/linux/common/appdata.xml.template
-@@ -13,12 +13,6 @@
-     </p>
-   </description>
-   <url type="homepage">@@PRODUCTURL</url>
--  <screenshots>
--    <screenshot type="default">
--      <image>@@appstream_screenshot_url</image>
--      <caption/>
--    </screenshot>
--  </screenshots>
-   <translation/>
-   <developer_name>@@DEVELOPER_NAME</developer_name>
-   <url type="bugtracker">@@BUGTRACKERURL</url>
 diff --git a/chrome/installer/linux/common/apt.include b/chrome/installer/linux/common/apt.include
 index b3368c1..cc83465 100644
 --- a/chrome/installer/linux/common/apt.include
@@ -731,10 +746,10 @@ index 694581f..7f5b0e1 100644
 -RDN="org.chromium.Chromium"
 +RDN="me.bnfy.Blanc"
 diff --git a/chrome/installer/linux/common/installer.py b/chrome/installer/linux/common/installer.py
-index 24e379a..a7823fa 100644
+index 3afdfee..0f2cb0f 100644
 --- a/chrome/installer/linux/common/installer.py
 +++ b/chrome/installer/linux/common/installer.py
-@@ -88,6 +88,7 @@ def parse_common_args(
+@@ -90,6 +90,7 @@ def parse_common_args(
      parser.add_argument(
          "-c", "--channel", required=True, help="package channel"
      )
@@ -742,7 +757,7 @@ index 24e379a..a7823fa 100644
      parser.add_argument("-d", "--branding", required=True, help="branding")
      parser.add_argument(
          "-f", "--official", action="store_true", help="official build"
-@@ -158,28 +159,9 @@ def verify_package_deps(
+@@ -160,28 +161,9 @@ def verify_package_deps(
  
  
  def normalize_channel(channel: str) -> tuple[str, str]:
@@ -774,7 +789,7 @@ index 24e379a..a7823fa 100644
  
  
  def gen_changelog(
-@@ -337,7 +319,7 @@ class InstallerConfig:
+@@ -357,7 +339,7 @@ class InstallerConfig:
      common_deps: str = ""
      common_predeps: str = ""
      repoconfig: str = ""
@@ -783,7 +798,7 @@ index 24e379a..a7823fa 100644
  
      # Package Format
      package_format: PackageFormat = PackageFormat.DEB
-@@ -409,18 +391,21 @@ class InstallerConfig:
+@@ -429,18 +411,21 @@ class InstallerConfig:
              }
          )
  
@@ -816,7 +831,7 @@ index 24e379a..a7823fa 100644
  
          config = cls(**data)
          config.rpm_package_filename = f"{config.package_orig}-{config.channel}"
-@@ -527,7 +512,7 @@ class InstallerConfig:
+@@ -552,7 +537,7 @@ class InstallerConfig:
          if channel != "stable":
              data["info_vars"]["INSTALLDIR"] += f"-{channel}"
              data["info_vars"]["PACKAGE"] += f"-{channel}"
@@ -825,7 +840,7 @@ index 24e379a..a7823fa 100644
              data["rdn_desktop"] = f"{data['info_vars']['RDN']}.{channel}"
          else:
              data["rdn_desktop"] = data["info_vars"]["RDN"]
-@@ -536,28 +521,10 @@ class InstallerConfig:
+@@ -561,28 +546,10 @@ class InstallerConfig:
  
          return data
  
@@ -856,7 +871,7 @@ index 24e379a..a7823fa 100644
          for field in dataclasses.fields(self):
              val = getattr(self, field.name)
              if isinstance(val, enum.Enum):
-@@ -758,6 +725,23 @@ class InstallerConfig:
+@@ -790,6 +757,23 @@ class InstallerConfig:
                  )
              )
  
@@ -880,7 +895,7 @@ index 24e379a..a7823fa 100644
          # Default apps (Recursive)
          artifacts.append(
              Artifact(
-@@ -861,23 +845,6 @@ class InstallerConfig:
+@@ -893,23 +877,6 @@ class InstallerConfig:
          if self.package_format in (PackageFormat.FLATPAK, PackageFormat.SNAP):
              return artifacts
  
@@ -904,7 +919,7 @@ index 24e379a..a7823fa 100644
          # /usr/bin symlink
          if self.usr_bin_symlink_name:
              link_target = os.path.join(
-@@ -894,13 +861,6 @@ class InstallerConfig:
+@@ -926,13 +893,6 @@ class InstallerConfig:
                  )
              )
  
@@ -918,8 +933,25 @@ index 24e379a..a7823fa 100644
          # apparmor profile
          artifacts.append(
              Artifact(
+diff --git a/chrome/installer/linux/common/metainfo.xml.template b/chrome/installer/linux/common/metainfo.xml.template
+index 8857eb4..1f6db4f 100644
+--- a/chrome/installer/linux/common/metainfo.xml.template
++++ b/chrome/installer/linux/common/metainfo.xml.template
+@@ -13,12 +13,6 @@
+     </p>
+   </description>
+   <url type="homepage">@@PRODUCTURL</url>
+-  <screenshots>
+-    <screenshot type="default">
+-      <image>@@appstream_screenshot_url</image>
+-      <caption/>
+-    </screenshot>
+-  </screenshots>
+   <developer_name>@@DEVELOPER_NAME</developer_name>
+   <url type="bugtracker">@@BUGTRACKERURL</url>
+   <url type="help">@@HELPURL</url>
 diff --git a/chrome/installer/linux/common/postinst.include b/chrome/installer/linux/common/postinst.include
-index d237a1a..4b1aae3 100644
+index 86f924d..4b1aae3 100644
 --- a/chrome/installer/linux/common/postinst.include
 +++ b/chrome/installer/linux/common/postinst.include
 @@ -13,66 +13,6 @@ done
@@ -930,7 +962,7 @@ index d237a1a..4b1aae3 100644
 -update_defaults_list() {
 -  # $1: name of the .desktop file
 -
--  local DEFAULTS_LIST="/usr/share/applications/defaults.list"
+-  DEFAULTS_LIST="/usr/share/applications/defaults.list"
 -
 -  if [ ! -f "${DEFAULTS_LIST}" ]; then
 -    return
@@ -943,11 +975,11 @@ index d237a1a..4b1aae3 100644
 -                cut -d '=' -f 2- |
 -                tr ';' ' ')"
 -  for mime_type in ${mime_types}; do
--    if egrep -q "^${mime_type}=" "${DEFAULTS_LIST}"; then
--      if ! egrep -q "^${mime_type}=.*${1}" "${DEFAULTS_LIST}"; then
+-    if grep -E -q "^${mime_type}=" "${DEFAULTS_LIST}"; then
+-      if ! grep -E -q "^${mime_type}=.*${1}" "${DEFAULTS_LIST}"; then
 -        default_apps="$(grep ${mime_type}= "${DEFAULTS_LIST}" |
 -                        cut -d '=' -f 2-)"
--        egrep -v "^${mime_type}=" "${DEFAULTS_LIST}" > "${DEFAULTS_LIST}.new"
+-        grep -E -v "^${mime_type}=" "${DEFAULTS_LIST}" > "${DEFAULTS_LIST}.new"
 -        echo "${mime_type}=${default_apps};${1}" >> "${DEFAULTS_LIST}.new"
 -        mv "${DEFAULTS_LIST}.new" "${DEFAULTS_LIST}"
 -      fi
@@ -980,7 +1012,7 @@ index d237a1a..4b1aae3 100644
 -if [ -f "$GNOME_DFL_APPS" ]; then
 -# Conditionally insert the contents of the file "default-app-block" after the
 -# first "<web-browsers>" line we find in gnome-default-applications.xml
--  fgrep -q "@@MENUNAME" "$GNOME_DFL_APPS" || insert_after_first_match \
+-  grep -Fq "@@MENUNAME" "$GNOME_DFL_APPS" || insert_after_first_match \
 -    "$GNOME_DFL_APPS" \
 -    "^[ 	]*<web-browsers>[ 	]*$" \
 -    "@@INSTALLDIR/default-app-block"
@@ -1030,10 +1062,10 @@ index 571fb83..dacfb00 100644
 -fi
 +configure_apt_repo
 diff --git a/chrome/installer/linux/common/rpm.include b/chrome/installer/linux/common/rpm.include
-index 9b87ef5..d1127bb 100644
+index 4de3e0a..d1127bb 100644
 --- a/chrome/installer/linux/common/rpm.include
 +++ b/chrome/installer/linux/common/rpm.include
-@@ -1,263 +1,21 @@
+@@ -1,207 +1,21 @@
 -@@include@@repo_variables.include
 -@@include@@key.include
 -
@@ -1076,10 +1108,9 @@ index 9b87ef5..d1127bb 100644
 -  # Make sure no older version of the key is installed because it appears
 -  # 'rpm --import' won't overwrite an existing key package.
 -  if [ -n "$KEY_PACKAGES" ]; then
--    # Note, if this is run during the package install, it will fail because rpm
--    # can't recursively run rpm, but it should work when run later as part of
--    # the installed cron job (and probably nothing needs the new keys before
--    # then).
+-    # Note, this must not run during the package install, since rpm can't
+-    # recursively run rpm, so it's only called from the installed cron job
+-    # (and probably nothing needs the new keys before then).
 -    rpm -e --allmatches $KEY_PACKAGES >/dev/null 2>&1 || return
 -  fi
 -
@@ -1104,17 +1135,17 @@ index 9b87ef5..d1127bb 100644
 -}
 -
 -determine_rpm_package_manager() {
--  local RELEASE
+-  PACKAGEMANAGERS=""
 -
 -  # Modern method using os-release(5)
 -  if [ -f "/etc/os-release" ]; then
 -    RELEASE=$(. "/etc/os-release"; echo "$ID")
 -    case $RELEASE in
 -    "fedora"|"rhel"|"centos"|"amzn"|"mageia"|"openmandriva")
--      PACKAGEMANAGERS=(yum)
+-      PACKAGEMANAGERS="yum"
 -      ;;
 -    "suse"|"sles"|"sled"|"opensuse"|"opensuse-leap"|"opensuse-tumbleweed")
--      PACKAGEMANAGERS=(zypp)
+-      PACKAGEMANAGERS="zypp"
 -      ;;
 -    esac
 -  fi
@@ -1129,10 +1160,10 @@ index 9b87ef5..d1127bb 100644
 -    RELEASE=$(lsb_release -i 2> /dev/null | sed 's/:\t/:/' | cut -d ':' -f 2-)
 -    case $RELEASE in
 -    "Fedora"|"Amazon"|"Mageia"|"OpenMandrivaLinux")
--      PACKAGEMANAGERS=(yum)
+-      PACKAGEMANAGERS="yum"
 -      ;;
 -    "SUSE LINUX"|"openSUSE")
--      PACKAGEMANAGERS=(zypp)
+-      PACKAGEMANAGERS="zypp"
 -      ;;
 -    esac
 -  fi
@@ -1143,11 +1174,11 @@ index 9b87ef5..d1127bb 100644
 -
 -  # Fallback methods that are probably unnecessary on modern systems.
 -  if [ -f "/etc/fedora-release" ] || [ -f "/etc/redhat-release" ]; then
--    PACKAGEMANAGERS=(yum)
+-    PACKAGEMANAGERS="yum"
 -  elif [ -f "/etc/system-release" ] && grep -Fq "Amazon Linux" "/etc/system-release"; then
--    PACKAGEMANAGERS=(yum)
+-    PACKAGEMANAGERS="yum"
 -  elif [ -f "/etc/SuSE-release" ]; then
--    PACKAGEMANAGERS=(zypp)
+-    PACKAGEMANAGERS="zypp"
 -  fi
 -}
 -
@@ -1156,29 +1187,26 @@ index 9b87ef5..d1127bb 100644
 -ZYPPER_REPO_FILE="/etc/zypp/repos.d/@@PACKAGE.repo"
 -
 -install_yum() {
--  install_rpm_key
--
+-  # Don't import the signing key here: install_yum() runs from the package's
+-  # %post scriptlet, where 'rpm --import' always fails because the running
+-  # transaction holds the rpmdb lock (crbug.com/40246150). The cron job
+-  # imports the key instead, and the package manager can also import it
+-  # from the gpgkey URL in the repository file.
 -  if [ ! "$REPOCONFIG" ]; then
 -    return 0
 -  fi
- 
+-
 -  if [ -d "/etc/yum.repos.d" ]; then
 -cat > "$YUM_REPO_FILE" << REPOCONTENT
-+gen_repo_content() {
-+  cat <<'REPOCONTENT'
- [@@PACKAGE]
+-[@@PACKAGE]
 -name=@@PACKAGE
 -baseurl=$REPOCONFIG/$DEFAULT_ARCH
-+name=@@MENUNAME
-+@@rpm_repo_source
- enabled=1
- gpgcheck=1
+-enabled=1
+-gpgcheck=1
 -gpgkey=https://dl.google.com/linux/linux_signing_key.pub
-+repo_gpgcheck=1
-+gpgkey=file://@@INSTALLDIR/blanc-repository.asc
- REPOCONTENT
+-REPOCONTENT
 -  fi
- }
+-}
  
 -install_zypp() {
 -  if [ ! "$REPOCONFIG" ]; then
@@ -1190,24 +1218,29 @@ index 9b87ef5..d1127bb 100644
 -  # but that does not work when zypper is running.
 -  if [ -d "/etc/zypp/repos.d" ]; then
 -cat > "$ZYPPER_REPO_FILE" << REPOCONTENT
--[@@PACKAGE]
++gen_repo_content() {
++  cat <<'REPOCONTENT'
+ [@@PACKAGE]
 -name=@@PACKAGE
--enabled=1
++name=@@MENUNAME
++@@rpm_repo_source
+ enabled=1
 -autorefresh=1
 -baseurl=$REPOCONFIG/$DEFAULT_ARCH
--gpgcheck=1
+ gpgcheck=1
 -gpgkey=https://dl.google.com/linux/linux_signing_key.pub
 -type=rpm-md
 -keeppackages=0
--REPOCONTENT
++repo_gpgcheck=1
++gpgkey=file://@@INSTALLDIR/blanc-repository.asc
+ REPOCONTENT
 -  fi
--}
--
+ }
+ 
 -# Check if the automatic repository configuration is done, so we know when to
 -# stop trying.
 -verify_install() {
--  # It's probably enough to see that the repo configs have been created. If they
--  # aren't configured properly, update_bad_repo should catch that when it's run.
+-  # Check that the repository configuration file has been created.
 -  case $1 in
 -  "yum")
 -    [ -f "$YUM_REPO_FILE" ]
@@ -1216,63 +1249,6 @@ index 9b87ef5..d1127bb 100644
 -    [ -f "$ZYPPER_REPO_FILE" ]
 -    ;;
 -  esac
--}
--
--# Update the Google repository if it's not set correctly.
--update_bad_repo() {
--  if [ ! "$REPOCONFIG" ]; then
--    return 0
--  fi
--
--  determine_rpm_package_manager
--
--  for PACKAGEMANAGER in ${PACKAGEMANAGERS[*]}
--  do
--    case $PACKAGEMANAGER in
--    "yum")
--      update_repo_file "$YUM_REPO_FILE"
--      ;;
--    "zypp")
--      update_repo_file "$ZYPPER_REPO_FILE"
--      ;;
--    esac
--  done
--}
--
--update_repo_file() {
--  REPO_FILE="$1"
--
--  # Don't do anything if the file isn't there, since that probably means the
--  # user disabled it.
--  if [ ! -r "$REPO_FILE" ]; then
--    return 0
--  fi
--
--  # Check if the correct repository configuration is in there.
--  REPOMATCH=$(grep "^baseurl=$REPOCONFIG/$DEFAULT_ARCH" "$REPO_FILE" \
--    2>/dev/null)
--  # If it's there, nothing to do
--  if [ "$REPOMATCH" ]; then
--    return 0
--  fi
--
--  # Check if it's there but disabled by commenting out (as opposed to using the
--  # 'enabled' setting).
--  MATCH_DISABLED=$(grep "^[[:space:]]*#.*baseurl=$REPOCONFIG/$DEFAULT_ARCH" \
--    "$REPO_FILE" 2>/dev/null)
--  if [ "$MATCH_DISABLED" ]; then
--    # It's OK for it to be disabled, as long as nothing bogus is enabled in its
--    # place.
--    ACTIVECONFIGS=$(grep "^baseurl=.*" "$REPO_FILE" 2>/dev/null)
--    if [ ! "$ACTIVECONFIGS" ]; then
--      return 0
--    fi
--  fi
--
--  # If we get here, the correct repository wasn't found, or something else is
--  # active, so fix it. This assumes there is a 'baseurl' setting, but if not,
--  # then that's just another way of disabling, so we won't try to add it.
--  sed -i -e "s,^baseurl=.*,baseurl=$REPOCONFIG/$DEFAULT_ARCH," "$REPO_FILE"
 -}
 -
 -# We only remove the repository configuration during a purge. Since RPM has
@@ -1310,10 +1286,10 @@ index 9b87ef5..d1127bb 100644
 +  mark_repo_managed
  }
 diff --git a/chrome/installer/linux/common/rpmrepo.cron b/chrome/installer/linux/common/rpmrepo.cron
-index 90ff896..c5f2938 100644
+index 7cb076f..c5f2938 100644
 --- a/chrome/installer/linux/common/rpmrepo.cron
 +++ b/chrome/installer/linux/common/rpmrepo.cron
-@@ -6,54 +6,89 @@
+@@ -6,52 +6,89 @@
  #
  # This script is part of the @@PACKAGE package.
  #
@@ -1371,7 +1347,7 @@ index 90ff896..c5f2938 100644
 +}
  
 -  # Let's run through this for each supported package manager as detected...
--  for PACKAGEMANAGER in ${PACKAGEMANAGERS[*]}
+-  for PACKAGEMANAGER in $PACKAGEMANAGERS
 -  do
 -    # The initial install happens in the post-install scripts, but there have been
 -    # reports of configuration problems, so just verify that everything looks
@@ -1400,7 +1376,7 @@ index 90ff896..c5f2938 100644
 -
 -  if [ $? -eq 0 ]; then
 -    # Do this for each supported package manager...
--    for PACKAGEMANAGER in ${PACKAGEMANAGERS[*]}
+-    for PACKAGEMANAGER in $PACKAGEMANAGERS
 -    do
 -      # Before we quit auto-configuration, check that everything looks sane, since
 -      # part of this happened during package install and we don't have the return
@@ -1412,8 +1388,6 @@ index 90ff896..c5f2938 100644
 -      fi
 -    done
    fi
--else
--  update_bad_repo
  fi
 +
 +# DNF 4 and 5 keep metadata trust separate from RPM. Only visit this
@@ -1585,7 +1559,7 @@ index 5a0ccc5..071c5b1 100644
 -
 -update-alternatives --remove @@package_orig /usr/bin/@@usr_bin_symlink_name
 diff --git a/chrome/installer/linux/rpm/build.py b/chrome/installer/linux/rpm/build.py
-index 874f0cc..0146739 100644
+index e8a6f6d..343f570 100644
 --- a/chrome/installer/linux/rpm/build.py
 +++ b/chrome/installer/linux/rpm/build.py
 @@ -64,7 +64,6 @@ def verify_package(
@@ -1596,7 +1570,7 @@ index 874f0cc..0146739 100644
      ]
      if config.is_official_build:
          additional_deps.append("rpmlib(PayloadIsXz) <= 5.2-1")
-@@ -127,12 +126,12 @@ def main() -> None:
+@@ -149,12 +148,12 @@ def main() -> None:
          # do_package logic
          logging.info(f"Packaging {args.arch}...")
  
@@ -1613,7 +1587,7 @@ index 874f0cc..0146739 100644
          if config.info_vars["PACKAGE"] != config.usr_bin_symlink_name:
              symlink = config.usr_bin_symlink_name
 diff --git a/chrome/installer/linux/rpm/chrome.spec.template b/chrome/installer/linux/rpm/chrome.spec.template
-index abba75c..4add0d9 100644
+index 42e22d0..de7a8f4 100644
 --- a/chrome/installer/linux/rpm/chrome.spec.template
 +++ b/chrome/installer/linux/rpm/chrome.spec.template
 @@ -17,8 +17,6 @@ Packager        : @@MAINTNAME <@@MAINTMAIL>
@@ -1625,15 +1599,15 @@ index abba75c..4add0d9 100644
  Autoreqprov     : No
  
  BuildRoot       : %{_tmppath}/%{name}-%{version}-root
-@@ -88,7 +86,6 @@ rm -rf "$RPM_BUILD_ROOT"
+@@ -89,7 +87,6 @@ rm -rf "$RPM_BUILD_ROOT"
  # Be explicit about the files we scatter throughout the system we don't
  # accidentally "own" stuff that's not ours (crbug.com/40194046).
  /etc/cron.daily/@@PACKAGE
 -%ghost %attr(755,root,root) /usr/bin/@@package_orig
  /usr/bin/@@usr_bin_symlink_name
- /usr/share/appdata/@@PACKAGE.appdata.xml
- /usr/share/applications/@@PACKAGE.desktop
-@@ -120,56 +117,7 @@ exit 0
+ /usr/lib/systemd/system/@@PACKAGE-repo.service
+ /usr/lib/systemd/system/@@PACKAGE-repo.timer
+@@ -123,53 +120,7 @@ exit 0
  
  @@include@@../common/rpm.include
  
@@ -1653,7 +1627,7 @@ index abba75c..4add0d9 100644
 -if [ "$repo_add_once" = "true" ]; then
 -  determine_rpm_package_manager
 -
--  for PACKAGEMANAGER in ${PACKAGEMANAGERS[*]}
+-  for PACKAGEMANAGER in $PACKAGEMANAGERS
 -  do
 -    case $PACKAGEMANAGER in
 -    "yum")
@@ -1684,14 +1658,19 @@ index abba75c..4add0d9 100644
 -
 -%{_sbindir}/update-alternatives --install /usr/bin/@@package_orig \
 -  @@package_orig /usr/bin/@@usr_bin_symlink_name $PRIORITY
--
--exit 0
--
 +configure_rpm_repo || exit 1
  
+ # Run the daily repo/key job from a systemd timer, since many systems have
+ # no cron daemon (crbug.com/325838110). "systemctl mask" opts out. Enabling
+@@ -184,7 +135,6 @@ fi
+ 
+ exit 0
+ 
+-
  #------------------------------------------------------------------------------
  #   Pre uninstallation script
-@@ -182,38 +130,19 @@ elif [ "$1" -eq "1" ]; then
+ #------------------------------------------------------------------------------
+@@ -196,44 +146,25 @@ elif [ "$1" -eq "1" ]; then
    mode="upgrade"
  fi
  
@@ -1709,20 +1688,21 @@ index abba75c..4add0d9 100644
 -
 -  %{_sbindir}/update-alternatives --remove @@package_orig \
 -    /usr/bin/@@usr_bin_symlink_name
-+  if [ -f "$DEFAULTS_FILE" ]; then
-+    . "$DEFAULTS_FILE"
-+    if [ "${repo_managed:-false}" = true ]; then
-+      rm -f "$YUM_REPO_FILE" "$DEFAULTS_FILE"
-+    fi
-+  fi
- fi
+-
+   if command -v systemctl >/dev/null 2>&1; then
+     systemctl --no-reload disable @@PACKAGE-repo.timer >/dev/null 2>&1 || :
+     if [ -d /run/systemd/system ]; then
+       systemctl stop @@PACKAGE-repo.timer >/dev/null 2>&1 || :
+     fi
+   fi
+-fi
  
 -# On Debian we only remove when we purge. However, RPM has no equivalent to
 -# dpkg --purge, so this is all disabled.
 -#
 -#determine_rpm_package_manager
 -#
--#for PACKAGEMANAGER in ${PACKAGEMANAGERS[*]}
+-#for PACKAGEMANAGER in $PACKAGEMANAGERS
 -#do
 -#  case $PACKAGEMANAGER in
 -#  "yum")
@@ -1733,7 +1713,13 @@ index abba75c..4add0d9 100644
 -#    ;;
 -#  esac
 -#done
--
++  if [ -f "$DEFAULTS_FILE" ]; then
++    . "$DEFAULTS_FILE"
++    if [ "${repo_managed:-false}" = true ]; then
++      rm -f "$YUM_REPO_FILE" "$DEFAULTS_FILE"
++    fi
++  fi
++fi
+ 
  exit 0
  
- #------------------------------------------------------------------------------

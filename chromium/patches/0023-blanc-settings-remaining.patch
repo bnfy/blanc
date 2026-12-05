@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index c056c2d..5581716 100644
+index 1eefbd2..923707a 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -231,6 +231,12 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -226,6 +226,12 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        settings_api::PrefType::kString;
    (*s_allowlist)["blanc.bangs.enabled"] = settings_api::PrefType::kBoolean;
    (*s_allowlist)["blanc.blocking.enabled"] = settings_api::PrefType::kBoolean;
@@ -16,10 +16,10 @@ index c056c2d..5581716 100644
    // Miscellaneous
    (*s_allowlist)[::embedder_support::kAlternateErrorPagesEnabled] =
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 36b283c..5257105 100644
+index d781348..ddd8778 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2146,6 +2146,13 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2186,6 +2186,13 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    registry->RegisterBooleanPref("blanc.island.hover_open", false);
    registry->RegisterBooleanPref("blanc.island.auto_hide", false);
    registry->RegisterStringPref("blanc.island.auto_hide_style", "float");
@@ -74,10 +74,10 @@ index 666515f..0c86c5f 100644
          ?hidden="${!this.showHr_(
              this.pageVisibility_.setTheme, this.pageVisibility_.homeButton)}">
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index f47f248..123bc69 100644
+index e421230..cade79b 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -149,6 +149,7 @@ export class SettingsAppearancePageElement extends
+@@ -154,6 +154,7 @@ export class SettingsAppearancePageElement extends
        showHomeButtonPref_: {type: Object},
        blancIslandAutoHidePref_: {type: Object},
        blancIslandAutoHideStyleOptions_: {type: Array},
@@ -85,7 +85,7 @@ index f47f248..123bc69 100644
        sidePanelAlignmentOverridesPref_: {type: Object},
        sidePanelIsRightAlignedPref_: {type: Object},
        themeIdPref_: {type: Object},
-@@ -223,6 +224,10 @@ export class SettingsAppearancePageElement extends
+@@ -217,6 +218,10 @@ export class SettingsAppearancePageElement extends
          {value: 'push',
           name: loadTimeData.getString('blancIslandAutoHideStylePush')},
        ];
@@ -97,10 +97,10 @@ index f47f248..123bc69 100644
        PrefObject<Record<string, boolean>>|undefined = undefined;
    private accessor sidePanelIsRightAlignedPref_: PrefObject<boolean>|undefined =
 diff --git a/chrome/browser/resources/settings/search_page/search_page.html.ts b/chrome/browser/resources/settings/search_page/search_page.html.ts
-index 967f75d..d957224 100644
+index 57dc885..6044609 100644
 --- a/chrome/browser/resources/settings/search_page/search_page.html.ts
 +++ b/chrome/browser/resources/settings/search_page/search_page.html.ts
-@@ -71,6 +71,11 @@ export function getHtml(this: SettingsSearchPageElement) {
+@@ -63,6 +63,11 @@ ${this.settingsRefresh2026Enabled_ ? html`
          label="$i18n{blancSearchSuggestions}"
          sub-label="$i18n{blancSearchSuggestionsHint}">
      </settings-toggle-button>

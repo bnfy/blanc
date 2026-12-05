@@ -30,8 +30,9 @@ test('⌘T tries an unused Start Page before adding a tab', () => {
 });
 
 test('⌘⇧N tries an unused private Start Page before opening one', () => {
-  const controller = read('chrome/browser/ui/browser_command_controller.cc');
-  assert.match(controller, /if \(!blanc_prototype::ReuseNewTab\(browser_, \/\*is_private=\*\/true\)\) \{\n\s*blanc_prototype::NewPrivateTab\(browser_, GURL\(\)\);/);
+  // Chromium 160 runs the command through its action; Blanc's handler goes first.
+  const intercept = ui.slice(ui.indexOf('InterceptAction(browser, kActionNewIncognitoWindow,'));
+  assert.match(intercept.slice(0, 600), /if \(!ReuseNewTab\(browser, \/\*is_private=\*\/true\)\) \{\n\s*NewPrivateTab\(browser, GURL\(\)\);/);
 });
 
 test('the setting is a boolean profile pref, on by default, shown in Appearance', () => {

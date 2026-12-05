@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
+index c38557b..c5a4caa 100644
 --- a/chrome/browser/sessions/session_service_base.cc
 +++ b/chrome/browser/sessions/session_service_base.cc
-@@ -633,6 +633,9 @@
+@@ -692,6 +692,9 @@ void SessionServiceBase::BuildCommandsForTab(
    const auto pinned_home = blanc_prototype::PinnedHome(tab);
    if (!pinned_home.empty()) command_storage_manager()->AppendRebuildCommand(
        sessions::CreateAddTabExtraDataCommand(session_id, blanc_prototype::kPinnedHomeKey, pinned_home));

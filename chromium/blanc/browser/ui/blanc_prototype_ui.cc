@@ -77,6 +77,9 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "blanc/browser/ui/blanc_quiet_strings.h"
 #include "blanc/browser/ui/blanc_quiet_media.h"
 #include "blanc/browser/ui/blanc_quiet_schedule.h"
+#include "chrome/browser/ui/actions/chrome_action_id.h"
+#include "chrome/browser/ui/browser_actions.h"
+#include "ui/actions/actions.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/net/secure_dns_config.h"
 #include "chrome/browser/net/stub_resolver_config_reader.h"
@@ -14672,6 +14675,71 @@ ToolbarButtonProvider* ToolbarProvider(BrowserWindowInterface* browser,
   return owner->toolbar_provider.get();
 }
 
+namespace {
+
+// Chromium 160 runs every browser command through the window's ActionItem,
+// so Blanc puts its handler in front of the action's own callback. A handler
+// that returns false leaves the command to Chromium.
+using BlancActionHandler = bool (*)(BrowserWindowInterface*);
+
+void InterceptAction(BrowserWindowInterface* browser, actions::ActionId id,
+                     BlancActionHandler handler) {
+  auto* browser_actions = BrowserActions::From(browser);
+  if (!browser_actions || !browser_actions->root_action_item()) return;
+  actions::ActionItem* item = actions::ActionManager::Get().FindAction(
+      id, browser_actions->root_action_item());
+  if (!item) return;
+  item->SetInvokeActionCallback(base::BindRepeating(
+      [](BrowserWindowInterface* browser, BlancActionHandler handler,
+         const actions::ActionItem::InvokeActionCallback& chromium,
+         actions::ActionItem* item, actions::ActionInvocationContext context) {
+        if (handler(browser)) return;
+        if (chromium) chromium.Run(item, std::move(context));
+      },
+      browser, handler, item->GetInvokeActionCallback()));
+}
+
+void InterceptBrowserActions(BrowserWindowInterface* browser) {
+  // Blanc (owner, 2026-11-02): Cmd+Shift+N opens a private tab in this
+  // window, as shipping's does, instead of an incognito window; an unused
+  // private Start Page in the window is used first (#1505).
+  InterceptAction(browser, kActionNewIncognitoWindow,
+                  [](BrowserWindowInterface* browser) {
+                    if (!IsIslandWindow(browser) ||
+                        browser->GetProfile()->IsOffTheRecord()) {
+                      return false;
+                    }
+                    if (!ReuseNewTab(browser, /*is_private=*/true)) {
+                      NewPrivateTab(browser, GURL());
+                    }
+                    return true;
+                  });
+  // S1.5, S1.7: these open the Island's utility sheet, never a tab; About
+  // opens in the Settings sheet, as Settings does.
+  InterceptAction(browser, kActionShowBookmarkManager,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "bookmarks");
+                  });
+  InterceptAction(browser, kActionShowHistory,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "history");
+                  });
+  InterceptAction(browser, kActionShowDownloadsPage,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "downloads");
+                  });
+  InterceptAction(browser, kActionOptions,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "settings");
+                  });
+  InterceptAction(browser, kActionAbout,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "about");
+                  });
+}
+
+}  // namespace
+
 std::unique_ptr<views::WebView> CreateIsland(
     BrowserWindowInterface* browser) {
 #if BUILDFLAG(IS_LINUX)
@@ -14683,6 +14751,7 @@ std::unique_ptr<views::WebView> CreateIsland(
   // guest and secondary profiles; never substitute GetOriginalProfile().
   blanc::DesktopSyncService::ForProfile(browser->GetProfile());
   LaunchUiLanguage();  // Frozen with the first window.
+  InterceptBrowserActions(browser);
   auto view = std::make_unique<IslandView>(browser->GetProfile());
   view->SetID(kIslandViewId);
   auto owner = std::make_unique<Owner>(browser);

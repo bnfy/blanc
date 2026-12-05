@@ -11,7 +11,7 @@ for n in 1 2 3; do
   version="158.0.8127.$n"
   for arch in amd64 arm64; do
     deb="$work/deb-$arch"
-    mkdir -p "$deb/DEBIAN" "$deb/usr/share/blanc-fixture" "$deb/usr/share/appdata"
+    mkdir -p "$deb/DEBIAN" "$deb/usr/share/blanc-fixture" "$deb/usr/share/metainfo"
     chmod 0755 "$deb/DEBIAN"
     cat > "$deb/DEBIAN/control" <<CONTROL
 Package: blanc-beta
@@ -24,7 +24,7 @@ Provides: blanc-browser-fixture
 CONTROL
     echo "$version" > "$deb/usr/share/blanc-fixture/version"
     # The runner's DEP-11 catalog comes from the package's own AppStream file.
-    cat > "$deb/usr/share/appdata/blanc-beta.appdata.xml" <<'APPDATA'
+    cat > "$deb/usr/share/metainfo/blanc-beta.metainfo.xml" <<'APPDATA'
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop">
   <id>blanc-beta.desktop</id>

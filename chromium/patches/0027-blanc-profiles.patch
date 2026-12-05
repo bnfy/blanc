@@ -30,7 +30,7 @@ index eecc140..1b4be22 100644
        appearance: {
          bookmarksBar: false,
 diff --git a/chrome/browser/resources/settings/people_page/people_page.html.ts b/chrome/browser/resources/settings/people_page/people_page.html.ts
-index 62ecdd2..015725a 100644
+index 961e35d..015725a 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.html.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.html.ts
 @@ -83,17 +83,25 @@ export function getHtml(this: SettingsPeoplePageElement) {
@@ -42,14 +42,14 @@ index 62ecdd2..015725a 100644
          .subLabel="${this.getSyncAndNonPersonalizedServicesSubtext_()}"
          @click="${this.onSyncClick_}"
          role-description="$i18n{subpageArrowRoleDescription}"
--        ?hidden="${this.shouldHideSyncSetupLinkRow_()}">
+-        ?hidden="${!this.isSyncing_()}">
 +        hidden>
      </cr-link-row>
  
      <cr-link-row id="google-services" label="$i18n{googleServicesPageTitle}"
          @click="${this.onGoogleServicesClick_}"
          role-description="$i18n{subpageArrowRoleDescription}"
--        ?hidden="${!this.shouldHideSyncSetupLinkRow_()}">
+-        ?hidden="${this.isSyncing_()}">
 +        hidden>
 +    </cr-link-row>
 +
@@ -62,7 +62,7 @@ index 62ecdd2..015725a 100644
  
  <if expr="not is_chromeos">
 diff --git a/chrome/browser/resources/settings/people_page/people_page.ts b/chrome/browser/resources/settings/people_page/people_page.ts
-index 9abc9f9..f77ddc3 100644
+index 687b568..fe8ca91 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.ts
 @@ -37,6 +37,7 @@ import {isChromeOS} from 'chrome://resources/js/platform.js';
@@ -73,7 +73,7 @@ index 9abc9f9..f77ddc3 100644
  import {loadTimeData} from '../i18n_setup.js';
  import {routes} from '../route.js';
  import type {Route} from '../router.js';
-@@ -343,6 +344,10 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -336,6 +337,10 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
    }
  
    // <if expr="not is_chromeos">
@@ -108,10 +108,10 @@ index 469c1bb..ac678cf 100644
  
  IdentityManagerFactory::IdentityManagerFactory()
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 42e6ecf..3839e8d 100644
+index a26e1e2..6f44825 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -519,6 +519,11 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -500,6 +500,11 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    // Blanc (S1.7, owner): no Live Translate, a Google service; set after
    // Chromium's own strings, which include it.
    html_source->AddBoolean("enableLiveTranslate", false);

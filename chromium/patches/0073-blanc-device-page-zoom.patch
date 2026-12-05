@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index 8ebc8bc..73c6354 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1741,6 +1741,9 @@
+@@ -1851,6 +1851,9 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    // Start Page Patron callout snooze (F35-11): 0 until closed once, then the
    // close time in ms since the epoch, as in shipping's patronCalloutDismissedAt.
    registry->RegisterInt64Pref("blanc.start.patron_callout_dismissed_at", 0);
@@ -12,9 +13,10 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
    registry->RegisterBooleanPref("blanc.start.launch_sunrise", false);
  #endif
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+index 2295aa7..da392c2 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-@@ -467,6 +467,10 @@
+@@ -471,6 +471,10 @@ export function getHtml(this: SettingsAppearancePageElement) {
          `)}
        </select>
      </div>
@@ -26,9 +28,10 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
      <settings-toggle-button class="hr" pref-key="webkit.webprefs.tabs_to_links"
          label="$i18n{tabsToLinks}">
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
+index c37099b..80a920a 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -576,6 +576,11 @@
+@@ -580,6 +580,11 @@ export class SettingsAppearancePageElement extends
      Router.getInstance().navigateTo(routes.FONTS);
    }
  

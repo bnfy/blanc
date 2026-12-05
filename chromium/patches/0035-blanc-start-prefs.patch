@@ -1,6 +1,8 @@
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index 7d1c4f8..8a29b5c 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1734,6 +1734,11 @@
+@@ -1844,6 +1844,11 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    registry->RegisterBooleanPref("blanc.checklist.default_done", false);
    // What's New (F51): shipping's five device-local settings.
    registry->RegisterDictionaryPref("blanc.whats_new");

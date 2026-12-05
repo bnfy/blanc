@@ -301,7 +301,7 @@ Of the 241 files, 234 have pinned pristine inputs and 7 are created by patches.
 
 ### Task 4: Packages from Chromium's installer, pointed at Blanc
 
-Patch 0115 touches 17 upstream files in 44 hunks. The desktop queue through 0115 touches 258 distinct upstream files in 919 hunks. (Measured at the 159.0.8154.33 pin; at 158 the counts were 43 and 918 hunks. The extra hunk removes Chromium 159's new snap package targets, as 0115 already removed Flatpak's.)
+Patch 0115 touches 17 upstream files in 45 hunks. The desktop queue through 0115 touches 260 distinct upstream files in 914 hunks. (Measured at the 160.0.8195.7 pin. At 159.0.8154.33 the counts were 44 hunks and 258 files in 919 hunks, and at 158 43 and 918 hunks: 159 added a hunk removing its new snap package targets, as 0115 already removed Flatpak's, and on 160 the RPM spec's install scripts keep Chromium's new repository timer, which splits one of its hunks in two. The queue on 160 has two more files and five fewer hunks, because Blanc's command overrides moved from Chromium's command switch to its Actions.)
 
 **Files:**
 - Create: patch `0115-blanc-linux-installer.patch` touching `chrome/installer/linux/BUILD.gn` (a

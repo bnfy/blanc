@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 47dd99c..d67b80a 100644
+index be1d72a..149dfa1 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2264,6 +2264,13 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2373,6 +2373,13 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    safe_browsing::file_type::RegisterProfilePrefs(registry);
  #endif
    safe_browsing::RegisterProfilePrefs(registry);

@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+index 5a2b457..902a7f3 100644
 --- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
 +++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
-@@ -67,6 +67,9 @@
+@@ -67,6 +67,9 @@ export interface BlancTrustReceipt {
  }
  
  export const blancSettings = {
@@ -12,9 +13,10 @@ diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/
    miniLinks: (on: boolean|null = null) => sendWithPromise<boolean>('blancMiniWindowLinks', on === null ? '' : on ? 'on' : 'off'),
    // <if expr="is_win">
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+index 9f41ef6..b515804 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-@@ -69,6 +69,30 @@
+@@ -71,6 +71,30 @@ export function getHtml(this: SettingsPrivacyPageElement) {
        </cr-button>
      </div>
    </div>
@@ -46,9 +48,10 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
    <div id="blancUsagePingRow" class="cr-row">
      <div class="flex cr-padded-text" aria-hidden="true">
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
+index fe02aa2..59a9424 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-@@ -84,6 +84,7 @@
+@@ -84,6 +84,7 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
    static override get properties() {
      return {
        blancExceptions_: {type: Array},
@@ -56,7 +59,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
        blancBlockingStatus_: {type: String},
        blancUsagePing_: {type: Boolean},
        blancResetStatus_: {type: String},
-@@ -104,6 +105,8 @@
+@@ -102,6 +103,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
    protected accessor showClearBrowsingDataDialog_: boolean = false;
    // Blanc's sites that load without blocking (S1.7).
    protected accessor blancExceptions_: string[] = [];
@@ -65,7 +68,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
    protected accessor blancBlockingStatus_: string = '';
    protected accessor blancUsagePing_: boolean = false;
    protected accessor blancResetStatus_: string = '';
-@@ -138,9 +141,10 @@
+@@ -136,9 +139,10 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
  
      this.mirrorPref('profile.cookie_controls_mode', 'cookieControlsModePref_');
      this.blancListener_ = blancSettings.listen(state => this.blancShow_(state));
@@ -78,12 +81,10 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
        this.toggleAttribute('blanc-ready', true);
      });
      // Blanc Blocker's health changes on its own, as shipping's page notes.
-@@ -224,6 +228,15 @@
- 
-   protected blancRemoveSiteLabel_(site: string): string {
+@@ -224,6 +228,15 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
      return blancString('blancExceptionsRemove', {site});
-+  }
-+
+   }
+ 
 +  protected async onBlancRemovePlayerSiteClick_(event: Event) {
 +    const site = (event.currentTarget as HTMLElement).dataset['site'] ?? '';
 +    this.blancPlayerSites_ = await blancSettings.removePlayerSite(site);
@@ -91,6 +92,8 @@ diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/ch
 +
 +  protected blancRemovePlayerSiteLabel_(site: string): string {
 +    return blancString('blancPlayerSitesRemove', {site});
-   }
- 
++  }
++
    override currentRouteChanged(newRoute: Route, oldRoute?: Route) {
+     super.currentRouteChanged(newRoute, oldRoute);
+ 

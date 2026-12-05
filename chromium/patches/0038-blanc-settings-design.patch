@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/extensions/item_list.html.ts b/chrome/browser/resources/extensions/item_list.html.ts
-index 054f137..9dee4a7 100644
+index 86b7602..ee0dd0b 100644
 --- a/chrome/browser/resources/extensions/item_list.html.ts
 +++ b/chrome/browser/resources/extensions/item_list.html.ts
 @@ -49,8 +49,8 @@ export function getHtml(this: ExtensionsItemListElement) {
@@ -80,7 +80,7 @@ index 5068e42..832cf7f 100644
      blancSurface = state.surfaceStyle;
      applyBlancTheme();
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.css b/chrome/browser/resources/settings/settings_menu/settings_menu.css
-index bf6b45a..ca2778c 100644
+index 8845a70..5c6f2b7 100644
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.css
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.css
 @@ -15,7 +15,7 @@
@@ -129,10 +129,10 @@ index bf6b45a..ca2778c 100644
  
  :host .cr-nav-menu-item cr-icon,
 diff --git a/chrome/browser/resources/settings/settings_page/settings_section.css b/chrome/browser/resources/settings/settings_page/settings_section.css
-index ed3b861..a3aaba8 100644
+index 82b07bc..dad4dcb 100644
 --- a/chrome/browser/resources/settings/settings_page/settings_section.css
 +++ b/chrome/browser/resources/settings/settings_page/settings_section.css
-@@ -10,6 +10,8 @@
+@@ -12,6 +12,8 @@
    display: flex;
    flex-direction: column;
    outline: none;
@@ -141,7 +141,7 @@ index ed3b861..a3aaba8 100644
    position: relative;
  }
  
-@@ -50,14 +52,14 @@
+@@ -53,14 +55,14 @@
  #header .title {
    color: var(--cr-primary-text-color);
    /* Blanc (S3, owner): shipping's section heading. */
@@ -163,7 +163,7 @@ index ed3b861..a3aaba8 100644
  
  #feedback {
 diff --git a/chrome/browser/resources/settings/settings_page/settings_subpage.css b/chrome/browser/resources/settings/settings_page/settings_subpage.css
-index ff9dd87..7307c8e 100644
+index 6c19bd1..ac9b7d2 100644
 --- a/chrome/browser/resources/settings/settings_page/settings_subpage.css
 +++ b/chrome/browser/resources/settings/settings_page/settings_subpage.css
 @@ -15,12 +15,12 @@
@@ -183,7 +183,7 @@ index ff9dd87..7307c8e 100644
  }
  
  :host-context([settings-refresh-2026]) {
-@@ -43,8 +43,19 @@
+@@ -55,8 +55,19 @@
    }
  }
  
@@ -203,7 +203,7 @@ index ff9dd87..7307c8e 100644
    box-shadow: var(--cr-card-shadow);
  }
  
-@@ -59,8 +70,8 @@
+@@ -71,8 +82,8 @@
  
  #headerLine {
    min-height: 40px;
@@ -214,7 +214,7 @@ index ff9dd87..7307c8e 100644
  }
  
  #learnMore {
-@@ -100,7 +111,11 @@
+@@ -112,7 +123,11 @@
  }
  
  h1 {
@@ -227,10 +227,10 @@ index ff9dd87..7307c8e 100644
  
  cr-search-field {
 diff --git a/chrome/browser/resources/settings/settings_shared_lit.css b/chrome/browser/resources/settings/settings_shared_lit.css
-index 2548984..36657aa 100644
+index ead8b20..c17c8be 100644
 --- a/chrome/browser/resources/settings/settings_shared_lit.css
 +++ b/chrome/browser/resources/settings/settings_shared_lit.css
-@@ -303,6 +303,9 @@ h2.first {
+@@ -338,6 +338,9 @@ h2.first {
  /* TODO: Remove and merge with .cr-secondary-text. */
  .secondary {
    color: var(--cr-secondary-text-color);
@@ -240,7 +240,7 @@ index 2548984..36657aa 100644
    font-weight: 400;
  }
  
-@@ -427,3 +430,99 @@ iron-list,
+@@ -460,3 +463,99 @@ h2.first {
            calc(100% - var(--cr-section-padding)),
        transparent calc(100% - var(--cr-section-padding))) 1 0 0 0;
  }
@@ -467,10 +467,10 @@ index 6e0d356..9557750 100644
      @cr-toolbar-menu-click="${this.onCrToolbarMenuClick_}"
      ?spinner-active="${this.toolbarSpinnerActive_}"
 diff --git a/chrome/browser/resources/settings/settings_ui/settings_ui.ts b/chrome/browser/resources/settings/settings_ui/settings_ui.ts
-index f195c13..b00e525 100644
+index 4eaccba..0fb15e2 100644
 --- a/chrome/browser/resources/settings/settings_ui/settings_ui.ts
 +++ b/chrome/browser/resources/settings/settings_ui/settings_ui.ts
-@@ -190,7 +190,11 @@ export class SettingsUiElement extends SettingsUiElementBase {
+@@ -189,7 +189,11 @@ export class SettingsUiElement extends SettingsUiElementBase {
      }
    }
  

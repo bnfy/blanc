@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc b/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc
+index 480fb76..f355a21 100644
 --- a/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc
 +++ b/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc
-@@ -273,7 +273,9 @@
+@@ -273,7 +273,9 @@ void TabLifecycleUnitSource::TabLifecycleUnit::FinishDiscard(
      LifecycleUnitDiscardReason discard_reason,
      uint64_t tab_memory_footprint_estimate) {
    content::WebContents* const old_contents = web_contents();
@@ -13,9 +14,10 @@ diff --git a/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc b/chrome/
    // OCCLUDED. Will require checking that the tab reload correctly when it
    // becomes VISIBLE.
 diff --git a/components/sessions/content/content_serialized_navigation_builder.cc b/components/sessions/content/content_serialized_navigation_builder.cc
+index c7a5f4f..343b8b2 100644
 --- a/components/sessions/content/content_serialized_navigation_builder.cc
 +++ b/components/sessions/content/content_serialized_navigation_builder.cc
-@@ -38,8 +38,12 @@
+@@ -38,8 +38,12 @@ ContentSerializedNavigationBuilder::FromNavigationEntry(
    navigation.referrer_policy_ = static_cast<int>(entry->GetReferrer().policy);
    navigation.virtual_url_ = entry->GetVirtualURL();
    navigation.title_ = entry->GetTitle();

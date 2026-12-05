@@ -1,8 +1,8 @@
 diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
-index eb528b9..d3691c4 100644
+index dd725df..395593d 100644
 --- a/chrome/BUILD.gn
 +++ b/chrome/BUILD.gn
-@@ -717,12 +717,21 @@ if (is_win) {
+@@ -736,12 +736,21 @@ if (is_win) {
    }
  
    bundle_data("chrome_app_icon") {
