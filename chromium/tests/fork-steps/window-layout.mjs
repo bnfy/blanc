@@ -25,13 +25,17 @@ export async function waitForGlanceResize(w,width,height) {
  }, 'Glance layout after resize');
 }
 // Opening the editor changes the popup height and moves its scroll area, so
-// the next click waits for the editor to settle (Windows and Linux). A case
+// the next click waits for the editor to settle (every platform). A case
 // whose editor never opens carries the menu's evidence (lib/spaces-evidence.mjs).
 export async function openSpaceEditor(name) {
  const page=this.frame('overlay');
  const {items}=await this.call('workspaceAction','list');
  const space=items.find(s=>s.name===name);
  assert.ok(space,'Space to edit: '+name);
+ // The menu also morphs as it opens: on Linux under Chromium 160 a press
+ // ~300ms in, mid-morph, landed on the row's open button instead of Edit,
+ // switching Space and closing the menu (F41-named-workspaces:16's evidence).
+ await page.waitForSelector('#workspaceSwitcher[data-view="list"]:not(.morphing)');
  await page.click(`[data-focus-key="edit:${space.id}"]`);
  await page.waitForSelector('#workspaceSwitcher[data-view="edit"]:not(.morphing)');
  return page;

@@ -35,12 +35,13 @@ test('a Glance resize waits for the Island snapshot to catch up with the native 
  assert.equal(reads,2);
 });
 
-test('the picker clicks Custom once the list-to-editor transition finishes', async () => {
+test('the picker clicks Edit once the menu has opened and Custom once the editor has', async () => {
  const {openLinuxSpacePicker} = await import('./fork-steps/window-layout.mjs');
  const actions=[];
  const page={click:async s=>actions.push(['click',s]),waitForSelector:async s=>actions.push(['wait',s])};
  await openLinuxSpacePicker.call({frame:()=>page,call:async()=>({items:[{id:'work-id',name:'Work'}]})},'Work');
  assert.deepEqual(actions,[
+   ['wait','#workspaceSwitcher[data-view="list"]:not(.morphing)'],
    ['click','[data-focus-key="edit:work-id"]'],
    ['wait','#workspaceSwitcher[data-view="edit"]:not(.morphing)'],
    ['click','[data-focus-key="color:custom"]'],
@@ -50,7 +51,7 @@ test('the picker clicks Custom once the list-to-editor transition finishes', asy
 
 test('a failure on a Spaces menu control carries the menu evidence, and others do not', async () => {
  const {spacesFailure} = await import('./lib/spaces-evidence.mjs');
- for(const message of ['Timeout waiting for [data-focus-key="color:sky"] to be visible','Timeout waiting for #workspaceName'])assert.equal(spacesFailure(message),true,message);
+ for(const message of ['Timeout waiting for [data-focus-key="color:sky"] to be visible','Timeout waiting for #workspaceName','Timeout waiting for #workspaceSwitcher[data-view="edit"]:not(.morphing) to be visible'])assert.equal(spacesFailure(message),true,message);
  for(const message of ['Timeout waiting for shipping state assertion','Island did not draw'])assert.equal(spacesFailure(message),false,message);
 });
 
