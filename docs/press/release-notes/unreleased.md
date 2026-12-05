@@ -1,6 +1,6 @@
 # Unreleased notes
 
-v1.54.0 is the current public release ([notes](v1.54.0.md)). Changes merged
+v1.55.0 is the current public release ([notes](v1.55.0.md)). Changes merged
 since then are below as they're recorded.
 
 ## Still open from 1.55

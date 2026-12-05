@@ -681,6 +681,15 @@ original reports:
   the real folder dialog were checked by hand in a packaged build, and the
   decoding switch was checked only in a Windows VM, so don't claim more than
   the notes say. Describe all of it as since v1.54.0.
+- **1.55.0:** The Start Page shows a Blancmail invitation in its lower-left
+  corner (never in private tabs) that can be minimized to a pill and opened
+  again but not closed for good; Reserve opens blanc.day/mail/reserve. Use the
+  approved wording only: reserving is free, and say nothing more about
+  Blancmail itself (see `docs/start-page-blancmail-promo-claims.json`). The
+  Island has continuous corners, the open Island drops its bright top line in
+  dark mode, and Blanc runs on castLabs ECS 45.5.0 with Chromium
+  156.0.8078.109. The card and corners weren't checked by hand on Windows or
+  Linux. Describe all of it as since v1.55.0.
 - **1.53.0:** The Spaces button in a mini window and **File → Move to Space**
   move its tabs, groups and splits to an existing or new Space in the current
   profile. Blanc brings the destination forward. A tab that cannot move,
