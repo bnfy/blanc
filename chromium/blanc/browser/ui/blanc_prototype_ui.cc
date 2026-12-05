@@ -920,6 +920,33 @@ const tab_groups::TabGroupVisualData* GroupVisuals(TabStripModel* model,
   return record ? record->visual_data() : nullptr;
 }
 
+// Blanc folds a group by the model's collapsed flag alone (panel state, as in
+// Electron), so the active tab may sit in a folded group. Since Chromium 160
+// a move that reaches the hidden tab strip's selection unfolds such a group
+// (TabStrip::SetSelection), so a move puts back every fold it found.
+class KeepGroupFolds {
+ public:
+  explicit KeepGroupFolds(TabStripModel* model) : model_(model) {
+    for (const auto& group : GroupsInOrder(model))
+      if (model->IsGroupCollapsed(group)) folded_.push_back(group);
+  }
+  KeepGroupFolds(const KeepGroupFolds&) = delete;
+  KeepGroupFolds& operator=(const KeepGroupFolds&) = delete;
+  ~KeepGroupFolds() {
+    for (const auto& group : folded_) {
+      if (!model_->group_model()->ContainsTabGroup(group) ||
+          model_->IsGroupCollapsed(group)) continue;
+      const auto* visuals = GroupVisuals(model_, group);
+      model_->ChangeTabGroupVisuals(group, tab_groups::TabGroupVisualData(
+          visuals->title(), visuals->color(), /*is_collapsed=*/true));
+    }
+  }
+
+ private:
+  raw_ptr<TabStripModel> model_;
+  std::vector<tab_groups::TabGroupId> folded_;
+};
+
 // Session-only, exact-host policy owned by each regular or private profile.
 // Mute Site is Chromium's own sound setting for the site (divergence V21,
 // owner 2026-11-05 and 2026-11-16), so a muted site stays muted after a
@@ -12787,6 +12814,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           target = FindGroup(model, args[2].GetString());
           if (!target) { reply(true, base::Value(false)); return; }
         }
+        KeepGroupFolds folds(model);
         std::vector<int> indices;
         for (auto* page : pages) indices.push_back(model->GetIndexOfWebContents(page));
         if (action == "group-none") RemovePinnedGroup(model, indices);
@@ -13338,6 +13366,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const auto group_of = [&](int i) {
         return model->SupportsTabGroups() ? model->GetTabGroupForTab(i) : std::nullopt;
       };
+      KeepGroupFolds folds(model);
       // Membership first (Chromium keeps groups contiguous and moves the tab
       // to the group's edge), then the position within the bucket.
       if (!pinned && group_of(index) != target) {
