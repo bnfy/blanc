@@ -31,6 +31,36 @@
         "patches/0115-blanc-linux-installer.patch"
       ],
       "notes": "Stage 1 (side branch chromium/rebase-159, no build tree touched): the pin, the upstream copies and every desktop patch moved to the newest 159 Beta (same version and commit on Mac, Windows and Linux) at 18:55 UTC, and the fork unit suite matched chromium/next's at 19:00 UTC. refresh-upstream exited 1 first: 159 moved the privacy_page, settings_main, settings_menu and settings_ui templates from .html to .html.ts, so the manifest pins those instead. 0029, 0036, 0047 and 0083 needed only fresh context. What each conflict needed and the toolchain changes (clang, Rust, Siso, GN; no Windows toolchain or SDK change) are in chromium/reports/rebase-159-preflight.md. Stage 2 (owner approved 2026-11-24): both checkouts moved to 159 (syncs 19:21 and 19:22 UTC), clang the only toolchain change; all eight desktop outputs built by 2026-11-25 03:57 UTC after two fixes (blanc/ui.gni's moved and removed GN targets, MdTextButton::SetBgColorOverride in 0085 and 0110). Not yet run (Task 6). Task 6 (2026-11-25): Mac suite 637/0/30 as at 158; Mac API-key, pf outbound, active-session and used-158-profile checks pass; Windows 633/2/32 and Linux x64 634/2/31 with one intermittent case each failing twice (F41:16; island-and-commands:61), Linux arm64 634/2/31 passing on rerun; the Windows beta install smoke passes. One regression fixed on the branch: the closing Spaces menu's placement (F41-27). Passkey check not due. Finished when the last platform published on 159: Mac 2.0.0-beta.11 (2026-11-25 21:02 UTC), Windows 159.0.8154.910 (22:28 UTC) and Linux 159.0.8154.912 (2026-11-26 14:18 UTC); hours are wall-clock from the rebase's start."
+    },
+    {
+      "from": "159.0.8154.33",
+      "to": "160.0.8195.7",
+      "upstream": "1247e6224261a4f7bbb02bff4cd09d699abc590d",
+      "startedAt": "2026-12-05T04:50:27Z",
+      "finishedAt": null,
+      "hours": null,
+      "patchesConflicted": [
+        "patches/baseline/0001-foundation-baseline.patch",
+        "patches/0006-external-scheme-deny.patch",
+        "patches/0011-in-window-private-tabs.patch",
+        "patches/0021-blanc-settings-controls.patch",
+        "patches/0022-blanc-settings-lists.patch",
+        "patches/0025-blanc-settings-look.patch",
+        "patches/0027-blanc-profiles.patch",
+        "patches/0029-blanc-patron-icons.patch",
+        "patches/0034-blanc-space-hold.patch",
+        "patches/0037-blanc-settings-polish.patch",
+        "patches/0042-blanc-sync-settings.patch",
+        "patches/0047-blanc-beta-sparkle.patch",
+        "patches/0102-blanc-windows-update-keys.patch",
+        "patches/0111-blanc-windows-about-updates.patch",
+        "patches/0114-blanc-linux-frame.patch",
+        "patches/0115-blanc-linux-installer.patch",
+        "patches/0118-windows-video-decoding.patch",
+        "patches/0119-blanc-settings-rail.patch",
+        "patches/0124-blanc-extensions-icon-dim.patch"
+      ],
+      "notes": "Stage 1 (side branch chromium/rebase-160 from chromium/next 8f4e47295, no build tree touched; startedAt is the final replay's first commit, and the preflight reads began earlier the same night): the pin, the upstream copies and every desktop patch moved to the newest 160 Beta (same version and commit on Mac, Windows and Linux, released 2026-12-02). refresh-upstream exited 1 first: 160 renamed browser_window_interface_iterator_non_android.cc and appdata.xml.template (now metainfo.xml.template) and moved the About page's action rows into about_page_action_rows.html.ts, which is now pinned with ui/actions/actions.h (268 files). 160 moved browser command handling to Actions, so Blanc's command overrides moved into blanc_prototype_ui.cc's InterceptBrowserActions: 0019 is deleted, 0012 is one four-line getter in actions.h, and 0011, 0076 and 0086 lost their command-controller hunks (124 incremental patches, 235 paths, 798 hunks; 125, 233 and 803 at 159). What each conflict needed and the toolchain changes (clang, Rust, Siso, GN, macOS SDK 27.2; no Windows toolchain change) are in chromium/reports/rebase-160-preflight.md. Fork unit suite 1763/0/16. Stage 2 (checkout moves, environment re-records, cold builds) waits for the owner's approval."
     }
   ]
 }
