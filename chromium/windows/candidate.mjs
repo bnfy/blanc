@@ -105,26 +105,33 @@ export function signedRuntimeConfig(config, originals, read, sha256) {
   }
   return next;
 }
-// Whether an installed chrome.exe and chrome.dll are this candidate's (the
-// nightly's installed-bytes check, Task 2): unsigned, their SHA-256 must be the
-// packaged exeSha256 and dllSha256; signed, each must be the candidate's own
-// file (originalExe, originalDll, hashing to those values) with only a
-// signature added, and each installed hash must be one the signing record
-// (windows-signature.json) verified, so a damaged signature fails too.
+// Whether an installed chrome.exe and chrome.dll (and, from Chromium 160, the
+// chrome_renderer.dll a candidate records as rendererSha256) are this
+// candidate's (the nightly's installed-bytes check, Task 2): unsigned, each
+// SHA-256 must be the packaged hash; signed, each must be the candidate's own
+// file (originalExe, originalDll, originalRenderer, hashing to those values)
+// with only a signature added, and each installed hash must be one the signing
+// record (windows-signature.json) verified, so a damaged signature fails too.
 // Returns the installed hashes either way.
-export function installedMatches(candidate, {installedExe, installedDll, originalExe, originalDll}, {signed, read, sha256, signedHashes = null}) {
-  const exe = read(installedExe), dll = read(installedDll);
-  const result = {sha256: {exe: sha256(exe), dll: sha256(dll)}, match: false};
+export const RENDERER_DLL = 'chrome_renderer.dll';
+export function installedMatches(candidate, {installedExe, installedDll, installedRenderer, originalExe, originalDll, originalRenderer}, {signed, read, sha256, signedHashes = null}) {
+  const parts = [['exe', installedExe, originalExe, candidate.exeSha256], ['dll', installedDll, originalDll, candidate.dllSha256]];
+  if (candidate.rendererSha256 !== undefined) {
+    if (!installedRenderer || !originalRenderer) throw new Error(`The candidate records ${RENDERER_DLL}; name the installed renderer and the candidate's own.`);
+    parts.push(['renderer', installedRenderer, originalRenderer, candidate.rendererSha256]);
+  }
+  const installed = Object.fromEntries(parts.map(([key, file]) => [key, read(file)]));
+  const result = {sha256: Object.fromEntries(parts.map(([key]) => [key, sha256(installed[key])])), match: false};
   if (!signed) {
-    result.match = result.sha256.exe === candidate.exeSha256 && result.sha256.dll === candidate.dllSha256;
+    result.match = parts.every(([key, , , expected]) => result.sha256[key] === expected);
     return result;
   }
   if (!signedHashes) throw new Error('A signed install is checked against the signing record (windows-signature.json).');
-  if (!signedHashes.has(result.sha256.exe) || !signedHashes.has(result.sha256.dll)) return result;
-  const originals = [[read(originalExe), exe, candidate.exeSha256], [read(originalDll), dll, candidate.dllSha256]];
-  result.match = originals.every(([original, installed, expected]) => {
-    if (sha256(original) !== expected) return false;
-    try { return signedCopyOf(original, installed); } catch { return false; }
+  if (!parts.every(([key]) => signedHashes.has(result.sha256[key]))) return result;
+  result.match = parts.every(([key, , original, expected]) => {
+    const own = read(original);
+    if (sha256(own) !== expected) return false;
+    try { return signedCopyOf(own, installed[key]); } catch { return false; }
   });
   return result;
 }
