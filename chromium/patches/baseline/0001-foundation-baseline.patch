@@ -53525,7 +53525,7 @@ index 34ff48c..bccf6bb 100644
      response_metadata_.reset();
      client_receiver_.Resume();
      return Response::Success();
-@@ -1543,7 +1548,17 @@ void InterceptionJob::ApplyModificationsToRequest(
+@@ -1543,7 +1548,20 @@ void InterceptionJob::ApplyModificationsToRequest(
        }
        request->site_for_cookies = net::SiteForCookies::FromUrl(new_url);
        if (request->trusted_params) {
@@ -53537,14 +53537,17 @@ index 34ff48c..bccf6bb 100644
 +        if (!isolation_info.IsEmpty() &&
 +            isolation_info.request_type() ==
 +                net::IsolationInfo::RequestType::kMainFrame) {
-+          isolation_info = isolation_info.CreateForRedirect(new_origin);
++          // The request's site for cookies moved to the new URL above, so the
++          // redirect updates the first-party URL too.
++          isolation_info = isolation_info.CreateForRedirect(
++              new_origin, /*update_first_party_url_on_redirect=*/true);
 +        } else {
 +          isolation_info = {};
 +        }
        }
      }
    }
-@@ -1593,6 +1608,7 @@ Response InterceptionJob::ProcessResponseOverride(
+@@ -1593,6 +1611,7 @@ Response InterceptionJob::ProcessResponseOverride(
    CHECK_LE(response_body_offset, body ? body->size() : 0,
             base::NotFatalUntil::M159);
    size_t body_size = body ? body->size() - response_body_offset : 0;
@@ -53552,7 +53555,7 @@ index 34ff48c..bccf6bb 100644
    response_metadata_ = std::make_unique<ResponseMetadata>();
    network::mojom::URLResponseHeadPtr& head = response_metadata_->head;
  
-@@ -1654,15 +1670,41 @@ Response InterceptionJob::ProcessResponseOverride(
+@@ -1654,15 +1673,41 @@ Response InterceptionJob::ProcessResponseOverride(
      if (redirect_url.is_valid()) {
        continue_after_cookies_set =
            base::BindOnce(&InterceptionJob::ProcessRedirectByClient,
@@ -53597,7 +53600,7 @@ index 34ff48c..bccf6bb 100644
  
    return Response::Success();
  }
-@@ -2036,6 +2078,7 @@ void InterceptionJob::FollowRedirect(
+@@ -2036,6 +2081,7 @@ void InterceptionJob::FollowRedirect(
    request_cookies_.reset();
  
    request->UpdateOnRedirect(info);
@@ -53605,7 +53608,7 @@ index 34ff48c..bccf6bb 100644
    response_metadata_.reset();
  
    UpdateCORSFlag();
-@@ -2100,6 +2143,7 @@ void InterceptionJob::OnReceiveResponse(
+@@ -2100,6 +2146,7 @@ void InterceptionJob::OnReceiveResponse(
         download_utils::IsDownload(/*browser_context=*/nullptr, request.url,
                                    head->headers.get(), head->mime_type));
  
@@ -53613,7 +53616,7 @@ index 34ff48c..bccf6bb 100644
    response_metadata_ = std::make_unique<ResponseMetadata>(std::move(head));
    response_metadata_->cached_metadata = std::move(cached_metadata);
  
-@@ -2111,6 +2155,7 @@ void InterceptionJob::OnReceiveRedirect(
+@@ -2111,6 +2158,7 @@ void InterceptionJob::OnReceiveRedirect(
      network::mojom::URLResponseHeadPtr head) {
    CHECK_EQ(State::kRequestSent, state_, base::NotFatalUntil::M159);
    state_ = State::kRedirectReceived;
@@ -53621,7 +53624,7 @@ index 34ff48c..bccf6bb 100644
    response_metadata_ = std::make_unique<ResponseMetadata>(head.Clone());
    response_metadata_->redirect_info =
        std::make_unique<net::RedirectInfo>(redirect_info);
-@@ -2185,6 +2230,7 @@ void InterceptionJob::OnComplete(
+@@ -2185,6 +2233,7 @@ void InterceptionJob::OnComplete(
        CompleteRequest(status);
        return;
      }
