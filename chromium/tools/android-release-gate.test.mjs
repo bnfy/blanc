@@ -36,27 +36,40 @@ mkdir -p "$2"
 if [ "$OUTCOME" = empty-acceptance ]; then echo '[]' > "$2/acceptance.json"; else echo '[{"elements":[{"type":"scenario","steps":[{"result":{"status":"passed"}}]}]}]' > "$2/acceptance.json"; fi
 [ "$OUTCOME" != acceptance ]
 `);
+  write('chromium/tests/android/split-install.sh', `#!/bin/bash
+echo "split-install $BLANC_ANDROID_PACKAGE $*" >> "$TRACE"
+mkdir -p "$2/acceptance"
+if [ "$OUTCOME" = empty-split ]; then echo '[]' > "$2/acceptance/acceptance.json"; else echo '[{"elements":[{"type":"scenario","steps":[{"result":{"status":"passed"}}]}]}]' > "$2/acceptance/acceptance.json"; fi
+[ "$OUTCOME" != split-install ]
+`);
   write('bin/aapt2', `#!/bin/sh\necho "package: name='${options.pkg ?? 'me.bnfy.blanc'}' versionCode='1'"\n`, 0o755);
   write('bin/git', `#!/bin/sh\ncase "$*" in *status*) printf '${options.dirty ? ' M chromium/tests/android/acceptance/run.sh\\n' : ''}' ;; *) printf "%040d\\n" 1 ;; esac\n`, 0o755);
   write('fixture.apk', 'fixture APK bytes');
-  const result = spawnSync('bash', [path.join(dir, 'chromium/tests/android/release-gate.sh'), path.join(dir, 'fixture.apk'), path.join(dir, 'evidence')], {encoding: 'utf8', env: {...process.env, PATH: `${dir}/bin:${process.env.PATH}`, TRACE: `${dir}/trace`, OUTCOME: options.outcome ?? '', BLANC_GATE_SKIP: options.skip ?? '', BLANC_GATE_ONLY: options.only ?? ''}});
+  write('fixture.aab', 'fixture bundle bytes');
+  const bundle = options.noBundle ? [] : ['--bundle', path.join(dir, 'fixture.aab')];
+  const result = spawnSync('bash', [path.join(dir, 'chromium/tests/android/release-gate.sh'), path.join(dir, 'fixture.apk'), path.join(dir, 'evidence'), ...bundle], {encoding: 'utf8', env: {...process.env, PATH: `${dir}/bin:${process.env.PATH}`, TRACE: `${dir}/trace`, OUTCOME: options.outcome ?? '', BLANC_GATE_SKIP: options.skip ?? '', BLANC_GATE_ONLY: options.only ?? ''}});
   const trace = fs.existsSync(`${dir}/trace`) ? fs.readFileSync(`${dir}/trace`, 'utf8') : '';
   const report = fs.existsSync(`${dir}/evidence/release-gate.json`) ? JSON.parse(fs.readFileSync(`${dir}/evidence/release-gate.json`)) : null;
   fs.rmSync(dir, {recursive: true, force: true}); return {...result, trace, report};
 }
-test('release gate runs outbound before acceptance using release package and binds artifact evidence', () => {
+test('release gate runs outbound, acceptance, then the split install, using release package and binding artifact evidence', () => {
   const r = fixture(); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /Release gate: pass/);
-  assert.match(r.trace, /^outbound me\.bnfy\.blanc .*--package me\.bnfy\.blanc.*\nacceptance me\.bnfy\.blanc /);
+  assert.match(r.trace, /^outbound me\.bnfy\.blanc .*--package me\.bnfy\.blanc.*\nacceptance me\.bnfy\.blanc .*\nsplit-install me\.bnfy\.blanc .*fixture\.aab .*evidence\/split-install\n$/);
+  assert.equal(r.report.bundleSHA256, crypto.createHash('sha256').update('fixture bundle bytes').digest('hex'));
+  assert.deepEqual(r.report.results.map(x => x.name), ['outbound', 'acceptance', 'split-install']);
   assert.equal(r.report.package, 'me.bnfy.blanc'); assert.equal(r.report.apkSHA256, crypto.createHash('sha256').update('fixture APK bytes').digest('hex'));
   assert.match(r.report.sourceCommit, /^[a-f0-9]{40}$/); assert.equal(r.report.verdict, 'pass'); assert.deepEqual(r.report.exclusions, []);
 });
-for (const outcome of ['outbound', 'acceptance']) test(`${outcome} failure fails release gate`, () => {
+for (const outcome of ['outbound', 'acceptance', 'split-install', 'empty-split']) test(`${outcome} failure fails release gate`, () => {
   const r = fixture({outcome}); assert.notEqual(r.status, 0); assert.equal(r.report.verdict, 'fail'); assert.match(r.stdout, /Release gate: FAIL/);
+});
+test('a gate run without the bundle is refused before any gate runs', () => {
+  const r = fixture({noBundle: true}); assert.notEqual(r.status, 0); assert.equal(r.trace, ''); assert.match(r.stderr + r.stdout, /Usage: release-gate.sh <apk> <evidence> --bundle <aab>/);
 });
 test('a runner tree with uncommitted changes fails before any gate runs', () => { const r = fixture({dirty: true}); assert.notEqual(r.status, 0); assert.equal(r.trace, ''); assert.equal(r.report.verdict, 'fail'); });
 test('nonrelease package is refused before gates run', () => { const r = fixture({pkg: 'me.bnfy.blanc.dev'}); assert.notEqual(r.status, 0); assert.equal(r.trace, ''); assert.equal(r.report.verdict, 'fail'); });
 test('gate filters cannot bypass mandatory outbound or acceptance', () => {
-  const r = fixture({skip: 'outbound acceptance', only: 'other'}); assert.equal(r.status, 0, r.stderr); assert.match(r.trace, /outbound[\s\S]*acceptance/);
+  const r = fixture({skip: 'outbound acceptance', only: 'other'}); assert.equal(r.status, 0, r.stderr); assert.match(r.trace, /outbound[\s\S]*acceptance[\s\S]*split-install/);
 });
 test('package selection rejects unknown packages and preserves debug default', async () => {
   const {androidPackage} = await api(); assert.equal(androidPackage(), 'me.bnfy.blanc.dev'); assert.equal(androidPackage('me.bnfy.blanc'), 'me.bnfy.blanc'); assert.throws(() => androidPackage('me.bnfy.blanc;evil'));

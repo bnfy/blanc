@@ -25,7 +25,8 @@ Every run gets a row in `chromium/android/rebase-ledger.json`:
    builds (`out/AndroidDebug`, `out/AndroidDebugX64`) and the release build
    (`chromium/android/server/release-build.sh`).
 6. **Gates:** the A5c gate split across both emulators
-   (`chromium/tests/android/split-gate.sh a5c-gate.sh`) and `release-gate.sh` on the release APK.
+   (`chromium/tests/android/split-gate.sh a5c-gate.sh`) and `release-gate.sh` on the release APK and
+   bundle (`--bundle`, out/AndroidReleaseX64's `ChromePublic.aab`).
 7. **PR:** one PR with the pin, the rebased patches and the ledger row. Record `finishedAt` and
    `hours` when it merges. A missed clock also goes in `chromium/STATUS.md` with its reason;
    two misses in a quarter open the kill-criteria review (§8.4).

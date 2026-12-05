@@ -45,17 +45,23 @@ function command(program, args, options = {}) {
   if (r.error || r.status !== 0) throw Error(`${path.basename(program)} failed: ${r.error?.message ?? r.stderr ?? r.status}`);
   return r.stdout;
 }
-function main([apkArg, evidenceArg, ...extra]) {
-  if (!apkArg || !evidenceArg || extra.length) throw Error('Usage: release-gate.sh <apk> <evidence>');
-  const apk = path.resolve(apkArg), evidence = path.resolve(evidenceArg);
+// Every scenario in a cucumber report ran and passed; an empty report is a failure.
+function scenariosPassed(file) {
+  const scenarios = JSON.parse(fs.readFileSync(file, 'utf8')).flatMap(f => f.elements ?? []).filter(e => e.type === 'scenario');
+  return scenarios.length > 0 && scenarios.every(s => s.steps?.length && [...(s.before ?? []), ...s.steps, ...(s.after ?? [])].every(step => step.result?.status === 'passed'));
+}
+function main([apkArg, evidenceArg, flag, bundleArg, ...extra]) {
+  if (!apkArg || !evidenceArg || flag !== '--bundle' || !bundleArg || extra.length) throw Error('Usage: release-gate.sh <apk> <evidence> --bundle <aab>');
+  const apk = path.resolve(apkArg), evidence = path.resolve(evidenceArg), bundle = path.resolve(bundleArg);
   // Never reuse a previous gate report or child evidence as a current pass.
   fs.mkdirSync(evidence, {recursive: true});
   const fd = fs.openSync(path.join(evidence, 'release-gate.json'), 'wx');
-  const report = {schema: 1, package: null, apkSHA256: null, sourceCommit: null, verdict: 'fail', exclusions: [], results: [],
+  const report = {schema: 1, package: null, apkSHA256: null, bundleSHA256: null, sourceCommit: null, verdict: 'fail', exclusions: [], results: [],
     exclusionDiscovery: 'pending-real-release-apk', scope: 'Chromium NetLog only; OS/Play services packet capture is separate'};
   const fail = [];
   try {
     report.apkSHA256 = crypto.createHash('sha256').update(fs.readFileSync(apk)).digest('hex');
+    report.bundleSHA256 = crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex');
     report.sourceCommit = command('git', ['-C', repo, 'rev-parse', '--verify', 'HEAD^{commit}']).trim();
     if (!/^[a-f0-9]{40}$/.test(report.sourceCommit)) throw Error('Invalid source commit');
     // The commit only vouches for the gate if the runner's tree is that commit: no edited scripts or scenarios.
@@ -67,6 +73,7 @@ function main([apkArg, evidenceArg, ...extra]) {
     // Exclusive child directories ensure no stale child report can satisfy this run.
     fs.mkdirSync(path.join(evidence, 'outbound'));
     fs.mkdirSync(path.join(evidence, 'acceptance'));
+    fs.mkdirSync(path.join(evidence, 'split-install'));
     const env = {...process.env, BLANC_ANDROID_PACKAGE: report.package};
     delete env.BLANC_GATE_ONLY; delete env.BLANC_GATE_SKIP;
     const run = (name, program, args) => {
@@ -85,13 +92,11 @@ function main([apkArg, evidenceArg, ...extra]) {
       if (privacy.verdict !== 'pass') { fail.push('outbound-report'); report.results[0].verdict = 'fail'; }
     }
     const tags = report.exclusions.length ? ['--tags', `not (${report.exclusions.map(e => e.scenario).join(' or ')})`] : [];
-    if (run('acceptance', 'bash', [path.join(here, 'acceptance/run.sh'), apk, path.join(evidence, 'acceptance'), ...tags])) {
-      const features = JSON.parse(fs.readFileSync(path.join(evidence, 'acceptance/acceptance.json'), 'utf8'));
-      const scenarios = features.flatMap(f => f.elements ?? []).filter(e => e.type === 'scenario');
-      if (!scenarios.length || scenarios.some(s => !s.steps?.length || [...(s.before ?? []), ...s.steps, ...(s.after ?? [])].some(step => step.result?.status !== 'passed'))) {
-        fail.push('acceptance-report'); report.results.at(-1).verdict = 'fail';
-      }
-    }
+    if (run('acceptance', 'bash', [path.join(here, 'acceptance/run.sh'), apk, path.join(evidence, 'acceptance'), ...tags])
+      && !scenariosPassed(path.join(evidence, 'acceptance/acceptance.json'))) { fail.push('acceptance-report'); report.results.at(-1).verdict = 'fail'; }
+    // Then the bundle, installed as Google Play's split APKs, must still block (F12-1).
+    if (run('split-install', 'bash', [path.join(here, 'split-install.sh'), bundle, path.join(evidence, 'split-install')])
+      && !scenariosPassed(path.join(evidence, 'split-install/acceptance/acceptance.json'))) { fail.push('split-install-report'); report.results.at(-1).verdict = 'fail'; }
     if (!fail.length) report.verdict = 'pass';
   } catch (error) { fail.push(error.message); report.error = error.message; }
   finally { fs.writeFileSync(fd, JSON.stringify(report, null, 2) + '\n'); fs.closeSync(fd); }

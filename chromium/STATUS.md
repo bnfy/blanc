@@ -5023,8 +5023,15 @@ server and Play steps below wait for the owner's approvals.
   tagged commit whose ledger entry matches (`android/release/ledger.json`, codes from 1, names
   `1.0.0-beta.N`) and writes a build record. It also refuses a Chromium checkout that isn't at the pinned
   upstream or that has changes Blanc doesn't apply, and regenerates GN when a release's arguments change.
-- **Gates:** `tests/android/release-gate.sh` runs the outbound (privacy) gate, then the acceptance smoke
-  set, on the x64 release APK, from a clean runner tree. The exclusions list
+- **Gates:** `tests/android/release-gate.sh <apk> <evidence> --bundle <aab>` runs the outbound (privacy)
+  gate, then the acceptance smoke set, on the x64 release APK, from a clean runner tree. Since December 5,
+  2026 it then installs the same build's x64 bundle as Google Play does, as the split APKs bundletool picks
+  for the emulator (`tests/android/split-install.sh`), checks that `split_chrome.apk` is installed, and
+  runs F12-1 (the shield count) on that install: beta.8 passed every gate on a single APK while Play's
+  split install left the blocker without its assets. Chromium has no x64 expected list for the bundle's
+  libraries and assets, so patch 0132 checks that list on arm64 only, which Blanc ships; the build
+  record carries `gatesBundle`, and `release.mjs` won't upload without a passing `split-install`
+  result bound to it. The exclusions list
   (`release-gate-exclusions.json`) is empty; a scenario that needs a preview hook would have to be listed
   there with that hook and run by hand on the same commit's debug build. Blanc's C++ never reads a test
   switch outside a test-hook guard (`tools/test-hook-guards.test.mjs`).

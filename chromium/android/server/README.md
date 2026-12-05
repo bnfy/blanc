@@ -148,12 +148,13 @@ tip and runs that commit's `chromium/android/release/nightly.mjs`, which:
 - holds `~/chromium-android/.blanc-android.lock` (a release build holds it too) while it applies the
   commit to `~/chromium-android/src`, writes the night's arguments (the tagged
   `release-x64.gn` with the version `0.0.0-nightly`, which no release can use) and regenerates GN,
-  then builds `out/AndroidNightlyX64` through `build.mjs` at `nice 10`, without
+  then builds `out/AndroidNightlyX64` (the APK and its bundle) through `build.mjs` at `nice 10`, without
   `--allow-large-build`;
 - removes Blanc from emulator-5554 (a night's version code, 1, is below every released beta) and
-  runs `chromium/tests/android/release-gate.sh` on the APK there, the emulator release gates use;
+  runs `chromium/tests/android/release-gate.sh` on the APK and the bundle there, the emulator release
+  gates use (the bundle is installed as Google Play's split APKs and must still block);
 - writes `~/blanc-evidence/android/nightly/<YYYYMMDD-HHMM>/result.json`
-  (`verdict` pass, fail or skip, `sourceCommit`, `apkSHA256`, the gate's results) and, on a pass,
+  (`verdict` pass, fail or skip, `sourceCommit`, `apkSHA256`, `bundleSHA256`, the gate's results) and, on a pass,
   `LAST-PASS`.
 
 After a night, the shared checkout holds that night's commit: `.blanc-applied-commit` names it,

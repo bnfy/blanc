@@ -1,6 +1,6 @@
 // The Android nightly, run on the build server by its systemd timer (01:00 US Eastern) from the
 // ~/blanc-nightly clone at main's tip (nightly.sh). It applies that commit to the shared checkout,
-// builds out/AndroidNightlyX64 through the build guard, runs the release gate on the APK, and records
+// builds out/AndroidNightlyX64 through the build guard, runs the release gate on its APK and bundle, and records
 // the night in ~/blanc-evidence/android/nightly/<stamp>/result.json; LAST-PASS names the newest pass.
 // A night never signs, tags or uploads anything, and its name (0.0.0-nightly) can't be released.
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { competingBuild, processListArgs } from '../../tools/build.mjs';
 import { applyToCheckout, appliedFile, archive, withAndroidLock } from './record.mjs';
-import { NIGHTLY_OUT as OUT, NIGHTLY_SERIAL, gateError, nightVerdict, nightlyArgs, skipReason, uninstallArgs } from './nightly-rules.mjs';
+import { NIGHTLY_OUT as OUT, NIGHTLY_SERIAL, gateArgs, gateError, nightVerdict, nightlyArgs, skipReason, uninstallArgs } from './nightly-rules.mjs';
 
 function run(command, args, options = {}) {
   const result = spawnSync(command, args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, ...options });
@@ -67,17 +67,20 @@ function main() {
     const apk = path.join(dir, 'ChromePublic.apk');
     fs.copyFileSync(path.join(src, 'out', OUT, 'apks/ChromePublic.apk'), apk);
     result.apkSHA256 = crypto.createHash('sha256').update(fs.readFileSync(apk)).digest('hex');
+    const bundle = path.join(dir, 'ChromePublic.aab');
+    fs.copyFileSync(path.join(src, 'out', OUT, 'apks/ChromePublic.aab'), bundle);
+    result.bundleSHA256 = crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex');
     const serial = process.env.ANDROID_SERIAL ?? NIGHTLY_SERIAL;
     // Fails harmlessly when Blanc isn't installed; a real failure shows up as the gate's install error.
     spawnSync('adb', uninstallArgs(serial), { stdio: 'inherit' });
     // The gate vouches for the clone's own commit (it refuses a dirty runner tree).
-    const gateRun = spawnSync('bash', [path.join(clone, 'chromium/tests/android/release-gate.sh'), apk, path.join(dir, 'gate')],
+    const gateRun = spawnSync('bash', gateArgs(path.join(clone, 'chromium/tests/android/release-gate.sh'), apk, bundle, path.join(dir, 'gate')),
       { cwd: clone, stdio: 'inherit', env: { ...process.env, ANDROID_SERIAL: serial } });
     const gate = JSON.parse(readText(path.join(dir, 'gate/release-gate.json')) ?? 'null');
     result.gate = gate && { verdict: gate.verdict, results: gate.results };
     const gateFailure = gateError(gateRun, gate);
     if (gateFailure) result.error = gateFailure;
-    result.verdict = nightVerdict({ buildOk: true, apkSHA256: result.apkSHA256, gate });
+    result.verdict = nightVerdict({ buildOk: true, apkSHA256: result.apkSHA256, bundleSHA256: result.bundleSHA256, gate });
   } catch (error) {
     result.error = error.message;
   } finally {
