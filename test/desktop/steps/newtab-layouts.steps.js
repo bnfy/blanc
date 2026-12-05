@@ -1286,8 +1286,9 @@ Then('the Blancmail card is a pill in the footer\'s left group', async function 
   assert.ok(promo.pill.top >= promo.footer.top - 1 && promo.pill.bottom <= promo.footer.bottom + 1,
     `the pill ${JSON.stringify(promo.pill)} sits within the footer ${JSON.stringify(promo.footer)}`);
   const middle = (r) => (r.top + r.bottom) / 2;
-  assert.ok(promo.version && Math.abs(middle(promo.pill) - middle(promo.version)) <= 1.5,
-    `the pill is level with the version (${JSON.stringify(promo.pill)} vs ${JSON.stringify(promo.version)})`);
+  // Level with the visible item before it: the version here, the fork's Mahjong pill.
+  assert.ok(promo.pillBefore && Math.abs(middle(promo.pill) - middle(promo.pillBefore)) <= 1.5,
+    `the pill is level with the item before it (${JSON.stringify(promo.pill)} vs ${JSON.stringify(promo.pillBefore)})`);
 });
 
 Then('the private start page shows no Blancmail card', async function () {
