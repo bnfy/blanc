@@ -36,7 +36,7 @@ index d015b94..4044620 100644
 -The Chromium team \- <http://www.chromium.org>
 +@@DEVELOPER_NAME and The Chromium Authors \- <@@PRODUCTURL>
 diff --git a/chrome/installer/linux/BUILD.gn b/chrome/installer/linux/BUILD.gn
-index 2af5f1e..8384065 100644
+index 2af5f1e..b6deb94 100644
 --- a/chrome/installer/linux/BUILD.gn
 +++ b/chrome/installer/linux/BUILD.gn
 @@ -29,51 +29,42 @@ declare_args() {
@@ -307,22 +307,22 @@ index 2af5f1e..8384065 100644
  
    deb_target_name = "${target_name}_deb"
  
-@@ -605,12 +515,8 @@ template("linux_package") {
+@@ -605,11 +515,11 @@ template("linux_package") {
      visibility = [ ":*" ]
      script = "debian/build.py"
  
 -    inputs = packaging_files
--    if (is_official_build) {
--      outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}-1_${deb_arch}.deb" ]
--    } else {
--      outputs = [ "$root_out_dir/${package}-${channel}_${deb_arch}.deb" ]
--    }
 +    inputs = packaging_files + get_target_outputs(":deb_packaging_files")
-+    outputs = [ "$root_out_dir/${package_name}_${chrome_version_full}-1_${deb_arch}.deb" ]
+     if (is_official_build) {
+-      outputs = [ "$root_out_dir/${package}-${channel}_${chrome_version_full}-1_${deb_arch}.deb" ]
++      outputs = [ "$root_out_dir/${package_name}_${chrome_version_full}-1_${deb_arch}.deb" ]
+     } else {
+-      outputs = [ "$root_out_dir/${package}-${channel}_${deb_arch}.deb" ]
++      outputs = [ "$root_out_dir/${package_name}_${deb_arch}.deb" ]
+     }
  
      args = [
-       "-a",
-@@ -619,6 +525,8 @@ template("linux_package") {
+@@ -619,6 +529,8 @@ template("linux_package") {
        build_timestamp,
        "-c",
        invoker.channel,
@@ -331,22 +331,22 @@ index 2af5f1e..8384065 100644
        "-d",
        branding_path_component,
        "-o",
-@@ -647,12 +555,8 @@ template("linux_package") {
+@@ -647,11 +559,11 @@ template("linux_package") {
        visibility = [ ":*" ]
        script = "rpm/build.py"
  
 -      inputs = packaging_files
--      if (is_official_build) {
--        outputs = [ "$root_out_dir/${package}-${channel}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
--      } else {
--        outputs = [ "$root_out_dir/${package}-${channel}.${rpm_arch}.rpm" ]
--      }
 +      inputs = packaging_files + get_target_outputs(":rpm_packaging_files")
-+      outputs = [ "$root_out_dir/${package_name}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
+       if (is_official_build) {
+-        outputs = [ "$root_out_dir/${package}-${channel}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
++        outputs = [ "$root_out_dir/${package_name}-${chrome_version_full}-1.${rpm_arch}.rpm" ]
+       } else {
+-        outputs = [ "$root_out_dir/${package}-${channel}.${rpm_arch}.rpm" ]
++        outputs = [ "$root_out_dir/${package_name}.${rpm_arch}.rpm" ]
+       }
  
        args = [
-         "-a",
-@@ -661,6 +565,8 @@ template("linux_package") {
+@@ -661,6 +573,8 @@ template("linux_package") {
          build_timestamp,
          "-c",
          invoker.channel,
@@ -355,7 +355,7 @@ index 2af5f1e..8384065 100644
          "-d",
          branding_path_component,
          "-o",
-@@ -677,160 +583,18 @@ template("linux_package") {
+@@ -677,160 +591,18 @@ template("linux_package") {
          ":merge_rpm_dependencies",
        ]
      }
