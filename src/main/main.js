@@ -418,7 +418,7 @@ const {
   siteLinkRouteState, siteRouteSwitchModel, setSiteLinkRoute, removeSiteLinkRoute,
 } = require('./link-routes');
 const { isForbiddenTopLevelUrl } = require('./top-level-url-policy');
-const { SWIPE_REPEAT_MS, readSwipePreferences, swipeNavigationAction } = require('./swipe-navigation');
+const { createSwipeGate, readSwipePreferences, swipeNavigationAction } = require('./swipe-navigation');
 const { isSupportedLocalHtmlUrl, restorableLocalHtmlUrl } = require('./local-html-files');
 const { localHtmlRefusalMessage, refusalReason } = require('./local-html-refusal');
 const { localFileTabPlan, keepsLocalFile, isInertRecord, recordTitle } = require('./inert-local-file');
@@ -1987,10 +1987,19 @@ ipcMain.on(LINK_ROUTE_ACTIVATED_CHANNEL, (event, url) => {
 // reports, from a tab's own top-level page, a sideways swipe the page
 // couldn't scroll; swipe-navigation.js turns it into Back or Forward, or
 // nothing when this Mac has two-finger page swipes off. Only a page you can
-// see navigates (the window's tab, a split pane or its Glance), at most once
-// per SWIPE_REPEAT_MS, exactly as the Island's Back and Forward would.
+// see navigates (the window's tab, a split pane or its Glance), once per
+// gesture (createSwipeGate), exactly as the Island's Back and Forward would.
 const SWIPE_NAVIGATION_CHANNEL = 'swipe-navigation:swipe';
-const lastSwipeNavigation = new WeakMap();
+const swipeGates = new WeakMap();
+function swipeGateFor(wc) {
+  let gate = swipeGates.get(wc);
+  if (!gate) {
+    gate = createSwipeGate(Date.now());
+    swipeGates.set(wc, gate);
+    wc.on('input-event', (_event, input) => { if (input.type === 'mouseWheel') gate.wheel(Date.now()); });
+  }
+  return gate;
+}
 ipcMain.on(SWIPE_NAVIGATION_CHANNEL, (event, direction) => {
   if (!event.senderFrame || event.senderFrame.parent) return;
   const tab = tabs.get(tabIdByWebContentsId.get(event.sender.id));
@@ -2000,9 +2009,7 @@ ipcMain.on(SWIPE_NAVIGATION_CHANNEL, (event, direction) => {
   if (!owner || owner.closing || !isVisiblePaneId(owner, tab.id)) return;
   const action = swipeNavigationAction(direction, readSwipePreferences(systemPreferences, process.platform));
   if (!action) return;
-  const now = Date.now();
-  if (now - (lastSwipeNavigation.get(wc) ?? 0) < SWIPE_REPEAT_MS) return;
-  lastSwipeNavigation.set(wc, now);
+  if (!swipeGateFor(wc).take()) return;
   if (action === 'back') {
     if (readerMode.exit(tab)) return;
     if (wc.navigationHistory.canGoBack()) wc.navigationHistory.goBack();

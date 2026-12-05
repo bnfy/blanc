@@ -14,7 +14,32 @@
 // or three fingers), which the global AppleEnableSwipeNavigateWithScrolls
 // records; it is absent until changed, and on by default.
 
-const SWIPE_REPEAT_MS = 500;
+// A pause this long between wheel events ends a gesture; the preload uses the
+// same value.
+const GESTURE_GAP_MS = 250;
+
+/** One navigation per gesture. A Mac keeps scrolling after the fingers lift,
+ * and those events reach the page a swipe lands on, which would read them as
+ * a new swipe and step again. Main sees each wheel event's timing (not its
+ * deltas), so after a swipe navigates, the next one counts only once the
+ * wheel has paused for GESTURE_GAP_MS. `now` is when the gate is made, as
+ * the swipe that first needs it is still under way. */
+function createSwipeGate(now, gapMs = GESTURE_GAP_MS) {
+  let lastWheelAt = now;
+  let paused = true;
+  return {
+    wheel(at) {
+      if (at - lastWheelAt >= gapMs) paused = true;
+      lastWheelAt = at;
+    },
+    /** Whether a swipe may navigate now; taking it closes the gate. */
+    take() {
+      if (!paused) return false;
+      paused = false;
+      return true;
+    },
+  };
+}
 
 /** The macOS settings that bear on a swipe, as `getUserDefault(key,
  * 'string')` reads them: '' when never changed. Other platforms read none. */
@@ -37,4 +62,4 @@ function swipeNavigationAction(direction, { platform, swipeBetweenPages = '', na
   return (direction === 'left') !== flip ? 'back' : 'forward';
 }
 
-module.exports = { SWIPE_REPEAT_MS, readSwipePreferences, swipeNavigationAction };
+module.exports = { GESTURE_GAP_MS, createSwipeGate, readSwipePreferences, swipeNavigationAction };

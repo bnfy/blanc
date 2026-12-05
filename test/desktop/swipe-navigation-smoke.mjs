@@ -118,6 +118,27 @@ try {
     await swipe(forwardDelta);
     await waitForUrl(`${base}/two`, 'swipe forward');
 
+    // One long swipe that keeps scrolling after it navigates (a Mac coasts
+    // after the fingers lift) steps back once: the page it lands on reports
+    // the rest as another swipe, which main must not take.
+    const historyIndex = () => electronApp.evaluate(({ webContents }, origin) => webContents.getAllWebContents()
+      .filter((wc) => wc.getURL().startsWith(origin)).map((wc) => wc.navigationHistory.getActiveIndex()), base);
+    // Two more pages behind this one, so a second step would show.
+    await go('/one');
+    await go('/two');
+    const [startIndex] = await historyIndex();
+    await electronApp.evaluate(async (_, [tabId, dx]) => {
+      for (let i = 0; i < 120; i += 1) {
+        globalThis.__blanc.sendMouseInput(tabId, { type: 'mouseWheel', x: 300, y: 150, deltaX: dx * (1 - i / 150), deltaY: 0, hasPreciseScrollingDeltas: true, canScroll: true });
+        await new Promise((resolve) => setTimeout(resolve, 16));
+      }
+      await new Promise((resolve) => setTimeout(resolve, 600));
+    }, [id, backDelta]);
+    assert.deepEqual(await historyIndex(), [startIndex - 1], 'one long swipe must step back exactly once');
+    await waitForUrl(`${base}/one`, 'after one long swipe');
+    await swipe(forwardDelta);
+    await waitForUrl(`${base}/two`, 'a new swipe after a pause');
+
     // A page that can still scroll that way takes the gesture.
     await go('/wide');
     const before = await electronApp.evaluate((_, tabId) => globalThis.__blanc.workspacePageScript(tabId, 'scrollX'), id);

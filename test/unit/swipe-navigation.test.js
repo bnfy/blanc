@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const { SWIPE_REPEAT_MS, readSwipePreferences, swipeNavigationAction } = require('../../src/main/swipe-navigation');
+const { GESTURE_GAP_MS, createSwipeGate, readSwipePreferences, swipeNavigationAction } = require('../../src/main/swipe-navigation');
 
 const read = (file) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
 
@@ -32,6 +32,31 @@ test('a Mac with two-finger page swipes turned off does not navigate', () => {
   assert.equal(swipeNavigationAction('right', { platform: 'darwin', swipeBetweenPages: '0' }), null);
   assert.equal(swipeNavigationAction('left', { platform: 'darwin', swipeBetweenPages: '1' }), 'back');
   assert.equal(swipeNavigationAction('left', { platform: 'linux', swipeBetweenPages: '0' }), 'back');
+});
+
+test('one gesture navigates once, however long it keeps scrolling', () => {
+  const gate = createSwipeGate(1000);
+  assert.equal(gate.take(), true);
+  // The Mac keeps scrolling after the fingers lift; the page it lands on
+  // reports that as another swipe.
+  for (let at = 1016; at < 3000; at += 16) gate.wheel(at);
+  assert.equal(gate.take(), false);
+  // A pause ends the gesture: the next swipe counts.
+  gate.wheel(3000 + GESTURE_GAP_MS);
+  assert.equal(gate.take(), true);
+  assert.equal(gate.take(), false);
+});
+
+test('a gate made during the first swipe lets that swipe through but not its tail', () => {
+  const gate = createSwipeGate(5000);
+  gate.wheel(5010);
+  assert.equal(gate.take(), true);
+  gate.wheel(5100);
+  assert.equal(gate.take(), false);
+});
+
+test('the preload ends a gesture on the same pause as main', () => {
+  assert.match(read('src/main/swipe-navigation-preload.js'), new RegExp(`\\nconst GESTURE_GAP_MS = ${GESTURE_GAP_MS};\\n`));
 });
 
 test('anything but left or right is refused', () => {
@@ -220,7 +245,7 @@ test('main registers the preload for every browsing session and navigates only a
   assert.match(body, /if \(!wc \|\| wc !== event\.sender\) return;/);
   assert.match(body, /!isVisiblePaneId\(owner, tab\.id\)/);
   assert.match(body, /readSwipePreferences\(systemPreferences, process\.platform\)/);
-  assert.match(body, /< SWIPE_REPEAT_MS\) return;/);
-  assert.ok(SWIPE_REPEAT_MS >= 300);
+  assert.match(body, /if \(!swipeGateFor\(wc\)\.take\(\)\) return;/);
+  assert.match(main, /wc\.on\('input-event', \(_event, input\) => \{ if \(input\.type === 'mouseWheel'\) gate\.wheel\(Date\.now\(\)\); \}\);/);
   assert.match(main, /const SWIPE_NAVIGATION_CHANNEL = 'swipe-navigation:swipe';/);
 });
