@@ -436,7 +436,7 @@ export const pages={
    pillExpanded:pill?.getAttribute('aria-expanded')||'',card:card&&!card.hidden?rect(card):null,pill:pill&&!pill.hidden?rect(pill):null,
    closeButtons:card?card.querySelectorAll('[aria-label*="Hide"], [aria-label*="Close"]').length:0,
    footer:rect(document.getElementById('layoutFooter')),footerLeft:rect(document.querySelector('#layoutFooter .footer-left')),
-   pillInFooterLeft:!!pill&&pill.parentElement?.classList.contains('footer-left')===true,pillMarks:pill?[...pill.querySelectorAll('img')].map(img=>img.getAttribute('src')):[],version:rect(document.getElementById('version')),
+   pillInFooterLeft:!!pill&&pill.parentElement?.classList.contains('footer-left')===true,pillMarks:pill?[...pill.querySelectorAll('img')].map(img=>img.getAttribute('src')):[],pillBefore:(()=>{for(let el=pill?.previousElementSibling;el;el=el.previousElementSibling){const r=rect(el);if(r)return r;}return null;})(),
    title:document.getElementById('blancmailPromoTitle')?.textContent||'',reserveHref:document.getElementById('blancmailPromoReserve')?.href||'',
    reserveText:document.getElementById('blancmailPromoReserve')?.textContent||'',patronVisible:!!patron&&!patron.hidden&&!!rect(patron),viewportWidth:innerWidth,
    shortcuts:[...document.querySelectorAll('#bbFavorites .bb-site')].map(rect).filter(Boolean)};})()`),

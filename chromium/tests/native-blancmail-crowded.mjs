@@ -9,8 +9,8 @@
 // shipping pin includes it: on a crowded Start Page (twelve shortcuts, the
 // tallest clock, a 1180 x 820 window) the card opens and covers part of the
 // shortcut grid; minimized, it is a capsule in the footer's left group, the
-// Sunrise before the lettering, level with the version; the capsule opens it
-// again.
+// Sunrise before the lettering, level with the item before it (the Mahjong
+// pill); the capsule opens it again.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -42,13 +42,13 @@ try{
  await shot('card.png');
  assert.equal(await w.call('clickBlancmailPromoButton','blancmailPromoMinimize'),true);
  const pill=await w.waitFor(read,v=>v?.pillVisible===true&&v.card===null,'the capsule',5000);
- result.pill={pill:pill.pill,inFooterLeft:pill.pillInFooterLeft,marks:pill.pillMarks,version:pill.version};
+ result.pill={pill:pill.pill,inFooterLeft:pill.pillInFooterLeft,marks:pill.pillMarks,before:pill.pillBefore};
  assert.equal(pill.pillExpanded,'false');
  assert.equal(pill.pillInFooterLeft,true,'the capsule is one of the footer\'s left items');
  assert.deepEqual(pill.pillMarks,['sunrise-mark.png','blancmail-lettering-light.svg']);
- assert.ok(pill.version&&Math.abs(middle(pill.pill)-middle(pill.version))<=1.5,
-  `the capsule is level with the version (${JSON.stringify(pill.pill)} vs ${JSON.stringify(pill.version)})`);
- result.checks.push('minimized, the card is a capsule in the footer\'s left group, the Sunrise first, level with the version');
+ assert.ok(pill.pillBefore&&Math.abs(middle(pill.pill)-middle(pill.pillBefore))<=1.5,
+  `the capsule is level with the item before it (${JSON.stringify(pill.pill)} vs ${JSON.stringify(pill.pillBefore)})`);
+ result.checks.push('minimized, the card is a capsule in the footer\'s left group, the Sunrise first, level with the item before it');
  await shot('capsule.png');
  assert.equal(await w.call('clickBlancmailPromoButton','blancmailPromoPill'),true);
  await w.waitFor(read,v=>v?.visible===true&&v.pillVisible===false,'the card again',5000);
