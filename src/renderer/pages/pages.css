@@ -6703,7 +6703,8 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
   .blancmail-promo-pill { opacity: 0; transform: scale(0.94); filter: blur(4px); }
 }
 .blancmail-promo-pill.is-leaving { transform: scale(0.94); filter: blur(4px); }
-.blancmail-promo-pill:hover { color: var(--bm-ink-0); background: color-mix(in srgb, var(--bm-paper) 94%, var(--bm-ink-0)); }
+/* Keep the paper edge: the page's generic button:hover would darken it. */
+.blancmail-promo-pill:hover { color: var(--bm-ink-0); background: color-mix(in srgb, var(--bm-paper) 94%, var(--bm-ink-0)); border-color: var(--bm-rule); }
 .blancmail-promo-pill:active { transform: scale(0.97); transition-duration: 0ms; }
 .blancmail-promo-pill:focus-visible { outline: 1px solid var(--bm-ink-1); outline-offset: 2px; }
 .blancmail-promo-pill-sunrise { display: block; width: 16px; height: 16px; flex: none; object-fit: contain; }
