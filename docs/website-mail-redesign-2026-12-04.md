@@ -98,7 +98,7 @@ Gold stays in the wordmark's Sunrise and in small text only.
 | “15 GB for your mail” / “Each address includes 15 GB of storage for messages and attachments.” | Unchanged. |
 | “Spam and phishing checks” / “Blanc checks incoming mail for spam and phishing before it reaches your inbox.” | Unchanged from the earlier record (server side, for every Blanc address). |
 | “Choose when images load” / “Remote images can reveal your IP address and when you opened an email. They load automatically by default. Turn off Load Remote Content in Settings to stop them.” | The November 17 line, reworded for the iPhone's one switch: Settings › Load Remote Content, on by default (`PhoneSettings.swift`). The Mac's Settings › Privacy does the same and more. |
-| “$20 more a year” / “Add a Blanc address to an annual Blancmail plan. Reserving a name before launch is free.” | The difference between the Blancmail + Address and annual Blancmail products in `mail-commerce.mjs`. |
+| “$10 more a year” / “Add a Blanc address to an annual Blancmail plan. Reserving a name before launch is free.” | The difference between the Blancmail + Address and annual Blancmail products in `mail-commerce.mjs`. |
 | “Collections” / “A place for mail that can wait.” | Chapter. Collections is the current name (`9c5a9160`, #540, renamed from Groups; the frozen RC2 still says Groups). |
 | “Move conversations into a named Collection, like “Read on the flight”, and they leave your Inbox to wait there until you’re ready. Give each one a color.” | The November 17 Groups line, renamed. On iPhone: New Collection and Move to Collection (`PhoneDirectory.swift`), colors (`PhoneCollectionActions.swift`, `f26c82fe`); #545, #546, #547. |
 | “Spaces” / “Work in one Space, home in another.” | Chapter. Decision 5. |
@@ -134,7 +134,7 @@ against this file.
 | --- | --- |
 | “Blancmail sends your message without adding tracking pixels, rewriting links to count clicks, or asking the recipient for a read receipt.” | November 12 |
 | “14-day trial on your Mac. No payment card needed.” | November 20 |
-| “$69.99/year total for Blancmail + Address” | November 24; price from `mail-commerce.mjs` |
+| “$49.99/year total for Blancmail + Address” | November 24; price from `mail-commerce.mjs` |
 | “Choose Blancmail + Address — annual” | November 24, shown only when checkout is open |
 | “Browser Patrons can upgrade to Blanc Bundle for $79.99/year or $7.99/month. It adds Blancmail, a Blanc address and Nodding Off, bedtime stories for iPhone.” | November 24; prices from `mail-commerce.mjs` |
 | “Questions about Mail” | October 22 |
@@ -195,3 +195,29 @@ Black, `blanc.day/mail`, and the `iphone-inbox-light` capture above (mira@inbox.
 Inbox) in an iPhone frame that runs off the bottom edge. It replaces the
 earlier card's “Blancmail · Coming soon for macOS” and “A little less
 inbox.” in Blubird; the card uses Allo only (`test/unit/og-cards.test.js`).
+
+## Proton switcher copy, December 5, 2026
+
+The owner identified Proton switchers as the primary audience. Retain the iPhone-first sequence. On December 5 the owner set the proposed annual prices at $39.99 for Blancmail alone and $49.99 with one address and 15 GB of mailbox storage. The product page, reservation page and terms use the prices in `mail-commerce.mjs`. Sources for the revised copy follow.
+
+- “Reserve your Blancmail address for the iPhone beta. When the Mac app arrives, bring your messages, folders and labels from a paid Proton Mail account.” Release order in decision 7; hosted migration source step.
+- “Coming from Proton Mail? Reserve a name like {exampleAddress} today. It’s free and doesn’t touch your Proton account. Use it first in the iPhone beta. When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over when you’re ready.” Default ending from reservations data; a reservation keeps only the name and the email it confirms (Privacy, Blancmail address reservations); Mac Proton accounts through Bridge (decision 3); Mac hosted migration. Reworded December 5 so the hero says what reserving does today and keeps the cross-account Trip Collection on Mac.
+- “Free to reserve, no card needed. At launch, Blancmail with a 15 GB mailbox is {priceFor('mail-address-annual')}/year.” Existing reservation policy (the form asks for no payment), hosted quota and annual product price.
+- “Preview how much mail will fit in your Blanc mailbox, then copy your messages, folders and labels. You can pause the move and resume it later. The move requires a paid Proton plan and Proton Mail Bridge running on your Mac.” MoveFromProtonSheet.swift, source choice, size preview and resume controls.
+- “Bring your Proton mail with you.” Hosted migration sheet and importer.
+- “When the Mac app arrives, you can start using your new Blanc address alongside Proton. When you’re ready to move, copy your mail into Blanc and keep your original mailbox intact.” Decision 3; read-only source in ProtonImportKit. Live account support remains a Mac launch commitment.
+- “What happens to my Proton address when I switch? Your Proton address stays with Proton. The iPhone beta uses your new Blanc address. When the Mac app arrives, Move from Proton will copy mail into your Blanc mailbox through Proton Mail Bridge on your Mac. Keep your paid Proton plan active during the copy. Mail sent to your old address still goes to Proton unless you set up forwarding there.” MoveFromProtonSheet.swift, forwarding checklist; existing Blanc encryption disclosure; [Proton encryption model](https://proton.me/support/what-is-encrypted-within-protonmail).
+- “How does privacy change when I move mail from Proton? Proton automatically uses end-to-end encryption between Proton accounts. Messages copied to a Blanc mailbox follow Blanc’s storage protections: stored bodies and attachments are encrypted with a key created on your device. Blanc’s server can read incoming and outgoing mail during delivery, and senders, recipients, subjects and dates remain visible.” MoveFromProtonSheet.swift, forwarding checklist; existing Blanc encryption disclosure; [Proton encryption model](https://proton.me/support/what-is-encrypted-within-protonmail).
+
+- “One Collection across accounts” and “If your flight confirmation is in Proton and your hotel booking is in Gmail, file both in a Trip Collection. Open it on your Mac to find the whole trip in one place.” Mac Collections span accounts. See the Blanc Mail repository’s Collections owner decision of December 2 and its provider-specific Collection storage names.
+
+### Collections and the reservation code, December 5, 2026
+
+- “Folders and labels sort your mail. A Collection holds conversations you’ll come back to, like “Read on the flight”, and keeps them out of your Inbox until then. Give each one a color. On Mac, one Collection can hold mail from Gmail and Proton together.” Replaces the Collections chapter text above, for a Proton user’s folders and labels. Holding leaves the Inbox (Collections row above); Mac Collections span accounts (“One Collection across accounts” above).
+- “Pick a name, then confirm it with a 6-digit code we email you. Reserving is free. We’ll hold your name until addresses open, and for 30 days after that while you claim it.” Reservation page lead. The Mail Worker’s reserve code (bnfy/blanc-mail `services/mail-worker/src/mailbox-codes.js`, six digits) and the existing hold period.
+- “One more step: enter the code we emailed you.” and “We don’t hold your name until you enter the 6-digit code from our email. It can take a minute, and it may land in Spam or Junk. If our email says you already have a reservation, there’s no code to enter.” The form’s code step. A request whose code is never entered holds nothing and is deleted after a day (`reservations.js`); an email that already holds a name is sent which one instead of a code, and the page shows every visitor the same text so it never says which happened.
+
+### Address heading and Proton forwarding, December 5, 2026
+
+- “Your own address, encrypted where it’s stored.” Replaces the address band’s heading “A private mailbox of your own.”, which suggested end-to-end encryption Blanc doesn’t offer yet (owner’s December 5 positioning: claim only what’s true). Stored bodies and attachments are encrypted with a key made on the user’s device (“Encrypted mailbox storage” on the same band; existing Blanc encryption disclosure).
+- “New mail still goes to Proton. You can keep reading it there. Automatic forwarding requires a paid Proton plan, and forwarding to Blanc turns off end-to-end encryption for mail to and from that Proton address.” Replaces the last sentence of the “What happens to my Proton address when I switch?” answer above. [Proton email forwarding](https://proton.me/support/email-forwarding): automatic forwarding comes with paid Proton Mail plans (forwarding single emails works on any plan), and forwarding to a non-Proton address disables end-to-end encryption for all mail to and from that address.

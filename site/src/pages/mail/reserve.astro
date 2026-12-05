@@ -6,6 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import MailBar from '../../components/MailBar.astro';
 import MailReserveAddress from '../../components/MailReserveAddress.astro';
 import '../../styles/mail.css';
+import { priceFor } from '../../data/mail-commerce.mjs';
 import reservations from '../../data/mail-reservations.json';
 const open = reservations.open;
 const endings = reservations.endings;
@@ -17,8 +18,8 @@ const endings = reservations.endings;
       <div class="mail-reserve-intro">
         <p class="mail-eyebrow">Blancmail · Your address</p>
         <h1 id="mail-reserve-title"><span class="mail-gold-text">Reserve your address.</span></h1>
-        <p class="mail-reserve-lead">Get the name you want before Blancmail addresses open. We’ll hold it until then, and for 30 days after while you claim it.</p>
-        <p class="mail-reserve-aside">A Blanc address is optional. Blancmail for Mac also works with Gmail.</p>
+        <p class="mail-reserve-lead">Pick a name, then confirm it with a 6-digit code we email you. Reserving is free. We’ll hold your name until addresses open, and for 30 days after that while you claim it.</p>
+        <p class="mail-reserve-aside">At launch, Blancmail with your address and a 15 GB mailbox is {priceFor('mail-address-annual')}/year. The app alone is {priceFor('mail-annual')}/year for use with your existing accounts on Mac.</p>
       </div>
       {open ? <MailReserveAddress endings={endings} /> : <p class="mail-reserve-lead mail-reserve-soon">Reservations open soon. <a href="/mail#address">Read about Blancmail addresses</a></p>}
       <ul class="mail-reserve-facts">

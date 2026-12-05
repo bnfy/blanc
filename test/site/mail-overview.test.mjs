@@ -57,8 +57,9 @@ test('the hero shows the wordmark, the tagline, the address first and one action
       assert.equal(await page.locator('h1').innerText(), 'A better place for your mail.');
       assert.match(await hero.locator('.mail-eyebrow').innerText(), /Coming to iPhone first/i);
       const lead = await hero.locator('.mail-hero-lead').innerText();
-      assert.match(lead, new RegExp(`^Get a private address of your own, like mira@${reservations.endings[0].replace('.', '\\.')}\\.`));
-      assert.match(lead, /Blancmail comes to iPhone first, as a TestFlight beta\. The Mac app follows, with Gmail and Proton Mail\./);
+      assert.match(lead, new RegExp(`Coming from Proton Mail\\? Reserve a name like mira@${reservations.endings[0].replace('.', '\\.')} today\\.`));
+      assert.match(lead, /doesn’t touch your Proton account/);
+      assert.match(lead, /When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over/);
       const { open } = reservations;
       const primary = hero.locator('.mail-button');
       assert.equal(await primary.count(), 1);
@@ -160,14 +161,15 @@ test('the feature chapters show the iPhone, and the Mac app’s additions are wo
     // No Mac visuals anywhere on the page for now.
     assert.equal(await page.locator('main .mail-device-mac, main img[src*="/mail/screens/hero-"], main img[src*="/mail/teasers/"]').count(), 0);
     const mac = page.locator('#mac');
-    assert.equal(await mac.locator('h2').innerText(), 'Then Blancmail comes to your Mac.');
+    assert.equal(await mac.locator('h2').innerText(), 'Bring your Proton mail with you.');
     assert.deepEqual(await mac.locator('h3').allTextContents(), [
-      'Gmail and Proton Mail', 'Rules that read like sentences', 'Ghost Mode', 'Templates, signatures and Send Later',
+      'Move from Proton', 'Gmail and Proton Mail', 'One Collection across accounts', 'Rules that read like sentences', 'Ghost Mode', 'Templates, signatures and Send Later',
     ]);
     assert.equal(await mac.locator('img, .mail-shot').count(), 0, 'the Mac section has no visuals');
     const copy = await mac.innerText();
     // Ask Blanc is shelved (owner, December 4, 2026): the page never names it.
     assert.doesNotMatch(await page.locator('main').innerText(), /Ask Blanc|Apple Intelligence/);
+    assert.match(copy, /requires a paid Proton plan/);
     assert.match(copy, /Proton Mail connects through Proton Mail Bridge/);
     assert.match(copy, /it isn’t encryption/);
   } finally { await context.close(); }
@@ -180,7 +182,7 @@ test('the address section leads with the endings and lists the mailbox facts', a
       const facts = page.getByRole('list', { name: 'Blanc mailbox features' });
       assert.deepEqual(await facts.locator('h3').allTextContents(), [
         'Encrypted mailbox storage', 'Your password stays on your device', '15 GB for your mail',
-        'Spam and phishing checks', 'Choose when images load', '$20 more a year',
+        'Spam and phishing checks', 'Choose when images load', '$10 more a year',
       ]);
       const copy = await facts.innerText();
       assert.match(copy, /can read mail when it receives or sends it/);
@@ -238,12 +240,12 @@ test('visitors see one plan, the address add-on and the Patron upgrade without o
     assert.match(await plan.innerText(), /Use your Gmail and Proton Mail accounts in Blancmail on your Mac\./);
     const prices = plan.locator('.mail-prices');
     assert.deepEqual(await prices.locator('dt').allTextContents(), ['Annual', 'Monthly']);
-    assert.deepEqual(await prices.locator('dd p').allTextContents(), ['$49.99 / year', '$4.99 / month']);
+    assert.deepEqual(await prices.locator('dd p').allTextContents(), ['$39.99 / year', '$4.99 / month']);
     assert.equal(await plan.locator('.mail-prices + .plan-trial').innerText(), '14-day trial on your Mac. No payment card needed.');
     const addOn = plan.locator('.plan-addon');
     assert.equal(await addOn.locator('h4').innerText(), 'Add a Blanc address');
-    assert.equal(await addOn.locator('h4 + p').innerText(), '$69.99/year total for Blancmail + Address');
-    assert.match(await addOn.innerText(), /\$20 more than annual Blancmail\. Includes 15 GB for mail and attachments\. Annual billing only\./);
+    assert.equal(await addOn.locator('h4 + p').innerText(), '$49.99/year total for Blancmail + Address');
+    assert.match(await addOn.innerText(), /\$10 more than annual Blancmail\. Includes 15 GB for mail and attachments\. Annual billing only\./);
     const upgrade = page.locator('#pricing .mail-plan + .plan-upgrade');
     assert.match(await upgrade.innerText(), /Browser Patrons can upgrade to Blanc Bundle for \$79\.99\/year or \$7\.99\/month\. It adds Blancmail, a Blanc address and Nodding Off/);
     assert.equal(await upgrade.getByRole('link', { name: 'Nodding Off' }).getAttribute('href'), 'https://noddingoffapp.com/');
