@@ -32,7 +32,7 @@ Compared with the 159.0.8154.33 tree:
 | GN (`DEPS` `gn_version`) | `4df39f484f1f` | `265bd2c1415c` | **Changed** |
 | ninja (`DEPS`) | `1.12.1.chromium.4` | same | unchanged |
 | Windows (`build/vs_toolchain.py`) | `TOOLCHAIN_HASH 3bfcb536c8`, SDK 10.0.28000.0 | identical file | **No new Windows toolchain package needed** |
-| macOS SDK (`build/config/mac/mac_sdk.gni`) | official 27.0 (`26A425`) | official **27.2 (`26B118`)** | The MacBook Pro's Xcode 27.2 (27B52) carries SDK 27.2 `26B118`. The Mac Studio's could not be read this session (below); check `xcrun --show-sdk-build-version` there before Stage 2 |
+| macOS SDK (`build/config/mac/mac_sdk.gni`) | official 27.0 (`26A425`) | official **27.2 (`26B118`)** | Xcode 27.2 (27B52) carries SDK 27.2 `26B118` on both the MacBook Pro and the Mac Studio (read in Stage 2) |
 | Linux sysroots (`build/linux/sysroot_scripts/sysroots.json`) | | identical file | unchanged |
 | `.gn` | | changed | 160 lists its Python `script_executable` with `-ES` and imports one more `.gni`; GN regenerates with unchanged `args.gn` |
 
@@ -46,7 +46,7 @@ re-recorded after review. Expect about the same times as 159's move: 53 min (Mac
 | Machine | Free | Notes |
 | --- | --- | --- |
 | Linux server (`~/chromium-desktop/src`, six desktop outputs) | 393 GB of 905 GB | at 159.0.8154.33, checkout lock free, no build running |
-| Mac Studio | **not read** | SSH from this session was refused (`Permission denied (publickey,…)`) with every key tried; at the 159 move it had 1.1 TiB free |
+| Mac Studio | 1.1 TiB | read in Stage 2 (Stage 1's SSH attempts used the wrong key; `~/.ssh/id_ed25519_macmini` works) |
 | MacBook Pro | 790 GiB of 1.8 TiB | holds only the sparse copy |
 
 ## Patch rebase
@@ -118,8 +118,9 @@ three smaller:
   `reuse-new-tab.test.mjs` now reads the private-tab rule from the interception.
 
 Totals (counting `+++ b/` paths and `@@` hunks): **124 incremental patches over 235 paths and
-798 hunks (268 paths and 987 hunks with the foundation baseline)**, against 125 patches, 233
-paths and 803 hunks (266 and 992) at 159. Two paths are new pins (`actions.h`, the About rows
+800 hunks (268 paths and 989 hunks with the foundation baseline)**, against 125 patches, 233
+paths and 803 hunks (266 and 992) at 159. (Stage 1 ended at 798 and 987; Stage 2's Settings lint
+fixes added two hunks, below.) Two paths are new pins (`actions.h`, the About rows
 template).
 
 More room to shrink, not done here:
@@ -139,9 +140,8 @@ More room to shrink, not done here:
 
 - `InterceptBrowserActions` is new code against 160's `BrowserActions::From`,
   `actions::ActionManager::FindAction` and `ActionItem::SetInvokeActionCallback`, written from
-  160's headers. It has not been compiled.
-- Not checkable without a build: other API changes inside headers that still exist, in
-  particular in `blanc_prototype_ui.cc` and the platform code.
+  160's headers. It compiled unchanged in Stage 2.
+- The other API changes a build found are in "Stage 2" below.
 - Needs a run, not only a compile: 160's About page shows the action rows in the main section
   only when `settingsRefresh2026` is off, otherwise in a later section, so where Blanc's import,
   Patron and update rows appear needs a look in both modes; the same for the Settings rail and
@@ -184,3 +184,39 @@ Linux server (`~/chromium-desktop/src`, six desktop outputs):
 
 Also before Stage 2: reconnect this agent's SSH to the Mac Studio, or run its steps from the
 owner's Terminal.
+
+## Stage 2 (2026-12-05)
+
+The owner approved Stage 2 and chose to move both machines at once, giving up a 159 beta.16
+(The Betas session froze, then abandoned it). Both Mac Studio nightlies were paused at 05:20 UTC
+(`records/move-160/nightlies-paused.txt` there).
+
+**Checkouts.** The Mac Studio synced to `1247e6224261` (done 05:30 UTC) and the Linux server under
+its checkout lock (05:25 UTC). `apply.py` applied 268 changes on the Mac and 295 on the server;
+GN regenerated every output with unchanged `args.gn`. The guard's environment diff showed only
+`clangRevision` and `clangVersion` (`llvmorg-24-init-17044-gc3223914-1` to
+`llvmorg-24-init-22876-g87a9299d-2`), the inputs it records; each output's environment was
+re-recorded after that review.
+
+**What 160 broke, fixed on this branch:**
+
+| Commit | Where | Change |
+| --- | --- | --- |
+| `1733f978d` | 0042, Sync settings section | 160's `createSection()` requires an icon: `cr:sync`, as the menu item has |
+| `09bc42bbf` | 0038, Extensions page | `showExtensionsPinnedByDefault_` became a readonly field the template must reference; the pin switch stays hidden |
+| `af45a5659` | 22 Settings patches | 160's WebUI lint: a non-nested Lit loop's variable is `item`, and members a template doesn't use are private (0111 removes `shouldShowLearnMoreLink_`, whose only use it took out). Each fix is in the patch that wrote the line |
+| `eea691db1` | 0029, 0121, Appearance | the app-icon menu and mini-window links switch are Mac-only in the template, so their members are wrapped in `is_macosx` too (lint on Windows and Linux) |
+| `320a2530f` | baseline, DevTools rewrite | `IsolationInfo::CreateForRedirect()` takes `update_first_party_url_on_redirect`; `true`, since the rewrite already moved the site for cookies |
+| `48ad5f620` | `blocker/cosmetic_renderer.inc` | `DidSetPageLifecycleState` moved to `blink::WebLocalFrameObserver`; the cosmetic filter observes both, as `ChromeRenderFrameObserver` does |
+| `72507e1bc` | window code, mini windows, baseline sessions | `GetDownloadButton()` left `ToolbarButtonProvider`; `Base64UrlEncode()` returns its string; `ResetFromCurrentBrowsers()` takes a reason, used only for a histogram Blanc never uploads (`kWebAppReparenting`) |
+
+None changes what Blanc shows. To avoid a build per error, every `blanc/` source (28) and every
+patched upstream `.cc`/`.mm` BlancPrototype compiles (116) was syntax-checked on the Mac Studio
+with an overlay of the branch's `blanc/` (`records/move-160/syntax-all.sh`, `syntax-patched.sh`;
+the unfixed window code reproducing the build's 7 errors was the control), and a per-platform
+check of 160's member-visibility rule (the Settings and Extensions templates after `<if expr>`)
+reproduced the Mac's 7 and Windows' 3 findings exactly before finding none left.
+
+**Builds.** Mac Studio: BlancPrototype passed at 06:45 UTC (160.0.8195.7, candidate
+`macos-3813f719bee67559`), BlancBeta at 07:35 (48 min 50 s). Linux server: BlancWinPrototype
+passed at 06:53 UTC; the other five outputs follow one at a time.

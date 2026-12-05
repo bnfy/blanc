@@ -29,9 +29,10 @@ hardware stays pending.
   browser commands to Actions, so Blanc's overrides (Cmd+Shift+N's private tab; Favorites, History,
   Downloads, Settings and About in the sheet) moved into `InterceptBrowserActions` in
   `blanc_prototype_ui.cc`: 0019 is deleted, 0012 is one getter in `ui/actions/actions.h`, and 0011,
-  0076 and 0086 lost their command-controller hunks. Not compiled yet. The desktop lane has 124
-  incremental patches across 235 paths and 798 hunks (268 paths and 987 hunks including the
-  foundation baseline). `check-patches.py` passes for both lanes and the fork unit suite is
+  0076 and 0086 lost their command-controller hunks; it compiled unchanged in Stage 2, whose
+  seven API fixes are in `reports/rebase-160-preflight.md`. The desktop lane has 124
+  incremental patches across 235 paths and 800 hunks (268 paths and 989 hunks including the
+  foundation baseline; 798 and 987 before Stage 2's Settings lint fixes). `check-patches.py` passes for both lanes and the fork unit suite is
   1763/0/16.
 - **2026-12-04 — The Blancmail card on the Start Page (shipping #1870, F35-20/21).**
   The fork's Start Page carries shipping's card and its pill: the same
