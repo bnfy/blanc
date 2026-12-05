@@ -50,7 +50,7 @@ index e7c22c3..d19d002 100644
    </div>
    ${!this.settingsRefresh2026Enabled_ ? getActionRowsHtml.bind(this)() : ''}
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
-index 658fe55..e84d796 100644
+index 658fe55..f57e349 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
 @@ -154,6 +154,18 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
@@ -72,8 +72,19 @@ index 658fe55..e84d796 100644
    protected accessor betaUpdateState_: {available: boolean, canCheck: boolean,
      inProgress: boolean, version: string}|null = null;
    private async refreshBetaUpdater_() {
+@@ -483,10 +495,6 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+         this.currentUpdateStatusEvent_!.status !== UpdateStatus.DISABLED;
+   }
+ 
+-  protected shouldShowLearnMoreLink_(): boolean {
+-    return this.currentUpdateStatusEvent_!.status === UpdateStatus.FAILED;
+-  }
+-
+   protected getUpdateStatusMessage_(): TrustedHTML {
+     switch (this.currentUpdateStatusEvent_!.status) {
+       case UpdateStatus.CHECKING:
 diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
-index 9762ec4..fe9ea71 100644
+index 421cf0a..fd9448b 100644
 --- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
 @@ -40,6 +40,7 @@ ${!this.promoteUpdaterStatus_.hidden ? html`
@@ -90,8 +101,8 @@ index 9762ec4..fe9ea71 100644
  </div>
 +` : ''}
  <!-- What the last import brought across, a row for each profile. -->
- ${this.blancImportDetails_.map(row => html`
-   <div class="cr-row blanc-import-row" data-kind="${row.kind}">
+ ${this.blancImportDetails_.map(item => html`
+   <div class="cr-row blanc-import-row" data-kind="${item.kind}">
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
 index 332cf90..9550550 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc

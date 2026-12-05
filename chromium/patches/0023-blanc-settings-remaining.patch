@@ -97,7 +97,7 @@ index e421230..cade79b 100644
        PrefObject<Record<string, boolean>>|undefined = undefined;
    private accessor sidePanelIsRightAlignedPref_: PrefObject<boolean>|undefined =
 diff --git a/chrome/browser/resources/settings/search_page/search_page.html.ts b/chrome/browser/resources/settings/search_page/search_page.html.ts
-index 57dc885..6044609 100644
+index 22d7964..0ea3dfa 100644
 --- a/chrome/browser/resources/settings/search_page/search_page.html.ts
 +++ b/chrome/browser/resources/settings/search_page/search_page.html.ts
 @@ -63,6 +63,11 @@ ${this.settingsRefresh2026Enabled_ ? html`

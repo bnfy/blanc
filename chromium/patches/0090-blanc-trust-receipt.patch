@@ -153,7 +153,7 @@ index 8c96930..f1f23c6 100644
      blancSettings.openWelcomeTour();
    }
 diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
-index 8e63185..e89a1df 100644
+index 8e63185..97e7713 100644
 --- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
 @@ -40,6 +40,37 @@ ${!this.promoteUpdaterStatus_.hidden ? html`
@@ -168,10 +168,10 @@ index 8e63185..e89a1df 100644
 +    <div class="secondary" id="blancTrustStatus" aria-live="polite">${this.blancTrustStatus_}</div>
 +  </div>
 +</div>
-+${this.blancTrust_.map(row => html`
-+  <div class="cr-row blanc-trust-row" data-fact="${row.id}">
-+    <div class="flex cr-padded-text">${row.label}</div>
-+    <div class="secondary blanc-trust-value">${row.value}</div>
++${this.blancTrust_.map(item => html`
++  <div class="cr-row blanc-trust-row" data-fact="${item.id}">
++    <div class="flex cr-padded-text">${item.label}</div>
++    <div class="secondary blanc-trust-value">${item.value}</div>
 +  </div>`)}
 +<!-- Chromium's own crash dump files, kept on this device and never sent
 +     (Blanc builds have no upload address): their count, on Chromium's page. -->

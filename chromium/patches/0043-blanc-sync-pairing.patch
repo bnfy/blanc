@@ -137,7 +137,7 @@ index 00a5052..f260bcc 100644
            ?hidden="${!this.state_?.status?.enabled || !this.state_?.pendingFirstUpload}">
          <h2 id="syncFirstUploadTitle">$i18n{blancSyncFirstUploadTitle}</h2>
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-index 5c8253c..220a9ad 100644
+index 5c8253c..c1d0cc9 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 @@ -14,6 +14,8 @@ import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
@@ -163,7 +163,7 @@ index 5c8253c..220a9ad 100644
    protected accessor credentialsValid_: boolean = false;
    protected accessor confirming_: boolean = false;
 +  protected accessor pair_ = pairing.createPairingModel();
-+  protected accessor pairNow_: number = Date.now();
++  private accessor pairNow_: number = Date.now();
 +  private pairTimer_: number|null = null;
 +  private pairReading_ = false;
 +  private pairRevision_ = 0;

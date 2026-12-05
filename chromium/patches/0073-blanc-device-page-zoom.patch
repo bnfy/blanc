@@ -13,7 +13,7 @@ index 8ebc8bc..73c6354 100644
    registry->RegisterBooleanPref("blanc.start.launch_sunrise", false);
  #endif
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index 2295aa7..da392c2 100644
+index a7b8c5f..68c6961 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -471,6 +471,10 @@ export function getHtml(this: SettingsAppearancePageElement) {
@@ -28,7 +28,7 @@ index 2295aa7..da392c2 100644
      <settings-toggle-button class="hr" pref-key="webkit.webprefs.tabs_to_links"
          label="$i18n{tabsToLinks}">
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index c37099b..80a920a 100644
+index fe3a8fb..472d8d5 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 @@ -580,6 +580,11 @@ export class SettingsAppearancePageElement extends

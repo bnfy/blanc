@@ -34,7 +34,7 @@ index f260bcc..57a4bc2 100644
          <cr-button id="syncNow" ?disabled="${this.busy_}"
              @click="${this.onSyncNowClick_}">$i18n{blancSyncNow}</cr-button>
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-index 220a9ad..6d5858c 100644
+index c1d0cc9..52aa92f 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 @@ -435,6 +435,11 @@ export class BlancSyncPageElement extends CrLitElement implements

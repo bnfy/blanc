@@ -40,11 +40,11 @@ index 2b4c809..d35e3c6 100644
    // shipping's are. The preview channel never sends.
    registry->RegisterDoublePref("blanc.first_run.completed_at", 0);
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index 9e612d4..a43cda3 100644
+index 22c555b..d94b067 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -148,6 +148,14 @@ export function getHtml(this: SettingsAppearancePageElement) {
-         ${this.blancMiniOptions_.map(option=>html`<option value="${option.value}" ?selected="${option.value===this.blancMiniState_?.saved}">${option.name}</option>`)}
+         ${this.blancMiniOptions_.map(item=>html`<option value="${item.value}" ?selected="${item.value===this.blancMiniState_?.saved}">${item.name}</option>`)}
        </select>
      </div>
 +<if expr="is_macosx">
@@ -59,7 +59,7 @@ index 9e612d4..a43cda3 100644
        <div class="flex cr-padded-text" aria-hidden="true">
          <div>$i18n{blancTabArchive}</div>
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index 2d4becb..073dca2 100644
+index a29dd22..b57b716 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 @@ -169,6 +169,7 @@ export class SettingsAppearancePageElement extends

@@ -13,7 +13,7 @@ index 5a2b457..902a7f3 100644
    miniLinks: (on: boolean|null = null) => sendWithPromise<boolean>('blancMiniWindowLinks', on === null ? '' : on ? 'on' : 'off'),
    // <if expr="is_win">
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-index 9f41ef6..b515804 100644
+index 8069b59..c2f8622 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 @@ -71,6 +71,30 @@ export function getHtml(this: SettingsPrivacyPageElement) {
@@ -30,13 +30,13 @@ index 9f41ef6..b515804 100644
 +        </div>
 +      </div>
 +      <div class="list-frame vertical-list" role="list">
-+        ${this.blancPlayerSites_.map(site => html`
++        ${this.blancPlayerSites_.map(item => html`
 +          <div class="list-item blanc-player-site" role="listitem">
-+            <div class="start cr-padded-text">${site}</div>
++            <div class="start cr-padded-text">${item}</div>
 +            <cr-icon-button class="blanc-player-site-remove" iron-icon="cr:close"
-+                data-site="${site}"
-+                title="${this.blancRemovePlayerSiteLabel_(site)}"
-+                aria-label="${this.blancRemovePlayerSiteLabel_(site)}"
++                data-site="${item}"
++                title="${this.blancRemovePlayerSiteLabel_(item)}"
++                aria-label="${this.blancRemovePlayerSiteLabel_(item)}"
 +                @click="${this.onBlancRemovePlayerSiteClick_}">
 +            </cr-icon-button>
 +          </div>

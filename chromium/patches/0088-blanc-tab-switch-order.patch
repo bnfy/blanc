@@ -24,7 +24,7 @@ index 15bcfd0..c524531 100644
    // reuseNewTab.
    registry->RegisterBooleanPref("blanc.tabs.reuse_new_tab", true);
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index 5df3d79..9e612d4 100644
+index c02730f..22c555b 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -158,6 +158,16 @@ export function getHtml(this: SettingsAppearancePageElement) {
@@ -45,7 +45,7 @@ index 5df3d79..9e612d4 100644
          pref-key="blanc.tabs.reuse_new_tab"
          label="$i18n{blancReuseNewTab}"
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index 80a920a..2d4becb 100644
+index 472d8d5..a29dd22 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 @@ -161,6 +161,7 @@ export class SettingsAppearancePageElement extends

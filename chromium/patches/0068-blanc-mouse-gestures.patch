@@ -12,7 +12,7 @@ index d25ccb7..8ebc8bc 100644
  #if __has_include("blanc/browser/ui/blanc_prototype_ui.h")
    registry->RegisterListPref("blanc.prototype.start_page_pins");
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index a91f125..2295aa7 100644
+index 4d56f36..a7b8c5f 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -4,6 +4,7 @@
@@ -52,7 +52,7 @@ index a91f125..2295aa7 100644
 +          @pointerdown="${this.onBlancGesturePointerdown_}" @pointermove="${this.onBlancGesturePointermove_}" @pointerup="${this.onBlancGesturePointerup_}" @pointercancel="${this.onBlancGesturePointercancel_}">$i18n{blancGesturePadPrompt}</div>
 +        <div style="display:flex;gap:8px;align-items:center">
 +          <select class="md-select" aria-label="$i18n{blancGestureChooseAction}" @change="${this.onBlancGestureComposerActionChange_}">
-+            ${this.blancGestureActions_.map(id=>html`<option value="${id}">${this.blancGestureLabel_(id)}</option>`)}
++            ${this.blancGestureActions_.map(item=>html`<option value="${item}">${this.blancGestureLabel_(item)}</option>`)}
 +          </select>
 +          <cr-button class="action-button" ?disabled="${!this.blancGesturePattern_}" @click="${this.onBlancGestureSaveClick_}">$i18n{blancGestureSave}</cr-button>
 +          <cr-button @click="${this.onBlancGestureCancelClick_}">$i18n{blancGestureCancel}</cr-button>
@@ -65,7 +65,7 @@ index a91f125..2295aa7 100644
      <div id="toolbarRow" class="settings-row" hidden>
        <cr-link-row id="customizeToolbar" label="$i18n{customizeToolbar}"
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index 6953dee..c37099b 100644
+index 6953dee..fe3a8fb 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 @@ -4,6 +4,8 @@
@@ -97,7 +97,7 @@ index 6953dee..c37099b 100644
 +  protected accessor blancGestureComposer_ = false;
 +  protected accessor blancGesturePattern_ = '';
 +  protected accessor blancGestureMessage_ = '';
-+  protected accessor blancGestureAction_ = 'back';
++  private accessor blancGestureAction_ = 'back';
 +  protected blancGestureActions_ = ['back','forward','reload','newTab','closeTab','reopenTab','previousTab','nextTab','island'];
 +  private blancGestureWrite_: Promise<void> = Promise.resolve();
 +  private blancGestureDrawing_: {x:number,y:number,pattern:string,overflow:boolean}|null = null;

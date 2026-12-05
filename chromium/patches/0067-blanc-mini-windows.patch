@@ -50,7 +50,7 @@ index 3a3a9e7..d25ccb7 100644
    // shipping's are. The preview channel never sends.
    registry->RegisterDoublePref("blanc.first_run.completed_at", 0);
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index e7eaff5..a91f125 100644
+index e7eaff5..4d56f36 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -102,6 +102,17 @@ export function getHtml(this: SettingsAppearancePageElement) {
@@ -65,7 +65,7 @@ index e7eaff5..a91f125 100644
 +      </div>
 +      <select id="blancMiniWindowShortcut" class="md-select" aria-label="$i18n{blancMiniLabel}" aria-describedby="blancMiniHint blancMiniUnavailable"
 +          ?disabled="${!this.blancMiniState_}" .value="${this.blancMiniState_?.saved??'off'}" @change="${this.onBlancMiniShortcutChange_}">
-+        ${this.blancMiniOptions_.map(option=>html`<option value="${option.value}" ?selected="${option.value===this.blancMiniState_?.saved}">${option.name}</option>`)}
++        ${this.blancMiniOptions_.map(item=>html`<option value="${item.value}" ?selected="${item.value===this.blancMiniState_?.saved}">${item.name}</option>`)}
 +      </select>
 +    </div>
      <div class="cr-row" id="blancTabArchiveRow">

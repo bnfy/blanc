@@ -98,7 +98,7 @@ index 0000000..e482623
 +  return 'en';
 +}
 diff --git a/chrome/browser/resources/settings/languages_page/languages_page.html.ts b/chrome/browser/resources/settings/languages_page/languages_page.html.ts
-index b174aa8..b395079 100644
+index b174aa8..c9b42a8 100644
 --- a/chrome/browser/resources/settings/languages_page/languages_page.html.ts
 +++ b/chrome/browser/resources/settings/languages_page/languages_page.html.ts
 @@ -9,6 +9,31 @@ import type {SettingsLanguagesPageElement} from './languages_page.js';
@@ -121,10 +121,10 @@ index b174aa8..b395079 100644
 +      <select id="blancUiLanguage" class="md-select cr-button-gap"
 +          aria-labelledby="blancUiLanguageLabel"
 +          @change="${this.onBlancLanguageChange_}">
-+        ${this.blancLanguage_.options.map(option => html`
-+          <option value="${option.value}"
-+              ?selected="${option.value === this.blancLanguage_!.selected}">
-+            ${option.label}
++        ${this.blancLanguage_.options.map(item => html`
++          <option value="${item.value}"
++              ?selected="${item.value === this.blancLanguage_!.selected}">
++            ${item.label}
 +          </option>
 +        `)}
 +      </select>
@@ -239,7 +239,7 @@ index d3563e8..5ded5c6 100644
  
  declare global {
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-index c137bad..a71d0f3 100644
+index c137bad..0c2e3f2 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 @@ -27,6 +27,38 @@ export function getHtml(this: SettingsPrivacyPageElement) {
@@ -258,13 +258,13 @@ index c137bad..a71d0f3 100644
 +      <div class="list-item secondary" id="blancExceptionsEmpty">
 +        $i18n{blancExceptionsEmpty}
 +      </div>
-+    ` : html`${this.blancExceptions_.map(site => html`
++    ` : html`${this.blancExceptions_.map(item => html`
 +      <div class="list-item blanc-exception" role="listitem">
-+        <div class="start cr-padded-text">${site}</div>
++        <div class="start cr-padded-text">${item}</div>
 +        <cr-icon-button class="blanc-exception-remove" iron-icon="cr:close"
-+            data-site="${site}"
-+            title="${this.blancRemoveSiteLabel_(site)}"
-+            aria-label="${this.blancRemoveSiteLabel_(site)}"
++            data-site="${item}"
++            title="${this.blancRemoveSiteLabel_(item)}"
++            aria-label="${this.blancRemoveSiteLabel_(item)}"
 +            @click="${this.onBlancRemoveExceptionClick_}">
 +        </cr-icon-button>
 +      </div>
@@ -418,7 +418,7 @@ index 31ad6b0..a390b40 100644
  
    override currentRouteChanged(newRoute: Route, oldRoute?: Route) {
 diff --git a/chrome/browser/resources/settings/search_page/search_page.html.ts b/chrome/browser/resources/settings/search_page/search_page.html.ts
-index 9e417de..57dc885 100644
+index 9e417de..22d7964 100644
 --- a/chrome/browser/resources/settings/search_page/search_page.html.ts
 +++ b/chrome/browser/resources/settings/search_page/search_page.html.ts
 @@ -68,6 +68,54 @@ ${this.settingsRefresh2026Enabled_ ? html`
@@ -436,17 +436,17 @@ index 9e417de..57dc885 100644
 +        <div class="list-item secondary" id="blancCustomBangsEmpty">
 +          $i18n{blancCustomBangsEmpty}
 +        </div>
-+      ` : html`${this.blancBangs_.map(bang => html`
++      ` : html`${this.blancBangs_.map(item => html`
 +        <div class="list-item blanc-bang" role="listitem">
 +          <div class="start cr-padded-text">
-+            <span class="blanc-bang-code">!${bang.code}</span>
-+            <span class="blanc-bang-name">${bang.name}</span>
-+            <span class="secondary blanc-bang-host">${bang.host}</span>
++            <span class="blanc-bang-code">!${item.code}</span>
++            <span class="blanc-bang-name">${item.name}</span>
++            <span class="secondary blanc-bang-host">${item.host}</span>
 +          </div>
 +          <cr-icon-button class="blanc-bang-remove" iron-icon="cr:close"
-+              data-code="${bang.code}"
-+              title="${this.blancRemoveLabel_(bang.code)}"
-+              aria-label="${this.blancRemoveLabel_(bang.code)}"
++              data-code="${item.code}"
++              title="${this.blancRemoveLabel_(item.code)}"
++              aria-label="${this.blancRemoveLabel_(item.code)}"
 +              @click="${this.onBlancRemoveBangClick_}">
 +          </cr-icon-button>
 +        </div>

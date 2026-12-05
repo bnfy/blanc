@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-index 1eae8f5..19a9588 100644
+index 66dab7f..b8b3d66 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 @@ -176,6 +176,7 @@
@@ -11,7 +11,7 @@ index 1eae8f5..19a9588 100644
        <p id="syncLastError" role="status" ?hidden="${!this.state_?.status?.lastError}">
          $i18n{blancSyncLastError}: ${this.state_?.status?.lastError ? this.errorText_(this.state_.status.lastError) : ''}
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-index 45c0199..3216dd5 100644
+index fac2095..74c0a61 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 @@ -50,6 +50,7 @@ export class BlancSyncPageElement extends CrLitElement implements

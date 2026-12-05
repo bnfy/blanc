@@ -81,7 +81,7 @@ index 6954ce4..2d5e010 100644
    listen: (callback: (state: BlancSettingsState) => void): WebUiListener =>
        addWebUiListener('blanc-settings-changed', callback),
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-index d08849f..9f41ef6 100644
+index 7cb5b26..8069b59 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 @@ -71,6 +71,23 @@ export function getHtml(this: SettingsPrivacyPageElement) {

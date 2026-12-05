@@ -45,7 +45,7 @@ index a26b270..5c105c4 100644
        profile, pref_service->GetString(language::prefs::kAcceptLanguages));
  #if !BUILDFLAG(IS_MAC)
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-index a71d0f3..d08849f 100644
+index 0c2e3f2..7cb5b26 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 @@ -31,6 +31,18 @@ export function getHtml(this: SettingsPrivacyPageElement) {

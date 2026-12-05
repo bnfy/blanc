@@ -769,7 +769,7 @@ index 1b4be22..b0ee538 100644
      onStartup: false,
      reset: false,
 diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
-index 6fc01d2..b4c7959 100644
+index 6fc01d2..0df089d 100644
 --- a/chrome/browser/resources/settings/route.ts
 +++ b/chrome/browser/resources/settings/route.ts
 @@ -238,6 +238,11 @@ function createRoutes(): SettingsRoutes {

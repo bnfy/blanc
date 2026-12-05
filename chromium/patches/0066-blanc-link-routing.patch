@@ -107,7 +107,7 @@ index 015725a..85e93a6 100644
      ${this.signinAllowed_ ? html`
        <cr-link-row id="manage-google-account" label="$i18n{manageGoogleAccount}"
 diff --git a/chrome/browser/resources/settings/people_page/people_page.ts b/chrome/browser/resources/settings/people_page/people_page.ts
-index fe8ca91..a2dcbf0 100644
+index a4ecea0..14dd587 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.ts
 @@ -37,7 +37,8 @@ import {isChromeOS} from 'chrome://resources/js/platform.js';
@@ -207,7 +207,7 @@ index fe8ca91..a2dcbf0 100644
 +    if (action==='delete') this.removeBlancRoute_(index);
 +    else this.moveBlancRoute_(index,action==='up'?-1:1);
 +  }
-+  protected async changeBlancRoute_(index: number, field: string, event: Event) {
++  private async changeBlancRoute_(index: number, field: string, event: Event) {
 +    const draft = this.blancRouteDrafts_[index]; if (!draft) return;
 +    const input = event.target as HTMLInputElement;
 +    if (field==='kind') draft.route.match.kind=input.value as 'domain'|'contains';
@@ -219,10 +219,10 @@ index fe8ca91..a2dcbf0 100644
 +    this.queueBlancRoutes_();
 +    if (field==='profile') {await blancSettings.routeLoad(input.value);await this.readBlancRoutes_();}
 +  }
-+  protected removeBlancRoute_(index: number) {
++  private removeBlancRoute_(index: number) {
 +    this.blancRouteDrafts_=this.blancRouteDrafts_.filter((_d,i)=>i!==index);this.queueBlancRoutes_();
 +  }
-+  protected moveBlancRoute_(index: number, offset: number) {
++  private moveBlancRoute_(index: number, offset: number) {
 +    const rows=[...this.blancRouteDrafts_], to=index+offset;
 +    if (to<0 || to>=rows.length) return;
 +    const [row]=rows.splice(index,1);rows.splice(to,0,row);this.blancRouteDrafts_=rows;this.queueBlancRoutes_();

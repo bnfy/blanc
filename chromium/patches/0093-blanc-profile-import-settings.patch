@@ -85,7 +85,7 @@ index f1f23c6..658fe55 100644
      BlancOpenWindow.getInstance().openUrl('chrome://crashes');
    }
 diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
-index e89a1df..9762ec4 100644
+index 97e7713..421cf0a 100644
 --- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
 @@ -40,6 +40,23 @@ ${!this.promoteUpdaterStatus_.hidden ? html`
@@ -104,10 +104,10 @@ index e89a1df..9762ec4 100644
 +  </cr-button>
 +</div>
 +<!-- What the last import brought across, a row for each profile. -->
-+${this.blancImportDetails_.map(row => html`
-+  <div class="cr-row blanc-import-row" data-kind="${row.kind}">
-+    <div class="flex cr-padded-text">${row.label}</div>
-+    <div class="secondary blanc-import-value">${row.value}</div>
++${this.blancImportDetails_.map(item => html`
++  <div class="cr-row blanc-import-row" data-kind="${item.kind}">
++    <div class="flex cr-padded-text">${item.label}</div>
++    <div class="secondary blanc-import-value">${item.value}</div>
 +  </div>`)}
  <!-- Blanc (N16): the trust receipt, as shipping's About & Trust: facts
       checked on this device, with no network request. -->

@@ -126,7 +126,7 @@ index 75fdfec..4c34598 100644
 + flex-direction: column; }
 +}
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-index bb11cee..1eae8f5 100644
+index 45f12eb..66dab7f 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 @@ -74,22 +74,47 @@
@@ -208,7 +208,7 @@ index bb11cee..1eae8f5 100644
          ${this.state_?.status?.enabled ? '$i18n{blancSyncSyncing}' : '$i18n{blancSyncChecking}'}
        </p>
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-index 6a9f969..45c0199 100644
+index 7a8a39b..fac2095 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 @@ -561,6 +561,16 @@ export class BlancSyncPageElement extends CrLitElement implements

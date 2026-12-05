@@ -12,7 +12,7 @@ index 06027b3..e5fdce1 100644
      'sync.setPairingWatch'|'sync.setSyncTabs';
  
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-index 57a4bc2..853a033 100644
+index 57a4bc2..fb31e96 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 @@ -77,6 +77,10 @@
@@ -42,8 +42,8 @@ index 57a4bc2..853a033 100644
 +      <dialog id="syncSpacesDialog" aria-label="Choose Spaces">
 +        <h2>Choose Spaces</h2>
 +        <p>Every device that turns this on can change these Spaces.</p>
-+        ${this.choices_.map(choice => html`<label><input type="checkbox" .value="${choice.id}"
-+          .checked="${choice.checked}" ?disabled="${!!choice.reason || choice.shared}"
++        ${this.choices_.map(item => html`<label><input type="checkbox" .value="${item.id}"
++          .checked="${item.checked}" ?disabled="${!!item.reason || item.shared}"
 +          @change="${this.onSpaceChoiceChange_}">${choice.name} (${choice.tabCount} tabs)</label>`)}
 +        <cr-button id="syncSpacesShare" ?disabled="${this.busy_}" @click="${this.onSpacesShareClick_}">Share</cr-button>
 +        <cr-button @click="${this.onSpacesCancelClick_}">Cancel</cr-button>
@@ -52,7 +52,7 @@ index 57a4bc2..853a033 100644
        <section id="syncFirstUpload" aria-labelledby="syncFirstUploadTitle"
            ?hidden="${!this.state_?.status?.enabled || !this.state_?.pendingFirstUpload}">
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-index 6d5858c..37c4cba 100644
+index 52aa92f..73facad 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 @@ -18,6 +18,10 @@ import {pairing_model as pairing} from './pairing_model.js';
@@ -78,7 +78,7 @@ index 6d5858c..37c4cba 100644
 @@ -63,6 +69,8 @@ export class BlancSyncPageElement extends CrLitElement implements
    protected accessor confirming_: boolean = false;
    protected accessor pair_ = pairing.createPairingModel();
-   protected accessor pairNow_: number = Date.now();
+   private accessor pairNow_: number = Date.now();
 +  protected accessor spaces_: SpacesStatus = {};
 +  protected accessor choices_: SpaceChoice[] = [];
    private pairTimer_: number|null = null;

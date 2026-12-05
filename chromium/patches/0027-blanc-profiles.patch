@@ -62,7 +62,7 @@ index 961e35d..015725a 100644
  
  <if expr="not is_chromeos">
 diff --git a/chrome/browser/resources/settings/people_page/people_page.ts b/chrome/browser/resources/settings/people_page/people_page.ts
-index 687b568..fe8ca91 100644
+index 687b568..a4ecea0 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.ts
 @@ -37,6 +37,7 @@ import {isChromeOS} from 'chrome://resources/js/platform.js';
@@ -83,6 +83,15 @@ index 687b568..fe8ca91 100644
 +
    protected onImportDataClick_() {
      Router.getInstance().navigateTo(routes.IMPORT_DATA);
+   }
+@@ -392,7 +397,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+     return getImage(iconUrl);
+   }
+ 
+-  protected isSyncing_() {
++  private isSyncing_() {
+     return !!this.syncStatus &&
+         this.syncStatus.signedInState === SignedInState.SYNCING;
    }
 diff --git a/chrome/browser/signin/identity_manager_factory.cc b/chrome/browser/signin/identity_manager_factory.cc
 index 469c1bb..ac678cf 100644
