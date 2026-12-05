@@ -19,6 +19,7 @@ import {NativeFixture} from './lib/fixture.mjs';
 import {installDriver} from './lib/test-driver.mjs';
 import {assertRendering,assertNodeRuntime} from './lib/render-guard.mjs';
 import {createWorld} from './world.mjs';
+import {tabPage} from './adapters/core.mjs';
 const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
 assertNodeRuntime();assert.equal(fs.existsSync(out),false);fs.mkdirSync(out,{recursive:true});
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,checks:[]};
@@ -26,7 +27,8 @@ const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-blancmail-crowded-'));
 const middle=r=>(r.top+r.bottom)/2;
 const meets=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
 const read=()=>w.call('readBlancmailPromo');
-const shot=async name=>{const s=await f.host.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,name),Buffer.from(s.data,'base64'));};
+// The Start Page itself, not the window's Island strip.
+const shot=async name=>{const page=await tabPage(w,(await w.snapshot()).activeTabId);const {data}=await page.cdp.send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,name),Buffer.from(data,'base64'));};
 try{
  await f.launch(config,path.join(parent,'fixture'),{testHooks:true,diskAssets:process.env.DISK_ASSETS==="1"});
  await installDriver(f.host);await assertRendering(e=>f.host.eval(e));await w.reset();
