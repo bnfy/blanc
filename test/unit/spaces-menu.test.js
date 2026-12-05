@@ -507,7 +507,8 @@ test('dragging in the colour square writes as it goes, so the Island mark follow
 
 test('closing while the menu is still reshaping ends the reshape, so the close can fade it out', () => {
   const h = harness({}, TWO);
-  h.popup.scrollHeight = 480; // the editor is taller than the list
+  // The editor's box is taller than the (empty) list's.
+  Object.defineProperty(h.popup, 'offsetHeight', { get: () => (h.list.children.length ? 480 : 320) });
   h.ui.begin('edit', TWO.items[0]);
   assert.equal(h.popup.classList.contains('morphing'), true, 'opening the editor reshapes the menu');
   assert.equal(h.ui.close(), true);
