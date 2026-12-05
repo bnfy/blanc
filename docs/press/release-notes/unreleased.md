@@ -3,6 +3,15 @@
 v1.55.0 is the current public release ([notes](v1.55.0.md)). Changes merged
 since then are below as they're recorded.
 
+## Still open from 1.55.1
+
+- **The Blancmail capsule and the crowded Start Page** by hand in a packaged
+  build, with a real mouse: the card on a Start Page with twelve shortcuts
+  and a tall clock, minimizing it to the footer capsule, and opening it
+  again. They were checked in a development build on macOS and on the fork's
+  prototype, and acceptance covers each state (F35-20 to F35-22).
+- **The widget columns scrolling with the page** on Windows and Linux.
+
 ## Still open from 1.55
 
 - **The Blancmail card** by hand in a packaged build on Windows and Linux,
