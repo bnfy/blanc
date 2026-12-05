@@ -181,7 +181,7 @@ test('the address section leads with the endings and lists the mailbox facts', a
       const facts = page.getByRole('list', { name: 'Blanc mailbox features' });
       assert.deepEqual(await facts.locator('h3').allTextContents(), [
         'Encrypted mailbox storage', 'Your password stays on your device', '15 GB for your mail',
-        'Spam and phishing checks', 'Choose when images load', '$20 more a year',
+        'Spam and phishing checks', 'Choose when images load', '$10 more a year',
       ]);
       const copy = await facts.innerText();
       assert.match(copy, /can read mail when it receives or sends it/);
@@ -239,12 +239,12 @@ test('visitors see one plan, the address add-on and the Patron upgrade without o
     assert.match(await plan.innerText(), /Use your Gmail and Proton Mail accounts in Blancmail on your Mac\./);
     const prices = plan.locator('.mail-prices');
     assert.deepEqual(await prices.locator('dt').allTextContents(), ['Annual', 'Monthly']);
-    assert.deepEqual(await prices.locator('dd p').allTextContents(), ['$49.99 / year', '$4.99 / month']);
+    assert.deepEqual(await prices.locator('dd p').allTextContents(), ['$39.99 / year', '$4.99 / month']);
     assert.equal(await plan.locator('.mail-prices + .plan-trial').innerText(), '14-day trial on your Mac. No payment card needed.');
     const addOn = plan.locator('.plan-addon');
     assert.equal(await addOn.locator('h4').innerText(), 'Add a Blanc address');
-    assert.equal(await addOn.locator('h4 + p').innerText(), '$69.99/year total for Blancmail + Address');
-    assert.match(await addOn.innerText(), /\$20 more than annual Blancmail\. Includes 15 GB for mail and attachments\. Annual billing only\./);
+    assert.equal(await addOn.locator('h4 + p').innerText(), '$49.99/year total for Blancmail + Address');
+    assert.match(await addOn.innerText(), /\$10 more than annual Blancmail\. Includes 15 GB for mail and attachments\. Annual billing only\./);
     const upgrade = page.locator('#pricing .mail-plan + .plan-upgrade');
     assert.match(await upgrade.innerText(), /Browser Patrons can upgrade to Blanc Bundle for \$79\.99\/year or \$7\.99\/month\. It adds Blancmail, a Blanc address and Nodding Off/);
     assert.equal(await upgrade.getByRole('link', { name: 'Nodding Off' }).getAttribute('href'), 'https://noddingoffapp.com/');

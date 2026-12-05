@@ -98,7 +98,7 @@ Gold stays in the wordmark's Sunrise and in small text only.
 | “15 GB for your mail” / “Each address includes 15 GB of storage for messages and attachments.” | Unchanged. |
 | “Spam and phishing checks” / “Blanc checks incoming mail for spam and phishing before it reaches your inbox.” | Unchanged from the earlier record (server side, for every Blanc address). |
 | “Choose when images load” / “Remote images can reveal your IP address and when you opened an email. They load automatically by default. Turn off Load Remote Content in Settings to stop them.” | The November 17 line, reworded for the iPhone's one switch: Settings › Load Remote Content, on by default (`PhoneSettings.swift`). The Mac's Settings › Privacy does the same and more. |
-| “$20 more a year” / “Add a Blanc address to an annual Blancmail plan. Reserving a name before launch is free.” | The difference between the Blancmail + Address and annual Blancmail products in `mail-commerce.mjs`. |
+| “$10 more a year” / “Add a Blanc address to an annual Blancmail plan. Reserving a name before launch is free.” | The difference between the Blancmail + Address and annual Blancmail products in `mail-commerce.mjs`. |
 | “Collections” / “A place for mail that can wait.” | Chapter. Collections is the current name (`9c5a9160`, #540, renamed from Groups; the frozen RC2 still says Groups). |
 | “Move conversations into a named Collection, like “Read on the flight”, and they leave your Inbox to wait there until you’re ready. Give each one a color.” | The November 17 Groups line, renamed. On iPhone: New Collection and Move to Collection (`PhoneDirectory.swift`), colors (`PhoneCollectionActions.swift`, `f26c82fe`); #545, #546, #547. |
 | “Spaces” / “Work in one Space, home in another.” | Chapter. Decision 5. |
@@ -134,7 +134,7 @@ against this file.
 | --- | --- |
 | “Blancmail sends your message without adding tracking pixels, rewriting links to count clicks, or asking the recipient for a read receipt.” | November 12 |
 | “14-day trial on your Mac. No payment card needed.” | November 20 |
-| “$69.99/year total for Blancmail + Address” | November 24; price from `mail-commerce.mjs` |
+| “$49.99/year total for Blancmail + Address” | November 24; price from `mail-commerce.mjs` |
 | “Choose Blancmail + Address — annual” | November 24, shown only when checkout is open |
 | “Browser Patrons can upgrade to Blanc Bundle for $79.99/year or $7.99/month. It adds Blancmail, a Blanc address and Nodding Off, bedtime stories for iPhone.” | November 24; prices from `mail-commerce.mjs` |
 | “Questions about Mail” | October 22 |
@@ -198,7 +198,7 @@ inbox.” in Blubird; the card uses Allo only (`test/unit/og-cards.test.js`).
 
 ## Proton switcher copy, December 5, 2026
 
-The owner identified Proton switchers as the primary audience. Retain the iPhone-first sequence and the existing prices pending a pricing decision. Sources for the revised copy follow.
+The owner identified Proton switchers as the primary audience. Retain the iPhone-first sequence. On December 5 the owner set the proposed annual prices at $39.99 for Blancmail alone and $49.99 with one address and 15 GB of mailbox storage. The product page, reservation page and terms use the prices in `mail-commerce.mjs`. Sources for the revised copy follow.
 
 - “Reserve your Blancmail address for the iPhone beta. When the Mac app arrives, bring your messages, folders and labels from a paid Proton Mail account.” Release order in decision 7; hosted migration source step.
 - “Coming from Proton Mail? Start with an address like {exampleAddress}. In the iPhone beta, put tickets and hotel emails together in a Trip Collection. When Blancmail comes to Mac, bring your Proton folders and labels with you.” Default ending from reservations data; iPhone Collections; Mac hosted migration.
