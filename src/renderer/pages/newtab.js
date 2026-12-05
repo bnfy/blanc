@@ -260,44 +260,23 @@ const BLANCMAIL_PROMO_ENDING = '@inbox.day';
 })();
 const blancmailPromo = { known: false, minimized: false, setupPending: false };
 let blancmailPromoTimer = 0;
+// After the first delay the page has settled, and later changes of form show at once.
+let blancmailPromoSettled = false;
 function blancmailPromoDue() {
   if (isPrivate || !blancmailPromo.known || blancmailPromo.setupPending) return false;
   return whatsNewEl.hidden && startupCard.hidden;
 }
-// Which form shows: 'card', 'pill' or 'none'. The Finish setup list opens up
-// out of the same corner, so both step aside while it is open. A window too
-// small to keep the corner clear of the page's own clock, shortcuts and
-// cards shows the pill instead of the card, or neither.
+// Which form shows: 'card', 'pill' or 'none'. The card is an overlay above
+// everything else on the Start Page: it starts open and stays open until it
+// is minimized, and nothing on the page changes whether it shows, its size or
+// its place (owner, December 4, 2026). The Finish setup list opens up out of
+// the same corner, so both step aside while it is open.
 function blancmailPromoForm() {
   if (!blancmailPromoDue() || migrationChecklistOpen()) return 'none';
-  if (!blancmailPromo.minimized && blancmailPromoHasRoom(blancmailPromoEl, 304, 250)) return 'card';
-  return blancmailPromoHasRoom(blancmailPromoPill, 120, 36) ? 'pill' : 'none';
+  return blancmailPromo.minimized ? 'pill' : 'card';
 }
 function blancmailPromoShown(el) {
   return !el.hidden && !el.classList.contains('is-leaving');
-}
-function blancmailPromoHasRoom(el, estWidth, estHeight) {
-  const root = document.documentElement;
-  const style = getComputedStyle(root);
-  const footer = parseFloat(style.getPropertyValue('--start-footer-h')) || 64;
-  const edge = parseFloat(getComputedStyle(el).left) || 24;
-  const shown = blancmailPromoShown(el);
-  const width = shown ? el.offsetWidth : Math.min(estWidth, innerWidth - 2 * edge);
-  const height = shown ? el.offsetHeight : estHeight;
-  const zone = { left: edge, right: edge + width, bottom: innerHeight - footer - 12 };
-  zone.top = zone.bottom - height;
-  if (zone.top < 0) return false;
-  // A wide window's left column sits beside the clock and ends above the
-  // card (--start-promo-h), so only the content in the page's flow counts.
-  const wide = innerWidth >= 1200;
-  const layout = document.getElementById('layoutBillboard');
-  for (const node of layout.querySelectorAll('a, button, .bb-clock, .bb-blocked, .bb-widget')) {
-    if (wide && node.closest('.bb-rail')) continue;
-    const r = node.getBoundingClientRect();
-    if (!r.width || !r.height) continue;
-    if (r.left < zone.right && r.right > zone.left && r.top < zone.bottom && r.bottom > zone.top) return false;
-  }
-  return true;
 }
 function migrationChecklistOpen() {
   const list = document.getElementById('migrationChecklist');
@@ -341,7 +320,7 @@ function renderBlancmailPromo() {
   // Moving between the card and the pill is immediate; the first appearance
   // waits for the page to settle.
   const other = form === 'card' ? blancmailPromoPill : blancmailPromoEl;
-  if (target.classList.contains('is-leaving') || !other.hidden) {
+  if (blancmailPromoSettled || target.classList.contains('is-leaving') || !other.hidden) {
     clearTimeout(blancmailPromoTimer);
     blancmailPromoTimer = 0;
     showBlancmailPromoPart(target);
@@ -350,7 +329,8 @@ function renderBlancmailPromo() {
   if (blancmailPromoTimer) return;
   blancmailPromoTimer = setTimeout(() => {
     blancmailPromoTimer = 0;
-    if (blancmailPromoForm() === form) showBlancmailPromoPart(target);
+    blancmailPromoSettled = true;
+    renderBlancmailPromo();
   }, BLANCMAIL_PROMO_DELAY_MS);
 }
 function setBlancmailPromoMinimized(minimized) {
@@ -364,7 +344,6 @@ blancmailPromoMinimize.addEventListener('click', () => {
 });
 blancmailPromoPill.addEventListener('click', () => {
   setBlancmailPromoMinimized(false);
-  // A window too small for the card leaves the pill where it is.
   if (blancmailPromoForm() === 'card') blancmailPromoReserve.focus({ preventScroll: true });
 });
 // Following the link folds the card away for next time; the link still navigates.

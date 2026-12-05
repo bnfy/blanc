@@ -292,3 +292,16 @@ Feature: The Start Page and its widgets
     Given the Blancmail card is open
     And a private start page is open
     Then the private start page shows no Blancmail card
+
+  @F35-22 @desktop
+  Scenario: The Blancmail card opens over a crowded Start Page, and its pill opens it again
+    Given a profile that completed first run
+    And the Blancmail card is open
+    And the Start Page is crowded with twelve shortcuts, the tallest clock and a narrower window
+    When I open a new tab
+    Then the Blancmail card rises above the footer's left with a link to reserve an address
+    And the Blancmail card sits over the page's shortcuts
+    When I minimize the Blancmail card
+    Then the Blancmail card is a pill above the footer's left
+    When I open the Blancmail pill
+    Then the Blancmail card rises above the footer's left with a link to reserve an address

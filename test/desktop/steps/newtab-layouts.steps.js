@@ -1228,6 +1228,23 @@ Then('the Patron upgrade waits while the Blancmail card shows', async function (
   assert.equal(promo.patronVisible, false, 'one invitation at a time');
 });
 
+Given('the Start Page is crowded with twelve shortcuts, the tallest clock and a narrower window', async function () {
+  assert.equal(await this.call('setCrowdedStartPage'), true);
+});
+
+// The card is an overlay: on a crowded page it covers part of the shortcut
+// grid rather than giving way to it (owner, December 4, 2026).
+Then('the Blancmail card sits over the page\'s shortcuts', async function () {
+  const promo = await waitForValue(
+    () => this.call('readBlancmailPromo'),
+    (value) => value?.card && value.shortcuts.length === 12,
+    'twelve shortcuts beside the Blancmail card',
+  );
+  const covered = promo.shortcuts.filter((r) => r.left < promo.card.right && r.right > promo.card.left
+    && r.top < promo.card.bottom && r.bottom > promo.card.top);
+  assert.ok(covered.length > 0, `the page is crowded enough to test: the card ${JSON.stringify(promo.card)} meets a shortcut`);
+});
+
 When('I minimize the Blancmail card', async function () {
   assert.equal(await this.call('clickBlancmailPromoButton', 'blancmailPromoMinimize'), true);
   await waitForValue(

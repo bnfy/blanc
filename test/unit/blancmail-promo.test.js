@@ -89,3 +89,14 @@ test('the card wears the Blancmail brand of blanc.day/mail', () => {
   assert.equal(alloUses, 2, 'one @font-face and the card');
   assert.doesNotMatch(css, /Blubird/);
 });
+
+// v1.55.0 chose the form by measuring the page, so on a crowded Start Page the
+// card first appeared as the pill (or not at all) and its pill wouldn't open it.
+test('the card is an overlay: it opens unless minimized, whatever the page holds (owner, 2026-12-04)', () => {
+  const js = read('src/renderer/pages/newtab.js');
+  const form = /function blancmailPromoForm\(\) \{([\s\S]*?)\n\}/.exec(js)?.[1] ?? '';
+  assert.match(form, /if \(!blancmailPromoDue\(\) \|\| migrationChecklistOpen\(\)\) return 'none';\s*return blancmailPromo\.minimized \? 'pill' : 'card';\s*$/);
+  assert.doesNotMatch(js, /blancmailPromoHasRoom|blancmailPromoFits/, 'nothing on the page decides the form');
+  // The first appearance waits once, then shows whatever form is due by then.
+  assert.match(js, /blancmailPromoTimer = setTimeout\(\(\) => \{\s*blancmailPromoTimer = 0;\s*blancmailPromoSettled = true;\s*renderBlancmailPromo\(\);/);
+});
