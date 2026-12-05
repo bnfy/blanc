@@ -195,3 +195,18 @@ Black, `blanc.day/mail`, and the `iphone-inbox-light` capture above (mira@inbox.
 Inbox) in an iPhone frame that runs off the bottom edge. It replaces the
 earlier card's “Blancmail · Coming soon for macOS” and “A little less
 inbox.” in Blubird; the card uses Allo only (`test/unit/og-cards.test.js`).
+
+## Proton switcher copy, December 5, 2026
+
+The owner identified Proton switchers as the primary audience. Retain the iPhone-first sequence and the existing prices pending a pricing decision. Sources for the revised copy follow.
+
+- “Reserve your Blancmail address for the iPhone beta. When the Mac app arrives, bring your messages, folders and labels from a paid Proton Mail account.” Release order in decision 7; hosted migration source step.
+- “Coming from Proton Mail? Start with an address like {exampleAddress}. In the iPhone beta, put tickets and hotel emails together in a Trip Collection. When Blancmail comes to Mac, bring your Proton folders and labels with you.” Default ending from reservations data; iPhone Collections; Mac hosted migration.
+- “Free to reserve. At launch, Blancmail with a 15 GB mailbox is {priceFor('mail-address-annual')}/year.” Existing reservation policy, hosted quota and annual product price.
+- “Preview how much mail will fit in your Blanc mailbox, then copy your messages, folders and labels. You can pause the move and resume it later. The move requires a paid Proton plan and Proton Mail Bridge running on your Mac.” MoveFromProtonSheet.swift, source choice, size preview and resume controls.
+- “Bring your Proton mail with you.” Hosted migration sheet and importer.
+- “When the Mac app arrives, you can start using your new Blanc address alongside Proton. When you’re ready to move, copy your mail into Blanc and keep your original mailbox intact.” Decision 3; read-only source in ProtonImportKit. Live account support remains a Mac launch commitment.
+- “What happens to my Proton address when I switch? Your Proton address stays with Proton. The iPhone beta uses your new Blanc address. When the Mac app arrives, Move from Proton will copy mail into your Blanc mailbox through Proton Mail Bridge on your Mac. Keep your paid Proton plan active during the copy. Mail sent to your old address still goes to Proton unless you set up forwarding there.” MoveFromProtonSheet.swift, forwarding checklist; existing Blanc encryption disclosure; [Proton encryption model](https://proton.me/support/what-is-encrypted-within-protonmail).
+- “How does privacy change when I move mail from Proton? Proton automatically uses end-to-end encryption between Proton accounts. Messages copied to a Blanc mailbox follow Blanc’s storage protections: stored bodies and attachments are encrypted with a key created on your device. Blanc’s server can read incoming and outgoing mail during delivery, and senders, recipients, subjects and dates remain visible.” MoveFromProtonSheet.swift, forwarding checklist; existing Blanc encryption disclosure; [Proton encryption model](https://proton.me/support/what-is-encrypted-within-protonmail).
+
+- “One Collection across accounts” and “If your flight confirmation is in Proton and your hotel booking is in Gmail, file both in a Trip Collection. Open it on your Mac to find the whole trip in one place.” Mac Collections span accounts. See the Blanc Mail repository’s Collections owner decision of December 2 and its provider-specific Collection storage names.

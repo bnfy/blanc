@@ -117,7 +117,7 @@ test('the privacy page describes the survey contract', () => {
 // iPhone comes first with a Blanc address; Gmail and Proton Mail are named
 // only for the Mac app that follows (owner, December 4, 2026).
 const PROVIDER_LINES = [
-  'The Mac app follows, with Gmail and Proton Mail.',
+  'When Blancmail comes to Mac, bring your Proton folders and labels with you.',
   'Bring your Gmail and Proton Mail accounts into one inbox beside your Blanc address, each with its own color. Proton Mail connects through Proton Mail Bridge.',
 ];
 const SURVEY_LINK = 'Help shape Blancmail: tell us what you’d want, anonymously.';

@@ -57,8 +57,8 @@ test('the hero shows the wordmark, the tagline, the address first and one action
       assert.equal(await page.locator('h1').innerText(), 'A better place for your mail.');
       assert.match(await hero.locator('.mail-eyebrow').innerText(), /Coming to iPhone first/i);
       const lead = await hero.locator('.mail-hero-lead').innerText();
-      assert.match(lead, new RegExp(`^Get a private address of your own, like mira@${reservations.endings[0].replace('.', '\\.')}\\.`));
-      assert.match(lead, /Blancmail comes to iPhone first, as a TestFlight beta\. The Mac app follows, with Gmail and Proton Mail\./);
+      assert.match(lead, new RegExp(`Coming from Proton Mail.*mira@${reservations.endings[0].replace('.', '\\.')}\\.`));
+      assert.match(lead, /When Blancmail comes to Mac, bring your Proton folders and labels/);
       const { open } = reservations;
       const primary = hero.locator('.mail-button');
       assert.equal(await primary.count(), 1);
@@ -160,14 +160,15 @@ test('the feature chapters show the iPhone, and the Mac app’s additions are wo
     // No Mac visuals anywhere on the page for now.
     assert.equal(await page.locator('main .mail-device-mac, main img[src*="/mail/screens/hero-"], main img[src*="/mail/teasers/"]').count(), 0);
     const mac = page.locator('#mac');
-    assert.equal(await mac.locator('h2').innerText(), 'Then Blancmail comes to your Mac.');
+    assert.equal(await mac.locator('h2').innerText(), 'Bring your Proton mail with you.');
     assert.deepEqual(await mac.locator('h3').allTextContents(), [
-      'Gmail and Proton Mail', 'Rules that read like sentences', 'Ghost Mode', 'Templates, signatures and Send Later',
+      'Move from Proton', 'Gmail and Proton Mail', 'One Collection across accounts', 'Rules that read like sentences', 'Ghost Mode', 'Templates, signatures and Send Later',
     ]);
     assert.equal(await mac.locator('img, .mail-shot').count(), 0, 'the Mac section has no visuals');
     const copy = await mac.innerText();
     // Ask Blanc is shelved (owner, December 4, 2026): the page never names it.
     assert.doesNotMatch(await page.locator('main').innerText(), /Ask Blanc|Apple Intelligence/);
+    assert.match(copy, /requires a paid Proton plan/);
     assert.match(copy, /Proton Mail connects through Proton Mail Bridge/);
     assert.match(copy, /it isn’t encryption/);
   } finally { await context.close(); }
