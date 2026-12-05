@@ -400,6 +400,11 @@ export const tabs={
  // timeout (link-routing.feature:37 failed that way once in 13 nights).
  async clickPillShield(w){
   const wasOpen=await overlayShown(w)&&await w.call('overlayRendererMode')==='shield';
+  // The strip paints from the host's snapshot poll. Aim only once it carries
+  // the state the last step reached: a just-loaded page's address can still
+  // widen the centered pill and move the shield (ad-blocking:77, Mac night
+  // 20261205-0416), and the press then lands on the pill and opens the panel.
+  await w.hostEval('window.BlancPrototypeHost.refresh().then(()=>new Promise(r=>setTimeout(r,50)))');
   await strip(w).locator('#pillShield').click();
   if(wasOpen)return;
   for(let i=0;i<30;i++){if(await overlayShown(w)&&await w.call('overlayRendererMode')==='shield')return;await new Promise(r=>setTimeout(r,100));}
