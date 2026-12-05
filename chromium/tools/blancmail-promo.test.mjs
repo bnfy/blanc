@@ -96,3 +96,15 @@ test('the iPhone answers null, so its Start Page never shows the card', () => {
   const swift = fs.readFileSync(path.join(chromium, '../ios/Blanc/Blanc/StartPageBridge.swift'), 'utf8');
   assert.match(swift, /"blancmailPromo", "blancmailPromoMinimize":\s*return \.value\(\.null\)/);
 });
+
+// Shipping v1.55.0 and this page measured the Start Page to choose the form, so
+// a crowded page first showed the pill, or nothing, and the pill wouldn't open.
+test('the card is an overlay: it opens unless minimized, whatever the page holds', () => {
+  const page = read('pages/newtab.js');
+  const form = /function blancmailPromoForm\(\) \{([\s\S]*?)\n\}/.exec(page)?.[1] ?? '';
+  assert.match(form, /if \(!blancmailPromoDue\(\) \|\| migrationChecklistOpen\(\)\) return 'none';\s*return blancmailPromo\.minimized \? 'pill' : 'card';\s*$/);
+  assert.doesNotMatch(page, /blancmailPromoHasRoom|blancmailPromoFits/, 'nothing on the page decides the form');
+  assert.match(page, /blancmailPromoTimer = setTimeout\(\(\) => \{\s*blancmailPromoTimer = 0;\s*blancmailPromoSettled = true;\s*renderBlancmailPromo\(\);/);
+  // Android serves the same page.
+  assert.equal(fs.readFileSync(path.join(chromium, 'blanc/android/pages/start/newtab.js'), 'utf8'), page);
+});
