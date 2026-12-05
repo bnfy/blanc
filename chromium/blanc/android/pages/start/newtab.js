@@ -270,9 +270,12 @@ const blancmailPromo = { known: false, minimized: false, setupPending: false };
 let blancmailPromoTimer = 0;
 // After the first delay the page has settled, and later changes of form show at once.
 let blancmailPromoSettled = false;
+// It shows beside What's new rather than waiting for it to close, because
+// every update opens with What's new (owner, December 4, 2026); only the
+// startup or recovery card, which asks for a choice first, holds it back.
 function blancmailPromoDue() {
   if (isPrivate || !blancmailPromo.known || blancmailPromo.setupPending) return false;
-  return whatsNewEl.hidden && startupCard.hidden;
+  return startupCard.hidden;
 }
 // Which form shows: 'card', 'pill' or 'none'. The card is an overlay above
 // everything else on the Start Page: it starts open and stays open until it

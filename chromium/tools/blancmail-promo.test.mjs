@@ -35,11 +35,12 @@ test('the Start Page carries the card, its pill and their served assets', () => 
   assert.match(read('pages/newtab-prototype.css'), /\.bb-rail\[data-side="left"\] \{\n\s*max-height: calc\([^;]*var\(--start-promo-h, 0px\)/);
 });
 
-test('the page shows it only once Blanc has answered, never in private, before setup or beside What\'s new', () => {
+test('the page shows it only once Blanc has answered, never in private or before setup, and beside What\'s new', () => {
   const page = read('pages/newtab.js');
   const due = /function blancmailPromoDue\(\) \{([\s\S]*?)\n\}/.exec(page)?.[1] ?? '';
   assert.match(due, /isPrivate \|\| !blancmailPromo\.known \|\| blancmailPromo\.setupPending/);
-  assert.match(due, /whatsNewEl\.hidden && startupCard\.hidden/);
+  assert.match(due, /return startupCard\.hidden;/);
+  assert.doesNotMatch(due, /whatsNewEl/, 'What\'s new no longer holds the card back');
   assert.match(page, /if \('blancmailPromoMinimized' in status\) \{\s*blancmailPromo\.known = true;/);
   assert.match(page, /blancmailPromo\.setupPending = status\.privacy\.required === true;/);
   assert.match(page, /window\.bowserPages\?\.start\.setBlancmailPromoMinimized\(minimized\)/);
