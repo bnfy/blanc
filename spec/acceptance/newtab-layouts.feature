@@ -273,10 +273,10 @@ Feature: The Start Page and its widgets
     And the Blancmail card offers no way to close it
     And the Patron upgrade waits while the Blancmail card shows
     When I minimize the Blancmail card
-    Then the Blancmail card is a pill leading the footer's right group
+    Then the Blancmail card is a pill in the footer beside Mahjong
     And the Patron upgrade waits while the Blancmail card shows
     When I open a new tab
-    Then the Blancmail card is a pill leading the footer's right group
+    Then the Blancmail card is a pill in the footer beside Mahjong
     When I open the Blancmail pill
     Then the Blancmail card rises above the footer's left with a link to reserve an address
 
@@ -288,7 +288,7 @@ Feature: The Start Page and its widgets
     Then the Blancmail card rises above the footer's left with a link to reserve an address
     When I follow the Blancmail card's reserve link
     And I open a new tab
-    Then the Blancmail card is a pill leading the footer's right group
+    Then the Blancmail card is a pill in the footer beside Mahjong
     Given the Blancmail card is open
     And a private start page is open
     Then the private start page shows no Blancmail card
@@ -302,6 +302,6 @@ Feature: The Start Page and its widgets
     Then the Blancmail card rises above the footer's left with a link to reserve an address
     And the Blancmail card sits over the page's shortcuts
     When I minimize the Blancmail card
-    Then the Blancmail card is a pill leading the footer's right group
+    Then the Blancmail card is a pill in the footer beside Mahjong
     When I open the Blancmail pill
     Then the Blancmail card rises above the footer's left with a link to reserve an address

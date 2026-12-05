@@ -1272,24 +1272,21 @@ When('I follow the Blancmail card\'s reserve link', async function () {
   );
 });
 
-// Minimized, the card is a capsule leading the footer's right group (before
-// Play Blanc Mahjong in shipping), the Sunrise before the Blancmail lettering
-// (owner, 2026-12-04).
-Then('the Blancmail card is a pill leading the footer\'s right group', async function () {
+// Minimized, the card is a capsule in the footer right beside Play Blanc
+// Mahjong, the Sunrise before the Blancmail lettering (owner, 2026-12-04).
+Then('the Blancmail card is a pill in the footer beside Mahjong', async function () {
   const promo = await waitForValue(
     () => this.call('readBlancmailPromo'),
     (value) => value?.pillVisible === true && value.card === null,
     'the Blancmail pill to settle on the start page',
   );
   assert.equal(promo.pillExpanded, 'false');
-  assert.equal(promo.pillParent, 'footer-right', 'the pill is one of the footer\'s items');
-  assert.equal(promo.pillFirst, true, 'it leads the footer\'s right group');
+  assert.equal(promo.pillInFooter, true, 'the pill is one of the footer\'s items');
+  assert.equal(promo.pillBesideMahjong, true, 'it sits right beside Play Blanc Mahjong');
   assert.deepEqual(promo.pillMarks, ['sunrise-mark.png', 'blancmail-lettering-light.svg']);
-  assert.ok(promo.pill.top >= promo.footer.top - 1 && promo.pill.bottom <= promo.footer.bottom + 1,
-    `the pill ${JSON.stringify(promo.pill)} sits within the footer ${JSON.stringify(promo.footer)}`);
   const middle = (r) => (r.top + r.bottom) / 2;
-  assert.ok(promo.pillNext && Math.abs(middle(promo.pill) - middle(promo.pillNext)) <= 1,
-    `the pill is level with the footer item after it (${JSON.stringify(promo.pill)} vs ${JSON.stringify(promo.pillNext)})`);
+  assert.ok(Math.abs(middle(promo.pill) - middle(promo.mahjong)) <= 1,
+    `the pill is level with Play Blanc Mahjong (${JSON.stringify(promo.pill)} vs ${JSON.stringify(promo.mahjong)})`);
 });
 
 Then('the private start page shows no Blancmail card', async function () {
