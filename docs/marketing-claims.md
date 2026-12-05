@@ -681,6 +681,14 @@ original reports:
   the real folder dialog were checked by hand in a packaged build, and the
   decoding switch was checked only in a Windows VM, so don't claim more than
   the notes say. Describe all of it as since v1.54.0.
+- **1.55.1:** The Blancmail card opens on a crowded Start Page, and when
+  minimized it becomes a capsule on the left of the Start Page's footer that
+  opens it again. Wide-window widget columns scroll with the page, and
+  Customize shows the whole outline of a turned-on widget. While the footer's
+  What's new pill shows after an update, the card and capsule stay hidden
+  until it is closed. The capsule and the crowded page weren't checked by hand
+  in a packaged build, and the scrolling columns weren't checked on Windows or
+  Linux. Describe all of it as since v1.55.1.
 - **1.55.0:** The Start Page shows a Blancmail invitation in its lower-left
   corner (never in private tabs) that can be minimized to a pill and opened
   again but not closed for good; Reserve opens blanc.day/mail/reserve. Use the
