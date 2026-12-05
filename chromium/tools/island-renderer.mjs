@@ -307,6 +307,14 @@ export const EDITS = {
 // from its commit (the release doesn't have their anchors). When the release
 // carries them, move these into EDITS with the pin record's deletion.
 export const MENU_EDITS = {
+  'workspace-ui.js': [
+    // The morph between views ends at the menu's full box, border included
+    // (shipping #1881): pinned to scrollHeight it stood 2px short, so its
+    // list overflowed and Windows showed a scrollbar that moved every row's
+    // Edit button when the morph ended. Remove when the pin moves past #1881.
+    ["      const after = popup.scrollHeight;\n",
+     "      // The whole box, border included, as `before` is: a pinned height even\n      // 2px short makes the list overflow, which on Windows shows a scrollbar\n      // until the morph ends and moves every row's Edit button when it goes.\n      // A morph still running holds the old height, so measure without it.\n      popup.classList.remove('morphing');\n      const after = popup.offsetHeight;\n"],
+  ],
   'overlay.js': [
     // Switch to tabs and Spaces (#1734 part 2, shipping #1791): a mini
     // window's switcher lists the profile's tabs elsewhere and offers Spaces
