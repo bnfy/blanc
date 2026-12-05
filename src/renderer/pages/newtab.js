@@ -374,11 +374,6 @@ document.addEventListener('visibilitychange', () => {
   renderBlancmailPromo();
   renderPatronCallout();
 });
-let blancmailPromoResizeFrame = 0;
-addEventListener('resize', () => {
-  cancelAnimationFrame(blancmailPromoResizeFrame);
-  blancmailPromoResizeFrame = requestAnimationFrame(renderBlancmailPromo);
-});
 patronCalloutHide.addEventListener('click', () => {
   patronCallout.snoozedUntil = Infinity;
   renderPatronCallout();
