@@ -616,8 +616,8 @@ original reports:
   fixes live connections (WebSockets) after **Continue** on a certificate
   warning for a local or private-network address, for that same address and
   certificate only. Neither was hand-checked against a packaged build before
-  release; don't claim a specific console such as Proxmox works until someone
-  has tried it.
+  release. Proxmox's consoles are confirmed only on Linux, by #1477's
+  reporter (see 1.49.0); don't claim them on macOS or Windows.
 - **1.49.0:** The refreshed Mahjong (see Mahjong) is its main change. The
   closed Island no longer shows the current Space's mark; Spaces open from the
   ⌘L panel's footer button, which shows the Space's symbol on its color, and
@@ -626,7 +626,11 @@ original reports:
   after **Continue** on a certificate warning for a local or private-network
   address. Neither Mahjong nor the pop-out fix was hand-checked in a packaged
   build before release; the What's New captures came from a development build.
-  Don't claim a specific console works until someone has tried it.
+  Proxmox's separate noVNC and xterm.js console windows are the one console
+  someone has tried: #1477's reporter used them on Linux (Bazzite 45, KDE
+  Plasma) after **Continue**, and on November 22, 2026 confirmed that 1.52.0
+  closes them (see 1.52.0). That is a user's report on Linux, not a check of
+  ours. Don't claim Proxmox on macOS or Windows, or any other console.
 - **1.49.1:** New Tab reuse is its main change: when the window already has
   a new tab that hasn't been used, New Tab (⌘T, Ctrl+T on Windows and Linux)
   switches to it instead of opening another, and ⌘⇧N does the same for
@@ -722,7 +726,9 @@ original reports:
   build, opened an HTML file from Explorer in an installed build, tried the
   passkey fix with Windows Hello or on real sites, or closed a real Proxmox
   console window, so don't claim any of these beyond what the notes say.
-  Describe all of it as since v1.52.0.
+  After release, #1477's reporter confirmed on November 22, 2026 that 1.52.0
+  closes Proxmox's console window on Linux; that is the only platform it's
+  confirmed on. Describe all of it as since v1.52.0.
 - **Menu shortcuts since 1.53.0:** On the Mac, ⌥⌘B opens Favorites, ⇧⌘B
   toggles Auto-hide the Island, ⇧⌘W closes the window, and ⌘W closes the
   current tab. On Windows and Linux, Ctrl+Shift+O opens Favorites, Ctrl+Y

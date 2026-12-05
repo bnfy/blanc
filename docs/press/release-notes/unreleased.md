@@ -99,9 +99,11 @@ since then are below as they're recorded.
 - **The message for a refused local HTML file** in a packaged build on macOS
   and Windows. Unit tests cover the reasons and the text; nobody has seen the
   dialog on screen yet.
-- **Closing a real Proxmox console window** (#1477) in a packaged build. The
-  fix was checked in the acceptance suite with a page that asks before it's
-  left, not against Proxmox itself.
+- **Closing a real Proxmox console window** (#1477) on macOS and Windows.
+  The issue's reporter confirmed it with a real Proxmox server on Linux
+  (Bazzite 45, KDE Plasma) on November 22, 2026 in 1.52.0; on the other
+  platforms it was checked only in the acceptance suite, with a page that asks
+  before it's left.
 
 ## Still open from 1.51
 
@@ -138,7 +140,10 @@ since then are below as they're recorded.
 ## Still open from 1.49
 
 - **The pop-out certificate fix** (#1478) against a real local console, such
-  as Proxmox's noVNC and xterm.js windows, after **Continue**.
+  as Proxmox's noVNC and xterm.js windows, after **Continue**, on macOS and
+  Windows. On Linux, #1477's reporter used Proxmox's separate console window
+  after **Continue** in a public release (their November 19, 2026 report
+  about closing it).
 - **Mahjong** in a packaged build: the three tile sets, the match trail and
   board-cleared celebration (and the reduced-motion glow), in light and dark
   mode.
@@ -150,7 +155,8 @@ since then are below as they're recorded.
   corner tabs (Linux especially), clicking between panes, and closing a pane
   under the card. It has only run in the acceptance suite on Linux.
 - **The WebSocket certificate fix** (#1442) against a real local console,
-  such as Proxmox's, after **Continue**.
+  such as Proxmox's, after **Continue**, on macOS and Windows. #1477's
+  reporter used Proxmox's consoles on Linux after **Continue**.
 
 ## Still open from 1.47.1
 
