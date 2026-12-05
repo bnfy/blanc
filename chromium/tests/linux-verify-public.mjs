@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {packageNames} from '../linux/candidate.mjs';
+import {tarballFolder, tarballName} from '../linux/tarball.mjs';
+import os from 'node:os';
 import {CHROME_VERSION} from '../release/policy.mjs';
 import {COSIGN_IDENTITY, COSIGN_ISSUER, REPO} from '../release/release.mjs';
 import {hashFile} from './lib/linux-seed.mjs';
@@ -33,7 +35,7 @@ function buildNumber(version) {
 
 export function verifyPublicAssets(version, dir, run = runCommand) {
   const build = buildNumber(version), tag = 'chromium-beta-linux-' + version;
-  const payload = ['x64', 'arm64'].flatMap(arch => Object.values(packageNames(version, arch, 'beta')))
+  const payload = ['x64', 'arm64'].flatMap(arch => [...Object.values(packageNames(version, arch, 'beta')), tarballName(version, arch)])
     .concat(['blanc-repository.asc', 'NOTICES.txt', 'linux-release.json']);
   const names = [...payload, manifestFile, sums, bundle];
   const curl = ['-q', '-fsSL', '--proto', '=https', '--proto-redir', '=https', '--retry', '2'];
@@ -142,6 +144,17 @@ export function verifyPublicInstall({system, arch, version, assets, results}, io
       const [name, v, from] = line.split('|').map(s => s.trim());
       return name === 'blanc-beta' && v === version + '-1' && from === wanted;
     }), 'public deb missing from the production repository');
+  }
+
+  // The tarball for self-packagers (#1422) has no installer: unpacked into
+  // any folder by an ordinary user, its browser must start from there.
+  if (!rpm) {
+    const unpacked = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-tarball-'));
+    try {
+      io.run('tar', ['-xzf', path.resolve(assets, tarballName(version, arch)), '-C', unpacked]);
+      const out = io.run(path.join(unpacked, tarballFolder(version, arch), 'chrome'), ['--version']).stdout;
+      assert.ok(out.includes(version), 'the unpacked tarball reports another version: ' + out.trim());
+    } finally { fs.rmSync(unpacked, {recursive: true, force: true}); }
   }
 
   const smokeFile = path.join(results, 'installed-smoke.json');

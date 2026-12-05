@@ -130,6 +130,31 @@ the versions deployed on November 23, 2026 (staging `4fd3e641`, production `edbe
 `chromium/next` 045092a18); both kept serving generation 906 unchanged, and apt in a clean
 Ubuntu 24.04 container still fetched production's signed index and offered 906.
 
+## Tarball for self-packagers
+
+From the first Linux beta after December 5, 2026, each GitHub release also
+carries `blanc-beta-<version>-linux-<arch>.tar.gz` for x64 and arm64, for
+people who package Blanc themselves (NixOS, Arch; bnfy/blanc#1422; owner
+decision December 5, 2026: Linux beta only, not the Electron app). The
+manifest stage makes it with `chromium/linux/tarball.mjs` from the signed
+`.deb`: the entries under `opt/bnfy/blanc-beta/` are copied straight out of
+the package's data archive with bsdtar's `@archive` (macOS `tar`), renamed
+under one top folder of the same name, so modes and owners stay the
+package's own (`chrome-sandbox` stays setuid root; unpacking and repacking as
+an ordinary user would drop that). The stage then compares the two verbose
+listings and the unpacked bytes and refuses any difference. The tarball is
+in `RELEASE-MANIFEST.json`, `SHA256SUMS` and its Sigstore bundle like every
+other asset, and verify-public's Ubuntu and Debian legs unpack it as an
+ordinary user and run its `chrome --version`.
+
+It never updates itself and adds no repository: the packager updates it.
+Unpacked by an ordinary user, `chrome-sandbox` loses its setuid bit, so the
+browser uses Chromium's user-namespace sandbox, which Ubuntu 24.04 and later
+allow only with an AppArmor profile (the tarball's `apparmor.d/blanc-beta` is
+the package's). Its `cron/blanc-beta` adds Blanc's apt or dnf source when
+run; a packager should leave it out. Make no claim about the tarball beyond
+these points.
+
 ## Publication and recovery
 
 The publisher conditionally creates `publisher.lock` in the target bucket,

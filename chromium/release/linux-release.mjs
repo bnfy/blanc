@@ -26,6 +26,7 @@ import { claimProblem } from './build-claims.mjs';
 import { followRun } from './follow-run.mjs';
 import { betaArgsFor } from './beta-args.mjs';
 import { ASSET_NAME, candidateId } from '../linux/candidate.mjs';
+import { debToTarball, tarballFolder, tarballName } from '../linux/tarball.mjs';
 
 export const STAGES = ['preflight', 'build-check', 'sign', 'staging', 'update-proof', 'hand-check', 'manifest', 'draft', 'sigstore', 'publish', 'verify-public'];
 const arches = { x64: ['amd64', 'x86_64'], arm64: ['arm64', 'aarch64'] };
@@ -286,6 +287,14 @@ const stages = {
       equal(fileHash(dest), p.sha256, 'package differs from approved bytes');
       files.push(p.name);
     }
+    // The tarball for self-packagers (#1422) is the signed .deb's own files.
+    for (const arch of Object.keys(arches)) {
+      const deb = ctx.state.done.sign.packages.find(p => p.name === packageNames(r.version, arch)[0]);
+      check(deb, 'no signed .deb for ' + arch);
+      const name = tarballName(r.version, arch);
+      await io.tarball({ deb: path.join(assets, deb.name), out: path.join(assets, name), folder: tarballFolder(r.version, arch) });
+      files.push(name);
+    }
     for (const [name, source] of [['blanc-repository.asc', keyFile], ['NOTICES.txt', noticeFile]]) {
       fs.writeFileSync(path.join(assets, name), io.sourceFile(r.sourceCommit, source)); files.push(name);
     }
@@ -414,6 +423,7 @@ export function realIO(commands = ownerIO()) {
   const api = (args, message) => must('gh', ['api', ...args], message);
   const git = (args, message) => must('/usr/bin/git', ['-C', ROOT, ...args], message);
   const sourceFile = (commit, file) => git(['show', commit + ':' + file], 'cannot read ' + file + ' from source commit');
+  const tarball = options => debToTarball(options);
   const request = (url) => (commands.fetch ?? fetch)(url, { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(60000) });
   async function pointer(target) {
     const res = await request(origins[target] + '/current.json');
@@ -472,7 +482,7 @@ export function realIO(commands = ownerIO()) {
   const ownerCommand = (name, args) => must('bash', [path.join(linux, 'owner', name + '.command'), ...args], name + ' failed',
     { interactive: true, env: { ...(commands.env ?? process.env), OP_BIOMETRIC_UNLOCK_ENABLED: 'true' } });
   const adapter = {
-    confirm: phrase => commands.confirm(phrase), sourceFile,
+    confirm: phrase => commands.confirm(phrase), sourceFile, tarball,
     preflightSource(ctx) {
       const { r } = ctx;
       const ref = 'refs/remotes/origin/chromium/next';
