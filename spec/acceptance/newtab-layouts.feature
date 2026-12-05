@@ -305,3 +305,15 @@ Feature: The Start Page and its widgets
     Then the Blancmail card is a pill in the footer's left group
     When I open the Blancmail pill
     Then the Blancmail card rises above the footer's left with a link to reserve an address
+
+  @F35-23 @desktop
+  Scenario: The Blancmail card shows beside the What's new pill after an update
+    Given a profile that completed first run
+    And the Blancmail card is open
+    And the What's new pill shows for this version
+    When I open a new tab
+    Then the Blancmail card rises above the footer's left with a link to reserve an address
+    And the What's new pill shows beside the Blancmail card
+    When I minimize the Blancmail card
+    Then the Blancmail card is a pill in the footer's left group
+    And the What's new pill shows beside the Blancmail card
