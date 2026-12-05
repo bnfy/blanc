@@ -21,10 +21,21 @@ test('every required field and malformed digests are refused', async () => {
   for (const key of ['argsSha256', 'upstream', 'appliedOver']) assert.throws(() => validate({ ...valid(), [key]: 'bad' }, entry));
   for (const aab of [null, {}, { ...valid().aab, sha256: 'bad' }, { ...valid().aab, bytes: 0 }, { ...valid().aab, file: '../ChromePublic.aab' }]) assert.throws(() => validate({ ...valid(), aab }, entry));
   assert.throws(() => validate({ ...valid(), gatesApk: {} }, entry));
+  assert.throws(() => validate({ ...valid(), gatesBundle: {} }, entry));
 });
-test('release outputs use bundle for arm64 and APK for x64', () => {
+test('release outputs use bundle for arm64, and the x64 gates output builds its bundle beside the APK', () => {
   assert.deepEqual(buildLane(['--lane=android', '--out=AndroidRelease']), { lane: 'android', out: 'AndroidRelease', target: 'chrome_public_bundle' });
-  assert.deepEqual(buildLane(['--lane=android', '--out=AndroidReleaseX64']), { lane: 'android', out: 'AndroidReleaseX64', target: 'chrome_public_apk' });
+  for (const out of ['AndroidReleaseX64', 'AndroidNightlyX64'])
+    assert.deepEqual(buildLane(['--lane=android', `--out=${out}`]), { lane: 'android', out, target: 'chrome_public_apk', extraTargets: ['chrome_public_bundle'] });
+});
+test('Chromium checks the bundle libraries and assets only on arm64, where it has an expected list', () => {
+  const lane = JSON.parse(fs.readFileSync(new URL('../lanes/android.json', import.meta.url), 'utf8'));
+  const patch = lane.patches.find(name => /expectations/.test(name));
+  assert.ok(patch, 'an Android patch narrows the expectations check');
+  const text = fs.readFileSync(new URL(`../${patch}`, import.meta.url), 'utf8');
+  assert.match(text, /^\+\+\+ b\/chrome\/android\/expectations\/expectations\.gni$/m);
+  assert.match(text, /^-    \(\(target_cpu == "arm64" \|\| target_cpu == "x64"\) &&$/m);
+  assert.match(text, /^\+    \(target_cpu == "arm64" && android_channel == "stable"\)$/m);
 });
 test('release shell parses and refuses non-Linux before stdout even in dry run', () => {
   assert.ok(fs.existsSync(script), 'release shell exists');
@@ -90,7 +101,7 @@ if (process.env.FIXTURE_REFUSE) { console.error('No pinned environment'); proces
 const out = path.join(process.argv[2], 'out', process.argv.find(a => a.startsWith('--out=')).slice(6));
 fs.mkdirSync(path.join(out, 'gen/blanc/android/org/chromium/blanc'), {recursive:true});
 fs.writeFileSync(path.join(out, 'gen/blanc/android/org/chromium/blanc/BlancRelease.java'), 'VERSION = "1.0.0-beta.1"');
-fs.mkdirSync(path.join(out, 'apks'), {recursive:true}); fs.writeFileSync(path.join(out, 'apks', out.endsWith('X64') ? 'ChromePublic.apk' : 'ChromePublic.aab'), 'fixture artifact');\n`);
+fs.mkdirSync(path.join(out, 'apks'), {recursive:true}); fs.writeFileSync(path.join(out, 'apks', 'ChromePublic.aab'), 'fixture artifact'); if (out.endsWith('X64')) fs.writeFileSync(path.join(out, 'apks', 'ChromePublic.apk'), 'fixture artifact');\n`);
     for (const template of ['release-arm64.gn', 'release-x64.gn']) write(path.join(source, 'chromium/android/args', template), 'is_debug = false\n');
     write(path.join(source, 'chromium/source-map-android.json'), JSON.stringify({ upstream: 'c'.repeat(40), upstreamFiles: { 'chrome/android/BUILD.gn': 'f'.repeat(64) } }));
     write(path.join(temp, 'depot_tools/gn'), '#!/bin/sh\necho "$@" >> "$HOME/gn-calls"\n', true);
@@ -120,7 +131,7 @@ fs.mkdirSync(path.join(out, 'apks'), {recursive:true}); fs.writeFileSync(path.jo
     assert.deepEqual(fs.readFileSync(path.join(temp, 'gn-calls'), 'utf8').trim().split('\n').map(line => path.basename(line.replace(/^gen /, ''))), ['AndroidRelease', 'AndroidReleaseX64']);
     const record = JSON.parse(fs.readFileSync(path.join(temp, 'blanc-evidence/android/release', entry.tag, 'build.json')));
     assert.equal(record.upstream, 'c'.repeat(40));
-    assert.equal(record.appliedOver, entry.commit); assert.equal(record.aab.bytes, 16); assert.match(record.gatesApk.sha256, /^[a-f0-9]{64}$/);
+    assert.equal(record.appliedOver, entry.commit); assert.equal(record.aab.bytes, 16); assert.match(record.gatesApk.sha256, /^[a-f0-9]{64}$/); assert.match(record.gatesBundle.sha256, /^[a-f0-9]{64}$/);
     const duplicate = spawnSync('bash', args, { encoding: 'utf8', env });
     assert.notEqual(duplicate.status, 0); assert.match(duplicate.stderr, /build record already exists/);
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
