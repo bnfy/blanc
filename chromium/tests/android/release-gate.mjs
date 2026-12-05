@@ -32,6 +32,8 @@ export function validateExclusions(entries, scenarios, sources) {
       || typeof entry.needs !== 'string' || !/^--blanc-[a-z0-9-]+$/.test(entry.needs)) throw Error('Invalid exclusion scenario, needs or reason');
     const proof = sources.map(source => guardedSwitch(source, entry.needs));
     if (!proof.some(p => p.found) || proof.some(p => p.unsafe)) throw Error(`Exclusion ${entry.scenario} lacks ENABLE_BLANC_TEST_HOOKS proof`);
+    // split-install.sh runs F12-1 on the Play-style install regardless, so it can't be excluded.
+    if (entry.scenario === '@F12-1') throw Error('@F12-1 runs on the split install and cannot be excluded');
     used.add(entry.scenario);
   }
   return entries;

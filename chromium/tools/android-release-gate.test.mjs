@@ -111,6 +111,11 @@ test('validated hook exclusions become an acceptance tag expression', () => {
   const exclusions = [{scenario: '@F2-1', needs: '--blanc-fixture', reason: 'Fixture observation'}];
   const r = fixture({exclusions}); assert.equal(r.status, 0, r.stderr); assert.match(r.trace, /--tags not \(@F2-1\)/); assert.deepEqual(r.report.exclusions, exclusions);
 });
+test('the split install scenario can never be excluded', async () => {
+  const {validateExclusions} = await api();
+  const source = '#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)\nHasSwitch("blanc-fixture");\n#endif';
+  assert.throws(() => validateExclusions([{scenario: '@F12-1', needs: '--blanc-fixture', reason: 'Fixture'}], '@F12-1\n', [source]), /F12-1/);
+});
 test('unapproved hook exclusion fails before outbound', () => {
   const r = fixture({exclusions: [{scenario: '@F2-1', needs: '--blanc-unknown', reason: 'Unproven'}]});
   assert.notEqual(r.status, 0); assert.equal(r.trace, ''); assert.equal(r.report.verdict, 'fail');

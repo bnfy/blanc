@@ -19,8 +19,10 @@ mkdir -p "$EVIDENCE"
 adb -s "$SERIAL" uninstall "$PACKAGE" >/dev/null 2>&1 || true
 # Chromium's debug key signs the set, as it signs the gates APK; Play re-signs the real one.
 "$JAVA" -jar "$BUNDLETOOL" build-apks --bundle="$AAB" --output="$EVIDENCE/gates.apks" --connected-device --device-id="$SERIAL" \
-  --adb="$ADB" --ks="$SRC/build/android/chromium-debug.keystore" --ks-pass=pass:chromium --ks-key-alias=chromiumdebugkey --key-pass=pass:chromium
+  --adb="$ADB" --ks="$SRC/build/android/chromium-debug.keystore" --ks-pass=pass:chromium --ks-key-alias=chromiumdebugkey --key-pass=pass:chromium --overwrite
 "$JAVA" -jar "$BUNDLETOOL" install-apks --apks="$EVIDENCE/gates.apks" --device-id="$SERIAL" --adb="$ADB"
+# The set is ~340 MB and can be rebuilt from the bundle, whose digest the gate records.
+rm -f "$EVIDENCE/gates.apks"
 adb -s "$SERIAL" shell pm path "$PACKAGE" | tee "$EVIDENCE/pm-path.txt"
 if ! grep -q '/split_chrome\.apk$' "$EVIDENCE/pm-path.txt"; then
   echo "split-install: $PACKAGE was installed without split_chrome.apk, so this is not the split install Play makes" >&2
