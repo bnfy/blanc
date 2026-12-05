@@ -1683,12 +1683,9 @@ function install(refs) {
           closeButtons: card ? card.querySelectorAll('[aria-label*="Hide"], [aria-label*="Close"]').length : 0,
           footer: rect(document.getElementById('layoutFooter')),
           footerLeft: rect(document.querySelector('#layoutFooter .footer-left')),
-          pillInFooter: !!pill && !!pill.closest('#layoutFooter'),
-          // Whether a sibling right beside the pill is (or holds) Play Blanc Mahjong.
-          pillBesideMahjong: !!pill && [pill.previousElementSibling, pill.nextElementSibling]
-            .some((el) => !!el && (el.id === 'mahjongLink' || !!el.querySelector?.('#mahjongLink'))),
+          pillInFooterLeft: !!pill && pill.parentElement?.classList.contains('footer-left') === true,
           pillMarks: pill ? [...pill.querySelectorAll('img')].map((img) => img.getAttribute('src')) : [],
-          mahjong: rect(document.getElementById('mahjongLink')),
+          version: rect(document.getElementById('version')),
           title: document.getElementById('blancmailPromoTitle')?.textContent || '',
           reserveHref: document.getElementById('blancmailPromoReserve')?.href || '',
           reserveText: document.getElementById('blancmailPromoReserve')?.textContent || '',

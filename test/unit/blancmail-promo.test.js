@@ -47,12 +47,9 @@ test('the card links to the reserve page, never in private tabs, and yields to W
   const js = read('src/renderer/pages/newtab.js');
   assert.match(html, /<aside id="blancmailPromo"[^>]*hidden>/);
   assert.match(html, /id="blancmailPromoReserve"[^>]*href="https:\/\/blanc\.day\/mail\/reserve"/);
-  // The card sits outside the footer; only its pill joins the footer, in the
-  // right group, so the left group's order (pinned by other tests) is untouched.
+  // The card sits outside the footer; only its pill joins the footer.
   const footer = html.slice(html.indexOf('<footer id="layoutFooter"'), html.indexOf('</footer>'));
   assert.doesNotMatch(footer, /id="blancmailPromo"/);
-  const left = footer.slice(footer.indexOf('<span class="footer-left">'), footer.indexOf('<span class="footer-right">'));
-  assert.doesNotMatch(left, /blancmailPromo/);
   assert.match(js, /if \(isPrivate \|\| !blancmailPromo\.known \|\| blancmailPromo\.setupPending\) return false;/);
   assert.match(js, /return whatsNewEl\.hidden && startupCard\.hidden;/);
   assert.match(js, /!whatsNewEl\.hidden \|\| blancmailPromoDue\(\)/, 'Patron waits while the card or its pill shows');
@@ -104,13 +101,14 @@ test('the card is an overlay: it opens unless minimized, whatever the page holds
   assert.match(js, /blancmailPromoTimer = setTimeout\(\(\) => \{\s*blancmailPromoTimer = 0;\s*blancmailPromoSettled = true;\s*renderBlancmailPromo\(\);/);
 });
 
-// Minimized, the card is a capsule in the footer beside Mahjong, the Sunrise
-// before the Blancmail lettering (owner, 2026-12-04).
-test('the minimized card is a footer capsule: the Sunrise, then the lettering, before Mahjong', () => {
+// Minimized, the card is a capsule in the footer's left group, after the
+// Patron slot (both never show together), the Sunrise before the Blancmail
+// lettering (owner, 2026-12-04).
+test('the minimized card is a footer capsule: the Sunrise, then the lettering, in the left group', () => {
   const html = read('src/renderer/pages/newtab.html');
-  const right = /<span class="footer-right">([\s\S]*?)<\/span>\s*<\/footer>/.exec(html)?.[1] ?? '';
-  assert.match(right, /^\s*<button id="blancmailPromoPill"[\s\S]*?<\/button>\s*<a id="mahjongLink"/);
-  const pill = /<button id="blancmailPromoPill"[\s\S]*?<\/button>/.exec(right)[0];
+  const left = html.slice(html.indexOf('<span class="footer-left">'), html.indexOf('<span class="footer-appearance">'));
+  assert.match(left, /<span id="patronCallout"[\s\S]*?<\/span>\s*<button id="blancmailPromoPill"[\s\S]*?<\/button>\s*<span id="whatsNew"/);
+  const pill = /<button id="blancmailPromoPill"[\s\S]*?<\/button>/.exec(left)[0];
   assert.deepEqual([...pill.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]), ['sunrise-mark.png', 'blancmail-lettering-light.svg']);
   assert.match(pill, /<source srcset="blancmail-lettering-dark\.svg" media="\(prefers-color-scheme: dark\)"/);
   // The lettering is the wordmark's own lettering, cropped, without the Sunrise above it.
