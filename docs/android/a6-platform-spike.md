@@ -238,7 +238,18 @@ On the Pixel with beta.10 from Play and Google as the service:
 
 Google appears to offer saving only in browsers it recognizes; nothing in Blanc
 can change that. The checklist's fallback stands: the password gate rests on
-Bitwarden and one other free manager (P-4, P-5 still to run).
+other free managers.
+
+**Dashlane (2026-12-05, beta.10, Dashlane 6.2648.1):** the owner declined to make
+a Bitwarden account, so the save-and-fill rows ran with Dashlane, the phone's own
+service, on a throwaway sign-in form served from the Mac as `http://localhost`
+(through `adb reverse`) with a generated test login. Signing in brought
+**Save password to Dashlane**; after Save and the owner unlocking Dashlane, the
+login was saved. On reload, the username field offered it, and choosing it
+filled both fields. Pass. (The first Save stopped at Play's "Update available"
+for Dashlane; after the update the prompt came back.) Bitwarden (P-4, P-5) was
+not run; the gate's "two free managers" still needs a second one, such as
+KeePassDX, which needs no account.
 
 Beta.10's release capture also showed Play services making one Safe Browsing
 lookup when Blanc returned to the foreground on a page with a form field,

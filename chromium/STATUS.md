@@ -5167,7 +5167,8 @@ wireless adb. Results per row are in `docs/android/a6-platform-spike.md` ("Pixel
 - **Google Password Manager (December 4–5):** beta.9 left Google's autofill service out (Chromium's rule for Chrome).
   #1867 (patch 0125) offers it forms; beta.10 (10) carries it. On the Pixel, Google now answers Blanc's forms (**Manage
   passwords** shows) but never asks to save: its reply has no save request (`hasSaveInfo: false`). Filling a saved login
-  wasn't run. The password gate falls back to Bitwarden plus one other free manager (P-4, P-5 open). Beta.10's capture
+  wasn't run. Dashlane (December 5) saves and fills in Blanc: its save prompt appeared after a sign-in and its suggestion
+  filled both fields. A second free manager is still needed for the gate (Bitwarden declined; KeePassDX needs no account). Beta.10's capture
   shows Play services making a Safe Browsing lookup once Google receives a form; the owner approved shipping with it
   recorded.
 
