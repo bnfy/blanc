@@ -12,22 +12,22 @@ export const DL_TARGETS = new Set(['mac-arm64', 'mac-x64', 'win', 'linux', 'beta
 // the others but always answers with the current beta's DMG, never the latest
 // (stable) release. Update with site/src/data/blanc-beta.json for each beta;
 // test/unit/site-blanc-beta.test.js keeps the two equal.
-export const BETA_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-2.0.0-beta.12/Blanc-Beta-2.0.0-beta.12-mac-arm64.dmg';
+export const BETA_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-2.0.0-beta.15/Blanc-Beta-2.0.0-beta.15-mac-arm64.dmg';
 
 // Blanc Beta for Windows (owner, 2026-11-21): /dl/beta-win answers with its
 // public online installer. Update with site/src/data/blanc-beta-windows.json;
 // test/unit/site-blanc-beta-windows.test.js keeps the two equal.
-export const BETA_WINDOWS_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-windows-159.0.8154.916/Blanc-Beta-Setup-159.0.8154.916.exe';
+export const BETA_WINDOWS_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-windows-159.0.8154.922/Blanc-Beta-Setup-159.0.8154.922.exe';
 
 // Blanc Beta for Linux (owner, 2026-11-23): one counted route per package.
 // Update with site/src/data/blanc-beta-linux.json;
 // test/unit/site-blanc-beta-linux.test.js keeps the two equal.
-const BETA_LINUX_RELEASE = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-159.0.8154.918/';
+const BETA_LINUX_RELEASE = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-159.0.8154.924/';
 export const BETA_LINUX_DOWNLOADS = Object.freeze({
-  'beta-linux-x64-deb': BETA_LINUX_RELEASE + 'blanc-beta_159.0.8154.918-1_amd64.deb',
-  'beta-linux-x64-rpm': BETA_LINUX_RELEASE + 'blanc-beta-159.0.8154.918-1.x86_64.rpm',
-  'beta-linux-arm64-deb': BETA_LINUX_RELEASE + 'blanc-beta_159.0.8154.918-1_arm64.deb',
-  'beta-linux-arm64-rpm': BETA_LINUX_RELEASE + 'blanc-beta-159.0.8154.918-1.aarch64.rpm',
+  'beta-linux-x64-deb': BETA_LINUX_RELEASE + 'blanc-beta_159.0.8154.924-1_amd64.deb',
+  'beta-linux-x64-rpm': BETA_LINUX_RELEASE + 'blanc-beta-159.0.8154.924-1.x86_64.rpm',
+  'beta-linux-arm64-deb': BETA_LINUX_RELEASE + 'blanc-beta_159.0.8154.924-1_arm64.deb',
+  'beta-linux-arm64-rpm': BETA_LINUX_RELEASE + 'blanc-beta-159.0.8154.924-1.aarch64.rpm',
 });
 
 export function fixedDownload(target) {

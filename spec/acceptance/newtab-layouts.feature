@@ -262,3 +262,33 @@ Feature: The Start Page and its widgets
     And the Sunrise removes itself when it ends
     When I open a new tab
     Then the start page does not play the Sunrise
+
+  @F35-20 @desktop
+  Scenario: The Blancmail card invites people to reserve an address and minimizes but never closes
+    Given a profile that completed first run
+    And the Patron upgrade has never been closed
+    And the Blancmail card is open
+    When I open a new tab
+    Then the Blancmail card rises above the footer's left with a link to reserve an address
+    And the Blancmail card offers no way to close it
+    And the Patron upgrade waits while the Blancmail card shows
+    When I minimize the Blancmail card
+    Then the Blancmail card is a pill above the footer's left
+    And the Patron upgrade waits while the Blancmail card shows
+    When I open a new tab
+    Then the Blancmail card is a pill above the footer's left
+    When I open the Blancmail pill
+    Then the Blancmail card rises above the footer's left with a link to reserve an address
+
+  @F35-21 @desktop
+  Scenario: Following the Blancmail card minimizes it, and private start pages never show it
+    Given a profile that completed first run
+    And the Blancmail card is open
+    When I open a new tab
+    Then the Blancmail card rises above the footer's left with a link to reserve an address
+    When I follow the Blancmail card's reserve link
+    And I open a new tab
+    Then the Blancmail card is a pill above the footer's left
+    Given the Blancmail card is open
+    And a private start page is open
+    Then the private start page shows no Blancmail card

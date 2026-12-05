@@ -14,6 +14,7 @@ body.protected-notice-surface { background: transparent; }
 #protectedNotice {
   box-sizing: border-box;
   width: 100%;
+  max-width: 440px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -26,7 +27,8 @@ body.protected-notice-surface { background: transparent; }
 }
 #protectedTitle { font-size: 13px; font-weight: 600; }
 #protectedBody { font-size: 12px; color: var(--text-dim); }
-.protected-notice-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+/* Buttons wrap to another row before any label is cut. */
+.protected-notice-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 6px; }
 .protected-notice-actions button {
   font: inherit;
   font-size: 12px;
@@ -36,6 +38,9 @@ body.protected-notice-surface { background: transparent; }
   border: 1px solid var(--border);
   border-radius: 7px;
   cursor: default;
+  flex: 0 0 auto;
+  max-width: 100%;
+  white-space: nowrap;
 }
 .protected-notice-actions button:hover { background: var(--surface); }
 .protected-notice-actions button:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 0; }

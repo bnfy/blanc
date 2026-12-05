@@ -39,6 +39,54 @@
     "it": "Scarica Blanc pubblicato",
     "pt-BR": "Baixar o Blanc lançado"
   },
+  "protectedMedia.player.title": {
+    "en": "Blanc can't play this video",
+    "de": "Blanc kann dieses Video nicht abspielen",
+    "es": "Blanc no puede reproducir este vídeo",
+    "fr": "Blanc ne peut pas lire cette vidéo",
+    "it": "Blanc non può riprodurre questo video",
+    "pt-BR": "O Blanc não consegue reproduzir este vídeo"
+  },
+  "protectedMedia.player.body": {
+    "en": "Protected video plays in Blanc Player, a small companion app.",
+    "de": "Geschützte Videos laufen in Blanc Player, einer kleinen Begleit-App.",
+    "es": "El vídeo protegido se reproduce en Blanc Player, una pequeña app complementaria.",
+    "fr": "Les vidéos protégées se lisent dans Blanc Player, une petite app compagnon.",
+    "it": "I video protetti si riproducono in Blanc Player, una piccola app complementare.",
+    "pt-BR": "Vídeo protegido é reproduzido no Blanc Player, um pequeno app complementar."
+  },
+  "protectedMedia.player.privateBody": {
+    "en": "Protected video doesn't play in private tabs.",
+    "de": "Geschützte Videos laufen nicht in privaten Tabs.",
+    "es": "El vídeo protegido no se reproduce en pestañas privadas.",
+    "fr": "Les vidéos protégées ne se lisent pas dans les onglets privés.",
+    "it": "I video protetti non si riproducono nelle schede private.",
+    "pt-BR": "Vídeo protegido não é reproduzido em abas privadas."
+  },
+  "protectedMedia.player.always": {
+    "en": "Always for {site}",
+    "de": "Immer für {site}",
+    "es": "Siempre para {site}",
+    "fr": "Toujours pour {site}",
+    "it": "Sempre per {site}",
+    "pt-BR": "Sempre para {site}"
+  },
+  "protectedMedia.player.open": {
+    "en": "Open in Blanc Player",
+    "de": "In Blanc Player öffnen",
+    "es": "Abrir en Blanc Player",
+    "fr": "Ouvrir dans Blanc Player",
+    "it": "Apri in Blanc Player",
+    "pt-BR": "Abrir no Blanc Player"
+  },
+  "protectedMedia.player.get": {
+    "en": "Get Blanc Player",
+    "de": "Blanc Player laden",
+    "es": "Obtener Blanc Player",
+    "fr": "Obtenir Blanc Player",
+    "it": "Scarica Blanc Player",
+    "pt-BR": "Baixar o Blanc Player"
+  },
   "settings.profileImport.title": {
     "en": "Bring your data from the released Blanc app",
     "de": "Daten aus der veröffentlichten Blanc-App übernehmen",
@@ -198,5 +246,61 @@
     "fr": "Si les vidéos scintillent, désactivez cette option. Quittez Blanc et rouvrez-le pour appliquer la modification.",
     "it": "Se i video sfarfallano, disattiva questa opzione. Chiudi e riapri Blanc per applicare la modifica.",
     "pt-BR": "Se os vídeos piscarem, desative esta opção. Feche e abra o Blanc novamente para aplicar a alteração."
+  },
+  "mini.switch.anotherWindow": {
+    "en": "Another window",
+    "de": "Anderes Fenster",
+    "es": "Otra ventana",
+    "fr": "Autre fenêtre",
+    "it": "Un'altra finestra",
+    "pt-BR": "Outra janela"
+  },
+  "mini.switch.gone": {
+    "en": "That tab isn't open anymore.",
+    "de": "Dieser Tab ist nicht mehr geöffnet.",
+    "es": "Esa pestaña ya no está abierta.",
+    "fr": "Cet onglet n'est plus ouvert.",
+    "it": "Quella scheda non è più aperta.",
+    "pt-BR": "Essa aba não está mais aberta."
+  },
+  "mini.switch.busy": {
+    "en": "Blanc couldn't open that Space just now. Try again.",
+    "de": "Blanc konnte diesen Space gerade nicht öffnen. Versuche es erneut.",
+    "es": "Blanc no pudo abrir ese Space ahora mismo. Inténtalo de nuevo.",
+    "fr": "Blanc n'a pas pu ouvrir ce Space pour le moment. Réessayez.",
+    "it": "Blanc non è riuscito ad aprire quello Space in questo momento. Riprova.",
+    "pt-BR": "O Blanc não conseguiu abrir esse Space agora. Tente de novo."
+  },
+  "settings.general.miniWindowLinks.label": {
+    "en": "Open links from other apps in a mini window",
+    "de": "Links aus anderen Apps in einem Mini-Fenster öffnen",
+    "es": "Abrir los enlaces de otras apps en una miniventana",
+    "fr": "Ouvrir les liens d'autres apps dans une mini-fenêtre",
+    "it": "Apri i link di altre app in una minifinestra",
+    "pt-BR": "Abrir links de outros apps em uma minijanela"
+  },
+  "settings.general.miniWindowLinks.hint": {
+    "en": "Links that match a rule still go where the rule says.",
+    "de": "Links, die zu einer Regel passen, gehen weiterhin dorthin, wo die Regel sie hinschickt.",
+    "es": "Los enlaces que coinciden con una regla siguen yendo a donde dice la regla.",
+    "fr": "Les liens qui correspondent à une règle vont toujours là où la règle les envoie.",
+    "it": "I link che corrispondono a una regola vanno comunque dove dice la regola.",
+    "pt-BR": "Links que correspondem a uma regra continuam indo para onde a regra manda."
+  },
+  "settings.playerSites.title": {
+    "en": "Sites that open in Blanc Player",
+    "de": "Websites, die in Blanc Player öffnen",
+    "es": "Sitios que se abren en Blanc Player",
+    "fr": "Sites qui s'ouvrent dans Blanc Player",
+    "it": "Siti che si aprono in Blanc Player",
+    "pt-BR": "Sites que abrem no Blanc Player"
+  },
+  "settings.playerSites.remove": {
+    "en": "Remove {site}",
+    "de": "{site} entfernen",
+    "es": "Quitar {site}",
+    "fr": "Retirer {site}",
+    "it": "Rimuovi {site}",
+    "pt-BR": "Remover {site}"
   }
 }

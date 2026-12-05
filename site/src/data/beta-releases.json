@@ -1,5 +1,697 @@
 [
   {
+    "tag": "chromium-beta-linux-159.0.8154.924",
+    "product": "beta",
+    "platform": "linux",
+    "version": "159.0.8154.924",
+    "name": "Blanc Beta 159.0.8154.924 for Linux",
+    "publishedAt": "2026-12-02T23:23:09.000Z",
+    "humanDate": "December 2, 2026",
+    "machineDate": "2026-12-02",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-159.0.8154.924",
+    "anchor": "beta-linux-159-0-8154-924",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Ctrl+L panel holds still."
+                  },
+                  {
+                    "type": "text",
+                    "value": " With the panel open and the pointer resting on a tab, that row's highlight no longer flickers. The panel had been redrawing its rows about once a second."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-windows-159.0.8154.922",
+    "product": "beta",
+    "platform": "windows",
+    "version": "159.0.8154.922",
+    "name": "Blanc Beta 159.0.8154.922 for Windows",
+    "publishedAt": "2026-12-02T16:58:17.000Z",
+    "humanDate": "December 2, 2026",
+    "machineDate": "2026-12-02",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-159.0.8154.922",
+    "anchor": "beta-windows-159-0-8154-922",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "The Ctrl+L panel holds still."
+              },
+              {
+                "type": "text",
+                "value": " With the panel open and the pointer resting on a tab, that row's highlight no longer flickers. The panel had been redrawing its rows about once a second."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 159.0.8154.919, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-159.0.8154.922.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-2.0.0-beta.15",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.15",
+    "name": "Blanc Beta 2.0.0-beta.15",
+    "publishedAt": "2026-12-02T16:20:33.000Z",
+    "humanDate": "December 2, 2026",
+    "machineDate": "2026-12-02",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.15",
+    "anchor": "beta-mac-2-0-0-beta-15",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The ⌘L panel holds still."
+                  },
+                  {
+                    "type": "text",
+                    "value": " With the panel open and the pointer resting on a tab, that row's highlight no longer flickers. The panel had been redrawing its rows about once a second."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-linux-159.0.8154.921",
+    "product": "beta",
+    "platform": "linux",
+    "version": "159.0.8154.921",
+    "name": "Blanc Beta 159.0.8154.921 for Linux",
+    "publishedAt": "2026-12-01T20:27:23.000Z",
+    "humanDate": "December 1, 2026",
+    "machineDate": "2026-12-01",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-159.0.8154.921",
+    "anchor": "beta-linux-159-0-8154-921",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A calmer closed Island."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The closed Island has smaller corners and a quieter edge, matching Blanc 1.54."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A plainer Extensions button."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Island's Extensions button is always the plain puzzle piece. It's dimmed on pages where no extension can run, such as Blanc's own pages, and still opens the Extensions panel there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Search engines must use HTTPS."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A search engine you add or edit in Settings needs an "
+                  },
+                  {
+                    "type": "code",
+                    "value": "https://"
+                  },
+                  {
+                    "type": "text",
+                    "value": " address, so your searches never cross the internet unencrypted. Plain "
+                  },
+                  {
+                    "type": "code",
+                    "value": "http://"
+                  },
+                  {
+                    "type": "text",
+                    "value": " still works for an address on this computer or your home network."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-2.0.0-beta.14",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.14",
+    "name": "Blanc Beta 2.0.0-beta.14",
+    "publishedAt": "2026-12-01T15:06:57.000Z",
+    "humanDate": "December 1, 2026",
+    "machineDate": "2026-12-01",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.14",
+    "anchor": "beta-mac-2-0-0-beta-14",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A calmer closed Island."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The closed Island has smaller corners and a quieter edge, matching Blanc 1.54."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A plainer Extensions button."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Island's Extensions button is always the plain puzzle piece. It's dimmed on pages where no extension can run, such as Blanc's own pages, and still opens the Extensions panel there."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Search engines must use HTTPS."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A search engine you add or edit in Settings needs an "
+                  },
+                  {
+                    "type": "code",
+                    "value": "https://"
+                  },
+                  {
+                    "type": "text",
+                    "value": " address, so your searches never cross the internet unencrypted. Plain "
+                  },
+                  {
+                    "type": "code",
+                    "value": "http://"
+                  },
+                  {
+                    "type": "text",
+                    "value": " still works for an address on this computer or your home network."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-windows-159.0.8154.919",
+    "product": "beta",
+    "platform": "windows",
+    "version": "159.0.8154.919",
+    "name": "Blanc Beta 159.0.8154.919 for Windows",
+    "publishedAt": "2026-12-01T14:01:05.000Z",
+    "humanDate": "December 1, 2026",
+    "machineDate": "2026-12-01",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-159.0.8154.919",
+    "anchor": "beta-windows-159-0-8154-919",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "A calmer closed Island."
+              },
+              {
+                "type": "text",
+                "value": " The closed Island has smaller corners and a quieter edge, matching Blanc 1.54."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "A plainer Extensions button."
+              },
+              {
+                "type": "text",
+                "value": " The Island's Extensions button is always the plain puzzle piece. It's dimmed on pages where no extension can run, such as Blanc's own pages, and still opens the Extensions panel there."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Search engines must use HTTPS."
+              },
+              {
+                "type": "text",
+                "value": " A search engine you add or edit in Settings needs an "
+              },
+              {
+                "type": "code",
+                "value": "https://"
+              },
+              {
+                "type": "text",
+                "value": " address, so your searches never cross the internet unencrypted. Plain "
+              },
+              {
+                "type": "code",
+                "value": "http://"
+              },
+              {
+                "type": "text",
+                "value": " still works for an address on this computer or your home network."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 159.0.8154.916, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-159.0.8154.919.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-2.0.0-beta.13",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.13",
+    "name": "Blanc Beta 2.0.0-beta.13",
+    "publishedAt": "2026-11-30T15:55:15.000Z",
+    "humanDate": "November 30, 2026",
+    "machineDate": "2026-11-30",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.13",
+    "anchor": "beta-mac-2-0-0-beta-13",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A click in the page closes the open Island."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The open panel now closes whenever you click the page, even when the page already had the focus."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Island works while a site asks for permission."
+                  },
+                  {
+                    "type": "text",
+                    "value": " While a permission prompt, such as a location request, waited for your answer, clicks on the Island moved the window instead. They now reach the Island."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "No more \"Move your tabs to the side\" tip."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Chromium's tip no longer appears over windows with many tabs."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Switch from a mini window."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Searching in a mini window lists your tabs in other windows and your Spaces. Pick one to go straight there, and an untouched mini window closes."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Open links from other apps in a mini window."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → Appearance has a new switch, off by default. With it on, a link from another app opens in your most recent mini window, or in a new one."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-linux-159.0.8154.918",
     "product": "beta",
     "platform": "linux",

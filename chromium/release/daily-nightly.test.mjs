@@ -72,6 +72,17 @@ test('the committed known list names real cases with reasons', () => {
   for (const c of list.cases) { assert.ok(ids.has(c.id), c.id); assert.ok(c.reason.length > 20); }
 });
 
+// Since 2026-11-29 the list is empty: its four entries were stale. Two named
+// cases the Mac now excludes (platform-services :25, private-tabs :40), which
+// never reach the judge, and two (supporter-and-session :12, vertical-tabs
+// :58) had passed every full night since 2026-11-20. An excluded case must
+// never be listed; a stable release can't carry any entry here.
+test('no known failure is a case the Mac excludes', async () => {
+  const { macosForkExclusions } = await import('../tests/macos-fork-exclusions.mjs');
+  const list = JSON.parse(fs.readFileSync(new URL('./daily/known-failures.json', import.meta.url)));
+  for (const c of list.cases) assert.ok(!macosForkExclusions[c.id], c.id);
+});
+
 const inventory = JSON.parse(fs.readFileSync(new URL('../scenarios/inventory.json', import.meta.url)));
 const areas = loadAreas();
 

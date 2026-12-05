@@ -1,0 +1,52 @@
+diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
+index ff42fd3..92bc512 100644
+--- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
++++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
+@@ -162,7 +162,19 @@ void ExtensionsToolbarButton::UpdateState(
+   CHECK(base::FeatureList::IsEnabled(
+       extensions_features::kExtensionsMenuAccessControl));
+ 
+-  SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));
++  // Blanc: the Island draws the plain puzzle piece in every state, never
++  // Chromium's checkmark or crossed-out variants, and dims it where no
++  // extension may run (a restricted page such as chrome:// or the Web Store,
++  // or a site the person blocked every extension on). The name and tooltip
++  // still say which state it is (owner, 2026-11-30).
++  if (blanc_prototype::IsIslandWindow(browser_)) {
++    blanc_dimmed_ = state == ExtensionsToolbarViewModel::
++                                 ExtensionsToolbarButtonState::kAllExtensionsBlocked;
++    SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(
++        ExtensionsToolbarViewModel::ExtensionsToolbarButtonState::kDefault));
++  } else {
++    SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));
++  }
+   GetViewAccessibility().SetName(
+       ExtensionsToolbarViewModel::GetToolbarButtonAccessibleText(state));
+   UpdateCachedTooltipText(state);
+@@ -224,6 +236,11 @@ SkColor ExtensionsToolbarButton::GetForegroundColor(ButtonState state) const {
+   const bool dark = GetNativeTheme()->preferred_color_scheme() == ui::NativeTheme::PreferredColorScheme::kDark;
+   if (state == STATE_HOVERED || state == STATE_PRESSED)
+     return dark ? SkColorSetRGB(245, 245, 245) : SkColorSetRGB(17, 17, 17);
++  // Dimmed like the pill's disabled buttons (.pill-btn:disabled: the dim
++  // ink at 45%); hovering still shows it opens the Extensions panel.
++  if (blanc_dimmed_)
++    return dark ? SkColorSetARGB(115, 156, 156, 156)
++                : SkColorSetARGB(115, 107, 107, 107);
+   return dark ? SkColorSetRGB(156, 156, 156) : SkColorSetRGB(107, 107, 107);
+ }
+ 
+diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
+index 132e784..f74754c 100644
+--- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
++++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
+@@ -60,6 +60,10 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
+   int GetIconSize() const override;
+   SkColor GetForegroundColor(ButtonState state) const override;
+ 
++  // Blanc: no extension may run on the current page, so the Island dims the
++  // button (UpdateState).
++  bool blanc_dimmed_ = false;
++
+   // A lock to keep the button pressed when a popup is visible.
+   std::unique_ptr<views::MenuButtonController::PressedLock> pressed_lock_;
+ 

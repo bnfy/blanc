@@ -23,6 +23,7 @@ import { CHROME_VERSION, check, equal, sha256, reason } from './policy.mjs';
 import { ROOT } from './preflight.mjs';
 import { REPO, COSIGN_IDENTITY, COSIGN_ISSUER, COSIGN_REDIRECT, realIO as ownerIO, confirmAbsent } from './release.mjs';
 import { claimProblem } from './build-claims.mjs';
+import { followRun } from './follow-run.mjs';
 import { betaArgsFor } from './beta-args.mjs';
 import { ASSET_NAME, candidateId } from '../linux/candidate.mjs';
 
@@ -106,7 +107,7 @@ function privateWork(work) {
   check(work !== ROOT && !work.startsWith(ROOT + path.sep) && (fs.statSync(work).mode & 0o077) === 0, 'owner-only work folder outside the repository required');
   return work;
 }
-function load(work) {
+export function load(work) {
   const record = fs.readFileSync(path.join(work, 'linux-release.json'));
   const binding = sha256(record), r = JSON.parse(record);
   const statePath = path.join(work, 'state.json'), journalPath = path.join(work, 'journal.json');
@@ -195,6 +196,28 @@ async function checkSource(ctx, io) {
   }
   check(/^[A-F0-9]{40}$/.test(fingerprint), 'missing committed repository key fingerprint');
   return {fingerprint};
+}
+
+// The beta-install workflow's evidence for one candidate: from Ubuntu and
+// Debian for the .deb and Fedora for the .rpm, each installed smoke passing
+// for exactly this version, architecture, package file and bytes, scanned
+// with |fingerprint|. Throws ReleaseCheckError otherwise. The release's
+// build-check stage and the desktop nightly both use it.
+export function checkInstallEvidence(files, {arch, version, packages, fingerprint}, read = json) {
+  for (const p of packages) {
+    const deb = p.name.endsWith('.deb');
+    const systems = deb ? ['debian', 'ubuntu'] : ['fedora'];
+    const reports = files.filter(f => path.basename(f) === 'linux-beta-smoke-' + (deb ? 'deb' : 'rpm') + '.json').map(read);
+    equal(reports.map(e => e.system).sort(), systems, 'expected installed smoke evidence from ' + systems.join(' and '));
+    for (const e of reports) {
+      verifySmoke(e);
+      check(e.pass === true && e.version === version && e.arch === arch && hashPattern.test(e.exeSha256) &&
+        e.exeSha256 === e.package?.exeSha256 &&
+        e.package?.scan === true && e.package.fingerprint === fingerprint && e.package.file === p.name &&
+        e.package.sha256 === p.sha256, 'installed package evidence differs from candidate');
+      equal(e.package.header, ['blanc-beta', version + '-1', arches[arch][deb ? 0 : 1]], 'package header mismatch');
+    }
+  }
 }
 
 const stages = {
@@ -417,7 +440,8 @@ export function realIO(commands = ownerIO()) {
       check(attempt < 30, 'workflow ' + id + ' never became visible; inspect the dispatch before rerunning');
       sleep(2000);
     }
-    gh(['run', 'watch', id, '--exit-status'], 'workflow ' + id + ' did not pass', { interactive: true });
+    // The run's own conclusion decides, never the watch's exit (follow-run.mjs).
+    check(followRun({ exec: commands.exec, sleep, run: id, repo: REPO, options: commands.follow }) === 'success', 'workflow ' + id + ' did not pass');
     const dir = scratch(ctx.work, 'run-' + id);
     gh(['run', 'download', id, '--dir', dir], 'could not download workflow evidence for ' + id);
     return { run: Number(id), files: artifactFiles(dir), dir };
@@ -537,20 +561,7 @@ export function realIO(commands = ownerIO()) {
         const { run, files } = workflow(ctx, { check: 'beta-install', arch: c.arch, version: c.version,
           sha256: tarSha256, sourceCommit: ctx.r.sourceCommit });
         const fingerprint = ctx.state.done.preflight.fingerprint;
-        for (const p of packages) {
-          const deb = p.name.endsWith('.deb');
-          const systems = deb ? ['debian', 'ubuntu'] : ['fedora'];
-          const reports = files.filter(f => path.basename(f) === 'linux-beta-smoke-' + (deb ? 'deb' : 'rpm') + '.json').map(json);
-          equal(reports.map(e => e.system).sort(), systems, 'expected installed smoke evidence from ' + systems.join(' and '));
-          for (const e of reports) {
-            verifySmoke(e);
-            check(e.pass === true && e.version === c.version && e.arch === c.arch && hashPattern.test(e.exeSha256) &&
-              e.exeSha256 === e.package?.exeSha256 &&
-              e.package?.scan === true && e.package.fingerprint === fingerprint && e.package.file === p.name &&
-              e.package.sha256 === p.sha256, 'installed package evidence differs from candidate');
-            equal(e.package.header, ['blanc-beta', c.version + '-1', arches[c.arch][deb ? 0 : 1]], 'package header mismatch');
-          }
-        }
+        checkInstallEvidence(files, {arch: c.arch, version: c.version, packages, fingerprint});
         return { ...c, treeCommit: meta.treeCommit, version: meta.version, id, tarSha256, run, fingerprint, packages, headers: true, scan: true, smoke: true };
       } finally { fs.rmSync(dir, { recursive: true, force: true }); }
     },

@@ -1,6 +1,6 @@
 ---
-// The Blanc Mail product bar, on /mail and its Privacy and Terms: the
-// Blanc Mail lockup, which leads back to the one Mail page, links to the
+// The Blancmail product bar, on /mail and its Privacy and Terms: the
+// Blancmail wordmark (December 4, 2026; the Blancmail lockup before), which leads back to the one Mail page, links to the
 // page's notable sections (owner, November 18, 2026), and the waitlist,
 // sticky under the site header
 // (docs/superpowers/specs/2026-10-12-mail-pages-redesign-design.md §3).
@@ -11,24 +11,25 @@
 // row"), so none is cut off. The menu and the waitlist use the Popover API,
 // so light dismiss, Escape and returning focus to the button come from the
 // browser.
-import MailIcon from './MailIcon.astro';
 import MailWaitlistForm from './MailWaitlistForm.astro';
+import '../styles/mail-brand.css';
 
 // In page order. Each id is a section of mail.astro.
 const sections = [
-  ['pricing', 'Plans'],
-  ['address', 'Blanc addresses'],
-  ['features', 'App features'],
+  ['address', 'Addresses'],
+  ['features', 'Features'],
+  ['pricing', 'Pricing'],
   ['support', 'FAQ'],
 ];
 ---
 <div class="mail-bar" data-mail-bar>
-  <nav class="mail-bar-inner" aria-label="Blanc Mail">
-    <!-- The product bar uses the short form of the Blubird Text lockup. Its ?v= is
-         the first 8 hex digits of the SVG's SHA-256, so browsers that cached an
-         older word fetch the new one; mail-bar.test.mjs checks it. -->
-    <a class="mail-bar-title" href="/mail"><span class="mail-lockup"><MailIcon decorative /><img
-      class="mail-lockup-word" src="/lockup/mail-word-small-white.svg?v=667ed632" width="1713" height="762" alt="Blanc Mail" /></span></a>
+  <nav class="mail-bar-inner" aria-label="Blancmail">
+    <!-- The Blancmail lettering, without the wordmark's Sunrise (owner,
+         December 4, 2026; scripts/build-mail-brand.py). Its ?v= is the first 8 hex
+         digits of the SVG's SHA-256, so browsers that cached an older file
+         fetch the new one; mail-bar.test.mjs checks it. -->
+    <a class="mail-bar-title" href="/mail"><img class="mail-bar-wordmark"
+      src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" /></a>
     <ul class="mail-bar-links">
       {sections.map(([id, label]) => <li><a href={`/mail#${id}`} data-mail-section={id}>{label}</a></li>)}
     </ul>

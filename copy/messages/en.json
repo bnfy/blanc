@@ -5988,6 +5988,33 @@
     "message": "Hide the Blanc Patron invitation for 90 days",
     "note": "Start page footer: accessible name of the × on the Patron pill."
   },
+  "newtab.blancmail.name": {
+    "message": "Blancmail",
+    "note": "Start page Blancmail card: alternative text of the Blancmail wordmark. Blancmail is Blanc's coming email service; one word, never translated."
+  },
+  "newtab.blancmail.title": {
+    "message": "Private email from Blanc is coming.",
+    "note": "Start page Blancmail card: headline, the website banner's wording. Don't call the email end-to-end encrypted.",
+    "maxLength": 48
+  },
+  "newtab.blancmail.body": {
+    "message": "Reserve yours for free {ending}.",
+    "note": "Start page Blancmail card: under the headline; 'yours' is your email address. {ending} is the address ending, such as @inbox.day, shown in bold. 'Free' describes reserving an address only, not the address itself.",
+    "maxLength": 60
+  },
+  "newtab.blancmail.reserve": {
+    "message": "Reserve your address",
+    "note": "Start page Blancmail card: button opening the website page where you reserve a Blancmail address.",
+    "maxLength": 28
+  },
+  "newtab.blancmail.minimize": {
+    "message": "Minimize the Blancmail invitation",
+    "note": "Start page Blancmail card: accessible name of the button that folds the card down to a small pill in the corner. The card can't be closed."
+  },
+  "newtab.blancmail.expand": {
+    "message": "Show the Blancmail invitation",
+    "note": "Start page Blancmail card: accessible name of the small pill the minimized card becomes; it opens the card again."
+  },
   "newtab.whatsNew.label": {
     "message": "What’s new in {version}",
     "note": "Start page footer: pill shown for a week after Blanc updates, linking to that release on the website changelog; {version} is the new version number, such as 1.36.0.",
@@ -10450,5 +10477,149 @@
   "settings.general.hardwareVideoDecoding.hint": {
     "message": "If videos flicker, turn this off. Quit and reopen Blanc to apply the change.",
     "note": "Windows video playback setting in Settings → General → Browsing."
+  },
+  "player.menu.window": {
+    "message": "Window",
+    "note": "Blanc Player: top-level Window menu name (macOS)."
+  },
+  "player.menu.zoomWindow": {
+    "message": "Zoom",
+    "note": "Blanc Player: Window menu item that zooms the window (macOS), not page zoom."
+  },
+  "player.menu.fullScreen": {
+    "message": "Enter Full Screen",
+    "note": "Blanc Player: View menu item; macOS retitles it while in full screen."
+  },
+  "player.island.brand": {
+    "message": "Blanc Player",
+    "note": "Blanc Player: the app's name at the front of its Island. A product name; keep it as is."
+  },
+  "player.island.blanc": {
+    "message": "Blanc",
+    "note": "Blanc Player: the Island button that switches to Blanc. A product name."
+  },
+  "player.island.blancLabel": {
+    "message": "Switch to Blanc",
+    "note": "Blanc Player: accessible name and tooltip of the Island button that brings Blanc to the front."
+  },
+  "player.notice.firstVisit.lead": {
+    "message": "Blanc Player plays protected video for Blanc.",
+    "note": "Blanc Player: bold first sentence of the line shown under the Island the first time Player opens a page."
+  },
+  "player.notice.firstVisit.body": {
+    "message": "Your tabs, Favorites and Spaces stay in Blanc.",
+    "note": "Blanc Player: second sentence of the first-visit line. Favorites and Spaces are Blanc features."
+  },
+  "player.notice.gotIt": {
+    "message": "Got it",
+    "note": "Blanc Player: button that dismisses the first-visit line for good."
+  },
+  "player.notice.saved": {
+    "message": "Saved to Downloads",
+    "note": "Blanc Player: line under the Island after a download finishes."
+  },
+  "player.notice.show": {
+    "message": "Show",
+    "note": "Blanc Player: button on the download line that shows the file in its folder."
+  },
+  "player.notice.updateReady": {
+    "message": "A Blanc Player update is ready.",
+    "note": "Blanc Player: line under the Island when an update has downloaded."
+  },
+  "player.notice.restart": {
+    "message": "Restart to Update",
+    "note": "Blanc Player: button on the update line that restarts Player to install the update."
+  },
+  "player.home.subtitle": {
+    "message": "Plays protected video for Blanc. Sites open here when Blanc sends them.",
+    "note": "Blanc Player: line under the name in the window shown when Player is opened directly."
+  },
+  "player.home.empty": {
+    "message": "Open a protected video in Blanc and it will play here.",
+    "note": "Blanc Player: shown in the recent-sites window before Player has played any site."
+  },
+  "player.home.openBlanc": {
+    "message": "Open Blanc",
+    "note": "Blanc Player: button in the recent-sites window that brings Blanc to the front."
+  },
+  "player.home.list": {
+    "message": "Recent sites",
+    "note": "Blanc Player: accessible name of the list of sites Player has played; also the Window menu item that opens that window."
+  },
+  "player.home.remove": {
+    "message": "Remove {site} from the list",
+    "note": "Blanc Player: accessible name of the ✕ button on a recent site's row; {site} is a domain such as netflix.com."
+  },
+  "player.menu.recentSites": {
+    "message": "Recent Sites",
+    "note": "Blanc Player: Window menu and Dock menu item that opens the recent-sites window."
+  },
+  "player.settings.sites": {
+    "message": "Sites",
+    "note": "Blanc Player Settings: section of the sites Player has played."
+  },
+  "player.settings.sitesHint": {
+    "message": "Clearing a site's data signs you out of it in Blanc Player.",
+    "note": "Blanc Player Settings: hint under the Sites section."
+  },
+  "player.settings.clearData": {
+    "message": "Clear Site Data",
+    "note": "Blanc Player Settings: button on a site's row that clears its cookies and storage."
+  },
+  "player.settings.cleared": {
+    "message": "Cleared",
+    "note": "Blanc Player Settings: shown on a site's row after its data was cleared."
+  },
+  "player.settings.noSites": {
+    "message": "No sites yet.",
+    "note": "Blanc Player Settings: the Sites section before Player has played any site."
+  },
+  "player.settings.blockAds": {
+    "message": "Block ads and trackers",
+    "note": "Blanc Player Settings: switch for Blanc Blocker."
+  },
+  "player.settings.allowedSites": {
+    "message": "Sites allowed to show ads",
+    "note": "Blanc Player Settings: list under the blocker switch."
+  },
+  "player.settings.noneAllowed": {
+    "message": "None.",
+    "note": "Blanc Player Settings: empty list of sites allowed to show ads, or of saved permissions."
+  },
+  "player.settings.permissions": {
+    "message": "Permissions",
+    "note": "Blanc Player Settings: section of remembered camera, microphone, notification and local-network choices."
+  },
+  "player.settings.onePasswordFill": {
+    "message": "Fill logins from 1Password",
+    "note": "Blanc Player Settings: switch for 1Password fill."
+  },
+  "player.settings.onePasswordAccount": {
+    "message": "1Password account",
+    "note": "Blanc Player Settings: field for the 1Password account to use (its sign-in address or name)."
+  },
+  "player.settings.languageHint": {
+    "message": "Applies the next time Blanc Player opens.",
+    "note": "Blanc Player Settings: hint under the language menu."
+  },
+  "player.settings.about": {
+    "message": "About",
+    "note": "Blanc Player Settings: last section, with the version and Check for Updates."
+  },
+  "player.settings.version": {
+    "message": "Version {version}",
+    "note": "Blanc Player Settings: the running version, such as 1.54.0."
+  },
+  "player.menu.allowAds": {
+    "message": "Allow Ads on {site}",
+    "note": "Blanc Player: View menu item that stops blocking on the page's site; {site} is a host such as www.netflix.com."
+  },
+  "player.menu.blockAds": {
+    "message": "Block Ads on {site}",
+    "note": "Blanc Player: View menu item that blocks ads on the page's site again; {site} is a host such as www.netflix.com."
+  },
+  "player.menu.openLinkInBlanc": {
+    "message": "Open Link in Blanc",
+    "note": "Blanc Player: page context menu item on a link; opens it in Blanc."
   }
 }

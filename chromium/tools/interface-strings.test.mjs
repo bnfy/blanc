@@ -41,3 +41,20 @@ test('fork strings come in every language and never replace a shipping message',
   assert.throws(() => withForkStrings(catalogs(), {'protectedMedia.title': {en: 'x'}}), /has no de text/);
   assert.throws(() => withForkStrings(catalogs(), {'drm.title': Object.fromEntries(LANGUAGES.map(l => [l, 'x']))}), /already a shipping message/);
 });
+
+// The Blanc Player notice (design 2026-11-30-protected-video-player-handoff):
+// the owner's English, every language, and the site in the Always button.
+test('the Player notice strings carry six languages and {site}', async () => {
+  const {forkStringsFile} = await import('./interface-strings.mjs');
+  const own = JSON.parse(fs.readFileSync(forkStringsFile, 'utf8'));
+  const languages = ['en', 'de', 'es', 'fr', 'it', 'pt-BR'];
+  for (const key of ['title', 'body', 'open', 'always', 'get'].map(k => `protectedMedia.player.${k}`)) {
+    for (const lang of languages) assert.ok(own[key]?.[lang], `${key} ${lang}`);
+  }
+  for (const lang of languages) assert.match(own['protectedMedia.player.always'][lang], /\{site\}/);
+  assert.equal(own['protectedMedia.player.title'].en, "Blanc can't play this video");
+  assert.equal(own['protectedMedia.player.body'].en, 'Protected video plays in Blanc Player, a small companion app.');
+  assert.equal(own['protectedMedia.player.always'].en, 'Always for {site}');
+  assert.equal(own['protectedMedia.player.open'].en, 'Open in Blanc Player');
+  assert.equal(own['protectedMedia.player.get'].en, 'Get Blanc Player');
+});

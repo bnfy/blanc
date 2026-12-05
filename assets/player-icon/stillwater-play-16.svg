@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>Stillwater Play</title>
+  <rect width="16" height="16" fill="#252422"/>
+  <g transform="translate(1 0.5)">
+  <path d="M5 3 Q5 2 6 2.5 L12.5 6.5 Q13.5 7 12.5 7.5 L6 11.5 Q5 12 5 11Z" fill="#efd097"/>
+  <path d="M4 13 Q8 12 12 13 Q8 14.5 4 13Z" fill="#d2b27c"/>
+  </g>
+</svg>

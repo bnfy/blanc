@@ -14,14 +14,14 @@
     {
       "id": "home-mail-reserve-001",
       "source": "site/src/pages/index.astro",
-      "exactWording": "Reserve your Blanc Mail address.",
+      "exactWording": "Reserve your Blancmail address.",
       "subject": "Blanc Mail address reservations",
       "verdict": "verified"
     },
     {
       "id": "home-mail-reserve-002",
       "source": "site/src/pages/index.astro",
-      "exactWording": "Free to reserve. We’ll hold your name on every ending until Blanc Mail addresses open.",
+      "exactWording": "Free to reserve. We’ll hold your name on every ending until Blancmail addresses open.",
       "subject": "Blanc Mail address reservations",
       "verdict": "verified"
     },

@@ -1,35 +1,60 @@
 ---
-// Real Blanc Mail screenshots from preview builds running with sample mail.
+// Real Blancmail screenshots from preview builds running with sample mail.
 // One caption labels the screenshots together per docs/marketing-claims.md.
 // Each screenshot has a smaller copy from site/scripts/build-display-images.mjs.
+//
+// A shot whose capture hasn't been taken yet carries `pending` (what the
+// capture will show) instead of a file: it draws an empty frame of the same
+// shape (mail-overview.css), so the page can be built before the Mac and iPhone are recaptured
+// (owner, December 4, 2026). site/scripts/check-mail-captures.mjs, run by
+// site:deploy, refuses to deploy a page that still has one.
+//
+// `nextName` and `nextAlt` add a second capture that crossfades in over the
+// first and back, 5 seconds each, looping; with reduced motion only the first
+// shows (mail-overview.css).
+//
+// `device` names the frame. In a chapter with a Mac | iPhone switch, the
+// chapter's radios show one device at a time (mail-overview.css).
 interface Shot {
-  name: string;
-  alt: string;
+  device: 'mac' | 'iphone';
+  name?: string;
+  alt?: string;
+  pending?: string;
+  nextName?: string;
+  nextAlt?: string;
   width: number;
   height: number;
   displayWidth?: number;
-  class: string;
   priority?: boolean;
   sizes: string;
 }
-interface Props { shots: Shot[] }
-const { shots } = Astro.props;
+interface Props { shots: Shot[]; variant?: 'hero' | 'stage' }
+const { shots, variant = 'stage' } = Astro.props;
 ---
-<figure id="iphone" class="mail-shot">
-  <div class="offer-devices">
-    {shots.map(({ name, alt, width, height, displayWidth = 1100, class: className, priority, sizes }) => (
-      <div class={className}>
-        <img
-          src={`/mail/screens/${name}.webp`}
-          srcset={`/mail/screens/${name}-${displayWidth}.webp ${displayWidth}w, /mail/screens/${name}.webp ${width}w`}
-          sizes={sizes}
-          alt={alt}
-          width={width}
-          height={height}
-          loading="eager"
-          fetchpriority={priority ? 'high' : undefined}
-          decoding="async"
-        />
+<figure class:list={['mail-shot', `mail-shot-${variant}`]}>
+  <div class="mail-devices">
+    {shots.map(({ device, name, alt, pending, nextName, nextAlt, width, height, displayWidth = device === 'iphone' ? 640 : 1100, priority, sizes }) => (
+      <div class={`mail-device mail-device-${device}`} data-device={device}>
+        {pending ? (
+          <div class="mail-capture-pending" role="img" aria-label={`Screenshot to come: ${pending}`}>
+            <span>{pending}</span>
+          </div>
+        ) : (
+          [[name, alt], ...(nextName ? [[nextName, nextAlt]] : [])].map(([file, text], index) => (
+            <img
+              class={index === 1 ? 'mail-shot-next' : undefined}
+              src={`/mail/screens/${file}.webp`}
+              srcset={`/mail/screens/${file}-${displayWidth}.webp ${displayWidth}w, /mail/screens/${file}.webp ${width}w`}
+              sizes={sizes}
+              alt={text}
+              width={width}
+              height={height}
+              loading={priority ? 'eager' : 'lazy'}
+              fetchpriority={priority && index === 0 ? 'high' : undefined}
+              decoding="async"
+            />
+          ))
+        )}
       </div>
     ))}
   </div>

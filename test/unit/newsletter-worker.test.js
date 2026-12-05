@@ -449,7 +449,7 @@ test('the Mail waitlist form, CSP and privacy disclosure describe the Worker con
   const headers = readFileSync(SITE_HEADERS_PATH, 'utf8');
   assert.match(headers, /connect-src [^;]*https:\/\/blanc-newsletter\.bnfy-441\.workers\.dev/);
   const privacy = site('src/pages/privacy.astro');
-  assert.match(privacy, /<h3 id="mail-waitlist">Blanc Mail waitlist \(optional, double opt-in\)<\/h3>/);
+  assert.match(privacy, /<h3 id="mail-waitlist">Blancmail waitlist \(optional, double opt-in\)<\/h3>/);
   assert.match(privacy, /does not subscribe you to the newsletter/);
   assert.match(privacy, /we delete the whole waitlist and those notices/);
   assert.match(privacy, /number of people on the waitlist/);

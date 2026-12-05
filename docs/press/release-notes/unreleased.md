@@ -1,30 +1,37 @@
 # Unreleased notes
 
-v1.53.0 is the current public release ([notes](v1.53.0.md)). Changes merged
+v1.55.0 is the current public release ([notes](v1.55.0.md)). Changes merged
 since then are below as they're recorded.
 
-## Added
+## Still open from 1.55
 
-- **Switch to tabs and Spaces from a mini window.** Type in a mini window's
-  search to find tabs in your other windows and in your Spaces, and your
-  Spaces themselves. Pick one and Blanc takes you there; a mini window you
-  hadn't used yet closes behind you (#1734).
-- **Open links from other apps in a mini window.** Turn it on in Settings →
-  General, and a link you click in another app opens in a mini window
-  instead of your Blanc window; another link joins it. Links that match one
-  of your link rules still go where the rule says (#1734).
+- **The Blancmail card** by hand in a packaged build on Windows and Linux,
+  and with a real mouse: minimizing it, opening it again, and Reserve. It was
+  checked on macOS in a development build and in the fork's prototype, and
+  acceptance covers each state.
+- **The continuous Island corners** (#1865) on Windows and Linux, with
+  Auto-hide's floating Island and vertical tabs.
+- **Protected playback on real sites** (Spotify, Netflix) on the ECS 45.5.0
+  runtime. The signed packages passed the playback check on all four targets.
 
-## Fixed
+## Still open from 1.54
 
-- **Flickering videos on Windows.** If videos flicker, turn off **Use hardware
-  video decoding** in Settings → General → Browsing, then quit and reopen
-  Blanc. The choice stays on this PC.
-- **Sites that answer only without HTTPS open again.** Typing `keurig.com` or
-  `https://keurig.com` showed a connection error, because that site serves
-  its bare address only over plain HTTP to send you to www. Blanc now tries
-  plain HTTP once when a typed address doesn't answer over HTTPS (#1790).
-- **New space… in a mini window counts the tabs that move.** It said
-  "0 tabs" every time (#1734).
+- **Switch to tabs and Spaces from a mini window** (#1734) by hand in a
+  packaged build: a tab in another window, a tab in a Space set aside, and a
+  Space by name. Acceptance covers all three.
+- **Links from other apps in a mini window** (#1734) by hand in a packaged
+  build: from Mail or Messages on macOS, and from another app on Windows and
+  Linux (the command line), with the setting on and off, and with a link rule.
+- **Choosing the download folder** (#1780) with the real folder dialog on
+  macOS, Windows and Linux, and whether macOS asks for access to a folder such
+  as Desktop or Documents. CI saves real downloads into a chosen folder and
+  back into Downloads with the dialog stubbed.
+- **Use hardware video decoding** on a physical Windows PC with the flicker.
+  The setting was checked in a Windows 11 VM; the reporter's GPU or driver
+  behind the flicker is still unknown.
+- **The calmer closed Island** on Windows and Linux, with Auto-hide's
+  floating Island and vertical tabs. It was captured on macOS in light, dark
+  and private at all three sizes.
 
 ## Still open from 1.53
 
@@ -32,13 +39,6 @@ since then are below as they're recorded.
   a real mouse: the Island's Spaces button, the move-mode menu, and File →
   Move to Space ▸. Acceptance covers moving to a saved Space, to one on
   screen, to a new Space, and the private-tab refusal.
-- **Switch to tabs and Spaces from a mini window** (#1734) by hand in a
-  packaged build: a tab in another window, a tab in a Space set aside, and a
-  Space by name. Acceptance covers all three.
-- **Links from other apps in a mini window** (#1734) by hand in a packaged
-  build: from Mail or Messages on macOS, and from another app on Windows and
-  Linux (the command line), with the setting on and off, and with a link rule.
-
 - **Opening local HTML files on Linux** (#1630) by hand from a file manager's
   Open With (GNOME Files and Dolphin) with the AppImage, at launch and while
   Blanc is running. CI opens a file in the static preview from the packaged

@@ -543,6 +543,8 @@ function wireTabView(tab, view, { owner, adopted }) {
     }
     if (/^chrome-extension:/i.test(targetUrl) && !wc.getURL().startsWith('chrome-extension://')) { event.preventDefault(); return; }
     if (getOwner().resident && !/^https?:/i.test(targetUrl)) { event.preventDefault(); return; }
+    // Blanc Player: a link the person clicked to another site opens in Blanc.
+    if (deps.playerLinkRule?.(tab, wc, String(targetUrl), 'navigate') === 'blanc') { event.preventDefault(); return; }
     if (isForbiddenTopLevelUrl(targetUrl)) {
       event.preventDefault();
       return;
@@ -733,7 +735,12 @@ function wireTabView(tab, view, { owner, adopted }) {
       // profile or Space (#1199). Popups ('new-window', opener intact), form
       // posts and anything a page opened on its own stay (routeInAppLink).
       if (!managedExtension && deps.routeInAppLink?.(tab, targetWc, targetUrl, disposition, { postBody })) return { action: 'deny' };
-      if (disposition === 'new-window') {
+      // Blanc Player: another site's link goes to Blanc; a same-site new tab
+      // loads in this window, which has no tabs; any other new-tab request
+      // opens as a plain pop-up, never a second, hidden tab.
+      const playerDecision = managedExtension ? 'allow' : deps.playerLinkRule?.(tab, targetWc, targetUrl, disposition);
+      if (playerDecision === 'blanc' || playerDecision === 'same-window') return { action: 'deny' };
+      if (disposition === 'new-window' || playerDecision === 'popup') {
         return {
           action: 'allow',
           outlivesOpener: true,
@@ -837,6 +844,8 @@ function wireTabView(tab, view, { owner, adopted }) {
     spaceItems: boundToTab((url, text) => deps.linkSpaceMenuItems?.(tab, url, text) ?? []),
     // Open Link in Glance: main owns the guards and the role change.
     openInGlance: boundToTab((targetUrl) => deps.openLinkInGlance?.(tab, targetUrl)),
+    // Blanc Player: its own short menu (Open Link in Blanc, no new tabs).
+    player: deps.playerContextMenu ?? null,
   }, () => {
     if (!gestureSettings().enabled) return true;
     if (Date.now() < suppressMenuUntil) return false;

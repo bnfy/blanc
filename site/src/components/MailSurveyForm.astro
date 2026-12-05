@@ -1,9 +1,9 @@
 ---
-// The anonymous Blanc Mail feature survey. Posts JSON to the separate
+// The anonymous Blancmail feature survey. Posts JSON to the separate
 // blanc-mail-survey Worker (cloudflare/mail-survey-worker/), which stores the
 // answers and the day only, keeps no request logs, and deletes everything
-// once the Blanc Mail 1.0 scope is decided. The values below are the Worker's
-// ids (src/survey.js); the privacy page's "Blanc Mail survey" section
+// once the Blancmail 1.0 scope is decided. The values below are the Worker's
+// ids (src/survey.js); the privacy page's "Blancmail survey" section
 // describes the same contract. Change all three together. The button starts
 // disabled and the script enables it, like MailWaitlistForm.astro.
 const accounts = [
@@ -32,7 +32,7 @@ const features = [
 ---
 <form class="mail-survey" method="post" data-mail-survey>
   <fieldset class="mail-survey-question">
-    <legend>Which accounts would you use with Blanc Mail?</legend>
+    <legend>Which accounts would you use with Blancmail?</legend>
     {accounts.map(([value, label]) => (
       <label class="mail-survey-choice"><input type="radio" name="account" value={value}><span class="mail-survey-option">{label}</span></label>
     ))}

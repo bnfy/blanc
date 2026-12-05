@@ -5,9 +5,9 @@
   "metadata": {
     "component": {
       "type": "application",
-      "bom-ref": "application:runtime:blanc@1.53.0",
+      "bom-ref": "application:runtime:blanc@1.55.0",
       "name": "Blanc",
-      "version": "1.53.0",
+      "version": "1.55.0",
       "description": "Shipped desktop runtime: npm closure, Electron framework, bundled fonts, and blocker data provenance."
     },
     "properties": [
@@ -18,6 +18,42 @@
     ]
   },
   "components": [
+    {
+      "type": "file",
+      "bom-ref": "asset:allo-font",
+      "name": "Allo Latin variable webfont (Blancmail)",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "07c46d4c79b412f72da3d684800d3a8f28e32f3f1f386858a7db024f7e757c08"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "blanc:file",
+          "value": "src/renderer/pages/allo-variable-latin.woff2"
+        },
+        {
+          "name": "blanc:licenseFile",
+          "value": "src/renderer/pages/allo-OFL.txt"
+        }
+      ],
+      "version": "1.2.3",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/joshpuckett/allo"
+        }
+      ]
+    },
     {
       "type": "data",
       "bom-ref": "asset:blanc-adblock-seed",
@@ -1392,14 +1428,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/dompurify@3.4.18",
+      "bom-ref": "pkg:npm/dompurify@3.5.1",
       "name": "dompurify",
-      "version": "3.4.18",
+      "version": "3.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a1f7b7c08fee366ebc1c89c005814962a431470d4468a02335dac554aaa3518f9466eaef35dd8bfc7b907b4f7bb3fe118af5a26723fab53edaa13f1ab637e1c2"
+          "content": "f5f45333440985a483cd1db2e189b9f405b7277c2f348b10ac54260e2942b04c4403f0da92cdade545e1ef9b44dfc3c1eeff12dbfdfe24fd544fcf59a3d62f12"
         }
       ],
       "licenses": [
@@ -1407,7 +1443,7 @@
           "expression": "(MPL-2.0 OR Apache-2.0)"
         }
       ],
-      "purl": "pkg:npm/dompurify@3.4.18",
+      "purl": "pkg:npm/dompurify@3.5.1",
       "properties": [
         {
           "name": "blanc:development",
@@ -1429,7 +1465,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.4.18.tgz"
+          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.1.tgz"
         }
       ]
     },
@@ -1480,14 +1516,14 @@
     },
     {
       "type": "framework",
-      "bom-ref": "pkg:npm/electron@45.2.1",
+      "bom-ref": "pkg:npm/electron@45.5.0",
       "name": "electron",
-      "version": "45.2.1",
+      "version": "45.5.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "b78df7caea3c2a1f161bf9934ad9cf453fcdb695b0f00f9c68d2c981e534b52fc595f3a478d127b45b1a7385622e00f164e9837bb05e4a4380355aaba8d1e10c"
+          "content": "ac14340b3bb542bb6bb3a17282aed0b5f720921a6defd4b294c91a15bd4086d5c8b5dc61d16ab71114283df05810261ff85c69b4089728267ba7e1ffdfd09620"
         }
       ],
       "licenses": [
@@ -1497,7 +1533,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/electron@45.2.1",
+      "purl": "pkg:npm/electron@45.5.0",
       "properties": [
         {
           "name": "blanc:declaration",
@@ -1511,7 +1547,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/electron/-/electron-45.2.1.tgz"
+          "url": "https://registry.npmjs.org/electron/-/electron-45.5.0.tgz"
         }
       ]
     },
@@ -2148,7 +2184,7 @@
   ],
   "dependencies": [
     {
-      "ref": "application:runtime:blanc@1.53.0",
+      "ref": "application:runtime:blanc@1.55.0",
       "dependsOn": [
         "asset:blanc-adblock-seed",
         "asset:caveat-font",
@@ -2159,10 +2195,15 @@
         "pkg:npm/%401password/sdk@0.5.0",
         "pkg:npm/%40ghostery/adblocker-electron@2.20.3",
         "pkg:npm/%40mozilla/readability@0.6.0",
-        "pkg:npm/dompurify@3.4.18",
+        "pkg:npm/dompurify@3.5.1",
         "pkg:npm/electron-updater@6.8.11",
-        "pkg:npm/electron@45.2.1"
+        "pkg:npm/electron@45.5.0",
+        "pkg:npm/tldts-experimental@7.4.10"
       ]
+    },
+    {
+      "ref": "asset:allo-font",
+      "dependsOn": []
     },
     {
       "ref": "asset:blanc-adblock-seed",
@@ -2332,7 +2373,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/dompurify@3.4.18",
+      "ref": "pkg:npm/dompurify@3.5.1",
       "dependsOn": [
         "pkg:npm/%40types/trusted-types@2.0.7"
       ]
@@ -2351,7 +2392,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/electron@45.2.1",
+      "ref": "pkg:npm/electron@45.5.0",
       "dependsOn": []
     },
     {

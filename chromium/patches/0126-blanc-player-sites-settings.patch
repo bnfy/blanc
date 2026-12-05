@@ -1,0 +1,96 @@
+diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+--- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
++++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+@@ -67,6 +67,9 @@
+ }
+ 
+ export const blancSettings = {
++  // Sites that open in Blanc Player; each call answers with the list after it.
++  playerSites: () => sendWithPromise<string[]>('blancPlayerSitesGet'),
++  removePlayerSite: (site: string) => sendWithPromise<string[]>('blancPlayerSitesRemove', site),
+   // Links from other apps open in a mini window (#1734 part 3): '' reads.
+   miniLinks: (on: boolean|null = null) => sendWithPromise<boolean>('blancMiniWindowLinks', on === null ? '' : on ? 'on' : 'off'),
+   // <if expr="is_win">
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
+@@ -69,6 +69,30 @@
+       </cr-button>
+     </div>
+   </div>
++  <!-- Sites that open in Blanc Player: the protected-video notice's Always
++       (protected_media.inc). Shown only when there are any. -->
++  ${this.blancPlayerSites_.length ? html`
++    <div id="blancPlayerSites">
++      <div class="cr-row continuation">
++        <div id="blancPlayerSitesTitle" class="flex cr-padded-text secondary">
++          $i18n{blancPlayerSitesTitle}
++        </div>
++      </div>
++      <div class="list-frame vertical-list" role="list">
++        ${this.blancPlayerSites_.map(site => html`
++          <div class="list-item blanc-player-site" role="listitem">
++            <div class="start cr-padded-text">${site}</div>
++            <cr-icon-button class="blanc-player-site-remove" iron-icon="cr:close"
++                data-site="${site}"
++                title="${this.blancRemovePlayerSiteLabel_(site)}"
++                aria-label="${this.blancRemovePlayerSiteLabel_(site)}"
++                @click="${this.onBlancRemovePlayerSiteClick_}">
++            </cr-icon-button>
++          </div>
++        `)}
++      </div>
++    </div>
++  ` : ''}
+   <!-- Blanc's usage measurement (F21); device-wide, so not a profile pref. -->
+   <div id="blancUsagePingRow" class="cr-row">
+     <div class="flex cr-padded-text" aria-hidden="true">
+diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
+--- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
++++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
+@@ -84,6 +84,7 @@
+   static override get properties() {
+     return {
+       blancExceptions_: {type: Array},
++      blancPlayerSites_: {type: Array},
+       blancBlockingStatus_: {type: String},
+       blancUsagePing_: {type: Boolean},
+       blancResetStatus_: {type: String},
+@@ -104,6 +105,8 @@
+   protected accessor showClearBrowsingDataDialog_: boolean = false;
+   // Blanc's sites that load without blocking (S1.7).
+   protected accessor blancExceptions_: string[] = [];
++  // Sites that open in Blanc Player (the protected-video notice's Always).
++  protected accessor blancPlayerSites_: string[] = [];
+   protected accessor blancBlockingStatus_: string = '';
+   protected accessor blancUsagePing_: boolean = false;
+   protected accessor blancResetStatus_: string = '';
+@@ -138,9 +141,10 @@
+ 
+     this.mirrorPref('profile.cookie_controls_mode', 'cookieControlsModePref_');
+     this.blancListener_ = blancSettings.listen(state => this.blancShow_(state));
+-    blancSettings.get().then(state => {
++    Promise.all([blancSettings.get(), blancSettings.playerSites()]).then(([state, sites]) => {
+       this.blancShow_(state);
+-      // Marks the list as loaded for tests reading it.
++      this.blancPlayerSites_ = sites;
++      // Marks the lists as loaded for tests reading them.
+       this.toggleAttribute('blanc-ready', true);
+     });
+     // Blanc Blocker's health changes on its own, as shipping's page notes.
+@@ -224,6 +228,15 @@
+ 
+   protected blancRemoveSiteLabel_(site: string): string {
+     return blancString('blancExceptionsRemove', {site});
++  }
++
++  protected async onBlancRemovePlayerSiteClick_(event: Event) {
++    const site = (event.currentTarget as HTMLElement).dataset['site'] ?? '';
++    this.blancPlayerSites_ = await blancSettings.removePlayerSite(site);
++  }
++
++  protected blancRemovePlayerSiteLabel_(site: string): string {
++    return blancString('blancPlayerSitesRemove', {site});
+   }
+ 
+   override currentRouteChanged(newRoute: Route, oldRoute?: Route) {

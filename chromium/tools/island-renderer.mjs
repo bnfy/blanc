@@ -57,6 +57,24 @@ const MINI_SPACES_BUTTON = `        <button id="pillMiniSpaces" class="mini-spac
 `;
 const PREVIEW_META = fs.readFileSync(path.join(root, 'tools/preview-build-meta.html'), 'utf8').trimEnd();
 
+// The closed Island's 14px corners and quiet edge (shipping #1822, owner
+// 2026-11-30), ahead of the release that carries them: the corner steps down
+// in proportion at each size, the outline becomes a translucent ink, and dark
+// mode's bright top catch-light dims as private's already does. Delete these
+// once the release in blanc/island-renderer.json includes #1822.
+const DARK_ISLAND_SHADOWS = ['    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24);\n    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28);\n',
+  '    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5);\n    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 6px 20px -6px rgba(0,0,0,.5);\n'];
+const ISLAND_REFINEMENT = [
+  ['  --island-resting-surface: rgba(255,255,255,.94);\n', '  --island-resting-surface: rgba(255,255,255,.94);\n  --island-resting-edge: rgba(14,14,14,.10);\n'],
+  ['    --island-resting-surface: rgba(31,31,31,.94);\n', '    --island-resting-surface: rgba(31,31,31,.94);\n    --island-resting-edge: rgba(245,245,245,.10);\n'],
+  ['  --island-resting-surface: rgba(25,25,25,.94);\n', '  --island-resting-surface: rgba(25,25,25,.94);\n  --island-resting-edge: rgba(245,245,245,.10);\n'],
+  DARK_ISLAND_SHADOWS,
+  ['  --island-resting-radius: 17px;', '  --island-resting-radius: 14px;'],
+  ['  --island-resting-radius: 19px;', '  --island-resting-radius: 16px;'],
+  ['  --island-resting-radius: 21px;', '  --island-resting-radius: 18px;'],
+  ['  border: 1px solid var(--border);\n  border-radius: inherit;\n  -webkit-backdrop-filter: blur(16px);', '  border: 1px solid var(--island-resting-edge);\n  border-radius: inherit;\n  -webkit-backdrop-filter: blur(16px);'],
+];
+
 // The fork's edits to shipping's files. Each `find` must occur exactly once.
 export const EDITS = {
   // The sheet's window.bowserPages answers from the Island host
@@ -188,6 +206,7 @@ export const EDITS = {
   // commit) draw with; the rest of styles.css stays at the release, since
   // later shipping changes to it (#1622, #1624) aren't in the fork yet.
   'styles.css': [
+    ...ISLAND_REFINEMENT,
     // Both text actions use the shipping pill's button dimensions.
     // (and the mini window's Spaces button, #1734, #1763's styles.css hunk)
     ['#pillMiniOpen {', '#pillMiniOpen,\n#pillMiniSpaces,\n:root[data-platform="linux"] #pillRestartToUpdate {'],
@@ -254,6 +273,24 @@ export const EDITS = {
      "      overlayExitTimer = setTimeout(endOverlayExit, leaving === 'spaces' ? SPACES_EXIT_MS : RETRACT_MS);"],
     ['  const RETRACT_MS = 200; // keep in step with OVERLAY_RETRACT_MS in main.js\n',
      "  const RETRACT_MS = 200; // keep in step with OVERLAY_RETRACT_MS in main.js\n  const SPACES_EXIT_MS = 340; // the Spaces menu's display transition in styles.css\n"],
+    // The fork's host announces lists that haven't changed: the Spaces list
+    // after each Shared Spaces pass, other devices' tabs and pages sent here
+    // every 5 seconds. Each announcement rebuilt every row of the open panel,
+    // so the row under a resting pointer was replaced and its highlight
+    // flickered. The same list again changes nothing. The Spaces list last
+    // applied (announced or pulled) is remembered; the other two compare with
+    // what the panel holds.
+    ['  function applyWorkspacesPayload(payload) {\n',
+     '  let workspacesPayloadKey = null;\n' +
+     '  const sameWorkspacesPayload = (payload) => JSON.stringify(payload ?? null) === workspacesPayloadKey;\n' +
+     '  function applyWorkspacesPayload(payload) {\n' +
+     '    workspacesPayloadKey = JSON.stringify(payload ?? null);\n'],
+    ['  window.browserAPI.onWorkspacesUpdated((payload) => {\n    applyWorkspacesPayload(payload);\n',
+     '  window.browserAPI.onWorkspacesUpdated((payload) => {\n    if (sameWorkspacesPayload(payload)) return;\n    applyWorkspacesPayload(payload);\n'],
+    ['  window.browserAPI.onRemoteTabsUpdated((devices) => {\n',
+     '  window.browserAPI.onRemoteTabsUpdated((devices) => {\n    if (JSON.stringify(devices) === JSON.stringify(remoteDevices)) return;\n'],
+    ['  window.browserAPI.onSentToThisDeviceUpdated((items) => {\n',
+     '  window.browserAPI.onSentToThisDeviceUpdated((items) => {\n    if (JSON.stringify(Array.isArray(items) ? items : []) === JSON.stringify(sentItems)) return;\n'],
   ],
 };
 
@@ -262,6 +299,31 @@ export const EDITS = {
 // carries them, move these into EDITS with the pin record's deletion.
 export const MENU_EDITS = {
   'overlay.js': [
+    // Switch to tabs and Spaces (#1734 part 2, shipping #1791): a mini
+    // window's switcher lists the profile's tabs elsewhere and offers Spaces
+    // again; the host answers listMiniSwitchTabs / goToMiniSwitchTab. Remove
+    // these when the pin moves past #1791.
+    ["  let archivedEntries = [];\n",
+     "  let archivedEntries = [];\n  // A mini window's switcher also lists the profile's tabs elsewhere (#1734\n  // part 2): other windows and Spaces set aside; a pick that finds its tab\n  // gone leaves a notice until the input changes.\n  let elsewhereTabs = [];\n  let elsewhereNotice = '';\n"],
+    ["    tab: blancI18n.t('result.tag.tab'),\n", "    tab: blancI18n.t('result.tag.tab'),\n    elsewhere: blancI18n.t('result.tag.tab'),\n"],
+    ["    // A mini window holds no Space and switches to none (#1734): its Spaces\n    // button moves it instead, so typing a Space's name offers no Space here.\n    const spaceResults = state.miniWindow !== true;\n", ""],
+    ["    for (const w of spaceResults ? wsWorkspaces : []) {", "    for (const w of wsWorkspaces) {"],
+    ["    for (const profile of spaceResults ? wsOtherProfiles : []) {", "    for (const profile of wsOtherProfiles) {"],
+    ["      if (s) results.push({ kind: 'tab', title: t.title || blancI18n.t('tab.untitled'), sub, tab: t, score: s + 0.2 });\n    }\n",
+     "      if (s) results.push({ kind: 'tab', title: t.title || blancI18n.t('tab.untitled'), sub, tab: t, score: s + 0.2 });\n    }\n    // A mini window's tabs elsewhere (#1734 part 2) rank just below its own\n    // tabs and above Favorites, saying which Space or window holds them.\n    if (state.miniWindow === true) {\n      for (const e of elsewhereTabs) {\n        const s = matchScore(query, matchableText(e.title, e.url));\n        if (s) results.push({\n          kind: 'elsewhere',\n          title: e.title,\n          sub: `${hostOfUrl(e.url)} · ${e.place ?? blancI18n.t('mini.switch.anotherWindow')}`,\n          url: e.url,\n          tab: { url: e.url, favicon: e.favicon },\n          key: e.key,\n          score: s + 0.15,\n        });\n      }\n    }\n"],
+    [": r.kind === 'space' ? `space:${r.workspace.profileId ?? ''}:${r.workspace.id}` : r.url;",
+     ": r.kind === 'space' ? `space:${r.workspace.profileId ?? ''}:${r.workspace.id}` : r.kind === 'elsewhere' ? `elsewhere:${r.key}` : r.url;"],
+    ["    if (result.kind === 'tab') return `tab:${result.tab.id}`;\n",
+     "    if (result.kind === 'tab') return `tab:${result.tab.id}`;\n    if (result.kind === 'elsewhere') return `elsewhere:${result.key}`;\n"],
+    ["    if (result.kind === 'group') window.browserAPI.focusGroup(result.group.id);\n",
+     "    // A tab elsewhere (#1734 part 2): the host brings its window forward or\n    // opens its Space; the panel waits, and stays with a notice if it has gone.\n    if (result.kind === 'elsewhere') {\n      Promise.resolve(window.browserAPI.goToMiniSwitchTab(result.key)).then((reply) => {\n        if (reply?.ok) { window.browserAPI.closeOverlay(); return; }\n        // A tab that has gone leaves the list; a Space that couldn't open just\n        // now keeps its row for another try.\n        if (reply?.error === 'busy') elsewhereNotice = blancI18n.t('mini.switch.busy');\n        else {\n          elsewhereTabs = elsewhereTabs.filter((e) => e.key !== result.key);\n          elsewhereNotice = blancI18n.t('mini.switch.gone');\n        }\n        renderList();\n      }, () => {});\n      return;\n    }\n    if (result.kind === 'group') window.browserAPI.focusGroup(result.group.id);\n"],
+    ["          : [emptyRow(blancI18n.t('list.noMatches'))])\n      );\n    } else {",
+     "          : [emptyRow(blancI18n.t('list.noMatches'))])\n      );\n      if (elsewhereNotice) {\n        const notice = emptyRow(elsewhereNotice);\n        notice.classList.add('command-notice');\n        islandList.prepend(notice);\n      }\n    } else {"],
+    ["  addressInput.addEventListener('input', (e) => {\n", "  addressInput.addEventListener('input', (e) => {\n    elsewhereNotice = '';\n"],
+    ["const [favoritesList, historyList, remoteList, workspacesPayload, bangsPayload, archivedList, notice, sentList] = await Promise.all([",
+     "const [favoritesList, historyList, remoteList, workspacesPayload, bangsPayload, archivedList, notice, sentList, elsewhereList] = await Promise.all(["],
+    ["      window.browserAPI.listSentToThisDevice(),\n    ]);\n",
+     "      window.browserAPI.listSentToThisDevice(),\n      // The host answers [] outside a mini window.\n      window.browserAPI.listMiniSwitchTabs(),\n    ]);\n    elsewhereTabs = Array.isArray(elsewhereList) ? elsewhereList : [];\n"],
     // Move to Space (#1734): the New space… editor counts the tabs the host
     // moves; this payload has no tabOrder, and every start page but a private
     // one stays behind here.

@@ -5,6 +5,7 @@ const fs = require('fs');
 const { pathToFileURL } = require('url');
 const bookmarks = require('./bookmarks');
 const { isPlayer } = require('./flavor');
+const { allowsChannel, playerSettingsPatch } = require('./player-surface');
 const { pageIds, pageKeys, pagePath, pageEdit } = require('./favorites-page-args');
 const { parseNetscapeBookmarks } = require('./bookmark-import');
 const { createBrowserDataImportService } = require('./browser-data-import');
@@ -207,6 +208,8 @@ function setupPages(hooks = {}) {
   const handle = (channel, hosts, fn) => {
     const expectedHosts = new Set(Array.isArray(hosts) ? hosts : [hosts]);
     ipcMain.handle(channel, (event, ...args) => {
+      // Blanc Player keeps only its own pages' calls (player-surface.js).
+      if (!allowsChannel(channel)) throw new Error(`${channel}: not in Blanc Player`);
       const trusted = isTrustedPagesEvent(event, {
         hosts: expectedHosts,
         sessions: expectedSessions,
@@ -222,6 +225,8 @@ function setupPages(hooks = {}) {
   const handleEvent = (channel, hosts, fn) => {
     const expectedHosts = new Set(Array.isArray(hosts) ? hosts : [hosts]);
     ipcMain.handle(channel, (event, ...args) => {
+      // Blanc Player keeps only its own pages' calls (player-surface.js).
+      if (!allowsChannel(channel)) throw new Error(`${channel}: not in Blanc Player`);
       const trusted = isTrustedPagesEvent(event, {
         hosts: expectedHosts,
         sessions: expectedSessions,
@@ -244,6 +249,14 @@ function setupPages(hooks = {}) {
 
   // The relay review is a distinct surface from Bring Your Tabs. The latter
   // owns blanc://tab-import/ and its richer local-session organizer.
+  // Blanc Player's Settings: its recent sites, and clearing one site's data.
+  handle('pages:player-settings:sites', 'player-settings', () => hooks.playerHome?.list()?.sites ?? []);
+  handle('pages:player-settings:clear-site-data', 'player-settings', (site) => hooks.playerSettings?.clearSiteData(String(site)) ?? false);
+  // Blanc Player's recent-sites window (spec 2026-11-30-blanc-player-reduced-role).
+  handle('pages:player-home:list', 'player-home', () => hooks.playerHome?.list() ?? { sites: [], blancAvailable: false });
+  handle('pages:player-home:open', 'player-home', (site) => hooks.playerHome?.open(String(site)) ?? false);
+  handle('pages:player-home:remove', 'player-home', (site) => hooks.playerHome?.remove(String(site)) ?? false);
+  handle('pages:player-home:open-blanc', 'player-home', () => hooks.playerHome?.openBlanc() ?? false);
   handle('pages:tab-handoff:get', 'tab-handoff', () =>
     hooks.tabHandoff?.get?.() ?? { state: 'empty' });
   handle('pages:tab-handoff:accept', 'tab-handoff', (destination) =>
@@ -479,7 +492,9 @@ function setupPages(hooks = {}) {
     };
   };
 
-  handle('pages:settings:get', 'settings', () => ({
+  // Blanc's Settings, and Blanc Player's own short Settings page, share the
+  // calls listed with both hosts (spec 2026-11-30-blanc-player-reduced-role).
+  handle('pages:settings:get', ['settings', 'player-settings'], () => ({
     settings: clientSettings(),
     // Only non-secret metadata from this running process, never paths,
     // environment variables, account details or persisted settings.
@@ -538,14 +553,15 @@ function setupPages(hooks = {}) {
     settings.setDownloadFolder('', app.getPath('downloads'));
     return { folder: downloadFolderReply() };
   });
-  handle('pages:settings:check-for-updates', 'settings', () => hooks.checkForUpdates());
+  handle('pages:settings:check-for-updates', ['settings', 'player-settings'], () => hooks.checkForUpdates());
   handle('pages:settings:drm-status', 'settings', () => hooks.drm?.status() ?? { enabled: false, state: 'unsupported', version: null, canRestart: false });
   handle('pages:settings:drm-restart', 'settings', () => hooks.drm?.restart() ?? false);
   handle('pages:blocking:status', 'settings', () => hooks.blocking?.status() ?? null);
   handle('pages:blocking:retry', 'settings', () => hooks.blocking?.retry() ?? false);
   handle('pages:blocking:open', 'settings', (tool) => hooks.blocking?.open(tool) ?? false);
-  handle('pages:settings:set', 'settings', (partial) => {
-    const next = partial && typeof partial === 'object' ? { ...partial } : {};
+  handle('pages:settings:set', ['settings', 'player-settings'], (partial) => {
+    // Blanc Player writes only its own keys (player-surface.js).
+    const next = playerSettingsPatch(partial);
     if (!onePasswordAvailable()) {
       delete next.onePasswordEnabled;
       delete next.onePasswordAccount;
@@ -558,7 +574,7 @@ function setupPages(hooks = {}) {
   });
   // The only renderer write path for uiLanguage: sanitize() has no entry for
   // it, so pages:settings:set drops it like any unknown key.
-  handle('pages:settings:language', 'settings', (code, restart) =>
+  handle('pages:settings:language', ['settings', 'player-settings'], (code, restart) =>
     hooks.i18n?.changeUiLanguage(code, { restart }) ?? false);
   // F60 link routing. Targets are names and opaque ids only; the rules'
   // only write path is settings.setLinkRoutes(), which validates the list.
@@ -889,6 +905,9 @@ function setupPages(hooks = {}) {
   handle('pages:start:migration-checklist-dismiss', 'newtab', () => hooks.startPage?.dismissMigrationChecklist?.() === true);
   // Patron upgrade pill: closing it snoozes it for 90 days (main owns the clock).
   handle('pages:start:patron-callout-dismiss', 'newtab', () => hooks.startPage?.dismissPatronCallout?.() === true);
+  // Blancmail card: it folds down to its pill and opens again; it can't be closed.
+  handle('pages:start:blancmail-promo-minimize', 'newtab', (minimized) =>
+    hooks.startPage?.setBlancmailPromoMinimized?.(minimized === true) === true);
   handle('pages:start:whats-new-dismiss', 'newtab', () => hooks.startPage?.dismissWhatsNew?.() === true);
 
   // Standalone games invoke from their exact top-level document.
@@ -930,8 +949,8 @@ function setupPages(hooks = {}) {
   // renderer-side location.href could never open it.
   handle('pages:settings:welcome-tour', 'settings', () => hooks.startPage?.openWelcomeTour?.());
 
-  handle('pages:permissions:list', 'settings', () => listDecisions());
-  handle('pages:permissions:remove', 'settings', (key) => removeDecision(String(key)));
+  handle('pages:permissions:list', ['settings', 'player-settings'], () => listDecisions());
+  handle('pages:permissions:remove', ['settings', 'player-settings'], (key) => removeDecision(String(key)));
 
   handle('pages:zoom:list', 'settings', () => hooks.pageZoom?.list() ?? []);
   handle('pages:zoom:remove', 'settings', (site) => hooks.pageZoom?.remove(String(site)));

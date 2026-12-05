@@ -3,9 +3,52 @@
   "noPage": [
     "1.42",
     "1.47",
-    "1.48"
+    "1.48",
+    "1.55"
   ],
   "pages": [
+    {
+      "release": "1.54",
+      "highlights": [
+        {
+          "id": "mini-window-switch",
+          "tile": "Mini Window",
+          "title": "Switch to tabs and Spaces from a mini window",
+          "body": "Search in a mini window finds tabs in your other windows and in your Spaces, and the Spaces themselves. Pick one and Blanc takes you there. A mini window you hadn’t used yet closes behind you.",
+          "steps": [
+            "In a mini window, press `⌘L`, or `Ctrl+L` on Windows and Linux.",
+            "Type part of a tab’s title or a Space’s name, and pick it."
+          ],
+          "note": "To send links from other apps to a mini window, turn on Open links from other apps in a mini window in Settings → General. Links that match one of your link rules still go where the rule says.",
+          "learnMore": "/features/workspaces",
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/mini-window-switch-v1.54.0.webp",
+            "width": 1440,
+            "height": 1137,
+            "alt": "A Blanc mini window searching for van gogh, listing the Van Gogh Space and two of The Met’s Van Gogh pages open in another window."
+          }
+        },
+        {
+          "id": "download-folder",
+          "tile": "Downloads",
+          "title": "Choose where downloads go",
+          "body": "Pick the folder Blanc saves downloads to. Save As opens there too.",
+          "steps": [
+            "Open Settings → General → Browsing.",
+            "Next to Save files to, click Change… and choose a folder."
+          ],
+          "note": "If that folder goes missing, such as on an unplugged drive, Blanc asks where to save each download until it’s back. Use Downloads goes back to your Downloads folder.",
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/download-folder-v1.54.0.webp",
+            "width": 1440,
+            "height": 1080,
+            "alt": "Blanc’s Settings, General → Browsing, with Save files to set to a Blanc Downloads folder and Use Downloads and Change… beside it, above Ask where to save each file."
+          }
+        }
+      ]
+    },
     {
       "release": "1.53",
       "highlights": [

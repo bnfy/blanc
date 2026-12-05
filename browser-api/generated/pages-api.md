@@ -62,6 +62,7 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `start.openSettings` | invoke | `pages:start:open-settings` | newtab | Open Settings at a section. |
 | `start.dismissMigrationChecklist` | invoke | `pages:start:migration-checklist-dismiss` | newtab | Dismiss the migration checklist. |
 | `start.dismissPatronCallout` | invoke | `pages:start:patron-callout-dismiss` | newtab | Hide the start page's Patron upgrade pill for 90 days. |
+| `start.setBlancmailPromoMinimized` | invoke | `pages:start:blancmail-promo-minimize` | newtab | Fold the start page's Blancmail card down to its pill, or open it again. It can't be closed. |
 | `start.dismissWhatsNew` | invoke | `pages:start:whats-new-dismiss` | newtab | Hide the start page's What's new pill for the current update. |
 | `start.defaultBrowser` | invoke | `pages:default-browser:get` | newtab | Default-browser status, for onboarding. |
 | `start.setDefaultBrowser` | invoke | `pages:default-browser:set` | newtab | Ask to become the default browser (opens system settings on Windows). |
@@ -75,6 +76,12 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `start.onSentItems` | event | `pages:start:sent-items` | newtab | Pages other devices sent here changed. |
 | `mahjong.played` | invoke | `pages:mahjong:played` | mahjong | Record the once-per-session mahjong_play event after the first real move (subject to telemetry consent). |
 | `errorPage.continueUnsafe` | invoke | `pages:error:continue-unsafe` | error | Continue past this tab's certificate warning for the session. Takes no arguments: main reads the tab's own recorded failure and re-checks eligibility. |
+| `playerSettings.sites` | invoke | `pages:player-settings:sites` | player-settings | Blanc Player: the recent sites, for Settings → Sites. |
+| `playerSettings.clearSiteData` | invoke | `pages:player-settings:clear-site-data` | player-settings | Blanc Player: clear one site's cookies and storage (signs out of it); the row stays. |
+| `playerHome.list` | invoke | `pages:player-home:list` | player-home | Blanc Player: the recent sites (newest first, no page addresses) and whether Blanc is installed. |
+| `playerHome.open` | invoke | `pages:player-home:open` | player-home | Blanc Player: open a recent site's window at its origin, then close the recent-sites window. |
+| `playerHome.remove` | invoke | `pages:player-home:remove` | player-home | Blanc Player: remove a site from the list (its sign-ins stay). |
+| `playerHome.openBlanc` | invoke | `pages:player-home:open-blanc` | player-home | Blanc Player: bring Blanc forward. |
 | `tabHandoff.get` | invoke | `pages:tab-handoff:get` | tab-handoff | The pending tab handoff to review. |
 | `tabHandoff.accept` | invoke | `pages:tab-handoff:accept` | tab-handoff | Accept the handoff into a destination. |
 | `tabHandoff.cancel` | invoke | `pages:tab-handoff:cancel` | tab-handoff | Cancel the handoff. |
@@ -105,15 +112,15 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `tabImport.arcRead` | invoke | `pages:arc-import:read` | tab-import | Read Arc's Spaces from Arc's own file or a chosen file into an import session. |
 | `tabImport.arcApply` | invoke | `pages:arc-import:apply` | tab-import | Create one Blanc space per selected Arc Space, and optionally import Arc Favorites. |
 | `tabImport.arcCancel` | invoke | `pages:arc-import:cancel` | tab-import | Discard the Arc import session. |
-| `settings.get` | invoke | `pages:settings:get` | settings | Current settings plus derived status for the Settings page. |
-| `settings.set` | invoke | `pages:settings:set` | settings | Write a partial settings update. |
+| `settings.get` | invoke | `pages:settings:get` | settings, player-settings | Current settings plus derived status for the Settings page. |
+| `settings.set` | invoke | `pages:settings:set` | settings, player-settings | Write a partial settings update. |
 | `settings.wallpaper` | invoke | `pages:start:wallpaper` | settings | Read this page's Start Page wallpaper state: source, whether an image is stored, and its address. |
 | `settings.setWallpaper` | invoke | `pages:start:set-wallpaper` | settings | Choose the Start Page wallpaper: sunrise, time-of-day or custom. |
 | `settings.setWallpaperWash` | invoke | `pages:start:set-wallpaper-wash` | settings | Set how strongly the theme wash covers the Start Page image (integer 0–100). |
 | `settings.setWallpaperStyle` | invoke | `pages:start:set-wallpaper-style` | settings | Choose the wash over the Start Page image: auto, light, dark or spotlight. |
 | `settings.chooseWallpaper` | invoke | `pages:start:choose-wallpaper` | settings | Pick an image file for the Start Page wallpaper and show it. |
 | `settings.removeWallpaper` | invoke | `pages:start:remove-wallpaper` | settings | Delete the stored Start Page image and return to Sunrise. |
-| `settings.language` | invoke | `pages:settings:language` | settings | Choose the interface language; optionally relaunch to apply it. |
+| `settings.language` | invoke | `pages:settings:language` | settings, player-settings | Choose the interface language; optionally relaunch to apply it. |
 | `settings.linkTargets` | invoke | `pages:settings:link-targets` | settings | Where link routing rules can point: live profiles and Spaces, ids and names only. |
 | `settings.setLinkRoutes` | invoke | `pages:settings:link-routes:set` | settings | Replace the link routing rules; main validates the whole list and stores all or nothing. |
 | `settings.downloadFolder` | invoke | `pages:settings:download-folder` | settings | Where downloads go now, and whether that folder is there and writable. |
@@ -125,7 +132,7 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `settings.onBlockingStatus` | event | `pages:blocking:status` | settings | Blocking provider status changed. |
 | `settings.drmStatus` | invoke | `pages:settings:drm-status` | settings | Read sanitized ECS protected-media readiness. |
 | `settings.drmRestart` | invoke | `pages:settings:drm-restart` | settings | Restart through the unsaved-work guard only when protected media requires it. |
-| `settings.checkForUpdates` | invoke | `pages:settings:check-for-updates` | settings | Check for an app update now. |
+| `settings.checkForUpdates` | invoke | `pages:settings:check-for-updates` | settings, player-settings | Check for an app update now. |
 | `settings.onAppearance` | event | `pages:settings:appearance` | settings | Appearance changed outside the page (for example /theme). |
 | `settings.activateSupporter` | invoke | `pages:settings:supporter-activate` | settings | Activate a Patron key. The key stays in main. |
 | `settings.syncGet` | invoke | `pages:settings:sync-get` | settings | Profile Sync status. Never carries keys. |
@@ -160,8 +167,8 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `zoom.list` | invoke | `pages:zoom:list` | settings | The current profile's sites with a saved page zoom. |
 | `zoom.remove` | invoke | `pages:zoom:remove` | settings | Forgets one site's saved page zoom. |
 | `zoom.clear` | invoke | `pages:zoom:clear` | settings | Forgets every saved page zoom in the current profile. |
-| `permissions.list` | invoke | `pages:permissions:list` | settings | Remembered site permission decisions. |
-| `permissions.remove` | invoke | `pages:permissions:remove` | settings | Forget one permission decision. |
+| `permissions.list` | invoke | `pages:permissions:list` | settings, player-settings | Remembered site permission decisions. |
+| `permissions.remove` | invoke | `pages:permissions:remove` | settings, player-settings | Forget one permission decision. |
 | `defaultBrowser.get` | invoke | `pages:default-browser:get` | settings | Default-browser status. |
 | `defaultBrowser.set` | invoke | `pages:default-browser:set` | settings | Ask to become the default browser (opens system settings on Windows). |
 | `clearBrowsingData` | invoke | `pages:clear-browsing-data` | settings | Clear cookies, site storage and cache in the browsing sessions of the calling window. |

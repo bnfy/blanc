@@ -76,7 +76,7 @@
       },
       {
         "build": 914,
-        "sourceCommit": "e8b2939b4f7620b69a5ec45d922e8b2f398098d7",
+        "sourceCommit": "83a118d5b5a589a91675b1b09105faa046da9093",
         "platforms": [
           "linux"
         ],
@@ -84,7 +84,55 @@
       },
       {
         "build": 915,
-        "sourceCommit": "e8b2939b4f7620b69a5ec45d922e8b2f398098d7",
+        "sourceCommit": "83a118d5b5a589a91675b1b09105faa046da9093",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "release"
+      },
+      {
+        "build": 916,
+        "sourceCommit": "18a444031aeb39ece29353aeb318de434a32a25a",
+        "platforms": [
+          "windows"
+        ],
+        "purpose": "release"
+      },
+      {
+        "build": 917,
+        "sourceCommit": "18a444031aeb39ece29353aeb318de434a32a25a",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "proof"
+      },
+      {
+        "build": 918,
+        "sourceCommit": "18a444031aeb39ece29353aeb318de434a32a25a",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "release"
+      },
+      {
+        "build": 919,
+        "sourceCommit": "624dee881d944b51081f884e573c2d635d745ba5",
+        "platforms": [
+          "windows"
+        ],
+        "purpose": "release"
+      },
+      {
+        "build": 920,
+        "sourceCommit": "624dee881d944b51081f884e573c2d635d745ba5",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "proof"
+      },
+      {
+        "build": 921,
+        "sourceCommit": "624dee881d944b51081f884e573c2d635d745ba5",
         "platforms": [
           "linux"
         ],

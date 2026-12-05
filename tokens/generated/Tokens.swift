@@ -39,6 +39,13 @@ public enum BlancTokens {
         case .privateBrowsing: return "rgba(25,25,25,.94)"
         }
     }
+    public static func islandRestingEdge(_ theme: BlancTheme) -> String {
+        switch theme {
+        case .light: return "rgba(14,14,14,.10)"
+        case .dark: return "rgba(245,245,245,.10)"
+        case .privateBrowsing: return "rgba(245,245,245,.10)"
+        }
+    }
     public static func border(_ theme: BlancTheme) -> String {
         switch theme {
         case .light: return "#dedede"
@@ -151,17 +158,24 @@ public enum BlancTokens {
         case .privateBrowsing: return "#0a0a0a"
         }
     }
+    public static func shadowPopover(_ theme: BlancTheme) -> String {
+        switch theme {
+        case .light: return "inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12)"
+        case .dark: return "inset 0 1px 0 rgba(255,255,255,.10), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12)"
+        case .privateBrowsing: return "inset 0 1px 0 rgba(255,255,255,.07), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12)"
+        }
+    }
     public static func shadowIslandResting(_ theme: BlancTheme) -> String {
         switch theme {
         case .light: return "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)"
-        case .dark: return "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)"
+        case .dark: return "inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5)"
         case .privateBrowsing: return "inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)"
         }
     }
     public static func shadowIslandFloat(_ theme: BlancTheme) -> String {
         switch theme {
         case .light: return "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28)"
-        case .dark: return "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28)"
+        case .dark: return "inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 6px 20px -6px rgba(0,0,0,.5)"
         case .privateBrowsing: return "inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28)"
         }
     }
@@ -203,7 +217,6 @@ public enum BlancTokens {
     public static let typeCardTitleWeight = "600"
     public static let typeSheetTitleSize = "30px"
     public static let typeSheetSectionSize = "21px"
-    public static let shadowPopover = "inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12)"
     public static let shadowPill = "inset 0 1px 0 rgba(255,255,255,0.65), inset 1px 0 0.5px -0.5px rgba(255,255,255,0.28), inset -1px 0 0.5px -0.5px rgba(255,255,255,0.28), inset 0 -5px 7px -6px rgba(14,14,14,0.16), inset 0 -1px 0 rgba(14,14,14,0.045), 0 2px 16px -3px rgba(14,14,14,0.10)"
     public static let stripH = "68px"
     public static let pillZoom = "1.15"
@@ -214,6 +227,6 @@ public enum BlancTokens {
     public static let radiusXl = "20px"
     public static let radiusFull = "999px"
     public static let islandRestingHeight = "44px"
-    public static let islandRestingRadius = "17px"
-    public static let islandPanelRadius = "18px"
+    public static let islandRestingRadius = "20px"
+    public static let islandPanelRadius = "26px"
 }

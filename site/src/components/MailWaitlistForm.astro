@@ -1,10 +1,10 @@
 ---
-// Blanc Mail waitlist signup. Posts to the blanc-newsletter Worker's
+// Blancmail waitlist signup. Posts to the blanc-newsletter Worker's
 // /mail-waitlist route (cloudflare/newsletter-worker/), which keeps the
 // waitlist under its own KV prefixes: joining never subscribes anyone to the
 // newsletter, an address counts only after its owner confirms it by email,
 // and the list is deleted after the launch announcement. The privacy page's
-// "Blanc Mail waitlist" section describes exactly this contract — change them
+// "Blancmail waitlist" section describes exactly this contract — change them
 // together. "website" is the same honeypot the newsletter form uses.
 // The button starts disabled and the script enables it, so the form cannot be
 // submitted before the script is ready (implicit submission also stops at a
@@ -14,7 +14,7 @@ import survey from '../data/mail-survey.json';
 const { id = 'waitlist' } = Astro.props;
 ---
 <form class="mail-waitlist" id={id} method="post" data-mail-waitlist>
-  <label class="mail-waitlist-label" for={`${id}Email`}>Get an email when Blanc Mail is ready</label>
+  <label class="mail-waitlist-label" for={`${id}Email`}>Get an email when Blancmail is ready</label>
   <span class="mail-waitlist-controls">
     <input id={`${id}Email`} name="email" type="email" required maxlength="254" placeholder="you@example.com" autocomplete="email" aria-describedby={`${id}Note`}>
     <input class="mail-waitlist-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -22,7 +22,7 @@ const { id = 'waitlist' } = Astro.props;
   </span>
   <p class="mail-waitlist-note" id={`${id}Note`}>We’ll ask you to confirm by email. The waitlist is separate from the Blanc newsletter, and we delete it after the launch announcement. <a href="/privacy#mail-waitlist">How we handle it</a></p>
   <p class="mail-waitlist-status" role="status" aria-live="polite"></p>
-  {survey.open && <p class="mail-waitlist-survey" hidden>While you’re here, you can tell us what you’d want in Blanc Mail. <a href="/mail/survey">Take the one-minute survey</a></p>}
+  {survey.open && <p class="mail-waitlist-survey" hidden>While you’re here, you can tell us what you’d want in Blancmail. <a href="/mail/survey">Take the one-minute survey</a></p>}
   <noscript><p class="mail-waitlist-note">Turn on JavaScript to join the waitlist, or email <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off-->.</p></noscript>
 </form>
 <script>

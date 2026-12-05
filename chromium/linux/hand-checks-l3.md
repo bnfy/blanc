@@ -92,3 +92,63 @@ reads, and the repository's DEP-11 catalog is unchanged since 909) and screen sh
 to the portal or capture code since 909).
 
 Screens: `chromium/reports/l3-hand-check-912/`.
+
+## 915: Open With opens local pages (November 28, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-159.0.8154.915` (Chromium 159.0.8154.33, source `83a118d5b`): `B-1` is 914
+(`blanc-beta_159.0.8154.914-1_arm64.deb`, SHA-256
+`e2ab388e2880abf9a4c3a18430083614cfe990ffddee74e3c72f98a006f6ea31`, the hash in the owner-signed
+approval, verified in the VM), staging generation 915, digest
+`02775a9bf8347286bdce5dc3019220f227853653ef587e8059c982e159897fbf`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Install 914, staging source | Pass. 914 installed; apt verified staging's `InRelease` and offered 915. |
+| 2 | Restart to update | Pass. With 914 running, apt installed 915 from staging; the Island showed **Restart to update**; a real click relaunched Blanc (started 14:00:55 before, 14:02:05 after) into 915 with no update button. |
+| 3 | Open With into the running browser (#1630, patch 0120) | Pass. `blanc-beta --user-data-dir=<the same profile> <file>/index.html` opened the page as a second tab of the same browser process, no new window. Inline and neighboring scripts ran and the neighboring image loaded; a module script and `fetch()` of a neighboring file did not (Chromium's `file://` rules). A real click on the page's button worked on the second try (the first focused the page). |
+| 4 | Dock, keyring | Pass. One Sunrise icon before and after; no keyring prompt. |
+| 5 | Restore | Staging list removed, `apt-get purge blanc-beta`, test profile and page deleted; the VM's existing `~/.config/blanc-beta` was never used. |
+
+The VM's clock had to be set again after resuming: apt refused staging's `Release` as not yet
+valid until it was. `prlctl exec` passes `bash -c '…'` arguments unquoted, so run steps from
+script files in the shared folder.
+
+Screens: `chromium/reports/l3-hand-check-915/`.
+
+## 918: the top of the page takes clicks with Auto-hide on (November 29, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-159.0.8154.918` (Chromium 159.0.8154.33, source `18a444031`): `B-1` is 917
+(`blanc-beta_159.0.8154.917-1_arm64.deb`, SHA-256
+`e6d7eb73f469171b6478b86d45ec26c177e4e254c9b78a96040cf9bd75e7539b`, the hash in the owner-signed
+approval, verified in the VM), staging generation 918, digest
+`467d11df42d83348e22132f659950d5cf81f4b0dc4236d96b3375230f07880eb`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Install 917 over the VM's public 915, staging source | Pass. 917 installed; apt and PackageKit verified staging's `InRelease` and offered 918. |
+| 2 | Restart to update | Pass. With 917 running (started 16:59:41), apt installed 918 from staging; the Island showed **Restart to update**; a real click relaunched Blanc (started 17:02:55, the old executable deleted) into 918 with no update button. |
+| 3 | Auto-hide top band (#1808, patch 0122) | Pass. With Auto-hide on (float) and the Island hidden, real clicks at three points along the top band (below the Island's middle and left, and at the top edge) reached a text field on a local test page; public 915 missed all three that morning. Log: `autohide-top-band-918.log`. |
+| 4 | Dock, keyring | Pass. One Sunrise icon before and after; no keyring prompt. |
+| 5 | Restore | Test profiles deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 918 installed (now production's generation); the prototype's source, set aside during the check because apt refuses one URL with two keys, put back. |
+
+Screens and log: `chromium/reports/l3-hand-check-918/`.
+
+## 921: the update path, and the plainer Extensions button (December 1, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-159.0.8154.921` (Chromium 159.0.8154.33, source `624dee881`): `B-1` is 920
+(`blanc-beta_159.0.8154.920-1_arm64.deb`, SHA-256
+`2096e469069f018f97c1633a7caecd7611faad7041209aad97793cd54f6420bd`, the hash in the owner-signed
+approval, verified in the VM), staging generation 921, digest
+`c833733e0f3e307e8219c15337233a85ab07a9076e0b03b35e5890b965838f95`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Install 920 over the VM's public 918, staging source | Pass. 920 installed; apt verified staging's `InRelease`, and PackageKit (which App Center reads) offered `blanc-beta;159.0.8154.921-1;arm64`. |
+| 2 | Restart to update | Pass. With 920 running on blanc.day, apt installed 921 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 921 with no update button. |
+| 3 | Extensions button | Pass. With a test extension loaded, the Island's Extensions button was the plain puzzle piece on example.com and dimmed on Blanc's own page. |
+| 4 | Restore | Test profiles and the extension deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 921 installed (now production's generation); the prototype's source, set aside during the check, put back. |
+
+Screens: `chromium/reports/l3-hand-check-921/`.

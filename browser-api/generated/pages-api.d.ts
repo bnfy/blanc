@@ -89,6 +89,8 @@ export interface NewtabPagesAPI {
     dismissMigrationChecklist: () => Promise<unknown>;
     /** Hide the start page's Patron upgrade pill for 90 days. IPC: invoke `pages:start:patron-callout-dismiss`. */
     dismissPatronCallout: () => Promise<unknown>;
+    /** Fold the start page's Blancmail card down to its pill, or open it again. It can't be closed. IPC: invoke `pages:start:blancmail-promo-minimize`. */
+    setBlancmailPromoMinimized: (minimized: unknown) => Promise<unknown>;
     /** Hide the start page's What's new pill for the current update. IPC: invoke `pages:start:whats-new-dismiss`. */
     dismissWhatsNew: () => Promise<unknown>;
     /** Default-browser status, for onboarding. IPC: invoke `pages:default-browser:get`. */
@@ -477,6 +479,46 @@ export interface TabHandoffPagesAPI {
     accept: (destination: unknown) => Promise<unknown>;
     /** Cancel the handoff. IPC: invoke `pages:tab-handoff:cancel`. */
     cancel: () => Promise<unknown>;
+  };
+}
+
+/** window.bowserPages on blanc://player-home/ */
+export interface PlayerHomePagesAPI {
+  playerHome: {
+    /** Blanc Player: the recent sites (newest first, no page addresses) and whether Blanc is installed. IPC: invoke `pages:player-home:list`. */
+    list: () => Promise<unknown>;
+    /** Blanc Player: open a recent site's window at its origin, then close the recent-sites window. IPC: invoke `pages:player-home:open`. */
+    open: (site: string) => Promise<unknown>;
+    /** Blanc Player: remove a site from the list (its sign-ins stay). IPC: invoke `pages:player-home:remove`. */
+    remove: (site: string) => Promise<unknown>;
+    /** Blanc Player: bring Blanc forward. IPC: invoke `pages:player-home:open-blanc`. */
+    openBlanc: () => Promise<unknown>;
+  };
+}
+
+/** window.bowserPages on blanc://player-settings/ */
+export interface PlayerSettingsPagesAPI {
+  playerSettings: {
+    /** Blanc Player: the recent sites, for Settings → Sites. IPC: invoke `pages:player-settings:sites`. */
+    sites: () => Promise<unknown>;
+    /** Blanc Player: clear one site's cookies and storage (signs out of it); the row stays. IPC: invoke `pages:player-settings:clear-site-data`. */
+    clearSiteData: (site: string) => Promise<unknown>;
+  };
+  settings: {
+    /** Current settings plus derived status for the Settings page. IPC: invoke `pages:settings:get`. */
+    get: () => Promise<unknown>;
+    /** Write a partial settings update. IPC: invoke `pages:settings:set`. */
+    set: (partial: unknown) => Promise<unknown>;
+    /** Choose the interface language; optionally relaunch to apply it. IPC: invoke `pages:settings:language`. */
+    language: (code: unknown, restart: unknown) => Promise<unknown>;
+    /** Check for an app update now. IPC: invoke `pages:settings:check-for-updates`. */
+    checkForUpdates: () => Promise<unknown>;
+  };
+  permissions: {
+    /** Remembered site permission decisions. IPC: invoke `pages:permissions:list`. */
+    list: () => Promise<unknown>;
+    /** Forget one permission decision. IPC: invoke `pages:permissions:remove`. */
+    remove: (key: unknown) => Promise<unknown>;
   };
 }
 

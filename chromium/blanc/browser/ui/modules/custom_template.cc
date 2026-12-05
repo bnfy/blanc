@@ -59,6 +59,11 @@ bool ValidEngine(const std::string& name) {
 }
 }  // namespace
 
+bool SendsSearchesSecurely(const GURL& url) {
+  return url.is_valid() &&
+         (url.SchemeIs("https") || (url.SchemeIs("http") && LocalHost(url)));
+}
+
 std::optional<Template> Validate(const std::string& candidate) {
   // Keep malformed renderer or Sync input from causing unbounded allocations;
   // the released trimmed template itself is limited to 2048 UTF-16 units.
@@ -76,7 +81,7 @@ std::optional<Template> Validate(const std::string& candidate) {
   const GURL url(probe);
   if (!url.is_valid() || !url.has_host() || url.has_username() || url.has_password() ||
       url.host().find("blancsearchprobe") != std::string::npos ||
-      !(url.SchemeIs("https") || (url.SchemeIs("http") && LocalHost(url)))) return std::nullopt;
+      !SendsSearchesSecurely(url)) return std::nullopt;
   std::string label(url.host());
   if (label.starts_with("www.")) label.erase(0, 4);
   if (url.has_port()) { label.push_back(':'); label.append(url.port()); }

@@ -150,7 +150,8 @@ tip and runs that commit's `chromium/android/release/nightly.mjs`, which:
   `release-x64.gn` with the version `0.0.0-nightly`, which no release can use) and regenerates GN,
   then builds `out/AndroidNightlyX64` through `build.mjs` at `nice 10`, without
   `--allow-large-build`;
-- runs `chromium/tests/android/release-gate.sh` on the APK on emulator-5556;
+- removes Blanc from emulator-5554 (a night's version code, 1, is below every released beta) and
+  runs `chromium/tests/android/release-gate.sh` on the APK there, the emulator release gates use;
 - writes `~/blanc-evidence/android/nightly/<YYYYMMDD-HHMM>/result.json`
   (`verdict` pass, fail or skip, `sourceCommit`, `apkSHA256`, the gate's results) and, on a pass,
   `LAST-PASS`.

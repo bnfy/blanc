@@ -14,7 +14,9 @@
       "settings",
       "shortcuts",
       "tab-import",
-      "tab-handoff"
+      "tab-handoff",
+      "player-home",
+      "player-settings"
     ],
     "unexposedHosts": [],
     "signals": [
@@ -899,6 +901,22 @@
         "doc": "Hide the start page's Patron upgrade pill for 90 days."
       },
       {
+        "name": "start.setBlancmailPromoMinimized",
+        "kind": "invoke",
+        "channel": "pages:start:blancmail-promo-minimize",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "minimized",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Fold the start page's Blancmail card down to its pill, or open it again. It can't be closed."
+      },
+      {
         "name": "start.dismissWhatsNew",
         "kind": "invoke",
         "channel": "pages:start:whats-new-dismiss",
@@ -1056,6 +1074,87 @@
         "params": [],
         "returns": "unknown",
         "doc": "Continue past this tab's certificate warning for the session. Takes no arguments: main reads the tab's own recorded failure and re-checks eligibility."
+      },
+      {
+        "name": "playerSettings.sites",
+        "kind": "invoke",
+        "channel": "pages:player-settings:sites",
+        "hosts": [
+          "player-settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Blanc Player: the recent sites, for Settings → Sites."
+      },
+      {
+        "name": "playerSettings.clearSiteData",
+        "kind": "invoke",
+        "channel": "pages:player-settings:clear-site-data",
+        "hosts": [
+          "player-settings"
+        ],
+        "params": [
+          {
+            "name": "site",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Blanc Player: clear one site's cookies and storage (signs out of it); the row stays."
+      },
+      {
+        "name": "playerHome.list",
+        "kind": "invoke",
+        "channel": "pages:player-home:list",
+        "hosts": [
+          "player-home"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Blanc Player: the recent sites (newest first, no page addresses) and whether Blanc is installed."
+      },
+      {
+        "name": "playerHome.open",
+        "kind": "invoke",
+        "channel": "pages:player-home:open",
+        "hosts": [
+          "player-home"
+        ],
+        "params": [
+          {
+            "name": "site",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Blanc Player: open a recent site's window at its origin, then close the recent-sites window."
+      },
+      {
+        "name": "playerHome.remove",
+        "kind": "invoke",
+        "channel": "pages:player-home:remove",
+        "hosts": [
+          "player-home"
+        ],
+        "params": [
+          {
+            "name": "site",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Blanc Player: remove a site from the list (its sign-ins stay)."
+      },
+      {
+        "name": "playerHome.openBlanc",
+        "kind": "invoke",
+        "channel": "pages:player-home:open-blanc",
+        "hosts": [
+          "player-home"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Blanc Player: bring Blanc forward."
       },
       {
         "name": "tabHandoff.get",
@@ -1525,7 +1624,8 @@
         "kind": "invoke",
         "channel": "pages:settings:get",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [],
         "returns": "unknown",
@@ -1536,7 +1636,8 @@
         "kind": "invoke",
         "channel": "pages:settings:set",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [
           {
@@ -1633,7 +1734,8 @@
         "kind": "invoke",
         "channel": "pages:settings:language",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [
           {
@@ -1784,7 +1886,8 @@
         "kind": "invoke",
         "channel": "pages:settings:check-for-updates",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [],
         "returns": "unknown",
@@ -2257,7 +2360,8 @@
         "kind": "invoke",
         "channel": "pages:permissions:list",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [],
         "returns": "unknown",
@@ -2268,7 +2372,8 @@
         "kind": "invoke",
         "channel": "pages:permissions:remove",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [
           {

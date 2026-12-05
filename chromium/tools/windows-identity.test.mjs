@@ -20,7 +20,9 @@ const defines = parse(previewBlock);
 const betaDefines = parse(betaBlock);
 const installer = read('../../build/installer.nsh');
 const pkg = JSON.parse(read('../../package.json'));
-const appId = /APP_ID\s*=\s*'([^']+)'/.exec(read('../../src/main/app-identity.js'))[1];
+// Every Electron build's app id (Blanc and Blanc Player), from app-identity.js's APP_IDS.
+const appIdsSource = /APP_IDS\s*=\s*Object\.freeze\(\{([^}]*)\}\)/.exec(read('../../src/main/app-identity.js'))[1];
+const appIds = [...appIdsSource.matchAll(/'([^']+)'/g)].map(m => m[1]);
 
 test('the preview channel has every Windows name it needs', () => {
   assert.deepEqual(defines, {
@@ -53,7 +55,8 @@ test('the beta channel has its own Windows names and ids, shared with no other b
   assert.match(preview.BLANC_WIN_TOAST_CLSID, /0x1BFC5BBC/);
 });
 test('no Windows name of the preview is the Electron Blanc\'s or Chromium\'s', () => {
-  const electron = new Set([pkg.build.productName, pkg.productName, appId,
+  assert.deepEqual(appIds, ['me.bnfy.bowser', 'me.bnfy.blanc.player']);
+  const electron = new Set([pkg.build.productName, pkg.productName, ...appIds,
     /BLANC_URL_PROGID "([^"]+)"/.exec(installer)[1], ...pkg.build.protocols.flatMap(p => p.schemes)]);
   const chromium = new Set(['Chromium', 'ChromiumHTM', 'ChromiumPDF', 'chromium']);
   for (const value of Object.values(defines).filter(v => v !== 'Bananify Creative')) {

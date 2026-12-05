@@ -5,7 +5,7 @@
   "upstream": "ab2e5d8ad16ca47ad4361c9517225f1ac884d255",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 263,
+  "fileCount": 266,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -125,6 +125,12 @@
     "patches/0117-blanc-settings-spacing.patch",
     "patches/0118-windows-video-decoding.patch",
     "patches/0119-blanc-settings-rail.patch",
-    "patches/0120-blanc-local-html-startup.patch"
+    "patches/0120-blanc-local-html-startup.patch",
+    "patches/0121-blanc-mini-window-links.patch",
+    "patches/0122-blanc-island-click-through.patch",
+    "patches/0123-blanc-search-engines-https.patch",
+    "patches/0124-blanc-extensions-icon-dim.patch",
+    "patches/0125-blanc-player-sites-pref.patch",
+    "patches/0126-blanc-player-sites-settings.patch"
   ]
 }

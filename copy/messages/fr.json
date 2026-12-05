@@ -5827,6 +5827,30 @@
     "message": "Masquer l’invitation Blanc Patron pendant 90 jours",
     "source": "sha256:04a0a1e02ff9336de15171f566dca19334d81e04c7d45d681cd0f761354eadd4"
   },
+  "newtab.blancmail.name": {
+    "message": "Blancmail",
+    "source": "sha256:cd84cab22efae3da651434c3b98f6093e3fff406601c8d7ba352cc38b2e3a5d1"
+  },
+  "newtab.blancmail.title": {
+    "message": "L’e-mail privé de Blanc arrive bientôt.",
+    "source": "sha256:7e982d154ac97dee4993ead251ab6808e1f4dd73538a24e180712ba9079485bd"
+  },
+  "newtab.blancmail.body": {
+    "message": "Réservez gratuitement votre adresse {ending}.",
+    "source": "sha256:b34b662d679a54f284aec03df24598f7f88ee6ae08f575f05134da4806582f8a"
+  },
+  "newtab.blancmail.reserve": {
+    "message": "Réserver votre adresse",
+    "source": "sha256:52a0afc9b6305a795922af8fadbb860bbadb46848e711f42ab81159456fc2ee0"
+  },
+  "newtab.blancmail.minimize": {
+    "message": "Réduire l’invitation Blancmail",
+    "source": "sha256:6cf144524ce212222acc71127bedbc965161bf62c47b20fceb914df7ffae9e5a"
+  },
+  "newtab.blancmail.expand": {
+    "message": "Afficher l’invitation Blancmail",
+    "source": "sha256:9f684e793d5069342d055b4e2f06e9a3f36bcd0881ee1724bfc64dd2ca24b893"
+  },
   "newtab.whatsNew.label": {
     "message": "Nouveautés de la {version}",
     "source": "sha256:8987c31b7707a91e32be215c9e185ab853e5b532c962547de0fa2b303c6389fc"
@@ -10154,5 +10178,149 @@
   "settings.general.hardwareVideoDecoding.hint": {
     "message": "Si les vidéos scintillent, désactivez cette option. Quittez Blanc et rouvrez-le pour appliquer la modification.",
     "source": "sha256:568eded8e4b9444b294ec570895d202ac997064f1af4731da01d10f9f8ef5fdf"
+  },
+  "player.menu.window": {
+    "message": "Fenêtre",
+    "source": "sha256:9073e380dfbfb9d53ce863eaf1935c44cf17751b2beac71cb5020ea67f208b2e"
+  },
+  "player.menu.zoomWindow": {
+    "message": "Réduire/agrandir",
+    "source": "sha256:798c35234147c2c5f2a4c9790600ce64d82ca84ed1fd0b8008bba941d2c82367"
+  },
+  "player.menu.fullScreen": {
+    "message": "Passer en mode plein écran",
+    "source": "sha256:883cd20d2e3a2d7ca912e9f0b5ccac10a73f4e6b64ebcd61e5bc3630a9b06d43"
+  },
+  "player.island.brand": {
+    "message": "Blanc Player",
+    "source": "sha256:4a668d61389f56a2c0c9893a4eb0fae0336fe0a5cbbec4d60638e3994743586a"
+  },
+  "player.island.blanc": {
+    "message": "Blanc",
+    "source": "sha256:433eb00f483346c66b0404af2bde0afb49de8792bcc35aa094b8064f84d967c2"
+  },
+  "player.island.blancLabel": {
+    "message": "Passer à Blanc",
+    "source": "sha256:ad4e7ae04364609cfec7744646cc1cd4ce57613f4431124b762bc9af6d75fba5"
+  },
+  "player.notice.firstVisit.lead": {
+    "message": "Blanc Player lit les vidéos protégées pour Blanc.",
+    "source": "sha256:ee7a7d1288a45571310adc0ea13e66d3ed8c211b68ea257b225605c023409b26"
+  },
+  "player.notice.firstVisit.body": {
+    "message": "Vos onglets, Favoris et Spaces restent dans Blanc.",
+    "source": "sha256:76c8b05ebfef4e7eba6bc018687171bc67f4be3dd3c4286c0cf3f819ec8361a5"
+  },
+  "player.notice.gotIt": {
+    "message": "Compris",
+    "source": "sha256:ac60d37d2af45eeab3216b260db0e9bb9f1c1e0fcf912c87959ecb19805fc54c"
+  },
+  "player.notice.saved": {
+    "message": "Enregistré dans Téléchargements",
+    "source": "sha256:6f91399501eadf5d53e01ac0279c928a5fb9780b9ac197d04d18ea08da8939a8"
+  },
+  "player.notice.show": {
+    "message": "Afficher",
+    "source": "sha256:a66921d160d7e3b1d02e38c3d6fbc68eb4f6d8d27436cb0a5f12874e07d35dec"
+  },
+  "player.notice.updateReady": {
+    "message": "Une mise à jour de Blanc Player est prête.",
+    "source": "sha256:e40aa1913c78caa619c6ad2b28df8507a67e3cdfb41ba6f6b5179574677c60ee"
+  },
+  "player.notice.restart": {
+    "message": "Redémarrer pour mettre à jour",
+    "source": "sha256:821f940ffaf1ad0045bf57b04188669a1c7524e2a9435040f8b5209446e6de40"
+  },
+  "player.home.subtitle": {
+    "message": "Lit les vidéos protégées pour Blanc. Les sites s’ouvrent ici quand Blanc les envoie.",
+    "source": "sha256:ca406be06b6f55b4b125c51381c693be8c357c059a909bdfc18c829c54c24c78"
+  },
+  "player.home.empty": {
+    "message": "Ouvrez une vidéo protégée dans Blanc et elle sera lue ici.",
+    "source": "sha256:9330cc953144c14fd80fe4c5f8718c33559be62c7a82ee5e9c859310dd050e6b"
+  },
+  "player.home.openBlanc": {
+    "message": "Ouvrir Blanc",
+    "source": "sha256:02980cd46ba8a722a10ae342fe7ce3464a8f1520f48c0fa8371ec3568059a241"
+  },
+  "player.home.list": {
+    "message": "Sites récents",
+    "source": "sha256:63b629c91e64185fadb2c2332907ef0abd9a750ade1d9ab6c16fd78150a69d11"
+  },
+  "player.home.remove": {
+    "message": "Retirer {site} de la liste",
+    "source": "sha256:cd8c7a3f1b86ddbf158b33b34aabf971df72039c8a0a15a360ee27b464058697"
+  },
+  "player.menu.recentSites": {
+    "message": "Sites récents",
+    "source": "sha256:23f485ec556df408b0ab540e500ccc5947c5a7cab36fcdd5264622238e284ce8"
+  },
+  "player.settings.sites": {
+    "message": "Sites",
+    "source": "sha256:410c0c500aa5534b268d77ca9046fe9845dbab419f0b305bbd6ea309b0032abc"
+  },
+  "player.settings.sitesHint": {
+    "message": "Effacer les données d’un site vous déconnecte de ce site dans Blanc Player.",
+    "source": "sha256:2ca2c0b72d79baac3cdf1ad3fafb810055435ba1e042cc12c308f6b6c75e8b7f"
+  },
+  "player.settings.clearData": {
+    "message": "Effacer les données du site",
+    "source": "sha256:d9a5b57b61ea97f0d3616c981fe25f84d3c185d1e52d6cb7d74e7932695dda32"
+  },
+  "player.settings.cleared": {
+    "message": "Effacé",
+    "source": "sha256:243405e8fb353df19489d9adb5f20e1107f5fdc7e3ce76a4f6a16844420fba67"
+  },
+  "player.settings.noSites": {
+    "message": "Aucun site pour l’instant.",
+    "source": "sha256:839373d8c85b9b6abe515c88440c6a00281973720ee5a8b17f822ebe40191886"
+  },
+  "player.settings.blockAds": {
+    "message": "Bloquer les publicités et les traqueurs",
+    "source": "sha256:614399f42e2b5046ab2768cd45b47f35e70994865bb8b77a2879c548970e7460"
+  },
+  "player.settings.allowedSites": {
+    "message": "Sites autorisés à afficher des publicités",
+    "source": "sha256:e7e946344b1bbc577be0d217f95a907db83db1f61e1e46a40d338b24cba1157a"
+  },
+  "player.settings.noneAllowed": {
+    "message": "Aucun.",
+    "source": "sha256:1befe41c46b0b1ab39960b724e72abd982dab3a5f20bcc3d5336d509e18313bd"
+  },
+  "player.settings.permissions": {
+    "message": "Autorisations",
+    "source": "sha256:1dda0bae66739c603caabdf382f6b9c59d4792326c413159646cd137d151b45b"
+  },
+  "player.settings.onePasswordFill": {
+    "message": "Remplir les identifiants depuis 1Password",
+    "source": "sha256:11ce7d346effeba8c64286f0ab13373342f58766885055be0fac2675221a1fb2"
+  },
+  "player.settings.onePasswordAccount": {
+    "message": "Compte 1Password",
+    "source": "sha256:ec260e94f31dc713aaa4f5f6ee425dbabf4930aab8c2097ebfc062a63129813e"
+  },
+  "player.settings.languageHint": {
+    "message": "S’applique à la prochaine ouverture de Blanc Player.",
+    "source": "sha256:48421cfbf37f907e9a75a90410142949ccfea133238d8f28daa1e773e247463e"
+  },
+  "player.settings.about": {
+    "message": "À propos",
+    "source": "sha256:2795ea42c05838a8ad7230a79c6048839173b1661e9ceb5bc20571d0f615a18d"
+  },
+  "player.settings.version": {
+    "message": "Version {version}",
+    "source": "sha256:d8959532d896c456a46cb8ce3f52a5a59c005bc60f5dd0edb318178d0b8e01fa"
+  },
+  "player.menu.allowAds": {
+    "message": "Autoriser les publicités sur {site}",
+    "source": "sha256:851f4c1d6359ced5d702a350f46be1298f3e6d9617bf1804f578ce751e148cbd"
+  },
+  "player.menu.blockAds": {
+    "message": "Bloquer les publicités sur {site}",
+    "source": "sha256:62719cf97045e2b43cf2bdf2e3938fa843ab35d858049dbf47b90361cd78da42"
+  },
+  "player.menu.openLinkInBlanc": {
+    "message": "Ouvrir le lien dans Blanc",
+    "source": "sha256:f7b9c98b1fc851add1c871ffcdd75ce6d3d001de296968df3d714a08e6e7e97b"
   }
 }

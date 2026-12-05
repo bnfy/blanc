@@ -11,7 +11,7 @@ import path from 'node:path';
 import os from 'node:os';
 import assert from 'node:assert/strict';
 import {NativeFixture} from './lib/fixture.mjs';
-import {waitFor} from './lib/cdp.mjs';
+import {waitFor,pause} from './lib/cdp.mjs';
 import {installDriver,nativeCall} from './lib/test-driver.mjs';
 const [configPath,outFile]=process.argv.slice(2);
 if(!configPath||!outFile)throw Error('Usage: document-policy-smoke.mjs runtime-config.json result.json');
@@ -96,11 +96,24 @@ async function openChild(variant,tag){
  const target=await waitFor(async()=>(await fixture.targets()).find(t=>t.url===sourceUrl),Boolean,'source '+tag);
  const page=await fixture.connectTarget(target);
  await waitFor(()=>page.eval('document.readyState'),s=>s==='complete','source loaded '+tag);
- for(const type of ['mousePressed','mouseReleased'])
-  await page.send('Input.dispatchMouseEvent',{type,x:100,y:50,button:'left',clickCount:1});
- page.close();
  const url=`${base}/target?v=${variant.name}&tag=${tag}`;
- const mark=await waitFor(()=>markFor(url),Boolean,'child '+tag);
+ // On a loaded runner (Linux arm64, 2026-12-01) a click just after load can
+ // reach the sandboxed frame before it takes input and open nothing. Click
+ // again, up to three times, until the child tab is there.
+ let mark,attempt=1;
+ for(;;attempt++){
+  for(const type of ['mousePressed','mouseReleased'])
+   await page.send('Input.dispatchMouseEvent',{type,x:100,y:50,button:'left',clickCount:1});
+  try{mark=await waitFor(()=>markFor(url),Boolean,'child '+tag,attempt<3?4000:20000);break;}
+  catch(error){if(attempt>=3)throw error;}
+ }
+ page.close();
+ if(attempt>1){
+  // An earlier click may still open its own copy; keep only the first.
+  await pause(1000);
+  for(const extra of (await marks()).filter(t=>t.url===url&&t.id!==mark.id))
+   await nativeCall(fixture.host,'closeTab',[extra.id]);
+ }
  return {url,mark};
 }
 try{

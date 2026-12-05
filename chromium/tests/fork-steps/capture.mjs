@@ -31,9 +31,17 @@ export default function register(step){
   await this.frame('strip').locator('#pillCapture:not([hidden])').waitFor({state:'visible'});
  });
  step('I stop capture for that site from the capture popover',async function(){
-  await this.frame('strip').locator('#pillCapture').click();
+  // The step before opened a tab, and the Island re-renders for it; under a
+  // full suite's load on a slow runner (Linux arm64, 2026-12-01) a click in
+  // that moment can land on the chip mid-render and open nothing. Click again,
+  // up to three times, until the popover shows.
   const pop=this.frame('overlay');
-  await pop.locator('#capturePop').waitFor({state:'visible'});
+  for(let attempt=1;;attempt++){
+   await this.frame('strip').locator('#pillCapture:not([hidden])').waitFor({state:'visible'});
+   await this.frame('strip').locator('#pillCapture').click();
+   try{await pop.locator('#capturePop').waitFor({state:'visible',timeout:4000});break;}
+   catch(error){if(attempt>=3)throw error;}
+  }
   const rows=await this.snapshot();assert.equal(rows.capturePopover.rows.length,1);
   assert.equal(rows.capturePopover.rows[0].surfaceId,String(this.captureTabId));
   await pop.locator('.capture-pop-stop').click();
