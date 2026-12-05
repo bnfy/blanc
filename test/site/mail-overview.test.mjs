@@ -57,8 +57,9 @@ test('the hero shows the wordmark, the tagline, the address first and one action
       assert.equal(await page.locator('h1').innerText(), 'A better place for your mail.');
       assert.match(await hero.locator('.mail-eyebrow').innerText(), /Coming to iPhone first/i);
       const lead = await hero.locator('.mail-hero-lead').innerText();
-      assert.match(lead, new RegExp(`Coming from Proton Mail.*mira@${reservations.endings[0].replace('.', '\\.')}\\.`));
-      assert.match(lead, /When Blancmail comes to Mac, bring your Proton folders and labels/);
+      assert.match(lead, new RegExp(`Coming from Proton Mail\\? Reserve a name like mira@${reservations.endings[0].replace('.', '\\.')} today\\.`));
+      assert.match(lead, /doesn’t touch your Proton account/);
+      assert.match(lead, /When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over/);
       const { open } = reservations;
       const primary = hero.locator('.mail-button');
       assert.equal(await primary.count(), 1);
