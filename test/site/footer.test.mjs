@@ -35,7 +35,7 @@ const groups = {
   'About Blanc': [['About', '/about'], ['Media', '/media'], ['Ambassadors', '/ambassadors']],
 };
 const social = [
-  'https://blancbrowser.substack.com/', 'https://www.instagram.com/blancbrowser/', 'https://www.threads.net/@blancbrowser',
+  'https://blancbrowser.substack.com/', 'https://x.com/ablancday', 'https://www.instagram.com/ablancday/', 'https://www.threads.com/@appsbyblanc',
   'https://www.facebook.com/blancbrowser/', 'https://www.tiktok.com/@blancbrowser', 'https://www.reddit.com/r/blancbrowser/',
 ];
 
