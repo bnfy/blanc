@@ -167,5 +167,6 @@ try {
 } finally {
   await electronApp?.close().catch(() => {});
   server.close();
-  fs.rmSync(profile, { recursive: true, force: true });
+  // A development build keeps its data in `<user-data-dir>-Dev` (main.js).
+  for (const dir of [profile, `${profile}-Dev`]) fs.rmSync(dir, { recursive: true, force: true });
 }
