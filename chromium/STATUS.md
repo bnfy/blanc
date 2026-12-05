@@ -5164,6 +5164,12 @@ wireless adb. Results per row are in `docs/android/a6-platform-spike.md` ("Pixel
   suggestions showing in Blanc's field (P).
 - **Owner:** P-2 to P-6 (Google Password Manager, Bitwarden), W-3 (a real service), K1.
 - **Follow-ups:** a gate that installs the bundle's split set; the Island over the Preview page sheet.
+- **Google Password Manager (December 4–5):** beta.9 left Google's autofill service out (Chromium's rule for Chrome).
+  #1867 (patch 0125) offers it forms; beta.10 (10) carries it. On the Pixel, Google now answers Blanc's forms (**Manage
+  passwords** shows) but never asks to save: its reply has no save request (`hasSaveInfo: false`). Filling a saved login
+  wasn't run. The password gate falls back to Bitwarden plus one other free manager (P-4, P-5 open). Beta.10's capture
+  shows Play services making a Safe Browsing lookup once Google receives a form; the owner approved shipping with it
+  recorded.
 
 ### Shield count across a page's commit
 
