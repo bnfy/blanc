@@ -471,6 +471,13 @@ int BaseHeaderHeight(views::View* parent);
 // window's Island host paints the band from `spec` (cleared when null).
 void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int* band, int* rail);
 namespace {
+
+// Chromium 160 names why a session file is rewritten, only for a histogram
+// Blanc never uploads. Blanc rewrites it after moving windows and tabs
+// outside Chromium's tracking, the nearest of which is a web app reparent.
+constexpr auto kBlancSessionReset =
+    SessionServiceBase::ResetReason::kWebAppReparenting;
+
 base::Value SiteLinkRoute(BrowserWindowInterface* browser, content::WebContents* page);
 void ObserveLinkRouteProfiles();
 // Spaces across profiles: the Local State mirror (spaces_across_profiles.inc).
@@ -1154,9 +1161,6 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
   }
   ReloadControl* GetReloadButton() override {
     return delegate_->GetReloadButton();
-  }
-  ToolbarButton* GetDownloadButton() override {
-    return delegate_->GetDownloadButton();
   }
   WebUIToolbarWebView* GetWebUIToolbarViewForTesting() override {
     return delegate_->GetWebUIToolbarViewForTesting();
@@ -9427,7 +9431,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     auto* service = SessionServiceFactory::GetForProfile(browser->GetProfile());
     if (!service) { SplitCloseSaved(id, cancelled, false); return; }
     // Run after unload callbacks unwind, capturing only actual surviving tabs.
-    service->ResetFromCurrentBrowsers();
+    service->ResetFromCurrentBrowsers(kBlancSessionReset);
     service->SaveAndFlushSession(base::BindOnce(&Handler::SplitSessionSaved,
         weak_factory_.GetWeakPtr(), id, cancelled));
   }
@@ -9473,7 +9477,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (!session) { ClosedHistorySaved(id, false); return; }
     history_saves_[id] = SessionRepair(profile.get())->generation;
     auto state = ClosedSessionState(profile.get());
-    session->ResetFromCurrentBrowsers();
+    session->ResetFromCurrentBrowsers(kBlancSessionReset);
     session->SaveAndFlushSession(base::BindOnce(&Handler::ClosedSessionRetried,
         weak_factory_.GetWeakPtr(), id, profile, std::move(state)));
   }
@@ -9741,7 +9745,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // A successful flush of an existing stream does not establish that a new
     // window is tracked. Rebuild from the current native browser collection so
     // acknowledgement covers its window, tabs, groups and split metadata too.
-    service->ResetFromCurrentBrowsers();
+    service->ResetFromCurrentBrowsers(kBlancSessionReset);
     owner->initial_window_save_started = true;
     service->SaveAndFlushSession(base::BindOnce(&Handler::InitialWindowSessionSaved,
         weak_factory_.GetWeakPtr(), browser->GetWeakPtr(), std::move(*capture)));

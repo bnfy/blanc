@@ -52085,7 +52085,7 @@ index f3f9bb8..71a02b8 100644
        committed_pending_window_close_ids_.contains(window_id);
 +  // Snapshot while pending first navigations and tab order still exist.
 +  // The subsequent close commands retain normal last-window semantics.
-+  ResetFromCurrentBrowsers();
++  ResetFromCurrentBrowsers(ResetReason::kWebAppReparenting);
  
    // If Chrome is closed immediately after a history deletion, we have to
    // rebuild commands before this window is closed, otherwise these tabs would
@@ -52096,7 +52096,7 @@ index f3f9bb8..71a02b8 100644
 +    // Quit destroys this service before WindowClosing. Capture pending GET
 +    // tabs now; preserve the last session when there are no remaining windows.
 +    if (HasOpenTrackableBrowsers(SessionID::InvalidValue()))
-+      ResetFromCurrentBrowsers();
++      ResetFromCurrentBrowsers(ResetReason::kWebAppReparenting);
      LogExitEvent();
    }
  }

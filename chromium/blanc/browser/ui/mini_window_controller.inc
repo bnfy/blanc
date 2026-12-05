@@ -160,7 +160,7 @@ bool KeepMiniWindow(BrowserWindowInterface* browser) {
   browser->GetWindow()->SetBounds(MiniBounds(area, true));
   if (auto* session = SessionServiceFactory::GetForProfile(browser->GetProfile())) {
     session->WindowOpened(browser);
-    session->ResetFromCurrentBrowsers();
+    session->ResetFromCurrentBrowsers(kBlancSessionReset);
     session->SaveAndFlushSession(base::BindOnce([](bool) {}));
   }
   return true;
