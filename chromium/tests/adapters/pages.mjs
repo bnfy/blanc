@@ -347,7 +347,12 @@ export const pages={
  async showTestFirstRunMigration(w){
   const page=await startPage(w);if(!page)return false;
   await w.native('setFirstRunPending',[true]);await w.native('setUsagePing',[false]);
-  await page.evalExpression('location.reload()');return true;
+  // Reload on the next turn: on Chromium 160 a reload inside the evaluate
+  // can land before its reply ("Inspected target navigated or closed").
+  // Mark the old document, then wait for the fresh one to finish loading.
+  await page.evalExpression('window.__blancBeforeReload=true;setTimeout(()=>location.reload(),0);true');
+  await w.waitFor(()=>page.evalExpression('!window.__blancBeforeReload&&document.readyState==="complete"'),fresh=>fresh===true,'start page reload',10000);
+  return true;
  },
  readOnboardingDom:onStart(null,`({shown:!(document.getElementById('onboardDialog')?.hidden??true),step:document.getElementById('onboardDialog')?.dataset.step??null})`),
  skipOnboarding:onStart(false,`(()=>{const skip=document.getElementById('obSkip');if(!skip||document.getElementById('onboardDialog').hidden)return false;skip.click();return true;})()`),
