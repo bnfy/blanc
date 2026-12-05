@@ -65,7 +65,7 @@ index 4d56f36..a7b8c5f 100644
      <div id="toolbarRow" class="settings-row" hidden>
        <cr-link-row id="customizeToolbar" label="$i18n{customizeToolbar}"
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index 6953dee..fe3a8fb 100644
+index 474c785..644a829 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 @@ -4,6 +4,8 @@
@@ -88,8 +88,8 @@ index 6953dee..fe3a8fb 100644
 +      blancGestureAction_: {type:String},
        blancMiniState_: {type: Object},
        blancMiniOptions_: {type: Array},
-       blancAppIconOptions_: {type: Array},
-@@ -226,6 +233,59 @@ export class SettingsAppearancePageElement extends
+       // <if expr="is_macosx">
+@@ -228,6 +235,59 @@ export class SettingsAppearancePageElement extends
          {value: 'push',
           name: loadTimeData.getString('blancIslandAutoHideStylePush')},
        ];
@@ -149,7 +149,7 @@ index 6953dee..fe3a8fb 100644
    protected accessor blancMiniState_: {saved:string,status:string}|null = null;
    protected accessor blancMiniOptions_: DropdownMenuOptionList = [
      {value:'off',name:loadTimeData.getString('blancMiniOff')},
-@@ -390,6 +450,7 @@ export class SettingsAppearancePageElement extends
+@@ -394,6 +454,7 @@ export class SettingsAppearancePageElement extends
  
    override connectedCallback() {
      super.connectedCallback();

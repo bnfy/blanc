@@ -45,7 +45,7 @@ index c02730f..22c555b 100644
          pref-key="blanc.tabs.reuse_new_tab"
          label="$i18n{blancReuseNewTab}"
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index 472d8d5..a29dd22 100644
+index 592a77f..4d6e768 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 @@ -161,6 +161,7 @@ export class SettingsAppearancePageElement extends
@@ -56,7 +56,7 @@ index 472d8d5..a29dd22 100644
        blancGestures_: {type:Object},
        blancGestureComposer_: {type:Boolean},
        blancGesturePattern_: {type:String},
-@@ -305,6 +306,10 @@ export class SettingsAppearancePageElement extends
+@@ -307,6 +308,10 @@ export class SettingsAppearancePageElement extends
      {value: '7d', name: loadTimeData.getString('blancTabArchive7d')},
      {value: '30d', name: loadTimeData.getString('blancTabArchive30d')},
    ];

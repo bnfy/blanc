@@ -72,7 +72,7 @@ index e7eaff5..4d56f36 100644
        <div class="flex cr-padded-text" aria-hidden="true">
          <div>$i18n{blancTabArchive}</div>
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index d9ce56c..6953dee 100644
+index 35495a1..474c785 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 @@ -30,6 +30,9 @@ import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
@@ -91,10 +91,10 @@ index d9ce56c..6953dee 100644
        blancTabArchiveOptions_: {type: Array},
 +      blancMiniState_: {type: Object},
 +      blancMiniOptions_: {type: Array},
+       // <if expr="is_macosx">
        blancAppIconOptions_: {type: Array},
-       blancSurfaceStyleOptions_: {type: Array},
-       sidePanelAlignmentOverridesPref_: {type: Object},
-@@ -221,6 +226,18 @@ export class SettingsAppearancePageElement extends
+       // </if>
+@@ -223,6 +228,18 @@ export class SettingsAppearancePageElement extends
          {value: 'push',
           name: loadTimeData.getString('blancIslandAutoHideStylePush')},
        ];
@@ -113,7 +113,7 @@ index d9ce56c..6953dee 100644
    protected accessor blancTabArchiveOptions_: DropdownMenuOptionList = [
      {value: 'off', name: loadTimeData.getString('blancTabArchiveOff')},
      {value: '12h', name: loadTimeData.getString('blancTabArchive12h')},
-@@ -373,6 +390,7 @@ export class SettingsAppearancePageElement extends
+@@ -377,6 +394,7 @@ export class SettingsAppearancePageElement extends
  
    override connectedCallback() {
      super.connectedCallback();

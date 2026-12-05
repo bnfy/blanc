@@ -46,7 +46,7 @@ index 7411146..e7eaff5 100644
          pref-key="blanc.island.hover_open"
          label="$i18n{blancIslandHoverOpen}"
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index 79fac68..d9ce56c 100644
+index a314997..35495a1 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 @@ -155,6 +155,7 @@ export class SettingsAppearancePageElement extends
@@ -54,10 +54,10 @@ index 79fac68..d9ce56c 100644
        blancIslandAutoHideStyleOptions_: {type: Array},
        blancIslandSizeOptions_: {type: Array},
 +      blancTabArchiveOptions_: {type: Array},
+       // <if expr="is_macosx">
        blancAppIconOptions_: {type: Array},
-       blancSurfaceStyleOptions_: {type: Array},
-       sidePanelAlignmentOverridesPref_: {type: Object},
-@@ -220,6 +221,13 @@ export class SettingsAppearancePageElement extends
+       // </if>
+@@ -222,6 +223,13 @@ export class SettingsAppearancePageElement extends
          {value: 'push',
           name: loadTimeData.getString('blancIslandAutoHideStylePush')},
        ];

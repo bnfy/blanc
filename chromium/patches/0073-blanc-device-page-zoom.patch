@@ -28,10 +28,10 @@ index a7b8c5f..68c6961 100644
      <settings-toggle-button class="hr" pref-key="webkit.webprefs.tabs_to_links"
          label="$i18n{tabsToLinks}">
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index fe3a8fb..472d8d5 100644
+index 644a829..592a77f 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -580,6 +580,11 @@ export class SettingsAppearancePageElement extends
+@@ -584,6 +584,11 @@ export class SettingsAppearancePageElement extends
      Router.getInstance().navigateTo(routes.FONTS);
    }
  
