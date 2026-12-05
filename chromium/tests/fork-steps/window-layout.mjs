@@ -86,7 +86,9 @@ export async function moveWithinIslandUntilOpen() {
 // step (the first Windows nightly's island-and-commands:115).
 export function windowLayoutSteps(platform=process.platform) {
  return new Map([
- ...(platform!=='darwin'?[['I move the pointer off the panel',moveOffSettledPanel],
+ ...(platform!=='darwin'?[['I move the pointer off the panel',moveOffSettledPanel]]:[]),
+ // Every platform clicks inside the Space editor only once its opening
+ // morph has settled: Windows and Linux first, macOS since Chromium 160.
  ['I open the color picker for {string}',openLinuxSpacePicker],
  ['I edit {string} to the color {string} and the symbol {string}',async function(name,color,symbol){
   const page=await openSpaceEditor.call(this,name);
@@ -101,7 +103,7 @@ export function windowLayoutSteps(platform=process.platform) {
   const page=await openSpaceEditor.call(this,name);
   await page.click('[data-focus-key="delete"]');
   await page.waitForSelector('[data-focus-key="undo"]');
- }]]:[]),
+ }],
  ...(platform==='win32'?[['I move within the Island every 50 milliseconds',moveWithinIslandUntilOpen]]:[]),
  ...(['linux','win32'].includes(platform)?[
  ["the window's page is {int} by {int}",async function(width,height){

@@ -54,12 +54,12 @@ test('a failure on a Spaces menu control carries the menu evidence, and others d
  for(const message of ['Timeout waiting for shipping state assertion','Island did not draw'])assert.equal(spacesFailure(message),false,message);
 });
 
-test('the Windows and Linux Space editor steps replace the shipping ones, and macOS keeps them', async () => {
+test('every platform waits for the Space editor to settle before clicking in it', async () => {
  const {windowLayoutSteps} = await import('./fork-steps/window-layout.mjs');
  const edit='I edit {string} to the color {string} and the symbol {string}';
- for(const platform of ['win32','linux'])for(const step of [edit,'I delete {string} from its editor','I give {string} the custom color {string}'])
+ for(const platform of ['win32','linux','darwin'])for(const step of [edit,'I delete {string} from its editor','I give {string} the custom color {string}','I open the color picker for {string}'])
   assert.ok(windowLayoutSteps(platform).has(step),platform+': '+step);
- assert.equal(windowLayoutSteps('darwin').has(edit),false);
+ assert.equal(windowLayoutSteps('darwin').has('I move the pointer off the panel'),false);
 });
 
 test('a state wait outlasted by the blocker starting waits for the blocker, then retries', async () => {
