@@ -1685,7 +1685,15 @@ function install(refs) {
           footerLeft: rect(document.querySelector('#layoutFooter .footer-left')),
           pillInFooterLeft: !!pill && pill.parentElement?.classList.contains('footer-left') === true,
           pillMarks: pill ? [...pill.querySelectorAll('img')].map((img) => img.getAttribute('src')) : [],
-          version: rect(document.getElementById('version')),
+          // The visible footer item before the pill (shipping's version, the
+          // fork's Mahjong pill), which the pill lines up with.
+          pillBefore: (() => {
+            for (let el = pill?.previousElementSibling; el; el = el.previousElementSibling) {
+              const r = rect(el);
+              if (r) return r;
+            }
+            return null;
+          })(),
           title: document.getElementById('blancmailPromoTitle')?.textContent || '',
           reserveHref: document.getElementById('blancmailPromoReserve')?.href || '',
           reserveText: document.getElementById('blancmailPromoReserve')?.textContent || '',
