@@ -16,6 +16,16 @@ since then are below as they're recorded.
   Blancmail card and its footer capsule waited until the What's new pill was
   closed. They now show with it (#1879).
 
+## Still open from this release
+
+- **Swipe between pages with a real trackpad** (#1638). A desktop test
+  drives it in the dev app with simulated trackpad scrolling (Back, Forward,
+  one long swipe stepping once, a page that scrolls sideways or keeps the
+  wheel). Nobody has tried it with a real trackpad: how far a swipe has to
+  travel, a Mac's coasting after the fingers lift, and Windows and Linux
+  touchpads. A horizontal mouse wheel at a page's edge may also
+  navigate.
+
 ## Still open from 1.55.1
 
 - **The Blancmail capsule and the crowded Start Page** by hand in a packaged
