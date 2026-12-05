@@ -212,7 +212,7 @@ test('social links are named icons with room to tap', async () => {
         const box = a.getBoundingClientRect();
         return { label: a.getAttribute('aria-label'), text: a.textContent.trim(), glyph: !!a.querySelector('svg[aria-hidden="true"] path'), width: box.width, height: box.height };
       }));
-      assert.deepEqual(links.map(link => link.label), ['Substack', 'Instagram', 'Threads', 'Facebook', 'TikTok', 'Reddit'].map(name => `Blanc on ${name}`), path);
+      assert.deepEqual(links.map(link => link.label), ['Substack', 'X', 'Instagram', 'Threads', 'Facebook', 'TikTok', 'Reddit'].map(name => `Blanc on ${name}`), path);
       for (const link of links) {
         assert.equal(link.text, '', `${path}: ${link.label} shows no text`);
         assert.equal(link.glyph, true, `${path}: ${link.label} glyph`);
