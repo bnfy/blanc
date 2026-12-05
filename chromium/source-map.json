@@ -911,7 +911,7 @@
     "blanc/services/blocker/bundle_hash.h": "a4a84735413cdaac0a7dd126951d0ba5bc303c92bd160df096e851d490c486f9",
     "blanc/services/blocker/cosmetic_collector.h": "a0b598f6f0819f554a2294cf86da2c8e7fbc2bad7e012cc6a8ba7508cd75727b",
     "blanc/services/blocker/cosmetic_document.inc": "0b28d27d6a0d6f988b138b4d4d4ab5caf03652701fc8979c356cb05f7a316ec8",
-    "blanc/services/blocker/cosmetic_renderer.inc": "7a8f3928fa46093054629a68e8288345fbcbb6bcd0dc3cab894624560c603523",
+    "blanc/services/blocker/cosmetic_renderer.inc": "df5e6e7783cb1fe6640fe3afbedf9cd2c5960054ef78f0668771fb290100f909",
     "blanc/services/blocker/document_start.inc": "91d8f9270dec23afdf443c168c4d22ff389395478499c3003da8aa87cf5c9f83",
     "blanc/services/blocker/document_start_renderer.inc": "26902c98c9c06d6b6ae4dab4a26239c60c6170612fcea20d6147b1d0cac63974",
     "blanc/services/blocker/procedural_renderer.h": "3c3476c00c407fcca73902bcdf4cc59fbc7bba9fc961fc10aff9cb022ac5cc38",
