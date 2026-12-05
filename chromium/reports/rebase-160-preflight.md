@@ -220,3 +220,24 @@ reproduced the Mac's 7 and Windows' 3 findings exactly before finding none left.
 **Builds.** Mac Studio: BlancPrototype passed at 06:45 UTC (160.0.8195.7, candidate
 `macos-3813f719bee67559`), BlancBeta at 07:35 (48 min 50 s). Linux server: BlancWinPrototype
 passed at 06:53 UTC; the other five outputs follow one at a time.
+
+**Fixes the Mac suite found** (all on this branch, each checked by rerunning its cases):
+
+| Commit | Where | Change |
+| --- | --- | --- |
+| `f434fc759` | `blanc_prototype_ui.cc`, tab moves | Blanc folds a group by the model's flag alone, so the active tab may sit in a folded group; since 160 a move that reaches the hidden tab strip's selection unfolds it (`TabStrip::SetSelection`). `KeepGroupFolds` puts back every fold a move found |
+| `7661837a1` | test adapter, first-run Start Page | a `location.reload()` inside `Runtime.evaluate` can land before its reply on 160 ("Inspected target navigated or closed"); the adapter reloads on the next turn and waits for the fresh document |
+| `e7befd4f0` | test steps, Space editor | clicks during the editor's opening morph missed on the Mac too; every platform now waits for it to settle, as Windows and Linux already did |
+| `94a8d561b` | 0115, Linux packaging | 160's Linux packagers leave the version out of a non-official package's name (`blanc-prototype_amd64.deb`, `blanc-prototype.x86_64.rpm`); 0115 keeps upstream's official/non-official outputs and `package-candidate.mjs` reads the built name, so candidates keep their versioned names |
+
+**Mac suite.** BlancPrototype `macos-277d00598372c8f0` (rebuilt with the fold fix): 638 of 667
+pass, 29 excluded, none fail; three passed on their retry (internal-pages.feature:17,
+mini-window.feature:30, sync.feature:120). The 159 latest night passed 638. BlancBeta rebuilt
+with every fix at 09:59 UTC.
+
+**A stale 159 hook output.** The Linux beta's checkout guard (`checkout-status.mjs`) refused
+BlancLinuxBeta: `build/util/MINIBRANCH`, written on November 24 by 159's `lastchange.py` hook
+and ignored by 159's `build/.gitignore`, is untracked and no longer ignored on 160, which dropped
+both the hook's minibranch file and its ignore line; nothing on 160 reads it. It was moved aside
+on the server (`~/blanc-evidence/move-160/stale-159-hook-outputs/`). A checkout synced from 159
+to 160 needs the same; a fresh 160 checkout never has the file.
