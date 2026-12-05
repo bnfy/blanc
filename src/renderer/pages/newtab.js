@@ -2694,9 +2694,9 @@ function publishFrameHeights() {
   const root = document.documentElement.style;
   root.setProperty('--start-header-h', `${startHeader.offsetHeight}px`);
   root.setProperty('--start-footer-h', `${layoutFooter.offsetHeight}px`);
-  // The left widget column ends above the Blancmail card or its pill.
-  const promoHeight = !blancmailPromoEl.hidden ? blancmailPromoEl.offsetHeight
-    : (!blancmailPromoPill.hidden ? blancmailPromoPill.offsetHeight : 0);
+  // The left widget column ends above the Blancmail card; its pill sits in
+  // the footer, which the column already clears.
+  const promoHeight = !blancmailPromoEl.hidden ? blancmailPromoEl.offsetHeight : 0;
   root.setProperty('--start-promo-h', promoHeight ? `${promoHeight + 12}px` : '0px');
   observeUnderflow();
 }
@@ -2705,7 +2705,6 @@ const frameHeightObserver = new ResizeObserver(publishFrameHeights);
 frameHeightObserver.observe(startHeader);
 frameHeightObserver.observe(layoutFooter);
 frameHeightObserver.observe(blancmailPromoEl);
-frameHeightObserver.observe(blancmailPromoPill);
 
 // The pill's caret says keystrokes land somewhere. They do: a printable
 // character typed on a blank start page opens the island with that character

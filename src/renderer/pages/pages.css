@@ -6594,10 +6594,10 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
    Allo (headings Black at ROND 10 with ss01 and ss05, text at ROND 50) and the
    ink pill button. It rises out of the lower-left corner above the footer's
    first items, settles without overshoot and leaves the way it came.
-   Minimized, it folds back into that corner as a small paper pill with the
-   wordmark, which opens it again (it can't be closed, owner 2026-12-04);
-   newtab.js publishes its height as --start-promo-h so the left widget
-   column ends above it. Dark mode uses the dark wordmark on warm graphite. */
+   Minimized, it becomes a small paper capsule in the footer beside Mahjong,
+   the Sunrise before the Blancmail lettering, which opens it again (it can't
+   be closed, owner 2026-12-04); newtab.js publishes the card's height as
+   --start-promo-h so the left widget column ends above it. Dark mode uses the dark wordmark on warm graphite. */
 .blancmail-promo {
   --bm-paper: #fbf8f2;
   --bm-ink-0: #24211f;
@@ -6677,26 +6677,40 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .blancmail-promo-wordmark { display: block; justify-self: stretch; margin: 4px 0 16px; }
 .blancmail-promo-wordmark img { display: block; width: 156px; height: auto; margin: 0 auto; }
 .blancmail-promo-pill {
-  display: flex;
+  /* A footer item, not an overlay: it sits in the footer's row. */
+  position: static;
+  z-index: auto;
+  align-self: center;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   width: auto;
-  min-height: 36px;
-  padding: 0 12px 0 14px;
+  min-height: 28px;
+  padding: 0 10px 0 7px;
   border-radius: 999px;
   color: var(--bm-ink-1);
+  box-shadow: 0 6px 16px -10px rgb(36 33 31 / 0.35);
   cursor: pointer;
+  transform-origin: center;
   transition:
     opacity 380ms var(--start-ease),
     transform 380ms var(--start-ease),
     filter 380ms var(--start-ease),
     background-color 120ms ease;
 }
+@starting-style {
+  .blancmail-promo-pill { opacity: 0; transform: scale(0.94); filter: blur(4px); }
+}
+.blancmail-promo-pill.is-leaving { transform: scale(0.94); filter: blur(4px); }
 .blancmail-promo-pill:hover { color: var(--bm-ink-0); background: color-mix(in srgb, var(--bm-paper) 94%, var(--bm-ink-0)); }
 .blancmail-promo-pill:active { transform: scale(0.97); transition-duration: 0ms; }
 .blancmail-promo-pill:focus-visible { outline: 1px solid var(--bm-ink-1); outline-offset: 2px; }
+/* The footer's right group lines its text up by baseline; the capsule has no
+   text of its own, so the row centers while it shows. */
+.footer-right:has(> .blancmail-promo-pill:not([hidden])) { align-items: center; }
+.blancmail-promo-pill-sunrise { display: block; width: 16px; height: 16px; flex: none; object-fit: contain; }
 .blancmail-promo-pill-mark,
-.blancmail-promo-pill-mark img { display: block; width: 72px; height: auto; }
+.blancmail-promo-pill-mark img { display: block; width: auto; height: 12px; }
 .blancmail-promo-title {
   justify-self: stretch;
   margin: 0;

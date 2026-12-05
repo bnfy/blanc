@@ -1272,17 +1272,22 @@ When('I follow the Blancmail card\'s reserve link', async function () {
   );
 });
 
-Then('the Blancmail card is a pill above the footer\'s left', async function () {
+Then('the Blancmail card is a pill in the footer beside Mahjong', async function () {
   const promo = await waitForValue(
     () => this.call('readBlancmailPromo'),
     (value) => value?.pillVisible === true && value.card === null,
     'the Blancmail pill to settle on the start page',
   );
   assert.equal(promo.pillExpanded, 'false');
-  assert.ok(promo.pill.bottom <= promo.footer.top + 1,
-    `the pill ${JSON.stringify(promo.pill)} sits above the footer ${JSON.stringify(promo.footer)}`);
-  assert.ok(Math.abs(promo.pill.left - promo.footerLeft.left) <= 1,
-    `the pill lines up with the footer's left group (${promo.pill.left} vs ${promo.footerLeft.left})`);
+  assert.equal(promo.pillParent, 'footer-right', 'the pill is one of the footer\'s items');
+  assert.equal(promo.pillNext, 'mahjongLink', 'it sits just before Play Blanc Mahjong');
+  // The Sunrise comes before the Blancmail lettering (owner, 2026-12-04).
+  assert.deepEqual(promo.pillMarks, ['sunrise-mark.png', 'blancmail-lettering-light.svg']);
+  assert.ok(promo.pill.top >= promo.footer.top - 1 && promo.pill.bottom <= promo.footer.bottom + 1,
+    `the pill ${JSON.stringify(promo.pill)} sits within the footer ${JSON.stringify(promo.footer)}`);
+  const middle = (r) => (r.top + r.bottom) / 2;
+  assert.ok(Math.abs(middle(promo.pill) - middle(promo.mahjong)) <= 1,
+    `the pill is level with Play Blanc Mahjong (${middle(promo.pill)} vs ${middle(promo.mahjong)})`);
 });
 
 Then('the private start page shows no Blancmail card', async function () {
