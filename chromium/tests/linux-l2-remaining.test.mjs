@@ -21,7 +21,7 @@ test('the Linux leave step measures the settled card and sends a point outside i
 });
 
 test('the Personal picker may destroy its CDP target only after selection takes effect', async () => {
-  const {selectLinuxPersonalProfile} = await import('./fork-steps/profiles.mjs');
+  const {selectPersonalProfile} = await import('./fork-steps/profiles.mjs');
   let clicks = 0;
   const pick = {eval:async () => {clicks++; throw Error('CDP connection closed: Target page, context or browser has been closed');}};
   const remaining = [{id:'picker',url:'chrome://profile-picker/'}];
@@ -34,9 +34,9 @@ test('the Personal picker may destroy its CDP target only after selection takes 
       assert.equal(accepts(await read()),true);
     },
   };
-  await selectLinuxPersonalProfile(world,pick,'picker');
+  await selectPersonalProfile(world,pick,'picker');
   assert.equal(clicks,1);
-  await assert.rejects(selectLinuxPersonalProfile(world,{eval:async()=>{throw Error('Personal card missing');}},'picker'), /Personal card missing/);
+  await assert.rejects(selectPersonalProfile(world,{eval:async()=>{throw Error('Personal card missing');}},'picker'), /Personal card missing/);
 });
 
 test('a large Linux import submits once, even while its native reply is pending', async () => {
