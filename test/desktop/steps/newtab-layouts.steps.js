@@ -1303,3 +1303,25 @@ Then('the private start page shows no Blancmail card', async function () {
   assert.equal(promo.card, null);
   assert.equal(promo.pill, null);
 });
+
+Given('the What\'s new pill shows for this version', async function () {
+  assert.ok(await this.call('showWhatsNewPill'));
+});
+
+Then('the What\'s new pill shows beside the Blancmail card', async function () {
+  const promo = await waitForValue(
+    () => this.call('readBlancmailPromo'),
+    (value) => value?.whatsNew && (value.visible || value.pillVisible),
+    'the What\'s new pill and the Blancmail card to show together',
+  );
+  // The card floats above the footer and never covers the pill; the capsule
+  // sits in the same footer row, before it.
+  if (promo.visible) {
+    assert.ok(promo.card.bottom <= promo.whatsNew.top + 0.5, 'the card stays above the What\'s new pill');
+  } else {
+    assert.ok(Math.abs((promo.pill.top + promo.pill.bottom) - (promo.whatsNew.top + promo.whatsNew.bottom)) <= 3,
+      'the capsule and the What\'s new pill share a row');
+    assert.ok(promo.pill.right <= promo.whatsNew.left + 0.5, 'the capsule comes before the What\'s new pill');
+  }
+  assert.equal(promo.patronVisible, false, 'Patron still waits');
+});

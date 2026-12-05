@@ -1636,6 +1636,12 @@ function install(refs) {
     blancmailPromoState() {
       return { minimized: settings.getSettings().blancmailPromoMinimized };
     },
+    // The footer's What's new pill, as the first launch after an update shows
+    // it (F35-23). The scenario reset takes it away again.
+    showWhatsNewPill() {
+      settings.setSettings({ whatsNewVersion: app.getVersion(), whatsNewSince: Date.now() });
+      return settings.getSettings().whatsNewVersion;
+    },
     // A Start Page as crowded as a real one (#1870 follow-up): twelve
     // shortcuts, the tallest clock and a narrower window put the shortcut grid
     // under the Blancmail corner. The reset puts both settings back.
@@ -1698,6 +1704,10 @@ function install(refs) {
           reserveHref: document.getElementById('blancmailPromoReserve')?.href || '',
           reserveText: document.getElementById('blancmailPromoReserve')?.textContent || '',
           patronVisible: !!patron && !patron.hidden && !!rect(patron),
+          whatsNew: (() => {
+            const el = document.getElementById('whatsNew');
+            return el && !el.hidden ? rect(el) : null;
+          })(),
           viewportWidth: innerWidth,
           shortcuts: [...document.querySelectorAll('#bbFavorites .bb-site')].map(rect).filter(Boolean),
         };
@@ -4630,6 +4640,9 @@ function install(refs) {
         // and the Patron pill's turn in every scenario: it is switched off
         // below (globalThis), and F35-20/21 bring it back.
         blancmailPromoMinimized: false,
+        // F35-23 shows the What's new pill; no other scenario expects it.
+        whatsNewVersion: '',
+        whatsNewSince: 0,
         islandAutoHide: false,
         islandAutoHideStyle: 'float',
         surfaceStyle: 'sunrise',

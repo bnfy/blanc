@@ -42,7 +42,7 @@ test('its state is device-local, validated, and reaches every start page', () =>
   assert.match(preload, /setBlancmailPromoMinimized: \(minimized\) => invoke\('pages:start:blancmail-promo-minimize', minimized\)/);
 });
 
-test('the card links to the reserve page, never in private tabs, and yields to What’s new', () => {
+test('the card links to the reserve page, never in private tabs, and shows beside What’s new', () => {
   const html = read('src/renderer/pages/newtab.html');
   const js = read('src/renderer/pages/newtab.js');
   assert.match(html, /<aside id="blancmailPromo"[^>]*hidden>/);
@@ -51,7 +51,7 @@ test('the card links to the reserve page, never in private tabs, and yields to W
   const footer = html.slice(html.indexOf('<footer id="layoutFooter"'), html.indexOf('</footer>'));
   assert.doesNotMatch(footer, /id="blancmailPromo"/);
   assert.match(js, /if \(isPrivate \|\| !blancmailPromo\.known \|\| blancmailPromo\.setupPending\) return false;/);
-  assert.match(js, /return whatsNewEl\.hidden && startupCard\.hidden;/);
+  assert.match(js, /function blancmailPromoDue\(\) \{[^}]*return startupCard\.hidden;\s*\}/, 'What’s new no longer holds the card back');
   assert.match(js, /!whatsNewEl\.hidden \|\| blancmailPromoDue\(\)/, 'Patron waits while the card or its pill shows');
 });
 
