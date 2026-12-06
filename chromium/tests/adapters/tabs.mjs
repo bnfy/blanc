@@ -194,8 +194,16 @@ export const tabs={
  async closeTabInWindow(w,runtimeId,tabId){
   const r=await runtime(w,runtimeId);
   if(!(await snap(r)).tabs.some(t=>String(t.id)===String(tabId)))return false;
-  await nativeCall(r.cdp,'closeTab',[Number(tabId)]);
-  await waitFor(async()=>{const live=(await runtimes(w)).find(x=>x.id===r.id);return !live||!(await snap(live)).tabs.some(t=>String(t.id)===String(tabId));},Boolean,'tab or its window closed');
+  // Closing a window's last tab closes the window and the Island host page
+  // the call went through; since Chromium 160 that can happen before the
+  // page replies, so a closed connection here means the window went.
+  try{await nativeCall(r.cdp,'closeTab',[Number(tabId)]);}
+  catch(error){if(!error.message.startsWith('CDP connection closed:'))throw error;}
+  await waitFor(async()=>{
+   const live=(await runtimes(w)).find(x=>x.id===r.id);if(!live)return true;
+   try{return !(await snap(live)).tabs.some(t=>String(t.id)===String(tabId));}
+   catch(error){if(error.message.startsWith('CDP connection closed:'))return true;throw error;}
+  },Boolean,'tab or its window closed');
   return true;
  },
  async reopenClosedInWindow(w,runtimeId){

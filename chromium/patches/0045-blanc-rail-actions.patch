@@ -1,33 +1,5 @@
---- a/chrome/browser/ui/browser_commands.cc
-+++ b/chrome/browser/ui/browser_commands.cc
-@@ -396,6 +396,7 @@
-       browser->GetTabStripModel()->GetWebContentsAt(index);
-   CHECK(contents);
-   std::unique_ptr<content::WebContents> contents_dupe = contents->Clone();
-+  blanc_prototype::CopySyncExclusion(contents, contents_dupe.get());
-   content::WebContents* raw_contents_dupe = contents_dupe.get();
- 
-   bool pinned = false;
-@@ -1777,7 +1778,7 @@
-   }
-   WebContents* contents = browser->GetTabStripModel()->GetWebContentsAt(index);
-   // Blanc (N4): a copy could not keep the sandbox the tab inherited.
--  return contents && !blanc_prototype::HasInheritedDocumentPolicy(contents);
-+  return contents && !blanc_prototype::HasInheritedSandbox(contents);
- }
- 
- void MoveTabsToExistingWindow(BrowserWindowInterface* source,
-@@ -2615,6 +2616,10 @@
- }
- 
- void ToggleVerticalTabs(BrowserWindowInterface* browser) {
-+  if (blanc_prototype::IsIslandWindow(browser)) {
-+    blanc_prototype::ToggleTabLayout(browser);
-+    return;
-+  }
-   tabs::VerticalTabStripStateController* controller =
-       tabs::VerticalTabStripStateController::From(browser);
-   if (!controller) {
+diff --git a/chrome/browser/global_keyboard_shortcuts_mac.mm b/chrome/browser/global_keyboard_shortcuts_mac.mm
+index 4e41528..9bb9624 100644
 --- a/chrome/browser/global_keyboard_shortcuts_mac.mm
 +++ b/chrome/browser/global_keyboard_shortcuts_mac.mm
 @@ -11,6 +11,7 @@
@@ -38,7 +10,7 @@
  #include "build/buildflag.h"
  #include "chrome/app/chrome_command_ids.h"
  #import "chrome/browser/app_controller_mac.h"
-@@ -165,6 +166,10 @@
+@@ -165,6 +166,10 @@ const std::vector<KeyboardShortcutData>& GetShortcutsNotPresentInMainMenu() {
      keys.push_back(
          {true, false, true, false, kVK_ANSI_Z, IDC_FOCUS_PREV_TAB_GROUP});
  
@@ -49,3 +21,35 @@
      if (base::FeatureList::IsEnabled(features::kUIDebugTools)) {
        keys.push_back(
            {false, true, true, true, kVK_ANSI_T, IDC_DEBUG_TOGGLE_TABLET_MODE});
+diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
+index ca22c26..b600ada 100644
+--- a/chrome/browser/ui/browser_commands.cc
++++ b/chrome/browser/ui/browser_commands.cc
+@@ -403,6 +403,7 @@ content::WebContents* DuplicateTabAt(BrowserWindowInterface* browser,
+       browser->GetTabStripModel()->GetWebContentsAt(index);
+   CHECK(contents);
+   std::unique_ptr<content::WebContents> contents_dupe = contents->Clone();
++  blanc_prototype::CopySyncExclusion(contents, contents_dupe.get());
+   content::WebContents* raw_contents_dupe = contents_dupe.get();
+ 
+   bool pinned = false;
+@@ -1838,7 +1839,7 @@ bool CanDuplicateTabAt(const BrowserWindowInterface* browser, int index) {
+   }
+   WebContents* contents = browser->GetTabStripModel()->GetWebContentsAt(index);
+   // Blanc (N4): a copy could not keep the sandbox the tab inherited.
+-  return contents && !blanc_prototype::HasInheritedDocumentPolicy(contents);
++  return contents && !blanc_prototype::HasInheritedSandbox(contents);
+ }
+ 
+ void MoveTabsToExistingWindow(
+@@ -2684,6 +2685,10 @@ void ToggleContextualTasksSidePanelZeroState(BrowserWindowInterface* browser) {
+ }
+ 
+ void ToggleVerticalTabs(BrowserWindowInterface* browser) {
++  if (blanc_prototype::IsIslandWindow(browser)) {
++    blanc_prototype::ToggleTabLayout(browser);
++    return;
++  }
+   tabs::VerticalTabStripStateController* controller =
+       tabs::VerticalTabStripStateController::From(browser);
+   if (!controller) {

@@ -1,34 +1,8 @@
-diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
---- a/chrome/browser/resources/settings/about_page/about_page.html.ts
-+++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
-@@ -109,6 +109,23 @@
-   <cr-link-row class="hr" id="blancWelcomeTour" @click="${this.onBlancWelcomeTourClick_}"
-       label="$i18n{blancWelcomeTour}" sub-label="$i18n{blancWelcomeTourHint}">
-   </cr-link-row>
-+  <!-- Blanc: bring a person's data across from the released (Electron) app.
-+       The browser picks that app's own folder; this page names nothing. -->
-+  <div class="cr-row" id="blancImport">
-+    <div class="flex cr-padded-text">
-+      <div>$i18n{blancProfileImportTitle}</div>
-+      <div class="secondary" id="blancImportStatus" role="status">${this.blancImportStatus_}</div>
-+    </div>
-+    <cr-button id="blancImportStart" ?disabled="${this.blancImportBusy_}" @click="${this.onBlancImportClick_}">
-+      ${this.blancImportButton_}
-+    </cr-button>
-+  </div>
-+  <!-- What the last import brought across, a row for each profile. -->
-+  ${this.blancImportDetails_.map(row => html`
-+    <div class="cr-row blanc-import-row" data-kind="${row.kind}">
-+      <div class="flex cr-padded-text">${row.label}</div>
-+      <div class="secondary blanc-import-value">${row.value}</div>
-+    </div>`)}
-   <!-- Blanc (N16): the trust receipt, as shipping's About & Trust: facts
-        checked on this device, with no network request. -->
-   <div class="cr-row" id="blancTrust">
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
+index f1f23c6..658fe55 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
-@@ -82,6 +82,10 @@
+@@ -83,6 +83,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      return {
        currentUpdateStatusEvent_: {type: Object},
        betaUpdateState_: {type: Object},
@@ -39,17 +13,16 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
        blancTrust_: {type: Array},
        blancTrustStatus_: {type: String},
        blancCrashDumps_: {type: Number},
-@@ -335,7 +339,71 @@
-       this.blancDiagnosticsSummary_ = this.blancText_('blancDiagnosticsReadFailed');
+@@ -350,6 +354,70 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      }
    }
-+
+ 
 +  // Blanc: the Electron profile importer. The reply is counts and codes.
 +  protected accessor blancImportStatus_: string = loadTimeData.getString('blancProfileImportHint');
 +  protected accessor blancImportBusy_: boolean = false;
 +  protected accessor blancImportButton_: string = loadTimeData.getString('blancProfileImportStart');
 +  protected accessor blancImportDetails_: Array<{kind: string, label: string, value: string}> = [];
- 
++
 +  protected async onBlancImportClick_() {
 +    if (this.blancImportBusy_) return;
 +    const t = (name: string) => loadTimeData.getString(name);
@@ -111,3 +84,31 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
    protected onBlancCrashDumpsClick_() {
      BlancOpenWindow.getInstance().openUrl('chrome://crashes');
    }
+diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+index 97e7713..421cf0a 100644
+--- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+@@ -40,6 +40,23 @@ ${!this.promoteUpdaterStatus_.hidden ? html`
+ <cr-link-row class="hr" id="blancWelcomeTour" @click="${this.onBlancWelcomeTourClick_}"
+     label="$i18n{blancWelcomeTour}" sub-label="$i18n{blancWelcomeTourHint}">
+ </cr-link-row>
++<!-- Blanc: bring a person's data across from the released (Electron) app.
++     The browser picks that app's own folder; this page names nothing. -->
++<div class="cr-row" id="blancImport">
++  <div class="flex cr-padded-text">
++    <div>$i18n{blancProfileImportTitle}</div>
++    <div class="secondary" id="blancImportStatus" role="status">${this.blancImportStatus_}</div>
++  </div>
++  <cr-button id="blancImportStart" ?disabled="${this.blancImportBusy_}" @click="${this.onBlancImportClick_}">
++    ${this.blancImportButton_}
++  </cr-button>
++</div>
++<!-- What the last import brought across, a row for each profile. -->
++${this.blancImportDetails_.map(item => html`
++  <div class="cr-row blanc-import-row" data-kind="${item.kind}">
++    <div class="flex cr-padded-text">${item.label}</div>
++    <div class="secondary blanc-import-value">${item.value}</div>
++  </div>`)}
+ <!-- Blanc (N16): the trust receipt, as shipping's About & Trust: facts
+      checked on this device, with no network request. -->
+ <div class="cr-row" id="blancTrust">

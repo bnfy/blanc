@@ -13,14 +13,13 @@ index 67c0438..8b17fa3 100644
      '--color-button-foreground': p.text,
      '--color-button-border': p.border,
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.css b/chrome/browser/resources/settings/settings_menu/settings_menu.css
-index ca2778c..06592db 100644
+index 5c6f2b7..31f82d3 100644
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.css
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.css
-@@ -141,3 +141,29 @@
-   transition-delay: 0ms;
-   opacity: 0;
+@@ -174,3 +174,28 @@
+   outline: solid 2px var(--cr-focus-outline-color);
  }
-+
+ 
 +/* Blanc (2026-11-27, owner): the collapsed sidebar is a rail of icons. Each
 + * item's title (settings_menu.ts) is its name on hover and for assistive
 + * technology, so the hidden label isn't announced twice. */
@@ -47,18 +46,18 @@ index ca2778c..06592db 100644
 +  display: none;
 +}
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.ts
-index 3d6f848..f8a43fe 100644
+index 1323457..da607bc 100644
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.ts
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.ts
-@@ -19,6 +19,7 @@ import '../internal/icons.html.js';
- import type {CrMenuSelectorElement} from 'chrome://resources/cr_elements/cr_menu_selector/cr_menu_selector.js';
+@@ -20,6 +20,7 @@ import type {CrMenuSelectorElement} from 'chrome://resources/cr_elements/cr_menu
  import {assert} from 'chrome://resources/js/assert.js';
+ import {sanitizeInnerHtml} from 'chrome://resources/js/parse_html_subset.js';
  import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
 +import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  
  import {loadTimeData} from '../i18n_setup.js';
  import type {MetricsBrowserProxy} from '../metrics_browser_proxy.js';
-@@ -107,6 +108,21 @@ export class SettingsMenuElement extends SettingsMenuElementBase {
+@@ -114,6 +115,21 @@ export class SettingsMenuElement extends SettingsMenuElementBase {
      }
    }
  
@@ -132,19 +131,19 @@ index 9557750..2762c18 100644
  ${this.isSettingsSearch2026Enabled_ ? html`
    <settings-search-dropdown .query="${this.lastSearchQuery_}">
 diff --git a/chrome/browser/resources/settings/settings_ui/settings_ui.ts b/chrome/browser/resources/settings/settings_ui/settings_ui.ts
-index b00e525..c5aa0a5 100644
+index 0fb15e2..765b32d 100644
 --- a/chrome/browser/resources/settings/settings_ui/settings_ui.ts
 +++ b/chrome/browser/resources/settings/settings_ui/settings_ui.ts
-@@ -81,6 +81,7 @@ export class SettingsUiElement extends SettingsUiElementBase {
+@@ -80,6 +80,7 @@ export class SettingsUiElement extends SettingsUiElementBase {
+       narrow_: {type: Boolean},
        lastSearchQuery_: {type: String},
        isSettingsRefresh2026_: {type: Boolean},
-       isSettingsSearch2026Enabled_: {type: Boolean},
 +      blancRail_: {type: Boolean, reflect: true, attribute: 'blanc-rail'},
      };
    }
  
-@@ -92,6 +93,15 @@ export class SettingsUiElement extends SettingsUiElementBase {
-   protected accessor isSettingsSearch2026Enabled_: boolean =
+@@ -91,6 +92,15 @@ export class SettingsUiElement extends SettingsUiElementBase {
+   protected readonly isSettingsSearch2026Enabled_: boolean =
        loadTimeData.getBoolean('enableSettingsSearch2026');
  
 +  // Blanc (2026-11-27, owner): below 800px the sidebar becomes a rail of
@@ -159,7 +158,7 @@ index b00e525..c5aa0a5 100644
    private activeTimer_: ActiveTimer|null = null;
  
    private searchMetricsRecorder_: SearchMetricsRecorder =
-@@ -114,6 +124,8 @@ export class SettingsUiElement extends SettingsUiElementBase {
+@@ -113,6 +123,8 @@ export class SettingsUiElement extends SettingsUiElementBase {
        ColorChangeUpdater.forDocument().start();
      }
      document.documentElement.classList.remove('loading');
@@ -168,7 +167,7 @@ index b00e525..c5aa0a5 100644
  
      // Preload bold Roboto so it doesn't load and flicker the first time used.
      document.fonts.load('bold 12px Roboto');
-@@ -130,6 +142,7 @@ export class SettingsUiElement extends SettingsUiElementBase {
+@@ -129,6 +141,7 @@ export class SettingsUiElement extends SettingsUiElementBase {
  
    override disconnectedCallback() {
      super.disconnectedCallback();
@@ -176,7 +175,7 @@ index b00e525..c5aa0a5 100644
  
      Router.getInstance().resetRouteForTesting();
      resetGlobalScrollTargetForTesting();
-@@ -317,7 +330,7 @@ export class SettingsUiElement extends SettingsUiElementBase {
+@@ -316,7 +329,7 @@ export class SettingsUiElement extends SettingsUiElementBase {
    }
  
    protected getLeftMenuCollapsed_(): boolean {
@@ -186,10 +185,10 @@ index b00e525..c5aa0a5 100644
  
    protected onToolbarNarrowChanged_(e: CustomEvent<{value: boolean}>) {
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 7af7b11..4b4da2f 100644
+index 9550550..8848185 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -293,7 +293,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -290,7 +290,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    html_source->AddString("blancSyncTitle", u"Sync");
    html_source->AddString("blancSyncOffTitle", u"Sync your Blanc");
    html_source->AddString("blancSyncTurnOn", u"Turn on Sync");

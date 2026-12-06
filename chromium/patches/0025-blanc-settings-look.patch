@@ -40,10 +40,10 @@ index 0c86c5f..d0c9012 100644
        label="$i18n{allowSplitViewDragAndDrop}">
    </settings-toggle-button>
 diff --git a/chrome/browser/resources/settings/autofill_page/autofill_page.html.ts b/chrome/browser/resources/settings/autofill_page/autofill_page.html.ts
-index d53009d..40388cf 100644
+index 98b3d0a..df4985c 100644
 --- a/chrome/browser/resources/settings/autofill_page/autofill_page.html.ts
 +++ b/chrome/browser/resources/settings/autofill_page/autofill_page.html.ts
-@@ -67,7 +67,8 @@ export function getHtml(this: SettingsAutofillPageElement) {
+@@ -79,7 +79,8 @@ export function getHtml(this: SettingsAutofillPageElement) {
    <collapsible-autofill-settings-card></collapsible-autofill-settings-card>
  </settings-section>
  
@@ -298,10 +298,10 @@ index ce66f5b..72dddeb 100644
          @click="${this.onTabHoverPreviewCardLinkClick_}" external>
      </cr-link-row>
 diff --git a/chrome/browser/resources/settings/settings_shared_lit.css b/chrome/browser/resources/settings/settings_shared_lit.css
-index 441c06a..2548984 100644
+index 025826e..ead8b20 100644
 --- a/chrome/browser/resources/settings/settings_shared_lit.css
 +++ b/chrome/browser/resources/settings/settings_shared_lit.css
-@@ -409,3 +409,21 @@ iron-list,
+@@ -442,3 +442,21 @@ h2.first {
  .flex {
    flex: 1;
  }
@@ -324,10 +324,10 @@ index 441c06a..2548984 100644
 +      transparent calc(100% - var(--cr-section-padding))) 1 0 0 0;
 +}
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index ed2e9e7..42e6ecf 100644
+index f298385..a26e1e2 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -410,10 +410,8 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -405,10 +405,8 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    html_source->AddBoolean("isOSSettings", false);
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
@@ -340,10 +340,10 @@ index ed2e9e7..42e6ecf 100644
  
    html_source->AddBoolean("enableHandTrackingContentSetting",
  #if BUILDFLAG(ENABLE_VR)
-@@ -518,6 +516,9 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -499,6 +497,9 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
  #endif
  
-   AddLocalizedStrings(html_source, profile, web_ui->GetWebContents());
+   AddLocalizedStrings(html_source, profile);
 +  // Blanc (S1.7, owner): no Live Translate, a Google service; set after
 +  // Chromium's own strings, which include it.
 +  html_source->AddBoolean("enableLiveTranslate", false);

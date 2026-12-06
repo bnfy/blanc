@@ -21,6 +21,19 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-05 — Desktop lane on Chromium 160.0.8195.7, Stage 1 (plan `docs/superpowers/plans/2026-12-05-desktop-fork-chromium-160.md`, branch `chromium/rebase-160`, not merged).**
+  Every desktop patch applies to the newest 160 Beta (`1247e6224261`, released 2026-12-02, the same
+  on Mac, Windows and Linux); no build tree was touched. 19 patches conflicted;
+  `reports/rebase-160-preflight.md` has what each needed, the toolchain changes (clang, Rust, Siso,
+  GN, the macOS SDK to 27.2; no Windows toolchain change) and the approvals Stage 2 needs. 160 moved
+  browser commands to Actions, so Blanc's overrides (Cmd+Shift+N's private tab; Favorites, History,
+  Downloads, Settings and About in the sheet) moved into `InterceptBrowserActions` in
+  `blanc_prototype_ui.cc`: 0019 is deleted, 0012 is one getter in `ui/actions/actions.h`, and 0011,
+  0076 and 0086 lost their command-controller hunks; it compiled unchanged in Stage 2, whose
+  seven API fixes are in `reports/rebase-160-preflight.md`. The desktop lane has 124
+  incremental patches across 235 paths and 800 hunks (268 paths and 989 hunks including the
+  foundation baseline; 798 and 987 before Stage 2's Settings lint fixes). `check-patches.py` passes for both lanes and the fork unit suite is
+  1763/0/16.
 - **2026-12-04 — The Blancmail card on the Start Page (shipping #1870, F35-20/21).**
   The fork's Start Page carries shipping's card and its pill: the same
   markup, logic, CSS and motion in `island/pages/newtab.{html,js}` and

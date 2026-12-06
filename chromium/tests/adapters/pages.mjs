@@ -347,7 +347,12 @@ export const pages={
  async showTestFirstRunMigration(w){
   const page=await startPage(w);if(!page)return false;
   await w.native('setFirstRunPending',[true]);await w.native('setUsagePing',[false]);
-  await page.evalExpression('location.reload()');return true;
+  // Reload on the next turn: on Chromium 160 a reload inside the evaluate
+  // can land before its reply ("Inspected target navigated or closed").
+  // Mark the old document, then wait for the fresh one to finish loading.
+  await page.evalExpression('window.__blancBeforeReload=true;setTimeout(()=>location.reload(),0);true');
+  await w.waitFor(()=>page.evalExpression('!window.__blancBeforeReload&&document.readyState==="complete"'),fresh=>fresh===true,'start page reload',10000);
+  return true;
  },
  readOnboardingDom:onStart(null,`({shown:!(document.getElementById('onboardDialog')?.hidden??true),step:document.getElementById('onboardDialog')?.dataset.step??null})`),
  skipOnboarding:onStart(false,`(()=>{const skip=document.getElementById('obSkip');if(!skip||document.getElementById('onboardDialog').hidden)return false;skip.click();return true;})()`),
@@ -509,7 +514,10 @@ export const pages={
  // The Ledger's Favorites heading link, clicked as a person would.
  async followNewtabFavoritesLink(w){
   const page=await startPage(w);if(!page)throw Error('newtab ledger is not the active tab');
-  const clicked=await page.evalExpression(`(()=>{const a=document.querySelector('a[href="blanc://bookmarks/"], a[href="chrome://bookmarks/"]');if(a)a.click();return !!a;})()`);
+  // Click after the evaluate replies: on Chromium 160 the link can take the
+  // Start Page to Favorites before its reply leaves ("Inspected target
+  // navigated or closed"), as the adapter's reload already allows for.
+  const clicked=await page.evalExpression(`(()=>{const a=document.querySelector('a[href="blanc://bookmarks/"], a[href="chrome://bookmarks/"]');if(a)setTimeout(()=>a.click());return !!a;})()`);
   if(!clicked)throw Error('newtab ledger has no favorites link');
  },
  // F16-6 attack drivers: run in the active page and resolve after it ran.

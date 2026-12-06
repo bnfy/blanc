@@ -1,11 +1,11 @@
 {
   "lane": "desktop",
   "channel": "preview",
-  "version": "159.0.8154.33",
-  "upstream": "ab2e5d8ad16ca47ad4361c9517225f1ac884d255",
+  "version": "160.0.8195.7",
+  "upstream": "1247e6224261a4f7bbb02bff4cd09d699abc590d",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 266,
+  "fileCount": 268,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -25,7 +25,6 @@
     "patches/0016-private-certificate-decisions.patch",
     "patches/0017-inherited-sandbox.patch",
     "patches/0018-webrtc-ip-policy.patch",
-    "patches/0019-settings-sheet-command.patch",
     "patches/0020-settings-sections.patch",
     "patches/0021-blanc-settings-controls.patch",
     "patches/0022-blanc-settings-lists.patch",

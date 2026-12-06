@@ -35,12 +35,13 @@ test('a Glance resize waits for the Island snapshot to catch up with the native 
  assert.equal(reads,2);
 });
 
-test('the picker clicks Custom once the list-to-editor transition finishes', async () => {
+test('the picker clicks Edit once the menu has opened and Custom once the editor has', async () => {
  const {openLinuxSpacePicker} = await import('./fork-steps/window-layout.mjs');
  const actions=[];
  const page={click:async s=>actions.push(['click',s]),waitForSelector:async s=>actions.push(['wait',s])};
  await openLinuxSpacePicker.call({frame:()=>page,call:async()=>({items:[{id:'work-id',name:'Work'}]})},'Work');
  assert.deepEqual(actions,[
+   ['wait','#workspaceSwitcher[data-view="list"]:not(.morphing)'],
    ['click','[data-focus-key="edit:work-id"]'],
    ['wait','#workspaceSwitcher[data-view="edit"]:not(.morphing)'],
    ['click','[data-focus-key="color:custom"]'],
@@ -50,16 +51,16 @@ test('the picker clicks Custom once the list-to-editor transition finishes', asy
 
 test('a failure on a Spaces menu control carries the menu evidence, and others do not', async () => {
  const {spacesFailure} = await import('./lib/spaces-evidence.mjs');
- for(const message of ['Timeout waiting for [data-focus-key="color:sky"] to be visible','Timeout waiting for #workspaceName'])assert.equal(spacesFailure(message),true,message);
+ for(const message of ['Timeout waiting for [data-focus-key="color:sky"] to be visible','Timeout waiting for #workspaceName','Timeout waiting for #workspaceSwitcher[data-view="edit"]:not(.morphing) to be visible'])assert.equal(spacesFailure(message),true,message);
  for(const message of ['Timeout waiting for shipping state assertion','Island did not draw'])assert.equal(spacesFailure(message),false,message);
 });
 
-test('the Windows and Linux Space editor steps replace the shipping ones, and macOS keeps them', async () => {
+test('every platform waits for the Space editor to settle before clicking in it', async () => {
  const {windowLayoutSteps} = await import('./fork-steps/window-layout.mjs');
  const edit='I edit {string} to the color {string} and the symbol {string}';
- for(const platform of ['win32','linux'])for(const step of [edit,'I delete {string} from its editor','I give {string} the custom color {string}'])
+ for(const platform of ['win32','linux','darwin'])for(const step of [edit,'I delete {string} from its editor','I give {string} the custom color {string}','I open the color picker for {string}'])
   assert.ok(windowLayoutSteps(platform).has(step),platform+': '+step);
- assert.equal(windowLayoutSteps('darwin').has(edit),false);
+ assert.equal(windowLayoutSteps('darwin').has('I move the pointer off the panel'),false);
 });
 
 test('a state wait outlasted by the blocker starting waits for the blocker, then retries', async () => {

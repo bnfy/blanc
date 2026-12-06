@@ -1,24 +1,8 @@
-diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
---- a/chrome/browser/resources/settings/about_page/about_page.html.ts
-+++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
-@@ -121,11 +121,13 @@
-       <div>$i18n{blancProfileImportTitle}</div>
-       <div class="secondary" id="blancImportStatus" role="status">${this.blancImportStatus_}</div>
-     </div>
-+    <cr-button id="blancImportDecline" ?hidden="${!this.blancImportAutomatic_ || this.blancImportBusy_}"
-+        @click="${this.onBlancImportDeclineClick_}">$i18n{blancProfileImportDecline}</cr-button>
-     <cr-button id="blancImportStart" ?disabled="${this.blancImportBusy_}" @click="${this.onBlancImportClick_}">
-       ${this.blancImportButton_}
-     </cr-button>
-   </div>
-   ` : ''}
-   <!-- What the last import brought across, a row for each profile. -->
-   ${this.blancImportDetails_.map(row => html`
-     <div class="cr-row blanc-import-row" data-kind="${row.kind}">
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
+index f57e349..febb90a 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
-@@ -82,6 +82,7 @@
+@@ -83,6 +83,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      return {
        currentUpdateStatusEvent_: {type: Object},
        betaUpdateState_: {type: Object},
@@ -26,7 +10,7 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
        blancImportStatus_: {type: String},
        blancImportBusy_: {type: Boolean},
        blancImportButton_: {type: String},
-@@ -177,6 +178,7 @@
+@@ -184,6 +185,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      super.connectedCallback();
  
      this.aboutBrowserProxy_.pageReady();
@@ -34,11 +18,10 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
      void this.loadBlancTrust_();
      void this.refreshBetaUpdater_().catch(() => { this.betaUpdateState_ = null; });
      if (this.betaBuild_ && this.betaUpdaterTimer_ === null) {
-@@ -362,6 +364,29 @@
-   protected accessor blancImportBusy_: boolean = false;
+@@ -372,6 +374,29 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
    protected accessor blancImportButton_: string = loadTimeData.getString('blancProfileImportStart');
    protected accessor blancImportDetails_: Array<{kind: string, label: string, value: string}> = [];
-+
+ 
 +  protected accessor blancImportAutomatic_: boolean = false;
 +
 +  private async resumeBlancImport_() {
@@ -61,10 +44,11 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
 +    this.blancImportStatus_ = loadTimeData.getString('blancProfileImportHint');
 +    this.blancImportButton_ = loadTimeData.getString('blancProfileImportStart');
 +  }
- 
++
    protected async onBlancImportClick_() {
      if (this.blancImportBusy_) return;
-@@ -417,6 +442,7 @@
+     const t = (name: string) => loadTimeData.getString(name);
+@@ -426,6 +451,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      } catch {
        this.blancImportStatus_ = t('blancProfileImportFailed');
      }
@@ -72,10 +56,24 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
      this.blancImportButton_ = t(retry ? 'blancProfileImportRetry' : 'blancProfileImportStart');
      this.blancImportBusy_ = false;
    }
+diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+index fd9448b..f6634c0 100644
+--- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+@@ -48,6 +48,8 @@ ${this.profileImportAvailable_ ? html`
+     <div>$i18n{blancProfileImportTitle}</div>
+     <div class="secondary" id="blancImportStatus" role="status">${this.blancImportStatus_}</div>
+   </div>
++  <cr-button id="blancImportDecline" ?hidden="${!this.blancImportAutomatic_ || this.blancImportBusy_}"
++      @click="${this.onBlancImportDeclineClick_}">$i18n{blancProfileImportDecline}</cr-button>
+   <cr-button id="blancImportStart" ?disabled="${this.blancImportBusy_}" @click="${this.onBlancImportClick_}">
+     ${this.blancImportButton_}
+   </cr-button>
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
+index 8848185..8e50bbf 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -282,9 +282,15 @@
+@@ -279,9 +279,15 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    // consent copy are recorded in CODEX-NOTES-s4a-sync-ui.md.
    html_source->AddBoolean("blancBetaUpdater", blanc_prototype::IsBetaBuild() && BUILDFLAG(IS_MAC));
    // Blanc: the Windows beta updates through Chromium's own updater (W3), whose

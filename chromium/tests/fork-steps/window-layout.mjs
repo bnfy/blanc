@@ -25,13 +25,17 @@ export async function waitForGlanceResize(w,width,height) {
  }, 'Glance layout after resize');
 }
 // Opening the editor changes the popup height and moves its scroll area, so
-// the next click waits for the editor to settle (Windows and Linux). A case
+// the next click waits for the editor to settle (every platform). A case
 // whose editor never opens carries the menu's evidence (lib/spaces-evidence.mjs).
 export async function openSpaceEditor(name) {
  const page=this.frame('overlay');
  const {items}=await this.call('workspaceAction','list');
  const space=items.find(s=>s.name===name);
  assert.ok(space,'Space to edit: '+name);
+ // The menu also morphs as it opens: on Linux under Chromium 160 a press
+ // ~300ms in, mid-morph, landed on the row's open button instead of Edit,
+ // switching Space and closing the menu (F41-named-workspaces:16's evidence).
+ await page.waitForSelector('#workspaceSwitcher[data-view="list"]:not(.morphing)');
  await page.click(`[data-focus-key="edit:${space.id}"]`);
  await page.waitForSelector('#workspaceSwitcher[data-view="edit"]:not(.morphing)');
  return page;
@@ -86,7 +90,9 @@ export async function moveWithinIslandUntilOpen() {
 // step (the first Windows nightly's island-and-commands:115).
 export function windowLayoutSteps(platform=process.platform) {
  return new Map([
- ...(platform!=='darwin'?[['I move the pointer off the panel',moveOffSettledPanel],
+ ...(platform!=='darwin'?[['I move the pointer off the panel',moveOffSettledPanel]]:[]),
+ // Every platform clicks inside the Space editor only once its opening
+ // morph has settled: Windows and Linux first, macOS since Chromium 160.
  ['I open the color picker for {string}',openLinuxSpacePicker],
  ['I edit {string} to the color {string} and the symbol {string}',async function(name,color,symbol){
   const page=await openSpaceEditor.call(this,name);
@@ -101,7 +107,7 @@ export function windowLayoutSteps(platform=process.platform) {
   const page=await openSpaceEditor.call(this,name);
   await page.click('[data-focus-key="delete"]');
   await page.waitForSelector('[data-focus-key="undo"]');
- }]]:[]),
+ }],
  ...(platform==='win32'?[['I move within the Island every 50 milliseconds',moveWithinIslandUntilOpen]]:[]),
  ["the window's page is {int} by {int}",async function(width,height){
   await resize.call(this,width,height);

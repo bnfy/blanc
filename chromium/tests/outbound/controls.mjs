@@ -68,6 +68,10 @@ try {
   })`));
 } catch (e) {
   browserError = String(e.stack || e);
+  // The case folder is in the test user's private temporary folder, which the
+  // owner can't read: keep the browser's log and targets beside the result.
+  try { fs.copyFileSync(path.join(fixture.directory, 'browser.log'), outFile + '.browser.log'); } catch {}
+  try { fs.writeFileSync(outFile + '.targets.json', JSON.stringify(await fixture.targets(), null, 2) + '\n'); } catch {}
 } finally {
   await fixture.close().catch(() => {});
 }

@@ -1,29 +1,8 @@
-diff --git a/chrome/browser/performance_manager/policies/transient_keep_alive_policy.h b/chrome/browser/performance_manager/policies/transient_keep_alive_policy.h
---- a/chrome/browser/performance_manager/policies/transient_keep_alive_policy.h
-+++ b/chrome/browser/performance_manager/policies/transient_keep_alive_policy.h
-@@ -45,6 +45,7 @@
- // kept-alive processes.
- class TransientKeepAlivePolicy
-     : public FrameNodeObserver,
-+      public PageNodeObserver,
-       public ProcessNodeObserver,
-       public GraphOwnedAndRegistered<TransientKeepAlivePolicy> {
-  public:
-@@ -72,6 +73,10 @@
-       const PageNode* previous_page_node,
-       const ProcessNode* previous_process_node,
-       const FrameNode* previous_parent_or_outer_document_or_embedder) override;
-+
-+  // Discard is explicitly trying to release memory, not cache a process.
-+  void OnAboutToBeDiscarded(const PageNode* page_node,
-+                            const PageNode* new_page_node) override;
- 
-   // ProcessNodeObserver:
-   void OnProcessNodeRemoved(const ProcessNode* process_node) override;
 diff --git a/chrome/browser/performance_manager/policies/transient_keep_alive_policy.cc b/chrome/browser/performance_manager/policies/transient_keep_alive_policy.cc
+index 9e7e807..34d53ef 100644
 --- a/chrome/browser/performance_manager/policies/transient_keep_alive_policy.cc
 +++ b/chrome/browser/performance_manager/policies/transient_keep_alive_policy.cc
-@@ -54,6 +54,7 @@
+@@ -54,6 +54,7 @@ TransientKeepAlivePolicy::KeepAliveInfo::~KeepAliveInfo() = default;
  void TransientKeepAlivePolicy::OnPassedToGraph(Graph* graph) {
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
    graph->AddFrameNodeObserver(this);
@@ -31,7 +10,7 @@ diff --git a/chrome/browser/performance_manager/policies/transient_keep_alive_po
    graph->AddProcessNodeObserver(this);
  }
  
-@@ -63,6 +64,7 @@
+@@ -63,6 +64,7 @@ void TransientKeepAlivePolicy::OnTakenFromGraph(Graph* graph) {
    CHECK(tracked_processes_with_frames_.empty() &&
          empty_kept_alive_processes_.empty());
    graph->RemoveFrameNodeObserver(this);
@@ -39,7 +18,7 @@ diff --git a/chrome/browser/performance_manager/policies/transient_keep_alive_po
    graph->RemoveProcessNodeObserver(this);
  }
  
-@@ -145,6 +147,9 @@
+@@ -145,6 +147,9 @@ void TransientKeepAlivePolicy::OnFrameNodeRemoved(
  
    // We only care about processes that are in our "active" set.
    auto tracked_it = tracked_processes_with_frames_.find(previous_process_node);
@@ -49,12 +28,10 @@ diff --git a/chrome/browser/performance_manager/policies/transient_keep_alive_po
  
    // The main frame has been removed. Check if the process is now empty of main
    // frames.
-@@ -173,6 +178,27 @@
- 
-   empty_kept_alive_processes_.emplace(previous_process_node,
+@@ -175,6 +180,27 @@ void TransientKeepAlivePolicy::OnFrameNodeRemoved(
                                        std::move(keep_alive_info));
-+}
-+
+ }
+ 
 +void TransientKeepAlivePolicy::OnAboutToBeDiscarded(
 +    const PageNode* page_node, const PageNode* new_page_node) {
 +  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
@@ -74,6 +51,31 @@ diff --git a/chrome/browser/performance_manager/policies/transient_keep_alive_po
 +        FROM_HERE, base::BindOnce(&DecrementPendingReuseRefCountById,
 +            process->GetRenderProcessHostProxy().child_process_id()));
 +  }
- }
- 
++}
++
  void TransientKeepAlivePolicy::OnProcessNodeRemoved(
+     const ProcessNode* process_node) {
+   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+diff --git a/chrome/browser/performance_manager/policies/transient_keep_alive_policy.h b/chrome/browser/performance_manager/policies/transient_keep_alive_policy.h
+index f3807b8..7dc78fc 100644
+--- a/chrome/browser/performance_manager/policies/transient_keep_alive_policy.h
++++ b/chrome/browser/performance_manager/policies/transient_keep_alive_policy.h
+@@ -45,6 +45,7 @@ inline constexpr char kKeepAliveTimeToReuseHistogramName[] =
+ // kept-alive processes.
+ class TransientKeepAlivePolicy
+     : public FrameNodeObserver,
++      public PageNodeObserver,
+       public ProcessNodeObserver,
+       public GraphOwnedAndRegistered<TransientKeepAlivePolicy> {
+  public:
+@@ -73,6 +74,10 @@ class TransientKeepAlivePolicy
+       const ProcessNode* previous_process_node,
+       const FrameNode* previous_parent_or_outer_document_or_embedder) override;
+ 
++  // Discard is explicitly trying to release memory, not cache a process.
++  void OnAboutToBeDiscarded(const PageNode* page_node,
++                            const PageNode* new_page_node) override;
++
+   // ProcessNodeObserver:
+   void OnProcessNodeRemoved(const ProcessNode* process_node) override;
+ 

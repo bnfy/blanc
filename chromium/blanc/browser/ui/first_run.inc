@@ -278,9 +278,8 @@ struct Read {
 
 std::string SourceId(const std::string& browser, const std::string& directory) {
   const auto digest = crypto::hash::Sha256(browser + std::string(1, '\0') + directory);
-  std::string encoded;
-  base::Base64UrlEncode(digest, base::Base64UrlEncodePolicy::OMIT_PADDING, &encoded);
-  return encoded.substr(0, 24);
+  return base::Base64UrlEncode(digest, base::Base64UrlEncodePolicy::OMIT_PADDING)
+      .substr(0, 24);
 }
 std::string Label(const Source& source) {
   return source.profile == "Default" ? source.browser : source.browser + " — " + source.profile;

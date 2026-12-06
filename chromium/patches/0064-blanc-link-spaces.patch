@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
+index 8c4bd9e..5c7bef0 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-@@ -2045,6 +2045,15 @@
+@@ -2080,6 +2080,15 @@ void RenderViewContextMenu::AppendLinkItems() {
                            blanc_prototype::OpenLinkInGlanceLabel());
      }
  
@@ -17,7 +18,7 @@ diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/
      if (show_open_in_new_window) {
        AddItemWithOptionalIcon(IDC_CONTENT_CONTEXT_OPENLINKNEWWINDOW,
                                IDS_CONTENT_CONTEXT_OPENLINKNEWWINDOW,
-@@ -3485,6 +3494,9 @@
+@@ -3568,6 +3577,9 @@ void RenderViewContextMenu::AppendLiveCaptionItem() {
  // Menu delegate functions -----------------------------------------------------
  
  bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
@@ -27,7 +28,7 @@ diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/
    if (id == blanc_prototype::kOpenLinkInGlanceCommand) return true;
  #if BUILDFLAG(IS_CHROMEOS)
    // Disable context menu in locked fullscreen mode to prevent users from
-@@ -3922,6 +3934,13 @@
+@@ -4008,6 +4020,13 @@ void RenderViewContextMenu::OpenURLWithExtraHeaders(
  }
  
  void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
@@ -42,9 +43,10 @@ diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/
      blanc_prototype::OpenLinkInGlance(source_web_contents_, params_.link_url);
      return;
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.h b/chrome/browser/renderer_context_menu/render_view_context_menu.h
+index 0eb0f5d..5e59037 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.h
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.h
-@@ -274,6 +274,11 @@
+@@ -274,6 +274,11 @@ class RenderViewContextMenu
            navigation_handle_callback) override;
  
   private:

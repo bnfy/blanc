@@ -60,7 +60,8 @@ def read_index(file):
     return data
 
 
-APPDATA = './usr/share/appdata/blanc-beta.appdata.xml'
+# Chromium 160 installs the AppStream file under metainfo/ (earlier releases: appdata/).
+APPDATA_PATHS = ('./usr/share/metainfo/blanc-beta.metainfo.xml', './usr/share/appdata/blanc-beta.appdata.xml')
 DEP11_ID = 'blanc-beta.desktop'
 MAX_APPDATA_BYTES = 64 * 1024
 
@@ -72,7 +73,7 @@ def deb_appdata(deb):
     try:
         with tarfile.open(fileobj=proc.stdout, mode='r|') as tar:
             for member in tar:
-                if member.name == APPDATA:
+                if member.name in APPDATA_PATHS:
                     require(member.isreg() and member.size <= MAX_APPDATA_BYTES, 'invalid AppStream file in package')
                     found = tar.extractfile(member).read()
                     break
