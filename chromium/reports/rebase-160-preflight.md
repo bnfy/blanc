@@ -268,3 +268,43 @@ All three are test-harness timing, none a product change. With `bcaed268e`, F41-
 160's `testing/variations/fieldtrial_testing_config.json` sets the V8 flag
 `V8Flag_scavenger_direct_old_allocation`, which 160's V8 no longer has. Only builds that apply the
 field-trial testing config see it; 159 logs have none.
+
+**Mac checks, December 6, 2026.** On the 160 Blanc Beta (`~/Projects/Blanc/src/out/BlancBeta`):
+`native-environment-api-keys.mjs` passes once its control reads 160's masked key log
+(`RedactKeyValue`, `68f6f1c8d`); `active-session.mjs` passes (startup-idle, relaunch and private
+window reach only localhost and the probe). The pf outbound check passed for the beta in its
+first run (`results/beta-20261206T164358Z`: only localhost, the probe and the blocked update
+feed; every node-level control blocked), but on 160 both the controls' Blanc Prototype and the
+beta stall at launch in the `blanc-test` background session (the system log shows the app
+registering with the window server ~20 s after Gatekeeper's scan, then no frames for minutes),
+so the browser controls failed in all four runs and the beta's scenarios completed in one. In
+the owner's session the same copy starts normally. Owner decisions: "Waive for beta.16" (the
+browser controls) and "Use in-session check" (beta.16's outbound gate is `active-session.mjs` on
+the candidate), both `partWaivers` in `chromium/release/standing.json` ending at beta.17
+(`690927e0e`, `628f20390`). The background-session launch is to be fixed before beta.17.
+
+**Review Focus, December 6, 2026.** (1) The command overrides that moved to Actions: on the
+Mac BlancPrototype `macos-277d00598372c8f0`, `native-new-tab-reuse`, `native-favorites-manager`,
+`native-utility-sheet` and `native-app-menu-about` pass (Cmd+Shift+N's private tab, Favorites,
+History, Downloads, Settings and About reach Blanc's tab or sheet through `chrome::ExecuteCommand`,
+the path the menu bar and accelerators take, and About from the macOS menu bar opens the sheet);
+the same first three and `native-about` pass on Windows (run 47681992497, the prototype built from
+`94a8d561b`) and Linux x64 and arm64 (runs 47681187099, 47681189962). A window without an Island
+(a popup, an app window) keeps Chromium's behavior by construction: `InterceptBrowserActions` is
+installed only in `CreateIsland`. Real-key accelerators are left to the release hand checks.
+(2) About under `settingsRefresh2026`: the feature is off by default and in no field-trial config,
+so the off mode is what ships; on the Mac `native-app-menu-about` passes in both modes
+(`--enable-features=SettingsRefresh2026`), the import row showing and no stray Chromium name.
+`native-about` is the Windows and Linux check (the Mac's trust receipt has a Runtime row it would
+count); Windows and Linux ran it in the shipping mode only. (3) The RPM timer: in a Fedora 45 Cloud
+VM on the build server, the 160 `blanc-beta-160.0.8195.933-1.x86_64.rpm` left
+`blanc-beta-repo.timer` enabled and active (daily, persistent), its service ran once successfully
+and imported the repository key `50D3 6197 4F47 7C8C 87E1 17BD 95AE 97AB CACF EE6C`, and after
+`dnf remove` the timer, its units and the repository file were gone. (4) DEP-11: the 160
+`blanc-beta_160.0.8195.933-1_amd64.deb` installs `usr/share/metainfo/blanc-beta.metainfo.xml`, and
+the repository's `metadata.py` reads it into a valid component. App Center listing the update is
+left to the first 160 Linux release's VM hand check.
+
+**Landed.** `chromium/rebase-160` merged into `chromium/next` with merge commits `3da4fce3a`
+(the move) and `fa8d751bc` (these fixes); the Mac Studio nightlies were loaded again the same
+day, the Mac guard planning 0 actions for both outputs.
