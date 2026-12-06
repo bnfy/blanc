@@ -301,10 +301,17 @@ try {
           const insets = await nativeCall(fixture.host, 'windowFrameInsets');
           const host = await fixture.host.eval('({width:innerWidth,height:innerHeight})');
           const page = await fixture.page.eval('({width:innerWidth,height:innerHeight})');
-          result.contentBounds = {bounds, insets, host, page};
+          // Chromium's bar for an unsupported flag (the fixture's
+          // --host-resolver-rules) sits between the Island and the page, so
+          // the page starts at the native page area's top, not at the host's
+          // bottom.
+          const {pageArea} = (await fixture.host.eval('window.BlancPrototypeHost.api.getAllTabs()')).splitGeometry;
+          result.contentBounds = {bounds, insets, host, page, pageArea};
           assert.equal(bounds.width - insets.left - insets.right, host.width);
           assert.equal(host.width, page.width);
-          assert.equal(bounds.height - insets.top - insets.bottom, host.height + page.height);
+          assert.ok(pageArea.y >= host.height, 'the page starts below the Island');
+          assert.equal(pageArea.height, page.height);
+          assert.equal(bounds.height - insets.top - insets.bottom, pageArea.y + page.height);
         }
         result.zoomed = await zoomedControls(fixture, scale);
         if (i === 0) result.dragBand = await dragBandRows(fixture);
