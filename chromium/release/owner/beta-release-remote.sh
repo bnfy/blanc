@@ -57,9 +57,16 @@ if [ "$STEP" = done ]; then echo "This release is already public."; exit 0; fi
 echo "Next step: $STEP"
 echo
 
+# Part waivers in standing.json for this beta, with the owner's reasons (empty
+# when none applies): owner, 2026-12-06, beta.16 only.
+part_waiver() {
+  "$NODE" --input-type=module -e 'import {loadStanding, partWaiver} from "./chromium/release/standing.mjs"; console.log(partWaiver(loadStanding(), process.argv[1], process.argv[2]) ?? "")' "$VERSION" "$1"
+}
+IN_SESSION=$(part_waiver outbound-isolation/pf-run) || stop "planning" "standing.json could not be read."
+
 # The Mac Studio password, at most twice, before anything runs: sudo (only while
-# the outbound check is still due) and the login keychain (codesign, gh).
-if [ "$STEP" = outbound ]; then
+# the outbound check is still due and runs under pf) and the login keychain (codesign, gh).
+if [ "$STEP" = outbound ] && [ -z "$IN_SESSION" ]; then
   echo "Type your Mac Studio password for the outbound check (sudo)."
   sudo -v || stop "sudo" "Nothing ran."
 fi
@@ -72,24 +79,35 @@ while :; do
   echo; echo "== $STEP"; note "$STEP started"
   case "$STEP" in
     outbound)
-      START=$(date +%s)
-      sudo sh /Users/Shared/blanc-outbound/repo/chromium/tests/outbound/beta-root-remote.sh || stop outbound "The firewall rule is off."
-      RUN=""
-      for dir in /Users/Shared/blanc-outbound/results/beta-*; do
-        [ -f "$dir/user.log" ] && [ "$(stat -f %B "$dir")" -ge "$START" ] && grep -q ' Done' "$dir/user.log" && RUN=$dir
-      done
-      [ -n "$RUN" ] || stop outbound "No finished run was found."
       mkdir -p "$EV/beta$N"
-      # The tested app's own update feed: Sparkle's check of it is the beta's to make.
-      FEED=$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "/Users/Shared/blanc-outbound/beta/Blanc Beta.app/Contents/Info.plist") \
-        || stop outbound "The tested app has no update feed."
-      # A part waiver in standing.json for this beta (owner, 2026-12-06: the
-      # browser controls, beta.16 only) is passed on with the owner's reason.
-      WAIVE=$("$NODE" --input-type=module -e 'import {loadStanding, partWaiver} from "./chromium/release/standing.mjs"; console.log(partWaiver(loadStanding(), process.argv[1], "outbound-isolation/browser-controls") ?? "")' "$VERSION") \
-        || stop outbound "standing.json could not be read."
-      "$NODE" chromium/tests/outbound/analyze-beta.mjs "$RUN" --feed "$FEED" ${WAIVE:+--waive-browser-controls "$WAIVE"} > "$EV/beta$N/outbound-report.json.tmp" \
-        && mv -n "$EV/beta$N/outbound-report.json.tmp" "$EV/beta$N/outbound-report.json" \
-        || { rm -f "$EV/beta$N/outbound-report.json.tmp"; stop outbound "The beta reached something it shouldn't have, or the run was incomplete."; }
+      if [ -n "$IN_SESSION" ]; then
+        # The owner's in-session check instead of the pf run (standing.json
+        # partWaivers "outbound-isolation/pf-run"), on the candidate the
+        # outbound folder holds, in this (the owner's active) session.
+        OUT="$EV/beta$N/outbound-active-session"
+        [ ! -e "$OUT" ] || stop outbound "$OUT already exists; move it aside to run the check again."
+        "$NODE" chromium/tests/outbound/active-session.mjs "/Users/Shared/blanc-outbound/beta/Blanc Beta.app" "$OUT" > /dev/null \
+          || stop outbound "The beta reached something it shouldn't have, or the in-session check was incomplete."
+        "$NODE" -e 'const fs=require("fs");const r=JSON.parse(fs.readFileSync(process.argv[1]));fs.writeFileSync(process.argv[2],JSON.stringify({method:"active-session",waiver:{part:"outbound-isolation/pf-run",reason:process.argv[3]},...r},null,2)+"\n",{flag:"wx"})' \
+          "$OUT/active-session-report.json" "$EV/beta$N/outbound-report.json" "$IN_SESSION" || stop outbound "The report could not be written."
+      else
+        START=$(date +%s)
+        sudo sh /Users/Shared/blanc-outbound/repo/chromium/tests/outbound/beta-root-remote.sh || stop outbound "The firewall rule is off."
+        RUN=""
+        for dir in /Users/Shared/blanc-outbound/results/beta-*; do
+          [ -f "$dir/user.log" ] && [ "$(stat -f %B "$dir")" -ge "$START" ] && grep -q ' Done' "$dir/user.log" && RUN=$dir
+        done
+        [ -n "$RUN" ] || stop outbound "No finished run was found."
+        # The tested app's own update feed: Sparkle's check of it is the beta's to make.
+        FEED=$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "/Users/Shared/blanc-outbound/beta/Blanc Beta.app/Contents/Info.plist") \
+          || stop outbound "The tested app has no update feed."
+        # A part waiver in standing.json for this beta (owner, 2026-12-06: the
+        # browser controls, beta.16 only) is passed on with the owner's reason.
+        WAIVE=$(part_waiver outbound-isolation/browser-controls) || stop outbound "standing.json could not be read."
+        "$NODE" chromium/tests/outbound/analyze-beta.mjs "$RUN" --feed "$FEED" ${WAIVE:+--waive-browser-controls "$WAIVE"} > "$EV/beta$N/outbound-report.json.tmp" \
+          && mv -n "$EV/beta$N/outbound-report.json.tmp" "$EV/beta$N/outbound-report.json" \
+          || { rm -f "$EV/beta$N/outbound-report.json.tmp"; stop outbound "The beta reached something it shouldn't have, or the run was incomplete."; }
+      fi
       ;;
     notarize-app|notarize-dmg)
       [ -n "$APPLE_ID_VALUE" ] && [ -n "$APPLE_PW_VALUE" ] || stop "$STEP" "1Password didn't send the Apple values."

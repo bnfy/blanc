@@ -121,12 +121,14 @@ test('the Chromium version, not the files pinned for a patch, makes a carried ch
   assert.match(head, /^\["\d+\.\d+\.\d+\.\d+","[a-f0-9]{40}"\]$/);
 });
 
-test('the browser-controls part waiver covers beta.16 alone, and a part waiver needs a known part, a window and a reason', () => {
+test('the outbound part waivers cover beta.16 alone, and a part waiver needs a known part, a window and a reason', () => {
   const s = loadStanding();
   const key = 'outbound-isolation/browser-controls';
   assert.equal(partWaiver(s, '2.0.0-beta.15', key), null);
   assert.match(partWaiver(s, '2.0.0-beta.16', key), /Waive for beta\.16/);
   assert.equal(partWaiver(s, '2.0.0-beta.17', key), null);
+  assert.match(partWaiver(s, '2.0.0-beta.16', 'outbound-isolation/pf-run'), /Use in-session check/);
+  assert.equal(partWaiver(s, '2.0.0-beta.17', 'outbound-isolation/pf-run'), null);
   assert.equal(partWaiver(s, '2.0.0-beta.16', 'outbound-isolation/beta-scenarios'), null);
   const base = JSON.parse(JSON.stringify(s));
   const reason = 'A reason that is long enough to count.';

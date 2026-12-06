@@ -16,7 +16,7 @@ export class StandingError extends Error {}
 const must = (condition, message) => { if (!condition) throw new StandingError(message); };
 
 // The parts of a gate's check that a part waiver may name.
-export const PART_WAIVERS = ['outbound-isolation/browser-controls'];
+export const PART_WAIVERS = ['outbound-isolation/browser-controls', 'outbound-isolation/pf-run'];
 
 export function betaNumber(version) {
   const m = /^2\.0\.0-beta\.([1-9]\d*)$/.exec(String(version));
