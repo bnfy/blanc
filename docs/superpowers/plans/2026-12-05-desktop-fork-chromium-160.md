@@ -36,7 +36,7 @@ Every desktop patch applies to 160; `check-patches.py` passes for both lanes; th
 
 If a newer 160 Beta replaces .7 before Stage 2, rerun `refresh-upstream.py --lane desktop --src <sparse copy> --version <new>` on this branch; expect only context changes.
 
-### Task 3: Move the Mac Studio and build
+### Task 3: Move the Mac Studio and build — done 2026-12-05
 
 The 159 plan's Task 4, Steps 1–7, with commit `1247e6224261`, plus:
 
@@ -44,11 +44,11 @@ The 159 plan's Task 4, Steps 1–7, with commit `1247e6224261`, plus:
 - [ ] Expect the environment diff to show clang, Rust, Siso and GN, and the SDK build.
 - [ ] First compile targets to watch: `blanc_prototype_ui.cc` (the new Actions code), then everything else the 160 headers moved.
 
-### Task 4: Move the Linux server and build Windows and Linux
+### Task 4: Move the Linux server and build Windows and Linux — done 2026-12-05
 
 The 159 plan's Task 5 without its Step 1 (no Windows toolchain change), with commit `1247e6224261` and the checkout lock held throughout. Six outputs, one at a time, Windows first.
 
-### Task 5: Prove 160 on all three platforms
+### Task 5: Prove 160 on all three platforms — done 2026-12-06 (record: `chromium/reports/rebase-160-preflight.md`)
 
 The 159 plan's Task 6. Baselines are the latest 159 nights in `chromium/STATUS.md` (Windows 636 and Linux 637 per architecture on 2026-12-01; the Mac's latest night). Add the Review Focus checks above. The passkey check comes due only if a `webauthn` path in `standing.json` changed (it did not in Stage 1).
 

@@ -21,7 +21,14 @@ hardware stays pending.
 
 ## Current work
 
-- **2026-12-05 — Desktop lane on Chromium 160.0.8195.7, Stage 1 (plan `docs/superpowers/plans/2026-12-05-desktop-fork-chromium-160.md`, branch `chromium/rebase-160`, not merged).**
+- **2026-12-05 — Desktop lane on Chromium 160.0.8195.7 (plan `docs/superpowers/plans/2026-12-05-desktop-fork-chromium-160.md`, branch `chromium/rebase-160`; merged into `chromium/next` 2026-12-06 in `3da4fce3a` and `fa8d751bc`, nightlies loaded again).**
+  Stage 3 (2026-12-06): the Mac suite passes 638 of 667 with 29 excluded, the Windows and Linux
+  suites' few failures were harness timing, fixed and rerun clean, and the four Review Focus checks pass (command overrides on all
+  three platforms, About in both `settingsRefresh2026` modes, the Fedora RPM timer, the DEP-11
+  metainfo path); details in `reports/rebase-160-preflight.md`. Beta.16's outbound gate is the
+  in-session check (owner waiver ending at beta.17), because 160 stalls at launch in the
+  `blanc-test` background session.
+  Stage 1:
   Every desktop patch applies to the newest 160 Beta (`1247e6224261`, released 2026-12-02, the same
   on Mac, Windows and Linux); no build tree was touched. 19 patches conflicted;
   `reports/rebase-160-preflight.md` has what each needed, the toolchain changes (clang, Rust, Siso,

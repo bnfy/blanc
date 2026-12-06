@@ -283,6 +283,28 @@ browser controls) and "Use in-session check" (beta.16's outbound gate is `active
 the candidate), both `partWaivers` in `chromium/release/standing.json` ending at beta.17
 (`690927e0e`, `628f20390`). The background-session launch is to be fixed before beta.17.
 
+**Review Focus, December 6, 2026.** (1) The command overrides that moved to Actions: on the
+Mac BlancPrototype `macos-277d00598372c8f0`, `native-new-tab-reuse`, `native-favorites-manager`,
+`native-utility-sheet` and `native-app-menu-about` pass (Cmd+Shift+N's private tab, Favorites,
+History, Downloads, Settings and About reach Blanc's tab or sheet through `chrome::ExecuteCommand`,
+the path the menu bar and accelerators take, and About from the macOS menu bar opens the sheet);
+the same first three and `native-about` pass on Windows (run 47681992497, the prototype built from
+`94a8d561b`) and Linux x64 and arm64 (runs 47681187099, 47681189962). A window without an Island
+(a popup, an app window) keeps Chromium's behavior by construction: `InterceptBrowserActions` is
+installed only in `CreateIsland`. Real-key accelerators are left to the release hand checks.
+(2) About under `settingsRefresh2026`: the feature is off by default and in no field-trial config,
+so the off mode is what ships; on the Mac `native-app-menu-about` passes in both modes
+(`--enable-features=SettingsRefresh2026`), the import row showing and no stray Chromium name.
+`native-about` is the Windows and Linux check (the Mac's trust receipt has a Runtime row it would
+count); Windows and Linux ran it in the shipping mode only. (3) The RPM timer: in a Fedora 45 Cloud
+VM on the build server, the 160 `blanc-beta-160.0.8195.933-1.x86_64.rpm` left
+`blanc-beta-repo.timer` enabled and active (daily, persistent), its service ran once successfully
+and imported the repository key `50D3 6197 4F47 7C8C 87E1 17BD 95AE 97AB CACF EE6C`, and after
+`dnf remove` the timer, its units and the repository file were gone. (4) DEP-11: the 160
+`blanc-beta_160.0.8195.933-1_amd64.deb` installs `usr/share/metainfo/blanc-beta.metainfo.xml`, and
+the repository's `metadata.py` reads it into a valid component. App Center listing the update is
+left to the first 160 Linux release's VM hand check.
+
 **Landed.** `chromium/rebase-160` merged into `chromium/next` with merge commits `3da4fce3a`
 (the move) and `fa8d751bc` (these fixes); the Mac Studio nightlies were loaded again the same
 day, the Mac guard planning 0 actions for both outputs.
