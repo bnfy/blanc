@@ -241,3 +241,30 @@ and ignored by 159's `build/.gitignore`, is untracked and no longer ignored on 1
 both the hook's minibranch file and its ignore line; nothing on 160 reads it. It was moved aside
 on the server (`~/blanc-evidence/move-160/stale-159-hook-outputs/`). A checkout synced from 159
 to 160 needs the same; a fresh 160 checkout never has the file.
+
+**Windows and Linux builds.** All six server outputs built on 160 through the guard: the two
+Linux prototypes and two Linux betas, BlancWinPrototype and BlancWinBeta (each Windows output
+rebuilt with the fold fix). 160 builds `chrome_renderer.dll` apart from `chrome.dll` on Windows
+(`enable_separate_renderer_binary`); `b67a41bdd` records its hash in the candidate and the
+install check binds it as it binds the other two, signed or not.
+
+**Windows and Linux suites.** Hosted full suites of the prototypes built from `94a8d561b`
+(Windows `windows-x64-2b9b5d0d5abd82f5`, run 47537739576; Linux x64 `linux-x64-ca117f0ba8c9c0b7`,
+run 47538446719; arm64 `linux-arm64-50f2aeb42494aee2`, run 47539126267) passed 633 of 636,
+633 of 637 and 634 of 637, against 159 nights that passed all. Every failure failed its in-run
+retry too. Reruns of only those cases sorted them:
+
+| Case | Where | Cause | Fix |
+| --- | --- | --- | --- |
+| mini-window.feature:30 | Windows, Linux x64 | closing a window's last tab can close its Island host page before the close call replies ("CDP connection closed") | `2efebd31a`: the adapter counts a closed connection as the window going |
+| internal-pages.feature:17 | Windows | the Start Page's Favorites link navigated before the evaluate that clicked it replied ("Inspected target navigated or closed"), as `7661837a1`'s reload did | `c1958bb11`: the click runs after the reply |
+| F41-named-workspaces :16, :133, :141, :152, :236 (which ones varied by run) | Linux x64 and arm64 | Edit was pressed ~300ms after the Spaces menu opened, mid-morph, and landed on the row's open button: the Space switched and the menu closed (the menu evidence of :16). Reverting `8f4e47295` changed nothing (runs 47558746787, 47558761750) | `bcaed268e`: Edit is clicked once the list has settled; a `#workspaceSwitcher` timeout now carries the menu evidence |
+| local-profiles.feature:27 | Windows | passed on its rerun (47558769050) | none, a flake |
+| tab-migration.feature:116 | Linux arm64 | the 500-tab import passed on its rerun (47558761750) | none, a flake |
+
+All three are test-harness timing, none a product change. With `bcaed268e`, F41-named-workspaces passed all 84 cases on the first try on Linux x64 (47564750929), Linux arm64 (47564757768) and Windows (47564764934), December 5, 2026.
+
+**Noise in every 160 log.** Renderers print "unrecognized flag --scavenger_direct_old_allocation":
+160's `testing/variations/fieldtrial_testing_config.json` sets the V8 flag
+`V8Flag_scavenger_direct_old_allocation`, which 160's V8 no longer has. Only builds that apply the
+field-trial testing config see it; 159 logs have none.
