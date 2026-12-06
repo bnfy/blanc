@@ -294,7 +294,9 @@ with both browser controls launching on the first try (`results/beta-20261206T19
 `analyze-beta.mjs --feed https://blanc.day/updates/chromium-beta/arm64.xml`: verdict pass, 20
 controls, 14 probe lookups, no blocked update-feed attempt, only localhost and the probe in the
 three network logs). `beta-root-remote.sh` now refuses to start when a browser takes 10 s or more
-to start in that session (`chromium/tests/outbound/session-check.mjs`).
+to start in that session (`chromium/tests/outbound/session-check.mjs`). With that, the owner removed both
+beta.16 part waivers the same day ("Yes, remove both"): beta.16 takes the normal pf outbound
+check, browser controls included.
 
 **Review Focus, December 6, 2026.** (1) The command overrides that moved to Actions: on the
 Mac BlancPrototype `macos-277d00598372c8f0`, `native-new-tab-reuse`, `native-favorites-manager`,
