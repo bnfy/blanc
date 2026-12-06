@@ -10,6 +10,7 @@ import path from 'node:path';
 import net from 'node:net';
 import dgram from 'node:dgram';
 import {NativeFixture} from '../lib/fixture.mjs';
+import {connect} from '../lib/cdp.mjs';
 
 const [configPath, outFile] = process.argv.slice(2);
 if (!configPath || !outFile) throw Error('Usage: controls.mjs runtime-config.json result.json');
@@ -72,6 +73,27 @@ try {
   // owner can't read: keep the browser's log and targets beside the result.
   try { fs.copyFileSync(path.join(fixture.directory, 'browser.log'), outFile + '.browser.log'); } catch {}
   try { fs.writeFileSync(outFile + '.targets.json', JSON.stringify(await fixture.targets(), null, 2) + '\n'); } catch {}
+  // Why the Island host didn't come up: reload it with its errors and console
+  // recorded, then read its state (Chromium 160 in the test user's background
+  // session, December 6, 2026).
+  try {
+    const target = (await fixture.targets()).find(t => t.url.includes('/host.html'));
+    const host = await connect(target);
+    const events = [];
+    for (const method of ['Runtime.exceptionThrown', 'Runtime.consoleAPICalled', 'Log.entryAdded'])
+      host.on(method, params => events.push({method, params}));
+    await host.send('Runtime.enable', {}, 30000);
+    await host.send('Log.enable', {}, 30000);
+    await host.send('Page.reload', {}, 30000);
+    await pause(8000);
+    const state = await host.eval(`(async () => ({readyState: document.readyState, visibility: document.visibilityState,
+      hasFocus: document.hasFocus(), host: typeof window.BlancPrototypeHost, scripts: [...document.scripts].map(s => s.src),
+      frame: await new Promise(resolve => { requestAnimationFrame(() => resolve('frame')); setTimeout(() => resolve('no frame in 3 s'), 3000); })}))()`, undefined, 30000);
+    fs.writeFileSync(outFile + '.host.json', JSON.stringify({state, events}, null, 2) + '\n');
+    host.close();
+  } catch (diagnosis) {
+    fs.writeFileSync(outFile + '.host.json', JSON.stringify({diagnosisError: String(diagnosis.stack || diagnosis)}, null, 2) + '\n');
+  }
 } finally {
   await fixture.close().catch(() => {});
 }
