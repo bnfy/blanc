@@ -83,7 +83,11 @@ while :; do
       # The tested app's own update feed: Sparkle's check of it is the beta's to make.
       FEED=$(/usr/libexec/PlistBuddy -c 'Print :SUFeedURL' "/Users/Shared/blanc-outbound/beta/Blanc Beta.app/Contents/Info.plist") \
         || stop outbound "The tested app has no update feed."
-      "$NODE" chromium/tests/outbound/analyze-beta.mjs "$RUN" --feed "$FEED" > "$EV/beta$N/outbound-report.json.tmp" \
+      # A part waiver in standing.json for this beta (owner, 2026-12-06: the
+      # browser controls, beta.16 only) is passed on with the owner's reason.
+      WAIVE=$("$NODE" --input-type=module -e 'import {loadStanding, partWaiver} from "./chromium/release/standing.mjs"; console.log(partWaiver(loadStanding(), process.argv[1], "outbound-isolation/browser-controls") ?? "")' "$VERSION") \
+        || stop outbound "standing.json could not be read."
+      "$NODE" chromium/tests/outbound/analyze-beta.mjs "$RUN" --feed "$FEED" ${WAIVE:+--waive-browser-controls "$WAIVE"} > "$EV/beta$N/outbound-report.json.tmp" \
         && mv -n "$EV/beta$N/outbound-report.json.tmp" "$EV/beta$N/outbound-report.json" \
         || { rm -f "$EV/beta$N/outbound-report.json.tmp"; stop outbound "The beta reached something it shouldn't have, or the run was incomplete."; }
       ;;

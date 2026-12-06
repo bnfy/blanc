@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { betaNumber, globMatch, standingWaiver, carriedState, loadStanding, validateStanding } from './standing.mjs';
+import { betaNumber, globMatch, standingWaiver, carriedState, loadStanding, validateStanding, partWaiver } from './standing.mjs';
 import { validateRelease, waiverAllowed } from './policy.mjs';
 
 const standing = {
@@ -119,4 +119,21 @@ test('the Chromium version, not the files pinned for a patch, makes a carried ch
   const sha = execFileSync('git', ['-C', repo, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   const head = chromiumVersionAt(s, sha, repo);
   assert.match(head, /^\["\d+\.\d+\.\d+\.\d+","[a-f0-9]{40}"\]$/);
+});
+
+test('the browser-controls part waiver covers beta.16 alone, and a part waiver needs a known part, a window and a reason', () => {
+  const s = loadStanding();
+  const key = 'outbound-isolation/browser-controls';
+  assert.equal(partWaiver(s, '2.0.0-beta.15', key), null);
+  assert.match(partWaiver(s, '2.0.0-beta.16', key), /Waive for beta\.16/);
+  assert.equal(partWaiver(s, '2.0.0-beta.17', key), null);
+  assert.equal(partWaiver(s, '2.0.0-beta.16', 'outbound-isolation/beta-scenarios'), null);
+  const base = JSON.parse(JSON.stringify(s));
+  const reason = 'A reason that is long enough to count.';
+  for (const partWaivers of [
+    {'outbound-isolation/everything': {since: '2.0.0-beta.16', until: '2.0.0-beta.17', reason}},
+    {[key]: {since: '2.0.0-beta.16', reason}},
+    {[key]: {since: '2.0.0-beta.16', until: '2.0.0-beta.16', reason}},
+    {[key]: {since: '2.0.0-beta.16', until: '2.0.0-beta.17', reason: 'short'}},
+  ]) assert.throws(() => validateStanding({...base, partWaivers}), /part waiver/);
 });

@@ -26,6 +26,13 @@
       "reason": "Owner standing waiver 2026-11-14: daily betas ship without the real-iPhone Sync pass on each notarized build; desktop Sync is checked on the prototype, and the release notes keep the caution that Sync is not checked end to end."
     }
   },
+  "partWaivers": {
+    "outbound-isolation/browser-controls": {
+      "since": "2.0.0-beta.16",
+      "until": "2.0.0-beta.17",
+      "reason": "Owner, 2026-12-06 (\"Waive for beta.16\"): on Chromium 160 the outbound check's browser control, a Blanc Prototype started in the blanc-test background session, takes 10-20+ s to start and draws no frames for minutes, so it never runs its direct HTTPS, QUIC and STUN attempts. For beta.16 only, the check counts the beta's own clean result and the seven node-level controls, which must still all appear blocked in the pf log. The control is to be fixed before beta.17."
+    }
+  },
   "carried": {
     "webauthn": {
       "who": "owner",
