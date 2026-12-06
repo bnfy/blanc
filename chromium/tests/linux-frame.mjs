@@ -289,7 +289,9 @@ try {
         result.gtk = configureGtk(path.join(scratch, name + '-config'), layout);
         fixture.extraArgs = ['--ozone-platform=' + display, '--gtk-version=3', '--window-size=900,560'];
         if (display === 'x11') fixture.extraArgs.push('--force-device-scale-factor=' + scale, '--window-position=80,80');
-        await fixture.launch(config, path.join(scratch, name), { testHooks: true, diskAssets: config.diskAssets });
+        // The first layout's window-size check needs no Chromium bar between
+        // the Island and the page, so it launches without the resolver map.
+        await fixture.launch(config, path.join(scratch, name), { testHooks: true, diskAssets: config.diskAssets, resolverMap: i !== 0 });
         await installDriver(fixture.host);
         await assertRendering(expr => fixture.host.eval(expr));
         // Compare the suite's CDP correction with the two rendered views on
@@ -301,17 +303,10 @@ try {
           const insets = await nativeCall(fixture.host, 'windowFrameInsets');
           const host = await fixture.host.eval('({width:innerWidth,height:innerHeight})');
           const page = await fixture.page.eval('({width:innerWidth,height:innerHeight})');
-          // Chromium's bar for an unsupported flag (the fixture's
-          // --host-resolver-rules) sits between the Island and the page, so
-          // the page starts at the native page area's top, not at the host's
-          // bottom.
-          const {pageArea} = (await fixture.host.eval('window.BlancPrototypeHost.api.getAllTabs()')).splitGeometry;
-          result.contentBounds = {bounds, insets, host, page, pageArea};
+          result.contentBounds = {bounds, insets, host, page};
           assert.equal(bounds.width - insets.left - insets.right, host.width);
           assert.equal(host.width, page.width);
-          assert.ok(pageArea.y >= host.height, 'the page starts below the Island');
-          assert.equal(pageArea.height, page.height);
-          assert.equal(bounds.height - insets.top - insets.bottom, pageArea.y + page.height);
+          assert.equal(bounds.height - insets.top - insets.bottom, host.height + page.height);
         }
         result.zoomed = await zoomedControls(fixture, scale);
         if (i === 0) result.dragBand = await dragBandRows(fixture);
