@@ -943,6 +943,25 @@ went to the Blanc Beta already running (the relaunch doesn't keep
 `--user-data-dir`, so Chromium hands it to the default profile's process);
 started again by hand, the copy opened as beta.4.
 
+**A stale `blanc-test` session voids the run (2026-12-06).** During the
+Chromium 160 move the browser controls failed in four runs and the beta's
+scenarios finished in one, which first looked like a 160 regression. It
+wasn't: `blanc-test` had stayed logged in since the Mac Studio's restart five
+days earlier, and in that session every app, Blanc Beta 159 included, waited
+about 30 s for its first window-server connection (`NSApplication` init, in
+SkyLight's session-port lookup), past the controls' 20 s launch limit. After
+the owner logged `blanc-test` out and back in, the same builds started in 0.2
+to 2 s and the full run on the 160 candidate passed
+(`results/beta-20261206T194300Z`: all 20 controls blocked, only localhost and
+the probe in the network logs, no blocked attempt to the update feed). Pages
+in that background session still report `hidden` and draw no frames unless
+started with Chromium's anti-occlusion flags, the same on 159, which is why
+`controls.mjs` passes them. `beta-root-remote.sh` now runs
+`session-check.mjs` in the `blanc-test` session before the pf rule goes on
+and stops, with the rule off, when a browser takes 10 s or more to start:
+log `blanc-test` out and back in (Screen Sharing), switch the screen back to
+the owner's account, and run it again.
+
 ### Runbook for the next beta: lessons from beta.2 (2026-11-14)
 
 Beta.2 shipped, but cost hours on things that are now known. Do the next beta

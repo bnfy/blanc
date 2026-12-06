@@ -283,6 +283,19 @@ browser controls) and "Use in-session check" (beta.16's outbound gate is `active
 the candidate), both `partWaivers` in `chromium/release/standing.json` ending at beta.17
 (`690927e0e`, `628f20390`). The background-session launch is to be fixed before beta.17.
 
+**The background-session stall was the session, not 160 (December 6, 2026).** A probe that
+launched Blanc Beta 159.0.8154.33 (the public beta.15), the 160 beta and the 160 Prototype twice
+each in the `blanc-test` session found all of them waiting ~28 to 32 s on their first window-server
+connection (`sample`: `NSApplication init` -> `_NSInitializeAppContext` -> SkyLight
+`SLSMainConnection`, blocked in `get_session_port`). `blanc-test` had been logged in since
+December 1. After the owner logged it out and back in, every build started in 0.2 to 2.2 s
+(`results/probe-blanc-test-20261206T193948Z`), and the full pf run on the 160 candidate passed
+with both browser controls launching on the first try (`results/beta-20261206T194300Z`,
+`analyze-beta.mjs --feed https://blanc.day/updates/chromium-beta/arm64.xml`: verdict pass, 20
+controls, 14 probe lookups, no blocked update-feed attempt, only localhost and the probe in the
+three network logs). `beta-root-remote.sh` now refuses to start when a browser takes 10 s or more
+to start in that session (`chromium/tests/outbound/session-check.mjs`).
+
 **Review Focus, December 6, 2026.** (1) The command overrides that moved to Actions: on the
 Mac BlancPrototype `macos-277d00598372c8f0`, `native-new-tab-reuse`, `native-favorites-manager`,
 `native-utility-sheet` and `native-app-menu-about` pass (Cmd+Shift+N's private tab, Favorites,

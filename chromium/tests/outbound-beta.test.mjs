@@ -106,3 +106,12 @@ test('a failed browser control fails the check unless the owner waived it, and t
   // The waiver never covers a run whose node-level controls are missing too.
   assert.throws(() => readControls([['controls-before.json', {controls: [], browserError: 'Error'}]], 'Owner'), /no controls ran/);
 });
+
+test('the session check passes a quick start and refuses a slow or missing one', async () => {
+  const {verdict, SLOW_MS} = await import('./outbound/session-check.mjs');
+  assert.equal(verdict(1800).ok, true);
+  assert.equal(verdict(SLOW_MS - 1).ok, true);
+  assert.equal(verdict(SLOW_MS).ok, false);
+  assert.match(verdict(31000).message, /took 31\.0 s.*Log blanc-test out and back in/);
+  assert.match(verdict(null).message, /didn't start within 45 s/);
+});
