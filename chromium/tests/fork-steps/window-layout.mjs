@@ -14,8 +14,8 @@ async function resize(width, height) {
  }
 }
 // Browser.setWindowBounds can finish before Views lays out the split and
-// the Island polls it. A drag uses the Island's cached page area (Linux, and
-// Windows since night 20261203-0929).
+// the Island polls it. A drag uses the Island's cached page area (Linux, then
+// Windows from night 20261203-0929 and the Mac from night 20261205-0416).
 export async function waitForGlanceResize(w,width,height) {
  await w.waitFor(()=>w.hostEval('window.BlancPrototypeHost.refresh().then(()=>window.BlancPrototypeHost.api.getAllTabs())'),s=>{
   if (s.glanceTabId == null) return true;
@@ -109,11 +109,10 @@ export function windowLayoutSteps(platform=process.platform) {
   await page.waitForSelector('[data-focus-key="undo"]');
  }],
  ...(platform==='win32'?[['I move within the Island every 50 milliseconds',moveWithinIslandUntilOpen]]:[]),
- ...(['linux','win32'].includes(platform)?[
  ["the window's page is {int} by {int}",async function(width,height){
   await resize.call(this,width,height);
   await waitForGlanceResize(this,width,height);
- }]]:[]),
+ }],
  ['the window is 640 by 480 with the Island at 125%', async function(){await resize.call(this,640,480);}],
  ['the tab list keeps at least two rows and the footer stays in the window', async function(){
   const page=this.frame('overlay');await this.native('setIslandZoomFactor',[1.25]);

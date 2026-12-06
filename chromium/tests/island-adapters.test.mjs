@@ -81,11 +81,10 @@ test('a state wait outlasted by the blocker starting waits for the blocker, then
 });
 
 // Windows night 20261203-0929 (glance:506 example 516): the card was read
-// at the old page width and moved at the new one, as on Linux before.
-test('Windows and Linux wait for the Glance layout after a page resize; macOS needs no wait', async () => {
+// at the old page width and moved at the new one, as on Linux before; the
+// Mac night 20261205-0416 hit the same race in both examples.
+test('every platform waits for the Glance layout after a page resize', async () => {
  const {windowLayoutSteps} = await import('./fork-steps/window-layout.mjs');
  const has = platform => windowLayoutSteps(platform).has("the window's page is {int} by {int}");
- assert.equal(has('win32'), true);
- assert.equal(has('linux'), true);
- assert.equal(has('darwin'), false);
+ for (const platform of ['win32', 'linux', 'darwin']) assert.equal(has(platform), true, platform);
 });

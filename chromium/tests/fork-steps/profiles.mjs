@@ -53,7 +53,9 @@ async function pageScript(w,host,id,script){
  const page=await w.fixture.connectTarget(target);try{return await page.eval(script);}finally{page.close();}
 }
 const clickPersonalCard = `const main=find('profile-picker-main-view');const card=[...main.shadowRoot.querySelectorAll('profile-card')].find(c=>/[\\\\/]Default$/.test(c.profileState.profilePath));if(!card)throw Error('Personal card missing');find('#profileCardButton',card.shadowRoot).click();return true;`;
-export async function selectLinuxPersonalProfile(w,pick,pickerId) {
+// Every platform: the click can close the picker before Runtime.evaluate's
+// reply arrives (Linux first, then Windows night 20261204-0400).
+export async function selectPersonalProfile(w,pick,pickerId) {
  try { await evaluate(pick,clickPersonalCard); }
  catch (error) {
   // The click destroys the target that is sending Runtime.evaluate's reply.
@@ -121,10 +123,8 @@ export default function register(step){
   const pick=await picker(this);
   await evaluate(pick,`const ask=find('#askOnStartup');if(ask.checked)ask.click();return true;`);
   await this.waitFor(()=>evaluate(pick,`return find('#askOnStartup').checked;`),v=>v===false,'profile picker disabled on startup');
-  if (process.platform==='linux') {
-   const {targetInfo}=await pick.send('Target.getTargetInfo');
-   await selectLinuxPersonalProfile(this,pick,targetInfo.targetId);
-  } else await evaluate(pick,clickPersonalCard);
+  const {targetInfo}=await pick.send('Target.getTargetInfo');
+  await selectPersonalProfile(this,pick,targetInfo.targetId);
  });
  step('I relaunch Blanc with local profiles',async function(){this.profileHosts=new Map();await this.relaunch({afterStop:async()=>{const root=this.fixture.profile;const local=JSON.parse(fs.readFileSync(path.join(root,'Local State')));assert.deepEqual([...local.profile.last_active_profiles].sort(),this.profileRestore.map(p=>p.directory).sort(),'both persistent profiles saved for startup');}});});
  step('Personal and Work restore with their original profile identities',async function(){
