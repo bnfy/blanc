@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { shouldSkip, bumpBetaArgs, onlyArgsChanged, judgeSuite, onlyCandidateLine, onlyGeneratedProgress } from './daily/nightly.mjs';
+import { shouldSkip, mustReload, bumpBetaArgs, onlyArgsChanged, judgeSuite, onlyCandidateLine, onlyGeneratedProgress } from './daily/nightly.mjs';
 import { planTargeted, loadAreas } from './daily/targeted.mjs';
 
 const args = `target_os = "mac"
@@ -32,6 +32,17 @@ test('the night skips for a release, a build, uncommitted or unpushed work, or a
   assert.match(shouldSkip({ ...clear, unpushed: true }), /commits chromium\/next does not have/);
   assert.match(shouldSkip({ ...clear, lockHeld: true, marker: true }), /another night/);
   assert.match(shouldSkip({ ...clear, screenLocked: true }), /screen is locked/);
+});
+
+// Night 20261206-1958 (the first on Chromium 160) started on a 159 checkout, moved it
+// to chromium/next and then wrote release.json from the 159 constants it had already
+// loaded, so the blocker check (a fresh process on 160) refused "reviewed upstream
+// revision". A full night that moves the checkout must start again on the new code.
+test('a full night that moves the checkout reloads itself once, on the new code', () => {
+  assert.equal(mustReload({ mode: 'full', loaded: 'a7081ead3', tip: 'e9043647c', reloaded: false }), true);
+  assert.equal(mustReload({ mode: 'full', loaded: 'e9043647c', tip: 'e9043647c', reloaded: false }), false);
+  assert.equal(mustReload({ mode: 'full', loaded: 'a7081ead3', tip: 'e9043647c', reloaded: true }), false, 'never twice');
+  assert.equal(mustReload({ mode: 'targeted', loaded: 'a7081ead3', tip: 'e9043647c', reloaded: false }), false, 'a targeted night keeps its checkout');
 });
 
 test('the version bump changes only the two reviewed keys', () => {
