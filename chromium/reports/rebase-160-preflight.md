@@ -268,3 +268,21 @@ All three are test-harness timing, none a product change. With `bcaed268e`, F41-
 160's `testing/variations/fieldtrial_testing_config.json` sets the V8 flag
 `V8Flag_scavenger_direct_old_allocation`, which 160's V8 no longer has. Only builds that apply the
 field-trial testing config see it; 159 logs have none.
+
+**Mac checks, December 6, 2026.** On the 160 Blanc Beta (`~/Projects/Blanc/src/out/BlancBeta`):
+`native-environment-api-keys.mjs` passes once its control reads 160's masked key log
+(`RedactKeyValue`, `68f6f1c8d`); `active-session.mjs` passes (startup-idle, relaunch and private
+window reach only localhost and the probe). The pf outbound check passed for the beta in its
+first run (`results/beta-20261206T164358Z`: only localhost, the probe and the blocked update
+feed; every node-level control blocked), but on 160 both the controls' Blanc Prototype and the
+beta stall at launch in the `blanc-test` background session (the system log shows the app
+registering with the window server ~20 s after Gatekeeper's scan, then no frames for minutes),
+so the browser controls failed in all four runs and the beta's scenarios completed in one. In
+the owner's session the same copy starts normally. Owner decisions: "Waive for beta.16" (the
+browser controls) and "Use in-session check" (beta.16's outbound gate is `active-session.mjs` on
+the candidate), both `partWaivers` in `chromium/release/standing.json` ending at beta.17
+(`690927e0e`, `628f20390`). The background-session launch is to be fixed before beta.17.
+
+**Landed.** `chromium/rebase-160` merged into `chromium/next` with merge commits `3da4fce3a`
+(the move) and `fa8d751bc` (these fixes); the Mac Studio nightlies were loaded again the same
+day, the Mac guard planning 0 actions for both outputs.
