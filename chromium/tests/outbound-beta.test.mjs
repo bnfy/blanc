@@ -3,7 +3,7 @@
 // could have sent was blocked and no network log names an outside host.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {netlogHosts, judgeBeta, dnsQuestion} from './outbound/analyze-beta.mjs';
+import {netlogHosts, judgeBeta, dnsQuestion, readControls} from './outbound/analyze-beta.mjs';
 import {PROBE_HOST} from './outbound/beta-scenarios.mjs';
 
 const T = iso => Date.parse(iso);
@@ -93,4 +93,16 @@ test('the active-session check fails on any outside host and needs the probe in 
   const noProbe = judgeActiveSession(names, {...logs({}), relaunch: netlog({localhost: 2})});
   assert.match(noProbe.problems[0], /relaunch: the network log never names the probe host/);
   assert.match(judgeActiveSession(names, {}).problems[0], /no network log/);
+});
+
+test('a failed browser control fails the check unless the owner waived it, and the waiver is reported', () => {
+  const node = {name: 'node-tcp', outcome: 'timed out'}, browser = {name: 'browser-tcp', outcome: 'refused: Failed to fetch'};
+  const ok = ['controls-before.json', {controls: [node, browser], browserError: null}];
+  const failed = ['controls-after.json', {controls: [node], browserError: 'Error: Timeout waiting for debug port\n    at waitFor'}];
+  assert.deepEqual(readControls([ok, ok]), {controls: [node, browser, node, browser], waived: null});
+  assert.throws(() => readControls([ok, failed]), /controls-after\.json: the browser controls did not run/);
+  assert.deepEqual(readControls([ok, failed], 'Owner, 2026-12-06'), {controls: [node, browser, node],
+    waived: {browserControls: {reason: 'Owner, 2026-12-06', errors: ['controls-after.json: Error: Timeout waiting for debug port']}}});
+  // The waiver never covers a run whose node-level controls are missing too.
+  assert.throws(() => readControls([['controls-before.json', {controls: [], browserError: 'Error'}]], 'Owner'), /no controls ran/);
 });

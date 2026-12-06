@@ -26,6 +26,18 @@
       "reason": "Owner standing waiver 2026-11-14: daily betas ship without the real-iPhone Sync pass on each notarized build; desktop Sync is checked on the prototype, and the release notes keep the caution that Sync is not checked end to end."
     }
   },
+  "partWaivers": {
+    "outbound-isolation/browser-controls": {
+      "since": "2.0.0-beta.16",
+      "until": "2.0.0-beta.17",
+      "reason": "Owner, 2026-12-06 (\"Waive for beta.16\"): on Chromium 160 the outbound check's browser control, a Blanc Prototype started in the blanc-test background session, takes 10-20+ s to start and draws no frames for minutes, so it never runs its direct HTTPS, QUIC and STUN attempts. For beta.16 only, the check counts the beta's own clean result and the seven node-level controls, which must still all appear blocked in the pf log. The control is to be fixed before beta.17."
+    },
+    "outbound-isolation/pf-run": {
+      "since": "2.0.0-beta.16",
+      "until": "2.0.0-beta.17",
+      "reason": "Owner, 2026-12-06 (\"Use in-session check\"): on Chromium 160 Blanc Beta and the Prototype stall at launch in the blanc-test background session (macOS registers the app with the window server ~20 s after Gatekeeper's scan, then it barely draws), so the pf run's beta scenarios completed in only 1 of 4 runs that day. For beta.16 only, the outbound gate is chromium/tests/outbound/active-session.mjs on the candidate in the owner's active session (every name but localhost unresolvable; any host but localhost and the probe fails it). It sees Chromium's network stack only, not Sparkle or macOS frameworks; supporting evidence: the complete pf run of the same 160 source on 2026-12-06 (results/beta-20261206T164358Z on the Mac Studio: only localhost, the probe and the blocked update feed, every node-level control blocked). Fix the background-session launch before beta.17."
+    }
+  },
   "carried": {
     "webauthn": {
       "who": "owner",

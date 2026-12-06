@@ -15,6 +15,9 @@ export const KNOWN_GATES = ['acceptance', 'desktop-sync', 'production-sync-real-
 export class StandingError extends Error {}
 const must = (condition, message) => { if (!condition) throw new StandingError(message); };
 
+// The parts of a gate's check that a part waiver may name.
+export const PART_WAIVERS = ['outbound-isolation/browser-controls', 'outbound-isolation/pf-run'];
+
 export function betaNumber(version) {
   const m = /^2\.0\.0-beta\.([1-9]\d*)$/.exec(String(version));
   return m ? Number(m[1]) : null;
@@ -39,6 +42,14 @@ export function validateStanding(s) {
   // waiver is retired: the gate passes, and the thing is still not in the beta.
   must(s.keptLimits === undefined || (Array.isArray(s.keptLimits) && s.keptLimits.every(g => KNOWN_GATES.includes(g)
     && typeof s.notes?.[g] === 'string' && s.notes[g].startsWith('- '))), 'a kept limitation needs a known gate and its release-notes line');
+  // A waiver of one part of a gate's check, for named betas: the rest of the
+  // check still has to pass (owner, 2026-12-06: the outbound check's browser
+  // controls, for beta.16 only).
+  for (const [key, w] of Object.entries(s.partWaivers ?? {})) {
+    must(PART_WAIVERS.includes(key), `standing part waiver names an unknown part: ${key}`);
+    must(betaNumber(w?.since) !== null && betaNumber(w?.until) > betaNumber(w.since), `standing part waiver needs since and a later until: ${key}`);
+    must(typeof w.reason === 'string' && w.reason.trim().length >= 20, `standing part waiver needs the owner's reason: ${key}`);
+  }
   for (const [gate, c] of Object.entries(s.carried ?? {})) {
     must(KNOWN_GATES.includes(gate), `carried check names an unknown gate: ${gate}`);
     must(['owner', 'claude'].includes(c?.who) && typeof c.check === 'string' && c.check, `carried check needs who and what: ${gate}`);
@@ -61,6 +72,13 @@ export function standingWaiver(s, version, gate) {
   if (n === null || !w) return null;
   if (n < betaNumber(w.since)) return null;
   if (w.until !== undefined && n >= betaNumber(w.until)) return null;
+  return w.reason;
+}
+
+// The owner's reason when a part waiver covers this beta, else null.
+export function partWaiver(s, version, key) {
+  const n = betaNumber(version), w = s?.partWaivers?.[key];
+  if (n === null || !w || n < betaNumber(w.since) || n >= betaNumber(w.until)) return null;
   return w.reason;
 }
 
