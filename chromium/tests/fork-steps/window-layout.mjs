@@ -86,6 +86,28 @@ export async function moveWithinIslandUntilOpen() {
  if(opened)assert.ok(gap<HOVER_DWELL_MS,`a ${gap} ms gap between moves is as long as the hover dwell`);
  this.hoverOpenedDuringMotion=opened;
 }
+// The Island swells 2% as the real pointer nears it (styles.css, --island-k),
+// and an unattended Mac night can't keep the owner's pointer away: on night
+// 20261207-1419 it rested inside the 250 px range and the default Island
+// measured 44.8 px. Divide the swell back out, as reportIslandRect and
+// pillWidth do; an open shield or Spaces menu draws none.
+export function restingPillHeight({height,k,open}) {
+ return open ? height : height/(1+0.02*(Number(k)||0));
+}
+async function islandAtRest(pill,strip) {
+ const measure=async()=>({
+  ...await this.frame('strip').evaluate(()=>{
+   const el=document.getElementById('islandPill');
+   return {height:el.getBoundingClientRect().height,k:el.style.getPropertyValue('--island-k'),
+    open:el.classList.contains('shield-open')||el.classList.contains('spaces-open'),
+    strip:document.getElementById('strip').getBoundingClientRect().height};
+  }),
+  pageTop:(await this.call('activeGuestBounds'))?.y??null,
+ });
+ const got=await this.waitFor(async()=>{const m=await measure();return {pill:Math.round(restingPillHeight(m)),strip:Math.round(m.strip),pageTop:m.pageTop};},
+  v=>v.pill===pill&&v.strip===strip&&v.pageTop===strip,`a ${pill}px Island in a ${strip}px strip`);
+ assert.deepEqual(got,{pill,strip,pageTop:strip});
+}
 // Linux and Windows both measure the panel mid-morph without the settled
 // step (the first Windows nightly's island-and-commands:115).
 export function windowLayoutSteps(platform=process.platform) {
@@ -94,6 +116,7 @@ export function windowLayoutSteps(platform=process.platform) {
  // Every platform clicks inside the Space editor only once its opening
  // morph has settled: Windows and Linux first, macOS since Chromium 160.
  ['I open the color picker for {string}',openLinuxSpacePicker],
+ ['the Island is {int}px tall in a {int}px strip, with the page just below',islandAtRest],
  ['I edit {string} to the color {string} and the symbol {string}',async function(name,color,symbol){
   const page=await openSpaceEditor.call(this,name);
   await page.click(`[data-focus-key="color:${color}"]`);
