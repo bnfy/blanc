@@ -92,7 +92,7 @@ const details = [
         <p class="mail-hero-lead">Coming from Proton Mail? Get a name like <strong class="mail-address"><!--email_off-->{exampleAddress}<!--/email_off--></strong> in the iPhone beta today. It’s free and doesn’t touch your Proton account. When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over when you’re ready.</p>
         <div class="mail-actions">
           <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
-          <p class="mail-note">Free for the first 100 people, on iPhone with {iphoneBeta.minimumOS} or later. Choose your address in the app.</p>
+          <p class="mail-note">Free while Blancmail is in beta, on iPhone with {iphoneBeta.minimumOS} or later. Choose your address in the app.</p>
           {reservationsOpen && <a class="mail-link" href="/mail/reserve">Not ready yet? Reserve your address</a>}
           <details class="mail-signup">
             <summary class="mail-link">Waiting for the Mac? Join the waitlist</summary>
@@ -247,7 +247,7 @@ const details = [
     <section id="download" class="mail-closing" aria-labelledby="download-title">
       <img class="mail-closing-wordmark" src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23" width="650" height="205" alt="" loading="lazy" />
       <h2 id="download-title">Join the iPhone beta.</h2>
-      <p class="mail-lead">The beta is for iPhone with iOS 26 or later, and free for the first 100 people. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when it’s ready.</p>
+      <p class="mail-lead">The beta is free, for iPhone with iOS 26 or later. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when it’s ready.</p>
       <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
       {reservationsOpen && <p class="mail-closing-reserve"><a class="mail-link" href="/mail/reserve">Not ready yet? Reserve your address</a></p>}
       <MailWaitlistForm id="closing-waitlist" />
