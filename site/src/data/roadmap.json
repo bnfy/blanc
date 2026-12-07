@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-05",
+  "updated": "2026-12-07",
   "stages": [
     { "id": "now", "label": "Now", "summary": "In the works" },
     { "id": "next", "label": "Next", "summary": "On the horizon" },
@@ -10,10 +10,10 @@
       "id": "blanc-mail",
       "stage": "now",
       "product": "Blancmail",
-      "title": "Blancmail for Mac",
-      "line": "A native Gmail app from the makers of Blanc.",
+      "title": "Blancmail for iPhone and Mac",
+      "line": "A better place for your mail, with your own Blanc address. iPhone comes first as a beta, then Mac.",
       "icon": "/blanc-mail-icon.webp?v=80583d44",
-      "link": { "href": "/mail", "label": "Join the waitlist" }
+      "link": { "href": "/mail", "label": "Reserve your address" }
     },
     {
       "id": "blanc-for-teams",
