@@ -177,6 +177,14 @@
           "linux"
         ],
         "purpose": "proof"
+      },
+      {
+        "build": 936,
+        "sourceCommit": "fdd8b12255a797c6525d3b98a30ab877751ebad8",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "release"
       }
     ]
   }
