@@ -4,7 +4,7 @@
 // rebuild between press and release, which sends no click. Recording from the
 // start of each case leaves the steps' timing as it is; a case that fails on a
 // Spaces menu control carries what the menu did.
-export const spacesFailure = message => /data-focus-key|#workspaceName|Space editor/.test(String(message));
+export const spacesFailure = message => /data-focus-key|#workspaceName|#workspaceSwitcher|Space editor/.test(String(message));
 
 function install() {
   if (window.__blancSpacesEvidence) return true;

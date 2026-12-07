@@ -160,14 +160,14 @@ test('quieting a different Linux tab preserves the held loading response', async
   assert.equal(pages[0].cdp, null);
 });
 
-test('the Linux Spaces color and deletion steps wait for the editor before the next click', async t => {
+test('the Linux Spaces color and deletion steps wait for the menu, then the editor, before each click', async t => {
   linuxHost(t);
   const {WINDOW_LAYOUT_STEPS} = await import('../tests/fork-steps/window-layout.mjs?linux');
   const actions = [];
   const page = {click: s => actions.push(s), waitForSelector: s => actions.push(s),
     fill: (s, hex) => actions.push([s, hex]), evaluate: async () => {}};
   const world = {frame: () => page, call: () => ({items: [{id: 'w', name: 'Work'}]})};
-  const editor = ['[data-focus-key="edit:w"]', '#workspaceSwitcher[data-view="edit"]:not(.morphing)'];
+  const editor = ['#workspaceSwitcher[data-view="list"]:not(.morphing)', '[data-focus-key="edit:w"]', '#workspaceSwitcher[data-view="edit"]:not(.morphing)'];
   await WINDOW_LAYOUT_STEPS.get('I give {string} the custom color {string}').call(world, 'Work', '#F5E663');
   assert.deepEqual(actions, [...editor, '[data-focus-key="color:custom"]', '.space-picker-hex', ['.space-picker-hex', '#F5E663']]);
   actions.length = 0;

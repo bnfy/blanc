@@ -248,6 +248,7 @@ export const FORK_STRINGS = [
   ['blancProfileImportTitle', 'settings.profileImport.title'],
   ['blancProfileImportHint', 'settings.profileImport.hint'],
   ['blancProfileImportStart', 'settings.profileImport.start'],
+  ['blancProfileImportDecline', 'settings.profileImport.decline'],
   ['blancProfileImportRetry', 'settings.profileImport.retry'],
   ['blancProfileImportWorking', 'settings.profileImport.working'],
   ['blancProfileImportDone', 'settings.profileImport.done'],

@@ -96,12 +96,12 @@
     "pt-BR": "Trazer seus dados do app Blanc lançado"
   },
   "settings.profileImport.hint": {
-    "en": "Copies favorites, history, Spaces, open tabs, settings and Sync from the released Blanc app on this Mac. Its own data is left as it is.",
-    "de": "Kopiert Favoriten, Verlauf, Spaces, geöffnete Tabs, Einstellungen und Sync aus der veröffentlichten Blanc-App auf diesem Mac. Deren eigene Daten bleiben unverändert.",
-    "es": "Copia favoritos, historial, Spaces, pestañas abiertas, ajustes y Sync de la app Blanc publicada en este Mac. Sus propios datos no cambian.",
-    "fr": "Copie les favoris, l'historique, les Spaces, les onglets ouverts, les réglages et Sync depuis l'app Blanc publiée sur ce Mac. Ses propres données restent intactes.",
-    "it": "Copia preferiti, cronologia, Spaces, schede aperte, impostazioni e Sync dall'app Blanc pubblicata su questo Mac. I suoi dati restano come sono.",
-    "pt-BR": "Copia favoritos, histórico, Spaces, abas abertas, ajustes e Sync do app Blanc lançado neste Mac. Os dados dele ficam como estão."
+    "en": "Copies favorites, history, Spaces, open tabs, settings and Sync from the released Blanc app on this computer. Its own data is left as it is.",
+    "de": "Kopiert Favoriten, Verlauf, Spaces, geöffnete Tabs, Einstellungen und Sync aus der veröffentlichten Blanc-App auf diesem Computer. Deren eigene Daten bleiben unverändert.",
+    "es": "Copia favoritos, historial, Spaces, pestañas abiertas, ajustes y Sync de la app Blanc publicada en este equipo. Sus propios datos no cambian.",
+    "fr": "Copie les favoris, l'historique, les Spaces, les onglets ouverts, les réglages et Sync depuis l'app Blanc publiée sur cet ordinateur. Ses propres données restent intactes.",
+    "it": "Copia preferiti, cronologia, Spaces, schede aperte, impostazioni e Sync dall'app Blanc pubblicata su questo computer. I suoi dati restano come sono.",
+    "pt-BR": "Copia favoritos, histórico, Spaces, abas abertas, ajustes e Sync do app Blanc lançado neste computador. Os dados dele ficam como estão."
   },
   "settings.profileImport.start": {
     "en": "Import",
@@ -110,6 +110,14 @@
     "fr": "Importer",
     "it": "Importa",
     "pt-BR": "Importar"
+  },
+  "settings.profileImport.decline": {
+    "en": "Skip automatic import",
+    "de": "Automatischen Import überspringen",
+    "es": "Omitir la importación automática",
+    "fr": "Ignorer l’importation automatique",
+    "it": "Salta l’importazione automatica",
+    "pt-BR": "Pular importação automática"
   },
   "settings.profileImport.retry": {
     "en": "Try again",
@@ -160,12 +168,12 @@
     "pt-BR": "Seus dados já foram importados."
   },
   "settings.profileImport.noSource": {
-    "en": "No data from the released Blanc app was found on this Mac.",
-    "de": "Auf diesem Mac wurden keine Daten der veröffentlichten Blanc-App gefunden.",
-    "es": "No se encontraron datos de la app Blanc publicada en este Mac.",
-    "fr": "Aucune donnée de l'app Blanc publiée n'a été trouvée sur ce Mac.",
-    "it": "Su questo Mac non sono stati trovati dati dell'app Blanc pubblicata.",
-    "pt-BR": "Nenhum dado do app Blanc lançado foi encontrado neste Mac."
+    "en": "No data from the released Blanc app was found on this computer.",
+    "de": "Auf diesem Computer wurden keine Daten der veröffentlichten Blanc-App gefunden.",
+    "es": "No se encontraron datos de la app Blanc publicada en este equipo.",
+    "fr": "Aucune donnée de l'app Blanc publiée n'a été trouvée sur cet ordinateur.",
+    "it": "Su questo computer non sono stati trovati dati dell'app Blanc pubblicata.",
+    "pt-BR": "Nenhum dado do app Blanc lançado foi encontrado neste computador."
   },
   "settings.profileImport.running": {
     "en": "Quit the released Blanc app, then try again.",

@@ -4,9 +4,6 @@
 
 #include "third_party/blink/renderer/modules/peerconnection/rtc_rtp_receiver.h"
 
-#include <inttypes.h>
-
-#include <cstdint>
 #include <memory>
 #include <optional>
 #include <string>
@@ -398,12 +395,6 @@ RTCRtpReceiveParameters* RTCRtpReceiver::getParameters() {
   return parameters;
 }
 
-void RTCRtpReceiver::UnregisterEncodedAudioStreamCallback() {
-  // Threadsafe as this might be called from the realm to which a stream has
-  // been transferred.
-  encoded_audio_transformer_->ResetTransformerCallback();
-}
-
 void RTCRtpReceiver::SetAudioUnderlyingSource(
     RTCEncodedAudioUnderlyingSource* new_underlying_source,
     scoped_refptr<base::SingleThreadTaskRunner> new_source_task_runner) {
@@ -413,14 +404,17 @@ void RTCRtpReceiver::SetAudioUnderlyingSource(
     // no reason to continue.
     return;
   }
+  TransformerCallback callback =
+      new_underlying_source->CreateTransformerCallback();
   {
     base::AutoLock locker(audio_underlying_source_lock_);
     audio_from_depacketizer_underlying_source_->OnSourceTransferStarted();
     audio_from_depacketizer_underlying_source_ = new_underlying_source;
-    encoded_audio_transformer_->SetTransformerCallback(CrossThreadBindRepeating(
-        &RTCEncodedAudioUnderlyingSource::OnFrameFromSource,
-        audio_from_depacketizer_underlying_source_));
   }
+  // Safe outside `audio_underlying_source_lock_`: transfer runs at most once,
+  // ContextDestroyed() does not touch the transformer, and the broker has its
+  // own lock.
+  encoded_audio_transformer_->SetTransformerCallback(std::move(callback));
 
   encoded_audio_transformer_->SetSourceTaskRunner(
       std::move(new_source_task_runner));
@@ -445,24 +439,25 @@ RTCInsertableStreams* RTCRtpReceiver::CreateEncodedAudioStreams(
 
   encoded_streams_ = RTCInsertableStreams::Create();
 
+  TransformerCallback callback;
   {
     base::AutoLock locker(audio_underlying_source_lock_);
     DCHECK(!audio_from_depacketizer_underlying_source_);
 
     // Set up readable.
-    audio_from_depacketizer_underlying_source_ =
-        MakeGarbageCollected<RTCEncodedAudioUnderlyingSource>(
-            script_state,
-            CrossThreadBindOnce(
-                &RTCRtpReceiver::UnregisterEncodedAudioStreamCallback,
-                WrapCrossThreadWeakPersistent(this)));
+    audio_from_depacketizer_underlying_source_ = MakeGarbageCollected<
+        RTCEncodedAudioUnderlyingSource>(
+        script_state,
+        CrossThreadBindOnce(
+            &RTCEncodedAudioStreamTransformer::Broker::ResetTransformerCallback,
+            encoded_audio_transformer_));
 
     auto set_underlying_source =
         CrossThreadBindRepeating(&RTCRtpReceiver::SetAudioUnderlyingSource,
                                  WrapCrossThreadWeakPersistent(this));
     auto disconnect_callback = CrossThreadBindOnce(
-        &RTCRtpReceiver::UnregisterEncodedAudioStreamCallback,
-        WrapCrossThreadWeakPersistent(this));
+        &RTCEncodedAudioStreamTransformer::Broker::ResetTransformerCallback,
+        encoded_audio_transformer_);
     // The high water mark for the readable stream is set to 0 so that frames
     // are removed from the queue right away, without introducing a new buffer.
     ReadableStream* readable_stream =
@@ -473,11 +468,10 @@ RTCInsertableStreams* RTCRtpReceiver::CreateEncodedAudioStreams(
                 std::move(set_underlying_source),
                 std::move(disconnect_callback)));
     encoded_streams_->setReadable(readable_stream);
-
-    encoded_audio_transformer_->SetTransformerCallback(CrossThreadBindRepeating(
-        &RTCEncodedAudioUnderlyingSource::OnFrameFromSource,
-        audio_from_depacketizer_underlying_source_));
+    callback =
+        audio_from_depacketizer_underlying_source_->CreateTransformerCallback();
   }
+  encoded_audio_transformer_->SetTransformerCallback(std::move(callback));
 
   WritableStream* writable_stream;
   {
@@ -540,22 +534,17 @@ void RTCRtpReceiver::setTransform(RTCRtpScriptTransform* transform,
   if (kind() == MediaKind::kAudio) {
     transform_->CreateAudioUnderlyingSourceAndSink(
         CrossThreadBindOnce(
-            &RTCRtpReceiver::UnregisterEncodedAudioStreamCallback,
-            WrapCrossThreadWeakPersistent(this)),
+            &RTCEncodedAudioStreamTransformer::Broker::ResetTransformerCallback,
+            encoded_audio_transformer_),
         encoded_audio_transformer_);
     return;
   }
   CHECK(kind() == MediaKind::kVideo);
   transform_->CreateVideoUnderlyingSourceAndSink(
-      CrossThreadBindOnce(&RTCRtpReceiver::UnregisterEncodedVideoStreamCallback,
-                          WrapCrossThreadWeakPersistent(this)),
+      CrossThreadBindOnce(
+          &RTCEncodedVideoStreamTransformer::Broker::ResetTransformerCallback,
+          encoded_video_transformer_),
       encoded_video_transformer_);
-}
-
-void RTCRtpReceiver::UnregisterEncodedVideoStreamCallback() {
-  // Threadsafe as this might be called from the realm to which a stream has
-  // been transferred.
-  encoded_video_transformer_->ResetTransformerCallback();
 }
 
 void RTCRtpReceiver::SetVideoUnderlyingSource(
@@ -567,14 +556,17 @@ void RTCRtpReceiver::SetVideoUnderlyingSource(
     // no reason to continue.
     return;
   }
+  RTCEncodedVideoStreamTransformer::TransformerCallback callback =
+      new_underlying_source->CreateTransformerCallback();
   {
     base::AutoLock locker(video_underlying_source_lock_);
     video_from_depacketizer_underlying_source_->OnSourceTransferStarted();
     video_from_depacketizer_underlying_source_ = new_underlying_source;
-    encoded_video_transformer_->SetTransformerCallback(CrossThreadBindRepeating(
-        &RTCEncodedVideoUnderlyingSource::OnFrameFromSource,
-        video_from_depacketizer_underlying_source_));
   }
+  // Safe outside `video_underlying_source_lock_`: transfer runs at most once,
+  // ContextDestroyed() does not touch the transformer, and the broker has its
+  // own lock.
+  encoded_video_transformer_->SetTransformerCallback(std::move(callback));
 
   encoded_video_transformer_->SetSourceTaskRunner(
       std::move(new_source_task_runner));
@@ -636,24 +628,25 @@ RTCInsertableStreams* RTCRtpReceiver::CreateEncodedVideoStreams(
 
   encoded_streams_ = RTCInsertableStreams::Create();
 
+  RTCEncodedVideoStreamTransformer::TransformerCallback callback;
   {
     base::AutoLock locker(video_underlying_source_lock_);
     DCHECK(!video_from_depacketizer_underlying_source_);
 
     // Set up readable.
-    video_from_depacketizer_underlying_source_ =
-        MakeGarbageCollected<RTCEncodedVideoUnderlyingSource>(
-            script_state,
-            CrossThreadBindOnce(
-                &RTCRtpReceiver::UnregisterEncodedVideoStreamCallback,
-                WrapCrossThreadWeakPersistent(this)));
+    video_from_depacketizer_underlying_source_ = MakeGarbageCollected<
+        RTCEncodedVideoUnderlyingSource>(
+        script_state,
+        CrossThreadBindOnce(
+            &RTCEncodedVideoStreamTransformer::Broker::ResetTransformerCallback,
+            encoded_video_transformer_));
 
     auto set_underlying_source =
         CrossThreadBindRepeating(&RTCRtpReceiver::SetVideoUnderlyingSource,
                                  WrapCrossThreadWeakPersistent(this));
     auto disconnect_callback = CrossThreadBindOnce(
-        &RTCRtpReceiver::UnregisterEncodedVideoStreamCallback,
-        WrapCrossThreadWeakPersistent(this));
+        &RTCEncodedVideoStreamTransformer::Broker::ResetTransformerCallback,
+        encoded_video_transformer_);
     // The high water mark for the readable stream is set to 0 so that frames
     // are removed from the queue right away, without introducing a new buffer.
     ReadableStream* readable_stream =
@@ -664,11 +657,10 @@ RTCInsertableStreams* RTCRtpReceiver::CreateEncodedVideoStreams(
                 std::move(set_underlying_source),
                 std::move(disconnect_callback)));
     encoded_streams_->setReadable(readable_stream);
-
-    encoded_video_transformer_->SetTransformerCallback(CrossThreadBindRepeating(
-        &RTCEncodedVideoUnderlyingSource::OnFrameFromSource,
-        video_from_depacketizer_underlying_source_));
+    callback =
+        video_from_depacketizer_underlying_source_->CreateTransformerCallback();
   }
+  encoded_video_transformer_->SetTransformerCallback(std::move(callback));
 
   WritableStream* writable_stream;
   {
@@ -699,9 +691,7 @@ RTCInsertableStreams* RTCRtpReceiver::CreateEncodedVideoStreams(
 }
 
 void RTCRtpReceiver::LogMessage(const std::string& message) {
-  blink::WebRtcLogMessage(
-      base::StringPrintf("RtpRcvr::%s [this=0x%" PRIXPTR "]", message.c_str(),
-                         reinterpret_cast<uintptr_t>(this)));
+  blink::WebRtcLogMessage(base::StringPrintf("RtpRcvr::%s", message.c_str()));
 }
 
 }  // namespace blink

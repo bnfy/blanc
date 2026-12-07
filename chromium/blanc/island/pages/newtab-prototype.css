@@ -199,11 +199,12 @@ html[data-store-theme] .start-wallpaper-layer { display:none !important; }
 .bb-rail[data-empty="true"] { display: none; }
 body.widget-dragging .bb-rail { display: flex; min-height: 96px; }
 /* ...and one each side of the Start Page on a wide one, beside the clock,
-   level with each other, clear of the header and the footer. */
+   level with each other, clear of the header and the footer. They belong to
+   the page, so they scroll with its clock and shortcuts (owner, 2026-12-04). */
 @media (min-width: 1200px) {
   .bb-widgets { display: contents; }
   .bb-rail {
-    position: fixed; z-index: 2;
+    position: absolute; z-index: 2;
     top: calc(var(--start-header-h, 96px) + 24px);
     width: clamp(240px, 20vw, 300px);
     max-height: calc(100vh - var(--start-header-h, 96px) - var(--start-footer-h, 64px) - 48px);
@@ -231,6 +232,11 @@ body.widget-dragging .bb-rail { display: flex; min-height: 96px; }
     max-height: calc(100vh - var(--rail-top) - var(--start-footer-h, 64px) - 24px);
   }
   body.widget-dragging .bb-rail[data-side="right"] { min-height: calc(100vh - var(--rail-top) - var(--start-footer-h, 64px) - 24px); }
+  /* The left column ends above the Blancmail card or its pill (pages.css;
+     newtab.js publishes --start-promo-h), as in shipping. */
+  .bb-rail[data-side="left"] {
+    max-height: calc(100vh - var(--start-header-h, 96px) - var(--start-footer-h, 64px) - var(--start-promo-h, 0px) - 48px);
+  }
 }
 /* Shortcuts wrap into centered rows; newtab.js sets how many fit in a row
    (shipping's single row never wraps, at most six tiles there). */
@@ -303,6 +309,9 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .customize-cols {
   display: grid; grid-template-columns: min(300px, calc(100vw - 64px)); gap: 0;
   flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  /* Scrolling clips at the padding edge, so leave room for the rings drawn
+     outside a control (a chosen widget's 3px ring) without moving the content. */
+  padding-inline: 4px; margin-inline: -4px;
 }
 .customize-cols[data-fade-end="true"] { mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
 .customize-cols[data-fade-start="true"] { mask-image: linear-gradient(to bottom, transparent, #000 28px); }

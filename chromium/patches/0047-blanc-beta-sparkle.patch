@@ -1,8 +1,8 @@
 diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
-index b7216e5..4e78a66 100644
+index 6cdfff8..4212d11 100644
 --- a/chrome/BUILD.gn
 +++ b/chrome/BUILD.gn
-@@ -544,14 +544,20 @@ if (is_win) {
+@@ -559,14 +559,20 @@ if (is_win) {
    if (blanc_beta_channel) {
      assert(!enable_widevine && !bundle_widevine_cdm && !enable_updater)
      assert(mac_deployment_target == "13.0" && mac_min_system_version == "13.0")
@@ -24,7 +24,7 @@ index b7216e5..4e78a66 100644
      }
    }
  
-@@ -569,6 +575,10 @@ if (is_win) {
+@@ -584,6 +590,10 @@ if (is_win) {
        "CHROMIUM_CREATOR=$chrome_mac_creator_code",
      ]
  
@@ -36,10 +36,10 @@ index b7216e5..4e78a66 100644
  
      configs -= [ "//build/config/sanitizers:alloc_token" ]
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index 73a6b23..601bbca 100644
+index 5ee6f5a..7731a1d 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1801,6 +1801,7 @@ source_set("core") {
+@@ -1818,6 +1818,7 @@ source_set("core") {
    }
  
    if (is_mac) {
@@ -48,7 +48,7 @@ index 73a6b23..601bbca 100644
        "app_controller_mac.mm",
        "browser_process_platform_part_mac.mm",
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
-index 4ae2569..5153d22 100644
+index e58f01b..7b41a8b 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
 @@ -3,6 +3,10 @@
@@ -62,7 +62,7 @@ index 4ae2569..5153d22 100644
  
  #include <AppKit/AppKit.h>
  #include <dispatch/dispatch.h>
-@@ -773,6 +777,9 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -771,6 +775,9 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
    // `activationPolicy` for `NSRunningApplication.currentApplication` we can
    // recreate `_keepAlive` if and when the activation policy changes.
    std::unique_ptr<ScopedKeepAlive> _keepAlive;
@@ -72,7 +72,7 @@ index 4ae2569..5153d22 100644
  
    // Set to `NSRunningApplication.currentApplication` while we're observing
    // the `activationPolicy` of ourselves.
-@@ -1060,6 +1067,9 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -1056,6 +1063,9 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
  // HandleAppExitingForPlatform(), not from within AppKit!) At this point,
  // termination will happen, so tear everything down.
  - (void)applicationWillTerminate:(NSNotification*)aNotification {
@@ -82,7 +82,7 @@ index 4ae2569..5153d22 100644
    // There better be no browser windows left at this point.
    CHECK(!KeepAliveRegistry::GetInstance()->IsOriginRegistered(
        KeepAliveOrigin::BROWSER));
-@@ -1344,6 +1354,12 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -1347,6 +1357,12 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
    [self registerServicesMenuTypesTo:[notify object]];
  
    _startupComplete = YES;
@@ -96,10 +96,10 @@ index 4ae2569..5153d22 100644
    if (base::CommandLine::ForCurrentProcess()->HasSwitch(switches::kKioskMode))
      ConfigureNSAppForKioskMode();
 diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
-index f327ac7..b619119 100644
+index fe5d144..e7c22c3 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.html.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
-@@ -11,6 +11,16 @@ import type {SettingsAboutPageElement} from './about_page.js';
+@@ -15,6 +15,16 @@ import type {SettingsAboutPageElement} from './about_page.js';
  export function getHtml(this: SettingsAboutPageElement) {
    return html`<!--_html_template_start_-->
  <settings-section page-title="$i18n{aboutPageTitle}">
@@ -113,14 +113,14 @@ index f327ac7..b619119 100644
 +      <cr-button id="blancBetaUpdate" ?disabled="${!this.betaUpdateState_?.canCheck}"
 +          @click="${this.onBlancCheckForUpdatesClick_}">Check for Updates…</cr-button>
 +    </div>` : ''}
-   <div class="cr-row two-line first">
-     <img id="productLogo" @click="${this.onProductLogoClick_}"
-         srcset="chrome://theme/current-channel-logo@1x 1x,
+   ${!this.settingsRefresh2026Enabled_ ? html`
+     <div class="cr-row two-line first">
+       <img id="productLogo" @click="${this.onProductLogoClick_}"
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
-index 61a75bd..1eadf45 100644
+index 9d2dd12..8c96930 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
-@@ -26,6 +26,7 @@ import {OpenWindowProxyImpl} from 'chrome://resources/js/open_window_proxy.js';
+@@ -28,6 +28,7 @@ import {OpenWindowProxyImpl} from 'chrome://resources/js/open_window_proxy.js';
  // </if>
  import {OpenWindowProxyImpl as BlancOpenWindow} from 'chrome://resources/js/open_window_proxy.js';
  import {blancSettings} from '../blanc_settings_proxy.js';
@@ -128,16 +128,16 @@ index 61a75bd..1eadf45 100644
  import {sanitizeInnerHtml} from 'chrome://resources/js/parse_html_subset.js';
  import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
-@@ -80,6 +81,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -81,6 +82,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
    static override get properties() {
      return {
        currentUpdateStatusEvent_: {type: Object},
 +      betaUpdateState_: {type: Object},
-       isManaged_: {type: Boolean},
        managedByIcon_: {type: String},
  
-@@ -134,6 +136,19 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
-       chrome.settingsPrivate.PrefObject<boolean>|undefined;
+       // <if expr="_google_chrome and is_macosx">
+@@ -141,6 +143,19 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+       loadTimeData.getBoolean('feedbackDisabledDialogEnabled');
    // </if>
  
 +  private betaUpdaterTimer_: number|null = null;
@@ -156,7 +156,7 @@ index 61a75bd..1eadf45 100644
    private aboutBrowserProxy_: AboutPageBrowserProxy =
        AboutPageBrowserProxyImpl.getInstance();
  
-@@ -141,6 +156,12 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -148,6 +163,12 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      super.connectedCallback();
  
      this.aboutBrowserProxy_.pageReady();
@@ -169,7 +169,7 @@ index 61a75bd..1eadf45 100644
  
      // <if expr="not is_chromeos">
      this.startListening_();
-@@ -152,6 +173,12 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -161,6 +182,12 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
    }
  
    // <if expr="not is_chromeos">
@@ -183,10 +183,10 @@ index 61a75bd..1eadf45 100644
      super.willUpdate(changedProperties);
  
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 0c12908..9fd8ec8 100644
+index f307ca4..a0f3aef 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -280,6 +280,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -277,6 +277,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    // Blanc desktop Sync (S4a): English fallback through the same loadTimeData
    // mechanism as the other Blanc Settings controls. Shipping keys and new
    // consent copy are recorded in CODEX-NOTES-s4a-sync-ui.md.

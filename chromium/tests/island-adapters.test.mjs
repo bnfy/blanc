@@ -24,23 +24,24 @@ test('Linux window geometry covers native buttons on both sides and the actual I
 });
 
 test('a Glance resize waits for the Island snapshot to catch up with the native window', async () => {
- const {waitForLinuxGlanceResize} = await import('./fork-steps/window-layout.mjs');
+ const {waitForGlanceResize} = await import('./fork-steps/window-layout.mjs');
  const snapshots = [945,1440].map(width=>({glanceTabId:'2',splitGeometry:{pageArea:{x:0,y:68,width,height:792},islandY:0}}));
  let reads = 0;
  const w = {
    hostEval:async expression => {assert.ok(expression.includes('refresh()')); return snapshots[reads++];},
    waitFor:async (read,accepts) => {assert.equal(accepts(await read()),false);assert.equal(accepts(await read()),true);},
  };
- await waitForLinuxGlanceResize(w,1440,860);
+ await waitForGlanceResize(w,1440,860);
  assert.equal(reads,2);
 });
 
-test('the picker clicks Custom once the list-to-editor transition finishes', async () => {
+test('the picker clicks Edit once the menu has opened and Custom once the editor has', async () => {
  const {openLinuxSpacePicker} = await import('./fork-steps/window-layout.mjs');
  const actions=[];
  const page={click:async s=>actions.push(['click',s]),waitForSelector:async s=>actions.push(['wait',s])};
  await openLinuxSpacePicker.call({frame:()=>page,call:async()=>({items:[{id:'work-id',name:'Work'}]})},'Work');
  assert.deepEqual(actions,[
+   ['wait','#workspaceSwitcher[data-view="list"]:not(.morphing)'],
    ['click','[data-focus-key="edit:work-id"]'],
    ['wait','#workspaceSwitcher[data-view="edit"]:not(.morphing)'],
    ['click','[data-focus-key="color:custom"]'],
@@ -50,16 +51,16 @@ test('the picker clicks Custom once the list-to-editor transition finishes', asy
 
 test('a failure on a Spaces menu control carries the menu evidence, and others do not', async () => {
  const {spacesFailure} = await import('./lib/spaces-evidence.mjs');
- for(const message of ['Timeout waiting for [data-focus-key="color:sky"] to be visible','Timeout waiting for #workspaceName'])assert.equal(spacesFailure(message),true,message);
+ for(const message of ['Timeout waiting for [data-focus-key="color:sky"] to be visible','Timeout waiting for #workspaceName','Timeout waiting for #workspaceSwitcher[data-view="edit"]:not(.morphing) to be visible'])assert.equal(spacesFailure(message),true,message);
  for(const message of ['Timeout waiting for shipping state assertion','Island did not draw'])assert.equal(spacesFailure(message),false,message);
 });
 
-test('the Windows and Linux Space editor steps replace the shipping ones, and macOS keeps them', async () => {
+test('every platform waits for the Space editor to settle before clicking in it', async () => {
  const {windowLayoutSteps} = await import('./fork-steps/window-layout.mjs');
  const edit='I edit {string} to the color {string} and the symbol {string}';
- for(const platform of ['win32','linux'])for(const step of [edit,'I delete {string} from its editor','I give {string} the custom color {string}'])
+ for(const platform of ['win32','linux','darwin'])for(const step of [edit,'I delete {string} from its editor','I give {string} the custom color {string}','I open the color picker for {string}'])
   assert.ok(windowLayoutSteps(platform).has(step),platform+': '+step);
- assert.equal(windowLayoutSteps('darwin').has(edit),false);
+ assert.equal(windowLayoutSteps('darwin').has('I move the pointer off the panel'),false);
 });
 
 test('a state wait outlasted by the blocker starting waits for the blocker, then retries', async () => {
@@ -77,4 +78,13 @@ test('a state wait outlasted by the blocker starting waits for the blocker, then
   await assert.rejects(waitForStateThroughBlocker({read:async()=>state,health:async()=>health,blockerReady:async()=>{blocker=true;},predicate:()=>true,timeout:5000,waitFor:timeout}),/shipping state assertion/);
   assert.equal(blocker,false,health+' '+JSON.stringify(state));
  }
+});
+
+// Windows night 20261203-0929 (glance:506 example 516): the card was read
+// at the old page width and moved at the new one, as on Linux before; the
+// Mac night 20261205-0416 hit the same race in both examples.
+test('every platform waits for the Glance layout after a page resize', async () => {
+ const {windowLayoutSteps} = await import('./fork-steps/window-layout.mjs');
+ const has = platform => windowLayoutSteps(platform).has("the window's page is {int} by {int}");
+ for (const platform of ['win32', 'linux', 'darwin']) assert.equal(has(platform), true, platform);
 });

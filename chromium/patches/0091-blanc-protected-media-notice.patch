@@ -1,4 +1,5 @@
 diff --git a/chrome/browser/page_load_metrics/page_load_metrics_initialize.cc b/chrome/browser/page_load_metrics/page_load_metrics_initialize.cc
+index 47bdefe..e9d8a2b 100644
 --- a/chrome/browser/page_load_metrics/page_load_metrics_initialize.cc
 +++ b/chrome/browser/page_load_metrics/page_load_metrics_initialize.cc
 @@ -9,6 +9,7 @@
@@ -9,7 +10,7 @@ diff --git a/chrome/browser/page_load_metrics/page_load_metrics_initialize.cc b/
  #include "build/build_config.h"
  #include "build/buildflag.h"
  #include "chrome/browser/after_startup_task_utils.h"
-@@ -172,6 +173,10 @@
+@@ -172,6 +173,10 @@ PageLoadMetricsEmbedder::~PageLoadMetricsEmbedder() = default;
  void PageLoadMetricsEmbedder::RegisterObservers(
      page_load_metrics::PageLoadTracker* tracker,
      content::NavigationHandle* navigation_handle) {

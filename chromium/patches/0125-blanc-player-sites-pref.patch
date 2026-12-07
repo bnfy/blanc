@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index d35e3c6..ed9a22d 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2199,6 +2199,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2242,6 +2242,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    registry->RegisterDictionaryPref("blanc.spaces.meta");
    // The Start Page's weekly blocked counter (shipping's adblock-stats.json).
    registry->RegisterDictionaryPref("blanc.blocking.week_stats");

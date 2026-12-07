@@ -32,6 +32,13 @@ if pgrep -u blanc-test -f "$ADOBE" >/dev/null; then
   echo "Creative Cloud keeps running in the blanc-test session. Nothing started." >&2; exit 1
 fi
 echo "Creative Cloud is quit in the blanc-test session."
+# A session left logged in for days can make every app wait ~30 s for the
+# window server, which voids the controls (2026-12-06; session-check.mjs).
+# Checked before the rule goes on, with the prototype the controls use.
+CHECK_APP="$DIR/prototype/Blanc Prototype.app/Contents/MacOS/Blanc Prototype"
+[ -x "$CHECK_APP" ] || CHECK_APP="$DIR/beta/Blanc Beta.app/Contents/MacOS/Blanc Beta"
+launchctl asuser "$TEST_UID" sudo -u blanc-test -H /usr/local/bin/node "$HERE/session-check.mjs" "$CHECK_APP" ||
+  { echo "Nothing started; the firewall rule is off." >&2; exit 1; }
 START=$(date +%s)
 sh "$HERE/root.sh" start || exit 1
 stop() { sh "$HERE/root.sh" stop; }

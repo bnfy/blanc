@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
-index 768f23f..a63561a 100644
+index 5fac7f5..342f927 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
-@@ -1270,6 +1270,11 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -1266,6 +1266,11 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
  
  - (void)openStartupUrls {
    CHECK(_startupComplete);
@@ -14,7 +14,7 @@ index 768f23f..a63561a 100644
    [self openStartupTabsReplacingNTP:std::move(_startupTabs)];
    _startupTabs.clear();
  }
-@@ -2127,7 +2132,10 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -2133,7 +2138,10 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
      }
    }
  
@@ -27,10 +27,10 @@ index 768f23f..a63561a 100644
      [self openStartupTabsReplacingNTP:std::move(startupTabs)];
    }
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 866466c..0073d16 100644
+index 2b4c809..d35e3c6 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1792,6 +1792,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1836,6 +1836,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    registry->RegisterListPref("blanc.links.routes");
    registry->RegisterBooleanPref("blanc.links.in_app", false);
    registry->RegisterStringPref("blanc.mini_window.shortcut", "off");
@@ -40,11 +40,11 @@ index 866466c..0073d16 100644
    // shipping's are. The preview channel never sends.
    registry->RegisterDoublePref("blanc.first_run.completed_at", 0);
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index 9e612d4..a43cda3 100644
+index 22c555b..d94b067 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -148,6 +148,14 @@ export function getHtml(this: SettingsAppearancePageElement) {
-         ${this.blancMiniOptions_.map(option=>html`<option value="${option.value}" ?selected="${option.value===this.blancMiniState_?.saved}">${option.name}</option>`)}
+         ${this.blancMiniOptions_.map(item=>html`<option value="${item.value}" ?selected="${item.value===this.blancMiniState_?.saved}">${item.name}</option>`)}
        </select>
      </div>
 +<if expr="is_macosx">
@@ -59,35 +59,41 @@ index 9e612d4..a43cda3 100644
        <div class="flex cr-padded-text" aria-hidden="true">
          <div>$i18n{blancTabArchive}</div>
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index ce38bf8..b809c0e 100644
+index 4d6e768..f119e39 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -164,6 +164,7 @@ export class SettingsAppearancePageElement extends
-       blancGestureAction_: {type:String},
+@@ -170,6 +170,9 @@ export class SettingsAppearancePageElement extends
        blancMiniState_: {type: Object},
        blancMiniOptions_: {type: Array},
+       // <if expr="is_macosx">
 +      blancMiniLinks_: {type: Boolean},
++      // </if>
++      // <if expr="is_macosx">
        blancAppIconOptions_: {type: Array},
+       // </if>
        blancSurfaceStyleOptions_: {type: Array},
-       sidePanelAlignmentOverridesPref_: {type: Object},
-@@ -304,6 +305,12 @@ export class SettingsAppearancePageElement extends
+@@ -300,6 +303,14 @@ export class SettingsAppearancePageElement extends
      const value=(event.target as HTMLSelectElement).value;
      this.blancMiniState_=await blancSettings.miniWindow(value);
    }
++  // <if expr="is_macosx">
 +  protected accessor blancMiniLinks_: boolean|undefined;
 +  protected async onBlancMiniLinksChange_(event: CustomEvent<boolean>) {
 +    const toggle=event.currentTarget as HTMLElement&{checked:boolean};
 +    this.blancMiniLinks_=await blancSettings.miniLinks(event.detail);
 +    toggle.checked=this.blancMiniLinks_===true;
 +  }
++  // </if>
  
    protected accessor blancTabArchiveOptions_: DropdownMenuOptionList = [
      {value: 'off', name: loadTimeData.getString('blancTabArchiveOff')},
-@@ -463,6 +470,7 @@ export class SettingsAppearancePageElement extends
+@@ -461,6 +472,9 @@ export class SettingsAppearancePageElement extends
      super.connectedCallback();
      void blancSettings.mouseGestures().then(result=>{this.blancGestures_=result.state;});
      void blancSettings.miniWindow().then(state=>{this.blancMiniState_=state;});
++    // <if expr="is_macosx">
 +    void blancSettings.miniLinks().then(on=>{this.blancMiniLinks_=on;});
++    // </if>
  
      this.mirrorPrefs({
        'autogenerated.theme.policy.color': 'themePolicyColorPref_',

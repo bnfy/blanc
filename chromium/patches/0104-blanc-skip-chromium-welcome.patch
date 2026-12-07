@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/startup/first_run_service.cc b/chrome/browser/ui/startup/first_run_service.cc
-index f48c1d5..1ea9207 100644
+index 0ab672a..dc0d1df 100644
 --- a/chrome/browser/ui/startup/first_run_service.cc
 +++ b/chrome/browser/ui/startup/first_run_service.cc
 @@ -4,6 +4,8 @@
@@ -11,7 +11,7 @@ index f48c1d5..1ea9207 100644
  #include <memory>
  #include <utility>
  
-@@ -296,6 +298,13 @@ FirstRunServiceFactory::BuildServiceInstanceForBrowserContext(
+@@ -310,6 +312,13 @@ FirstRunServiceFactory::BuildServiceInstanceForBrowserContext(
  // Helpers ---------------------------------------------------------------------
  
  bool ShouldOpenFirstRun(Profile* profile) {

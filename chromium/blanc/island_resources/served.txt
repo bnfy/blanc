@@ -24,9 +24,14 @@ island-hover-open.js
 island-proximity.js
 overlay.html
 overlay.js
+pages/allo-variable-latin.woff2
 pages/bangs-catalog.js
 pages/bangs.js
 pages/billboard-clock-adapter.js
+pages/blancmail-lettering-dark.svg
+pages/blancmail-lettering-light.svg
+pages/blancmail-wordmark-dark.svg
+pages/blancmail-wordmark-light.svg
 pages/bookmark-file.js
 pages/bookmarks.html
 pages/bookmarks.js

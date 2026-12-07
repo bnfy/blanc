@@ -1,16 +1,16 @@
 diff --git a/chrome/browser/ui/views/infobars/infobar_view.cc b/chrome/browser/ui/views/infobars/infobar_view.cc
-index 587a396..62de309 100644
+index fcda7ac..3eb84b1 100644
 --- a/chrome/browser/ui/views/infobars/infobar_view.cc
 +++ b/chrome/browser/ui/views/infobars/infobar_view.cc
-@@ -32,6 +32,7 @@
+@@ -36,6 +36,7 @@
+ #include "ui/views/accessibility/view_accessibility.h"
  #include "ui/views/background.h"
- #include "ui/views/border.h"
  #include "ui/views/controls/button/image_button.h"
 +#include "ui/views/controls/button/md_text_button.h"
  #include "ui/views/controls/button/image_button_factory.h"
  #include "ui/views/controls/highlight_path_generator.h"
  #include "ui/views/controls/image_view.h"
-@@ -43,6 +44,12 @@
+@@ -47,6 +48,12 @@
  #include "ui/views/view_class_properties.h"
  #include "ui/views/widget/widget.h"
  
@@ -23,7 +23,7 @@ index 587a396..62de309 100644
  template <typename T>
  void InfoBarView::AssignLabelDetails(T* view) const {
    view->SizeToPreferredSize();
-@@ -292,6 +299,61 @@ void InfoBarView::OnThemeChanged() {
+@@ -295,6 +302,61 @@ void InfoBarView::OnThemeChanged() {
    if (icon_) {
      icon_->SetImage(delegate()->GetIcon());
    }

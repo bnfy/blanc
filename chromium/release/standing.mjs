@@ -15,6 +15,9 @@ export const KNOWN_GATES = ['acceptance', 'desktop-sync', 'production-sync-real-
 export class StandingError extends Error {}
 const must = (condition, message) => { if (!condition) throw new StandingError(message); };
 
+// The parts of a gate's check that a part waiver may name.
+export const PART_WAIVERS = ['outbound-isolation/browser-controls', 'outbound-isolation/pf-run'];
+
 export function betaNumber(version) {
   const m = /^2\.0\.0-beta\.([1-9]\d*)$/.exec(String(version));
   return m ? Number(m[1]) : null;
@@ -39,6 +42,14 @@ export function validateStanding(s) {
   // waiver is retired: the gate passes, and the thing is still not in the beta.
   must(s.keptLimits === undefined || (Array.isArray(s.keptLimits) && s.keptLimits.every(g => KNOWN_GATES.includes(g)
     && typeof s.notes?.[g] === 'string' && s.notes[g].startsWith('- '))), 'a kept limitation needs a known gate and its release-notes line');
+  // A waiver of one part of a gate's check, for named betas: the rest of the
+  // check still has to pass (owner, 2026-12-06: the outbound check's browser
+  // controls, for beta.16 only).
+  for (const [key, w] of Object.entries(s.partWaivers ?? {})) {
+    must(PART_WAIVERS.includes(key), `standing part waiver names an unknown part: ${key}`);
+    must(betaNumber(w?.since) !== null && betaNumber(w?.until) > betaNumber(w.since), `standing part waiver needs since and a later until: ${key}`);
+    must(typeof w.reason === 'string' && w.reason.trim().length >= 20, `standing part waiver needs the owner's reason: ${key}`);
+  }
   for (const [gate, c] of Object.entries(s.carried ?? {})) {
     must(KNOWN_GATES.includes(gate), `carried check names an unknown gate: ${gate}`);
     must(['owner', 'claude'].includes(c?.who) && typeof c.check === 'string' && c.check, `carried check needs who and what: ${gate}`);
@@ -64,6 +75,13 @@ export function standingWaiver(s, version, gate) {
   return w.reason;
 }
 
+// The owner's reason when a part waiver covers this beta, else null.
+export function partWaiver(s, version, key) {
+  const n = betaNumber(version), w = s?.partWaivers?.[key];
+  if (n === null || !w || n < betaNumber(w.since) || n >= betaNumber(w.until)) return null;
+  return w.reason;
+}
+
 // The limitations a release lists, in standing.json's order: each waived gate,
 // and each kept limitation whose gate now passes.
 export function listedLimits(s, gateWaivers = {}) {
@@ -82,11 +100,17 @@ export function globMatch(glob, file) {
 // fields) differs between the check's last pass and this release. A check with
 // chromiumVersion: false comes due on its own paths only (the passkey check,
 // owner 2026-11-24): a Chromium update alone doesn't make it due.
-export function carriedState(s, gate, changed, versionChanged = false) {
+//
+// rebaseOnly(file): whether a changed patch kept every fork line (forkLines).
+// A Chromium rebase rewrites a patch's headers, line numbers and context without
+// changing its code; for a check that a Chromium update alone doesn't make due,
+// such a patch is not a change (beta.16, 2026-12-07: patch 0054's rebase to 160).
+export function carriedState(s, gate, changed, versionChanged = false, rebaseOnly = () => false) {
   const c = s.carried?.[gate];
   must(c, `not a carried gate: ${gate}`);
   const globs = [...c.paths, ...s.anyChange];
-  const touched = changed.filter(file => globs.some(g => globMatch(g, file)));
+  const touched = changed.filter(file => globs.some(g => globMatch(g, file))
+    && !(c.chromiumVersion === false && file.endsWith('.patch') && rebaseOnly(file)));
   if (versionChanged && s.chromiumVersion && c.chromiumVersion !== false) touched.push(`Chromium version (${s.chromiumVersion.file})`);
   return { carried: touched.length === 0, touched };
 }
@@ -104,6 +128,21 @@ export function chromiumVersionAt(s, commit, repo) {
 }
 
 // Files changed between two commits (renames count as both names).
+// A patch's own lines: the files it targets and every line it adds or removes.
+// Its diff and index headers, hunk line numbers and context lines are left out.
+export function forkLines(patch) {
+  return patch.split('\n').filter(line => line.startsWith('+++ ')
+    || ((line.startsWith('+') || line.startsWith('-')) && !line.startsWith('--- '))).join('\n');
+}
+
+// Whether a patch file changed only in what a rebase rewrites, between two commits.
+export function rebaseOnlyChange(file, from, to, repo) {
+  must(/^[a-f0-9]{7,40}$/.test(from) && /^[a-f0-9]{7,40}$/.test(to), 'commits must be hexadecimal ids');
+  const at = commit => { try { return execFileSync('git', ['-C', repo, 'show', `${commit}:${file}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 }); } catch { return null; } };
+  const a = at(from), b = at(to);
+  return a !== null && b !== null && forkLines(a) === forkLines(b);
+}
+
 export function changedFiles(from, to, repo) {
   must(/^[a-f0-9]{7,40}$/.test(from) && /^[a-f0-9]{7,40}$/.test(to), 'commits must be hexadecimal ids');
   const out = execFileSync('git', ['-C', repo, 'diff', '--name-only', '--no-renames', from, to], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });

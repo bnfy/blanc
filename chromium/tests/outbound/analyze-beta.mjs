@@ -19,7 +19,7 @@
 // process on that very address (owner, 2026-11-15, after beta.5's run: beta.3
 // and beta.4 passed only because the test account's check wasn't due).
 //
-//   node analyze-beta.mjs RESULTS [--allow HOST ...] [--feed URL] > report.json
+//   node analyze-beta.mjs RESULTS [--allow HOST ...] [--feed URL] [--waive-browser-controls REASON] > report.json
 import dns from 'node:dns/promises';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -107,6 +107,24 @@ export function judgeBeta({controls, pflog, owners, run, scenarios, netlogs, all
     allowed: [...allowed], coverage: 'Chromium network stack via its network log; everything else (Sparkle, macOS frameworks) via the pf log only'};
 }
 
+// The controls of both runs. A run whose browser controls didn't start fails
+// the check, unless the owner waived those controls for this beta (standing.json
+// partWaivers, passed as --waive-browser-controls REASON): then the node-level
+// controls it did run still count, each still has to show up blocked, and the
+// report names the waiver and what failed.
+export function readControls(files, waiveReason = null) {
+  const errors = [];
+  const controls = files.flatMap(([name, data]) => {
+    if (data.browserError) {
+      if (!waiveReason) throw Error(`${name}: the browser controls did not run: ${data.browserError}`);
+      if (!data.controls?.some(c => c.name.startsWith('node-'))) throw Error(`${name}: no controls ran`);
+      errors.push(`${name}: ${String(data.browserError).split('\n')[0]}`);
+    }
+    return data.controls;
+  });
+  return {controls, waived: errors.length ? {browserControls: {reason: waiveReason, errors}} : null};
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [results, ...rest] = process.argv.slice(2);
   if (!results) throw Error('Usage: analyze-beta.mjs RESULTS [--allow HOST ...]');
@@ -119,11 +137,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     feed = {url: url.href, addresses: (await dns.lookup(url.hostname, {all: true})).map(a => a.address)};
   }
   const read = name => fs.readFileSync(path.join(results, name), 'utf8');
-  const controls = ['controls-before.json', 'controls-after.json'].flatMap(name => {
-    const data = JSON.parse(read(name));
-    if (data.browserError) throw Error(`${name}: the browser controls did not run: ${data.browserError}`);
-    return data.controls;
-  });
+  const waiveBrowser = rest.find((v, i) => rest[i - 1] === '--waive-browser-controls') ?? null;
+  const {controls, waived} = readControls(['controls-before.json', 'controls-after.json'].map(name => [name, JSON.parse(read(name))]), waiveBrowser);
   const steps = [...read('user.log').matchAll(/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) (.*)$/gm)];
   const run = steps.length > 1 ? {start: Date.parse(steps[0][1]), end: Date.parse(steps.at(-1)[1])} : null;
   const {scenarios} = JSON.parse(read('beta-scenarios.json'));
@@ -132,6 +147,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const pflogFile = [path.join(results, 'pflog.txt'), path.join(results, '..', 'pflog.txt')].find(f => fs.existsSync(f));
   if (!pflogFile) throw Error('no pf log (pflog.txt) beside the results');
   const report = judgeBeta({controls, pflog: parsePflog(fs.readFileSync(pflogFile, 'utf8')), owners: parseNettop(read('nettop.csv')), run, scenarios, netlogs, allow, feed});
+  if (waived) report.waived = waived;
   console.log(JSON.stringify(report, null, 2));
   if (report.verdict !== 'pass') process.exitCode = 1;
 }

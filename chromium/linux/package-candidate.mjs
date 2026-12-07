@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { acquireCheckoutLock, LINUX_OUTPUT_ARCH, linuxBetaSource } from '../tools/build.mjs';
 import { keepingFile, windowsVersion } from '../windows/candidate.mjs';
 import { betaArgsFor, betaBuildNumber } from '../release/beta-args.mjs';
-import { ASSET_NAME, candidateId, installedChrome, packageNames, runtimeFiles } from './candidate.mjs';
+import {ASSET_NAME, candidateId, installedChrome, packageNames, runtimeFiles, builtPackageName} from './candidate.mjs';
 import { scanPackage } from './package-scan.mjs';
 import {pipeSync} from './pipe.mjs';
 
@@ -92,7 +92,7 @@ async function stagePackages({src, out, stage, folder, names, channel, fingerpri
     const packages = [];
     const browser = installedChrome(channel).slice(1);
     for (const file of names) {
-      const source = path.join(out, file);
+      const source = path.join(out, builtPackageName(file, channel));
       if (!fs.lstatSync(source, {throwIfNoEntry: false})?.isFile()) {
         throw new Error(`Missing installer ${source}. Complete the guarded Linux installer build before packaging.`);
       }

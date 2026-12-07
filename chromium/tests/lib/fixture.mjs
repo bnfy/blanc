@@ -54,7 +54,7 @@ function browserHome(fixture){
  return home;
 }
 export class NativeFixture {
-  async launch(config, directory, {testHooks=false, privateMode=false, pages=null, diskAssets=true, direct=null, installedHome=null} = {}) {
+  async launch(config, directory, {testHooks=false, privateMode=false, pages=null, diskAssets=true, direct=null, installedHome=null, resolverMap=true} = {}) {
     this.directory=directory; this.connections=[]; this.sockets=new Set();
     if(fs.existsSync(directory))throw Error('Refusing to overwrite fixture');
     if(candidateIdentityFiles(config).some(([file,sha256])=>digest(file)!==sha256))throw Error('Candidate identity mismatch');
@@ -122,7 +122,10 @@ export class NativeFixture {
       // resolver map and adds its own flags, so the browser itself tries the
       // paths the OS block must stop.
       ...(direct?['--no-proxy-server',...direct]:[`--proxy-server=http://127.0.0.1:${this.proxy.address().port}`,`--proxy-bypass-list=127.0.0.1;localhost;${TLS_HOSTS.join(';')}`,
-      `--host-resolver-rules=${TLS_HOSTS.map(h=>'MAP '+h+' 127.0.0.1, ').join('')}MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1`,'--disable-quic']),...tlsFlags,
+      // `resolverMap: false` (linux-frame.mjs's window-size check) leaves the
+      // map out: Chromium warns about the flag in a bar between the Island
+      // and the page. The proxy still keeps every other host local.
+      ...(resolverMap?[`--host-resolver-rules=${TLS_HOSTS.map(h=>'MAP '+h+' 127.0.0.1, ').join('')}MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1`]:[]),'--disable-quic']),...tlsFlags,
       ...initialWindowFlags(),
       ...(process.platform==='linux'&&config.deviceScaleFactor?['--force-device-scale-factor='+config.deviceScaleFactor]:[]),
       '--disable-background-networking','--no-first-run','--no-default-browser-check',...(installedHome?[]:['--use-mock-keychain']),

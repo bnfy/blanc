@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 0b088cd..a536933 100644
+index 0010cae..b0d9b4c 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1717,6 +1717,11 @@ std::string GetCountry() {
+@@ -1827,6 +1827,11 @@ std::string GetCountry() {
  void RegisterLocalState(PrefRegistrySimple* registry) {
  #if __has_include("blanc/browser/ui/blanc_prototype_ui.h")
    registry->RegisterStringPref("blanc.prototype.quiet_delay", "1h");

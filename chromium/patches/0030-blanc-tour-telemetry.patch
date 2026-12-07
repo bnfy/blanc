@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index f413764..25f901d 100644
+index 7900992..7d1c4f8 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1793,6 +1793,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1837,6 +1837,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    // shipping's are. The preview channel never sends.
    registry->RegisterDoublePref("blanc.first_run.completed_at", 0);
    registry->RegisterBooleanPref("blanc.telemetry.usage_ping", true);
@@ -11,7 +11,7 @@ index f413764..25f901d 100644
    // The moving-in checklist (N11), device-wide as in shipping.
    registry->RegisterBooleanPref("blanc.checklist.dismissed", false);
    registry->RegisterBooleanPref("blanc.checklist.default_done", false);
-@@ -2156,6 +2158,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2196,6 +2198,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    registry->RegisterStringPref("blanc.island.size", "default");
    // Tab Archive's first-run offer (F52 spec D5); F52 itself is S3.
    registry->RegisterStringPref("blanc.tabs.archive", "off");
@@ -19,26 +19,11 @@ index f413764..25f901d 100644
    // The Start Page's weekly blocked counter (shipping's adblock-stats.json).
    registry->RegisterDictionaryPref("blanc.blocking.week_stats");
    registry->RegisterBooleanPref("blanc.island.hover_open", false);
-diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
-index 7ffa021..669957b 100644
---- a/chrome/browser/resources/settings/about_page/about_page.html.ts
-+++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
-@@ -90,6 +90,10 @@ export function getHtml(this: SettingsAboutPageElement) {
-       label="$i18n{blancPatron}" .subLabel="${this.blancPatronCheckout_()}"
-       external>
-   </cr-link-row>
-+  <!-- Blanc (F36): replays the first-run walkthrough. -->
-+  <cr-link-row class="hr" id="blancWelcomeTour" @click="${this.onBlancWelcomeTourClick_}"
-+      label="$i18n{blancWelcomeTour}" sub-label="$i18n{blancWelcomeTourHint}">
-+  </cr-link-row>
-   <cr-link-row class="hr" id="help" @click="${this.onHelpClick_}"
-       label="$i18n{aboutGetHelpUsingChrome}" external>
-   </cr-link-row>
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
-index b8ca506..10c5d67 100644
+index ac37168..077529f 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
-@@ -25,6 +25,7 @@ import {assert} from 'chrome://resources/js/assert.js';
+@@ -27,6 +27,7 @@ import {assert, assertNotReachedCase} from 'chrome://resources/js/assert.js';
  import {OpenWindowProxyImpl} from 'chrome://resources/js/open_window_proxy.js';
  // </if>
  import {OpenWindowProxyImpl as BlancOpenWindow} from 'chrome://resources/js/open_window_proxy.js';
@@ -46,7 +31,7 @@ index b8ca506..10c5d67 100644
  import {sanitizeInnerHtml} from 'chrome://resources/js/parse_html_subset.js';
  import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
-@@ -236,6 +237,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -245,6 +246,10 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
          'https://buy.polar.sh/polar_cl_auwRq39Q2hIVLJwANEqFWgWuZ8DGjdJmEI4mE0JaNDf');
    }
  
@@ -57,6 +42,21 @@ index b8ca506..10c5d67 100644
    protected onHelpClick_() {
      this.aboutBrowserProxy_.openHelpPage();
    }
+diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+index fab6997..293611e 100644
+--- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+@@ -36,6 +36,10 @@ ${!this.promoteUpdaterStatus_.hidden ? html`
+     label="$i18n{blancPatron}" .subLabel="${this.blancPatronCheckout_()}"
+     external>
+ </cr-link-row>
++<!-- Blanc (F36): replays the first-run walkthrough. -->
++<cr-link-row class="hr" id="blancWelcomeTour" @click="${this.onBlancWelcomeTourClick_}"
++    label="$i18n{blancWelcomeTour}" sub-label="$i18n{blancWelcomeTourHint}">
++</cr-link-row>
+ <cr-link-row class="hr" id="help" @click="${this.onHelpClick_}"
+     label="$i18n{aboutGetHelpUsingChrome}" external>
+ </cr-link-row>
 diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
 index 6954ce4..2d5e010 100644
 --- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
@@ -81,10 +81,10 @@ index 6954ce4..2d5e010 100644
    listen: (callback: (state: BlancSettingsState) => void): WebUiListener =>
        addWebUiListener('blanc-settings-changed', callback),
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-index 20e5456..02ed245 100644
+index 7cb5b26..8069b59 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html.ts
-@@ -69,6 +69,23 @@ export function getHtml(this: SettingsPrivacyPageElement) {
+@@ -71,6 +71,23 @@ export function getHtml(this: SettingsPrivacyPageElement) {
        </cr-button>
      </div>
    </div>
@@ -105,11 +105,11 @@ index 20e5456..02ed245 100644
 +      $i18n{blancResetInstallId}
 +    </cr-button>
 +  </div>
-   <cr-link-row id="clearBrowsingData" class="hr" start-icon="cr:delete"
+   <cr-link-row id="clearBrowsingData" class="hr"
+       start-icon="${routes.CLEAR_BROWSER_DATA.getIcon()}"
        label="$i18n{clearBrowsingData}"
-       sub-label="$i18n{clearBrowsingDataDescription}"
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.ts b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
-index fa9ac60..d9e4dad 100644
+index 8878ef6..fe02aa2 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.ts
 @@ -18,6 +18,7 @@ import '../controls/settings_dropdown_menu.js';
@@ -129,7 +129,7 @@ index fa9ac60..d9e4dad 100644
        blancCallAudioOptions_: {type: Array},
        showClearBrowsingDataDialog_: {type: Boolean},
        showPrivacyGuideDialog_: {type: Boolean},
-@@ -102,6 +105,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -100,6 +103,8 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
    // Blanc's sites that load without blocking (S1.7).
    protected accessor blancExceptions_: string[] = [];
    protected accessor blancBlockingStatus_: string = '';
@@ -138,7 +138,7 @@ index fa9ac60..d9e4dad 100644
    // Blanc's Call audio (S1.7): shipping's three choices.
    protected accessor blancCallAudioOptions_: DropdownMenuOptionList = [
      {value: 'automatic',
-@@ -145,6 +150,7 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -143,6 +148,7 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
    // Shipping's Blocking status line (blocking-settings.js).
    private blancShow_(state: BlancSettingsState) {
      this.blancExceptions_ = state.exceptions;
@@ -146,7 +146,7 @@ index fa9ac60..d9e4dad 100644
      const provider = 'Blanc Blocker';
      this.blancBlockingStatus_ = !state.blockingEnabled ?
          blancString('blancBlockingStatusDisabled', {provider}) :
-@@ -182,6 +188,15 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
+@@ -180,6 +186,15 @@ export class SettingsPrivacyPageElement extends SettingsPrivacyPageElementBase {
  
    // Blanc's sites that load without blocking (S1.7): a host or an address,
    // normalized natively as shipping's settings do.

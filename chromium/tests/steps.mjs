@@ -9,7 +9,7 @@ import {LINK_SPACE_STEPS} from './fork-steps/link-space.mjs';
 import {ARCHIVE_STEPS} from './fork-steps/archive.mjs';
 import {PINNED_HOME_STEPS} from './fork-steps/pinned-home.mjs';
 import {WORKSPACE_LIFECYCLE_STEPS} from './fork-steps/workspace-lifecycle.mjs';
-import {GLANCE_STEPS} from './fork-steps/glance.mjs';
+import {GLANCE_STEPS,GLANCE_WRAPPED} from './fork-steps/glance.mjs';
 import {CERTIFICATE_RECOVERY_STEPS} from './fork-steps/certificate-recovery.mjs';
 import {WINDOW_LAYOUT_STEPS} from './fork-steps/window-layout.mjs';
 import {DIVERGENCES} from './fork-steps/divergences.mjs';
@@ -33,6 +33,8 @@ function register(expression,run,source,sourceSha256=null){
  if(recovery){run=recovery;source=`chromium/tests/fork-steps/certificate-recovery.mjs (shipping ${source})`;}
  const glance=GLANCE_STEPS.get(String(expression));
  if(glance){run=glance;source=`chromium/tests/fork-steps/glance.mjs (shipping ${source})`;}
+ const glanceWrap=GLANCE_WRAPPED.get(String(expression));
+ if(glanceWrap){run=glanceWrap(run);source=`chromium/tests/fork-steps/glance.mjs (wrapping shipping ${source})`;}
  const lifecycle=WORKSPACE_LIFECYCLE_STEPS.get(String(expression));
  if(lifecycle){run=lifecycle;source=`chromium/tests/fork-steps/workspace-lifecycle.mjs (shipping ${source})`;}
  const pinned=PINNED_HOME_STEPS.get(String(expression));

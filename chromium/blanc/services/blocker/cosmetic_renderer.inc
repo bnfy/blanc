@@ -7,16 +7,21 @@
 #include "base/timer/timer.h"
 #include "content/public/renderer/render_frame_observer_tracker.h"
 #include "third_party/blink/public/platform/scheduler/web_agent_group_scheduler.h"
+#include "third_party/blink/public/web/web_local_frame_observer.h"
 #include "blanc/services/blocker/cosmetic_collector.h"
 #include "blanc/services/blocker/procedural_renderer.h"
 
+// Chromium 160 reports back/forward cache moves to blink::WebLocalFrameObserver
+// only, so the frame observes both, as ChromeRenderFrameObserver does.
 class BlancCosmeticFrame final : public content::RenderFrameObserver,
+    public blink::WebLocalFrameObserver,
     public content::RenderFrameObserverTracker<BlancCosmeticFrame>,
     public blanc::mojom::CosmeticPolicyClient {
  public:
   explicit BlancCosmeticFrame(content::RenderFrame* frame);
   ~BlancCosmeticFrame() override;
   void OnDestruct() override;
+  void OnFrameDetached() override {}
   void DidCreateNewDocument() override;
   void DidSetPageLifecycleState(blink::BFCacheStateChange change) override;
   void PolicyChanged(bool enabled) override;
@@ -156,7 +161,9 @@ class BlancCosmeticFrame final : public content::RenderFrameObserver,
   base::WeakPtrFactory<BlancCosmeticFrame> weak_{this};
 };
 BlancCosmeticFrame::BlancCosmeticFrame(content::RenderFrame* frame)
-      : RenderFrameObserver(frame), RenderFrameObserverTracker(frame) {}
+      : RenderFrameObserver(frame),
+        blink::WebLocalFrameObserver(frame->GetWebFrame()),
+        RenderFrameObserverTracker(frame) {}
 void BlancCosmeticFrame::PolicyChanged(bool enabled) {
   if (enabled == filtering_) return;
   filtering_ = enabled;

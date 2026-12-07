@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
+index bd85656..20f09af 100644
 --- a/chrome/browser/sessions/session_service_base.cc
 +++ b/chrome/browser/sessions/session_service_base.cc
-@@ -627,6 +627,9 @@
+@@ -686,6 +686,9 @@ void SessionServiceBase::BuildCommandsForTab(
    sessions::SessionTabHelper* session_tab_helper =
        sessions::SessionTabHelper::FromWebContents(tab);
    const SessionID session_id(session_tab_helper->session_id());
@@ -12,9 +13,10 @@ diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/se
    if (!custom_name.empty()) command_storage_manager()->AppendRebuildCommand(
        sessions::CreateAddTabExtraDataCommand(session_id,
 diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
+index dac4632..4334b69 100644
 --- a/chrome/browser/ui/browser_live_tab_context.cc
 +++ b/chrome/browser/ui/browser_live_tab_context.cc
-@@ -206,6 +206,8 @@
+@@ -207,6 +207,8 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
    if (blanc_prototype::IsPersistentSplitTab(tab_strip_model_->GetWebContentsAt(index)))
      extra_data[blanc_prototype::kPersistentSplitKey] = blanc_prototype::PersistentSplitState(tab_strip_model_->GetWebContentsAt(index));
  
