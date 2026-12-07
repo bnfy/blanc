@@ -37,8 +37,8 @@
       "to": "160.0.8195.7",
       "upstream": "1247e6224261a4f7bbb02bff4cd09d699abc590d",
       "startedAt": "2026-12-05T04:50:27Z",
-      "finishedAt": null,
-      "hours": null,
+      "finishedAt": "2026-12-07T17:11:18Z",
+      "hours": 60.3,
       "patchesConflicted": [
         "patches/baseline/0001-foundation-baseline.patch",
         "patches/0006-external-scheme-deny.patch",
@@ -60,7 +60,7 @@
         "patches/0119-blanc-settings-rail.patch",
         "patches/0124-blanc-extensions-icon-dim.patch"
       ],
-      "notes": "Stage 1 (side branch chromium/rebase-160 from chromium/next 8f4e47295, no build tree touched; startedAt is the final replay's first commit, and the preflight reads began earlier the same night): the pin, the upstream copies and every desktop patch moved to the newest 160 Beta (same version and commit on Mac, Windows and Linux, released 2026-12-02). refresh-upstream exited 1 first: 160 renamed browser_window_interface_iterator_non_android.cc and appdata.xml.template (now metainfo.xml.template) and moved the About page's action rows into about_page_action_rows.html.ts, which is now pinned with ui/actions/actions.h (268 files). 160 moved browser command handling to Actions, so Blanc's command overrides moved into blanc_prototype_ui.cc's InterceptBrowserActions: 0019 is deleted, 0012 is one four-line getter in actions.h, and 0011, 0076 and 0086 lost their command-controller hunks (124 incremental patches, 235 paths, 798 hunks; 125, 233 and 803 at 159). What each conflict needed and the toolchain changes (clang, Rust, Siso, GN, macOS SDK 27.2; no Windows toolchain change) are in chromium/reports/rebase-160-preflight.md. Fork unit suite 1763/0/16. Stage 2 (checkout moves, environment re-records, cold builds) waits for the owner's approval."
+      "notes": "Stage 1 (side branch chromium/rebase-160 from chromium/next 8f4e47295, no build tree touched; startedAt is the final replay's first commit, and the preflight reads began earlier the same night): the pin, the upstream copies and every desktop patch moved to the newest 160 Beta (same version and commit on Mac, Windows and Linux, released 2026-12-02). refresh-upstream exited 1 first: 160 renamed browser_window_interface_iterator_non_android.cc and appdata.xml.template (now metainfo.xml.template) and moved the About page's action rows into about_page_action_rows.html.ts, which is now pinned with ui/actions/actions.h (268 files). 160 moved browser command handling to Actions, so Blanc's command overrides moved into blanc_prototype_ui.cc's InterceptBrowserActions: 0019 is deleted, 0012 is one four-line getter in actions.h, and 0011, 0076 and 0086 lost their command-controller hunks (124 incremental patches, 235 paths, 798 hunks; 125, 233 and 803 at 159). What each conflict needed and the toolchain changes (clang, Rust, Siso, GN, macOS SDK 27.2; no Windows toolchain change) are in chromium/reports/rebase-160-preflight.md. Fork unit suite 1763/0/16. Stage 2 (checkout moves, environment re-records, cold builds) waits for the owner's approval. Finished when the last platform published on 160: Windows 160.0.8195.934 (2026-12-07 14:52 UTC), Linux 160.0.8195.936 (16:16 UTC) and Mac 2.0.0-beta.16 (17:11 UTC); hours are wall-clock from the rebase's start. 160 stopped building the four Aperitif helpers, so beta.16's first sign stage stopped until the signing plan listed them only for 159 and earlier (264618690)."
     }
   ]
 }
