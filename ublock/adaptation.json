@@ -29,7 +29,7 @@
     },
     {
       "path": "src/main/ublock-provider.js",
-      "sha256": "bff10122bf2e0597b08a37e3d0d8b44e6d9aca58fe39724585c6f5619eb4c820"
+      "sha256": "d8360b38ca4bd53653cbb35fc1f14b5f8d6397f86f71d9269b7d926a658338fc"
     },
     {
       "path": "src/main/ublock-registry.js",

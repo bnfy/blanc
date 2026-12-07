@@ -100,6 +100,10 @@ function createUblockProvider({ session, profileId, hooks, onStateChange = () =>
   let recovering = false;
   let episode = null; // { code, attempt, firstDelay, scheduled, deadlineAt, deadline, retryTimer }
   let lastRecovery = null;
+  // A later episode once the budget allows one, after attempts ran out
+  // (docs/superpowers/specs/2026-12-07-ubo-outage-tab-recovery-design.md §2).
+  const LATER_RECOVERY_MIN = recoveryOptions.laterMinMs ?? recoveryPolicy.LATER_RECOVERY_MIN_MS;
+  let laterTimer = null;
   const decisionGrace = { granted: 0, saved: 0 };
   let stallNextDecisionMs = 0;    // test-only, see stallAfterNextDecisionForTest()
   let graceDisabledNext = false;  // test-only negative control, same hook
@@ -137,6 +141,7 @@ function createUblockProvider({ session, profileId, hooks, onStateChange = () =>
     endStage();
     if (!recovering && everReady && recoveryPolicy.RECOVERABLE.has(code)) beginEpisode(code);
     state('failed', code);
+    if (!recovering) scheduleLaterRecovery(code);
     readyReject?.(new Error(code));
     for (const item of pending.values()) { clearTimeout(item.timer); item.reject(new Error(code)); }
     pending.clear();
@@ -158,6 +163,8 @@ function createUblockProvider({ session, profileId, hooks, onStateChange = () =>
   function beginEpisode(code) {
     const ticket = budget.take();
     if (!ticket.allowed) { lastRecovery = { kind: 'exhausted', attempt: 0, reason: 'budget' }; return; }
+    // Only the timer armed by the latest ending may start a later episode.
+    clearTimeout(laterTimer); laterTimer = null;
     recovering = true;
     const current = { code, attempt: ticket.attempt, firstDelay: ticket.delayMs, scheduled: false,
       deadlineAt: Date.now() + RECOVERY_DEADLINE, retryTimer: null };
@@ -192,6 +199,27 @@ function createUblockProvider({ session, profileId, hooks, onStateChange = () =>
     releaseHeld();
     lastRecovery = { kind: 'exhausted', attempt: current.attempt, reason };
     state('failed', current.code);
+    if (reason !== 'ineligible') scheduleLaterRecovery(current.code);
+  }
+  // Without this, an outage that outlasts the quick attempts closes the
+  // profile until the user finds Settings. Still at most `limit` restarts in
+  // any window: the later episode takes its attempts from the same budget.
+  function scheduleLaterRecovery(code) {
+    clearTimeout(laterTimer); laterTimer = null;
+    const wait = Math.max(LATER_RECOVERY_MIN, budget.nextAllowedIn());
+    if (disposed || !everReady || !recoveryPolicy.RECOVERABLE.has(code) || !Number.isFinite(wait)) return;
+    laterTimer = setTimeout(() => {
+      laterTimer = null;
+      // A manual Retry, another failure or disposal has taken over.
+      if (disposed || recovering || phase !== 'failed' || error !== code) return;
+      beginEpisode(code);
+      if (!episode) return scheduleLaterRecovery(code);
+      noteRecovery('restarting', episode.attempt);
+      // fail()'s pending cleanup starts the attempt itself when it runs.
+      if (!cleanupScheduled) { episode.scheduled = true; scheduleAttempt(episode, episode.firstDelay); }
+    }, wait);
+    // A pending later attempt never keeps the process alive by itself.
+    laterTimer.unref?.();
   }
   function finishEpisode() {
     const current = episode;
@@ -252,7 +280,10 @@ function createUblockProvider({ session, profileId, hooks, onStateChange = () =>
       outageRecords.delete(id); // consumed either way
       if (id === latest && record.url === url && Date.now() - record.at < OUTAGE_CLAIM) found = record;
     }
-    if (!found || outageTokens.size >= recoveryPolicy.MAX_OUTAGE_TOKENS) return null;
+    if (!found) return null;
+    // A long outage can outlive tabs that were closed meanwhile; the newest
+    // blocked page wins over the oldest token.
+    if (outageTokens.size >= recoveryPolicy.MAX_OUTAGE_TOKENS) outageTokens.delete(outageTokens.keys().next().value);
     const token = randomBytes(16).toString('hex');
     outageTokens.set(token, { webContentsId, url, committed: false, recovered: phase === 'ready' && !recovering });
     return token;
@@ -582,6 +613,7 @@ function createUblockProvider({ session, profileId, hooks, onStateChange = () =>
       everReady = true;
       // Recovery ends when filtering works again, not when retry() returns.
       if (recovering) finishEpisode();
+      clearTimeout(laterTimer); laterTimer = null;
       warmUntil = Date.now() + WARMUP_WINDOW_MS;
       send({ kind: 'enabled', value: enabled });
       state('ready'); refresh(); readyResolve?.(status()); pump(); markOutageRecovered(); return;
@@ -765,7 +797,9 @@ function createUblockProvider({ session, profileId, hooks, onStateChange = () =>
       if (!guardedResource) return {};
     }
     if (!enabled && !guardedResource) return {};
-    if (phase !== 'ready' && !recovering) return { cancel: true };
+    // A page this cancels reloads by itself once uBO is ready again, whether an
+    // automatic or a manual Retry gets it there (2026-12-07 outage spec §1).
+    if (phase !== 'ready' && !recovering) { noteOutage(details); return { cancel: true }; }
     // During recovery, and until its drain has settled, requests wait in one
     // FIFO queue instead of failing; they never go out undecided.
     if (phase !== 'ready' || drainActive()) {
@@ -872,6 +906,7 @@ function createUblockProvider({ session, profileId, hooks, onStateChange = () =>
   function dispose() {
     disposed = true;
     if (episode) { clearTimeout(episode.deadline); clearTimeout(episode.retryTimer); episode = null; }
+    clearTimeout(laterTimer); laterTimer = null;
     recovering = false;
     releaseHeld();
     latestMainFrame.clear(); outageRecords.clear(); outageTokens.clear();

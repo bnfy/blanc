@@ -73,7 +73,7 @@ const { createReaderMode } = require('./reader-mode');
 const { createDarkWebsitesService } = require('./dark-websites-service');
 const { browserCommandDefinition, createBrowserCommandExecutor, installBrowserShortcuts, matchBrowserShortcut } = require('./browser-shortcuts');
 const { inputMatchesAccelerator, menuAccelerator } = require('./menu-accelerators');
-const { queueTabNavigation, reloadContents } = require('./tab-navigation');
+const { queueTabNavigation, reloadContents, reloadOrRetry, errorPageRetryTarget } = require('./tab-navigation');
 const { typedHttpsFallback } = require('./typed-https-fallback');
 const { outageReloadTarget } = require('./ublock-recovery');
 const islandProximity = require('./island-proximity');
@@ -3672,6 +3672,41 @@ function continueUnsafeForSender(wc) {
     run: (contents) => contents.loadURL(failure.url),
   });
   return { ok: true };
+}
+/** The failed uBO provider behind this error page's tab, or null: only while
+ * blocking is on, for the tab's own live page, never a private tab. */
+function failedBlockerForErrorPage(wc) {
+  const tab = tabs.get(tabIdByWebContentsId.get(wc?.id));
+  if (!tab || tab.private || liveContents(tab) !== wc) return null;
+  const status = blockingProviders?.status(tab.profileId);
+  if (status?.active !== 'ublock-origin' || status.phase !== 'failed' || status.enabled === false) return null;
+  const provider = blockingProviders.forTab(tab);
+  return provider ? { tab, provider } : null;
+}
+/** The error page's Restart uBlock Origin: Settings' Retry for this tab's
+ * profile, then the page's own address again (Reload's rule, tab-navigation.js).
+ * A reload uBO queues for an outage token coalesces with this one. */
+async function restartBlockingForErrorPage(wc) {
+  const failed = failedBlockerForErrorPage(wc);
+  if (!failed) return false;
+  try {
+    await failed.provider.retry();
+  } catch {
+    return false;
+  }
+  if (failed.provider.status().phase !== 'ready') return false;
+  // Re-check after the restart, and again when the load runs: the tab may have
+  // been closed (and parked), slept or navigated meanwhile.
+  const retryTarget = () => {
+    if (wc.isDestroyed()) return null;
+    const tab = tabs.get(tabIdByWebContentsId.get(wc.id));
+    return tab === failed.tab && !tab.private && !tab.sleeping && !heldWebContents.has(wc.id) && liveContents(tab) === wc
+      ? errorPageRetryTarget(wc.getURL()) : null;
+  };
+  const target = retryTarget();
+  if (!target) return false;
+  queueTabNavigation(wc, { isCurrent: () => retryTarget() === target, run: (contents) => contents.loadURL(target) });
+  return true;
 }
 /** webContents id -> the HTTP method of its last main-frame request. The only
  * place a method is observable is onBeforeSendHeaders, and it is needed at
@@ -9679,7 +9714,7 @@ initTabView({
     switch (action) {
       case 'back': if (wc.navigationHistory.canGoBack()) wc.navigationHistory.goBack(); break;
       case 'forward': if (wc.navigationHistory.canGoForward()) wc.navigationHistory.goForward(); break;
-      case 'reload': wc.reload(); break;
+      case 'reload': reloadOrRetry(wc); break;
       case 'newTab': {
         const url = tab.private ? PRIVATE_NEW_TAB_URL : newTabUrl();
         setActiveTab(createTab(url, { private: tab.private }), { focusContent: false, focusAddress: true });
@@ -12174,7 +12209,8 @@ function registerIpcHandlers() {
     if (!tab) return;
     readerMode.exit(tab);
     if (tab.asleep) return wakeTab(id);
-    return liveContents(tab)?.reload();
+    const wc = liveContents(tab);
+    if (wc) reloadOrRetry(wc);
   });
   chromeHandle('tabs:stop', (_e, id) => liveContents(tabs.get(id))?.stop());
   chromeHandle('tabs:move', (_e, id, target) => moveTabTo(id, target));
@@ -12417,6 +12453,20 @@ function registerIpcHandlers() {
     hideOverlay({ refocusContent: false });
     await openUblockPopup(anchor);
     return true;
+  });
+  // Shield's Restart uBlock Origin: Settings' Retry, for the active tab's
+  // profile, only from the open shield popover and only after uBO failed.
+  chromeHandle('chrome:blocking-retry', async () => {
+    const tab = tabs.get(rt().activeTabId);
+    if (rt().overlayMode !== 'shield' || !tab || tab.private) return false;
+    const provider = blockingProviders?.forTab(tab);
+    if (provider?.status().phase !== 'failed') return false;
+    try {
+      await provider.retry();
+    } catch {
+      return false;
+    }
+    return provider.status().phase === 'ready';
   });
   chromeOn('chrome:open-capture', (_e, anchor) => {
     if (rt().overlayMode === 'capture') return hideOverlay({ refocusContent: false }); // re-click toggles
@@ -13550,7 +13600,7 @@ async function runTabsAction(action, args = {}, ids = rt().selectedTabIds) {
       }
       if (tab.asleep) return await wakeTab(id);
       const wc = liveContents(tab); if (!wc) return false;
-      wc.reload(); return true;
+      reloadOrRetry(wc); return true;
     });
     finish(result.remaining);
     announceSplit(mainI18n.t(action === 'batch-quiet' ? 'tabsSelection.quieted' : 'tabsSelection.reloaded', { count: result.done.length, total: ids.length }));
@@ -13679,7 +13729,8 @@ function menuContextActions(owner) {
       const tab = tabs.get(id);
       if (!tab) return;
       if (tab.asleep) { wakeTab(id).catch(() => {}); return; }
-      liveContents(tab)?.reload();
+      const wc = liveContents(tab);
+      if (wc) reloadOrRetry(wc);
     }),
     duplicate: b((id) => duplicateTab(id)),
     togglePin: b((id) => toggleTabPinned(id)),
@@ -16091,6 +16142,8 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
     settings: playerSurface.blockingSettingsFor(settings),
     hooks: {
       startupStatus: () => adblockStartupState,
+      // uBO outages in the local crash ledger (Settings → Export diagnostics).
+      recordBlockerEvent: (event) => diagnostics.recordBlockerEvent(event),
       // Blanc's text in uBO's popup and Dashboard follows the interface language.
       interfaceLanguage: () => mainI18n.state(),
       closePopup: (profileId) => {
@@ -16993,7 +17046,11 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
         rt().utilitySheetEscapeArmed = !!armed;
       },
     },
-    errorPage: { continueUnsafe: continueUnsafeForSender },
+    errorPage: {
+      continueUnsafe: continueUnsafeForSender,
+      blockingRestartable: (wc) => !!failedBlockerForErrorPage(wc),
+      restartBlocking: restartBlockingForErrorPage,
+    },
     playerSettings: { clearSiteData: (site) => clearPlayerSiteData(site) },
     playerHome: {
       list: () => ({

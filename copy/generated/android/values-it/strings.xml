@@ -395,6 +395,7 @@
     <string name="shield_reload_note">Se cambi la protezione del sito, la pagina viene ricaricata.</string>
     <string name="shield_ubo_label">Apri i controlli di uBlock Origin</string>
     <string name="shield_ubo_open">Apri controlli</string>
+    <string name="shield_ubo_restart">Riavvia uBlock Origin</string>
     <string name="shield_dark">Sito web scuro</string>
     <string name="shield_dark_label">Sito web scuro per questo sito</string>
     <string name="shield_dark_note">Si applica quando Blanc è in modalità scura.</string>
@@ -1782,6 +1783,8 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="error_new_tab">Nuova scheda</string>
     <string name="error_retry">Riprova</string>
     <string name="error_blocking_settings">Impostazioni del blocco</string>
+    <string name="error_blocking_restart">Riavvia uBlock Origin</string>
+    <string name="error_blocking_restarting">Riavvio di uBlock Origin…</string>
     <string name="error_code">Errore %1$s</string>
     <string name="error_crash_detail">%1$s (motivo: %2$s)</string>
     <string name="error_inert_title">Impossibile riaprire questa scheda</string>

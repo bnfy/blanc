@@ -47,6 +47,7 @@
   const shieldPopProviderScope = document.getElementById('shieldPopProviderScope');
   const shieldPopAvailability = document.getElementById('shieldPopAvailability');
   const shieldPopUblock = document.getElementById('shieldPopUblock');
+  const shieldPopRestartUblock = document.getElementById('shieldPopRestartUblock');
   const shieldPopTitle = document.getElementById('shieldPopTitle');
   const shieldPopSummary = document.getElementById('shieldPopSummary');
   const shieldPopChooser = document.getElementById('shieldPopChooser');
@@ -57,6 +58,7 @@
   let shieldChoosing = false;
   let shieldDraft = null;
   let shieldSaving = false;
+  let shieldRestartingUblock = false;
   let shieldSaveGeneration = 0;
   const capturePop = document.getElementById('capturePop');
   const capturePopHead = document.getElementById('capturePopHead');
@@ -3318,6 +3320,8 @@
     shieldPopAvailability.textContent = controls.availability;
     shieldPopAvailability.hidden = !controls.availability;
     shieldPopUblock.hidden = !controls.canOpenUblock;
+    shieldPopRestartUblock.hidden = !controls.canRestartUblock;
+    shieldPopRestartUblock.disabled = shieldRestartingUblock;
     shieldPopToggle.hidden = v.variant !== 'site';
     shieldPopToggle.classList.toggle('on', v.on);
     shieldPopToggle.setAttribute('aria-checked', String(v.on));
@@ -3428,6 +3432,20 @@
   });
   shieldPopUblock.addEventListener('click', () => {
     window.browserAPI.openBlockingPopup().catch(() => {});
+  });
+  // Settings' Retry, one click from where the failure shows. The provider's
+  // state broadcast hides the button once uBO is starting again.
+  shieldPopRestartUblock.addEventListener('click', async () => {
+    if (shieldRestartingUblock) return;
+    shieldRestartingUblock = true;
+    renderShieldPop();
+    try {
+      await window.browserAPI.retryBlocking();
+    } catch {
+      // The status line reports a failure that remains.
+    }
+    shieldRestartingUblock = false;
+    if (mode === 'shield') renderShieldPop();
   });
   document.getElementById('shieldPopClose').addEventListener('click', () => window.browserAPI.closeOverlay('escape'));
   shieldPopSettings.addEventListener('click', () => {

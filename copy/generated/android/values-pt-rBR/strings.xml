@@ -395,6 +395,7 @@
     <string name="shield_reload_note">Alterar a proteção do site recarrega esta página.</string>
     <string name="shield_ubo_label">Abrir os controles do uBlock Origin</string>
     <string name="shield_ubo_open">Abrir controles</string>
+    <string name="shield_ubo_restart">Reiniciar o uBlock Origin</string>
     <string name="shield_dark">Site escuro</string>
     <string name="shield_dark_label">Site escuro para este site</string>
     <string name="shield_dark_note">Vale enquanto o Blanc está escuro.</string>
@@ -1782,6 +1783,8 @@ Você pode tentar de novo com “%2$s” ou reinstalar a partir de blanc.day.</s
     <string name="error_new_tab">Nova aba</string>
     <string name="error_retry">Tentar de novo</string>
     <string name="error_blocking_settings">Ajustes de bloqueio</string>
+    <string name="error_blocking_restart">Reiniciar o uBlock Origin</string>
+    <string name="error_blocking_restarting">Reiniciando o uBlock Origin…</string>
     <string name="error_code">Erro %1$s</string>
     <string name="error_crash_detail">%1$s (motivo: %2$s)</string>
     <string name="error_inert_title">Esta aba não pode ser reaberta</string>
