@@ -89,6 +89,10 @@
   cursor: pointer;
 }
 #stories .stories-hit:focus-visible { outline: 3px solid white; outline-offset: -4px; box-shadow: inset 0 0 0 6px var(--mail-ink-0); }
+/* Each cover's left edge on the 402-point-wide capture: 16, 146 and 276 points. */
+.cover-hit:nth-child(1) { --cover-x: 3.9801%; }
+.cover-hit:nth-child(2) { --cover-x: 36.3184%; }
+.cover-hit:nth-child(3) { --cover-x: 68.6567%; }
 .cover-hit { left: var(--cover-x); top: var(--cover-y); width: var(--cover-width); height: var(--cover-height); }
 .close-hit { right: 0; top: 7%; width: 18%; min-height: 44px; height: 9%; }
 .prev-hit, .next-hit { top: 15%; height: 65%; width: 24%; }
@@ -96,7 +100,9 @@
 .prev-hit:disabled { cursor: default; }
 .read-hit { bottom: 0; left: 8%; width: 84%; height: 15%; }
 .sheet-hit { top: 4%; left: 12%; width: 76%; height: 10%; }
-#stories:is([data-view="story"], [data-view="email"]) .stories-screen { touch-action: pan-x pinch-zoom; }
+/* Swipes belong to the phone only once the visitor has taken it over; during the
+   tour a vertical drag still scrolls the page. */
+#stories[data-playback="manual"]:is([data-view="story"], [data-view="email"]) .stories-screen { touch-action: pan-x pinch-zoom; }
 .stories-cue {
   display: none;
   pointer-events: none;

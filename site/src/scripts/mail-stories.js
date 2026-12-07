@@ -38,7 +38,7 @@ function initStories(root) {
     view = nextView;
     index = nextIndex;
     const cover = covers[index];
-    screen.style.setProperty('--cover-x', cover.style.getPropertyValue('--cover-x'));
+    screen.style.setProperty('--cover-x', getComputedStyle(cover).getPropertyValue('--cover-x'));
     root.dataset.view = view;
     shelf.setAttribute('aria-hidden', String(view !== 'shelf'));
     for (const layer of layers) {
@@ -154,9 +154,10 @@ function initStories(root) {
     if (playback === 'playing' && (screen.contains(event.target) || event.target.closest('.stories-edition'))) takeOver();
   });
   let gesture;
+  // A touch may only be the start of a page scroll, which ends in pointercancel,
+  // so the visitor takes over on a tap or a finished swipe, not on pointerdown.
   screen.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0) return;
-    takeOver();
     gesture = { x: event.clientX, y: event.clientY, id: event.pointerId };
   });
   screen.addEventListener('pointercancel', () => { gesture = undefined; });
@@ -208,8 +209,9 @@ function initStories(root) {
       root.toggleAttribute('data-ready', true);
       refreshPlayback();
       schedule();
-    } catch {
+    } catch (error) {
       // Keep the readable shelf and introductory text if a capture is unavailable.
+      console.warn('Stories: a capture failed to load, so the tour stays off.', error);
     }
   }, { rootMargin: '480px' });
   loader.observe(root);

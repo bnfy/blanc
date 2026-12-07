@@ -37,7 +37,7 @@ const base = '/mail/stories/';
             {issues.map(issue => <img data-src={`${base}${issue.id}-email.webp?v=2`} width="640" height="1392" alt={`Original email from ${issue.name}. ${issue.subject}. ${issue.photo} ${issue.excerpt}`} />)}
           </div>
           <div class="stories-hits" data-controls="shelf" data-enhanced>
-            {issues.map((issue, i) => <button type="button" class="stories-hit cover-hit" style={`--cover-x: ${(16 + 130 * i) / 402 * 100}%`} data-select={i} aria-label={`Open ${issue.name}`} />)}
+            {issues.map((issue, i) => <button type="button" class="stories-hit cover-hit" data-select={i} aria-label={`Open ${issue.name}`} />)}
           </div>
           <div class="stories-hits" data-controls="story" data-enhanced inert>
             <button type="button" class="stories-hit close-hit" data-action="close" aria-label="Close Story" />
