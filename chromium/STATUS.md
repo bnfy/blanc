@@ -4583,6 +4583,17 @@ a GitHub API error reading a run's jobs while the run passed; `c4d1ff608` (`foll
 both release scripts follow a run's own result instead. Production pkg.blanc.day is on generation
 918; latest stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
 
+**Blanc Beta for Linux 160.0.8195.936 is public (December 7, 2026)**, published at 16:16 UTC from
+`fdd8b1225` with 935 as its proof-only N-1, the first Linux beta on Chromium 160 (160.0.8195.7). It
+also carries the Blancmail card on the Start Page, the smoother Island corners and, for people who
+package Blanc themselves (#1422), a plain tarball per architecture beside the packages. Update proof
+47856895411 and repository lifecycle 47857639413 passed; the VM hand check moved the public 924 on
+Chromium 159 to 936 through Restart to update, with apt, PackageKit and the DEP-11 catalog all
+offering it (`chromium/linux/hand-checks-l3.md`); verify-public 47864546401 passed on all six legs.
+The draft stage stopped once reading back a draft GitHub hadn't listed yet, and running it again
+finished from its journal. Production pkg.blanc.day is on generation 936; latest stayed v1.55.1.
+Ledger: `chromium/release/linux-ledger.json`.
+
 **Blanc Beta for Linux 159.0.8154.924 is public (December 2, 2026)**, published at 23:23 UTC from
 `8e287a0ad` with 923 as its proof-only N-1, the first Linux beta released from a desktop night
 (`20261202-0400`) through `linux-beta-prep.mjs`. It carries the open panel that holds still under a

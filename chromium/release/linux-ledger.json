@@ -455,6 +455,75 @@
       "checksumsSigstoreSha256": "f849760a49226fd8b8ad9f3f06f2c2fc4c8ac914d11fea3577eeab3042d6d080",
       "publishedAt": "2026-12-02T23:23:09Z",
       "note": "The first Linux beta released from a desktop night (20261202-0400, 637 suite cases per architecture, arm64's F41-named-workspaces.feature:133 passing on its rerun), through linux-beta-prep.mjs. The open panel holds still under a resting pointer (8e287a0ad), checked on the night's x64 prototype with native-panel-rest.mjs (run 46919699204). VM hand check 923 -> 924: apt and PackageKit offered 924 from staging, Restart to update relaunched into it, and the Ctrl+L panel's hovered row held still across five captures. The first sign stage's repo-metadata job lost its download of the approved packages (connection reset by GitHub); the rerun passed. During GitHub's Actions outage the draft stage twice stopped reading back a draft GitHub hadn't listed and the second run created a duplicate empty draft, deleted with the owner's approval; the stage finished once GitHub listed the first."
+    },
+    {
+      "build": 935,
+      "version": "160.0.8195.935",
+      "date": "2026-12-07",
+      "sourceCommit": "fdd8b12255a797c6525d3b98a30ab877751ebad8",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-4c71dc88fdf97bdc",
+          "tarSha256": "164494d539c12a9d8f65c3a8bbe0d6e73ac9154cab152522cddab3a980344984"
+        },
+        "arm64": {
+          "id": "linux-arm64-9648f6449e1289be",
+          "tarSha256": "c893e387ea490990077b070fffdc3ec5d073e00138e6c486ac6e2ac2cb950d99"
+        }
+      },
+      "packages": {
+        "blanc-beta_160.0.8195.935-1_amd64.deb": "d201dce32af05e3597e904650bf496288bd8ac0080bac36af862232f09f8bba7",
+        "blanc-beta-160.0.8195.935-1.x86_64.rpm": "50fca5c807875c923eb7e24ef944d80691cfec78a9f9419e496b6cc13e4675ae",
+        "blanc-beta_160.0.8195.935-1_arm64.deb": "a7a203005da28528eb2a4ac12daf26cef3479ddf948bf41d7e42f57300339d86",
+        "blanc-beta-160.0.8195.935-1.aarch64.rpm": "6600066db87f3ca34632f84a21015eb6934e1a58025eb79b1eb7a7971ab799bb"
+      },
+      "buildCheckRuns": {
+        "x64": 47850009475,
+        "arm64": 47850677434
+      },
+      "note": "Proof-only N-1 for 936's update proof; never published."
+    },
+    {
+      "build": 936,
+      "version": "160.0.8195.936",
+      "tag": "chromium-beta-linux-160.0.8195.936",
+      "date": "2026-12-07",
+      "sourceCommit": "fdd8b12255a797c6525d3b98a30ab877751ebad8",
+      "chromiumVersion": "160.0.8195.7",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-e40188ed90c0ca8c",
+          "tarSha256": "caa0b6d6811f821b60906f7b585d9e6f5616b5e1cb9bf7862a64723732bd18c7"
+        },
+        "arm64": {
+          "id": "linux-arm64-400d5572c1fc4618",
+          "tarSha256": "eae647969fdb41dae5deb2c979c9685e289f69d2bfd50eb190b6481f5fd85f73"
+        }
+      },
+      "packages": {
+        "blanc-beta_160.0.8195.936-1_amd64.deb": "69ec5dbabf15fad26f5cc440863d18d2cfc3f440d1aed1f2648cd5fc77465048",
+        "blanc-beta-160.0.8195.936-1.x86_64.rpm": "265ad9a234ebef92952476b81a1c00d811318b091a6450c13de3627f38bbc8f0",
+        "blanc-beta_160.0.8195.936-1_arm64.deb": "14533ab178d93df8571f9cd8d864f84f946ec5f19449f8aa684d9cdb2234df16",
+        "blanc-beta-160.0.8195.936-1.aarch64.rpm": "9beb4d69d63e35b3fa8a73ed6a2b2e411a0ae01eb72775cfd0606e6143f2d4b5"
+      },
+      "tarballs": {
+        "blanc-beta-160.0.8195.936-linux-x64.tar.gz": "e269d4d64921ce601c72bef72159c870f39bf9b0b1805cf731a773396ca2557e",
+        "blanc-beta-160.0.8195.936-linux-arm64.tar.gz": "75836f2cd73af47495ba3eaa98438bff9f8b7bb7f3baad85ab4eb095ee043bcc"
+      },
+      "buildCheckRuns": {
+        "x64": 47851282984,
+        "arm64": 47851946151
+      },
+      "repositoryGeneration": 936,
+      "repositoryDigest": "91353cec750e59f39fe5b6f5ae0b71ff6d1af8b8ff98fe426fcb7a2035121932",
+      "updateProofRun": 47856895411,
+      "repoLifecycleRun": 47857639413,
+      "verifyPublicRun": 47864546401,
+      "checksumsSigstoreSha256": "3e8269c9ba411c23a9ca7eacef3797712395fbc151f22878d875695b2e19afe2",
+      "publishedAt": "2026-12-07T16:16:17Z",
+      "note": "The first Linux beta on Chromium 160 (160.0.8195.7), and the first with a plain tarball per architecture for people who package Blanc themselves (#1422). VM hand check 924 -> 936 across the milestone: apt, PackageKit and the DEP-11 catalog App Center reads offered 936 from staging, Restart to update relaunched into it. The draft stage stopped once reading back a draft GitHub hadn't listed yet; running it again finished from its journal."
     }
   ]
 }
