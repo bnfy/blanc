@@ -22,6 +22,7 @@ export function validateBuildRecord(record, ledgerEntry) {
   const date = typeof record.builtAt === 'string' ? Date.parse(record.builtAt) : NaN;
   check(Number.isFinite(date) && new Date(date).toISOString() === record.builtAt, 'invalid builtAt');
   if (Object.hasOwn(record, 'gatesApk')) check(SHA.test(record.gatesApk?.sha256 ?? ''), 'invalid gatesApk');
+  if (Object.hasOwn(record, 'gatesBundle')) check(SHA.test(record.gatesBundle?.sha256 ?? ''), 'invalid gatesBundle');
 }
 // A release's arguments: the tagged template plus its version lines.
 export function releaseArgs(template, versionName, versionCode) {
@@ -159,7 +160,7 @@ Would reconstruct previous source map from ${previous}; apply Android source wit
 Would copy ZXing/blocker assets, refuse a Chromium checkout off the pin or with changes Blanc doesn't apply,
 write each output's release arguments and regenerate GN with them, recording the environment pin once.
 Would build out/AndroidRelease chrome_public_bundle through build.mjs (a full rebuild) and verify BlancRelease.java.
-${gates ? 'Would build out/AndroidReleaseX64 chrome_public_apk through build.mjs.' : 'Use --gates to also build out/AndroidReleaseX64 chrome_public_apk.'}
+${gates ? 'Would build out/AndroidReleaseX64 chrome_public_apk and chrome_public_bundle through build.mjs.' : 'Use --gates to also build out/AndroidReleaseX64 chrome_public_apk and chrome_public_bundle.'}
 Would write ${evidence}/build.json. No changes made.`);
     return;
   }
@@ -213,7 +214,10 @@ Would write ${evidence}/build.json. No changes made.`);
   const aabFile = path.join(src, 'out/AndroidRelease/apks/ChromePublic.aab');
   const bytes = fs.readFileSync(aabFile);
   const record = { schema: 1, tag, commit: entry.commit, appliedOver: previous, upstream, versionName: entry.versionName, versionCode: entry.versionCode, argsSha256: digest(fs.readFileSync(path.join(src, 'out/AndroidRelease/args.gn'))), aab: { file: 'ChromePublic.aab', sha256: digest(bytes), bytes: bytes.length }, builtAt: new Date().toISOString() };
-  if (gates) record.gatesApk = { sha256: digest(fs.readFileSync(path.join(src, 'out/AndroidReleaseX64/apks/ChromePublic.apk'))) };
+  if (gates) {
+    record.gatesApk = { sha256: digest(fs.readFileSync(path.join(src, 'out/AndroidReleaseX64/apks/ChromePublic.apk'))) };
+    record.gatesBundle = { sha256: digest(fs.readFileSync(path.join(src, 'out/AndroidReleaseX64/apks/ChromePublic.aab'))) };
+  }
   validateBuildRecord(record, entry);
   fs.writeFileSync(path.join(evidence, 'build.json'), JSON.stringify(record, null, 2) + '\n', { flag: 'wx' });
   });

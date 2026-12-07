@@ -143,6 +143,9 @@ export function buildLane(options, hasLinuxKey) {
   // The emulator gates run Blanc's Robolectric suite from this output (a1-gate.sh, a5a-gate.sh), so it
   // is built with the app; otherwise it keeps an earlier build's jars, which a Chromium update breaks.
   if (out === 'AndroidDebugX64') return { lane, out, target: 'chrome_public_apk', extraTargets: ['blanc/android:blanc_android_junit_tests'] };
+  // The release gate also installs the x64 bundle the way Google Play does, as split APKs (beta.8
+  // passed every gate on a single APK while Play's split install left the blocker without its assets).
+  if (out === 'AndroidReleaseX64' || out === 'AndroidNightlyX64') return { lane, out, target: 'chrome_public_apk', extraTargets: ['chrome_public_bundle'] };
   return { lane, out, target: 'chrome_public_apk' };
 }
 export function requireAndroidHost(platform = process.platform, arch = process.arch) {

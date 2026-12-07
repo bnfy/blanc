@@ -60,8 +60,8 @@
   --radius-xl: 20px;
   --radius-full: 999px;
   --island-resting-height: 44px;
-  --island-resting-radius: 14px;
-  --island-panel-radius: 18px;
+  --island-resting-radius: 20px;
+  --island-panel-radius: 26px;
 }
 @media (prefers-color-scheme: dark) {
   :root {

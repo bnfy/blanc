@@ -1,7 +1,7 @@
 // BLANC_SITE_URL=http://127.0.0.1:4322 node --test test/site/chat-bubble.test.mjs
 // The live chat button (components/ChatBubble.astro) is a gold pill labeled
 // "Live chat" (owner, November 23, 2026), so it shows on cream pages and over
-// the homepage's dark sections alike. It wears the Blanc Mail icon's brushed
+// the homepage's dark sections alike. It wears the Blancmail icon's brushed
 // gold (site/public/blanc-mail-icon.webp), light at the top, bronze below.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';

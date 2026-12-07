@@ -36,7 +36,7 @@ test('media-kit raster assets exist at their declared dimensions', () => {
     fs.readFileSync(path.join(ROOT, 'export/app-icons-1024-square/icon-sunrise-4096.png'))));
 });
 
-test('the media kit offers the Blanc Mail app icon in both appearances, reserved as identity artwork', () => {
+test('the media kit offers the Blancmail app icon in both appearances, reserved as identity artwork', () => {
   const page = read('site/src/pages/media.astro');
   const license = read('ASSET-LICENSE.md');
   for (const name of ['blanc-mail-icon-1024', 'blanc-mail-icon-dark-1024']) {

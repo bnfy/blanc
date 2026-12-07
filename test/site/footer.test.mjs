@@ -30,12 +30,12 @@ async function openPage(width = 1440, path = '/', scale = 1) {
 // with the Bananify credit, legal links, privacy choices (only where the page
 // runs measurement) and social links.
 const groups = {
-  'Explore Blanc': [['Feature guides', '/features'], ['Download', '/download'], ['What’s new', '/changelog'], ['Feature roadmap', '/roadmap'], ['Blanc Patron', '/patron'], ['Switching from Arc', '/arc-alternative'], ['Compare browsers', '/compare'], ['Blanc Mail', '/mail']],
+  'Explore Blanc': [['Feature guides', '/features'], ['Download', '/download'], ['What’s new', '/changelog'], ['Feature roadmap', '/roadmap'], ['Blanc Patron', '/patron'], ['Switching from Arc', '/arc-alternative'], ['Compare browsers', '/compare'], ['Blancmail', '/mail']],
   'Blanc resources': [['Support', '/support'], ['Security guide', '/features/security'], ['Privacy & Security', '/trust'], ['Source code', 'https://github.com/bnfy/blanc'], ['Contact', 'mailto:support@blanc.day']],
   'About Blanc': [['About', '/about'], ['Media', '/media'], ['Ambassadors', '/ambassadors']],
 };
 const social = [
-  'https://blancbrowser.substack.com/', 'https://www.instagram.com/blancbrowser/', 'https://www.threads.net/@blancbrowser',
+  'https://blancbrowser.substack.com/', 'https://x.com/ablancday', 'https://www.instagram.com/ablancday/', 'https://www.threads.com/@appsbyblanc',
   'https://www.facebook.com/blancbrowser/', 'https://www.tiktok.com/@blancbrowser', 'https://www.reddit.com/r/blancbrowser/',
 ];
 
@@ -212,7 +212,7 @@ test('social links are named icons with room to tap', async () => {
         const box = a.getBoundingClientRect();
         return { label: a.getAttribute('aria-label'), text: a.textContent.trim(), glyph: !!a.querySelector('svg[aria-hidden="true"] path'), width: box.width, height: box.height };
       }));
-      assert.deepEqual(links.map(link => link.label), ['Substack', 'Instagram', 'Threads', 'Facebook', 'TikTok', 'Reddit'].map(name => `Blanc on ${name}`), path);
+      assert.deepEqual(links.map(link => link.label), ['Substack', 'X', 'Instagram', 'Threads', 'Facebook', 'TikTok', 'Reddit'].map(name => `Blanc on ${name}`), path);
       for (const link of links) {
         assert.equal(link.text, '', `${path}: ${link.label} shows no text`);
         assert.equal(link.glyph, true, `${path}: ${link.label} glyph`);

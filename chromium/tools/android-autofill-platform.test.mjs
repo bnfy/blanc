@@ -69,11 +69,18 @@ test('The native provider checks the saved request against service availability 
   assert.match(provider, /Java_AutofillClientProviderUtils_getAutofillAvailabilityForRequest\(\s*base::android::AttachCurrentThread\(\), &prefs,\s*prefs\.GetBoolean\(prefs::kAutofillPlatformRequested\)\)/);
   assert.match(utils, /getAutofillAvailabilityForRequest\([^{]+boolean requested\) \{\s*return getAutofillAvailability\(prefs, requested\);/);
   assert.match(utils, /getAndroidAutofillFrameworkAvailability\([^{]+\) \{\s*return getAutofillAvailability\(prefs, (?:\/\*[^*]*\*\/ )?null\);/);
-  const google = utils.indexOf('return AndroidAutofillAvailabilityStatus.ANDROID_AUTOFILL_SERVICE_IS_GOOGLE;');
+  const unknown = utils.indexOf('return AndroidAutofillAvailabilityStatus.UNKNOWN_ANDROID_AUTOFILL_SERVICE;');
   const request = utils.indexOf('if (requested != null)');
   const remembered = utils.indexOf('if (autofillServicePackage.equals(storedPackage))');
-  assert.ok(google >= 0 && google < request && request < remembered, 'an explicit wish is evaluated after service eligibility and before any remembered service');
+  assert.ok(unknown >= 0 && unknown < request && request < remembered, 'an explicit wish is evaluated after service eligibility and before any remembered service');
   assert.match(utils.slice(request, remembered), /return requested\s*\? AndroidAutofillAvailabilityStatus\.AVAILABLE\s*: AndroidAutofillAvailabilityStatus\.SETTING_TURNED_OFF;/);
+});
+
+test("Google's autofill service is offered forms like any other service", () => {
+  // Blanc has no Google Password Manager backend of its own, so excluding Google's Android
+  // autofill service (as Chrome does) left Google users with no password saving or filling.
+  assert.doesNotMatch(utils, /return AndroidAutofillAvailabilityStatus\.ANDROID_AUTOFILL_SERVICE_IS_GOOGLE;/);
+  assert.doesNotMatch(utils, /AWG_PACKAGE_NAME\.equals\(autofillServicePackage\)/);
 });
 
 test('The reset metric counts loss of a requested service and excludes an opt-out', () => {

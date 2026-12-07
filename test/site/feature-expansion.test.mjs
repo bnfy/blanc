@@ -98,9 +98,9 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
     assert.equal(await page.locator('#small-details-title').innerText(), 'Smaller details that matter.');
     await page.goto(`${baseURL}/media`);
     // The media kit downloads are native 2x captures of one release, the Blanc
-    // logo in ink and white (each as SVG and a 3000 x 864 PNG), the Blanc Mail
+    // logo in ink and white (each as SVG and a 3000 x 864 PNG), the Blancmail
     // logo in ink and white (each as SVG and a 3000 x 580 PNG), the Sunrise
-    // mark as a transparent SVG and as gold and black PNGs, and the Blanc Mail app icon in
+    // mark as a transparent SVG and as gold and black PNGs, and the Blancmail app icon in
     // its light and dark appearances.
     const downloads = page.locator('.media-kit figcaption a[download]');
     assert.equal(await downloads.count(), 15);

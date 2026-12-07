@@ -5988,6 +5988,33 @@
     "message": "Hide the Blanc Patron invitation for 90 days",
     "note": "Start page footer: accessible name of the × on the Patron pill."
   },
+  "newtab.blancmail.name": {
+    "message": "Blancmail",
+    "note": "Start page Blancmail card: alternative text of the Blancmail wordmark. Blancmail is Blanc's coming email service; one word, never translated."
+  },
+  "newtab.blancmail.title": {
+    "message": "Private email from Blanc is coming.",
+    "note": "Start page Blancmail card: headline, the website banner's wording. Don't call the email end-to-end encrypted.",
+    "maxLength": 48
+  },
+  "newtab.blancmail.body": {
+    "message": "Reserve yours for free {ending}.",
+    "note": "Start page Blancmail card: under the headline; 'yours' is your email address. {ending} is the address ending, such as @inbox.day, shown in bold. 'Free' describes reserving an address only, not the address itself.",
+    "maxLength": 60
+  },
+  "newtab.blancmail.reserve": {
+    "message": "Reserve your address",
+    "note": "Start page Blancmail card: button opening the website page where you reserve a Blancmail address.",
+    "maxLength": 28
+  },
+  "newtab.blancmail.minimize": {
+    "message": "Minimize the Blancmail invitation",
+    "note": "Start page Blancmail card: accessible name of the button that folds the card down to a small pill in the corner. The card can't be closed."
+  },
+  "newtab.blancmail.expand": {
+    "message": "Show the Blancmail invitation",
+    "note": "Start page Blancmail card: accessible name of the small pill the minimized card becomes; it opens the card again."
+  },
   "newtab.whatsNew.label": {
     "message": "What’s new in {version}",
     "note": "Start page footer: pill shown for a week after Blanc updates, linking to that release on the website changelog; {version} is the new version number, such as 1.36.0.",

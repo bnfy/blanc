@@ -1192,3 +1192,136 @@ Then('the start page does not play the Sunrise', async function () {
   );
   assert.equal(scene.present, false);
 });
+
+// F35-20/21: the Blancmail card (owner, 2026-12-04): it minimizes to a pill
+// and opens again, and can't be closed.
+Given('the Blancmail card is open', async function () {
+  assert.deepEqual(await this.call('setBlancmailPromoState', { minimized: false, enabled: true }),
+    { minimized: false, enabled: true });
+});
+
+Then('the Blancmail card rises above the footer\'s left with a link to reserve an address', async function () {
+  const promo = await waitForValue(
+    () => this.call('readBlancmailPromo'),
+    (value) => value?.visible === true && value.card && value.pill === null,
+    'the Blancmail card to settle on the start page',
+  );
+  assert.equal(promo.reserveHref, 'https://blanc.day/mail/reserve');
+  assert.equal(promo.title, 'Private email from Blanc is coming.');
+  assert.equal(promo.reserveText.trim(), 'Reserve your address');
+  assert.equal(promo.pillExpanded, 'true');
+  assert.ok(promo.card.bottom <= promo.footer.top + 1,
+    `the card ${JSON.stringify(promo.card)} sits above the footer ${JSON.stringify(promo.footer)}`);
+  assert.ok(Math.abs(promo.card.left - promo.footerLeft.left) <= 1,
+    `the card lines up with the footer's left group (${promo.card.left} vs ${promo.footerLeft.left})`);
+  assert.ok(promo.card.right <= promo.viewportWidth, 'the card stays inside the window');
+});
+
+Then('the Blancmail card offers no way to close it', async function () {
+  const promo = await this.call('readBlancmailPromo');
+  assert.equal(promo.closeButtons, 0, 'only Minimize, never Hide or Close');
+});
+
+Then('the Patron upgrade waits while the Blancmail card shows', async function () {
+  const promo = await this.call('readBlancmailPromo');
+  assert.ok(promo.visible || promo.pillVisible, 'the card or its pill shows');
+  assert.equal(promo.patronVisible, false, 'one invitation at a time');
+});
+
+Given('the Start Page is crowded with twelve shortcuts, the tallest clock and a narrower window', async function () {
+  assert.equal(await this.call('setCrowdedStartPage'), true);
+});
+
+// The card is an overlay: on a crowded page it covers part of the shortcut
+// grid rather than giving way to it (owner, December 4, 2026).
+Then('the Blancmail card sits over the page\'s shortcuts', async function () {
+  const promo = await waitForValue(
+    () => this.call('readBlancmailPromo'),
+    (value) => value?.card && value.shortcuts.length === 12,
+    'twelve shortcuts beside the Blancmail card',
+  );
+  const covered = promo.shortcuts.filter((r) => r.left < promo.card.right && r.right > promo.card.left
+    && r.top < promo.card.bottom && r.bottom > promo.card.top);
+  assert.ok(covered.length > 0, `the page is crowded enough to test: the card ${JSON.stringify(promo.card)} meets a shortcut`);
+});
+
+When('I minimize the Blancmail card', async function () {
+  assert.equal(await this.call('clickBlancmailPromoButton', 'blancmailPromoMinimize'), true);
+  await waitForValue(
+    () => this.call('blancmailPromoState'),
+    (value) => value?.minimized === true,
+    'the minimized card to be remembered',
+  );
+});
+
+When('I open the Blancmail pill', async function () {
+  assert.equal(await this.call('clickBlancmailPromoButton', 'blancmailPromoPill'), true);
+  await waitForValue(
+    () => this.call('blancmailPromoState'),
+    (value) => value?.minimized === false,
+    'the open card to be remembered',
+  );
+});
+
+When('I follow the Blancmail card\'s reserve link', async function () {
+  assert.equal(await this.call('clickBlancmailPromoReserve'), true);
+  await waitForValue(
+    () => this.call('blancmailPromoState'),
+    (value) => value?.minimized === true,
+    'the card to be minimized for next time',
+  );
+});
+
+// Minimized, the card is a capsule in the footer's left group, the Sunrise
+// before the Blancmail lettering (owner, 2026-12-04).
+Then('the Blancmail card is a pill in the footer\'s left group', async function () {
+  const promo = await waitForValue(
+    () => this.call('readBlancmailPromo'),
+    (value) => value?.pillVisible === true && value.card === null,
+    'the Blancmail pill to settle on the start page',
+  );
+  assert.equal(promo.pillExpanded, 'false');
+  assert.equal(promo.pillInFooterLeft, true, 'the pill is one of the footer\'s left items');
+  assert.deepEqual(promo.pillMarks, ['sunrise-mark.png', 'blancmail-lettering-light.svg']);
+  assert.ok(promo.pill.top >= promo.footer.top - 1 && promo.pill.bottom <= promo.footer.bottom + 1,
+    `the pill ${JSON.stringify(promo.pill)} sits within the footer ${JSON.stringify(promo.footer)}`);
+  const middle = (r) => (r.top + r.bottom) / 2;
+  // Level with the visible item before it: the version here, the fork's Mahjong pill.
+  assert.ok(promo.pillBefore && Math.abs(middle(promo.pill) - middle(promo.pillBefore)) <= 1.5,
+    `the pill is level with the item before it (${JSON.stringify(promo.pill)} vs ${JSON.stringify(promo.pillBefore)})`);
+});
+
+Then('the private start page shows no Blancmail card', async function () {
+  await waitForValue(
+    () => this.call('readBlancmailPromo'),
+    (value) => value?.private === true,
+    'the private start page',
+  );
+  // Longer than the card's delay and entrance, so a card that would show has.
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  const promo = await this.call('readBlancmailPromo');
+  assert.equal(promo.card, null);
+  assert.equal(promo.pill, null);
+});
+
+Given('the What\'s new pill shows for this version', async function () {
+  assert.ok(await this.call('showWhatsNewPill'));
+});
+
+Then('the What\'s new pill shows beside the Blancmail card', async function () {
+  const promo = await waitForValue(
+    () => this.call('readBlancmailPromo'),
+    (value) => value?.whatsNew && (value.visible || value.pillVisible),
+    'the What\'s new pill and the Blancmail card to show together',
+  );
+  // The card floats above the footer and never covers the pill; the capsule
+  // sits in the same footer row, before it.
+  if (promo.visible) {
+    assert.ok(promo.card.bottom <= promo.whatsNew.top + 0.5, 'the card stays above the What\'s new pill');
+  } else {
+    assert.ok(Math.abs((promo.pill.top + promo.pill.bottom) - (promo.whatsNew.top + promo.whatsNew.bottom)) <= 3,
+      'the capsule and the What\'s new pill share a row');
+    assert.ok(promo.pill.right <= promo.whatsNew.left + 0.5, 'the capsule comes before the What\'s new pill');
+  }
+  assert.equal(promo.patronVisible, false, 'Patron still waits');
+});

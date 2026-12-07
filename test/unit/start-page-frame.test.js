@@ -85,10 +85,10 @@ test('layouts no longer carry their own Patron chip', () => {
 
 test('private tabs never show the Patron chip or blocked counts', () => {
   const js = read('src/renderer/pages/newtab.js');
-  assert.match(js, /function renderPatronCallout\(\) \{[\s\S]*?const hide = patronCallout\.active \|\| Date\.now\(\) < patronCallout\.snoozedUntil \|\| isPrivate \|\| !whatsNewEl\.hidden;/);
+  assert.match(js, /function renderPatronCallout\(\) \{[\s\S]*?const hide = patronCallout\.active \|\| Date\.now\(\) < patronCallout\.snoozedUntil \|\| isPrivate \|\|\s*!whatsNewEl\.hidden \|\| blancmailPromoDue\(\);/);
   assert.match(js, /patronCalloutHide\.addEventListener\('click', \(\) => \{\s*patronCallout\.snoozedUntil = Infinity;\s*renderPatronCallout\(\);\s*window\.bowserPages\?\.start\.dismissPatronCallout\(\)/,
     'closing hides the pill at once, then main records the 90-day snooze');
-  assert.match(js, /document\.addEventListener\('visibilitychange', \(\) => \{\s*if \(!document\.hidden\) renderPatronCallout\(\);/,
+  assert.match(js, /document\.addEventListener\('visibilitychange', \(\) => \{\s*if \(document\.hidden\) return;\s*renderBlancmailPromo\(\);\s*renderPatronCallout\(\);/,
     'a start page shown again re-checks whether the snooze has ended');
   assert.match(js, /document\.getElementById\('shBlocked'\)\.closest\('\.shelf-card'\)\.hidden = isPrivate;/);
   assert.match(js, /document\.querySelector\('\.tally-right'\)\.hidden = isPrivate;/);
@@ -241,4 +241,21 @@ test('Tally is two balanced columns with warm bars, data first when narrow', () 
   assert.match(css, /\.tally-bar \{[^}]*background: color-mix\(in srgb, var\(--accent\) 32%, transparent\);[^}]*border: 0;/s);
   assert.match(css, /\.tally-bar\.today \{ background: var\(--accent\); \}/);
   assert.doesNotMatch(all, /\.tally-right \{ margin-top: 56px; max-width: 280px;/, 'the old 280px cap is gone');
+});
+
+// v1.51 to v1.55 pinned the wide window's widget columns to the window, so
+// they stood still while a crowded Start Page scrolled (owner, 2026-12-04).
+test('the wide window\'s widget columns scroll with the page', () => {
+  const css = read('src/renderer/pages/pages.css');
+  const wide = css.match(/@media \(min-width: 1200px\) \{\s*\.bb-widgets \{ display: contents; \}\s*\.bb-rail \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(wide, /position: absolute;/);
+  assert.doesNotMatch(css, /\.bb-rail[^{]*\{[^}]*position: fixed/s);
+});
+
+// The Customize columns scroll, and a scroller clips at its padding edge, so
+// a chosen widget's ring (drawn 3px outside its tile) lost its left side.
+test('the Customize columns leave room for rings drawn outside their controls', () => {
+  const cols = read('src/renderer/pages/pages.css').match(/\.customize-cols \{([^}]*)\}/)?.[1] ?? '';
+  assert.match(cols, /overflow-y: auto;/);
+  assert.match(cols, /padding-inline: 4px; margin-inline: -4px;/);
 });

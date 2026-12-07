@@ -1633,6 +1633,12 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="newtab_checklist_task_not_completed">%1$s — non terminé</string>
     <string name="newtab_patron_become">Devenir Blanc Patron</string>
     <string name="newtab_patron_hide">Masquer l’invitation Blanc Patron pendant 90 jours</string>
+    <string name="newtab_blancmail_name">Blancmail</string>
+    <string name="newtab_blancmail_title">L’e-mail privé de Blanc arrive bientôt.</string>
+    <string name="newtab_blancmail_body">Réservez gratuitement votre adresse %1$s.</string>
+    <string name="newtab_blancmail_reserve">Réserver votre adresse</string>
+    <string name="newtab_blancmail_minimize">Réduire l’invitation Blancmail</string>
+    <string name="newtab_blancmail_expand">Afficher l’invitation Blancmail</string>
     <string name="newtab_whats_new_label">Nouveautés de la %1$s</string>
     <string name="newtab_whats_new_hide">Masquer les nouveautés</string>
     <string name="newtab_customize_button">Personnaliser</string>

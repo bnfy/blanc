@@ -171,6 +171,6 @@ object BlancTokens {
     const val radiusXl: String = "20px"
     const val radiusFull: String = "999px"
     const val islandRestingHeight: String = "44px"
-    const val islandRestingRadius: String = "14px"
-    const val islandPanelRadius: String = "18px"
+    const val islandRestingRadius: String = "20px"
+    const val islandPanelRadius: String = "26px"
 }

@@ -31,7 +31,7 @@ the night heroes of Privacy & Security (`/trust`, #1721) and Support
 once the page scrolls (`overlayTone`, chosen by path in Header.astro; dark-tone
 pages only from 921px up); without scripting it stays solid. While `src/data/mail-reservations.json`
 says `open`, `components/MailReserveBanner.astro` puts a slim dark strip above
-the bar, one link to `/mail/reserve` naming the default ending, which scrolls
+the bar, one link to `/mail#download` (the iPhone beta's TestFlight link since December 7, 2026; `/mail/reserve` before) naming the default ending, which scrolls
 away while the bar stays put; Header.astro leaves it off the Mail, legal and
 What's New pages (`test/site/mail-reserve-banner.test.mjs`). Site-wide styles are `src/styles/site.css`
 plus `revamp.css`, both imported by `BaseLayout.astro`; pages add their own
@@ -39,7 +39,9 @@ plus `revamp.css`, both imported by `BaseLayout.astro`; pages add their own
 (bundled + hashed). **Every page's headings are Blubird Display** since October 15, 2026
 (owner direction: the fonts roll out across the whole site, not only the
 redesigned homepage), at regular weight and 0
-tracking (`--site-font-display` and `--site-font-patron`); a small Display title, 24px
+tracking (`--site-font-display` and `--site-font-patron`), except Blancmail,
+which never uses Blubird (owner, December 4, 2026): `/mail`, its subpages and the
+homepage's Mail band are set in Allo (*Mail page* below); a small Display title, 24px
 and under, may open up to +0.03em (owner, October 22, 2026), never
 negative, and headlines stay at 0. **Text is Instrument Sans** (owner
 direction, November 15, 2026: Blubird's Text cuts read heavy in eyebrows and
@@ -245,30 +247,49 @@ law needs), and offers Patrons priority feature requests: requests emailed to
 support@blanc.day from the checkout address are read and answered first.
 Patron still unlocks no browser features.
 
-**Mail hero (`/mail`, owner, November 24, 2026):** centred copy, one primary
-action (Reserve your address while `mail-reservations.json` says `open`, the
-waitlist once it closes) with the waitlist as a quiet `<details>` link, then the
-real app. The hero pairs the owner-approved November 29 dark Mac capture
-(`capture-public-shots.sh website-hero` in bnfy/blanc-mail) with the iPhone
-Inbox QA capture. At desktop widths, the iPhone tilts slightly over
-the right edge of the Mac window. The screenshots stack upright on phones.
-`MailShot` gives the pair one "Preview builds" caption.
-`scripts/build-display-images.mjs` produces the 1100px Mac and 640px iPhone
-display copies. The gold envelope closes the page above "Get Blanc Mail at launch."
-and its one light sweep starts when it first scrolls into view (`data-lit`, set
-by the page's envelope script). The bar's "Mail" word is the lighter Text-cut
-outline (owner, November 24, 2026) and its URL carries `?v=` plus the SVG's
-SHA-256 prefix, which `test/site/mail-bar.test.mjs` checks: change both
-together, because Cloudflare lets browsers keep a lockup for four hours.
+**Mail page (`/mail`, owner, December 4, 2026):** rebuilt in the Blancmail
+brand as an Apple-style product page on warm paper (Direction A, chosen from
+three mockups). It is soft and light: no gold envelope, no dark gold stage, and
+gold only in the wordmark's Sunrise and small text ("we're softening up to
+target a wider demo"). The order is the hero (the Blancmail wordmark, "A better
+place for your mail.", one primary action: Join the beta on TestFlight
+(`mail-iphone-beta.json`, owner, December 7, 2026), with Reserve your address
+while `mail-reservations.json` says `open` and the waitlist as quiet links; then the Mac capture with the iPhone
+standing at its right edge), the Blanc address (the lead feature), one chapter
+per feature (`chapters` in `mail.astro`: a Mac | iPhone radio switch where both
+apps have it, one device otherwise), "And the details" as a two-column list,
+pricing, questions and a light closing with the waitlist. `/mail` is set in
+**Allo**, the Mail apps' typeface, not Blubird and Instrument Sans: Allo
+Variable 1.2.3 (OFL) cut to Latin and to the weights and roundness the page
+uses by `scripts/build-mail-brand.py`, which also writes the web copies of the
+approved wordmark into `public/mail/wordmark/` (their `?v=` is the SVG's SHA-256
+prefix), plus `blancmail-lettering-light.svg`, the lettering alone: the Mail bar
+shows no Sunrise (owner, December 4, 2026), only the `/mail` hero shows the whole
+wordmark. `styles/mail-brand.css` holds the face and the paper tokens; the Mail
+bar loads it, so every `/mail/*` page gets the paper bar too. **Blubird is never
+used with Blancmail** (owner, December 4, 2026): every `/mail/*` page's `<main>`
+carries `.mail-type`, so its headings are Allo Black (the reserve page keeps its
+dark gold stage, with an Allo title), and the homepage's Mail band sets its
+headline and address in Allo (`home.css`, which loads `mail-brand.css`);
+`test/site/blubird-reach.test.mjs` fails on Blubird anywhere on a Mail surface. Every sentence is in
+`docs/website-mail-redesign-2026-12-04.md`, and
+`test/unit/site-mail-brand.test.js` fails on a sentence the ledgers don't hold.
+`MailShot` gives each group of captures one "Preview builds" caption; a capture
+not yet taken is `pending` (an empty frame saying what goes there), and
+`scripts/check-mail-captures.mjs`, run by `site:deploy`, refuses to deploy
+while one is left. The Mac and iPhone are recaptured in light mode only when the
+owner says, because the Mac must sit idle.
 
-**Mail pricing and providers (owner, November 24, 2026):** the page shows one
-plan, Blanc Mail ($4.99 a month or $49.99 a year), with the Blanc address as an
-annual add-on inside its card (the Blanc Mail + Address product, $20 more a
-year) and Blanc Bundle as one line under it, the upgrade for Browser Patrons.
-The Mail pages name Gmail only, never Proton Mail: Proton accounts exist only in
-the Mail repository's owner Debug builds, and no customer build may contain
-them (`docs/website-mail-no-proton-2026-11-24.md`); the survey's Proton choice
-stays, as market evidence. Prices come from `src/data/mail-commerce.mjs`.
+**Mail pricing and providers (owner, November 24 and December 4–5, 2026):** the
+page shows one plan, Blancmail ($4.99 a month or $39.99 a year), with the Blanc
+address as an annual add-on inside its card (the Blancmail + Address product,
+$49.99 a year including the 15 GB mailbox, $10 more than the app alone) and Blanc Bundle as one line under it, the upgrade for Browser
+Patrons. The owner committed on December 4, 2026 to launching with Gmail and
+Proton Mail, so the Mail pages name both again, always as Mac accounts, with
+Proton through Proton Mail Bridge (reversing
+`docs/website-mail-no-proton-2026-11-24.md`). The Mail repository still builds
+customer releases without Proton; it must follow before launch. Spaces may be
+named too. Prices come from `src/data/mail-commerce.mjs`.
 
 **Running the site tests:** `test/site/*.test.mjs` default to
 `http://127.0.0.1:4322`, the port CI serves the build on. Locally, another
@@ -276,7 +297,14 @@ worktree's dev server may already hold that port, so set `BLANC_SITE_URL` to the
 server for the checkout you changed (for example `http://localhost:4321`),
 or every page test fails or, worse, passes against the wrong branch.
 
-**Blanc Mail waitlist:** `components/MailWaitlistForm.astro` (on `/mail`, twice,
+**The name is one word: Blancmail** (owner, December 4, 2026): every page,
+heading, title, meta description, FAQ answer and alt text says Blancmail, never
+"Blanc Mail". Code, file and URL names (`/mail`, `mail-*`) and dated records
+(earlier claims ledgers, release incidents) keep what they had. The newsletter
+and survey Workers' emails still say "Blanc Mail" until they are changed and
+deployed on their own.
+
+**Blancmail waitlist:** `components/MailWaitlistForm.astro` (on `/mail`, twice,
 and in the Mail bar) posts `{email, website}` to the same Worker's
 `/mail-waitlist` route. It is a separate double opt-in list under its own
 `mailwait*` KV prefixes, never joins the newsletter, and is purged after the
@@ -284,7 +312,7 @@ Mail launch announcement (runbook in the Worker README). The form copy, the
 Worker contract and the privacy page's `#mail-waitlist` section must change
 together.
 
-**Blanc Mail survey:** `pages/mail/survey.astro` and
+**Blancmail survey:** `pages/mail/survey.astro` and
 `components/MailSurveyForm.astro` post anonymous answers to the separate
 `blanc-mail-survey` Worker (`cloudflare/mail-survey-worker/`), which keeps no
 request logs and stores only the answers and the ISO week. Its ids live in the
@@ -426,8 +454,14 @@ switch (two radios, CSS `:has()`) beside .deb and .rpm buttons; then rows
 without details for the iPhone and iPad TestFlight beta and the Android beta
 signup. A click anywhere on a desktop beta row opens its details, and each
 beta row shows "Last updated" as a relative date filled in by
-`src/scripts/beta-rows.js` from the data's published day (hidden without
-scripting). The iPhone and iPad row names the newest build in the public
+`src/scripts/beta-rows.js` (hidden without scripting). It counts calendar
+days where the viewer is from the data's `publishedAt`, the release's exact
+publish time from GitHub (`gh release view <tag> --json publishedAt`), and
+falls back to the UTC `published` day; counting UTC days alone made the three
+betas published on December 2, 2026 read "yesterday" in New York from 7 p.m.
+that evening. A Windows or Linux beta's website PR sets both fields
+(`test/unit/site-beta-rows.test.js` requires it), and the Mac generator
+(`site-pr.mjs`) writes them. The iPhone and iPad row names the newest build in the public
 TestFlight group from `src/data/ios-testflight.json`: after a build reaches
 that group, run `npm run site:ios-testflight` on the owner's Mac (App Store
 Connect through 1Password), which also rewrites that row's claim in the

@@ -20,7 +20,7 @@ const cinemaLedger = JSON.parse(read('docs/website-cinematic-homepage-claims-v1.
 const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arcWelcomeLedger = JSON.parse(read('docs/website-arc-welcome-claims.json'));
-const compareLedger = JSON.parse(read('docs/website-compare-claims-v1.54.0.json'));
+const compareLedger = JSON.parse(read('docs/website-compare-claims-v1.55.0.json'));
 const iphoneLedger = JSON.parse(read('docs/website-iphone-1.0-claims.json'));
 const spacesButtonLedger = JSON.parse(read('docs/website-spaces-button-claims.json'));
 const ipadLedger = JSON.parse(read('docs/website-ipad-1.0.3-claims.json'));
@@ -135,9 +135,9 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
   }
 });
 
-test('the compare chart resolves to public v1.54.0 and every other-browser answer to a page it links', () => {
+test('the compare chart resolves to public v1.55.0 and every other-browser answer to a page it links', () => {
   const record = compareLedger;
-  assert.equal(record.publicRelease, 'v1.54.0');
+  assert.equal(record.publicRelease, 'v1.55.0');
   assert.equal(execFileSync('git', ['rev-parse', `${record.publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), record.sourceSha);
   assert.ok(read(record.releaseEvidence).includes(record.sourceSha));
   for (const group of Object.values(record.evidenceGroups)) {
@@ -447,7 +447,7 @@ test('the homepage device tour resolves to v1.52.0 and App Store version 1.1', (
 
 // The reservation banner shows on the homepage too, from the header, so the
 // homepage scan above never reads it: its sentences are checked here.
-test('every sentence in the Blanc Mail reservation banner is recorded in its ledger', () => {
+test('every sentence in the Blancmail reservation banner is recorded in its ledger', () => {
   const file = 'site/src/components/MailReserveBanner.astro';
   const recorded = JSON.parse(read('docs/website-homepage-mail-reservation-claims.json')).claims
     .filter(claim => claim.source === file).map(claim => claim.exactWording);
@@ -456,7 +456,7 @@ test('every sentence in the Blanc Mail reservation banner is recorded in its led
     .replace(/<span[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/span>/g, '')
     .replaceAll('{ending}', ending);
   const sentences = normalize(link).split(/(?<=[.?!])\s+(?=[A-Z“])/);
-  assert.deepEqual(sentences, ['Private email from Blanc is coming.', `Reserve yours for free @${ending}.`, `Get your @${ending} email address.`]);
+  assert.deepEqual(sentences, ['Blancmail is in beta on iPhone.', `Get yours for free @${ending}.`, `Get your @${ending} email address.`]);
   for (const sentence of sentences) assert.ok(recorded.includes(sentence), `banner sentence is not recorded: “${sentence}”`);
 });
 

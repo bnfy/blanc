@@ -236,6 +236,12 @@
         "title": "Before launch",
         "rows": [
           {
+            "mail": "mail-proton-switch"
+          },
+          {
+            "mail": "mail-proton-privacy"
+          },
+          {
             "mail": "mail-new-address"
           },
           {
@@ -243,6 +249,9 @@
           },
           {
             "mail": "mail-ghost-mode"
+          },
+          {
+            "mail": "mail-beta"
           },
           {
             "mail": "mail-reserve"

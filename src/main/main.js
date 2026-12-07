@@ -418,6 +418,7 @@ const {
   siteLinkRouteState, siteRouteSwitchModel, setSiteLinkRoute, removeSiteLinkRoute,
 } = require('./link-routes');
 const { isForbiddenTopLevelUrl } = require('./top-level-url-policy');
+const { createSwipeGate, readSwipePreferences, swipeNavigationAction } = require('./swipe-navigation');
 const { isSupportedLocalHtmlUrl, restorableLocalHtmlUrl } = require('./local-html-files');
 const { localHtmlRefusalMessage, refusalReason } = require('./local-html-refusal');
 const { localFileTabPlan, keepsLocalFile, isInertRecord, recordTitle } = require('./inert-local-file');
@@ -1980,6 +1981,42 @@ ipcMain.on(LINK_ROUTE_ACTIVATED_CHANNEL, (event, url) => {
   const tab = tabs.get(tabIdByWebContentsId.get(event.sender.id));
   if (!tab || tab.private || tab.inheritsDocumentPolicy) return;
   linkActivations.set(event.sender.id, { url, at: Date.now() });
+});
+
+// Two-finger swipe Back and Forward (#1638). swipe-navigation-preload.js
+// reports, from a tab's own top-level page, a sideways swipe the page
+// couldn't scroll; swipe-navigation.js turns it into Back or Forward, or
+// nothing when this Mac has two-finger page swipes off. Only a page you can
+// see navigates (the window's tab, a split pane or its Glance), once per
+// gesture (createSwipeGate), exactly as the Island's Back and Forward would.
+const SWIPE_NAVIGATION_CHANNEL = 'swipe-navigation:swipe';
+const swipeGates = new WeakMap();
+function swipeGateFor(wc) {
+  let gate = swipeGates.get(wc);
+  if (!gate) {
+    gate = createSwipeGate(Date.now());
+    swipeGates.set(wc, gate);
+    wc.on('input-event', (_event, input) => { if (input.type === 'mouseWheel') gate.wheel(Date.now()); });
+  }
+  return gate;
+}
+ipcMain.on(SWIPE_NAVIGATION_CHANNEL, (event, direction) => {
+  if (!event.senderFrame || event.senderFrame.parent) return;
+  const tab = tabs.get(tabIdByWebContentsId.get(event.sender.id));
+  const wc = tab ? liveContents(tab) : null;
+  if (!wc || wc !== event.sender) return;
+  const owner = windowRuntimes.runtimeForTab(tab.id);
+  if (!owner || owner.closing || !isVisiblePaneId(owner, tab.id)) return;
+  const action = swipeNavigationAction(direction, readSwipePreferences(systemPreferences, process.platform));
+  if (!action) return;
+  if (!swipeGateFor(wc).take()) return;
+  if (action === 'back') {
+    if (readerMode.exit(tab)) return;
+    if (wc.navigationHistory.canGoBack()) wc.navigationHistory.goBack();
+  } else {
+    readerMode.exit(tab);
+    if (wc.navigationHistory.canGoForward()) wc.navigationHistory.goForward();
+  }
 });
 
 function routeInAppLink(tab, sourceWc, url, disposition, { fromMenu = false, postBody = null } = {}) {
@@ -16250,6 +16287,11 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
         type: 'frame',
         filePath: path.join(__dirname, 'link-route-preload.js'),
       });
+      // Two-finger swipe Back and Forward in a tab's top-level page (#1638).
+      browsingSession.registerPreloadScript({
+        type: 'frame',
+        filePath: path.join(__dirname, 'swipe-navigation-preload.js'),
+      });
       // Truthful permissions.query for Local Network Access (top-level web
       // pages only); the request gate is what decides.
       browsingSession.registerPreloadScript({
@@ -16807,6 +16849,13 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
       patronActive: settings.isPatronActive(),
       // A closed Patron pill stays away for 90 days on this device.
       patronCalloutSnoozedUntil: patronCalloutSnoozedUntil(current.patronCalloutDismissedAt, Date.now()),
+      // The Blancmail card shows open or folded down to its pill; it can't
+      // be closed. Only the acceptance hook (test-hook.js) leaves the key out,
+      // so the card stays off scenarios that aren't about it.
+      ...(!app.isPackaged && process.env.BLANC_TEST === '1' &&
+        globalThis.__blancTestBlancmailPromoOff === true ? {} : {
+        blancmailPromoMinimized: current.blancmailPromoMinimized === true,
+      }),
       // The What's new pill after an update: { version, url } or null.
       whatsNew: whatsNewState(current, { version: app.getVersion(), now: Date.now() }),
       dynamicWallpaperEnabled: settings.isDynamicWallpaperEnabled(),
@@ -17088,6 +17137,11 @@ app.whenReady().then(bindWindowRuntime(primaryRuntime, async () => {
       },
       dismissPatronCallout: () => {
         settings.setSettings({ patronCalloutDismissedAt: Date.now() });
+        return true;
+      },
+      setBlancmailPromoMinimized: (minimized) => {
+        if (typeof minimized !== 'boolean') return false;
+        settings.setSettings({ blancmailPromoMinimized: minimized });
         return true;
       },
       dismissWhatsNew: () => {

@@ -231,6 +231,34 @@
     "height": 1391
   },
   {
+    "source": "mail/screens/iphone-inbox-light.webp",
+    "sourceSha256": "a270cd08f336506e0c580a5928ac886b7b6040f0379ca690273888618cb4f50b",
+    "output": "mail/screens/iphone-inbox-light-640.webp",
+    "width": 640,
+    "height": 1391
+  },
+  {
+    "source": "mail/screens/iphone-welcome-dark.webp",
+    "sourceSha256": "7d1b18322ad7d7f44724baa3c0457dd53dc9ee46d7ff1f70bb21cdb8ab0abb14",
+    "output": "mail/screens/iphone-welcome-dark-640.webp",
+    "width": 640,
+    "height": 1391
+  },
+  {
+    "source": "mail/screens/iphone-mailboxes-dark.webp",
+    "sourceSha256": "15115e3a4ab9b9290cc46138fbb65b53223628c19a93c0c1fcd47e4d50c41ccf",
+    "output": "mail/screens/iphone-mailboxes-dark-640.webp",
+    "width": 640,
+    "height": 1391
+  },
+  {
+    "source": "mail/screens/iphone-spaces-light.webp",
+    "sourceSha256": "37a62da4156a2d9da0c0b5ddb5c4953df86ab6568908e7fab6e0f03e10866985",
+    "output": "mail/screens/iphone-spaces-light-640.webp",
+    "width": 640,
+    "height": 1391
+  },
+  {
     "source": "mail/teasers/address-offer.webp",
     "sourceSha256": "f479caa4b690060faed24b27213a2ac04f91270232e33fb7ff39483693921b04",
     "output": "mail/teasers/address-offer-512.webp",

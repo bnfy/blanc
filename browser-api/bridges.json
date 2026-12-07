@@ -901,6 +901,22 @@
         "doc": "Hide the start page's Patron upgrade pill for 90 days."
       },
       {
+        "name": "start.setBlancmailPromoMinimized",
+        "kind": "invoke",
+        "channel": "pages:start:blancmail-promo-minimize",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "minimized",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Fold the start page's Blancmail card down to its pill, or open it again. It can't be closed."
+      },
+      {
         "name": "start.dismissWhatsNew",
         "kind": "invoke",
         "channel": "pages:start:whats-new-dismiss",

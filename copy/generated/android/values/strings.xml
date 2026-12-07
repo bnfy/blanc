@@ -1591,6 +1591,12 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="newtab_checklist_task_not_completed">%1$s — not completed</string>
     <string name="newtab_patron_become">Become a Blanc Patron</string>
     <string name="newtab_patron_hide">Hide the Blanc Patron invitation for 90 days</string>
+    <string name="newtab_blancmail_name">Blancmail</string>
+    <string name="newtab_blancmail_title">Private email from Blanc is coming.</string>
+    <string name="newtab_blancmail_body">Reserve yours for free %1$s.</string>
+    <string name="newtab_blancmail_reserve">Reserve your address</string>
+    <string name="newtab_blancmail_minimize">Minimize the Blancmail invitation</string>
+    <string name="newtab_blancmail_expand">Show the Blancmail invitation</string>
     <string name="newtab_whats_new_label">What’s new in %1$s</string>
     <string name="newtab_whats_new_hide">Hide What’s new</string>
     <string name="newtab_customize_button">Customize</string>

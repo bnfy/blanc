@@ -905,6 +905,9 @@ function setupPages(hooks = {}) {
   handle('pages:start:migration-checklist-dismiss', 'newtab', () => hooks.startPage?.dismissMigrationChecklist?.() === true);
   // Patron upgrade pill: closing it snoozes it for 90 days (main owns the clock).
   handle('pages:start:patron-callout-dismiss', 'newtab', () => hooks.startPage?.dismissPatronCallout?.() === true);
+  // Blancmail card: it folds down to its pill and opens again; it can't be closed.
+  handle('pages:start:blancmail-promo-minimize', 'newtab', (minimized) =>
+    hooks.startPage?.setBlancmailPromoMinimized?.(minimized === true) === true);
   handle('pages:start:whats-new-dismiss', 'newtab', () => hooks.startPage?.dismissWhatsNew?.() === true);
 
   // Standalone games invoke from their exact top-level document.

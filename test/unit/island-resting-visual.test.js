@@ -42,7 +42,7 @@ test('resting island tokens preserve the website material and canonical geometry
     private: 'inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)',
   });
   assert.deepEqual(token('island-resting-height'), { common: '44px' });
-  assert.deepEqual(token('island-resting-radius'), { common: '14px' });
+  assert.deepEqual(token('island-resting-radius'), { common: '20px' });
   assert.deepEqual(token('strip-h'), { common: '68px' });
 });
 
@@ -52,6 +52,9 @@ test('resting island counter-scales fixed geometry and grows every element toget
   assert.match(pill, /height:\s*calc\(var\(--island-resting-height\) \/ var\(--pill-zoom\)\)/);
   assert.match(pill, /padding:\s*0 14px/);
   assert.match(pill, /border-radius:\s*calc\(var\(--island-resting-radius\) \/ var\(--pill-zoom\)\)/);
+  // Continuous corners: the surface layer follows the pill's shape too.
+  assert.match(pill, /corner-shape:\s*squircle/);
+  assert.match(face, /corner-shape:\s*inherit/);
   assert.match(pill, /transform:\s*none/);
   assert.match(face, /background:\s*var\(--island-resting-surface\)/);
   assert.match(face, /border:\s*1px solid var\(--island-resting-edge\)/);

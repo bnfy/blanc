@@ -3,7 +3,7 @@
   "reviewedAt": "2026-10-02",
   "publicDesktopBaseline": "ff55d5948f5c71e802ba2ac464659ef96e055ca9",
   "implementationCommit": "90cdccebbf0ca2bd0d12c7d312c1be506183a527",
-  "scope": "Source inventory, not proof of authorization correctness. Literal-channel extraction excludes dynamically composed channels and subscriptions; review trust predicates and registration code in context. capture-mainworld.js reexports inline instrumentation and is not separately registered. Help/Settings and page-tint boundary entries updated on the codex/blanc-trust-app source preview; implementationCommit remains the original inventory baseline, not a claim that this branch has completed an independent audit. The Linux sandbox refusal entries (linux-sandbox-launch.js and its main.js call site) were updated for setup-guide dialog buttons; no IPC channels changed. The feat/drag-reorder-tabs-groups branch updated only the drag-reorder channel deltas for main.js and preload.js (removed tabs:reorder and tabs:reorder-within-bucket; added tabs:move, groups:reorder and overlay:drag-state); their sha256 values and a broader reconciliation of older unlisted channels remain pending. Since October 7, 2026 every boundary entry's sha256 and literalChannels follow the current file, and scripts/audit-surface-inventory.mjs (npm run audit-inventory:check, also run by the unit suite) fails on drift; that script documents the extraction rule. A matching hash records which source an entry describes, not that it was reviewed: reviewedAt and implementationCommit still name the original review. The same change added the uBO bridge and popup preloads, the Dark websites preload and the three scoped capture wrappers that sessions actually register to preloads, plus scoped-session-preload.js, the main-process helper that verifies a wrapper against its pinned capture preload before registration; none of these new entries has been through the original review. Reader Mode adds a dedicated sandbox and sender-bound reader IPC plus a bounded image broker; its inventory records implementation inputs, not independent security review or platform release acceptance. Link routing for links opened in a new tab (#1199) adds link-route-preload.js, a main-frame-only session preload that sends one link-activation channel to main; it has not been through the original review.",
+  "scope": "Source inventory, not proof of authorization correctness. Literal-channel extraction excludes dynamically composed channels and subscriptions; review trust predicates and registration code in context. capture-mainworld.js reexports inline instrumentation and is not separately registered. Help/Settings and page-tint boundary entries updated on the codex/blanc-trust-app source preview; implementationCommit remains the original inventory baseline, not a claim that this branch has completed an independent audit. The Linux sandbox refusal entries (linux-sandbox-launch.js and its main.js call site) were updated for setup-guide dialog buttons; no IPC channels changed. The feat/drag-reorder-tabs-groups branch updated only the drag-reorder channel deltas for main.js and preload.js (removed tabs:reorder and tabs:reorder-within-bucket; added tabs:move, groups:reorder and overlay:drag-state); their sha256 values and a broader reconciliation of older unlisted channels remain pending. Since October 7, 2026 every boundary entry's sha256 and literalChannels follow the current file, and scripts/audit-surface-inventory.mjs (npm run audit-inventory:check, also run by the unit suite) fails on drift; that script documents the extraction rule. A matching hash records which source an entry describes, not that it was reviewed: reviewedAt and implementationCommit still name the original review. The same change added the uBO bridge and popup preloads, the Dark websites preload and the three scoped capture wrappers that sessions actually register to preloads, plus scoped-session-preload.js, the main-process helper that verifies a wrapper against its pinned capture preload before registration; none of these new entries has been through the original review. Reader Mode adds a dedicated sandbox and sender-bound reader IPC plus a bounded image broker; its inventory records implementation inputs, not independent security review or platform release acceptance. Link routing for links opened in a new tab (#1199) adds link-route-preload.js, a main-frame-only session preload that sends one link-activation channel to main; it has not been through the original review. Two-finger swipe Back and Forward (#1638) adds swipe-navigation-preload.js, a main-frame-only session preload that sends one channel to main with the direction left or right; it has not been through the original review either.",
   "preloads": [
     "src/main/badge-api-preload.js",
     "src/main/capture-preload-linux.js",
@@ -21,6 +21,7 @@
     "src/main/scoped-capture-preload-linux.js",
     "src/main/scoped-capture-preload-playout.js",
     "src/main/scoped-capture-preload.js",
+    "src/main/swipe-navigation-preload.js",
     "src/main/tab-preload.js",
     "src/main/ublock-bridge-preload.js",
     "src/main/ublock-popup-preload.js",
@@ -65,7 +66,7 @@
     },
     {
       "file": "cloudflare/ping-worker/src/dl.js",
-      "sha256": "37537e29da3558b24cbd55a6b2f62249514ac34be3909936de6604da121bd225",
+      "sha256": "af70f1603da6f855beba2707f73557f90b1c21e458b97141428af13246f40ae1",
       "literalChannels": [],
       "role": "privileged implementation or service"
     },
@@ -272,7 +273,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "ab9333017624309a310876004e54df4f7dc2adce10cdd470274ce964c1a8cc58",
+      "sha256": "db29746f6fe3759d76d5b4c41f59c135510c45201b333d793f226aa4f0f4224a",
       "literalChannels": [
         "activate",
         "bang-icons:changed",
@@ -445,6 +446,7 @@
         "resized",
         "resume",
         "second-instance",
+        "swipe-navigation:swipe",
         "tabs:activate-from-rail",
         "tabs:back",
         "tabs:clear-closed",
@@ -543,7 +545,7 @@
     },
     {
       "file": "src/main/pages.js",
-      "sha256": "12afc7e476c813a804a62b948310d4daa844d3a7da331f10b6b60f15e4bec82d",
+      "sha256": "f6b022fa21c302fa76de1fb660639ad13a8b502850d060eda535fcc506544d7b",
       "literalChannels": [
         "blanc",
         "pages:app-version",
@@ -651,6 +653,7 @@
         "pages:settings:welcome-tour",
         "pages:shortcuts:list",
         "pages:start:backdrop",
+        "pages:start:blancmail-promo-minimize",
         "pages:start:choose-wallpaper",
         "pages:start:data",
         "pages:start:dismiss-sent",
@@ -1012,6 +1015,14 @@
       "role": "privileged implementation or service"
     },
     {
+      "file": "src/main/swipe-navigation-preload.js",
+      "sha256": "02bc1e7656ab81d1e38a2fe8b3c713c8ca5c844adcca2a0d463ffeeeb98595e5",
+      "literalChannels": [
+        "swipe-navigation:swipe"
+      ],
+      "role": "preload"
+    },
+    {
       "file": "src/main/sync-crypto.js",
       "sha256": "e1575b178424eb86b97ed6c3ebf78e8e7d7f2f015855f379a691a755d8bbddbd",
       "literalChannels": [],
@@ -1039,7 +1050,7 @@
     },
     {
       "file": "src/main/tab-preload.js",
-      "sha256": "0955b80c6f34e1aff808de80b53756621793ebd0be6e4f71cdd14df6c3916b38",
+      "sha256": "8b2cd584b57e54ef8f6623a1ef57f9e9a9d33d7863498c610c1f6b29bf090e7b",
       "literalChannels": [
         "page-tint:changed",
         "pages:app-version",
@@ -1152,6 +1163,7 @@
         "pages:shortcuts:list",
         "pages:start:backdrop",
         "pages:start:backdrop-band",
+        "pages:start:blancmail-promo-minimize",
         "pages:start:choose-wallpaper",
         "pages:start:data",
         "pages:start:dismiss-sent",

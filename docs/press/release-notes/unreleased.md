@@ -1,7 +1,50 @@
 # Unreleased notes
 
-v1.54.0 is the current public release ([notes](v1.54.0.md)). Changes merged
+v1.55.1 is the current public release ([notes](v1.55.1.md)). Changes merged
 since then are below as they're recorded.
+
+## Added
+
+- **Swipe between pages.** Swipe left or right with two fingers on a
+  trackpad to go back or forward, as in Safari and Chrome (#1638). A swipe
+  that starts where the page can still scroll sideways scrolls the page. On a
+  Mac it follows System Settings → Trackpad → Swipe between pages.
+
+## Fixed
+
+- **The Blancmail card shows beside What's new.** After an update, the
+  Blancmail card and its footer capsule waited until the What's new pill was
+  closed. They now show with it (#1879).
+
+## Still open from this release
+
+- **Swipe between pages with a real trackpad** (#1638). A desktop test
+  drives it in the dev app with simulated trackpad scrolling (Back, Forward,
+  one long swipe stepping once, a page that scrolls sideways or keeps the
+  wheel). Nobody has tried it with a real trackpad: how far a swipe has to
+  travel, a Mac's coasting after the fingers lift, and Windows and Linux
+  touchpads. A horizontal mouse wheel at a page's edge may also
+  navigate.
+
+## Still open from 1.55.1
+
+- **The Blancmail capsule and the crowded Start Page** by hand in a packaged
+  build, with a real mouse: the card on a Start Page with twelve shortcuts
+  and a tall clock, minimizing it to the footer capsule, and opening it
+  again. They were checked in a development build on macOS and on the fork's
+  prototype, and acceptance covers each state (F35-20 to F35-22).
+- **The widget columns scrolling with the page** on Windows and Linux.
+
+## Still open from 1.55
+
+- **The Blancmail card** by hand in a packaged build on Windows and Linux,
+  and with a real mouse: minimizing it, opening it again, and Reserve. It was
+  checked on macOS in a development build and in the fork's prototype, and
+  acceptance covers each state.
+- **The continuous Island corners** (#1865) on Windows and Linux, with
+  Auto-hide's floating Island and vertical tabs.
+- **Protected playback on real sites** (Spotify, Netflix) on the ECS 45.5.0
+  runtime. The signed packages passed the playback check on all four targets.
 
 ## Still open from 1.54
 
@@ -56,9 +99,11 @@ since then are below as they're recorded.
 - **The message for a refused local HTML file** in a packaged build on macOS
   and Windows. Unit tests cover the reasons and the text; nobody has seen the
   dialog on screen yet.
-- **Closing a real Proxmox console window** (#1477) in a packaged build. The
-  fix was checked in the acceptance suite with a page that asks before it's
-  left, not against Proxmox itself.
+- **Closing a real Proxmox console window** (#1477) on macOS and Windows.
+  The issue's reporter confirmed it with a real Proxmox server on Linux
+  (Bazzite 45, KDE Plasma) on November 22, 2026 in 1.52.0; on the other
+  platforms it was checked only in the acceptance suite, with a page that asks
+  before it's left.
 
 ## Still open from 1.51
 
@@ -95,7 +140,10 @@ since then are below as they're recorded.
 ## Still open from 1.49
 
 - **The pop-out certificate fix** (#1478) against a real local console, such
-  as Proxmox's noVNC and xterm.js windows, after **Continue**.
+  as Proxmox's noVNC and xterm.js windows, after **Continue**, on macOS and
+  Windows. On Linux, #1477's reporter used Proxmox's separate console window
+  after **Continue** in a public release (their November 19, 2026 report
+  about closing it).
 - **Mahjong** in a packaged build: the three tile sets, the match trail and
   board-cleared celebration (and the reduced-motion glow), in light and dark
   mode.
@@ -107,7 +155,8 @@ since then are below as they're recorded.
   corner tabs (Linux especially), clicking between panes, and closing a pane
   under the card. It has only run in the acceptance suite on Linux.
 - **The WebSocket certificate fix** (#1442) against a real local console,
-  such as Proxmox's, after **Continue**.
+  such as Proxmox's, after **Continue**, on macOS and Windows. #1477's
+  reporter used Proxmox's consoles on Linux after **Continue**.
 
 ## Still open from 1.47.1
 

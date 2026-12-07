@@ -554,6 +554,8 @@ function install(refs) {
     };
   }
 
+  // The settings setCrowdedStartPage() replaced, until the reset restores them.
+  let crowdedStartPageSaved = null;
   globalThis.__blanc = {
     blockingStatus() { return refs.blockingStatus(); },
     blockingStatusInWindow(id) { return refs.runInWindowRuntime(id, () => refs.blockingStatus()); },
@@ -1624,6 +1626,119 @@ function install(refs) {
       return settings.getSettings().patronCalloutDismissedAt;
     },
     patronCalloutDismissedAt() { return settings.getSettings().patronCalloutDismissedAt; },
+    // The Blancmail card (2026-12-04). The scenario reset turns it off so
+    // other Start Page scenarios keep their corner; F35-20/21 turn it on.
+    setBlancmailPromoState({ minimized = false, enabled = true } = {}) {
+      globalThis.__blancTestBlancmailPromoOff = enabled !== true;
+      settings.setSettings({ blancmailPromoMinimized: minimized === true });
+      return { minimized: settings.getSettings().blancmailPromoMinimized, enabled: enabled === true };
+    },
+    blancmailPromoState() {
+      return { minimized: settings.getSettings().blancmailPromoMinimized };
+    },
+    // The footer's What's new pill, as the first launch after an update shows
+    // it (F35-23). The scenario reset takes it away again.
+    showWhatsNewPill() {
+      settings.setSettings({ whatsNewVersion: app.getVersion(), whatsNewSince: Date.now() });
+      return settings.getSettings().whatsNewVersion;
+    },
+    // A Start Page as crowded as a real one (#1870 follow-up): twelve
+    // shortcuts, the tallest clock and a narrower window put the shortcut grid
+    // under the Blancmail corner. The reset puts both settings back.
+    setCrowdedStartPage() {
+      if (!crowdedStartPageSaved) {
+        const saved = settings.getSettings();
+        crowdedStartPageSaved = {
+          widgets: settings.getNewtabWidgets(),
+          font: saved.newtabClockFont,
+          height: saved.newtabClockHeight,
+        };
+      }
+      history.clearHistory();
+      for (let index = 0; index < 12; index++) {
+        const key = `crowded-${String(index).padStart(2, '0')}.example`;
+        for (let visit = 0; visit < 12 - index; visit++) history.addVisit(`https://${key}/${visit}`, `Crowded ${index}`);
+      }
+      settings.setNewtabWidgets({ ...settings.getNewtabWidgets(), shortcutCount: 12 });
+      settings.setSettings({ newtabClockFont: 'flex', newtabClockHeight: 200 });
+      setWindowContentSize(1180, 820);
+      return true;
+    },
+    readBlancmailPromo() {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return null;
+      return wc.executeJavaScript(`(() => {
+        const rect = (el) => {
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return r.width && r.height ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+        };
+        const settledEl = (el) => !!el && !el.hidden && !el.classList.contains('is-leaving') &&
+          getComputedStyle(el).opacity === '1';
+        const card = document.getElementById('blancmailPromo');
+        const pill = document.getElementById('blancmailPromoPill');
+        const patron = document.getElementById('patronCallout');
+        return {
+          private: document.documentElement.dataset.theme === 'private',
+          visible: settledEl(card),
+          pillVisible: settledEl(pill),
+          pillExpanded: pill?.getAttribute('aria-expanded') || '',
+          card: card && !card.hidden ? rect(card) : null,
+          pill: pill && !pill.hidden ? rect(pill) : null,
+          closeButtons: card ? card.querySelectorAll('[aria-label*="Hide"], [aria-label*="Close"]').length : 0,
+          footer: rect(document.getElementById('layoutFooter')),
+          footerLeft: rect(document.querySelector('#layoutFooter .footer-left')),
+          pillInFooterLeft: !!pill && pill.parentElement?.classList.contains('footer-left') === true,
+          pillMarks: pill ? [...pill.querySelectorAll('img')].map((img) => img.getAttribute('src')) : [],
+          // The visible footer item before the pill (shipping's version, the
+          // fork's Mahjong pill), which the pill lines up with.
+          pillBefore: (() => {
+            for (let el = pill?.previousElementSibling; el; el = el.previousElementSibling) {
+              const r = rect(el);
+              if (r) return r;
+            }
+            return null;
+          })(),
+          title: document.getElementById('blancmailPromoTitle')?.textContent || '',
+          reserveHref: document.getElementById('blancmailPromoReserve')?.href || '',
+          reserveText: document.getElementById('blancmailPromoReserve')?.textContent || '',
+          patronVisible: !!patron && !patron.hidden && !!rect(patron),
+          whatsNew: (() => {
+            const el = document.getElementById('whatsNew');
+            return el && !el.hidden ? rect(el) : null;
+          })(),
+          viewportWidth: innerWidth,
+          shortcuts: [...document.querySelectorAll('#bbFavorites .bb-site')].map(rect).filter(Boolean),
+        };
+      })()`);
+    },
+    clickBlancmailPromoButton(id) {
+      if (id !== 'blancmailPromoMinimize' && id !== 'blancmailPromoPill') return false;
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const btn = document.getElementById(${JSON.stringify(id)});
+        if (!btn || btn.hidden || btn.closest('[hidden]')) return false;
+        btn.click();
+        return true;
+      })()`);
+    },
+    // Follows the Reserve link without leaving for the website: the page's own
+    // handler runs on the link, then a document listener cancels navigation.
+    clickBlancmailPromoReserve() {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const link = document.getElementById('blancmailPromoReserve');
+        if (!link || link.closest('[hidden]')) return false;
+        document.addEventListener('click', (event) => event.preventDefault(), { once: true });
+        link.click();
+        return true;
+      })()`);
+    },
     clickPatronCalloutClose() {
       const tab = tabs.get(getActiveTabId());
       const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
@@ -4521,6 +4636,13 @@ function install(refs) {
         // in scenarios that expect a new tab (F7-2, F28-8). The reuse scenarios
         // turn it on in their Before hook (support/hooks.js).
         reuseNewTab: false,
+        // The Blancmail card would take the Start Page's lower-left corner
+        // and the Patron pill's turn in every scenario: it is switched off
+        // below (globalThis), and F35-20/21 bring it back.
+        blancmailPromoMinimized: false,
+        // F35-23 shows the What's new pill; no other scenario expects it.
+        whatsNewVersion: '',
+        whatsNewSince: 0,
         islandAutoHide: false,
         islandAutoHideStyle: 'float',
         surfaceStyle: 'sunrise',
@@ -4529,6 +4651,12 @@ function install(refs) {
         // leak that seed into later scenarios.
         usagePing: false,
       });
+      globalThis.__blancTestBlancmailPromoOff = true;
+      if (crowdedStartPageSaved) {
+        settings.setNewtabWidgets(crowdedStartPageSaved.widgets);
+        settings.setSettings({ newtabClockFont: crowdedStartPageSaved.font, newtabClockHeight: crowdedStartPageSaved.height });
+        crowdedStartPageSaved = null;
+      }
       settings.setPatron(null);
       clearRecentBangsAndIcons();
       bangIcons.resetForTest();

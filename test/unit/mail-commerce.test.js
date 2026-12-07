@@ -32,8 +32,10 @@ test('Mail and Bundle checkout selects one production plan and stays closed', as
   assert.ok(!commerce.productFor('mail-monthly').benefits.includes(commerce.noddingOffBenefitId));
   assert.ok(!commerce.productFor('mail-annual').benefits.includes(commerce.noddingOffBenefitId));
   assert.deepEqual(commerce.productFor('mail-address-annual').benefits, [commerce.mailBenefitId]);
-  // The address adds $20 a year to Blanc Mail Annual; the page says so from these amounts.
-  assert.equal(commerce.productFor('mail-address-annual').amount - commerce.productFor('mail-annual').amount, 2000);
+  assert.equal(commerce.priceFor('mail-annual'), '$39.99');
+  assert.equal(commerce.priceFor('mail-address-annual'), '$49.99');
+  // The address adds $10 a year to Blancmail Annual; the page says so from these amounts.
+  assert.equal(commerce.productFor('mail-address-annual').amount - commerce.productFor('mail-annual').amount, 1000);
   assert.equal(commerce.priceFor('suite-monthly'), '$7.99');
   assert.equal(commerce.priceFor('suite-annual'), '$79.99');
 });
