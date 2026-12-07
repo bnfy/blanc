@@ -155,6 +155,7 @@ test('the feature chapters show the iPhone, and the Mac app’s additions are wo
       switch: section.querySelectorAll('.mail-device-switch').length,
     })));
     assert.deepEqual(chapters, [
+      { id: 'stories', title: 'Flip through your newsletters.', devices: ['iphone'], switch: 0 },
       { id: 'collections', title: 'A place for mail that can wait.', devices: ['iphone'], switch: 0 },
       { id: 'spaces', title: 'Work in one Space, home in another.', devices: ['iphone'], switch: 0 },
     ]);
@@ -374,5 +375,109 @@ test('a waitlist error shows inside the open bar popover', async () => {
     await page.keyboard.press('Enter');
     await page.locator('#bar-waitlist .mail-waitlist-status', { hasText: 'We couldn’t add you just now. Please try again later.' }).waitFor();
     assert.equal(await page.evaluate(() => document.getElementById('mail-bar-waitlist').matches(':popover-open')), true);
+  } finally { await context.close(); }
+});
+
+test('Stories opens each publication, keeps the issue under its sheet, and supports keyboard navigation', async () => {
+  const { page, context } = await openPage('/mail#stories');
+  try {
+    const chapter = page.locator('#stories');
+    await chapter.locator('[data-action="play"]').waitFor({ state: 'visible' });
+    assert.equal(await chapter.getAttribute('data-playback'), 'idle');
+    for (const [index, publication] of ['Noodle Notes', 'Weekend Atlas', 'Green Room'].entries()) {
+      await chapter.getByRole('button', { name: `Open ${publication}`, exact: true }).focus();
+      await page.keyboard.press('Enter');
+      const story = chapter.locator('[data-layer="story"] img[data-current]');
+      assert.match(await story.getAttribute('alt'), new RegExp(publication));
+      await page.keyboard.press('ArrowUp');
+      assert.equal(await chapter.getAttribute('data-view'), 'email');
+      assert.match(await chapter.locator('[data-layer="email"] img[data-current]').getAttribute('alt'), new RegExp(publication));
+      await page.keyboard.press('Escape');
+      assert.equal(await chapter.getAttribute('data-view'), 'story');
+      assert.match(await story.getAttribute('alt'), new RegExp(publication));
+      if (index === 1) {
+        await page.keyboard.press('ArrowLeft');
+        assert.match(await story.getAttribute('alt'), /Noodle Notes/);
+        await page.keyboard.press('ArrowRight');
+      }
+      await page.keyboard.press(index === 2 ? 'ArrowRight' : 'Escape');
+      assert.equal(await chapter.getAttribute('data-view'), 'shelf');
+      assert.equal(await page.evaluate(() => document.activeElement.getAttribute('data-select')), String(index));
+    }
+  } finally { await context.close(); }
+});
+
+test('the guided Stories tour pauses on demand and off screen, finishes once, and hands control to the visitor', async () => {
+  const { page, context } = await openPage('/mail#stories', 1280, { reducedMotion: 'no-preference' });
+  try {
+    const chapter = page.locator('#stories');
+    await chapter.getByRole('button', { name: 'Pause', exact: true }).waitFor();
+    await page.clock.install();
+    await chapter.getByRole('button', { name: 'Replay tour' }).click();
+    await page.clock.runFor(3500);
+    assert.equal(await chapter.getAttribute('data-view'), 'story');
+    await chapter.getByRole('button', { name: 'Pause' }).click();
+    await page.clock.runFor(9000);
+    assert.match(await chapter.locator('[data-layer="story"] [data-current]').getAttribute('alt'), /Noodle Notes/);
+    await chapter.getByRole('button', { name: 'Resume' }).click();
+    const screen = chapter.locator('.stories-screen');
+    const waitForScreen = visible => screen.evaluate((element, expected) => new Promise(resolve => {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting === expected) { observer.disconnect(); resolve(); }
+      });
+      observer.observe(element);
+    }), visible);
+    await page.locator('#pricing h2').evaluate(element => element.scrollIntoView({ behavior: 'instant' }));
+    await waitForScreen(false);
+    await page.clock.runFor(18000);
+    assert.equal(await chapter.getAttribute('data-view'), 'story');
+    await screen.evaluate(element => element.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await waitForScreen(true);
+    await page.clock.runFor(19000);
+    assert.equal(await chapter.getAttribute('data-playback'), 'ended');
+    assert.equal(await chapter.getAttribute('data-view'), 'shelf');
+    await chapter.getByRole('button', { name: 'Replay tour' }).click();
+    await chapter.getByRole('button', { name: 'Open Green Room Story' }).click();
+    await page.clock.runFor(18000);
+    assert.equal(await chapter.getAttribute('data-playback'), 'manual');
+    assert.match(await chapter.locator('[data-layer="story"] [data-current]').getAttribute('alt'), /Green Room/);
+  } finally { await context.close(); }
+});
+
+test('Stories has a readable static shelf without JavaScript on a narrow phone', async () => {
+  const { page, context } = await openPage('/mail#stories', 320, { javaScriptEnabled: false });
+  try {
+    const chapter = page.locator('#stories');
+    assert.ok(await chapter.locator('.stories-shelf').isVisible());
+    assert.ok(await chapter.locator('.mail-lead').isVisible());
+    assert.equal(await chapter.getByRole('button').count(), 0);
+    const box = await chapter.locator('.stories-device').boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= 320);
+  } finally { await context.close(); }
+});
+
+test('a vertical drag opens the original email, returns to its Story, then returns to the Inbox', async () => {
+  const { page, context } = await openPage('/mail#stories', 390, { hasTouch: true });
+  try {
+    const chapter = page.locator('#stories');
+    await chapter.getByRole('button', { name: 'Open Weekend Atlas', exact: true }).tap();
+    const screen = chapter.locator('.stories-screen');
+    const box = await screen.boundingBox();
+    const drag = async direction => {
+      const x = box.x + box.width / 2;
+      const y = box.y + box.height * .52;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y + direction * 85, { steps: 6 });
+      await page.mouse.up();
+    };
+    await drag(-1);
+    assert.equal(await chapter.getAttribute('data-view'), 'email');
+    await drag(1);
+    assert.equal(await chapter.getAttribute('data-view'), 'story');
+    assert.match(await chapter.locator('[data-layer="story"] [data-current]').getAttribute('alt'), /Weekend Atlas/);
+    await drag(1);
+    assert.equal(await chapter.getAttribute('data-view'), 'shelf');
+    assert.equal(await chapter.getAttribute('data-playback'), 'manual');
   } finally { await context.close(); }
 });

@@ -56,7 +56,7 @@ test('/mail retires the gold envelope and the dark stage', () => {
 });
 
 test('every sentence /mail shows is in the redesign ledger or an earlier Mail ledger', () => {
-  const page = read('site/src/pages/mail.astro');
+  const page = [read('site/src/pages/mail.astro'), read('site/src/components/MailStories.astro')].join('\n');
   const ledger = [
     'docs/website-mail-redesign-2026-12-04.md', 'docs/website-mail-claims-2026-11-12.md',
     'docs/website-mail-claims-2026-11-17.md', 'docs/website-mail-offers-2026-11-20.md',

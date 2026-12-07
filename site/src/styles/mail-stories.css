@@ -1,0 +1,153 @@
+/* The app screenshots share the portrait viewport and the glass clips each
+   transition. The publication pickers outside the phone are website controls. */
+#stories {
+  padding-block: clamp(3rem, 7vw, 6rem);
+  background: radial-gradient(ellipse at 78% 50%, var(--mail-paper-1), transparent 63%), var(--mail-paper-0);
+}
+.stories-layout {
+  max-width: 62rem;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, .68fr);
+  grid-template-areas: "copy phone" "editions phone";
+  align-content: center;
+  align-items: end;
+  gap: 2.25rem clamp(2.5rem, 7vw, 7rem);
+}
+.stories-copy { grid-area: copy; }
+#stories h2 { max-width: 15ch; margin: .8rem 0 1rem; font-size: clamp(3rem, 4.7vw, 4.18rem); line-height: .98; }
+.stories-copy .mail-lead { margin: 0; max-width: 34ch; }
+.stories-editions { grid-area: editions; align-self: start; display: flex; gap: clamp(.65rem, 1.6vw, 1.25rem); }
+.stories-edition {
+  display: grid;
+  gap: .45rem;
+  width: min(29%, 7.35rem);
+  padding: 0 0 .48rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--mail-ink-1);
+  text-align: left;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.stories-edition img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 208 / 242;
+  object-fit: cover;
+  border-radius: .8rem;
+  transition: transform 220ms ease;
+}
+.stories-edition[aria-pressed="true"] { color: var(--mail-ink-0); border-color: currentColor; }
+@media (hover: hover) {
+  .stories-edition:hover img { transform: translateY(-4px); }
+}
+.stories-figure { grid-area: phone; position: relative; justify-self: center; align-self: center; margin: 0; }
+#stories .stories-device { width: clamp(16rem, 22vw, 19rem); padding: 6px; border-radius: 44px; }
+.stories-screen { --cover-y: 14.42%; --cover-width: 30.85%; --cover-height: 21.97%; position: relative; isolation: isolate; overflow: hidden; border-radius: 38px; }
+#stories .stories-screen img { display: block; width: 100%; height: auto; border-radius: 0; }
+.stories-viewer, .stories-reader, .stories-hits, .stories-viewer img, .stories-reader img {
+  position: absolute;
+  inset: 0;
+}
+.stories-viewer, .stories-reader { pointer-events: none; }
+.stories-viewer {
+  overflow: hidden;
+  opacity: 0;
+  transform: translate(var(--cover-x), var(--cover-y)) scale(.3085, .2197);
+  transform-origin: top left;
+  border-radius: 6%;
+  transition: transform 470ms var(--mail-spring), border-radius 420ms ease, opacity 230ms ease;
+}
+#stories[data-view="story"] .stories-viewer, #stories[data-view="email"] .stories-viewer {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+  border-radius: 0;
+}
+.stories-reader {
+  transform: translateY(101%);
+  transition: transform 430ms var(--mail-spring);
+}
+#stories[data-view="email"] .stories-reader { transform: translateY(0); }
+.stories-viewer img, .stories-reader img { opacity: 0; transition: opacity 200ms ease; }
+.stories-screen img[data-current] { opacity: 1; }
+.stories-hits { display: none; }
+#stories[data-view="shelf"] [data-controls="shelf"],
+#stories[data-view="story"] [data-controls="story"],
+#stories[data-view="email"] [data-controls="email"] { display: block; }
+.stories-hit {
+  position: absolute;
+  appearance: none;
+  border: 0;
+  border-radius: .45rem;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+#stories .stories-hit:focus-visible { outline: 3px solid white; outline-offset: -4px; box-shadow: inset 0 0 0 6px var(--mail-ink-0); }
+.cover-hit { left: var(--cover-x); top: var(--cover-y); width: var(--cover-width); height: var(--cover-height); }
+.close-hit { right: 0; top: 7%; width: 18%; min-height: 44px; height: 9%; }
+.prev-hit, .next-hit { top: 15%; height: 65%; width: 24%; }
+.prev-hit { left: 0; } .next-hit { right: 0; }
+.prev-hit:disabled { cursor: default; }
+.read-hit { bottom: 0; left: 8%; width: 84%; height: 15%; }
+.sheet-hit { top: 4%; left: 12%; width: 76%; height: 10%; }
+#stories:is([data-view="story"], [data-view="email"]) .stories-screen { touch-action: pan-x pinch-zoom; }
+.stories-cue {
+  display: none;
+  pointer-events: none;
+  position: absolute;
+  left: var(--cue-x);
+  top: var(--cue-y);
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -.875rem;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #24211f3d;
+  box-shadow: 0 0 0 1px #24211f55, 0 3px 10px #24211f44;
+}
+.stories[data-cue="tap"] .stories-cue { display: block; animation: stories-tap .76s ease both; }
+.stories[data-cue="up"] .stories-cue { display: block; animation: stories-up .85s ease both; }
+@keyframes stories-tap { 0% { opacity: 0; transform: scale(1.45); } 40%, 80% { opacity: 1; transform: scale(.85); } 100% { opacity: 0; } }
+@keyframes stories-up { 0% { opacity: 0; } 22% { opacity: 1; } 90%, 100% { transform: translateY(-3.7rem); opacity: 0; } }
+.stories-figure figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  margin-top: 1.25rem;
+  color: var(--mail-ink-1);
+  font-size: .875rem;
+}
+.stories-playback { display: flex; align-items: center; }
+.stories-playback button, .stories-return {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; min-width: 44px; padding: 0 .65rem;
+  border: 0; background: none; font: inherit; font-weight: 650; color: var(--mail-ink-0); cursor: pointer;
+}
+.stories-playback { border-left: 1px solid var(--mail-rule); padding-left: .25rem; }
+.stories-playback [data-action="restart"] { font: 1.35rem/1 system-ui; }
+.play-icon { width: 0; height: 0; border-block: 5px solid transparent; border-left: 8px solid currentColor; }
+.stories[data-playback="playing"] .play-icon { width: 8px; height: 10px; border: 0; border-inline: 3px solid currentColor; }
+#stories [hidden], #stories:not([data-ready]) [data-enhanced], #stories:not([data-view="email"]) .stories-return { display: none; }
+#stories[data-view="email"] figcaption > span { display: none; }
+.stories-return { padding-inline: 0; font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; }
+.stories-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 760px) {
+  .stories-layout { grid-template-areas: "copy" "phone"; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .stories-copy { text-align: center; }
+  #stories h2, .stories-copy .mail-lead { margin-inline: auto; }
+  #stories h2 { font-size: clamp(2.65rem, 9vw, 3.75rem); }
+  #stories .stories-editions { display: none; }
+  #stories .stories-device { width: min(70vw, 17rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stories *, #stories *::before { animation: none; transition: none; }
+  #stories .stories-cue { display: none; }
+  .stories-edition:hover img { transform: none; }
+}
