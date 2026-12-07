@@ -44,7 +44,7 @@ const heroShots = [
 const chapters = [
   {
     id: 'collections', eyebrow: 'Collections', title: 'A place for mail that can wait.',
-    text: 'Move conversations into a named Collection, like “Read on the flight”, and they leave your Inbox to wait there until you’re ready. Give each one a color.',
+    text: 'Folders and labels sort your mail. A Collection holds conversations you’ll come back to, like “Read on the flight”, and keeps them out of your Inbox until then. Give each one a color. On Mac, one Collection can hold mail from Gmail and Proton together.',
     shots: [{ ...IPHONE, name: 'iphone-mailboxes-dark', alt: 'Blancmail Mailboxes on iPhone in dark mode, with a Studio Collection beside the Inbox, Starred, Drafts and other mailboxes' }],
   },
   {
@@ -57,7 +57,9 @@ const chapters = [
 // What the Mac app adds when it follows the iPhone beta. Words only, no
 // visuals, until the Mac is ready to show.
 const macFeatures = [
+  ['Move from Proton', 'Preview how much mail will fit in your Blanc mailbox, then copy your messages, folders and labels. You can pause the move and resume it later. The move requires a paid Proton plan and Proton Mail Bridge running on your Mac.'],
   ['Gmail and Proton Mail', 'Bring your Gmail and Proton Mail accounts into one inbox beside your Blanc address, each with its own color. Proton Mail connects through Proton Mail Bridge.'],
+  ['One Collection across accounts', 'If your flight confirmation is in Proton and your hotel booking is in Gmail, file both in a Trip Collection. Open it on your Mac to find the whole trip in one place.'],
   ['Rules that read like sentences', 'Say what should happen, like “When a message is from northwind.example, label it receipts.” Before you save, see the past conversations it matches.'],
   ['Ghost Mode', 'Hide a conversation from view, then unlock it with Touch ID or your password. It locks again on a timer. Ghost Mode keeps things off your screen; it isn’t encryption.'],
   ['Templates, signatures and Send Later', 'Save the replies you send often, add a signature, and write now to send later. Templates and signatures you make on the Mac are ready on your iPhone too.'],
@@ -74,7 +76,7 @@ const details = [
   ['Drafts that keep up', 'If anything interrupts you, your draft picks up right where you left off.'],
 ];
 ---
-<BaseLayout title="Blancmail — A better place for your mail" description="Blancmail comes to iPhone first, as a TestFlight beta, with a private address of your own. The Mac app follows, with Gmail and Proton Mail." path="/mail" header="solid">
+<BaseLayout title="Blancmail — A better place for your mail" description="Reserve your Blancmail address for the iPhone beta. When the Mac app arrives, bring your messages, folders and labels from a paid Proton Mail account." path="/mail" header="solid">
   <MailBar />
   <main id="main-content" class="mail-overview mail-type">
     <!-- The hero has one primary action, then the app. While reservations
@@ -85,11 +87,11 @@ const details = [
         <img class="mail-hero-wordmark" src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23" width="650" height="205" alt="Blancmail" fetchpriority="high" />
         <p class="mail-eyebrow">Coming to iPhone first</p>
         <h1 id="mail-hero-title">A better place for your mail.</h1>
-        <p class="mail-hero-lead">Get a private address of your own, like <strong class="mail-address"><!--email_off-->{exampleAddress}<!--/email_off--></strong>. Blancmail comes to iPhone first, as a TestFlight beta. The Mac app follows, with Gmail and Proton Mail.</p>
+        <p class="mail-hero-lead">Coming from Proton Mail? Reserve a name like <strong class="mail-address"><!--email_off-->{exampleAddress}<!--/email_off--></strong> today. It’s free and doesn’t touch your Proton account. Use it first in the iPhone beta. When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over when you’re ready.</p>
         {reservationsOpen ? (
           <div class="mail-actions">
             <a class="mail-button" href="/mail/reserve">Reserve your address</a>
-            <p class="mail-note">Reserving a name is free. The address and its 15 GB mailbox come with a paid plan at launch.</p>
+            <p class="mail-note">Free to reserve, no card needed. At launch, Blancmail with a 15 GB mailbox is {priceFor('mail-address-annual')}/year.</p>
             <details class="mail-signup">
               <summary class="mail-link">Just want the app? Join the waitlist</summary>
               <MailWaitlistForm />
@@ -114,7 +116,7 @@ const details = [
       <div class="mail-band-inner">
         <header class="mail-section-head">
           <p class="mail-eyebrow">Blanc addresses</p>
-          <h2 id="address-title">A private mailbox of your own.</h2>
+          <h2 id="address-title">Your own address, encrypted where it’s stored.</h2>
           <p class="mail-lead">Choose a name at {endings.map((ending, index) => <>{index === 0 ? '' : index === endings.length - 1 ? ' or ' : ', '}<strong>{ending}</strong></>)}. Use it in Blancmail on iPhone, and on the Mac when it arrives, or in any browser at inbox.day.</p>
         </header>
         <ul id="address-features" class="mail-facts" aria-label="Blanc mailbox features">
@@ -136,7 +138,7 @@ const details = [
           </li>
           <li>
             <h3>Choose when images load</h3>
-            <p>Remote images can reveal your IP address and when you opened an email. They load automatically by default. Turn off Load Remote Content in Settings to stop them.</p>
+            <p>Remote images load automatically by default. On the web they come through the Blanc image proxy, so senders don’t see your IP address and known trackers are blocked, though an image made just for you can still show when you opened an email. The Mac and iPhone apps get the proxy with their next release; until then, remote images there can reveal your IP address and when you opened an email. Turn off Load remote images automatically in Settings to stop them.</p>
           </li>
           <li>
             <h3>${addressPremium} more a year</h3>
@@ -190,8 +192,8 @@ const details = [
         <div class="mail-band-inner">
           <header class="mail-section-head">
             <p class="mail-eyebrow">Coming to the Mac</p>
-            <h2 id="mac-title">Then Blancmail comes to your Mac.</h2>
-            <p class="mail-lead">The Mac app follows the iPhone beta, with everything above and more.</p>
+            <h2 id="mac-title">Bring your Proton mail with you.</h2>
+            <p class="mail-lead">When the Mac app arrives, you can start using your new Blanc address alongside Proton. When you’re ready to move, copy your mail into Blanc and keep your original mailbox intact.</p>
           </header>
           <ul class="mail-facts mail-facts-two">
             {macFeatures.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
@@ -253,6 +255,7 @@ const details = [
       <img class="mail-closing-wordmark" src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23" width="650" height="205" alt="" loading="lazy" />
       <h2 id="download-title">Be among the first on iPhone.</h2>
       <p class="mail-lead">The beta is for iPhone with iOS 26 or later. The Mac app follows, for macOS 14 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when each is ready.</p>
+      {reservationsOpen && <a class="mail-button" href="/mail/reserve">Reserve your address</a>}
       <MailWaitlistForm id="closing-waitlist" />
       <p class="mail-legal"><a href="/mail/privacy">Privacy</a> · <a href="/mail/terms">Terms</a></p>
     </section>

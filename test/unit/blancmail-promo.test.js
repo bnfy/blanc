@@ -42,16 +42,16 @@ test('its state is device-local, validated, and reaches every start page', () =>
   assert.match(preload, /setBlancmailPromoMinimized: \(minimized\) => invoke\('pages:start:blancmail-promo-minimize', minimized\)/);
 });
 
-test('the card links to the reserve page, never in private tabs, and yields to What’s new', () => {
+test('the card links to the reserve page, never in private tabs, and shows beside What’s new', () => {
   const html = read('src/renderer/pages/newtab.html');
   const js = read('src/renderer/pages/newtab.js');
   assert.match(html, /<aside id="blancmailPromo"[^>]*hidden>/);
   assert.match(html, /id="blancmailPromoReserve"[^>]*href="https:\/\/blanc\.day\/mail\/reserve"/);
-  // It sits outside the footer's left group, whose order other tests pin.
+  // The card sits outside the footer; only its pill joins the footer.
   const footer = html.slice(html.indexOf('<footer id="layoutFooter"'), html.indexOf('</footer>'));
-  assert.doesNotMatch(footer, /blancmailPromo/);
+  assert.doesNotMatch(footer, /id="blancmailPromo"/);
   assert.match(js, /if \(isPrivate \|\| !blancmailPromo\.known \|\| blancmailPromo\.setupPending\) return false;/);
-  assert.match(js, /return whatsNewEl\.hidden && startupCard\.hidden;/);
+  assert.match(js, /function blancmailPromoDue\(\) \{[^}]*return startupCard\.hidden;\s*\}/, 'What’s new no longer holds the card back');
   assert.match(js, /!whatsNewEl\.hidden \|\| blancmailPromoDue\(\)/, 'Patron waits while the card or its pill shows');
 });
 
@@ -88,4 +88,35 @@ test('the card wears the Blancmail brand of blanc.day/mail', () => {
   const alloUses = css.match(/"Allo"/g).length;
   assert.equal(alloUses, 2, 'one @font-face and the card');
   assert.doesNotMatch(css, /Blubird/);
+});
+
+// v1.55.0 chose the form by measuring the page, so on a crowded Start Page the
+// card first appeared as the pill (or not at all) and its pill wouldn't open it.
+test('the card is an overlay: it opens unless minimized, whatever the page holds (owner, 2026-12-04)', () => {
+  const js = read('src/renderer/pages/newtab.js');
+  const form = /function blancmailPromoForm\(\) \{([\s\S]*?)\n\}/.exec(js)?.[1] ?? '';
+  assert.match(form, /if \(!blancmailPromoDue\(\) \|\| migrationChecklistOpen\(\)\) return 'none';\s*return blancmailPromo\.minimized \? 'pill' : 'card';\s*$/);
+  assert.doesNotMatch(js, /blancmailPromoHasRoom|blancmailPromoFits/, 'nothing on the page decides the form');
+  // The first appearance waits once, then shows whatever form is due by then.
+  assert.match(js, /blancmailPromoTimer = setTimeout\(\(\) => \{\s*blancmailPromoTimer = 0;\s*blancmailPromoSettled = true;\s*renderBlancmailPromo\(\);/);
+});
+
+// Minimized, the card is a capsule in the footer's left group, after the
+// Patron slot (both never show together), the Sunrise before the Blancmail
+// lettering (owner, 2026-12-04).
+test('the minimized card is a footer capsule: the Sunrise, then the lettering, in the left group', () => {
+  const html = read('src/renderer/pages/newtab.html');
+  const left = html.slice(html.indexOf('<span class="footer-left">'), html.indexOf('<span class="footer-appearance">'));
+  assert.match(left, /<span id="patronCallout"[\s\S]*?<\/span>\s*<button id="blancmailPromoPill"[\s\S]*?<\/button>\s*<span id="whatsNew"/);
+  const pill = /<button id="blancmailPromoPill"[\s\S]*?<\/button>/.exec(left)[0];
+  assert.deepEqual([...pill.matchAll(/<img [^>]*src="([^"]+)"/g)].map((m) => m[1]), ['sunrise-mark.png', 'blancmail-lettering-light.svg']);
+  assert.match(pill, /<source srcset="blancmail-lettering-dark\.svg" media="\(prefers-color-scheme: dark\)"/);
+  // The lettering is the wordmark's own lettering, cropped, without the Sunrise above it.
+  for (const tone of ['light', 'dark']) {
+    const wordmark = read(`src/renderer/pages/blancmail-wordmark-${tone}.svg`);
+    const lettering = read(`src/renderer/pages/blancmail-lettering-${tone}.svg`);
+    assert.doesNotMatch(lettering, /<image/);
+    assert.equal(/<g [\s\S]*<\/g>/.exec(lettering)[0], /<g [\s\S]*<\/g>/.exec(wordmark)[0]);
+    assert.match(lettering, /viewBox="7\.15 93\.5 635\.5 102\.5"/);
+  }
 });

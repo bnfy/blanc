@@ -554,6 +554,8 @@ function install(refs) {
     };
   }
 
+  // The settings setCrowdedStartPage() replaced, until the reset restores them.
+  let crowdedStartPageSaved = null;
   globalThis.__blanc = {
     blockingStatus() { return refs.blockingStatus(); },
     blockingStatusInWindow(id) { return refs.runInWindowRuntime(id, () => refs.blockingStatus()); },
@@ -1634,6 +1636,34 @@ function install(refs) {
     blancmailPromoState() {
       return { minimized: settings.getSettings().blancmailPromoMinimized };
     },
+    // The footer's What's new pill, as the first launch after an update shows
+    // it (F35-23). The scenario reset takes it away again.
+    showWhatsNewPill() {
+      settings.setSettings({ whatsNewVersion: app.getVersion(), whatsNewSince: Date.now() });
+      return settings.getSettings().whatsNewVersion;
+    },
+    // A Start Page as crowded as a real one (#1870 follow-up): twelve
+    // shortcuts, the tallest clock and a narrower window put the shortcut grid
+    // under the Blancmail corner. The reset puts both settings back.
+    setCrowdedStartPage() {
+      if (!crowdedStartPageSaved) {
+        const saved = settings.getSettings();
+        crowdedStartPageSaved = {
+          widgets: settings.getNewtabWidgets(),
+          font: saved.newtabClockFont,
+          height: saved.newtabClockHeight,
+        };
+      }
+      history.clearHistory();
+      for (let index = 0; index < 12; index++) {
+        const key = `crowded-${String(index).padStart(2, '0')}.example`;
+        for (let visit = 0; visit < 12 - index; visit++) history.addVisit(`https://${key}/${visit}`, `Crowded ${index}`);
+      }
+      settings.setNewtabWidgets({ ...settings.getNewtabWidgets(), shortcutCount: 12 });
+      settings.setSettings({ newtabClockFont: 'flex', newtabClockHeight: 200 });
+      setWindowContentSize(1180, 820);
+      return true;
+    },
     readBlancmailPromo() {
       const tab = tabs.get(getActiveTabId());
       const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
@@ -1659,11 +1689,27 @@ function install(refs) {
           closeButtons: card ? card.querySelectorAll('[aria-label*="Hide"], [aria-label*="Close"]').length : 0,
           footer: rect(document.getElementById('layoutFooter')),
           footerLeft: rect(document.querySelector('#layoutFooter .footer-left')),
+          pillInFooterLeft: !!pill && pill.parentElement?.classList.contains('footer-left') === true,
+          pillMarks: pill ? [...pill.querySelectorAll('img')].map((img) => img.getAttribute('src')) : [],
+          // The visible footer item before the pill (shipping's version, the
+          // fork's Mahjong pill), which the pill lines up with.
+          pillBefore: (() => {
+            for (let el = pill?.previousElementSibling; el; el = el.previousElementSibling) {
+              const r = rect(el);
+              if (r) return r;
+            }
+            return null;
+          })(),
           title: document.getElementById('blancmailPromoTitle')?.textContent || '',
           reserveHref: document.getElementById('blancmailPromoReserve')?.href || '',
           reserveText: document.getElementById('blancmailPromoReserve')?.textContent || '',
           patronVisible: !!patron && !patron.hidden && !!rect(patron),
+          whatsNew: (() => {
+            const el = document.getElementById('whatsNew');
+            return el && !el.hidden ? rect(el) : null;
+          })(),
           viewportWidth: innerWidth,
+          shortcuts: [...document.querySelectorAll('#bbFavorites .bb-site')].map(rect).filter(Boolean),
         };
       })()`);
     },
@@ -4594,6 +4640,9 @@ function install(refs) {
         // and the Patron pill's turn in every scenario: it is switched off
         // below (globalThis), and F35-20/21 bring it back.
         blancmailPromoMinimized: false,
+        // F35-23 shows the What's new pill; no other scenario expects it.
+        whatsNewVersion: '',
+        whatsNewSince: 0,
         islandAutoHide: false,
         islandAutoHideStyle: 'float',
         surfaceStyle: 'sunrise',
@@ -4603,6 +4652,11 @@ function install(refs) {
         usagePing: false,
       });
       globalThis.__blancTestBlancmailPromoOff = true;
+      if (crowdedStartPageSaved) {
+        settings.setNewtabWidgets(crowdedStartPageSaved.widgets);
+        settings.setSettings({ newtabClockFont: crowdedStartPageSaved.font, newtabClockHeight: crowdedStartPageSaved.height });
+        crowdedStartPageSaved = null;
+      }
       settings.setPatron(null);
       clearRecentBangsAndIcons();
       bangIcons.resetForTest();

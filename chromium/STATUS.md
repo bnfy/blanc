@@ -5023,8 +5023,15 @@ server and Play steps below wait for the owner's approvals.
   tagged commit whose ledger entry matches (`android/release/ledger.json`, codes from 1, names
   `1.0.0-beta.N`) and writes a build record. It also refuses a Chromium checkout that isn't at the pinned
   upstream or that has changes Blanc doesn't apply, and regenerates GN when a release's arguments change.
-- **Gates:** `tests/android/release-gate.sh` runs the outbound (privacy) gate, then the acceptance smoke
-  set, on the x64 release APK, from a clean runner tree. The exclusions list
+- **Gates:** `tests/android/release-gate.sh <apk> <evidence> --bundle <aab>` runs the outbound (privacy)
+  gate, then the acceptance smoke set, on the x64 release APK, from a clean runner tree. Since December 5,
+  2026 it then installs the same build's x64 bundle as Google Play does, as the split APKs bundletool picks
+  for the emulator (`tests/android/split-install.sh`), checks that `split_chrome.apk` is installed, and
+  runs F12-1 (the shield count) on that install: beta.8 passed every gate on a single APK while Play's
+  split install left the blocker without its assets. Chromium has no x64 expected list for the bundle's
+  libraries and assets, so patch 0132 checks that list on arm64 only, which Blanc ships; the build
+  record carries `gatesBundle`, and `release.mjs` won't upload without a passing `split-install`
+  result bound to it. The exclusions list
   (`release-gate-exclusions.json`) is empty; a scenario that needs a preview hook would have to be listed
   there with that hook and run by hand on the same commit's debug build. Blanc's C++ never reads a test
   switch outside a test-hook guard (`tools/test-hook-guards.test.mjs`).
@@ -5164,6 +5171,13 @@ wireless adb. Results per row are in `docs/android/a6-platform-spike.md` ("Pixel
   suggestions showing in Blanc's field (P).
 - **Owner:** P-2 to P-6 (Google Password Manager, Bitwarden), W-3 (a real service), K1.
 - **Follow-ups:** a gate that installs the bundle's split set; the Island over the Preview page sheet.
+- **Google Password Manager (December 4–5):** beta.9 left Google's autofill service out (Chromium's rule for Chrome).
+  #1867 (patch 0125) offers it forms; beta.10 (10) carries it. On the Pixel, Google now answers Blanc's forms (**Manage
+  passwords** shows) but never asks to save: its reply has no save request (`hasSaveInfo: false`). Filling a saved login
+  wasn't run. Dashlane (December 5) saves and fills in Blanc: its save prompt appeared after a sign-in and its suggestion
+  filled both fields. A second free manager is still needed for the gate (Bitwarden declined; KeePassDX needs no account). Beta.10's capture
+  shows Play services making a Safe Browsing lookup once Google receives a form; the owner approved shipping with it
+  recorded.
 
 ### Shield count across a page's commit
 

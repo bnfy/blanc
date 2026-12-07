@@ -493,6 +493,13 @@ jobs:
       - name: PDFs render with each blocker (Windows/macOS)
         if: ${{ !cancelled() && runner.os != 'Linux' }}
         run: npm run test:pdf-viewer:desktop
+      # #1638: a two-finger swipe at a page's edge goes Back or Forward.
+      - name: Swipe between pages (Linux)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: xvfb-run -a npm run test:swipe-navigation:desktop
+      - name: Swipe between pages (Windows/macOS)
+        if: ${{ !cancelled() && runner.os != 'Linux' }}
+        run: npm run test:swipe-navigation:desktop
       - name: Reader Mode lifecycle and pane routing (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: xvfb-run -a npm run test:reader:desktop

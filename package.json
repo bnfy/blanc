@@ -1,7 +1,7 @@
 {
   "name": "blanc",
   "productName": "Blanc",
-  "version": "1.55.0",
+  "version": "1.55.1",
   "description": "Minimal Electron browser shell: custom chrome UI + built-in ad/tracker blocking, no extension-store dependency.",
   "main": "src/main/main.js",
   "type": "commonjs",
@@ -59,6 +59,7 @@
     "test:acceptance:healing:desktop": "node test/desktop/healing-smoke.mjs",
     "test:pinned-home-recovery:desktop": "node test/desktop/pinned-home-recovery-smoke.mjs",
     "test:pdf-viewer:desktop": "node test/desktop/pdf-viewer-smoke.mjs",
+    "test:swipe-navigation:desktop": "node test/desktop/swipe-navigation-smoke.mjs",
     "test:packaged:tab-view-drawing": "node test/desktop/packaged-tab-view-drawing-smoke.mjs",
     "test:onepassword:utility": "node test/desktop/onepassword-utility-smoke.mjs",
     "test:onepassword:live-server": "node scripts/onepassword-live-gate-server.mjs",
@@ -158,6 +159,7 @@
     "pretest:tab-view-drawing:desktop": "npm run runtime:check",
     "pretest:pinned-home-recovery:desktop": "npm run runtime:check",
     "pretest:pdf-viewer:desktop": "npm run runtime:check",
+    "pretest:swipe-navigation:desktop": "npm run runtime:check",
     "pretest:onepassword:utility": "npm run runtime:check",
     "pretest:dns-smoke": "npm run runtime:check",
     "pretest:mahjong-standalone": "npm run runtime:check",
@@ -288,7 +290,7 @@
     "beforePack": "scripts/before-pack.js",
     "afterSign": "scripts/after-sign-verify.js",
     "mac": {
-      "bundleVersion": "1550",
+      "bundleVersion": "1551",
       "category": "public.app-category.productivity",
       "icon": "build/app-icons/Icon.icon",
       "hardenedRuntime": true,

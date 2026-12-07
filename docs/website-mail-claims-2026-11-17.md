@@ -14,7 +14,7 @@ November 17, 2026, as a headline feature that launches with the app.
 Owner copy rules (November 17, 2026), kept on the page:
 
 - Never claim that Blanc can't read your mail.
-- The address offer's line is exactly "A private mailbox of your own."
+- The address offer's line is exactly "A private mailbox of your own." (Replaced December 5, 2026 by "Your own address, encrypted where it’s stored."; see `website-mail-redesign-2026-12-04.md`, “Address heading and Proton forwarding”.)
 - Don't mention Apple Mail or other device support (not built yet).
 - The mail in the images is made up, and the page says so.
 

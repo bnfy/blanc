@@ -131,8 +131,11 @@ try {
     return {
       drawn: row.hasAttribute('data-drawn'),
       hidden: element.hidden,
-      textHeight: clockText.getBoundingClientRect().height,
-      textWidth: clockText.getBoundingClientRect().width,
+      // Layout sizes, not the box on screen: with Customize open a tall
+      // clock is scaled down to make room (#1625), which depends on the
+      // window and isn't what Height is about.
+      textHeight: clockText.offsetHeight,
+      textWidth: clockText.offsetWidth,
       fontSize: parseFloat(style.fontSize),
       variation: style.fontVariationSettings,
       weight: Number(style.fontWeight),

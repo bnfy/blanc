@@ -216,3 +216,43 @@ single x64 APK, so none saw it.
 | HTTP sign-in (H1) | Pass: no dialog; `httpbin.org/basic-auth` shows its own HTTP 401 | — |
 | Certificate warning (S1) | Pass: no "enhanced protection" line; the Island no longer covers the buttons, Advanced opens with Proceed and Hide advanced | Chromium's "Your computer's clock" wording on a phone |
 | Passkeys (K-1) | Pass (fails safely): `webauthn.io` Register reports "An unknown error occurred while talking to the credential manager" and Blanc keeps running | K6 allowlists |
+
+## Passwords with Google Password Manager, 2026-12-04 and 12-05
+
+On beta.9, with Google as the phone's password service, a successful sign-in on
+the practice page brought no save prompt and Android recorded no autofill
+session for Blanc. Chromium's `AutofillClientProviderUtils` leaves Google's
+autofill service out, because Chrome reaches Google Password Manager through
+Google's own code, which Blanc doesn't have. #1867 (patch 0125) drops both
+Google checks, so Google's service is offered forms like any other;
+**1.0.0-beta.10 (10)** carries it (`c624c99`, alpha, ledger #1868).
+
+On the Pixel with beta.10 from Play and Google as the service:
+
+| Row | Result |
+| --- | --- |
+| P-1 | Pass: Blanc now opens an autofill session with `com.google.android.gms` for the username field (none on beta.9) |
+| P-2 | Fail, on Google's side: after a successful sign-in no save prompt appears. With Android's verbose autofill log, Google's reply to Blanc's form carries no save request (`hasSaveInfo: false`), so Android has nothing to offer; on a local `http://localhost` test form it returned no reply at all |
+| P-3 | Not run (owner's choice): Google does answer the practice form, showing **Manage passwords** above the keyboard, so filling a login already saved in Google Password Manager may work |
+| P-6 | Done: the phone's service is back to Dashlane |
+
+Google appears to offer saving only in browsers it recognizes; nothing in Blanc
+can change that. The checklist's fallback stands: the password gate rests on
+other free managers.
+
+**Dashlane (2026-12-05, beta.10, Dashlane 6.2648.1):** the owner declined to make
+a Bitwarden account, so the save-and-fill rows ran with Dashlane, the phone's own
+service, on a throwaway sign-in form served from the Mac as `http://localhost`
+(through `adb reverse`) with a generated test login. Signing in brought
+**Save password to Dashlane**; after Save and the owner unlocking Dashlane, the
+login was saved. On reload, the username field offered it, and choosing it
+filled both fields. Pass. (The first Save stopped at Play's "Update available"
+for Dashlane; after the update the prompt came back.) Bitwarden (P-4, P-5) was
+not run; the gate's "two free managers" still needs a second one, such as
+KeePassDX, which needs no account.
+
+Beta.10's release capture also showed Play services making one Safe Browsing
+lookup when Blanc returned to the foreground on a page with a form field,
+because Google's autofill now receives that form; none with autofill off and
+none in Blanc's own network log. The owner approved shipping with it recorded
+(2026-12-04).

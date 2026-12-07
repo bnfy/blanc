@@ -37,8 +37,11 @@ export function skipReason({ desktopLock, sisoRunning, androidLock, startedAt, u
   return null;
 }
 
-export function nightVerdict({ buildOk, apkSHA256, gate }) {
-  return buildOk && gate?.schema === 1 && gate.verdict === 'pass' && gate.apkSHA256 === apkSHA256 ? 'pass' : 'fail';
+// The gate installs the night's APK, then its bundle as Google Play's split APKs.
+export function gateArgs(gateScript, apk, bundle, evidence) { return [gateScript, apk, evidence, '--bundle', bundle]; }
+export function nightVerdict({ buildOk, apkSHA256, bundleSHA256, gate }) {
+  return buildOk && gate?.schema === 1 && gate.verdict === 'pass' && gate.apkSHA256 === apkSHA256
+    && typeof bundleSHA256 === 'string' && gate.bundleSHA256 === bundleSHA256 ? 'pass' : 'fail';
 }
 
 // When the gate leaves no report (it never started, or died before writing one), the night's record
