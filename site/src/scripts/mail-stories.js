@@ -198,13 +198,24 @@ function initStories(root) {
     }
   });
 
+  const loaded = img => new Promise((resolve, reject) => {
+    if (img.complete && img.currentSrc) return img.naturalWidth ? resolve() : reject(new Error(`${img.currentSrc} did not load`));
+    img.addEventListener('load', resolve, { once: true });
+    img.addEventListener('error', () => reject(new Error(`${img.src} did not load`)), { once: true });
+  });
+
   const loader = new IntersectionObserver(async ([entry]) => {
     if (!entry.isIntersecting) return;
     loader.disconnect();
     const images = [...root.querySelectorAll('img[data-src]')];
+    // The shelf is lazy until the chapter is near; then every capture loads now.
+    shelf.loading = 'eager';
     for (const img of images) img.src = img.dataset.src;
     try {
-      await Promise.all([shelf, ...images].map(img => img.decode()));
+      // Wait for each capture to load rather than relying on decode() alone,
+      // which Chromium can reject for an image it has not started loading.
+      await Promise.all([shelf, ...images].map(loaded));
+      await Promise.all([shelf, ...images].map(img => img.decode().catch(() => {})));
       show('shelf', 0);
       root.toggleAttribute('data-ready', true);
       refreshPlayback();
