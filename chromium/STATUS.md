@@ -4250,6 +4250,19 @@ disabled by default in Blanc builds. Seen in the owner's VM with a fresh profile
 whose Local State says .903: the signed .904 showed the toast; with `chrome.dll`
 `213bab3c…` placed over it, no toast in two captures 4 s apart.
 
+**Tenth Windows beta public, the first on Chromium 160 (2026-12-07):** Blanc Beta
+160.0.8195.934, GitHub pre-release `chromium-beta-windows-160.0.8195.934` at
+`fdd8b1225` (never latest; v1.55.1 stayed latest), published 14:52 UTC through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261207-0400` passed 636 suite cases with none rerun, signing run 47841143010
+(owner-approved), owner-signed package `abd18ba9…`, staging gate 47844969844, whose
+update proof updated the public 159.0.8154.922 to 934 (the 159 to 160 update),
+Sigstore-signed `SHA256SUMS`, verify-public 47848652763. Candidate
+`windows-x64-3713cc3ff29a2c0b`. Its changes: Chromium 160.0.8195.7, the Start Page's
+Blancmail card, continuous Island corners, no bright line along the open panel's
+top in dark mode and private tabs, and Start Page widget columns that scroll with
+the page. blanc.day offers 160.0.8195.934.
+
 **Ninth Windows beta public (2026-12-02):** Blanc Beta 159.0.8154.922, GitHub
 pre-release `chromium-beta-windows-159.0.8154.922` at `8e287a0ad` (never latest;
 v1.54.0 stayed latest), published 16:58 UTC through `windows-beta-prep.mjs` and

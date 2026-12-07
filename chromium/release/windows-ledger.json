@@ -135,6 +135,21 @@
       "signingRun": 46919846487,
       "stagingGateRun": 46922314458,
       "note": "Ninth Windows Blanc Beta, from night 20261202-0400 (636 suite cases, permissions-and-auth.feature:13 passing only on its rerun), published 2026-12-02 16:58 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: the open panel holds still under a resting pointer (8e287a0ad), checked on the night's prototype by native-panel-rest.mjs (run 46919691943) before the notes were written. Signed by Bananify Creative, owner-signed update package, staging gate passed, Sigstore-signed checksums; verify-public run 46930346656."
+    },
+    {
+      "build": 934,
+      "version": "160.0.8195.934",
+      "tag": "chromium-beta-windows-160.0.8195.934",
+      "date": "2026-12-07",
+      "sourceCommit": "fdd8b12255a797c6525d3b98a30ab877751ebad8",
+      "candidate": "windows-x64-3713cc3ff29a2c0b",
+      "candidateZipSha256": "03588bebe1b5000e2b2d059f00b8a8aa2e88ec39b7c200fe12ad840d157333f0",
+      "setupSHA256": "d385b30d052336b00ac9093db2344cbcaac77da18971d3344a7415cee22e5292",
+      "installerSHA256": "aa58a471aa1326de03034ea30ffcb172dd625ed0a89dac9f568dbcd1091f19fa",
+      "packageSHA256": "abd18ba9643c90554fafc1d77df1483268398e3dffdcbe43e8fff95708ba6b89",
+      "signingRun": 47841143010,
+      "stagingGateRun": 47844969844,
+      "note": "Tenth Windows Blanc Beta and the first on Chromium 160 (160.0.8195.7), from night 20261207-0400 (636 suite cases, none rerun), published 2026-12-07 14:52 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: the Start Page's Blancmail card, continuous Island corners, the open panel's dark-mode top line removed and Start Page widget columns that scroll with the page. Its staging gate's update proof updated the public 159.0.8154.922 to it (the Chromium 159 to 160 update). Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 47848652763."
     }
   ]
 }
