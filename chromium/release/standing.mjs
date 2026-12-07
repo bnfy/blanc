@@ -100,11 +100,17 @@ export function globMatch(glob, file) {
 // fields) differs between the check's last pass and this release. A check with
 // chromiumVersion: false comes due on its own paths only (the passkey check,
 // owner 2026-11-24): a Chromium update alone doesn't make it due.
-export function carriedState(s, gate, changed, versionChanged = false) {
+//
+// rebaseOnly(file): whether a changed patch kept every fork line (forkLines).
+// A Chromium rebase rewrites a patch's headers, line numbers and context without
+// changing its code; for a check that a Chromium update alone doesn't make due,
+// such a patch is not a change (beta.16, 2026-12-07: patch 0054's rebase to 160).
+export function carriedState(s, gate, changed, versionChanged = false, rebaseOnly = () => false) {
   const c = s.carried?.[gate];
   must(c, `not a carried gate: ${gate}`);
   const globs = [...c.paths, ...s.anyChange];
-  const touched = changed.filter(file => globs.some(g => globMatch(g, file)));
+  const touched = changed.filter(file => globs.some(g => globMatch(g, file))
+    && !(c.chromiumVersion === false && file.endsWith('.patch') && rebaseOnly(file)));
   if (versionChanged && s.chromiumVersion && c.chromiumVersion !== false) touched.push(`Chromium version (${s.chromiumVersion.file})`);
   return { carried: touched.length === 0, touched };
 }
@@ -122,6 +128,21 @@ export function chromiumVersionAt(s, commit, repo) {
 }
 
 // Files changed between two commits (renames count as both names).
+// A patch's own lines: the files it targets and every line it adds or removes.
+// Its diff and index headers, hunk line numbers and context lines are left out.
+export function forkLines(patch) {
+  return patch.split('\n').filter(line => line.startsWith('+++ ')
+    || ((line.startsWith('+') || line.startsWith('-')) && !line.startsWith('--- '))).join('\n');
+}
+
+// Whether a patch file changed only in what a rebase rewrites, between two commits.
+export function rebaseOnlyChange(file, from, to, repo) {
+  must(/^[a-f0-9]{7,40}$/.test(from) && /^[a-f0-9]{7,40}$/.test(to), 'commits must be hexadecimal ids');
+  const at = commit => { try { return execFileSync('git', ['-C', repo, 'show', `${commit}:${file}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 }); } catch { return null; } };
+  const a = at(from), b = at(to);
+  return a !== null && b !== null && forkLines(a) === forkLines(b);
+}
+
 export function changedFiles(from, to, repo) {
   must(/^[a-f0-9]{7,40}$/.test(from) && /^[a-f0-9]{7,40}$/.test(to), 'commits must be hexadecimal ids');
   const out = execFileSync('git', ['-C', repo, 'diff', '--name-only', '--no-renames', from, to], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });

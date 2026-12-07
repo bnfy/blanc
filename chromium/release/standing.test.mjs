@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { betaNumber, globMatch, standingWaiver, carriedState, loadStanding, validateStanding, partWaiver } from './standing.mjs';
+import { betaNumber, globMatch, standingWaiver, carriedState, loadStanding, validateStanding, partWaiver, forkLines } from './standing.mjs';
 import { validateRelease, waiverAllowed } from './policy.mjs';
 
 const standing = {
@@ -142,4 +142,28 @@ test('a part waiver covers its window alone, and needs a known part, a window an
     {[key]: {since: '2.0.0-beta.16', until: '2.0.0-beta.16', reason}},
     {[key]: {since: '2.0.0-beta.16', until: '2.0.0-beta.17', reason: 'short'}},
   ]) assert.throws(() => validateStanding({...base, partWaivers}), /part waiver/);
+});
+
+// beta.16 (2026-12-07): the Chromium 160 rebase gave patch 0054 a diff --git
+// header and moved a hunk by 2 lines without changing one line of passkey code.
+// A check that a Chromium update alone doesn't make due (chromiumVersion: false)
+// ignores such a rebase; any changed fork line still makes it due.
+test('a rebase that only moves a patch does not make a version-proof check due', () => {
+  const s = { ...standing, chromiumVersion: { file: 'chromium/lanes/desktop.json', fields: ['version', 'upstream'] },
+    carried: { ...standing.carried, webauthn: { ...standing.carried.webauthn, chromiumVersion: false } } };
+  const patch = 'chromium/patches/0054-blanc-private-passkey-secret.patch';
+  assert.deepEqual(carriedState(s, 'webauthn', [patch], true, file => file === patch), { carried: true, touched: [] });
+  assert.equal(carriedState(s, 'webauthn', [patch], true, () => false).carried, false);
+  const follows = { ...s, carried: { webauthn: { ...s.carried.webauthn, chromiumVersion: undefined } } };
+  assert.equal(carriedState(follows, 'webauthn', [patch], false, () => true).carried, false,
+    'a check that follows the Chromium version still counts any change to its patch');
+});
+
+test('a patch moved by a rebase keeps its fork lines; a changed fork line does not', () => {
+  const before = ['--- a/x.cc', '+++ b/x.cc', '@@ -394,6 +395,23 @@', ' context', '+added();', '-removed();', ''].join('\n');
+  const moved = ['diff --git a/x.cc b/x.cc', 'index b446fbb..019861c 100644', '--- a/x.cc', '+++ b/x.cc',
+    '@@ -396,6 +397,23 @@ Fn(', ' other context', '+added();', '-removed();', ''].join('\n');
+  assert.equal(forkLines(before), forkLines(moved));
+  assert.notEqual(forkLines(before), forkLines(moved.replace('+added();', '+added(true);')));
+  assert.notEqual(forkLines(before), forkLines(moved.replaceAll('x.cc', 'y.cc')), 'a patch aimed at another file is a change');
 });
