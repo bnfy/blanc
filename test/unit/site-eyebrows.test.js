@@ -30,6 +30,7 @@ const ALLOWED = [
   // 2026 ("we need to cool it with all the eyebrow usage").
   // The Mail page (owner, December 4, 2026, Direction A): status and platform
   // above the tagline, and each chapter's feature name above its tagline.
+  'components/MailStories.astro → Stories on iPhone',
   'pages/mail.astro → And the details',
   'pages/mail.astro → Blanc addresses',
   'pages/mail.astro → Coming to iPhone first',
