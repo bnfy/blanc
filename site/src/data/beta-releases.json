@@ -1,5 +1,399 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.16",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.16",
+    "name": "Blanc Beta 2.0.0-beta.16",
+    "publishedAt": "2026-12-07T17:11:18.000Z",
+    "humanDate": "December 7, 2026",
+    "machineDate": "2026-12-07",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.16",
+    "anchor": "beta-mac-2-0-0-beta-16",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Built on Chromium 160."
+                  },
+                  {
+                    "type": "text",
+                    "value": " This is the first Mac beta on Chromium 160."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Reserve your Blancmail address from the Start Page."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A card in the Start Page's lower-left corner invites you to reserve your Blancmail address for free. Blancmail is Blanc's coming email service. Minimize the card to a small capsule beside Play Blanc Mahjong, and open it again whenever you like. It never shows in private tabs."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Smoother Island corners."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Island, its open panel and its popovers now have continuous corners that curve gently into their straight edges, instead of plain rounded ones."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A quieter open Island in dark mode."
+                  },
+                  {
+                    "type": "text",
+                    "value": " In dark mode and private tabs, the open panel and its popovers no longer show a bright line along their top."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Start Page widgets scroll with the page."
+                  },
+                  {
+                    "type": "text",
+                    "value": " On a wide window with a crowded Start Page, the widget columns now scroll with the rest of the page instead of standing still."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-linux-160.0.8195.936",
+    "product": "beta",
+    "platform": "linux",
+    "version": "160.0.8195.936",
+    "name": "Blanc Beta 160.0.8195.936 for Linux",
+    "publishedAt": "2026-12-07T16:16:17.000Z",
+    "humanDate": "December 7, 2026",
+    "machineDate": "2026-12-07",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-160.0.8195.936",
+    "anchor": "beta-linux-160-0-8195-936",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Built on Chromium 160."
+                  },
+                  {
+                    "type": "text",
+                    "value": " This is the first Linux beta on Chromium 160."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Reserve your Blancmail address from the Start Page."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A card in the Start Page's lower-left corner invites you to reserve your Blancmail address for free. Blancmail is Blanc's coming email service. Minimize the card to a small capsule beside Play Blanc Mahjong, and open it again whenever you like. It never shows in private tabs."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Smoother Island corners."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Island, its open panel and its popovers now have continuous corners that curve gently into their straight edges, instead of plain rounded ones."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A tarball for people who package Blanc themselves."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Each release now also carries "
+                  },
+                  {
+                    "type": "code",
+                    "value": "blanc-beta-<version>-linux-x64.tar.gz"
+                  },
+                  {
+                    "type": "text",
+                    "value": " and "
+                  },
+                  {
+                    "type": "code",
+                    "value": "-linux-arm64.tar.gz"
+                  },
+                  {
+                    "type": "text",
+                    "value": ", with the same files as the "
+                  },
+                  {
+                    "type": "code",
+                    "value": ".deb"
+                  },
+                  {
+                    "type": "text",
+                    "value": ", for distributions such as NixOS and Arch. A tarball never updates itself and adds no repository: whoever packages it updates it."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "In dark mode and private tabs, the open panel and its popovers no longer show a bright line along their top."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "On a wide window with a crowded Start Page, the widget columns now scroll with the rest of the page instead of standing still."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-windows-160.0.8195.934",
+    "product": "beta",
+    "platform": "windows",
+    "version": "160.0.8195.934",
+    "name": "Blanc Beta 160.0.8195.934 for Windows",
+    "publishedAt": "2026-12-07T14:52:01.000Z",
+    "humanDate": "December 7, 2026",
+    "machineDate": "2026-12-07",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-160.0.8195.934",
+    "anchor": "beta-windows-160-0-8195-934",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Reserve your Blancmail address from the Start Page."
+              },
+              {
+                "type": "text",
+                "value": " A card in the Start Page's lower-left corner invites you to reserve your Blancmail address for free. Blancmail is Blanc's coming email service. Minimize the card to a small capsule beside Play Blanc Mahjong, and open it again whenever you like. It never shows in private tabs."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Smoother Island corners."
+              },
+              {
+                "type": "text",
+                "value": " The Island, its open panel and its popovers now have continuous corners that curve gently into their straight edges, instead of plain rounded ones."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Fixed."
+              },
+              {
+                "type": "text",
+                "value": " In dark mode and private tabs, the open panel and its popovers no longer show a bright line along their top. On a wide window with a crowded Start Page, the widget columns now scroll with the rest of the page instead of standing still."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 159.0.8154.922, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-160.0.8195.934.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-linux-159.0.8154.924",
     "product": "beta",
     "platform": "linux",
