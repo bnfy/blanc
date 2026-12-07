@@ -456,7 +456,7 @@ test('every sentence in the Blancmail reservation banner is recorded in its ledg
     .replace(/<span[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/span>/g, '')
     .replaceAll('{ending}', ending);
   const sentences = normalize(link).split(/(?<=[.?!])\s+(?=[A-Z“])/);
-  assert.deepEqual(sentences, ['Blancmail is in beta on iPhone.', `Get yours for free @${ending}.`, `Get your @${ending} email address.`]);
+  assert.deepEqual(sentences, ['Private email from Blanc is coming.', `Reserve yours for free @${ending}.`, `Get your @${ending} email address.`]);
   for (const sentence of sentences) assert.ok(recorded.includes(sentence), `banner sentence is not recorded: “${sentence}”`);
 });
 
