@@ -12,6 +12,7 @@ import MailShot from '../components/MailShot.astro';
 import MailWaitlistForm from '../components/MailWaitlistForm.astro';
 import survey from '../data/mail-survey.json';
 import reservations from '../data/mail-reservations.json';
+import iphoneBeta from '../data/mail-iphone-beta.json';
 import MailSurveyInvite from '../components/MailSurveyInvite.astro';
 import { checkoutHrefFor, priceFor, productFor } from '../data/mail-commerce.mjs';
 import { mailQuestions as questions, mailSupportTopics as support } from '../data/mail-questions.mjs';
@@ -77,37 +78,27 @@ const details = [
   ['Drafts that keep up', 'If anything interrupts you, your draft picks up right where you left off.'],
 ];
 ---
-<BaseLayout title="Blancmail — A better place for your mail" description="Reserve your Blancmail address for the iPhone beta. When the Mac app arrives, bring your messages, folders and labels from a paid Proton Mail account." path="/mail" header="solid">
+<BaseLayout title="Blancmail — A better place for your mail" description="Join the Blancmail iPhone beta on TestFlight and get your own Blanc address. When the Mac app arrives, bring your messages, folders and labels from a paid Proton Mail account." path="/mail" header="solid">
   <MailBar />
   <main id="main-content" class="mail-overview mail-type">
-    <!-- The hero has one primary action, then the app. While reservations
-         are open that action is Reserve your address and the waitlist is a
-         quiet link; once they close, the waitlist leads. -->
+    <!-- The hero has one primary action, then the app. Since the public
+         TestFlight beta opened (owner, December 7, 2026) that action is Join
+         the beta; reserving and the waitlist are quiet links under it. -->
     <section class="mail-hero" aria-labelledby="mail-hero-title">
       <div class="mail-hero-copy">
         <img class="mail-hero-wordmark" src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23" width="650" height="205" alt="Blancmail" fetchpriority="high" />
-        <p class="mail-eyebrow">Coming to iPhone first</p>
+        <p class="mail-eyebrow">Now in beta on iPhone</p>
         <h1 id="mail-hero-title">A better place for your mail.</h1>
-        <p class="mail-hero-lead">Coming from Proton Mail? Reserve a name like <strong class="mail-address"><!--email_off-->{exampleAddress}<!--/email_off--></strong> today. It’s free and doesn’t touch your Proton account. Use it first in the iPhone beta. When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over when you’re ready.</p>
-        {reservationsOpen ? (
-          <div class="mail-actions">
-            <a class="mail-button" href="/mail/reserve">Reserve your address</a>
-            <p class="mail-note">Free to reserve, no card needed. At launch, Blancmail with a 15 GB mailbox is {priceFor('mail-address-annual')}/year.</p>
-            <details class="mail-signup">
-              <summary class="mail-link">Just want the app? Join the waitlist</summary>
-              <MailWaitlistForm />
-            </details>
-          </div>
-        ) : (
-          <div class="mail-actions">
-            <details class="mail-signup">
-              <summary class="mail-button">Join the app waitlist</summary>
-              <MailWaitlistForm />
-            </details>
-            <p class="mail-note">The address and its 15 GB mailbox come with a paid plan at launch.</p>
-            <a class="mail-link" href="#address">Explore Blanc addresses</a>
-          </div>
-        )}
+        <p class="mail-hero-lead">Coming from Proton Mail? Get a name like <strong class="mail-address"><!--email_off-->{exampleAddress}<!--/email_off--></strong> in the iPhone beta today. It’s free and doesn’t touch your Proton account. When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over when you’re ready.</p>
+        <div class="mail-actions">
+          <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+          <p class="mail-note">Free for the first 100 people, on iPhone with {iphoneBeta.minimumOS} or later. Choose your address in the app.</p>
+          {reservationsOpen && <a class="mail-link" href="/mail/reserve">Not ready yet? Reserve your address</a>}
+          <details class="mail-signup">
+            <summary class="mail-link">Waiting for the Mac? Join the waitlist</summary>
+            <MailWaitlistForm />
+          </details>
+        </div>
         {survey.open && <p class="mail-survey-link"><a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a></p>}
       </div>
       <MailShot variant="hero" shots={heroShots} />
@@ -255,9 +246,10 @@ const details = [
 
     <section id="download" class="mail-closing" aria-labelledby="download-title">
       <img class="mail-closing-wordmark" src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23" width="650" height="205" alt="" loading="lazy" />
-      <h2 id="download-title">Be among the first on iPhone.</h2>
-      <p class="mail-lead">The beta is for iPhone with iOS 26 or later. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when each is ready.</p>
-      {reservationsOpen && <a class="mail-button" href="/mail/reserve">Reserve your address</a>}
+      <h2 id="download-title">Join the iPhone beta.</h2>
+      <p class="mail-lead">The beta is for iPhone with iOS 26 or later, and free for the first 100 people. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when it’s ready.</p>
+      <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+      {reservationsOpen && <p class="mail-closing-reserve"><a class="mail-link" href="/mail/reserve">Not ready yet? Reserve your address</a></p>}
       <MailWaitlistForm id="closing-waitlist" />
       <p class="mail-legal"><a href="/mail/privacy">Privacy</a> · <a href="/mail/terms">Terms</a></p>
     </section>
