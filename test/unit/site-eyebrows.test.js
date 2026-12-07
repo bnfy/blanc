@@ -32,8 +32,8 @@ const ALLOWED = [
   // above the tagline, and each chapter's feature name above its tagline.
   'pages/mail.astro → And the details',
   'pages/mail.astro → Blanc addresses',
-  'pages/mail.astro → Coming to iPhone first',
   'pages/mail.astro → Coming to the Mac',
+  'pages/mail.astro → Now in beta on iPhone',
   'pages/mail.astro → Pricing',
   'pages/mail.astro → {chapter.eyebrow}',
   'pages/mail/privacy.astro → Blancmail · Pre-release policy',

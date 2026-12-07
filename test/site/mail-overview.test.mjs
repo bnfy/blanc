@@ -47,6 +47,7 @@ async function openBarWaitlist(page) {
 }
 
 const reservations = JSON.parse(readFileSync(new URL('../../site/src/data/mail-reservations.json', import.meta.url)));
+const iphoneBeta = JSON.parse(readFileSync(new URL('../../site/src/data/mail-iphone-beta.json', import.meta.url)));
 
 test('the hero shows the wordmark, the tagline, the address first and one action before the app', async () => {
   for (const width of [390, 1440]) {
@@ -55,17 +56,23 @@ test('the hero shows the wordmark, the tagline, the address first and one action
       const hero = page.locator('.mail-hero');
       assert.equal(await hero.locator('.mail-hero-wordmark').getAttribute('alt'), 'Blancmail');
       assert.equal(await page.locator('h1').innerText(), 'A better place for your mail.');
-      assert.match(await hero.locator('.mail-eyebrow').innerText(), /Coming to iPhone first/i);
+      assert.match(await hero.locator('.mail-eyebrow').innerText(), /Now in beta on iPhone/i);
       const lead = await hero.locator('.mail-hero-lead').innerText();
-      assert.match(lead, new RegExp(`Coming from Proton Mail\\? Reserve a name like mira@${reservations.endings[0].replace('.', '\\.')} today\\.`));
+      assert.match(lead, new RegExp(`Coming from Proton Mail\\? Get a name like mira@${reservations.endings[0].replace('.', '\\.')} in the iPhone beta today\\.`));
       assert.match(lead, /doesn’t touch your Proton account/);
       assert.match(lead, /When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over/);
       const { open } = reservations;
+      // The one primary action is the public TestFlight beta (owner, December 7, 2026).
       const primary = hero.locator('.mail-button');
       assert.equal(await primary.count(), 1);
-      assert.equal(await primary.innerText(), open ? 'Reserve your address' : 'Join the app waitlist');
-      if (open) assert.equal(await primary.getAttribute('href'), '/mail/reserve');
-      assert.equal(await hero.locator('.mail-link').innerText(), open ? 'Just want the app? Join the waitlist' : 'Explore Blanc addresses');
+      assert.equal((await primary.innerText()).replace(/\s+/g, ' '), 'Join the beta on TestFlight ↗');
+      assert.equal(await primary.getAttribute('href'), iphoneBeta.joinUrl);
+      assert.match(iphoneBeta.joinUrl, /^https:\/\/testflight\.apple\.com\/join\/[A-Za-z0-9]+$/);
+      assert.equal(await primary.getAttribute('target'), '_blank');
+      assert.equal(await primary.getAttribute('rel'), 'noopener');
+      assert.deepEqual(await hero.locator('.mail-link').allInnerTexts(),
+        [...(open ? ['Not ready yet? Reserve your address'] : []), 'Waiting for the Mac? Join the waitlist']);
+      if (open) assert.equal(await hero.locator('a.mail-link').getAttribute('href'), '/mail/reserve');
       const action = await primary.boundingBox();
       assert.ok(action.y + action.height <= 844, 'the primary action is on the first screen');
       const shot = hero.locator('.mail-shot');
@@ -295,7 +302,8 @@ test('FAQ disclosures explain reservations, privacy and billing and are keyboard
       assert.match(await question.locator('p').innerText(), answer);
     }
     assert.equal(await page.locator('#support a[href^="mailto:"]').first().getAttribute('href'), 'mailto:support@blanc.day');
-    assert.match(await page.locator('#download').innerText(), /The beta is for iPhone with iOS 26 or later\. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac\./);
+    assert.match(await page.locator('#download').innerText(), /The beta is for iPhone with iOS 26 or later, and free for the first 100 people\. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac\./);
+    assert.equal(await page.locator('#download .mail-button').getAttribute('href'), iphoneBeta.joinUrl);
     assert.equal(await page.locator('#download form').getAttribute('id'), 'closing-waitlist');
   } finally { await context.close(); }
 });
