@@ -295,7 +295,7 @@ test('FAQ disclosures explain reservations, privacy and billing and are keyboard
       assert.match(await question.locator('p').innerText(), answer);
     }
     assert.equal(await page.locator('#support a[href^="mailto:"]').first().getAttribute('href'), 'mailto:support@blanc.day');
-    assert.match(await page.locator('#download').innerText(), /The beta is for iPhone with iOS 26 or later\. The Mac app follows, for macOS 14 or later on an Apple Silicon or Intel Mac\./);
+    assert.match(await page.locator('#download').innerText(), /The beta is for iPhone with iOS 26 or later\. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac\./);
     assert.equal(await page.locator('#download form').getAttribute('id'), 'closing-waitlist');
   } finally { await context.close(); }
 });

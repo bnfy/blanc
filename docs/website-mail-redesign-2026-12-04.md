@@ -122,7 +122,7 @@ Gold stays in the wordmark's Sunrise and in small text only.
 | “The iPhone beta is free. You’ll have at least 30 days’ notice before it moves to a paid plan. Planned pricing at launch is below; purchases are not open yet.” | Onboarding: free in beta, at least 30 days' notice to upgrade or export (`PhoneOnboardingView.swift`); paid checkout stays closed (`docs/IPHONE_BETA_SIGNUP.md`). The November 20 “Planned pricing at launch. Purchases are not open yet.” reworded. |
 | “Use your Gmail and Proton Mail accounts in Blancmail on your Mac.” | Plan description. Decision 3. |
 | “Be among the first on iPhone.” | Closing heading. Decision 7. |
-| “The beta is for iPhone with iOS 26 or later. The Mac app follows, for macOS 14 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when each is ready.” | iPhone minimum from `native/project-iphone.yml` (`IPHONEOS_DEPLOYMENT_TARGET: "26.0"`, iPhone only); Mac minimum unchanged. |
+| “The beta is for iPhone with iOS 26 or later. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when each is ready.” | iPhone minimum from `native/project-iphone.yml` (`IPHONEOS_DEPLOYMENT_TARGET: "26.0"`, iPhone only). Mac minimum from `native/project.yml` (`MACOSX_DEPLOYMENT_TARGET: "15.0"`): it said macOS 14 until December 7, 2026, when the owner raised Blancmail's Mac minimum to macOS 15 Sequoia. |
 
 ## Carried over
 
