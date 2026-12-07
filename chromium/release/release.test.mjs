@@ -90,6 +90,13 @@ test('committed beta profile decodes to the recorded observation',{skip:process.
   assert.deepEqual(data,observed.data);assert.deepEqual(decoded.certificates,observed.certificates);
   validateProfile(decoded.data,decoded.certificates,fixture(),Date.parse('2026-11-10'));
 });
+test('the signing plan lists the Aperitif helpers only before Chromium 160, which stopped building them',()=>{
+  const helpers=r=>parts(r).map(p=>path.basename(p.path)).filter(n=>/Helper/.test(n));
+  const aperitif=['Blanc Beta Helper (Aperitif).app','Blanc Beta Helper (Aperitif Renderer).app','Blanc Beta Helper (Aperitif GPU).app','Blanc Beta Helper (Aperitif Alerts).app'];
+  const on159={...fixture(),chromiumVersion:'159.0.8154.33'},on160={...fixture(),chromiumVersion:'160.0.8195.7'};
+  for(const name of aperitif){assert.ok(helpers(on159).includes(name),name);assert.ok(!helpers(on160).includes(name),name);}
+  for(const r of [on159,on160])for(const name of ['Blanc Beta Helper.app','Blanc Beta Helper (Renderer).app','Blanc Beta Helper (GPU).app','Blanc Beta Helper (Alerts).app'])assert.ok(helpers(r).includes(name),name);
+});
 test('per-helper policy catches excessive entitlements, stable IDs and missing hardened runtime',()=>{
   const r=fixture();
   for(const part of parts(r)){
