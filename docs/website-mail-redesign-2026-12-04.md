@@ -228,6 +228,8 @@ The owner identified Proton switchers as the primary audience. Retain the iPhone
 
 The “iPhone preview” is the Debug build of `bnfy/blanc-mail` at `d45e57757a8b37a7e34054b211be82fe0d12c33a`, on iPhone 17 Pro in light appearance, with the sample address mira@inbox.day. Launch with `--fixture --fixture-stories-gallery -PhoneShowsStories YES`. The seven screen images are the Inbox, each of the first three Stories, and each original email opened through “Swipe up to read email”. The picker thumbnails crop the same fixture photographs. Source: `native/iPhone/Mailbox.swift`, `PhoneStoriesView.swift`, and `native/iPhoneUITests/PhoneStoriesFlowTests.swift`.
 
+For the three email sheets, the capture mailbox supplies the same artwork as an HTTPS image in each sample newsletter. In the temporary gallery fixture, replace the `cid:` image source with `https://letters.example.test/photos/<contentID>.webp` and set its dimensions to 900 × 506. The simulator’s Debug image proxy on localhost serves the bundled `story-*.webp` bytes for those six URLs. The normal hosted reader renders each message; the website serves the resulting WebP screenshots locally.
+
 | Publication | Subject | Excerpt |
 | --- | --- | --- |
 | Noodle Notes | The broth that took three days | Why the best bowls start the night before. |

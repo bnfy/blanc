@@ -481,3 +481,43 @@ test('a vertical drag opens the original email, returns to its Story, then retur
     assert.equal(await chapter.getAttribute('data-playback'), 'manual');
   } finally { await context.close(); }
 });
+
+test('each original email shows its publication’s cover photograph', async () => {
+  const { page, context } = await openPage('/mail#stories');
+  try {
+    const chapter = page.locator('#stories[data-ready]');
+    await chapter.waitFor();
+    const errors = await chapter.evaluate(async section => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 8;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.imageSmoothingQuality = 'high';
+      function sample(image, x, y, w, h) {
+        ctx.drawImage(image, x, y, w, h, 0, 0, 8, 8);
+        return ctx.getImageData(0, 0, 8, 8).data;
+      }
+      const covers = [...section.querySelectorAll('.stories-edition img')];
+      const emails = [...section.querySelectorAll('[data-layer="email"] img')];
+      return Promise.all(emails.map(async (email, i) => {
+        const cover = covers[i];
+        await cover.decode();
+        const expected = sample(cover, 0, 0, cover.naturalWidth, cover.naturalHeight);
+        // The native photo spans 85% of the screen. Compare its center crop
+        // with the picker thumbnail, allowing the email headline to wrap.
+        const h = email.naturalWidth * .85 * 506 / 900;
+        const w = h * cover.naturalWidth / cover.naturalHeight;
+        const x = (email.naturalWidth - w) / 2;
+        let best = Infinity;
+        for (let y = .28 * email.naturalHeight; y < .40 * email.naturalHeight; y += 4) {
+          const actual = sample(email, x, y, w, h);
+          const error = actual.reduce((sum, value, j) => sum + Math.abs(value - expected[j]), 0);
+          best = Math.min(best, error / (8 * 8 * 3));
+        }
+        return best;
+      }));
+    });
+    for (const [index, error] of errors.entries()) {
+      assert.ok(error < 18, `email ${index + 1} should contain its own photograph (RGB error ${error.toFixed(1)})`);
+    }
+  } finally { await context.close(); }
+});
