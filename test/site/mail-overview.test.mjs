@@ -408,19 +408,20 @@ test('Stories opens each publication, keeps the issue under its sheet, and suppo
 });
 
 test('the guided Stories tour pauses on demand and off screen, finishes once, and hands control to the visitor', async () => {
-  const { page, context } = await openPage('/mail#stories', 1280, { reducedMotion: 'no-preference' });
+  const { page, context } = await openPage('/mail', 1280, { reducedMotion: 'no-preference' });
   try {
     const chapter = page.locator('#stories');
-    await chapter.getByRole('button', { name: 'Pause', exact: true }).waitFor();
+    const screen = chapter.locator('.stories-screen');
+    // Start the clock above the chapter, then scroll into the tour like a visitor.
     await page.clock.install();
-    await chapter.getByRole('button', { name: 'Replay tour' }).click();
+    await screen.evaluate(element => element.scrollIntoView({ behavior: 'instant', block: 'center' }));
+    await chapter.getByRole('button', { name: 'Pause', exact: true }).waitFor();
     await page.clock.runFor(3500);
     assert.equal(await chapter.getAttribute('data-view'), 'story');
     await chapter.getByRole('button', { name: 'Pause' }).click();
     await page.clock.runFor(9000);
     assert.match(await chapter.locator('[data-layer="story"] [data-current]').getAttribute('alt'), /Noodle Notes/);
     await chapter.getByRole('button', { name: 'Resume' }).click();
-    const screen = chapter.locator('.stories-screen');
     const waitForScreen = visible => screen.evaluate((element, expected) => new Promise(resolve => {
       const observer = new IntersectionObserver(([entry]) => {
         if (entry.isIntersecting === expected) { observer.disconnect(); resolve(); }
