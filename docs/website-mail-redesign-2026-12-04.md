@@ -221,3 +221,19 @@ The owner identified Proton switchers as the primary audience. Retain the iPhone
 
 - “Your own address, encrypted where it’s stored.” Replaces the address band’s heading “A private mailbox of your own.”, which suggested end-to-end encryption Blanc doesn’t offer yet (owner’s December 5 positioning: claim only what’s true). Stored bodies and attachments are encrypted with a key made on the user’s device (“Encrypted mailbox storage” on the same band; existing Blanc encryption disclosure).
 - “New mail still goes to Proton. You can keep reading it there. Automatic forwarding requires a paid Proton plan, and forwarding to Blanc turns off end-to-end encryption for mail to and from that Proton address.” Replaces the last sentence of the “What happens to my Proton address when I switch?” answer above. [Proton email forwarding](https://proton.me/support/email-forwarding): automatic forwarding comes with paid Proton Mail plans (forwarding single emails works on any plan), and forwarding to a non-Proton address disables end-to-end encryption for all mail to and from that address.
+
+## Stories on iPhone · December 7, 2026
+
+“Stories on iPhone” / “Flip through your newsletters.” / “Pick a cover in your Inbox, tap through the latest issues, and swipe up when you want to read the email.” Stories opens the feature chapters before Collections. The guide plays once and ends on the Inbox. Tapping a cover hands control to the visitor. The guide’s tap cues, timer and playback controls belong to the website.
+
+The “iPhone preview” is the Debug build of `bnfy/blanc-mail` at `d45e57757a8b37a7e34054b211be82fe0d12c33a`, on iPhone 17 Pro in light appearance, with the sample address mira@inbox.day. Launch with `--fixture --fixture-stories-gallery -PhoneShowsStories YES`. The seven screen images are the Inbox, each of the first three Stories, and each original email opened through “Swipe up to read email”. The picker thumbnails crop the same fixture photographs. Source: `native/iPhone/Mailbox.swift`, `PhoneStoriesView.swift`, and `native/iPhoneUITests/PhoneStoriesFlowTests.swift`.
+
+For the three email sheets, the capture mailbox supplies the same artwork as an HTTPS image in each sample newsletter. In the temporary gallery fixture, replace the `cid:` image source with `https://letters.example.test/photos/<contentID>.webp` and set its dimensions to 900 × 506. The simulator’s Debug image proxy on localhost serves the bundled `story-*.webp` bytes for those six URLs. The normal hosted reader renders each message; the website serves the resulting WebP screenshots locally.
+
+| Publication | Subject | Excerpt |
+| --- | --- | --- |
+| Noodle Notes | The broth that took three days | Why the best bowls start the night before. |
+| Weekend Atlas | Slow mornings on the coast | Three harbor towns that are better out of season. |
+| Green Room | Five plants that forgive you | For windowsills, busy weeks and forgotten watering. |
+
+“Back to Story” dismisses the email sheet. “Play tour”, “Pause”, “Resume” and “Replay tour” operate the guided sequence.

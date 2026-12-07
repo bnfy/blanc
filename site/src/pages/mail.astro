@@ -7,6 +7,7 @@
 // Every sentence is in docs/website-mail-redesign-2026-12-04.md.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MailBar from '../components/MailBar.astro';
+import MailStories from '../components/MailStories.astro';
 import MailShot from '../components/MailShot.astro';
 import MailWaitlistForm from '../components/MailWaitlistForm.astro';
 import survey from '../data/mail-survey.json';
@@ -152,6 +153,7 @@ const details = [
     </section>
 
     <div id="features" class="mail-chapters">
+      <MailStories />
       {chapters.map((chapter, index) => {
         const both = chapter.shots.length > 1;
         return (
