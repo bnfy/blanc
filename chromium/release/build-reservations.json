@@ -161,6 +161,14 @@
           "linux"
         ],
         "purpose": "release"
+      },
+      {
+        "build": 934,
+        "sourceCommit": "fdd8b12255a797c6525d3b98a30ab877751ebad8",
+        "platforms": [
+          "windows"
+        ],
+        "purpose": "release"
       }
     ]
   }
