@@ -89,9 +89,10 @@ try {
 } catch (e) {
   browserError = String(e.stack || e);
   // The case folder is in the test user's private temporary folder, which the
-  // owner can't read: keep the browser's log and targets beside the result.
+  // owner can't read: keep the browser's log beside the result, and print the
+  // DevTools targets to the run's log (not a file: they come from the network).
   try { fs.copyFileSync(path.join(fixture.directory, 'browser.log'), outFile + '.browser.log'); } catch {}
-  try { fs.writeFileSync(outFile + '.targets.json', JSON.stringify(await fixture.targets(), null, 2) + '\n'); } catch {}
+  try { console.error('DevTools targets:', JSON.stringify(await fixture.targets())); } catch {}
   // Why the Island host didn't come up: reload it with its errors and console
   // recorded, then read its state (Chromium 160 in the test user's background
   // session, December 6, 2026).
