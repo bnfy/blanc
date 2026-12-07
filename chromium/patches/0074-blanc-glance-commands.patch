@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/browser_command_controller.cc b/chrome/browser/ui/browser_command_controller.cc
+index 41cf9a2..85b2b2d 100644
 --- a/chrome/browser/ui/browser_command_controller.cc
 +++ b/chrome/browser/ui/browser_command_controller.cc
-@@ -675,6 +675,11 @@
+@@ -547,6 +547,11 @@ bool BrowserCommandController::ExecuteCommandWithDispositionAndContext(
      return true;
    }
  

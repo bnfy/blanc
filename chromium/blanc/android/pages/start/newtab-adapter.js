@@ -192,9 +192,15 @@
   // single status payload. Until Blanc has answered it keeps the pill hidden:
   // an early publish (the surface style applying) must not flash the pill.
   let patronStatus = { patronActive: false, patronCalloutSnoozedUntil: Infinity };
+  // The Blancmail card (F35-20/21) likewise: no key until Blanc has answered,
+  // and none at all where it has no card (a private page, or a host that
+  // answers null), so the page never shows it there.
+  let blancmailPromoStatus = {};
+  const blancmailPromoState = answer => answer && typeof answer === 'object' && typeof answer.minimized === 'boolean'
+    ? { blancmailPromoMinimized: answer.minimized } : {};
   const preferences = () => {
     const saved = read();
-    return { ...patronStatus, ...(clockValue ? { clock: clockValue } : {}), layout: 'billboard', widgets: sharedWidgets ?? noWidgets(),
+    return { ...patronStatus, ...blancmailPromoStatus, ...(clockValue ? { clock: clockValue } : {}), layout: 'billboard', widgets: sharedWidgets ?? noWidgets(),
       dynamicWallpaperEnabled: saved.dynamicWallpaperEnabled === true,
       wallpaper: usesStoreTheme(saved) ? { ...wallpaper(saved), source: 'web-store',
         image: installedTheme.image || null, hasImage: !!installedTheme.image, themeAvailable: true }
@@ -444,6 +450,7 @@
         if (firstRun?.startPageImport === true) await takeImport();
         const patron = isPrivatePage ? null : await request('patronCallout').catch(() => null);
         if (patron) patronStatus = { patronActive: patron.active === true, patronCalloutSnoozedUntil: Number(patron.snoozedUntil) || 0 };
+        if (!isPrivatePage) blancmailPromoStatus = blancmailPromoState(await request('blancmailPromo').catch(() => null));
         const launchSunrise = isPrivatePage ? false : await request('launchSunrise').catch(() => false);
         const migrationChecklist = isPrivatePage ? null : await request('checklist').catch(() => null);
         // What's New (F51): nothing until a release build reports a version.
@@ -452,7 +459,7 @@
           ? window.BlancWhatsNew.whatsNewState(release.state, { version: release.version, now: Date.now() }) : null;
         return { ...preferences(), sentItems: isPrivatePage ? [] : await request('sentItems').catch(() => []),
           remoteDevices: isPrivatePage ? [] : await request('remoteDevices').catch(() => []), privacy: firstRun?.privacy, onboarding: firstRun?.onboarding ?? null,
-          migrationChecklist, whatsNew, ...patronStatus, launchSunrise: launchSunrise === true,
+          migrationChecklist, whatsNew, ...patronStatus, ...blancmailPromoStatus, launchSunrise: launchSunrise === true,
           blockedThisWeek: Number.isInteger(week?.blocked) ? week.blocked : 0,
           blockerStatisticsAvailable: Number.isInteger(week?.blocked),
           blockedByDay: days, blockedBarHeights: heights,
@@ -589,11 +596,23 @@
       openSpaces: () => request('openIsland', ['/space ']),
       dismissMigrationChecklist: () => request('checklistDismiss'),
       dismissPatronCallout: () => request('patronCalloutDismiss'),
+      setBlancmailPromoMinimized: minimized => isPrivatePage ? Promise.resolve(false)
+        : request('blancmailPromoMinimize', [minimized === true]),
       dismissWhatsNew: () => request('whatsNewDismiss'),
       // First run (F36). The walkthrough's guard wants all of these real.
       onboardingReady: true,
       onboardingSet: partial => request('onboardingSet', [partial ?? {}]),
-      completePrivacy: choices => request('completePrivacy', [choices ?? {}]),
+      // Shipping's status push after first run says privacy is settled, which
+      // lets the Blancmail card in on this page without a reload.
+      completePrivacy: async choices => {
+        const result = await request('completePrivacy', [choices ?? {}]);
+        if (result?.completed === true) {
+          for (const fn of listeners) {
+            try { fn({ privacy: { required: false } }); } catch (error) { console.warn('Start Page listener failed', error); }
+          }
+        }
+        return result;
+      },
       defaultBrowser: () => request('defaultBrowser'),
       setDefaultBrowser: () => request('setDefaultBrowser', [], 60000),
       // The preview channel sends no telemetry (F21).
@@ -640,6 +659,12 @@
       if (isPrivatePage) return;
       const patron = await request('patronCallout');
       patronStatus = { patronActive: patron?.active === true, patronCalloutSnoozedUntil: Number(patron?.snoozedUntil) || 0 };
+      publish();
+    },
+    // The Blancmail card, minimized or opened on another Start Page.
+    blancmailPromo: async () => {
+      if (isPrivatePage) return;
+      blancmailPromoStatus = blancmailPromoState(await request('blancmailPromo'));
       publish();
     },
     // The moving-in checklist (N11): a status push, as shipping's.

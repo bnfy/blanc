@@ -1,19 +1,8 @@
-diff --git a/chrome/browser/ui/views/frame/multi_contents_view.cc b/chrome/browser/ui/views/frame/multi_contents_view.cc
---- a/chrome/browser/ui/views/frame/multi_contents_view.cc
-+++ b/chrome/browser/ui/views/frame/multi_contents_view.cc
-@@ -264,6 +264,8 @@
-     content::WebContents* web_contents,
-     int index) {
-   CHECK(index >= 0 && index < 2);
-+  // Blanc (F53-29): a Glance floating over a split lets go of its page first.
-+  blanc_prototype::ReleaseOverlayGlance(web_contents);
-   contents_container_views_[index]->contents_view()->SetWebContents(
-       web_contents);
- 
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
+index 150b614..f4692fc 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
-@@ -2111,6 +2111,8 @@
+@@ -1923,6 +1923,8 @@ void BrowserView::OnActiveTabChanged(content::WebContents* old_contents,
  
      const tabs::TabInterface* active_tab =
          tabs::TabInterface::GetFromContents(new_contents);
@@ -22,3 +11,16 @@ diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/v
      if (active_tab->IsSplit()) {
        ShowSplitView(/*focus_active_view=*/false);
      } else {
+diff --git a/chrome/browser/ui/views/frame/multi_contents_view.cc b/chrome/browser/ui/views/frame/multi_contents_view.cc
+index 044fa98..c1f4b46 100644
+--- a/chrome/browser/ui/views/frame/multi_contents_view.cc
++++ b/chrome/browser/ui/views/frame/multi_contents_view.cc
+@@ -264,6 +264,8 @@ void MultiContentsView::SetWebContentsAtIndex(
+     content::WebContents* web_contents,
+     int index) {
+   CHECK(index >= 0 && index < 2);
++  // Blanc (F53-29): a Glance floating over a split lets go of its page first.
++  blanc_prototype::ReleaseOverlayGlance(web_contents);
+   contents_container_views_[index]->contents_view()->SetWebContents(
+       web_contents);
+ 

@@ -28,7 +28,7 @@ const ubuntuEvidence = {
   restrictUnprivilegedUserns: '1',
   apparmor: {label: 'blanc-beta (unconfined)', mode: 'unconfined', attachment: '/opt/bnfy/blanc-beta/chrome'}
 };
-const extras = ['blanc-repository.asc', 'linux-release.json', 'NOTICES.txt', 'RELEASE-MANIFEST.json', 'SHA256SUMS'];
+const extras = [`blanc-beta-${PIN}.906-linux-x64.tar.gz`, `blanc-beta-${PIN}.906-linux-arm64.tar.gz`, 'blanc-repository.asc', 'linux-release.json', 'NOTICES.txt', 'RELEASE-MANIFEST.json', 'SHA256SUMS'];
 const signature = 'SHA256SUMS.sigstore.json';
 test('Linux record pins the version, source, proof and both architectures', () => {
   validateLinuxRelease(r, ledger);
@@ -69,6 +69,7 @@ function world(t) {
     async updateProof() { return { digest, run: 11, from: r.proofBuild, to: r.build, legs: legs() }; },
     async repoLifecycle() { return { digest, run: 13, from: r.proofBuild, to: r.build, legs: legs() }; },
     sourceFile: (commit, file) => file.endsWith('.asc') ? 'key' : 'notices',
+    tarball: ({deb, out, folder}) => fs.writeFileSync(out, folder + ':' + fs.readFileSync(deb)),
     signChecksums: dir => fs.writeFileSync(path.join(dir, signature), 'signed'), verifyChecksums: () => { },
     readDraft: () => { }, readProduction: () => { }, finishProduction: () => { }, async verifyPublic() { return { run: 12, version: r.version, legs: legs() }; },
     async write(op, value) {

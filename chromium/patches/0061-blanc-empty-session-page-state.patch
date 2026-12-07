@@ -1,7 +1,8 @@
 diff --git a/components/sessions/content/content_serialized_navigation_driver.cc b/components/sessions/content/content_serialized_navigation_driver.cc
+index ce99555..3ed6ee3 100644
 --- a/components/sessions/content/content_serialized_navigation_driver.cc
 +++ b/components/sessions/content/content_serialized_navigation_driver.cc
-@@ -57,7 +57,9 @@
+@@ -57,7 +57,9 @@ int ContentSerializedNavigationDriver::GetDefaultReferrerPolicy() const {
  std::string
  ContentSerializedNavigationDriver::GetSanitizedPageStateForPickle(
      const SerializedNavigationEntry* navigation) const {
@@ -12,7 +13,7 @@ diff --git a/components/sessions/content/content_serialized_navigation_driver.cc
      return navigation->encoded_page_state();
  
    blink::PageState page_state =
-@@ -71,6 +73,7 @@
+@@ -71,6 +73,7 @@ void ContentSerializedNavigationDriver::Sanitize(
  
  std::string ContentSerializedNavigationDriver::StripReferrerFromPageState(
        const std::string& page_state) const {

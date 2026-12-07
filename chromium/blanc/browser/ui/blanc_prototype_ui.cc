@@ -77,6 +77,9 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "blanc/browser/ui/blanc_quiet_strings.h"
 #include "blanc/browser/ui/blanc_quiet_media.h"
 #include "blanc/browser/ui/blanc_quiet_schedule.h"
+#include "chrome/browser/ui/actions/chrome_action_id.h"
+#include "chrome/browser/ui/browser_actions.h"
+#include "ui/actions/actions.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/net/secure_dns_config.h"
 #include "chrome/browser/net/stub_resolver_config_reader.h"
@@ -155,6 +158,21 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "ui/shell_dialogs/selected_file_info.h"
 #include "base/base64url.h"
 #include "base/base_paths.h"
+#include "base/files/file_path.h"
+#include "blanc/browser/ui/browser_api/first_launch_import.h"
+#if BUILDFLAG(IS_LINUX)
+#include "base/environment.h"
+#endif
+#if BUILDFLAG(IS_WIN)
+#include "base/base_paths_win.h"
+#endif
+#if BUILDFLAG(IS_MAC)
+#include "base/base_paths_mac.h"
+#endif
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+#include "base/process/process_handle.h"
+#include "base/process/process_iterator.h"
+#endif
 #include "base/files/file.h"
 #include "base/files/file_enumerator.h"
 #include "base/path_service.h"
@@ -173,6 +191,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/json/json_writer.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/callback_list.h"
 #include "base/functional/callback_helpers.h"
 #include "base/i18n/case_conversion.h"
@@ -452,6 +471,13 @@ int BaseHeaderHeight(views::View* parent);
 // window's Island host paints the band from `spec` (cleared when null).
 void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int* band, int* rail);
 namespace {
+
+// Chromium 160 names why a session file is rewritten, only for a histogram
+// Blanc never uploads. Blanc rewrites it after moving windows and tabs
+// outside Chromium's tracking, the nearest of which is a web app reparent.
+constexpr auto kBlancSessionReset =
+    SessionServiceBase::ResetReason::kWebAppReparenting;
+
 base::Value SiteLinkRoute(BrowserWindowInterface* browser, content::WebContents* page);
 void ObserveLinkRouteProfiles();
 // Spaces across profiles: the Local State mirror (spaces_across_profiles.inc).
@@ -894,6 +920,33 @@ const tab_groups::TabGroupVisualData* GroupVisuals(TabStripModel* model,
   return record ? record->visual_data() : nullptr;
 }
 
+// Blanc folds a group by the model's collapsed flag alone (panel state, as in
+// Electron), so the active tab may sit in a folded group. Since Chromium 160
+// a move that reaches the hidden tab strip's selection unfolds such a group
+// (TabStrip::SetSelection), so a move puts back every fold it found.
+class KeepGroupFolds {
+ public:
+  explicit KeepGroupFolds(TabStripModel* model) : model_(model) {
+    for (const auto& group : GroupsInOrder(model))
+      if (model->IsGroupCollapsed(group)) folded_.push_back(group);
+  }
+  KeepGroupFolds(const KeepGroupFolds&) = delete;
+  KeepGroupFolds& operator=(const KeepGroupFolds&) = delete;
+  ~KeepGroupFolds() {
+    for (const auto& group : folded_) {
+      if (!model_->group_model()->ContainsTabGroup(group) ||
+          model_->IsGroupCollapsed(group)) continue;
+      const auto* visuals = GroupVisuals(model_, group);
+      model_->ChangeTabGroupVisuals(group, tab_groups::TabGroupVisualData(
+          visuals->title(), visuals->color(), /*is_collapsed=*/true));
+    }
+  }
+
+ private:
+  raw_ptr<TabStripModel> model_;
+  std::vector<tab_groups::TabGroupId> folded_;
+};
+
 // Session-only, exact-host policy owned by each regular or private profile.
 // Mute Site is Chromium's own sound setting for the site (divergence V21,
 // owner 2026-11-05 and 2026-11-16), so a muted site stays muted after a
@@ -1135,9 +1188,6 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
   }
   ReloadControl* GetReloadButton() override {
     return delegate_->GetReloadButton();
-  }
-  ToolbarButton* GetDownloadButton() override {
-    return delegate_->GetDownloadButton();
   }
   WebUIToolbarWebView* GetWebUIToolbarViewForTesting() override {
     return delegate_->GetWebUIToolbarViewForTesting();
@@ -4788,6 +4838,17 @@ LaunchSunriseState& LaunchSunrise() {
 }
 constexpr char kPatronCalloutDismissedAtPref[] = "blanc.start.patron_callout_dismissed_at";
 constexpr char kLaunchSunrisePref[] = "blanc.start.launch_sunrise";
+// The Start Page's Blancmail card (F35-20/21): open, or minimized to its pill,
+// device-local as shipping's blancmailPromoMinimized. It can't be closed.
+constexpr char kBlancmailPromoMinimizedPref[] = "blanc.start.blancmail_promo_minimized";
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+// The suite's reset turns the card off, as shipping's test hook does, so other
+// Start Page scenarios keep their lower-left corner; F35-20/21 bring it back.
+bool& BlancmailPromoTestOff() {
+  static bool off = false;
+  return off;
+}
+#endif
 
 class NewTabHandler : public content::WebUIMessageHandler,
                       public bookmarks::BaseBookmarkModelObserver,
@@ -5377,6 +5438,26 @@ class NewTabHandler : public content::WebUIMessageHandler,
         Reply(id, true, base::Value(base::DictValue().Set("active", false).Set("snoozedUntil", until)));
         return;
       }
+      if (method == "blancmailPromo" && args.empty()) {
+        // Every open Start Page follows the card being minimized or opened in
+        // another one, as shipping's status push does.
+        if (!blancmail_promo_observing_) {
+          blancmail_promo_observer_.Init(g_browser_process->local_state());
+          blancmail_promo_observer_.Add(kBlancmailPromoMinimizedPref,
+              base::BindRepeating(&NewTabHandler::Notify, base::Unretained(this), "blancmailPromo"));
+          blancmail_promo_observing_ = true;
+        }
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+        if (BlancmailPromoTestOff()) { Reply(id, true, base::Value()); return; }
+#endif
+        Reply(id, true, base::Value(base::DictValue().Set("minimized",
+            g_browser_process->local_state()->GetBoolean(kBlancmailPromoMinimizedPref))));
+        return;
+      }
+      if (method == "blancmailPromoMinimize" && args.size() == 1 && args[0].is_bool()) {
+        g_browser_process->local_state()->SetBoolean(kBlancmailPromoMinimizedPref, args[0].GetBool());
+        Reply(id, true, base::Value(true)); return;
+      }
       if (method == "patronCalloutDismiss" && args.empty()) {
         g_browser_process->local_state()->SetInt64(kPatronCalloutDismissedAtPref,
             base::Time::Now().InMillisecondsSinceUnixEpoch());
@@ -5619,6 +5700,8 @@ class NewTabHandler : public content::WebUIMessageHandler,
   bool widgets_observing_ = false;
   PrefChangeRegistrar patron_observer_;
   bool patron_observing_ = false;
+  PrefChangeRegistrar blancmail_promo_observer_;
+  bool blancmail_promo_observing_ = false;
   void ClockChanged() { Notify("clock"); }
   PrefChangeRegistrar clock_pref_observer_;
   bool clock_observing_ = false;
@@ -7128,6 +7211,21 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         reject("Expected one integer timestamp or no arguments."); return;
       }
       Reply(id, true, base::Value(static_cast<double>(prefs->GetInt64(kPatronCalloutDismissedAtPref))));
+      return;
+    }
+    // Shipping's setBlancmailPromoState and blancmailPromoState hooks
+    // (F35-20/21): [minimized, enabled] sets them, no arguments reads them.
+    if (quiet_method == "blancmailPromoState") {
+      auto* prefs = g_browser_process->local_state();
+      if (quiet_args.size() == 2 && quiet_args[0].is_bool() && quiet_args[1].is_bool()) {
+        BlancmailPromoTestOff() = !quiet_args[1].GetBool();
+        prefs->SetBoolean(kBlancmailPromoMinimizedPref, quiet_args[0].GetBool());
+      } else if (!quiet_args.empty()) {
+        reject("Expected minimized and enabled booleans, or no arguments."); return;
+      }
+      Reply(id, true, base::Value(base::DictValue()
+          .Set("minimized", prefs->GetBoolean(kBlancmailPromoMinimizedPref))
+          .Set("enabled", !BlancmailPromoTestOff())));
       return;
     }
     if (quiet_method == "setLaunchSunrise" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
@@ -9360,7 +9458,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     auto* service = SessionServiceFactory::GetForProfile(browser->GetProfile());
     if (!service) { SplitCloseSaved(id, cancelled, false); return; }
     // Run after unload callbacks unwind, capturing only actual surviving tabs.
-    service->ResetFromCurrentBrowsers();
+    service->ResetFromCurrentBrowsers(kBlancSessionReset);
     service->SaveAndFlushSession(base::BindOnce(&Handler::SplitSessionSaved,
         weak_factory_.GetWeakPtr(), id, cancelled));
   }
@@ -9406,7 +9504,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (!session) { ClosedHistorySaved(id, false); return; }
     history_saves_[id] = SessionRepair(profile.get())->generation;
     auto state = ClosedSessionState(profile.get());
-    session->ResetFromCurrentBrowsers();
+    session->ResetFromCurrentBrowsers(kBlancSessionReset);
     session->SaveAndFlushSession(base::BindOnce(&Handler::ClosedSessionRetried,
         weak_factory_.GetWeakPtr(), id, profile, std::move(state)));
   }
@@ -9674,7 +9772,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // A successful flush of an existing stream does not establish that a new
     // window is tracked. Rebuild from the current native browser collection so
     // acknowledgement covers its window, tabs, groups and split metadata too.
-    service->ResetFromCurrentBrowsers();
+    service->ResetFromCurrentBrowsers(kBlancSessionReset);
     owner->initial_window_save_started = true;
     service->SaveAndFlushSession(base::BindOnce(&Handler::InitialWindowSessionSaved,
         weak_factory_.GetWeakPtr(), browser->GetWeakPtr(), std::move(*capture)));
@@ -10577,6 +10675,31 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       return;
     }
 #endif
+    if (method == "firstLaunchImport" && args.empty()) {
+      // Every regular window gets an Island. Only one probes the source.
+      static bool checked = false;
+      // Skip even the filesystem/process probe on an ineligible launch.
+      if (checked || !profile->IsRegularProfile() ||
+          !blanc::browser_api::ShouldProbeImportSource(ReplacementImportEnabled(), ReadImportLaunchState())) {
+        reply(true, base::Value(false));
+        return;
+      }
+      checked = true;
+      ProbeImportSource(base::BindOnce([](base::WeakPtr<Handler> self, std::string id,
+                                          ImportSourceState source) {
+        using Action = blanc::browser_api::ImportLaunchAction;
+        auto action = blanc::browser_api::DecideFirstLaunchImport(
+            ReplacementImportEnabled(), ReadImportLaunchState(), !source.path.empty(), source.running);
+        if (action == Action::kRecordNoSource) SetImportLaunchState("no-source");
+        const bool show = action == Action::kStart || action == Action::kAskToQuit;
+        if (show) {
+          SetImportLaunchState("pending");
+          PendingImportAction() = action;
+        }
+        if (self) self->Reply(id, true, base::Value(show));
+      }, weak_factory_.GetWeakPtr(), id));
+      return;
+    }
     if (base::StartsWith(method, "import")) {
       if (!tab_importer_) tab_importer_ = std::make_unique<TabImporter>(browser);
       tab_importer_->Handle(method, args, base::BindOnce([](base::WeakPtr<Handler> self, std::string id, base::Value result) {
@@ -12691,6 +12814,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           target = FindGroup(model, args[2].GetString());
           if (!target) { reply(true, base::Value(false)); return; }
         }
+        KeepGroupFolds folds(model);
         std::vector<int> indices;
         for (auto* page : pages) indices.push_back(model->GetIndexOfWebContents(page));
         if (action == "group-none") RemovePinnedGroup(model, indices);
@@ -13242,6 +13366,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const auto group_of = [&](int i) {
         return model->SupportsTabGroups() ? model->GetTabGroupForTab(i) : std::nullopt;
       };
+      KeepGroupFolds folds(model);
       // Membership first (Chromium keeps groups contiguous and moves the tab
       // to the group's edge), then the position within the bucket.
       if (!pinned && group_of(index) != target) {
@@ -14583,6 +14708,71 @@ ToolbarButtonProvider* ToolbarProvider(BrowserWindowInterface* browser,
   return owner->toolbar_provider.get();
 }
 
+namespace {
+
+// Chromium 160 runs every browser command through the window's ActionItem,
+// so Blanc puts its handler in front of the action's own callback. A handler
+// that returns false leaves the command to Chromium.
+using BlancActionHandler = bool (*)(BrowserWindowInterface*);
+
+void InterceptAction(BrowserWindowInterface* browser, actions::ActionId id,
+                     BlancActionHandler handler) {
+  auto* browser_actions = BrowserActions::From(browser);
+  if (!browser_actions || !browser_actions->root_action_item()) return;
+  actions::ActionItem* item = actions::ActionManager::Get().FindAction(
+      id, browser_actions->root_action_item());
+  if (!item) return;
+  item->SetInvokeActionCallback(base::BindRepeating(
+      [](BrowserWindowInterface* browser, BlancActionHandler handler,
+         const actions::ActionItem::InvokeActionCallback& chromium,
+         actions::ActionItem* item, actions::ActionInvocationContext context) {
+        if (handler(browser)) return;
+        if (chromium) chromium.Run(item, std::move(context));
+      },
+      browser, handler, item->GetInvokeActionCallback()));
+}
+
+void InterceptBrowserActions(BrowserWindowInterface* browser) {
+  // Blanc (owner, 2026-11-02): Cmd+Shift+N opens a private tab in this
+  // window, as shipping's does, instead of an incognito window; an unused
+  // private Start Page in the window is used first (#1505).
+  InterceptAction(browser, kActionNewIncognitoWindow,
+                  [](BrowserWindowInterface* browser) {
+                    if (!IsIslandWindow(browser) ||
+                        browser->GetProfile()->IsOffTheRecord()) {
+                      return false;
+                    }
+                    if (!ReuseNewTab(browser, /*is_private=*/true)) {
+                      NewPrivateTab(browser, GURL());
+                    }
+                    return true;
+                  });
+  // S1.5, S1.7: these open the Island's utility sheet, never a tab; About
+  // opens in the Settings sheet, as Settings does.
+  InterceptAction(browser, kActionShowBookmarkManager,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "bookmarks");
+                  });
+  InterceptAction(browser, kActionShowHistory,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "history");
+                  });
+  InterceptAction(browser, kActionShowDownloadsPage,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "downloads");
+                  });
+  InterceptAction(browser, kActionOptions,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "settings");
+                  });
+  InterceptAction(browser, kActionAbout,
+                  [](BrowserWindowInterface* browser) {
+                    return OpenUtilitySheet(browser, "about");
+                  });
+}
+
+}  // namespace
+
 std::unique_ptr<views::WebView> CreateIsland(
     BrowserWindowInterface* browser) {
 #if BUILDFLAG(IS_LINUX)
@@ -14594,6 +14784,7 @@ std::unique_ptr<views::WebView> CreateIsland(
   // guest and secondary profiles; never substitute GetOriginalProfile().
   blanc::DesktopSyncService::ForProfile(browser->GetProfile());
   LaunchUiLanguage();  // Frozen with the first window.
+  InterceptBrowserActions(browser);
   auto view = std::make_unique<IslandView>(browser->GetProfile());
   view->SetID(kIslandViewId);
   auto owner = std::make_unique<Owner>(browser);

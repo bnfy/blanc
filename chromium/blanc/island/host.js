@@ -1002,14 +1002,18 @@
     const revision = selectionRevision, anchor = tabSelection.selectionAnchorId;
     const groupId = overlayMode === 'spaces' ? overlayPurpose?.newSpaceGroupId : null;
     const result = await request('spaceMoveTabs', [ids.map(nativeId), id, true, ...(groupId ? [groupId] : [])]);
+    // Name the Space before the refresh that shows its tabs leaving, so no
+    // reader sees a held Space without its name.
+    if (result.saved) {
+      list.meta.items[id] = { name: checked.name, ...spaceIdentity(list, identity), tabCount: result.tabCount };
+      list.meta.order.push(id);
+      await writeSpaces(list);
+    }
     await refresh();
     if (selectionRevision === revision) {
       if (result.ok) clearSelection(); else retainSelection(ids, anchor);
     }
     if (!result.saved) return { ...result, error: ({ refused: 'busy', 'prepare-failed': 'activation-failed' }[result.error] ?? result.error), ...(await spacesPayload()) };
-    list.meta.items[id] = { name: checked.name, ...spaceIdentity(list, identity), tabCount: result.tabCount };
-    list.meta.order.push(id);
-    await writeSpaces(list);
     return result.ok ? spaceResult({ workspaceId: id })
       : { ...result, ok: false, error: 'saved-not-moved', workspaceId: id, ...(await spacesPayload()) };
   }
@@ -4009,6 +4013,9 @@
     await request('spacePendingDone', [!!result.ok, result.detail ?? result.error ?? '', extra]);
     if (!result.ok) await request('previewPageCommand', ['closeWindow']);
   }
+  request('firstLaunchImport').then(show => {
+    if (show) return showSheet('settings', 'help');
+  }).catch(error => notice(error.message));
   openPendingSpace().catch(error => notice(error.message));
   // A handoff link that arrived before this window's host was up (N20).
   request('tabHandoffGet').then(data => { if (data?.state && data.state !== 'empty') return handoffSheet('show'); })

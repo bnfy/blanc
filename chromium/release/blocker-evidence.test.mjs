@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {ROOT, PROBES, ALLOWED, judge, collect, staticChecks, page} from './blocker-evidence.mjs';
+import {ROOT, PROBES, ALLOWED, judge, collect, staticChecks, page, launchArgs} from './blocker-evidence.mjs';
 import {BLOCKER_ENGINE} from './verify.mjs';
 import {sha256} from './policy.mjs';
 
@@ -86,4 +86,18 @@ test('the evidence fails a leak, a wrong window, a fail-open engine or a wrong p
   fs.writeFileSync(path.join(w.root, 'adblock/sources/easylist.txt'), '! empty\n');
   assert.match(staticChecks(release, w.app, {root: w.root}).failures.join('\n'), /not on the pinned EasyList/);
   w.done();
+});
+
+// Mac night 20261206-2227: the first 160 beta's main executable had a new ad hoc
+// code hash, so macOS asked (on the Mac Studio's screen) whether it may open the
+// login keychain's Blanc Beta Safe Storage item. Unanswered, the ordinary window
+// never saved its cookie, so the check called it not ordinary. Like
+// profile-evidence, the check keeps to Chromium's mock keychain.
+test('the beta launches on a throwaway profile with the mock keychain, at the probe page', () => {
+  const args = launchArgs('/tmp/p', 'MAP * ~NOTFOUND', 4321, ['--incognito']);
+  assert.ok(args.includes('--use-mock-keychain'), 'never the login keychain');
+  assert.equal(args[0], '--user-data-dir=/tmp/p');
+  assert.equal(args.at(-1), 'http://localhost:4321/');
+  assert.ok(args.includes('--incognito'));
+  assert.ok(!args.some(a => a.startsWith('--blanc-blocker-assets')), 'no blocker development switch');
 });

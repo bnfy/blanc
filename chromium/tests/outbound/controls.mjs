@@ -10,6 +10,7 @@ import path from 'node:path';
 import net from 'node:net';
 import dgram from 'node:dgram';
 import {NativeFixture} from '../lib/fixture.mjs';
+import {connect} from '../lib/cdp.mjs';
 
 const [configPath, outFile] = process.argv.slice(2);
 if (!configPath || !outFile) throw Error('Usage: controls.mjs runtime-config.json result.json');
@@ -49,11 +50,30 @@ await control('node-stun', 'inet', 'udp', '74.125.250.129', 19302, udp('udp4', '
 await control('node-tcp6', 'inet6', 'tcp', '2606:4700:4700::1111', 443, tcp('2606:4700:4700::1111', 443));
 
 // The browser itself, with no proxy: direct HTTPS, forced QUIC and STUN.
-const fixture = new NativeFixture();
+// Since Chromium 160 the browser can take longer than the fixture's waits to
+// start in the test user's background session (December 6, 2026: the Island
+// host answered nothing for 20 s, then worked after a reload), so its windows
+// aren't throttled as background ones, and a slow start gets two fresh tries.
+// Each failed start is kept with its log; the controls themselves don't change.
+const launchFailures = [];
+let fixture;
 let browserError = null;
 try {
-  await fixture.launch(config, fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-controls-')) + '/case',
-    {diskAssets: false, direct: ['--enable-quic', '--origin-to-force-quic-on=1.0.0.1:443']});
+  for (let attempt = 1; ; attempt++) {
+    fixture = new NativeFixture();
+    try {
+      await fixture.launch(config, fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-controls-')) + '/case',
+        {diskAssets: false, direct: ['--enable-quic', '--origin-to-force-quic-on=1.0.0.1:443',
+          '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling']});
+      break;
+    } catch (e) {
+      if (attempt === 3) throw e;
+      launchFailures.push(String(e).split('\n')[0]);
+      try { fs.copyFileSync(path.join(fixture.directory, 'browser.log'), `${outFile}.launch-${attempt}.browser.log`); } catch {}
+      await fixture.close().catch(() => {});
+      await pause(10000);
+    }
+  }
   const page = fixture.page;
   await control('browser-tcp', 'inet', 'tcp', '1.1.1.1', 443, () =>
     page.eval(`fetch('https://1.1.1.1/', {mode: 'no-cors'}).then(() => 'answered', e => 'refused: ' + e.message)`));
@@ -68,8 +88,34 @@ try {
   })`));
 } catch (e) {
   browserError = String(e.stack || e);
+  // The case folder is in the test user's private temporary folder, which the
+  // owner can't read: keep the browser's log beside the result, and print the
+  // DevTools targets to the run's log (not a file: they come from the network).
+  try { fs.copyFileSync(path.join(fixture.directory, 'browser.log'), outFile + '.browser.log'); } catch {}
+  try { console.error('DevTools targets:', JSON.stringify(await fixture.targets())); } catch {}
+  // Why the Island host didn't come up: reload it with its errors and console
+  // recorded, then read its state (Chromium 160 in the test user's background
+  // session, December 6, 2026).
+  try {
+    const target = (await fixture.targets?.() ?? []).find(t => t.url.includes('/host.html'));
+    const host = await connect(target);
+    const events = [];
+    for (const method of ['Runtime.exceptionThrown', 'Runtime.consoleAPICalled', 'Log.entryAdded'])
+      host.on(method, params => events.push({method, params}));
+    await host.send('Runtime.enable', {}, 30000);
+    await host.send('Log.enable', {}, 30000);
+    await host.send('Page.reload', {}, 30000);
+    await pause(8000);
+    const state = await host.eval(`(async () => ({readyState: document.readyState, visibility: document.visibilityState,
+      hasFocus: document.hasFocus(), host: typeof window.BlancPrototypeHost, scripts: [...document.scripts].map(s => s.src),
+      frame: await new Promise(resolve => { requestAnimationFrame(() => resolve('frame')); setTimeout(() => resolve('no frame in 3 s'), 3000); })}))()`, undefined, 30000);
+    fs.writeFileSync(outFile + '.host.json', JSON.stringify({state, events}, null, 2) + '\n');
+    host.close();
+  } catch (diagnosis) {
+    fs.writeFileSync(outFile + '.host.json', JSON.stringify({diagnosisError: String(diagnosis.stack || diagnosis)}, null, 2) + '\n');
+  }
 } finally {
   await fixture.close().catch(() => {});
 }
-fs.writeFileSync(outFile, JSON.stringify({candidate: config.candidate, user: os.userInfo().username, controls, browserError}, null, 2) + '\n');
+fs.writeFileSync(outFile, JSON.stringify({candidate: config.candidate, user: os.userInfo().username, controls, launchFailures, browserError}, null, 2) + '\n');
 console.log(JSON.stringify({controls: controls.map(c => `${c.name}: ${c.outcome}`), browserError: browserError?.split('\n')[0] ?? null}));

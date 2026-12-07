@@ -175,25 +175,33 @@ zxI!~aH?ZBOW2dpBD%%>p!d(@+zfGQ9gkjJE090=!9+-^6DF6Tf07*qoM6N<$f`K&q
 AnE(I)
 
 diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
-index 133fbd9..f327ac7 100644
+index f8ea05e..fe5d144 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.html.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
-@@ -22,7 +22,8 @@ export function getHtml(this: SettingsAboutPageElement) {
-     <!-- Set the icon from the iconset (when it's obsolete/EOL and
-       when update is done) or set the src (when it's updating). -->
+@@ -28,13 +28,14 @@ export function getHtml(this: SettingsAboutPageElement) {
+       class="cr-row two-line ${
+           this.settingsRefresh2026Enabled_ ? 'first' : ''}">
  <if expr="not is_chromeos">
--    <div class="icon-container" ?hidden="${!this.shouldShowIcons_()}">
 +    <!-- Blanc (S3, owner): updates are Blanc's own, not Chromium's updater. -->
-+    <div class="icon-container" hidden>
-       <cr-icon ?hidden="${this.shouldShowThrobber_()}"
-           icon="${this.getUpdateStatusIcon_()}">
-       </cr-icon>
-@@ -32,7 +33,7 @@ export function getHtml(this: SettingsAboutPageElement) {
- </if>
+     ${this.settingsRefresh2026Enabled_ ? html`
+       <img id="throbber" src="chrome://resources/images/throbber_small.svg"
+-          ?hidden="${!this.shouldShowThrobber_()}">
++          hidden>
+     ` : html`
+       <!-- Set the icon from the iconset (when it's obsolete/EOL and
+         when update is done) or set the src (when it's updating). -->
+-      <div class="icon-container" ?hidden="${!this.shouldShowIcons_()}">
++      <div class="icon-container" hidden>
+         <cr-icon ?hidden="${this.shouldShowThrobber_()}"
+             icon="${this.getUpdateStatusIcon_()}">
+         </cr-icon>
+@@ -52,8 +53,7 @@ export function getHtml(this: SettingsAboutPageElement) {
+     ` : ''}
      <div class="flex cr-padded-text">
  <if expr="not is_chromeos">
--      <div id="updateStatusMessage" ?hidden="${!this.showUpdateStatus_}">
-+      <div id="updateStatusMessage" hidden>
+-      <div id="updateStatusMessage" class="heading"
+-          ?hidden="${!this.showUpdateStatus_}">
++      <div id="updateStatusMessage" class="heading" hidden>
          <div role="alert" aria-live="polite"
              .innerHTML="${this.getUpdateStatusMessage_()}">
          </div>
@@ -231,7 +239,7 @@ index 1b765f8..5068e42 100644
  }
  
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.css b/chrome/browser/resources/settings/settings_menu/settings_menu.css
-index 6e6a63e..bf6b45a 100644
+index b52c976..8845a70 100644
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.css
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.css
 @@ -19,6 +19,28 @@
@@ -260,14 +268,14 @@ index 6e6a63e..bf6b45a 100644
 +  outline: none;
 +}
 +
- :host-context([settings-refresh-2026]) .cr-nav-menu-item {
-   --cr-nav-menu-item-content-height: 20px;
-   border-radius: 100px;
+ :host-context([settings-refresh-2026]) .menu-item {
+   --menu-item-icon-size: 20px;
+   align-items: center;
 diff --git a/chrome/browser/resources/settings/settings_page/settings_section.css b/chrome/browser/resources/settings/settings_page/settings_section.css
-index 69efe82..ed3b861 100644
+index 19a7b89..82b07bc 100644
 --- a/chrome/browser/resources/settings/settings_page/settings_section.css
 +++ b/chrome/browser/resources/settings/settings_page/settings_section.css
-@@ -49,9 +49,10 @@
+@@ -52,9 +52,10 @@
  
  #header .title {
    color: var(--cr-primary-text-color);
@@ -350,7 +358,7 @@ index 283e3b8..0875503 100644
      // and update theme_source.cc to get high res avatar icons. This does less
      // work here, sends less over IPC, and is more stable with returned results.
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 3839e8d..c178195 100644
+index 6f44825..9640a6e 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
 @@ -18,6 +18,7 @@
@@ -377,7 +385,7 @@ index 3839e8d..c178195 100644
  #include "components/strings/grit/components_strings.h"
  #include "components/subscription_eligibility/subscription_eligibility_service.h"
  #include "components/sync/base/features.h"
-@@ -524,6 +527,17 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -505,6 +508,17 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    for (const auto& string : blanc::settings::ForLocale(g_browser_process->GetApplicationLocale()))
      if (string.name == "blancProfiles")
        html_source->AddString("peoplePageTitle", std::u16string(string.value));

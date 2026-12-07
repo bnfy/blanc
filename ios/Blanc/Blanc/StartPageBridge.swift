@@ -196,8 +196,9 @@ final class StartPageBridge: NSObject, WKScriptMessageHandler {
         case "installedTheme" where args.count == 1 && args[0] is String:
             return .value(text(0)!.isEmpty ? .null : .object([]))
         case "islandBackdrop": return .value(.object([("band", .number(0)), ("rail", .number(0))]))
+        // The Blancmail card is a desktop invitation: null keeps it off the iPhone's Start Page.
         case "firstRun", "patronCallout", "checklist", "whatsNew", "patronCalloutDismiss", "checklistDismiss",
-             "whatsNewDismiss", "layoutUsed":
+             "whatsNewDismiss", "layoutUsed", "blancmailPromo", "blancmailPromoMinimize":
             return .value(.null)
         case "launchSunrise": return .value(.bool(false))
         // The walkthrough, default browser and imports are native on the iPhone.

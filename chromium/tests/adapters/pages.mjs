@@ -154,6 +154,21 @@ export const pages={
  },
  seedBillboardHistory:w=>w.native('seedBillboardHistory',[]),
  seedBillboardOverflowHistory:w=>w.native('seedBillboardOverflowHistory',[]),
+ // F35-22: a Start Page as crowded as a real one, as shipping's
+ // setCrowdedStartPage makes it: twelve shortcuts from seeded visits, the
+ // tallest clock (Roboto Flex at 200%) and a narrower window, so the shortcut
+ // grid reaches the Blancmail card's corner. Each case has its own browser and
+ // profile, so nothing needs putting back.
+ async setCrowdedStartPage(w){
+  await w.native('seedBillboardOverflowHistory',[]);
+  const page=await anyStartPage(w);
+  const done=await page.evalExpression(`(async()=>{const start=window.bowserPages.start;
+   const widgets=await start.setShortcutCount(12);const clock=await start.setClock({font:'flex',height:200});
+   return widgets?.shortcutCount===12&&clock?.font==='flex'&&clock?.height===200;})()`);
+  if(done!==true)throw Error('The crowded Start Page settings did not take');
+  await w.call('setWindowContentSize',1180,820);
+  return true;
+ },
  // ---- Start Page layout (native layoutRead/layoutWrite via the page) ----
  setNewtabLayout:async(w,layout)=>{
   const want=LAYOUT_WIDGETS[String(layout)];if(!want)throw Error('Unknown start-page layout '+layout);
@@ -332,7 +347,12 @@ export const pages={
  async showTestFirstRunMigration(w){
   const page=await startPage(w);if(!page)return false;
   await w.native('setFirstRunPending',[true]);await w.native('setUsagePing',[false]);
-  await page.evalExpression('location.reload()');return true;
+  // Reload on the next turn: on Chromium 160 a reload inside the evaluate
+  // can land before its reply ("Inspected target navigated or closed").
+  // Mark the old document, then wait for the fresh one to finish loading.
+  await page.evalExpression('window.__blancBeforeReload=true;setTimeout(()=>location.reload(),0);true');
+  await w.waitFor(()=>page.evalExpression('!window.__blancBeforeReload&&document.readyState==="complete"'),fresh=>fresh===true,'start page reload',10000);
+  return true;
  },
  readOnboardingDom:onStart(null,`({shown:!(document.getElementById('onboardDialog')?.hidden??true),step:document.getElementById('onboardDialog')?.dataset.step??null})`),
  skipOnboarding:onStart(false,`(()=>{const skip=document.getElementById('obSkip');if(!skip||document.getElementById('onboardDialog').hidden)return false;skip.click();return true;})()`),
@@ -406,6 +426,36 @@ export const pages={
  },
  setPatronCalloutDismissedAt:(w,ms)=>w.native('patronCalloutDismissedAt',[Number(ms)]),
  patronCalloutDismissedAt:w=>w.native('patronCalloutDismissedAt',[]),
+ // The Blancmail card (F35-20/21), as shipping's test hook drives it: the
+ // reset turns it off (world.mjs), these scenarios turn it on.
+ setBlancmailPromoState:async(w,{minimized=false,enabled=true}={})=>{
+  const state=await w.native('blancmailPromoState',[minimized===true,enabled===true]);
+  return {minimized:state.minimized,enabled:state.enabled};
+ },
+ blancmailPromoState:async w=>({minimized:(await w.native('blancmailPromoState',[])).minimized}),
+ readBlancmailPromo:onStart(null,`(()=>{const rect=el=>{if(!el)return null;const r=el.getBoundingClientRect();
+  return r.width&&r.height?{left:r.left,top:r.top,right:r.right,bottom:r.bottom}:null;};
+  const settledEl=el=>!!el&&!el.hidden&&!el.classList.contains('is-leaving')&&getComputedStyle(el).opacity==='1';
+  const card=document.getElementById('blancmailPromo');const pill=document.getElementById('blancmailPromoPill');const patron=document.getElementById('patronCallout');
+  return {private:document.documentElement.dataset.theme==='private',visible:settledEl(card),pillVisible:settledEl(pill),
+   pillExpanded:pill?.getAttribute('aria-expanded')||'',card:card&&!card.hidden?rect(card):null,pill:pill&&!pill.hidden?rect(pill):null,
+   closeButtons:card?card.querySelectorAll('[aria-label*="Hide"], [aria-label*="Close"]').length:0,
+   footer:rect(document.getElementById('layoutFooter')),footerLeft:rect(document.querySelector('#layoutFooter .footer-left')),
+   pillInFooterLeft:!!pill&&pill.parentElement?.classList.contains('footer-left')===true,pillMarks:pill?[...pill.querySelectorAll('img')].map(img=>img.getAttribute('src')):[],pillBefore:(()=>{for(let el=pill?.previousElementSibling;el;el=el.previousElementSibling){const r=rect(el);if(r)return r;}return null;})(),
+   title:document.getElementById('blancmailPromoTitle')?.textContent||'',reserveHref:document.getElementById('blancmailPromoReserve')?.href||'',
+   reserveText:document.getElementById('blancmailPromoReserve')?.textContent||'',patronVisible:!!patron&&!patron.hidden&&!!rect(patron),viewportWidth:innerWidth,
+   shortcuts:[...document.querySelectorAll('#bbFavorites .bb-site')].map(rect).filter(Boolean)};})()`),
+ clickBlancmailPromoButton:async(w,id)=>{
+  if(id!=='blancmailPromoMinimize'&&id!=='blancmailPromoPill')return false;
+  const page=await startPage(w);if(!page)return false;
+  return page.evalExpression(`(()=>{const btn=document.getElementById(${jsLiteral(id)});
+   if(!btn||btn.hidden||btn.closest('[hidden]'))return false;btn.click();return true;})()`);
+ },
+ // Follows Reserve without leaving for the website: the page's own handler
+ // runs on the link, then a document listener cancels the navigation.
+ clickBlancmailPromoReserve:onStart(false,`(()=>{const link=document.getElementById('blancmailPromoReserve');
+  if(!link||link.closest('[hidden]'))return false;
+  document.addEventListener('click',event=>event.preventDefault(),{once:true});link.click();return true;})()`),
  setLaunchSunrise:(w,enabled)=>w.native('setLaunchSunrise',[Boolean(enabled)]),
  // ---- utility pages: the facade's openPage is the production command ----
  // Favorites opens or switches to its own tab (F63, #1614).
@@ -464,7 +514,10 @@ export const pages={
  // The Ledger's Favorites heading link, clicked as a person would.
  async followNewtabFavoritesLink(w){
   const page=await startPage(w);if(!page)throw Error('newtab ledger is not the active tab');
-  const clicked=await page.evalExpression(`(()=>{const a=document.querySelector('a[href="blanc://bookmarks/"], a[href="chrome://bookmarks/"]');if(a)a.click();return !!a;})()`);
+  // Click after the evaluate replies: on Chromium 160 the link can take the
+  // Start Page to Favorites before its reply leaves ("Inspected target
+  // navigated or closed"), as the adapter's reload already allows for.
+  const clicked=await page.evalExpression(`(()=>{const a=document.querySelector('a[href="blanc://bookmarks/"], a[href="chrome://bookmarks/"]');if(a)setTimeout(()=>a.click());return !!a;})()`);
   if(!clicked)throw Error('newtab ledger has no favorites link');
  },
  // F16-6 attack drivers: run in the active page and resolve after it ran.

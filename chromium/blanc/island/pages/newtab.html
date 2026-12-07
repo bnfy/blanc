@@ -217,6 +217,14 @@
       <span id="mahjongPill" class="mahjong-pill">
         <a id="mahjongLink" href="blanc://mahjong/" target="_blank"><svg class="mahjong-pill-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="2.25" y="3.75" width="6.5" height="9.5" rx="1.5"></rect><rect x="7.25" y="2.25" width="6.5" height="9.5" rx="1.5"></rect></svg><span data-i18n="start.mahjong.play">Play Blanc Mahjong</span></a>
       </span>
+      <button id="blancmailPromoPill" class="blancmail-promo blancmail-promo-pill" type="button" aria-controls="blancmailPromo" aria-expanded="false" aria-label="Show the Blancmail invitation" data-i18n-aria-label="newtab.blancmail.expand" hidden>
+        <img class="blancmail-promo-pill-sunrise" src="sunrise-mark.png" width="16" height="16" alt="" />
+        <picture class="blancmail-promo-pill-mark">
+          <source srcset="blancmail-lettering-dark.svg" media="(prefers-color-scheme: dark)" />
+          <img src="blancmail-lettering-light.svg" width="636" height="103" alt="" />
+        </picture>
+        <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 6.5l3-3 3 3"></path></svg>
+      </button>
       <span id="whatsNew" class="whats-new-pill js-whats-new" hidden>
         <a id="whatsNewLink" href="https://blanc.day/changelog"><span id="whatsNewLabel"></span></a>
         <button id="whatsNewHide" class="start-pill-close" type="button" aria-label="Hide What’s new" data-i18n-aria-label="newtab.whatsNew.hide">
@@ -381,6 +389,25 @@
       <span id="goAnywhere"></span>
     </span>
   </footer>
+
+  <!-- Blancmail invitation (owner, 2026-12-04): a card in the Blancmail
+       brand of blanc.day/mail (warm paper, the wordmark, Allo) that rises
+       from the lower-left corner above the footer. It can be minimized to
+       the pill in the footer's left group, after Mahjong, which opens it
+       again, but not closed (owner, 2026-12-04); following Reserve minimizes it too. Wording is the
+       website banner's (docs/start-page-blancmail-promo-claims.json). -->
+  <aside id="blancmailPromo" class="blancmail-promo" aria-labelledby="blancmailPromoTitle" hidden>
+    <button id="blancmailPromoMinimize" class="blancmail-promo-minimize" type="button" aria-label="Minimize the Blancmail invitation" data-i18n-aria-label="newtab.blancmail.minimize">
+      <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true"><path d="M2 3.5l3 3 3-3"></path></svg>
+    </button>
+    <picture class="blancmail-promo-wordmark">
+      <source srcset="blancmail-wordmark-dark.svg" media="(prefers-color-scheme: dark)" />
+      <img src="blancmail-wordmark-light.svg" width="650" height="205" alt="Blancmail" data-i18n-alt="newtab.blancmail.name" />
+    </picture>
+    <h2 id="blancmailPromoTitle" class="blancmail-promo-title" data-i18n="newtab.blancmail.title">Private email from Blanc is coming.</h2>
+    <p id="blancmailPromoBody" class="blancmail-promo-body"></p>
+    <a id="blancmailPromoReserve" class="blancmail-promo-reserve" href="https://blanc.day/mail/reserve" data-i18n="newtab.blancmail.reserve">Reserve your address</a>
+  </aside>
 
   <!-- First-run onboarding (design system, "New tab v2 + onboarding" handoff;
        six-step variant per the 2026-08-16 spec — privacy consent is step 5).

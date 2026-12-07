@@ -390,6 +390,71 @@
       "checksumsSigstoreSha256": "ec06e42ab05b27fc58ac8d1d30e1a80baf60e24f375342b9a13d08a9c6c0e8d4",
       "publishedAt": "2026-12-01T20:27:23Z",
       "note": "The calmer closed Island (14px corners, a quieter edge), the plainer Extensions button (always the plain puzzle piece, dimmed where no extension can run) and HTTPS-only search engines in Settings. VM hand check 920 -> 921: apt and PackageKit offered 921 from staging, Restart to update relaunched into it, and with a test extension loaded the Extensions button was the plain puzzle piece on a website and dimmed on Blanc's own page. The first draft run stopped on a draft read-back before GitHub listed it; the resumed stage finished it."
+    },
+    {
+      "build": 923,
+      "version": "159.0.8154.923",
+      "date": "2026-12-02",
+      "sourceCommit": "8e287a0ad0c6d8213fa434a9ca6ea23b342429f7",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-741e8765191d4448",
+          "tarSha256": "bb59e69a62e55afc3037fb0ef8df70490d25f3a5bdc645e5f8bb01d84d8d7720"
+        },
+        "arm64": {
+          "id": "linux-arm64-cade1315572d1b7f",
+          "tarSha256": "aad582a3c5828a829d276ab952173ba4c4f78cc6694af457921fa928faa30a9e"
+        }
+      },
+      "packages": {
+        "blanc-beta_159.0.8154.923-1_amd64.deb": "b27d2e2fe78126329b7f4fcd14600a3214f7124e83b607f8c7b5a4ff5eb78b91",
+        "blanc-beta-159.0.8154.923-1.x86_64.rpm": "0403d3ef359db8afc4d6a9e9c18543a2dd84c0edacc2151dbc8de842848fbe62",
+        "blanc-beta_159.0.8154.923-1_arm64.deb": "222a5a8bc4e6857c01446993277da5d261613ba99e210c96bd798057f0d827f4",
+        "blanc-beta-159.0.8154.923-1.aarch64.rpm": "95fa2a20ce48163884482783f5a9326340e59a98eb05458de828aeecd5d368a0"
+      },
+      "buildCheckRuns": {
+        "x64": 46920191879,
+        "arm64": 46920778885
+      },
+      "note": "Proof-only N-1 for 924's update proof and VM hand check; never published."
+    },
+    {
+      "build": 924,
+      "version": "159.0.8154.924",
+      "tag": "chromium-beta-linux-159.0.8154.924",
+      "date": "2026-12-02",
+      "sourceCommit": "8e287a0ad0c6d8213fa434a9ca6ea23b342429f7",
+      "chromiumVersion": "159.0.8154.33",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-969a9614353dd0dc",
+          "tarSha256": "2c0536cdf088a2df65fff4d0266803723721ced6d0213c44d40c3b6f81a98b4b"
+        },
+        "arm64": {
+          "id": "linux-arm64-01b7e3544340683f",
+          "tarSha256": "c99d55035ab5de835715f68229f8ae2e507a48b1b6024fd46223f0aaca071798"
+        }
+      },
+      "packages": {
+        "blanc-beta_159.0.8154.924-1_amd64.deb": "a40fcd5d007644e534f022ecde842e1ab9e121d9e655d06bfec22d2f328731ba",
+        "blanc-beta-159.0.8154.924-1.x86_64.rpm": "21dc58fd2a4a9ca812b6207fbbc9cb52b2af54358f0f264475f10a3c4749ee45",
+        "blanc-beta_159.0.8154.924-1_arm64.deb": "252829df2ab2cfe4666b6b2636c06c7ee8515f18195e99f281814e7b1df6fa95",
+        "blanc-beta-159.0.8154.924-1.aarch64.rpm": "6855a8ddf9a873b961d7b3ffde3cff6318a18c712d669b5237ae27631cb914cc"
+      },
+      "buildCheckRuns": {
+        "x64": 46921390452,
+        "arm64": 46921901598
+      },
+      "repositoryGeneration": 924,
+      "repositoryDigest": "cd4e099900941ff4f9ae8b901c4daac56a10196e4f164ab7edb2d662421830e3",
+      "updateProofRun": 46926022805,
+      "repoLifecycleRun": 46926543186,
+      "verifyPublicRun": 46994131528,
+      "checksumsSigstoreSha256": "f849760a49226fd8b8ad9f3f06f2c2fc4c8ac914d11fea3577eeab3042d6d080",
+      "publishedAt": "2026-12-02T23:23:09Z",
+      "note": "The first Linux beta released from a desktop night (20261202-0400, 637 suite cases per architecture, arm64's F41-named-workspaces.feature:133 passing on its rerun), through linux-beta-prep.mjs. The open panel holds still under a resting pointer (8e287a0ad), checked on the night's x64 prototype with native-panel-rest.mjs (run 46919699204). VM hand check 923 -> 924: apt and PackageKit offered 924 from staging, Restart to update relaunched into it, and the Ctrl+L panel's hovered row held still across five captures. The first sign stage's repo-metadata job lost its download of the approved packages (connection reset by GitHub); the rerun passed. During GitHub's Actions outage the draft stage twice stopped reading back a draft GitHub hadn't listed and the second run created a duplicate empty draft, deleted with the owner's approval; the stage finished once GitHub listed the first."
     }
   ]
 }

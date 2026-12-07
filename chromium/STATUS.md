@@ -20,6 +20,78 @@ and its incremental rebuilds, and one GN regeneration on the Mac Studio
 hardware stays pending.
 
 ## Current work
+
+- **2026-12-05 — Desktop lane on Chromium 160.0.8195.7 (plan `docs/superpowers/plans/2026-12-05-desktop-fork-chromium-160.md`, branch `chromium/rebase-160`; merged into `chromium/next` 2026-12-06 in `3da4fce3a` and `fa8d751bc`, nightlies loaded again).**
+  Stage 3 (2026-12-06): the Mac suite passes 638 of 667 with 29 excluded, the Windows and Linux
+  suites' few failures were harness timing, fixed and rerun clean, and the four Review Focus checks pass (command overrides on all
+  three platforms, About in both `settingsRefresh2026` modes, the Fedora RPM timer, the DEP-11
+  metainfo path); details in `reports/rebase-160-preflight.md`. Beta.16's outbound gate is the
+  in-session check (owner waiver ending at beta.17), because 160 stalls at launch in the
+  `blanc-test` background session.
+  Stage 1:
+  Every desktop patch applies to the newest 160 Beta (`1247e6224261`, released 2026-12-02, the same
+  on Mac, Windows and Linux); no build tree was touched. 19 patches conflicted;
+  `reports/rebase-160-preflight.md` has what each needed, the toolchain changes (clang, Rust, Siso,
+  GN, the macOS SDK to 27.2; no Windows toolchain change) and the approvals Stage 2 needs. 160 moved
+  browser commands to Actions, so Blanc's overrides (Cmd+Shift+N's private tab; Favorites, History,
+  Downloads, Settings and About in the sheet) moved into `InterceptBrowserActions` in
+  `blanc_prototype_ui.cc`: 0019 is deleted, 0012 is one getter in `ui/actions/actions.h`, and 0011,
+  0076 and 0086 lost their command-controller hunks; it compiled unchanged in Stage 2, whose
+  seven API fixes are in `reports/rebase-160-preflight.md`. The desktop lane has 124
+  incremental patches across 235 paths and 800 hunks (268 paths and 989 hunks including the
+  foundation baseline; 798 and 987 before Stage 2's Settings lint fixes). `check-patches.py` passes for both lanes and the fork unit suite is
+  1763/0/16.
+- **2026-12-04 — The Blancmail card on the Start Page (shipping #1870, F35-20/21).**
+  The fork's Start Page carries shipping's card and its pill: the same
+  markup, logic, CSS and motion in `island/pages/newtab.{html,js}` and
+  `pages.css` (the left column's limit is in `newtab-prototype.css`), with
+  Allo 1.2.3 (OFL-1.1, credited in the beta's notice through
+  `release/sbom-extra.json`) and the two wordmarks copied byte for byte and
+  served. Native answers `blancmailPromo` with `{minimized}` and writes
+  `blancmailPromoMinimize` (a boolean) to the Local State pref
+  `blanc.start.blancmail_promo_minimized`, registered in patch 0078 beside the
+  other Start Page prefs, and every open Start Page follows a change; private
+  pages ask nothing. The adapter keeps the status key out until native
+  answers, so the iPhone's null keeps it off its Start Page, and after first
+  run completes it reports privacy settled so the card can come in. The six
+  strings are shipping's in every language, in the pages catalog's fork
+  messages. The suite's reset turns the card off (quiet method
+  `blancmailPromoState`, test hooks only), as shipping's does. Static checks:
+  `tools/blancmail-promo.test.mjs`. Unverified until a guarded build: the C++
+  and the card on screen. Patch 0078 gains three lines in its existing hunk,
+  so the desktop lane still has 125 incremental patches across 233 paths and
+  803 hunks (266 paths and 992 hunks including the foundation baseline).
+- **2026-12-02 — Automatic Electron import on the replacement’s first launch
+  (P1, G5, patch 0127).** On the release channel the first regular Island
+  checks for the released app's data and opens Settings → About, which runs
+  the existing importer with its progress line, or asks the person to quit the
+  released app, with **Try again** and **Skip automatic import**. Local State
+  (`firstLaunch` in the import marker) remembers completion, a decline and
+  the absence of a source; a blocked, failed or interrupted import stays
+  pending and runs again on the next launch, filling in only the profiles not
+  yet imported. A folder without the released app's `settings.json` counts as
+  no source, so it is recorded once and never shown. Beta and preview builds
+  keep the Settings command only, and on Windows and Linux the betas still
+  don't show it (`blancProfileImportAvailable`), because the import hasn't
+  run on a real install there. Discovery: the Mac's
+  `~/Library/Application Support/Blanc`, `%APPDATA%\Blanc` and `Blanc.exe` on
+  Windows, and `$XDG_CONFIG_HOME/Blanc` (default `~/.config/Blanc`) and the
+  AppImage's `blanc` on Linux. The running check never counts this process,
+  because the replacement takes over Electron Blanc's bundle ID (G4). The
+  launch decision is `browser_api/first_launch_import.{h,cc}`, checked case by
+  case by `tools/first-launch-import.test.mjs`; a preview test launch stands in
+  for the release channel (`--blanc-test-replacement-import`) in the new
+  `native-profile-import-first-launch.mjs`. The desktop lane now has 125
+  incremental patches across 233 paths and 803 hunks (266 paths and 992 hunks
+  including the foundation baseline). Evidence on the Mac Studio (candidate
+  macos-70855bf6d1f98f56): `native-profile-import-first-launch.mjs` 9 of 9,
+  and `native-profile-import-settings.mjs`, `native-profile-import.mjs`,
+  `native-profile-import-sync.mjs`, `native-profile-import-start.mjs` and
+  `native-about.mjs` still pass. The test launch's running state comes from
+  its hook, so the check that leaves out this process isn't exercised there.
+  Not yet checked: a real install's
+  folders and process detection on Windows and Linux, the January G5 fixture
+  matrix, and the owner's real profile with the Keychain prompt.
 - **2026-12-02 — The ⌘L panel holds still under a resting pointer.** The
   owner saw a tab row's highlight flicker over and over in Blanc Beta
   2.0.0-beta.14 on the Mac. Cause: the panel rebuilt every row about once a
@@ -4178,6 +4250,33 @@ disabled by default in Blanc builds. Seen in the owner's VM with a fresh profile
 whose Local State says .903: the signed .904 showed the toast; with `chrome.dll`
 `213bab3c…` placed over it, no toast in two captures 4 s apart.
 
+**Tenth Windows beta public, the first on Chromium 160 (2026-12-07):** Blanc Beta
+160.0.8195.934, GitHub pre-release `chromium-beta-windows-160.0.8195.934` at
+`fdd8b1225` (never latest; v1.55.1 stayed latest), published 14:52 UTC through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261207-0400` passed 636 suite cases with none rerun, signing run 47841143010
+(owner-approved), owner-signed package `abd18ba9…`, staging gate 47844969844, whose
+update proof updated the public 159.0.8154.922 to 934 (the 159 to 160 update),
+Sigstore-signed `SHA256SUMS`, verify-public 47848652763. Candidate
+`windows-x64-3713cc3ff29a2c0b`. Its changes: Chromium 160.0.8195.7, the Start Page's
+Blancmail card, continuous Island corners, no bright line along the open panel's
+top in dark mode and private tabs, and Start Page widget columns that scroll with
+the page. blanc.day offers 160.0.8195.934.
+
+**Ninth Windows beta public (2026-12-02):** Blanc Beta 159.0.8154.922, GitHub
+pre-release `chromium-beta-windows-159.0.8154.922` at `8e287a0ad` (never latest;
+v1.54.0 stayed latest), published 16:58 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261202-0400` passed 636 suite cases
+(`permissions-and-auth.feature:13` only on its rerun), signing run 46919846487
+(owner-approved), owner-signed package `7716ccf9…`, staging gate 46922314458,
+Sigstore-signed `SHA256SUMS`, verify-public 46930346656. Candidate
+`windows-x64-7c2412b60827d01e`. Its change: the open panel holds still under a
+resting pointer (8e287a0ad), checked on the night's prototype with
+`native-panel-rest.mjs` (run 46919691943, no row replaced or rebuilt in 4 s). Its
+Sigstore stage first stopped because the Mac beta.15 release's SSH connection held
+the callback port 127.0.0.1:49197; it ran again once that release finished.
+blanc.day offers 159.0.8154.922.
+
 **Eighth Windows beta public (2026-12-01):** Blanc Beta 159.0.8154.919, GitHub
 pre-release `chromium-beta-windows-159.0.8154.919` at `624dee881` (never latest;
 v1.54.0 stayed latest), published 14:01 UTC through `windows-beta-prep.mjs` and
@@ -4483,6 +4582,18 @@ verify-public 46323285969 passed on all six legs. Update-proof and verify-public
 a GitHub API error reading a run's jobs while the run passed; `c4d1ff608` (`follow-run.mjs`) makes
 both release scripts follow a run's own result instead. Production pkg.blanc.day is on generation
 918; latest stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 159.0.8154.924 is public (December 2, 2026)**, published at 23:23 UTC from
+`8e287a0ad` with 923 as its proof-only N-1, the first Linux beta released from a desktop night
+(`20261202-0400`) through `linux-beta-prep.mjs`. It carries the open panel that holds still under a
+resting pointer (checked on the night's x64 prototype, `native-panel-rest.mjs` run 46919699204).
+Update proof 46926022805 and repository lifecycle 46926543186 passed, the VM hand check moved 923 to
+924 through Restart to update (`chromium/linux/hand-checks-l3.md`), and verify-public 46994131528
+passed on all six legs. The first sign run's repo-metadata job lost its package download to a
+connection reset; the rerun passed. During GitHub's Actions outage the draft stage twice stopped
+reading back a draft GitHub hadn't listed, and the second run created a duplicate empty draft,
+deleted with the owner's approval; the stage finished once GitHub listed the first. Production
+pkg.blanc.day is on generation 924; latest stayed v1.54.0. Ledger: `chromium/release/linux-ledger.json`.
 
 **Blanc Beta for Linux 159.0.8154.921 is public (December 1, 2026)**, published at 20:27 UTC from
 `624dee881` with 920 as its proof-only N-1. It carries the calmer closed Island (14px corners and a

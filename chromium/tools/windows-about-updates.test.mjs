@@ -48,7 +48,8 @@ test('on the Windows beta, Chromium\'s update status shows and a button checks a
 });
 
 test('the Electron import row shows only where the importer can read that app', () => {
-  const html = added('chrome/browser/resources/settings/about_page/about_page.html.ts');
+  // Chromium 160 moved the About page's action rows into their own template.
+  const html = added('chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts');
   assert.match(html, /\$\{this\.profileImportAvailable_ \? html`/);
   const ts = added('chrome/browser/resources/settings/about_page/about_page.ts');
   assert.match(ts, /profileImportAvailable_ = loadTimeData\.getBoolean\('blancProfileImportAvailable'\)/);

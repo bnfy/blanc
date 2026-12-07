@@ -28,10 +28,10 @@ index 92cffc2..f7eca60 100644
 +  assert(branding_file_path == "//blanc/branding/beta/BRANDING")
 +}
 diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
-index d640dc2..b7216e5 100644
+index e38d4ee..6cdfff8 100644
 --- a/chrome/BUILD.gn
 +++ b/chrome/BUILD.gn
-@@ -541,10 +541,27 @@ if (is_win) {
+@@ -556,10 +556,27 @@ if (is_win) {
      }
    }
  
@@ -59,7 +59,7 @@ index d640dc2..b7216e5 100644
      extra_substitutions = [
        "CHROMIUM_BUNDLE_ID=$chrome_mac_bundle_id",
        "BLANC_PRODUCT_DIR_NAME=$blanc_product_dir_name",
-@@ -780,6 +797,9 @@ if (is_win) {
+@@ -797,6 +814,9 @@ if (is_win) {
  
    compile_entitlements("entitlements") {
      entitlements_templates = [ "app/app-entitlements.plist" ]
@@ -69,7 +69,7 @@ index d640dc2..b7216e5 100644
      if (is_chrome_branded && include_branded_entitlements) {
        # These entitlements are bound to the official Google Chrome signing
        # certificate and will not necessarily work in any other build.
-@@ -1343,6 +1363,7 @@ if (is_win) {
+@@ -1292,6 +1312,7 @@ if (is_win) {
  
      deps = [
        ":dependencies",
@@ -78,10 +78,10 @@ index d640dc2..b7216e5 100644
        "//chrome/app:chrome_crash_user_streams",
        "//chrome/app:command_ids",
 diff --git a/chrome/app/BUILD.gn b/chrome/app/BUILD.gn
-index 44867c7..8f9fbeb 100644
+index 0f12df6..579020c 100644
 --- a/chrome/app/BUILD.gn
 +++ b/chrome/app/BUILD.gn
-@@ -169,6 +169,7 @@ static_library("test_support") {
+@@ -182,6 +182,7 @@ static_library("test_support") {
  
    deps = [
      "//base",
@@ -90,10 +90,10 @@ index 44867c7..8f9fbeb 100644
      "//chrome/browser:buildflags",
      "//chrome/browser:chrome_content_browser_client",
 diff --git a/chrome/app/chrome_main_delegate.cc b/chrome/app/chrome_main_delegate.cc
-index 594230c..2c8fa6e 100644
+index 76f7a79..48d9dfc 100644
 --- a/chrome/app/chrome_main_delegate.cc
 +++ b/chrome/app/chrome_main_delegate.cc
-@@ -40,6 +40,12 @@
+@@ -41,6 +41,12 @@
  #include "base/time/time.h"
  #include "base/timer/timer.h"
  #include "build/build_config.h"
@@ -106,7 +106,7 @@ index 594230c..2c8fa6e 100644
  #include "chrome/common/buildflags.h"
  #include "chrome/common/channel_info.h"
  #include "chrome/common/chrome_constants.h"
-@@ -700,6 +706,12 @@ void InitializeUserDataDir(base::CommandLine* command_line) {
+@@ -708,6 +714,12 @@ void InitializeUserDataDir(base::CommandLine* command_line) {
  #if BUILDFLAG(IS_MAC)
    const bool policy_set =
        policy::path_parser::CheckUserDataDirPolicy(&user_data_dir);
@@ -119,7 +119,7 @@ index 594230c..2c8fa6e 100644
  #endif  // BUILDFLAG(IS_MAC)
  
    const bool specified_directory_was_invalid =
-@@ -1210,6 +1222,12 @@ void ChromeMainDelegate::SetupTracing() {
+@@ -1240,6 +1252,12 @@ void ChromeMainDelegate::SetupTracing() {
  }
  
  std::optional<int> ChromeMainDelegate::BasicStartupComplete() {

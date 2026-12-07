@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
+index 4334b69..91453fb 100644
 --- a/chrome/browser/ui/browser_live_tab_context.cc
 +++ b/chrome/browser/ui/browser_live_tab_context.cc
-@@ -208,6 +208,8 @@
+@@ -209,6 +209,8 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
  
    if (blanc_prototype::GroupPinned(tab_strip_model_->GetWebContentsAt(index)))
      extra_data[blanc_prototype::kGroupPinKey] = "1";

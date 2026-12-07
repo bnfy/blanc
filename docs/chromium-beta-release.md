@@ -6,7 +6,7 @@ This beta is a separate application alongside shipping Electron Blanc, updates w
 
 ## 1. Inputs and immutable version ledger
 
-Start from `chromium/lanes/desktop.json`, `chromium/upstream/manifest.json` and `chromium/source-map.json`. On `chromium/migration` at `6875f564` (this tooling was first written against `ed162e36` on the S3 branch and rebased), the desktop lane has 38 ordered patches and 142 pristine upstream files. Recount before relying on these figures. The pinned upstream was then **681cd621e82e606d7536eae8ea2576afb3c7d65c**, version **158.0.8127.2**; the current pin is the lane file's (159.0.8154.33 at `ab2e5d8ad16c` since 2026-11-25). Preserve the order, the reconstructed hashes, canonical `chromium/blanc/` source and asset manifest. `python3 chromium/tools/check-patches.py --lane desktop` reconstructs those inputs without a Chromium checkout.
+Start from `chromium/lanes/desktop.json`, `chromium/upstream/manifest.json` and `chromium/source-map.json`. On `chromium/migration` at `6875f564` (this tooling was first written against `ed162e36` on the S3 branch and rebased), the desktop lane has 38 ordered patches and 142 pristine upstream files. Recount before relying on these figures. The pinned upstream was then **681cd621e82e606d7536eae8ea2576afb3c7d65c**, version **158.0.8127.2**; the current pin is the lane file's (160.0.8195.7 at `1247e6224261` since 2026-12-06). Preserve the order, the reconstructed hashes, canonical `chromium/blanc/` source and asset manifest. `python3 chromium/tools/check-patches.py --lane desktop` reconstructs those inputs without a Chromium checkout.
 
 Create a real `release.json` outside the repository from the *schema* in `chromium/release/fixtures/release.json`; its zero digests, keys and candidate IDs are test data, never release inputs. It must include:
 
@@ -23,8 +23,8 @@ Approved beta version mapping (owner decision, 2026-11-10):
 | Git tag | `chromium-beta-2.0.0-beta.1` | `chromium-beta-2.0.0-beta.2` |
 | Outer `CFBundleShortVersionString` and Sparkle `sparkle:shortVersionString` | `2.0.0-beta.1` | `2.0.0-beta.2` |
 | Outer `CFBundleVersion` / Sparkle `sparkle:version` | `1` | `2` |
-| Chromium `chrome/VERSION` | `159.0.8154.33` (the lane pin) | unchanged until a reviewed upstream update |
-| Chromium framework directory/version | `159.0.8154.33` (the lane pin) | follows Chromium, not Sparkle |
+| Chromium `chrome/VERSION` | `160.0.8195.7` (the lane pin) | unchanged until a reviewed upstream update |
+| Chromium framework directory/version | `160.0.8195.7` (the lane pin) | follows Chromium, not Sparkle |
 
 The policy accepts integer builds 1–9999 and fails at exhaustion; review an extension before then. Beta sequence and build are distinct: private qualification attempts also consume build numbers. Never reset the build at a Chromium milestone change. Chromium's [mac plist generator](https://chromium.googlesource.com/chromium/src/+/681cd621e82e606d7536eae8ea2576afb3c7d65c/build/apple/tweak_info_plist.py) normally makes the outer short version `158.0.8127.2` and bundle version `8127.2`. A beta-only packaging action must override **only the outer app's two keys before signing**, set the short version to the full beta version (`2.0.0-beta.N`, the owner's choice on November 10, 2026, so About and the update prompt name the same version the feed does), and preserve framework/dylib/helper versions. Apple documents `CFBundleShortVersionString` as three period-separated integers; a suffixed string is common outside the App Store, but confirm on the first real build that notarization, Gatekeeper and Sparkle accept it. Do not rewrite `chrome/VERSION` to a three-part Blanc semver: Chromium depends on its four integers. The signing sanity check in `signing/parts.py::_sanity_check_version_keys` skips the Keystone comparison when `KSVersion` is absent; do not introduce Keystone keys to solve this.
 
@@ -942,6 +942,25 @@ beta.4's code hash (`2600f9dde659db1df04972ca3e2afbb6412b706f`). Its relaunch
 went to the Blanc Beta already running (the relaunch doesn't keep
 `--user-data-dir`, so Chromium hands it to the default profile's process);
 started again by hand, the copy opened as beta.4.
+
+**A stale `blanc-test` session voids the run (2026-12-06).** During the
+Chromium 160 move the browser controls failed in four runs and the beta's
+scenarios finished in one, which first looked like a 160 regression. It
+wasn't: `blanc-test` had stayed logged in since the Mac Studio's restart five
+days earlier, and in that session every app, Blanc Beta 159 included, waited
+about 30 s for its first window-server connection (`NSApplication` init, in
+SkyLight's session-port lookup), past the controls' 20 s launch limit. After
+the owner logged `blanc-test` out and back in, the same builds started in 0.2
+to 2 s and the full run on the 160 candidate passed
+(`results/beta-20261206T194300Z`: all 20 controls blocked, only localhost and
+the probe in the network logs, no blocked attempt to the update feed). Pages
+in that background session still report `hidden` and draw no frames unless
+started with Chromium's anti-occlusion flags, the same on 159, which is why
+`controls.mjs` passes them. `beta-root-remote.sh` now runs
+`session-check.mjs` in the `blanc-test` session before the pf rule goes on
+and stops, with the rule off, when a browser takes 10 s or more to start:
+log `blanc-test` out and back in (Screen Sharing), switch the screen back to
+the owner's account, and run it again.
 
 ### Runbook for the next beta: lessons from beta.2 (2026-11-14)
 

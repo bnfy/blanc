@@ -26,6 +26,7 @@
       "reason": "Owner standing waiver 2026-11-14: daily betas ship without the real-iPhone Sync pass on each notarized build; desktop Sync is checked on the prototype, and the release notes keep the caution that Sync is not checked end to end."
     }
   },
+  "partWaivers": {},
   "carried": {
     "webauthn": {
       "who": "owner",

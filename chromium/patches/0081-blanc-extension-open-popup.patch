@@ -28,10 +28,10 @@ index 6a06fde..4420f45 100644
      return false;
    }
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
-index 620de69..3ee58a3 100644
+index 792701b..275e4aa 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
-@@ -634,6 +634,12 @@ void ExtensionsToolbarDesktop::SetPopupOwner(
+@@ -663,6 +663,12 @@ void ExtensionsToolbarDesktop::SetPopupOwner(
    } else {
      UpdateContainerVisibilityAfterAnimation();
    }

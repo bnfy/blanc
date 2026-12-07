@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index d25ccb7..8ebc8bc 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2080,6 +2080,8 @@
+@@ -2182,6 +2182,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    TRACE_EVENT0("browser", "chrome::RegisterProfilePrefs");
  #if __has_include("blanc/browser/ui/blanc_prototype_ui.h")
    registry->RegisterStringPref("blanc.prototype.start_layout", "");
@@ -11,6 +12,7 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
  #if __has_include("blanc/browser/ui/blanc_prototype_ui.h")
    registry->RegisterListPref("blanc.prototype.start_page_pins");
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+index 4d56f36..a7b8c5f 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -4,6 +4,7 @@
@@ -21,7 +23,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
  import type {SettingsAppearancePageElement} from './appearance_page.js';
  
  export function getHtml(this: SettingsAppearancePageElement) {
-@@ -49,6 +50,40 @@
+@@ -48,6 +49,40 @@ export function getHtml(this: SettingsAppearancePageElement) {
        </div>
  </if>
      </div>
@@ -50,7 +52,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
 +          @pointerdown="${this.onBlancGesturePointerdown_}" @pointermove="${this.onBlancGesturePointermove_}" @pointerup="${this.onBlancGesturePointerup_}" @pointercancel="${this.onBlancGesturePointercancel_}">$i18n{blancGesturePadPrompt}</div>
 +        <div style="display:flex;gap:8px;align-items:center">
 +          <select class="md-select" aria-label="$i18n{blancGestureChooseAction}" @change="${this.onBlancGestureComposerActionChange_}">
-+            ${this.blancGestureActions_.map(id=>html`<option value="${id}">${this.blancGestureLabel_(id)}</option>`)}
++            ${this.blancGestureActions_.map(item=>html`<option value="${item}">${this.blancGestureLabel_(item)}</option>`)}
 +          </select>
 +          <cr-button class="action-button" ?disabled="${!this.blancGesturePattern_}" @click="${this.onBlancGestureSaveClick_}">$i18n{blancGestureSave}</cr-button>
 +          <cr-button @click="${this.onBlancGestureCancelClick_}">$i18n{blancGestureCancel}</cr-button>
@@ -63,6 +65,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
      <div id="toolbarRow" class="settings-row" hidden>
        <cr-link-row id="customizeToolbar" label="$i18n{customizeToolbar}"
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
+index 474c785..644a829 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 @@ -4,6 +4,8 @@
@@ -74,7 +77,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
  import 'chrome://resources/cr_elements/cr_link_row/cr_link_row.js';
  import '../controls/controlled_radio_button.js';
  import '/shared/settings/controls/extension_controlled_indicator.js';
-@@ -154,6 +156,11 @@
+@@ -159,6 +161,11 @@ export class SettingsAppearancePageElement extends
        blancIslandAutoHideStyleOptions_: {type: Array},
        blancIslandSizeOptions_: {type: Array},
        blancTabArchiveOptions_: {type: Array},
@@ -85,8 +88,8 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
 +      blancGestureAction_: {type:String},
        blancMiniState_: {type: Object},
        blancMiniOptions_: {type: Array},
-       blancAppIconOptions_: {type: Array},
-@@ -231,6 +238,59 @@
+       // <if expr="is_macosx">
+@@ -228,6 +235,59 @@ export class SettingsAppearancePageElement extends
          {value: 'push',
           name: loadTimeData.getString('blancIslandAutoHideStylePush')},
        ];
@@ -94,7 +97,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
 +  protected accessor blancGestureComposer_ = false;
 +  protected accessor blancGesturePattern_ = '';
 +  protected accessor blancGestureMessage_ = '';
-+  protected accessor blancGestureAction_ = 'back';
++  private accessor blancGestureAction_ = 'back';
 +  protected blancGestureActions_ = ['back','forward','reload','newTab','closeTab','reopenTab','previousTab','nextTab','island'];
 +  private blancGestureWrite_: Promise<void> = Promise.resolve();
 +  private blancGestureDrawing_: {x:number,y:number,pattern:string,overflow:boolean}|null = null;
@@ -146,7 +149,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
    protected accessor blancMiniState_: {saved:string,status:string}|null = null;
    protected accessor blancMiniOptions_: DropdownMenuOptionList = [
      {value:'off',name:loadTimeData.getString('blancMiniOff')},
-@@ -388,6 +448,7 @@
+@@ -394,6 +454,7 @@ export class SettingsAppearancePageElement extends
  
    override connectedCallback() {
      super.connectedCallback();
@@ -155,9 +158,10 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
  
      this.mirrorPrefs({
 diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+index e0f58e5..43bd412 100644
 --- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
 +++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
-@@ -55,6 +55,7 @@
+@@ -55,6 +55,7 @@ export interface BlancRouteState {
  export interface BlancRouteDraft {route:BlancLinkRoute,valid:boolean,note:string,error:string;}
  
  export const blancSettings = {

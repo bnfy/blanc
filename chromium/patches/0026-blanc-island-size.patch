@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index 006bf19..258435c 100644
+index bce178a..afbf77b 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -225,6 +225,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -220,6 +220,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
  
    // Blanc's own controls (S1.7): the Island, Bangs and Blocking switches.
    // Their readers normalize what they read, as for Blanc's own pages.
@@ -11,10 +11,10 @@ index 006bf19..258435c 100644
    (*s_allowlist)["blanc.island.auto_hide"] = settings_api::PrefType::kBoolean;
    (*s_allowlist)["blanc.island.auto_hide_style"] =
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index f0f7b0d..b8fa6d4 100644
+index d366fd2..9b8baf6 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2081,6 +2081,10 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2183,6 +2183,10 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
  #if __has_include("blanc/browser/ui/blanc_prototype_ui.h")
    // The Island's own settings (F1), with shipping's defaults: open it on
    // hover, auto-hide it, and how a hidden Island comes back.
@@ -26,10 +26,10 @@ index f0f7b0d..b8fa6d4 100644
    registry->RegisterBooleanPref("blanc.island.auto_hide", false);
    registry->RegisterStringPref("blanc.island.auto_hide_style", "float");
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index b7475e4..34cbef5 100644
+index d0c9012..e584c2d 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-@@ -81,6 +81,17 @@ export function getHtml(this: SettingsAppearancePageElement) {
+@@ -80,6 +80,17 @@ export function getHtml(this: SettingsAppearancePageElement) {
        </select>
      </div>
      <!-- Blanc's Island (S1.7). -->
@@ -48,10 +48,10 @@ index b7475e4..34cbef5 100644
          pref-key="blanc.island.hover_open"
          label="$i18n{blancIslandHoverOpen}"
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index 946efb9..98c4518 100644
+index cade79b..0e4739b 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -149,6 +149,7 @@ export class SettingsAppearancePageElement extends
+@@ -154,6 +154,7 @@ export class SettingsAppearancePageElement extends
        showHomeButtonPref_: {type: Object},
        blancIslandAutoHidePref_: {type: Object},
        blancIslandAutoHideStyleOptions_: {type: Array},
@@ -59,7 +59,7 @@ index 946efb9..98c4518 100644
        blancSurfaceStyleOptions_: {type: Array},
        sidePanelAlignmentOverridesPref_: {type: Object},
        sidePanelIsRightAlignedPref_: {type: Object},
-@@ -223,6 +224,12 @@ export class SettingsAppearancePageElement extends
+@@ -218,6 +219,12 @@ export class SettingsAppearancePageElement extends
          {value: 'push',
           name: loadTimeData.getString('blancIslandAutoHideStylePush')},
        ];
