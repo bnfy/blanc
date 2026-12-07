@@ -31,7 +31,7 @@ the night heroes of Privacy & Security (`/trust`, #1721) and Support
 once the page scrolls (`overlayTone`, chosen by path in Header.astro; dark-tone
 pages only from 921px up); without scripting it stays solid. While `src/data/mail-reservations.json`
 says `open`, `components/MailReserveBanner.astro` puts a slim dark strip above
-the bar, one link to `/mail#download` (the iPhone beta's TestFlight link since December 7, 2026; `/mail/reserve` before) naming the default ending, which scrolls
+the bar, one link to `/mail#download` (the App Store link since December 7, 2026; `/mail/reserve` before) naming the default ending, which scrolls
 away while the bar stays put; Header.astro leaves it off the Mail, legal and
 What's New pages (`test/site/mail-reserve-banner.test.mjs`). Site-wide styles are `src/styles/site.css`
 plus `revamp.css`, both imported by `BaseLayout.astro`; pages add their own
@@ -252,8 +252,8 @@ brand as an Apple-style product page on warm paper (Direction A, chosen from
 three mockups). It is soft and light: no gold envelope, no dark gold stage, and
 gold only in the wordmark's Sunrise and small text ("we're softening up to
 target a wider demo"). The order is the hero (the Blancmail wordmark, "A better
-place for your mail.", one primary action: Join the beta on TestFlight
-(`mail-iphone-beta.json`, owner, December 7, 2026), with Reserve your address
+place for your mail.", one primary action: Download on the App Store
+(`mail-iphone-app.json`, owner, December 7, 2026), with Reserve your address
 while `mail-reservations.json` says `open` and the waitlist as quiet links; then the Mac capture with the iPhone
 standing at its right edge), the Blanc address (the lead feature), one chapter
 per feature (`chapters` in `mail.astro`: a Mac | iPhone radio switch where both

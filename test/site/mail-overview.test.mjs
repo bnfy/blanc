@@ -2,7 +2,7 @@
 //
 // /mail in the Blancmail brand (owner, December 4, 2026): an Apple-style
 // product page on warm paper that leads with the Blanc address. iPhone comes
-// first, as a TestFlight beta, so the page shows what the iPhone app does,
+// first, on the App Store, so the page shows what the iPhone app does,
 // with no Mac visuals for now, and lists what the Mac app adds after it
 // (docs/website-mail-redesign-2026-12-04.md).
 import assert from 'node:assert/strict';
@@ -47,7 +47,7 @@ async function openBarWaitlist(page) {
 }
 
 const reservations = JSON.parse(readFileSync(new URL('../../site/src/data/mail-reservations.json', import.meta.url)));
-const iphoneBeta = JSON.parse(readFileSync(new URL('../../site/src/data/mail-iphone-beta.json', import.meta.url)));
+const iphoneApp = JSON.parse(readFileSync(new URL('../../site/src/data/mail-iphone-app.json', import.meta.url)));
 
 test('the hero shows the wordmark, the tagline, the address first and one action before the app', async () => {
   for (const width of [390, 1440]) {
@@ -56,18 +56,18 @@ test('the hero shows the wordmark, the tagline, the address first and one action
       const hero = page.locator('.mail-hero');
       assert.equal(await hero.locator('.mail-hero-wordmark').getAttribute('alt'), 'Blancmail');
       assert.equal(await page.locator('h1').innerText(), 'A better place for your mail.');
-      assert.match(await hero.locator('.mail-eyebrow').innerText(), /Now in beta on iPhone/i);
+      assert.match(await hero.locator('.mail-eyebrow').innerText(), /Now on iPhone/i);
       const lead = await hero.locator('.mail-hero-lead').innerText();
-      assert.match(lead, new RegExp(`Coming from Proton Mail\\? Get a name like mira@${reservations.endings[0].replace('.', '\\.')} in the iPhone beta today\\.`));
+      assert.match(lead, new RegExp(`Coming from Proton Mail\\? Get a name like mira@${reservations.endings[0].replace('.', '\\.')} on iPhone today\\.`));
       assert.match(lead, /doesn’t touch your Proton account/);
       assert.match(lead, /When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over/);
       const { open } = reservations;
-      // The one primary action is the public TestFlight beta (owner, December 7, 2026).
+      // The one primary action is the App Store listing (owner, December 7, 2026).
       const primary = hero.locator('.mail-button');
       assert.equal(await primary.count(), 1);
-      assert.equal((await primary.innerText()).replace(/\s+/g, ' '), 'Join the beta on TestFlight ↗');
-      assert.equal(await primary.getAttribute('href'), iphoneBeta.joinUrl);
-      assert.match(iphoneBeta.joinUrl, /^https:\/\/testflight\.apple\.com\/join\/[A-Za-z0-9]+$/);
+      assert.equal((await primary.innerText()).replace(/\s+/g, ' '), 'Download on the App Store ↗');
+      assert.equal(await primary.getAttribute('href'), iphoneApp.appStoreUrl);
+      assert.match(iphoneApp.appStoreUrl, /^https:\/\/apps\.apple\.com\/app\/id\d+$/);
       assert.equal(await primary.getAttribute('target'), '_blank');
       assert.equal(await primary.getAttribute('rel'), 'noopener');
       assert.deepEqual(await hero.locator('.mail-link').allInnerTexts(),
@@ -302,8 +302,8 @@ test('FAQ disclosures explain reservations, privacy and billing and are keyboard
       assert.match(await question.locator('p').innerText(), answer);
     }
     assert.equal(await page.locator('#support a[href^="mailto:"]').first().getAttribute('href'), 'mailto:support@blanc.day');
-    assert.match(await page.locator('#download').innerText(), /The beta is for iPhone with iOS 26 or later, and free for the first 100 people\. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac\./);
-    assert.equal(await page.locator('#download .mail-button').getAttribute('href'), iphoneBeta.joinUrl);
+    assert.match(await page.locator('#download').innerText(), /Blancmail is on the App Store for iPhone with iOS 26 or later, and free for the first 100 people\. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac\./);
+    assert.equal(await page.locator('#download .mail-button').getAttribute('href'), iphoneApp.appStoreUrl);
     assert.equal(await page.locator('#download form').getAttribute('id'), 'closing-waitlist');
   } finally { await context.close(); }
 });

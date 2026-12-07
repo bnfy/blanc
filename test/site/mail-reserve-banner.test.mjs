@@ -3,7 +3,7 @@
 // The Blancmail reservation banner (components/MailReserveBanner.astro): a
 // slim dark strip above the site header while site/src/data/mail-reservations.json
 // says reservations are open. It is one link to /mail#download, where the
-// iPhone beta's TestFlight link is (owner, December 7, 2026), scrolls away
+// App Store link is (owner, December 7, 2026), scrolls away
 // while the header stays put, and is left off the Mail, legal and What's New
 // pages. These checks assume reservations are open.
 import assert from 'node:assert/strict';
@@ -38,7 +38,7 @@ test('the banner leads the site pages, and stays off the Mail, legal and What\'s
       await page.goto(`${baseURL}${path}`);
       const banner = page.locator('.mail-reserve-banner');
       assert.equal(await banner.count(), 1, `${path}: one banner`);
-      assert.equal(await banner.getAttribute('href'), '/mail#download', `${path}: links to the iPhone beta`);
+      assert.equal(await banner.getAttribute('href'), '/mail#download', `${path}: links to the App Store section`);
       assert.ok((await banner.innerText()).includes(`@${reservations.endings[0]}`), `${path}: names the default ending`);
       // It sits above the header, right after the skip link.
       assert.equal(await page.evaluate(() => document.querySelector('.skip-link').nextElementSibling?.classList.contains('mail-reserve-banner')), true, path);
@@ -66,7 +66,7 @@ test('the banner scrolls away while the header stays at the top', { skip }, asyn
   }
 });
 
-test('phones show only the short ask and the Join button, on one 40px line, with nothing overflowing', { skip }, async () => {
+test('phones show only the short ask and the Get button, on one 40px line, with nothing overflowing', { skip }, async () => {
   for (const width of [320, 375, 640, 641, 1440]) {
     const { page, context } = await openPage('/', width);
     try {
@@ -87,13 +87,13 @@ test('phones show only the short ask and the Join button, on one 40px line, with
       assert.equal(state.lead, width > 640, `${width}px: lead text`);
       assert.equal(state.ask, width > 640, `${width}px: the full ask`);
       assert.equal(state.short, width <= 640, `${width}px: the short ask`);
-      assert.equal(state.action, true, `${width}px: Join stays`);
+      assert.equal(state.action, true, `${width}px: Get stays`);
       assert.equal(state.overflow, false, `${width}px: no horizontal overflow`);
     } finally { await context.close(); }
   }
 });
 
-test('clicking the banner opens the iPhone beta on /mail', { skip }, async () => {
+test('clicking the banner opens the App Store section on /mail', { skip }, async () => {
   const { page, context } = await openPage('/features', 390);
   try {
     await page.locator('.mail-reserve-banner').click();

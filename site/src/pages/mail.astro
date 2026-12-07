@@ -1,7 +1,7 @@
 ---
 // /mail, rebuilt in the Blancmail brand (owner, December 4, 2026): an
 // Apple-style product page on warm paper, set in Allo. It leads with the
-// Blanc address. iPhone comes first, as a TestFlight beta, so the page shows
+// Blanc address. iPhone comes first, on the App Store, so the page shows
 // what the iPhone app does, with no Mac visuals for now, and names what the
 // Mac app adds after it; then the smaller details, pricing and questions.
 // Every sentence is in docs/website-mail-redesign-2026-12-04.md.
@@ -11,7 +11,7 @@ import MailShot from '../components/MailShot.astro';
 import MailWaitlistForm from '../components/MailWaitlistForm.astro';
 import survey from '../data/mail-survey.json';
 import reservations from '../data/mail-reservations.json';
-import iphoneBeta from '../data/mail-iphone-beta.json';
+import iphoneApp from '../data/mail-iphone-app.json';
 import MailSurveyInvite from '../components/MailSurveyInvite.astro';
 import { checkoutHrefFor, priceFor, productFor } from '../data/mail-commerce.mjs';
 import { mailQuestions as questions, mailSupportTopics as support } from '../data/mail-questions.mjs';
@@ -77,21 +77,21 @@ const details = [
   ['Drafts that keep up', 'If anything interrupts you, your draft picks up right where you left off.'],
 ];
 ---
-<BaseLayout title="Blancmail — A better place for your mail" description="Join the Blancmail iPhone beta on TestFlight and get your own Blanc address. When the Mac app arrives, bring your messages, folders and labels from a paid Proton Mail account." path="/mail" header="solid">
+<BaseLayout title="Blancmail — A better place for your mail" description="Get Blancmail for iPhone on the App Store and your own Blanc address. When the Mac app arrives, bring your messages, folders and labels from a paid Proton Mail account." path="/mail" header="solid">
   <MailBar />
   <main id="main-content" class="mail-overview mail-type">
-    <!-- The hero has one primary action, then the app. Since the public
-         TestFlight beta opened (owner, December 7, 2026) that action is Join
-         the beta; reserving and the waitlist are quiet links under it. -->
+    <!-- The hero has one primary action, then the app. Since the iPhone app
+         opened on the App Store (owner, December 7, 2026) that action is the
+         download; reserving and the waitlist are quiet links under it. -->
     <section class="mail-hero" aria-labelledby="mail-hero-title">
       <div class="mail-hero-copy">
         <img class="mail-hero-wordmark" src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23" width="650" height="205" alt="Blancmail" fetchpriority="high" />
-        <p class="mail-eyebrow">Now in beta on iPhone</p>
+        <p class="mail-eyebrow">Now on iPhone</p>
         <h1 id="mail-hero-title">A better place for your mail.</h1>
-        <p class="mail-hero-lead">Coming from Proton Mail? Get a name like <strong class="mail-address"><!--email_off-->{exampleAddress}<!--/email_off--></strong> in the iPhone beta today. It’s free and doesn’t touch your Proton account. When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over when you’re ready.</p>
+        <p class="mail-hero-lead">Coming from Proton Mail? Get a name like <strong class="mail-address"><!--email_off-->{exampleAddress}<!--/email_off--></strong> on iPhone today. It’s free and doesn’t touch your Proton account. When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over when you’re ready.</p>
         <div class="mail-actions">
-          <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
-          <p class="mail-note">Free for the first 100 people, on iPhone with {iphoneBeta.minimumOS} or later. Choose your address in the app.</p>
+          <a class="mail-button" href={iphoneApp.appStoreUrl} target="_blank" rel="noopener">Download on the App Store <span aria-hidden="true">↗</span></a>
+          <p class="mail-note">Free for the first 100 people, on iPhone with {iphoneApp.minimumOS} or later. Choose your address in the app.</p>
           {reservationsOpen && <a class="mail-link" href="/mail/reserve">Not ready yet? Reserve your address</a>}
           <details class="mail-signup">
             <summary class="mail-link">Waiting for the Mac? Join the waitlist</summary>
@@ -244,9 +244,9 @@ const details = [
 
     <section id="download" class="mail-closing" aria-labelledby="download-title">
       <img class="mail-closing-wordmark" src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23" width="650" height="205" alt="" loading="lazy" />
-      <h2 id="download-title">Join the iPhone beta.</h2>
-      <p class="mail-lead">The beta is for iPhone with iOS 26 or later, and free for the first 100 people. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when it’s ready.</p>
-      <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+      <h2 id="download-title">Get Blancmail for iPhone.</h2>
+      <p class="mail-lead">Blancmail is on the App Store for iPhone with iOS 26 or later, and free for the first 100 people. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when it’s ready.</p>
+      <a class="mail-button" href={iphoneApp.appStoreUrl} target="_blank" rel="noopener">Download on the App Store <span aria-hidden="true">↗</span></a>
       {reservationsOpen && <p class="mail-closing-reserve"><a class="mail-link" href="/mail/reserve">Not ready yet? Reserve your address</a></p>}
       <MailWaitlistForm id="closing-waitlist" />
       <p class="mail-legal"><a href="/mail/privacy">Privacy</a> · <a href="/mail/terms">Terms</a></p>

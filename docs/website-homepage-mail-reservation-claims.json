@@ -28,16 +28,16 @@
     {
       "id": "home-mail-reserve-003",
       "source": "site/src/components/MailReserveBanner.astro",
-      "exactWording": "Blancmail is in beta on iPhone.",
-      "subject": "Blancmail iPhone beta (the banner above the site header, owner, December 7, 2026)",
+      "exactWording": "Blancmail is on the App Store.",
+      "subject": "Blancmail for iPhone (the banner above the site header, owner, December 7, 2026)",
       "verdict": "verified",
-      "evidence": "The public TestFlight group \"Public beta\" of Blancmail: Private Email (App Store Connect app 6843119623) with its public link, site/src/data/mail-iphone-beta.json. Replaces \"Private email from Blanc is coming.\" (November 23, 2026)."
+      "evidence": "Blancmail: Private Email is Ready for Sale on the App Store (Apple ID 6843119623, version 1.1 since December 7, 2026), site/src/data/mail-iphone-app.json. Replaces \"Private email from Blanc is coming.\" (November 23, 2026)."
     },
     {
       "id": "home-mail-reserve-004",
       "source": "site/src/components/MailReserveBanner.astro",
       "exactWording": "Get yours for free @inbox.day.",
-      "subject": "Blancmail iPhone beta (the banner above the site header, owner, December 7, 2026)",
+      "subject": "Blancmail for iPhone (the banner above the site header, owner, December 7, 2026)",
       "verdict": "verified",
       "evidence": "The iPhone beta is free (/mail pricing) and its Create an Address step offers the inbox.day ending first (bnfy/blanc-mail MAILBOX_DOMAINS). Replaces \"Reserve yours for free @inbox.day.\""
     },
