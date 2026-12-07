@@ -5,11 +5,11 @@
     <link>https://blanc.day/updates/chromium-beta/arm64.xml</link>
     <description>Blanc Chromium beta updates</description>
     <item>
-      <title>Blanc Beta 2.0.0-beta.15</title>
-      <sparkle:version>15</sparkle:version>
-      <sparkle:shortVersionString>2.0.0-beta.15</sparkle:shortVersionString>
+      <title>Blanc Beta 2.0.0-beta.16</title>
+      <sparkle:version>16</sparkle:version>
+      <sparkle:shortVersionString>2.0.0-beta.16</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
-      <enclosure url="https://github.com/bnfy/blanc/releases/download/chromium-beta-2.0.0-beta.15/Blanc-Beta-2.0.0-beta.15-mac-arm64.dmg" length="252265351" type="application/octet-stream" sparkle:edSignature="gP5wVGWGtv918xYXaqQae7uMx3bpXZ3ZHL0++eKbLptrMahog1mOJXMqREjFFotwoI2GPTj87FrEAAKYopLEBw==" />
+      <enclosure url="https://github.com/bnfy/blanc/releases/download/chromium-beta-2.0.0-beta.16/Blanc-Beta-2.0.0-beta.16-mac-arm64.dmg" length="243191626" type="application/octet-stream" sparkle:edSignature="HMVV7kN3iCQIe5Fd7mZmgbdtuAC2o7/cKoqpXAkrMA7zc0vj/v8zSDHradJ5fiDf7c0RjJmvGFTvj8UmpvgdBg==" />
     </item>
   </channel>
 </rss>

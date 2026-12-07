@@ -1,17 +1,17 @@
 {
-  "version": "2.0.0-beta.15",
-  "build": 15,
-  "tag": "chromium-beta-2.0.0-beta.15",
-  "published": "2026-12-02",
-  "publishedAt": "2026-12-02T16:20:33Z",
-  "releaseUrl": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.15",
+  "version": "2.0.0-beta.16",
+  "build": 16,
+  "tag": "chromium-beta-2.0.0-beta.16",
+  "published": "2026-12-07",
+  "publishedAt": "2026-12-07T17:11:18Z",
+  "releaseUrl": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.16",
   "dmg": {
-    "name": "Blanc-Beta-2.0.0-beta.15-mac-arm64.dmg",
-    "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-2.0.0-beta.15/Blanc-Beta-2.0.0-beta.15-mac-arm64.dmg",
-    "bytes": 252265351,
-    "sha256": "4060fa96b880ec023b01910e276cfaec3bfc3d733f49f779e37520382c11e592"
+    "name": "Blanc-Beta-2.0.0-beta.16-mac-arm64.dmg",
+    "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-2.0.0-beta.16/Blanc-Beta-2.0.0-beta.16-mac-arm64.dmg",
+    "bytes": 243191626,
+    "sha256": "d1b76a840104a0305ba0452c9c71604ea2c911ee15e1269e95624d7e26b58d17"
   },
   "feed": "/updates/chromium-beta/arm64.xml",
   "requirement": "Apple Silicon Macs · macOS 13 or later",
-  "chromium": "159.0.8154.33"
+  "chromium": "160.0.8195.7"
 }
