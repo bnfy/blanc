@@ -98,7 +98,6 @@ Gold stays in the wordmark's Sunrise and in small text only.
 | “15 GB for your mail” / “Each address includes 15 GB of storage for messages and attachments.” | Unchanged. |
 | “Spam and phishing checks” / “Blanc checks incoming mail for spam and phishing before it reaches your inbox.” | Unchanged from the earlier record (server side, for every Blanc address). |
 | “Choose when images load” / “Remote images can reveal your IP address and when you opened an email. They load automatically by default. Turn off Load Remote Content in Settings to stop them.” | The November 17 line, reworded for the iPhone's one switch: Settings › Load Remote Content, on by default (`PhoneSettings.swift`). The Mac's Settings › Privacy does the same and more. |
-| “$10 more a year” / “Add a Blanc address to an annual Blancmail plan. Reserving a name before launch is free.” | The difference between the Blancmail + Address and annual Blancmail products in `mail-commerce.mjs`. |
 | “Collections” / “A place for mail that can wait.” | Chapter. Collections is the current name (`9c5a9160`, #540, renamed from Groups; the frozen RC2 still says Groups). |
 | “Move conversations into a named Collection, like “Read on the flight”, and they leave your Inbox to wait there until you’re ready. Give each one a color.” | The November 17 Groups line, renamed. On iPhone: New Collection and Move to Collection (`PhoneDirectory.swift`), colors (`PhoneCollectionActions.swift`, `f26c82fe`); #545, #546, #547. |
 | “Spaces” / “Work in one Space, home in another.” | Chapter. Decision 5. |
@@ -118,9 +117,9 @@ Gold stays in the wordmark's Sunrise and in small text only.
 | “Rules that read like sentences” / “Say what should happen, like “When a message is from northwind.example, label it receipts.” Before you save, see the past conversations it matches.” | Mail `AGENTS.md`, “Rules replace Filters and read as sentences”: the example is the one recorded there, and the builder previews past matches before saving. Mac only. |
 | “Ghost Mode” / “Hide a conversation from view, then unlock it with Touch ID or your password. It locks again on a timer. Ghost Mode keeps things off your screen; it isn’t encryption.” | The November 12 line, shortened. Mac only: the iPhone has no Ghost Mode. |
 | “Templates, signatures and Send Later” / “Save the replies you send often, add a signature, and write now to send later. Templates and signatures you make on the Mac are ready on your iPhone too.” | Templates `5e9777d1`, #19; synced through Blanc State, `da234457`, #384; the iPhone inserts them (“Insert Template”, signatures in `ComposeView.swift`) but has no editor. Send Later is Mac only. |
-| “Pricing” / “One plan, with an address if you want one.” | Section heading. One plan with an add-on, as decided November 24. |
+| “Pricing” / “One plan, with your address included.” | Section heading. One plan that always includes the mailbox (owner, December 7, 2026; see *One plan* below). |
 | “The iPhone beta is free. You’ll have at least 30 days’ notice before it moves to a paid plan. Planned pricing at launch is below; purchases are not open yet.” | Onboarding: free in beta, at least 30 days' notice to upgrade or export (`PhoneOnboardingView.swift`); paid checkout stays closed (`docs/IPHONE_BETA_SIGNUP.md`). The November 20 “Planned pricing at launch. Purchases are not open yet.” reworded. |
-| “Use your Gmail and Proton Mail accounts in Blancmail on your Mac.” | Plan description. Decision 3. |
+| “Your Blanc address and mailbox, in Blancmail on iPhone and on the web.” | Plan description (December 7): what a subscriber can use today. |
 | “Be among the first on iPhone.” | Closing heading. Decision 7. |
 | “The beta is for iPhone with iOS 26 or later. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when each is ready.” | iPhone minimum from `native/project-iphone.yml` (`IPHONEOS_DEPLOYMENT_TARGET: "26.0"`, iPhone only). Mac minimum from `native/project.yml` (`MACOSX_DEPLOYMENT_TARGET: "15.0"`): it said macOS 14 until December 7, 2026, when the owner raised Blancmail's Mac minimum to macOS 15 Sequoia. |
 
@@ -133,10 +132,6 @@ against this file.
 | Wording | Earlier record |
 | --- | --- |
 | “Blancmail sends your message without adding tracking pixels, rewriting links to count clicks, or asking the recipient for a read receipt.” | November 12 |
-| “14-day trial on your Mac. No payment card needed.” | November 20 |
-| “$49.99/year total for Blancmail + Address” | November 24; price from `mail-commerce.mjs` |
-| “Choose Blancmail + Address — annual” | November 24, shown only when checkout is open |
-| “Browser Patrons can upgrade to Blanc Bundle for $79.99/year or $7.99/month. It adds Blancmail, a Blanc address and Nodding Off, bedtime stories for iPhone.” | November 24; prices from `mail-commerce.mjs` |
 | “Questions about Mail” | October 22 |
 | “For help, email support@blanc.day.” | October 22 |
 
@@ -262,3 +257,20 @@ and comes back with this wording.
 - “The beta is free, for iPhone with iOS 26 or later. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when it’s ready.” Replaces the closing lead, which offered an email when each app was ready.
 - “How do I join the iPhone beta?” and “On an iPhone with iOS 26 or later, open the TestFlight link on this page and install Blancmail. Then choose Create an Address. The beta is free.” New question (`mail-questions.mjs`).
 - “To claim it in the iPhone beta, choose Create an Address in Blancmail, enter your name and use the email you reserved with as your backup email.” Replaces the reservation answer's last two sentences. A reserved name is created only when the sign-up's verified backup email equals the reservation email (bnfy/blanc-mail `services/mail-worker`, reservations honoured at sign-up).
+
+## One plan, December 7, 2026
+
+The owner made Blancmail one plan that always includes the mailbox: $5.99 a month or
+$49.99 a year, with a $34.99 first year for people who reserved a name (bnfy/blanc-mail
+`docs/superpowers/specs/2026-12-07-one-plan-pricing-design.md`). There is no app-only plan,
+address add-on or Blanc Bundle for new customers. Prices come from `mail-commerce.mjs`, which
+now holds only the `monthly` and `annual` products. Removed: “$10 more a year” and its
+sentence, “14-day trial on your Mac. No payment card needed.” (the plan no longer sells the
+Mac app; the Mac trial stays in the FAQ and the terms), the Blancmail + Address lines and the
+Blanc Bundle upgrade line.
+
+- “One Blanc address with 15 GB for mail and attachments”, “One custom domain with up to 10 addresses on it”, “10 hide-my-email aliases” and “Blancmail on iPhone and on the web, and on the Mac when it arrives, with your Gmail and Proton Mail accounts there”: what every plan includes, from the spec's §2.
+- “Reserved a name? Your first year is $34.99, then $49.99/year.” The reservers' $15 discount on Annual, once (spec §2). Its code is emailed only to reservers and never appears on the site.
+- “Claiming requires Blancmail at $49.99/year or $5.99/month. Reservers pay $34.99 for their first year.” and “See pricing”: the reservation form's pricing line, replacing the Blancmail + Address and Bundle prices and “Compare plans”.
+- “At launch, Blancmail with your address and a 15 GB mailbox is $49.99/year or $5.99/month. If you reserved a name, your first year is $34.99.” The reservation page's aside, replacing the app-alone sentence.
+- “I’m a Browser Patron. Is Blancmail included?” / “No. Blancmail is its own subscription, and Patron stays a way to support Blanc Browser. Patron and founding benefits apply to Browser, and its free features stay free. If you already have Blanc Bundle, it keeps renewing with everything it includes.” Replaces the Bundle question (id `mail-patron`, was `mail-bundle`). Existing Bundle subscriptions keep their benefits (spec §4).

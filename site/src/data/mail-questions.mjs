@@ -14,7 +14,7 @@ export const mailQuestions = [
   { id: 'mail-encryption', title: 'What is encrypted in a Blanc mailbox?', answer: 'Messages and attachments in your Blanc mailbox are encrypted where they are stored, with a key made on your iPhone or Mac. Blanc keeps only a copy of the key locked with your password, which stays on your device. Senders, recipients, subjects and dates remain visible. The server can read mail as it arrives and as it is sent.' },
   { id: 'mail-password', title: 'What if I forget my mailbox password?', answer: 'A code sent to your backup email gets you back into your account. On a new Mac, a forgotten password means you cannot open mail you received before recovery.' },
   { id: 'mail-subscription-ends', title: 'What happens if my subscription ends?', answer: 'In the Mac app you can still read, search and export mail. Composing and sending resume when you renew. A Blanc mailbox keeps receiving mail for 30 days after your subscription lapses. Before deleting a mailbox, Blanc emails you instructions for exporting your mail.' },
-  { id: 'mail-bundle', title: 'I’m a Browser Patron. How will the Bundle work?', answer: 'At launch, you can upgrade through Polar on the same billing period. Your existing Browser key keeps working. Patron and founding benefits apply to Browser, and its free features stay free.' },
+  { id: 'mail-patron', title: 'I’m a Browser Patron. Is Blancmail included?', answer: 'No. Blancmail is its own subscription, and Patron stays a way to support Blanc Browser. Patron and founding benefits apply to Browser, and its free features stay free. If you already have Blanc Bundle, it keeps renewing with everything it includes.' },
 ];
 
 export const mailSupportTopics = [

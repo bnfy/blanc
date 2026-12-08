@@ -190,7 +190,7 @@ test('the address section leads with the endings and lists the mailbox facts', a
       const facts = page.getByRole('list', { name: 'Blanc mailbox features' });
       assert.deepEqual(await facts.locator('h3').allTextContents(), [
         'Encrypted mailbox storage', 'Your password stays on your device', '15 GB for your mail',
-        'Spam and phishing checks', 'Choose when images load', '$10 more a year',
+        'Spam and phishing checks', 'Choose when images load',
       ]);
       const copy = await facts.innerText();
       assert.match(copy, /can read mail when it receives or sends it/);
@@ -238,27 +238,30 @@ test('the hero waitlist opens by keyboard and reuses the email confirmation flow
   } finally { await context.close(); }
 });
 
-test('visitors see one plan, the address add-on and the Patron upgrade without opening checkout', async () => {
+test('visitors see one plan with the mailbox included, without opening checkout', async () => {
   const { page, context } = await openPage('/mail');
   try {
     assert.match(await page.locator('#pricing .mail-lead').innerText(), /^The iPhone beta is free\. You’ll have at least 30 days’ notice .*purchases are not open yet\.$/);
+    assert.equal(await page.locator('#plans-title').innerText(), 'One plan, with your address included.');
     const plan = page.locator('.mail-plan');
     assert.equal(await plan.count(), 1);
     assert.equal(await plan.locator('h3').innerText(), 'Blancmail');
-    assert.match(await plan.innerText(), /Use your Gmail and Proton Mail accounts in Blancmail on your Mac\./);
+    assert.equal(await plan.locator('.plan-description').innerText(), 'Your Blanc address and mailbox, in Blancmail on iPhone and on the web.');
     const prices = plan.locator('.mail-prices');
     assert.deepEqual(await prices.locator('dt').allTextContents(), ['Annual', 'Monthly']);
-    assert.deepEqual(await prices.locator('dd p').allTextContents(), ['$39.99 / year', '$4.99 / month']);
-    assert.equal(await plan.locator('.mail-prices + .plan-trial').innerText(), '14-day trial on your Mac. No payment card needed.');
-    const addOn = plan.locator('.plan-addon');
-    assert.equal(await addOn.locator('h4').innerText(), 'Add a Blanc address');
-    assert.equal(await addOn.locator('h4 + p').innerText(), '$49.99/year total for Blancmail + Address');
-    assert.match(await addOn.innerText(), /\$10 more than annual Blancmail\. Includes 15 GB for mail and attachments\. Annual billing only\./);
-    const upgrade = page.locator('#pricing .mail-plan + .plan-upgrade');
-    assert.match(await upgrade.innerText(), /Browser Patrons can upgrade to Blanc Bundle for \$79\.99\/year or \$7\.99\/month\. It adds Blancmail, a Blanc address and Nodding Off/);
-    assert.equal(await upgrade.getByRole('link', { name: 'Nodding Off' }).getAttribute('href'), 'https://noddingoffapp.com/');
+    assert.deepEqual(await prices.locator('dd p').allTextContents(), ['$49.99 / year', '$5.99 / month']);
+    assert.deepEqual(await plan.getByRole('list', { name: 'Every plan includes' }).locator('li').allTextContents(), [
+      'One Blanc address with 15 GB for mail and attachments',
+      'One custom domain with up to 10 addresses on it',
+      '10 hide-my-email aliases',
+      'Blancmail on iPhone and on the web, and on the Mac when it arrives, with your Gmail and Proton Mail accounts there',
+    ]);
+    assert.equal(await plan.locator('.plan-reserver').innerText(), 'Reserved a name? Your first year is $34.99, then $49.99/year.');
+    const pricing = await page.locator('#pricing').innerText();
+    // No app-only plan, address add-on or Bundle for new customers (owner, December 7, 2026).
+    assert.doesNotMatch(pricing, /Bundle|add-on|Add a Blanc address|\+ Address|Nodding Off|trial on your Mac/);
     assert.equal(await page.locator('main a[href*="polar.sh"]').count(), 0);
-    assert.doesNotMatch(await page.locator('#pricing').innerText(), /recommended|most popular/i);
+    assert.doesNotMatch(pricing, /recommended|most popular/i);
   } finally { await context.close(); }
 });
 
@@ -294,7 +297,7 @@ test('FAQ disclosures explain reservations, privacy and billing and are keyboard
       ['What is encrypted in a Blanc mailbox?', /subjects and dates remain visible/],
       ['What if I forget my mailbox password?', /cannot open mail you received before recovery/],
       ['What happens if my subscription ends?', /read, search and export/],
-      ['I’m a Browser Patron.', /existing Browser key keeps working/],
+      ['I’m a Browser Patron. Is Blancmail included?', /Blancmail is its own subscription.*Blanc Bundle, it keeps renewing/],
     ]) {
       const question = questions.filter({ has: page.locator('summary', { hasText: title }) });
       await question.locator('summary').focus();
