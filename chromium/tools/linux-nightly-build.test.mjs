@@ -5,8 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import {fileURLToPath} from 'node:url';
-import {runLinuxNightBuild, defaultLinuxPaths, LINUX_OUTPUTS} from '../linux/server/nightly-build.mjs';
+import {runLinuxNightBuild, defaultLinuxPaths, LINUX_OUTPUTS, reportNightBuild} from '../linux/server/nightly-build.mjs';
 
 const file = rel => fileURLToPath(new URL(`../${rel}`, import.meta.url));
 const sha = text => crypto.createHash('sha256').update(text).digest('hex');
@@ -136,4 +137,14 @@ test('the bootstrap takes a platform and runs the Linux server phase for linux',
   assert.match(boot, /chromium\/linux\/server\/nightly-build\.mjs/);
   const packager = fs.readFileSync(file('linux/package-candidate.mjs'), 'utf8');
   assert.match(packager, /acquireCheckoutLock\(src, fs\.mkdirSync, process\.env\.BLANC_CHECKOUT_LOCK_OWNER\)/);
+});
+
+test('the server phase leaves its result beside its evidence, so a night that lost the connection can read it', () => {
+  const evidence = fs.mkdtempSync(`${fs.realpathSync(os.tmpdir())}/blanc-night-`) + '/nightly-20261208-0400';
+  const result = {status: 'built', phase: 'build', prototype: {}, beta: {}};
+  const line = reportNightBuild(result, evidence);
+  assert.deepEqual(JSON.parse(line), result);
+  assert.deepEqual(JSON.parse(fs.readFileSync(`${evidence}/server-result.json`, 'utf8')), result);
+  assert.ok(!fs.existsSync(`${evidence}/server-result.json.tmp`));
+  fs.rmSync(evidence.replace(/\/nightly-[^/]+$/, ''), {recursive: true});
 });

@@ -120,8 +120,22 @@ export function runLinuxNightBuild({commit, build, stamp, io, paths, token}) {
   }
 }
 
+// The result also goes beside the night's evidence, written before the
+// bootstrap lets go of the checkout lock, so a night whose SSH connection
+// dropped can read it once the lock is gone (linux-nightly.mjs).
+export function reportNightBuild(result, evidence) {
+  const line = JSON.stringify(result);
+  try {
+    fs.mkdirSync(evidence, {recursive: true});
+    fs.writeFileSync(path.join(evidence, 'server-result.json.tmp'), line + '\n');
+    fs.renameSync(path.join(evidence, 'server-result.json.tmp'), path.join(evidence, 'server-result.json'));
+  } catch { /* the printed line still answers a night that is connected */ }
+  return line;
+}
+
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const [commit, build, stamp] = process.argv.slice(2);
-  console.log(JSON.stringify(runLinuxNightBuild({commit, build: Number(build), stamp, io: realIO(), paths: defaultLinuxPaths(stamp),
-    token: process.env.BLANC_CHECKOUT_LOCK_OWNER})));
+  const paths = defaultLinuxPaths(stamp);
+  const result = runLinuxNightBuild({commit, build: Number(build), stamp, io: realIO(), paths, token: process.env.BLANC_CHECKOUT_LOCK_OWNER});
+  console.log(/^[0-9]{8}-[0-9]{4}$/.test(stamp ?? '') ? reportNightBuild(result, paths.evidence) : JSON.stringify(result));
 }
