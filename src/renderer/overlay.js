@@ -3439,13 +3439,17 @@
     if (shieldRestartingUblock) return;
     shieldRestartingUblock = true;
     renderShieldPop();
+    let restarted = false;
     try {
-      await window.browserAPI.retryBlocking();
+      restarted = await window.browserAPI.retryBlocking();
     } catch {
       // The status line reports a failure that remains.
     }
     shieldRestartingUblock = false;
-    if (mode === 'shield') renderShieldPop();
+    // After a restart the provider's broadcast decides; until it lands the
+    // button stays hidden rather than offering a second, refused click.
+    if (restarted) shieldPopRestartUblock.hidden = true;
+    else if (mode === 'shield') renderShieldPop();
   });
   document.getElementById('shieldPopClose').addEventListener('click', () => window.browserAPI.closeOverlay('escape'));
   shieldPopSettings.addEventListener('click', () => {

@@ -162,8 +162,13 @@ function createCrashLedger(store, { now = Date.now } = {}) {
     }));
   }
 
+  // Outages are not crash-time evidence: a routine save, never a synchronous
+  // write inside the provider's state change.
   function recordBlocker(event = {}) {
-    return store.updateAndFlush((data) => appendEvent(data, { ...event, at: now(), kind: 'blocker' }));
+    const record = (data) => appendEvent(data, { ...event, at: now(), kind: 'blocker' });
+    if (typeof store.update !== 'function') return store.updateAndFlush(record);
+    store.update(record);
+    return true;
   }
 
   function recordChildProcess({ type, reason, exitCode } = {}) {

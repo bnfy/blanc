@@ -166,3 +166,15 @@ test('a manual Retry after an earlier automatic recovery is not credited to that
   ].map(track).filter(Boolean);
   assert.deepEqual(seen, [{ state: 'failed', code: 'ubo-response-invalid' }, { state: 'recovered', attempt: 0 }]);
 });
+
+test('outage records use a routine save, never a synchronous flush', () => {
+  const store = fakeStore();
+  let flushed = 0; let saved = 0;
+  store.updateAndFlush = function (fn) { flushed++; fn(this.data); return true; };
+  store.update = function (fn) { saved++; fn(this.data); };
+  const ledger = createCrashLedger(store, { now: () => 1 });
+  assert.equal(ledger.recordBlocker({ state: 'failed', code: 'ubo-background-crashed' }), true);
+  assert.equal(flushed, 0);
+  assert.equal(saved, 1);
+  assert.equal(ledger.snapshot().length, 1);
+});

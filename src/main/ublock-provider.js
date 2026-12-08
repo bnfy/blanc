@@ -101,7 +101,7 @@ function createUblockProvider({ session, profileId, hooks, onStateChange = () =>
   let episode = null; // { code, attempt, firstDelay, scheduled, deadlineAt, deadline, retryTimer }
   let lastRecovery = null;
   // A later episode once the budget allows one, after attempts ran out
-  // (docs/superpowers/specs/2026-12-07-ubo-outage-tab-recovery-design.md §2).
+  // (docs/superpowers/specs/2026-12-07-ubo-outage-tab-recovery-design.md §3).
   const LATER_RECOVERY_MIN = recoveryOptions.laterMinMs ?? recoveryPolicy.LATER_RECOVERY_MIN_MS;
   let laterTimer = null;
   const decisionGrace = { granted: 0, saved: 0 };
@@ -207,7 +207,9 @@ function createUblockProvider({ session, profileId, hooks, onStateChange = () =>
   function scheduleLaterRecovery(code) {
     clearTimeout(laterTimer); laterTimer = null;
     const wait = Math.max(LATER_RECOVERY_MIN, budget.nextAllowedIn());
-    if (disposed || !everReady || !recoveryPolicy.RECOVERABLE.has(code) || !Number.isFinite(wait)) return;
+    // A Restart that times out or fails to start is retried later too, as
+    // within an episode; only an ineligible failure ends retries for good.
+    if (disposed || !everReady || !recoveryPolicy.ATTEMPT_RECOVERABLE.has(code) || !Number.isFinite(wait)) return;
     laterTimer = setTimeout(() => {
       laterTimer = null;
       // A manual Retry, another failure or disposal has taken over.
@@ -798,7 +800,7 @@ function createUblockProvider({ session, profileId, hooks, onStateChange = () =>
     }
     if (!enabled && !guardedResource) return {};
     // A page this cancels reloads by itself once uBO is ready again, whether an
-    // automatic or a manual Retry gets it there (2026-12-07 outage spec §1).
+    // automatic or a manual Retry gets it there (2026-12-07 outage spec §2).
     if (phase !== 'ready' && !recovering) { noteOutage(details); return { cancel: true }; }
     // During recovery, and until its drain has settled, requests wait in one
     // FIFO queue instead of failing; they never go out undecided.

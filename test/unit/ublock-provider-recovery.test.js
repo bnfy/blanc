@@ -157,3 +157,26 @@ test('a later timer armed before a manual Restart cannot outlive an ineligible e
   await new Promise(resolve => setTimeout(resolve, LATER - (Date.now() - armedAt) + 300));
   assert.equal(h.created.extensions.length, restarts, 'the stale later timer starts nothing');
 });
+
+test('a manual Restart that fails to start does not end later recovery', async t => {
+  const realPackage = require('../../src/main/ublock-package');
+  let breakInstall = false;
+  let clock = 0;
+  const h = createProviderHarness(t, {
+    install: async options => { if (breakInstall) throw new Error('disk'); return realPackage.installVerifiedPackageAsync(options); },
+    recovery: { ...fast({ limit: 1, windowMs: 300, now: () => clock }), laterMinMs: 300 },
+  });
+  await ready(h);
+  h.crashBackground();
+  await until(() => h.provider.status().phase === 'ready');
+  h.crashBackground(); // the budget is spent: a later attempt is armed
+  assert.equal(h.provider.status().recovery.reason, 'budget');
+  breakInstall = true;
+  await new Promise(resolve => setImmediate(resolve)); // fail()'s background cleanup
+  await assert.rejects(h.provider.retry()); // the user's Restart fails to start
+  assert.equal(h.provider.status().phase, 'failed');
+  assert.equal(h.provider.status().error, 'ubo-initialization-failed');
+  breakInstall = false;
+  clock = 300;
+  await until(() => h.provider.status().phase === 'ready', 3000);
+});

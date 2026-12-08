@@ -66,8 +66,10 @@ function recordBlockerEvent(event = {}) {
 
 function status() {
   // Settings and the trust receipt count crashes; uBO outage records are not crashes.
-  const crashes = ensureLedger().snapshot().filter((event) => event.kind !== 'blocker');
-  return { count: crashes.length, lastEventAt: crashes.at(-1)?.at ?? null };
+  const events = ensureLedger().snapshot();
+  const crashes = events.filter((event) => event.kind !== 'blocker');
+  // `stored` counts every record, so Settings can clear outage-only ledgers.
+  return { count: crashes.length, stored: events.length, lastEventAt: crashes.at(-1)?.at ?? null };
 }
 
 function clear() {

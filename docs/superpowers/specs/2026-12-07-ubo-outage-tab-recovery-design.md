@@ -57,8 +57,10 @@ Reading `main` (`5426f5a3`) found four causes:
    episode once `budget.nextAllowedIn()` allows another restart and at least
    `LATER_RECOVERY_MIN_MS` (60 s) later. The later episode takes its attempts
    from the same budget, so there are still at most three automatic restarts
-   per profile in any 10 minutes. Never after an `ineligible` ending or a
-   failure before the first ready; cancelled by disposal, by reaching ready
+   per profile in any 10 minutes. A manual Restart that times out or fails
+   to start (`ubo-startup-timeout`, `ubo-initialization-failed`) is tried
+   again later the same way, as those codes are within an episode. Never
+   after an `ineligible` ending or a failure before the first ready; cancelled by disposal, by reaching ready
    and by any episode starting, and skipped if a manual Retry, a different
    failure or disposal got there first. Only the timer armed by the latest
    ending can fire. The timer is unref'd.
@@ -82,7 +84,10 @@ Reading `main` (`5426f5a3`) found four causes:
    the error code. No URL, profile or page. At most 20 of the ledger's 50
    entries are blocker events, and a blocker event only takes a free slot or
    replaces the oldest blocker event, so outages never push process crashes
-   out. Settings and the trust receipt keep counting crashes only.
+   out. Settings and the trust receipt keep counting crashes only, but
+   Clear stays available while any record is stored. Outage records are a
+   routine (debounced) save, never a synchronous write inside a provider
+   state change.
    `createBlockerTracker()` turns provider status broadcasts into these
    events; startup records nothing, and a recovery is credited to an
    automatic attempt only when it ends a restart episode (otherwise attempt
