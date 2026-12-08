@@ -20,7 +20,7 @@
       const restart = document.createElement('button');
       restart.type = 'button';
       restart.id = 'restartBlocker';
-      restart.className = 'advanced-toggle';
+      restart.className = 'page-action';
       restart.textContent = t('error.blockingRestart');
       restart.addEventListener('click', async () => {
         restart.disabled = true;
