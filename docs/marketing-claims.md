@@ -685,6 +685,16 @@ original reports:
   the real folder dialog were checked by hand in a packaged build, and the
   decoding switch was checked only in a Windows VM, so don't claim more than
   the notes say. Describe all of it as since v1.54.0.
+- **1.56.0:** A two-finger swipe left or right on a trackpad goes back or
+  forward; a swipe that starts where the page can still scroll sideways
+  scrolls the page, and on a Mac it follows System Settings → Trackpad →
+  Swipe between pages. Nobody has tried it with a real trackpad, so don't
+  describe how it feels. When the optional uBlock Origin blocker stops
+  responding, Blanc restarts it, tries again a minute later, and reloads the
+  tabs it blocked; Site protection and the blocked page offer Restart uBlock
+  Origin. That recovery hasn't been seen after a real outage in a signed
+  build. The Blancmail card and its capsule show beside the What's new pill.
+  Describe all of it as since v1.56.0.
 - **1.55.1:** The Blancmail card opens on a crowded Start Page, and when
   minimized it becomes a capsule on the left of the Start Page's footer that
   opens it again. Wide-window widget columns scroll with the page, and
