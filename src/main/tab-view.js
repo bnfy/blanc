@@ -25,7 +25,7 @@ const {
   updateFaviconFromPage,
 } = require('./favicon-policy');
 const { blockableHostname } = require('./adblock-exceptions');
-const { queueTabNavigation, shouldPresentTabLoadFailure } = require('./tab-navigation');
+const { queueTabNavigation, shouldPresentTabLoadFailure, reloadOrRetry } = require('./tab-navigation');
 const { keepsFallback, httpFallbackFor } = require('./typed-https-fallback');
 const { commitEntryMarks, freshCertificateRecord } = require('./certificate-history');
 const { installExternalNavigationHandlers } = require('./external-protocols');
@@ -828,6 +828,8 @@ function wireTabView(tab, view, { owner, adopted }) {
     t: deps.t,
     readerAction: () => deps.readerAction?.(tab),
     extensionItems: (params) => deps.extensionContextItems?.(tab, params) ?? [],
+    // On a blanc://error page, Reload retries the address that failed.
+    reload: () => { if (!wc.isDestroyed()) reloadOrRetry(wc); },
     openBackgroundTab: boundToTab((targetUrl) => {
       if (handOffToOs(targetUrl)) return;
       if (isForbiddenTopLevelUrl(targetUrl)) return;

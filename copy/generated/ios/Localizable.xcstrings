@@ -15541,6 +15541,48 @@
         }
       }
     },
+    "shield.uboRestart": {
+      "comment": "Site protection popover: button that restarts uBlock Origin after it stopped; shown only while it has failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart uBlock Origin"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uBlock Origin neu starten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar uBlock Origin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relancer uBlock Origin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riavvia uBlock Origin"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar o uBlock Origin"
+          }
+        }
+      }
+    },
     "shield.dark": {
       "comment": "Label of the per-site dark website switch.",
       "extractionState": "manual",
@@ -70983,6 +71025,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajustes de bloqueio"
+          }
+        }
+      }
+    },
+    "error.blockingRestart": {
+      "comment": "Error page: button that restarts uBlock Origin when it stopped the page; the page loads again once it is back. Shown only while uBlock Origin has failed.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart uBlock Origin"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uBlock Origin neu starten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar uBlock Origin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relancer uBlock Origin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riavvia uBlock Origin"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciar o uBlock Origin"
+          }
+        }
+      }
+    },
+    "error.blockingRestarting": {
+      "comment": "Error page: the same button while uBlock Origin restarts.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restarting uBlock Origin…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uBlock Origin wird neu gestartet…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciando uBlock Origin…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redémarrage d’uBlock Origin…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riavvio di uBlock Origin…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reiniciando o uBlock Origin…"
           }
         }
       }

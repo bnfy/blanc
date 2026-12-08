@@ -3658,7 +3658,8 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 .shield-pop-nav:hover { background: var(--accent-dim); color: var(--text); }
 .shield-pop-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .shield-pop-provider-summary { margin-top: 14px; }
-.shield-pop-provider-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* A grid, so the status line wraps in the name's column and never runs under Change. */
+.shield-pop-provider-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
 .shield-pop-provider-row > div { min-width: 0; }
 .shield-pop-eyebrow { margin: 0 0 4px; color: var(--text-dim); }
 #shieldPopCurrentProvider { display: block; font-weight: 600; overflow-wrap: anywhere; }
@@ -3730,7 +3731,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 }
 .shield-pop-change:hover:enabled { color: var(--accent); }
 .shield-pop-change:disabled { cursor: default; opacity: 0.45; }
-#shieldPopProviderStatus { margin: 3px 0 0; font-size: 13px; color: var(--text-dim); }
+#shieldPopProviderStatus { grid-column: 1; margin: 3px 0 0; font-size: 13px; color: var(--text-dim); }
 #shieldPop[data-restart-pending="true"] #shieldPopProviderStatus { border-left: 2px solid var(--accent); padding-left: 9px; color: var(--text); }
 .shield-pop-ubo {
   display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;

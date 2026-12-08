@@ -229,6 +229,7 @@ export interface ShieldProviderControls {
   activeLabel: 'Off' | 'Active' | 'Starting' | 'Unavailable';
   ublockAvailable: boolean;
   canOpenUblock: boolean;
+  canRestartUblock: boolean;
   detail: string;
   availability: string;
   scope: string;
@@ -1429,6 +1430,11 @@ export interface BlancBrowserAPI {
    * IPC: invoke `chrome:blocking-popup`.
    */
   openBlockingPopup(): Promise<boolean>;
+  /**
+   * Restart uBlock Origin for the active tab's profile after it failed, from the shield popover. Resolves to whether it is filtering again.
+   * IPC: invoke `chrome:blocking-retry`.
+   */
+  retryBlocking(): Promise<boolean>;
   /**
    * Open the capture indicator popover.
    * IPC: send `chrome:open-capture`.

@@ -395,6 +395,7 @@
     <string name="shield_reload_note">Modifier la protection du site recharge cette page.</string>
     <string name="shield_ubo_label">Ouvrir les contrôles d’uBlock Origin</string>
     <string name="shield_ubo_open">Ouvrir le panneau</string>
+    <string name="shield_ubo_restart">Relancer uBlock Origin</string>
     <string name="shield_dark">Site sombre</string>
     <string name="shield_dark_label">Site sombre pour ce site</string>
     <string name="shield_dark_note">S’applique tant que Blanc est sombre.</string>
@@ -1782,6 +1783,8 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="error_new_tab">Nouvel onglet</string>
     <string name="error_retry">Réessayer</string>
     <string name="error_blocking_settings">Réglages du blocage</string>
+    <string name="error_blocking_restart">Relancer uBlock Origin</string>
+    <string name="error_blocking_restarting">Redémarrage d’uBlock Origin…</string>
     <string name="error_code">Erreur %1$s</string>
     <string name="error_crash_detail">%1$s (raison : %2$s)</string>
     <string name="error_inert_title">Impossible de rouvrir cet onglet</string>
