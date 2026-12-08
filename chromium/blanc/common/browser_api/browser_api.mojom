@@ -171,6 +171,7 @@ struct ShieldProviderControls {
   string active_label;
   bool ublock_available;
   bool can_open_ublock;
+  bool can_restart_ublock;
   string detail;
   string availability;
   string scope;
@@ -910,6 +911,7 @@ interface Blocking {
   OpenShieldPopover(ShieldAnchor anchor);
   SelectBlockingProvider(string provider, bool? restart) => (bool result);
   OpenBlockingPopup() => (bool result);
+  RetryBlocking() => (bool result);
   ToggleAdblock() => (ProviderBlockAdsResultOrBlockAdsResult result);
   AllowAdsOnActiveSite() => (StringOrAllowAdsError? result);
 };
