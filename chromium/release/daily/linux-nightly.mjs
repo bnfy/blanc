@@ -14,17 +14,12 @@ import {checkInstallEvidence} from '../linux-release.mjs';
 import {claimedBuilds} from './desktop-nightly-rules.mjs';
 import {REPO} from '../../windows/draft-hold.mjs';
 import {CHROME_VERSION} from '../policy.mjs';
+import {serverResult, downloadResults} from './night-transport.mjs';
 
 const WORKFLOW = 'chromium-linux-candidate.yml';
 const SERVER_EVIDENCE = '~/blanc-evidence/linux';
 const VERSION_PREFIX = `${CHROME_VERSION.split('.').slice(0, 3).join('.')}.`;
 const BETA_NAME = /^blanc-linux-beta-(x64|arm64)-([1-9][0-9]{0,3})-candidate\.tar\.gz$/;
-// A results download that fails (GitHub's API errs now and then) is tried
-// again; a dropped connection to the build server is waited out, polling for
-// the record the server phase leaves beside its evidence, for up to 4 hours.
-const DOWNLOAD_TRIES = 5;
-const SERVER_POLLS = 240;
-const SERVER_LOCK = '~/chromium-desktop/.blanc-checkout.lock';
 
 class Outcome extends Error { constructor(result) { super('outcome'); this.result = result; } }
 
@@ -113,19 +108,8 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
     const fingerprint = /^Fingerprint: ([0-9A-F]{40})$/m.exec(exec('git', ['-C', worktree, 'show', `${commit}:chromium/linux/repository.md`]).stdout ?? '')?.[1];
     if (!fingerprint) stopWith({...base, status: 'fail', reason: 'the repository key fingerprint could not be read'});
 
-    const lastJSON = text => { try { return JSON.parse(text.trim().split('\n').at(-1)); } catch { return null; } };
     const server = ssh(`bash -s -- ${commit} ${build} ${stamp} linux`, {input: io.read(paths.bootstrap)});
-    let built = lastJSON(server.stdout);
-    // The connection ended without the server's answer: the server may still
-    // be building. Its lock is held until after it writes its record, so once
-    // the lock is gone the record is there or never will be.
-    for (let poll = 0; !built && server.status !== 0 && poll < SERVER_POLLS; poll++) {
-      if (poll > 0) exec('sleep', ['60']);
-      const seen = ssh(`test -e ${SERVER_LOCK} && echo running; cat ${SERVER_EVIDENCE}/nightly-${stamp}/server-result.json 2>/dev/null; true`);
-      if (seen.status !== 0) continue;
-      built = lastJSON(seen.stdout);
-      if (!built && !/^running$/m.test(seen.stdout)) break;
-    }
+    const built = serverResult({first: server, ssh, exec, evidence: `${SERVER_EVIDENCE}/nightly-${stamp}`});
     if (!built) stopWith({...base, status: 'fail', reason: 'the build server gave no result', serverExit: server.status});
     serverRan = built.status === 'built' || built.phase === 'build';
     if (built.status === 'busy') stopWith({...base, status: 'skipped', reason: built.reason});
@@ -199,12 +183,8 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
       if (conclusion === null) throw new Error(`Run ${id} did not complete.`);
       finished.add(id);
       const dir = path.join(nightDir, 'runs', id);
-      for (let attempt = 1; ; attempt++) {
-        io.remove(dir);
-        if (exec('gh', ['run', 'download', id, '--repo', REPO, '--dir', dir]).status === 0) break;
-        if (attempt === DOWNLOAD_TRIES) stopWith({...base, status: 'fail', reason: 'the results of a check run could not be downloaded', runs});
-        exec('sleep', ['30']);
-      }
+      if (!downloadResults({io, exec, args: ['run', 'download', id, '--repo', REPO], dir}))
+        stopWith({...base, status: 'fail', reason: 'the results of a check run could not be downloaded', runs});
       return {conclusion, dir, files: io.list(dir)};
     };
     const baselineIn = run => {

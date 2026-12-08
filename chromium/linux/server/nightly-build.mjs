@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {applyDesktopLane, Stop, stop, guardReason, GUARD_FLAGS, realIO} from '../../windows/server/nightly-build.mjs';
+import {applyDesktopLane, Stop, stop, guardReason, GUARD_FLAGS, realIO, reportNightBuild} from '../../windows/server/nightly-build.mjs';
 import {guardNamesOnlyArgs} from '../../release/daily/desktop-nightly-rules.mjs';
 import {betaArgsFor, argsDrift} from '../../release/beta-args.mjs';
 
@@ -118,19 +118,6 @@ export function runLinuxNightBuild({commit, build, stamp, io, paths, token}) {
     if (error instanceof Stop) return {status: 'stopped', phase: 'build', reason: error.message};
     return {status: 'stopped', phase: 'build', reason: 'the server phase failed unexpectedly'};
   }
-}
-
-// The result also goes beside the night's evidence, written before the
-// bootstrap lets go of the checkout lock, so a night whose SSH connection
-// dropped can read it once the lock is gone (linux-nightly.mjs).
-export function reportNightBuild(result, evidence) {
-  const line = JSON.stringify(result);
-  try {
-    fs.mkdirSync(evidence, {recursive: true});
-    fs.writeFileSync(path.join(evidence, 'server-result.json.tmp'), line + '\n');
-    fs.renameSync(path.join(evidence, 'server-result.json.tmp'), path.join(evidence, 'server-result.json'));
-  } catch { /* the printed line still answers a night that is connected */ }
-  return line;
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {

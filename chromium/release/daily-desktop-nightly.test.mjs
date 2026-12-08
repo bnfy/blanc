@@ -212,6 +212,7 @@ function world({hold = null, serverReply = null, betaTree = NIGHT_COMMIT, suiteR
         return {status: 0, stdout: JSON.stringify({id: beta ? 'windows-x64-' + 'b'.repeat(16) : protoId, treeCommit: beta ? betaTree : NIGHT_COMMIT,
           version: beta ? `${PIN}.905` : `${PIN}.2`, channel: beta ? 'beta' : 'preview', exeSha256: 'e'.repeat(64), dllSha256: 'd'.repeat(64)}), stderr: ''};
       }
+      if (command === 'sleep') return {status: 0, stdout: '', stderr: ''};
       if (command !== 'gh') return {status: 1, stdout: '', stderr: 'unexpected ' + command};
       if (args[0] === 'release' && args[1] === 'view') {
         if (args.includes('isDraft')) return {status: 0, stdout: 'true', stderr: ''};
@@ -471,4 +472,85 @@ test('a pass stays a pass when the older pass\'s files cannot be removed, and LA
   assert.ok(w.files.has('/rec/20261122-0400/beta.zip'), 'the new pass keeps its zips');
   assert.equal(JSON.parse(w.files.get('/rec/20261122-0400/result.json')).status, 'pass');
   assert.ok(!w.files.has('/rec/LAST-PASS.tmp'));
+});
+
+// Fixes after the December 8, 2026 Linux nights, which failed on passing
+// errors the Windows night shared: a dropped SSH connection lost the server's
+// result, and a failed results download counted a passing check as failed.
+const failingWindowsDownloads = (w, times) => {
+  const exec = w.io.exec, tries = new Map();
+  w.io.exec = (command, args, options) => {
+    if (command === 'gh' && args[0] === 'run' && args[1] === 'download' && w.runs.get(Number(args[2]))?.asset === 'blanc-windows-prototype.zip') {
+      const n = (tries.get(args[2]) ?? 0) + 1;
+      tries.set(args[2], n);
+      if (n <= times) {
+        w.files.set(`${args[args.indexOf('--dir') + 1]}/f0/baseline.json`, '{');
+        return {status: 1, stdout: '', stderr: 'error downloading artifact'};
+      }
+    }
+    return exec(command, args, options);
+  };
+  return tries;
+};
+
+test('a Windows results download that fails is tried again, and the night passes', () => {
+  const w = world();
+  const tries = failingWindowsDownloads(w, 2);
+  const result = go(w);
+  assert.equal(result.status, 'pass', result.reason);
+  assert.deepEqual([...tries.values()], [3]);
+});
+
+test('Windows results that never download fail the night saying so', () => {
+  const w = world();
+  failingWindowsDownloads(w, Infinity);
+  const result = go(w);
+  assert.equal(result.status, 'fail');
+  assert.equal(result.reason, 'the results of a check run could not be downloaded');
+  assert.ok(!w.files.has('/rec/LAST-PASS'));
+  assert.equal(w.hold(), null, 'the night released its hold');
+});
+
+const dropWindowsConnection = (w, polls) => {
+  const exec = w.io.exec, seen = [];
+  let reply;
+  w.io.exec = (command, args, options) => {
+    if (command === 'ssh' && options?.input) {
+      reply = exec(command, args, options).stdout;
+      return {status: 255, stdout: '', stderr: 'Timeout, server blanc@server not responding.\n'};
+    }
+    if (command === 'ssh' && args.at(-1).includes('server-result.json')) {
+      seen.push(args.at(-1));
+      const answer = polls[Math.min(seen.length, polls.length) - 1];
+      return answer === 'record' ? {status: 0, stdout: reply, stderr: ''} : answer;
+    }
+    return exec(command, args, options);
+  };
+  return seen;
+};
+
+test('when the Windows connection drops, the night waits for the server and reads its own record of the build', () => {
+  const w = world();
+  const seen = dropWindowsConnection(w, [{status: 0, stdout: 'running\n', stderr: ''}, {status: 255, stdout: '', stderr: 'no route'}, 'record']);
+  const result = go(w);
+  assert.equal(result.status, 'pass', result.reason);
+  assert.equal(seen.length, 3);
+  assert.match(seen[0], /blanc-evidence\/windows\/nightly-20261122-0400\/server-result\.json/);
+});
+
+test('a dropped Windows connection with no record left on the server fails the night with the SSH exit', () => {
+  const w = world();
+  dropWindowsConnection(w, [{status: 0, stdout: '', stderr: ''}]);
+  const result = go(w);
+  assert.equal(result.status, 'fail');
+  assert.equal(result.reason, 'the build server gave no result');
+  assert.equal(result.serverExit, 255);
+  assert.deepEqual(w.uploads, []);
+});
+
+test('the Windows night stops waiting for a server that never finishes', () => {
+  const w = world();
+  const seen = dropWindowsConnection(w, [{status: 0, stdout: 'running\n', stderr: ''}]);
+  assert.equal(go(w).reason, 'the build server gave no result');
+  assert.equal(seen.length, 240);
 });
