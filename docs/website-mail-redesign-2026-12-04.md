@@ -237,3 +237,28 @@ For the three email sheets, the capture mailbox supplies the same artwork as an 
 | Green Room | Five plants that forgive you | For windowsills, busy weeks and forgotten watering. |
 
 “Back to Story” dismisses the email sheet. “Play tour”, “Pause”, “Resume” and “Replay tour” operate the guided sequence.
+
+## The iPhone beta opens on TestFlight, December 7, 2026
+
+The owner opened the public TestFlight beta of Blancmail: Private Email (App
+Store Connect app 6843119623, external group "Public beta", public link capped
+at 100 testers) and asked for it on the website. The hero's one primary action
+becomes the beta; reserving and the waitlist stay as quiet links. The link is
+`site/src/data/mail-iphone-beta.json`. The beta is free (the pricing section:
+at least 30 days' notice before a paid plan). The TestFlight link's tester limit
+and the Mail Worker's `IOS_BETA_CAP` still limit it to 100, but the owner chose
+not to name the number (December 7, 2026); both are raised before they fill.
+The page waited for Apple's beta review: #1893 was reverted the same day (#1899)
+and comes back with this wording.
+
+- “Now in beta on iPhone” Hero eyebrow; replaces “Coming to iPhone first”.
+- “Join the iPhone beta on TestFlight and get your own Blanc address.” Page description, before the Proton sentence carried over from December 5.
+- “Coming from Proton Mail? Get a name like {exampleAddress} in the iPhone beta today. It’s free and doesn’t touch your Proton account. When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over when you’re ready.” Replaces the December 5 hero lead: the name is now created in the app's Create an Address step rather than only reserved.
+- “Join the beta on TestFlight” The hero's primary action and the closing's button, opening the public TestFlight link.
+- “Free while Blancmail is in beta, on iPhone with {iphoneBeta.minimumOS} or later. Choose your address in the app.” The app's own words (its start screen); iOS 26 deployment target (`project-iphone.yml`); Create an Address.
+- “Not ready yet? Reserve your address” Shown while `mail-reservations.json` says open; the reserve form is unchanged.
+- “Waiting for the Mac? Join the waitlist” The waitlist form, now for the Mac app.
+- “Join the iPhone beta.” Closing heading; replaces “Be among the first on iPhone.”
+- “The beta is free, for iPhone with iOS 26 or later. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when it’s ready.” Replaces the closing lead, which offered an email when each app was ready.
+- “How do I join the iPhone beta?” and “On an iPhone with iOS 26 or later, open the TestFlight link on this page and install Blancmail. Then choose Create an Address. The beta is free.” New question (`mail-questions.mjs`).
+- “To claim it in the iPhone beta, choose Create an Address in Blancmail, enter your name and use the email you reserved with as your backup email.” Replaces the reservation answer's last two sentences. A reserved name is created only when the sign-up's verified backup email equals the reservation email (bnfy/blanc-mail `services/mail-worker`, reservations honoured at sign-up).
