@@ -265,6 +265,27 @@ test('the Mac section draws three accounts into one inbox and holds the open wai
   }
 });
 
+// Hover (owner, December 9, 2026: microinteractions): with a mouse a card
+// lifts onto white and its icon acts out the feature; Reduce Motion keeps
+// only the colour change.
+test('Everything cards lift on hover, and hold still under Reduce Motion', async () => {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const { page, context } = await openPage('/mail#everything', 1440, { reducedMotion });
+    try {
+      const card = page.locator('.mail-feature', { hasText: 'Sign-in codes, ready to copy' });
+      await card.hover();
+      await page.waitForTimeout(700);
+      const look = await card.evaluate(el => ({ card: getComputedStyle(el).transform, bg: getComputedStyle(el).backgroundColor, icon: getComputedStyle(el.querySelector('[data-icon="key"]')).transform }));
+      assert.equal(look.bg, 'rgb(255, 255, 255)');
+      if (reducedMotion === 'reduce') assert.deepEqual([look.card, look.icon], ['none', 'none']);
+      else {
+        assert.equal(look.card, 'matrix(1, 0, 0, 1, 0, -3)', 'the card lifts');
+        assert.notEqual(look.icon, 'none', 'the key turns');
+      }
+    } finally { await context.close(); }
+  }
+});
+
 // Everything in Blancmail (owner, December 9, 2026): every feature as a card,
 // after the Mac section and before the comparison, iPhone first, then the
 // five the Mac app adds, each marked Mac.

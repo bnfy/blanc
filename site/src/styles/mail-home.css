@@ -506,3 +506,42 @@
 .mail-feature .mail-feature-toggle:focus-visible { outline: none; }
 .mail-feature .mail-feature-toggle:focus-visible::after { outline: 2px solid var(--mail-ink-0); outline-offset: 2px; }
 
+/* Hover (owner, December 9, 2026: microinteractions). With a mouse, a card
+   lifts onto white with a soft shadow and its icon acts out the feature: the
+   alarm rings, Undo turns back, the key turns, the eye blinks, the pin
+   drops, the ghost fades. Other icons tip. Reduce Motion keeps only the
+   colour change; touch screens keep the tap-to-open tiles. */
+@media (hover: hover) and (pointer: fine) {
+  .mail-feature {
+    transition: transform 0.5s var(--mail-spring), box-shadow 0.5s var(--mail-spring), border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .mail-feature:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in srgb, var(--mail-ink-0) 16%, var(--mail-rule));
+    background: var(--champagne-surface);
+    box-shadow: 0 18px 36px -26px color-mix(in srgb, var(--mail-ink-0) 50%, transparent);
+  }
+  .mail-feature-icon { transform-origin: 50% 50%; transition: transform 0.55s var(--mail-spring), opacity 0.3s ease; }
+  .mail-feature:hover .mail-feature-icon { transform: translateY(-2px) rotate(-8deg); }
+  .mail-feature:hover .mail-feature-icon:is([data-icon="alarm-clock"], [data-icon="lock"], [data-icon="file-lock"], [data-icon="eye-off"], [data-icon="map-pin"]) { transform: none; }
+  .mail-feature:hover [data-icon="alarm-clock"] { animation: mail-icon-ring 0.7s ease-in-out; }
+  .mail-feature:hover :is([data-icon="lock"], [data-icon="file-lock"]) { animation: mail-icon-shake 0.45s ease-in-out; }
+  .mail-feature:hover [data-icon="eye-off"] { animation: mail-icon-blink 0.4s ease-in-out; }
+  .mail-feature:hover [data-icon="map-pin"] { animation: mail-icon-drop 0.6s var(--mail-spring); }
+  .mail-feature:hover [data-icon="undo"] { transform: rotate(-360deg); transition-duration: 0.8s; }
+  .mail-feature:hover [data-icon="at-sign"] { transform: rotate(360deg); transition-duration: 0.8s; }
+  .mail-feature:hover [data-icon="key"] { transform: rotate(30deg); }
+  .mail-feature:hover [data-icon="download"] { transform: translateY(3px); }
+  .mail-feature:hover [data-icon="image"] { transform: scale(1.14); }
+  .mail-feature:hover [data-icon="ghost"] { transform: translateY(-4px); opacity: 0.35; }
+  .mail-feature:hover [data-icon="signature"] { transform: translateX(3px) rotate(-4deg); }
+}
+@keyframes mail-icon-ring { 15% { transform: rotate(14deg); } 30% { transform: rotate(-12deg); } 45% { transform: rotate(9deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } }
+@keyframes mail-icon-shake { 25% { transform: translateX(-2px); } 50% { transform: translateX(2px); } 75% { transform: translateX(-1px); } }
+@keyframes mail-icon-blink { 50% { transform: scaleY(0.12); } }
+@keyframes mail-icon-drop { 0% { transform: translateY(-7px); } 55% { transform: translateY(0); } 75% { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .mail-feature, .mail-feature-icon { transition: border-color 0.2s ease, background-color 0.2s ease; }
+  .mail-feature:hover, .mail-feature:hover .mail-feature-icon { transform: none; opacity: 1; animation: none; }
+}
+

@@ -275,7 +275,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
         {everything.map(({ icon, title, text, mac, plan }, index) => (
           <li class="mail-feature">
             <span class="mail-feature-top">
-              <svg class="mail-feature-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
+              <svg class="mail-feature-icon" data-icon={icon} viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
               {(mac || plan) && <span class="mail-feature-tag" aria-hidden="true">{mac ? 'Mac' : 'Plan'}</span>}
             </span>
             <h3 class="mail-feature-name">{title}{mac && <span class="sr-only">, with the Mac app</span>}{plan && <span class="sr-only">, with the plan</span>}</h3>
