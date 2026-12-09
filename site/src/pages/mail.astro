@@ -199,43 +199,62 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
     <section id="everything" class="mail-section" aria-labelledby="everything-title">
       <header class="mail-section-head">
         <h2 id="everything-title">Everything in Blancmail.</h2>
-        <p class="mail-aside">The whole app in one place. Cards marked Mac arrive with the Mac app; the rest are in the iPhone beta today.<span class="mail-features-hint"> Tap one to read more.</span></p>
+        <p class="mail-aside">The whole app in one place. Cards marked Mac arrive with the Mac app; the rest are in the iPhone beta today.<span class="mail-features-hint" hidden> Tap one to read more.</span></p>
       </header>
-      <!-- On phones the cards fold into two-column tiles, name only, and a tap
-           opens the line (owner, December 9, 2026: less scrolling). Each card
-           is a details element, open everywhere else and without script. -->
-      <ul class="mail-features">
-        {everything.map(({ icon, title, text, mac }) => (
+      <ul class="mail-features" data-mail-features>
+        {everything.map(({ icon, title, text, mac }, index) => (
           <li class="mail-feature">
-            <details class="mail-feature-fold" open>
-              <summary>
-                <span class="mail-feature-top">
-                  <svg class="mail-feature-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
-                  {mac && <span class="mail-feature-tag" aria-hidden="true">Mac</span>}
-                </span>
-                <h3>{title}{mac && <span class="sr-only">, with the Mac app</span>}</h3>
-              </summary>
-              <p>{text}</p>
-            </details>
+            <span class="mail-feature-top">
+              <svg class="mail-feature-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
+              {mac && <span class="mail-feature-tag" aria-hidden="true">Mac</span>}
+            </span>
+            <h3 class="mail-feature-name">{title}{mac && <span class="sr-only">, with the Mac app</span>}</h3>
+            <p id={`feature-line-${index + 1}`}>{text}</p>
           </li>
         ))}
       </ul>
+      <script is:inline>
+        // On phones the cards fold into two-column tiles, name only, and a tap
+        // opens the line (owner, December 9, 2026: less scrolling). This runs
+        // right after the list, before it is first painted, so a phone never
+        // shows every line and then snaps shut. On phones each title holds a
+        // button (the heading stays a heading); on wider screens, and without
+        // script, the cards are plain and every line shows. A tile the reader
+        // opened stays open when the phone turns sideways and back.
+        (() => {
+          const list = document.querySelector('[data-mail-features]');
+          const hint = document.querySelector('.mail-features-hint');
+          const phones = matchMedia('(max-width: 560px)');
+          const fit = () => {
+            const fold = phones.matches;
+            list.classList.toggle('is-folding', fold);
+            hint.hidden = !fold;
+            for (const card of list.children) {
+              const name = card.querySelector('.mail-feature-name');
+              const button = name.querySelector('.mail-feature-toggle');
+              if (fold && !button) {
+                const toggle = document.createElement('button');
+                toggle.type = 'button';
+                toggle.className = 'mail-feature-toggle';
+                toggle.setAttribute('aria-controls', card.querySelector('p').id);
+                toggle.setAttribute('aria-expanded', String(card.classList.contains('is-open')));
+                toggle.append(...name.childNodes);
+                name.append(toggle);
+              } else if (!fold && button) {
+                name.replaceChildren(...button.childNodes);
+              }
+            }
+          };
+          list.addEventListener('click', (event) => {
+            const toggle = event.target.closest('.mail-feature-toggle');
+            if (!toggle) return;
+            toggle.setAttribute('aria-expanded', String(toggle.closest('.mail-feature').classList.toggle('is-open')));
+          });
+          phones.addEventListener('change', fit);
+          fit();
+        })();
+      </script>
     </section>
-    <script>
-      // Fold the feature cards into tiles on phones; keep them open, and their
-      // summaries inert, everywhere else.
-      const phones = matchMedia('(max-width: 560px)');
-      const folds = [...document.querySelectorAll<HTMLDetailsElement>('.mail-feature-fold')];
-      const fit = () => folds.forEach((fold) => {
-        fold.open = !phones.matches;
-        fold.querySelector('summary')!.tabIndex = phones.matches ? 0 : -1;
-      });
-      folds.forEach((fold) => fold.querySelector('summary')!.addEventListener('click', (event) => {
-        if (!phones.matches) event.preventDefault();
-      }));
-      phones.addEventListener('change', fit);
-      fit();
-    </script>
 
     <section id="compare" class="mail-section" aria-labelledby="compare-title">
       <header class="mail-section-head">

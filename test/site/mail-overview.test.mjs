@@ -268,35 +268,60 @@ test('Everything in Blancmail lists every feature as a card, marking what the Ma
       assert.deepEqual(state.mac, ['Gmail and Proton Mail, with the Mac app', 'Move from Proton, with the Mac app', 'Rules that read like sentences, with the Mac app', 'Ghost Mode, with the Mac app', 'Templates and Send Later, with the Mac app'], 'the Mac cards say so to screen readers too');
       assert.equal(state.columns, columns, `${width}px: ${columns} across`);
       assert.ok(!state.overflow && state.inside, `${width}px: the cards stay inside the page`);
-      const open = await page.evaluate(() => [...document.querySelectorAll('.mail-feature-fold')].filter(fold => fold.open).length);
-      assert.equal(open, width <= 560 ? 0 : 16, `${width}px: ${width <= 560 ? 'tiles start folded' : 'every line shows'}`);
+      const lines = await page.locator('#everything .mail-feature p').evaluateAll(lines => lines.filter(line => line.checkVisibility()).length);
+      assert.equal(lines, width <= 560 ? 0 : 16, `${width}px: ${width <= 560 ? 'tiles start folded' : 'every line shows'}`);
+      assert.equal(await page.locator('#everything').getByRole('heading', { level: 3 }).count(), 16, `${width}px: every card keeps its heading`);
     } finally { await context.close(); }
   }
 });
 
 // Phones fold the cards into tiles (owner, December 9, 2026: less scrolling):
-// the name only, and a tap or the keyboard opens the line. Wider screens keep
-// every line open, and a click there changes nothing.
+// the name only, and a tap or the keyboard opens the line. The title stays a
+// heading with a button inside it. Wider screens, and phones without script,
+// show every line with no buttons; a tile the reader opened stays open when
+// the phone turns sideways and back.
 test('on phones a feature tile opens its line by tap or keyboard; wider screens keep every line open', async () => {
   const { page, context } = await openPage('/mail', 390, { hasTouch: true, isMobile: true });
   try {
-    const tiles = page.locator('.mail-feature-fold');
-    assert.equal(await tiles.nth(14).locator('p').isVisible(), false, 'folded at first');
-    await tiles.nth(14).locator('summary').tap();
-    assert.equal(await tiles.nth(14).locator('p').innerText(), 'Hide a conversation, then unlock it with Touch ID or your password.');
-    await tiles.nth(0).locator('summary').focus();
+    const tiles = page.locator('#everything .mail-feature');
+    const ghost = tiles.nth(14);
+    assert.equal(await page.locator('.mail-features-hint').isVisible(), true, 'the hint shows on phones');
+    assert.equal(await ghost.locator('p').isVisible(), false, 'folded at first');
+    const toggle = ghost.getByRole('button', { name: /^Ghost Mode\s*, with the Mac app$/ });
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    // A tap anywhere on the tile opens it.
+    await ghost.scrollIntoViewIfNeeded();
+    const box = await ghost.boundingBox();
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height - 8);
+    assert.equal(await ghost.locator('p').innerText(), 'Hide a conversation, then unlock it with Touch ID or your password.');
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+    assert.equal(await page.locator('#everything').getByRole('heading', { name: /^Ghost Mode\s*, with the Mac app$/, level: 3 }).count(), 1, 'the title is still a heading');
+    await tiles.nth(0).locator('.mail-feature-toggle').focus();
     await page.keyboard.press('Enter');
     assert.equal(await tiles.nth(0).locator('p').isVisible(), true, 'Enter opens a tile');
     const height = await page.locator('#everything').evaluate(el => el.getBoundingClientRect().height);
     assert.ok(height < 1500, `the section stays short on a phone (${Math.round(height)}px)`);
+    // Sideways and back: no buttons while wide, and the opened tiles stay open.
+    await page.setViewportSize({ width: 844, height: 390 });
+    // The width change reaches the page's media-query listener a moment later.
+    await page.waitForFunction(() => !document.querySelector('.mail-features').classList.contains('is-folding'));
+    assert.equal(await page.locator('#everything button').count(), 0, 'no buttons on a wide screen');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => document.querySelector('.mail-features').classList.contains('is-folding'));
+    assert.equal(await ghost.locator('p').isVisible(), true, 'Ghost Mode is still open');
+    assert.equal(await tiles.nth(1).locator('p').isVisible(), false, 'Spaces is still folded');
   } finally { await context.close(); }
   const wide = await openPage('/mail', 1440);
   try {
-    const summary = wide.page.locator('.mail-feature-fold summary').first();
-    assert.equal(await summary.getAttribute('tabindex'), '-1', 'not a stop for the keyboard');
-    await summary.click();
-    assert.equal(await wide.page.locator('.mail-feature-fold').first().evaluate(fold => fold.open), true, 'a click leaves it open');
+    assert.equal(await wide.page.locator('#everything button').count(), 0, 'no dead buttons on a wide screen');
+    assert.equal(await wide.page.locator('.mail-features-hint').isVisible(), false, 'no tap hint on a wide screen');
   } finally { await wide.context.close(); }
+  const plain = await openPage('/mail', 390, { javaScriptEnabled: false });
+  try {
+    const lines = await plain.page.locator('#everything .mail-feature p').evaluateAll(lines => lines.filter(line => line.checkVisibility()).length);
+    assert.equal(lines, 16, 'without script a phone shows every line');
+    assert.equal(await plain.page.locator('.mail-features-hint').isVisible(), false, 'and no tap hint');
+  } finally { await plain.context.close(); }
 });
 
 test('the Mac waitlist opens by keyboard and reuses the email confirmation flow', async () => {

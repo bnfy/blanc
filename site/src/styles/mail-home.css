@@ -81,8 +81,8 @@
 
 /* ---------- Hero ---------- */
 /* Option C, Day and night (owner, December 9, 2026): the headline beside its
-   lead, then a warm stone band with the light Mac in the centre and the light
-   Inbox and dark Mailboxes iPhones in front of it, cropped by the band's foot. */
+   lead, then a warm stone band with the overlapping pair: the light Mac and,
+   over its lower right, the dark Mailboxes and light Inbox iPhones, shown whole. */
 .mail-hero { padding-top: clamp(3.5rem, 7vw, 5rem); }
 .mail-hero-copy {
   display: grid;
@@ -355,22 +355,23 @@
 .mail-feature-tag { padding: 1px 8px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--mail-ink-1); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; }
 @media (max-width: 1100px) { .mail-features { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .mail-features { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .mail-feature { padding: 18px; } }
-/* The summary reads as the card's head, not a control, above phones. */
-.mail-feature-fold > summary { display: block; list-style: none; cursor: default; }
-.mail-feature-fold > summary::-webkit-details-marker { display: none; }
-.mail-feature-fold > summary:focus-visible { outline: 2px solid var(--mail-ink-0); outline-offset: 6px; border-radius: 6px; }
-.mail-features-hint { display: none; }
-/* Phones: two-column tiles with the icon and name; a tap opens the line. */
+/* Phones: two-column tiles with the icon and name (owner, December 9, 2026:
+   less scrolling). The script after the list in mail.astro adds .is-folding
+   and a button in each title; a tap opens the line. Without it every line
+   shows, in the same tiles. */
 @media (max-width: 560px) {
-  .mail-features-hint { display: inline; }
   .mail-features { gap: 8px; }
-  .mail-feature { padding: 0; border-radius: 14px; }
-  .mail-feature-fold > summary { padding: 14px 14px 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .mail-feature { position: relative; padding: 14px 14px 15px; border-radius: 14px; }
   .mail-feature-icon { width: 22px; height: 22px; }
   .mail-feature-tag { padding: 0 6px; font-size: 0.6875rem; }
   .mail-feature h3 { margin: 10px 0 0; font-size: 0.9375rem; line-height: 1.25; }
-  .mail-feature p { padding: 0 14px 15px; font-size: 0.875rem; line-height: 1.45; }
-  .mail-feature-fold[open] > summary { padding-bottom: 8px; }
-  .mail-feature:has(.mail-feature-fold[open]) { background: var(--mail-paper-0); }
+  .mail-feature p { margin-top: 6px; font-size: 0.875rem; line-height: 1.45; }
+  .mail-features.is-folding .mail-feature:not(.is-open) p { display: none; }
+  .mail-features.is-folding .mail-feature.is-open { background: var(--mail-paper-0); }
 }
+/* The tile's button is the title's text; its hit area covers the whole tile. */
+.mail-feature-toggle { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mail-feature-toggle::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+.mail-feature .mail-feature-toggle:focus-visible { outline: none; }
+.mail-feature .mail-feature-toggle:focus-visible::after { outline: 2px solid var(--mail-ink-0); outline-offset: 2px; }
 

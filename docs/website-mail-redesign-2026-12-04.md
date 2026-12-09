@@ -479,3 +479,28 @@ which carries the TestFlight button.
 | “15 GB” / “for your Blanc address, with spam checks” / “1 domain” / “of your own, with up to 10 addresses on it” / “10 aliases” / “hide-my-email addresses, included” / “Planned pricing; purchases aren’t open yet.” | What the plan includes (December 7), shortened. |
 | “Questions, answered.” / “More on accounts, updates and uninstalling on the Support page, or write to support@blanc.day.” | Decision 10. The Support page's Mail tab holds every question and the accounts, uninstalling and updates topics (`mail-questions.mjs`). |
 | “Yours,” / “Join the beta on TestFlight” / “Reserve your address” / “Privacy” / “Terms” | The signed-off close and its links. |
+
+## Everything in Blancmail, December 9, 2026
+
+Decision 13c. Each card's line shortens a sentence an earlier ledger already
+holds; the source column names it.
+
+| Text | Source |
+| --- | --- |
+| “The whole app in one place. Cards marked Mac arrive with the Mac app; the rest are in the iPhone beta today.” / “Tap one to read more.” | The section's aside; the hint shows only on phones once the cards fold into tiles. |
+| “Newsletters as Stories” / “Pick a cover above your Inbox and tap through the latest issues.” | The December 7 Stories line, its last clause dropped. |
+| “Spaces” / “Work in one Space, home in another, each with its own accounts and Collections.” | The Spaces chapter (decision 5), with what each Space holds. |
+| “Collections” / “A place for mail that can wait, right beside your Inbox.” | The Collections chapter line. |
+| “Sign-in codes, ready to copy” / “One tap away in your Inbox and the reader.” | The December 4 line, shortened (`PhoneSignInCode.swift`). |
+| “Snooze” / “Mail comes back on time, even while your iPhone is off.” | The Snooze line: the server wakes the conversation (`native/iPhone/README.md`). |
+| “Undo Send” / “Take a message back in the moment after you send it.” | The Undo Send line, its question dropped (`PhoneOutbox.swift`). |
+| “Encrypted mailbox storage” / “Your iPhone makes the key that protects stored message bodies and attachments.” | The December 4 line; the server-reading sentence stays in How it compares and the FAQ. |
+| “Read with scripts blocked” / “Opening a message can’t run the sender’s JavaScript.” | The details line on sender JavaScript (`MailHTMLSanitizer`, JavaScript off in the reader). |
+| “Blanc adds no tracking” / “No tracking pixels, counted links or read-receipt requests on the mail you send.” | The November 12 sending line, shortened (`PhoneMIME.swift`). |
+| “Choose when images load” / “Turn off remote images in Settings, so a sender can’t see when you opened their mail.” | The remote-images line: they load by default and Settings turns them off (`PrivacySettingsPane.swift`). |
+| “Photos without geotags” / “Attached photos lose their GPS location and camera details before they go out.” | The November 12 photo line (`MailImageMetadataScrubber`). |
+| “Gmail and Proton Mail” / “Each in its own color, beside your Blanc address in one inbox.” / “, with the Mac app” | The accounts line (decision 3, Mac only). The suffix follows each Mac card's title for screen readers, in place of the visible Mac tag. |
+| “Move from Proton” / “Copy your messages, folders and labels from a paid Proton plan, and pause anytime.” | The December 8 switcher line, without “Preview what fits”. Mac only. |
+| “Rules that read like sentences” / “When a message is from northwind.example, label it receipts.” | The rule example recorded in Mail `AGENTS.md`. Mac only. |
+| “Ghost Mode” / “Hide a conversation, then unlock it with Touch ID or your password.” | The November 12 line, shortened. Mac only. |
+| “Templates and Send Later” / “Save the replies you send often, add a signature, and write now to send later.” | The templates line (`5e9777d1`, #19). Mac only. |
