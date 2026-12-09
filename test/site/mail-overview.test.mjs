@@ -268,22 +268,24 @@ test('the Mac section draws three accounts into one inbox and holds the open wai
 // Hover (owner, December 9, 2026: microinteractions): with a mouse a card
 // lifts onto white and its icon acts out the feature; Reduce Motion keeps
 // only the colour change.
-// The comparison (owner, December 9, 2026: hover): the row and column under
-// the pointer tint and the cell where they cross shows on white.
-test('the comparison highlights the row, column and cell under the pointer', async () => {
+// The comparison (owner, December 9, 2026: a soft row only): the row under
+// the pointer takes a faint tint; no column, bar or outline.
+test('the comparison tints only the row under the pointer', async () => {
   const { page, context } = await openPage('/mail#compare', 1440);
   try {
-    const row = page.locator('.mail-compare tbody tr').nth(2);
-    await row.locator('td').nth(2).hover();
+    await page.locator('.mail-compare tbody tr').nth(2).locator('td').nth(2).hover();
     await page.waitForTimeout(300);
     const look = await page.evaluate(() => {
       const rows = document.querySelectorAll('.mail-compare tbody tr');
-      const bg = el => getComputedStyle(el).backgroundColor;
-      return { cell: bg(rows[2].children[3]), rowLabel: getComputedStyle(rows[2].children[0]).boxShadow, column: bg(rows[0].children[3]), other: bg(rows[0].children[2]) };
+      const style = el => getComputedStyle(el);
+      return {
+        hovered: style(rows[2].children[3]).backgroundColor, label: style(rows[2].children[0]).backgroundColor,
+        other: style(rows[0].children[3]).backgroundColor, shadow: style(rows[2].children[3]).boxShadow, bar: style(rows[2].children[0]).boxShadow,
+      };
     });
-    assert.equal(look.cell, 'rgb(255, 255, 255)', 'the crossing cell is white');
-    assert.match(look.rowLabel, /inset/, 'the row label gains an ink bar');
-    assert.notEqual(look.column, look.other, 'the column tints');
+    assert.equal(look.hovered, look.label, 'the whole row shares one tint');
+    assert.notEqual(look.hovered, look.other, 'only that row tints');
+    assert.deepEqual([look.shadow, look.bar], ['none', 'none'], 'no outline and no bar');
   } finally { await context.close(); }
 });
 

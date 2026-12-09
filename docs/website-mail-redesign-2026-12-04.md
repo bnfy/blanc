@@ -591,8 +591,9 @@ colour change, and touch screens keep the tap-to-open tiles. No text changed.
 
 ### Comparison table hover, December 9, 2026
 
-The owner asked for hover microinteractions in the short comparison. With a
-mouse, the row under the pointer tints and its label gains an ink bar, the
-column tints with its name in full ink (Blancmail's column deepens its own
-tint), and the cell where they cross shows on white with an ink outline.
-Colour only, so nothing moves under Reduce Motion. No text changed.
+The owner asked for hover microinteractions in the short comparison, then
+turned down the first take (row and column tints, an ink bar and an outlined
+cell) for a soft row only. With a mouse, the row under the pointer takes a
+faint warm tint and its words go to full ink; Blancmail's cell in that row
+deepens its own tint. Colour only, so nothing moves under Reduce Motion. No
+text changed.

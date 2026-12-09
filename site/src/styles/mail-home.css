@@ -379,28 +379,14 @@
 .mail-compare thead .is-us { border-radius: 14px 14px 0 0; }
 .mail-compare tbody tr:last-child .is-us { border-radius: 0 0 14px 14px; }
 .mail-compare .is-unstated { color: var(--mail-ink-2); }
-/* Hover (owner, December 9, 2026: microinteractions). With a mouse, the row
-   under the pointer tints, its label gains an ink bar, and the column tints
-   with its name in full ink, so the cell where they cross stands out on
-   white. Colour only, so nothing moves under Reduce Motion. */
+/* Hover (owner, December 9, 2026: a soft row only). With a mouse, the row
+   under the pointer takes a faint warm tint and its words go to full ink;
+   Blancmail's cell in that row deepens its own tint. Colour only, so nothing moves
+   under Reduce Motion. */
 @media (hover: hover) and (pointer: fine) {
-  .mail-compare :is(th, td) { transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease; }
-  .mail-compare tbody tr:hover :is(th, td) { background: color-mix(in srgb, var(--mail-ink-0) 4%, var(--mail-paper-1)); color: var(--mail-ink-0); }
-  .mail-compare tbody tr:hover th { box-shadow: inset 3px 0 0 var(--mail-ink-0); }
-  .mail-compare tbody tr:hover .is-us { background: color-mix(in srgb, var(--mail-ink-0) 6%, var(--mail-paper-2)); }
-  :where(.mail-compare:has(:is(td, thead th):nth-child(2):hover)) :is(td, th):nth-child(2):not(.is-us),
-    :where(.mail-compare:has(:is(td, thead th):nth-child(3):hover)) :is(td, th):nth-child(3):not(.is-us),
-    :where(.mail-compare:has(:is(td, thead th):nth-child(4):hover)) :is(td, th):nth-child(4):not(.is-us),
-    :where(.mail-compare:has(:is(td, thead th):nth-child(5):hover)) :is(td, th):nth-child(5):not(.is-us),
-    :where(.mail-compare:has(:is(td, thead th):nth-child(6):hover)) :is(td, th):nth-child(6):not(.is-us) {
-    background: color-mix(in srgb, var(--mail-ink-0) 4%, var(--mail-paper-1));
-    color: var(--mail-ink-0);
-  }
-  .mail-compare:has(.is-us:hover) .is-us { background: color-mix(in srgb, var(--mail-ink-0) 6%, var(--mail-paper-2)); }
-  /* The column tint sits in :where() so the row tint and the white crossing
-     cell win over it. */
-  .mail-compare tbody td:hover:nth-child(n) { background: var(--champagne-surface); box-shadow: inset 0 0 0 1.5px var(--mail-ink-0); }
-  .mail-compare .is-unstated:hover { color: var(--mail-ink-1); }
+  .mail-compare tbody :is(th, td) { transition: background-color 0.2s ease, color 0.2s ease; }
+  .mail-compare tbody tr:hover :is(th, td) { background: color-mix(in srgb, var(--mail-paper-2) 55%, var(--mail-paper-1)); color: var(--mail-ink-0); }
+  .mail-compare tbody tr:hover .is-us { background: color-mix(in srgb, var(--mail-ink-0) 4%, var(--mail-paper-2)); }
 }
 .mail-compare-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; margin-top: 24px; }
 .mail-compare-foot .mail-fine { max-width: 44rem; }
