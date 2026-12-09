@@ -558,3 +558,42 @@ end-to-end encryption; subjects are no longer listed among what stays visible.
 Code review, December 9, 2026: the Proton FAQ answer and the /mail/compare note
 now claim only Blancmail's direction (it encrypts to Proton addresses with the
 keys Proton publishes); nothing cited shows Proton looking up Blanc's keys.
+
+### The address cards, December 9, 2026
+
+The owner asked the three address cards for “refinement and more pop”. The
+free address now leads on a dark Champagne-ink card across both rows, its
+three endings set large with @inbox.day in the dark theme's gold (large text
+only, never a ground). The aliases card shows an alias list as the apps draw
+it, one switch on and one off, and the domain card shows the address in a
+field with a caret that blinks four times and then holds (steady under Reduce Motion). The fine print gains
+the file-lock icon. No sentence changed.
+
+| Text | Source |
+| --- | --- |
+| “maple.harbor.4821@blncmail.com” (on) / “quiet.fern.1207@blncmail.com” (off) | Example aliases in the apps' word.word.number@blncmail.com form; the second is from the iPhone app's Addresses sample data. |
+| “mira@yourname.com” | Unchanged; now in a field. |
+
+### The waitlist label, December 9, 2026
+
+| Text | Source |
+| --- | --- |
+| “Get an email when Blancmail for Mac is ready” | Owner, December 9, 2026: the waitlist sits in the Mac section and is for the Mac app; replaces “Get an email when Blancmail is ready”. |
+| “Your Blancmail address” | Owner, December 9, 2026: the free address card's heading; replaces “Your address”. |
+
+### Feature card hover, December 9, 2026
+
+The owner asked for hover microinteractions in Everything in Blancmail. With
+a mouse, a card lifts onto white with a soft shadow and its icon acts out the
+feature (the alarm rings, Undo turns back, the key turns, the eye blinks, the
+pin drops, the ghost fades; other icons tip). Reduce Motion keeps only the
+colour change, and touch screens keep the tap-to-open tiles. No text changed.
+
+### Comparison table hover, December 9, 2026
+
+The owner asked for hover microinteractions in the short comparison, then
+turned down the first take (row and column tints, an ink bar and an outlined
+cell) for a soft row only. With a mouse, the row under the pointer takes a
+faint warm tint and its words go to full ink; Blancmail's cell in that row
+deepens its own tint. Colour only, so nothing moves under Reduce Motion. No
+text changed.

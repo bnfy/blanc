@@ -49,6 +49,8 @@ const reservations = JSON.parse(readFileSync(new URL('../../site/src/data/mail-r
 const iphoneBeta = JSON.parse(readFileSync(new URL('../../site/src/data/mail-iphone-beta.json', import.meta.url)));
 // Champagne's accent (owner, December 9, 2026), MailThemeTokens.swift.
 const SUNRISE = 'rgb(130, 94, 22)';
+// The dark theme's gold, for gold type on the page's one dark card.
+const DARK_GOLD = 'rgb(229, 197, 123)';
 const PAPER = 'rgb(253, 252, 249)';
 
 test('the hero leads with the headline, the address and one action, over the Mac and two iPhones', async () => {
@@ -120,7 +122,7 @@ test('the hero leads with the headline, the address and one action, over the Mac
 test('the page is Champagne paper and set in Allo, with one dark band and gold only on large text', async () => {
   const { page, context } = await openPage('/mail');
   try {
-    const look = await page.evaluate((gold) => {
+    const look = await page.evaluate(([gold, darkGold]) => {
       const css = selector => getComputedStyle(document.querySelector(selector));
       const text = [...document.querySelectorAll('main :is(h1, h2, h3, p, li, dt, dd, summary, a, th, td)')];
       return {
@@ -134,11 +136,11 @@ test('the page is Champagne paper and set in Allo, with one dark band and gold o
           const [r, g, b] = getComputedStyle(el).backgroundColor.match(/\d+/g).map(Number);
           return r + g + b < 300 && getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)';
         }).map(el => el.id),
-        goldGround: [...document.querySelectorAll('main *')].filter(el => getComputedStyle(el).backgroundColor === gold).length,
-        goldText: [...document.querySelectorAll('main *')].filter(el => getComputedStyle(el).color === gold)
+        goldGround: [...document.querySelectorAll('main *')].filter(el => [gold, darkGold].includes(getComputedStyle(el).backgroundColor)).length,
+        goldText: [...document.querySelectorAll('main *')].filter(el => [gold, darkGold].includes(getComputedStyle(el).color))
           .map(el => parseFloat(getComputedStyle(el).fontSize)),
       };
-    }, SUNRISE);
+    }, [SUNRISE, DARK_GOLD]);
     assert.equal(look.page, PAPER);
     assert.deepEqual(look.button, ['rgb(35, 28, 17)', PAPER], 'Champagne ink, never a gold ground');
     assert.deepEqual(look.heading, ['Allo', '900']);
@@ -216,9 +218,18 @@ test('the private-email section shows each path candidly, then the three kinds o
       assert.equal(await address.locator('h2').innerText(), 'Private email, end-to-end encrypted.');
       assert.deepEqual((await address.locator('.mail-path-to').allTextContents()).map(text => text.trim()), ['To sam@inbox.day', 'To lee@proton.me', 'To ana@gmail.com']);
       assert.deepEqual(await address.locator('.mail-path-state').allInnerTexts(), ['End-to-end encrypted', 'End-to-end encrypted', 'Standard email']);
-      assert.deepEqual(await address.locator('.mail-kind h3').allInnerTexts(), ['Your address', 'Hide-my-email aliases', 'Your own domain']);
+      assert.deepEqual(await address.locator('.mail-kind h3').allInnerTexts(), ['Your Blancmail address', 'Hide-my-email aliases', 'Your own domain']);
       assert.deepEqual(await address.locator('.mail-endings li').allInnerTexts(), reservations.endings.map(ending => `mira@${ending}`));
-      assert.equal(await address.locator('.mail-endings li').first().locator('.mail-sunrise-text').evaluate(el => getComputedStyle(el).color), SUNRISE);
+      // The free address leads on a dark card (owner, December 9, 2026: more
+      // pop), @inbox.day in the dark theme's gold and still large text.
+      const free = address.locator('.mail-kind--address');
+      assert.equal(await free.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(35, 28, 17)');
+      const gold = await address.locator('.mail-endings li').first().locator('.mail-sunrise-text').evaluate(el => [getComputedStyle(el).color, parseFloat(getComputedStyle(el).fontSize)]);
+      assert.equal(gold[0], DARK_GOLD);
+      assert.ok(gold[1] >= 24, `gold only on large text: ${gold[1]}`);
+      // The aliases show one switch on and one off; the domain is a field.
+      assert.deepEqual((await address.locator('.mail-alias').allTextContents()).map(text => text.replace(/\s+/g, ' ').trim()), ['maple.harbor.4821@blncmail.com On', 'quiet.fern.1207@blncmail.com Off']);
+      assert.equal((await address.locator('.mail-domain-field').innerText()).trim(), 'mira@yourname.com');
       const text = await address.innerText();
       assert.match(text, /Mail you send from an alias isn’t end-to-end encrypted\./);
       assert.match(text, /With the plan/);
@@ -247,8 +258,51 @@ test('the Mac section draws three accounts into one inbox and holds the open wai
       assert.deepEqual(tints, ['rgb(21, 89, 170)', 'rgb(11, 138, 131)', 'rgb(27, 133, 79)']);
       assert.equal(await mac.locator('img, .mail-shot').count(), 0, 'no Mac screenshot');
       assert.equal(await mac.locator('#waitlistEmail').isVisible(), true, 'the waitlist form is open');
+      assert.equal(await mac.locator('.mail-waitlist-label').innerText(), 'Get an email when Blancmail for Mac is ready');
       assert.doesNotMatch(await page.locator('main').innerText(), /Ask Blanc/);
       assert.ok(await fitsWidth(page));
+    } finally { await context.close(); }
+  }
+});
+
+// Hover (owner, December 9, 2026: microinteractions): with a mouse a card
+// lifts onto white and its icon acts out the feature; Reduce Motion keeps
+// only the colour change.
+// The comparison (owner, December 9, 2026: a soft row only): the row under
+// the pointer takes a faint tint; no column, bar or outline.
+test('the comparison tints only the row under the pointer', async () => {
+  const { page, context } = await openPage('/mail#compare', 1440);
+  try {
+    await page.locator('.mail-compare tbody tr').nth(2).locator('td').nth(2).hover();
+    await page.waitForTimeout(300);
+    const look = await page.evaluate(() => {
+      const rows = document.querySelectorAll('.mail-compare tbody tr');
+      const style = el => getComputedStyle(el);
+      return {
+        hovered: style(rows[2].children[3]).backgroundColor, label: style(rows[2].children[0]).backgroundColor,
+        other: style(rows[0].children[3]).backgroundColor, shadow: style(rows[2].children[3]).boxShadow, bar: style(rows[2].children[0]).boxShadow,
+      };
+    });
+    assert.equal(look.hovered, look.label, 'the whole row shares one tint');
+    assert.notEqual(look.hovered, look.other, 'only that row tints');
+    assert.deepEqual([look.shadow, look.bar], ['none', 'none'], 'no outline and no bar');
+  } finally { await context.close(); }
+});
+
+test('Everything cards lift on hover, and hold still under Reduce Motion', async () => {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const { page, context } = await openPage('/mail#everything', 1440, { reducedMotion });
+    try {
+      const card = page.locator('.mail-feature', { hasText: 'Sign-in codes, ready to copy' });
+      await card.hover();
+      await page.waitForTimeout(700);
+      const look = await card.evaluate(el => ({ card: getComputedStyle(el).transform, bg: getComputedStyle(el).backgroundColor, icon: getComputedStyle(el.querySelector('[data-icon="key"]')).transform }));
+      assert.equal(look.bg, 'rgb(255, 255, 255)');
+      if (reducedMotion === 'reduce') assert.deepEqual([look.card, look.icon], ['none', 'none']);
+      else {
+        assert.equal(look.card, 'matrix(1, 0, 0, 1, 0, -3)', 'the card lifts');
+        assert.notEqual(look.icon, 'none', 'the key turns');
+      }
     } finally { await context.close(); }
   }
 });
