@@ -30,13 +30,9 @@ const ALLOWED = [
   // 2026 ("we need to cool it with all the eyebrow usage").
   // The Mail page (owner, December 4, 2026, Direction A): status and platform
   // above the tagline, and each chapter's feature name above its tagline.
-  'components/MailStories.astro → Stories on iPhone',
-  'pages/mail.astro → And the details',
-  'pages/mail.astro → Blanc addresses',
-  'pages/mail.astro → Coming to the Mac',
-  'pages/mail.astro → Now in beta on iPhone',
-  'pages/mail.astro → Pricing',
-  'pages/mail.astro → {chapter.eyebrow}',
+  // The December 8 editorial redesign cut the chapter eyebrows and added no
+  // new ones on /mail or /mail/compare (owner, December 8, 2026); the
+  // December 9 page carries none.
   'pages/mail/privacy.astro → Blancmail · Pre-release policy',
   'pages/mail/reserve.astro → Blancmail · Your address',
   'pages/mail/reserve/release.astro → Blancmail · Reservation',

@@ -102,11 +102,34 @@ test('external sources match the dated claims ledger', () => {
 test('all new Blancmail feature and comparison files write Blancmail as one word', () => {
   for (const file of [
     'site/src/data/mail-compare.json',
-    'site/src/data/mail-features.mjs',
-    'site/src/components/MailOrganize.astro',
+    'site/src/data/mail-compare-summary.mjs',
     'site/src/pages/mail.astro',
     'site/src/pages/mail/compare.astro',
   ]) {
     assert.doesNotMatch(readText(file), /\bBlanc Mail\b/, `${file} must write Blancmail as one word`);
+  }
+});
+
+// /mail's short comparison (owner, December 9, 2026) shortens cells of the
+// full chart, so each of its rows names a chart row, each other service's
+// cell rests on that row's sources, and "Not stated" stays not stated.
+test('the short comparison on /mail follows the full chart', async () => {
+  const { summaryColumns, summaryRows } = await import(pathToFileURL(path.join(ROOT, 'site/src/data/mail-compare-summary.mjs')).href);
+  const columns = new Set(data.columns.map((c) => c.id));
+  assert.equal(summaryColumns[0], 'blancmail');
+  for (const id of summaryColumns) assert.ok(columns.has(id), id);
+  for (const { row: rowId, label, cells } of summaryRows) {
+    const row = data.rows.find((r) => r.id === rowId);
+    assert.ok(row, `${label}: no chart row ${rowId}`);
+    assert.deepEqual(Object.keys(cells), summaryColumns, label);
+    for (const id of summaryColumns) {
+      const full = row.cells[id];
+      if (full.text === data.notStated) {
+        assert.equal(cells[id], null, `${label}, ${id}: the chart says not stated`);
+      } else {
+        assert.ok(cells[id]?.trim(), `${label}, ${id}`);
+        if (id !== 'blancmail') assert.ok(full.sources.length > 0, `${label}, ${id}: the chart cell has no source`);
+      }
+    }
   }
 });

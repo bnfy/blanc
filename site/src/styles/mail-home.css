@@ -1,0 +1,315 @@
+/* /mail (owner, December 9, 2026): white page, Allo only, Allo Black headings
+   as on the rest of the site, Sunrise gold on large text only, and one dark
+   band for the questions. Tokens and Allo come from mail-brand.css; captures
+   from mail-overview.css. */
+
+.mail-home {
+  --gutter: clamp(20px, 4vw, 48px);
+  --measure: 1184px;
+  --pad-inline: max(var(--gutter), (100% - var(--measure)) / 2);
+  --line-soft: #e8e2d8;
+  color-scheme: light;
+  overflow: clip;
+  background: var(--mail-paper-1);
+  color: var(--mail-ink-0);
+}
+.mail-home h1 { margin: 0; font-size: clamp(3rem, 6.2vw, 5.5rem); line-height: 0.97; letter-spacing: -0.022em; }
+.mail-home h2 { margin: 0; font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1.02; letter-spacing: -0.02em; }
+/* Small titles read as text, not headlines. */
+.mail-home h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variation-settings: "ROND" 50;
+  font-feature-settings: "clig" 0, "calt" 0;
+  letter-spacing: 0;
+}
+.mail-home p { margin: 0; }
+.mail-sunrise-text { color: var(--mail-sunrise); }
+
+/* ---------- Shared pieces ---------- */
+.mail-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 48px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--mail-ink-0);
+  color: var(--mail-paper-1);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 100ms ease-out;
+}
+.mail-button:active { transform: scale(0.97); }
+@media (hover: hover) { .mail-button:hover { background: #3a3530; } }
+.mail-link {
+  color: var(--mail-ink-0);
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.mail-link--strong { font-weight: 700; }
+.mail-home :is(a, button, summary):focus-visible { outline: 2px solid var(--mail-ink-0); outline-offset: 3px; }
+.mail-note { color: var(--mail-ink-1); font-size: 0.875rem; line-height: 1.5; }
+.mail-note a { color: inherit; text-underline-offset: 3px; }
+.mail-lead { color: var(--mail-ink-1); font-size: 1.0625rem; line-height: 1.6; }
+.mail-aside { max-width: 30rem; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.55; }
+.mail-fine { color: var(--mail-ink-2); font-size: 0.8125rem; line-height: 1.55; }
+
+/* Sections share one measure; a hairline at the measure's width parts them. */
+.mail-hero, .mail-section, .mail-signoff { padding-inline: var(--pad-inline); }
+.mail-section {
+  padding-block: clamp(4.5rem, 8vw, 6.5rem);
+  background: linear-gradient(var(--line-soft), var(--line-soft)) top center / min(100% - 2 * var(--gutter), var(--measure)) 1px no-repeat;
+}
+.mail-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+}
+.mail-split { display: flex; flex-wrap: wrap; gap: clamp(40px, 6vw, 72px); align-items: flex-start; }
+.mail-split-head { flex: 1 1 380px; min-width: 0; max-width: 460px; }
+.mail-split-head .mail-lead { margin-top: 24px; }
+
+/* ---------- Hero ---------- */
+.mail-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(40px, 5vw, 64px);
+  align-items: flex-end;
+  padding-block: clamp(3.5rem, 7vw, 5rem) clamp(4.5rem, 8vw, 6.5rem);
+}
+.mail-hero-copy { flex: 1 1 520px; min-width: 0; }
+.mail-hero-lead { max-width: 32rem; margin-top: 30px; color: var(--mail-ink-1); font-size: 1.25rem; line-height: 1.5; }
+.mail-actions { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; margin-top: 36px; }
+.mail-hero .mail-note { margin-top: 20px; }
+.mail-tray {
+  flex: 1 1 400px;
+  min-width: 0;
+  padding: clamp(28px, 4vw, 44px) clamp(20px, 3vw, 32px) 20px;
+  border-radius: 24px;
+  background: var(--mail-paper-2);
+}
+.mail-shot-pair { margin: 0; }
+.mail-shot-pair .mail-devices { grid-template-columns: 1fr 1fr; gap: 8%; align-items: start; justify-items: stretch; }
+.mail-shot-pair .mail-device-iphone {
+  width: auto;
+  padding: 0;
+  border-radius: 28px;
+  background: none;
+  box-shadow: 0 28px 50px -34px #24211f80;
+}
+.mail-shot-pair .mail-device-iphone:first-child { margin-top: 64px; }
+.mail-shot-pair .mail-device-iphone img { border-radius: 28px; }
+.mail-shot-pair figcaption { margin-top: 20px; }
+
+/* ---------- Look closer: one Inbox, five callouts ---------- */
+.mail-tour-figure { margin: 56px 0 0; }
+.mail-tour-figure figcaption { margin-top: 20px; color: var(--mail-ink-2); font-size: 0.8125rem; font-weight: 600; text-align: center; }
+.mail-tour-phone { position: relative; width: min(320px, 78vw); margin: 0 auto; }
+.mail-tour-phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* A ring, not a border, so the capture keeps its full size and the dots
+     and notes, placed on its 340 × 739.5 grid, land where they point. */
+  box-shadow: 0 0 0 1px var(--line-soft);
+  border-radius: 40px;
+}
+/* x and y are the dot's place on the capture at 340px wide (739.5px tall). */
+.mail-tour-dot {
+  position: absolute;
+  left: calc(var(--x) * 100% / 340);
+  top: calc(var(--y) * 100% / 739.5);
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--mail-ink-0);
+  box-shadow: 0 0 0 4px #ffffffeb;
+  color: var(--mail-paper-1);
+  font-size: 0.75rem;
+  font-weight: 700;
+  transform: translate(-50%, -50%);
+}
+/* On narrow screens the numbered dots are larger; those on the left stand
+   just before what they mark, so they don't cover it. */
+.mail-tour-dot--left { transform: translate(-100%, -50%); }
+.mail-tour-notes {
+  display: grid;
+  gap: 20px;
+  max-width: 34rem;
+  margin: 40px auto 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: callout;
+}
+.mail-tour-note { display: grid; grid-template-columns: 22px minmax(0, 1fr); column-gap: 14px; counter-increment: callout; }
+.mail-tour-note::before {
+  content: counter(callout);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--mail-ink-0);
+  color: var(--mail-paper-1);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.mail-tour-note p { margin-top: 6px; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.5; }
+
+/* Wide screens: the notes stand beside the capture, joined to it by a line. */
+@media (min-width: 1040px) {
+  .mail-tour-stage { position: relative; }
+  .mail-tour-phone { width: 340px; }
+  .mail-tour-dot { width: 11px; height: 11px; font-size: 0; transform: translate(-50%, -50%); }
+  .mail-tour-notes { position: absolute; inset: 0; display: block; max-width: none; margin: 0; }
+  .mail-tour-note { position: absolute; top: calc(var(--y) * 1px - 21px); display: block; width: 260px; }
+  .mail-tour-note::before {
+    content: "";
+    position: absolute;
+    top: 21px;
+    width: auto;
+    height: 1.5px;
+    margin: 0;
+    border-radius: 0;
+  }
+  .mail-tour-note--left { right: calc(50% + 220px); text-align: right; }
+  .mail-tour-note--left::before { left: calc(100% + 15px); width: calc((35 + var(--x)) * 1px); }
+  .mail-tour-note--right { left: calc(50% + 220px); }
+  .mail-tour-note--right::before { right: calc(100% + 15px); width: calc((375 - var(--x)) * 1px); }
+}
+
+/* ---------- Address and Mac: a heading beside a ruled list ---------- */
+.mail-endings { margin: 40px 0 0; padding: 0; list-style: none; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.25; letter-spacing: -0.02em; }
+.mail-endings li + li { color: var(--mail-ink-2); }
+.mail-ledger { flex: 1 1 520px; min-width: 0; margin: 0; padding: 0; list-style: none; border-top: 1.5px solid var(--mail-ink-0); }
+.mail-ledger > :is(div, li) { padding: 20px 0; border-bottom: 1px solid var(--line-soft); }
+.mail-ledger > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; }
+.mail-ledger dt { font-size: 1.0625rem; font-weight: 600; }
+.mail-ledger dd { margin: 0; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.55; }
+.mail-ledger--numbered > li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; }
+.mail-ledger-number { color: var(--mail-ink-2); font-size: 0.9375rem; }
+.mail-ledger--numbered h3 { font-weight: 600; }
+.mail-ledger--numbered p { margin-top: 6px; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.55; }
+@media (max-width: 560px) {
+  .mail-ledger > div { grid-template-columns: 1fr; gap: 6px; }
+}
+.mail-signup { margin-top: 22px; }
+.mail-signup > summary { display: inline-block; list-style: none; }
+.mail-signup > summary::-webkit-details-marker { display: none; }
+.mail-signup .mail-waitlist { margin-top: 18px; }
+
+/* ---------- How it compares ---------- */
+.mail-compare-scroll { margin-top: 48px; overflow-x: auto; }
+.mail-compare { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; line-height: 1.45; }
+.mail-compare :is(th, td) { padding: 14px 16px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+.mail-compare thead th { padding-block: 16px; border-bottom: 1.5px solid var(--mail-ink-0); font-size: 0.9375rem; font-weight: 700; }
+.mail-compare tbody th { width: 17%; font-weight: 700; }
+.mail-compare td { color: var(--mail-ink-1); }
+.mail-compare .is-us { background: var(--mail-paper-2); color: var(--mail-ink-0); font-weight: 600; }
+.mail-compare thead .is-us { border-radius: 14px 14px 0 0; }
+.mail-compare tbody tr:last-child .is-us { border-radius: 0 0 14px 14px; }
+.mail-compare .is-unstated { color: var(--mail-ink-2); }
+.mail-compare-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; margin-top: 24px; }
+.mail-compare-foot .mail-fine { max-width: 44rem; }
+
+/* ---------- Pricing: now, then later ---------- */
+.mail-price-steps { display: grid; grid-template-columns: minmax(0, 1fr) 112px minmax(0, 1fr); align-items: center; margin-top: 48px; }
+.mail-price-step { padding: 28px clamp(20px, 2.5vw, 28px); border: 1px solid var(--line-soft); border-radius: 20px; }
+.mail-price-step--now { border-color: transparent; background: var(--mail-paper-2); }
+.mail-price-when { font-size: 0.875rem; font-weight: 700; }
+.mail-price-big {
+  margin-top: 10px;
+  font-size: clamp(3.5rem, 6vw, 5rem);
+  font-weight: 900;
+  font-variation-settings: "ROND" 10;
+  font-feature-settings: "ss01", "ss05", "clig" 0, "calt" 0;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.mail-price-big small { font-size: 1.25rem; font-weight: 700; letter-spacing: 0; }
+.mail-price-sub { margin-top: 14px; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.5; }
+.mail-price-gap { display: grid; justify-items: stretch; gap: 8px; color: var(--mail-ink-1); font-size: 0.8125rem; line-height: 1.35; text-align: center; }
+.mail-price-gap span { height: 1.5px; background: var(--mail-ink-0); }
+.mail-price-included {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 40px 0 0;
+  padding: 24px 0 0;
+  list-style: none;
+  border-top: 1.5px solid var(--mail-ink-0);
+}
+.mail-price-included strong {
+  display: block;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 900;
+  font-variation-settings: "ROND" 10;
+  font-feature-settings: "ss01", "ss05", "clig" 0, "calt" 0;
+  letter-spacing: -0.03em;
+}
+.mail-price-included span { display: block; margin-top: 8px; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.45; }
+#pricing > .mail-fine { margin-top: 28px; }
+@media (max-width: 760px) {
+  .mail-price-steps { grid-template-columns: 1fr; }
+  .mail-price-gap { grid-template-columns: 1.5px auto; justify-content: start; align-items: center; gap: 14px; height: 64px; margin-left: 28px; text-align: left; }
+  .mail-price-gap span { width: 1.5px; height: 100%; }
+  .mail-price-included { grid-template-columns: 1fr; gap: 18px; }
+}
+
+/* ---------- Questions: the one dark band ---------- */
+.mail-faq {
+  padding: clamp(4.5rem, 8vw, 7rem) var(--pad-inline);
+  background: #1a1714;
+  color: #f3ece0;
+  color-scheme: dark;
+}
+.mail-faq-inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 72px); align-items: start; }
+.mail-faq h2 { font-size: clamp(2.5rem, 4.6vw, 3.5rem); color: #f3ece0; }
+.mail-faq-side p { margin-top: 24px; color: #b5aa9a; font-size: 1.0625rem; line-height: 1.55; }
+.mail-faq a { color: #f3ece0; text-underline-offset: 4px; }
+.mail-faq :is(a, summary):focus-visible { outline-color: #f3ece0; }
+.mail-faq details { border-bottom: 1px solid #f3ece029; }
+.mail-faq details:first-child { border-top: 1.5px solid #f3ece0; }
+.mail-faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  padding: 22px 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.mail-faq summary::-webkit-details-marker { display: none; }
+.mail-faq summary::after { content: "+"; flex: none; color: #b5aa9a; font-size: 1.5rem; font-weight: 400; line-height: 1; }
+.mail-faq details[open] summary::after { content: "\2013"; }
+.mail-faq details p { padding: 0 48px 24px 0; color: #b5aa9a; font-size: 1rem; line-height: 1.6; }
+@media (max-width: 820px) {
+  .mail-faq-inner { grid-template-columns: 1fr; }
+  .mail-faq details p { padding-right: 0; }
+}
+
+/* ---------- Signed off ---------- */
+.mail-signoff { display: flex; flex-direction: column; align-items: flex-start; padding-block: 72px 64px; }
+.mail-signoff-yours { color: var(--mail-ink-1); font-size: 1.375rem; }
+.mail-signoff-lettering { display: block; width: auto; height: clamp(40px, 5vw, 60px); margin-top: 16px; }
+.mail-signoff .mail-button { margin-top: 36px; }
+.mail-signoff-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 44px; font-size: 0.875rem; }
+.mail-signoff-links a { color: var(--mail-ink-1); text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mail-button { transition: none; }
+}

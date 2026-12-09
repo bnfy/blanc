@@ -283,12 +283,116 @@ Refined `/mail` into a minimal, high-contrast Apple-style editorial page on warm
 | Wording | Source and qualification |
 | --- | --- |
 | “Get a name like {exampleAddress} free in the iPhone beta—and bring Gmail and Proton Mail beside it when the Mac app arrives.” / “Free while Blancmail is in beta, for iPhone with {iphoneBeta.minimumOS} or later, and on the web at inbox.day.” | Tightened hero lead and caption; reflects live TestFlight beta (iOS 26+), `inbox.day` webmail, and upcoming Mac app with Gmail and Proton Mail. |
-| “Organize without clutter” / “Choose Collections or Spaces” / “Set aside conversations you’ll come back to, like “Read on the flight”, and keep them out of your Inbox until then. Give each Collection a color—and on Mac, hold Gmail and Proton conversations together.” | `MailOrganize.astro` gliding-hairline Collections & Spaces cross-dissolve chapter. |
-| “Your address & privacy” / “Choose a name at inbox.day, blnc.day or blancmail.me—yours on iPhone, in any browser at inbox.day, and on Mac when it arrives.” / “Reserve your address” | `#address` header and open typographic domain morph. |
+| “Choose Collections or Spaces” / “Set aside conversations you’ll come back to, like “Read on the flight”, and keep them out of your Inbox until then. Give each Collection a color—and on Mac, hold Gmail and Proton conversations together.” | `MailOrganize.astro` gliding-hairline Collections & Spaces cross-dissolve chapter. |
+| “Choose a name at inbox.day, blnc.day or blancmail.me—yours on iPhone, in any browser at inbox.day, and on Mac when it arrives.” / “Reserve your address” | `#address` header and open typographic domain morph. |
 | “15 GB, spam checks & remote images” / “Each address includes 15 GB of storage for messages and attachments, with spam and phishing checks before mail reaches your inbox.” / “How remote images work” | Quiet hairline address & privacy list with candid expandable remote-images note. |
 | “Safe to read. Clean to send.” / “Opening mail can’t run sender JavaScript, attached photos lose GPS details, and Blanc adds no tracking pixels.” / “Snooze, Undo Send & drafts” / “Snoozed mail returns on schedule even while your iPhone is off, Undo Send takes messages back in the moment, and drafts pick up right where you left off.” | Quiet hairline craft facts (`MailHTMLSanitizer`, `MailImageMetadataScrubber`, server-side Snooze, Undo Send, `PhoneOutbox`). |
-| “Coming to the Mac · macOS 15+” / “Bring Gmail and Proton Mail with you.” / “Start with your Blanc address in the iPhone beta today. When the Mac app arrives, read Gmail and Proton beside it in one inbox—without touching the originals.” | `#mac` header with scroll-driven 3-card account convergence animation (no Mac app screenshots). |
+| “Bring Gmail and Proton Mail with you.” / “Start with your Blanc address in the iPhone beta today. When the Mac app arrives, read Gmail and Proton beside it in one inbox—without touching the originals.” | `#mac` header with scroll-driven 3-card account convergence animation (no Mac app screenshots). |
 | “Move from Proton” / “Preview what fits, then copy your messages, folders and labels from a paid Proton plan via Bridge—pausing anytime.” / “Gmail and Proton Mail” / “Read Gmail and Proton beside your Blanc address in one calm inbox, each with its own color.” / “One Collection across accounts” / “File a Proton flight confirmation and a Gmail hotel booking into one Trip Collection.” / “Rules that read like sentences” / “Write plain-language rules like “When a message is from northwind.example, label it receipts” and preview past matches first.” / “Ghost Mode” / “Keep sensitive threads off screen behind Touch ID or your password, locked again on a timer.” / “Templates, signatures & Send Later” / “Save replies and signatures that sync to iPhone, and write now to send later.” | Quiet hairline list of the six Mac additions. |
 | “Compare what’s on iPhone, Web and Mac” / “iPhone · Free beta” / “Web · inbox.day” / “Mac · Coming next” / “Everything in the iPhone beta is free today, with at least 30 days’ notice before paid plans open.” / “Blancmail capabilities across iPhone beta, inbox.day webmail and Mac” | On-demand hairline platform availability table (`mail-features.mjs`). |
-| “Compare Blancmail” / “Switching from somewhere else?” / “See Blancmail side by side with Proton Mail, Gmail, Apple Mail & iCloud+, Mimestream, Spark, HEY and Superhuman—backed by first-party sources.” / “Compare all 8 side by side” / “Or jump straight to:” / “First-party sources checked December 8, 2026, including where other services are ahead.” | Quiet editorial bridge linking to `/mail/compare` and `/mail/compare?vs=<id>`. |
+| “Switching from somewhere else?” / “See Blancmail side by side with Proton Mail, Gmail, Apple Mail & iCloud+, Mimestream, Spark, HEY and Superhuman—backed by first-party sources.” / “Compare all 8 side by side” / “Or jump straight to:” / “First-party sources checked December 8, 2026, including where other services are ahead.” | Quiet editorial bridge linking to `/mail/compare` and `/mail/compare?vs=<id>`. |
 | “Every plan includes” / “For help, email support@blanc.day, or browse all Mail support answers.” / “Try Blancmail on iPhone.” / “Or reserve your address for launch” / “Free for iPhone with iOS 26 or later. The Mac app follows for macOS 15 or later on Apple Silicon or Intel Macs.” / “Report a bug” | Editorial hairline pricing label, curated Top-5 FAQ support link, and calm closing copy. |
+
+## The letter with the app inside, December 9, 2026
+
+The owner chose a new direction for `/mail` from design mock-ups (“I like a mix
+of A & B”: A, the page as a letter; B, the app does the talking), and built it
+after reviewing the mock-up section by section (“Yes, build it”). It replaces
+the December 8 editorial page above: the stone portal, the domain morph, the
+convergence cards, the Stories tour, the Collections and Spaces switch and the
+platform drawer are gone, with `MailOrganize.astro`, `MailStories.astro`,
+`mail-editorial.css/js`, `mail-stories.css/js`, `mail-features.mjs`, the two
+`/mail/art/` images and the Stories tour's covers, issues and emails.
+
+Owner decisions, December 9, 2026:
+
+1. **White ground and a closer look.** “Let's try the white bg of B, Look
+   closer, Type and colour.”
+2. **No serif, no letter in the hero.** “There should be no serif fonts used
+   on this page. I also don't like the design of the letter in the hero.” The
+   hero shows two iPhone captures on a sand tray.
+3. **“Rise and shine. It's inbox.day.”** The headline, picked from a set that
+   plays on the inbox.day ending. **Website only**: the apps and the page's
+   share card keep “A better place for your mail.”
+4. **The site's headline styling.** “I prefer the bolder/sharper headline
+   styling of the current site”: Allo Black at ROND 10, as above.
+5. **Sunrise gold, not copper.** “I don't like the copper accent color”; the
+   owner chose “Brighter Sunrise gold”, `#BD8332`, sampled from the wordmark's
+   brushed-metal Sunrise (`--mail-sunrise` in `mail-brand.css`). At 3.25:1 on
+   white it is used on large text only: “inbox.day” in the headline and the
+   first address ending.
+6. **The Sunrise in the bar.** “The header needs sunrise mark in front of
+   wordmark.” The Mail bar shows the site's Sunrise mark
+   (`/lockup/sunrise-mark-256.webp`) before the lettering, reversing the
+   December 4 lettering-alone bar.
+7. **A simplified comparison.** “Can we add a simplified competitor analysis
+   chart to the home page? Gemini made a very dense one.” Six rows, Blancmail
+   beside the four services that also give you a mailbox
+   (`mail-compare-summary.mjs`; each cell shortens the `/mail/compare` cell
+   it names, which carries the sources).
+8. **Simpler pricing.** “Pricing section needs to be even simpler/clearer,
+   perhaps more visual”: free now, then the plan after at least 30 days'
+   notice, with what's included beneath.
+9. **Spaces and Stories in one capture.** “We need a more inclusive
+   screenshot that allows callouts for Spaces/Stories so we can combine two
+   sections into one.” “Look closer.” annotates one Inbox capture
+   (`/mail/stories/shelf.webp`, the December 7 Stories capture) with five
+   callouts placed on what they name (“Look closer section labels aren't
+   pointing to relevant things”). On narrow screens the dots are numbered and
+   the notes follow the capture.
+10. **A contrasting FAQ.** “Add contrasting FAQ section above footer”: the
+    one dark band (`#1A1714`, a ground colour, not gold), with the six
+    questions people ask first; the rest stay on `/support`.
+
+11. **One bar.** “No i don't want stacked navbars anymore. Needs to be one
+    clean bar”: the Mail pages show no site header (it keeps only its skip
+    link there); the Mail bar is the one bar, at the top.
+12. **The mock-up's bar.** “Need to have cleaner styling like the nav bar in
+    the mockup”: white, no glass and no shadow, the Sunrise and the lettering
+    at the left, 15px ink links at the right on the page's measure; a hairline
+    shows only once the page scrolls under it.
+13. **A way back to the Browser.** “Hide the Blanc Browser nav items on the
+    Blancmail pages, but give a way for users to get back to the browser
+    links”: a Blanc Browser button beside Join opens Blanc Browser home,
+    Features, Download, Privacy & Security and Support; at 960px and narrower
+    the same links close the ≡ menu.
+14. **Join the beta.** “The CTA in header can be joining the beta instead of
+    waitlist”: the bar's Join opens the TestFlight beta. The Mac waitlist
+    stays in the Mac section.
+15. **No live chat.** “Remove Live Chat option from website”: the Crisp chat
+    button and the Support page's Live chat row are gone site-wide, with
+    Crisp's hosts in `_headers` and its flow in
+    `security/network-data-inventory.json`. The privacy policy says when it
+    ended and how to ask for an earlier conversation's deletion.
+
+`/mail#download` (the reservation banner's link) is the signed-off close,
+which carries the TestFlight button.
+
+| Wording | Source and qualification |
+| --- | --- |
+| “Blancmail — Rise and shine. It’s inbox.day.” | Page title. Decision 3. |
+| “Join the Blancmail iPhone beta on TestFlight for a free @inbox.day address, see Stories, Spaces and privacy up close, and compare Blancmail side by side.” | Meta description, reworded for what the page now shows. |
+| “Rise and shine. It’s inbox.day.” | Headline. Decision 3; “inbox.day” is the default ending in `mail-reservations.json`. |
+| “The app” / “Your address” / “Mac” / “Compare” / “Pricing” / “FAQ” | The Mail bar's links. |
+| “Join the beta” / “Blanc Browser” / “Blanc Browser home” / “Features” / “Download” / “Privacy & Security” / “Support” | The Mail bar's call to action (decision 14) and its way back to the Browser (decision 13). |
+| “Look closer.” / “The Inbox in the iPhone beta today, as it is.” | The capture is mira@inbox.day's sample Inbox in a Debug build (December 7 record above), unedited. |
+| “Spaces” / “Work in one Space, home in another. A Space is a saved set of your accounts and Collections; switch to see just the mail that belongs there.” | The December 4 Spaces lines in one note. The capture's Space switcher shows the Studio Space. |
+| “Sign-in codes, ready to copy” / “When an email carries a sign-in code, it’s one tap away in your Inbox and the reader.” | Unchanged from December 4 (`PhoneSignInCode.swift`). |
+| “Attachments in the row” / “The PDF someone sent sits right under their message.” | The Inbox row's attachment chip, as the capture shows (“Print proofs”). |
+| “Newsletters as Stories” / “Pick a cover above your Inbox, tap through the latest issues, and swipe up to read the email.” | The December 7 Stories line, placed for this capture: the shelf sits above the Inbox. |
+| “Write from anywhere” / “The compose button floats over your Inbox, and Undo Send takes a message back in the moment.” | The floating compose button in the capture; Undo Send as recorded December 4 (`ComposeView.swift`, `PhoneOutbox.swift`). |
+| “Encrypted mailbox storage” / “Your iPhone creates the key that protects stored message bodies and attachments. Blanc’s server can read mail when it receives or sends it.” | The December 4 line for the iPhone the page offers today; the headers sentence stays in the FAQ answer below. |
+| “Your password stays on your device” / “It unlocks your mail key on your iPhone. Blanc gets a separate sign-in credential.” | The November 17 line, shortened. |
+| “15 GB, with spam checks” / “Room for messages and attachments, with spam and phishing checks before mail reaches your inbox.” | The 15 GB and spam-check lines, joined. |
+| “Photos without their location” / “Attached photos lose their GPS details before they’re sent.” | The November 12 geotag line, shortened (`MailAttachmentPipeline`). |
+| “Snooze that keeps its word” / “Snoozed mail returns on schedule even while your iPhone is off.” | The December 4 Snooze line; the server wakes the conversation. |
+| “Then Blancmail comes to your Mac.” / “When the Mac app arrives, for macOS 15 or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.” / “Join the Mac waitlist” | Decision 7 of December 4; macOS 15 minimum as in the FAQ and terms. The waitlist form is unchanged. |
+| “Gmail and Proton Mail” / “Each in its own color, in one calm inbox.” | The December 8 line, shortened. “Move from Proton” and “One Collection across accounts” keep their December 8 wording. |
+| “How it compares.” / “Blancmail beside four services that also give you a mailbox. Apps that bring none of their own, like Mimestream, Spark and Superhuman, are in the full comparison.” / “See all eight, with every source” | Decision 7. The full comparison is `/mail/compare`. |
+| “Price” / “Ads” / “Stored mail locked with your own key” / “Your own domain” / “Hide-my-email aliases” / “Built-in AI” | Row names, shortened from `mail-compare.json`'s rows `price`, `ads-outgoing`, `encryption`, `custom-domain`, `aliases` and `ai`. |
+| “$49.99 a year, planned; free in the beta” / “$47.88 a year” / “Free; your own domain needs Workspace” / “From $0.99 a month” / “$99 a year” / “None” / “On free Gmail” / “None stated” / “Yes, a key made on your iPhone” / “Yes, zero-access storage” / “Only on some Workspace plans” / “No, Apple holds the keys” / “No, HEY holds the keys” / “1 included” / “1 on Mail Plus” / “Workspace only” / “Up to 5” / “Separate plan” / “10 included” / “10 on Mail Plus” / “Not stated” / “Included” / “None, by choice” / “Scribe, optional” / “Gemini” / “Apple Intelligence” / “AI agents” | Each shortens the same cell of `mail-compare.json`, sources there (checked December 8, 2026). “Not stated” is its `notStated`. |
+| “Checked {date}. Blancmail’s prices are planned and purchases aren’t open yet. Blanc’s server can read mail when it receives or sends it.” | The date is `mail-compare.json`'s `checked`. |
+| “Now, in the iPhone beta” / “Free” / “Everything below, while the beta runs.” / “At least 30 days’ notice” / “After the beta” / “a year” / “or $5.99 a month · reserved an address? $34.99 the first year” | Decision 8. The One plan record of December 7; prices from `mail-commerce.mjs`. |
+| “15 GB” / “for your Blanc address, with spam checks” / “1 domain” / “of your own, with up to 10 addresses on it” / “10 aliases” / “hide-my-email addresses, included” / “Planned pricing; purchases aren’t open yet.” | What the plan includes (December 7), shortened. |
+| “Questions, answered.” / “More on accounts, updates and uninstalling on the Support page, or write to support@blanc.day.” | Decision 10. The Support page's Mail tab holds every question and the accounts, uninstalling and updates topics (`mail-questions.mjs`). |
+| “Yours,” / “Join the beta on TestFlight” / “Reserve your address” / “Privacy” / “Terms” | The signed-off close and its links. |

@@ -23,6 +23,9 @@
   --mail-ink-2: #8a8174;
   --mail-rule: #e3dcd1;
   --mail-gold-ink: #805d28;
+  /* The wordmark's Sunrise, sampled from its brushed metal (owner, December 9,
+     2026). 3.25:1 on white, so large text only. */
+  --mail-sunrise: #bd8332;
   --mail-spring: cubic-bezier(.16, 1, .3, 1);
 }
 

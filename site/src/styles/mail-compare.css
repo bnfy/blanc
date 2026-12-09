@@ -45,13 +45,6 @@
   outline-offset: 3px;
 }
 
-.mc-eyebrow {
-  margin: 0;
-  color: var(--mail-gold-ink);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
 .mc-lead {
   max-width: 40rem;
   margin: 1.125rem auto 0;
