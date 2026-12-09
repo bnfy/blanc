@@ -21,14 +21,14 @@ import {nextWindowsBuild, skipReason, judgeWindowsNight} from './desktop-nightly
 import {acquireHold, readHold, uploadUnderHold, deleteUnderHold, releaseHold, REPO} from '../../windows/draft-hold.mjs';
 import {CHROME_VERSION} from '../policy.mjs';
 import {linuxNight} from './linux-nightly.mjs';
-import {serverResult, downloadResults} from './night-transport.mjs';
+import {serverResult, downloadResults, lostResultsReason} from './night-transport.mjs';
 
 const WORKFLOW = 'chromium-windows-candidate.yml';
 const SERVER_EVIDENCE = '~/blanc-evidence/windows';
 // The pinned Chromium's first three numbers; the build is the last.
 const VERSION_PREFIX = `${CHROME_VERSION.split('.').slice(0, 3).join('.')}.`;
 const DEFAULT_DRAFT = 'fork-windows-candidate';
-class ResultsLost extends Error { constructor(runs) { super('results lost'); this.runs = runs; } }
+class ResultsLost extends Error { constructor(runs, conclusion) { super('results lost'); this.runs = runs; this.reason = lostResultsReason(conclusion); } }
 
 export function parseRunId(result) {
   const match = /actions\/runs\/([0-9]+)/.exec(`${result.stdout}\n${result.stderr}`);
@@ -143,7 +143,7 @@ export function* windowsNight({io, paths, token, night: shared = {}}) {
       finished.add(id);
       const dir = path.join(night, 'runs', id);
       if (!downloadResults({io, exec, args: ['run', 'download', id, '--repo', REPO, '--name', `chromium-windows-candidate-${id}`], dir}))
-        throw new ResultsLost(runs);
+        throw new ResultsLost(runs, conclusion);
       return {conclusion, dir};
     };
     const receipt = (dir, file) => { try { return readJSON(path.join(dir, file)); } catch { return null; } };
@@ -200,7 +200,7 @@ export function* windowsNight({io, paths, token, night: shared = {}}) {
   } catch (error) {
     if (error instanceof ResultsLost)
       return (result = record({sourceCommit: commit, build: shared.windowsBuild, version: `${VERSION_PREFIX}${shared.windowsBuild}`,
-        status: 'fail', reason: 'the results of a check run could not be downloaded', runs: error.runs}));
+        status: 'fail', reason: error.reason, runs: error.runs}));
     result = record({status: 'fail', reason: 'the night failed unexpectedly', sourceCommit: commit});
     throw error;
   } finally {

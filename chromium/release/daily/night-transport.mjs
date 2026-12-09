@@ -37,3 +37,10 @@ export function downloadResults({io, exec, args, dir, tries = DOWNLOAD_TRIES}) {
   }
   return false;
 }
+
+// Why a run's results are missing: a run that failed may have stopped before
+// saving any (December 9, 2026: apt couldn't reach its mirror), which no
+// download fixes, so say that instead of blaming the download.
+export const lostResultsReason = conclusion => conclusion === 'success'
+  ? 'the results of a check run could not be downloaded'
+  : 'a check run failed before it saved its results';

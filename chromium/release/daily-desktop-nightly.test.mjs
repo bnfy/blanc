@@ -511,6 +511,15 @@ test('Windows results that never download fail the night saying so', () => {
   assert.equal(w.hold(), null, 'the night released its hold');
 });
 
+test('a Windows check run that failed before saving results is named as the cause', () => {
+  const w = world({suiteConclusion: 'failure'});
+  failingWindowsDownloads(w, Infinity);
+  const result = go(w);
+  assert.equal(result.status, 'fail');
+  assert.equal(result.reason, 'a check run failed before it saved its results');
+  assert.equal(w.hold(), null, 'the night released its hold');
+});
+
 const dropWindowsConnection = (w, polls) => {
   const exec = w.io.exec, seen = [];
   let reply;

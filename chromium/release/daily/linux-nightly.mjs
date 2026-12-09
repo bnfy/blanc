@@ -14,7 +14,7 @@ import {checkInstallEvidence} from '../linux-release.mjs';
 import {claimedBuilds} from './desktop-nightly-rules.mjs';
 import {REPO} from '../../windows/draft-hold.mjs';
 import {CHROME_VERSION} from '../policy.mjs';
-import {serverResult, downloadResults} from './night-transport.mjs';
+import {serverResult, downloadResults, lostResultsReason} from './night-transport.mjs';
 
 const WORKFLOW = 'chromium-linux-candidate.yml';
 const SERVER_EVIDENCE = '~/blanc-evidence/linux';
@@ -184,7 +184,7 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
       finished.add(id);
       const dir = path.join(nightDir, 'runs', id);
       if (!downloadResults({io, exec, args: ['run', 'download', id, '--repo', REPO], dir}))
-        stopWith({...base, status: 'fail', reason: 'the results of a check run could not be downloaded', runs});
+        stopWith({...base, status: 'fail', reason: lostResultsReason(conclusion), runs});
       return {conclusion, dir, files: io.list(dir)};
     };
     const baselineIn = run => {

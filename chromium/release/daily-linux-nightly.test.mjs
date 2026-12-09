@@ -464,6 +464,21 @@ test('results that never download fail the night saying so', () => {
   assert.ok(!w.files.has('/lrec/LAST-PASS'));
 });
 
+// December 9, 2026: the x64 suite run stopped installing its apt packages, so
+// it had no results to download, and the night blamed the download.
+test('a check run that failed before saving results is named as the cause', () => {
+  const w = linuxWorld();
+  const x64 = inputs => inputs.check === 'candidate' && inputs.arch === 'x64';
+  failingDownloads(w, Infinity, x64);
+  const exec = w.io.exec;
+  w.io.exec = (command, args, options) => command === 'gh' && args[0] === 'run' && args[1] === 'view' && x64(w.runs.get(Number(args[2])))
+    ? {status: 0, stdout: JSON.stringify({status: 'completed', conclusion: 'failure'}), stderr: ''}
+    : exec(command, args, options);
+  const {result} = drive(w, {windowsBuild: 920});
+  assert.equal(result.status, 'fail');
+  assert.equal(result.reason, 'a check run failed before it saved its results');
+});
+
 const dropConnection = (w, polls) => {
   const exec = w.io.exec, seen = [];
   w.io.exec = (command, args, options) => {
