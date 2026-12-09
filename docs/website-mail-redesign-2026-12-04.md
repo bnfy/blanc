@@ -192,13 +192,21 @@ public web archive (owner: "Use real newsletters", "Copy into sample data").
 
 | Capture | How it was taken | What it shows |
 | --- | --- | --- |
-| `mac-hero-dark.webp` (2200 × 1271, with a 1100px copy) | `capture-public-shots.sh … website-hero`: the signed Debug build, dark, Ask Blanc off, the window's own frame, kept only with no other window over it | All Inboxes for inbox.day, Gmail and Proton Mail in the Studio Space, Mailboxes folded to its rail, the accounts popover open on Studio and Personal, and “Your Blancmail preview” in the reader |
+| `mac-hero-light.webp` (2200 × 1271, with a 1100px copy) | `capture-public-shots.sh … website-hero-light`: the signed Debug build, light, Ask Blanc off, the window's own frame, kept only with no other window over it | All Inboxes for inbox.day, Gmail and Proton Mail in the Studio Space, Mailboxes folded to its rail, the accounts popover open on Studio and Personal, and The Public Domain Review's issue “Harold T. Clark’s Talking Gloves for the Deaf and Blind (1917)” in the reader with its two plates |
 | `iphone-inbox-light.webp` | `--fixture --fixture-website`, light, Ink tab bar, iPhone 17 simulator, status bar 9:41 | The same Inbox on iPhone: Jonah Wells, Dense Discovery, the print proofs PDF and the newsletters, mira@inbox.day and Gmail together |
 | `iphone-mailboxes-dark.webp` | The same demo, dark, Floating tab bar | Mailboxes, with the Studio Collection and a Receipts folder |
 
 Unlike the December 4 shots, these show Gmail and Proton Mail beside
 inbox.day: the lead says both arrive with the Mac app, and the Mac capture
-is the one that shows Proton Mail. The owner kept Gmail in the iPhone captures after review (December 9,
+is the one that shows Proton Mail. The Mac turned light the same night, reading a real newsletter (owner:
+"never want to see that sample gold envelope email in screenshots ever again.
+The Mac screen needs to be light mode and be featuring a highly visual real
+newsletter email"). The issue is The Public Domain Review's, chosen by the
+owner because its pictures are public domain: the two plates are from Clark's
+1917 pamphlet, scanned by the Internet Archive from the University of
+California Libraries, and only the issue's subject and first line are copied
+besides them; the captions are written for the demo. The dark capture with
+the envelope is gone from the site. The owner kept Gmail in the iPhone captures after review (December 9,
 2026: "Keep Gmail"), beside a lead that names Gmail with the Mac app. A dark capture taken earlier the same
 night caught a system AirDrop code panel over the window and was discarded;
 the capture script now refuses a frame another window covers.

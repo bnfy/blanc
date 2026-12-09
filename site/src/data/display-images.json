@@ -217,9 +217,9 @@
     "height": 668
   },
   {
-    "source": "mail/screens/mac-hero-dark.webp",
-    "sourceSha256": "e31949be2ba4effd8f76fc2dec7c1f340ba604e65fc9a59fbfae7092260efee6",
-    "output": "mail/screens/mac-hero-dark-1100.webp",
+    "source": "mail/screens/mac-hero-light.webp",
+    "sourceSha256": "16c7d3e28bb1792a4d3b6b3ef95715d261d2752051aa58f9076cdf6204217e61",
+    "output": "mail/screens/mac-hero-light-1100.webp",
     "width": 1100,
     "height": 636
   },

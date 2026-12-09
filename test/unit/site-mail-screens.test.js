@@ -36,7 +36,7 @@ test('only /mail shows native app previews, every one a real capture or a labell
       continue;
     }
     // Day and night (owner, December 9, 2026: option C, replacing the
-    // December 4 iPhone-only hero): the dark Mac between two iPhones on a band.
+    // December 4 iPhone-only hero): the Mac (light since that night) between two iPhones.
     assert.deepEqual(shots, ['<MailShot variant="band" shots={heroShots} />']);
     const source = read(file);
     const hero = source.match(/const heroShots = \[([\s\S]*?)\n\];/)?.[1] ?? '';

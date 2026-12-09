@@ -81,7 +81,7 @@
 
 /* ---------- Hero ---------- */
 /* Option C, Day and night (owner, December 9, 2026): the headline beside its
-   lead, then a warm stone band with the dark Mac in the centre and the light
+   lead, then a warm stone band with the light Mac in the centre and the light
    Inbox and dark Mailboxes iPhones in front of it, cropped by the band's foot. */
 .mail-hero { padding-top: clamp(3.5rem, 7vw, 5rem); }
 .mail-hero-copy {

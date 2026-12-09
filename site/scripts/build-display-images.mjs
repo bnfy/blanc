@@ -59,9 +59,9 @@ const jobs = [
   // Inbox and welcome screen that MailShot crossfades between.
   { source: 'mail/screens/hero-light.webp', output: 'mail/screens/hero-light-1100.webp', width: 1100 },
   { source: 'mail/screens/hero-dark.webp', output: 'mail/screens/hero-dark-1100.webp', width: 1100 },
-  // The /mail hero's dark Mac (owner, December 9, 2026: option C), from
-  // capture-public-shots.sh's website-hero scene.
-  { source: 'mail/screens/mac-hero-dark.webp', output: 'mail/screens/mac-hero-dark-1100.webp', width: 1100 },
+  // The /mail hero's light Mac (owner, December 9, 2026), from
+  // capture-public-shots.sh's website-hero-light scene.
+  { source: 'mail/screens/mac-hero-light.webp', output: 'mail/screens/mac-hero-light-1100.webp', width: 1100 },
   { source: 'mail/screens/iphone-inbox.webp', output: 'mail/screens/iphone-inbox-640.webp', width: 640 },
   { source: 'mail/screens/iphone-welcome.webp', output: 'mail/screens/iphone-welcome-640.webp', width: 640 },
   // The iPhone shots /mail shows (December 4, 2026): mira@inbox.day's sample

@@ -78,7 +78,7 @@ test('the hero leads with the headline, the address and one action, over the Mac
       assert.ok(action.y + action.height <= 844, 'the primary action is on the first screen');
 
       // Day and night (owner, December 9, 2026): a stone band the width of the
-      // window, the dark Mac in the centre, the light Inbox in front on the left
+      // window, the light Mac in the centre, the light Inbox in front on the left
       // and the dark Mailboxes on the right.
       const band = hero.locator('.mail-hero-band');
       const bandBox = await band.boundingBox();
@@ -89,7 +89,7 @@ test('the hero leads with the headline, the address and one action, over the Mac
       assert.deepEqual(await shot.locator('.mail-device').evaluateAll(els => els.map(el => el.dataset.device)), ['mac', 'iphone', 'iphone']);
       const images = await shot.locator('img').all();
       assert.equal(images.length, 3);
-      assert.match(await images[0].getAttribute('src'), /\/mail\/screens\/mac-hero-dark\.webp$/);
+      assert.match(await images[0].getAttribute('src'), /\/mail\/screens\/mac-hero-light\.webp$/);
       assert.match(await images[1].getAttribute('src'), /\/mail\/screens\/iphone-inbox-light\.webp$/);
       assert.match(await images[2].getAttribute('src'), /\/mail\/screens\/iphone-mailboxes-dark\.webp$/);
       assert.match(await images[0].getAttribute('alt'), /inbox\.day, Gmail and Proton Mail/);
