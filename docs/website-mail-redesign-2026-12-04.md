@@ -198,7 +198,8 @@ public web archive (owner: "Use real newsletters", "Copy into sample data").
 
 Unlike the December 4 shots, these show Gmail and Proton Mail beside
 inbox.day: the lead says both arrive with the Mac app, and the Mac capture
-is the one that shows Proton Mail. A dark capture taken earlier the same
+is the one that shows Proton Mail. The owner kept Gmail in the iPhone captures after review (December 9,
+2026: "Keep Gmail"), beside a lead that names Gmail with the Mac app. A dark capture taken earlier the same
 night caught a system AirDrop code panel over the window and was discarded;
 the capture script now refuses a frame another window covers.
 
