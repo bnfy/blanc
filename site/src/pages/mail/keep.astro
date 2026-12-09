@@ -3,7 +3,8 @@
 // email (Blancmail repo spec 2026-12-09-early-opt-in-design.md). The token is in
 // the URL's hash, so it never reaches a server log or a Referer; opening the page
 // does nothing, and the token is posted only when the tester presses Continue.
-// The Worker answers with a Polar checkout that bills nothing until the beta ends.
+// The Worker answers with a Polar checkout that bills nothing until the beta ends, or
+// 409 already_kept once a purchase through this link has been paid.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MailBar from '../../components/MailBar.astro';
 import '../../styles/mail.css';
@@ -39,6 +40,7 @@ const apiBase = import.meta.env.PUBLIC_MAIL_API_BASE ?? '';
 <script>
   const MESSAGES: Record<string, string> = {
     gone: 'This link has expired or has already been used. Email support@blanc.day for a new one.',
+    already_kept: 'You’ve already kept this address. Check your email for the confirmation.',
     discount_unavailable: 'The $34.99 first year isn’t available right now. Email support@blanc.day.',
     busy: 'One moment, your checkout is being prepared.',
     unavailable: 'Polar isn’t answering. Try again in a minute.',
@@ -68,6 +70,7 @@ const apiBase = import.meta.env.PUBLIC_MAIL_API_BASE ?? '';
         return;
       }
       if (res.status === 404) status.textContent = MESSAGES.gone;
+      else if (res.status === 409 && body.error === 'already_kept') status.textContent = MESSAGES.already_kept;
       else if (res.status === 409 && body.error === 'discount_unavailable') status.textContent = MESSAGES.discount_unavailable;
       else if (res.status === 503) status.textContent = MESSAGES.unavailable;
       else status.textContent = MESSAGES.other;

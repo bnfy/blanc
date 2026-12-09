@@ -62,6 +62,8 @@ test('each answer from the keep route has its own message, and busy retries once
     'One moment, your checkout is being prepared.',
     'Polar isn’t answering. Try again in a minute.',
   ]) assert.ok(page.includes(text), text);
+  assert.ok(page.includes('You’ve already kept this address. Check your email for the confirmation.'));
+  assert.match(page, /'already_kept'/);
   assert.match(page, /res\.status === 404/);
   assert.match(page, /'discount_unavailable'/);
   assert.match(page, /res\.status === 503/);
