@@ -33,6 +33,9 @@ const ALLOWED = [
   // The December 8 editorial redesign cut the chapter eyebrows and added no
   // new ones on /mail or /mail/compare (owner, December 8, 2026); the
   // December 9 page carries none.
+  // The early opt-in pages for beta testers (December 9, 2026).
+  'pages/mail/keep.astro → Blancmail · Beta',
+  'pages/mail/keep/done.astro → Blancmail · Beta',
   'pages/mail/privacy.astro → Blancmail · Privacy policy',
   'pages/mail/reserve.astro → Blancmail · Your address',
   'pages/mail/reserve/release.astro → Blancmail · Reservation',
