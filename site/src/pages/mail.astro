@@ -54,9 +54,11 @@ const callouts = [
 // Private email (owner, December 9, 2026: the message path diagram). One
 // message from Mira to three people, and what each copy is: end to end to
 // another Blanc address and to anyone who publishes a key, as Proton does;
-// standard email to everyone else.
+// standard email to everyone else. The subject is hidden only when everyone
+// on a message uses Blanc (EndToEndCopies.swift, e2e-plan.ts), so with Lee and
+// Ana on this one every copy keeps its subject visible.
 const paths = [
-  { to: 'sam@inbox.day', locked: true, title: 'End-to-end encrypted', text: 'The subject line too. Only Sam can open it.' },
+  { to: 'sam@inbox.day', locked: true, title: 'End-to-end encrypted', text: 'Sam’s message body is encrypted. The subject stays visible because the message also goes outside Blanc.' },
   { to: 'lee@proton.me', locked: true, title: 'End-to-end encrypted', text: 'With the key Proton publishes for Lee, found automatically.' },
   { to: 'ana@gmail.com', locked: false, title: 'Standard email', text: 'No published key, so it goes the usual way, readable by the servers it passes through.' },
 ];
@@ -101,7 +103,7 @@ const everything = [
   { icon: 'key', title: 'Sign-in codes, ready to copy', text: 'One tap away in your Inbox and the reader.' },
   { icon: 'alarm-clock', title: 'Snooze', text: 'Mail comes back on time, even while your iPhone is off.' },
   { icon: 'undo', title: 'Undo Send', text: 'Take a message back in the moment after you send it.' },
-  { icon: 'lock', title: 'End-to-end encryption', text: 'Automatic between Blanc addresses, subject line included, and to anyone who publishes a key.' },
+  { icon: 'lock', title: 'End-to-end encryption', text: 'Automatic between Blanc addresses and to anyone who publishes a key. The subject line too, when everyone on the message uses Blanc.' },
   { icon: 'at-sign', title: 'Hide-my-email aliases', text: 'Up to 10 addresses that keep your real one private, each on or off.' },
   { icon: 'file-lock', title: 'Encrypted mailbox storage', text: 'Your iPhone makes the key that protects stored message bodies and attachments.' },
   { icon: 'code', title: 'Read with scripts blocked', text: 'Opening a message can’t run the sender’s JavaScript.' },

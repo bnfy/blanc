@@ -286,7 +286,7 @@
       "label": "Encryption",
       "cells": {
         "blancmail": {
-          "text": "End-to-end encryption between Blanc addresses, subject line included, and to anyone who publishes a key, such as Proton users. Stored message bodies and attachments encrypted with a key made on your device; password never leaves your device. Other mail can be read by the server during delivery; senders, recipients and dates stay visible.",
+          "text": "End-to-end encryption between Blanc addresses and to anyone who publishes a key, such as Proton users; the subject line too when everyone on the message uses Blanc. Stored message bodies and attachments encrypted with a key made on your device; password never leaves your device. Other mail can be read by the server during delivery; senders, recipients and dates stay visible.",
           "sources": []
         },
         "proton": {
