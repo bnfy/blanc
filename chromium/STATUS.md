@@ -4250,6 +4250,36 @@ disabled by default in Blanc builds. Seen in the owner's VM with a fresh profile
 whose Local State says .903: the signed .904 showed the toast; with `chrome.dll`
 `213bab3c…` placed over it, no toast in two captures 4 s apart.
 
+**No idle page reads for the Island's tint (2026-12-09, #1842; ships with the
+next betas, every platform):** two Windows 11 users with Intel graphics (UHD
+on 159.0.8154.919 and 160.0.8195.934, Arc A770 on .934) see the page flicker;
+`--disable-direct-composition` stops it, and Chrome and Edge on the same PC
+don't flicker. With Match site colors on (the default), `Owner::Sample` copied
+the top 2 px of the active page every 250 ms for as long as it was visible, and
+every 80 ms for 2.4 s after input, loads and color changes. A copy makes Viz
+draw that page as its own pass with full damage and skip DirectComposition
+overlays for it (`dc_layer_overlay.cc` `ShouldSkipOverlay`,
+`overlay_processor_win.cc`), and the Arc user's one-frame white flashes came
+0.26–0.27 s apart. The bursts stay; the idle read is gone: after a burst
+nothing is copied until the next event (input, load, first paint, background or
+theme color, a same-document navigation, visibility, or the pointer coming to
+rest within 200 px of the page's top, where a hover style can recolor the strip
+the tint reads; resting lower down reads nothing). A read the surface refuses is
+retried at most five times a second apart, and `SyncActive` (every tab-list
+refresh) only starts a read for a page neither read yet nor out of retries.
+Diverges from shipping, whose `page-tint-controller.js` still reads once a
+second when idle: a page that changes its top colors by itself, with no input
+or event, keeps its old tint until the next one. `tests/native-tint-idle.mjs` counts the copies in a
+`viz` trace (`FrameSinkManagerImpl::RequestCopyOfOutput`): on the Mac Studio's
+Prototype the old sampler made 20 in 5 s of idle and the fixed one (framework
+`f6624f9e…`) none, 18 while scrolling, none once the burst ended, 18 after a
+`pushState`, none after the pointer rested low on the page and one after it
+rested near the top; N13 and `native-island-backdrop.mjs` pass on the same
+build.
+Unproven as the cause until a reporter confirms that
+turning Match site colors off stops the flicker (asked on #1842 and by email,
+2026-12-09); no Intel PC to reproduce on.
+
 **Tenth Windows beta public, the first on Chromium 160 (2026-12-07):** Blanc Beta
 160.0.8195.934, GitHub pre-release `chromium-beta-windows-160.0.8195.934` at
 `fdd8b1225` (never latest; v1.55.1 stayed latest), published 14:52 UTC through

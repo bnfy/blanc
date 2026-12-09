@@ -1760,7 +1760,13 @@ class Owner : public base::SupportsUserData::Data,
       SuppressStorePromotion();
     }
     ObserveInput();
-    if (!timer_.IsRunning() && !in_flight_ && CanSample()) RequestSample();
+    // A page that became readable without an event of its own (the Island
+    // shown again, a window restored) is read once. Never a fresh burst for
+    // a page already read, or one whose reads ran out of retries: this runs
+    // on every tab-list refresh (#1842). Only a page event tries that again.
+    if (!timer_.IsRunning() && !in_flight_ && sampled_generation_ != generation_ &&
+        exhausted_generation_ != generation_ && CanSample())
+      RequestSample();
   }
   // Match site colors changed: clear or resample the tint.
   void SiteColorsChanged() {
@@ -1849,10 +1855,32 @@ class Owner : public base::SupportsUserData::Data,
     return base::StringPrintf("#%02x%02x%02x", SkColorGetR(color),
                               SkColorGetG(color), SkColorGetB(color));
   }
+  // Reading the page is a copy of its surface, which on Windows makes Viz
+  // draw that frame another way (no DirectComposition overlays for the pass,
+  // full damage). White flashes reported on Intel graphics came at the old
+  // 250ms idle read's rhythm (#1842), so the page is read only after something
+  // that can change it: input, loads, paints, its background or theme color,
+  // navigations, visibility. Between those, nothing is copied.
   void RequestSample() {
     burst_until_ = base::TimeTicks::Now() + base::Milliseconds(2400);
+    retries_ = 0;
     Arm(base::Milliseconds(80));
   }
+  // The surface can't be read yet: try again a few times, then wait for the
+  // next event instead of polling.
+  void Retry() {
+    if (++retries_ <= kMaxSampleRetries) Arm(base::Seconds(1));
+    else exhausted_generation_ = generation_;
+  }
+  // The pointer came to rest near the top of the page, where a hover style
+  // can recolor the strip the tint reads; read it once. Lower down a hover
+  // can't reach that strip, so moving over links there reads nothing.
+  void PointerSettled() {
+    retries_ = 0;
+    Arm(base::Milliseconds(80));
+  }
+  static constexpr float kHoverReadBand = 200;
+  static constexpr int kMaxSampleRetries = 5;
   void Arm(base::TimeDelta interval) {
     if (in_flight_ || !CanSample()) return;
     const auto delay = std::max(base::TimeDelta(),
@@ -1865,7 +1893,7 @@ class Owner : public base::SupportsUserData::Data,
     auto* surface = web_contents()->GetRenderWidgetHostView();
     if (!surface || !surface->IsSurfaceAvailableForCopy() ||
         surface->GetViewBounds().IsEmpty()) {
-      Arm(base::Seconds(1));
+      Retry();
       return;
     }
     in_flight_ = true;
@@ -1877,6 +1905,10 @@ class Owner : public base::SupportsUserData::Data,
   void SampleReady(int generation, const content::CopyFromSurfaceResult& result) {
     in_flight_ = false;
     // A navigation, hidden/closed tab or tab switch invalidates pending pixels.
+    if (generation == generation_ && CanSample() && !result.has_value()) {
+      Retry();
+      return;
+    }
     if (generation == generation_ && CanSample() && result.has_value()) {
       // Capture pixels carry the display color space. CSS hex is sRGB;
       // reading raw components would tint the header differently on P3 Macs.
@@ -1886,9 +1918,10 @@ class Owner : public base::SupportsUserData::Data,
               result->bitmap.width(), result->bitmap.height(),
               SkColorSpace::MakeSRGB())) ||
           !result->bitmap.readPixels(bitmap.pixmap())) {
-        Arm(base::Seconds(1));
+        Retry();
         return;
       }
+      sampled_generation_ = generation;
       std::map<SkColor, int> counts;
       for (int y = 0; y < bitmap.height(); ++y)
         for (int x = 0; x < bitmap.width(); x += 4)
@@ -1911,8 +1944,9 @@ class Owner : public base::SupportsUserData::Data,
             base::TimeTicks::Now() + base::Milliseconds(1200));
       }
     }
-    Arm(base::TimeTicks::Now() < burst_until_ ? base::Milliseconds(80)
-                                           : base::Milliseconds(250));
+    // Keep following the page through a burst (a scroll, a fade); once it
+    // ends, stop until the next event (#1842).
+    if (base::TimeTicks::Now() < burst_until_) Arm(base::Milliseconds(80));
   }
   void OnTabStripModelChanged(TabStripModel*, const TabStripModelChange& change,
                               const TabStripSelectionChange& selection) override {
@@ -2087,6 +2121,8 @@ class Owner : public base::SupportsUserData::Data,
     } else {
       AutoHidePageMove(this, event);
       IslandProximityPageMove(this, event);
+      if (static_cast<const blink::WebMouseEvent&>(event).PositionInWidget().y() < kHoverReadBand)
+        pointer_settle_.Start(FROM_HERE, base::Milliseconds(300), this, &Owner::PointerSettled);
     }
   }
   void RenderWidgetHostDidUpdateVisualProperties(content::RenderWidgetHost*) override {
@@ -2139,6 +2175,12 @@ class Owner : public base::SupportsUserData::Data,
   void DidGetUserInteraction(const blink::WebInputEvent&) override { RequestSample(); }
   void OnBackgroundColorChanged() override { RequestSample(); }
   void DidChangeThemeColor() override { RequestSample(); }
+  // A single-page app's route changes the page with no load; the idle read
+  // used to catch it (#1842).
+  void DidFinishNavigation(content::NavigationHandle* handle) override {
+    if (handle->IsInPrimaryMainFrame() && handle->IsSameDocument() && handle->HasCommitted())
+      RequestSample();
+  }
   void OnVisibilityChanged(content::Visibility visibility) override {
     ++generation_;
     timer_.Stop();
@@ -2160,8 +2202,14 @@ class Owner : public base::SupportsUserData::Data,
   std::map<int, std::pair<std::string, std::string>> favicon_cache_;
   base::TimeTicks last_sample_;
   base::TimeTicks burst_until_;
-  // A small idle check catches CSS/DOM animation starts without injecting
-  // scripts into pages; changes and input promote sampling to 80ms bursts.
+  // The generation last read successfully, the one whose reads ran out of
+  // retries, how many unreadable tries the current request has spent, and the
+  // wait for the pointer to rest near the top of the page.
+  int sampled_generation_ = -1;
+  int exhausted_generation_ = -1;
+  int retries_ = 0;
+  base::OneShotTimer pointer_settle_;
+  // Events start 80ms bursts; there is no idle read between them (#1842).
   base::OneShotTimer timer_;
   base::ScopedObservation<content::RenderWidgetHost,
       content::RenderWidgetHost::InputEventObserver> input_observation_{this};
