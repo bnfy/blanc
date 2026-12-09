@@ -258,6 +258,7 @@ test('the Mac section draws three accounts into one inbox and holds the open wai
       assert.deepEqual(tints, ['rgb(21, 89, 170)', 'rgb(11, 138, 131)', 'rgb(27, 133, 79)']);
       assert.equal(await mac.locator('img, .mail-shot').count(), 0, 'no Mac screenshot');
       assert.equal(await mac.locator('#waitlistEmail').isVisible(), true, 'the waitlist form is open');
+      assert.equal(await mac.locator('.mail-waitlist-label').innerText(), 'Get an email when Blancmail for Mac is ready');
       assert.doesNotMatch(await page.locator('main').innerText(), /Ask Blanc/);
       assert.ok(await fitsWidth(page));
     } finally { await context.close(); }

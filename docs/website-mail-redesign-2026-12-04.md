@@ -573,3 +573,9 @@ the file-lock icon. No sentence changed.
 | --- | --- |
 | “maple.harbor.4821@blncmail.com” (on) / “quiet.fern.1207@blncmail.com” (off) | Example aliases in the apps' word.word.number@blncmail.com form; the second is from the iPhone app's Addresses sample data. |
 | “mira@yourname.com” | Unchanged; now in a field. |
+
+### The waitlist label, December 9, 2026
+
+| Text | Source |
+| --- | --- |
+| “Get an email when Blancmail for Mac is ready” | Owner, December 9, 2026: the waitlist sits in the Mac section and is for the Mac app; replaces “Get an email when Blancmail is ready”. |
