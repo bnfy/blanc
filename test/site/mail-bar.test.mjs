@@ -91,7 +91,7 @@ test('the bar is plain Champagne paper, with a hairline only once the page scrol
       const top = await look();
       assert.equal(top.bar, 'rgb(253, 252, 249)', `${width}px: Champagne paper`);
       assert.equal(top.blur, 'none', `${width}px: no glass`);
-      assert.match(top.edge, /^rgba\(0, 0, 0, 0\)|transparent|none/, `${width}px: no edge at the top`);
+      assert.match(top.edge, /^(?:rgba\(0, 0, 0, 0\)|transparent|none)/, `${width}px: no edge at the top`);
       assert.deepEqual(top.join, ['rgb(35, 28, 17)', 'rgb(253, 252, 249)'], `${width}px: Join is ink`);
       assert.deepEqual(top.links, ['15px', 'rgb(35, 28, 17)'], `${width}px: links are 15px ink`);
       await page.evaluate(() => scrollTo(0, 600));
