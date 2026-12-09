@@ -1,5 +1,72 @@
 [
   {
+    "tag": "chromium-beta-windows-160.0.8195.940",
+    "product": "beta",
+    "platform": "windows",
+    "version": "160.0.8195.940",
+    "name": "Blanc Beta 160.0.8195.940 for Windows",
+    "publishedAt": "2026-12-09T21:39:56.000Z",
+    "humanDate": "December 9, 2026",
+    "machineDate": "2026-12-09",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-160.0.8195.940",
+    "anchor": "beta-windows-160-0-8195-940",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Fixed."
+              },
+              {
+                "type": "text",
+                "value": " With Match site colors on, the Island now takes its color from the page's styles instead of capturing the page, which stops the white flicker some PCs showed while scrolling (Intel graphics in particular). The Island also no longer reads the page while it sits idle."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 160.0.8195.934, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-160.0.8195.940.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.16",
     "product": "beta",
     "platform": "mac",
