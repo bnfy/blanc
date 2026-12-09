@@ -28,7 +28,7 @@ interface Shot {
   priority?: boolean;
   sizes: string;
 }
-interface Props { shots: Shot[]; variant?: 'hero' | 'stage' }
+interface Props { shots: Shot[]; variant?: 'hero' | 'stage' | 'band' }
 const { shots, variant = 'stage' } = Astro.props;
 ---
 <figure class:list={['mail-shot', `mail-shot-${variant}`]}>

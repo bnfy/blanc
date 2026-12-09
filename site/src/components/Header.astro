@@ -20,12 +20,16 @@ const onMail = mailPath === "/mail" || mailPath.startsWith("/mail/");
 // The reservation banner shows on the full header only, and not on the Mail
 // pages, which already lead to the reserve form.
 const showReserveBanner = (variant === "solid" || variant === "island") && !onMail;
+// Mail pages have one bar, the Mail bar (MailBar.astro), which also leads
+// back to Blanc Browser; the site header keeps only its skip link there
+// (owner, December 9, 2026: "No stacked navbars... one clean bar").
 const isCurrent = (link) => current === link.key || (link.key === "mail" && onMail);
 const hrefFor = (href) =>
   onHome && href.startsWith("/#") ? href.slice(1) : href;
 ---
 
 <a class="skip-link" href="#main-content">Skip to content</a>
+{!onMail && (<>
 {showReserveBanner && <MailReserveBanner />}
 <header class="site-header revamp-header" data-overlay-tone={overlayTone}>
   <nav class="site-nav revamp-nav" aria-label="Primary navigation">
@@ -165,6 +169,7 @@ const hrefFor = (href) =>
   </nav>
 </header>
 {!minimal && <SiteSearch />}
+</>)}
 <script>
   const trigger = document.querySelector<HTMLButtonElement>(".site-pronunciation");
   const audio = document.querySelector<HTMLAudioElement>("#blanc-pronunciation");

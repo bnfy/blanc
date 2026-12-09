@@ -1,0 +1,903 @@
+{
+  "checked": "2026-12-08",
+  "checkedBlancmail": "2026-12-08",
+  "checkedStage": "iPhone TestFlight beta & inbox.day webmail",
+  "notStated": "Not stated.",
+  "filters": [
+    { "id": "all", "label": "All (8)" },
+    { "id": "services", "label": "Email services" },
+    { "id": "apps", "label": "Email apps" }
+  ],
+  "columns": [
+    {
+      "id": "blancmail",
+      "name": "Blancmail",
+      "role": "App & hosted mailbox",
+      "categories": ["services", "apps"],
+      "quickSummary": {
+        "cost": "Free iPhone beta; $49.99/yr or $5.99/mo planned (mailbox included)",
+        "privacy": "Encrypted mailbox storage with device key; image proxy on web (apps next); no ads or outgoing trackers",
+        "ai": "None, by choice",
+        "standout": "Stories for newsletters, Collections, Spaces and Move from Proton on Mac"
+      }
+    },
+    {
+      "id": "proton",
+      "name": "Proton Mail",
+      "role": "Encrypted email service",
+      "categories": ["services"],
+      "quickSummary": {
+        "cost": "Free (up to 1 GB) or Mail Plus at $4.99/mo ($3.99/mo annual, $47.88/yr)",
+        "privacy": "Automatic end-to-end encryption between Proton users + zero-access storage; image proxy & tracker blocking",
+        "ai": "Proton Scribe writing assistant on eligible plans or add-on",
+        "standout": "End-to-end encrypted mail between Proton accounts and apps on every major OS"
+      }
+    },
+    {
+      "id": "gmail",
+      "name": "Gmail",
+      "role": "Mainstream email service",
+      "categories": ["services"],
+      "quickSummary": {
+        "cost": "Free personal account (15 GB shared); custom domain requires Google Workspace",
+        "privacy": "TLS in transit by default; ads shown on free accounts; client-side encryption only on select Workspace plans",
+        "ai": "Gemini built in on eligible Google AI and Workspace plans",
+        "standout": "Free 15 GB pooled across Google apps and deep Workspace ecosystem"
+      }
+    },
+    {
+      "id": "apple",
+      "name": "Apple Mail & iCloud+",
+      "role": "Built-in app & Apple service",
+      "categories": ["services", "apps"],
+      "quickSummary": {
+        "cost": "Mail app free with 5 GB iCloud; iCloud+ starts at $0.99/mo (50 GB) with custom domains & Hide My Email",
+        "privacy": "Mail Privacy Protection hides IP & preloads remote images; iCloud Mail is not end-to-end encrypted",
+        "ai": "Built-in system writing and summary AI on supported Apple devices",
+        "standout": "Lowest-cost custom domain (up to 5 domains) and built into Apple devices"
+      }
+    },
+    {
+      "id": "mimestream",
+      "name": "Mimestream",
+      "role": "Native Gmail app",
+      "categories": ["apps"],
+      "quickSummary": {
+        "cost": "$49.99/yr or $4.99/mo (14-day free trial); no mailbox included",
+        "privacy": "Connects directly to Gmail API with local Keychain tokens; blocks trackers from 75+ services",
+        "ai": "None stated on its site",
+        "standout": "Native macOS app (plus iOS beta) tailored specifically to Gmail labels and filters"
+      }
+    },
+    {
+      "id": "spark",
+      "name": "Spark",
+      "role": "Cross-platform email app",
+      "categories": ["apps"],
+      "quickSummary": {
+        "cost": "Free tier; Plus $10/mo ($99/yr); Pro $20/mo ($199/yr); no mailbox included",
+        "privacy": "Cloud sync on Google Cloud; Pro includes outgoing Read Statuses",
+        "ai": "Spark +AI drafting, summaries, Auto-Drafts, meeting notes & Spark CLI",
+        "standout": "Works across Mac, Windows, iOS and Android with Gatekeeper screening"
+      }
+    },
+    {
+      "id": "hey",
+      "name": "HEY",
+      "role": "Opinionated email service",
+      "categories": ["services"],
+      "quickSummary": {
+        "cost": "$99/yr for @hey.com (100 GB); custom domain is $12/user/mo ($10 first user)",
+        "privacy": "Blocks spy pixels by default; encryption at rest, at work and in transit (not end-to-end)",
+        "ai": "AI Agents and CLI integration available",
+        "standout": "The Screener, Imbox, The Feed, Paper Trail and built-in calendar across all platforms"
+      }
+    },
+    {
+      "id": "superhuman",
+      "name": "Superhuman",
+      "role": "AI email app for Gmail & Outlook",
+      "categories": ["apps"],
+      "quickSummary": {
+        "cost": "Starter $30/mo ($25/mo annual, $300/yr); Business $40/mo ($33/mo annual); no mailbox included",
+        "privacy": "Built on Gmail & Outlook; includes outgoing read statuses showing open time and device",
+        "ai": "Superhuman AI: Auto Drafts, Ask AI, custom auto labels and agents",
+        "standout": "Keyboard-driven speed, Split Inbox and team collaboration for Gmail and Outlook"
+      }
+    }
+  ],
+  "groups": [
+    {
+      "id": "basics",
+      "label": "The basics",
+      "rows": ["kind", "price", "platforms", "mailbox-accounts"]
+    },
+    {
+      "id": "privacy",
+      "label": "Privacy & encryption",
+      "rows": ["encryption", "trackers-images", "ads-outgoing"]
+    },
+    {
+      "id": "addresses",
+      "label": "Addresses & domains",
+      "rows": ["custom-domain", "aliases"]
+    },
+    {
+      "id": "workflow",
+      "label": "Organizing & everyday tools",
+      "rows": ["organizing", "ai", "switching"]
+    }
+  ],
+  "rows": [
+    {
+      "id": "kind",
+      "label": "What it is",
+      "cells": {
+        "blancmail": {
+          "text": "Email app and hosted Blanc mailbox in one plan.",
+          "sources": []
+        },
+        "proton": {
+          "text": "Hosted encrypted email service with its own apps.",
+          "sources": ["proton-pricing", "proton-download"]
+        },
+        "gmail": {
+          "text": "Hosted email service by Google.",
+          "sources": ["gmail-about"]
+        },
+        "apple": {
+          "text": "Built-in Apple Mail app paired with optional iCloud+ hosted mail.",
+          "sources": ["apple-icloud", "apple-mail-guide"]
+        },
+        "mimestream": {
+          "text": "Email app only, built exclusively for Gmail and Google Workspace.",
+          "sources": ["mimestream-home"]
+        },
+        "spark": {
+          "text": "Cross-platform email app only (bring your own mailbox).",
+          "sources": ["spark-home", "spark-accounts"]
+        },
+        "hey": {
+          "text": "Hosted email and calendar service with its own apps.",
+          "sources": ["hey-pricing", "hey-apps"]
+        },
+        "superhuman": {
+          "text": "Email app and AI layer for existing Gmail and Outlook accounts.",
+          "sources": ["superhuman-mail"]
+        }
+      }
+    },
+    {
+      "id": "price",
+      "label": "Price",
+      "cells": {
+        "blancmail": {
+          "text": "Free in iPhone beta (at least 30 days’ notice before paid). Planned: $49.99/year or $5.99/month ($34.99 first year for reservers).",
+          "sources": []
+        },
+        "proton": {
+          "text": "Free tier (up to 1 GB). Mail Plus: $4.99/month, or $3.99/month billed annually ($47.88/year).",
+          "sources": ["proton-pricing"]
+        },
+        "gmail": {
+          "text": "Personal @gmail.com is free. Custom domain requires paid Google Workspace.",
+          "sources": ["gmail-about", "gmail-workspace"]
+        },
+        "apple": {
+          "text": "Mail app and 5 GB iCloud are free. iCloud+ starts at $0.99/month (50 GB) for custom domains and Hide My Email.",
+          "sources": ["apple-icloud", "apple-pricing"]
+        },
+        "mimestream": {
+          "text": "$49.99/year or $4.99/month after a 14-day free trial (family sharing up to 5 devices). Mailbox separate.",
+          "sources": ["mimestream-pricing"]
+        },
+        "spark": {
+          "text": "Free plan. Plus: $10/month ($99/year). Pro: $20/month ($199/year). Mailbox separate.",
+          "sources": ["spark-pricing"]
+        },
+        "hey": {
+          "text": "HEY for You: $99/year (30-day free trial). HEY for Domains: $12/user/month ($10/month for first user).",
+          "sources": ["hey-pricing"]
+        },
+        "superhuman": {
+          "text": "Starter: $30/month ($25/month billed annually). Business: $40/month ($33/month annual). Mailbox separate.",
+          "sources": ["superhuman-pricing"]
+        }
+      }
+    },
+    {
+      "id": "platforms",
+      "label": "Where it runs",
+      "cells": {
+        "blancmail": {
+          "text": "iPhone (iOS 26+, public TestFlight beta) and web at inbox.day. Mac (macOS 15+) coming next. No Windows, Linux, Android or iPad.",
+          "sources": []
+        },
+        "proton": {
+          "text": "Web, iOS, Android, macOS, Windows and Linux.",
+          "sources": ["proton-download"]
+        },
+        "gmail": {
+          "text": "Web, iOS and Android. No official desktop app.",
+          "sources": ["gmail-about", "gmail-browsers"]
+        },
+        "apple": {
+          "text": "macOS, iOS, iPadOS and web at icloud.com. No Android, Windows or Linux Mail app.",
+          "sources": ["apple-icloud", "apple-custom-domain"]
+        },
+        "mimestream": {
+          "text": "macOS (12+). iPhone and iPad in TestFlight beta for eligible subscribers (iOS 26+). No web, Windows, Linux or Android.",
+          "sources": ["mimestream-home", "mimestream-ios-beta"]
+        },
+        "spark": {
+          "text": "macOS, Windows, iOS, iPadOS and Android. No webmail.",
+          "sources": ["spark-home", "spark-download"]
+        },
+        "hey": {
+          "text": "Web, macOS, Windows, Linux, iOS and Android.",
+          "sources": ["hey-apps"]
+        },
+        "superhuman": {
+          "text": "macOS, iOS and Android listed on its download and store pages; Gmail and Outlook web assistant available.",
+          "sources": ["superhuman-mail", "superhuman-download", "superhuman-ios", "superhuman-android"]
+        }
+      }
+    },
+    {
+      "id": "mailbox-accounts",
+      "label": "Mailbox, storage & other accounts",
+      "cells": {
+        "blancmail": {
+          "text": "Includes a 15 GB Blanc mailbox (@inbox.day, @blnc.day, @blancmail.me). On Mac, also connects up to 5 Gmail accounts and Proton Mail (via Bridge).",
+          "sources": []
+        },
+        "proton": {
+          "text": "15 GB storage on Mail Plus (shared with Proton Drive/Calendar) and up to 10 addresses. Proton accounts only.",
+          "sources": ["proton-pricing"]
+        },
+        "gmail": {
+          "text": "15 GB free storage shared across Gmail, Drive and Photos (more with Google One or Workspace).",
+          "sources": ["gmail-storage", "gmail-workspace"]
+        },
+        "apple": {
+          "text": "5 GB free iCloud storage (50 GB+ on iCloud+). Apple Mail app connects iCloud, Gmail, Exchange and IMAP accounts.",
+          "sources": ["apple-icloud", "apple-pricing", "apple-mail-guide"]
+        },
+        "mimestream": {
+          "text": "No mailbox included. Connects unlimited Gmail and Google Workspace accounts via the Gmail API; no iCloud, Proton or IMAP.",
+          "sources": ["mimestream-home", "mimestream-pricing"]
+        },
+        "spark": {
+          "text": "No mailbox included. Connects unlimited Gmail, iCloud, Outlook, Yahoo, Exchange and IMAP accounts.",
+          "sources": ["spark-pricing", "spark-accounts"]
+        },
+        "hey": {
+          "text": "100 GB storage on HEY for You (@hey.com). Closed HEY mailbox; links multiple HEY accounts.",
+          "sources": ["hey-pricing", "hey-apps"]
+        },
+        "superhuman": {
+          "text": "No mailbox included. Connects Gmail and Outlook accounts only.",
+          "sources": ["superhuman-mail"]
+        }
+      }
+    },
+    {
+      "id": "encryption",
+      "label": "Encryption",
+      "cells": {
+        "blancmail": {
+          "text": "End-to-end encryption between Blanc addresses, subject line included, and to anyone who publishes a key, such as Proton users. Stored message bodies and attachments encrypted with a key made on your device; password never leaves your device. Other mail can be read by the server during delivery; senders, recipients and dates stay visible.",
+          "sources": []
+        },
+        "proton": {
+          "text": "Automatic end-to-end encryption between Proton users and zero-access storage encryption. Subject lines and addresses are not end-to-end encrypted.",
+          "sources": ["proton-encryption"]
+        },
+        "gmail": {
+          "text": "TLS encryption in transit by default. S/MIME and Client-Side Encryption only on select paid Google Workspace plans.",
+          "sources": ["gmail-encryption", "gmail-workspace"]
+        },
+        "apple": {
+          "text": "Encrypted in transit and on Apple’s servers (Apple holds the keys). Apple notes iCloud Mail does not use end-to-end encryption.",
+          "sources": ["apple-security"]
+        },
+        "mimestream": {
+          "text": "Uses your Google account’s encryption; connects directly from your device over TLS with OAuth tokens stored in Keychain.",
+          "sources": ["mimestream-privacy"]
+        },
+        "spark": {
+          "text": "Uses your connected provider’s mail encryption; Spark sync data is encrypted on Google Cloud.",
+          "sources": ["spark-features", "spark-privacy"]
+        },
+        "hey": {
+          "text": "Encrypted at rest, at work and in transit. HEY explicitly states it is not end-to-end encrypted and HEY holds the keys.",
+          "sources": ["hey-security"]
+        },
+        "superhuman": {
+          "text": "Not stated.",
+          "sources": []
+        }
+      }
+    },
+    {
+      "id": "trackers-images",
+      "label": "Trackers, scripts & remote images",
+      "cells": {
+        "blancmail": {
+          "text": "Blocks scripts and forms; strips GPS/camera metadata from outgoing photos. Webmail routes remote images through the Blanc proxy and blocks known trackers (Mac & iPhone next release); remote images toggleable in Settings.",
+          "sources": []
+        },
+        "proton": {
+          "text": "Enhanced tracker protection blocks known trackers and loads remote images through a proxy with a generic IP address.",
+          "sources": ["proton-trackers"]
+        },
+        "gmail": {
+          "text": "Not stated.",
+          "sources": []
+        },
+        "apple": {
+          "text": "Mail Privacy Protection hides your IP address and privately downloads remote content in the background to block open tracking.",
+          "sources": ["apple-mpp"]
+        },
+        "mimestream": {
+          "text": "Built-in tracking prevention blocks trackers from 75+ common services; optional setting blocks remote images.",
+          "sources": ["mimestream-home"]
+        },
+        "spark": {
+          "text": "Not stated.",
+          "sources": []
+        },
+        "hey": {
+          "text": "Blocks spy tracking pixels by default and routes images through the HEY Image Proxy.",
+          "sources": ["hey-spy-trackers", "hey-pricing"]
+        },
+        "superhuman": {
+          "text": "Not stated.",
+          "sources": []
+        }
+      }
+    },
+    {
+      "id": "ads-outgoing",
+      "label": "Ads & outgoing open tracking",
+      "cells": {
+        "blancmail": {
+          "text": "No ads. Sends no tracking pixels, link rewrites or read-receipt requests.",
+          "sources": []
+        },
+        "proton": {
+          "text": "No ads; funded by subscriptions.",
+          "sources": ["proton-pricing"]
+        },
+        "gmail": {
+          "text": "Free personal Gmail shows ads (Google states it does not scan message content for ads). Paid Workspace has no ads.",
+          "sources": ["gmail-ads", "gmail-workspace"]
+        },
+        "apple": {
+          "text": "No ads stated in Apple Mail or iCloud+.",
+          "sources": ["apple-icloud"]
+        },
+        "mimestream": {
+          "text": "No ads; funded by subscriptions.",
+          "sources": ["mimestream-pricing"]
+        },
+        "spark": {
+          "text": "No ads; funded by subscriptions. Pro plan includes outgoing Read Statuses.",
+          "sources": ["spark-pricing"]
+        },
+        "hey": {
+          "text": "No ads; funded by subscriptions. Explicitly against spy tracking.",
+          "sources": ["hey-pricing", "hey-spy-trackers"]
+        },
+        "superhuman": {
+          "text": "No ads; funded by subscriptions. Built-in Read Statuses show when and on which device recipients opened your email.",
+          "sources": ["superhuman-mail", "superhuman-pricing"]
+        }
+      }
+    },
+    {
+      "id": "custom-domain",
+      "label": "Custom domain",
+      "cells": {
+        "blancmail": {
+          "text": "1 custom domain with up to 10 addresses included in the planned subscription at launch.",
+          "sources": []
+        },
+        "proton": {
+          "text": "1 custom domain on Mail Plus (3 on Proton Unlimited).",
+          "sources": ["proton-pricing"]
+        },
+        "gmail": {
+          "text": "Not on free @gmail.com; included with paid Google Workspace plans.",
+          "sources": ["gmail-workspace"]
+        },
+        "apple": {
+          "text": "Up to 5 custom domains (up to 10 addresses per domain) included with any iCloud+ plan.",
+          "sources": ["apple-custom-domain"]
+        },
+        "mimestream": {
+          "text": "Depends on your connected Google Workspace account.",
+          "sources": ["mimestream-home"]
+        },
+        "spark": {
+          "text": "Depends on your connected email provider.",
+          "sources": ["spark-accounts"]
+        },
+        "hey": {
+          "text": "Not on $99/year personal plan; requires HEY for Domains ($12/user/month, $10 first user).",
+          "sources": ["hey-pricing"]
+        },
+        "superhuman": {
+          "text": "Depends on your connected Gmail or Outlook account.",
+          "sources": ["superhuman-mail"]
+        }
+      }
+    },
+    {
+      "id": "aliases",
+      "label": "Hide-my-email aliases",
+      "cells": {
+        "blancmail": {
+          "text": "10 hide-my-email aliases, free in the iPhone beta and included in the planned subscription.",
+          "sources": []
+        },
+        "proton": {
+          "text": "10 hide-my-email aliases on Mail Plus (unlimited on Proton Unlimited).",
+          "sources": ["proton-pricing"]
+        },
+        "gmail": {
+          "text": "Not stated.",
+          "sources": []
+        },
+        "apple": {
+          "text": "Hide My Email random forwarding addresses included with iCloud+.",
+          "sources": ["apple-icloud"]
+        },
+        "mimestream": {
+          "text": "Depends on your connected Gmail account.",
+          "sources": ["mimestream-home"]
+        },
+        "spark": {
+          "text": "Depends on your connected email provider.",
+          "sources": ["spark-accounts"]
+        },
+        "hey": {
+          "text": "Not stated.",
+          "sources": []
+        },
+        "superhuman": {
+          "text": "Depends on your connected Gmail or Outlook account.",
+          "sources": ["superhuman-mail"]
+        }
+      }
+    },
+    {
+      "id": "organizing",
+      "label": "Organizing & newsletters",
+      "cells": {
+        "blancmail": {
+          "text": "Stories shelf for illustrated newsletters (iPhone), Collections, Spaces, server-side Snooze, one-tap sign-in codes; Rules as sentences, cross-account Collections and Ghost Mode on Mac.",
+          "sources": []
+        },
+        "proton": {
+          "text": "Folders, labels, filters and calendar on Mail Plus.",
+          "sources": ["proton-pricing"]
+        },
+        "gmail": {
+          "text": "Inbox categories, labels, filters and search.",
+          "sources": ["gmail-workspace"]
+        },
+        "apple": {
+          "text": "Mailboxes, folders and system Mail features across Apple devices.",
+          "sources": ["apple-mail-guide"]
+        },
+        "mimestream": {
+          "text": "Gmail Inbox Categories, color-coded labels, server-side filters, Profiles, calendar invite responses and Snooze Labs.",
+          "sources": ["mimestream-home"]
+        },
+        "spark": {
+          "text": "Smart Inbox, Gatekeeper sender screening, Priority Email, Set Aside, Snooze, Send Later and Command Center.",
+          "sources": ["spark-pricing", "spark-features"]
+        },
+        "hey": {
+          "text": "The Screener, Imbox, The Feed for newsletters, Paper Trail for receipts, Collections and built-in HEY Calendar.",
+          "sources": ["hey-features", "hey-pricing"]
+        },
+        "superhuman": {
+          "text": "Split Inbox, Snooze, follow-up reminders, snippets, keyboard shortcuts and shared team email views.",
+          "sources": ["superhuman-mail"]
+        }
+      }
+    },
+    {
+      "id": "ai",
+      "label": "Built-in AI",
+      "cells": {
+        "blancmail": {
+          "text": "None, by choice.",
+          "sources": []
+        },
+        "proton": {
+          "text": "Proton Scribe writing assistant available on eligible plans or as an add-on.",
+          "sources": ["proton-scribe"]
+        },
+        "gmail": {
+          "text": "Gemini in Gmail for drafting, summaries and replies on eligible plans.",
+          "sources": ["gmail-about", "gmail-workspace"]
+        },
+        "apple": {
+          "text": "Apple Intelligence Writing Tools, suggestions and Siri integration in Mail on supported Apple hardware.",
+          "sources": ["apple-intelligence"]
+        },
+        "mimestream": {
+          "text": "Not stated.",
+          "sources": []
+        },
+        "spark": {
+          "text": "Spark +AI assistant, drafting, Auto-Drafts, AI Meeting Notes and Spark CLI.",
+          "sources": ["spark-pricing", "spark-features"]
+        },
+        "hey": {
+          "text": "AI Agents and CLI integration (ChatGPT and Claude connectors).",
+          "sources": ["hey-apps"]
+        },
+        "superhuman": {
+          "text": "Superhuman AI: Auto Drafts, Ask AI, custom auto labels and inbox agents.",
+          "sources": ["superhuman-mail", "superhuman-pricing"]
+        }
+      }
+    },
+    {
+      "id": "switching",
+      "label": "Switching & lock-in",
+      "cells": {
+        "blancmail": {
+          "text": "Move from Proton on Mac via Bridge (copies mail, original stays intact); read, search and export continue if a Mac subscription lapses, with a 30-day hosted receive window.",
+          "sources": []
+        },
+        "proton": {
+          "text": "Easy Switch import from other providers; Proton Mail Bridge adds IMAP/SMTP access on paid desktop plans.",
+          "sources": ["proton-pricing", "proton-bridge"]
+        },
+        "gmail": {
+          "text": "Standard IMAP/SMTP access and works with third-party email apps.",
+          "sources": ["gmail-workspace"]
+        },
+        "apple": {
+          "text": "Works in Apple Mail and on icloud.com; custom domains can be moved away via DNS.",
+          "sources": ["apple-custom-domain"]
+        },
+        "mimestream": {
+          "text": "Gmail API client only — your mail stays in Google, so leaving Mimestream leaves your mailbox untouched.",
+          "sources": ["mimestream-home"]
+        },
+        "spark": {
+          "text": "Email client only — your mail stays with your underlying provider.",
+          "sources": ["spark-accounts"]
+        },
+        "hey": {
+          "text": "Closed system using HEY apps and web; supports forwarding mail out.",
+          "sources": ["hey-apps"]
+        },
+        "superhuman": {
+          "text": "Email client only — your mail stays in Gmail or Outlook.",
+          "sources": ["superhuman-mail"]
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "proton-pricing",
+      "column": "proton",
+      "publisher": "Proton",
+      "url": "https://proton.me/mail/pricing",
+      "accessedAt": "2026-12-08",
+      "supports": "Free up to 1 GB; Mail Plus at $4.99/month or $3.99/month billed annually ($47.88/year), 15 GB storage, 10 addresses, 1 custom domain, 10 hide-my-email aliases, Easy Switch, calendar."
+    },
+    {
+      "id": "proton-download",
+      "column": "proton",
+      "publisher": "Proton",
+      "url": "https://proton.me/mail/download",
+      "accessedAt": "2026-12-08",
+      "supports": "Proton Mail apps for web, iOS, Android, macOS, Windows and Linux."
+    },
+    {
+      "id": "proton-bridge",
+      "column": "proton",
+      "publisher": "Proton",
+      "url": "https://proton.me/mail/bridge",
+      "accessedAt": "2026-12-08",
+      "supports": "Proton Mail Bridge enables IMAP/SMTP desktop email clients on paid Proton plans."
+    },
+    {
+      "id": "proton-encryption",
+      "column": "proton",
+      "publisher": "Proton",
+      "url": "https://proton.me/support/what-is-encrypted-within-protonmail",
+      "accessedAt": "2026-12-08",
+      "supports": "Automatic end-to-end encryption between Proton users and zero-access storage encryption; subject lines and sender/recipient addresses are not end-to-end encrypted."
+    },
+    {
+      "id": "proton-trackers",
+      "column": "proton",
+      "publisher": "Proton",
+      "url": "https://proton.me/support/email-tracker-protection",
+      "accessedAt": "2026-12-08",
+      "supports": "Enhanced email tracker protection blocks known trackers and loads remote images through a proxy with a generic IP."
+    },
+    {
+      "id": "proton-scribe",
+      "column": "proton",
+      "publisher": "Proton",
+      "url": "https://proton.me/support/proton-scribe-writing-assistant",
+      "accessedAt": "2026-12-08",
+      "supports": "Proton Scribe writing assistant availability on eligible plans or add-on."
+    },
+    {
+      "id": "gmail-about",
+      "column": "gmail",
+      "publisher": "Google",
+      "url": "https://workspace.google.com/gmail/",
+      "accessedAt": "2026-12-08",
+      "supports": "Personal and work Gmail overview and Gemini in Gmail for drafting and thread summaries."
+    },
+    {
+      "id": "gmail-workspace",
+      "column": "gmail",
+      "publisher": "Google",
+      "url": "https://workspace.google.com/products/gmail/",
+      "accessedAt": "2026-12-08",
+      "supports": "Custom business email domains, ad-free Workspace Gmail, Gemini plans and client-side encryption on select Workspace plans."
+    },
+    {
+      "id": "gmail-storage",
+      "column": "gmail",
+      "publisher": "Google",
+      "url": "https://support.google.com/googleone/answer/9312312",
+      "accessedAt": "2026-12-08",
+      "supports": "Each Google Account includes up to 15 GB of storage shared across Gmail, Google Drive and Google Photos."
+    },
+    {
+      "id": "gmail-encryption",
+      "column": "gmail",
+      "publisher": "Google",
+      "url": "https://support.google.com/mail/answer/6330403",
+      "accessedAt": "2026-12-08",
+      "supports": "All Gmail messages use TLS in transit automatically; S/MIME and Client-Side Encryption apply to work or school Gmail accounts."
+    },
+    {
+      "id": "gmail-ads",
+      "column": "gmail",
+      "publisher": "Google",
+      "url": "https://support.google.com/mail/answer/6603",
+      "accessedAt": "2026-12-08",
+      "supports": "Free personal Gmail shows automated ads based on signed-in Google activity; Google states it does not scan message content to show ads."
+    },
+    {
+      "id": "gmail-browsers",
+      "column": "gmail",
+      "publisher": "Google",
+      "url": "https://support.google.com/mail/answer/6557",
+      "accessedAt": "2026-12-08",
+      "supports": "Gmail on computer runs in supported web browsers alongside official mobile apps."
+    },
+    {
+      "id": "apple-icloud",
+      "column": "apple",
+      "publisher": "Apple",
+      "url": "https://www.apple.com/icloud/",
+      "accessedAt": "2026-12-08",
+      "supports": "5 GB free iCloud, iCloud+ starting at $0.99/month, Hide My Email and Custom Email Domain across Apple devices and icloud.com."
+    },
+    {
+      "id": "apple-pricing",
+      "column": "apple",
+      "publisher": "Apple",
+      "url": "https://support.apple.com/en-us/108047",
+      "accessedAt": "2026-12-08",
+      "supports": "iCloud+ starts at $0.99/month for 50 GB in the US."
+    },
+    {
+      "id": "apple-custom-domain",
+      "column": "apple",
+      "publisher": "Apple",
+      "url": "https://support.apple.com/en-us/102540",
+      "accessedAt": "2026-12-08",
+      "supports": "Up to five custom domains with up to 10 personalized email addresses per domain on iCloud+, usable in Apple Mail and icloud.com/mail."
+    },
+    {
+      "id": "apple-security",
+      "column": "apple",
+      "publisher": "Apple",
+      "url": "https://support.apple.com/en-us/102651",
+      "accessedAt": "2026-12-08",
+      "supports": "iCloud Mail is encrypted in transit and on server with Apple-held keys and does not use end-to-end encryption."
+    },
+    {
+      "id": "apple-mpp",
+      "column": "apple",
+      "publisher": "Apple",
+      "url": "https://support.apple.com/guide/iphone/use-mail-privacy-protection-iphf084865c7/ios",
+      "accessedAt": "2026-12-08",
+      "supports": "Mail Privacy Protection hides IP address and privately downloads remote content in the background."
+    },
+    {
+      "id": "apple-mail-guide",
+      "column": "apple",
+      "publisher": "Apple",
+      "url": "https://support.apple.com/guide/mail/welcome/mac",
+      "accessedAt": "2026-12-08",
+      "supports": "Built-in Apple Mail app on macOS supporting multiple email accounts and mailboxes."
+    },
+    {
+      "id": "apple-intelligence",
+      "column": "apple",
+      "publisher": "Apple",
+      "url": "https://www.apple.com/apple-intelligence/",
+      "accessedAt": "2026-12-08",
+      "supports": "Apple Intelligence Writing Tools, suggestions and Siri integration in Mail on supported Apple devices."
+    },
+    {
+      "id": "mimestream-home",
+      "column": "mimestream",
+      "publisher": "Mimestream",
+      "url": "https://mimestream.com/",
+      "accessedAt": "2026-12-08",
+      "supports": "Native macOS 12+ Gmail API client with Inbox Categories, color labels, server-side filters, Profiles, Snooze Labs and tracking prevention blocking 75+ services."
+    },
+    {
+      "id": "mimestream-pricing",
+      "column": "mimestream",
+      "publisher": "Mimestream",
+      "url": "https://mimestream.com/pricing/",
+      "accessedAt": "2026-12-08",
+      "supports": "$49.99/year or $4.99/month, 14-day free trial without a card, all Google accounts and family sharing up to 5 devices."
+    },
+    {
+      "id": "mimestream-ios-beta",
+      "column": "mimestream",
+      "publisher": "Mimestream",
+      "url": "https://mimestream.com/ios-beta",
+      "accessedAt": "2026-12-08",
+      "supports": "Mimestream for iPhone and iPad in TestFlight beta (iOS 26+) for qualifying paid subscribers."
+    },
+    {
+      "id": "mimestream-privacy",
+      "column": "mimestream",
+      "publisher": "Mimestream",
+      "url": "https://mimestream.com/privacy",
+      "accessedAt": "2026-12-08",
+      "supports": "Runs on device and communicates directly with Gmail servers, storing tokens in macOS Keychain."
+    },
+    {
+      "id": "spark-home",
+      "column": "spark",
+      "publisher": "Readdle",
+      "url": "https://sparkmailapp.com/",
+      "accessedAt": "2026-12-08",
+      "supports": "Spark Mail apps for Mac, Windows, iPhone, iPad and Android with Spark +AI and Auto-Drafts."
+    },
+    {
+      "id": "spark-pricing",
+      "column": "spark",
+      "publisher": "Readdle",
+      "url": "https://sparkmailapp.com/pricing",
+      "accessedAt": "2026-12-08",
+      "supports": "Free tier ($0); Plus $10/month ($99/year); Pro $20/month ($199/year) with AI Meeting Notes, Auto-Drafts, Read Statuses and Spark CLI."
+    },
+    {
+      "id": "spark-features",
+      "column": "spark",
+      "publisher": "Readdle",
+      "url": "https://sparkmailapp.com/features",
+      "accessedAt": "2026-12-08",
+      "supports": "Smart Inbox, Gatekeeper, Priority Email, Snooze, Send Later, Spark +AI and Google Cloud storage/encryption."
+    },
+    {
+      "id": "spark-download",
+      "column": "spark",
+      "publisher": "Readdle",
+      "url": "https://sparkmailapp.com/download",
+      "accessedAt": "2026-12-08",
+      "supports": "Downloads for Mac, Windows, iPhone, iPad and Android."
+    },
+    {
+      "id": "spark-accounts",
+      "column": "spark",
+      "publisher": "Readdle",
+      "url": "https://sparkmailapp.com/help/add-manage-accounts/connect-to-your-email-account-in-spark",
+      "accessedAt": "2026-12-08",
+      "supports": "Connects Gmail, iCloud, Outlook/Exchange, Yahoo and standard IMAP accounts."
+    },
+    {
+      "id": "spark-privacy",
+      "column": "spark",
+      "publisher": "Readdle",
+      "url": "https://sparkmailapp.com/legal/privacy-app",
+      "accessedAt": "2026-12-08",
+      "supports": "App privacy policy detailing Google Cloud infrastructure for synced Spark data."
+    },
+    {
+      "id": "hey-pricing",
+      "column": "hey",
+      "publisher": "37signals",
+      "url": "https://www.hey.com/pricing/",
+      "accessedAt": "2026-12-08",
+      "supports": "HEY for You at $99/year (30-day free trial, @hey.com, 100 GB, calendar, spy pixel blocking); HEY for Domains at $12/user/month ($10 first user); no ads."
+    },
+    {
+      "id": "hey-apps",
+      "column": "hey",
+      "publisher": "37signals",
+      "url": "https://www.hey.com/apps/",
+      "accessedAt": "2026-12-08",
+      "supports": "Apps for Web, Mac, Windows, Linux, iOS and Android, plus AI Agents, CLI, account linking and forwarding out."
+    },
+    {
+      "id": "hey-features",
+      "column": "hey",
+      "publisher": "37signals",
+      "url": "https://www.hey.com/features/",
+      "accessedAt": "2026-12-08",
+      "supports": "HEY workflows including The Screener, Imbox, The Feed, Paper Trail, Collections and HEY Calendar."
+    },
+    {
+      "id": "hey-security",
+      "column": "hey",
+      "publisher": "37signals",
+      "url": "https://www.hey.com/security/",
+      "accessedAt": "2026-12-08",
+      "supports": "Encryption at rest, at work and in transit, explicitly stating HEY is not end-to-end encrypted and holds keys."
+    },
+    {
+      "id": "hey-spy-trackers",
+      "column": "hey",
+      "publisher": "37signals",
+      "url": "https://www.hey.com/spy-trackers/",
+      "accessedAt": "2026-12-08",
+      "supports": "Default spy pixel blocking to prevent senders from tracking email opens."
+    },
+    {
+      "id": "superhuman-mail",
+      "column": "superhuman",
+      "publisher": "Superhuman",
+      "url": "https://superhuman.com/mail",
+      "accessedAt": "2026-12-08",
+      "supports": "Built for Gmail and Outlook; Split Inbox, Snooze, Snippets, Superhuman AI, team sharing and Read Statuses showing when and on which device recipients opened email."
+    },
+    {
+      "id": "superhuman-pricing",
+      "column": "superhuman",
+      "publisher": "Superhuman",
+      "url": "https://superhuman.com/mail/pricing",
+      "accessedAt": "2026-12-08",
+      "supports": "Starter $30/month ($25/month billed annually) and Business $40/month ($33/month billed annually) with Auto Drafts, Ask AI, custom auto labels and MCP."
+    },
+    {
+      "id": "superhuman-download",
+      "column": "superhuman",
+      "publisher": "Superhuman",
+      "url": "https://superhuman.com/mail/download",
+      "accessedAt": "2026-12-08",
+      "supports": "Desktop download page for Superhuman Mail (Mac app)."
+    },
+    {
+      "id": "superhuman-ios",
+      "column": "superhuman",
+      "publisher": "Apple App Store (Superhuman)",
+      "url": "https://apps.apple.com/us/app/superhuman-mail/id1120837655",
+      "accessedAt": "2026-12-08",
+      "supports": "Superhuman Mail app on iOS."
+    },
+    {
+      "id": "superhuman-android",
+      "column": "superhuman",
+      "publisher": "Google Play (Superhuman)",
+      "url": "https://play.google.com/store/apps/details?id=com.superhuman.mail",
+      "accessedAt": "2026-12-08",
+      "supports": "Superhuman Mail app on Android."
+    }
+  ]
+}

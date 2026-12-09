@@ -1,253 +1,395 @@
 ---
-// /mail, rebuilt in the Blancmail brand (owner, December 4, 2026): an
-// Apple-style product page on warm paper, set in Allo. It leads with the
-// Blanc address. iPhone comes first, as a TestFlight beta, so the page shows
-// what the iPhone app does, with no Mac visuals for now, and names what the
-// Mac app adds after it; then the smaller details, pricing and questions.
-// Every sentence is in docs/website-mail-redesign-2026-12-04.md.
+// /mail: the Blancmail page on white (owner, December 9, 2026: "a mix of A & B",
+// the letter that opens on the app). Allo only, no serif; headings in Allo
+// Black as on the rest of the site; Sunrise gold (#BD8332, sampled from the
+// wordmark) only on large text. Real iPhone captures from preview builds, one
+// annotated Inbox that shows Spaces and Stories together, a short comparison,
+// pricing in two steps, a dark FAQ band and a signed-off close. Every sentence
+// is recorded in docs/website-mail-redesign-2026-12-04.md.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MailBar from '../components/MailBar.astro';
-import MailStories from '../components/MailStories.astro';
 import MailShot from '../components/MailShot.astro';
 import MailWaitlistForm from '../components/MailWaitlistForm.astro';
+import MailSurveyInvite from '../components/MailSurveyInvite.astro';
 import survey from '../data/mail-survey.json';
 import reservations from '../data/mail-reservations.json';
 import iphoneBeta from '../data/mail-iphone-beta.json';
-import MailSurveyInvite from '../components/MailSurveyInvite.astro';
-import { checkoutHrefFor, priceFor, productFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
-import { mailQuestions as questions, mailSupportTopics as support } from '../data/mail-questions.mjs';
+import compareData from '../data/mail-compare.json';
+import { summaryColumns, summaryRows, notStatedShort } from '../data/mail-compare-summary.mjs';
+import { priceFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
+import { mailQuestions as questions } from '../data/mail-questions.mjs';
+import { hairline, HAIRLINE_VIEWBOX } from '../data/hairline-icons.mjs';
 import '../styles/mail.css';
 import '../styles/mail-brand.css';
 import '../styles/mail-overview.css';
+import '../styles/mail-home.css';
 
 const { open: reservationsOpen, endings } = reservations;
 const exampleAddress = `mira@${endings[0]}`;
-// One plan, and every subscription includes the mailbox (owner, December 7, 2026;
-// bnfy/blanc-mail docs/superpowers/specs/2026-12-07-one-plan-pricing-design.md).
-// No app-only plan, no address add-on and no Blanc Bundle for new customers.
-const billingOptions = [
-  { product: 'annual', label: 'Annual' },
-  { product: 'monthly', label: 'Monthly' },
-];
-const planIncludes = [
-  'One Blanc address with 15 GB for mail and attachments',
-  'One custom domain with up to 10 addresses on it',
-  '10 hide-my-email aliases',
-  'Blancmail on iPhone and on the web, and on the Mac when it arrives, with your Gmail and Proton Mail accounts there',
-];
+const columnNames = Object.fromEntries(compareData.columns.map((column) => [column.id, column.id === 'apple' ? 'iCloud+' : column.name]));
+const checkedOn = new Date(`${compareData.checked}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-// Captures. iPhone comes first (owner, December 4, 2026), so the page shows
-// no Mac visuals for now; MailShot still takes a Mac shot when the Mac app
-// returns. The iPhone shots come from mira@inbox.day's sample mailbox and vary
-// light and dark, and the Ink and Floating tab bars (owner, December 4, 2026).
-const IPHONE = { device: 'iphone', width: 1206, height: 2622, sizes: '(max-width: 600px) 240px, 300px' } as const;
+// The hero's captures (owner, December 9, 2026: option C, then a light Mac
+// reading a real newsletter): the light Mac in the middle of the stone band,
+// the overlapping pair (owner, December 9, 2026): the Mac to the left, the
+// dark iPhone Mailboxes over its reader and the light iPhone Inbox in front. All three show Mira's one sample inbox at 9:41 AM.
+const MAC_HERO_HEIGHT = 1271;
+const IPHONE = { device: 'iphone', width: 1206, height: 2622, sizes: '(max-width: 760px) 30vw, 210px' } as const;
 const heroShots = [
-  { ...IPHONE, priority: true, name: 'iphone-inbox-light', alt: 'The Blancmail Inbox on iPhone in light mode for mira@inbox.day, with a sign-in code ready to copy and a PDF attachment', nextName: 'iphone-welcome-dark', nextAlt: 'The Blancmail welcome screen on iPhone in dark mode: your own @inbox.day address, free while Blancmail is in beta, with Create an Address and Sign In' },
+  { device: 'mac', width: 2200, height: MAC_HERO_HEIGHT, sizes: '(max-width: 760px) 92vw, (max-width: 1200px) 80vw, 1045px', priority: true, name: 'mac-hero-light', alt: 'Blancmail on Mac in light mode with Mailboxes folded to a rail: inbox.day, Gmail and Proton Mail together in the Studio Space, the Spaces list open, and The Public Domain Review’s issue on 1917 talking gloves in the reader' },
+  { ...IPHONE, priority: true, name: 'iphone-inbox-light', alt: 'The same Inbox on iPhone in light mode: mira@inbox.day and Gmail together, with a PDF attachment and newsletters' },
+  { ...IPHONE, name: 'iphone-mailboxes-dark', alt: 'Blancmail Mailboxes on iPhone in dark mode, with the Studio Collection and a Receipts folder' },
 ];
 
-// One chapter per iPhone feature. A chapter with both a Mac and an iPhone
-// shot shows a Mac | iPhone switch.
-const chapters = [
-  {
-    id: 'collections', eyebrow: 'Collections', title: 'A place for mail that can wait.',
-    text: 'Folders and labels sort your mail. A Collection holds conversations you’ll come back to, like “Read on the flight”, and keeps them out of your Inbox until then. Give each one a color. On Mac, one Collection can hold mail from Gmail and Proton together.',
-    shots: [{ ...IPHONE, name: 'iphone-mailboxes-dark', alt: 'Blancmail Mailboxes on iPhone in dark mode, with a Studio Collection beside the Inbox, Starred, Drafts and other mailboxes' }],
-  },
-  {
-    id: 'spaces', eyebrow: 'Spaces', title: 'Work in one Space, home in another.',
-    text: 'A Space is a saved set of your accounts and Collections. Switch Spaces to see just the mail that belongs there.',
-    shots: [{ ...IPHONE, name: 'iphone-spaces-light', alt: 'The Blancmail Space switcher on iPhone in light mode, with Studio and Personal Spaces for mira@inbox.day' }],
-  },
+// The annotated Inbox (owner, December 9, 2026: one capture with callouts for
+// Spaces and Stories). x and y place each dot on the capture at 340px wide.
+const callouts = [
+  { side: 'left', x: 16.5, y: 71.5, title: 'Spaces', text: 'Work in one Space, home in another. A Space is a saved set of your accounts and Collections; switch to see just the mail that belongs there.' },
+  { side: 'left', x: 67.5, y: 377.5, title: 'Sign-in codes, ready to copy', text: 'When an email carries a sign-in code, it’s one tap away in your Inbox and the reader.' },
+  { side: 'left', x: 67.5, y: 499.5, title: 'Attachments in the row', text: 'The PDF someone sent sits right under their message.' },
+  { side: 'right', x: 298.5, y: 159.5, title: 'Newsletters as Stories', text: 'Pick a cover above your Inbox, tap through the latest issues, and swipe up to read the email.' },
+  { side: 'right', x: 325.5, y: 689.5, title: 'Write from anywhere', text: 'The compose button floats over your Inbox, and Undo Send takes a message back in the moment.' },
 ];
 
-// What the Mac app adds when it follows the iPhone beta. Words only, no
-// visuals, until the Mac is ready to show.
+// Private email (owner, December 9, 2026: the message path diagram). One
+// message from Mira to three people, and what each copy is: end to end to
+// another Blanc address and to anyone who publishes a key, as Proton does;
+// standard email to everyone else.
+const paths = [
+  { to: 'sam@inbox.day', locked: true, title: 'End-to-end encrypted', text: 'The subject line too. Only Sam can open it.' },
+  { to: 'lee@proton.me', locked: true, title: 'End-to-end encrypted', text: 'With the key Proton publishes for Lee, found automatically.' },
+  { to: 'ana@gmail.com', locked: false, title: 'Standard email', text: 'No published key, so it goes the usual way, readable by the servers it passes through.' },
+];
+
+// The three kinds of address, as on the apps' Addresses page.
+const addressKinds = [
+  { icon: 'mail', title: 'Your address', endings: true, text: 'Free in the iPhone beta, and in any browser at inbox.day.' },
+  { icon: 'at-sign', title: 'Hide-my-email aliases', example: 'maple.harbor.4821@blncmail.com', text: 'Up to 10, each on or off, so a store never learns your real address. Mail you send from an alias isn’t end-to-end encrypted.' },
+  { icon: 'link', title: 'Your own domain', example: 'mira@yourname.com', tag: 'With the plan', text: 'Bring a custom domain with up to 10 addresses on it, when purchases open.' },
+];
+
+// The Mac section's drawing (owner, December 9, 2026: accounts merge): three
+// accounts, each in its account colour from the apps' palette, flow into one
+// inbox. Words and colour only, no Mac screenshot.
+const macAccounts = [
+  { tint: 'blue', name: 'mira@inbox.day', from: 'The Public Domain Review', subject: 'Talking gloves' },
+  { tint: 'teal', name: 'Gmail', from: 'Northwind Hotels', subject: 'Your booking' },
+  { tint: 'green', name: 'Proton Mail', from: 'Lee', subject: 'Flight details' },
+];
+
+// What the Mac app adds when it follows the iPhone beta.
 const macFeatures = [
-  ['Move from Proton', 'Preview how much mail will fit in your Blanc mailbox, then copy your messages, folders and labels. You can pause the move and resume it later. The move requires a paid Proton plan and Proton Mail Bridge running on your Mac.'],
-  ['Gmail and Proton Mail', 'Bring your Gmail and Proton Mail accounts into one inbox beside your Blanc address, each with its own color. Proton Mail connects through Proton Mail Bridge.'],
-  ['One Collection across accounts', 'If your flight confirmation is in Proton and your hotel booking is in Gmail, file both in a Trip Collection. Open it on your Mac to find the whole trip in one place.'],
-  ['Rules that read like sentences', 'Say what should happen, like “When a message is from northwind.example, label it receipts.” Before you save, see the past conversations it matches.'],
-  ['Ghost Mode', 'Hide a conversation from view, then unlock it with Touch ID or your password. It locks again on a timer. Ghost Mode keeps things off your screen; it isn’t encryption.'],
-  ['Templates, signatures and Send Later', 'Save the replies you send often, add a signature, and write now to send later. Templates and signatures you make on the Mac are ready on your iPhone too.'],
+  ['Gmail and Proton Mail', 'Each in its own color, in one calm inbox.'],
+  ['Move from Proton', 'Preview what fits, then copy your messages, folders and labels from a paid Proton plan via Bridge—pausing anytime.'],
+  ['One Collection across accounts', 'File a Proton flight confirmation and a Gmail hotel booking into one Trip Collection.'],
 ];
 
-// The smaller things, as one list rather than cards. Each is in the iPhone app.
-const details = [
-  ['Read with scripts blocked', 'Blancmail removes scripts and embedded forms before displaying an email. Opening a message can’t run the sender’s JavaScript.'],
-  ['Blanc adds no tracking', 'Blancmail sends your message without adding tracking pixels, rewriting links to count clicks, or asking the recipient for a read receipt.'],
-  ['Share photos without geotags', 'When you attach a JPEG or HEIC photo, Blancmail removes its GPS location and camera details before it goes out.'],
-  ['Sign-in codes, ready to copy', 'When an email carries a sign-in code, it’s one tap away in your Inbox and the reader.'],
-  ['Snooze', 'Snooze a conversation until you need it. It comes back on time, even while your iPhone is off.'],
-  ['Undo Send', 'Changed your mind? Take a message back in the moment after you send it.'],
-  ['Drafts that keep up', 'If anything interrupts you, your draft picks up right where you left off.'],
+// Everything in Blancmail, in one spot (owner, December 9, 2026: the earlier
+// page listed every feature; the redesign had grown too high-level). One card
+// each, iPhone first, then what the Mac app adds, marked Mac. The copy
+// shortens the earlier page's.
+const everything = [
+  { icon: 'book', title: 'Newsletters as Stories', text: 'Pick a cover above your Inbox and tap through the latest issues.' },
+  { icon: 'briefcase', title: 'Spaces', text: 'Work in one Space, home in another, each with its own accounts and Collections.' },
+  { icon: 'folder', title: 'Collections', text: 'A place for mail that can wait, right beside your Inbox.' },
+  { icon: 'key', title: 'Sign-in codes, ready to copy', text: 'One tap away in your Inbox and the reader.' },
+  { icon: 'alarm-clock', title: 'Snooze', text: 'Mail comes back on time, even while your iPhone is off.' },
+  { icon: 'undo', title: 'Undo Send', text: 'Take a message back in the moment after you send it.' },
+  { icon: 'lock', title: 'End-to-end encryption', text: 'Automatic between Blanc addresses, subject line included, and to anyone who publishes a key.' },
+  { icon: 'at-sign', title: 'Hide-my-email aliases', text: 'Up to 10 addresses that keep your real one private, each on or off.' },
+  { icon: 'file-lock', title: 'Encrypted mailbox storage', text: 'Your iPhone makes the key that protects stored message bodies and attachments.' },
+  { icon: 'code', title: 'Read with scripts blocked', text: 'Opening a message can’t run the sender’s JavaScript.' },
+  { icon: 'eye-off', title: 'Blanc adds no tracking', text: 'No tracking pixels, counted links or read-receipt requests on the mail you send.' },
+  { icon: 'image', title: 'Choose when images load', text: 'Turn off remote images in Settings, so a sender can’t see when you opened their mail.' },
+  { icon: 'map-pin', title: 'Photos without geotags', text: 'Attached photos lose their GPS location and camera details before they go out.' },
+  { icon: 'monitor', title: 'Webmail at inbox.day', text: 'Read and write from any browser, end-to-end encryption included.' },
+  { icon: 'link', title: 'Your own domain', text: 'A custom domain with up to 10 addresses on it.', plan: true },
+  { icon: 'mails', title: 'Gmail and Proton Mail', text: 'Each in its own color, beside your Blanc address in one inbox.', mac: true },
+  { icon: 'download', title: 'Move from Proton', text: 'Copy your messages, folders and labels from a paid Proton plan, and pause anytime.', mac: true },
+  { icon: 'list-filter', title: 'Rules that read like sentences', text: '“When a message is from northwind.example, label it receipts.”', mac: true },
+  { icon: 'ghost', title: 'Ghost Mode', text: 'Hide a conversation, then unlock it with Touch ID or your password.', mac: true },
+  { icon: 'signature', title: 'Templates and Send Later', text: 'Save the replies you send often, add a signature, and write now to send later.', mac: true },
 ];
+
+const included = [
+  ['15 GB', 'for your Blanc address, with spam checks'],
+  ['1 domain', 'of your own, with up to 10 addresses on it'],
+  ['10 aliases', 'hide-my-email addresses, included'],
+];
+
+// The six questions people ask first; the rest are on /support.
+const faqIds = ['mail-beta', 'mail-new-address', 'mail-encryption', 'mail-trial', 'mail-reserve', 'mail-proton-switch'];
+const faq = faqIds.map((id) => questions.find((question) => question.id === id));
 ---
-<BaseLayout title="Blancmail — A better place for your mail" description="Join the Blancmail iPhone beta on TestFlight and get your own Blanc address. When the Mac app arrives, bring your messages, folders and labels from a paid Proton Mail account." path="/mail" header="solid">
+<BaseLayout title="Blancmail: Private Email — Rise and shine. It’s inbox.day." description="Private email with end-to-end encryption, a free @inbox.day address in the iPhone beta, hide-my-email aliases and, with the plan, your own custom domain. Compare Blancmail side by side." path="/mail" header="solid">
   <MailBar />
-  <main id="main-content" class="mail-overview mail-type">
-    <!-- The hero has one primary action, then the app. Since the public
-         TestFlight beta opened (owner, December 7, 2026) that action is Join
-         the beta; reserving and the waitlist are quiet links under it. -->
+  <main id="main-content" class="mail-home mail-type">
+
     <section class="mail-hero" aria-labelledby="mail-hero-title">
       <div class="mail-hero-copy">
-        <img class="mail-hero-wordmark" src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23" width="650" height="205" alt="Blancmail" fetchpriority="high" />
-        <p class="mail-eyebrow">Now in beta on iPhone</p>
-        <h1 id="mail-hero-title">A better place for your mail.</h1>
-        <p class="mail-hero-lead">Coming from Proton Mail? Get a name like <strong class="mail-address"><!--email_off-->{exampleAddress}<!--/email_off--></strong> in the iPhone beta today. It’s free and doesn’t touch your Proton account. When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over when you’re ready.</p>
-        <div class="mail-actions">
-          <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
-          <p class="mail-note">Free while Blancmail is in beta, on iPhone with {iphoneBeta.minimumOS} or later. Choose your address in the app.</p>
-          {reservationsOpen && <a class="mail-link" href="/mail/reserve">Not ready yet? Reserve your address</a>}
-          <details class="mail-signup">
-            <summary class="mail-link">Waiting for the Mac? Join the waitlist</summary>
-            <MailWaitlistForm />
-          </details>
+        <h1 id="mail-hero-title">Rise and shine. It’s inbox.day.</h1>
+        <div class="mail-hero-side">
+          <p class="mail-hero-lead">Get a name like <strong><!--email_off-->{exampleAddress}<!--/email_off--></strong> free in the iPhone beta—and bring Gmail and Proton Mail beside it when the Mac app arrives.</p>
+          <div class="mail-actions">
+            <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+            {reservationsOpen && <a class="mail-link" href="/mail/reserve">Reserve your address</a>}
+          </div>
+          <p class="mail-note">Free while Blancmail is in beta, for iPhone with {iphoneBeta.minimumOS} or later, and on the web at inbox.day.</p>
+          {survey.open && <p class="mail-note"><a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a></p>}
         </div>
-        {survey.open && <p class="mail-survey-link"><a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a></p>}
       </div>
-      <MailShot variant="hero" shots={heroShots} />
+      <div class="mail-hero-band">
+        <MailShot variant="band" shots={heroShots} />
+      </div>
     </section>
 
-    <section id="address" class="mail-band mail-address-band" aria-labelledby="address-title">
-      <div class="mail-band-inner">
-        <header class="mail-section-head">
-          <p class="mail-eyebrow">Blanc addresses</p>
-          <h2 id="address-title">Your own address, encrypted where it’s stored.</h2>
-          <p class="mail-lead">Choose a name at {endings.map((ending, index) => <>{index === 0 ? '' : index === endings.length - 1 ? ' or ' : ', '}<strong>{ending}</strong></>)}. Use it in Blancmail on iPhone, and on the Mac when it arrives, or in any browser at inbox.day.</p>
-        </header>
-        <ul id="address-features" class="mail-facts" aria-label="Blanc mailbox features">
-          <li>
-            <h3>Encrypted mailbox storage</h3>
-            <p>Your iPhone or Mac creates the key that protects stored message bodies and attachments. Blanc’s server can read mail when it receives or sends it. Senders, recipients, subjects and dates remain visible.</p>
+    <section id="features" class="mail-section mail-tour" aria-labelledby="tour-title">
+      <header class="mail-section-head">
+        <h2 id="tour-title">Look closer.</h2>
+        <p class="mail-aside">The Inbox as it looks in the iPhone beta today.</p>
+      </header>
+      <figure class="mail-tour-figure">
+        <div class="mail-tour-stage">
+          <div class="mail-tour-phone">
+            <img
+              src="/mail/stories/shelf.webp"
+              width="640"
+              height="1392"
+              loading="lazy"
+              decoding="async"
+              alt="The Blancmail Inbox on iPhone in the Studio Space, with newsletter Stories above it, a sign-in code, a PDF attachment and the compose button"
+            />
+            {callouts.map(({ side, x, y }, index) => (
+              <span class={`mail-tour-dot mail-tour-dot--${side}`} style={`--x: ${x}; --y: ${y}`} aria-hidden="true">{index + 1}</span>
+            ))}
+          </div>
+          <ol class="mail-tour-notes">
+            {callouts.map(({ side, x, y, title, text }) => (
+              <li class={`mail-tour-note mail-tour-note--${side}`} style={`--x: ${x}; --y: ${y}`}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <figcaption>Preview builds</figcaption>
+      </figure>
+    </section>
+
+    <section id="address" class="mail-section mail-private" aria-labelledby="address-title">
+      <header class="mail-section-head">
+        <h2 id="address-title">Private email, end-to-end encrypted.</h2>
+        <p class="mail-aside">Mail between Blanc addresses is encrypted on your iPhone or in your browser before it leaves, and opened only by the people you write to. There’s no switch to turn on.</p>
+      </header>
+      <figure class="mail-paths">
+        <figcaption class="mail-paths-caption">One message from Mira, to three people.</figcaption>
+        <div class="mail-paths-map">
+          <p class="mail-paths-from"><svg class="mail-paths-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline.send} /></svg><span class="sr-only">From </span><!--email_off-->{exampleAddress}<!--/email_off--></p>
+          <ul class="mail-paths-list">
+            {paths.map(({ to, locked, title, text }) => (
+              <li class:list={['mail-path', { 'mail-path--open': !locked }]}>
+                <p class="mail-path-to"><span class="sr-only">To </span><!--email_off-->{to}<!--/email_off--></p>
+                <p class="mail-path-state"><svg viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[locked ? 'lock' : 'mail']} /></svg>{title}</p>
+                <p class="mail-path-note">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </figure>
+      <ul class="mail-kinds" aria-label="Your addresses">
+        {addressKinds.map(({ icon, title, endings: showEndings, example, tag, text }) => (
+          <li class="mail-kind">
+            <span class="mail-kind-top">
+              <svg class="mail-feature-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
+              {tag && <span class="mail-feature-tag">{tag}</span>}
+            </span>
+            <h3>{title}</h3>
+            {showEndings ? (
+              <ul class="mail-endings" aria-label="Address endings">
+                {endings.map((ending, endingIndex) => (
+                  <li><!--email_off-->mira{endingIndex === 0 ? <span class="mail-sunrise-text">@{ending}</span> : `@${ending}`}<!--/email_off--></li>
+                ))}
+              </ul>
+            ) : (
+              <p class="mail-kind-example"><!--email_off-->{example.split('@')[0]}<wbr />@{example.split('@')[1]}<!--/email_off--></p>
+            )}
+            <p>{text}</p>
           </li>
-          <li>
-            <h3>Your password stays on your device</h3>
-            <p>When you sign in to your Blanc mailbox, Blancmail uses your password to unlock your mail key on your device. It sends Blanc a separate sign-in credential.</p>
-          </li>
-          <li>
-            <h3><span class="mail-num">15 GB</span> for your mail</h3>
-            <p>Each address includes 15 GB of storage for messages and attachments.</p>
-          </li>
-          <li>
-            <h3>Spam and phishing checks</h3>
-            <p>Blanc checks incoming mail for spam and phishing before it reaches your inbox.</p>
-          </li>
-          <li>
-            <h3>Choose when images load</h3>
-            <p>Remote images load automatically by default. On the web they come through the Blanc image proxy, so senders don’t see your IP address and known trackers are blocked, though an image made just for you can still show when you opened an email. The Mac and iPhone apps get the proxy with their next release; until then, remote images there can reveal your IP address and when you opened an email. Turn off Load remote images automatically in Settings to stop them.</p>
-          </li>
+        ))}
+      </ul>
+      <p class="mail-fine mail-private-fine">Everything in your mailbox is also stored encrypted with a key made on your iPhone, and your password never leaves your device. Blanc’s server can read mail without end-to-end encryption as it arrives or is sent.</p>
+    </section>
+
+    <section id="mac" class="mail-section mail-mac" aria-labelledby="mac-title">
+      <div class="mail-mac-head">
+        <h2 id="mac-title">Then Blancmail comes to your Mac.</h2>
+        <p class="mail-lead">When the Mac app arrives, for macOS 15 or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.</p>
+      </div>
+      <figure class="mail-merge" role="img" aria-label="Three accounts, mira@inbox.day, Gmail and Proton Mail, each in its own color, flowing into one inbox">
+        <ul class="mail-merge-accounts" aria-hidden="true">
+          {macAccounts.map(({ tint, name }) => <li class={`mail-tint-${tint}`}><span class="mail-merge-dot"></span><!--email_off-->{name}<!--/email_off--></li>)}
         </ul>
-        <div class="mail-band-actions">
-          {reservationsOpen && <a class="mail-button" href="/mail/reserve">Reserve your address</a>}
+        <div class="mail-merge-inbox" aria-hidden="true">
+          <p class="mail-merge-title">Inbox</p>
+          <ul>
+            {macAccounts.map(({ tint, from, subject }) => <li class={`mail-tint-${tint}`}><strong>{from}</strong><span>{subject}</span></li>)}
+          </ul>
+        </div>
+      </figure>
+      <div class="mail-mac-body">
+        <ul class="mail-mac-points">
+          {macFeatures.map(([title, text]) => (
+            <li>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
+        <MailWaitlistForm />
+      </div>
+    </section>
+
+    <section id="everything" class="mail-section" aria-labelledby="everything-title">
+      <header class="mail-section-head">
+        <h2 id="everything-title">Everything in Blancmail.</h2>
+        <p class="mail-aside">The whole app in one place. Cards marked Mac arrive with the Mac app and Plan with the paid plan; the rest are in the beta today.<span class="mail-features-hint" hidden> Tap one to read more.</span></p>
+      </header>
+      <ul class="mail-features" data-mail-features>
+        {everything.map(({ icon, title, text, mac, plan }, index) => (
+          <li class="mail-feature">
+            <span class="mail-feature-top">
+              <svg class="mail-feature-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
+              {(mac || plan) && <span class="mail-feature-tag" aria-hidden="true">{mac ? 'Mac' : 'Plan'}</span>}
+            </span>
+            <h3 class="mail-feature-name">{title}{mac && <span class="sr-only">, with the Mac app</span>}{plan && <span class="sr-only">, with the plan</span>}</h3>
+            <p id={`feature-line-${index + 1}`}>{text}</p>
+          </li>
+        ))}
+      </ul>
+      <script is:inline>
+        // On phones the cards fold into two-column tiles, name only, and a tap
+        // opens the line (owner, December 9, 2026: less scrolling). This runs
+        // right after the list, before it is first painted, so a phone never
+        // shows every line and then snaps shut. On phones each title holds a
+        // button (the heading stays a heading); on wider screens, and without
+        // script, the cards are plain and every line shows. A tile the reader
+        // opened stays open when the phone turns sideways and back.
+        (() => {
+          const list = document.querySelector('[data-mail-features]');
+          const hint = document.querySelector('.mail-features-hint');
+          const phones = matchMedia('(max-width: 560px)');
+          const fit = () => {
+            const fold = phones.matches;
+            list.classList.toggle('is-folding', fold);
+            hint.hidden = !fold;
+            for (const card of list.children) {
+              const name = card.querySelector('.mail-feature-name');
+              const button = name.querySelector('.mail-feature-toggle');
+              if (fold && !button) {
+                const toggle = document.createElement('button');
+                toggle.type = 'button';
+                toggle.className = 'mail-feature-toggle';
+                toggle.setAttribute('aria-controls', card.querySelector('p').id);
+                toggle.setAttribute('aria-expanded', String(card.classList.contains('is-open')));
+                toggle.append(...name.childNodes);
+                name.append(toggle);
+              } else if (!fold && button) {
+                name.replaceChildren(...button.childNodes);
+              }
+            }
+          };
+          list.addEventListener('click', (event) => {
+            const toggle = event.target.closest('.mail-feature-toggle');
+            if (!toggle) return;
+            toggle.setAttribute('aria-expanded', String(toggle.closest('.mail-feature').classList.toggle('is-open')));
+          });
+          phones.addEventListener('change', fit);
+          fit();
+        })();
+      </script>
+    </section>
+
+    <section id="compare" class="mail-section" aria-labelledby="compare-title">
+      <header class="mail-section-head">
+        <h2 id="compare-title">How it compares.</h2>
+        <p class="mail-aside">Blancmail beside four services that also give you a mailbox. Apps that bring none of their own, like Mimestream, Spark and Superhuman, are in the full comparison.</p>
+      </header>
+      <div class="mail-compare-scroll">
+        <table class="mail-compare">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Feature</span></th>
+              {summaryColumns.map((id) => <th scope="col" class:list={{ 'is-us': id === 'blancmail' }}>{columnNames[id]}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {summaryRows.map(({ label, cells }) => (
+              <tr>
+                <th scope="row">{label}</th>
+                {summaryColumns.map((id) => (
+                  <td class:list={{ 'is-us': id === 'blancmail', 'is-unstated': cells[id] === null }}>{cells[id] ?? notStatedShort}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="mail-compare-foot">
+        <p class="mail-fine">Checked {checkedOn}. Blancmail’s prices are planned and purchases aren’t open yet. Blanc’s server can read mail without end-to-end encryption when it receives or sends it.</p>
+        <a class="mail-link mail-link--strong" href="/mail/compare">See all eight, with every source</a>
+      </div>
+    </section>
+
+    <section id="pricing" class="mail-section" aria-labelledby="plans-title">
+      <h2 id="plans-title">One plan, with your address included.</h2>
+      <div class="mail-price-steps">
+        <div class="mail-price-step mail-price-step--now">
+          <p class="mail-price-when">Now, in the iPhone beta</p>
+          <p class="mail-price-big">Free</p>
+          <p class="mail-price-sub">Your address and aliases, with 1 GB, while the beta runs.</p>
+        </div>
+        <p class="mail-price-gap"><span aria-hidden="true"></span>At least 30 days’ notice</p>
+        <div class="mail-price-step">
+          <p class="mail-price-when">After the beta</p>
+          <p class="mail-price-big mail-num">{priceFor('annual')}<small> a year</small></p>
+          <p class="mail-price-sub mail-num">or {priceFor('monthly')} a month · reserved an address? {reserverFirstYearPrice()} the first year</p>
+        </div>
+      </div>
+      <ul class="mail-price-included" aria-label="Included in the plan">
+        {included.map(([amount, detail]) => (
+          <li><strong>{amount}</strong> <span>{detail}</span></li>
+        ))}
+      </ul>
+      <p class="mail-fine">Planned pricing; purchases aren’t open yet.</p>
+    </section>
+
+    <section id="support" class="mail-faq" aria-labelledby="faq-title">
+      <div class="mail-faq-inner">
+        <div class="mail-faq-side">
+          <h2 id="faq-title">Questions, answered.</h2>
+          <p>More on accounts, updates and uninstalling on the <a href="/support?product=mail">Support page</a>, or write to <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off-->.</p>
+        </div>
+        <div class="mail-faq-list">
+          {faq.map((question, index) => (
+            <details open={index === 0}>
+              <summary>{question.title}</summary>
+              <p>{question.answer}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>
 
-    <div id="features" class="mail-chapters">
-      <MailStories />
-      {chapters.map((chapter, index) => {
-        const both = chapter.shots.length > 1;
-        return (
-          <section id={chapter.id} class:list={['mail-chapter', index % 2 === 1 && 'mail-band']} aria-labelledby={`${chapter.id}-title`}>
-            <div class="mail-band-inner">
-              <header class="mail-section-head">
-                <p class="mail-eyebrow">{chapter.eyebrow}</p>
-                <h2 id={`${chapter.id}-title`}>{chapter.title}</h2>
-                <p class="mail-lead">{chapter.text}</p>
-                {chapter.note && <p class="mail-note">{chapter.note}</p>}
-              </header>
-              {both && (
-                <fieldset class="mail-segments mail-device-switch">
-                  <legend class="sr-only">{`Show ${chapter.eyebrow} on`}</legend>
-                  <label><input type="radio" name={`${chapter.id}-device`} value="mac" checked /><span>Mac</span></label>
-                  <label><input type="radio" name={`${chapter.id}-device`} value="iphone" /><span>iPhone</span></label>
-                </fieldset>
-              )}
-              <MailShot shots={chapter.shots} />
-            </div>
-          </section>
-        );
-      })}
-
-      <section id="details" class="mail-chapter mail-details" aria-labelledby="details-title">
-        <div class="mail-band-inner">
-          <header class="mail-section-head">
-            <p class="mail-eyebrow">And the details</p>
-            <h2 id="details-title">Small things, done with care.</h2>
-          </header>
-          <ul class="mail-facts mail-facts-two">
-            {details.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
-          </ul>
-        </div>
-      </section>
-
-      <section id="mac" class="mail-chapter mail-mac" aria-labelledby="mac-title">
-        <div class="mail-band-inner">
-          <header class="mail-section-head">
-            <p class="mail-eyebrow">Coming to the Mac</p>
-            <h2 id="mac-title">Bring your Proton mail with you.</h2>
-            <p class="mail-lead">When the Mac app arrives, you can start using your new Blanc address alongside Proton. When you’re ready to move, copy your mail into Blanc and keep your original mailbox intact.</p>
-          </header>
-          <ul class="mail-facts mail-facts-two">
-            {macFeatures.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}
-          </ul>
-        </div>
-      </section>
-    </div>
-
-    <section id="pricing" class="mail-band mail-pricing" aria-labelledby="plans-title">
-      <div class="mail-band-inner">
-        <header class="mail-section-head">
-          <p class="mail-eyebrow">Pricing</p>
-          <h2 id="plans-title">One plan, with your address included.</h2>
-          <p class="mail-lead">The iPhone beta is free. You’ll have at least 30 days’ notice before it moves to a paid plan. Planned pricing at launch is below; purchases are not open yet.</p>
-        </header>
-        <div class="mail-plan">
-          <h3>Blancmail</h3>
-          <p class="plan-description">Your Blanc address and mailbox, in Blancmail on iPhone and on the web.</p>
-          <dl class="mail-prices mail-num">
-            {billingOptions.map(({ product, label }) => {
-              const href = checkoutHrefFor(product);
-              return (
-                <div>
-                  <dt>{label}</dt>
-                  <dd>
-                    <p><strong>{priceFor(product)}</strong> / {productFor(product).interval}</p>
-                    {href && <a class="plan-checkout" href={href}>Choose Blancmail — {label.toLowerCase()}</a>}
-                  </dd>
-                </div>
-              );
-            })}
-          </dl>
-          <ul class="plan-includes" aria-label="Every plan includes">
-            {planIncludes.map((item) => <li>{item}</li>)}
-          </ul>
-          <p class="plan-reserver">Reserved a name? Your first year is <strong class="mail-num">{reserverFirstYearPrice()}</strong>, then {priceFor('annual')}/year.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="support" class="mail-chapter mail-faq" aria-labelledby="faq-title">
-      <div class="mail-band-inner mail-faq-inner">
-        <header>
-          <h2 id="faq-title">Questions about Mail</h2>
-          <p class="mail-note">For help, email <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off-->.</p>
-        </header>
-        <div class="mail-questions">
-          {questions.map(question => <details><summary>{question.title}</summary><p>{question.answer}</p></details>)}
-          {support.map(topic => <details><summary>{topic.title}</summary><p set:html={topic.html} /></details>)}
-        </div>
-      </div>
-    </section>
-
-    <section id="download" class="mail-closing" aria-labelledby="download-title">
-      <img class="mail-closing-wordmark" src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23" width="650" height="205" alt="" loading="lazy" />
-      <h2 id="download-title">Join the iPhone beta.</h2>
-      <p class="mail-lead">The beta is free, for iPhone with iOS 26 or later. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when it’s ready.</p>
+    <section id="download" class="mail-signoff" aria-label="Join the beta">
+      <p class="mail-signoff-yours">Yours,</p>
+      <img class="mail-signoff-lettering" src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" loading="lazy" />
       <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
-      {reservationsOpen && <p class="mail-closing-reserve"><a class="mail-link" href="/mail/reserve">Not ready yet? Reserve your address</a></p>}
-      <MailWaitlistForm id="closing-waitlist" />
-      <p class="mail-legal"><a href="/mail/privacy">Privacy</a> · <a href="/mail/terms">Terms</a></p>
+      <nav class="mail-signoff-links" aria-label="More about Blancmail">
+        {reservationsOpen && <a href="/mail/reserve">Reserve your address</a>}
+        <a href="/mail/privacy">Privacy</a>
+        <a href="/mail/terms">Terms</a>
+        <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off-->
+      </nav>
     </section>
   </main>
   {survey.open && <MailSurveyInvite />}

@@ -139,10 +139,11 @@ test('footer text meets AA contrast on its band, white everywhere but the dark h
   const page = await openPage();
   try {
     for (const [path, band, word] of [
-      ['/', 'rgb(17, 17, 17)', 'white'],
-      ['/features/island', 'rgb(255, 255, 255)', 'ink'],
-      ['/privacy', 'rgb(255, 255, 255)', 'ink'],
-      ['/mail', 'rgb(255, 255, 255)', 'ink'],
+      ['/', 'rgb(17, 17, 17)', '/lockup/blanc-word-display-white.svg'],
+      ['/features/island', 'rgb(255, 255, 255)', '/lockup/blanc-word-display-ink.svg'],
+      ['/privacy', 'rgb(255, 255, 255)', '/lockup/blanc-word-display-ink.svg'],
+      // The Mail pages' own footer carries the Blancmail lettering (December 9, 2026).
+      ['/mail', 'rgb(255, 255, 255)', '/mail/wordmark/blancmail-lettering-light.svg'],
     ]) {
       await page.goto(`${baseURL}${path}`);
       const result = await page.locator('#site-footer').evaluate(footer => {
@@ -170,11 +171,11 @@ test('footer text meets AA contrast on its band, white everywhere but the dark h
             return { text: (el.textContent || el.className).trim().slice(0, 40), ratio };
           })
           .filter(item => item.ratio < 4.5);
-        const lockupWord = footer.querySelector('.site-lockup-word').getAttribute('src');
+        const lockupWord = footer.querySelector('.site-lockup-word, .mail-footer-wordmark').getAttribute('src').replace(/\?.*$/, '');
         return { background, low, lockupWord };
       });
       assert.equal(result.background, band, `${path}: footer band`);
-      assert.equal(result.lockupWord, `/lockup/blanc-word-display-${word}.svg`, `${path}: lockup word`);
+      assert.equal(result.lockupWord, word, `${path}: lockup word`);
       assert.deepEqual(result.low, [], `${path}: text below 4.5:1`);
     }
   } finally { await page.close(); }
