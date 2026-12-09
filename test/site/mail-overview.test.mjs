@@ -218,7 +218,7 @@ test('the private-email section shows each path candidly, then the three kinds o
       assert.equal(await address.locator('h2').innerText(), 'Private email, end-to-end encrypted.');
       assert.deepEqual((await address.locator('.mail-path-to').allTextContents()).map(text => text.trim()), ['To sam@inbox.day', 'To lee@proton.me', 'To ana@gmail.com']);
       assert.deepEqual(await address.locator('.mail-path-state').allInnerTexts(), ['End-to-end encrypted', 'End-to-end encrypted', 'Standard email']);
-      assert.deepEqual(await address.locator('.mail-kind h3').allInnerTexts(), ['Your address', 'Hide-my-email aliases', 'Your own domain']);
+      assert.deepEqual(await address.locator('.mail-kind h3').allInnerTexts(), ['Your Blancmail address', 'Hide-my-email aliases', 'Your own domain']);
       assert.deepEqual(await address.locator('.mail-endings li').allInnerTexts(), reservations.endings.map(ending => `mira@${ending}`));
       // The free address leads on a dark card (owner, December 9, 2026: more
       // pop), @inbox.day in the dark theme's gold and still large text.

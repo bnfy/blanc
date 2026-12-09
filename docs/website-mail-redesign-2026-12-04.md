@@ -579,3 +579,4 @@ the file-lock icon. No sentence changed.
 | Text | Source |
 | --- | --- |
 | “Get an email when Blancmail for Mac is ready” | Owner, December 9, 2026: the waitlist sits in the Mac section and is for the Mac app; replaces “Get an email when Blancmail is ready”. |
+| “Your Blancmail address” | Owner, December 9, 2026: the free address card's heading; replaces “Your address”. |
