@@ -1,6 +1,6 @@
 // The short comparison on /mail (owner, December 9, 2026: "a simplified
 // competitor analysis chart"): Blancmail beside the four services that also
-// give you a mailbox, on six rows. Each cell shortens the matching cell of
+// give you a mailbox, on seven rows. Each cell shortens the matching cell of
 // /mail/compare (mail-compare.json, `row`), which carries its first-party
 // sources; test/unit/site-mail-compare-data.test.js keeps the two in step.
 // Wording is recorded in docs/website-mail-redesign-2026-12-04.md.
@@ -22,6 +22,17 @@ export const summaryRows = [
     row: 'ads-outgoing',
     label: 'Ads',
     cells: { blancmail: 'None', proton: 'None', gmail: 'On free Gmail', apple: 'None stated', hey: 'None' },
+  },
+  {
+    row: 'encryption',
+    label: 'End-to-end encryption',
+    cells: {
+      blancmail: 'Between Blanc addresses, and to published keys',
+      proton: 'Between Proton users',
+      gmail: 'Only on some Workspace plans',
+      apple: 'No',
+      hey: 'No',
+    },
   },
   {
     row: 'encryption',

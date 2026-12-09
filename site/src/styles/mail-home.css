@@ -256,7 +256,8 @@
 .mail-kind { padding: 22px 22px 24px; border: 1px solid var(--line-soft); border-radius: 18px; background: var(--mail-paper-1); }
 .mail-kind-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .mail-kind h3 { margin: 18px 0 10px; font-size: 1.0625rem; font-weight: 600; }
-/* The addresses stay at 24px: the gold @inbox.day is large text only. */
+/* The addresses stay at 24px: the gold @inbox.day is large text only. An
+   example address breaks at its @ (a <wbr>) when its card is narrow. */
 .mail-kind :is(.mail-endings, .mail-kind-example) { margin: 0 0 14px; padding: 0; list-style: none; font-size: 1.0625rem; line-height: 1.4; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .mail-kind .mail-endings { font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.02em; }
 .mail-endings li + li { color: var(--mail-ink-2); }

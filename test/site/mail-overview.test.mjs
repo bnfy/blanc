@@ -222,7 +222,7 @@ test('the private-email section shows each path candidly, then the three kinds o
       const text = await address.innerText();
       assert.match(text, /Mail you send from an alias isn’t end-to-end encrypted\./);
       assert.match(text, /With the plan/);
-      assert.match(text, /Blanc’s server can read as it’s delivered\./);
+      assert.match(text, /Blanc’s server can read mail without end-to-end encryption as it arrives or is sent\./);
       // The branches reach the cards: each card's spine piece sits on one line.
       const spines = await address.locator('.mail-path').evaluateAll(cards => cards.map(card => Math.round(card.getBoundingClientRect().left + parseFloat(getComputedStyle(card, '::after').left))));
       assert.equal(new Set(spines).size, 1, `one spine (${spines})`);
@@ -358,8 +358,8 @@ test('the short comparison puts Blancmail beside four mailbox services and links
       const compare = page.locator('#compare');
       assert.equal(await compare.locator('h2').innerText(), 'How it compares.');
       assert.deepEqual(await compare.locator('thead th:not(:first-child)').allInnerTexts(), ['Blancmail', 'Proton Mail', 'Gmail', 'iCloud+', 'HEY']);
-      assert.deepEqual(await compare.locator('tbody th').allInnerTexts(), ['Price', 'Ads', 'Stored mail locked with your own key', 'Your own domain', 'Hide-my-email aliases', 'Built-in AI']);
-      assert.equal(await compare.locator('tbody td.is-us').count(), 6);
+      assert.deepEqual(await compare.locator('tbody th').allInnerTexts(), ['Price', 'Ads', 'End-to-end encryption', 'Stored mail locked with your own key', 'Your own domain', 'Hide-my-email aliases', 'Built-in AI']);
+      assert.equal(await compare.locator('tbody td.is-us').count(), 7);
       assert.equal(await compare.locator('td.is-us').first().innerText(), '$49.99 a year, planned; free in the beta');
       assert.equal(await compare.locator('a[href="/mail/compare"]').innerText(), 'See all eight, with every source');
       assert.match(await compare.locator('.mail-fine').innerText(), /^Checked December 8, 2026\. Blancmail’s prices are planned/);

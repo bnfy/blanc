@@ -458,7 +458,7 @@ which carries the TestFlight button.
 | “Rise and shine. It’s inbox.day.” | Headline. Decision 3; “inbox.day” is the default ending in `mail-reservations.json`. |
 | “The app” / “Your address” / “Mac” / “Compare” / “Pricing” / “FAQ” | The Mail bar's links. |
 | “Join the beta” / “Blanc Browser” / “Blanc Browser home” / “Features” / “Download” / “Privacy & Security” / “Support” | The Mail bar's call to action (decision 14) and its way back to the Browser (decision 13). |
-| “Look closer.” / “The Inbox in the iPhone beta today, as it is.” | The capture is mira@inbox.day's sample Inbox in a Debug build (December 7 record above), unedited. |
+| “Look closer.” / “The Inbox as it looks in the iPhone beta today.” | The capture is mira@inbox.day's sample Inbox in a Debug build (December 7 record above), unedited. |
 | “Spaces” / “Work in one Space, home in another. A Space is a saved set of your accounts and Collections; switch to see just the mail that belongs there.” | The December 4 Spaces lines in one note. The capture's Space switcher shows the Studio Space. |
 | “Sign-in codes, ready to copy” / “When an email carries a sign-in code, it’s one tap away in your Inbox and the reader.” | Unchanged from December 4 (`PhoneSignInCode.swift`). |
 | “Attachments in the row” / “The PDF someone sent sits right under their message.” | The Inbox row's attachment chip, as the capture shows (“Print proofs”). |
@@ -526,7 +526,7 @@ mailbox's 1 GB is in the Mail terms.
 
 | Text | Source |
 | --- | --- |
-| “Blancmail: Private Email — Rise and shine. It’s inbox.day.” / “Private email with end-to-end encryption, a free @inbox.day address in the iPhone beta, hide-my-email aliases and your own custom domain. Compare Blancmail side by side.” | Page title and description. “Blancmail: Private Email” is the App Store name. |
+| “Blancmail: Private Email — Rise and shine. It’s inbox.day.” / “Private email with end-to-end encryption, a free @inbox.day address in the iPhone beta, hide-my-email aliases and, with the plan, your own custom domain. Compare Blancmail side by side.” | Page title and description. “Blancmail: Private Email” is the App Store name. |
 | “Private email, end-to-end encrypted.” / “Mail between Blanc addresses is encrypted on your iPhone or in your browser before it leaves, and opened only by the people you write to. There’s no switch to turn on.” | The design's decisions 1 and 3; the iPhone and webmail encrypt. |
 | “One message from Mira, to three people.” / “From ” / “To ” | The diagram's caption and its screen-reader words. |
 | “End-to-end encrypted” / “The subject line too. Only Sam can open it.” | Between Blanc users the outer subject is `...` (design, decision 6). |
@@ -535,7 +535,7 @@ mailbox's 1 GB is in the Mail terms.
 | “Your address” / “Free in the iPhone beta, and in any browser at inbox.day.” | The beta and the webmail. |
 | “Hide-my-email aliases” / “Up to 10, each on or off, so a store never learns your real address. Mail you send from an alias isn’t end-to-end encrypted.” | `AGENTS.md`, aliases. The example `maple.harbor.4821@blncmail.com` has the `word.word.NNNN` form. |
 | “Your own domain” / “With the plan” / “Bring a custom domain with up to 10 addresses on it, when purchases open.” | Paid plans only. The example is `mira@yourname.com`. |
-| “Everything in your mailbox is also stored encrypted with a key made on your iPhone, and your password never leaves your device. Mail that arrives without end-to-end encryption, Blanc’s server can read as it’s delivered.” | The December 4 storage and password lines, joined. |
+| “Everything in your mailbox is also stored encrypted with a key made on your iPhone, and your password never leaves your device. Blanc’s server can read mail without end-to-end encryption as it arrives or is sent.” | The December 4 storage and password lines, joined. |
 | “Three accounts, mira@inbox.day, Gmail and Proton Mail, each in its own color, flowing into one inbox” / “Inbox” / “The Public Domain Review” / “Talking gloves” / “Northwind Hotels” / “Your booking” / “Lee” / “Flight details” | The Mac drawing, in the apps' first three account colours (`MailAccountPalette`); the rows echo the hero's newsletter and the Trip Collection example. |
 | “End-to-end encryption” / “Automatic between Blanc addresses, subject line included, and to anyone who publishes a key.” | Everything card, from the design. |
 | “Hide-my-email aliases” / “Up to 10 addresses that keep your real one private, each on or off.” | Everything card. |
@@ -550,3 +550,11 @@ platform line, and `mail-compare.json`'s Blancmail encryption and alias cells
 now say the same: end to end between Blanc addresses and to published keys,
 storage encryption for everything, and the server reading only mail without
 end-to-end encryption; subjects are no longer listed among what stays visible.
+
+| Text | Source |
+| --- | --- |
+| “End-to-end encryption” / “Between Blanc addresses, and to published keys” / “Between Proton users” / “Only on some Workspace plans” / “No” | A row of the short comparison, shortened from `mail-compare.json`'s `encryption` cells (Proton: automatic between Proton users; Gmail: S/MIME and Client-Side Encryption on select Workspace plans; iCloud+ and HEY: not end-to-end encrypted, by their own statements). |
+
+Code review, December 9, 2026: the Proton FAQ answer and the /mail/compare note
+now claim only Blancmail's direction (it encrypts to Proton addresses with the
+keys Proton publishes); nothing cited shows Proton looking up Blanc's keys.
