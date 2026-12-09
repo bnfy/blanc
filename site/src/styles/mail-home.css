@@ -75,9 +75,6 @@
   align-items: flex-end;
   gap: 24px;
 }
-.mail-split { display: flex; flex-wrap: wrap; gap: clamp(40px, 6vw, 72px); align-items: flex-start; }
-.mail-split-head { flex: 1 1 380px; min-width: 0; max-width: 460px; }
-.mail-split-head .mail-lead { margin-top: 24px; }
 
 /* ---------- Hero ---------- */
 /* Option C, Day and night (owner, December 9, 2026): the headline beside its
@@ -217,25 +214,111 @@
   .mail-tour-note--right::before { right: calc(100% + 15px); width: calc((375 - var(--x)) * 1px); }
 }
 
-/* ---------- Address and Mac: a heading beside a ruled list ---------- */
-.mail-endings { margin: 40px 0 0; padding: 0; list-style: none; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.25; letter-spacing: -0.02em; }
-.mail-endings li + li { color: var(--mail-ink-2); }
-.mail-ledger { flex: 1 1 520px; min-width: 0; margin: 0; padding: 0; list-style: none; border-top: 1.5px solid var(--mail-ink-0); }
-.mail-ledger > :is(div, li) { padding: 20px 0; border-bottom: 1px solid var(--line-soft); }
-.mail-ledger > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 24px; }
-.mail-ledger dt { font-size: 1.0625rem; font-weight: 600; }
-.mail-ledger dd { margin: 0; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.55; }
-.mail-ledger--numbered > li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; }
-.mail-ledger-number { color: var(--mail-ink-2); font-size: 0.9375rem; }
-.mail-ledger--numbered h3 { font-weight: 600; }
-.mail-ledger--numbered p { margin-top: 6px; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.55; }
-@media (max-width: 560px) {
-  .mail-ledger > div { grid-template-columns: 1fr; gap: 6px; }
+/* ---------- Private email: one message, three paths ----------
+   Owner, December 9, 2026: the message path diagram. Mira's message branches
+   to three cards; a solid line is end to end, a dashed one standard email.
+   Each card draws its own branch (::before) and its piece of the spine
+   (::after), so the spine runs from the first card's middle to the last's
+   whatever the cards' heights. */
+.mail-paths { margin: clamp(32px, 4vw, 48px) 0 0; }
+.mail-paths-caption { margin-bottom: 20px; color: var(--mail-ink-2); font-size: 0.8125rem; font-weight: 600; }
+.mail-paths-map { --branch: 36px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: calc(2 * var(--branch)); }
+.mail-paths-from { position: relative; display: flex; align-items: center; gap: 10px; padding: 14px 22px 14px 18px; border-radius: 999px; background: var(--mail-ink-0); color: var(--mail-paper-1); font-weight: 600; }
+.mail-paths-from::after { content: ""; position: absolute; top: 50%; left: 100%; width: var(--branch); border-top: 1px solid var(--mail-ink-0); }
+.mail-paths-icon, .mail-path-state svg { flex: none; width: 20px; height: 20px; fill: currentColor; }
+.mail-paths-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.mail-path { position: relative; display: grid; grid-template-columns: 10rem 12.5rem minmax(0, 1fr); align-items: center; gap: 6px 24px; padding: 18px 22px; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--mail-paper-1); }
+.mail-path::before { content: ""; position: absolute; top: 50%; right: 100%; width: var(--branch); border-top: 1px solid var(--mail-ink-0); }
+.mail-path::after { content: ""; position: absolute; top: -7px; bottom: -7px; left: calc(-1 * var(--branch)); border-left: 1px solid var(--mail-ink-0); }
+.mail-path:first-child::after { top: 50%; }
+.mail-path:last-child::after { bottom: 50%; }
+.mail-path--open::before { border-top-style: dashed; border-top-color: var(--mail-ink-2); }
+.mail-path--open::after { border-left-style: dashed; border-left-color: var(--mail-ink-2); }
+.mail-path-to { font-weight: 600; overflow-wrap: anywhere; }
+.mail-path-state { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.mail-path--open .mail-path-state { color: var(--mail-ink-1); font-weight: 500; }
+.mail-path-note { color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.5; }
+@media (max-width: 1100px) {
+  .mail-path { grid-template-columns: minmax(0, 1fr) auto; }
+  .mail-path-note { grid-column: 1 / -1; }
 }
-.mail-signup { margin-top: 22px; }
-.mail-signup > summary { display: inline-block; list-style: none; }
-.mail-signup > summary::-webkit-details-marker { display: none; }
-.mail-signup .mail-waitlist { margin-top: 18px; }
+/* Narrow: the sender above, the spine down the cards' left. */
+@media (max-width: 760px) {
+  .mail-paths-map { --branch: 20px; grid-template-columns: minmax(0, 1fr); row-gap: 24px; justify-items: start; }
+  .mail-paths-from::after { display: none; }
+  .mail-paths-list { justify-self: stretch; margin-left: 26px; padding-left: var(--branch); }
+  .mail-path { grid-template-columns: minmax(0, 1fr); padding: 16px 18px; }
+  .mail-path:first-child::after { top: -24px; }
+}
+
+/* The three kinds of address, as on the apps' Addresses page. */
+.mail-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: clamp(28px, 4vw, 44px) 0 0; padding: 0; list-style: none; }
+.mail-kind { padding: 22px 22px 24px; border: 1px solid var(--line-soft); border-radius: 18px; background: var(--mail-paper-1); }
+.mail-kind-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mail-kind h3 { margin: 18px 0 10px; font-size: 1.0625rem; font-weight: 600; }
+/* The addresses stay at 24px: the gold @inbox.day is large text only. */
+.mail-kind :is(.mail-endings, .mail-kind-example) { margin: 0 0 14px; padding: 0; list-style: none; font-size: 1.0625rem; line-height: 1.4; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.mail-kind .mail-endings { font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.02em; }
+.mail-endings li + li { color: var(--mail-ink-2); }
+.mail-kind > p:last-child { color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.5; }
+.mail-private .mail-private-fine { max-width: 44rem; margin-top: 24px; }
+@media (max-width: 900px) { .mail-kinds { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Mac: three accounts, one inbox ----------
+   Owner, December 9, 2026: the accounts merge drawing beside the copy, with
+   the waitlist form open under the three additions. The tints are the apps'
+   first three account colours (MailAccountPalette, light). */
+.mail-mac { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head art" "body art"; gap: 0 clamp(40px, 6vw, 88px); align-items: start; }
+.mail-mac-head { grid-area: head; max-width: 460px; }
+.mail-mac-head .mail-lead { margin-top: 24px; }
+.mail-mac-body { grid-area: body; }
+.mail-mac-points { display: grid; gap: 18px; margin: 36px 0 0; padding: 0; list-style: none; }
+.mail-mac-points h3 { font-weight: 600; }
+.mail-mac-points p { margin-top: 4px; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.55; }
+.mail-mac-body .mail-waitlist { margin-top: 36px; }
+.mail-merge {
+  --join: 28px;
+  grid-area: art;
+  align-self: center;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(2 * var(--join));
+  margin: 0;
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 24px;
+  background: var(--mail-paper-2);
+}
+.mail-tint-blue { --tint: #1559aa; }
+.mail-tint-teal { --tint: #0b8a83; }
+.mail-tint-green { --tint: #1b854f; }
+.mail-merge-accounts { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.mail-merge-accounts li { position: relative; display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid var(--line-soft); border-radius: 999px; background: var(--mail-paper-1); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.mail-merge-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--tint); }
+/* Each account's line in its colour, then one line into the inbox. */
+.mail-merge-accounts li::after { content: ""; position: absolute; top: 50%; left: 100%; width: var(--join); border-top: 2px solid var(--tint); }
+.mail-merge-accounts li::before { content: ""; position: absolute; top: -7px; bottom: -7px; left: calc(100% + var(--join)); border-left: 1px solid var(--mail-ink-2); }
+.mail-merge-accounts li:first-child::before { top: 50%; }
+.mail-merge-accounts li:last-child::before { bottom: 50%; }
+.mail-merge-inbox { position: relative; padding: 14px 0 4px; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--mail-paper-1); box-shadow: 0 18px 40px -28px color-mix(in srgb, var(--mail-ink-0) 45%, transparent); }
+.mail-merge-inbox::before { content: ""; position: absolute; top: 50%; right: 100%; width: var(--join); border-top: 1px solid var(--mail-ink-2); }
+.mail-merge-title { padding: 0 18px 10px; font-size: 0.9375rem; font-weight: 700; }
+.mail-merge-inbox ul { margin: 0; padding: 0; list-style: none; }
+.mail-merge-inbox li { position: relative; display: grid; gap: 2px; padding: 11px 18px 11px 24px; border-top: 1px solid var(--line-soft); font-size: 0.8125rem; line-height: 1.35; }
+.mail-merge-inbox li::before { content: ""; position: absolute; top: 11px; bottom: 11px; left: 12px; width: 3px; border-radius: 2px; background: var(--tint); }
+.mail-merge-inbox strong { font-weight: 600; }
+.mail-merge-inbox span { color: var(--mail-ink-1); }
+@media (max-width: 900px) {
+  .mail-mac { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "art" "body"; }
+  .mail-merge { margin-top: 36px; }
+}
+/* Phones: the accounts in a row above the inbox, without the joins. */
+@media (max-width: 560px) {
+  .mail-merge { grid-template-columns: minmax(0, 1fr); row-gap: 18px; padding: 20px; }
+  .mail-merge-accounts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mail-merge-accounts li { padding: 8px 12px; font-size: 0.8125rem; }
+  .mail-merge-accounts li::before, .mail-merge-accounts li::after, .mail-merge-inbox::before { display: none; }
+}
 
 /* ---------- How it compares ---------- */
 .mail-compare-scroll { margin-top: 48px; overflow-x: auto; }

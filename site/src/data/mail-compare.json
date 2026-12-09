@@ -286,7 +286,7 @@
       "label": "Encryption",
       "cells": {
         "blancmail": {
-          "text": "Stored message bodies and attachments encrypted with a key made on your device; password never leaves your device. Server can read mail during delivery; headers stay visible.",
+          "text": "End-to-end encryption between Blanc addresses, subject line included, and to anyone who publishes a key, such as Proton users. Stored message bodies and attachments encrypted with a key made on your device; password never leaves your device. Other mail can be read by the server during delivery; senders, recipients and dates stay visible.",
           "sources": []
         },
         "proton": {
@@ -438,7 +438,7 @@
       "label": "Hide-my-email aliases",
       "cells": {
         "blancmail": {
-          "text": "10 hide-my-email aliases included in the planned subscription at launch.",
+          "text": "10 hide-my-email aliases, free in the iPhone beta and included in the planned subscription.",
           "sources": []
         },
         "proton": {

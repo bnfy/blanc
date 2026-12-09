@@ -42,12 +42,14 @@ test('the Mail comparison chart has 8 columns and 12 rows across 4 topic groups'
   }
 });
 
-test('Blancmail cells stay candid: no AI by choice and no unshipped end-to-end claim', () => {
+// End-to-end encryption shipped in the iPhone beta (1.1) and webmail in
+// December 2026; the cell names its scope and keeps the server caveat.
+test('Blancmail cells stay candid: no AI by choice and a scoped end-to-end claim', () => {
   const ai = data.rows.find((r) => r.id === 'ai').cells.blancmail.text;
   assert.equal(ai, 'None, by choice.');
   const enc = data.rows.find((r) => r.id === 'encryption').cells.blancmail.text;
-  assert.match(enc, /Server can read mail during delivery/);
-  assert.doesNotMatch(enc, /end-to-end/i);
+  assert.match(enc, /^End-to-end encryption between Blanc addresses/);
+  assert.match(enc, /Other mail can be read by the server during delivery/);
   for (const row of data.rows) {
     assert.doesNotMatch(row.cells.blancmail.text, /Ask Blanc|Apple Intelligence/i, row.id);
   }

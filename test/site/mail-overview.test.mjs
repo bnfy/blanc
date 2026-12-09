@@ -39,9 +39,8 @@ async function answerWaitlist(page, status) {
   });
 }
 
-// Opens the Mac section's waitlist and puts focus in its email field.
+// The Mac section's waitlist is open on the page: focus its email field.
 async function openMacWaitlist(page) {
-  await page.locator('#mac .mail-signup summary').click();
   await page.locator('#waitlistEmail').focus();
 }
 
@@ -206,36 +205,52 @@ test('Look closer marks five details on one Inbox capture, beside it on wide scr
   }
 });
 
-test('the address and privacy rows say what is encrypted, candidly', async () => {
+// Private email (owner, December 9, 2026: the message path diagram). End to
+// end only where it is: to Blanc addresses and published keys, never to
+// Gmail; aliases say they aren't; the domain says it comes with the plan.
+test('the private-email section shows each path candidly, then the three kinds of address', async () => {
   for (const width of [390, 1440]) {
     const { page, context } = await openPage('/mail#address', width);
     try {
       const address = page.locator('#address');
-      assert.equal(await address.locator('h2').innerText(), 'Your own address, encrypted where it’s stored.');
+      assert.equal(await address.locator('h2').innerText(), 'Private email, end-to-end encrypted.');
+      assert.deepEqual((await address.locator('.mail-path-to').allTextContents()).map(text => text.trim()), ['To sam@inbox.day', 'To lee@proton.me', 'To ana@gmail.com']);
+      assert.deepEqual(await address.locator('.mail-path-state').allInnerTexts(), ['End-to-end encrypted', 'End-to-end encrypted', 'Standard email']);
+      assert.deepEqual(await address.locator('.mail-kind h3').allInnerTexts(), ['Your address', 'Hide-my-email aliases', 'Your own domain']);
       assert.deepEqual(await address.locator('.mail-endings li').allInnerTexts(), reservations.endings.map(ending => `mira@${ending}`));
       assert.equal(await address.locator('.mail-endings li').first().locator('.mail-sunrise-text').evaluate(el => getComputedStyle(el).color), SUNRISE);
-      assert.deepEqual(await address.locator('dt').allInnerTexts(), [
-        'Encrypted mailbox storage', 'Your password stays on your device', '15 GB, with spam checks', 'Photos without their location', 'Snooze that keeps its word',
-      ]);
       const text = await address.innerText();
-      assert.match(text, /Blanc’s server can read mail when it receives or sends it\./);
-      assert.doesNotMatch(text, /can[’']t read your mail|end-to-end|Apple Mail/i);
+      assert.match(text, /Mail you send from an alias isn’t end-to-end encrypted\./);
+      assert.match(text, /With the plan/);
+      assert.match(text, /Blanc’s server can read as it’s delivered\./);
+      // The branches reach the cards: each card's spine piece sits on one line.
+      const spines = await address.locator('.mail-path').evaluateAll(cards => cards.map(card => Math.round(card.getBoundingClientRect().left + parseFloat(getComputedStyle(card, '::after').left))));
+      assert.equal(new Set(spines).size, 1, `one spine (${spines})`);
       assert.ok(await fitsWidth(page));
     } finally { await context.close(); }
   }
 });
 
-test('the Mac section names its additions in words and holds the waitlist', async () => {
-  const { page, context } = await openPage('/mail#mac');
-  try {
-    const mac = page.locator('#mac');
-    assert.equal(await mac.locator('h2').innerText(), 'Then Blancmail comes to your Mac.');
-    assert.deepEqual(await mac.locator('.mail-ledger h3').allInnerTexts(), ['Gmail and Proton Mail', 'Move from Proton', 'One Collection across accounts']);
-    assert.deepEqual(await mac.locator('.mail-ledger-number').allInnerTexts(), ['01', '02', '03']);
-    assert.equal(await mac.locator('img, .mail-shot').count(), 0, 'no Mac visuals for now');
-    // No Ask Blanc and no AI feature on the page (owner, December 4, 2026); the comparison's AI row says Blancmail has none.
-    assert.doesNotMatch(await page.locator('main').innerText(), /Ask Blanc/);
-  } finally { await context.close(); }
+// The Mac (owner, December 9, 2026: accounts merge): three accounts in the
+// apps' account colours flow into one inbox, beside the three additions and
+// the open waitlist form. A drawing, not a Mac screenshot.
+test('the Mac section draws three accounts into one inbox and holds the open waitlist', async () => {
+  for (const width of [390, 1440]) {
+    const { page, context } = await openPage('/mail#mac', width);
+    try {
+      const mac = page.locator('#mac');
+      assert.equal(await mac.locator('h2').innerText(), 'Then Blancmail comes to your Mac.');
+      assert.deepEqual(await mac.locator('.mail-mac-points h3').allInnerTexts(), ['Gmail and Proton Mail', 'Move from Proton', 'One Collection across accounts']);
+      const drawing = mac.getByRole('img', { name: /Three accounts, mira@inbox\.day, Gmail and Proton Mail/ });
+      assert.equal(await drawing.count(), 1);
+      const tints = await mac.locator('.mail-merge-dot').evaluateAll(dots => dots.map(dot => getComputedStyle(dot).backgroundColor));
+      assert.deepEqual(tints, ['rgb(21, 89, 170)', 'rgb(11, 138, 131)', 'rgb(27, 133, 79)']);
+      assert.equal(await mac.locator('img, .mail-shot').count(), 0, 'no Mac screenshot');
+      assert.equal(await mac.locator('#waitlistEmail').isVisible(), true, 'the waitlist form is open');
+      assert.doesNotMatch(await page.locator('main').innerText(), /Ask Blanc/);
+      assert.ok(await fitsWidth(page));
+    } finally { await context.close(); }
+  }
 });
 
 // Everything in Blancmail (owner, December 9, 2026): every feature as a card,
@@ -263,14 +278,14 @@ test('Everything in Blancmail lists every feature as a card, marking what the Ma
       });
       assert.deepEqual(state.order, ['mac', 'everything', 'compare'], `${width}px: between the Mac section and the comparison`);
       assert.equal(state.heading, 'Everything in Blancmail.');
-      assert.equal(state.count, 16);
+      assert.equal(state.count, 20);
       assert.ok(state.icons, 'every card has its Hairline icon');
-      assert.deepEqual(state.mac, ['Gmail and Proton Mail, with the Mac app', 'Move from Proton, with the Mac app', 'Rules that read like sentences, with the Mac app', 'Ghost Mode, with the Mac app', 'Templates and Send Later, with the Mac app'], 'the Mac cards say so to screen readers too');
+      assert.deepEqual(state.mac, ['Your own domain, with the plan', 'Gmail and Proton Mail, with the Mac app', 'Move from Proton, with the Mac app', 'Rules that read like sentences, with the Mac app', 'Ghost Mode, with the Mac app', 'Templates and Send Later, with the Mac app'], 'the Mac and Plan cards say so to screen readers too');
       assert.equal(state.columns, columns, `${width}px: ${columns} across`);
       assert.ok(!state.overflow && state.inside, `${width}px: the cards stay inside the page`);
       const lines = await page.locator('#everything .mail-feature p').evaluateAll(lines => lines.filter(line => line.checkVisibility()).length);
-      assert.equal(lines, width <= 560 ? 0 : 16, `${width}px: ${width <= 560 ? 'tiles start folded' : 'every line shows'}`);
-      assert.equal(await page.locator('#everything').getByRole('heading', { level: 3 }).count(), 16, `${width}px: every card keeps its heading`);
+      assert.equal(lines, width <= 560 ? 0 : 20, `${width}px: ${width <= 560 ? 'tiles start folded' : 'every line shows'}`);
+      assert.equal(await page.locator('#everything').getByRole('heading', { level: 3 }).count(), 20, `${width}px: every card keeps its heading`);
     } finally { await context.close(); }
   }
 });
@@ -284,7 +299,7 @@ test('on phones a feature tile opens its line by tap or keyboard; wider screens 
   const { page, context } = await openPage('/mail', 390, { hasTouch: true, isMobile: true });
   try {
     const tiles = page.locator('#everything .mail-feature');
-    const ghost = tiles.nth(14);
+    const ghost = tiles.filter({ hasText: 'Ghost Mode' });
     assert.equal(await page.locator('.mail-features-hint').isVisible(), true, 'the hint shows on phones');
     assert.equal(await ghost.locator('p').isVisible(), false, 'folded at first');
     const toggle = ghost.getByRole('button', { name: /^Ghost Mode\s*, with the Mac app$/ });
@@ -300,7 +315,8 @@ test('on phones a feature tile opens its line by tap or keyboard; wider screens 
     await page.keyboard.press('Enter');
     assert.equal(await tiles.nth(0).locator('p').isVisible(), true, 'Enter opens a tile');
     const height = await page.locator('#everything').evaluate(el => el.getBoundingClientRect().height);
-    assert.ok(height < 1500, `the section stays short on a phone (${Math.round(height)}px)`);
+    // Twenty folded tiles, two across: ten rows.
+    assert.ok(height < 1800, `the section stays short on a phone (${Math.round(height)}px)`);
     // Sideways and back: no buttons while wide, and the opened tiles stay open.
     await page.setViewportSize({ width: 844, height: 390 });
     // The width change reaches the page's media-query listener a moment later.
@@ -319,19 +335,16 @@ test('on phones a feature tile opens its line by tap or keyboard; wider screens 
   const plain = await openPage('/mail', 390, { javaScriptEnabled: false });
   try {
     const lines = await plain.page.locator('#everything .mail-feature p').evaluateAll(lines => lines.filter(line => line.checkVisibility()).length);
-    assert.equal(lines, 16, 'without script a phone shows every line');
+    assert.equal(lines, 20, 'without script a phone shows every line');
     assert.equal(await plain.page.locator('.mail-features-hint').isVisible(), false, 'and no tap hint');
   } finally { await plain.context.close(); }
 });
 
-test('the Mac waitlist opens by keyboard and reuses the email confirmation flow', async () => {
+test('the Mac waitlist reuses the email confirmation flow', async () => {
   const { page, context } = await openPage('/mail');
   try {
     await answerWaitlist(page, 200);
-    await page.locator('#mac .mail-signup summary').focus();
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('Tab');
-    assert.equal(await page.evaluate(() => document.activeElement.id), 'waitlistEmail');
+    await page.locator('#waitlistEmail').focus();
     await page.keyboard.type('reader@example.com');
     await page.keyboard.press('Enter');
     await page.locator('#waitlist .mail-waitlist-status', { hasText: 'Check your inbox to confirm your place.' }).waitFor();
@@ -363,7 +376,7 @@ test('pricing reads as two steps, free now and the plan after, without opening c
       const pricing = page.locator('#pricing');
       assert.equal(await pricing.locator('h2').innerText(), 'One plan, with your address included.');
       const [now, later] = await pricing.locator('.mail-price-step').all();
-      assert.equal((await now.innerText()).replace(/\s+/g, ' '), 'Now, in the iPhone beta Free Everything below, while the beta runs.');
+      assert.equal((await now.innerText()).replace(/\s+/g, ' '), 'Now, in the iPhone beta Free Your address and aliases, with 1 GB, while the beta runs.');
       assert.equal((await later.innerText()).replace(/\s+/g, ' '), 'After the beta $49.99 a year or $5.99 a month · reserved an address? $34.99 the first year');
       assert.equal(await pricing.locator('.mail-price-gap').innerText(), 'At least 30 days’ notice');
       assert.deepEqual(await pricing.locator('.mail-price-included strong').allInnerTexts(), ['15 GB', '1 domain', '10 aliases']);
@@ -391,7 +404,7 @@ test('the dark FAQ band opens with the first answer and is keyboard operable', a
     ]);
     assert.deepEqual(await faq.locator('details').evaluateAll(all => all.map(d => d.open)), [true, false, false, false, false, false]);
     for (const [title, answer] of [
-      ['What is encrypted in a Blanc mailbox?', /subjects and dates remain visible/],
+      ['What is encrypted in a Blanc mailbox?', /recipients and dates remain visible/],
       ['Can I try Blancmail first?', /30 days’ notice/],
     ]) {
       const question = faq.locator('details').filter({ has: page.locator('summary', { hasText: title }) });
@@ -443,7 +456,6 @@ test('a link to a section lands with its heading below the bars', async () => {
 test('on a phone the waitlist stacks with a full-height field', async () => {
   const { page, context } = await openPage('/mail', 390, { viewport: { width: 390, height: 844 } });
   try {
-    await page.locator('#mac .mail-signup summary').click();
     const m = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       return { field: box('#waitlistEmail').height, button: box('#waitlist button[type=submit]').toJSON(), fieldBottom: box('#waitlistEmail').bottom };

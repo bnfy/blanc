@@ -51,15 +51,33 @@ const callouts = [
   { side: 'right', x: 325.5, y: 689.5, title: 'Write from anywhere', text: 'The compose button floats over your Inbox, and Undo Send takes a message back in the moment.' },
 ];
 
-const privacy = [
-  ['Encrypted mailbox storage', 'Your iPhone creates the key that protects stored message bodies and attachments. Blanc’s server can read mail when it receives or sends it.'],
-  ['Your password stays on your device', 'It unlocks your mail key on your iPhone. Blanc gets a separate sign-in credential.'],
-  ['15 GB, with spam checks', 'Room for messages and attachments, with spam and phishing checks before mail reaches your inbox.'],
-  ['Photos without their location', 'Attached photos lose their GPS details before they’re sent.'],
-  ['Snooze that keeps its word', 'Snoozed mail returns on schedule even while your iPhone is off.'],
+// Private email (owner, December 9, 2026: the message path diagram). One
+// message from Mira to three people, and what each copy is: end to end to
+// another Blanc address and to anyone who publishes a key, as Proton does;
+// standard email to everyone else.
+const paths = [
+  { to: 'sam@inbox.day', locked: true, title: 'End-to-end encrypted', text: 'The subject line too. Only Sam can open it.' },
+  { to: 'lee@proton.me', locked: true, title: 'End-to-end encrypted', text: 'With the key Proton publishes for Lee, found automatically.' },
+  { to: 'ana@gmail.com', locked: false, title: 'Standard email', text: 'No published key, so it goes the usual way, readable by the servers it passes through.' },
 ];
 
-// What the Mac app adds when it follows the iPhone beta (words only, no Mac screenshots).
+// The three kinds of address, as on the apps' Addresses page.
+const addressKinds = [
+  { icon: 'mail', title: 'Your address', text: 'Free in the iPhone beta, and in any browser at inbox.day.' },
+  { icon: 'at-sign', title: 'Hide-my-email aliases', example: 'maple.harbor.4821@blncmail.com', text: 'Up to 10, each on or off, so a store never learns your real address. Mail you send from an alias isn’t end-to-end encrypted.' },
+  { icon: 'link', title: 'Your own domain', example: 'mira@yourname.com', tag: 'With the plan', text: 'Bring a custom domain with up to 10 addresses on it, when purchases open.' },
+];
+
+// The Mac section's drawing (owner, December 9, 2026: accounts merge): three
+// accounts, each in its account colour from the apps' palette, flow into one
+// inbox. Words and colour only, no Mac screenshot.
+const macAccounts = [
+  { tint: 'blue', name: 'mira@inbox.day', from: 'The Public Domain Review', subject: 'Talking gloves' },
+  { tint: 'teal', name: 'Gmail', from: 'Northwind Hotels', subject: 'Your booking' },
+  { tint: 'green', name: 'Proton Mail', from: 'Lee', subject: 'Flight details' },
+];
+
+// What the Mac app adds when it follows the iPhone beta.
 const macFeatures = [
   ['Gmail and Proton Mail', 'Each in its own color, in one calm inbox.'],
   ['Move from Proton', 'Preview what fits, then copy your messages, folders and labels from a paid Proton plan via Bridge—pausing anytime.'],
@@ -77,11 +95,15 @@ const everything = [
   { icon: 'key', title: 'Sign-in codes, ready to copy', text: 'One tap away in your Inbox and the reader.' },
   { icon: 'alarm-clock', title: 'Snooze', text: 'Mail comes back on time, even while your iPhone is off.' },
   { icon: 'undo', title: 'Undo Send', text: 'Take a message back in the moment after you send it.' },
-  { icon: 'lock', title: 'Encrypted mailbox storage', text: 'Your iPhone makes the key that protects stored message bodies and attachments.' },
+  { icon: 'lock', title: 'End-to-end encryption', text: 'Automatic between Blanc addresses, subject line included, and to anyone who publishes a key.' },
+  { icon: 'at-sign', title: 'Hide-my-email aliases', text: 'Up to 10 addresses that keep your real one private, each on or off.' },
+  { icon: 'file-lock', title: 'Encrypted mailbox storage', text: 'Your iPhone makes the key that protects stored message bodies and attachments.' },
   { icon: 'code', title: 'Read with scripts blocked', text: 'Opening a message can’t run the sender’s JavaScript.' },
   { icon: 'eye-off', title: 'Blanc adds no tracking', text: 'No tracking pixels, counted links or read-receipt requests on the mail you send.' },
   { icon: 'image', title: 'Choose when images load', text: 'Turn off remote images in Settings, so a sender can’t see when you opened their mail.' },
   { icon: 'map-pin', title: 'Photos without geotags', text: 'Attached photos lose their GPS location and camera details before they go out.' },
+  { icon: 'monitor', title: 'Webmail at inbox.day', text: 'Read and write from any browser, end-to-end encryption included.' },
+  { icon: 'link', title: 'Your own domain', text: 'A custom domain with up to 10 addresses on it.', plan: true },
   { icon: 'mails', title: 'Gmail and Proton Mail', text: 'Each in its own color, beside your Blanc address in one inbox.', mac: true },
   { icon: 'download', title: 'Move from Proton', text: 'Copy your messages, folders and labels from a paid Proton plan, and pause anytime.', mac: true },
   { icon: 'list-filter', title: 'Rules that read like sentences', text: '“When a message is from northwind.example, label it receipts.”', mac: true },
@@ -99,7 +121,7 @@ const included = [
 const faqIds = ['mail-beta', 'mail-new-address', 'mail-encryption', 'mail-trial', 'mail-reserve', 'mail-proton-switch'];
 const faq = faqIds.map((id) => questions.find((question) => question.id === id));
 ---
-<BaseLayout title="Blancmail — Rise and shine. It’s inbox.day." description="Join the Blancmail iPhone beta on TestFlight for a free @inbox.day address, see Stories, Spaces and privacy up close, and compare Blancmail side by side." path="/mail" header="solid">
+<BaseLayout title="Blancmail: Private Email — Rise and shine. It’s inbox.day." description="Private email with end-to-end encryption, a free @inbox.day address in the iPhone beta, hide-my-email aliases and your own custom domain. Compare Blancmail side by side." path="/mail" header="solid">
   <MailBar />
   <main id="main-content" class="mail-home mail-type">
 
@@ -154,61 +176,92 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
       </figure>
     </section>
 
-    <section id="address" class="mail-section mail-split" aria-labelledby="address-title">
-      <div class="mail-split-head">
-        <h2 id="address-title">Your own address, encrypted where it’s stored.</h2>
-        <p class="mail-lead">Choose a name at inbox.day, blnc.day or blancmail.me—yours on iPhone, in any browser at inbox.day, and on Mac when it arrives.</p>
-        <ul class="mail-endings" aria-label="Address endings">
-          {endings.map((ending, index) => (
-            <li><!--email_off-->mira{index === 0 ? <span class="mail-sunrise-text">@{ending}</span> : `@${ending}`}<!--/email_off--></li>
-          ))}
-        </ul>
-      </div>
-      <dl class="mail-ledger">
-        {privacy.map(([term, detail]) => (
-          <div>
-            <dt>{term}</dt>
-            <dd>{detail}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-
-    <section id="mac" class="mail-section mail-split" aria-labelledby="mac-title">
-      <div class="mail-split-head">
-        <h2 id="mac-title">Then Blancmail comes to your Mac.</h2>
-        <p class="mail-lead">When the Mac app arrives, for macOS 15 or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.</p>
-        <details class="mail-signup">
-          <summary class="mail-link">Join the Mac waitlist</summary>
-          <MailWaitlistForm />
-        </details>
-      </div>
-      <ol class="mail-ledger mail-ledger--numbered">
-        {macFeatures.map(([title, text], index) => (
-          <li>
-            <span class="mail-ledger-number mail-num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-            <div>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </div>
+    <section id="address" class="mail-section mail-private" aria-labelledby="address-title">
+      <header class="mail-section-head">
+        <h2 id="address-title">Private email, end-to-end encrypted.</h2>
+        <p class="mail-aside">Mail between Blanc addresses is encrypted on your iPhone or in your browser before it leaves, and opened only by the people you write to. There’s no switch to turn on.</p>
+      </header>
+      <figure class="mail-paths">
+        <figcaption class="mail-paths-caption">One message from Mira, to three people.</figcaption>
+        <div class="mail-paths-map">
+          <p class="mail-paths-from"><svg class="mail-paths-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline.send} /></svg><span class="sr-only">From </span><!--email_off-->{exampleAddress}<!--/email_off--></p>
+          <ul class="mail-paths-list">
+            {paths.map(({ to, locked, title, text }) => (
+              <li class:list={['mail-path', { 'mail-path--open': !locked }]}>
+                <p class="mail-path-to"><span class="sr-only">To </span><!--email_off-->{to}<!--/email_off--></p>
+                <p class="mail-path-state"><svg viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[locked ? 'lock' : 'mail']} /></svg>{title}</p>
+                <p class="mail-path-note">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </figure>
+      <ul class="mail-kinds" aria-label="Your addresses">
+        {addressKinds.map(({ icon, title, example, tag, text }, index) => (
+          <li class="mail-kind">
+            <span class="mail-kind-top">
+              <svg class="mail-feature-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
+              {tag && <span class="mail-feature-tag">{tag}</span>}
+            </span>
+            <h3>{title}</h3>
+            {index === 0 ? (
+              <ul class="mail-endings" aria-label="Address endings">
+                {endings.map((ending, endingIndex) => (
+                  <li><!--email_off-->mira{endingIndex === 0 ? <span class="mail-sunrise-text">@{ending}</span> : `@${ending}`}<!--/email_off--></li>
+                ))}
+              </ul>
+            ) : (
+              <p class="mail-kind-example"><!--email_off-->{example}<!--/email_off--></p>
+            )}
+            <p>{text}</p>
           </li>
         ))}
-      </ol>
+      </ul>
+      <p class="mail-fine mail-private-fine">Everything in your mailbox is also stored encrypted with a key made on your iPhone, and your password never leaves your device. Mail that arrives without end-to-end encryption, Blanc’s server can read as it’s delivered.</p>
+    </section>
+
+    <section id="mac" class="mail-section mail-mac" aria-labelledby="mac-title">
+      <div class="mail-mac-head">
+        <h2 id="mac-title">Then Blancmail comes to your Mac.</h2>
+        <p class="mail-lead">When the Mac app arrives, for macOS 15 or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.</p>
+      </div>
+      <figure class="mail-merge" role="img" aria-label="Three accounts, mira@inbox.day, Gmail and Proton Mail, each in its own color, flowing into one inbox">
+        <ul class="mail-merge-accounts" aria-hidden="true">
+          {macAccounts.map(({ tint, name }) => <li class={`mail-tint-${tint}`}><span class="mail-merge-dot"></span><!--email_off-->{name}<!--/email_off--></li>)}
+        </ul>
+        <div class="mail-merge-inbox" aria-hidden="true">
+          <p class="mail-merge-title">Inbox</p>
+          <ul>
+            {macAccounts.map(({ tint, from, subject }) => <li class={`mail-tint-${tint}`}><strong>{from}</strong><span>{subject}</span></li>)}
+          </ul>
+        </div>
+      </figure>
+      <div class="mail-mac-body">
+        <ul class="mail-mac-points">
+          {macFeatures.map(([title, text]) => (
+            <li>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
+        <MailWaitlistForm />
+      </div>
     </section>
 
     <section id="everything" class="mail-section" aria-labelledby="everything-title">
       <header class="mail-section-head">
         <h2 id="everything-title">Everything in Blancmail.</h2>
-        <p class="mail-aside">The whole app in one place. Cards marked Mac arrive with the Mac app; the rest are in the iPhone beta today.<span class="mail-features-hint" hidden> Tap one to read more.</span></p>
+        <p class="mail-aside">The whole app in one place. Cards marked Mac arrive with the Mac app and Plan with the paid plan; the rest are in the beta today.<span class="mail-features-hint" hidden> Tap one to read more.</span></p>
       </header>
       <ul class="mail-features" data-mail-features>
-        {everything.map(({ icon, title, text, mac }, index) => (
+        {everything.map(({ icon, title, text, mac, plan }, index) => (
           <li class="mail-feature">
             <span class="mail-feature-top">
               <svg class="mail-feature-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
-              {mac && <span class="mail-feature-tag" aria-hidden="true">Mac</span>}
+              {(mac || plan) && <span class="mail-feature-tag" aria-hidden="true">{mac ? 'Mac' : 'Plan'}</span>}
             </span>
-            <h3 class="mail-feature-name">{title}{mac && <span class="sr-only">, with the Mac app</span>}</h3>
+            <h3 class="mail-feature-name">{title}{mac && <span class="sr-only">, with the Mac app</span>}{plan && <span class="sr-only">, with the plan</span>}</h3>
             <p id={`feature-line-${index + 1}`}>{text}</p>
           </li>
         ))}
@@ -282,7 +335,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
         </table>
       </div>
       <div class="mail-compare-foot">
-        <p class="mail-fine">Checked {checkedOn}. Blancmail’s prices are planned and purchases aren’t open yet. Blanc’s server can read mail when it receives or sends it.</p>
+        <p class="mail-fine">Checked {checkedOn}. Blancmail’s prices are planned and purchases aren’t open yet. Blanc’s server can read mail without end-to-end encryption when it receives or sends it.</p>
         <a class="mail-link mail-link--strong" href="/mail/compare">See all eight, with every source</a>
       </div>
     </section>
@@ -293,7 +346,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
         <div class="mail-price-step mail-price-step--now">
           <p class="mail-price-when">Now, in the iPhone beta</p>
           <p class="mail-price-big">Free</p>
-          <p class="mail-price-sub">Everything below, while the beta runs.</p>
+          <p class="mail-price-sub">Your address and aliases, with 1 GB, while the beta runs.</p>
         </div>
         <p class="mail-price-gap"><span aria-hidden="true"></span>At least 30 days’ notice</p>
         <div class="mail-price-step">
