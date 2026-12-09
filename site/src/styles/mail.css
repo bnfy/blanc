@@ -293,3 +293,24 @@
 .mail-footer-brand{display:inline-flex;align-items:center;gap:10px}
 .mail-footer-mark{display:block;width:auto;height:30px}
 .mail-footer-wordmark{display:block;width:auto;height:24px}
+
+/* /mail/keep: the early opt-in for beta testers. Two plan cards on the page's
+   paper, annual first; the one action is the Champagne dark-ink button. */
+.mail-keep{max-width:60ch;margin-top:40px;display:grid;gap:20px}
+.mail-page .mail-keep p{margin:0;color:var(--champagne-glyph);font-size:17px;line-height:1.7}
+.mail-keep [hidden]{display:none}
+.mail-keep-plans{margin:0;padding:0;border:0;display:grid;gap:12px}
+.mail-keep-legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mail-keep-plan{display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:4px;align-items:baseline;padding:18px 20px;border:1px solid color-mix(in srgb,var(--champagne-ink) 14%,transparent);border-radius:16px;cursor:pointer;transition:border-color 160ms ease}
+.mail-keep-plan:has(input:checked){border-color:var(--champagne-ink)}
+.mail-keep-plan input{grid-row:span 2;margin:0;accent-color:var(--champagne-ink);width:18px;height:18px;align-self:center}
+.mail-keep-plan-name{color:var(--champagne-ink);font-size:19px;font-weight:600}
+.mail-keep-plan-price{color:var(--champagne-glyph);font-size:16px;line-height:1.5}
+.mail-keep-badge{margin-left:8px;padding:2px 10px;border-radius:999px;border:1px solid var(--mail-gold);color:var(--champagne-dark-accent);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;vertical-align:2px}
+.mail-keep-button{justify-self:start;padding:11px 22px;border:0;border-radius:999px;background:var(--champagne-ink);color:var(--champagne-message-list);font:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background-color 160ms ease,transform 100ms ease-out}
+.mail-keep-button:active{transform:scale(.97)}
+@media(hover:hover){.mail-keep-button:hover{background:color-mix(in srgb,var(--champagne-ink) 85%,var(--champagne-message-list))}}
+.mail-keep-button:focus-visible{outline:2px solid var(--mail-gold);outline-offset:2px}
+.mail-keep-button:disabled{opacity:.6;cursor:progress;transform:none}
+.mail-page .mail-keep .mail-keep-status{font-weight:600}
+.mail-keep-status:empty{display:none}

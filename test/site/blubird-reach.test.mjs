@@ -118,7 +118,7 @@ test('every page headline and section heading is Blubird Display at 0 tracking, 
 test('no Blancmail surface uses Blubird, and its headings are Allo', { timeout: 120000 }, async () => {
   const { page, context } = await openPage('/');
   try {
-    for (const route of ['/', '/mail', '/mail/compare', '/mail/reserve', '/mail/reserve/release', '/mail/privacy', '/mail/terms', '/mail/survey']) {
+    for (const route of ['/', '/mail', '/mail/compare', '/mail/reserve', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/mail/privacy', '/mail/terms', '/mail/survey']) {
       const response = await page.goto(`${baseURL}${route}`);
       assert.equal(response.status(), 200, route);
       const scope = route === '/' ? '#blanc-mail' : 'main';
