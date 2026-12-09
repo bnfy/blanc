@@ -566,7 +566,7 @@ free address now leads on a dark Champagne-ink card across both rows, its
 three endings set large with @inbox.day in the dark theme's gold (large text
 only, never a ground). The aliases card shows an alias list as the apps draw
 it, one switch on and one off, and the domain card shows the address in a
-field with a blinking caret (steady under Reduce Motion). The fine print gains
+field with a caret that blinks four times and then holds (steady under Reduce Motion). The fine print gains
 the file-lock icon. No sentence changed.
 
 | Text | Source |
