@@ -399,7 +399,12 @@ Owner decisions, December 9, 2026:
     dropped: Ghost Mode, rules, templates and Send Later, no tracking,
     scripts blocked and image loading. Icons are the apps' Hairline glyphs
     (MIT), in site/src/data/hairline-icons.mjs; four across, three under
-    1100px, two under 760px, and compact rows on phones.
+    1100px and two under 760px. On phones (560px and narrower; owner, December
+    9, 2026: “more mobile-friendly … to reduce scrolling”, then two-column
+    tiles) each card folds to its icon and name, two across, and a tap opens
+    its line; the section runs about 1,200px on a 390px phone, down from about
+    2,300px. Each card is a details element, open on wider screens and
+    without script.
 13b. **A Blancmail footer.** “is it odd that the page footer is the Browser
     sitemap primarily?”, then “Yes, build it” (December 9, 2026): /mail and
     the pages under it end on MailFooter.astro, with the site footer's band

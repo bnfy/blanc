@@ -242,7 +242,7 @@ test('the Mac section names its additions in words and holds the waitlist', asyn
 // after the Mac section and before the comparison, iPhone first, then the
 // five the Mac app adds, each marked Mac.
 test('Everything in Blancmail lists every feature as a card, marking what the Mac adds', async () => {
-  const expectations = [[1440, 4], [1024, 3], [700, 2], [390, 1]];
+  const expectations = [[1440, 4], [1024, 3], [700, 2], [390, 2]];
   for (const [width, columns] of expectations) {
     const { page, context } = await openPage('/mail', width);
     try {
@@ -268,8 +268,35 @@ test('Everything in Blancmail lists every feature as a card, marking what the Ma
       assert.deepEqual(state.mac, ['Gmail and Proton Mail, with the Mac app', 'Move from Proton, with the Mac app', 'Rules that read like sentences, with the Mac app', 'Ghost Mode, with the Mac app', 'Templates and Send Later, with the Mac app'], 'the Mac cards say so to screen readers too');
       assert.equal(state.columns, columns, `${width}px: ${columns} across`);
       assert.ok(!state.overflow && state.inside, `${width}px: the cards stay inside the page`);
+      const open = await page.evaluate(() => [...document.querySelectorAll('.mail-feature-fold')].filter(fold => fold.open).length);
+      assert.equal(open, width <= 560 ? 0 : 16, `${width}px: ${width <= 560 ? 'tiles start folded' : 'every line shows'}`);
     } finally { await context.close(); }
   }
+});
+
+// Phones fold the cards into tiles (owner, December 9, 2026: less scrolling):
+// the name only, and a tap or the keyboard opens the line. Wider screens keep
+// every line open, and a click there changes nothing.
+test('on phones a feature tile opens its line by tap or keyboard; wider screens keep every line open', async () => {
+  const { page, context } = await openPage('/mail', 390, { hasTouch: true, isMobile: true });
+  try {
+    const tiles = page.locator('.mail-feature-fold');
+    assert.equal(await tiles.nth(14).locator('p').isVisible(), false, 'folded at first');
+    await tiles.nth(14).locator('summary').tap();
+    assert.equal(await tiles.nth(14).locator('p').innerText(), 'Hide a conversation, then unlock it with Touch ID or your password.');
+    await tiles.nth(0).locator('summary').focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await tiles.nth(0).locator('p').isVisible(), true, 'Enter opens a tile');
+    const height = await page.locator('#everything').evaluate(el => el.getBoundingClientRect().height);
+    assert.ok(height < 1500, `the section stays short on a phone (${Math.round(height)}px)`);
+  } finally { await context.close(); }
+  const wide = await openPage('/mail', 1440);
+  try {
+    const summary = wide.page.locator('.mail-feature-fold summary').first();
+    assert.equal(await summary.getAttribute('tabindex'), '-1', 'not a stop for the keyboard');
+    await summary.click();
+    assert.equal(await wide.page.locator('.mail-feature-fold').first().evaluate(fold => fold.open), true, 'a click leaves it open');
+  } finally { await wide.context.close(); }
 });
 
 test('the Mac waitlist opens by keyboard and reuses the email confirmation flow', async () => {
