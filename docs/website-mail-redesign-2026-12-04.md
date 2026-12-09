@@ -558,3 +558,18 @@ end-to-end encryption; subjects are no longer listed among what stays visible.
 Code review, December 9, 2026: the Proton FAQ answer and the /mail/compare note
 now claim only Blancmail's direction (it encrypts to Proton addresses with the
 keys Proton publishes); nothing cited shows Proton looking up Blanc's keys.
+
+### The address cards, December 9, 2026
+
+The owner asked the three address cards for “refinement and more pop”. The
+free address now leads on a dark Champagne-ink card across both rows, its
+three endings set large with @inbox.day in the dark theme's gold (large text
+only, never a ground). The aliases card shows an alias list as the apps draw
+it, one switch on and one off, and the domain card shows the address in a
+field with a blinking caret (steady under Reduce Motion). The fine print gains
+the file-lock icon. No sentence changed.
+
+| Text | Source |
+| --- | --- |
+| “maple.harbor.4821@blncmail.com” (on) / “quiet.fern.1207@blncmail.com” (off) | Example aliases in the apps' word.word.number@blncmail.com form; the second is from the iPhone app's Addresses sample data. |
+| “mira@yourname.com” | Unchanged; now in a field. |

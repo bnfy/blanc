@@ -61,11 +61,17 @@ const paths = [
   { to: 'ana@gmail.com', locked: false, title: 'Standard email', text: 'No published key, so it goes the usual way, readable by the servers it passes through.' },
 ];
 
-// The three kinds of address, as on the apps' Addresses page.
+// The three kinds of address, as on the apps' Addresses page (owner,
+// December 9, 2026: more pop). The free address leads on a dark card in large
+// type; the aliases show their on and off switches, the domain its field.
 const addressKinds = [
-  { icon: 'mail', title: 'Your address', endings: true, text: 'Free in the iPhone beta, and in any browser at inbox.day.' },
-  { icon: 'at-sign', title: 'Hide-my-email aliases', example: 'maple.harbor.4821@blncmail.com', text: 'Up to 10, each on or off, so a store never learns your real address. Mail you send from an alias isn’t end-to-end encrypted.' },
-  { icon: 'link', title: 'Your own domain', example: 'mira@yourname.com', tag: 'With the plan', text: 'Bring a custom domain with up to 10 addresses on it, when purchases open.' },
+  { kind: 'address', icon: 'mail', title: 'Your address', text: 'Free in the iPhone beta, and in any browser at inbox.day.' },
+  { kind: 'alias', icon: 'at-sign', title: 'Hide-my-email aliases', text: 'Up to 10, each on or off, so a store never learns your real address. Mail you send from an alias isn’t end-to-end encrypted.' },
+  { kind: 'domain', icon: 'link', title: 'Your own domain', tag: 'With the plan', text: 'Bring a custom domain with up to 10 addresses on it, when purchases open.' },
+];
+const exampleAliases = [
+  { local: 'maple.harbor.4821', on: true },
+  { local: 'quiet.fern.1207', on: false },
 ];
 
 // The Mac section's drawing (owner, December 9, 2026: accounts merge): three
@@ -197,27 +203,38 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
         </div>
       </figure>
       <ul class="mail-kinds" aria-label="Your addresses">
-        {addressKinds.map(({ icon, title, endings: showEndings, example, tag, text }) => (
-          <li class="mail-kind">
+        {addressKinds.map(({ kind, icon, title, tag, text }) => (
+          <li class={`mail-kind mail-kind--${kind}`}>
             <span class="mail-kind-top">
               <svg class="mail-feature-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
               {tag && <span class="mail-feature-tag">{tag}</span>}
             </span>
             <h3>{title}</h3>
-            {showEndings ? (
+            {kind === 'address' && (
               <ul class="mail-endings" aria-label="Address endings">
                 {endings.map((ending, endingIndex) => (
                   <li><!--email_off-->mira{endingIndex === 0 ? <span class="mail-sunrise-text">@{ending}</span> : `@${ending}`}<!--/email_off--></li>
                 ))}
               </ul>
-            ) : (
-              <p class="mail-kind-example"><!--email_off-->{example.split('@')[0]}<wbr />@{example.split('@')[1]}<!--/email_off--></p>
+            )}
+            {kind === 'alias' && (
+              <ul class="mail-aliases" aria-label="Two aliases">
+                {exampleAliases.map(({ local, on }) => (
+                  <li class:list={['mail-alias', { 'mail-alias--off': !on }]}>
+                    <span class="mail-alias-address"><!--email_off-->{local}<wbr />@blncmail.com<!--/email_off--></span>
+                    <span class="mail-switch" aria-hidden="true"></span><span class="sr-only">{on ? 'On' : 'Off'}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {kind === 'domain' && (
+              <p class="mail-domain-field"><!--email_off-->mira@<span class="mail-domain-host">yourname.com</span><!--/email_off--><span class="mail-domain-caret" aria-hidden="true"></span></p>
             )}
             <p>{text}</p>
           </li>
         ))}
       </ul>
-      <p class="mail-fine mail-private-fine">Everything in your mailbox is also stored encrypted with a key made on your iPhone, and your password never leaves your device. Blanc’s server can read mail without end-to-end encryption as it arrives or is sent.</p>
+      <p class="mail-fine mail-private-fine"><svg viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline['file-lock']} /></svg><span>Everything in your mailbox is also stored encrypted with a key made on your iPhone, and your password never leaves your device. Blanc’s server can read mail without end-to-end encryption as it arrives or is sent.</span></p>
     </section>
 
     <section id="mac" class="mail-section mail-mac" aria-labelledby="mac-title">

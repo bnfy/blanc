@@ -251,19 +251,57 @@
   .mail-path:first-child::after { top: -24px; }
 }
 
-/* The three kinds of address, as on the apps' Addresses page. */
-.mail-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: clamp(28px, 4vw, 44px) 0 0; padding: 0; list-style: none; }
-.mail-kind { padding: 22px 22px 24px; border: 1px solid var(--line-soft); border-radius: 18px; background: var(--mail-paper-1); }
+/* The three kinds of address, as on the apps' Addresses page (owner,
+   December 9, 2026: more pop). The free address leads on a dark card across
+   both rows, its endings set large with @inbox.day in the dark theme's gold
+   (large text, never a ground); the aliases show their switches and the
+   domain its field. Narrow screens stack the cards. */
+.mail-kinds { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; margin: clamp(28px, 4vw, 44px) 0 0; padding: 0; list-style: none; }
+.mail-kind { display: flex; flex-direction: column; padding: 24px 24px 26px; border: 1px solid var(--line-soft); border-radius: 20px; background: var(--mail-paper-1); }
 .mail-kind-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.mail-kind h3 { margin: 18px 0 10px; font-size: 1.0625rem; font-weight: 600; }
-/* The addresses stay at 24px: the gold @inbox.day is large text only. An
-   example address breaks at its @ (a <wbr>) when its card is narrow. */
-.mail-kind :is(.mail-endings, .mail-kind-example) { margin: 0 0 14px; padding: 0; list-style: none; font-size: 1.0625rem; line-height: 1.4; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.mail-kind .mail-endings { font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.02em; }
-.mail-endings li + li { color: var(--mail-ink-2); }
+.mail-kind h3 { margin: 18px 0 14px; font-size: 1.0625rem; font-weight: 600; }
 .mail-kind > p:last-child { color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.5; }
-.mail-private .mail-private-fine { max-width: 44rem; margin-top: 24px; }
-@media (max-width: 900px) { .mail-kinds { grid-template-columns: minmax(0, 1fr); } }
+
+.mail-kind--address {
+  grid-row: span 2;
+  container-type: inline-size;
+  padding: clamp(26px, 3.2vw, 40px);
+  border-color: transparent;
+  background: var(--champagne-ink);
+  box-shadow: 0 30px 60px -36px color-mix(in srgb, var(--champagne-ink) 70%, transparent);
+  color: var(--champagne-dark-ink);
+}
+.mail-kind--address .mail-feature-icon { fill: currentColor; }
+.mail-kind--address h3 { color: var(--champagne-dark-secondary); }
+.mail-kind .mail-endings { margin: auto 0; padding: 28px 0; list-style: none; font-size: clamp(1.625rem, 10.5cqi, 3.5rem); font-weight: 750; line-height: 1.16; letter-spacing: -0.03em; }
+.mail-endings li + li { color: var(--champagne-dark-secondary); }
+.mail-kind--address .mail-sunrise-text { color: var(--champagne-dark-accent); }
+.mail-kind--address > p:last-child { color: var(--champagne-dark-secondary); font-size: 1rem; }
+
+/* An alias list as in the apps: each row with its switch, one on, one off. */
+.mail-aliases { margin: 0 0 18px; padding: 0; list-style: none; border: 1px solid var(--line-soft); border-radius: 14px; background: var(--mail-paper-0); }
+.mail-alias { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; font-size: 0.9375rem; font-weight: 600; }
+.mail-alias + .mail-alias { border-top: 1px solid var(--line-soft); }
+.mail-alias-address { min-width: 0; overflow-wrap: anywhere; }
+.mail-alias--off .mail-alias-address { color: var(--mail-ink-2); font-weight: 500; }
+.mail-switch { position: relative; flex: none; width: 38px; height: 22px; border-radius: 999px; background: var(--mail-ink-0); }
+.mail-switch::after { content: ""; position: absolute; top: 2px; left: 18px; width: 18px; height: 18px; border-radius: 50%; background: var(--mail-paper-1); box-shadow: 0 1px 2px color-mix(in srgb, var(--mail-ink-0) 30%, transparent); }
+.mail-alias--off .mail-switch { background: color-mix(in srgb, var(--mail-ink-0) 16%, var(--mail-paper-0)); }
+.mail-alias--off .mail-switch::after { left: 2px; }
+
+/* The domain as a field waiting for your name. */
+.mail-kind .mail-domain-field { margin: 0 0 18px; padding: 12px 14px; border: 1px solid var(--line-soft); border-radius: 14px; background: var(--mail-paper-0); font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+.mail-domain-host { text-decoration: underline dashed var(--mail-ink-2); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.mail-domain-caret { display: inline-block; width: 2px; height: 1.15em; margin-left: 3px; vertical-align: -0.2em; background: var(--mail-ink-0); animation: mail-caret 1.1s steps(1) infinite; }
+@keyframes mail-caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mail-domain-caret { animation: none; } }
+
+.mail-private .mail-private-fine { display: flex; align-items: flex-start; gap: 12px; max-width: 46rem; margin-top: 28px; }
+.mail-private-fine svg { flex: none; width: 20px; height: 20px; fill: var(--mail-ink-1); }
+@media (max-width: 900px) {
+  .mail-kinds { grid-template-columns: minmax(0, 1fr); }
+  .mail-kind--address { grid-row: auto; }
+}
 
 /* ---------- Mac: three accounts, one inbox ----------
    Owner, December 9, 2026: the accounts merge drawing beside the copy, with

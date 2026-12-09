@@ -49,6 +49,8 @@ const reservations = JSON.parse(readFileSync(new URL('../../site/src/data/mail-r
 const iphoneBeta = JSON.parse(readFileSync(new URL('../../site/src/data/mail-iphone-beta.json', import.meta.url)));
 // Champagne's accent (owner, December 9, 2026), MailThemeTokens.swift.
 const SUNRISE = 'rgb(130, 94, 22)';
+// The dark theme's gold, for gold type on the page's one dark card.
+const DARK_GOLD = 'rgb(229, 197, 123)';
 const PAPER = 'rgb(253, 252, 249)';
 
 test('the hero leads with the headline, the address and one action, over the Mac and two iPhones', async () => {
@@ -120,7 +122,7 @@ test('the hero leads with the headline, the address and one action, over the Mac
 test('the page is Champagne paper and set in Allo, with one dark band and gold only on large text', async () => {
   const { page, context } = await openPage('/mail');
   try {
-    const look = await page.evaluate((gold) => {
+    const look = await page.evaluate(([gold, darkGold]) => {
       const css = selector => getComputedStyle(document.querySelector(selector));
       const text = [...document.querySelectorAll('main :is(h1, h2, h3, p, li, dt, dd, summary, a, th, td)')];
       return {
@@ -134,11 +136,11 @@ test('the page is Champagne paper and set in Allo, with one dark band and gold o
           const [r, g, b] = getComputedStyle(el).backgroundColor.match(/\d+/g).map(Number);
           return r + g + b < 300 && getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)';
         }).map(el => el.id),
-        goldGround: [...document.querySelectorAll('main *')].filter(el => getComputedStyle(el).backgroundColor === gold).length,
-        goldText: [...document.querySelectorAll('main *')].filter(el => getComputedStyle(el).color === gold)
+        goldGround: [...document.querySelectorAll('main *')].filter(el => [gold, darkGold].includes(getComputedStyle(el).backgroundColor)).length,
+        goldText: [...document.querySelectorAll('main *')].filter(el => [gold, darkGold].includes(getComputedStyle(el).color))
           .map(el => parseFloat(getComputedStyle(el).fontSize)),
       };
-    }, SUNRISE);
+    }, [SUNRISE, DARK_GOLD]);
     assert.equal(look.page, PAPER);
     assert.deepEqual(look.button, ['rgb(35, 28, 17)', PAPER], 'Champagne ink, never a gold ground');
     assert.deepEqual(look.heading, ['Allo', '900']);
@@ -218,7 +220,16 @@ test('the private-email section shows each path candidly, then the three kinds o
       assert.deepEqual(await address.locator('.mail-path-state').allInnerTexts(), ['End-to-end encrypted', 'End-to-end encrypted', 'Standard email']);
       assert.deepEqual(await address.locator('.mail-kind h3').allInnerTexts(), ['Your address', 'Hide-my-email aliases', 'Your own domain']);
       assert.deepEqual(await address.locator('.mail-endings li').allInnerTexts(), reservations.endings.map(ending => `mira@${ending}`));
-      assert.equal(await address.locator('.mail-endings li').first().locator('.mail-sunrise-text').evaluate(el => getComputedStyle(el).color), SUNRISE);
+      // The free address leads on a dark card (owner, December 9, 2026: more
+      // pop), @inbox.day in the dark theme's gold and still large text.
+      const free = address.locator('.mail-kind--address');
+      assert.equal(await free.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(35, 28, 17)');
+      const gold = await address.locator('.mail-endings li').first().locator('.mail-sunrise-text').evaluate(el => [getComputedStyle(el).color, parseFloat(getComputedStyle(el).fontSize)]);
+      assert.equal(gold[0], DARK_GOLD);
+      assert.ok(gold[1] >= 24, `gold only on large text: ${gold[1]}`);
+      // The aliases show one switch on and one off; the domain is a field.
+      assert.deepEqual((await address.locator('.mail-alias').allTextContents()).map(text => text.replace(/\s+/g, ' ').trim()), ['maple.harbor.4821@blncmail.com On', 'quiet.fern.1207@blncmail.com Off']);
+      assert.equal((await address.locator('.mail-domain-field').innerText()).trim(), 'mira@yourname.com');
       const text = await address.innerText();
       assert.match(text, /Mail you send from an alias isn’t end-to-end encrypted\./);
       assert.match(text, /With the plan/);
