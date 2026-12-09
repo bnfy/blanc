@@ -33,7 +33,7 @@ const ALLOWED = [
   // The December 8 editorial redesign cut the chapter eyebrows and added no
   // new ones on /mail or /mail/compare (owner, December 8, 2026); the
   // December 9 page carries none.
-  'pages/mail/privacy.astro → Blancmail · Pre-release policy',
+  'pages/mail/privacy.astro → Blancmail · Privacy policy',
   'pages/mail/reserve.astro → Blancmail · Your address',
   'pages/mail/reserve/release.astro → Blancmail · Reservation',
   'pages/mail/terms.astro → Blancmail · Pre-release terms',
