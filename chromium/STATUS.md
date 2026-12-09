@@ -4315,6 +4315,20 @@ Unproven as the cause until a reporter confirms that
 turning Match site colors off stops the flicker (asked on #1842 and by email,
 2026-12-09); no Intel PC to reproduce on.
 
+**Eleventh Windows beta public (2026-12-09):** Blanc Beta 160.0.8195.940, GitHub
+pre-release `chromium-beta-windows-160.0.8195.940` at `24fe6658e` (never latest;
+v1.56.0 stayed latest), published 21:39 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261209-1225` passed 636 suite cases
+with none rerun, the #1842 checks `native-tint-styles.mjs` and `native-tint-idle.mjs`
+passed on that night's prototype (run 48396047401; no page copies from styles, none
+while idle), signing run 48397953448 (owner-approved), owner-signed package
+`4d4770fd…`, staging gate 48407208995, whose update proof updated the public 934 to
+940, Sigstore-signed `SHA256SUMS`, verify-public 48411773198. Candidate
+`windows-x64-12c1c632fe0191ed`. Its change: with Match site colors on, the Island
+takes its color from the page's styles instead of capturing the page, and reads
+nothing while the page sits idle (#1842; `c761fbb74`, `24fe6658e`). blanc.day offers
+160.0.8195.940.
+
 **Tenth Windows beta public, the first on Chromium 160 (2026-12-07):** Blanc Beta
 160.0.8195.934, GitHub pre-release `chromium-beta-windows-160.0.8195.934` at
 `fdd8b1225` (never latest; v1.55.1 stayed latest), published 14:52 UTC through

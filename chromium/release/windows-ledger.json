@@ -150,6 +150,21 @@
       "signingRun": 47841143010,
       "stagingGateRun": 47844969844,
       "note": "Tenth Windows Blanc Beta and the first on Chromium 160 (160.0.8195.7), from night 20261207-0400 (636 suite cases, none rerun), published 2026-12-07 14:52 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: the Start Page's Blancmail card, continuous Island corners, the open panel's dark-mode top line removed and Start Page widget columns that scroll with the page. Its staging gate's update proof updated the public 159.0.8154.922 to it (the Chromium 159 to 160 update). Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 47848652763."
+    },
+    {
+      "build": 940,
+      "version": "160.0.8195.940",
+      "tag": "chromium-beta-windows-160.0.8195.940",
+      "date": "2026-12-09",
+      "sourceCommit": "24fe6658eca942a5c55a0569dfdb68d4973de4da",
+      "candidate": "windows-x64-12c1c632fe0191ed",
+      "candidateZipSha256": "05a90f4728da96adf1d65340d51729f1a87515d1c2ae28a2c4af674c48d573dc",
+      "setupSHA256": "916898d5606693a5787808c9e86fdf0b19e49615ae35e24e099961a7980869cd",
+      "installerSHA256": "29cbcc60ce36a9be92e7fec8093dfbeb86eb0a5618b118d73b1b79b55e3c985a",
+      "packageSHA256": "4d4770fd5a3e3525802fc59a42f9c761efccd6a04d2506c89c7261831747cdfc",
+      "signingRun": 48397953448,
+      "stagingGateRun": 48407208995,
+      "note": "Eleventh Windows Blanc Beta, from night 20261209-1225 (636 suite cases, none rerun), published 2026-12-09 21:39 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: with Match site colors on, the Island takes its color from the page's styles instead of capturing the page, and reads nothing while the page sits idle (#1842; c761fbb74, 24fe6658e), checked on the night's prototype by native-tint-styles.mjs and native-tint-idle.mjs (run 48396047401) before release. Its staging gate's update proof updated the public 160.0.8195.934 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 48411773198."
     }
   ]
 }
