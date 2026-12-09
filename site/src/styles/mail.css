@@ -195,7 +195,7 @@
 .mail-waitlist .mail-waitlist-survey{margin:8px 0 0;font-size:15px}
 
 /* The survey invitation card on /mail (components/MailSurveyInvite.astro). */
-.mail-survey-invite{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:40;width:min(300px,calc(100vw - 40px));box-sizing:border-box;padding:18px 18px 16px;border-radius:18px;background:rgba(18,14,9,.94);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);color:var(--mail-band-text);box-shadow:0 0 0 .5px color-mix(in srgb,var(--champagne-dark-accent) 30%,transparent),inset 0 1px 0 color-mix(in srgb,var(--champagne-dark-ink) 10%,transparent),0 2px 6px #00000040,0 28px 56px -24px #000000b3;animation:mail-survey-invite-in 420ms var(--mail-arrive) both}
+.mail-survey-invite{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:40;width:min(300px,calc(100vw - 40px));box-sizing:border-box;padding:18px 18px 16px;border-radius:18px;background:color-mix(in srgb,var(--champagne-dark-canvas) 94%,transparent);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%);color:var(--mail-band-text);box-shadow:0 0 0 .5px color-mix(in srgb,var(--champagne-dark-accent) 30%,transparent),inset 0 1px 0 color-mix(in srgb,var(--champagne-dark-ink) 10%,transparent),0 2px 6px #00000040,0 28px 56px -24px #000000b3;animation:mail-survey-invite-in 420ms var(--mail-arrive) both}
 .mail-survey-invite[hidden]{display:none}
 .mail-survey-invite-title{margin:0 28px 4px 0;color:var(--champagne-dark-ink);font-size:15px;font-weight:600}
 .mail-survey-invite-question{margin:0 0 12px;color:var(--mail-band-muted);font-size:13.5px}
