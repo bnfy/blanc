@@ -529,7 +529,7 @@ mailbox's 1 GB is in the Mail terms.
 | “Blancmail: Private Email — Rise and shine. It’s inbox.day.” / “Private email with end-to-end encryption, a free @inbox.day address in the iPhone beta, hide-my-email aliases and, with the plan, your own custom domain. Compare Blancmail side by side.” | Page title and description. “Blancmail: Private Email” is the App Store name. |
 | “Private email, end-to-end encrypted.” / “Mail between Blanc addresses is encrypted on your iPhone or in your browser before it leaves, and opened only by the people you write to. There’s no switch to turn on.” | The design's decisions 1 and 3; the iPhone and webmail encrypt. |
 | “One message from Mira, to three people.” / “From ” / “To ” | The diagram's caption and its screen-reader words. |
-| “End-to-end encrypted” / “The subject line too. Only Sam can open it.” | Between Blanc users the outer subject is `...` (design, decision 6). |
+| “End-to-end encrypted” / “Sam’s message body is encrypted. The subject stays visible because the message also goes outside Blanc.” | The outer subject is `...` only when everyone on the message uses Blanc (`plan.allBlanc` in bnfy/blanc-mail `native/JMAPMailKit/EndToEndCopies.swift`, webmail's `e2e-plan.ts`); this message also goes to Lee and Ana, so every copy keeps its subject. |
 | “With the key Proton publishes for Lee, found automatically.” | The key directory fetches outside keys through WKD. |
 | “Standard email” / “No published key, so it goes the usual way, readable by the servers it passes through.” | No key, no end-to-end encryption. |
 | “Your address” / “Free in the iPhone beta, and in any browser at inbox.day.” | The beta and the webmail. |
@@ -537,7 +537,7 @@ mailbox's 1 GB is in the Mail terms.
 | “Your own domain” / “With the plan” / “Bring a custom domain with up to 10 addresses on it, when purchases open.” | Paid plans only. The example is `mira@yourname.com`. |
 | “Everything in your mailbox is also stored encrypted with a key made on your iPhone, and your password never leaves your device. Blanc’s server can read mail without end-to-end encryption as it arrives or is sent.” | The December 4 storage and password lines, joined. |
 | “Three accounts, mira@inbox.day, Gmail and Proton Mail, each in its own color, flowing into one inbox” / “Inbox” / “The Public Domain Review” / “Talking gloves” / “Northwind Hotels” / “Your booking” / “Lee” / “Flight details” | The Mac drawing, in the apps' first three account colours (`MailAccountPalette`); the rows echo the hero's newsletter and the Trip Collection example. |
-| “End-to-end encryption” / “Automatic between Blanc addresses, subject line included, and to anyone who publishes a key.” | Everything card, from the design. |
+| “End-to-end encryption” / “Automatic between Blanc addresses and to anyone who publishes a key. The subject line too, when everyone on the message uses Blanc.” | Everything card, from the design, with the subject scoped as in the diagram. |
 | “Hide-my-email aliases” / “Up to 10 addresses that keep your real one private, each on or off.” | Everything card. |
 | “Webmail at inbox.day” / “Read and write from any browser, end-to-end encryption included.” | Everything card; webmail encryption shipped as #650. |
 | “Your own domain” / “A custom domain with up to 10 addresses on it.” / “Plan” / “, with the plan” | Everything card, tagged Plan. |
@@ -558,6 +558,13 @@ end-to-end encryption; subjects are no longer listed among what stays visible.
 Code review, December 9, 2026: the Proton FAQ answer and the /mail/compare note
 now claim only Blancmail's direction (it encrypts to Proton addresses with the
 keys Proton publishes); nothing cited shows Proton looking up Blanc's keys.
+
+Correction, December 9, 2026 (bnfy/blanc#1910): Sam's caption said the
+subject was hidden, but the diagram's message also goes to Proton and Gmail,
+and the apps and webmail hide the subject only when everyone on a message uses
+Blanc. Sam's caption, the Everything card, the encryption FAQ answer, the
+/mail/compare note and `mail-compare.json`'s Blancmail encryption cell now give
+that rule.
 
 ### The address cards, December 9, 2026
 
