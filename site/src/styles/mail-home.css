@@ -1,13 +1,13 @@
-/* /mail (owner, December 9, 2026): white page, Allo only, Allo Black headings
-   as on the rest of the site, Sunrise gold on large text only, and one dark
-   band for the questions. Tokens and Allo come from mail-brand.css; captures
-   from mail-overview.css. */
+/* /mail (owner, December 9, 2026): the apps' Champagne colours, Allo only,
+   Allo Black headings as on the rest of the site, gold on large text only and
+   never as a ground, and one dark band for the questions. Tokens and Allo
+   come from mail-brand.css; captures from mail-overview.css. */
 
 .mail-home {
   --gutter: clamp(20px, 4vw, 48px);
   --measure: 1184px;
   --pad-inline: max(var(--gutter), (100% - var(--measure)) / 2);
-  --line-soft: #e8e2d8;
+  --line-soft: var(--mail-rule);
   color-scheme: light;
   overflow: clip;
   background: var(--mail-paper-1);
@@ -35,15 +35,17 @@
   min-height: 48px;
   padding: 0 26px;
   border-radius: 999px;
-  background: var(--mail-ink-0);
-  color: var(--mail-paper-1);
+  /* Champagne ink, not its gold primary control: gold is never a ground on
+     /mail (owner, December 9, 2026). */
+  background: var(--champagne-ink);
+  color: var(--champagne-message-list);
   font-size: 1rem;
   font-weight: 600;
   text-decoration: none;
   transition: background-color 160ms ease, transform 100ms ease-out;
 }
 .mail-button:active { transform: scale(0.97); }
-@media (hover: hover) { .mail-button:hover { background: #3a3530; } }
+@media (hover: hover) { .mail-button:hover { background: color-mix(in srgb, var(--champagne-ink) 85%, var(--champagne-message-list)); } }
 .mail-link {
   color: var(--mail-ink-0);
   font-size: 1rem;
@@ -78,36 +80,54 @@
 .mail-split-head .mail-lead { margin-top: 24px; }
 
 /* ---------- Hero ---------- */
-.mail-hero {
-  display: flex;
-  flex-wrap: wrap;
-  gap: clamp(40px, 5vw, 64px);
-  align-items: flex-end;
-  padding-block: clamp(3.5rem, 7vw, 5rem) clamp(4.5rem, 8vw, 6.5rem);
+/* Option C, Day and night (owner, December 9, 2026): the headline beside its
+   lead, then a warm stone band with the dark Mac in the centre and the light
+   Inbox and dark Mailboxes iPhones in front of it, cropped by the band's foot. */
+.mail-hero { padding-top: clamp(3.5rem, 7vw, 5rem); }
+.mail-hero-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(32px, 5vw, 64px);
+  align-items: end;
 }
-.mail-hero-copy { flex: 1 1 520px; min-width: 0; }
-.mail-hero-lead { max-width: 32rem; margin-top: 30px; color: var(--mail-ink-1); font-size: 1.25rem; line-height: 1.5; }
+.mail-hero-lead { max-width: 32rem; color: var(--mail-ink-1); font-size: 1.25rem; line-height: 1.5; }
 .mail-actions { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; margin-top: 36px; }
 .mail-hero .mail-note { margin-top: 20px; }
-.mail-tray {
-  flex: 1 1 400px;
-  min-width: 0;
-  padding: clamp(28px, 4vw, 44px) clamp(20px, 3vw, 32px) 20px;
-  border-radius: 24px;
+@media (max-width: 900px) {
+  .mail-hero-copy { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+}
+.mail-hero-band {
+  /* Edge to edge: the band reaches the window's sides, its content keeps the measure. */
+  margin: clamp(40px, 5vw, 56px) calc(50% - 50vw) 0;
+  padding: clamp(20px, 3vw, 32px) calc(50vw - 50%) 0;
+  overflow: hidden;
   background: var(--mail-paper-2);
 }
-.mail-shot-pair { margin: 0; }
-.mail-shot-pair .mail-devices { grid-template-columns: 1fr 1fr; gap: 8%; align-items: start; justify-items: stretch; }
-.mail-shot-pair .mail-device-iphone {
-  width: auto;
-  padding: 0;
-  border-radius: 28px;
-  background: none;
-  box-shadow: 0 28px 50px -34px #24211f80;
+.mail-shot-band { display: flex; flex-direction: column-reverse; margin: 0; }
+.mail-shot-band figcaption { margin: 0 0 clamp(16px, 2.5vw, 28px); }
+.mail-shot-band .mail-devices { display: block; }
+/* The Mac narrows and the phones stand at the band's edges, so the light
+   Inbox clears the Spaces popover on the Mac's left (owner, December 9, 2026). */
+.mail-shot-band .mail-device-mac { width: 80%; margin: 0 auto -6%; }
+.mail-shot-band .mail-device-iphone {
+  position: absolute;
+  bottom: calc(-1 * clamp(24px, 5vw, 60px));
+  left: -5%;
+  width: 15%;
+  /* Percent padding follows the band's width: about the 9px bezel at this size. */
+  padding: 0.75%;
+  border-radius: 19% / 8.7%;
 }
-.mail-shot-pair .mail-device-iphone:first-child { margin-top: 64px; }
-.mail-shot-pair .mail-device-iphone img { border-radius: 28px; }
-.mail-shot-pair figcaption { margin-top: 20px; }
+.mail-shot-band .mail-device-iphone:last-child { right: -5%; bottom: calc(-1 * clamp(40px, 8vw, 100px)); left: auto; }
+.mail-shot-band .mail-device-iphone :is(img, .mail-capture-pending) { border-radius: 16% / 7.4%; }
+@media (max-width: 760px) {
+  .mail-shot-band .mail-devices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6vw; }
+  .mail-shot-band .mail-device-mac { flex: 1 0 100%; margin: 0; }
+  .mail-shot-band .mail-device-iphone,
+  .mail-shot-band .mail-device-iphone:last-child { position: relative; inset: auto; width: 26vw; margin: -10vw 0 -14vw; }
+  /* Below the popover's foot, so its Spaces stay in view. */
+  .mail-shot-band .mail-device-mac + .mail-device-iphone { margin-top: 2vw; }
+}
 
 /* ---------- Look closer: one Inbox, five callouts ---------- */
 .mail-tour-figure { margin: 56px 0 0; }
@@ -133,7 +153,7 @@
   height: 22px;
   border-radius: 50%;
   background: var(--mail-ink-0);
-  box-shadow: 0 0 0 4px #ffffffeb;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mail-paper-1) 92%, transparent);
   color: var(--mail-paper-1);
   font-size: 0.75rem;
   font-weight: 700;
@@ -271,17 +291,17 @@
 /* ---------- Questions: the one dark band ---------- */
 .mail-faq {
   padding: clamp(4.5rem, 8vw, 7rem) var(--pad-inline);
-  background: #1a1714;
-  color: #f3ece0;
+  background: var(--champagne-dark-message-list);
+  color: var(--champagne-dark-ink);
   color-scheme: dark;
 }
 .mail-faq-inner { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(40px, 6vw, 72px); align-items: start; }
-.mail-faq h2 { font-size: clamp(2.5rem, 4.6vw, 3.5rem); color: #f3ece0; }
-.mail-faq-side p { margin-top: 24px; color: #b5aa9a; font-size: 1.0625rem; line-height: 1.55; }
-.mail-faq a { color: #f3ece0; text-underline-offset: 4px; }
-.mail-faq :is(a, summary):focus-visible { outline-color: #f3ece0; }
-.mail-faq details { border-bottom: 1px solid #f3ece029; }
-.mail-faq details:first-child { border-top: 1.5px solid #f3ece0; }
+.mail-faq h2 { font-size: clamp(2.5rem, 4.6vw, 3.5rem); color: var(--champagne-dark-ink); }
+.mail-faq-side p { margin-top: 24px; color: var(--champagne-dark-secondary); font-size: 1.0625rem; line-height: 1.55; }
+.mail-faq a { color: var(--champagne-dark-ink); text-underline-offset: 4px; }
+.mail-faq :is(a, summary):focus-visible { outline-color: var(--champagne-dark-ink); }
+.mail-faq details { border-bottom: 1px solid var(--champagne-dark-hairline); }
+.mail-faq details:first-child { border-top: 1.5px solid var(--champagne-dark-ink); }
 .mail-faq summary {
   display: flex;
   justify-content: space-between;
@@ -294,9 +314,9 @@
   list-style: none;
 }
 .mail-faq summary::-webkit-details-marker { display: none; }
-.mail-faq summary::after { content: "+"; flex: none; color: #b5aa9a; font-size: 1.5rem; font-weight: 400; line-height: 1; }
+.mail-faq summary::after { content: "+"; flex: none; color: var(--champagne-dark-secondary); font-size: 1.5rem; font-weight: 400; line-height: 1; }
 .mail-faq details[open] summary::after { content: "\2013"; }
-.mail-faq details p { padding: 0 48px 24px 0; color: #b5aa9a; font-size: 1rem; line-height: 1.6; }
+.mail-faq details p { padding: 0 48px 24px 0; color: var(--champagne-dark-secondary); font-size: 1rem; line-height: 1.6; }
 @media (max-width: 820px) {
   .mail-faq-inner { grid-template-columns: 1fr; }
   .mail-faq details p { padding-right: 0; }

@@ -13,14 +13,14 @@
 .mail-devices { position: relative; display: grid; justify-items: center; align-items: end; }
 .mail-device img, .mail-capture-pending { display: block; width: 100%; height: auto; }
 .mail-device-mac { width: 100%; }
-.mail-device-mac img { filter: drop-shadow(0 30px 40px #24211f1a); }
+.mail-device-mac img { filter: drop-shadow(0 30px 40px color-mix(in srgb, var(--mail-ink-0) 10%, transparent)); }
 .mail-device-iphone {
   position: relative;
   width: min(260px, 62vw);
   padding: 9px;
   border-radius: 48px;
-  background: #1c1a16;
-  box-shadow: inset 0 0 0 1.5px #3b342d, 0 40px 60px -20px #24211f59, 0 12px 24px -12px #24211f40;
+  background: var(--champagne-dark-message-list);
+  box-shadow: inset 0 0 0 1.5px var(--champagne-dark-separator), 0 40px 60px -20px color-mix(in srgb, var(--mail-ink-0) 35%, transparent), 0 12px 24px -12px color-mix(in srgb, var(--mail-ink-0) 25%, transparent);
 }
 .mail-device-iphone :is(img, .mail-capture-pending) { border-radius: 39px; }
 /* A second capture crossfades in over the first and back, 5 seconds each. */
@@ -48,7 +48,7 @@
   place-items: center;
   padding: 1.5rem;
   box-sizing: border-box;
-  background: repeating-linear-gradient(135deg, var(--mail-paper-2) 0 12px, #efe9de 12px 24px);
+  background: repeating-linear-gradient(135deg, var(--mail-paper-2) 0 12px, var(--champagne-selected) 12px 24px);
   box-shadow: inset 0 0 0 1px var(--mail-rule);
   color: var(--mail-ink-1);
   font-size: 0.875rem;
@@ -56,5 +56,5 @@
   text-align: center;
   text-wrap: balance;
 }
-.mail-device-iphone .mail-capture-pending { background: repeating-linear-gradient(135deg, #f7f3ec 0 12px, #efe9de 12px 24px); }
+.mail-device-iphone .mail-capture-pending { background: repeating-linear-gradient(135deg, var(--champagne-muted-surface) 0 12px, var(--champagne-selected) 12px 24px); }
 .mail-device-mac .mail-capture-pending { width: calc(100% - 8%); margin: 0 auto; }

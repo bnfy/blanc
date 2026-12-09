@@ -1,5 +1,5 @@
 /* /mail/compare: Minimal editorial Blancmail comparison page.
-   Warm paper (#FBF8F2) and crisp white (#FFFFFF), Allo throughout, open
+   Champagne's muted surface and white cards (mail-brand.css), Allo throughout, open
    hairline structure, gliding text filter rail, zero card boxes or chip clutter. */
 
 .mail-compare {
@@ -77,15 +77,15 @@
   font-size: 1rem;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 1px 2px #24211f29, 0 8px 20px -12px #24211f70;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--champagne-ink) 16%, transparent), 0 8px 20px -12px color-mix(in srgb, var(--champagne-ink) 44%, transparent);
   transition: background-color 160ms ease, transform 140ms var(--mail-spring), box-shadow 160ms ease;
 }
 .mail-compare .mc-button:active { transform: scale(.97); }
 @media (hover: hover) {
   .mail-compare .mc-button:hover {
-    background: #3a3530;
+    background: color-mix(in srgb, var(--champagne-ink) 85%, var(--champagne-message-list));
     transform: translateY(-1px);
-    box-shadow: 0 2px 4px #24211f24, 0 12px 24px -12px #24211f70;
+    box-shadow: 0 2px 4px color-mix(in srgb, var(--champagne-ink) 14%, transparent), 0 12px 24px -12px color-mix(in srgb, var(--champagne-ink) 44%, transparent);
   }
 }
 .mail-compare .mc-link {
@@ -114,7 +114,7 @@
   padding: clamp(2.75rem, 6vw, 5rem) 0 clamp(2.5rem, 5vw, 4rem);
   text-align: center;
   background:
-    radial-gradient(ellipse 60% 360px at 50% 0, #fff 0%, #fff0 100%),
+    radial-gradient(ellipse 60% 360px at 50% 0, var(--champagne-surface) 0%, transparent 100%),
     var(--mail-paper-0);
 }
 .mc-breadcrumb {
@@ -392,19 +392,19 @@
 
 /* Whisper-soft warm ivory highlight lane for Blancmail */
 .mc-table td.mc-lane {
-  background: #fbf8f2;
+  background: var(--champagne-muted-surface);
   color: var(--mail-ink-0);
   font-weight: 500;
 }
 .mc-table thead th.mc-lane {
-  background: #fbf8f2;
+  background: var(--champagne-muted-surface);
   box-shadow: inset 0 2px 0 var(--mail-gold-ink);
 }
 .mc-table tbody tr:not(.mc-group):hover td {
-  background-color: #faf7f1;
+  background-color: color-mix(in srgb, var(--champagne-muted-surface) 60%, var(--champagne-surface));
 }
 .mc-table tbody tr:not(.mc-group):hover td.mc-lane {
-  background-color: #f6efe2;
+  background-color: var(--champagne-selected);
 }
 .mc-absent {
   color: var(--mail-ink-2);
@@ -493,7 +493,7 @@
   padding: clamp(3.5rem, 7vw, 5.5rem) 0;
   text-align: center;
   background:
-    radial-gradient(ellipse 55% 320px at 50% 100%, #fff 0%, #fff0 100%),
+    radial-gradient(ellipse 55% 320px at 50% 100%, var(--champagne-surface) 0%, transparent 100%),
     var(--mail-paper-0);
 }
 .mc-closing-wordmark {
@@ -575,5 +575,5 @@
   .mc-table thead th { background: var(--mail-paper-1); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
-  .mail-compare { --mail-ink-1: #3f3933; --mail-ink-2: #4f483f; --mail-rule: #8a8174; }
+  .mail-compare { --mail-ink-1: var(--champagne-glyph); --mail-ink-2: var(--champagne-glyph); --mail-rule: var(--champagne-secondary); }
 }

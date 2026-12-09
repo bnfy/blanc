@@ -48,16 +48,18 @@ async function openMacWaitlist(page) {
 const fitsWidth = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const reservations = JSON.parse(readFileSync(new URL('../../site/src/data/mail-reservations.json', import.meta.url)));
 const iphoneBeta = JSON.parse(readFileSync(new URL('../../site/src/data/mail-iphone-beta.json', import.meta.url)));
-const SUNRISE = 'rgb(189, 131, 50)';
+// Champagne's accent (owner, December 9, 2026), MailThemeTokens.swift.
+const SUNRISE = 'rgb(130, 94, 22)';
+const PAPER = 'rgb(253, 252, 249)';
 
-test('the hero leads with the headline, the address and one action, beside two iPhone captures', async () => {
+test('the hero leads with the headline, the address and one action, over the Mac and two iPhones', async () => {
   for (const width of [390, 1440]) {
     const { page, context } = await openPage('/mail', width, { viewport: { width, height: 844 } });
     try {
       const hero = page.locator('.mail-hero');
       assert.equal(await page.locator('h1').innerText(), 'Rise and shine. It’s inbox.day.');
-      assert.equal(await hero.locator('h1 .mail-sunrise-text').innerText(), reservations.endings[0]);
-      assert.equal(await hero.locator('h1 .mail-sunrise-text').evaluate(el => getComputedStyle(el).color), SUNRISE);
+      // The whole headline is one ink, with no gold (owner, December 9, 2026).
+      assert.equal(await hero.locator('h1 span').count(), 0);
       const lead = await hero.locator('.mail-hero-lead').innerText();
       assert.match(lead, new RegExp(`^Get a name like mira@${reservations.endings[0].replace('.', '\\.')} free in the iPhone beta`));
       assert.match(lead, /bring Gmail and Proton Mail beside it when the Mac app arrives\.$/);
@@ -75,21 +77,33 @@ test('the hero leads with the headline, the address and one action, beside two i
       const action = await primary.boundingBox();
       assert.ok(action.y + action.height <= 844, 'the primary action is on the first screen');
 
-      // Two captures on the tray: Mailboxes in dark mode, a little lower, then the light Inbox.
-      const shot = hero.locator('.mail-tray .mail-shot');
+      // Day and night (owner, December 9, 2026): a stone band the width of the
+      // window, the dark Mac in the centre, the light Inbox in front on the left
+      // and the dark Mailboxes on the right.
+      const band = hero.locator('.mail-hero-band');
+      const bandBox = await band.boundingBox();
+      assert.equal(Math.round(bandBox.x), 0, `${width}px: the band starts at the window's edge`);
+      assert.equal(Math.round(bandBox.width), await page.evaluate(() => document.documentElement.clientWidth));
+      const shot = band.locator('.mail-shot');
       assert.deepEqual(await shot.locator('figcaption').allTextContents(), ['Preview builds']);
-      assert.equal(await shot.locator('.mail-device-mac').count(), 0);
+      assert.deepEqual(await shot.locator('.mail-device').evaluateAll(els => els.map(el => el.dataset.device)), ['mac', 'iphone', 'iphone']);
       const images = await shot.locator('img').all();
-      assert.equal(images.length, 2);
-      assert.match(await images[0].getAttribute('src'), /\/mail\/screens\/iphone-mailboxes-dark\.webp$/);
+      assert.equal(images.length, 3);
+      assert.match(await images[0].getAttribute('src'), /\/mail\/screens\/mac-hero-dark\.webp$/);
       assert.match(await images[1].getAttribute('src'), /\/mail\/screens\/iphone-inbox-light\.webp$/);
-      for (const image of images) assert.match(await image.getAttribute('alt'), /mira@inbox\.day/);
-      const [dark, light] = await Promise.all(images.map(image => image.boundingBox()));
-      assert.ok(dark.x + dark.width <= light.x, `${width}px: the two stand side by side`);
-      assert.ok(dark.y > light.y + 20, `${width}px: Mailboxes sits lower than the Inbox`);
+      assert.match(await images[2].getAttribute('src'), /\/mail\/screens\/iphone-mailboxes-dark\.webp$/);
+      assert.match(await images[0].getAttribute('alt'), /inbox\.day, Gmail and Proton Mail/);
+      assert.match(await images[1].getAttribute('alt'), /mira@inbox\.day and Gmail/);
+      const [mac, light, dark] = await Promise.all((await shot.locator('.mail-device').all()).map(el => el.boundingBox()));
+      assert.ok(light.x + light.width <= dark.x, `${width}px: the light Inbox stands left of the dark Mailboxes`);
       if (width >= 1000) {
+        assert.ok(light.x < mac.x && dark.x + dark.width > mac.x + mac.width, 'the iPhones stand in front of the Mac\'s sides');
+        assert.ok(light.y > mac.y && dark.y > light.y, 'the iPhones rise from the band\'s foot, Mailboxes the lower');
         const heading = await page.locator('h1').boundingBox();
-        assert.ok(dark.x > heading.x + heading.width, 'the tray stands beside the words');
+        const lead = await hero.locator('.mail-hero-lead').boundingBox();
+        assert.ok(lead.x > heading.x + heading.width, 'the lead stands beside the headline');
+      } else {
+        assert.ok(light.y > mac.y + mac.height / 2, `${width}px: the iPhones sit below the Mac`);
       }
       assert.equal(await page.locator('.mail-capture-pending').count(), 0, 'no capture is pending');
       assert.equal(await page.locator('.mail-hero + section').getAttribute('id'), 'features');
@@ -98,10 +112,10 @@ test('the hero leads with the headline, the address and one action, beside two i
   }
 });
 
-test('the page is white and set in Allo, with one dark band and gold only on large text', async () => {
+test('the page is Champagne paper and set in Allo, with one dark band and gold only on large text', async () => {
   const { page, context } = await openPage('/mail');
   try {
-    const look = await page.evaluate(() => {
+    const look = await page.evaluate((gold) => {
       const css = selector => getComputedStyle(document.querySelector(selector));
       const text = [...document.querySelectorAll('main :is(h1, h2, h3, p, li, dt, dd, summary, a, th, td)')];
       return {
@@ -115,20 +129,20 @@ test('the page is white and set in Allo, with one dark band and gold only on lar
           const [r, g, b] = getComputedStyle(el).backgroundColor.match(/\d+/g).map(Number);
           return r + g + b < 300 && getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)';
         }).map(el => el.id),
-        goldGround: [...document.querySelectorAll('main *')].filter(el => getComputedStyle(el).backgroundColor === 'rgb(189, 131, 50)').length,
-        goldText: [...document.querySelectorAll('main *')].filter(el => getComputedStyle(el).color === 'rgb(189, 131, 50)')
+        goldGround: [...document.querySelectorAll('main *')].filter(el => getComputedStyle(el).backgroundColor === gold).length,
+        goldText: [...document.querySelectorAll('main *')].filter(el => getComputedStyle(el).color === gold)
           .map(el => parseFloat(getComputedStyle(el).fontSize)),
       };
-    });
-    assert.equal(look.page, 'rgb(255, 255, 255)');
-    assert.deepEqual(look.button, ['rgb(36, 33, 31)', 'rgb(255, 255, 255)']);
+    }, SUNRISE);
+    assert.equal(look.page, PAPER);
+    assert.deepEqual(look.button, ['rgb(35, 28, 17)', PAPER], 'Champagne ink, never a gold ground');
     assert.deepEqual(look.heading, ['Allo', '900']);
     assert.deepEqual(look.h2, ['900', '"ROND" 10']);
     assert.deepEqual(look.notAllo, [], 'no serif and no other face on /mail (owner, December 9, 2026)');
     assert.equal(look.allo, true, 'Allo loaded');
     assert.deepEqual(look.dark, ['support'], 'the questions are the one dark band');
     assert.equal(look.goldGround, 0, 'gold is never a ground');
-    assert.ok(look.goldText.length >= 2 && look.goldText.every(size => size >= 24), `gold only on large text: ${look.goldText}`);
+    assert.ok(look.goldText.length >= 1 && look.goldText.every(size => size >= 24), `gold only on large text: ${look.goldText}`);
   } finally { await context.close(); }
 });
 
@@ -277,7 +291,7 @@ test('the dark FAQ band opens with the first answer and is keyboard operable', a
   const { page, context } = await openPage('/mail#support');
   try {
     const faq = page.locator('#support');
-    assert.equal(await faq.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(26, 23, 20)');
+    assert.equal(await faq.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(21, 17, 10)');
     assert.equal(await faq.locator('h2').innerText(), 'Questions, answered.');
     assert.deepEqual(await faq.locator('summary').allInnerTexts(), [
       'How do I join the iPhone beta?', 'Do I need a new email address?', 'What is encrypted in a Blanc mailbox?',

@@ -217,6 +217,13 @@
     "height": 668
   },
   {
+    "source": "mail/screens/mac-hero-dark.webp",
+    "sourceSha256": "e31949be2ba4effd8f76fc2dec7c1f340ba604e65fc9a59fbfae7092260efee6",
+    "output": "mail/screens/mac-hero-dark-1100.webp",
+    "width": 1100,
+    "height": 636
+  },
+  {
     "source": "mail/screens/iphone-inbox.webp",
     "sourceSha256": "f04b4cd4ead823f9a15c6947579f3d6b9893c91cff2ad75380282805a7d85362",
     "output": "mail/screens/iphone-inbox-640.webp",
@@ -232,7 +239,7 @@
   },
   {
     "source": "mail/screens/iphone-inbox-light.webp",
-    "sourceSha256": "a270cd08f336506e0c580a5928ac886b7b6040f0379ca690273888618cb4f50b",
+    "sourceSha256": "0c63616de069e95c01ebc3b131eacfba51c73ca03603b7fcb22be4cbbbf703f1",
     "output": "mail/screens/iphone-inbox-light-640.webp",
     "width": 640,
     "height": 1391
@@ -246,7 +253,7 @@
   },
   {
     "source": "mail/screens/iphone-mailboxes-dark.webp",
-    "sourceSha256": "15115e3a4ab9b9290cc46138fbb65b53223628c19a93c0c1fcd47e4d50c41ccf",
+    "sourceSha256": "ffc70f2c31e4b874fcc9252333386f021f1e70fd49366855ef61dcc43f75c823",
     "output": "mail/screens/iphone-mailboxes-dark-640.webp",
     "width": 640,
     "height": 1391

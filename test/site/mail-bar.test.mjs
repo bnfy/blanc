@@ -75,7 +75,7 @@ test('every Mail page names the product, leads back to /mail and links to its se
   } finally { await context.close(); }
 });
 
-test('the bar is plain white like the mock-up, with a hairline only once the page scrolls under it', async () => {
+test('the bar is plain Champagne paper, with a hairline only once the page scrolls under it', async () => {
   for (const width of [1440, 390]) {
     const { page, context } = await openPage('/mail/privacy', width);
     try {
@@ -90,14 +90,14 @@ test('the bar is plain white like the mock-up, with a hairline only once the pag
         };
       });
       const top = await look();
-      assert.equal(top.bar, 'rgb(255, 255, 255)', `${width}px: white`);
+      assert.equal(top.bar, 'rgb(253, 252, 249)', `${width}px: Champagne paper`);
       assert.equal(top.blur, 'none', `${width}px: no glass`);
       assert.match(top.edge, /^rgba\(0, 0, 0, 0\)|transparent|none/, `${width}px: no edge at the top`);
-      assert.deepEqual(top.join, ['rgb(36, 33, 31)', 'rgb(255, 255, 255)'], `${width}px: Join is ink`);
-      assert.deepEqual(top.links, ['15px', 'rgb(36, 33, 31)'], `${width}px: links are 15px ink`);
+      assert.deepEqual(top.join, ['rgb(35, 28, 17)', 'rgb(253, 252, 249)'], `${width}px: Join is ink`);
+      assert.deepEqual(top.links, ['15px', 'rgb(35, 28, 17)'], `${width}px: links are 15px ink`);
       await page.evaluate(() => scrollTo(0, 600));
       await page.waitForFunction(() => document.querySelector('.mail-bar').hasAttribute('data-scrolled'));
-      assert.match((await look()).edge, /rgb\(232, 226, 216\)/, `${width}px: a hairline once scrolled`);
+      assert.match((await look()).edge, /rgb\(234, 227, 211\)/, `${width}px: a hairline once scrolled`);
     } finally { await context.close(); }
   }
 });
@@ -317,7 +317,7 @@ test('reduced transparency makes the bar solid',
         const bar = getComputedStyle(document.querySelector('.mail-bar'));
         return { background: bar.backgroundColor, blur: bar.backdropFilter };
       });
-      assert.equal(style.background, 'rgb(255, 255, 255)');
+      assert.equal(style.background, 'rgb(253, 252, 249)');
       assert.equal(style.blur, 'none');
     } finally { await context.close(); }
   });

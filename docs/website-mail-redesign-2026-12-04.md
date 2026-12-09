@@ -180,6 +180,28 @@ Mode or AI feature. The December 2 captures
 (`iphone-inbox`, `iphone-welcome`) stay in place for the live page until this
 one deploys.
 
+### Day-and-night hero captures, December 9, 2026
+
+Decision 16's hero replaces the first two rows above and lifts decision 7:
+the Mac is back. All three captures show Mira's one sample inbox, with mail
+dated back from 9:41 AM, from Blancmail's `claude/mira-hero-sample-mail`
+branch (`MiraSampleMail`). No real account or mail is in them; five
+newsletter rows are real issues, of which only the sender's name, the subject
+and a first line of 15 words or fewer are copied, from each newsletter's
+public web archive (owner: "Use real newsletters", "Copy into sample data").
+
+| Capture | How it was taken | What it shows |
+| --- | --- | --- |
+| `mac-hero-dark.webp` (2200 × 1271, with a 1100px copy) | `capture-public-shots.sh … website-hero`: the signed Debug build, dark, Ask Blanc off, the window's own frame, kept only with no other window over it | All Inboxes for inbox.day, Gmail and Proton Mail in the Studio Space, Mailboxes folded to its rail, the accounts popover open on Studio and Personal, and “Your Blancmail preview” in the reader |
+| `iphone-inbox-light.webp` | `--fixture --fixture-website`, light, Ink tab bar, iPhone 17 simulator, status bar 9:41 | The same Inbox on iPhone: Jonah Wells, Dense Discovery, the print proofs PDF and the newsletters, mira@inbox.day and Gmail together |
+| `iphone-mailboxes-dark.webp` | The same demo, dark, Floating tab bar | Mailboxes, with the Studio Collection and a Receipts folder |
+
+Unlike the December 4 shots, these show Gmail and Proton Mail beside
+inbox.day: the lead says both arrive with the Mac app, and the Mac capture
+is the one that shows Proton Mail. A dark capture taken earlier the same
+night caught a system AirDrop code panel over the window and was discarded;
+the capture script now refuses a frame another window covers.
+
 ## Share card
 
 `site/public/mail-og.png`, the share card for every /mail page, is redrawn
@@ -320,7 +342,7 @@ Owner decisions, December 9, 2026:
    owner chose “Brighter Sunrise gold”, `#BD8332`, sampled from the wordmark's
    brushed-metal Sunrise (`--mail-sunrise` in `mail-brand.css`). At 3.25:1 on
    white it is used on large text only: “inbox.day” in the headline and the
-   first address ending.
+   first address ending. (Superseded by 17 and 18.)
 6. **The Sunrise in the bar.** “The header needs sunrise mark in front of
    wordmark.” The Mail bar shows the site's Sunrise mark
    (`/lockup/sunrise-mark-256.webp`) before the lettering, reversing the
@@ -341,7 +363,7 @@ Owner decisions, December 9, 2026:
    pointing to relevant things”). On narrow screens the dots are numbered and
    the notes follow the capture.
 10. **A contrasting FAQ.** “Add contrasting FAQ section above footer”: the
-    one dark band (`#1A1714`, a ground colour, not gold), with the six
+    one dark band (Champagne's dark paper since 18, a ground colour, not gold), with the six
     questions people ask first; the rest stay on `/support`.
 
 11. **One bar.** “No i don't want stacked navbars anymore. Needs to be one
@@ -364,6 +386,30 @@ Owner decisions, December 9, 2026:
     Crisp's hosts in `_headers` and its flow in
     `security/network-data-inventory.json`. The privacy policy says when it
     ended and how to ask for an earlier conversation's deletion.
+16. **Day and night.** “Redesign the hero to include the iOS and macOS
+    interfaces”; the owner picked option C from three mock-ups. The headline
+    stands beside its lead, then a stone band the width of the window holds
+    the dark Mac in the centre, with the light iPhone Inbox in front on the
+    left and the dark Mailboxes on the right. This replaces decision 2's sand
+    tray. Before the captures, Mira's sample account changed (“Spaces and
+    collapsed rail on Mac”, “Same inbox on both”, “Fixed clock times”, “Gmail
+    and Proton beside it”, “New, more varied emails”): Blancmail's
+    `MiraSampleMail`, and AGENTS.md's demo corpus paragraph there.
+17. **No gold in the headline.** A retro contour-line gold for “inbox.day”
+    was mocked up and chosen, then dropped (“ditch the gold/retro”); the owner
+    then chose “Plain ink, no gold”. The whole headline is one ink. This
+    changes decision 5: gold text is now only the first address ending.
+18. **Champagne.** “Use champagne theme tokens from the app on website”:
+    every Mail page draws its colours from the apps' default theme,
+    Champagne (`--champagne-*` in `mail-brand.css`, copied from
+    `champagnePalette` in Blancmail's `MailThemeTokens.swift`, which the
+    inbox.day webmail mirrors). The page is Champagne paper `#FDFCF9`, the
+    band its canvas `#F5EFE1`, text its ink and secondary, the questions band
+    and the reserve page its dark set, and gold its accent `#825E16`, which
+    replaces the Sunrise `#BD8332` of decision 5. Buttons keep Champagne ink
+    rather than the apps' gold primary control, since gold is never a ground
+    here (“no gold backgrounds”); the reserve page's gilt became Champagne's
+    flat dark accent.
 
 `/mail#download` (the reservation banner's link) is the signed-off close,
 which carries the TestFlight button.

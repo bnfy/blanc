@@ -43,9 +43,10 @@ test('/mail/compare renders warm paper, Allo typography, 3 choices, 12 rows and 
       h1Weight: getComputedStyle(document.querySelector('h1')).fontWeight,
       overflow: document.documentElement.scrollWidth - innerWidth,
     }));
-    assert.equal(look.bg, 'rgb(251, 248, 242)');
-    assert.equal(look.buttonBg, 'rgb(36, 33, 31)');
-    assert.equal(look.buttonColor, 'rgb(251, 248, 242)');
+    // Champagne's muted surface and ink (owner, December 9, 2026).
+    assert.equal(look.bg, 'rgb(248, 244, 233)');
+    assert.equal(look.buttonBg, 'rgb(35, 28, 17)');
+    assert.equal(look.buttonColor, 'rgb(248, 244, 233)');
     assert.equal(look.h1Font, 'Allo');
     assert.equal(look.h1Weight, '900');
     assert.ok(look.overflow <= 0, `desktop overflow ${look.overflow}`);

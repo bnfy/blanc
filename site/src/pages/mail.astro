@@ -28,11 +28,16 @@ const exampleAddress = `mira@${endings[0]}`;
 const columnNames = Object.fromEntries(compareData.columns.map((column) => [column.id, column.id === 'apple' ? 'iCloud+' : column.name]));
 const checkedOn = new Date(`${compareData.checked}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-// Captures. iPhone only, no Mac visuals for now (owner, December 4, 2026).
-const IPHONE = { device: 'iphone', width: 1206, height: 2622, sizes: '(max-width: 600px) 40vw, 220px' } as const;
+// The hero's captures, day and night (owner, December 9, 2026: option C):
+// the dark Mac in the middle of the stone band, the light iPhone Inbox in
+// front of it on the left and the dark iPhone Mailboxes on the right. All
+// three show Mira's one sample inbox at 9:41 AM.
+const MAC_HERO_HEIGHT = 1271;
+const IPHONE = { device: 'iphone', width: 1206, height: 2622, sizes: '(max-width: 760px) 26vw, 200px' } as const;
 const heroShots = [
-  { ...IPHONE, priority: true, name: 'iphone-mailboxes-dark', alt: 'Blancmail Mailboxes on iPhone in dark mode for mira@inbox.day, with the Studio Collection and a Receipts folder' },
-  { ...IPHONE, priority: true, name: 'iphone-inbox-light', alt: 'The Blancmail Inbox on iPhone in light mode for mira@inbox.day, with a sign-in code ready to copy and a PDF attachment' },
+  { device: 'mac', width: 2200, height: MAC_HERO_HEIGHT, sizes: '(max-width: 1200px) 86vw, 1030px', priority: true, name: 'mac-hero-dark', alt: 'Blancmail on Mac in dark mode with Mailboxes folded to a rail: inbox.day, Gmail and Proton Mail together in the Studio Space, the Spaces list open, and the Blancmail preview in the reader' },
+  { ...IPHONE, priority: true, name: 'iphone-inbox-light', alt: 'The same Inbox on iPhone in light mode: mira@inbox.day and Gmail together, with a PDF attachment and newsletters' },
+  { ...IPHONE, name: 'iphone-mailboxes-dark', alt: 'Blancmail Mailboxes on iPhone in dark mode, with the Studio Collection and a Receipts folder' },
 ];
 
 // The annotated Inbox (owner, December 9, 2026: one capture with callouts for
@@ -76,17 +81,19 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
 
     <section class="mail-hero" aria-labelledby="mail-hero-title">
       <div class="mail-hero-copy">
-        <h1 id="mail-hero-title">Rise and shine. It’s <span class="mail-sunrise-text">inbox.day</span>.</h1>
-        <p class="mail-hero-lead">Get a name like <!--email_off-->{exampleAddress}<!--/email_off--> free in the iPhone beta—and bring Gmail and Proton Mail beside it when the Mac app arrives.</p>
-        <div class="mail-actions">
-          <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
-          {reservationsOpen && <a class="mail-link" href="/mail/reserve">Reserve your address</a>}
+        <h1 id="mail-hero-title">Rise and shine. It’s inbox.day.</h1>
+        <div class="mail-hero-side">
+          <p class="mail-hero-lead">Get a name like <!--email_off-->{exampleAddress}<!--/email_off--> free in the iPhone beta—and bring Gmail and Proton Mail beside it when the Mac app arrives.</p>
+          <div class="mail-actions">
+            <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+            {reservationsOpen && <a class="mail-link" href="/mail/reserve">Reserve your address</a>}
+          </div>
+          <p class="mail-note">Free while Blancmail is in beta, for iPhone with {iphoneBeta.minimumOS} or later, and on the web at inbox.day.</p>
+          {survey.open && <p class="mail-note"><a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a></p>}
         </div>
-        <p class="mail-note">Free while Blancmail is in beta, for iPhone with {iphoneBeta.minimumOS} or later, and on the web at inbox.day.</p>
-        {survey.open && <p class="mail-note"><a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a></p>}
       </div>
-      <div class="mail-tray">
-        <MailShot variant="pair" shots={heroShots} />
+      <div class="mail-hero-band">
+        <MailShot variant="band" shots={heroShots} />
       </div>
     </section>
 

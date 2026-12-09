@@ -1,5 +1,5 @@
 /* The Blancmail brand on the web (owner, December 4, 2026): Allo, the Mail
-   apps' one typeface, and the soft warm-paper palette. Loaded by the Mail
+   apps' one typeface, and the apps' Champagne colours. Loaded by the Mail
    pages only. Allo Variable 1.2.3 (SIL OFL 1.1) is built by
    scripts/build-mail-brand.py, cut to the weights and roundness the page uses.
    Headings set Allo Black at ROND 10 with the single-storey a (ss01) and
@@ -15,17 +15,44 @@
 
 :root {
   --mail-font: "Allo", var(--font-app), system-ui, sans-serif;
-  --mail-paper-0: #fbf8f2;
-  --mail-paper-1: #ffffff;
-  --mail-paper-2: #f4efe6;
-  --mail-ink-0: #24211f;
-  --mail-ink-1: #645c51;
-  --mail-ink-2: #8a8174;
-  --mail-rule: #e3dcd1;
-  --mail-gold-ink: #805d28;
-  /* The wordmark's Sunrise, sampled from its brushed metal (owner, December 9,
-     2026). 3.25:1 on white, so large text only. */
-  --mail-sunrise: #bd8332;
+  /* Champagne, the apps' default theme (owner, December 9, 2026: "use champagne
+     theme tokens from the app on website"). Copied from champagnePalette in
+     Blancmail's native/EverythingMailCore/Models/MailThemeTokens.swift, which
+     the inbox.day webmail mirrors in apps/inbox-day/src/tokens.css; change
+     them there first. Light for the page, dark for its one dark band. */
+  --champagne-canvas: #f5efe1;
+  --champagne-message-list: #fdfcf9;
+  --champagne-surface: #ffffff;
+  --champagne-muted-surface: #f8f4e9;
+  --champagne-selected: #f6efe0;
+  --champagne-glyph: #463c2a;
+  --champagne-secondary: #645740;
+  --champagne-separator: #eae3d3;
+  --champagne-hairline: rgb(100 87 64 / 0.14);
+  --champagne-accent: #825e16;
+  --champagne-accent-pressed: #684a10;
+  --champagne-on-accent: #ffffff;
+  --champagne-ink: #231c11;
+  --champagne-dark-canvas: #120e08;
+  --champagne-dark-message-list: #15110a;
+  --champagne-dark-surface: #221c11;
+  --champagne-dark-muted-surface: #2c2416;
+  --champagne-dark-secondary: #c1b49c;
+  --champagne-dark-separator: #3a2f1c;
+  --champagne-dark-hairline: rgb(193 180 156 / 0.14);
+  --champagne-dark-accent: #e5c57b;
+  --champagne-dark-on-accent: #181208;
+  --champagne-dark-ink: #f8f3e8;
+
+  --mail-paper-0: var(--champagne-muted-surface);
+  --mail-paper-1: var(--champagne-message-list);
+  --mail-paper-2: var(--champagne-canvas);
+  --mail-ink-0: var(--champagne-ink);
+  --mail-ink-1: var(--champagne-secondary);
+  --mail-ink-2: var(--champagne-secondary);
+  --mail-rule: var(--champagne-separator);
+  --mail-gold-ink: var(--champagne-accent);
+  --mail-sunrise: var(--champagne-accent);
   --mail-spring: cubic-bezier(.16, 1, .3, 1);
 }
 
