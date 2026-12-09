@@ -1222,6 +1222,22 @@ void WebContentsImpl::WebContentsObserverList::
   }
 }
 
+void WebContentsImpl::WebContentsObserverList::NotifyDidUpdateWebManifestURL(
+    PageImpl& page,
+    GURL manifest_url) {
+  TRACE_EVENT0(TRACE_DISABLED_BY_DEFAULT("content.verbose"),
+               "WebContentsObserverList::NotifyDidUpdateWebManifestURL");
+  base::AutoReset<bool> scope(&is_notifying_observers_, true);
+  base::WeakPtr<PageImpl> weak_page = page.GetWeakPtrImpl();
+  for (WebContentsObserver& observer : observers_) {
+    if (!weak_page || !weak_page->IsPrimary()) {
+      return;
+    }
+    observer.DidUpdateWebManifestURL(&weak_page->GetMainDocument(),
+                                     manifest_url);
+  }
+}
+
 // WebContentsImpl -------------------------------------------------------------
 
 namespace {
@@ -1404,6 +1420,16 @@ PopupExclusionAreaIntersection CheckPopupPermissionExclusionAreaIntersection(
 #endif  // defined(USE_AURA)
 
   return PopupExclusionAreaIntersection::kIntersectsNone;
+}
+
+// Returns the focused frame in `rfh`'s frame tree. If no frame in the tree is
+// focused yet, returns the tree's main frame, matching the rule that
+// TextInputManager::IsViewFocused() uses for popup widgets.
+RenderFrameHostImpl* GetFocusedFrameInFrameTree(RenderFrameHostImpl* rfh) {
+  FrameTreeNode* focused_node =
+      rfh->frame_tree_node()->frame_tree().GetFocusedFrame();
+  return focused_node ? focused_node->current_frame_host()
+                      : rfh->GetMainFrame();
 }
 
 }  // namespace
@@ -2564,8 +2590,7 @@ void WebContentsImpl::OnManifestUrlChanged(PageImpl& page) {
   OPTIONAL_TRACE_EVENT2("content", "WebContentsImpl::NotifyManifestUrlChanged",
                         "render_frame_host", &page.GetMainDocument(),
                         "manifest_url", manifest_url);
-  observers_.NotifyObservers(&WebContentsObserver::DidUpdateWebManifestURL,
-                             &page.GetMainDocument(), *manifest_url);
+  observers_.NotifyDidUpdateWebManifestURL(page, std::move(*manifest_url));
 }
 
 WebUI* WebContentsImpl::GetWebUI() {
@@ -5087,12 +5112,23 @@ void WebContentsImpl::EnterFullscreenMode(
       ContainsOrIsFocusedWebContents() ||
       GetContentClient()->browser()->IsFullscreenAllowedForUnfocusedWebContents(
           this));
+
+  // Activating the window and entering fullscreen mode below run embedder code
+  // that can destroy this object. For example, activating the window
+  // synchronously notifies window activation observers, which can end up
+  // closing this WebContents (see crbug.com/591405838). See also
+  // crbug.com/1506535 and crbug.com/498752242.
+  base::WeakPtr<WebContents> weak_ptr = GetWeakPtr();
+
   // Ensure the window is made active to take input focus. The window may be
   // inactive when sites request fullscreen via capability delegation, consume
   // transient activation from a gesture made before another window was focused,
   // or if the site has been granted the Automatic Fullscreen content setting.
   // Note: requests by inactive tabs of multi-tab windows are rejected earlier.
   Activate();
+  if (!weak_ptr) {
+    return;
+  }
 
   // When WebView is the `delegate_` we can end up with VisualProperties changes
   // synchronously. Notify the view ahead so it can handle the transition.
@@ -5101,9 +5137,6 @@ void WebContentsImpl::EnterFullscreenMode(
   }
 
   if (delegate_) {
-    // This may spin the message loop and destroy this object.
-    // See crbug.com/1506535, crbug.com/498752242.
-    base::WeakPtr<WebContents> weak_ptr = GetWeakPtr();
     delegate_->EnterFullscreenModeForTab(requesting_frame, options);
     if (!weak_ptr) {
       return;
@@ -5135,8 +5168,8 @@ void WebContentsImpl::ExitFullscreenMode(bool will_cause_resize) {
                          base::TimeTicks::Now());
 
   if (delegate_) {
-    // This may spin the message loop and destroy this object.
-    // See crbug.com/1506535, crbug.com/498752242.
+    // ExitFullscreenModeForTab() runs embedder code that can destroy this
+    // object. See crbug.com/1506535.
     base::WeakPtr<WebContents> weak_ptr = GetWeakPtr();
     delegate_->ExitFullscreenModeForTab(this);
     if (!weak_ptr) {
@@ -6289,6 +6322,21 @@ void WebContentsImpl::ShowCreatedWidget(ChildProcessId process_id,
     return;
   }
 
+  // Do not show a popup widget unless its creator is the focused frame. On
+  // Aura, a popup widget receives the tab's keyboard input while it's open, so
+  // a popup opened by a frame that doesn't have focus could take keystrokes
+  // meant for the focused (possibly cross-site) frame. A frame tree keeps its
+  // focused frame when focus moves to another frame tree (e.g. from a
+  // <webview> guest to its embedder), so also check that the creator's frame
+  // tree is the focused one. See https://crbug.com/573982579.
+  if (base::FeatureList::IsEnabled(
+          features::kPopupWidgetRequiresFocusedCreator) &&
+      (GetFocusedFrameTree() != creator_rfh->frame_tree() ||
+       creator_rfh != GetFocusedFrameInFrameTree(creator_rfh))) {
+    render_widget_host_impl->ShutdownAndDestroyWidget(true);
+    return;
+  }
+
   RenderWidgetHostImpl* rwh = GetPrimaryMainFrame()->GetRenderWidgetHost();
   if (base::FeatureList::IsEnabled(
           blink::features::kBlockSelectPopupUnfocusedWindow) &&
@@ -6446,6 +6494,24 @@ void WebContentsImpl::ClosePopupWidgetsForFrame(
   std::vector<base::WeakPtr<RenderWidgetHostImpl>> widgets_to_destroy;
   for (const auto& [_, host] : created_widgets_) {
     if (host->GetPopupCreatorFrameId() == creator_frame_id) {
+      widgets_to_destroy.push_back(host->GetWeakPtr());
+    }
+  }
+  for (base::WeakPtr<RenderWidgetHostImpl>& widget : widgets_to_destroy) {
+    if (widget) {
+      widget->ShutdownAndDestroyWidget(true);
+    }
+  }
+}
+
+void WebContentsImpl::ClosePopupWidgetsNotCreatedByFrame(
+    const RenderFrameHostImpl& focused_frame) {
+  GlobalRenderFrameHostId focused_frame_id = focused_frame.GetGlobalId();
+  std::vector<base::WeakPtr<RenderWidgetHostImpl>> widgets_to_destroy;
+  for (const auto& [_, host] : created_widgets_) {
+    std::optional<GlobalRenderFrameHostId> creator_frame_id =
+        host->GetPopupCreatorFrameId();
+    if (creator_frame_id && *creator_frame_id != focused_frame_id) {
       widgets_to_destroy.push_back(host->GetWeakPtr());
     }
   }
@@ -11222,6 +11288,15 @@ void WebContentsImpl::SetFocusedFrame(FrameTreeNode* node,
     // A SurfaceEmbed child is not an outermost WebContents and cannot take
     // focus through a renderer request alone.
     SetFocusedFrameTree(&node->frame_tree());
+  }
+
+  // Close any popup widgets that weren't created by the newly focused frame.
+  // The renderer doesn't always close its popup when its frame loses focus
+  // (and a compromised renderer may never do so), and a popup that stays open
+  // keeps receiving keyboard input on Aura. See https://crbug.com/573982579.
+  if (base::FeatureList::IsEnabled(
+          features::kPopupWidgetRequiresFocusedCreator)) {
+    ClosePopupWidgetsNotCreatedByFrame(*node->current_frame_host());
   }
 
   CloseListenerManager::DidChangeFocusedFrame(this);
