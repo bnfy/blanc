@@ -4329,6 +4329,24 @@ takes its color from the page's styles instead of capturing the page, and reads
 nothing while the page sits idle (#1842; `c761fbb74`, `24fe6658e`). blanc.day offers
 160.0.8195.940.
 
+**The styles read covers more page tops (2026-12-09, #1842; ships with the next
+Windows beta):** a reporter on 940 found the Island's color matched sites less
+often than the pixel read did. Compared with the pixel read in Chromium on 55
+sites (blocker on), the styles read gave the same color on 38 and nothing on 10.
+Three gaps are now read: a top border across at least half the page where the row
+is read (Stack Overflow's orange stripe; narrower ones, such as USA Today's link
+accents, are skipped), a gradient over an opaque background color (that color:
+Best Buy, blanc.day) or a single top-to-bottom linear gradient whose top edge is
+the row read (its first color: NBC News), and a pseudo-element that draws nothing
+or is scaled to nothing (a hover underline), which no longer makes the point
+unknown wherever it is moved. A moved pseudo-element that draws a color, a
+picture background and a gradient with nothing under it stay unknown. In the same
+comparison the styles read now gives the pixel color on 50 sites in light, 49 in
+dark and 48 after scrolling, without one new wrong color; it still differs on
+The Washington Post (a 1 px border above the row read) and Instagram in dark.
+`native-tint-styles.mjs` adds the border, the gradient over a color and the
+top-to-bottom gradient; it has not yet run on a build with the change.
+
 **Tenth Windows beta public, the first on Chromium 160 (2026-12-07):** Blanc Beta
 160.0.8195.934, GitHub pre-release `chromium-beta-windows-160.0.8195.934` at
 `fdd8b1225` (never latest; v1.55.1 stayed latest), published 14:52 UTC through

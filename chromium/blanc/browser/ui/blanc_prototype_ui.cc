@@ -550,6 +550,24 @@ constexpr char16_t kIslandTintProbe[] = uR"BLANC((() => {
       (document.querySelector('meta[name="color-scheme"]')?.content || '');
   const dark = /\bdark\b/.test(scheme) &&
       (!/\blight\b/.test(scheme) || matchMedia('(prefers-color-scheme: dark)').matches);
+  // A background's color at the row read, or null when that can't be told
+  // (a picture, or a gradient whose color there isn't known). Gradients over
+  // an opaque color read as that color: headers and banners put soft gradients
+  // over their own color (Best Buy, blanc.day). A single top-to-bottom linear
+  // gradient whose top edge is the row read shows its first color there
+  // (NBC News); `top` is that edge's position, when the caller knows it.
+  const background = (s, top) => {
+    const c = rgba(s.backgroundColor), image = s.backgroundImage;
+    if (image === 'none') return c;
+    const gradients = /gradient\(/.test(image) &&
+        !/url\(|image-set\(|image\(|element\(|paint\(|cross-fade\(/.test(image);
+    if (!gradients) return null;
+    if (c[3] >= 0.999) return c;
+    const first = /^linear-gradient\((?:(?:to bottom|180deg),\s*)?(rgba?\([^)]*\))/.exec(image);
+    if (c[3] === 0 && first && image.split('gradient(').length === 2 &&
+        top <= 1 && top > -1) return rgba(first[1]);
+    return null;
+  };
   // The root's background (or the body's, when the root has none) paints the
   // whole canvas; translucent, it blends over the browser's own background.
   let canvas = dark ? [18, 18, 18, 1] : [255, 255, 255, 1];
@@ -559,8 +577,9 @@ constexpr char16_t kIslandTintProbe[] = uR"BLANC((() => {
     if (!el) continue;
     const s = getComputedStyle(el), c = rgba(s.backgroundColor);
     if (c[3] > 0 || s.backgroundImage !== 'none') {
-      canvas = c[3] > 0 ? over(c, canvas) : canvas;
-      canvasImage = s.backgroundImage !== 'none';
+      const drawn = background(s, el.getBoundingClientRect().top);
+      canvas = drawn ? over(drawn, canvas) : c[3] > 0 ? over(c, canvas) : canvas;
+      canvasImage = !drawn;
       propagated = el;
       break;
     }
@@ -586,7 +605,16 @@ constexpr char16_t kIslandTintProbe[] = uR"BLANC((() => {
       if (p.content === 'none' || p.display === 'none' || p.visibility === 'hidden') continue;
       if (p.position !== 'fixed' && p.position !== 'absolute') continue;
       if (parseFloat(p.zIndex) < 0) continue;
-      if (p.transform !== 'none' || p.translate !== 'none') return 'unknown';
+      // One that draws nothing, or is scaled to nothing (a hover underline
+      // waiting to grow, NBC News), can't color the point wherever it is moved.
+      const drawn = background(p);
+      if (drawn && drawn[3] === 0) continue;
+      if (p.transform !== 'none' || p.translate !== 'none') {
+        const m = /^matrix\(([^)]+)\)$/.exec(p.transform);
+        const [a, b, c, d] = m ? m[1].split(',').map(Number) : [1, 0, 0, 1];
+        if ((a === 0 && b === 0) || (c === 0 && d === 0)) continue;
+        return 'unknown';
+      }
       let left = parseFloat(p.left), top = parseFloat(p.top);
       const width = parseFloat(p.width), height = parseFloat(p.height);
       if (![left, top, width, height].every(Number.isFinite)) continue;
@@ -597,10 +625,9 @@ constexpr char16_t kIslandTintProbe[] = uR"BLANC((() => {
         top += r.top + el.clientTop;
       }
       if (x < left || x >= left + width || top > 1 || top + height <= 1) continue;
-      if (p.backgroundImage !== 'none') return 'unknown';
-      const c = rgba(p.backgroundColor);
-      c[3] *= (parseFloat(p.opacity) || 0) * opacity(el);
-      found.push(c);
+      if (!drawn) return 'unknown';
+      drawn[3] *= (parseFloat(p.opacity) || 0) * opacity(el);
+      found.push(drawn);
     }
     return found;
   };
@@ -619,11 +646,24 @@ constexpr char16_t kIslandTintProbe[] = uR"BLANC((() => {
           if (c[3] > 0) layers.push(c);
           if (c[3] >= 0.999) return 'opaque';
         }
+        const s = getComputedStyle(el);
+        // A top border deeper than the row read, across at least half the
+        // page, paints over the element's own background there (Stack
+        // Overflow's orange stripe); narrow ones are links' accents (USA Today).
+        const r = el.getBoundingClientRect();
+        const border = parseFloat(s.borderTopWidth) || 0;
+        if (s.borderTopStyle !== 'none' && s.borderTopStyle !== 'hidden' &&
+            r.width >= innerWidth / 2 && r.top <= 1 && 1 < r.top + border) {
+          if (s.borderImageSource !== 'none') return 'unknown';
+          const b = rgba(s.borderTopColor);
+          b[3] *= opacity(el);
+          if (b[3] > 0) layers.push(b);
+          if (b[3] >= 0.999) return 'opaque';
+        }
         if (el === root || el === propagated) return 'canvas';
         if (unknown.has(el.tagName) || el instanceof SVGElement) return 'unknown';
-        const s = getComputedStyle(el);
-        if (s.backgroundImage !== 'none') return 'unknown';
-        const c = rgba(s.backgroundColor);
+        const c = background(s, r.top);
+        if (!c) return 'unknown';
         c[3] *= opacity(el);
         if (c[3] > 0) layers.push(c);
         if (c[3] >= 0.999) return 'opaque';

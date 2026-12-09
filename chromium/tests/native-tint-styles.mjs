@@ -71,6 +71,18 @@ try{
   // Scrolling moves the header away and shows the page behind it.
   for(let i=0;i<6;i++){await page.send('Input.dispatchMouseEvent',{type:'mouseWheel',x:200,y:300,deltaX:0,deltaY:120});await pause(80);}
   await expect('#1f6f4a','scrolling the header away gives the Island the page\'s own color');
+  // Live sites the first styles read missed (December 2026): a stripe drawn as
+  // the header's top border, a soft gradient over the header's own color, and
+  // a top-to-bottom gradient over nothing.
+  await page.eval(`(()=>{scrollTo(0,0);const h=document.getElementById('head');
+   h.style.background='#ffffff';h.style.borderTop='3px solid #e7700d';})()`);
+  await expect('#e7700d','a top border across the page gives the Island its color');
+  await page.eval(`(()=>{const h=document.getElementById('head');h.style.borderTop='';
+   h.style.backgroundColor='#0a0907';h.style.backgroundImage='radial-gradient(50% 160% at 50% 0, rgba(255, 200, 100, 0.2), transparent)';})()`);
+  await expect('#0a0907','a soft gradient over a header color gives that color');
+  await page.eval(`(()=>{const h=document.getElementById('head');
+   h.style.background='linear-gradient(#102039, #08101e)';})()`);
+  await expect('#102039','a top-to-bottom gradient gives its first color');
 
   // A page drawn by a gradient from its first paint, whose theme-color comes later.
   const fixed=f.server.listeners('request');f.server.removeAllListeners('request');
