@@ -106,22 +106,21 @@
 .mail-shot-band { display: flex; flex-direction: column-reverse; margin: 0; }
 .mail-shot-band figcaption { margin: 0 0 clamp(16px, 2.5vw, 28px); }
 .mail-shot-band .mail-devices { display: block; }
-/* The Mac narrows and the phones stand at the band's edges, so the light
-   Inbox clears the Spaces popover on the Mac's left (owner, December 9, 2026). */
+/* Both phones stand on the right (owner, December 9, 2026), so the Spaces
+   popover on the Mac's left stays clear: the dark Mailboxes over the reader's
+   empty side, the light Inbox past the Mac's right edge. */
 .mail-shot-band .mail-device-mac { width: 80%; margin: 0 auto -6%; }
 .mail-shot-band .mail-device-iphone {
   position: absolute;
   bottom: calc(-1 * clamp(24px, 5vw, 60px));
-  /* Past the Mac's edges, but never past the page gutter, which the band clips. */
-  left: max(-5%, -1 * var(--gutter) + 8px);
+  /* Past the Mac's edge, but never past the page gutter, which the band clips. */
+  right: max(-5%, -1 * var(--gutter) + 8px);
   width: 15%;
   /* Percent padding follows the band's width: about the 9px bezel at this size. */
   padding: 0.75%;
   border-radius: 19% / 8.7%;
 }
-/* The dark Mailboxes stand over the reader's empty right side, clear of the
-   issue's plates (owner, December 9, 2026). */
-.mail-shot-band .mail-device-iphone:last-child { right: 11%; bottom: calc(-1 * clamp(40px, 8vw, 100px)); left: auto; }
+.mail-shot-band .mail-device-iphone:last-child { right: 11%; bottom: calc(-1 * clamp(40px, 8vw, 100px)); }
 .mail-shot-band .mail-device-iphone :is(img, .mail-capture-pending) { border-radius: 16% / 7.4%; }
 @media (max-width: 760px) {
   .mail-shot-band .mail-devices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6vw; }

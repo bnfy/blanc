@@ -78,8 +78,8 @@ test('the hero leads with the headline, the address and one action, over the Mac
       assert.ok(action.y + action.height <= 844, 'the primary action is on the first screen');
 
       // Day and night (owner, December 9, 2026): a stone band the width of the
-      // window, the light Mac in the centre, the light Inbox in front on the left
-      // and the dark Mailboxes on the right.
+      // window, the light Mac in the centre and both iPhones on its right, the
+      // dark Mailboxes over the reader and the light Inbox past the Mac's edge.
       const band = hero.locator('.mail-hero-band');
       const bandBox = await band.boundingBox();
       assert.equal(Math.round(bandBox.x), 0, `${width}px: the band starts at the window's edge`);
@@ -95,14 +95,16 @@ test('the hero leads with the headline, the address and one action, over the Mac
       assert.match(await images[0].getAttribute('alt'), /inbox\.day, Gmail and Proton Mail/);
       assert.match(await images[1].getAttribute('alt'), /mira@inbox\.day and Gmail/);
       const [mac, light, dark] = await Promise.all((await shot.locator('.mail-device').all()).map(el => el.boundingBox()));
-      assert.ok(light.x + light.width <= dark.x, `${width}px: the light Inbox stands left of the dark Mailboxes`);
       if (width >= 1000) {
-        assert.ok(light.x < mac.x && dark.x + dark.width > mac.x + mac.width, 'the iPhones stand in front of the Mac\'s sides');
+        assert.ok(dark.x + dark.width / 2 < light.x, `${width}px: the dark Mailboxes stand left of the light Inbox, which overlaps it at most a little`);
+        assert.ok(dark.x > mac.x + mac.width / 2 && light.x + light.width > mac.x + mac.width,
+          'both iPhones stand on the Mac\'s right, the light Inbox past its edge');
         assert.ok(light.y > mac.y && dark.y > light.y, 'the iPhones rise from the band\'s foot, Mailboxes the lower');
         const heading = await page.locator('h1').boundingBox();
         const lead = await hero.locator('.mail-hero-lead').boundingBox();
         assert.ok(lead.x > heading.x + heading.width, 'the lead stands beside the headline');
       } else {
+        assert.ok(light.x + light.width <= dark.x, `${width}px: the light Inbox stands left of the dark Mailboxes`);
         assert.ok(light.y > mac.y + mac.height / 2, `${width}px: the iPhones sit below the Mac`);
       }
       assert.equal(await page.locator('.mail-capture-pending').count(), 0, 'no capture is pending');
