@@ -119,7 +119,9 @@
   padding: 0.75%;
   border-radius: 19% / 8.7%;
 }
-.mail-shot-band .mail-device-iphone:last-child { right: max(-5%, -1 * var(--gutter) + 8px); bottom: calc(-1 * clamp(40px, 8vw, 100px)); left: auto; }
+/* The dark Mailboxes stand over the reader's empty right side, clear of the
+   issue's plates (owner, December 9, 2026). */
+.mail-shot-band .mail-device-iphone:last-child { right: 11%; bottom: calc(-1 * clamp(40px, 8vw, 100px)); left: auto; }
 .mail-shot-band .mail-device-iphone :is(img, .mail-capture-pending) { border-radius: 16% / 7.4%; }
 @media (max-width: 760px) {
   .mail-shot-band .mail-devices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6vw; }
