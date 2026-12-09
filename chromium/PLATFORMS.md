@@ -28,6 +28,7 @@ gap with the milestone that closes it. Windows design:
 | Electron profile import | Runs with the Windows platform name; Windows key formats are not handled. Importing open tabs and Favorites from Chrome, Edge, Brave, Chromium and Vivaldi reads their Windows folders, and a running Chrome is recognized by its `lockfile` (W2 B3) | S2 on Windows (Electron profile) |
 | Protected video | No notice handoff to Electron Blanc | With the Mac's (D3) |
 | Platform name | `win32` to the Island, the sync runner, sync and telemetry (`blanc/common/host_platform.h`) | Done |
+| Match site colors | Read from the page's styles in an isolated world (`kBlancIslandTintFromStyles`, on by default only on Windows), never by copying the page: a copy makes Viz draw that frame without DirectComposition overlays, and Intel graphics flashed white on it (#1842). A top edge drawn by an image, video, frame, SVG or background image is unknown and keeps the page's theme color, where the Mac and Linux read its pixels | Deliberate |
 
 ## Linux
 

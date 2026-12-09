@@ -4250,6 +4250,33 @@ disabled by default in Blanc builds. Seen in the owner's VM with a fresh profile
 whose Local State says .903: the signed .904 showed the toast; with `chrome.dll`
 `213bab3c…` placed over it, no toast in two captures 4 s apart.
 
+**Windows takes the Island's tint from the page's styles (2026-12-09, #1842;
+ships with the next Windows beta):** the reporter confirmed that turning off
+Match site colors stops the flicker on Intel graphics, and they saw it while
+scrolling, when the sampler still copied the page every 80 ms. On Windows
+(`kBlancIslandTintFromStyles`, on by default only there) the sampler never
+copies the page: it runs `kIslandTintProbe` in Chrome's internal isolated world,
+which reads the computed backgrounds at nine points along the page's first row
+(`elementsFromPoint`, positioned `::before`/`::after`, open shadow roots,
+translucent layers blended at their own and their ancestors' opacity, the
+root's background as the canvas) and takes the color at least three points agree
+on. A point over an image, video, frame, SVG, background image or transformed
+pseudo-element is unknown: a color read earlier on the page stays, and until
+one is read the Island follows the page's theme-color, set late or not. The
+same events start the same reads; a read unanswered for two seconds is given up
+and only a page event reads again. Known limit: hit testing skips layers with
+`pointer-events: none`, so a decorative overlay over the top edge goes unseen. `tests/native-tint-styles.mjs` turns the
+feature on: a header's color, a translucent header blended, a recolored header,
+an image header keeping the tint, a `pushState`, a scroll showing the page
+behind, and a gradient page taking a late theme-color, with no page copy in its
+trace; N13 and `native-island-backdrop.mjs` pass with it on and off, and
+`native-tint-idle.mjs` (which now turns it off) passes (Prototype framework
+`b0b90524…`). On eleven live sites in Chromium the styles read gave the pixel
+color on nine (GitHub, YouTube, Wikipedia, Stripe, Apple, Reddit, BBC, MDN, The
+Verge) and nothing on two (NYT's ad frame, blanc.day's gradient banner), never a
+different color. Unproven on the reporters' machines until
+the next Windows beta.
+
 **No idle page reads for the Island's tint (2026-12-09, #1842; ships with the
 next betas, every platform):** two Windows 11 users with Intel graphics (UHD
 on 159.0.8154.919 and 160.0.8195.934, Arc A770 on .934) see the page flicker;

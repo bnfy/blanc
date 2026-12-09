@@ -19,6 +19,8 @@ import {createWorld} from "./world.mjs";
 const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
 assertNodeRuntime();assert.equal(fs.existsSync(out),false,"expected a new output folder");fs.mkdirSync(out,{recursive:true});
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,checks:[]};
+// The pixel path: Windows reads styles by default (native-tint-styles.mjs).
+f.extraArgs=['--disable-features=BlancIslandTintFromStyles'];
 const visible=()=>assertRendering(e=>f.host.eval(e));
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-tint-idle-'));
 const raw=async url=>(await f.snapshot()).tabs.find(t=>t.url===url);
