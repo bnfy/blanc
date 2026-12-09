@@ -18,7 +18,7 @@ const WORD_VERSION = createHash('sha256').update(readWord(new URL('../../site/pu
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 const isWebKit = process.env.BLANC_SITE_BROWSER === 'webkit';
-const pages = ['/mail', '/mail/privacy', '/mail/terms'];
+const pages = ['/mail', '/mail/compare', '/mail/privacy', '/mail/terms'];
 let browser;
 before(async () => { browser = await (isWebKit ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
@@ -61,8 +61,11 @@ test('every Mail page names the product, leads back to /mail and links to its se
           popovers: [...document.querySelectorAll('.mail-bar [popover]')].map(pop => pop.id),
         };
       });
-      const sections = ['/mail#address', '/mail#features', '/mail#pricing', '/mail#support'];
-      assert.deepEqual(bar, { name: 'Blancmail', title: 'Blancmail', word: `/mail/wordmark/blancmail-lettering-light.svg?v=${WORD_VERSION}`, href: '/mail', sections, labels: ['Addresses', 'Features', 'Pricing', 'FAQ'], menu: sections, popovers: ['mail-bar-menu', 'mail-bar-waitlist'] }, path);
+      const sections = ['/mail#features', '/mail#address', '/mail/compare', '/mail#pricing', '/mail#support'];
+      assert.deepEqual(bar, { name: 'Blancmail', title: 'Blancmail', word: `/mail/wordmark/blancmail-lettering-light.svg?v=${WORD_VERSION}`, href: '/mail', sections, labels: ['Features', 'Addresses', 'Compare', 'Pricing', 'FAQ'], menu: sections, popovers: ['mail-bar-menu', 'mail-bar-waitlist'] }, path);
+      if (path === '/mail/compare') {
+        assert.equal(await page.locator('.mail-bar-links a[href="/mail/compare"]').getAttribute('aria-current'), 'page');
+      }
     }
   } finally { await context.close(); }
 });
@@ -165,7 +168,7 @@ test('the ≡ menu lists the sections, and choosing one closes it and lands the 
     await page.locator('.mail-bar-sections').click();
     await waitOpen(page, 'mail-bar-menu');
     // Focus moves in the popover's toggle event, a task after it opens.
-    await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Addresses');
+    await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Features');
     assert.equal(await page.locator('.mail-bar-sections').getAttribute('aria-label'), 'Sections');
     await page.locator('#mail-bar-menu a[href="/mail#pricing"]').click();
     await waitOpen(page, 'mail-bar-menu', false);
@@ -181,7 +184,7 @@ test('the link for the section in view is marked as the current location', async
   try {
     const current = () => page.evaluate(() => [...document.querySelectorAll('.mail-bar-links a[aria-current="location"]')].map(a => a.getAttribute('href')));
     assert.deepEqual(await current(), [], 'none at the top of the page');
-    for (const id of ['address', 'features', 'pricing', 'support']) {
+    for (const id of ['features', 'address', 'pricing', 'support']) {
       await page.evaluate(id => document.getElementById(id).scrollIntoView(), id);
       await page.waitForFunction(id => document.querySelector(`.mail-bar-links a[href="/mail#${id}"]`).getAttribute('aria-current') === 'location', id);
       assert.deepEqual(await current(), [`/mail#${id}`], id);

@@ -4,7 +4,7 @@
    mail-brand.css. */
 
 .mail-overview {
-  --band-pad: clamp(4.5rem, 9vw, 8rem);
+  --band-pad: clamp(3.5rem, 6.5vw, 5.5rem);
   --measure: 1080px;
   color-scheme: light;
   overflow: clip;
@@ -78,7 +78,14 @@
   transition: background-color 160ms ease, transform 100ms ease-out;
 }
 .mail-overview .mail-button:active { transform: scale(.97); }
-@media (hover: hover) { .mail-overview .mail-button:hover { background: #3a3530; } }
+@media (hover: hover) {
+  .mail-overview .mail-button:hover {
+    background: #3a3530;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px #24211f24, 0 12px 26px -12px #24211f70;
+  }
+  .mail-overview .mail-button:active { transform: translateY(0) scale(.97); }
+}
 .mail-button::-webkit-details-marker, .mail-link::-webkit-details-marker { display: none; }
 .mail-overview .mail-link {
   display: inline-flex;
@@ -92,41 +99,307 @@
   list-style: none;
   cursor: pointer;
 }
-.mail-overview .mail-link::after { content: "›" / ""; font-size: 1.15em; transition: transform 160ms var(--mail-spring); }
-@media (hover: hover) { .mail-overview .mail-link:hover { text-decoration: underline; } }
+.mail-overview .mail-link::after { content: "›" / ""; font-size: 1.15em; transition: transform 200ms var(--mail-spring); }
+@media (hover: hover) {
+  .mail-overview .mail-link:hover { text-decoration: underline; }
+  .mail-overview .mail-link:hover::after { transform: translateX(3px); }
+}
 details[open] > .mail-link::after { transform: rotate(90deg); }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero (Apple-keynote proportion, luminous stage, 4 crisp tiers) ---------- */
 .mail-hero {
-  padding: clamp(2.5rem, 6vw, 5rem) max(20px, calc((100% - var(--measure)) / 2)) clamp(3.5rem, 7vw, 6rem);
+  position: relative;
+  padding: clamp(2.5rem, 5.5vw, 4.75rem) max(20px, calc((100% - var(--measure)) / 2)) clamp(3rem, 6vw, 5.25rem);
   text-align: center;
   background:
-    radial-gradient(ellipse 60% 420px at 50% 0, #fff 0%, #fff0 100%),
+    radial-gradient(ellipse 46% 68% at 74% 48%, rgba(255, 253, 248, 0.98) 0%, rgba(244, 232, 206, 0.34) 44%, transparent 74%),
+    radial-gradient(ellipse 64% 380px at 30% 0, #fff 0%, #fff0 100%),
     var(--mail-paper-0);
 }
-.mail-hero-wordmark { display: block; width: clamp(180px, 26vw, 300px); height: auto; margin: 0 auto clamp(1.75rem, 3vw, 2.5rem); }
-.mail-hero .mail-eyebrow { margin-bottom: 0.875rem; }
-.mail-hero h1 { max-width: 14ch; margin-inline: auto; }
-.mail-hero-lead { max-width: 34rem; margin: 1.25rem auto 0; color: var(--mail-ink-1); font-size: clamp(1.125rem, 1.8vw, 1.375rem); line-height: 1.45; text-wrap: balance; }
-.mail-address { color: var(--mail-ink-0); font-weight: 700; white-space: nowrap; }
-.mail-actions { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; max-width: 30rem; margin: clamp(1.75rem, 3vw, 2.25rem) auto 0; }
-.mail-signup { width: 100%; }
-.mail-signup .mail-waitlist { margin: 0.75rem auto 0; text-align: left; }
-.mail-hero .mail-survey-link { margin-top: 0.5rem; color: var(--mail-ink-1); font-size: 0.9375rem; }
-/* With the iPhone alone, the hero sets it beside the words on wider screens,
-   so the first screen isn't a tall phone below the fold (owner, December 4,
-   2026). */
+.hero-brand-lockup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: clamp(1.375rem, 2.8vw, 2rem);
+}
+.mail-hero-wordmark {
+  display: block;
+  width: clamp(118px, 13.5vw, 152px);
+  height: auto;
+  margin: 0;
+}
+.hero-lockup-divider {
+  width: 1px;
+  height: 1.05rem;
+  margin-bottom: 0.15rem;
+  background: var(--mail-rule);
+}
+.mail-hero .mail-eyebrow {
+  margin: 0;
+  padding-bottom: 0.05rem;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  letter-spacing: 0.005em;
+}
+.mail-hero h1 {
+  max-width: 12.5ch;
+  margin-inline: auto;
+  font-size: clamp(3rem, 6.2vw, 5.45rem);
+  line-height: 0.97;
+  letter-spacing: -0.022em;
+}
+.mail-hero-lead {
+  max-width: 31.5rem;
+  margin: 1.375rem auto 0;
+  color: var(--mail-ink-1);
+  font-size: clamp(1.0625rem, 1.55vw, 1.28125rem);
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+.mail-address {
+  color: var(--mail-ink-0);
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--mail-gold-ink) 38%, transparent);
+  padding-bottom: 1px;
+}
+.mail-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  max-width: 40rem;
+  margin: clamp(1.75rem, 3vw, 2.375rem) auto 0;
+}
+.hero-cta-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  width: 100%;
+}
+.mail-overview .hero-cta {
+  min-height: 3.35rem;
+  padding: 0 1.875rem;
+  font-size: 1.03125rem;
+}
+.hero-cta-arrow {
+  display: inline-block;
+  transition: transform 220ms var(--mail-spring);
+}
+@media (hover: hover) {
+  .mail-overview .hero-cta:hover .hero-cta-arrow { transform: translate(2px, -2px); }
+}
+.hero-cta-row .mail-note {
+  max-width: 24rem;
+  font-size: 0.875rem;
+  color: var(--mail-ink-2);
+}
+.mail-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.25rem 1.375rem;
+  width: 100%;
+  margin-top: 1.75rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--mail-rule);
+}
+.mail-hero-links .mail-link {
+  min-height: 2.25rem;
+  font-size: 0.875rem;
+  color: var(--mail-ink-1);
+}
+@media (hover: hover) {
+  .mail-hero-links .mail-link:hover { color: var(--mail-ink-0); }
+}
+.mail-signup { width: auto; }
+.mail-signup[open] { width: 100%; }
+.mail-signup .mail-waitlist { margin: 0.875rem auto 0; text-align: left; }
+.mail-hero .mail-survey-link {
+  margin-top: 1rem;
+  color: var(--mail-ink-2);
+  font-size: 0.8125rem;
+}
+.mail-hero .mail-survey-link a {
+  text-decoration-color: color-mix(in srgb, currentColor 28%, transparent);
+}
+
+/* Interactive oversized architectural stone portal for Hero hardware */
+.hero-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: clamp(2.25rem, 5vw, 3.25rem);
+  perspective: 1200px;
+}
+.hero-portal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 420px);
+  padding: clamp(2rem, 3.8vw, 2.75rem) clamp(1.75rem, 4vw, 3.25rem) 1.5rem;
+  border-radius: 40px;
+  overflow: hidden;
+  background: #ede4d3;
+  box-shadow:
+    inset 0 0 0 1px rgba(36, 33, 31, 0.08),
+    0 34px 72px -34px rgba(36, 33, 31, 0.28);
+  transition: box-shadow 520ms var(--mail-spring);
+}
+.hero-portal-bg {
+  position: absolute;
+  inset: -12% 0;
+  width: 100%;
+  height: 124%;
+  object-fit: cover;
+  transform: translateY(calc((var(--hero-p, 0) - 0.25) * 38px)) scale(calc(1.03 + var(--hero-p, 0) * 0.06));
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+/* Adaptive obsidian-espresso night layer synced with dark Welcome preview */
+.hero-portal-night {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 42%, rgba(186, 146, 80, 0.2) 0%, transparent 66%),
+    linear-gradient(160deg, #25211d 0%, #171513 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 580ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-stage[data-hero-tone="dark"] .hero-portal-night {
+  opacity: 1;
+}
+.hero-tilt {
+  position: relative;
+  z-index: 2;
+  transform-style: preserve-3d;
+  transform: translateY(calc(var(--hero-p, 0) * -14px));
+  will-change: transform;
+}
+.hero-stage .mail-shot-hero {
+  width: auto;
+  margin: 0;
+}
+.hero-stage .mail-shot-hero figcaption {
+  margin-top: 0.9rem;
+  color: rgba(36, 33, 31, 0.72);
+  transition: color 480ms ease;
+}
+.hero-stage[data-hero-tone="dark"] .mail-shot-hero figcaption {
+  color: rgba(251, 248, 242, 0.62);
+}
+.hero-stage .mail-device-iphone {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1.5px #3b342d,
+    0 46px 76px -18px rgba(24, 20, 17, 0.44),
+    0 18px 34px -14px rgba(24, 20, 17, 0.28),
+    0 2px 6px rgba(24, 20, 17, 0.16);
+}
+/* Whisper-soft specular glass highlight shifting with pointer tilt */
+.hero-stage .mail-device-iphone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle 220px at var(--sheen-x, 50%) var(--sheen-y, 20%), rgba(255, 255, 255, 0.2), transparent 68%);
+  opacity: var(--sheen-o, 0);
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+/* Manual override when visitor clicks Inbox / Welcome under the hero phone */
+.hero-stage[data-hero-screen="inbox"] .mail-device-iphone .mail-shot-next {
+  animation: none;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+.hero-stage[data-hero-screen="welcome"] .mail-device-iphone .mail-shot-next {
+  animation: none;
+  opacity: 1;
+  transition: opacity 420ms ease;
+}
+.hero-preview-rail {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.35rem;
+}
+.hero-preview-rail[hidden] { display: none; }
+.hero-preview-btn {
+  padding: 0.15rem 0.25rem;
+  border: 0;
+  border-bottom: 1.5px solid transparent;
+  background: none;
+  color: rgba(36, 33, 31, 0.58);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 320ms ease, border-color 320ms ease;
+}
+@media (hover: hover) {
+  .hero-preview-btn:hover { color: var(--mail-ink-0); }
+}
+.hero-preview-btn[aria-pressed="true"] {
+  color: var(--mail-ink-0);
+  border-bottom-color: var(--mail-gold-ink);
+}
+.hero-stage[data-hero-tone="dark"] .hero-preview-btn {
+  color: rgba(251, 248, 242, 0.56);
+}
+.hero-stage[data-hero-tone="dark"] .hero-preview-btn[aria-pressed="true"],
+.hero-stage[data-hero-tone="dark"] .hero-preview-btn:hover {
+  color: #fbf8f2;
+  border-bottom-color: #dfba78;
+}
+.hero-preview-sep {
+  color: rgba(36, 33, 31, 0.28);
+  font-size: 0.8125rem;
+}
+.hero-stage[data-hero-tone="dark"] .hero-preview-sep {
+  color: rgba(251, 248, 242, 0.28);
+}
+
+/* Staggered keynote entrance on initial load */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-reveal {
+    animation: hero-enter 720ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--reveal-i, 0) * 80ms);
+  }
+  @keyframes hero-enter {
+    from { opacity: 0; transform: translateY(14px); }
+  }
+}
+
+/* On desktop, architectural 2-column keynote composition */
 @media (min-width: 1000px) {
   .mail-hero:not(:has(.mail-device-mac)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: clamp(3rem, 7vw, 6rem);
+    column-gap: clamp(3.5rem, 7.5vw, 6.5rem);
+    min-height: min(80svh, 740px);
     text-align: left;
   }
-  .mail-hero:not(:has(.mail-device-mac)) :is(.mail-hero-wordmark, h1, .mail-hero-lead) { margin-inline: 0; }
+  .mail-hero:not(:has(.mail-device-mac)) .hero-brand-lockup { justify-content: flex-start; }
+  .mail-hero:not(:has(.mail-device-mac)) :is(h1, .mail-hero-lead) { margin-inline: 0; }
   .mail-hero:not(:has(.mail-device-mac)) .mail-actions { align-items: flex-start; margin-inline: 0; }
-  .mail-hero:not(:has(.mail-device-mac)) .mail-shot-hero { width: auto; margin: 0; }
+  .mail-hero:not(:has(.mail-device-mac)) .hero-cta-row { align-items: flex-start; }
+  .mail-hero:not(:has(.mail-device-mac)) .mail-hero-links { justify-content: flex-start; }
+  .mail-hero:not(:has(.mail-device-mac)) .hero-stage { margin-top: 0; }
 }
 
 /* ---------- Captures ---------- */
@@ -292,56 +565,95 @@ details[open] > .mail-link::after { transform: rotate(90deg); }
 /* What the Mac app adds: a plain section set off from the details by a rule. */
 .mail-mac { box-shadow: 0 -1px 0 var(--mail-rule); }
 
-/* ---------- Pricing ---------- */
-.mail-plan {
-  max-width: 40rem;
-  margin: clamp(2rem, 4vw, 3rem) auto 0;
-  padding: clamp(1.25rem, 4vw, 2rem);
-  border-radius: 22px;
-  background: var(--mail-paper-0);
-  box-shadow: inset 0 0 0 1px var(--mail-rule);
+/* ---------- Pricing (high-contrast crisp monolith on warm linen) ---------- */
+.mail-pricing-band {
+  background: #f1eadc;
+  box-shadow: 0 -1px 0 var(--mail-rule), 0 1px 0 var(--mail-rule);
 }
-.mail-plan h3 { font-size: 1.5rem; }
+.mail-plan {
+  max-width: 60rem;
+  margin: clamp(2.25rem, 4.5vw, 3.25rem) auto 0;
+  padding: clamp(1.75rem, 4.2vw, 3rem);
+  border-radius: 34px;
+  background: var(--mail-paper-1);
+  box-shadow:
+    inset 0 0 0 1px rgba(36, 33, 31, 0.08),
+    0 34px 72px -38px rgba(36, 33, 31, 0.24);
+}
+.mail-plan-top {
+  display: grid;
+  gap: clamp(1.5rem, 3.5vw, 3rem);
+  align-items: start;
+}
+@media (min-width: 760px) {
+  .mail-plan-top {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  }
+  .mail-plan-side {
+    padding-left: clamp(1.5rem, 3.5vw, 2.5rem);
+    border-left: 1px solid var(--mail-rule);
+  }
+}
+.mail-plan h3 { font-size: 1.75rem; }
+.plan-includes-heading {
+  color: var(--mail-gold-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
 .plan-description, .plan-includes, .plan-reserver { color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.55; }
 .plan-description { margin-top: 0.375rem; }
 .mail-prices {
   display: grid;
-  margin: 1.375rem 0 0.75rem;
-  border-radius: 14px;
-  background: var(--mail-paper-1);
-  box-shadow: inset 0 0 0 1px var(--mail-rule);
+  margin: 1.75rem 0 0;
+  border-top: 1px solid var(--mail-rule);
 }
-.mail-prices > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 0.875rem clamp(0.75rem, 3vw, 1.25rem); }
+.mail-prices > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 1.125rem 0; }
 .mail-prices > div + div { border-top: 1px solid var(--mail-rule); }
-.mail-prices dt { font-size: 0.875rem; font-weight: 700; }
+.mail-prices dt { font-size: 0.875rem; font-weight: 700; color: var(--mail-ink-2); }
 .mail-prices dd { margin: 0; }
-.mail-prices p { color: var(--mail-ink-1); font-size: 0.875rem; }
-.mail-prices strong { color: var(--mail-ink-0); font-size: clamp(1.875rem, 4vw, 2.5rem); font-weight: 900; font-variation-settings: "ROND" 10; letter-spacing: -0.01em; }
+.mail-prices p { color: var(--mail-ink-1); font-size: 0.9375rem; white-space: nowrap; }
+.mail-prices strong { color: var(--mail-ink-0); font-size: clamp(2.125rem, 3.4vw, 2.95rem); font-weight: 900; font-variation-settings: "ROND" 10; letter-spacing: -0.025em; }
 @media (min-width: 520px) {
   .mail-prices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mail-prices > div { display: block; padding-block: 1rem; }
-  .mail-prices > div + div { border-top: 0; border-left: 1px solid var(--mail-rule); }
-  .mail-prices dd { margin-top: 0.25rem; }
+  .mail-prices > div { display: block; padding: 1.375rem 1.25rem 0.25rem 0; }
+  .mail-prices > div + div { border-top: 0; border-left: 1px solid var(--mail-rule); padding-left: 1.5rem; padding-right: 0; }
+  .mail-prices dd { margin-top: 0.35rem; }
 }
 .mail-plan .plan-checkout { display: block; margin-top: 0.75rem; color: var(--mail-gold-ink); font-weight: 600; }
-/* What every plan includes: a short checked list under the prices. */
-.plan-includes { display: grid; gap: 0.5rem; margin: 1.125rem 0 0; padding: 0; list-style: none; }
+/* What every plan includes: a short checked list beside the prices on desktop. */
+.plan-includes { display: grid; gap: 0.625rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
 .plan-includes li { position: relative; padding-left: 1.5rem; text-wrap: pretty; }
 .plan-includes li::before { content: "✓"; position: absolute; left: 0; color: var(--mail-gold-ink); font-weight: 700; }
-.plan-reserver { margin-top: 1.375rem; padding-top: 1.25rem; border-top: 1px solid var(--mail-rule); }
+.plan-reserver { margin-top: 1.375rem; padding-top: 1.125rem; border-top: 1px solid var(--mail-rule); }
 .plan-reserver strong { color: var(--mail-ink-0); font-weight: 700; }
 
 /* ---------- Questions ---------- */
 .mail-faq-inner { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
-.mail-faq-inner h2 { margin-top: 0.75rem; }
-.mail-faq-inner .mail-note { margin-top: 1rem; text-wrap: pretty; }
-.mail-questions details { border-bottom: 1px solid var(--mail-rule); }
-.mail-questions summary { display: flex; justify-content: space-between; align-items: baseline; gap: 1.125rem; padding: 1.0625rem 0; list-style: none; font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
+.mail-faq-inner h2 { margin-top: 0.5rem; }
+.mail-faq-inner .mail-note { margin-top: 0.875rem; text-wrap: pretty; }
+.mail-questions > details:not(.mail-faq-more),
+.mail-faq-more-list details { border-bottom: 1px solid var(--mail-rule); }
+.mail-questions summary { display: flex; justify-content: space-between; align-items: baseline; gap: 1.125rem; padding: 1rem 0; list-style: none; font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
 .mail-questions summary::-webkit-details-marker { display: none; }
 .mail-questions summary::after { content: '+' / ''; color: var(--mail-ink-2); font-weight: 400; }
-.mail-questions details[open] summary::after { content: '−' / ''; }
+.mail-questions details[open] > summary::after { content: '−' / ''; }
 @media (hover: hover) { .mail-questions summary:hover { color: var(--mail-gold-ink); } }
-.mail-questions p { margin: 0 0 1.125rem; color: var(--mail-ink-1); line-height: 1.6; }
+.mail-questions p { margin: 0 0 1rem; color: var(--mail-ink-1); line-height: 1.6; }
+.mail-faq-more { border-bottom: 0; }
+.mail-faq-more > summary.mail-faq-more-toggle {
+  justify-content: flex-start;
+  gap: 0.4rem;
+  padding-top: 1.125rem;
+  color: var(--mail-gold-ink);
+  font-size: 0.9375rem;
+}
+.mail-faq-more > summary.mail-faq-more-toggle::after {
+  content: '›' / '';
+  color: currentColor;
+  font-weight: 700;
+  transition: transform 160ms var(--mail-spring);
+}
+.mail-faq-more[open] > summary.mail-faq-more-toggle::after { transform: rotate(90deg); }
 
 /* ---------- Closing: light, with the waitlist ---------- */
 .mail-closing {

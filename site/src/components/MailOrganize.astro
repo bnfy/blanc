@@ -1,0 +1,65 @@
+---
+// Oversized Apple-style Day / Night Adaptive Showcase for Collections & Spaces.
+// Collections (dark iPhone) lives in a deep warm-espresso architectural stage;
+// switching to Spaces (light iPhone) morphs the entire 1260px canvas smoothly
+// to sunlit sandstone with pure CSS :has() + spring-gliding hairline tracking.
+import MailShot from './MailShot.astro';
+
+const IPHONE = {
+  device: 'iphone',
+  width: 1206,
+  height: 2622,
+  sizes: '(max-width: 600px) 240px, 280px',
+} as const;
+
+const collectionsShot = [
+  { ...IPHONE, name: 'iphone-mailboxes-dark', alt: 'Blancmail Mailboxes on iPhone in dark mode, with a Studio Collection beside the Inbox, Starred, Drafts and other mailboxes' },
+];
+
+const spacesShot = [
+  { ...IPHONE, name: 'iphone-spaces-light', alt: 'The Blancmail Space switcher on iPhone in light mode, with Studio and Personal Spaces for mira@inbox.day' },
+];
+---
+<section id="organize" class="mail-organize" aria-labelledby="organize-title" data-organize>
+  <div class="organize-canvas" data-reveal>
+    <div class="organize-grid">
+      <div class="organize-copy">
+        <p class="mail-eyebrow organize-eyebrow">Organize without clutter</p>
+
+        <fieldset class="hairline-tabs organize-tabs" data-hairline-tabs aria-label="Choose how to organize">
+          <legend class="sr-only">Choose Collections or Spaces</legend>
+          <label class="hairline-tab">
+            <input type="radio" name="mail-organize-mode" value="collections" checked />
+            <span>Collections</span>
+          </label>
+          <label class="hairline-tab">
+            <input type="radio" name="mail-organize-mode" value="spaces" />
+            <span>Spaces</span>
+          </label>
+          <span class="hairline-indicator" data-hairline-indicator aria-hidden="true"></span>
+        </fieldset>
+
+        <div class="organize-copy-stack">
+          <div class="organize-text" data-organize-text="collections">
+            <h2 id="organize-title">A place for mail that can wait.</h2>
+            <p class="mail-lead">Set aside conversations you’ll come back to, like “Read on the flight”, and keep them out of your Inbox until then. Give each Collection a color—and on Mac, hold Gmail and Proton conversations together.</p>
+          </div>
+          <div class="organize-text" data-organize-text="spaces">
+            <h2>Work in one Space, home in another.</h2>
+            <p class="mail-lead">A Space is a saved set of your accounts and Collections. Switch Spaces to see just the mail that belongs there.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="organize-stage" data-scroll-lift>
+        <div class="organize-rim" aria-hidden="true"></div>
+        <div class="organize-shot" data-organize-shot="collections">
+          <MailShot shots={collectionsShot} />
+        </div>
+        <div class="organize-shot" data-organize-shot="spaces">
+          <MailShot shots={spacesShot} />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

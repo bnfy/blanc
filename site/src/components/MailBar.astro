@@ -14,12 +14,15 @@
 import MailWaitlistForm from './MailWaitlistForm.astro';
 import '../styles/mail-brand.css';
 
-// In page order. Each id is a section of mail.astro.
-const sections = [
-  ['address', 'Addresses'],
-  ['features', 'Features'],
-  ['pricing', 'Pricing'],
-  ['support', 'FAQ'],
+// In navigation order. Section links jump into /mail; Compare opens its own
+// side-by-side page (/mail/compare).
+const pathname = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const navItems = [
+  { id: 'features', label: 'Features', href: '/mail#features', section: true },
+  { id: 'address', label: 'Addresses', href: '/mail#address', section: true },
+  { id: 'compare', label: 'Compare', href: '/mail/compare', section: false },
+  { id: 'pricing', label: 'Pricing', href: '/mail#pricing', section: true },
+  { id: 'support', label: 'FAQ', href: '/mail#support', section: true },
 ];
 ---
 <div class="mail-bar" data-mail-bar>
@@ -31,7 +34,15 @@ const sections = [
     <a class="mail-bar-title" href="/mail"><img class="mail-bar-wordmark"
       src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" /></a>
     <ul class="mail-bar-links">
-      {sections.map(([id, label]) => <li><a href={`/mail#${id}`} data-mail-section={id}>{label}</a></li>)}
+      {navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            data-mail-section={item.section ? item.id : undefined}
+            aria-current={!item.section && pathname === item.href ? 'page' : undefined}
+          >{item.label}</a>
+        </li>
+      ))}
     </ul>
     <button class="mail-bar-sections" type="button" popovertarget="mail-bar-menu" aria-label="Sections">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -40,7 +51,15 @@ const sections = [
   </nav>
   <div class="mail-bar-pop mail-bar-menu" id="mail-bar-menu" popover data-align="end">
     <ul class="mail-bar-menu-links" aria-label="Sections">
-      {sections.map(([id, label]) => <li><a href={`/mail#${id}`} data-mail-section={id}>{label}</a></li>)}
+      {navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            data-mail-section={item.section ? item.id : undefined}
+            aria-current={!item.section && pathname === item.href ? 'page' : undefined}
+          >{item.label}</a>
+        </li>
+      ))}
     </ul>
   </div>
   <div class="mail-bar-pop mail-bar-waitlist" id="mail-bar-waitlist" popover data-align="end">

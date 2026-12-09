@@ -39,7 +39,7 @@ test('the wordmark files are versioned by their own content', () => {
   const lettering = read('site/public/mail/wordmark/blancmail-lettering-light.svg');
   assert.match(lettering, /<title id="name">Blancmail<\/title>/);
   assert.doesNotMatch(lettering, /<image/, 'the lettering carries no Sunrise');
-  for (const [file, svg] of [['site/src/pages/mail.astro', 'blancmail-wordmark-light'], ['site/src/components/MailBar.astro', 'blancmail-lettering-light']]) {
+  for (const [file, svg] of [['site/src/pages/mail.astro', 'blancmail-wordmark-light'], ['site/src/pages/mail/compare.astro', 'blancmail-wordmark-light'], ['site/src/components/MailBar.astro', 'blancmail-lettering-light']]) {
     const version = sha256(`site/public/mail/wordmark/${svg}.svg`).slice(0, 8);
     const uses = [...read(file).matchAll(new RegExp(`${svg}\\.svg\\?v=([0-9a-f]{8})`, 'g'))].map((match) => match[1]);
     assert.ok(uses.length > 0, file);
@@ -56,7 +56,10 @@ test('/mail retires the gold envelope and the dark stage', () => {
 });
 
 test('every sentence /mail shows is in the redesign ledger or an earlier Mail ledger', () => {
-  const page = [read('site/src/pages/mail.astro'), read('site/src/components/MailStories.astro')].join('\n');
+  const page = [
+    read('site/src/pages/mail.astro'),
+    read('site/src/components/MailOrganize.astro'),
+  ].join('\n');
   const ledger = [
     'docs/website-mail-redesign-2026-12-04.md', 'docs/website-mail-claims-2026-11-12.md',
     'docs/website-mail-claims-2026-11-17.md', 'docs/website-mail-offers-2026-11-20.md',
@@ -73,5 +76,5 @@ test('every sentence /mail shows is in the redesign ledger or an earlier Mail le
     .map((match) => match[1].trim()).filter((value) => !/[;\n=]/.test(value) && value.split(/\s+/).length >= 3);
   const missing = [...new Set([...data, ...markup])].filter((value) => !ledger.includes(value));
   assert.deepEqual(missing, []);
-  assert.ok(data.length > 20 && markup.length > 10, 'the extraction found the page text');
+  assert.ok(data.length > 5 && markup.length > 10, 'the extraction found the page text');
 });

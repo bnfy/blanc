@@ -35,16 +35,19 @@ test('only /mail shows native app previews, every one a real capture or a labell
       assert.equal(shots.length, 0, file);
       continue;
     }
-    // The hero, and one stage per feature chapter (owner, December 4, 2026).
-    assert.deepEqual(shots, ['<MailShot variant="hero" shots={heroShots} />', '<MailShot shots={chapter.shots} />']);
-    const page = read(file);
-    // iPhone first, with no Mac visuals for now (owner, December 4, 2026).
-    assert.doesNotMatch(page, /device: 'mac'|\.\.\.MAC\b/, 'no Mac capture on /mail for now');
-    assert.match(page, /const heroShots = \[\s*\{ \.\.\.IPHONE, priority: true,/);
-    // A capture is either a named file with alt text, or pending with what it will show.
-    for (const [, body] of page.matchAll(/\{ \.\.\.(?:MAC|IPHONE), ([^}]*)\}/g)) {
-      assert.ok(/pending: '[^']{8,}'/.test(body) || (/name: '[a-z-]+'/.test(body) && /alt: '[^']{20,}'/.test(body)), body);
+    // The hero capture lives in mail.astro; Collections and Spaces live inside MailOrganize.astro.
+    assert.deepEqual(shots, ['<MailShot variant="hero" shots={heroShots} />']);
+    const organize = read('src/components/MailOrganize.astro');
+    const organizeShots = organize.match(/<MailShot\b[^>]*>/g) ?? [];
+    assert.deepEqual(organizeShots, ['<MailShot shots={collectionsShot} />', '<MailShot shots={spacesShot} />']);
+    for (const source of [read(file), organize]) {
+      // iPhone first, with no Mac visuals for now (owner, December 4, 2026).
+      assert.doesNotMatch(source, /device: 'mac'|\.\.\.MAC\b/, 'no Mac capture on /mail for now');
+      for (const [, body] of source.matchAll(/\{ \.\.\.(?:MAC|IPHONE), ([^}]*)\}/g)) {
+        assert.ok(/pending: '[^']{8,}'/.test(body) || (/name: '[a-z-]+'/.test(body) && /alt: '[^']{20,}'/.test(body)), body);
+      }
     }
+    assert.match(read(file), /const heroShots = \[\s*\{ \.\.\.IPHONE, priority: true,/);
   }
   const shot = read('src/components/MailShot.astro');
   assert.match(shot, /aria-label=\{`Screenshot to come: \$\{pending\}`\}/);

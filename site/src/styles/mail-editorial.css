@@ -1,0 +1,718 @@
+/* High-contrast, oversized Apple-level editorial styling & scroll choreography
+   for /mail. Uses rich tonal architecture (warm espresso night stage, sunlit
+   sandstone, crisp white, warm porcelain), oversized 1260px showcases,
+   scroll-scrubbed zoom & 3-card convergence, and staggered spring reveals. */
+
+/* ---------- Scroll-triggered spring reveals (only active with JS + motion) ---------- */
+html.js-motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(32px) scale(0.985);
+  transition:
+    opacity 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 860ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--stagger, 0) * 65ms);
+}
+html.js-motion [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Unboxed Stories band (#features) with subtle scroll lift ---------- */
+.mail-stories-band {
+  padding: 0;
+  background: var(--mail-paper-1);
+  box-shadow: 0 -1px 0 var(--mail-rule), 0 1px 0 var(--mail-rule);
+}
+.mail-stories-band #stories {
+  padding: clamp(3.25rem, 6vw, 5rem) max(20px, calc((100% - var(--measure)) / 2));
+  background:
+    radial-gradient(ellipse 46% 65% at 76% 50%, #f5efe3 0%, transparent 70%),
+    var(--mail-paper-1);
+}
+.mail-stories-band #stories .stories-device {
+  width: clamp(15.25rem, 20vw, 17.5rem);
+  transition: transform 600ms var(--mail-spring);
+}
+.mail-stories-band #stories .stories-figure figcaption {
+  margin-top: 0.9rem;
+}
+
+/* ---------- Oversized Day ↔ Night Adaptive Showcase (#organize) ---------- */
+.mail-organize {
+  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(12px, 3vw, 32px);
+  background: var(--mail-paper-0);
+}
+.organize-canvas {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 5.5vw, 5rem) clamp(1.5rem, 5vw, 5rem);
+  border-radius: clamp(28px, 3.2vw, 44px);
+  /* Default: Night espresso stage matching dark-mode Mailboxes iPhone */
+  background:
+    radial-gradient(ellipse 52% 68% at 74% 50%, rgba(206, 166, 98, 0.16) 0%, transparent 70%),
+    linear-gradient(155deg, #24201c 0%, #171513 100%);
+  color: #fbf8f2;
+  box-shadow: 0 38px 80px -36px rgba(24, 20, 17, 0.5);
+  transition:
+    background 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 420ms ease,
+    box-shadow 560ms ease;
+}
+/* Morph the entire 1260px canvas cleanly to sunlit sandstone Day mode for Spaces */
+.mail-organize:has(input[value="spaces"]:checked) .organize-canvas {
+  background:
+    radial-gradient(ellipse 52% 68% at 74% 50%, rgba(255, 252, 245, 0.85) 0%, transparent 70%),
+    linear-gradient(155deg, #f2eadb 0%, #e5dac6 100%);
+  color: var(--mail-ink-0);
+  box-shadow:
+    inset 0 0 0 1px rgba(36, 33, 31, 0.08),
+    0 34px 72px -38px rgba(36, 33, 31, 0.24);
+}
+.organize-grid {
+  max-width: 64rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2.5rem clamp(3rem, 8vw, 7rem);
+}
+.organize-copy { max-width: 33rem; }
+.mail-overview .organize-eyebrow {
+  color: #dfba78;
+  transition: color 420ms ease;
+}
+.mail-organize:has(input[value="spaces"]:checked) .organize-eyebrow {
+  color: var(--mail-gold-ink);
+}
+
+/* Minimal gliding-hairline text tabs adapting Night ↔ Day */
+.hairline-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  margin: 1.5rem 0 0;
+  padding: 0 0 0.75rem;
+  border: 0;
+  border-bottom: 1px solid rgba(251, 248, 242, 0.18);
+  transition: border-color 420ms ease;
+}
+.mail-organize:has(input[value="spaces"]:checked) .hairline-tabs {
+  border-bottom-color: rgba(36, 33, 31, 0.16);
+}
+.hairline-tab { position: relative; cursor: pointer; }
+.hairline-tab input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.hairline-tab span {
+  display: inline-block;
+  padding-block: 0.25rem;
+  color: rgba(251, 248, 242, 0.52);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  transition: color 240ms ease;
+}
+.hairline-tab input:checked + span { color: #fbf8f2; }
+@media (hover: hover) { .hairline-tab:hover span { color: #fbf8f2; } }
+.mail-organize:has(input[value="spaces"]:checked) .hairline-tab span { color: var(--mail-ink-2); }
+.mail-organize:has(input[value="spaces"]:checked) .hairline-tab input:checked + span,
+.mail-organize:has(input[value="spaces"]:checked) .hairline-tab:hover span { color: var(--mail-ink-0); }
+
+.hairline-tab input:focus-visible + span {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+  border-radius: 3px;
+}
+.hairline-tabs:not([data-ready]) .hairline-tab input:checked + span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-0.75rem - 1px);
+  height: 2px;
+  background: #dfba78;
+}
+.mail-organize:has(input[value="spaces"]:checked) .hairline-tabs:not([data-ready]) .hairline-tab input:checked + span::after {
+  background: var(--mail-ink-0);
+}
+.hairline-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 0;
+  background: #dfba78;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 380ms var(--mail-spring),
+    width 380ms var(--mail-spring),
+    background-color 420ms ease,
+    opacity 180ms ease;
+}
+.mail-organize:has(input[value="spaces"]:checked) .hairline-indicator {
+  background: var(--mail-ink-0);
+}
+.hairline-tabs[data-ready] .hairline-indicator,
+.address-morph-tabs[data-ready] .hairline-indicator {
+  opacity: 1;
+}
+
+/* Smooth layered cross-fade for copy and real iPhone capture */
+.organize-copy-stack { display: grid; margin-top: 2.25rem; }
+.organize-text {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(14px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 320ms ease,
+    transform 480ms var(--mail-spring),
+    visibility 0s linear 320ms;
+}
+.organize-text h2 {
+  max-width: 13ch;
+  font-size: clamp(2.35rem, 4.4vw, 3.65rem);
+  line-height: 1.01;
+  color: inherit;
+}
+.organize-text .mail-lead {
+  margin: 1.25rem 0 0;
+  max-width: 36ch;
+  color: rgba(251, 248, 242, 0.74);
+  transition: color 420ms ease;
+}
+.mail-organize:has(input[value="spaces"]:checked) .organize-text .mail-lead {
+  color: var(--mail-ink-1);
+}
+
+.organize-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  transform: translateY(calc((var(--lift-p, 0.5) - 0.5) * -28px));
+  will-change: transform;
+}
+.organize-rim {
+  position: absolute;
+  inset: 8% -18%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(223, 186, 120, 0.18), transparent 68%);
+  pointer-events: none;
+  transition: opacity 520ms ease;
+}
+.mail-organize:has(input[value="spaces"]:checked) .organize-rim { opacity: 0.25; }
+
+.organize-shot {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: scale(0.95) translateY(12px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 380ms ease,
+    transform 560ms var(--mail-spring),
+    visibility 0s linear 380ms;
+}
+.organize-shot .mail-shot { margin: 0; width: auto; }
+.organize-shot .mail-shot figcaption {
+  color: rgba(251, 248, 242, 0.52);
+  transition: color 420ms ease;
+}
+.mail-organize:has(input[value="spaces"]:checked) .organize-shot .mail-shot figcaption {
+  color: var(--mail-ink-2);
+}
+.organize-shot .mail-device-iphone {
+  width: clamp(15.25rem, 20vw, 17.75rem);
+  padding: 7px;
+  border-radius: 44px;
+  box-shadow:
+    inset 0 0 0 1.5px #453d35,
+    0 46px 86px -20px rgba(0, 0, 0, 0.58),
+    0 16px 32px -12px rgba(0, 0, 0, 0.36);
+}
+.mail-organize:has(input[value="spaces"]:checked) .organize-shot .mail-device-iphone {
+  box-shadow:
+    inset 0 0 0 1.5px #3b342d,
+    0 42px 72px -22px rgba(36, 33, 31, 0.36),
+    0 14px 28px -12px rgba(36, 33, 31, 0.22);
+}
+.organize-shot .mail-device-iphone img { border-radius: 37px; }
+
+.mail-organize:has(input[value="collections"]:checked) [data-organize-text="collections"],
+.mail-organize:has(input[value="collections"]:checked) [data-organize-shot="collections"],
+.mail-organize:has(input[value="spaces"]:checked) [data-organize-text="spaces"],
+.mail-organize:has(input[value="spaces"]:checked) [data-organize-shot="spaces"] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 420ms ease 50ms,
+    transform 580ms var(--mail-spring) 50ms,
+    visibility 0s linear 0s;
+}
+
+/* ---------- Address & Privacy (#address): Oversized cinema zoom + monumental morph ---------- */
+.mail-address-band {
+  padding: clamp(4.5rem, 8.5vw, 7.5rem) clamp(12px, 3vw, 32px);
+  background: var(--mail-paper-1);
+  box-shadow: 0 -1px 0 var(--mail-rule), 0 1px 0 var(--mail-rule);
+}
+.mail-address-band .mail-band-inner {
+  padding-inline: 8px;
+}
+
+/* Oversized edge-reaching 1260px cinema key-and-vellum photograph with scroll zoom */
+.editorial-art--cinema {
+  margin: clamp(2.75rem, 5.5vw, 4.25rem) auto 0;
+  max-width: 1260px;
+  overflow: hidden;
+  border-radius: clamp(24px, 3vw, 40px);
+  box-shadow: 0 36px 80px -42px rgba(36, 33, 31, 0.34);
+}
+.editorial-art--cinema img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  /* Scroll-scrubbed cinema settle: zooms smoothly from 1.13 → 1.00 as visitor scrolls */
+  transform: scale(calc(1.13 - var(--zoom-p, 1) * 0.13)) translateY(calc((var(--zoom-p, 0.5) - 0.5) * -28px));
+  will-change: transform;
+}
+
+/* Monumental kinetic address morph */
+.address-morph {
+  margin: clamp(3rem, 6vw, 4.75rem) auto 0;
+  padding: clamp(2rem, 4.5vw, 3.25rem) clamp(1.25rem, 4vw, 3rem);
+  border-radius: 32px;
+  background: #f5efe3;
+  box-shadow: inset 0 0 0 1px rgba(36, 33, 31, 0.08);
+  text-align: center;
+}
+.address-morph-line {
+  font-size: clamp(2.35rem, 7vw, 5.5rem);
+  font-weight: 900;
+  font-variation-settings: "ROND" 10;
+  font-feature-settings: "ss01", "ss05", "clig" 0, "calt" 0;
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+  color: var(--mail-ink-0);
+  overflow-wrap: anywhere;
+}
+.address-morph-domain {
+  display: inline-block;
+  color: var(--mail-gold-ink);
+  transition: opacity 180ms ease, transform 280ms var(--mail-spring);
+}
+.address-morph-domain.is-switching {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+.address-morph-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 2rem;
+  margin-top: 1.5rem;
+}
+.address-morph-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgba(36, 33, 31, 0.16);
+}
+.address-morph-btn {
+  position: relative;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--mail-ink-2);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+@media (hover: hover) { .address-morph-btn:hover { color: var(--mail-ink-0); } }
+.address-morph-btn[aria-pressed="true"] { color: var(--mail-ink-0); }
+.address-morph-tabs:not([data-ready]) .address-morph-btn[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-0.45rem - 1px);
+  height: 2px;
+  background: var(--mail-gold-ink);
+}
+.address-morph-tabs .hairline-indicator { background: var(--mail-gold-ink); }
+.mail-overview .address-morph-reserve {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--mail-gold-ink);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: opacity 160ms ease;
+}
+.mail-overview .address-morph-reserve::after {
+  content: "›" / "";
+  display: inline-block;
+  font-size: 1.15em;
+  transition: transform 200ms var(--mail-spring);
+}
+@media (hover: hover) {
+  .mail-overview .address-morph-reserve:hover { text-decoration: underline; }
+  .mail-overview .address-morph-reserve:hover::after { transform: translateX(3px); }
+}
+
+/* Inline microinteractions inside quiet hairline facts */
+.inline-copy-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+  padding: 0 0 0.15rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--mail-rule);
+  background: none;
+  color: var(--mail-ink-0);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+.inline-copy-btn span {
+  color: var(--mail-gold-ink);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  font-weight: 700;
+  transition: color 180ms ease;
+}
+@media (hover: hover) { .inline-copy-btn:hover { border-color: var(--mail-ink-0); } }
+.inline-copy-btn[data-copied="true"] { border-color: #275329; }
+.inline-copy-btn[data-copied="true"] span { color: #275329; }
+
+.quiet-disclosure { margin-top: 0.65rem; }
+.quiet-disclosure summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--mail-gold-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.quiet-disclosure summary::-webkit-details-marker { display: none; }
+.quiet-disclosure summary::after {
+  content: "›" / "";
+  transition: transform 200ms var(--mail-spring);
+}
+.quiet-disclosure[open] summary::after { transform: rotate(90deg); }
+.quiet-disclosure p {
+  margin-top: 0.45rem;
+  color: var(--mail-ink-1);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+/* ---------- Coming to Mac (#mac): Oversized Scroll-Driven 3-Card Convergence ---------- */
+.mail-mac-editorial {
+  padding: clamp(4.5rem, 8.5vw, 7.5rem) max(20px, calc((100% - var(--measure)) / 2));
+  background: var(--mail-paper-0);
+}
+
+/* 3 tactile high-contrast account cards physically converging into 1 unified stack on scroll.
+   --cp runs 0 (fanned wide apart) → 1 (stacked cleanly in one inbox). Default 0.55 for no-JS/reduced-motion. */
+.converge-stage {
+  --cp: 0.55;
+  position: relative;
+  display: grid;
+  place-items: center;
+  max-width: 56rem;
+  height: clamp(230px, 30vw, 340px);
+  margin: 0 auto clamp(2.5rem, 5vw, 4rem);
+  perspective: 1200px;
+}
+.converge-halo {
+  position: absolute;
+  width: clamp(240px, 44vw, 520px);
+  height: clamp(140px, 22vw, 240px);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(196, 154, 86, 0.24) 0%, rgba(235, 224, 203, 0.45) 48%, transparent 74%);
+  transform: scale(calc(1.22 - var(--cp) * 0.28));
+  pointer-events: none;
+}
+.converge-card {
+  grid-area: 1 / 1;
+  position: relative;
+  width: clamp(210px, 34vw, 350px);
+  aspect-ratio: 16 / 10;
+  padding: clamp(1.125rem, 2.2vw, 1.75rem);
+  border-radius: clamp(18px, 2vw, 26px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  will-change: transform;
+  transition: box-shadow 300ms ease;
+}
+.converge-edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+}
+.converge-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.converge-name {
+  font-size: clamp(1.125rem, 2.2vw, 1.65rem);
+  font-weight: 900;
+  font-variation-settings: "ROND" 10;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.converge-domain {
+  font-size: clamp(0.75rem, 1.1vw, 0.875rem);
+  font-weight: 700;
+  color: var(--mail-gold-ink);
+}
+.converge-bars {
+  display: grid;
+  gap: 0.55rem;
+}
+.converge-bars i {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  font-style: normal;
+}
+.converge-bars i:nth-child(1) { width: 76%; }
+.converge-bars i:nth-child(2) { width: 54%; }
+.converge-bars i:nth-child(3) { width: 38%; }
+
+/* Left card: Gmail — crisp optical white with coral-red top edge */
+.converge-card--gmail {
+  z-index: 2;
+  background: linear-gradient(180deg, #ffffff 0%, #f9f8f6 100%);
+  color: #24211f;
+  box-shadow:
+    inset 0 0 0 1px rgba(36, 33, 31, 0.1),
+    0 28px 54px -22px rgba(36, 33, 31, 0.24);
+  transform:
+    translateX(calc((1 - var(--cp)) * -96% - var(--cp) * 34%))
+    translateY(calc((1 - var(--cp)) * 22px + var(--cp) * 14px))
+    rotate(calc((1 - var(--cp)) * -12deg - var(--cp) * 5deg))
+    scale(calc(0.92 + var(--cp) * 0.03));
+}
+.converge-card--gmail .converge-edge { background: #d94b3d; }
+.converge-card--gmail .converge-bars i { background: rgba(36, 33, 31, 0.085); }
+
+/* Right card: Proton Mail — high-contrast deep iris-obsidian with luminous violet edge */
+.converge-card--proton {
+  z-index: 1;
+  background: linear-gradient(160deg, #2b243d 0%, #1c1828 100%);
+  color: #f7f4fc;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 32px 60px -22px rgba(23, 18, 34, 0.52);
+  transform:
+    translateX(calc((1 - var(--cp)) * 96% + var(--cp) * 36%))
+    translateY(calc((1 - var(--cp)) * 26px + var(--cp) * 18px))
+    rotate(calc((1 - var(--cp)) * 12deg + var(--cp) * 5.2deg))
+    scale(calc(0.9 + var(--cp) * 0.03));
+}
+.converge-card--proton .converge-name { align-self: flex-end; text-align: right; }
+.converge-card--proton .converge-bars { justify-items: end; }
+.converge-card--proton .converge-edge { background: #9d84f5; }
+.converge-card--proton .converge-bars i { background: rgba(247, 244, 252, 0.14); }
+
+/* Front center card: Blancmail — luminous warm porcelain with brushed warm-gold edge */
+.converge-card--blanc {
+  z-index: 3;
+  background: linear-gradient(165deg, #fffdf9 0%, #f5ecdc 100%);
+  color: var(--mail-ink-0);
+  box-shadow:
+    inset 0 0 0 1px rgba(128, 93, 40, 0.2),
+    0 38px 72px -20px rgba(36, 33, 31, 0.34);
+  transform:
+    translateY(calc((1 - var(--cp)) * -18px - var(--cp) * 6px))
+    scale(calc(0.98 + var(--cp) * 0.05));
+}
+.converge-card--blanc .converge-edge { background: linear-gradient(90deg, #b98c3e, #805d28); }
+.converge-card--blanc .converge-bars i { background: rgba(128, 93, 40, 0.14); }
+
+/* Optional hairline platform availability drawer */
+.matrix-drawer {
+  margin-top: clamp(2.25rem, 4.5vw, 3.25rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--mail-rule);
+}
+.matrix-drawer > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--mail-ink-0);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+.matrix-drawer > summary::-webkit-details-marker { display: none; }
+.matrix-drawer > summary::after {
+  content: "›" / "";
+  color: var(--mail-gold-ink);
+  font-size: 1.15em;
+  transition: transform 200ms var(--mail-spring);
+}
+.matrix-drawer[open] > summary::after { transform: rotate(90deg); }
+.matrix-scroller { margin-top: 1.25rem; overflow-x: auto; }
+.matrix-table { width: 100%; min-width: 540px; border-collapse: collapse; }
+.matrix-table th, .matrix-table td {
+  padding: 0.85rem 0.75rem 0.85rem 0;
+  border-bottom: 1px solid var(--mail-rule);
+  text-align: left;
+  font-size: 0.9375rem;
+}
+.matrix-table thead th { color: var(--mail-ink-2); font-size: 0.8125rem; font-weight: 700; }
+.matrix-table tbody th { color: var(--mail-ink-0); font-weight: 700; }
+.matrix-table tbody td { color: var(--mail-ink-1); }
+.matrix-table .is-now { color: var(--mail-ink-0); font-weight: 700; }
+.matrix-table .is-none { color: var(--mail-ink-2); }
+.matrix-note { margin-top: 0.875rem; color: var(--mail-ink-2); font-size: 0.875rem; }
+
+/* ---------- Oversized Warm-Sandstone Comparison Bridge (#compare-preview) ---------- */
+.mail-compare-bridge {
+  padding: clamp(2.5rem, 5vw, 4.5rem) clamp(12px, 3vw, 32px);
+  background: var(--mail-paper-1);
+  box-shadow: 0 -1px 0 var(--mail-rule);
+}
+.compare-contrast-canvas {
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: clamp(3rem, 6.5vw, 5.25rem) clamp(1.5rem, 5vw, 4rem);
+  border-radius: clamp(28px, 3.2vw, 44px);
+  background:
+    radial-gradient(ellipse 65% 65% at 50% 0%, rgba(255, 253, 248, 0.85) 0%, transparent 72%),
+    #ede5d5;
+  box-shadow: inset 0 0 0 1px rgba(36, 33, 31, 0.08);
+  text-align: center;
+}
+.compare-bridge-actions { margin-top: 2rem; }
+.compare-bridge-index {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.5rem 1.2rem;
+  max-width: 62rem;
+  margin: 2.25rem auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(36, 33, 31, 0.14);
+  font-size: 0.9375rem;
+}
+.compare-bridge-label {
+  color: var(--mail-ink-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.mail-overview .compare-bridge-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--mail-ink-0);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+.mail-overview .compare-bridge-link::after {
+  content: "›" / "";
+  color: var(--mail-gold-ink);
+  transition: transform 200ms var(--mail-spring);
+}
+@media (hover: hover) {
+  .mail-overview .compare-bridge-link:hover { color: var(--mail-gold-ink); }
+  .mail-overview .compare-bridge-link:hover::after { transform: translateX(3px); }
+}
+.compare-bridge-note {
+  margin-top: 1.25rem;
+  color: var(--mail-ink-1);
+  font-size: 0.875rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 820px) {
+  .organize-grid {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+  .organize-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .organize-text h2,
+  .organize-text .mail-lead { margin-inline: auto; }
+  .organize-shot .mail-device-iphone { width: min(68vw, 16.5rem); }
+  .converge-card--gmail {
+    transform:
+      translateX(calc((1 - var(--cp)) * -32% - var(--cp) * 10px))
+      translateY(calc((1 - var(--cp)) * 18px + var(--cp) * 12px))
+      rotate(calc((1 - var(--cp)) * -9deg - var(--cp) * 3deg))
+      scale(0.92);
+  }
+  .converge-card--proton {
+    transform:
+      translateX(calc((1 - var(--cp)) * 32% + var(--cp) * 10px))
+      translateY(calc((1 - var(--cp)) * 22px + var(--cp) * 20px))
+      rotate(calc((1 - var(--cp)) * 9deg + var(--cp) * 3deg))
+      scale(0.9);
+  }
+}
+
+/* ---------- Reduced Motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.js-motion [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .organize-canvas,
+  .hairline-indicator,
+  .organize-text,
+  .organize-shot,
+  .editorial-art--cinema img,
+  .address-morph-domain,
+  .address-morph-reserve::after,
+  .compare-bridge-link::after,
+  .quiet-disclosure summary::after,
+  .matrix-drawer > summary::after,
+  .hero-portal-bg,
+  .hero-portal-night {
+    transition: none;
+    animation: none;
+  }
+  .editorial-art--cinema img { transform: none; }
+  .converge-stage { --cp: 0.45; }
+}
