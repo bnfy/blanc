@@ -99,36 +99,39 @@
 .mail-hero-band {
   /* Edge to edge: the band reaches the window's sides, its content keeps the measure. */
   margin: clamp(40px, 5vw, 56px) calc(50% - 50vw) 0;
-  padding: clamp(20px, 3vw, 32px) calc(50vw - 50%) 0;
+  padding: clamp(20px, 3vw, 32px) calc(50vw - 50%) clamp(32px, 4vw, 56px);
   overflow: hidden;
   background: var(--mail-paper-2);
 }
 .mail-shot-band { display: flex; flex-direction: column-reverse; margin: 0; }
 .mail-shot-band figcaption { margin: 0 0 clamp(16px, 2.5vw, 28px); }
-.mail-shot-band .mail-devices { display: block; }
-/* Both phones stand on the right (owner, December 9, 2026), so the Spaces
-   popover on the Mac's left stays clear: the dark Mailboxes over the reader's
-   empty side, the light Inbox past the Mac's right edge. */
-.mail-shot-band .mail-device-mac { width: 80%; margin: 0 auto -6%; }
+/* The overlapping pair (owner, December 9, 2026): the Mac as large as the
+   measure allows, from its left edge, and the two iPhones overlapping each
+   other over its lower right, clear of the Spaces list and the reader's
+   plates, and shown whole. All
+   three share one grid cell; percentage margins follow the band's width, so
+   the arrangement scales as one picture. */
+.mail-shot-band .mail-devices { display: grid; grid-template-areas: "stage"; align-items: start; justify-items: start; }
+.mail-shot-band .mail-device { grid-area: stage; }
+.mail-shot-band .mail-device-mac { width: 88%; margin: 0; }
 .mail-shot-band .mail-device-iphone {
-  position: absolute;
-  bottom: calc(-1 * clamp(24px, 5vw, 60px));
-  /* Past the Mac's edge, but never past the page gutter, which the band clips. */
-  right: max(-5%, -1 * var(--gutter) + 8px);
-  width: 15%;
+  justify-self: end;
+  width: 17%;
   /* Percent padding follows the band's width: about the 9px bezel at this size. */
   padding: 0.75%;
   border-radius: 19% / 8.7%;
 }
-.mail-shot-band .mail-device-iphone:last-child { right: 11%; bottom: calc(-1 * clamp(40px, 8vw, 100px)); }
+/* The light Inbox in front, lower and further right; the dark Mailboxes
+   behind it over the Mac's reader. */
+.mail-shot-band .mail-device-iphone:last-child { z-index: 1; margin: 15% 15% 0 0; }
+.mail-shot-band .mail-device-mac + .mail-device-iphone { z-index: 2; margin: 21% 0 0 0; }
 .mail-shot-band .mail-device-iphone :is(img, .mail-capture-pending) { border-radius: 16% / 7.4%; }
 @media (max-width: 760px) {
   .mail-shot-band .mail-devices { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6vw; }
   .mail-shot-band .mail-device-mac { flex: 1 0 100%; margin: 0; }
   .mail-shot-band .mail-device-iphone,
-  .mail-shot-band .mail-device-iphone:last-child { position: relative; inset: auto; width: 26vw; margin: -10vw 0 -14vw; }
-  /* Below the popover's foot, so its Spaces stay in view. */
-  .mail-shot-band .mail-device-mac + .mail-device-iphone { margin-top: 2vw; }
+  .mail-shot-band .mail-device-iphone:last-child,
+  .mail-shot-band .mail-device-mac + .mail-device-iphone { width: 30vw; margin: -8vw 0 0; }
 }
 
 /* ---------- Look closer: one Inbox, five callouts ---------- */

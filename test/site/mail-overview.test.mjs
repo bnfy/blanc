@@ -78,8 +78,8 @@ test('the hero leads with the headline, the address and one action, over the Mac
       assert.ok(action.y + action.height <= 844, 'the primary action is on the first screen');
 
       // Day and night (owner, December 9, 2026): a stone band the width of the
-      // window, the light Mac in the centre and both iPhones on its right, the
-      // dark Mailboxes over the reader and the light Inbox past the Mac's edge.
+      // window, the light Mac to the left and both iPhones overlapping at its
+      // lower right, the dark Mailboxes over the reader and the light Inbox in front.
       const band = hero.locator('.mail-hero-band');
       const bandBox = await band.boundingBox();
       assert.equal(Math.round(bandBox.x), 0, `${width}px: the band starts at the window's edge`);
@@ -99,7 +99,11 @@ test('the hero leads with the headline, the address and one action, over the Mac
         assert.ok(dark.x + dark.width / 2 < light.x, `${width}px: the dark Mailboxes stand left of the light Inbox, which overlaps it at most a little`);
         assert.ok(dark.x > mac.x + mac.width / 2 && light.x + light.width > mac.x + mac.width,
           'both iPhones stand on the Mac\'s right, the light Inbox past its edge');
-        assert.ok(light.y > mac.y && dark.y > light.y, 'the iPhones rise from the band\'s foot, Mailboxes the lower');
+        // The overlapping pair (owner, December 9, 2026): the Mailboxes behind
+        // and higher, the Inbox in front and lower, both whole in the band.
+        assert.ok(dark.y > mac.y && light.y > dark.y, 'the Mailboxes stand higher than the Inbox in front');
+        assert.ok(light.y + light.height <= bandBox.y + bandBox.height, 'the iPhones are whole in the band');
+        assert.ok(Math.abs(mac.x - (await page.locator('h1').boundingBox()).x) <= 2, 'the Mac starts at the measure, under the headline');
         const heading = await page.locator('h1').boundingBox();
         const lead = await hero.locator('.mail-hero-lead').boundingBox();
         assert.ok(lead.x > heading.x + heading.width, 'the lead stands beside the headline');
