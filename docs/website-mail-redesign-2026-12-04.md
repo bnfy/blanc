@@ -588,3 +588,11 @@ a mouse, a card lifts onto white with a soft shadow and its icon acts out the
 feature (the alarm rings, Undo turns back, the key turns, the eye blinks, the
 pin drops, the ghost fades; other icons tip). Reduce Motion keeps only the
 colour change, and touch screens keep the tap-to-open tiles. No text changed.
+
+### Comparison table hover, December 9, 2026
+
+The owner asked for hover microinteractions in the short comparison. With a
+mouse, the row under the pointer tints and its label gains an ink bar, the
+column tints with its name in full ink (Blancmail's column deepens its own
+tint), and the cell where they cross shows on white with an ink outline.
+Colour only, so nothing moves under Reduce Motion. No text changed.

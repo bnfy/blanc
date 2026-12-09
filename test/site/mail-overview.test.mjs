@@ -268,6 +268,25 @@ test('the Mac section draws three accounts into one inbox and holds the open wai
 // Hover (owner, December 9, 2026: microinteractions): with a mouse a card
 // lifts onto white and its icon acts out the feature; Reduce Motion keeps
 // only the colour change.
+// The comparison (owner, December 9, 2026: hover): the row and column under
+// the pointer tint and the cell where they cross shows on white.
+test('the comparison highlights the row, column and cell under the pointer', async () => {
+  const { page, context } = await openPage('/mail#compare', 1440);
+  try {
+    const row = page.locator('.mail-compare tbody tr').nth(2);
+    await row.locator('td').nth(2).hover();
+    await page.waitForTimeout(300);
+    const look = await page.evaluate(() => {
+      const rows = document.querySelectorAll('.mail-compare tbody tr');
+      const bg = el => getComputedStyle(el).backgroundColor;
+      return { cell: bg(rows[2].children[3]), rowLabel: getComputedStyle(rows[2].children[0]).boxShadow, column: bg(rows[0].children[3]), other: bg(rows[0].children[2]) };
+    });
+    assert.equal(look.cell, 'rgb(255, 255, 255)', 'the crossing cell is white');
+    assert.match(look.rowLabel, /inset/, 'the row label gains an ink bar');
+    assert.notEqual(look.column, look.other, 'the column tints');
+  } finally { await context.close(); }
+});
+
 test('Everything cards lift on hover, and hold still under Reduce Motion', async () => {
   for (const reducedMotion of ['no-preference', 'reduce']) {
     const { page, context } = await openPage('/mail#everything', 1440, { reducedMotion });
