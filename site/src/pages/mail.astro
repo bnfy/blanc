@@ -18,6 +18,7 @@ import compareData from '../data/mail-compare.json';
 import { summaryColumns, summaryRows, notStatedShort } from '../data/mail-compare-summary.mjs';
 import { priceFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
 import { mailQuestions as questions } from '../data/mail-questions.mjs';
+import { hairline, HAIRLINE_VIEWBOX } from '../data/hairline-icons.mjs';
 import '../styles/mail.css';
 import '../styles/mail-brand.css';
 import '../styles/mail-overview.css';
@@ -63,6 +64,29 @@ const macFeatures = [
   ['Gmail and Proton Mail', 'Each in its own color, in one calm inbox.'],
   ['Move from Proton', 'Preview what fits, then copy your messages, folders and labels from a paid Proton plan via Bridge—pausing anytime.'],
   ['One Collection across accounts', 'File a Proton flight confirmation and a Gmail hotel booking into one Trip Collection.'],
+];
+
+// Everything in Blancmail, in one spot (owner, December 9, 2026: the earlier
+// page listed every feature; the redesign had grown too high-level). One card
+// each, iPhone first, then what the Mac app adds, marked Mac. The copy
+// shortens the earlier page's.
+const everything = [
+  { icon: 'book', title: 'Newsletters as Stories', text: 'Pick a cover above your Inbox and tap through the latest issues.' },
+  { icon: 'briefcase', title: 'Spaces', text: 'Work in one Space, home in another, each with its own accounts and Collections.' },
+  { icon: 'folder', title: 'Collections', text: 'A place for mail that can wait, right beside your Inbox.' },
+  { icon: 'key', title: 'Sign-in codes, ready to copy', text: 'One tap away in your Inbox and the reader.' },
+  { icon: 'alarm-clock', title: 'Snooze', text: 'Mail comes back on time, even while your iPhone is off.' },
+  { icon: 'undo', title: 'Undo Send', text: 'Take a message back in the moment after you send it.' },
+  { icon: 'lock', title: 'Encrypted mailbox storage', text: 'Your iPhone makes the key that protects stored message bodies and attachments.' },
+  { icon: 'code', title: 'Read with scripts blocked', text: 'Opening a message can’t run the sender’s JavaScript.' },
+  { icon: 'eye-off', title: 'Blanc adds no tracking', text: 'No tracking pixels, counted links or read-receipt requests on the mail you send.' },
+  { icon: 'image', title: 'Choose when images load', text: 'Turn off remote images in Settings, so a sender can’t see when you opened their mail.' },
+  { icon: 'map-pin', title: 'Photos without geotags', text: 'Attached photos lose their GPS location and camera details before they go out.' },
+  { icon: 'mails', title: 'Gmail and Proton Mail', text: 'Each in its own color, beside your Blanc address in one inbox.', mac: true },
+  { icon: 'download', title: 'Move from Proton', text: 'Copy your messages, folders and labels from a paid Proton plan, and pause anytime.', mac: true },
+  { icon: 'list-filter', title: 'Rules that read like sentences', text: '“When a message is from northwind.example, label it receipts.”', mac: true },
+  { icon: 'ghost', title: 'Ghost Mode', text: 'Hide a conversation, then unlock it with Touch ID or your password.', mac: true },
+  { icon: 'signature', title: 'Templates and Send Later', text: 'Save the replies you send often, add a signature, and write now to send later.', mac: true },
 ];
 
 const included = [
@@ -170,6 +194,25 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
           </li>
         ))}
       </ol>
+    </section>
+
+    <section id="everything" class="mail-section" aria-labelledby="everything-title">
+      <header class="mail-section-head">
+        <h2 id="everything-title">Everything in Blancmail.</h2>
+        <p class="mail-aside">The whole app in one place. Cards marked Mac arrive with the Mac app; the rest are in the iPhone beta today.</p>
+      </header>
+      <ul class="mail-features">
+        {everything.map(({ icon, title, text, mac }) => (
+          <li class="mail-feature">
+            <div class="mail-feature-top">
+              <svg class="mail-feature-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
+              {mac && <span class="mail-feature-tag" aria-hidden="true">Mac</span>}
+            </div>
+            <h3>{title}{mac && <span class="sr-only">, with the Mac app</span>}</h3>
+            <p>{text}</p>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <section id="compare" class="mail-section" aria-labelledby="compare-title">

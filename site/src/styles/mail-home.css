@@ -340,3 +340,28 @@
 @media (prefers-reduced-motion: reduce) {
   .mail-button { transition: none; }
 }
+
+/* ---------- Everything in Blancmail ----------
+   Every feature as a small card (owner, December 9, 2026: the card grid),
+   four across on wide screens. Hairline outline icons, as in the apps. */
+.mail-features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: clamp(28px, 4vw, 44px) 0 0; padding: 0; list-style: none; }
+.mail-feature { padding: 22px 22px 24px; border: 1px solid var(--line-soft); border-radius: 18px; background: var(--mail-paper-1); }
+.mail-feature-icon { display: block; width: 26px; height: 26px; fill: var(--mail-ink-0); }
+.mail-feature-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mail-feature h3 { margin: 18px 0 6px; font-size: 1.0625rem; font-weight: 600; line-height: 1.3; }
+.mail-feature p { margin: 0; color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.5; }
+/* What the Mac app adds: a quiet outlined tag across from the icon, not a
+   colour. Screen readers hear ", with the Mac app" after the title instead. */
+.mail-feature-tag { padding: 1px 8px; border: 1px solid var(--line-soft); border-radius: 999px; color: var(--mail-ink-1); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.02em; }
+@media (max-width: 1100px) { .mail-features { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .mail-features { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .mail-feature { padding: 18px; } }
+/* Phones: one column of compact rows, the icon beside the text. */
+@media (max-width: 440px) {
+  .mail-features { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .mail-feature { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; column-gap: 14px; padding: 16px 16px 18px; }
+  .mail-feature-top { display: contents; }
+  .mail-feature-icon { grid-area: 1 / 1; width: 22px; height: 22px; margin-top: 1px; }
+  .mail-feature-tag { grid-area: 1 / 3; align-self: start; }
+  .mail-feature h3 { grid-area: 1 / 2; margin: 0 0 4px; }
+  .mail-feature p { grid-area: 2 / 2 / 3 / 4; }
+}

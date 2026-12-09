@@ -390,6 +390,16 @@ Owner decisions, December 9, 2026:
     the bar keeps only Compare, Pricing and FAQ and Join the beta; The app,
     Your address, Mac and the Blanc Browser button are gone. The links
     stand in the bar down to 601px and move behind ≡ at 600px.
+13c. **Everything in Blancmail.** “the current Blancmail page does a better
+    job listing all the features … Should we add a new section that elegantly
+    lists all the features in one spot?”, then the card grid (December 9,
+    2026): sixteen cards between the Mac section and How it compares, eleven
+    in the iPhone beta and five the Mac app adds, marked Mac (and “with the
+    Mac app” for screen readers). It brings back what the redesign had
+    dropped: Ghost Mode, rules, templates and Send Later, no tracking,
+    scripts blocked and image loading. Icons are the apps' Hairline glyphs
+    (MIT), in site/src/data/hairline-icons.mjs; four across, three under
+    1100px, two under 760px, and compact rows on phones.
 13b. **A Blancmail footer.** “is it odd that the page footer is the Browser
     sitemap primarily?”, then “Yes, build it” (December 9, 2026): /mail and
     the pages under it end on MailFooter.astro, with the site footer's band

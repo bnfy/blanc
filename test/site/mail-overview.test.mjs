@@ -238,6 +238,40 @@ test('the Mac section names its additions in words and holds the waitlist', asyn
   } finally { await context.close(); }
 });
 
+// Everything in Blancmail (owner, December 9, 2026): every feature as a card,
+// after the Mac section and before the comparison, iPhone first, then the
+// five the Mac app adds, each marked Mac.
+test('Everything in Blancmail lists every feature as a card, marking what the Mac adds', async () => {
+  const expectations = [[1440, 4], [1024, 3], [700, 2], [390, 1]];
+  for (const [width, columns] of expectations) {
+    const { page, context } = await openPage('/mail', width);
+    try {
+      const state = await page.evaluate(() => {
+        const section = document.getElementById('everything');
+        const ids = [...document.querySelectorAll('main > section[id]')].map(el => el.id);
+        const cards = [...section.querySelectorAll('.mail-feature')];
+        return {
+          order: ids.slice(ids.indexOf('mac'), ids.indexOf('mac') + 3),
+          heading: section.querySelector('h2').textContent.trim(),
+          count: cards.length,
+          icons: cards.every(card => (card.querySelector('.mail-feature-icon path')?.getAttribute('d') || '').length > 20),
+          mac: cards.filter(card => card.querySelector('.mail-feature-tag')).map(card => card.querySelector('h3').textContent.trim()),
+          columns: getComputedStyle(section.querySelector('.mail-features')).gridTemplateColumns.split(' ').length,
+          overflow: document.documentElement.scrollWidth > innerWidth,
+          inside: cards.every(card => { const r = card.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }),
+        };
+      });
+      assert.deepEqual(state.order, ['mac', 'everything', 'compare'], `${width}px: between the Mac section and the comparison`);
+      assert.equal(state.heading, 'Everything in Blancmail.');
+      assert.equal(state.count, 16);
+      assert.ok(state.icons, 'every card has its Hairline icon');
+      assert.deepEqual(state.mac, ['Gmail and Proton Mail, with the Mac app', 'Move from Proton, with the Mac app', 'Rules that read like sentences, with the Mac app', 'Ghost Mode, with the Mac app', 'Templates and Send Later, with the Mac app'], 'the Mac cards say so to screen readers too');
+      assert.equal(state.columns, columns, `${width}px: ${columns} across`);
+      assert.ok(!state.overflow && state.inside, `${width}px: the cards stay inside the page`);
+    } finally { await context.close(); }
+  }
+});
+
 test('the Mac waitlist opens by keyboard and reuses the email confirmation flow', async () => {
   const { page, context } = await openPage('/mail');
   try {
