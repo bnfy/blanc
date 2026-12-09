@@ -32,7 +32,7 @@
 
 /* ---------- One bar ----------
    Mail pages have no site header: the Mail bar is their one bar (owner,
-   December 9, 2026), and its Blanc Browser button leads back to the Browser.
+   December 9, 2026); the footer leads back to Blanc Browser.
    Anchors land below it. This replaces the site's own scroll-padding (a
    heading scroll-margin would add to it instead), and `:root` outranks
    revamp.css's `html` rule whatever order they load in. */
@@ -54,19 +54,14 @@
 .mail-bar-mark{display:block;width:auto;height:26px}
 .mail-bar-wordmark{display:block;width:auto;height:20px}
 .mail-bar :is(a,button):focus-visible{outline:2px solid var(--champagne-ink);outline-offset:4px;border-radius:4px}
-/* Section links: plain ink text, 15px, 28px apart. The section in view is
-   underlined. At 960px and narrower they move into the ≡ menu. */
+/* Compare, Pricing and FAQ: plain ink text, 15px, 28px apart. The section in
+   view is underlined. At 600px and narrower they move into the ≡ menu. */
 .mail-bar-links{display:flex;align-items:center;gap:28px;min-width:0;margin:0;padding:0;list-style:none}
 .mail-bar-links a{display:block;padding:6px 0;color:var(--champagne-ink);font-size:15px;white-space:nowrap;text-decoration:none;text-underline-offset:8px;text-decoration-thickness:1.5px;transition:color 160ms ease}
 .mail-bar-links a[aria-current]{text-decoration-line:underline}
 @media(hover:hover){.mail-bar-links a:hover{color:var(--champagne-secondary)}}
-/* Blanc Browser: the way back, set like a link and kept apart from the
-   sections by a hairline. */
-.mail-bar-browser{display:flex;flex:none;align-items:center;gap:6px;padding:6px 0 6px 28px;border:0;border-left:1px solid var(--champagne-separator);background:none;color:var(--champagne-secondary);font:inherit;font-size:15px;white-space:nowrap;cursor:pointer;transition:color 160ms ease}
-.mail-bar-browser svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.4;transition:transform 160ms ease}
-@media(hover:hover){.mail-bar-browser:hover{color:var(--champagne-ink)}}
-.mail-bar:has(#mail-bar-browser-menu:popover-open) .mail-bar-browser{color:var(--champagne-ink)}
-.mail-bar:has(#mail-bar-browser-menu:popover-open) .mail-bar-browser svg{transform:rotate(180deg)}
+/* A little space before the one call to action. */
+.mail-bar-links{margin-right:8px}
 .mail-bar-join{flex:none;padding:9px 18px;text-decoration:none;border:0;border-radius:999px;background:var(--champagne-ink);color:var(--champagne-message-list);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color 160ms ease,transform 100ms ease-out}
 .mail-bar-join:active{transform:scale(.96)}
 @media(hover:hover){.mail-bar-join:hover{background:color-mix(in srgb,var(--champagne-ink) 85%,var(--champagne-message-list))}}
@@ -80,9 +75,8 @@
 .mail-bar-menu-links a[aria-current]{background:color-mix(in srgb,var(--champagne-ink) 5%,transparent)}
 @media(hover:hover){.mail-bar-menu-links a:hover{background:color-mix(in srgb,var(--champagne-ink) 4%,transparent)}}
 .mail-bar-menu-links a:focus-visible{outline:2px solid var(--champagne-ink);outline-offset:-2px}
-.mail-bar-menu-label{margin:0;padding:12px 22px 2px;border-top:1px solid var(--champagne-separator);color:var(--champagne-secondary);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-@media(max-width:960px){.mail-bar-links,.mail-bar-browser{display:none}.mail-bar-sections{display:flex}.mail-bar-inner{gap:8px}}
-@media(prefers-reduced-motion:reduce){.mail-bar,.mail-bar-links a,.mail-bar-menu-links a,.mail-bar-sections,.mail-bar-browser,.mail-bar-browser svg,.mail-bar-join{transition:none}}
+@media(max-width:600px){.mail-bar-links{display:none}.mail-bar-sections{display:flex}.mail-bar-inner{gap:8px}}
+@media(prefers-reduced-motion:reduce){.mail-bar,.mail-bar-links a,.mail-bar-menu-links a,.mail-bar-sections,.mail-bar-join{transition:none}}
 
 /* The popovers grow out of their button and leave along the same path, in
    solid white like the bar. */

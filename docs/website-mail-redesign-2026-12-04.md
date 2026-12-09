@@ -384,9 +384,13 @@ Owner decisions, December 9, 2026:
     shows only once the page scrolls under it.
 13. **A way back to the Browser.** “Hide the Blanc Browser nav items on the
     Blancmail pages, but give a way for users to get back to the browser
-    links”: a Blanc Browser button beside Join opens Blanc Browser home,
-    Features, Download, Privacy & Security and Support; at 960px and narrower
-    the same links close the ≡ menu.
+    links”: a Blanc Browser button beside Join opened Blanc Browser home,
+    Features, Download, Privacy & Security and Support. Superseded by 13a.
+13a. **Three links.** “simplify header nav even more” (December 9, 2026):
+    the bar keeps only Compare, Pricing and FAQ and Join the beta; The app,
+    Your address, Mac and the Blanc Browser button are gone, and the
+    footer's Blanc mark and Explore links lead back to Blanc Browser. The
+    links stand in the bar down to 601px and move behind ≡ at 600px.
 14. **Join the beta.** “The CTA in header can be joining the beta instead of
     waitlist”: the bar's Join opens the TestFlight beta. The Mac waitlist
     stays in the Mac section.

@@ -91,6 +91,8 @@
   align-items: end;
 }
 .mail-hero-lead { max-width: 32rem; color: var(--mail-ink-1); font-size: 1.25rem; line-height: 1.5; }
+/* The example address stands out in bold (owner, December 9, 2026). */
+.mail-hero-lead strong { font-weight: 600; }
 .mail-actions { display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; margin-top: 36px; }
 .mail-hero .mail-note { margin-top: 20px; }
 @media (max-width: 900px) {

@@ -2,12 +2,11 @@
 //
 // The Blancmail product bar on /mail and its Privacy and Terms
 // (docs/superpowers/specs/2026-10-12-mail-pages-redesign-design.md §3, §12):
-// the Blancmail wordmark (December 4, 2026), which leads back to /mail, links to the page's
-// notable sections (November 18, 2026; behind a ≡ menu at 960px and
-// narrower), a Blanc Browser menu that leads back to the Browser, and "Join
-// the beta" on TestFlight (December 9, 2026). /mail has been one page since
-// October 22, 2026, so the bar lists sections, not pages; at 480px and
-// narrower Join shortens on screen but keeps its name.
+// the Blancmail wordmark (December 4, 2026), which leads back to /mail, three
+// links, Compare, Pricing and FAQ (owner, December 9, 2026: "simplify header
+// nav even more"; behind a ≡ menu at 600px and narrower), and "Join the beta"
+// on TestFlight (December 9, 2026). The footer leads back to Blanc Browser.
+// At 480px and narrower Join shortens on screen but keeps its name.
 // Since December 9, 2026 it is the Mail pages' one bar, white like the
 // approved mock-up, at the top with no site header above it.
 import iphoneBeta from '../../site/src/data/mail-iphone-beta.json' with { type: 'json' };
@@ -66,8 +65,8 @@ test('every Mail page names the product, leads back to /mail and links to its se
           popovers: [...document.querySelectorAll('.mail-bar [popover]')].map(pop => pop.id),
         };
       });
-      const sections = ['/mail#features', '/mail#address', '/mail#mac', '/mail/compare', '/mail#pricing', '/mail#support'];
-      assert.deepEqual(bar, { name: 'Blancmail', title: 'Blancmail', word: `/mail/wordmark/blancmail-lettering-light.svg?v=${WORD_VERSION}`, mark: [['mail-bar-mark', ''], ['mail-bar-wordmark', 'Blancmail']], href: '/mail', sections, labels: ['The app', 'Your address', 'Mac', 'Compare', 'Pricing', 'FAQ'], menu: sections, popovers: ['mail-bar-menu', 'mail-bar-browser-menu'] }, path);
+      const sections = ['/mail/compare', '/mail#pricing', '/mail#support'];
+      assert.deepEqual(bar, { name: 'Blancmail', title: 'Blancmail', word: `/mail/wordmark/blancmail-lettering-light.svg?v=${WORD_VERSION}`, mark: [['mail-bar-mark', ''], ['mail-bar-wordmark', 'Blancmail']], href: '/mail', sections, labels: ['Compare', 'Pricing', 'FAQ'], menu: sections, popovers: ['mail-bar-menu'] }, path);
       if (path === '/mail/compare') {
         assert.equal(await page.locator('.mail-bar-links a[href="/mail/compare"]').getAttribute('aria-current'), 'page');
       }
@@ -146,9 +145,9 @@ test('at 320px the bar fits whichever font draws it', async () => {
   }
 });
 
-test('wide screens show the section links in the bar; at 960px and narrower they are behind ≡', async () => {
+test('the three links stand in the bar down to 601px; at 600px and narrower they are behind ≡', async () => {
   for (const font of [null, 'Verdana, "DejaVu Sans", sans-serif']) {
-    for (const width of [1440, 961, 960, 390, 320]) {
+    for (const width of [1440, 961, 601, 600, 390, 320]) {
       const { page, context } = await openPage('/mail', width);
       try {
         if (font) await page.addStyleTag({ content: `.mail-bar { font-family: ${font} !important; }` });
@@ -165,8 +164,8 @@ test('wide screens show the section links in the bar; at 960px and narrower they
           };
         });
         const state = `${width}px${font ? ' in a wide stand-in font' : ''}`;
-        assert.equal(bar.inline, width > 960, `${state}: links in the bar`);
-        assert.equal(bar.menu, width <= 960, `${state}: the ≡ menu`);
+        assert.equal(bar.inline, width > 600, `${state}: links in the bar`);
+        assert.equal(bar.menu, width <= 600, `${state}: the ≡ menu`);
         if (bar.inline) assert.ok(bar.linksBeforeJoin, `${state}: the links end before Join`);
         assert.ok(bar.joinInside, `${state}: Join stays inside the bar`);
         assert.equal(bar.height, width <= 480 ? 60 : 76, `${state}: the bar keeps one row`);
@@ -175,13 +174,13 @@ test('wide screens show the section links in the bar; at 960px and narrower they
   }
 });
 
-test('the ≡ menu lists the sections, and choosing one closes it and lands the heading under the bars', async () => {
+test('the ≡ menu lists the links, and choosing one closes it and lands the heading under the bars', async () => {
   const { page, context } = await openPage('/mail', 390);
   try {
     await page.locator('.mail-bar-sections').click();
     await waitOpen(page, 'mail-bar-menu');
     // Focus moves in the popover's toggle event, a task after it opens.
-    await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'The app');
+    await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Compare');
     assert.equal(await page.locator('.mail-bar-sections').getAttribute('aria-label'), 'Sections');
     await page.locator('#mail-bar-menu a[href="/mail#pricing"]').click();
     await waitOpen(page, 'mail-bar-menu', false);
@@ -197,7 +196,7 @@ test('the link for the section in view is marked as the current location', async
   try {
     const current = () => page.evaluate(() => [...document.querySelectorAll('.mail-bar-links a[aria-current="location"]')].map(a => a.getAttribute('href')));
     assert.deepEqual(await current(), [], 'none at the top of the page');
-    for (const id of ['features', 'address', 'mac', 'pricing', 'support']) {
+    for (const id of ['pricing', 'support']) {
       await page.evaluate(id => document.getElementById(id).scrollIntoView(), id);
       await page.waitForFunction(id => document.querySelector(`.mail-bar-links a[href="/mail#${id}"]`).getAttribute('aria-current') === 'location', id);
       assert.deepEqual(await current(), [`/mail#${id}`], id);
@@ -237,54 +236,17 @@ test('Join the beta keeps its name and opens TestFlight in a new tab', async () 
   }
 });
 
-// The way back to Blanc Browser (owner, December 9, 2026): a button beside
-// Join on wide screens, and the foot of the ≡ menu at 960px and narrower.
-const BROWSER_LINKS = [['Blanc Browser home', '/'], ['Features', '/features'], ['Download', '/download'], ['Privacy & Security', '/trust'], ['Support', '/support']];
-test('Blanc Browser opens its links under the button, and Escape hands focus back', async () => {
-  for (const width of [1440, 961]) {
-    const { page, context } = await openPage('/mail', width);
-    try {
-      const button = page.getByRole('navigation', { name: 'Blancmail' }).getByRole('button', { name: 'Blanc Browser', exact: true });
-      assert.equal(await button.isVisible(), true, `${width}px: shown`);
-      await button.focus();
-      await page.keyboard.press('Enter');
-      await waitOpen(page, 'mail-bar-browser-menu');
-      await page.waitForFunction(() => document.activeElement?.textContent.trim() === 'Blanc Browser home', null, { timeout: 2000 }).catch(() => {});
-      const state = await page.evaluate(() => {
-        const pop = document.getElementById('mail-bar-browser-menu').getBoundingClientRect();
-        const button = document.querySelector('.mail-bar-browser').getBoundingClientRect();
-        return {
-          links: [...document.querySelectorAll('#mail-bar-browser-menu a')].map(a => [a.textContent.trim(), a.getAttribute('href')]),
-          focused: document.activeElement?.textContent.trim(), right: pop.right, top: pop.top, buttonBottom: button.bottom,
-        };
-      });
-      assert.deepEqual(state.links, BROWSER_LINKS);
-      assert.equal(state.focused, 'Blanc Browser home', `${width}px: focus moves to the first link`);
-      assert.ok(state.right <= width, `${width}px: inside the viewport`);
-      assert.ok(state.top >= state.buttonBottom && state.top <= state.buttonBottom + 16, `${width}px: just under the button`);
-      await page.keyboard.press('Escape');
-      await waitOpen(page, 'mail-bar-browser-menu', false);
-      assert.equal(await page.evaluate(() => document.activeElement?.classList.contains('mail-bar-browser')), true, `${width}px: focus back on the button`);
-    } finally { await context.close(); }
-  }
-});
-
-test('at 960px and narrower the Blanc Browser links close the ≡ menu', async () => {
-  for (const width of [960, 390]) {
-    const { page, context } = await openPage('/mail', width);
-    try {
-      assert.equal(await page.locator('.mail-bar-browser').isVisible(), false, `${width}px: no separate button`);
-      await page.locator('.mail-bar-sections').click();
-      await waitOpen(page, 'mail-bar-menu');
-      assert.equal(await page.locator('#mail-bar-menu .mail-bar-menu-label').innerText(), 'BLANC BROWSER');
-      const links = await page.locator('#mail-bar-menu [aria-labelledby="mail-bar-menu-browser"] a').evaluateAll(all => all.map(a => [a.textContent.trim(), a.getAttribute('href')]));
-      assert.deepEqual(links, BROWSER_LINKS);
-    } finally { await context.close(); }
-  }
+test('no Blanc Browser menu in the bar; the footer leads back to Blanc Browser', async () => {
+  const { page, context } = await openPage('/mail', 1440);
+  try {
+    assert.equal(await page.locator('.mail-bar-browser, #mail-bar-browser-menu').count(), 0);
+    assert.equal(await page.locator('footer .website-footer-brand').getAttribute('href'), '/#opening', 'the footer\'s Blanc mark leads back to Blanc Browser');
+    assert.ok(await page.locator('footer a[href="/features"]').count() >= 1, 'and so do its Explore links');
+  } finally { await context.close(); }
 });
 
 test('focusing a bar control from the keyboard leaves the page where it is', async () => {
-  for (const [width, control] of [[1440, '.mail-bar-join'], [1440, '.mail-bar-links a >> nth=0'], [1440, '.mail-bar-browser'], [390, '.mail-bar-join'], [390, '.mail-bar-sections']]) {
+  for (const [width, control] of [[1440, '.mail-bar-join'], [1440, '.mail-bar-links a >> nth=0'], [390, '.mail-bar-join'], [390, '.mail-bar-sections']]) {
     const { page, context } = await openPage('/mail/privacy', width, { reducedMotion: 'no-preference' });
     try {
       await scrollDown(page);
@@ -295,14 +257,6 @@ test('focusing a bar control from the keyboard leaves the page where it is', asy
       assert.ok(Math.abs(moved) <= 1, `${width}px ${control}: the page moved ${moved}px`);
     } finally { await context.close(); }
   }
-});
-
-test('without script the Blanc Browser menu still opens', async () => {
-  const { page, context } = await openPage('/mail/privacy', 1440, { javaScriptEnabled: false });
-  try {
-    await page.locator('.mail-bar-browser').click();
-    assert.equal(await page.locator('#mail-bar-browser-menu a', { hasText: 'Blanc Browser home' }).isVisible(), true);
-  } finally { await context.close(); }
 });
 
 test('reduced transparency makes the bar solid',
