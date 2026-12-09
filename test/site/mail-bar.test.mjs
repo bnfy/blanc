@@ -224,7 +224,7 @@ test('Join the beta keeps its name and opens TestFlight in a new tab', async () 
   for (const width of [1440, 390, 320]) {
     const { page, context } = await openPage('/mail', width);
     try {
-      const join = page.getByRole('navigation', { name: 'Blancmail' }).getByRole('link', { name: 'Join the beta', exact: true });
+      const join = page.getByRole('navigation', { name: 'Blancmail', exact: true }).getByRole('link', { name: 'Join the beta', exact: true });
       assert.equal(await join.count(), 1, `${width}px: Join keeps its full accessible name`);
       assert.equal(await join.getAttribute('href'), iphoneBeta.joinUrl);
       assert.equal(await join.getAttribute('target'), '_blank');
@@ -236,12 +236,39 @@ test('Join the beta keeps its name and opens TestFlight in a new tab', async () 
   }
 });
 
-test('no Blanc Browser menu in the bar; the footer leads back to Blanc Browser', async () => {
+test('no Blanc Browser menu in the bar; the Blancmail footer leads back to Blanc Browser', async () => {
   const { page, context } = await openPage('/mail', 1440);
   try {
     assert.equal(await page.locator('.mail-bar-browser, #mail-bar-browser-menu').count(), 0);
-    assert.equal(await page.locator('footer .website-footer-brand').getAttribute('href'), '/#opening', 'the footer\'s Blanc mark leads back to Blanc Browser');
-    assert.ok(await page.locator('footer a[href="/features"]').count() >= 1, 'and so do its Explore links');
+    const back = await page.locator('footer nav[aria-label="From Blanc"] a').evaluateAll(all => all.map(a => [a.textContent.trim(), a.getAttribute('href')]));
+    assert.deepEqual(back, [['Blanc Browser', '/'], ['About Blanc', '/about']]);
+  } finally { await context.close(); }
+});
+
+// The Mail pages' own footer (owner, December 9, 2026): Blancmail first, a
+// small "From Blanc" column, and Blancmail's own Privacy Policy and Terms.
+test('every Mail page ends on the Blancmail footer; the rest of the site keeps Blanc\'s', async () => {
+  for (const path of [...pages, '/mail/reserve']) {
+    const { page, context } = await openPage(path, 1440);
+    try {
+      const foot = await page.evaluate(() => {
+        const footer = document.getElementById('site-footer');
+        return {
+          label: footer.getAttribute('aria-label'),
+          home: footer.querySelector('.mail-footer-brand')?.getAttribute('href'),
+          columns: [...footer.querySelectorAll('.website-footer-grid nav h2')].map(h => h.textContent.trim()),
+          legal: [...footer.querySelectorAll('nav[aria-label="Legal"] a')].map(a => a.getAttribute('href')),
+          join: footer.querySelector('nav[aria-label="Explore Blancmail"] a')?.getAttribute('href'),
+          newsletter: footer.querySelectorAll('form').length,
+        };
+      });
+      assert.deepEqual(foot, { label: 'Blancmail website footer', home: '/mail', columns: ['Blancmail', 'Help', 'From Blanc'], legal: ['/mail/privacy', '/mail/terms'], join: iphoneBeta.joinUrl, newsletter: 0 }, path);
+    } finally { await context.close(); }
+  }
+  const { page, context } = await openPage('/', 1440);
+  try {
+    assert.equal(await page.locator('#site-footer').getAttribute('aria-label'), 'Blanc website footer');
+    assert.equal(await page.locator('#site-footer .mail-footer-brand').count(), 0);
   } finally { await context.close(); }
 });
 

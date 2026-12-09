@@ -76,7 +76,10 @@ const navItems = [
   edge();
 
   // On /mail, mark the links for the section in view: the last one whose top
-  // has passed under the bar. The signed-off close (#download) ends the last section.
+  // has passed under the bar. The signed-off close (#download) ends the last
+  // section once it reaches the same line, or once the page is scrolled to its
+  // end with the close in view (the Blancmail footer is too short to carry it
+  // that high).
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-mail-section]')];
   const ids = [...new Set(links.map(link => link.dataset.mailSection ?? ''))];
   const targets = ids.map(id => document.getElementById(id));
@@ -90,7 +93,8 @@ const navItems = [
       const line = bar.getBoundingClientRect().bottom + 40;
       let current: string | null = null;
       targets.forEach((target, index) => { if (target!.getBoundingClientRect().top <= line) current = ids[index]; });
-      if (end && end.getBoundingClientRect().top <= line) current = null;
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      if (end && (end.getBoundingClientRect().top <= line || (atEnd && end.getBoundingClientRect().top < innerHeight))) current = null;
       if (current === shown) return;
       shown = current;
       links.forEach((link) => {

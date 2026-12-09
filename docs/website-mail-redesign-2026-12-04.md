@@ -388,9 +388,18 @@ Owner decisions, December 9, 2026:
     Features, Download, Privacy & Security and Support. Superseded by 13a.
 13a. **Three links.** “simplify header nav even more” (December 9, 2026):
     the bar keeps only Compare, Pricing and FAQ and Join the beta; The app,
-    Your address, Mac and the Blanc Browser button are gone, and the
-    footer's Blanc mark and Explore links lead back to Blanc Browser. The
-    links stand in the bar down to 601px and move behind ≡ at 600px.
+    Your address, Mac and the Blanc Browser button are gone. The links
+    stand in the bar down to 601px and move behind ≡ at 600px.
+13b. **A Blancmail footer.** “is it odd that the page footer is the Browser
+    sitemap primarily?”, then “Yes, build it” (December 9, 2026): /mail and
+    the pages under it end on MailFooter.astro, with the site footer's band
+    and grid but Blancmail first: the Sunrise and lettering with “A better
+    place for your mail.”; Blancmail (Join the beta, Reserve your address,
+    Compare, Pricing, Mac app); Help (FAQ, Support, Contact); and From Blanc
+    (Blanc Browser, About Blanc), now the way back to the Browser. Its legal
+    links are Blancmail's own Privacy Policy and Terms (the site footer sent
+    Mail readers to the Browser's), it follows Blanc on X, Instagram and
+    Threads, and it has no newsletter form, which is the Browser's.
 14. **Join the beta.** “The CTA in header can be joining the beta instead of
     waitlist”: the bar's Join opens the TestFlight beta. The Mac waitlist
     stays in the Mac section.

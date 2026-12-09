@@ -5,6 +5,7 @@ import '../styles/revamp.css';
 import '../styles/blubird.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import MailFooter from '../components/MailFooter.astro';
 import Consent from '../components/Consent.astro';
 import NewsletterPrompt from '../components/NewsletterPrompt.astro';
 import { SITE_ORIGIN } from '../lib/site-origin.mjs';
@@ -35,7 +36,9 @@ const {
 // and Patron.
 const promptExcluded = ['/mail', '/android-beta', '/ambassadors', '/patron'].some(prefix => path === prefix || path?.startsWith(`${prefix}/`));
 const { newsletterPrompt = analytics && header !== 'legal' && !promptExcluded } = Astro.props;
-const appName = path?.startsWith('/mail') ? 'Blancmail' : 'Blanc Browser';
+// The Mail pages (/mail and under it) have their own footer (owner, December 9, 2026).
+const isMail = path === '/mail' || path?.startsWith('/mail/');
+const appName = isMail ? 'Blancmail' : 'Blanc Browser';
 const canonical = SITE + path;
 const ogImageUrl = SITE + ogImage;
 ---
@@ -90,9 +93,15 @@ const ogImageUrl = SITE + ogImage;
 <slot name="before-header" />
 <Header variant={header} current={current} />
 <slot />
-<Footer measurementControls={analytics} notes={Astro.slots.has('footnotes')} tone={footer}>
-  <slot name="footnotes" slot="notes" />
-</Footer>
+{isMail ? (
+  <MailFooter measurementControls={analytics} notes={Astro.slots.has('footnotes')}>
+    <slot name="footnotes" slot="notes" />
+  </MailFooter>
+) : (
+  <Footer measurementControls={analytics} notes={Astro.slots.has('footnotes')} tone={footer}>
+    <slot name="footnotes" slot="notes" />
+  </Footer>
+)}
 {newsletterPrompt && <NewsletterPrompt />}
 {analytics && <Consent />}
 {analytics && <script src="../scripts/site.js"></script>}

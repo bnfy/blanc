@@ -287,3 +287,9 @@
 .mail-release-button:disabled{opacity:.6;cursor:progress;transform:none}
 .mail-page .mail-release .mail-release-status{margin-top:16px;font-weight:600}
 .mail-release-status:empty{display:none}
+
+/* ---------- Blancmail footer (MailFooter.astro) ----------
+   The site footer's grid and band, with the bar's Sunrise and lettering. */
+.mail-footer-brand{display:inline-flex;align-items:center;gap:10px}
+.mail-footer-mark{display:block;width:auto;height:30px}
+.mail-footer-wordmark{display:block;width:auto;height:24px}
