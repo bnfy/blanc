@@ -15,7 +15,7 @@ const parse = file => Object.fromEntries(fs.readFileSync(new URL(`args/${file}`,
 test('windows preview args pin the platform and match the Mac preview otherwise', () => {
   assert.deepEqual(parse('prototype-x64.gn'), {
     target_os: 'win', target_cpu: 'x64', is_debug: false, is_component_build: false, symbol_level: 0,
-    branding_file_path: '//blanc/branding/win/BRANDING',
+    branding_file_path: '//blanc/branding/win/BRANDING', proprietary_codecs: true, ffmpeg_branding: 'Chrome',
   });
 });
 
@@ -52,12 +52,12 @@ test('bootstrap never removes an output or a checkout', () => {
 test('windows beta args are the Mac beta\'s reviewed values for Windows x64', () => {
   const beta = parse('beta-x64.gn');
   assert.deepEqual(Object.keys(beta).sort(), ['blanc_beta_build', 'blanc_beta_version', 'blanc_blocker_bundle', 'blanc_channel',
-    'bundle_widevine_cdm', 'chrome_pgo_phase', 'enable_updater', 'enable_widevine', 'is_chrome_branded', 'is_component_build',
+    'bundle_widevine_cdm', 'chrome_pgo_phase', 'enable_updater', 'enable_widevine', 'ffmpeg_branding', 'is_chrome_branded', 'proprietary_codecs', 'is_component_build',
     'is_debug', 'is_official_build', 'symbol_level', 'target_cpu', 'target_os'].sort());
   assert.deepEqual({...beta, blanc_beta_version: undefined, blanc_beta_build: undefined}, {
     target_os: 'win', target_cpu: 'x64', is_official_build: true, is_debug: false, is_component_build: false,
     is_chrome_branded: false, blanc_channel: 'beta', enable_widevine: false, bundle_widevine_cdm: false,
-    enable_updater: true, chrome_pgo_phase: 0, symbol_level: 0, blanc_blocker_bundle: '/home/blanc/blanc-assets/blocker',
+    enable_updater: true, proprietary_codecs: true, ffmpeg_branding: 'Chrome', chrome_pgo_phase: 0, symbol_level: 0, blanc_blocker_bundle: '/home/blanc/blanc-assets/blocker',
     blanc_beta_version: undefined, blanc_beta_build: undefined,
   });
   assert.match(beta.blanc_beta_version, /^2\.0\.0-beta\.[1-9]\d*$/);

@@ -109,7 +109,9 @@ export function validateGN(text, arch, {allowLocalQualification = false} = {}) {
     check(match && !Object.hasOwn(values, match[1]), 'GN input must use unique literal assignments; review expressions separately');
     values[match[1]] = JSON.parse(match[2]);
   }
-  const required = {target_os:'mac', target_cpu:arch, is_official_build:true, is_debug:false, is_component_build:false, is_chrome_branded:false, blanc_channel:'beta', enable_widevine:false, bundle_widevine_cdm:false, enable_updater:false};
+  const required = {target_os:'mac', target_cpu:arch, is_official_build:true, is_debug:false, is_component_build:false, is_chrome_branded:false, blanc_channel:'beta', enable_widevine:false, bundle_widevine_cdm:false, enable_updater:false,
+    // H.264 and AAC (owner, December 9, 2026): YouTube live and MP4-only sites need them.
+    proprietary_codecs:true, ffmpeg_branding:'Chrome'};
   for (const [key, value] of Object.entries(required)) equal(values[key], value, `official beta GN ${key}`);
   // Fail closed on anything else (sanitizers, dcheck_always_on, ...) until it is reviewed.
   const unreviewed = Object.keys(values).filter(key => !Object.hasOwn(required, key) && !GN_REVIEWED_EXTRA.includes(key));
