@@ -424,6 +424,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     if (state.activeTabId) window.browserAPI.closeTab(state.activeTabId);
   });
   closeBtn.classList.add('pill-close');
+  reloadBtn.classList.add('pill-reload');
   pillActions.append(reloadBtn, favoriteBtn, closeBtn);
 
   let downloadState = { active: 0, hasRecent: false, receivedBytes: 0, totalBytes: 0 };

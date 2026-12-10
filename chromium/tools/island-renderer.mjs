@@ -119,6 +119,8 @@ export const EDITS = {
     ['      <div id="islandHint"></div>\n', '      <button id="previewStatusLink" class="preview-notice-button" type="button" hidden>Security &amp; updates</button>\n<div id="islandHint"></div>\n'],
   ],
   'renderer.js': [
+    // Reload gets a class so the Island's optical balance can size its glyph.
+    ["  closeBtn.classList.add('pill-close');\n", "  closeBtn.classList.add('pill-close');\n  reloadBtn.classList.add('pill-reload');\n"],
     // A recommended package update stays actionable across normal pill notices.
     ['  function showPillNotice(kind) {', `  function showPillNotice(kind) {
     if (platform === 'linux' && kind?.kind === 'update-ready') {
@@ -274,6 +276,56 @@ export const EDITS = {
   // later shipping changes to it (#1622, #1624) aren't in the fork yet.
   'styles.css': [
     ...ISLAND_REFINEMENT,
+    // The panel's contents follow its height (overlay.js morphContentOpacity)
+    // instead of a timer of their own.
+    ['#islandPanel.morph-run > * { transition: opacity 160ms ease 60ms; }',
+     '#islandPanel.morph-run > * { opacity: var(--morph-content, 1); }'],
+    // Blanc Blocker's shield takes the pill buttons' gray, like the Hairline
+    // icons beside it, and full ink only while it's hovered or open (owner,
+    // 2026-12-10: in black it stood out from its neighbors).
+    ['  border-radius: 50%;\n  background: none;\n  color: var(--text);\n',
+     '  border-radius: 50%;\n  background: none;\n  color: var(--text-dim);\n'],
+    ['.shield:hover, .shield[aria-expanded="true"] { background: var(--border); }\n',
+     '.shield:hover, .shield[aria-expanded="true"] { background: var(--border); color: var(--text); }\n'],
+    // The closed Island's optical balance (owner, 2026-12-10): one line weight
+    // whatever a glyph's box (non-scaling strokes, 1.4 on screen at the default
+    // size), and each glyph sized so it reads alike beside Reload and the heart.
+    // Measured on screen at the default size: chevrons 9 to 10.5 tall, the
+    // close x 10 to 11, the New Tab plus 8 to 9.5, the shield 16 to 14 tall.
+    ['.pill-sep { width: 1px; height: 15px; background: var(--border); flex: 0 0 auto; margin: 0 2px; }\n',
+     '.pill-sep { width: 1px; height: 15px; background: var(--border); flex: 0 0 auto; margin: 0 2px; }\n' +
+     '/* Optical balance: one line weight in every glyph box, each glyph sized to\n' +
+     '   read alike beside Reload and the heart (owner, December 10, 2026). */\n' +
+     '#islandPill svg[data-hl] * { vector-effect: non-scaling-stroke; }\n' +
+     '#islandPill svg[data-hl], #islandPill svg[data-hl] * { stroke-width: 1.22px !important; }\n' +
+     '#pillNav .pill-btn svg { width: 16.5px; height: 16.5px; }\n' +
+     '#pillActions .pill-close svg { width: 15.5px; height: 15.5px; }\n' +
+     '#pillActions .pill-reload svg { width: 13px; height: 13px; }\n' +
+     '#pillActions { gap: 5px; }\n'],
+    // The panel footer's tools get the same balance (owner, 2026-12-10): one 1.4
+    // line on screen, each glyph sized to read like the Island's heart (12.5 to
+    // 13.5 of ink, measured: they ran from an 11 bookmark to a 15 Spaces planet),
+    // and 8px between buttons instead of 4.
+    ['#footerWorkspace svg { width: 17px; height: 17px; stroke-width: 2; }\n',
+     '#footerWorkspace svg { width: 17px; height: 17px; stroke-width: 2; }\n' +
+     '/* Optical balance, as in the closed Island (owner, December 10, 2026). */\n' +
+     '#islandFooter .footer-act svg[data-hl] * { vector-effect: non-scaling-stroke; }\n' +
+     '#islandFooter .footer-act svg[data-hl], #islandFooter .footer-act svg[data-hl] * { stroke-width: 1.4px !important; }\n' +
+     '#footerWorkspace svg { width: 15.4px; height: 15.4px; }\n' +
+     // Hairline's bookmark sits above its box's centre (it spans 2 to 15.4 on
+     // the 20 grid), so it is drawn larger and moved down to centre its ink
+     // on its neighbours' (measured: 0.9px high and 0.75px short).
+     '#footerFavorites svg { width: 17.4px; height: 17.4px; transform: translateY(0.95px); }\n' +
+     '#footerHistory svg { width: 15.2px; height: 15.2px; }\n' +
+     '#footerDownloads svg { width: 14.5px; height: 14.5px; }\n' +
+     '#footerTabLayout svg { width: 14.9px; height: 14.9px; }\n' +
+     '#footerSettings svg { width: 14.3px; height: 14.3px; }\n'],
+    ['.footer-tools { flex: 1 1 197px; min-width: 197px; justify-content: flex-end; }\n',
+     '.footer-tools { flex: 1 1 208px; min-width: 208px; justify-content: flex-end; gap: 8px; }\n'],
+    ['.pill-shortcut svg {\n  width: calc(11px / var(--pill-zoom));\n  height: calc(11px / var(--pill-zoom));\n',
+     '.pill-shortcut svg {\n  width: calc(13px / var(--pill-zoom));\n  height: calc(13px / var(--pill-zoom));\n'],
+    ['.shield svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n',
+     '.shield svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n'],
     // Both text actions use the shipping pill's button dimensions.
     // (and the mini window's Spaces button, #1734, #1763's styles.css hunk)
     ['#pillMiniOpen {', '#pillMiniOpen,\n#pillMiniSpaces,\n:root[data-platform="linux"] #pillRestartToUpdate {'],
@@ -304,6 +356,36 @@ export const EDITS = {
      '.ws-select:focus { outline: none; background: var(--surface-raised); border-color: var(--border); }\n'],
   ],
   'overlay.js': [
+    // The panel grows out of the pill at once (owner, 2026-12-10: the opening
+    // felt janky). cubic-bezier(0.4, 0, 0.2, 1) moved 15% in the first 67 ms,
+    // so an empty bar sat over the pill before anything grew; the decelerating
+    // cubic-bezier(0.2, 0.8, 0.2, 1) moves 11% on its first frame and settles.
+    ['  const MORPH_MS = 320;', '  const MORPH_MS = 300;'],
+    ['      if (at(0.4, 0.2, mid) < x) lo = mid;', '      if (at(0.2, 0.2, mid) < x) lo = mid;'],
+    ['    return at(0, 1, (lo + hi) / 2);', '    return at(0.8, 1, (lo + hi) / 2);'],
+    // The height leads and the width follows, with the address row appearing
+    // as the width starts to grow, so the row and the island widen together
+    // (owner, same day: "the URL bar expands to full-width before the island
+    // does"; "the island needs to grow in height first while the URL bar and
+    // island grow in width together"). The pill and the panel differ by about
+    // 100px in width and 220px in height, so at one shared progress the width
+    // looked done in a few frames.
+    ['  function morphEase(x) {',
+     '  /** How far the width has grown when the height is at p, 0..1. The\n' +
+     '   * height leads: the width holds at the pill\'s until the panel is 30%\n' +
+     '   * open, then eases out to full, landing with the height. */\n' +
+     '  function morphWidthProgress(p) {\n' +
+     '    const x = Math.min(1, Math.max(0, (p - 0.3) / 0.7));\n' +
+     '    return x * x * (3 - 2 * x);\n  }\n\n' +
+     '  /** The contents\' opacity when the height is at p: they appear as the\n' +
+     '   * width starts to grow, so the address row widens with the island. */\n' +
+     '  function morphContentOpacity(p) {\n    return Math.min(1, Math.max(0, (p - 0.3) / 0.4));\n  }\n\n' +
+     '  function morphEase(x) {'],
+    ["      islandPanel.style.width = `${(from.width + (to.width - from.width) * p).toFixed(1)}px`;\n",
+     "      islandPanel.style.width = `${(from.width + (to.width - from.width) * morphWidthProgress(p)).toFixed(1)}px`;\n" +
+     "      islandPanel.style.setProperty('--morph-content', morphContentOpacity(p).toFixed(3));\n"],
+    ["    islandPanel.style.removeProperty('--morph-y');\n  }\n",
+     "    islandPanel.style.removeProperty('--morph-y');\n    islandPanel.style.removeProperty('--morph-content');\n  }\n"],
     // On Linux and Windows a wake publishes an awake, still-loading tab
     // before it finishes, so the chosen quiet tab is remembered by id.
     ['  let glancePickerBusy = false;', '  let glancePickerBusy = false;\n  let openingTabId = null;'],

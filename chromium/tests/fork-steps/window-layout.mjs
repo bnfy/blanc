@@ -108,11 +108,14 @@ async function islandAtRest(pill,strip) {
   v=>v.pill===pill&&v.strip===strip&&v.pageTop===strip,`a ${pill}px Island in a ${strip}px strip`);
  assert.deepEqual(got,{pill,strip,pageTop:strip});
 }
-// Linux and Windows both measure the panel mid-morph without the settled
-// step (the first Windows nightly's island-and-commands:115).
+// Every platform measures the panel mid-morph without the settled step:
+// Linux and Windows first (the first Windows nightly's
+// island-and-commands:115), macOS since the panel opens height first and its
+// width follows (December 10, 2026), when the first rectangle is near the
+// pill's width and 60px left of it can still be on the finished card.
 export function windowLayoutSteps(platform=process.platform) {
  return new Map([
- ...(platform!=='darwin'?[['I move the pointer off the panel',moveOffSettledPanel]]:[]),
+ ['I move the pointer off the panel',moveOffSettledPanel],
  // Every platform clicks inside the Space editor only once its opening
  // morph has settled: Windows and Linux first, macOS since Chromium 160.
  ['I open the color picker for {string}',openLinuxSpacePicker],

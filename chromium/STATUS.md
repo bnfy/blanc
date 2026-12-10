@@ -21,6 +21,15 @@ hardware stays pending.
 
 ## Current work
 
+- **V35 — pinned tiles show no title, so F28-18 measures a row's (2026-12-10, owner, #1915 direction A; fork only):**
+  the rail's standalone Pinned section is a grid of site tiles (`a1bf67f85`),
+  and a tile hides its title, naming its tab in a tooltip and to screen
+  readers. Shipping's F28-18 step (vertical-tabs.feature:217) measures the
+  rail's first title, which is now a tile's hidden one (height 0), so the case
+  failed on the Mac Studio from `a1bf67f85` on and passed on `a1bf67f85~1`.
+  That step now runs as a V35 replacement: every title takes the chosen size,
+  the first title drawn in a row (outside the tiles) isn't clipped, and group
+  headers are 2px smaller, as shipping checks.
 - **2026-12-10 — Hairline icons in the fork (owner, December 10, 2026; patches 0133 and 0134).**
   The owner asked for the forks to draw Blancmail's Hairline Icons (hairlineui.com, MIT) wherever
   a suitable icon exists, at first at Blancmail's Mac weight (1.0 on the 16 grid, 1.25 on the 20 grid),
@@ -50,8 +59,24 @@ hardware stays pending.
   Loading drew Hairline's 16-grid `circle-stop`, whose circle is two radius-6.4 arcs across a
   12.49 chord (a tall lumpy oval cut off at the edges), so `hairline-map.json` `fixes` corrects
   it to 6.25 as `--vendor` copies it; and every extensions icon (the Island's button, Settings'
-  menu item, the Extensions page) is Hairline's `plug` instead of its cloud-like `puzzle`
-  (owner's pick). Android's 41 icon drawables (the Island, palette, find bar, tab grid, Spaces
+  menu item, the Extensions page) is `blanc-puzzle`, a puzzle piece drawn for Blanc in Hairline's
+  style (the map's `custom` section; the owner turned down Hairline's cloud-like `puzzle` and
+  then its `plug`), and the Blanc Blocker shield takes the pill buttons' gray instead of full
+  ink. The closed Island is balanced optically (owner, same day): every glyph keeps one
+  on-screen line weight whatever its box (non-scaling strokes), the chevrons, the close x and
+  the New Tab plus grow, the shield and Reload shrink to the heart's size, and the four trailing
+  buttons sit 5px apart instead of 1px; the ⌘L panel footer's tools get the same treatment
+  (1.4 line, 12.5 to 13.5 of ink each, 8px apart instead of 4). The panel's opening and
+  closing were smoothed the same day (owner: "a little janky"): it grows on a decelerating
+  curve from its first frame (cubic-bezier(0.2, 0.8, 0.2, 1), 300 ms, where the old curve
+  had moved 15% after 67 ms and left an empty bar over the pill); the height leads and the
+  width holds at the pill's until the panel is 30% open, then follows with the address row
+  fading in, so the row and the island widen together; and closing retracts it into the
+  pill over 200 ms as shipping does, where the fork's host had hidden it in one frame. Only
+  the pixels wait: close() returns at once, so a tab chosen from the panel switches and the
+  page takes focus without the retract holding them back, and settleClose hides the overlay
+  afterwards (a hover-opened panel the pointer leaves still closes at once;
+  tests/island-close-retract.test.mjs). Android's 41 icon drawables (the Island, palette, find bar, tab grid, Spaces
   card, Sync screen and the 16 Space symbols) are Hairline too, from the map's `android` section
   through `tools/android-space-icons.mjs`, which no longer reads the Electron app's
   `space-identity.js`: 16dp or less on the 16 grid, larger on the 20 grid, at the map's weights, dots
