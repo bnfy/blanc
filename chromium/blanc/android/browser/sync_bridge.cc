@@ -20,6 +20,7 @@
 #include "base/scoped_observation.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/values.h"
+#include "blanc/android/browser/favorite_folder.h"
 #include "blanc/android/browser/sync_start_data.h"
 #include "blanc/android/sync_jni/SyncBridge_jni.h"
 #include "blanc/services/blocker/blocker_proxy.h"
@@ -131,15 +132,6 @@ class FavoritesWatch : public bookmarks::BaseBookmarkModelObserver {
   base::ScopedObservation<bookmarks::BookmarkModel, bookmarks::BookmarkModelObserver> observation_{this};
 };
 
-const bookmarks::BookmarkNode* FolderNamed(bookmarks::BookmarkModel* model, const std::string& name) {
-  const bookmarks::BookmarkNode* parent = model->mobile_node();
-  if (name.empty()) return parent;
-  const std::u16string title = base::UTF8ToUTF16(name);
-  for (const auto& child : parent->children())
-    if (child->is_folder() && child->GetTitle() == title) return child.get();
-  return model->AddFolder(parent, parent->children().size(), title);
-}
-
 void ForEach(const base::DictValue& plan, const char* key, base::FunctionRef<void(const base::DictValue&)> run) {
   const base::ListValue* list = plan.FindList(key);
   if (!list) return;
@@ -179,7 +171,7 @@ static void JNI_SyncBridge_FavoritesApply(JNIEnv* env, const jni_zero::JavaRef<j
     const std::string* folder = item.FindString("folder");
     GURL address(url ? *url : std::string());
     if (!address.is_valid()) return;
-    const auto* parent = FolderNamed(model, folder ? *folder : std::string());
+    const auto* parent = ::blanc::android::FavoriteFolder(model, base::UTF8ToUTF16(folder ? *folder : std::string()));
     model->AddURL(parent, parent->children().size(), base::UTF8ToUTF16(title ? *title : *url), address);
   });
   ForEach(*plan, "remove", [&](const base::DictValue& item) {
@@ -193,7 +185,7 @@ static void JNI_SyncBridge_FavoritesApply(JNIEnv* env, const jni_zero::JavaRef<j
     const std::string* title = item.FindString("title");
     const std::string* folder = item.FindString("folder");
     if (!url || !title) return;
-    const auto* parent = FolderNamed(model, folder ? *folder : std::string());
+    const auto* parent = ::blanc::android::FavoriteFolder(model, base::UTF8ToUTF16(folder ? *folder : std::string()));
     for (const bookmarks::BookmarkNode* node : model->GetNodesByURL(GURL(*url))) {
       model->SetTitle(node, base::UTF8ToUTF16(*title), bookmarks::metrics::BookmarkEditSource::kOther);
       if (node->parent() != parent) model->Move(node, parent, parent->children().size());

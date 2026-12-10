@@ -151,3 +151,29 @@ test('every page\'s CSP allows only its own origin, data: images and the Start P
       assert.ok(["'self'", "'none'", 'data:'].concat(page === 'newtab' ? ['blob:'] : []).includes(source), `${page}: ${source}`);
   }
 });
+
+// Android's keyboard resizes the window, and shipping's Favorites page closes its folder picker on
+// any resize. Opening the picker focuses its new-folder field, so the keyboard it raises closed it
+// at once: Move did nothing but jerk the screen (a tester's report, December 10, 2026; reproduced
+// with a real tap on the emulator). A resize while the picker holds the focus never reaches the page.
+test('the Favorites page keeps its folder picker open when the keyboard resizes the window', () => {
+  const {window, listeners} = load('chrome://blanc/bookmarks.html');
+  const resize = () => {
+    let stopped = false;
+    for (const fn of listeners['window.resize'] || []) fn({type: 'resize', stopImmediatePropagation() { stopped = true; }});
+    return stopped;
+  };
+  const inPicker = {closest: s => s === '.folder-picker' ? {} : null};
+  const elsewhere = {closest: () => null};
+  window.document.activeElement = inPicker;
+  assert.equal(resize(), true, 'the picker holds the focus');
+  window.document.activeElement = elsewhere;
+  assert.equal(resize(), false, 'nothing in the picker is focused');
+  window.document.activeElement = null;
+  assert.equal(resize(), false, 'nothing is focused');
+});
+
+test('other pages see every resize', () => {
+  const {listeners} = load('chrome://blanc/history.html');
+  assert.equal((listeners['window.resize'] || []).length, 0);
+});

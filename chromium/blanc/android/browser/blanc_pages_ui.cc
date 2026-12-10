@@ -1,5 +1,6 @@
 // Copyright 2026 Bananify Creative. MIT; see LICENSE.
 #include "blanc/android/browser/blanc_pages_ui.h"
+#include "blanc/android/browser/favorite_folder.h"
 #include "blanc/android/browser/island_position.h"
 #include "blanc/android/browser/sync_start_data.h"
 
@@ -87,6 +88,7 @@ constexpr std::string_view kPages[] = {"newtab", "bookmarks", "history", "shortc
 constexpr std::pair<std::string_view, std::string_view> kAnswered[] = {
     {"bookmarks", "bookmarks.list"},   {"bookmarks", "bookmarks.capabilities"},
     {"bookmarks", "bookmarks.remove"}, {"bookmarks", "bookmarks.clearFavicon"},
+    {"bookmarks", "bookmarks.setFolder"},
     {"history", "history.list"},       {"history", "history.remove"},
     {"history", "history.clear"},      {"shortcuts", "shortcuts.list"},
 };
@@ -241,6 +243,7 @@ class PagesHandler : public content::WebUIMessageHandler {
     if (method == "bookmarks.capabilities")
       return Reply(id, true, base::Value(base::DictValue().Set("editable", true).Set("import", false).Set("pins", false)));
     if (method == "bookmarks.remove") return RemoveFavorite(id, args);
+    if (method == "bookmarks.setFolder") return SetFolder(id, args);
     if (method == "history.list") return ListHistory(id, args);
     if (method == "history.remove") return RemoveHistory(id, args);
     if (method == "history.clear") return ClearHistory(id);
@@ -663,13 +666,38 @@ class PagesHandler : public content::WebUIMessageHandler {
     raw_ptr<PagesHandler> handler_;
   };
 
-  void RemoveFavorite(int id, const base::ListValue& args) {
-    bookmarks::BookmarkModel* model = Bookmarks();
+  // The favorite args[0] names (bookmarks.list's id), or null.
+  const bookmarks::BookmarkNode* FavoriteNode(bookmarks::BookmarkModel* model, const base::ListValue& args) {
     const base::Uuid uuid = args.size() && args[0].is_string() ? base::Uuid::ParseLowercase(args[0].GetString()) : base::Uuid();
     const bookmarks::BookmarkNode* node = model && model->loaded() && uuid.is_valid()
         ? model->GetNodeByUuid(uuid, bookmarks::BookmarkModel::NodeTypeForUuidLookup::kLocalOrSyncableNodes)
         : nullptr;
-    if (node && node->is_url()) model->Remove(node, bookmarks::metrics::BookmarkEditSource::kUser, FROM_HERE);
+    return node && node->is_url() ? node : nullptr;
+  }
+
+  void RemoveFavorite(int id, const base::ListValue& args) {
+    bookmarks::BookmarkModel* model = Bookmarks();
+    if (const bookmarks::BookmarkNode* node = FavoriteNode(model, args))
+      model->Remove(node, bookmarks::metrics::BookmarkEditSource::kUser, FROM_HERE);
+    Done(id);
+  }
+
+  // bookmarks.setFolder(id, folder): Move on the Favorites page. null is no folder; a name is
+  // trimmed and 1–100 characters, as on desktop, or the call is refused and nothing moves. Filed
+  // as Sync files favorites (favorite_folder.h).
+  void SetFolder(int id, const base::ListValue& args) {
+    bookmarks::BookmarkModel* model = Bookmarks();
+    const bookmarks::BookmarkNode* node = FavoriteNode(model, args);
+    if (!node || args.size() < 2) return Done(id);
+    std::u16string title;
+    if (args[1].is_string()) {
+      base::TrimWhitespace(base::UTF8ToUTF16(args[1].GetString()), base::TRIM_ALL, &title);
+      if (title.empty() || title.size() > 100) return Reply(id, false, base::Value("invalid"));
+    } else if (!args[1].is_none()) {
+      return Reply(id, false, base::Value("invalid"));
+    }
+    const bookmarks::BookmarkNode* parent = FavoriteFolder(model, title);
+    if (node->parent() != parent) model->Move(node, parent, parent->children().size());
     Done(id);
   }
 
