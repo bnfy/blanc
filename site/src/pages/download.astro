@@ -355,7 +355,7 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
             <p class="dl-beta-brief"><span>Early builds on TestFlight</span><span>{testflight.version} ({testflight.build})</span></p>
             <p class="dl-beta-updated" hidden>Last updated: <time datetime={testflight.uploaded} data-beta-updated></time></p>
           </div>
-          <a class="dl-tile-button" href={ios.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+          <a class="dl-tile-button" href={ios.joinUrl} target="_blank" rel="noopener"><PlatformLogo platform="apple" />Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
         </div>
       </article>
 
@@ -366,7 +366,7 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
             <h3 id="beta-android-title">Android</h3>
             <p class="dl-beta-brief">Open beta on Google Play</p>
           </div>
-          <a class="dl-tile-button" href={androidStoreUrl} target="_blank" rel="noopener">Get the beta on Google Play <span aria-hidden="true">↗</span></a>
+          <a class="dl-tile-button" href={androidStoreUrl} target="_blank" rel="noopener"><PlatformLogo platform="google-play" />Get the beta on Google Play <span aria-hidden="true">↗</span></a>
         </div>
       </article>
     </section>
