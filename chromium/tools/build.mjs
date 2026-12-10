@@ -210,8 +210,17 @@ export function windowsToolchainPins(vsToolchainSource) {
 }
 // Also catches legacy invocations outside this wrapper. Be conservative
 // across checkouts because a second browser compile competes for the machine.
-export function competingBuild(processList) {
-  return processList.split('\n').some(line => /(?:^|\/)siso\s+ninja(?:\s|$)/.test(line));
+// Any Siso build competes, unless a tree is named: then only a build whose -C is inside that tree
+// does, or one whose -C is relative and so names no tree. The Android server builds its two source
+// trees side by side (owner decision December 10, 2026); everything else keeps one build at a time.
+export function competingBuild(processList, tree = null) {
+  const root = tree && tree.replace(/\/+$/, '') + '/';
+  return processList.split('\n').some(line => {
+    if (!/(?:^|\/)siso\s+ninja(?:\s|$)/.test(line)) return false;
+    if (!root) return true;
+    const dir = / -C\s+(\S+)/.exec(line)?.[1];
+    return !dir || !dir.startsWith('/') || dir.startsWith(root);
+  });
 }
 export function processListArgs(platform = process.platform) {
   return platform === 'darwin' ? ['-axo', 'comm=,args='] : ['-eo', 'comm=,args='];
@@ -418,7 +427,7 @@ function main() {
     if (!fs.existsSync(pinFile)) throw new Error('No pinned environment. Review the toolchain and record it with --record-environment first.');
     const changed = changedInputs(JSON.parse(fs.readFileSync(pinFile, 'utf8')), inputs);
     if (changed.length) throw new Error(`Build inputs changed: ${changed.join(', ')}. Review the cache impact before recording a new environment. No build started.`);
-    if (competingBuild(run('/bin/ps', processListArgs()))) {
+    if (competingBuild(run('/bin/ps', processListArgs()), lane === 'android' ? src : null)) {
       throw new Error('A Siso build is already running. Wait for it; no competing build or dry run started.');
     }
     fs.mkdirSync(lock);

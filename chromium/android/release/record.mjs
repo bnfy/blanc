@@ -140,7 +140,7 @@ function main() {
   const clone = path.join(home, 'blanc-release');
   const src = path.join(home, 'chromium-android/src');
   const evidence = path.join(home, 'blanc-evidence/android/release', tag);
-  check(!competingBuild(run('ps', processListArgs())), 'A Siso build is already running; no shared checkout was changed');
+  check(!competingBuild(run('ps', processListArgs()), src), 'A Siso build is already running in the shared checkout; nothing was changed');
   // The nightly moves the shared checkout too: the previous map must be the commit applied last.
   let applied = null;
   try { applied = fs.readFileSync(appliedFile(home), 'utf8').trim(); }

@@ -78,6 +78,41 @@ The A5c gate split this way on November 14, 2026 took 102 minutes, against about
 order: lane 1 finished in 96 and lane 2 (sync, Spaces, Shared Spaces, blocking) in 102. Rebalance
 `LANE2` from each lane's step logs if one lane starts finishing well after the other.
 
+## A second source tree
+
+Feature work builds in `~/chromium-android-dev/src`, a copy of the shared checkout made on
+December 10, 2026, so a release or the nightly holding `~/chromium-android` doesn't block it. Its
+Blanc source comes from the clone `~/blanc-dev`; its outputs are its own (`out/AndroidDebugX64`
+first), built through the same guard with `--local-jobs=8` at `nice 19` while another build runs, so
+the release on the shared tree keeps most of the 20 cores. For the Android lane the guard (and `release-build.sh`)
+refuse only a competing build in the same tree; the nightly still skips while any build runs.
+`dev-tree.sh apply COMMIT` applies a commit over the tree's own `.blanc-applied-commit` and
+`dev-tree.sh gen OUTPUT` writes that commit's arguments and runs `gn gen`; build with the applied
+commit's own `build.mjs` and the tree's own Node (`third_party/node/linux/node-linux-x64/bin/node`). Nothing release-bound builds there: release
+builds, the nightly and `.blanc-applied-commit` stay on `~/chromium-android`. The two trees share
+the emulators, so a check names its emulator with `ANDROID_SERIAL` and installs the APK from the tree
+it built. A Chromium pin move has to reach both trees (copy the shared tree again after its sync
+rather than running `gclient sync` twice).
+
+## A second server (fallback)
+
+If both trees still queue, a second rented server removes the wait. It was priced on December 10,
+2026 at €149 a month plus €74 setup (Hetzner EX63, before VAT; the owner orders it). Then:
+
+1. In Robot, order the EX63 with Ubuntu 24.04 and the Mac's `~/.ssh/id_ed25519_blanc_android.pub`
+   as the root key.
+2. As root, once: `bash harden.sh "$(cat ~/.ssh/id_ed25519_blanc_android.pub)"` (copy the script over
+   with `scp`). It makes the `blanc` user, turns off root and password logins and enables the
+   firewall. Check a key login as `blanc` before closing the root session.
+3. As `blanc`: clone the repository to `~/blanc`, copy `~/blanc-assets/{zxing,blocker}` from the
+   first server, then `bash chromium/android/server/bootstrap.sh --dry-run` and, after reviewing it,
+   without `--dry-run`. The first sync downloads about 70 GB.
+4. Prepare each output by hand as under "Release builds" (args, `gn gen`, the guard's
+   `--record-environment`, one `--allow-large-build`), then `bash emulators.sh`.
+
+Its address stays out of this repository, like the first server's. Release builds stay on the first
+server unless the owner moves them.
+
 ## Release builds
 
 `release-build.sh TAG --previous-map COMMIT [--dry-run] [--gates]` builds the

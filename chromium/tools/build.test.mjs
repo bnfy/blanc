@@ -149,6 +149,13 @@ test('android lane refuses a competing build', () => {
   assert.equal(competingBuild(linux), true);
   assert.equal(competingBuild('/Users/x/src/third_party/siso/cipd/siso /Users/x/src/third_party/siso/cipd/siso ninja -C out/BlancPrototype chrome'), true);
   assert.equal(competingBuild('bash     -bash\nnode     node build.mjs --check\nvim      vim siso-notes.txt\n'), false);
+  // With a tree, only a build in that tree competes (the Android server's two source trees, owner
+  // decision December 10, 2026); without one, every Siso build does.
+  const shared = 'siso /home/b/chromium-android/src/third_party/siso/cipd/siso ninja -offline -C /home/b/chromium-android/src/out/AndroidDebug chrome_public_apk';
+  assert.equal(competingBuild(shared, '/home/b/chromium-android/src'), true);
+  assert.equal(competingBuild(shared, '/home/b/chromium-android-dev/src'), false);
+  assert.equal(competingBuild(shared, '/home/b/chromium-android/src/'), true);
+  assert.equal(competingBuild('siso /home/b/src/third_party/siso/cipd/siso ninja -C out/AndroidDebug chrome_public_apk', '/home/b/chromium-android-dev/src'), true, 'a relative -C names no tree, so it competes');
   assert.deepEqual(processListArgs('linux'), ['-eo', 'comm=,args=']);
   assert.deepEqual(processListArgs('darwin'), ['-axo', 'comm=,args=']);
 });
