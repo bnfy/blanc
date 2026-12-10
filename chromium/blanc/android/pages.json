@@ -34,6 +34,7 @@
     "sunrise-mark.png"
   ],
   "local": [
+    "favorites-model.js",
     "licenses-strings.js",
     "licenses.css",
     "licenses.html",

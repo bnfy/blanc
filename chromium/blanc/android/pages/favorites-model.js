@@ -1,0 +1,119 @@
+// Copyright 2026 Bananify Creative. MIT; see LICENSE.
+// The Android Favorites page's pure rules: sorting, finding a folder by its
+// " › " path, search, which folders a Move may go to, and the hash that keeps
+// the open folder in the address. No DOM; bookmarks.js draws from these.
+(function () {
+  const SEPARATOR = ' › ';
+  const SORTS = Object.freeze(['newest', 'oldest', 'az', 'za']);
+  const SORT_KEY = 'blanc.favorites.sort';
+
+  const fold = text => String(text).toLocaleLowerCase();
+  const parts = path => (path ? String(path).split(SEPARATOR) : []);
+  const collator = locale => new Intl.Collator(locale || undefined, {sensitivity: 'base', numeric: true});
+
+  function readSort(storage) {
+    try {
+      const value = storage.getItem(SORT_KEY);
+      return SORTS.includes(value) ? value : 'newest';
+    } catch {
+      return 'newest';
+    }
+  }
+
+  function writeSort(storage, sort) {
+    if (!SORTS.includes(sort)) return;
+    try { storage.setItem(SORT_KEY, sort); } catch {}
+  }
+
+  function child(folder, name) {
+    const wanted = fold(name);
+    return folder.folders.find(each => fold(each.name) === wanted) || null;
+  }
+
+  function findFolder(tree, path) {
+    let folder = tree;
+    for (const name of parts(path)) {
+      folder = child(folder, name);
+      if (!folder) return null;
+    }
+    return folder;
+  }
+
+  function nearestFolder(tree, path) {
+    let folder = tree;
+    for (const name of parts(path)) {
+      const next = child(folder, name);
+      if (!next) break;
+      folder = next;
+    }
+    return folder;
+  }
+
+  function sortFolders(folders, locale) {
+    const compare = collator(locale);
+    return [...folders].sort((a, b) => compare.compare(a.name, b.name));
+  }
+
+  function sortFavorites(favorites, sort, locale) {
+    const compare = collator(locale);
+    const byTitle = (a, b) => compare.compare(a.title, b.title) || compare.compare(a.url, b.url);
+    const order = {
+      newest: (a, b) => (b.addedAt - a.addedAt) || byTitle(a, b),
+      oldest: (a, b) => (a.addedAt - b.addedAt) || byTitle(a, b),
+      az: byTitle,
+      za: (a, b) => byTitle(b, a),
+    }[SORTS.includes(sort) ? sort : 'newest'];
+    return [...favorites].sort(order);
+  }
+
+  function crumbs(path) {
+    const names = parts(path);
+    return [{name: '', path: ''}, ...names.map((name, i) => ({name, path: names.slice(0, i + 1).join(SEPARATOR)}))];
+  }
+
+  function search(tree, query, sort, locale) {
+    const wanted = fold(String(query || '').trim());
+    if (!wanted) return [];
+    const hits = [];
+    (function walk(folder) {
+      for (const favorite of folder.favorites) {
+        if (fold(favorite.title).includes(wanted) || fold(favorite.url).includes(wanted)) {
+          hits.push({favorite, path: folder.path});
+        }
+      }
+      for (const each of folder.folders) walk(each);
+    })(tree);
+    const order = sortFavorites(hits.map(hit => hit.favorite), sort, locale);
+    return order.map(favorite => hits.find(hit => hit.favorite === favorite));
+  }
+
+  // Every folder in drawing order (A to Z at each level), with whether the
+  // selection may go there: never into a fixed folder, a moving folder, or
+  // anything inside one.
+  function moveTargets(tree, moving, locale) {
+    const movingPaths = (moving.folders || []).map(fold);
+    const insideMoving = path => movingPaths.some(each => {
+      const p = fold(path);
+      return p === each || p.startsWith(each + SEPARATOR);
+    });
+    const targets = [];
+    (function walk(folder, depth, underFixed) {
+      const fixed = underFixed || folder.fixed;
+      targets.push({path: folder.path, name: folder.name, depth, disabled: fixed || insideMoving(folder.path)});
+      for (const each of sortFolders(folder.folders, locale)) walk(each, depth + 1, fixed);
+    })(tree, 0, false);
+    return targets;
+  }
+
+  const hashFor = path => '#' + encodeURIComponent(path || '');
+
+  function pathFromHash(hash) {
+    const raw = String(hash || '').replace(/^#/, '');
+    try { return decodeURIComponent(raw); } catch { return ''; }
+  }
+
+  globalThis.BlancFavoritesModel = Object.freeze({
+    SEPARATOR, SORTS, readSort, writeSort, findFolder, nearestFolder, sortFolders,
+    sortFavorites, crumbs, search, moveTargets, hashFor, pathFromHash,
+  });
+})();
