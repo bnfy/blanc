@@ -17,6 +17,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/gate-lib.sh"
 gate_accessibility_on
 run() { local name=$1; shift; gate_wants "$name" || return 0; echo "== $name"; if "$@" > "$EVIDENCE/$name.log" 2>&1; then echo pass; else echo FAIL; failed+=("$name"); fi; tail -2 "$EVIDENCE/$name.log"; }
 run settings node "$TREE/chromium/tests/android/settings.mjs" --apk "$APK" --evidence "$EVIDENCE/settings"
+# The Favorites page's folder manager (December 2026): its calls into Chromium, then by touch.
+run favorites-bridge node "$TREE/chromium/tests/android/favorites-bridge.mjs" --apk "$APK" --evidence "$EVIDENCE/favorites-bridge"
+run favorites-touch node "$TREE/chromium/tests/android/favorites-touch.mjs" --apk "$APK" --evidence "$EVIDENCE/favorites-touch"
 run patches-android python3 "$TREE/chromium/tools/check-patches.py" --lane android
 run patches-desktop python3 "$TREE/chromium/tools/check-patches.py" --lane desktop
 run robolectric out/AndroidDebugX64/bin/run_blanc_android_junit_tests

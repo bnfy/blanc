@@ -2,6 +2,7 @@
 
 // Android's half of the sync runner: keys, the store directory and the network.
 
+#include <initializer_list>
 #include <optional>
 #include <string>
 #include <vector>
@@ -214,6 +215,53 @@ static void JNI_SyncBridge_FavoritesApply(JNIEnv* env, const jni_zero::JavaRef<j
     const auto* parent = ::blanc::android::FavoriteFolder(model, path);
     if (node->parent() != parent) model->Move(node, parent, parent->children().size());
   });
+}
+
+// For the emulator checks only (test.favoritesSeed; a build without test hooks does nothing):
+// {clear, items: [{root: "mobile" | "bar" | "other", folders: [names...], url?, title?}]}. Folder
+// names are taken as they are, " › " included, and an address is added even when it's already
+// saved, so a check can start from what an older build or another browser left behind.
+static jboolean JNI_SyncBridge_FavoritesSeed(JNIEnv* env, const jni_zero::JavaRef<jstring>& seed_json) {
+#if defined(BLANC_SYNC_TEST_HOOKS)
+  auto* model = Bookmarks();
+  auto seed = base::JSONReader::ReadDict(base::android::ConvertJavaStringToUTF8(env, seed_json), base::JSON_PARSE_RFC);
+  if (!model || !model->loaded() || !seed) return false;
+  const auto root = [&](const std::string* name) -> const bookmarks::BookmarkNode* {
+    if (name && *name == "bar") return model->bookmark_bar_node();
+    if (name && *name == "other") return model->other_node();
+    return model->mobile_node();
+  };
+  if (seed->FindBool("clear").value_or(false)) {
+    for (const bookmarks::BookmarkNode* top : {model->mobile_node(), model->bookmark_bar_node(), model->other_node()}) {
+      while (!top->children().empty())
+        model->Remove(top->children().back().get(), bookmarks::metrics::BookmarkEditSource::kOther, FROM_HERE);
+    }
+  }
+  bool ok = true;
+  ForEach(*seed, "items", [&](const base::DictValue& item) {
+    const bookmarks::BookmarkNode* parent = root(item.FindString("root"));
+    if (const base::ListValue* folders = item.FindList("folders")) {
+      for (const base::Value& name : *folders) {
+        if (!name.is_string()) { ok = false; return; }
+        const std::u16string title = base::UTF8ToUTF16(name.GetString());
+        const bookmarks::BookmarkNode* found = nullptr;
+        for (const auto& child : parent->children()) {
+          if (child->is_folder() && child->GetTitle() == title) { found = child.get(); break; }
+        }
+        parent = found ? found : model->AddFolder(parent, parent->children().size(), title);
+      }
+    }
+    const std::string* url = item.FindString("url");
+    if (!url) return;
+    const std::string* title = item.FindString("title");
+    const GURL address(*url);
+    if (!address.is_valid()) { ok = false; return; }
+    model->AddURL(parent, parent->children().size(), base::UTF8ToUTF16(title ? *title : *url), address);
+  });
+  return ok;
+#else
+  return false;
+#endif
 }
 
 static jni_zero::ScopedJavaLocalRef<jstring> JNI_SyncBridge_CanonicalUrls(JNIEnv* env, const jni_zero::JavaRef<jstring>& urls_json) {
