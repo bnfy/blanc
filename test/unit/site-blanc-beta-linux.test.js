@@ -15,9 +15,13 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const linux = JSON.parse(read('site/src/data/blanc-beta-linux.json'));
 const ledger = JSON.parse(read(`docs/website-blanc-beta-linux-${linux.version}-claims.json`));
 const page = read('site/src/pages/download.astro');
-// The Linux beta is built from the desktop lane's Chromium pin; its version
-// keeps the pin's first three numbers and replaces the last with its build.
-const pin = JSON.parse(read('chromium/lanes/desktop.json')).version;
+// The Linux beta keeps its Chromium version's first three numbers and replaces
+// the last with its build. The version is the published release's own, as its
+// approved claims record it, not the lane's current pin: chromium/next moves
+// to a new Chromium build before every platform has published on it, and the
+// pin reaches main only with the Mac beta's tag, so a published beta must not
+// wait for that merge to reach the Download page (owner, 2026-12-10; the Mac
+// beta's test already works this way).
 
 const section = () => {
   const start = page.indexOf('<article class="dl-beta-row dl-beta-row--linux" id="beta-linux"');
@@ -43,12 +47,13 @@ test('the data and ledger name the same published Linux pre-release', () => {
   assert.equal(ledger.release, linux.version);
   assert.equal(ledger.tag, linux.tag);
   assert.equal(linux.tag, `chromium-beta-linux-${linux.version}`);
-  assert.equal(linux.version, `${pin.split('.').slice(0, 3).join('.')}.${linux.build}`);
+  assert.match(linux.chromium, /^\d+\.\d+\.\d+\.\d+$/);
+  assert.equal(linux.version, `${linux.chromium.split('.').slice(0, 3).join('.')}.${linux.build}`);
   assert.equal(linux.version.split('.')[3], String(linux.build));
   assert.equal(linux.releaseUrl, `https://github.com/bnfy/blanc/releases/tag/${linux.tag}`);
   assert.equal(ledger.releaseUrl, linux.releaseUrl);
   assert.equal(linux.published, ledger.publicRelease);
-  assert.equal(linux.chromium, pin);
+  assert.ok(ledger.claims.some((claim) => claim.text === linux.chromium), 'the claims ledger records the Chromium version the tile names');
   const expected = {
     'x64 deb': `blanc-beta_${linux.version}-1_amd64.deb`,
     'x64 rpm': `blanc-beta-${linux.version}-1.x86_64.rpm`,

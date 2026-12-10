@@ -1,5 +1,85 @@
 [
   {
+    "tag": "chromium-beta-windows-160.0.8195.941",
+    "product": "beta",
+    "platform": "windows",
+    "version": "160.0.8195.941",
+    "name": "Blanc Beta 160.0.8195.941 for Windows",
+    "publishedAt": "2026-12-10T16:03:43.000Z",
+    "humanDate": "December 10, 2026",
+    "machineDate": "2026-12-10",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-160.0.8195.941",
+    "anchor": "beta-windows-160-0-8195-941",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "New."
+              },
+              {
+                "type": "text",
+                "value": " Built on Chromium 160.0.8195.19, Google's newest Chromium 160 Beta build."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Fixed."
+              },
+              {
+                "type": "text",
+                "value": " Video in H.264 and audio in AAC now play. Some sites need them, YouTube live streams among them, which stopped with \"An error occurred\" before. With Match site colors on, the Island matches more sites, including pages whose top edge is a border or a simple gradient."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 160.0.8195.940, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-160.0.8195.941.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.17",
     "product": "beta",
     "platform": "mac",
