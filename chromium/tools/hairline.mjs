@@ -10,6 +10,7 @@
 // (c) 2026 Hairline UI; blanc/hairline/LICENSE).
 //   node chromium/tools/hairline.mjs --vendor <icons.json from hairlineui.com/r/icons.json>
 //   node chromium/tools/hairline.mjs --files     write island-assets.json's hairlineFiles
+//   node chromium/tools/hairline.mjs --apply     swap the icons in the map's forkFiles
 //   node chromium/tools/hairline.mjs --check
 import fs from 'node:fs';
 import path from 'node:path';
@@ -84,14 +85,35 @@ export function swapIcons(text, {map = loadMap(), icons = loadIcons()} = {}) {
     if (!entry) { left.push(unescape(whole)); return whole; }
     used.add(entry);
     const grid = entry.grid ?? 16;
-    let attrs = unescape(rawAttrs).replace(/\s*\bdata-hl="[^"]*"/, '');
-    attrs = /\bviewBox="/.test(attrs)
-      ? attrs.replace(/\bviewBox="[^"]*"/, `viewBox="0 0 ${grid} ${grid}"`)
-      : ` viewBox="0 0 ${grid} ${grid}"${attrs}`;
     const inner = drawing(entry.icon, {grid, variant: entry.variant, icons});
+    let attrs = unescape(rawAttrs).replace(/\s*\bdata-hl="[^"]*"/, '');
+    // A box that isn't square (a drag handle) keeps its proportions.
+    const box = attrs.match(/\bviewBox="([^"]*)"/)?.[1].split(/\s+/).map(Number);
+    const viewBox = entry.crop && box ? cropBox(inner, box[2], box[3], map.weight[grid]) : `0 0 ${grid} ${grid}`;
+    attrs = box ? attrs.replace(/\bviewBox="[^"]*"/, `viewBox="${viewBox}"`) : ` viewBox="${viewBox}"${attrs}`;
+    // A drawing whose own shapes carried the stroke keeps it on the <svg>.
+    if (/\sstroke="/.test(rawInner) && !/\sstroke="/.test(attrs)) attrs += ' fill="none" stroke="currentColor"';
     if (inner.includes("'")) throw Error(`Hairline ${entry.icon} has a quote a script string can't hold`);
     const svg = `<svg data-hl="${grid}"${attrs}>${inner}</svg>`;
     return escaped ? svg.replaceAll('"', '\\"') : svg;
+  }).replace(/data:image\/svg\+xml,(%3Csvg[\s\S]*?%3C\/svg%3E)/g, (whole, encoded) => {
+    // An icon in CSS: a URL-encoded <svg> with single quotes. It can't take a
+    // stylesheet's weight rule, so it carries Hairline's weight itself.
+    const svg = encoded.replaceAll('%3C', '<').replaceAll('%3E', '>').replaceAll('%23', '#');
+    const [, rawAttrs, rawInner] = svg.match(/^<svg\b([^>]*)>([\s\S]*)<\/svg>$/);
+    if (/\bdata-hl='/.test(rawAttrs)) return whole;
+    const entry = byMarkup.get(normalize(rawInner.replaceAll("'", '"')));
+    if (!entry) { left.push(svg); return whole; }
+    used.add(entry);
+    const grid = entry.grid ?? 16, weight = map.weight[grid];
+    const inner = drawing(entry.icon, {grid, variant: entry.variant, icons}).replaceAll('"', "'");
+    const box = rawAttrs.match(/\bviewBox='([^']*)'/)[1].split(/\s+/).map(Number);
+    const viewBox = entry.crop ? cropBox(inner.replaceAll("'", '"'), box[2], box[3], weight) : `0 0 ${grid} ${grid}`;
+    let attrs = rawAttrs.replace(/\bviewBox='[^']*'/, `viewBox='${viewBox}'`)
+      .replace(/\bstroke-width='[^']*'/, `stroke-width='${weight}'`)
+      .replace(/\s*\bstroke-line(cap|join)='[^']*'/g, '');
+    attrs = ` data-hl='${grid}'${attrs} stroke-linecap='round' stroke-linejoin='round'`;
+    return 'data:image/svg+xml,' + `<svg${attrs}>${inner}</svg>`.replaceAll('#', '%23').replaceAll('<', '%3C').replaceAll('>', '%3E');
   });
   return {text: out, used, left};
 }
@@ -130,13 +152,28 @@ function between(text, start, end, to, where) {
   return text.slice(0, at) + to + text.slice(stop + end.length);
 }
 
-// The bounds of a drawing's coordinates, for a caret drawn in a crop.
+// The bounds of a drawing's coordinates, for an icon drawn in a crop: path
+// points (control points too, which only ever widen it a little), circles and
+// rects.
 function bounds(inner) {
-  const numbers = [...inner.matchAll(/\bd="([^"]*)"/g)].flatMap(([, d]) => d.match(/-?\d*\.?\d+/g).map(Number));
-  const xs = numbers.filter((_, i) => i % 2 === 0), ys = numbers.filter((_, i) => i % 2 === 1);
+  const xs = [], ys = [];
+  for (const [, d] of inner.matchAll(/\bd="([^"]*)"/g)) {
+    const numbers = d.match(/-?\d*\.?\d+/g).map(Number);
+    numbers.forEach((n, i) => (i % 2 ? ys : xs).push(n));
+  }
+  for (const [, cx, cy, r] of inner.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g))
+    xs.push(+cx - +r, +cx + +r), ys.push(+cy - +r, +cy + +r);
+  for (const [, x, y, w, h] of inner.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g))
+    xs.push(+x, +x + +w), ys.push(+y, +y + +h);
   return {x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys)};
 }
-const round2 = n => Math.round(n * 100) / 100;
+// A viewBox around the drawing with the proportions of the box it replaces.
+function cropBox(inner, boxW, boxH, pad) {
+  const b = bounds(inner);
+  const scale = Math.max((b.w + 2 * pad) / boxW, (b.h + 2 * pad) / boxH);
+  const w = boxW * scale, h = boxH * scale;
+  return [b.x + b.w / 2 - w / 2, b.y + b.h / 2 - h / 2, w, h].map(n => Math.round(n * 100) / 100).join(' ');
+}
 
 // A shipping file the fork serves with Hairline's drawings: the copy is
 // derived from the pinned shipping source, so tools/assets.mjs can still prove
@@ -159,10 +196,7 @@ export function deriveFile(served, shipped, {map = loadMap(), icons = loadIcons(
     if (spec.crop) {
       // Keep the file's own box (a select caret): the drawing cropped to it.
       const [, , boxW, boxH] = attr('viewBox').split(/\s+/).map(Number);
-      const b = bounds(inner), pad = weight;
-      const scale = Math.max((b.w + 2 * pad) / boxW, (b.h + 2 * pad) / boxH);
-      const w = boxW * scale, h = boxH * scale;
-      viewBox = [b.x + b.w / 2 - w / 2, b.y + b.h / 2 - h / 2, w, h].map(round2).join(' ');
+      viewBox = cropBox(inner, boxW, boxH, weight);
     }
     if (attr('width')) size = ` width="${attr('width')}" height="${attr('height')}"`;
     return `${ATTRIBUTION(spec.icon)}\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"${size} fill="none" stroke="${color}" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round">\n  ${inner}\n</svg>\n`;
@@ -197,6 +231,35 @@ export function deriveFile(served, shipped, {map = loadMap(), icons = loadIcons(
     return once(text, "    svg.setAttribute('viewBox', '0 0 16 16');", `    svg.setAttribute('viewBox', '0 0 ${grid} ${grid}');\n    svg.setAttribute('data-hl', '${grid}');`, served);
   }
   throw Error(`${served}: a files entry needs icon, sprite, symbols or glyphs`);
+}
+
+// Drawings the map keeps as they are, each with its reason (no Hairline icon
+// fits, or it isn't an icon).
+const kept = (svg, map) => (map.keep ?? []).some(entry => svg.includes(entry.match));
+
+// The fork's own files that draw icons are swapped in place (--apply); the
+// check finds any drawing left that the map neither swaps nor keeps, and the
+// weight rule in each stylesheet the map names.
+const WEIGHT_BEGIN = '/* Begin Hairline weight (tools/hairline.mjs --apply). */';
+const WEIGHT_END = '/* End Hairline weight. */';
+export function applyForkFiles({write = false, map = loadMap(), icons = loadIcons()} = {}) {
+  const problems = [];
+  const islandRoot = path.join(root, 'blanc/island');
+  for (const file of map.forkFiles ?? []) {
+    const before = fs.readFileSync(path.join(islandRoot, file), 'utf8');
+    let {text, left} = swapIcons(before, {map, icons});
+    if ((map.weightCss ?? []).includes(file)) {
+      const block = `${WEIGHT_BEGIN}${weightCss(map)}${WEIGHT_END}\n`;
+      const at = text.indexOf(WEIGHT_BEGIN);
+      text = at < 0 ? text + '\n' + block : text.slice(0, at) + block + text.slice(text.indexOf(WEIGHT_END, at) + WEIGHT_END.length + 1);
+    }
+    for (const svg of left.filter(svg => !kept(svg, map))) problems.push(`${file}: a drawing hairline-map.json neither swaps nor keeps: ${svg.slice(0, 160)}`);
+    if (text !== before) {
+      if (write) fs.writeFileSync(path.join(islandRoot, file), text);
+      else problems.push(`${file}: not swapped; run tools/hairline.mjs --apply`);
+    }
+  }
+  return problems;
 }
 
 // The icons, as Hairline's registry draws them, for exactly the names the map
@@ -265,9 +328,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       fs.writeFileSync(path.join(root, 'blanc/island', served), deriveFile(served, shipped));
     }
     console.log(`Wrote ${Object.keys(spec.hairlineFiles).length} Hairline copies of shipping files`);
+  } else if (args[0] === '--apply') {
+    const problems = applyForkFiles({write: true});
+    if (problems.length) throw Error(problems.join('\n'));
+    console.log(`Swapped the icons in ${loadMap().forkFiles.length} fork files`);
   } else if (args[0] === '--check') {
-    console.log(`Hairline: ${check()} icons vendored, every one the map uses`);
+    const problems = applyForkFiles();
+    if (problems.length) throw Error(problems.join('\n'));
+    console.log(`Hairline: ${check()} icons vendored, every one the map uses; fork files swapped`);
   } else {
-    throw Error('Usage: hairline.mjs --vendor <registry icons.json> | --files | --check');
+    throw Error('Usage: hairline.mjs --vendor <registry icons.json> | --files | --apply | --check');
   }
 }

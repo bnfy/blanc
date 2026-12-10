@@ -311,6 +311,176 @@
       "from": [
         "<rect x=\"2\" y=\"3\" width=\"12\" height=\"10\" rx=\"1.75\"/><path d=\"M8 3v10\"/><rect class=\"glance-mark\" x=\"9.6\" y=\"4.6\" width=\"2.8\" height=\"6.8\" rx=\"0.6\"/>"
       ]
+    },
+    {
+      "what": "Start Page: a widget card's drag handle",
+      "icon": "grip",
+      "from": [
+        "<circle cx=\"3\" cy=\"3\" r=\"1.3\"></circle><circle cx=\"7\" cy=\"3\" r=\"1.3\"></circle><circle cx=\"3\" cy=\"8\" r=\"1.3\"></circle><circle cx=\"7\" cy=\"8\" r=\"1.3\"></circle><circle cx=\"3\" cy=\"13\" r=\"1.3\"></circle><circle cx=\"7\" cy=\"13\" r=\"1.3\"></circle>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: close (checklist, Patron, What's new)",
+      "icon": "x",
+      "from": [
+        "<path d=\"M2 2l6 6M8 2l-6 6\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: restore the Blancmail invitation",
+      "icon": "chevron-up",
+      "from": [
+        "<path d=\"M2 6.5l3-3 3 3\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: fewer shortcuts",
+      "icon": "minus",
+      "from": [
+        "<path d=\"M2.5 6h7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: more shortcuts",
+      "icon": "plus",
+      "from": [
+        "<path d=\"M2.5 6h7M6 2.5v7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: Font & color",
+      "icon": "chevron-right",
+      "from": [
+        "<path d=\"M4.5 2.5 8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: back to Customize",
+      "icon": "chevron-left",
+      "from": [
+        "<path d=\"M7.5 2.5 4 6l3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: minimize the Blancmail invitation",
+      "icon": "chevron-down",
+      "from": [
+        "<path d=\"M2 3.5l3 3 3-3\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Onboarding: the web",
+      "icon": "globe",
+      "from": [
+        "<circle cx=\"8\" cy=\"8\" r=\"5.75\"></circle><path d=\"M2.5 8h11M8 2.25c-1.8 1.6-2.7 3.5-2.7 5.75S6.2 12.15 8 13.75c1.8-1.6 2.7-3.5 2.7-5.75S9.8 3.85 8 2.25z\"></path>"
+      ],
+      "grid": 20
+    },
+    {
+      "what": "Onboarding: notifications",
+      "icon": "bell",
+      "from": [
+        "<path d=\"M2.75 12.5c0-4.5 2.5-8.25 5.25-8.25s5.25 3.75 5.25 8.25\"></path><path d=\"M8 4.25V2.5M5 12.5h6\"></path>"
+      ],
+      "grid": 20
+    },
+    {
+      "what": "Onboarding: apps",
+      "icon": "app-window",
+      "from": [
+        "<rect x=\"2.75\" y=\"3.25\" width=\"10.5\" height=\"9.5\" rx=\"1.5\"></rect><path d=\"M2.75 6h10.5M5 4.6h.01M6.8 4.6h.01\"></path>"
+      ],
+      "grid": 20
+    },
+    {
+      "what": "Onboarding: podcasts",
+      "icon": "podcast",
+      "from": [
+        "<path d=\"M3.5 11.5c-.6-1-1-2.2-1-3.5a5.5 5.5 0 1 1 11 0c0 1.3-.4 2.5-1 3.5\"></path><circle cx=\"8\" cy=\"8\" r=\"1.75\"></circle><path d=\"M8 9.75V13\"></path>"
+      ],
+      "grid": 20
+    },
+    {
+      "what": "Onboarding: Favorites",
+      "icon": "heart",
+      "from": [
+        "<path d=\"M8 13.25C4.6 11 2.75 8.9 2.75 6.6a2.85 2.85 0 0 1 5.25-1.54A2.85 2.85 0 0 1 13.25 6.6c0 2.3-1.85 4.4-5.25 6.65z\"></path>"
+      ]
+    },
+    {
+      "what": "Onboarding: import arrow",
+      "icon": "arrow-right",
+      "from": [
+        "<path d=\"M2.5 8h11M10.25 4.75 13.5 8l-3.25 3.25\"></path>"
+      ],
+      "grid": 20
+    },
+    {
+      "what": "Onboarding: blocking",
+      "icon": "shield-ban",
+      "from": [
+        "<path d=\"M8 1.8l5 1.9v3.8c0 3.1-2.1 5.3-5 6.7-2.9-1.4-5-3.6-5-6.7V3.7z\"></path><path d=\"M4.4 11.47 12.61 3.55\"></path>"
+      ],
+      "grid": 20
+    },
+    {
+      "what": "Settings sheet: close",
+      "icon": "x",
+      "from": [
+        "<path d=\"M2 2l8 8M10 2l-8 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Favorites page: search",
+      "icon": "search",
+      "from": [
+        "<circle cx=\"7\" cy=\"7\" r=\"4.75\"/><path d=\"m10.5 10.5 3.25 3.25\"/>"
+      ]
+    },
+    {
+      "what": "Favorites page: a folder",
+      "icon": "folder",
+      "from": [
+        "<path d=\"M1.75 4.25c0-.69.56-1.25 1.25-1.25h3l1.5 1.75H13c.69 0 1.25.56 1.25 1.25v6c0 .69-.56 1.25-1.25 1.25H3c-.69 0-1.25-.56-1.25-1.25z\"/>"
+      ]
+    },
+    {
+      "what": "Favorites page: Favorites",
+      "icon": "heart",
+      "from": [
+        "<path d=\"M8 13.5s-5.25-3.1-5.25-6.9A2.85 2.85 0 0 1 8 4.9a2.85 2.85 0 0 1 5.25 1.7C13.25 10.4 8 13.5 8 13.5z\"/>"
+      ]
+    },
+    {
+      "what": "Favorites page: new folder",
+      "icon": "folder-plus",
+      "from": [
+        "<path d=\"M1.75 4.25c0-.69.56-1.25 1.25-1.25h3l1.5 1.75H13c.69 0 1.25.56 1.25 1.25v6c0 .69-.56 1.25-1.25 1.25H3c-.69 0-1.25-.56-1.25-1.25zM8 7v4M6 9h4\"/>"
+      ]
+    },
+    {
+      "what": "Favorites page: import",
+      "icon": "download",
+      "from": [
+        "<path d=\"M8 2v8m-3.25-3.25L8 10l3.25-3.25M2.75 11.5v1.25c0 .55.45 1 1 1h8.5c.55 0 1-.45 1-1V11.5\"/>"
+      ]
+    },
+    {
+      "what": "Favorites page: clear search",
+      "icon": "x",
+      "from": [
+        "<path d=\"m2.5 2.5 7 7m0-7-7 7\"/>"
+      ],
+      "crop": true
     }
   ],
   "scripted": [
@@ -358,6 +528,26 @@
       "what": "The Island's Space mark",
       "icon": "orbit",
       "where": "renderer.js symbolSvg, from space-identity.js (files below)"
+    },
+    {
+      "what": "Split View corner: a site without an icon",
+      "icon": "globe",
+      "where": "host.js, the split corner's fallback icon (edited by hand)"
+    },
+    {
+      "what": "Split View corner: remove from Split View",
+      "icon": "x",
+      "where": "host.js, the split corner's close (edited by hand)"
+    },
+    {
+      "what": "Start Page: another device, a phone",
+      "icon": "smartphone",
+      "where": "pages/newtab.js remoteDeviceGlyph (edited by hand)"
+    },
+    {
+      "what": "Start Page: another device, a computer",
+      "icon": "laptop",
+      "where": "pages/newtab.js remoteDeviceGlyph (edited by hand)"
     }
   ],
   "files": {
@@ -450,5 +640,28 @@
         "close": "x"
       }
     }
-  }
+  },
+  "keep": [
+    {
+      "what": "Start Page clock glass",
+      "match": "bb-clock-defs",
+      "why": "an SVG filter for the clock, not an icon"
+    },
+    {
+      "what": "Start Page: Play Blanc Mahjong",
+      "match": "mahjong-pill-mark",
+      "why": "two Mahjong tiles, the game's own mark; no Hairline icon draws a tile"
+    }
+  ],
+  "forkFiles": [
+    "pages/newtab.html",
+    "host.html",
+    "pages/pages.css",
+    "prototype.css",
+    "host.css"
+  ],
+  "weightCss": [
+    "pages/pages.css",
+    "host.css"
+  ]
 }

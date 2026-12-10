@@ -1270,21 +1270,20 @@
         icon = document.createElement('img'); icon.alt = ''; icon.src = tab.favicon;
       } else {
         icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        icon.setAttribute('viewBox', '0 0 16 16'); icon.setAttribute('aria-hidden', 'true');
-        const circle = document.createElementNS(icon.namespaceURI, 'circle');
-        for (const [k,v] of Object.entries({cx:8,cy:8,r:6})) circle.setAttribute(k,v);
-        const path = document.createElementNS(icon.namespaceURI, 'path');
-        path.setAttribute('d', 'M2 8h12M8 2c1.7 1.6 2.5 3.6 2.5 6S9.7 12.4 8 14C6.3 12.4 5.5 10.4 5.5 8S6.3 3.6 8 2z');
-        icon.append(circle,path);
+        icon.setAttribute('viewBox', '0 0 16 16'); icon.setAttribute('data-hl', '16'); icon.setAttribute('aria-hidden', 'true');
+        // Hairline Icons (MIT License, Copyright (c) 2026 Hairline UI): globe.
+        for (const d of ['M1.6 8.25 A6.4 6.4 0 1 0 14.4 8.25 A6.4 6.4 0 1 0 1.6 8.25 Z', 'M8 1.85 C5.26 4.36 5.26 12.13 8 14.65 C10.73 12.13 10.73 4.36 8 1.85', 'M1.6 8.25 L14.4 8.25']) {
+          const path = document.createElementNS(icon.namespaceURI, 'path'); path.setAttribute('d', d); icon.append(path);
+        }
       }
       const label = document.createElement('span'); label.textContent = site;
       focus.append(icon, label); focus.hidden = active;
       focus.addEventListener('click', () => request('switchTab', [nativeId(tab.id)]).then(refresh).catch(e => notice(e.message)));
       const closeButton = document.createElement('button'); closeButton.className = 'split-corner-close';
       const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      closeIcon.setAttribute('viewBox', '0 0 16 16'); closeIcon.setAttribute('aria-hidden', 'true');
+      closeIcon.setAttribute('viewBox', '0 0 16 16'); closeIcon.setAttribute('data-hl', '16'); closeIcon.setAttribute('aria-hidden', 'true');
       const cross = document.createElementNS(closeIcon.namespaceURI, 'path');
-      cross.setAttribute('d', 'M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5');
+      cross.setAttribute('d', 'M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16');
       closeIcon.append(cross); closeButton.append(closeIcon);
       closeButton.setAttribute('aria-label', `Remove ${tab.title || site} from Split View`);
       closeButton.title = 'Remove from Split View';

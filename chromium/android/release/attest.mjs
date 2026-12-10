@@ -76,10 +76,11 @@ export function reviewTemplate(record, run = spawnSync) {
   // set it names so preparation verifies all of their bytes without inventing
   // a package version.
   const iconArtifacts = new Set([...build.matchAll(/"(island\/res\/drawable\/[^"]+\.xml)"/g)].map(m => m[1]));
-  for (const file of shippedPages.filter(f => /^start\/.+\.(js|svg)$/.test(f))) iconArtifacts.add(`pages/${file}`);
+  for (const file of shippedPages.filter(f => /^start\/.+\.(js|svg|html|css)$/.test(f))) iconArtifacts.add(`pages/${file}`);
   for (const file of iconArtifacts) {
     const bytes = source(`chromium/blanc/android/${file}`), text = bytes.toString();
-    if (/Hairline Icons/.test(text))
+    // tools/hairline.mjs marks every icon it draws data-hl, or names the set.
+    if (/Hairline Icons|\bdata-hl=/.test(text))
       additions.push({name: 'Hairline Icons geometry (Android)', dir: `blanc/android/${file}`, type: 'file', version: null, license: 'MIT', url: 'https://hairlineui.com/icons',
         artifactFile: `blanc/android/${file}`, artifactSha256: sha256(bytes), licenseFiles: [licence('chromium/blanc/hairline/LICENSE')]});
     else if (/Lucide/i.test(text))

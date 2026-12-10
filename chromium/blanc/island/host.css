@@ -225,3 +225,11 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 .rail-card-row:hover { background: color-mix(in srgb, var(--card-ink) 8%, transparent); }
 .rail-card-row-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rail-card-favicon, .rail-card-favicon > img { width: 16px; height: 16px; flex: none; border-radius: 3px; }
+
+/* Begin Hairline weight (tools/hairline.mjs --apply). */
+/* Hairline Icons (fork, tools/hairline.mjs): the line weight of Blancmail's
+   Mac and iPhone apps, whatever a rule above gives the icon it replaced. */
+svg[data-hl="16"], svg[data-hl="16"] * { stroke-width: 1 !important; }
+svg[data-hl="20"], svg[data-hl="20"] * { stroke-width: 1.25 !important; }
+svg[data-hl] { stroke-linecap: round; stroke-linejoin: round; }
+/* End Hairline weight. */

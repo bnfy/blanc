@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {deriveFile} from './hairline.mjs';
+import {deriveFile, swapIcons} from './hairline.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pages = path.join(root, 'blanc/island/pages');
@@ -88,7 +88,8 @@ export function managerRules(ref) {
   once(css, CSS_START, 'pages.css');
   once(css, CSS_END, 'pages.css');
   const start = css.indexOf(CSS_START);
-  return css.slice(start, css.indexOf(CSS_END, start));
+  // The fork draws the block's icons with Hairline (tools/hairline.mjs).
+  return swapIcons(css.slice(start, css.indexOf(CSS_END, start))).text;
 }
 
 // The fork's pages.css with the block at `ref` in its place.

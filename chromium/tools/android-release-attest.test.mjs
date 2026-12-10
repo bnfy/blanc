@@ -205,6 +205,7 @@ test('Android icon provenance binds native and Start Page artifacts to the sourc
     ['island/res/drawable/blanc_space_book.xml', 'Lucide', 'ISC', 'src/renderer/ublock-popup-icons/lucide-LICENSE.txt'],
     ['pages/start/space-identity.js', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
     ['pages/start/start-pins.js', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
+    ['pages/start/newtab.html', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
   ]) {
     const c = additions.find(c => c.artifactFile === `blanc/android/${file}`);
     assert.ok(c, `${set} artifact recorded: ${file}`);
