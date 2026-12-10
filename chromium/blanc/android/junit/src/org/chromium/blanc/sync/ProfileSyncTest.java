@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -32,6 +33,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
     private static final String ON = "{\"ok\":true,\"value\":{\"enabled\":true}}";
     private final Map<String, String> mReplies = new HashMap<>();
     private final List<String> mCalls = new ArrayList<>();
+    private final Map<String, String> mArgs = new HashMap<>();
     private final List<String> mApplied = new ArrayList<>();
     private String mModel = "[]";
     private final List<Boolean> mSchedules = new ArrayList<>();
@@ -51,6 +53,7 @@ public class ProfileSyncTest implements ProfileSync.Host {
     @Override
     public void call(String method, String args, Callback<String> done) {
         mCalls.add(method);
+        mArgs.put(method, args);
         done.onResult(mReplies.getOrDefault(method, "{\"ok\":true,\"value\":null}"));
     }
 
@@ -260,5 +263,53 @@ public class ProfileSyncTest implements ProfileSync.Host {
         List<String> order = new ArrayList<>();
         new ProfileSync(this).reconcile(() -> order.add("done"));
         assertEquals(List.of("done"), order);
+    }
+
+    private static String favorite(String url, String folder) {
+        return "{\"id\":\"" + url + "\",\"url\":\"" + url + "\",\"title\":\"" + url + "\",\"folder\":\"" + folder + "\"}";
+    }
+
+    private String agreed() {
+        return mPrefs.getString(ProfileSync.AGREED_FOLDERS, null);
+    }
+
+    @Test
+    public void aMoveHereIsPublishedAndRemembered() throws JSONException {
+        seen("a");
+        mPrefs.edit().putString(ProfileSync.AGREED_FOLDERS, "{\"a\":\"\"}").commit();
+        mModel = "[" + favorite("a", "work") + "]";
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a") + "]}");
+        reconcile();
+        assertEquals("[\"a\",\"work\"]", mArgs.get("bookmarks.setBookmarkFolder"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+        assertEquals("work", new JSONObject(agreed()).getString("a"));
+    }
+
+    @Test
+    public void aRefusedMoveKeepsTheOldAgreement() throws JSONException {
+        seen("a");
+        mPrefs.edit().putString(ProfileSync.AGREED_FOLDERS, "{\"a\":\"\"}").commit();
+        mModel = "[" + favorite("a", "work") + "]";
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a") + "]}");
+        mReplies.put("bookmarks.setBookmarkFolder", "{\"ok\":false,\"error\":\"ended\"}");
+        reconcile();
+        assertEquals("", new JSONObject(agreed()).getString("a"));
+    }
+
+    @Test
+    public void theFirstPassRemembersWhatBothHold() throws JSONException {
+        seen("a");
+        mModel = "[" + favorite("a", "work") + "]";
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + favorite("a", "work") + "]}");
+        reconcile();
+        assertEquals("work", new JSONObject(agreed()).getString("a"));
+    }
+
+    @Test
+    public void syncOffForgetsTheAgreedFolders() {
+        mPrefs.edit().putString(ProfileSync.AGREED_FOLDERS, "{\"a\":\"\"}").commit();
+        mReplies.put("sync.status", "{\"ok\":true,\"value\":{\"enabled\":false}}");
+        reconcile();
+        assertEquals(null, agreed());
     }
 }

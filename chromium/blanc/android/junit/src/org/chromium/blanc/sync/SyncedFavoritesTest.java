@@ -15,6 +15,7 @@ import org.chromium.blanc.sync.SyncedFavorites.Plan;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -97,5 +98,54 @@ public class SyncedFavoritesTest {
     public void theSameAddressInTwoFoldersCountsOnce() {
         Plan plan = SyncedFavorites.plan(List.of(entry("a"), new Entry("a", "a", "work")), List.of(), seen());
         assertEquals(1, plan.addToRunner.size());
+    }
+
+    // A favorite moved on this phone (the Favorites page's Move) goes to the runner, so other
+    // devices see it, instead of the runner's older folder undoing it at the next pass. `agreed` is
+    // the folder both sides last held ("" for none); only the side that left it changed.
+    @Test
+    public void aMoveHereReachesTheRunner() {
+        Plan plan = SyncedFavorites.plan(List.of(new Entry("a", "a", "work")), List.of(entry("a")), seen("a"), Map.of("a", ""));
+        assertEquals(List.of("a"), urls(plan.moveInRunner));
+        assertEquals("work", plan.moveInRunner.get(0).folder);
+        assertTrue(plan.retitleModel.isEmpty());
+        assertEquals("work", plan.agreed.get("a"));
+    }
+
+    @Test
+    public void aMoveElsewhereStillComesHere() {
+        Plan plan = SyncedFavorites.plan(List.of(entry("a")), List.of(new Entry("a", "a", "work")), seen("a"), Map.of("a", ""));
+        assertTrue(plan.moveInRunner.isEmpty());
+        assertEquals("work", plan.retitleModel.get(0).folder);
+        assertEquals("work", plan.agreed.get("a"));
+    }
+
+    @Test
+    public void aMoveOnBothSidesLeavesTheRunnersFolder() {
+        Plan plan = SyncedFavorites.plan(List.of(new Entry("a", "a", "mine")), List.of(new Entry("a", "a", "theirs")), seen("a"), Map.of("a", "old"));
+        assertTrue(plan.moveInRunner.isEmpty());
+        assertEquals("theirs", plan.retitleModel.get(0).folder);
+    }
+
+    @Test
+    public void withNothingAgreedYetTheRunnersFolderStands() {
+        Plan plan = SyncedFavorites.plan(List.of(new Entry("a", "a", "work")), List.of(entry("a")), seen("a"), Map.of());
+        assertTrue(plan.moveInRunner.isEmpty());
+        assertEquals(null, plan.retitleModel.get(0).folder);
+        assertEquals("", plan.agreed.get("a"));
+    }
+
+    @Test
+    public void aMoveHereKeepsARenameFromElsewhere() {
+        Plan plan = SyncedFavorites.plan(List.of(new Entry("a", "old", "work")), List.of(new Entry("a", "new", null)), seen("a"), Map.of("a", ""));
+        assertEquals(List.of("a"), urls(plan.moveInRunner));
+        assertEquals("new", plan.retitleModel.get(0).title);
+        assertEquals("work", plan.retitleModel.get(0).folder);
+    }
+
+    @Test
+    public void onlyAddressesBothHoldAreAgreed() {
+        Plan plan = SyncedFavorites.plan(List.of(entry("a"), entry("local")), List.of(entry("a"), entry("remote")), seen("a"), Map.of());
+        assertEquals(Map.of("a", ""), plan.agreed);
     }
 }

@@ -182,7 +182,11 @@ source_set("sync_bridge") {
   if (blanc_enable_test_hooks) {
     defines = [ "BLANC_SYNC_TEST_HOOKS" ]
   }
-  sources = [ "browser/sync_bridge.cc", "browser/sync_start_data.h" ]
+  sources = [
+    "browser/favorite_folder.h",
+    "browser/sync_bridge.cc",
+    "browser/sync_start_data.h",
+  ]
   deps = [
     ":sync_jni",
     "//base",
