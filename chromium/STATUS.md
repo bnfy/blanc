@@ -4724,7 +4724,9 @@ emulator gate passed (below); the Pixel runs wait for the device. **A4 Sync** is
 
 - **Lane:** Chrome stable for Android 156.0.8078.79, chromium
   `a21ce95c24ce3964416f09ae1862f53f319eb4d0` (chromiumdash, 2026-11-03). Rebased to
-  159.0.8154.18, chromium `ee456dcc432646f3d9941126a2c0730fa223e098`, on 2026-11-23
+  159.0.8154.18, chromium `ee456dcc432646f3d9941126a2c0730fa223e098`, on 2026-11-23, and moved to
+  159.0.8154.80, chromium `31a9f51e3f01cbe6cf335dc5a9ddda8d45ad300e`, on 2026-12-10, the newest
+  Chrome stable for Android (owner: the public build is on the latest public stable)
   (`chromium/android/rebase-ledger.json`).
   Patches: `patches/android/0101` (identity, icon) and `0102` (Google
   background services and first run off). No shared patches at A0: they wire
