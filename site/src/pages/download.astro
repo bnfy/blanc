@@ -10,6 +10,8 @@ import betaLinux from '../data/blanc-beta-linux.json';
 import pkg from '../../../package.json';
 
 const latest = releases[0];
+// Blanc for Android's Google Play listing (an open beta since December 9, 2026).
+const androidStoreUrl = 'https://play.google.com/store/apps/details?id=me.bnfy.blanc';
 // The Blanc Beta tile's version figures; chromium/release/daily/site-pr.mjs
 // writes the same text into the beta's claims ledger.
 const betaNumber = beta.version.split('-beta.')[1];
@@ -156,14 +158,14 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
           <p class="dl-meta">iOS and iPadOS 18.4 or later</p>
           <p class="dl-hint"><a href={ios.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a></p>
         </div>
-        <!-- Blanc for Android isn't released: this panel only leads to the beta
-             signup (CLAUDE.md, Blanc for Android). -->
+        <!-- Blanc for Android is an open beta on Google Play since December 9,
+             2026: this panel leads only to its store page and claims nothing
+             about the app (docs/website-android-open-beta-2026-12-09-claims.json). -->
         <div class="dl-panel" data-os="android">
           <div class="dl-actions">
-            <a class="dl-button" href="/android-beta">Join the Android beta</a>
+            <a class="dl-button" href={androidStoreUrl} target="_blank" rel="noopener">Get it on Google Play</a>
           </div>
-          <p class="dl-meta">Blanc for Android isn’t released yet.</p>
-          <p class="dl-hint">You can sign up to test it on Google Play.</p>
+          <p class="dl-meta">Open beta on Google Play, Android 10 or later</p>
         </div>
       </div>
     </div>
@@ -179,11 +181,12 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
          into the Mac panel the same day. Since 2026-11-23
          (owner: compact cards that expand) the three betas share one dark panel
          across the row, one row each, every row closed until its Details opens;
-         the iPhone and iPad TestFlight beta and the Android beta signup follow
+         the iPhone and iPad TestFlight beta and the Android open beta follow
          as rows without details. The panel's heading and sentence, and the Mac
          row, are recorded in docs/website-blanc-beta-<version>-claims.json; the
-         Windows and Linux rows in their own ledgers; the iPhone and Android rows
-         in docs/website-download-redesign-2026-11-14-claims.json. Each row's
+         Windows and Linux rows in their own ledgers; the iPhone row in
+         docs/website-download-redesign-2026-11-14-claims.json and the Android
+         row in docs/website-android-open-beta-2026-12-09-claims.json. Each row's
          detail is a <details>, so it opens without scripting. -->
     <section class="dl-tile dl-tile--beta dl-betas" id="betas" aria-labelledby="betas-title">
       <div class="dl-betas-head">
@@ -341,18 +344,18 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
       </article>
 
       <!-- Blanc for iPhone and iPad's public TestFlight beta, for early builds,
-           and the Android beta signup (Blanc for Android isn't released: this
-           row says only that and leads to the signup; CLAUDE.md, Blanc for
-           Android). Neither is Blanc Beta, so neither has details. -->
+           and Blanc for Android's open beta on Google Play (since December 9,
+           2026; the row leads only to its store page). Neither is Blanc Beta,
+           so neither has details. -->
       <article class="dl-beta-row dl-beta-row--mobile" id="beta-iphone" aria-labelledby="beta-iphone-title">
         <div class="dl-beta-line">
           <span class="dl-beta-logo" aria-hidden="true"><PlatformLogo platform="apple" /></span>
           <div class="dl-beta-name">
             <h3 id="beta-iphone-title">iPhone and iPad</h3>
-            <p class="dl-beta-brief"><span>Early builds on TestFlight</span><span>{testflight.version} ({testflight.build})</span></p>
+            <p class="dl-beta-brief"><span>Public beta on TestFlight</span><span>{testflight.version} ({testflight.build})</span></p>
             <p class="dl-beta-updated" hidden>Last updated: <time datetime={testflight.uploaded} data-beta-updated></time></p>
           </div>
-          <a class="dl-tile-button" href={ios.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+          <a class="dl-tile-button" href={ios.joinUrl} target="_blank" rel="noopener"><PlatformLogo platform="apple" />Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
         </div>
       </article>
 
@@ -361,9 +364,9 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
           <span class="dl-beta-logo" aria-hidden="true"><PlatformLogo platform="android" /></span>
           <div class="dl-beta-name">
             <h3 id="beta-android-title">Android</h3>
-            <p class="dl-beta-brief">Not released yet</p>
+            <p class="dl-beta-brief">Open beta on Google Play</p>
           </div>
-          <a class="dl-tile-button" href="/android-beta">Join the Android beta</a>
+          <a class="dl-tile-button" href={androidStoreUrl} target="_blank" rel="noopener"><PlatformLogo platform="google-play" />Get the beta on Google Play <span aria-hidden="true">↗</span></a>
         </div>
       </article>
     </section>

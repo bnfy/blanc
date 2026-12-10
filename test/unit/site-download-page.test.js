@@ -12,6 +12,11 @@ const root = path.join(__dirname, '..', '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const page = read('site/src/pages/download.astro');
 const record = JSON.parse(read('docs/website-download-redesign-2026-11-14-claims.json'));
+// Since the Android open beta (December 9, 2026) the Android tab and row are
+// recorded in their own ledger; its Download page claims join the record.
+const androidRecord = JSON.parse(read('docs/website-android-open-beta-2026-12-09-claims.json'));
+record.claims = [...record.claims, ...androidRecord.claims.filter((claim) => claim.source === 'site/src/pages/download.astro')];
+record.labels = [...record.labels, ...androidRecord.labels];
 const entities = { rsquo: '’', lsquo: '‘', amp: '&', ldquo: '“', rdquo: '”' };
 const normalize = (text) => text.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]*>/g, ' ')
   .replace(/&(rsquo|lsquo|amp|ldquo|rdquo);/g, (_, name) => entities[name]).replace(/↗/g, ' ')
@@ -67,7 +72,8 @@ test('the system switch works without scripting and every download is a counted 
   const mobile = [...main.matchAll(/<article class="dl-beta-row dl-beta-row--mobile" id="(beta-\w+)"[\s\S]*?<\/article>/g)];
   assert.deepEqual(mobile.map((m) => m[1]), ['beta-iphone', 'beta-android'], 'the Betas panel ends with the iPhone and Android betas');
   assert.match(mobile[0][0], /href=\{ios\.joinUrl\}/);
-  assert.deepEqual([...mobile[1][0].matchAll(/href="([^"]+)"/g)].map((m) => m[1]), ['/android-beta'], 'the Android row leads only to the beta signup');
+  assert.deepEqual([...mobile[1][0].matchAll(/href=(\{[^}]+\}|"[^"]+")/g)].map((m) => m[1]), ['{androidStoreUrl}'], 'the Android row leads only to the Google Play listing');
+  assert.match(page, /const androidStoreUrl = 'https:\/\/play\.google\.com\/store\/apps\/details\?id=me\.bnfy\.blanc';/);
   assert.match(page, /<h1 id="download-title">Download Blanc<\/h1>/);
   assert.doesNotMatch(main, /<h[12][^>]*>[^<]*\.<\/h[12]>/, 'no full stops after large headings');
 });
