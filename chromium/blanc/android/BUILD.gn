@@ -190,6 +190,7 @@ source_set("sync_bridge") {
   deps = [
     ":sync_jni",
     "//base",
+    "//blanc/browser/sync:favorite_helpers",
     "//blanc/services/blocker:browser",
     "//blanc/services/sync_runner:browser",
     "//components/bookmarks/browser",

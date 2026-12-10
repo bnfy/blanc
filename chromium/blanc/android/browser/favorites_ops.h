@@ -22,6 +22,7 @@
 #include "base/time/time.h"
 #include "base/uuid.h"
 #include "base/values.h"
+#include "blanc/android/browser/favorite_folder.h"
 #include "blanc/browser/sync/favorite_helpers.h"
 #include "url/gurl.h"
 
@@ -31,11 +32,6 @@ class BookmarkNode;
 }  // namespace bookmarks
 
 namespace blanc::android::favorites_ops {
-
-// The meta-info key an Undo stamps on a favorite it puts back, with the time in
-// milliseconds: Sync publishes such a favorite again even if its removal had
-// already reached other devices (SyncedFavorites, Task 2 of the plan).
-inline constexpr char kRestoredAtKey[] = "blanc.restoredAt";
 
 // Favorite icons by page address, as data URLs, filled by the caller.
 using Icons = std::map<std::string, std::string>;

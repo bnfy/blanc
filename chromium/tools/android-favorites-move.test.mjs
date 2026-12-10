@@ -31,11 +31,36 @@ test('Move and Sync file a favorite with the same rule', () => {
   assert.match(/source_set\("sync_bridge"\)[\s\S]*?sources = \[([^\]]*)\]/.exec(build)[1], /"browser\/favorite_folder\.h"/);
 });
 
-test('a folder name is trimmed and 1–100 characters, as on desktop, or nothing moves', () => {
+test('a folder is a path, checked as desktop checks one, or nothing moves', () => {
   const pages = read('browser/blanc_pages_ui.cc');
   const body = /void SetFolder\(int id, const base::ListValue& args\) \{([\s\S]*?)\n  \}/.exec(pages)?.[1] ?? '';
-  assert.match(body, /TrimWhitespace/);
-  assert.match(body, /size\(\) > 100/);
+  assert.match(body, /ValidFolderPath\(args\[1\]\.GetString\(\)\)/);
   assert.match(body, /Reply\(id, false, base::Value\("invalid"\)\)/);
   assert.match(body, /is_none\(\)/, 'null is no folder');
+  const header = read('browser/favorite_folder.h');
+  assert.match(header, /StoredFolderPath\(folder\)/);
+  assert.match(header, /FindOrCreateFolderPath\(model, model->mobile_node\(\), \*path\)/);
+});
+
+// Folder manager (December 2026): Sync carries whole paths and leaves alone what it can't match one
+// to one, as desktop does.
+test('Sync lists each favorite by its whole path and marks the ones it leaves alone', () => {
+  const sync = read('browser/sync_bridge.cc');
+  const list = /JNI_SyncBridge_FavoritesList\(JNIEnv\* env\) \{([\s\S]*?)\n\}/.exec(sync)[1];
+  assert.match(list, /FavoriteFolderPath\(node\)/);
+  assert.match(list, /GetNodesByURL\(node->url\(\)\)\.size\(\) > 1/, 'an address saved twice is blocked');
+  assert.match(list, /!folder \|\|/, 'a path too long to store is blocked');
+  assert.match(list, /RepairFavoritesOnce\(model\)/);
+  assert.match(list, /kFavoriteRestoredAtKey/);
+  assert.doesNotMatch(list, /GetTitle\(\)\)\s*:\s*base::Value\(\)\)/, 'no flat parent-title folder');
+});
+
+test('Sync changes one favorite per address and moves only what really moved', () => {
+  const sync = read('browser/sync_bridge.cc');
+  const apply = /JNI_SyncBridge_FavoritesApply\([^)]*\) \{([\s\S]*?)\n\}/.exec(sync)[1];
+  assert.match(apply, /"remove"[\s\S]*?OnlyFavorite/);
+  assert.match(apply, /"retitle"[\s\S]*?OnlyFavorite/);
+  const retitle = apply.slice(apply.indexOf('"retitle"'));
+  assert.ok(retitle.indexOf('FavoriteIsIn') < retitle.indexOf('FavoriteFolder(model'), 'compared before any folder is made');
+  assert.match(apply, /IsBookmarked\(address\)/, 'an add never saves an address twice');
 });

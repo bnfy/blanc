@@ -682,21 +682,22 @@ class PagesHandler : public content::WebUIMessageHandler {
     Done(id);
   }
 
-  // bookmarks.setFolder(id, folder): Move on the Favorites page. null is no folder; a name is
-  // trimmed and 1–100 characters, as on desktop, or the call is refused and nothing moves. Filed
-  // as Sync files favorites (favorite_folder.h).
+  // bookmarks.setFolder(id, folder): Move on the Favorites page. null is no folder; a folder is a
+  // path ("Work › Clients") whose every name is trimmed and the whole at most 100 characters, as on
+  // desktop, or the call is refused and nothing moves. Missing folders are made under Mobile
+  // bookmarks, as Sync files favorites (favorite_folder.h).
   void SetFolder(int id, const base::ListValue& args) {
     bookmarks::BookmarkModel* model = Bookmarks();
     const bookmarks::BookmarkNode* node = FavoriteNode(model, args);
     if (!node || args.size() < 2) return Done(id);
-    std::u16string title;
+    std::string folder;
     if (args[1].is_string()) {
-      base::TrimWhitespace(base::UTF8ToUTF16(args[1].GetString()), base::TRIM_ALL, &title);
-      if (title.empty() || title.size() > 100) return Reply(id, false, base::Value("invalid"));
+      if (!::blanc::favorites::ValidFolderPath(args[1].GetString())) return Reply(id, false, base::Value("invalid"));
+      folder = args[1].GetString();
     } else if (!args[1].is_none()) {
       return Reply(id, false, base::Value("invalid"));
     }
-    const bookmarks::BookmarkNode* parent = FavoriteFolder(model, title);
+    const bookmarks::BookmarkNode* parent = FavoriteFolder(model, folder);
     if (node->parent() != parent) model->Move(node, parent, parent->children().size());
     Done(id);
   }

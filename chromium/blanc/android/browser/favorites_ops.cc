@@ -425,7 +425,7 @@ base::DictValue EditFavorite(BookmarkModel* model, const base::Value& id, const 
 
 base::DictValue Undo(BookmarkModel* model, const UndoRecord& undo) {
   const BookmarkModel::MetaInfoMap restored = {
-      {kRestoredAtKey, base::NumberToString(base::Time::Now().InMillisecondsSinceUnixEpoch())}};
+      {kFavoriteRestoredAtKey, base::NumberToString(base::Time::Now().InMillisecondsSinceUnixEpoch())}};
   if (undo.kind == UndoRecord::Kind::kRemove) {
     // Each favorite goes back to its folder (that very folder if it's still there, else one made at
     // its path), unless it, or another favorite with its address, is back already.

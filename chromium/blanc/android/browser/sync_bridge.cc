@@ -18,6 +18,7 @@
 #include "base/no_destructor.h"
 #include "base/path_service.h"
 #include "base/scoped_observation.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/values.h"
 #include "blanc/android/browser/favorite_folder.h"
@@ -140,56 +141,78 @@ void ForEach(const base::DictValue& plan, const char* key, base::FunctionRef<voi
 }
 }  // namespace
 
+// Each favorite with its folder's whole path ("Work › Clients", null at the top of its folder), as
+// desktop and the iPhone hold it. `blocked` keeps Sync off a favorite it can't match one to one: an
+// address saved more than once here (Sync matches by address) or a path longer than Sync stores,
+// as desktop leaves such favorites alone. `addedAt` and an Undo's `restoredAt` (ms) let Sync tell a
+// favorite saved again here from one removed elsewhere.
 static jni_zero::ScopedJavaLocalRef<jstring> JNI_SyncBridge_FavoritesList(JNIEnv* env) {
   static base::NoDestructor<FavoritesWatch> watch;
   auto* model = Bookmarks();
   watch->Watch(model);
   if (!model || !model->loaded()) return nullptr;
+  ::blanc::android::RepairFavoritesOnce(model);
   base::ListValue list;
   ui::TreeNodeIterator<const bookmarks::BookmarkNode> it(model->root_node());
   while (it.has_next()) {
     const bookmarks::BookmarkNode* node = it.Next();
     if (!node->is_url()) continue;
-    const bookmarks::BookmarkNode* parent = node->parent();
-    list.Append(base::DictValue()
-                    .Set("url", node->url().spec())
-                    .Set("title", base::UTF16ToUTF8(node->GetTitle()))
-                    .Set("folder", parent && !parent->is_permanent_node()
-                                       ? base::Value(base::UTF16ToUTF8(parent->GetTitle()))
-                                       : base::Value()));
+    const auto folder = ::blanc::favorites::FavoriteFolderPath(node);
+    const bool blocked = !folder || model->GetNodesByURL(node->url()).size() > 1;
+    base::DictValue entry;
+    entry.Set("url", node->url().spec())
+        .Set("title", base::UTF16ToUTF8(node->GetTitle()))
+        .Set("folder", folder && !folder->empty() ? base::Value(*folder) : base::Value())
+        .Set("addedAt", static_cast<double>(node->date_added().InMillisecondsSinceUnixEpoch()));
+    if (blocked) entry.Set("blocked", true);
+    std::string restored;
+    int64_t restored_at = 0;
+    if (node->GetMetaInfo(::blanc::android::kFavoriteRestoredAtKey, &restored) &&
+        base::StringToInt64(restored, &restored_at))
+      entry.Set("restoredAt", static_cast<double>(restored_at));
+    list.Append(std::move(entry));
   }
   return base::android::ConvertUTF8ToJavaString(env, base::WriteJson(list).value_or("[]"));
+}
+
+// The one favorite with this address, or null when there is none or more than one (Sync leaves an
+// address saved twice alone rather than change both).
+static const bookmarks::BookmarkNode* OnlyFavorite(bookmarks::BookmarkModel* model, const std::string* url) {
+  if (!url) return nullptr;
+  const auto nodes = model->GetNodesByURL(GURL(*url));
+  return nodes.size() == 1 ? nodes.begin()->get() : nullptr;
 }
 
 static void JNI_SyncBridge_FavoritesApply(JNIEnv* env, const jni_zero::JavaRef<jstring>& plan_json) {
   auto* model = Bookmarks();
   auto plan = base::JSONReader::ReadDict(base::android::ConvertJavaStringToUTF8(env, plan_json), base::JSON_PARSE_RFC);
   if (!model || !model->loaded() || !plan) return;
+  ::blanc::android::RepairFavoritesOnce(model);
   ForEach(*plan, "add", [&](const base::DictValue& item) {
     const std::string* url = item.FindString("url");
     const std::string* title = item.FindString("title");
     const std::string* folder = item.FindString("folder");
     GURL address(url ? *url : std::string());
-    if (!address.is_valid()) return;
-    const auto* parent = ::blanc::android::FavoriteFolder(model, base::UTF8ToUTF16(folder ? *folder : std::string()));
+    if (!address.is_valid() || model->IsBookmarked(address)) return;
+    const auto* parent = ::blanc::android::FavoriteFolder(model, folder ? *folder : std::string());
     model->AddURL(parent, parent->children().size(), base::UTF8ToUTF16(title ? *title : *url), address);
   });
   ForEach(*plan, "remove", [&](const base::DictValue& item) {
-    const std::string* url = item.FindString("url");
-    if (!url) return;
-    for (const bookmarks::BookmarkNode* node : model->GetNodesByURL(GURL(*url)))
+    if (const auto* node = OnlyFavorite(model, item.FindString("url")))
       model->Remove(node, bookmarks::metrics::BookmarkEditSource::kOther, FROM_HERE);
   });
   ForEach(*plan, "retitle", [&](const base::DictValue& item) {
-    const std::string* url = item.FindString("url");
     const std::string* title = item.FindString("title");
     const std::string* folder = item.FindString("folder");
-    if (!url || !title) return;
-    const auto* parent = ::blanc::android::FavoriteFolder(model, base::UTF8ToUTF16(folder ? *folder : std::string()));
-    for (const bookmarks::BookmarkNode* node : model->GetNodesByURL(GURL(*url))) {
-      model->SetTitle(node, base::UTF8ToUTF16(*title), bookmarks::metrics::BookmarkEditSource::kOther);
-      if (node->parent() != parent) model->Move(node, parent, parent->children().size());
-    }
+    const auto* node = OnlyFavorite(model, item.FindString("url"));
+    if (!node || !title) return;
+    const std::u16string name = base::UTF8ToUTF16(*title);
+    if (node->GetTitle() != name) model->SetTitle(node, name, bookmarks::metrics::BookmarkEditSource::kOther);
+    // Compared before anything is made, so a name changed elsewhere never leaves an empty folder.
+    const std::string path = folder ? *folder : std::string();
+    if (::blanc::android::FavoriteIsIn(node, path)) return;
+    const auto* parent = ::blanc::android::FavoriteFolder(model, path);
+    if (node->parent() != parent) model->Move(node, parent, parent->children().size());
   });
 }
 
