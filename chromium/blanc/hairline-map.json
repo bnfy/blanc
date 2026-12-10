@@ -942,7 +942,8 @@
         "volume-up": "volume",
         "warning": "alert",
         "web-asset": "app-window",
-        "zoom-in": "zoom-in"
+        "zoom-in": "zoom-in",
+        "page-info": "sliders"
       },
       "privacy20": {
         "account-circle": "circle-user",
@@ -986,7 +987,8 @@
         "volume-up": "volume",
         "warning": "alert",
         "web-asset": "app-window",
-        "zoom-in": "zoom-in"
+        "zoom-in": "zoom-in",
+        "page-info": "sliders"
       },
       "all-sites": {
         "logout-custom": "log-out",
