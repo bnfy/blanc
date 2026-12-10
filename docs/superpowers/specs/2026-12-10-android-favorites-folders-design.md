@@ -379,6 +379,37 @@ favorite's are today.
   the Android production update after that, once the emulator checks pass,
   like 1.0.0 (no beta track, per the owner's plan).
 
+## Additions after the plan review (December 10, 2026)
+
+Codex reviewed the plan against this design and the code. These follow
+desktop's existing rules and settle what the review found:
+
+- **Paths too long for Sync.** A favorite whose full path is over 100
+  units (a legacy one, or one arriving that way) stays where it is and is
+  kept out of Sync's reconciliation in both directions, as the desktop
+  fork's sync does (`desktop_sync_service.cc` marks it blocked). It is never
+  reported under a shorter path. Renaming or moving a folder is refused
+  ("That name would make a folder path too long") if any favorite or folder
+  inside it would go over 100.
+- **The same address saved twice.** Sync matches favorites by address, so
+  an address held by more than one favorite on this phone is kept out of
+  Sync's reconciliation, as on desktop. Editing a favorite's address to one
+  already saved is refused ("That address is already in Favorites").
+- **Renaming a favorite syncs.** #1924's merge carries folder moves only;
+  the runner has no title-rename call. A name edited on the phone is
+  published to the runner through `bookmarks.mergeFromSync` with a fresh
+  `updatedAt`, and the agreed record grows a title, so the next pass
+  doesn't put the old name back.
+- **Undo is checked before it runs.** Undo restores favorites to the folder
+  paths and positions they had, recreating a folder if it's gone. It runs
+  only if nothing it would touch changed since (from the page, another tab
+  or Sync); otherwise it says it couldn't undo. A remove that reached
+  Sync before Undo is restored as a fresh add that wins over the removal.
+- **The tree's shape.** `tree()` returns each folder as `{path, name,
+  fixed, folders: [...], favorites: [...]}`, folders and favorites in
+  separate lists (the page draws folders first in any case). Favorite icons
+  are filled the way `bookmarks.list`'s are today before it answers.
+
 ## My calls (for the owner to check)
 
 - Changes made on the phone win over older ones from other devices, and the
@@ -398,6 +429,7 @@ favorite's are today.
   doesn't change.
 - Empty folders stay on this phone until something is in them.
 - Undo lasts about 5 seconds on screen.
+- Duplicate addresses and over-long paths stay out of Sync, as on desktop.
 
 ## Left to the builder
 
