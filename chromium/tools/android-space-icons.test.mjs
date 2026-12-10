@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {files, gridFor, pathData, vector} from './android-space-icons.mjs';
+import {files, gridFor, MAX_PATH, pathData, splitPath, vector} from './android-space-icons.mjs';
 import {loadIcons, loadMap} from './hairline.mjs';
 
 const tools = path.dirname(fileURLToPath(import.meta.url));
@@ -57,6 +57,19 @@ test('a drawing with a mask is refused, not emulated', () => {
   assert.throws(() => vector('cutout', {size: 20, color: '#FF000000', what: 'x'}, {icons}), /nests elements/);
   const odd = {icons: {odd: {o20: '<path d="M1 1 L2 2" opacity="0.5"/>'}}};
   assert.throws(() => vector('odd', {size: 20, color: '#FF000000', what: 'x'}, {icons: odd}), /opacity/);
+});
+
+test('no path is longer than Android lint allows (VectorPath, an error in release builds)', () => {
+  for (const [name, text] of Object.entries(files()))
+    for (const [, d] of text.matchAll(/android:pathData="([^"]*)"/g)) assert.ok(d.length <= MAX_PATH, `${name}: ${d.length}`);
+  assert.ok((files().blanc_palette_settings.match(/<path/g) ?? []).length > 2, 'the gear is drawn in pieces');
+});
+
+test('a long path splits where a command ends, each piece starting where the last ended', () => {
+  const d = 'M1 1 L2 2 C3 3 4 4 5 5 A1 1 0 0 1 6 6 L7 7 Z M10 10 L11 11';
+  assert.deepEqual(splitPath(d), [d]);
+  assert.deepEqual(splitPath(d, 24), ['M1 1 L2 2 C3 3 4 4 5 5', 'M5 5 A1 1 0 0 1 6 6 L7 7', 'M7 7 L1 1 M10 10 L11 11']);
+  assert.throws(() => splitPath('M1 1 l2 2 l3 3', 5), /can't split/);
 });
 
 test('shapes become path data', () => {
