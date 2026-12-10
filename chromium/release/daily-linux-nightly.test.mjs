@@ -179,6 +179,7 @@ function linuxWorld({serverReply = null, lastPass = null, windowsLastPass = null
         return {status: 0, stdout: JSON.stringify({id: `linux-${arch}-${sha(key).slice(0, 16)}`, arch, treeCommit, channel: beta ? 'beta' : 'preview',
           ...(beta ? {build: Number(beta[1]), version: `${PREFIX}.${beta[1]}`} : {})}), stderr: ''};
       }
+      if (command === 'sleep') return {status: 0, stdout: '', stderr: ''};
       if (command !== 'gh') return {status: 1, stdout: '', stderr: 'unexpected ' + command};
       if (args[0] === 'release' && args[1] === 'view') {
         if (args.includes('isDraft')) return {status: 0, stdout: 'true', stderr: ''};
@@ -424,4 +425,111 @@ test('the launcher\'s physical records path is the real night, and a flag withou
     'fork-linux-candidate');
   assert.throws(() => nightPaths(['--records', '/tmp/r', '--linux-records', '/tmp/l', '--linux-draft'], base), /needs a value/);
   assert.throws(() => nightPaths(['--records', '/tmp/r', '--linux-records', '--linux-draft', 'fork-linux-candidate-rehearsal'], base), /needs a value/);
+});
+
+// Fixes after the December 8, 2026 nights, which failed on passing errors: a
+// dropped SSH connection lost the server's result, and a failed results
+// download counted a passing suite as failed.
+const failingDownloads = (w, times, which = inputs => inputs.check === 'candidate' && inputs.arch === 'arm64') => {
+  const exec = w.io.exec, tries = new Map();
+  w.io.exec = (command, args, options) => {
+    if (command === 'gh' && args[0] === 'run' && args[1] === 'download' && which(w.runs.get(Number(args[2])))) {
+      const n = (tries.get(args[2]) ?? 0) + 1;
+      tries.set(args[2], n);
+      if (n <= times) {
+        // A failed download can leave part of the artifact behind.
+        w.files.set(`${args[args.indexOf('--dir') + 1]}/partial/f0/baseline.json`, '{');
+        return {status: 1, stdout: '', stderr: 'error downloading artifact'};
+      }
+    }
+    return exec(command, args, options);
+  };
+  return tries;
+};
+
+test('a results download that fails is tried again, and the night passes', () => {
+  const w = linuxWorld();
+  const tries = failingDownloads(w, 2);
+  const {result} = drive(w, {windowsBuild: 920});
+  assert.equal(result.status, 'pass', result.reason);
+  assert.deepEqual([...tries.values()], [3]);
+});
+
+test('results that never download fail the night saying so', () => {
+  const w = linuxWorld();
+  failingDownloads(w, Infinity);
+  const {result} = drive(w, {windowsBuild: 920});
+  assert.equal(result.status, 'fail');
+  assert.equal(result.reason, 'the results of a check run could not be downloaded');
+  assert.ok(!w.files.has('/lrec/LAST-PASS'));
+});
+
+// December 9, 2026: the x64 suite run stopped installing its apt packages, so
+// it had no results to download, and the night blamed the download.
+test('a check run that failed before saving results is named as the cause', () => {
+  const w = linuxWorld();
+  const x64 = inputs => inputs.check === 'candidate' && inputs.arch === 'x64';
+  failingDownloads(w, Infinity, x64);
+  const exec = w.io.exec;
+  w.io.exec = (command, args, options) => command === 'gh' && args[0] === 'run' && args[1] === 'view' && x64(w.runs.get(Number(args[2])))
+    ? {status: 0, stdout: JSON.stringify({status: 'completed', conclusion: 'failure'}), stderr: ''}
+    : exec(command, args, options);
+  const {result} = drive(w, {windowsBuild: 920});
+  assert.equal(result.status, 'fail');
+  assert.equal(result.reason, 'a check run failed before it saved its results');
+});
+
+const dropConnection = (w, polls) => {
+  const exec = w.io.exec, seen = [];
+  w.io.exec = (command, args, options) => {
+    if (command === 'ssh' && options?.input) {
+      exec(command, args, options);
+      return {status: 255, stdout: '', stderr: 'Timeout, server blanc@server not responding.\n'};
+    }
+    if (command === 'ssh' && args.at(-1).includes('server-result.json')) {
+      seen.push(args.at(-1));
+      const answer = polls[Math.min(seen.length, polls.length) - 1];
+      return typeof answer === 'function' ? answer() : answer;
+    }
+    return exec(command, args, options);
+  };
+  return seen;
+};
+const builtReply = b => {
+  const w = linuxWorld();
+  let reply;
+  const exec = w.io.exec;
+  w.io.exec = (command, args, options) => { const out = exec(command, args, options); if (command === 'ssh' && options?.input) reply = out.stdout; return out; };
+  drive(w, {windowsBuild: b - 2});
+  return reply.trim();
+};
+
+test('when the connection drops, the night waits for the server and reads its own record of the build', () => {
+  const w = linuxWorld();
+  const reply = builtReply(922);
+  const seen = dropConnection(w, [{status: 0, stdout: 'running\n', stderr: ''}, {status: 255, stdout: '', stderr: 'no route'},
+    {status: 0, stdout: `${reply}\n`, stderr: ''}]);
+  const {result} = drive(w, {windowsBuild: 920});
+  assert.equal(result.status, 'pass', result.reason);
+  assert.equal(seen.length, 3);
+  assert.match(seen[0], /blanc-evidence\/linux\/nightly-20261202-0400\/server-result\.json/);
+  assert.equal(w.calls.filter(c => c[0] === 'sleep').length, 2);
+});
+
+test('a dropped connection with no record left on the server fails the night with the SSH exit', () => {
+  const w = linuxWorld();
+  dropConnection(w, [{status: 0, stdout: '', stderr: ''}]);
+  const {result} = drive(w, {windowsBuild: 920});
+  assert.equal(result.status, 'fail');
+  assert.equal(result.reason, 'the build server gave no result');
+  assert.equal(result.serverExit, 255);
+  assert.equal(w.draft.size, 0);
+});
+
+test('the night stops waiting for a server that never finishes', () => {
+  const w = linuxWorld();
+  const seen = dropConnection(w, [{status: 0, stdout: 'running\n', stderr: ''}]);
+  const {result} = drive(w, {windowsBuild: 920});
+  assert.equal(result.reason, 'the build server gave no result');
+  assert.equal(seen.length, 240);
 });

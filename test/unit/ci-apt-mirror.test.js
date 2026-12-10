@@ -61,7 +61,7 @@ test('no workflow step installs apt packages before leaving the default mirror',
       // candidate workflow installs inside Ubuntu, Debian and Fedora images).
       const container = step.search(/docker run/);
       const host = container < 0 ? step : step.slice(0, container);
-      const apt = host.search(/apt-get (?:update|install)|apt install|--with-deps/);
+      const apt = host.search(/apt-get (?:update|install)|apt install|--with-deps|ci-apt-install\.sh/);
       if (apt < 0) continue;
       checked += 1;
       const script = step.indexOf('ci-apt-mirror.sh');
@@ -73,4 +73,29 @@ test('no workflow step installs apt packages before leaving the default mirror',
     }
   }
   assert.ok(checked >= 10, `found only ${checked} apt steps; the step splitter may have broken`);
+});
+
+test('the apt install helper retries a failed update or install after a pause', () => {
+  const script = read('scripts', 'ci-apt-install.sh');
+  assert.match(script, /^set -euo pipefail$/m);
+  assert.match(script, /GITHUB_ACTIONS:-\} != true \|\| \$\{RUNNER_OS:-\} != Linux/);
+  assert.match(script, /for attempt in 1 2 3; do/);
+  assert.match(script, /if sudo apt-get update && sudo apt-get install -y "\$@"; then exit 0; fi/);
+  assert.match(script, /sleep 60/);
+  assert.doesNotMatch(script, /ci-apt-mirror/, 'the step switches the mirror first, as everywhere else');
+});
+
+test('every host apt install in the Linux fork checks is retried', () => {
+  // On December 9, 2026 kernel.org refused connections for a few minutes and
+  // a single apt-get install stopped the nightly's x64 suite (run 48279289284).
+  const steps = read('.github', 'workflows', 'chromium-linux-candidate.yml').split(/\n(?=\s+- (?:name|uses|run|id):)/);
+  let checked = 0;
+  for (const step of steps) {
+    const container = step.search(/docker run/);
+    const host = container < 0 ? step : step.slice(0, container);
+    if (!/sudo apt-get install|ci-apt-install\.sh/.test(host)) continue;
+    checked += 1;
+    assert.doesNotMatch(host, /sudo apt-get (?:update|install)/, `install through scripts/ci-apt-install.sh in:\n${step}`);
+  }
+  assert.ok(checked >= 10, `found only ${checked} host apt steps`);
 });

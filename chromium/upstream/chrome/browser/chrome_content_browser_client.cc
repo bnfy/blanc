@@ -456,6 +456,7 @@
 #include "third_party/blink/public/common/mime_util/mime_util.h"
 #include "third_party/blink/public/common/navigation/navigation_policy.h"
 #include "third_party/blink/public/common/permissions/permission_utils.h"
+#include "third_party/blink/public/common/storage_key/storage_key.h"
 #include "third_party/blink/public/common/switches.h"
 #include "third_party/blink/public/mojom/navigation/navigation_params.mojom-forward.h"
 #include "third_party/blink/public/mojom/navigation/navigation_params.mojom.h"
@@ -492,6 +493,10 @@
 #include "chrome/installer/util/isolation_support.h"
 #include "chrome/services/util_win/public/mojom/util_win.mojom.h"
 #include "components/app_launch_prefetch/app_launch_prefetch.h"
+#if BUILDFLAG(ENABLE_SEPARATE_RENDERER_BINARY)
+#include "components/startup_metric_utils/common/preread_experiment_group.h"
+#include "components/startup_metric_utils/common/startup_metric_utils.h"
+#endif
 #include "content/public/browser/tracing_service.h"
 #include "sandbox/win/src/sandbox_policy.h"
 #elif BUILDFLAG(IS_MAC)
@@ -1408,6 +1413,47 @@ void MaybeAppendSecureOriginsAllowlistSwitch(base::CommandLine* cmdline) {
   }
 }
 
+#if BUILDFLAG(ENABLE_SEPARATE_RENDERER_BINARY) && \
+    (BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX))
+#if BUILDFLAG(IS_WIN)
+bool IsInSeparateRendererPrereadArm() {
+  const startup_metric_utils::PrereadExperimentGroup group =
+      startup_metric_utils::GetCommon().preread_group();
+  return group ==
+             startup_metric_utils::PrereadExperimentGroup::kSeparateParallel ||
+         group ==
+             startup_metric_utils::PrereadExperimentGroup::kSeparateSyncBrowser;
+}
+#endif  // BUILDFLAG(IS_WIN)
+
+// Returns true if renderer processes should use the separate renderer binary.
+// On Windows, `PrereadExperimentGroup` controls default enrollment (baseline
+// arms stay on `chrome.dll` unless `SeparateRendererBinary` is overridden on
+// the command line, while separate-renderer arms use `chrome_renderer.dll`
+// unless disabled via Finch or the command line). Check `preread_group()`
+// before `FeatureList::IsEnabled()` so non-separate arms do not activate the
+// `kSeparateRendererBinary` field trial.
+// TODO(crbug.com/592021137): Pass `--enable-features=SeparateRendererBinary` in
+// `tools/pgo/generate_profile.py` when `--separate-renderer-pgo` is enabled so
+// Windows PGO runs do not depend on `MachineGuid` cohort bucketing.
+bool ShouldUseSeparateRendererBinary() {
+#if BUILDFLAG(IS_WIN)
+  base::FeatureList* const feature_list = base::FeatureList::GetInstance();
+  if (feature_list->IsFeatureOverriddenFromCommandLine(
+          features::kSeparateRendererBinary.name)) {
+    return feature_list->IsFeatureOverriddenFromCommandLine(
+        features::kSeparateRendererBinary.name,
+        base::FeatureList::OVERRIDE_ENABLE_FEATURE);
+  }
+  return IsInSeparateRendererPrereadArm() &&
+         base::FeatureList::IsEnabled(features::kSeparateRendererBinary);
+#else
+  return base::FeatureList::IsEnabled(features::kSeparateRendererBinary);
+#endif
+}
+#endif  // BUILDFLAG(ENABLE_SEPARATE_RENDERER_BINARY) &&
+        // (BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX))
+
 #if BUILDFLAG(IS_WIN)
 #if BUILDFLAG(ENABLE_SEPARATE_RENDERER_BINARY) || \
     (!defined(COMPONENT_BUILD) && !defined(ADDRESS_SANITIZER))
@@ -1444,8 +1490,7 @@ void SelectAndAppendRendererModuleSwitches(
     }
   }
 #if BUILDFLAG(ENABLE_SEPARATE_RENDERER_BINARY)
-  if (IsLaunchedFromChromeExe() &&
-      base::FeatureList::IsEnabled(features::kSeparateRendererBinary)) {
+  if (IsLaunchedFromChromeExe() && ShouldUseSeparateRendererBinary()) {
     command_line.AppendSwitch(switches::kSeparateRendererBinary);
   }
 #endif
@@ -3360,7 +3405,16 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
 #endif
 
 #if BUILDFLAG(IS_WIN)
-  if (!performance_manager::ShouldPreReadDllInChild()) {
+#if BUILDFLAG(ENABLE_SEPARATE_RENDERER_BINARY)
+  const bool suppress_child_preread_during_startup =
+      process_type == switches::kRendererProcess &&
+      command_line->HasSwitch(switches::kSeparateRendererBinary) &&
+      IsInSeparateRendererPrereadArm();
+#else
+  constexpr bool suppress_child_preread_during_startup = false;
+#endif
+  if (!performance_manager::ShouldPreReadDllInChild(
+          suppress_child_preread_during_startup)) {
     command_line->AppendSwitch(switches::kNoPreReadMainDll);
   }
 #endif
@@ -5696,7 +5750,7 @@ ChromeContentBrowserClient::GetRendererSandboxPolicyExtension(
   }
 
 #if BUILDFLAG(ENABLE_SEPARATE_RENDERER_BINARY)
-  if (base::FeatureList::IsEnabled(features::kSeparateRendererBinary)) {
+  if (ShouldUseSeparateRendererBinary()) {
     return RendererSandboxPolicyExtension{
         .extra_dll = GetModulePath(chrome::kRendererDll),
     };
@@ -8310,16 +8364,26 @@ void ChromeContentBrowserClient::GetMediaDeviceIDSalt(
     const net::SiteForCookies& site_for_cookies,
     const blink::StorageKey& storage_key,
     base::OnceCallback<void(bool, const std::string&)> callback) {
+  base::WeakPtr<content::BrowserContext> browser_context =
+      rfh->GetBrowserContext()->GetWeakPtr();
+  const std::string ephemeral_salt = browser_context->UniqueId();
+  if (browser_context->ShutdownStarted()) {
+    // Use a per-document ephemeral salt while shutting down.
+    std::move(callback).Run(/*are_persistent_device_ids_allowed=*/false,
+                            ephemeral_salt);
+    return;
+  }
+
   GURL url = rfh->GetLastCommittedURL();
   url::Origin top_frame_origin = rfh->GetMainFrame()->GetLastCommittedOrigin();
-  content::BrowserContext* browser_context = rfh->GetBrowserContext();
+  const blink::StorageKey rfh_storage_key = rfh->GetStorageKey();
 
   // Persistent MediaDevice IDs are allowed iff cookies are allowed. A browser
   // context without cookie settings, e.g. TopChromeWebUIProfile, gets an
   // ephemeral salt.
   scoped_refptr<content_settings::CookieSettings> cookie_settings =
       CookieSettingsFactory::GetForProfile(
-          Profile::FromBrowserContext(browser_context));
+          Profile::FromBrowserContext(browser_context.get()));
   bool allowed = cookie_settings && cookie_settings->IsFullCookieAccessAllowed(
                                         url, site_for_cookies, top_frame_origin,
                                         net::CookieSettingOverrides(),
@@ -8327,16 +8391,28 @@ void ChromeContentBrowserClient::GetMediaDeviceIDSalt(
   ChromeBrowsingDataModelDelegate::BrowsingDataAccessed(
       rfh, storage_key,
       ChromeBrowsingDataModelDelegate::StorageType::kMediaDeviceSalt, !allowed);
-  media_device_salt::MediaDeviceSaltService* salt_service =
-      MediaDeviceSaltServiceFactory::GetInstance()->GetForBrowserContext(
-          browser_context);
-  if (!allowed || !salt_service) {
-    // Use ephemeral salt.
-    std::move(callback).Run(allowed, browser_context->UniqueId());
+  // `rfh` (and `storage_key` if it references `rfh`) as well as
+  // `browser_context` may have been destroyed (or started shutting down)
+  // during `BrowsingDataAccessed()`.
+  if (!allowed || !browser_context || browser_context->ShutdownStarted()) {
+    // Use a per-document ephemeral salt.
+    std::move(callback).Run(/*are_persistent_device_ids_allowed=*/false,
+                            ephemeral_salt);
     return;
   }
 
-  salt_service->GetSalt(rfh->GetStorageKey(),
+  media_device_salt::MediaDeviceSaltService* salt_service =
+      MediaDeviceSaltServiceFactory::GetForBrowserContext(
+          browser_context.get());
+  if (!salt_service) {
+    // Use a session-scoped ephemeral salt when there is no salt service
+    // (e.g. off-the-record profiles).
+    std::move(callback).Run(/*are_persistent_device_ids_allowed=*/true,
+                            ephemeral_salt);
+    return;
+  }
+
+  salt_service->GetSalt(rfh_storage_key,
                         base::BindOnce(std::move(callback), allowed));
 }
 
@@ -9290,7 +9366,7 @@ base::FilePath ChromeContentBrowserClient::GetChildProcessPath(
       }
     }
 #if BUILDFLAG(ENABLE_SEPARATE_RENDERER_BINARY)
-    if (base::FeatureList::IsEnabled(features::kSeparateRendererBinary)) {
+    if (ShouldUseSeparateRendererBinary()) {
       CHECK(no_zygote)
           << "--no-zygote is required when running separate renderer binary";
       base::FilePath child_path;
@@ -9504,17 +9580,35 @@ ChromeContentBrowserClient::GetContainerPolicyOverrideForCommit(
   if (!commit_origin) {
     return std::nullopt;
   }
+  // `GetOutermostMimeHandlerExtensionFrame()` only identifies the extension
+  // frame slot, not the document committing into it. Only apply the override to
+  // the initial commit of the registered handler extension's URL and origin;
+  // otherwise a non-handler or subsequent document in this frame could use
+  // permissions granted to the embedder.
+  content::RenderFrameHost* parent_host = rfh->GetParent();
+  content::FrameTreeNodeId frame_tree_node_id = rfh->GetFrameTreeNodeId();
+  auto* manager =
+      extensions::mime_handler::MimeHandlerStreamManager::FromRenderFrameHost(
+          rfh);
+  CHECK(manager);
+  if (manager->DidExtensionFrameFinishNavigation(parent_host) ||
+      !manager->IsExtensionFrameTreeNodeIdForUrl(
+          parent_host, frame_tree_node_id, navigation_handle.GetURL()) ||
+      !manager->IsExtensionFrameTreeNodeIdForUrl(
+          parent_host, frame_tree_node_id, commit_origin->GetURL())) {
+    return std::nullopt;
+  }
   // The MIME handler extension RFH is a cross-origin iframe of the
   // embedder, so `EnableForSelf` features (the schema default for most
   // of the catalog) would be blocked without an explicit `allow`
-  // attribute. Grant every feature so the extension document has the
-  // same starting set as a top-level extension context, and can
-  // delegate to its own cross-origin children via `allow="..."`.
+  // attribute. Scope every feature to `*commit_origin` so the extension
+  // document has the same starting set as a top-level extension context
+  // and can delegate to its own cross-origin children via `allow="..."`.
   network::ParsedPermissionsPolicy policy;
   for (const auto& [feature, _] :
        network::GetPermissionsPolicyFeatureList(*commit_origin)) {
     network::ParsedPermissionsPolicyDeclaration decl(feature);
-    decl.matches_all_origins = true;
+    decl.self_if_matches = *commit_origin;
     policy.push_back(std::move(decl));
   }
   return policy;
