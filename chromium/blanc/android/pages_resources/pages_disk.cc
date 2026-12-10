@@ -10,6 +10,7 @@
 #if BUILDFLAG(ENABLE_BLANC_DISK_ASSETS)
 #include "base/command_line.h"
 #include "base/files/file_util.h"
+#include "base/logging.h"
 #endif
 
 namespace blanc::android::pages_resources {
@@ -28,7 +29,11 @@ scoped_refptr<base::RefCountedMemory> ReadFromDisk(const base::FilePath& root, s
   if (!IsServed(path)) return nullptr;
   if (root.empty()) return nullptr;
   std::string bytes;
-  if (!base::ReadFileToStringWithMaxSize(root.AppendASCII(path), &bytes, 8 * 1024 * 1024)) return nullptr;
+  if (!base::ReadFileToStringWithMaxSize(root.AppendASCII(path), &bytes, 8 * 1024 * 1024)) {
+    // Falling back to the embedded copy would look like the pushed change had no effect.
+    LOG(WARNING) << "blanc-pages-dir: couldn't read " << path << " from " << root << "; serving the embedded copy";
+    return nullptr;
+  }
   return base::MakeRefCounted<base::RefCountedString>(std::move(bytes));
 #else
   return nullptr;

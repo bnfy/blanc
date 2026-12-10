@@ -6,6 +6,9 @@
 //   ANDROID_SERIAL=emulator-5556 node chromium/tools/android-pages-push.mjs [--package=ID] [--off]
 //
 // The first push restarts the app to pick up the switch; later pushes only need the page reloaded.
+// Every emulator gate clears the pushed pages and the switch when it starts (gate-lib.sh), so run
+// --off or a gate before trusting a check on that device again. If a pushed change doesn't show,
+// look for "blanc-pages-dir" in `adb logcat`: the app logs each file it couldn't read.
 // Regenerate the adapter first (node chromium/tools/android-pages.mjs) after editing its template.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -31,9 +34,10 @@ export function pushPlan(root) {
 }
 
 // The command line with this tool's switch removed, and added again unless turning it off.
+// Only this switch's own text changes, so quoted values the gates wrote keep their spacing.
 export function withSwitch(commandLine, on) {
-  const tokens = (commandLine.trim() || '_').split(/\s+/).filter(token => !token.startsWith('--blanc-pages-dir='));
-  return [...tokens, ...(on ? [SWITCH] : [])].join(' ') + '\n';
+  const rest = (commandLine.trim() || '_').replace(/(^|\s+)--blanc-pages-dir=\S+/g, '');
+  return (on ? `${rest} ${SWITCH}` : rest) + '\n';
 }
 
 function main() {
@@ -66,7 +70,8 @@ function main() {
     adb('shell', 'chmod', '644', COMMAND_LINE);
     adb('shell', 'am', 'set-debug-app', '--persistent', pkg);
     adb('shell', 'am', 'force-stop', pkg);
-    console.log(off ? `Removed ${SWITCH}; ${pkg} serves its embedded pages again.`
+    adb('shell', 'monkey', '-p', pkg, '-c', 'android.intent.category.LAUNCHER', '1');
+    console.log(off ? `Removed ${SWITCH} and restarted ${pkg}; it serves its embedded pages again.`
                     : `Pushed ${DEVICE_DIR} and restarted ${pkg} with ${SWITCH}. Later pushes need only a reload.`);
   } finally {
     fs.rmSync(stage, { recursive: true, force: true });

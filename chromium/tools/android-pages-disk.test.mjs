@@ -53,4 +53,21 @@ test('the switch is added once and removed cleanly', async () => {
   const gate = '_ --ignore-certificate-errors --blanc-pages-dir=/data/local/tmp/blanc-pages';
   assert.equal(withSwitch(gate, true), gate + '\n');
   assert.equal(withSwitch(gate, false), '_ --ignore-certificate-errors\n');
+  const quoted = '_ --host-resolver-rules="MAP a  127.0.0.1" --blanc-pages-dir=/old';
+  assert.equal(withSwitch(quoted, false), '_ --host-resolver-rules="MAP a  127.0.0.1"\n', 'quoted spacing is kept');
+  assert.equal(withSwitch(withSwitch(quoted, true), true), withSwitch(quoted, true), 'adding twice changes nothing');
+});
+
+test('every gate clears pushed pages before it checks the APK', () => {
+  const lib = read('tests/android/gate-lib.sh');
+  assert.match(lib, /rm -rf \/data\/local\/tmp\/blanc-pages/);
+  assert.match(lib, /--blanc-pages-dir=/);
+  assert.match(lib, /^gate_clear_pushed_pages$/m, 'it runs when a gate sources the file');
+  for (const gate of ['release-gate.sh', 'a5a-gate.sh', 'a5c-gate.sh']) {
+    assert.match(read(`tests/android/${gate}`), /gate-lib\.sh/);
+  }
+});
+
+test('a failed disk read is logged, not silent', () => {
+  assert.match(read('blanc/android/pages_resources/pages_disk.cc'), /LOG\(WARNING\) << "blanc-pages-dir/);
 });
