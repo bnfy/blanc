@@ -4395,6 +4395,20 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Twelfth Windows beta public (2026-12-10):** Blanc Beta 160.0.8195.941, GitHub
+pre-release `chromium-beta-windows-160.0.8195.941` at `97c82393b` (never latest;
+v1.56.0 stayed latest), the first Windows beta on Chromium 160.0.8195.19, published
+16:03 UTC through `windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages:
+night `20261210-0400` passed 636 suite cases with none rerun, `native-media-formats.mjs`
+passed on that night's prototype (run 48572678072; H.264 and AAC through MediaSource
+and `<video>`, VP9 and Opus still), signing run 48575306879 (owner-approved),
+owner-signed package `b74f087d…`, staging gate 48579249392, whose update proof updated
+the public 940 to 941, Sigstore-signed `SHA256SUMS`, verify-public 48589317030.
+Candidate `windows-x64-1101fb1174a80806`. Its changes: H.264 and AAC play
+(`197c54fd5`), and with Match site colors on the Island reads top borders and simple
+gradients too (`898ebdd82`). blanc.day offers 160.0.8195.941. Its Download page move
+rides #1920, because the tile's Chromium version must equal the lane's.
+
 **Tenth Windows beta public, the first on Chromium 160 (2026-12-07):** Blanc Beta
 160.0.8195.934, GitHub pre-release `chromium-beta-windows-160.0.8195.934` at
 `fdd8b1225` (never latest; v1.55.1 stayed latest), published 14:52 UTC through
