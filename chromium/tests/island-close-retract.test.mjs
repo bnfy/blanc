@@ -61,15 +61,18 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
 for (const mode of ['panel', 'palette']) {
   test(`closing the ${mode} retracts it into the pill before the overlay hides`, async () => {
     const { ctx, timers } = harness(mode);
-    const done = ctx.close(false);
-    await tick();
+    // The caller goes on at once (switching the tab it chose, focusing the
+    // page): only the pixels wait for the retract.
+    await ctx.close(false);
     const hide = ctx.events.find(([name]) => name === 'onOverlayHide');
     assert.deepEqual({ ...hide[1] }, { retract: true });
+    assert.equal(ctx.opened, false);
+    assert.equal(ctx.overlayMode, null);
     assert.equal(ctx.overlay.hidden, false, 'the overlay stays up while the panel shrinks');
     assert.equal(ctx.overlay.style.pointerEvents, 'none', 'and takes no clicks meanwhile');
     assert.equal(timers.length, 1);
     timers.shift()();
-    await done;
+    await tick();
     assert.equal(ctx.overlay.hidden, true);
   });
 }

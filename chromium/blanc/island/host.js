@@ -1607,9 +1607,9 @@
       const root = overlay.contentDocument?.documentElement;
       const clearance = panelSideClearance();
       root?.style.setProperty('--panel-side-clear', clearance + 'px');
-      // The footer's tools need 197px plus 26px of panel padding and borders.
+      // The footer's tools need 208px plus 26px of panel padding and borders.
       // If caption clearance leaves less, put the card below the buttons.
-      const below = overlay.clientWidth - 2 * clearance < 223;
+      const below = overlay.clientWidth - 2 * clearance < 234;
       root?.toggleAttribute('data-linux-panel-below-controls', below);
       if (below) {
         const bottom = Math.max(0, ...windowButtons.buttons.map(b => b.y + b.height));
@@ -1831,6 +1831,18 @@
     overlay.style.pointerEvents = 'none';
     if (!overlayClosing) overlay.hidden = true;
     if (focus && !restoreTrigger) await request('focusPage');
+    // A retracting panel or palette lingers only as pixels: the caller goes on
+    // at once (switching the tab it chose, focusing the page) and the overlay
+    // finishes hiding on its own, as shipping's hideOverlay does. Awaiting
+    // the retract here held every such action back by 200 ms.
+    const settled = settleClose(epoch, focus, restoreTrigger);
+    if (retracts) settled.catch(() => {});
+    else await settled;
+  }
+
+  /** The rest of close(): after the exit's pixels are gone, hide the overlay,
+   * give the window back its resting height and sample the pointer. */
+  async function settleClose(epoch, focus, restoreTrigger) {
     if (overlayClosing) await new Promise(resolve => setTimeout(resolve, 200));
     if (epoch !== findShowEpoch) return;
     overlayClosing = null;

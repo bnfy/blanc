@@ -63,8 +63,10 @@ hardware stays pending.
   had moved 15% after 67 ms and left an empty bar over the pill); the height leads and the
   width holds at the pill's until the panel is 30% open, then follows with the address row
   fading in, so the row and the island widen together; and closing retracts it into the
-  pill over 200 ms as shipping does, where the fork's host had hidden it in one frame (a
-  hover-opened panel the pointer leaves still closes at once;
+  pill over 200 ms as shipping does, where the fork's host had hidden it in one frame. Only
+  the pixels wait: close() returns at once, so a tab chosen from the panel switches and the
+  page takes focus without the retract holding them back, and settleClose hides the overlay
+  afterwards (a hover-opened panel the pointer leaves still closes at once;
   tests/island-close-retract.test.mjs). Android's 41 icon drawables (the Island, palette, find bar, tab grid, Spaces
   card, Sync screen and the 16 Space symbols) are Hairline too, from the map's `android` section
   through `tools/android-space-icons.mjs`, which no longer reads the Electron app's

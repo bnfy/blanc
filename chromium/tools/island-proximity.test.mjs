@@ -209,7 +209,10 @@ test('the extension buttons are placed at the slot\'s resting place', () => {
   assert.match(host, /observer\.observe\(pill, \{ attributes: true, attributeFilter: \['style', 'class'\] \}\)/);
   assert.match(fn('settleHover'), /watchSwell\(strip\.contentDocument\);/);
   assert.match(host, /hover\.lastPoint = \{[^\n]*\};\n\s*updateProximity\(hover\.lastPoint\);/);
-  assert.match(fn('close'), /wakeProximity\(point\);\n\s*updateHover\(point, \{ sampled: true \}\);/);
+  // close() hands the rest of a close, the pointer sample included, to
+  // settleClose, which runs after a retracting panel's pixels are gone.
+  assert.match(fn('close'), /const settled = settleClose\(epoch, focus, restoreTrigger\);/);
+  assert.match(fn('settleClose'), /wakeProximity\(point\);\n\s*updateHover\(point, \{ sampled: true \}\);/);
 });
 
 // Blink repeats a document's last pointer position as a move when what lies
