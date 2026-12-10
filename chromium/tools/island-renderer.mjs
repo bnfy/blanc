@@ -312,7 +312,10 @@ export const EDITS = {
      '#islandFooter .footer-act svg[data-hl] * { vector-effect: non-scaling-stroke; }\n' +
      '#islandFooter .footer-act svg[data-hl], #islandFooter .footer-act svg[data-hl] * { stroke-width: 1.4px !important; }\n' +
      '#footerWorkspace svg { width: 15.4px; height: 15.4px; }\n' +
-     '#footerFavorites svg { width: 16.4px; height: 16.4px; }\n' +
+     // Hairline's bookmark sits above its box's centre (it spans 2 to 15.4 on
+     // the 20 grid), so it is drawn larger and moved down to centre its ink
+     // on its neighbours' (measured: 0.9px high and 0.75px short).
+     '#footerFavorites svg { width: 17.4px; height: 17.4px; transform: translateY(0.95px); }\n' +
      '#footerHistory svg { width: 15.2px; height: 15.2px; }\n' +
      '#footerDownloads svg { width: 14.5px; height: 14.5px; }\n' +
      '#footerTabLayout svg { width: 14.9px; height: 14.9px; }\n' +

@@ -3465,7 +3465,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 #islandFooter .footer-act svg[data-hl] * { vector-effect: non-scaling-stroke; }
 #islandFooter .footer-act svg[data-hl], #islandFooter .footer-act svg[data-hl] * { stroke-width: 1.4px !important; }
 #footerWorkspace svg { width: 15.4px; height: 15.4px; }
-#footerFavorites svg { width: 16.4px; height: 16.4px; }
+#footerFavorites svg { width: 17.4px; height: 17.4px; transform: translateY(0.95px); }
 #footerHistory svg { width: 15.2px; height: 15.2px; }
 #footerDownloads svg { width: 14.5px; height: 14.5px; }
 #footerTabLayout svg { width: 14.9px; height: 14.9px; }
