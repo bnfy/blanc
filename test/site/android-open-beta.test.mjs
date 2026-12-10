@@ -1,7 +1,8 @@
 // node --test test/site/android-open-beta.test.mjs (after npm run site:build)
 //
-// Blanc for Android opened as a beta on Google Play on December 9, 2026
-// (docs/website-android-open-beta-2026-12-09-claims.json). The signup form at
+// Blanc for Android opened as a beta on Google Play on December 9, 2026, and
+// 1.0.0 reached the production track on December 10, 2026
+// (docs/website-android-1.0-2026-12-10-claims.json). The signup form at
 // blanc.day/android-beta is gone; the page now links the store listing. The
 // beta list itself stays until the beta ends (the newsletter Worker's
 // /android-beta route, test/unit/newsletter-worker.test.js), so the privacy
@@ -19,7 +20,8 @@ test('/android-beta is a noindex page that links only to the Google Play listing
   const html = await read('site/dist/android-beta.html');
   assert.match(html, /<meta[^>]+name="robots"[^>]+content="noindex,follow"/i);
   assert.match(html, /<link[^>]+rel="canonical"[^>]+href="https:\/\/blanc\.day\/android-beta"/i);
-  assert.match(html, /Blanc for Android is an open beta on Google Play\./);
+  assert.match(html, /Blanc for Android is on Google Play\./);
+  assert.doesNotMatch(html, /open beta/);
   assert.ok(html.includes(`<a class="cta" href="${STORE}">Get it on Google Play</a>`));
   const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
   assert.doesNotMatch(main, /<form|isn’t released/);
@@ -46,7 +48,8 @@ test('the Download page has an Android tab that leads only to the Google Play li
   const panel = page.match(/<div class="dl-panel" data-os="android">([\s\S]*?)\n        <\/div>/)?.[1] ?? '';
   assert.match(panel, /<a class="dl-button" href=\{androidStoreUrl\} target="_blank" rel="noopener">Get it on Google Play<\/a>/);
   assert.equal([...panel.matchAll(/href=/g)].length, 1, 'the panel links only to the store listing');
-  assert.match(panel, /Open beta on Google Play, Android 10 or later/);
+  assert.match(panel, /<p class="dl-meta">Android 10 or later<\/p>/);
+  assert.doesNotMatch(page, /id="beta-android"/, 'no Android row in the Betas panel');
   assert.doesNotMatch(page, /href="\/android-beta"/);
   const html = await read('site/dist/download.html');
   assert.ok(html.includes(`href="${STORE}"`), 'the built page links the listing');

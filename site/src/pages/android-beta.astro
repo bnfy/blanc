@@ -1,19 +1,20 @@
 ---
 // blanc.day/android-beta was the Blanc for Android beta signup (November 14 to
 // December 9, 2026). Blanc for Android opened as a beta on Google Play on
-// December 9, so the address now points to the store listing. Noindex and left
-// out of the sitemap, as before; it claims nothing about what the app does
-// (docs/website-android-open-beta-2026-12-09-claims.json).
+// December 9, and 1.0.0 reached Google Play on December 10, so the address now
+// points to the store listing. Noindex and left out of the sitemap, as before;
+// it claims nothing about what the app does
+// (docs/website-android-1.0-2026-12-10-claims.json).
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/reference.css';
 
 const androidStoreUrl = 'https://play.google.com/store/apps/details?id=me.bnfy.blanc';
 ---
-<BaseLayout title="Blanc for Android beta on Google Play" description="Blanc for Android is an open beta on Google Play. It runs on Android 10 or later, and you install it from its Google Play listing." path="/android-beta" robots="noindex,follow">
+<BaseLayout title="Blanc for Android on Google Play" description="Blanc for Android is on Google Play. It runs on Android 10 or later, and you install it from its Google Play listing." path="/android-beta" robots="noindex,follow">
   <main id="main-content" class="reference-page">
     <header class="reference-heading">
-      <h1>Blanc for Android beta</h1>
-      <p>Blanc for Android is an open beta on Google Play.</p>
+      <h1>Blanc for Android</h1>
+      <p>Blanc for Android is on Google Play.</p>
     </header>
     <p><a class="cta" href={androidStoreUrl}>Get it on Google Play</a></p>
   </main>

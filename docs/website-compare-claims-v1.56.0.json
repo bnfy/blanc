@@ -102,7 +102,7 @@
         "docs/android/channels.md",
         "docs/android/play-console.md"
       ],
-      "qualification": "Blanc for Android 1.0.0-beta.10 (versionCode 10, tag android-v1.0.0-beta.10-10, from c624c99fc; chromium/android/release/ledger.json) was promoted to Google Play's open testing track and approved by Google on December 9, 2026; the owner resumed the track the same day and https://play.google.com/store/apps/details?id=me.bnfy.blanc answered 200 by 6:55 p.m. EST. It is a beta (docs/android/channels.md: betas go to open testing, stable 1.0.0 to production later), so the page never calls it released. Nothing here claims what the app does."
+      "qualification": "Blanc for Android 1.0.0-beta.10 (versionCode 10, tag android-v1.0.0-beta.10-10, from c624c99fc; chromium/android/release/ledger.json) was promoted to Google Play's open testing track and approved by Google on December 9, 2026; the owner resumed the track the same day and https://play.google.com/store/apps/details?id=me.bnfy.blanc answered 200 by 6:55 p.m. EST. Then Blanc for Android 1.0.0 (versionCode 11, tag android-v1.0.0-11, from d47f327d8) was uploaded to the production track as a full release on December 10, 2026, and by 8:45 a.m. EST Play Console showed production Active with 1.0.0 in 178 countries and regions (docs/website-android-1.0-2026-12-10-claims.json). Nothing here claims what the app does."
     }
   },
   "externalSources": [
@@ -399,14 +399,14 @@
     {
       "id": "compare-1451-015",
       "source": "site/src/pages/compare.astro",
-      "exactWording": "Phones and tablets. Blanc for iPhone and iPad is on the App Store, with a TestFlight beta for early builds; Blanc for Android is an open beta on Google Play.",
+      "exactWording": "Phones and tablets. Blanc for iPhone and iPad is on the App Store, with a TestFlight beta for early builds; Blanc for Android is on Google Play.",
       "subject": "Blanc",
       "evidenceGroups": [
         "platforms",
         "androidOpenBeta"
       ],
       "verdict": "verified",
-      "reason": "November 6, 2026: reworded from “a public beta on TestFlight” after Blanc for iPhone 1.0 was released on the App Store. November 12, 2026: “Phones. Blanc for iPhone is on the App Store, …” became “Phones and tablets. Blanc for iPhone and iPad is on the App Store, …” for version 1.0.3, which adds iPad; held with docs/website-ipad-1.0.3-claims.json until App Review approves it. December 9, 2026: “there is no Android app” became “Blanc for Android is an open beta on Google Play” when the open beta went live (docs/website-android-open-beta-2026-12-09-claims.json)."
+      "reason": "November 6, 2026: reworded from “a public beta on TestFlight” after Blanc for iPhone 1.0 was released on the App Store. November 12, 2026: “Phones. Blanc for iPhone is on the App Store, …” became “Phones and tablets. Blanc for iPhone and iPad is on the App Store, …” for version 1.0.3, which adds iPad; held with docs/website-ipad-1.0.3-claims.json until App Review approves it. December 9, 2026: “there is no Android app” became “Blanc for Android is an open beta on Google Play” when the open beta went live (docs/website-android-open-beta-2026-12-09-claims.json). December 10, 2026: “an open beta on Google Play” became “on Google Play” when 1.0.0 reached the production track (docs/website-android-1.0-2026-12-10-claims.json)."
     },
     {
       "id": "compare-1451-016",

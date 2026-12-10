@@ -540,9 +540,10 @@ original reports:
   TestFlight. That build is iPhone only and needs iOS 18.4 or later. It
   doesn't offer to be the default browser, use website passkeys or run on
   iPad: those are in later builds and are claimed only once an App Store
-  update ships them. Blanc for Android is an open beta on Google Play since
-  December 9, 2026 (`docs/website-android-open-beta-2026-12-09-claims.json`);
-  don't call it released until a production version ships. Evidence:
+  update ships them. Blanc for Android 1.0.0 is on Google Play (production
+  since December 10, 2026, after an open beta from December 9;
+  `docs/website-android-1.0-2026-12-10-claims.json`); claim nothing about what
+  it does unless a release backs it. Evidence:
   `docs/ios/app-store-connect.md` item 21 and
   `docs/website-iphone-1.0-claims.json`.
 - **Blanc for iPad (held for App Review):** App Store version 1.0.3 (build

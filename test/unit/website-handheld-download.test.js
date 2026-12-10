@@ -10,6 +10,7 @@ function fixture({ userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac
   const status = { textContent: '' };
   const note = { hidden: true };
   const store = { hidden: true };
+  const playStore = { hidden: true };
   const desktopOnly = { hidden: false };
   const classes = new Set();
   const link = {
@@ -19,7 +20,7 @@ function fixture({ userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac
   };
   const calls = { share: [], copy: [], assign: [] };
   const document = {
-    querySelectorAll: selector => ({ 'a[data-handheld-share]': [link], '[data-handheld-note]': [note], '[data-ios-store]': [store], '[data-not-ios]': [desktopOnly] })[selector] || [],
+    querySelectorAll: selector => ({ 'a[data-handheld-share]': [link], '[data-handheld-note]': [note], '[data-ios-store]': [store], '[data-android-store]': [playStore], '[data-not-ios]': [desktopOnly] })[selector] || [],
     getElementById: id => (id === 'share-status' ? status : null),
   };
   const navigator = { userAgent, maxTouchPoints };
@@ -28,7 +29,7 @@ function fixture({ userAgent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac
   const view = { navigator, location: { assign: url => calls.assign.push(url) } };
   let prevented = 0;
   const click = async () => { await link.events.click({ preventDefault() { prevented++; } }); await settle(); };
-  return { document, view, link, note, store, desktopOnly, status, calls, click, prevented: () => prevented };
+  return { document, view, link, note, store, playStore, desktopOnly, status, calls, click, prevented: () => prevented };
 }
 
 test('phones and tablets are recognised, including iPadOS with a desktop user agent', async () => {
@@ -46,7 +47,7 @@ test('phones and tablets are recognised, including iPadOS with a desktop user ag
   for (const [nav, expected] of cases) assert.equal(isHandheld(nav), expected, JSON.stringify(nav));
 });
 
-test('iPhones and iPads are offered the App Store; Android phones are not', async () => {
+test('iPhones and iPads are offered the App Store; Android phones Google Play', async () => {
   const { isAppleHandheld, initHandheldDownload } = await load();
   assert.equal(isAppleHandheld({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' }), true);
   assert.equal(isAppleHandheld({ userAgent: 'Mozilla/5.0 (iPad; CPU OS 18_4 like Mac OS X)' }), true);
@@ -61,16 +62,20 @@ test('iPhones and iPads are offered the App Store; Android phones are not', asyn
     assert.equal(apple.store.hidden, false, `the App Store button shows: ${JSON.stringify(nav)}`);
     assert.equal(apple.desktopOnly.hidden, true, `desktop-only copy hides: ${JSON.stringify(nav)}`);
     assert.ok(apple.link.classList.contains('is-secondary'), 'sending the link becomes the second choice');
+    assert.equal(apple.playStore.hidden, true, 'no Google Play button on Apple devices');
   }
 
   const android = fixture({ userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 9)' });
   initHandheldDownload(android);
   assert.equal(android.store.hidden, true);
+  // Blanc for Android 1.0.0 is on Google Play since December 10, 2026.
+  assert.equal(android.playStore.hidden, false, 'the Google Play button shows on Android');
   assert.equal(android.desktopOnly.hidden, false);
-  assert.ok(!android.link.classList.contains('is-secondary'));
+  assert.ok(android.link.classList.contains('is-secondary'), 'sending the link becomes the second choice');
   const desk = fixture({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', maxTouchPoints: 0 });
   initHandheldDownload(desk);
   assert.equal(desk.store.hidden, true);
+  assert.equal(desk.playStore.hidden, true);
 });
 
 test('desktop pages are left exactly as they are', async () => {
@@ -145,6 +150,9 @@ test('the homepage hero carries the phone markup and loads the module; /download
   // The App Store button is in the page but hidden until the script sees an iPhone or iPad.
   assert.match(home, /<a class="planned-action" href=\{ios\.storeUrl\} rel="noopener" data-ios-store hidden>Get it on the App Store<\/a>/);
   assert.doesNotMatch(home.match(/<a class="planned-action" href=\{ios\.storeUrl\}[^>]*>/)[0], /data-track/, 'no new measured event: the privacy policy lists them all');
+  // The Google Play button likewise waits for an Android phone, and is not measured either.
+  assert.match(home, /<a class="planned-action" href=\{androidStoreUrl\} rel="noopener" data-android-store hidden>Get it on Google Play<\/a>/);
+  assert.match(home, /const androidStoreUrl = "https:\/\/play\.google\.com\/store\/apps\/details\?id=me\.bnfy\.blanc";/);
 
   const download = read('site/src/pages/download.astro');
   assert.doesNotMatch(home + download, /data-(?:not-)?iphone/, 'the old iPhone-only hooks are gone');

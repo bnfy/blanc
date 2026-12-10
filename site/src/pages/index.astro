@@ -10,6 +10,9 @@ import "../styles/gold-ring.css";
 import "../styles/mail-brand.css";
 import pkg from "../../../package.json";
 import ios from "../data/ios-availability.json";
+// The Android app's Google Play listing: 1.0.0 is in production since December
+// 10, 2026 (docs/website-android-1.0-2026-12-10-claims.json).
+const androidStoreUrl = "https://play.google.com/store/apps/details?id=me.bnfy.blanc";
 import mailReservations from "../data/mail-reservations.json";
 import chromiumMark from "../assets/summary-icons/chromium.svg?raw";
 import electronMark from "../assets/summary-icons/electron.svg?raw";
@@ -117,7 +120,7 @@ const comparison = [
   ["Ad and tracker blocking on by default", "yes", "Blanc Blocker", "part", "Removes ads only on sites that violate the Better Ads Standards"],
   ["Full uBlock Origin", "yes", "Optional, on supported builds", "no", "Manifest V2 off since Chrome 138; uBlock Origin Lite available"],
   ["macOS, Windows and Linux", "yes", "", "yes", ""],
-  ["Phone and tablet apps", "part", "iPhone and iPad; Android in beta", "yes", ""],
+  ["Phone and tablet apps", "yes", "iPhone, iPad and Android", "yes", ""],
   ["Chrome Web Store extensions", "no", "", "yes", "On desktop"],
   ["Built-in password manager", "no", "1Password fill", "yes", "Google Password Manager"],
   ["Plays protected streaming video", "yes", "Since Blanc 1.43; on Windows, x64 PCs only", "yes", ""],
@@ -183,9 +186,10 @@ const faqs = [
           </p>
           <div class="actions">
             <a class="planned-action" href={ios.storeUrl} rel="noopener" data-ios-store hidden>Get it on the App Store</a>
+            <a class="planned-action" href={androidStoreUrl} rel="noopener" data-android-store hidden>Get it on Google Play</a>
             <a class="planned-action" href="/download" data-download-cta data-track="download_click" data-cta-position="hero" data-handheld-share="hero-share-status" data-handheld-label="Send to my computer" data-handheld-text="Blanc is a desktop browser for macOS, Windows and Linux.">Download Blanc Browser</a>
           </div>
-          <p class="hero-platforms">For macOS, Windows, Linux, iPhone and iPad</p>
+          <p class="hero-platforms">For macOS, Windows, Linux, iPhone, iPad and Android</p>
           <p class="handheld-note" data-handheld-note hidden>
             <span id="hero-share-status" role="status" aria-live="polite"></span>
           </p>
