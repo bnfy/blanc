@@ -12,6 +12,11 @@ is_chrome_branded = false
 blanc_channel = "beta"
 enable_widevine = false
 bundle_widevine_cdm = false
+# H.264 video and AAC audio (MP4), as Chrome, Edge and Brave ship and the
+# Android lane turned on (docs/android/a6-platform-spike.md section 7). Without them
+# YouTube live streams and MP4-only sites fail (owner, December 9, 2026).
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
 enable_updater = true
 chrome_pgo_phase = 0
 symbol_level = 0

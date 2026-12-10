@@ -7,8 +7,8 @@ export const PRODUCT = 'Blanc Beta';
 export const TEAM = 'XYGUCY4498';
 export const CERT = '55283A84D3706D5A22386D5F002A0CD4845ECFD4';
 export const FEED_ROOT = 'https://blanc.day/updates/chromium-beta/';
-export const UPSTREAM = '1247e6224261a4f7bbb02bff4cd09d699abc590d';
-export const CHROME_VERSION = '160.0.8195.7';
+export const UPSTREAM = '5a8465c2f0d8a642643ed08b19b7070c354b5cad';
+export const CHROME_VERSION = '160.0.8195.19';
 export const SPARKLE = '2.10.1';
 // Release gates the owner waived in writing, by release; any other waiver is refused.
 // The reason travels with the release: in release.json's gateWaivers, or, for a waiver
@@ -109,7 +109,9 @@ export function validateGN(text, arch, {allowLocalQualification = false} = {}) {
     check(match && !Object.hasOwn(values, match[1]), 'GN input must use unique literal assignments; review expressions separately');
     values[match[1]] = JSON.parse(match[2]);
   }
-  const required = {target_os:'mac', target_cpu:arch, is_official_build:true, is_debug:false, is_component_build:false, is_chrome_branded:false, blanc_channel:'beta', enable_widevine:false, bundle_widevine_cdm:false, enable_updater:false};
+  const required = {target_os:'mac', target_cpu:arch, is_official_build:true, is_debug:false, is_component_build:false, is_chrome_branded:false, blanc_channel:'beta', enable_widevine:false, bundle_widevine_cdm:false, enable_updater:false,
+    // H.264 and AAC (owner, December 9, 2026): YouTube live and MP4-only sites need them.
+    proprietary_codecs:true, ffmpeg_branding:'Chrome'};
   for (const [key, value] of Object.entries(required)) equal(values[key], value, `official beta GN ${key}`);
   // Fail closed on anything else (sanitizers, dcheck_always_on, ...) until it is reviewed.
   const unreviewed = Object.keys(values).filter(key => !Object.hasOwn(required, key) && !GN_REVIEWED_EXTRA.includes(key));

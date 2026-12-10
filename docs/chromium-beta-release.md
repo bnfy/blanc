@@ -109,6 +109,11 @@ These identity decisions are approved by the owner (2026-11-10) and enforced by 
 | External direct-launch URL scheme | `blanc-beta` |
 | Web/file scheme handlers | `http`, `https`, `file`, registered to this app only |
 
+Chromium 160 stopped building the four Aperitif helpers, so the signing plan
+(`parts()` in `chromium/release/verify.mjs`) lists them only for Chromium 159
+and earlier; beta.16's first sign stage stopped on the missing helper
+(December 7, 2026).
+
 Use the Sunrise mark and visibly label the app Beta. Never select `chromium/blanc/branding/release/BRANDING` unchanged: it explicitly sets `MAC_BUNDLE_ID=me.bnfy.bowser`. Add beta branding, don't change the preserved Electron identity. Chromium's [chrome_paths_mac.mm](https://chromium.googlesource.com/chromium/src/+/681cd621e82e606d7536eae8ea2576afb3c7d65c/chrome/common/chrome_paths_mac.mm) reads `CrProductDirName` and derives a separate cache path. This verifies a default-path mechanism, not runtime isolation. Add a beta startup guard that rejects any resolved/symlinked `--user-data-dir` or migration/import source inside shipping Blanc's profile. Do not import, migrate, open or write shipping data during beta startup. Private tabs must stay out of disk/session/Sync evidence.
 
 Preserve the internal `blanc://` UI scheme; it is not an OS-level launch registration. Replace the external `%DIRECT_LAUNCH_URL_SCHEME%` substitution with `blanc-beta` only for this channel (upstream otherwise generates `chromium`). Keep the browser document declarations and explicit default-browser chooser, using the beta bundle ID. Installing/launching/updating must not silently make Beta the default or commandeer stable's Dock/Login Items/notifications/protocols. Verify HTTP, HTTPS, file and direct-launch dispatch with both apps installed, including when stable is the default.

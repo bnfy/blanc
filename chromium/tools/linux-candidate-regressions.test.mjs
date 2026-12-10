@@ -139,7 +139,7 @@ test('the suite verifies a writable unlocked Secret Service before running cases
 test('unpacked F0 and the installed suite both install the keyring and its probe', () => {
   const workflow = YAML.parse(fs.readFileSync(new URL('../../.github/workflows/chromium-linux-candidate.yml', import.meta.url), 'utf8'));
   for (const job of [workflow.jobs.candidate, workflow.jobs.suite]) {
-    const install = job.steps.map(step => step.run ?? '').join('\n').split('\n').filter(line => line.includes('apt-get install')).join('\n');
+    const install = job.steps.map(step => step.run ?? '').join('\n').split('\n').filter(line => (line.includes('apt-get install') || line.includes('ci-apt-install.sh '))).join('\n');
     for (const dependency of ['dbus', 'gnome-keyring', 'libsecret-tools']) assert.ok(install.includes(dependency), dependency);
   }
 });

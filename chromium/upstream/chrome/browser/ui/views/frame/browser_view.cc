@@ -2009,7 +2009,9 @@ gfx::Size BrowserView::GetContentsSize() const {
 }
 
 void BrowserView::SetContentsSize(const gfx::Size& size) {
-  CHECK(!GetContentsSize().IsEmpty(), base::NotFatalUntil::M162);
+  // TODO(crbug.com/592164083): CHECK-exclusion: Convert to a CHECK once we are
+  // confident it won't be triggered.
+  DCHECK(!GetContentsSize().IsEmpty());
 
   int width_diff = size.width() - GetContentsSize().width();
   int height_diff = size.height() - GetContentsSize().height();
@@ -4411,7 +4413,7 @@ void BrowserView::GetAccessiblePanes(std::vector<views::View*>* panes) {
     panes->push_back(infobar_container_);
   }
   if (side_panel_) {
-    panes->push_back(side_panel_);
+    side_panel_->GetAccessiblePanes(panes);
   }
   for (views::View* pane : multi_contents_view_->GetAccessiblePanes()) {
     panes->push_back(pane);

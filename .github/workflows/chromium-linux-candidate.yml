@@ -252,10 +252,9 @@ jobs:
         run: |
           # The x64 CI mirror serves the Ubuntu archive. Arm64 uses Ubuntu Ports.
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb weston
+          bash scripts/ci-apt-install.sh xvfb weston
           if [[ $SUITE == f0 || -n $NATIVE_CHECKS ]]; then
-            sudo apt-get install -y xdotool x11-utils xsel locales dbus-daemon gnome-keyring libsecret-tools
+            bash scripts/ci-apt-install.sh xdotool x11-utils xsel locales dbus-daemon gnome-keyring libsecret-tools
             sudo localedef -i de_DE -f UTF-8 de_DE.UTF-8
             sudo localedef -i en_US -f UTF-8 en_US.UTF-8
           fi
@@ -339,8 +338,7 @@ jobs:
       - name: Install the display servers, Openbox and real input tools
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth openbox xdotool x11-utils weston libgtk-3-bin gsettings-desktop-schemas
+          bash scripts/ci-apt-install.sh xvfb xauth openbox xdotool x11-utils weston libgtk-3-bin gsettings-desktop-schemas
       - *dependencies
       - name: X11 frame input
         run: |
@@ -500,12 +498,8 @@ jobs:
       - name: Install package verification tools
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          # The mirror can be briefly unreachable (run 45069499269); retry.
-          for attempt in 1 2 3; do
-            if sudo apt-get update && sudo apt-get install -y rpm gnupg; then break; fi
-            [[ $attempt == 3 ]] && exit 1
-            sleep 30
-          done
+          # The mirror can be briefly unreachable (run 45069499269); the helper retries.
+          bash scripts/ci-apt-install.sh rpm gnupg
       - name: Check and download the selected archive, signed RPM and authorization
         if: inputs.check == 'install'
         env:
@@ -555,15 +549,11 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           # scripts/ci-apt-mirror.sh ran above for the x64 Ubuntu archive. Arm uses ubuntu-ports.
-          # Refresh the lists first and retry: the mirror can sync between an earlier
-          # step's update and this install, leaving lists that name removed files
-          # (libegl-mesa0, 404, run 45068156832).
-          for attempt in 1 2 3; do
-            if sudo apt-get update && sudo apt-get install -y xvfb xauth xdotool xdg-utils gnome-keyring libsecret-tools dbus-x11 libglib2.0-bin sqlite3 apparmor squashfs-tools \
-              desktop-file-utils libgtk-3-0t64 libasound2t64 libnss3 libgbm1 libxss1; then break; fi
-            [[ $attempt == 3 ]] && exit 1
-            sleep 30
-          done
+          # The helper refreshes the lists before each try: the mirror can sync between
+          # an earlier step's update and this install, leaving lists that name removed
+          # files (libegl-mesa0, 404, run 45068156832).
+          bash scripts/ci-apt-install.sh xvfb xauth xdotool xdg-utils gnome-keyring libsecret-tools dbus-x11 libglib2.0-bin sqlite3 apparmor squashfs-tools \
+            desktop-file-utils libgtk-3-0t64 libasound2t64 libnss3 libgbm1 libxss1
           if [[ $CHECK == beta-install ]]; then
             exec bash chromium/tests/linux-beta-install.sh ubuntu "$VERSION" "$RUNNER_TEMP/input" "$RUNNER_TEMP/results"
           fi
@@ -671,8 +661,7 @@ jobs:
       - name: Install Openbox, X11 input, accessibility and the verified package
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth openbox xdotool x11-utils dbus-daemon at-spi2-core python3-gi gir1.2-atspi-2.0 "$QUIT_DEB"
+          bash scripts/ci-apt-install.sh xvfb xauth openbox xdotool x11-utils dbus-daemon at-spi2-core python3-gi gir1.2-atspi-2.0 "$QUIT_DEB"
       - *dependencies
       - name: Close the last ordinary window under X11
         env:
@@ -721,8 +710,7 @@ jobs:
       - name: Install X11 input tools and the verified package
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth openbox xdotool x11-utils "$QUIT_DEB"
+          bash scripts/ci-apt-install.sh xvfb xauth openbox xdotool x11-utils "$QUIT_DEB"
           jq --arg dir '/opt/bnfy/blanc-prototype' --arg exe "$QUIT_INSTALLED_SHA256" '
             {candidate:.id, executable:($dir + "/chrome"), executableSha256:$exe,
              singleBinary:true, diskAssets:false}
@@ -779,8 +767,7 @@ jobs:
       - name: Install X11 input, accessibility and the verified package
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth openbox xdotool x11-utils dbus-daemon at-spi2-core python3-gi gir1.2-atspi-2.0 "$QUIT_DEB"
+          bash scripts/ci-apt-install.sh xvfb xauth openbox xdotool x11-utils dbus-daemon at-spi2-core python3-gi gir1.2-atspi-2.0 "$QUIT_DEB"
           jq --arg dir '/opt/bnfy/blanc-prototype' --arg exe "$QUIT_INSTALLED_SHA256" '
             {candidate:.id, executable:($dir + "/chrome"), executableSha256:$exe,
              singleBinary:true, diskAssets:false}
@@ -837,8 +824,7 @@ jobs:
       - name: Install the verified package and Linux suite dependencies
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth openbox xdotool x11-utils xsel dbus-x11 locales gnome-keyring libsecret-tools "$QUIT_DEB"
+          bash scripts/ci-apt-install.sh xvfb xauth openbox xdotool x11-utils xsel dbus-x11 locales gnome-keyring libsecret-tools "$QUIT_DEB"
           sudo localedef -i de_DE -f UTF-8 de_DE.UTF-8
           sudo localedef -i en_US -f UTF-8 en_US.UTF-8
           locale -a | grep -ix de_DE.utf8
@@ -924,8 +910,7 @@ jobs:
         if: matrix.system == 'ubuntu'
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth xdotool xdg-utils desktop-file-utils dbus-x11 gnome-keyring libsecret-tools \
+          bash scripts/ci-apt-install.sh xvfb xauth xdotool xdg-utils desktop-file-utils dbus-x11 gnome-keyring libsecret-tools \
             apparmor squashfs-tools gnupg curl libgtk-3-0t64 libasound2t64 libnss3 libgbm1 libxss1
           node chromium/tests/linux-update-proof.mjs run "$SYSTEM" "$ARCH" "$FROM" "$TO" "$REPOSITORY" "$RUNNER_TEMP/input" "$RUNNER_TEMP/results"
       - name: Prove the staging update inside the distribution
@@ -1046,8 +1031,7 @@ jobs:
       - name: Install repository tools
         run: |
           bash scripts/ci-apt-mirror.sh
-          sudo apt-get update
-          sudo apt-get install -y apt-utils createrepo-c dnf rpm gnupg dpkg-dev python3-venv
+          bash scripts/ci-apt-install.sh apt-utils createrepo-c dnf rpm gnupg dpkg-dev python3-venv
           python3 -m venv "$RUNNER_TEMP/repo-verify"
           "$RUNNER_TEMP/repo-verify/bin/pip" install --only-binary=:all: --no-deps rpmrepo-metadata==0.9.1
           echo "$RUNNER_TEMP/repo-verify/bin" >> "$GITHUB_PATH"

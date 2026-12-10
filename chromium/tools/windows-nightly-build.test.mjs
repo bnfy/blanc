@@ -5,8 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import {fileURLToPath} from 'node:url';
-import {runNightBuild} from '../windows/server/nightly-build.mjs';
+import {runNightBuild, reportNightBuild} from '../windows/server/nightly-build.mjs';
 
 const file = rel => fileURLToPath(new URL(`../${rel}`, import.meta.url));
 const sha = text => crypto.createHash('sha256').update(text).digest('hex');
@@ -296,4 +297,13 @@ test('an edit inside a dependency, a submodule off its gitlink, or an undeclared
   assert.equal(stray('third_party/gperf', {...gperf, inner: '?? cipd/\n?? extra.txt\n'}), 'stopped');
   assert.equal(stray('third_party/webpagereplay', {...replay, deps: replay.deps.replace('use_relative_paths = True', '')}), 'stopped');
   assert.equal(stray('third_party/gperf', {...gperf, inner: ''}), 'stopped', 'a submodule shown changed with nothing inside is not explained');
+});
+
+test('the Windows server phase leaves its result beside its evidence, so a night that lost the connection can read it', () => {
+  const root = fs.mkdtempSync(`${fs.realpathSync(os.tmpdir())}/blanc-night-`), evidence = `${root}/nightly-20261208-0400`;
+  const result = {status: 'built', phase: 'build', beta: {}, prototype: {}};
+  assert.deepEqual(JSON.parse(reportNightBuild(result, evidence)), result);
+  assert.deepEqual(JSON.parse(fs.readFileSync(`${evidence}/server-result.json`, 'utf8')), result);
+  assert.ok(!fs.existsSync(`${evidence}/server-result.json.tmp`));
+  fs.rmSync(root, {recursive: true});
 });

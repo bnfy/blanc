@@ -12,5 +12,5 @@
   },
   "feed": "/updates/chromium-beta/arm64.xml",
   "requirement": "Apple Silicon Macs · macOS 13 or later",
-  "chromium": "160.0.8195.7"
+  "chromium": "160.0.8195.19"
 }

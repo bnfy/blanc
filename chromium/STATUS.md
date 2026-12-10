@@ -21,6 +21,14 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-09 — Desktop lane to Chromium 160.0.8195.19 (branch `chromium/rebase-160-19`).**
+  Google's newest 160 Beta (released 2026-12-09, commit `5a8465c2f0d8`, the same on Mac, Windows
+  and Linux) carries the 160 branch's fixes since .7. Every desktop patch applies unchanged; only
+  the pinned copies, the source map, `policy.mjs` and the release fixtures moved. No toolchain
+  change (clang, Rust, Siso, GN, the macOS SDK, the Windows toolchain and the Linux sysroots are
+  the same as .7's). `check-patches.py` passes for both lanes and the fork unit suite passes
+  (1809/0/16). The checkout moves and hand rebuilds of all eight outputs wait for the H.264/AAC
+  rebuild on the build server and the owner's approval; the ledger row is open.
 - **2026-12-05 — Desktop lane on Chromium 160.0.8195.7 (plan `docs/superpowers/plans/2026-12-05-desktop-fork-chromium-160.md`, branch `chromium/rebase-160`; merged into `chromium/next` 2026-12-06 in `3da4fce3a` and `fa8d751bc`, nightlies loaded again).**
   Stage 3 (2026-12-06): the Mac suite passes 638 of 667 with 29 excluded, the Windows and Linux
   suites' few failures were harness timing, fixed and rerun clean, and the four Review Focus checks pass (command overrides on all
@@ -4250,6 +4258,95 @@ disabled by default in Blanc builds. Seen in the owner's VM with a fresh profile
 whose Local State says .903: the signed .904 showed the toast; with `chrome.dll`
 `213bab3c…` placed over it, no toast in two captures 4 s apart.
 
+**Windows takes the Island's tint from the page's styles (2026-12-09, #1842;
+ships with the next Windows beta):** the reporter confirmed that turning off
+Match site colors stops the flicker on Intel graphics, and they saw it while
+scrolling, when the sampler still copied the page every 80 ms. On Windows
+(`kBlancIslandTintFromStyles`, on by default only there) the sampler never
+copies the page: it runs `kIslandTintProbe` in Chrome's internal isolated world,
+which reads the computed backgrounds at nine points along the page's first row
+(`elementsFromPoint`, positioned `::before`/`::after`, open shadow roots,
+translucent layers blended at their own and their ancestors' opacity, the
+root's background as the canvas) and takes the color at least three points agree
+on. A point over an image, video, frame, SVG, background image or transformed
+pseudo-element is unknown: a color read earlier on the page stays, and until
+one is read the Island follows the page's theme-color, set late or not. The
+same events start the same reads; a read unanswered for two seconds is given up
+and only a page event reads again. Known limit: hit testing skips layers with
+`pointer-events: none`, so a decorative overlay over the top edge goes unseen. `tests/native-tint-styles.mjs` turns the
+feature on: a header's color, a translucent header blended, a recolored header,
+an image header keeping the tint, a `pushState`, a scroll showing the page
+behind, and a gradient page taking a late theme-color, with no page copy in its
+trace; N13 and `native-island-backdrop.mjs` pass with it on and off, and
+`native-tint-idle.mjs` (which now turns it off) passes (Prototype framework
+`b0b90524…`). On eleven live sites in Chromium the styles read gave the pixel
+color on nine (GitHub, YouTube, Wikipedia, Stripe, Apple, Reddit, BBC, MDN, The
+Verge) and nothing on two (NYT's ad frame, blanc.day's gradient banner), never a
+different color. Unproven on the reporters' machines until
+the next Windows beta.
+
+**No idle page reads for the Island's tint (2026-12-09, #1842; ships with the
+next betas, every platform):** two Windows 11 users with Intel graphics (UHD
+on 159.0.8154.919 and 160.0.8195.934, Arc A770 on .934) see the page flicker;
+`--disable-direct-composition` stops it, and Chrome and Edge on the same PC
+don't flicker. With Match site colors on (the default), `Owner::Sample` copied
+the top 2 px of the active page every 250 ms for as long as it was visible, and
+every 80 ms for 2.4 s after input, loads and color changes. A copy makes Viz
+draw that page as its own pass with full damage and skip DirectComposition
+overlays for it (`dc_layer_overlay.cc` `ShouldSkipOverlay`,
+`overlay_processor_win.cc`), and the Arc user's one-frame white flashes came
+0.26–0.27 s apart. The bursts stay; the idle read is gone: after a burst
+nothing is copied until the next event (input, load, first paint, background or
+theme color, a same-document navigation, visibility, or the pointer coming to
+rest within 200 px of the page's top, where a hover style can recolor the strip
+the tint reads; resting lower down reads nothing). A read the surface refuses is
+retried at most five times a second apart, and `SyncActive` (every tab-list
+refresh) only starts a read for a page neither read yet nor out of retries.
+Diverges from shipping, whose `page-tint-controller.js` still reads once a
+second when idle: a page that changes its top colors by itself, with no input
+or event, keeps its old tint until the next one. `tests/native-tint-idle.mjs` counts the copies in a
+`viz` trace (`FrameSinkManagerImpl::RequestCopyOfOutput`): on the Mac Studio's
+Prototype the old sampler made 20 in 5 s of idle and the fixed one (framework
+`f6624f9e…`) none, 18 while scrolling, none once the burst ended, 18 after a
+`pushState`, none after the pointer rested low on the page and one after it
+rested near the top; N13 and `native-island-backdrop.mjs` pass on the same
+build.
+Confirmed as the cause: turning Match site colors off stopped the flicker for
+the #1842 reporter (UHD), and on 160.0.8195.940 with it back on both reporters
+(UHD on #1842, December 10, 2026; Arc A770 by email, December 9) see no flicker.
+
+**Eleventh Windows beta public (2026-12-09):** Blanc Beta 160.0.8195.940, GitHub
+pre-release `chromium-beta-windows-160.0.8195.940` at `24fe6658e` (never latest;
+v1.56.0 stayed latest), published 21:39 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261209-1225` passed 636 suite cases
+with none rerun, the #1842 checks `native-tint-styles.mjs` and `native-tint-idle.mjs`
+passed on that night's prototype (run 48396047401; no page copies from styles, none
+while idle), signing run 48397953448 (owner-approved), owner-signed package
+`4d4770fd…`, staging gate 48407208995, whose update proof updated the public 934 to
+940, Sigstore-signed `SHA256SUMS`, verify-public 48411773198. Candidate
+`windows-x64-12c1c632fe0191ed`. Its change: with Match site colors on, the Island
+takes its color from the page's styles instead of capturing the page, and reads
+nothing while the page sits idle (#1842; `c761fbb74`, `24fe6658e`). blanc.day offers
+160.0.8195.940.
+
+**The styles read covers more page tops (2026-12-09, #1842; ships with the next
+Windows beta):** a reporter on 940 found the Island's color matched sites less
+often than the pixel read did. Compared with the pixel read in Chromium on 55
+sites (blocker on), the styles read gave the same color on 38 and nothing on 10.
+Three gaps are now read: a top border across at least half the page where the row
+is read (Stack Overflow's orange stripe; narrower ones, such as USA Today's link
+accents, are skipped), a gradient over an opaque background color (that color:
+Best Buy, blanc.day) or a single top-to-bottom linear gradient whose top edge is
+the row read (its first color: NBC News), and a pseudo-element that draws nothing
+or is scaled to nothing (a hover underline), which no longer makes the point
+unknown wherever it is moved. A moved pseudo-element that draws a color, a
+picture background and a gradient with nothing under it stay unknown. In the same
+comparison the styles read now gives the pixel color on 50 sites in light, 49 in
+dark and 48 after scrolling, without one new wrong color; it still differs on
+The Washington Post (a 1 px border above the row read) and Instagram in dark.
+`native-tint-styles.mjs` adds the border, the gradient over a color and the
+top-to-bottom gradient; it has not yet run on a build with the change.
+
 **Tenth Windows beta public, the first on Chromium 160 (2026-12-07):** Blanc Beta
 160.0.8195.934, GitHub pre-release `chromium-beta-windows-160.0.8195.934` at
 `fdd8b1225` (never latest; v1.55.1 stayed latest), published 14:52 UTC through
@@ -4582,6 +4679,17 @@ verify-public 46323285969 passed on all six legs. Update-proof and verify-public
 a GitHub API error reading a run's jobs while the run passed; `c4d1ff608` (`follow-run.mjs`) makes
 both release scripts follow a run's own result instead. Production pkg.blanc.day is on generation
 918; latest stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 160.0.8195.936 is public (December 7, 2026)**, published at 16:16 UTC from
+`fdd8b1225` with 935 as its proof-only N-1, the first Linux beta on Chromium 160 (160.0.8195.7). It
+also carries the Blancmail card on the Start Page, the smoother Island corners and, for people who
+package Blanc themselves (#1422), a plain tarball per architecture beside the packages. Update proof
+47856895411 and repository lifecycle 47857639413 passed; the VM hand check moved the public 924 on
+Chromium 159 to 936 through Restart to update, with apt, PackageKit and the DEP-11 catalog all
+offering it (`chromium/linux/hand-checks-l3.md`); verify-public 47864546401 passed on all six legs.
+The draft stage stopped once reading back a draft GitHub hadn't listed yet, and running it again
+finished from its journal. Production pkg.blanc.day is on generation 936; latest stayed v1.55.1.
+Ledger: `chromium/release/linux-ledger.json`.
 
 **Blanc Beta for Linux 159.0.8154.924 is public (December 2, 2026)**, published at 23:23 UTC from
 `8e287a0ad` with 923 as its proof-only N-1, the first Linux beta released from a desktop night
@@ -5134,15 +5242,8 @@ server and Play steps below wait for the owner's approvals.
   tagged commit whose ledger entry matches (`android/release/ledger.json`, codes from 1, names
   `1.0.0-beta.N`) and writes a build record. It also refuses a Chromium checkout that isn't at the pinned
   upstream or that has changes Blanc doesn't apply, and regenerates GN when a release's arguments change.
-- **Gates:** `tests/android/release-gate.sh <apk> <evidence> --bundle <aab>` runs the outbound (privacy)
-  gate, then the acceptance smoke set, on the x64 release APK, from a clean runner tree. Since December 5,
-  2026 it then installs the same build's x64 bundle as Google Play does, as the split APKs bundletool picks
-  for the emulator (`tests/android/split-install.sh`), checks that `split_chrome.apk` is installed, and
-  runs F12-1 (the shield count) on that install: beta.8 passed every gate on a single APK while Play's
-  split install left the blocker without its assets. Chromium has no x64 expected list for the bundle's
-  libraries and assets, so patch 0132 checks that list on arm64 only, which Blanc ships; the build
-  record carries `gatesBundle`, and `release.mjs` won't upload without a passing `split-install`
-  result bound to it. The exclusions list
+- **Gates:** `tests/android/release-gate.sh` runs the outbound (privacy) gate, then the acceptance smoke
+  set, on the x64 release APK, from a clean runner tree. The exclusions list
   (`release-gate-exclusions.json`) is empty; a scenario that needs a preview hook would have to be listed
   there with that hook and run by hand on the same commit's debug build. Blanc's C++ never reads a test
   switch outside a test-hook guard (`tools/test-hook-guards.test.mjs`).
@@ -5265,30 +5366,6 @@ with its launch ping and the Start Page's top Island merged in. The nine accepta
 case failed on main as well: the A5b Start Page (#1506) shows the week's blocked count, not an On/Off state,
 and both still read the On/Off field it dropped. #1535 changed the tests; the reruns above are from that change
 on the same APK. Shared Spaces passed 6 of 6 with #1531, after failing on November 11 (A5a, above).
-
-### A6 Pixel hands-on
-
-December 3, 2026, on the owner's Pixel 10 Pro with 1.0.0-beta.9 (9) from Play's alpha track (`cf3a4db`), driven over
-wireless adb. Results per row are in `docs/android/a6-platform-spike.md` ("Pixel hands-on, 2026-12-03").
-
-- **Found first:** beta.8 from Play blocked every page. Play splits the app and the blocker and sync bundles are in
-  `split_chrome.apk`, which `OpenApkAsset` without a split name doesn't read; every gate installed the single x64 APK.
-  #1861 opens them from the `chrome` split (falling back to base.apk), and a source test rejects any split-less call.
-  Checked on emulator-5554 with the x64 bundle's split set (blocked before, loads after) and on the Pixel from Play.
-- **Pass:** blocking from a Play install, Widevine test streams (W-1, W-2), back within Blanc (B-2 to B-4), the
-  long-press menus (C-1 to C-3), sharing (SH-1, SH-2), HTTP sign-in (H-1), the certificate warning (S-1), passkeys
-  failing safely (K-1).
-- **Partial:** a held back swipe shows no preview of the previous page (B-1); passwords only as far as Dashlane's
-  suggestions showing in Blanc's field (P).
-- **Owner:** P-2 to P-6 (Google Password Manager, Bitwarden), W-3 (a real service), K1.
-- **Follow-ups:** a gate that installs the bundle's split set; the Island over the Preview page sheet.
-- **Google Password Manager (December 4–5):** beta.9 left Google's autofill service out (Chromium's rule for Chrome).
-  #1867 (patch 0125) offers it forms; beta.10 (10) carries it. On the Pixel, Google now answers Blanc's forms (**Manage
-  passwords** shows) but never asks to save: its reply has no save request (`hasSaveInfo: false`). Filling a saved login
-  wasn't run. Dashlane (December 5) saves and fills in Blanc: its save prompt appeared after a sign-in and its suggestion
-  filled both fields. A second free manager is still needed for the gate (Bitwarden declined; KeePassDX needs no account). Beta.10's capture
-  shows Play services making a Safe Browsing lookup once Google receives a form; the owner approved shipping with it
-  recorded.
 
 ### Shield count across a page's commit
 

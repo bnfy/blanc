@@ -19,13 +19,13 @@ const keyFixture = () => {
   r.sparkle.publicKey=Buffer.from(v.publicKeyHex,'hex').toString('base64');
   return {r,bytes:Buffer.from(v.messageHex,'hex'),signature:Buffer.from(v.signatureHex,'hex').toString('base64')};
 };
-const gn = (arch, archiveSHA256=sha256('sparkle')) => `target_os = "mac"\ntarget_cpu = "${arch}"\nis_official_build = true\nis_debug = false\nis_component_build = false\nis_chrome_branded = false\nblanc_channel = "beta"\nenable_widevine = false\nbundle_widevine_cdm = false\nenable_updater = false\nblanc_beta_version = "2.0.0-beta.1"\nblanc_beta_build = 1\nblanc_sparkle_stage = "/fixture/sparkle"\nblanc_sparkle_public_key = "${fixture().sparkle.publicKey}"\nblanc_sparkle_archive_sha256 = "${archiveSHA256}"\nblanc_blocker_bundle = "/fixture/blocker"\n`;
+const gn = (arch, archiveSHA256=sha256('sparkle')) => `target_os = "mac"\ntarget_cpu = "${arch}"\nis_official_build = true\nis_debug = false\nis_component_build = false\nis_chrome_branded = false\nblanc_channel = "beta"\nenable_widevine = false\nbundle_widevine_cdm = false\nenable_updater = false\nproprietary_codecs = true\nffmpeg_branding = "Chrome"\nblanc_beta_version = "2.0.0-beta.1"\nblanc_beta_build = 1\nblanc_sparkle_stage = "/fixture/sparkle"\nblanc_sparkle_public_key = "${fixture().sparkle.publicKey}"\nblanc_sparkle_archive_sha256 = "${archiveSHA256}"\nblanc_blocker_bundle = "/fixture/blocker"\n`;
 test('preflight pins actual GN, profile and Sparkle bytes; refuses preview/DRM/expressions',()=>temp(dir=>{
   const r=fixture(),inputs={profile:path.join(dir,'profile'),sparkleArchive:path.join(dir,'sparkle'),gnArgs:{}};
   fs.writeFileSync(inputs.profile,'profile');r.profileSHA256=sha256('profile');fs.writeFileSync(inputs.sparkleArchive,'sparkle');r.sparkle.archiveSHA256=sha256('sparkle');
   for(const arch of r.arches){inputs.gnArgs[arch]=path.join(dir,arch);fs.writeFileSync(inputs.gnArgs[arch],gn(arch));r.gnArgsSHA256[arch]=sha256(gn(arch));}
   validateLocalInputs(r,inputs);
-  for(const changed of [gn('arm64').replace('blanc_blocker_bundle = "/fixture/blocker"\n',''),gn('arm64').replace('"/fixture/blocker"','"relative/blocker"'),gn('arm64').replace('is_official_build = true','is_official_build = false'),gn('arm64').replace('enable_widevine = false','enable_widevine = true'),gn('arm64').replace('"beta"','"release"'),gn('arm64')+'import("other.gni")',gn('arm64')+'target_cpu = "x64"',gn('arm64')+'dcheck_always_on = true',gn('arm64')+'is_asan = true'])assert.throws(()=>validateGN(changed,'arm64'));
+  for(const changed of [gn('arm64').replace('blanc_blocker_bundle = "/fixture/blocker"\n',''),gn('arm64').replace('"/fixture/blocker"','"relative/blocker"'),gn('arm64').replace('is_official_build = true','is_official_build = false'),gn('arm64').replace('enable_widevine = false','enable_widevine = true'),gn('arm64').replace('proprietary_codecs = true\n',''),gn('arm64').replace('proprietary_codecs = true','proprietary_codecs = false'),gn('arm64').replace('"Chrome"','"Chromium"'),gn('arm64').replace('"beta"','"release"'),gn('arm64')+'import("other.gni")',gn('arm64')+'target_cpu = "x64"',gn('arm64')+'dcheck_always_on = true',gn('arm64')+'is_asan = true'])assert.throws(()=>validateGN(changed,'arm64'));
   fs.writeFileSync(inputs.sparkleArchive,'changed');assert.throws(()=>validateLocalInputs(r,inputs));
 }));
 test('release policy accepts isolated beta and requires immutable monotonic versions', () => {
@@ -89,6 +89,13 @@ test('committed beta profile decodes to the recorded observation',{skip:process.
   const {DeveloperCertificates,'DER-Encoded-Profile':der,...data}=decoded.data;
   assert.deepEqual(data,observed.data);assert.deepEqual(decoded.certificates,observed.certificates);
   validateProfile(decoded.data,decoded.certificates,fixture(),Date.parse('2026-11-10'));
+});
+test('the signing plan lists the Aperitif helpers only before Chromium 160, which stopped building them',()=>{
+  const helpers=r=>parts(r).map(p=>path.basename(p.path)).filter(n=>/Helper/.test(n));
+  const aperitif=['Blanc Beta Helper (Aperitif).app','Blanc Beta Helper (Aperitif Renderer).app','Blanc Beta Helper (Aperitif GPU).app','Blanc Beta Helper (Aperitif Alerts).app'];
+  const on159={...fixture(),chromiumVersion:'159.0.8154.33'},on160={...fixture(),chromiumVersion:'160.0.8195.7'};
+  for(const name of aperitif){assert.ok(helpers(on159).includes(name),name);assert.ok(!helpers(on160).includes(name),name);}
+  for(const r of [on159,on160])for(const name of ['Blanc Beta Helper.app','Blanc Beta Helper (Renderer).app','Blanc Beta Helper (GPU).app','Blanc Beta Helper (Alerts).app'])assert.ok(helpers(r).includes(name),name);
 });
 test('per-helper policy catches excessive entitlements, stable IDs and missing hardened runtime',()=>{
   const r=fixture();

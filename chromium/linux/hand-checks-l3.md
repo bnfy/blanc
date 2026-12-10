@@ -170,3 +170,20 @@ approval, verified in the VM), staging generation 924, digest
 | 4 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 924 installed (now production's generation); the prototype's source, set aside during the check, put back. |
 
 Screens: `chromium/reports/l3-hand-check-924/`.
+
+## 936: the update across Chromium milestones (December 7, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-160.0.8195.936` (Chromium 160.0.8195.7, source `fdd8b1225`), the first Linux
+beta on Chromium 160. The hosted update proof moved its proof-only `B-1`, 935, to 936; this check
+started instead from the VM's public 924 on Chromium 159, so the update crossed the milestone the
+way people's installs will. Staging generation 936, digest
+`91353cec750e59f39fe5b6f5ae0b71ff6d1af8b8ff98fe426fcb7a2035121932`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Offered over the public 924, staging source | Pass. apt verified staging's `InRelease` and offered `160.0.8195.936-1`; PackageKit (which App Center reads) offered `blanc-beta;160.0.8195.936-1;arm64`; the DEP-11 catalog listed by staging's `InRelease` matched the file apt fetched. |
+| 2 | Restart to update | Pass. With 924 running on blanc.day, apt installed 936 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 936 (`--version` 160.0.8195.936) with no update button, the page restored. |
+| 3 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 936 installed (now production's generation); the prototype's source, set aside during the check, put back. |
+
+Screens: `chromium/reports/l3-hand-check-936/`.

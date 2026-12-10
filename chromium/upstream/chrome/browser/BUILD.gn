@@ -519,6 +519,8 @@ if (!is_android) {
       "//chrome/browser/contextual_tasks:ui",
       "//chrome/browser/glic/selection",
       "//chrome/browser/history_clusters",
+      "//chrome/browser/launchpad",
+      "//chrome/browser/launchpad/mojom:mojo_bindings",
       "//chrome/browser/new_tab_page",
       "//chrome/browser/new_tab_page/modules/file_suggestion:mojo_bindings",
       "//chrome/browser/new_tab_page/modules/v2/calendar:mojo_bindings",
@@ -1466,6 +1468,7 @@ source_set("core") {
   if (enable_webui_ntp) {
     deps += [
       "//chrome/browser/new_tab_page",
+      "//chrome/browser/new_tab_page/modules/widget_platform:mojo_bindings",
       "//chrome/browser/ui/webui/new_tab_page/action_chips:mojo_bindings",
       "//chrome/browser/ui/webui/new_tab_page_third_party",
       "//chrome/browser/ui/webui/ntp_microsoft_auth",
@@ -2967,6 +2970,7 @@ source_set("browser") {
       "//chrome/browser/new_tab_page/modules/v2/calendar:mojo_bindings",
       "//chrome/browser/new_tab_page/modules/v2/most_relevant_tab_resumption:mojo_bindings",
       "//chrome/browser/new_tab_page/modules/v2/tab_groups:mojo_bindings",
+      "//chrome/browser/new_tab_page/modules/widget_platform:mojo_bindings",
       "//chrome/browser/profile_resetter:profile_reset_report_proto",
       "//chrome/browser/record_replay",
       "//chrome/browser/share/proto",
@@ -5053,6 +5057,7 @@ source_set("core_unit_tests") {
     ":renderer_preferences_util",
     ":resources_util",
     "//base/test:test_support",
+    "//chrome/browser/content_settings",
     "//chrome/browser/content_settings:content_settings_factory",
     "//chrome/browser/devtools",
     "//chrome/browser/enterprise/connectors/test:test_support",
@@ -5074,6 +5079,7 @@ source_set("core_unit_tests") {
     "//chrome/test/base:testing_browser_process",
     "//components/enterprise/connectors/core",
     "//components/enterprise/net/core:test_support",
+    "//components/media_device_salt",
     "//components/performance_manager",
     "//components/performance_manager/test_support",
     "//components/policy/core/browser",
@@ -5154,6 +5160,7 @@ source_set("core_unit_tests") {
     ]
     deps += [
       ":chrome_process_singleton",
+      "//chrome/browser/performance_manager",
       "//chrome/browser/shortcuts",
       "//chrome/browser/web_applications",
       "//chrome/browser/win:chrome_process_finder",
@@ -5161,6 +5168,7 @@ source_set("core_unit_tests") {
       "//chrome/install_static:install_static_util",
       "//chrome/installer/util:with_no_strings",
       "//components/app_launch_prefetch",
+      "//components/startup_metric_utils",
       "//components/webui/flags",
       "//components/webui/flags:switches",
     ]

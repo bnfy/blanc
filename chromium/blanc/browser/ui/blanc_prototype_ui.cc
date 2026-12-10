@@ -15,6 +15,7 @@
 #include "content/public/browser/service_process_host.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "build/build_config.h"
+#include "base/feature_list.h"
 #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
 #if BUILDFLAG(IS_WIN)
 #include "chrome/browser/about_flags.h"
@@ -510,6 +511,180 @@ constexpr char kIslandHoverOpenPref[] = "blanc.island.hover_open";
 // Shipping's islandSiteColors, islandTabIcons and searchPriorityResults, and
 // its surfaceStyle for Blanc's own pages (S1.7; registered by patch 0023).
 constexpr char kIslandSiteColorsPref[] = "blanc.island.site_colors";
+// Match site colors from the page's styles rather than its pixels. Copying
+// the page's surface makes Viz on Windows draw that frame without
+// DirectComposition overlays, and Intel graphics flash white on it (#1842;
+// turning Match site colors off stopped it), so Windows never copies the page.
+BASE_FEATURE(kBlancIslandTintFromStyles,
+#if BUILDFLAG(IS_WIN)
+             base::FEATURE_ENABLED_BY_DEFAULT
+#else
+             base::FEATURE_DISABLED_BY_DEFAULT
+#endif
+);
+// Run in an isolated world: the color drawn at the top of the page, from the
+// elements at nine points along its first row (paint order, translucent
+// backgrounds blended, the root's background as the canvas). A point over an
+// image, video, frame, SVG or background image is unknown; '' when fewer
+// than three points agree, which keeps the tint the Island already shows.
+constexpr char16_t kIslandTintProbe[] = uR"BLANC((() => {
+  const ctx = globalThis.__blancTintCtx ||= new OffscreenCanvas(1, 1).getContext('2d', {willReadFrequently: true});
+  const rgba = (c) => {
+    if (!c || c === 'transparent' || c === 'rgba(0, 0, 0, 0)') return [0, 0, 0, 0];
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = '#000';
+    ctx.fillStyle = c;
+    ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data;
+    return [d[0], d[1], d[2], d[3] / 255];
+  };
+  const over = (top, base) => {
+    const a = top[3];
+    return [0, 1, 2].map((i) => top[i] * a + base[i] * (1 - a)).concat(1);
+  };
+  const hex = (c) => '#' + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const root = document.documentElement, body = document.body;
+  if (!root) return '';
+  const rootStyle = getComputedStyle(root);
+  const scheme = rootStyle.colorScheme && rootStyle.colorScheme !== 'normal' ? rootStyle.colorScheme :
+      (document.querySelector('meta[name="color-scheme"]')?.content || '');
+  const dark = /\bdark\b/.test(scheme) &&
+      (!/\blight\b/.test(scheme) || matchMedia('(prefers-color-scheme: dark)').matches);
+  // A background's color at the row read, or null when that can't be told
+  // (a picture, or a gradient whose color there isn't known). Gradients over
+  // an opaque color read as that color: headers and banners put soft gradients
+  // over their own color (Best Buy, blanc.day). A single top-to-bottom linear
+  // gradient whose top edge is the row read shows its first color there
+  // (NBC News); `top` is that edge's position, when the caller knows it.
+  const background = (s, top) => {
+    const c = rgba(s.backgroundColor), image = s.backgroundImage;
+    if (image === 'none') return c;
+    const gradients = /gradient\(/.test(image) &&
+        !/url\(|image-set\(|image\(|element\(|paint\(|cross-fade\(/.test(image);
+    if (!gradients) return null;
+    if (c[3] >= 0.999) return c;
+    const first = /^linear-gradient\((?:(?:to bottom|180deg),\s*)?(rgba?\([^)]*\))/.exec(image);
+    if (c[3] === 0 && first && image.split('gradient(').length === 2 &&
+        top <= 1 && top > -1) return rgba(first[1]);
+    return null;
+  };
+  // The root's background (or the body's, when the root has none) paints the
+  // whole canvas; translucent, it blends over the browser's own background.
+  let canvas = dark ? [18, 18, 18, 1] : [255, 255, 255, 1];
+  let canvasImage = false;
+  let propagated = null;
+  for (const el of [root, body]) {
+    if (!el) continue;
+    const s = getComputedStyle(el), c = rgba(s.backgroundColor);
+    if (c[3] > 0 || s.backgroundImage !== 'none') {
+      const drawn = background(s, el.getBoundingClientRect().top);
+      canvas = drawn ? over(drawn, canvas) : c[3] > 0 ? over(c, canvas) : canvas;
+      canvasImage = !drawn;
+      propagated = el;
+      break;
+    }
+  }
+  const unknown = new Set(['IMG', 'VIDEO', 'CANVAS', 'IFRAME', 'EMBED', 'OBJECT', 'PICTURE']);
+  // An element is drawn at its own opacity times every ancestor's.
+  const opacities = new Map();
+  const opacity = (el) => {
+    if (!el) return 1;
+    if (opacities.has(el)) return opacities.get(el);
+    const parent = el.parentElement || el.getRootNode().host || null;
+    const value = (parseFloat(getComputedStyle(el).opacity) || 0) * opacity(parent);
+    opacities.set(el, value);
+    return value;
+  };
+  // A positioned ::before or ::after over the point (often a page's header
+  // bar) paints above its element's own background; hit testing never
+  // returns it. Top first; 'unknown' when one is drawn with an image.
+  const pseudos = (el, x) => {
+    const found = [];
+    for (const which of ['::after', '::before']) {
+      const p = getComputedStyle(el, which);
+      if (p.content === 'none' || p.display === 'none' || p.visibility === 'hidden') continue;
+      if (p.position !== 'fixed' && p.position !== 'absolute') continue;
+      if (parseFloat(p.zIndex) < 0) continue;
+      // One that draws nothing, or is scaled to nothing (a hover underline
+      // waiting to grow, NBC News), can't color the point wherever it is moved.
+      const drawn = background(p);
+      if (drawn && drawn[3] === 0) continue;
+      if (p.transform !== 'none' || p.translate !== 'none') {
+        const m = /^matrix\(([^)]+)\)$/.exec(p.transform);
+        const [a, b, c, d] = m ? m[1].split(',').map(Number) : [1, 0, 0, 1];
+        if ((a === 0 && b === 0) || (c === 0 && d === 0)) continue;
+        return 'unknown';
+      }
+      let left = parseFloat(p.left), top = parseFloat(p.top);
+      const width = parseFloat(p.width), height = parseFloat(p.height);
+      if (![left, top, width, height].every(Number.isFinite)) continue;
+      if (p.position === 'absolute') {
+        if (getComputedStyle(el).position === 'static') continue;
+        const r = el.getBoundingClientRect();
+        left += r.left + el.clientLeft;
+        top += r.top + el.clientTop;
+      }
+      if (x < left || x >= left + width || top > 1 || top + height <= 1) continue;
+      if (!drawn) return 'unknown';
+      drawn[3] *= (parseFloat(p.opacity) || 0) * opacity(el);
+      found.push(drawn);
+    }
+    return found;
+  };
+  const at = (x) => {
+    const layers = [];
+    const visit = (scope, depth) => {
+      for (const el of scope.elementsFromPoint(x, 1)) {
+        if (scope !== document && el.getRootNode() !== scope) continue;
+        if (el.shadowRoot && depth < 4) {
+          const inner = visit(el.shadowRoot, depth + 1);
+          if (inner !== 'more') return inner;
+        }
+        const over = pseudos(el, x);
+        if (over === 'unknown') return 'unknown';
+        for (const c of over) {
+          if (c[3] > 0) layers.push(c);
+          if (c[3] >= 0.999) return 'opaque';
+        }
+        const s = getComputedStyle(el);
+        // A top border deeper than the row read, across at least half the
+        // page, paints over the element's own background there (Stack
+        // Overflow's orange stripe); narrow ones are links' accents (USA Today).
+        const r = el.getBoundingClientRect();
+        const border = parseFloat(s.borderTopWidth) || 0;
+        if (s.borderTopStyle !== 'none' && s.borderTopStyle !== 'hidden' &&
+            r.width >= innerWidth / 2 && r.top <= 1 && 1 < r.top + border) {
+          if (s.borderImageSource !== 'none') return 'unknown';
+          const b = rgba(s.borderTopColor);
+          b[3] *= opacity(el);
+          if (b[3] > 0) layers.push(b);
+          if (b[3] >= 0.999) return 'opaque';
+        }
+        if (el === root || el === propagated) return 'canvas';
+        if (unknown.has(el.tagName) || el instanceof SVGElement) return 'unknown';
+        const c = background(s, r.top);
+        if (!c) return 'unknown';
+        c[3] *= opacity(el);
+        if (c[3] > 0) layers.push(c);
+        if (c[3] >= 0.999) return 'opaque';
+      }
+      return scope === document ? 'canvas' : 'more';
+    };
+    const end = visit(document, 0);
+    if (end === 'unknown' || (end === 'canvas' && canvasImage)) return null;
+    let color = end === 'opaque' ? layers.pop() : canvas;
+    for (let i = layers.length - 1; i >= 0; i--) color = over(layers[i], color);
+    return hex(color);
+  };
+  const votes = new Map();
+  for (let i = 0; i < 9; i++) {
+    const color = at(Math.round((i + 0.5) * innerWidth / 9));
+    if (color) votes.set(color, (votes.get(color) || 0) + 1);
+  }
+  let best = '', count = 0;
+  for (const [color, n] of votes) if (n > count) { best = color; count = n; }
+  return count >= 3 ? best : '';
+})())BLANC";
 constexpr char kIslandTabIconsPref[] = "blanc.island.tab_icons";
 constexpr char kSearchPriorityResultsPref[] = "blanc.island.search_priority_results";
 constexpr char kSurfaceStylePref[] = "blanc.appearance.surface_style";
@@ -1760,7 +1935,13 @@ class Owner : public base::SupportsUserData::Data,
       SuppressStorePromotion();
     }
     ObserveInput();
-    if (!timer_.IsRunning() && !in_flight_ && CanSample()) RequestSample();
+    // A page that became readable without an event of its own (the Island
+    // shown again, a window restored) is read once. Never a fresh burst for
+    // a page already read, or one whose reads ran out of retries: this runs
+    // on every tab-list refresh (#1842). Only a page event tries that again.
+    if (!timer_.IsRunning() && !Busy() && sampled_generation_ != generation_ &&
+        exhausted_generation_ != generation_ && CanSample())
+      RequestSample();
   }
   // Match site colors changed: clear or resample the tint.
   void SiteColorsChanged() {
@@ -1849,23 +2030,58 @@ class Owner : public base::SupportsUserData::Data,
     return base::StringPrintf("#%02x%02x%02x", SkColorGetR(color),
                               SkColorGetG(color), SkColorGetB(color));
   }
+  // Reading the page is a copy of its surface, which on Windows makes Viz
+  // draw that frame another way (no DirectComposition overlays for the pass,
+  // full damage). White flashes reported on Intel graphics came at the old
+  // 250ms idle read's rhythm (#1842), so the page is read only after something
+  // that can change it: input, loads, paints, its background or theme color,
+  // navigations, visibility. Between those, nothing is copied.
   void RequestSample() {
     burst_until_ = base::TimeTicks::Now() + base::Milliseconds(2400);
+    retries_ = 0;
     Arm(base::Milliseconds(80));
   }
+  // The surface can't be read yet: try again a few times, then wait for the
+  // next event instead of polling.
+  void Retry() {
+    if (++retries_ <= kMaxSampleRetries) Arm(base::Seconds(1));
+    else exhausted_generation_ = generation_;
+  }
+  // The pointer came to rest near the top of the page, where a hover style
+  // can recolor the strip the tint reads; read it once. Lower down a hover
+  // can't reach that strip, so moving over links there reads nothing.
+  void PointerSettled() {
+    retries_ = 0;
+    Arm(base::Milliseconds(80));
+  }
+  static constexpr float kHoverReadBand = 200;
+  static constexpr int kMaxSampleRetries = 5;
   void Arm(base::TimeDelta interval) {
-    if (in_flight_ || !CanSample()) return;
+    if (Busy() || !CanSample()) return;
     const auto delay = std::max(base::TimeDelta(),
         last_sample_ + interval - base::TimeTicks::Now());
     timer_.Start(FROM_HERE, delay, this, &Owner::Sample);
   }
   void Sample() {
-    if (in_flight_ || !CanSample()) return;
+    if (Busy() || !CanSample()) return;
     last_sample_ = base::TimeTicks::Now();
+    if (base::FeatureList::IsEnabled(kBlancIslandTintFromStyles)) {
+      auto* frame = web_contents()->GetPrimaryMainFrame();
+      if (!frame->IsRenderFrameLive()) {
+        Retry();
+        return;
+      }
+      in_flight_ = true;
+      frame->ExecuteJavaScriptInIsolatedWorld(kIslandTintProbe,
+          base::BindOnce(&Owner::StylesReady, weak_factory_.GetWeakPtr(), generation_,
+                         ++read_id_),
+          ISOLATED_WORLD_ID_CHROME_INTERNAL);
+      return;
+    }
     auto* surface = web_contents()->GetRenderWidgetHostView();
     if (!surface || !surface->IsSurfaceAvailableForCopy() ||
         surface->GetViewBounds().IsEmpty()) {
-      Arm(base::Seconds(1));
+      Retry();
       return;
     }
     in_flight_ = true;
@@ -1874,9 +2090,48 @@ class Owner : public base::SupportsUserData::Data,
         base::Seconds(1), base::BindPostTaskToCurrentDefault(base::BindOnce(
             &Owner::SampleReady, weak_factory_.GetWeakPtr(), generation_)));
   }
+  void StylesReady(int generation, int read, base::Value value) {
+    // An answer to a read given up on (see Busy) is stale.
+    if (read != read_id_) return;
+    in_flight_ = false;
+    if (generation == generation_ && CanSample()) {
+      sampled_generation_ = generation;
+      const std::string* color = value.GetIfString();
+      if (color && color->size() == 7 && (*color)[0] == '#' &&
+          std::ranges::all_of(color->substr(1), [](char c) { return base::IsHexDigit(c); })) {
+        styled_generation_ = generation;
+        if (*color != page_tint) {
+          Publish(*color);
+          burst_until_ = std::max(burst_until_,
+              base::TimeTicks::Now() + base::Milliseconds(1200));
+        }
+      } else if (styled_generation_ != generation) {
+        // Nothing read on this page yet: follow its theme-color, which it may
+        // have set or changed since it was shown. A color read earlier stays.
+        const auto theme = web_contents()->GetThemeColor();
+        Publish(theme ? Hex(*theme) : "");
+      }
+    }
+    if (base::TimeTicks::Now() < burst_until_) Arm(base::Milliseconds(80));
+  }
+  // A read whose answer hasn't come in two seconds (a hung or departed
+  // renderer) is given up: its answer is ignored, and only a page event tries
+  // this page again, never the tab-list refresh.
+  bool Busy() {
+    if (!in_flight_) return false;
+    if (base::TimeTicks::Now() - last_sample_ < base::Seconds(2)) return true;
+    in_flight_ = false;
+    ++read_id_;
+    exhausted_generation_ = generation_;
+    return false;
+  }
   void SampleReady(int generation, const content::CopyFromSurfaceResult& result) {
     in_flight_ = false;
     // A navigation, hidden/closed tab or tab switch invalidates pending pixels.
+    if (generation == generation_ && CanSample() && !result.has_value()) {
+      Retry();
+      return;
+    }
     if (generation == generation_ && CanSample() && result.has_value()) {
       // Capture pixels carry the display color space. CSS hex is sRGB;
       // reading raw components would tint the header differently on P3 Macs.
@@ -1886,9 +2141,10 @@ class Owner : public base::SupportsUserData::Data,
               result->bitmap.width(), result->bitmap.height(),
               SkColorSpace::MakeSRGB())) ||
           !result->bitmap.readPixels(bitmap.pixmap())) {
-        Arm(base::Seconds(1));
+        Retry();
         return;
       }
+      sampled_generation_ = generation;
       std::map<SkColor, int> counts;
       for (int y = 0; y < bitmap.height(); ++y)
         for (int x = 0; x < bitmap.width(); x += 4)
@@ -1911,8 +2167,9 @@ class Owner : public base::SupportsUserData::Data,
             base::TimeTicks::Now() + base::Milliseconds(1200));
       }
     }
-    Arm(base::TimeTicks::Now() < burst_until_ ? base::Milliseconds(80)
-                                           : base::Milliseconds(250));
+    // Keep following the page through a burst (a scroll, a fade); once it
+    // ends, stop until the next event (#1842).
+    if (base::TimeTicks::Now() < burst_until_) Arm(base::Milliseconds(80));
   }
   void OnTabStripModelChanged(TabStripModel*, const TabStripModelChange& change,
                               const TabStripSelectionChange& selection) override {
@@ -2087,6 +2344,8 @@ class Owner : public base::SupportsUserData::Data,
     } else {
       AutoHidePageMove(this, event);
       IslandProximityPageMove(this, event);
+      if (static_cast<const blink::WebMouseEvent&>(event).PositionInWidget().y() < kHoverReadBand)
+        pointer_settle_.Start(FROM_HERE, base::Milliseconds(300), this, &Owner::PointerSettled);
     }
   }
   void RenderWidgetHostDidUpdateVisualProperties(content::RenderWidgetHost*) override {
@@ -2139,6 +2398,12 @@ class Owner : public base::SupportsUserData::Data,
   void DidGetUserInteraction(const blink::WebInputEvent&) override { RequestSample(); }
   void OnBackgroundColorChanged() override { RequestSample(); }
   void DidChangeThemeColor() override { RequestSample(); }
+  // A single-page app's route changes the page with no load; the idle read
+  // used to catch it (#1842).
+  void DidFinishNavigation(content::NavigationHandle* handle) override {
+    if (handle->IsInPrimaryMainFrame() && handle->IsSameDocument() && handle->HasCommitted())
+      RequestSample();
+  }
   void OnVisibilityChanged(content::Visibility visibility) override {
     ++generation_;
     timer_.Stop();
@@ -2160,8 +2425,18 @@ class Owner : public base::SupportsUserData::Data,
   std::map<int, std::pair<std::string, std::string>> favicon_cache_;
   base::TimeTicks last_sample_;
   base::TimeTicks burst_until_;
-  // A small idle check catches CSS/DOM animation starts without injecting
-  // scripts into pages; changes and input promote sampling to 80ms bursts.
+  // The generation last read successfully, the one whose reads ran out of
+  // retries, how many unreadable tries the current request has spent, and the
+  // wait for the pointer to rest near the top of the page.
+  int sampled_generation_ = -1;
+  int exhausted_generation_ = -1;
+  // The page generation a style read last found a color for, and the id of
+  // the style read in flight.
+  int styled_generation_ = -1;
+  int read_id_ = 0;
+  int retries_ = 0;
+  base::OneShotTimer pointer_settle_;
+  // Events start 80ms bursts; there is no idle read between them (#1842).
   base::OneShotTimer timer_;
   base::ScopedObservation<content::RenderWidgetHost,
       content::RenderWidgetHost::InputEventObserver> input_observation_{this};
