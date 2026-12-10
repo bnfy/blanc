@@ -407,9 +407,11 @@
 }
 .mail-kind--address .mail-feature-icon { fill: currentColor; }
 .mail-kind--address h3 { color: var(--champagne-dark-secondary); }
-.mail-kind .mail-endings { margin: auto 0; padding: 28px 0; list-style: none; font-size: clamp(1.625rem, 10.5cqi, 3.5rem); font-weight: 750; line-height: 1.16; letter-spacing: -0.03em; }
-.mail-endings li + li { color: var(--champagne-dark-secondary); }
-.mail-kind--address .mail-sunrise-text { color: var(--champagne-dark-accent); }
+/* One address, made at inbox.day; the same name answers at the other endings
+   (owner, December 9, 2026: nobody picks an ending, so the card names one). */
+.mail-address { margin: auto 0; padding: 28px 0; }
+.mail-address-main { font-size: clamp(1.625rem, 9cqi, 3rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.025em; overflow-wrap: anywhere; }
+.mail-address-also { padding-top: 12px; color: var(--champagne-dark-secondary); font-size: 1rem; line-height: 1.45; }
 .mail-kind--address > p:last-child { color: var(--champagne-dark-secondary); font-size: 1rem; }
 
 /* An alias list as in the apps: each row with its switch, one on, one off. */

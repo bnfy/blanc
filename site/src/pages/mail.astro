@@ -465,11 +465,10 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
             </span>
             <h3>{title}</h3>
             {kind === 'address' && (
-              <ul class="mail-endings" aria-label="Address endings">
-                {endings.map((ending, endingIndex) => (
-                  <li><!--email_off-->mira{endingIndex === 0 ? <span class="mail-sunrise-text">@{ending}</span> : `@${ending}`}<!--/email_off--></li>
-                ))}
-              </ul>
+              <div class="mail-address">
+                <p class="mail-address-main"><!--email_off-->{exampleAddress}<!--/email_off--></p>
+                <p class="mail-address-also"><!--email_off-->{endings.slice(1).map((ending) => `mira@${ending}`).join(' and ')}<!--/email_off--> reach you too.</p>
+              </div>
             )}
             {kind === 'alias' && (
               <ul class="mail-aliases" aria-label="Two aliases">

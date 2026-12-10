@@ -149,7 +149,10 @@ test('the page is Champagne paper and set in Allo, with one dark band and gold o
     assert.equal(look.allo, true, 'Allo loaded');
     assert.deepEqual(look.dark, ['support'], 'the questions are the one dark band');
     assert.equal(look.goldGround, 0, 'gold is never a ground');
-    assert.ok(look.goldText.length >= 1 && look.goldText.every(size => size >= 24), `gold only on large text: ${look.goldText}`);
+    // Gold is an accent, and wherever it is text it is large. Since the
+    // address card went to one address in paper (December 9, 2026) no text on
+    // /mail needs it.
+    assert.ok(look.goldText.every(size => size >= 24), `gold only on large text: ${look.goldText}`);
   } finally { await context.close(); }
 });
 
@@ -219,14 +222,17 @@ test('the private-email section shows each path candidly, then the three kinds o
       assert.deepEqual((await address.locator('.mail-path-to').allTextContents()).map(text => text.trim()), ['To sam@inbox.day', 'To lee@proton.me', 'To ana@gmail.com']);
       assert.deepEqual(await address.locator('.mail-path-state').allInnerTexts(), ['End-to-end encrypted', 'End-to-end encrypted', 'Standard email']);
       assert.deepEqual(await address.locator('.mail-kind h3').allInnerTexts(), ['Your Blancmail address', 'Hide-my-email aliases', 'Your own domain']);
-      assert.deepEqual(await address.locator('.mail-endings li').allInnerTexts(), reservations.endings.map(ending => `mira@${ending}`));
       // The free address leads on a dark card (owner, December 9, 2026: more
-      // pop), @inbox.day in the dark theme's gold and still large text.
+      // pop). Nobody picks an ending: the address is made at the first one and
+      // the same name answers at the others, so the card names one address,
+      // large, and the others in a quieter line (owner, December 9, 2026).
       const free = address.locator('.mail-kind--address');
       assert.equal(await free.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(35, 28, 17)');
-      const gold = await address.locator('.mail-endings li').first().locator('.mail-sunrise-text').evaluate(el => [getComputedStyle(el).color, parseFloat(getComputedStyle(el).fontSize)]);
-      assert.equal(gold[0], DARK_GOLD);
-      assert.ok(gold[1] >= 24, `gold only on large text: ${gold[1]}`);
+      const [first, ...others] = reservations.endings;
+      assert.equal(await free.locator('.mail-address-main').innerText(), `mira@${first}`);
+      assert.equal(await free.locator('.mail-address-also').innerText(), `${others.map(ending => `mira@${ending}`).join(' and ')} reach you too.`);
+      const sizes = await free.evaluate(card => ['.mail-address-main', '.mail-address-also'].map(selector => parseFloat(getComputedStyle(card.querySelector(selector)).fontSize)));
+      assert.ok(sizes[0] >= 24 && sizes[0] > sizes[1] * 1.5, `one address leads (${sizes})`);
       // The aliases show one switch on and one off; the domain is a field.
       assert.deepEqual((await address.locator('.mail-alias').allTextContents()).map(text => text.replace(/\s+/g, ' ').trim()), ['maple.harbor.4821@blncmail.com On', 'quiet.fern.1207@blncmail.com Off']);
       assert.equal((await address.locator('.mail-domain-field').innerText()).trim(), 'mira@yourname.com');
