@@ -983,6 +983,17 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     const section = document.createElement('div');
     section.className = 'island-drag-section';
     section.dataset.dragSection = kind;
+    if (kind === 'pinned' && !nodes.some((node) => node.classList?.contains('split-row'))) {
+      section.dataset.tiles = '';
+      for (const node of nodes) {
+        const primary = node.classList?.contains('tab-row') ? node.querySelector('.row-primary') : null;
+        if (!primary) continue;
+        // A renamed pin's tooltip carries the page's own title too (F46).
+        const name = node.getAttribute('aria-label') || '';
+        const page = node.querySelector('.row-title')?.title || '';
+        primary.dataset.tooltip = page && page !== name ? `${name} — ${page}` : name;
+      }
+    }
     section.append(...nodes);
     return section;
   }
@@ -2438,7 +2449,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     }
     const row = islandList.querySelector(
       `.island-row[data-tab-id="${CSS.escape(anchor.tabId)}"]`);
-    (row?.querySelector(`.${anchor.control}`) ?? row?.querySelector('.row-primary'))?.focus();
+    const control = row?.querySelector(`.${anchor.control}`);
+    (control?.getClientRects().length ? control : row?.querySelector('.row-primary'))?.focus();
   }
 
   // Applied at the tail of renderList / paintWorkspaceSwitcher, after the

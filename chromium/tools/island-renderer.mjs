@@ -209,8 +209,64 @@ export const EDITS = {
   // Rail hover previews (fork): rows leave their tooltip to the host's hover
   // card while it is on (host.js sets data-rail-previews on the strip's root).
   'vertical-tabs.js': [
-    ["    primary.title = tab.pageTitle || title;", "    if (document.documentElement.dataset.railPreviews !== 'on') primary.title = tab.pageTitle || title;"],
+    ["    primary.title = tab.pageTitle || title;", "    if (document.documentElement.dataset.railPreviews !== 'on') primary.title = tab.pageTitle || title;\n" +
+      "    // A renamed pin drawn as a tile shows neither name, so its tooltip carries both (F46).\n" +
+      "    if (primary.title && tab.pinned && !tab.groupId && tab.pageTitle && tab.pageTitle !== title) primary.title = `${title} — ${tab.pageTitle}`;"],
     ["    if (primary && !primary.hasAttribute('title')) {", "    if (primary && !primary.hasAttribute('title') && document.documentElement.dataset.railPreviews !== 'on') {"],
+    // Pinned tiles (fork, #1915): the Pinned section draws its tabs as a
+    // grid of site icons (prototype.css), which tab-drag.js reads in two
+    // dimensions. A section holding a pinned split stays a list, so the
+    // split is still drawn, and dropped around, as one item (F53).
+    ["    section.dataset.dragSection = kind;\n", "    section.dataset.dragSection = kind;\n    if (kind === 'pinned' && !tabs.some((tab) => tab.splitId)) section.dataset.tiles = '';\n"],
+  ],
+  // Pinned tiles (fork, #1915): a pin dragged among the tiles lands before the
+  // tile under the pointer, read across each row, and its preview follows the
+  // pointer sideways; elsewhere every drop resolves by height, as shipping's.
+  'tab-drag.js': [
+    ['  function resolveTabDrop(model, source, y) {\n    if (!model || !source || !(y >= model.top && y <= model.bottom)) return null;\n',
+     '  /** A pin dropped among the pinned tiles: before the tile whose left half\n' +
+     '   * is under the pointer, in the row nearest the pointer, or after that\n' +
+     '   * row\'s last tile. Null outside the tiles, for other tabs, or with no x. */\n' +
+     '  function resolveTileDrop(model, source, y, x) {\n' +
+     '    if (!source.pinned || !Number.isFinite(x)) return null;\n' +
+     '    const section = model.sections.find((s) => s.kind === \'pinned\' && s.tiles);\n' +
+     '    const tiles = (section?.rows || []).filter((r) => Number.isFinite(r.left) && Number.isFinite(r.right));\n' +
+     '    if (!tiles.length) return null;\n' +
+     '    if (y < Math.min(...tiles.map((t) => t.top)) || y > Math.max(...tiles.map((t) => t.bottom))) return null;\n' +
+     '    const middle = (t) => (t.top + t.bottom) / 2;\n' +
+     '    const nearest = tiles.reduce((a, t) => (Math.abs(middle(t) - y) < Math.abs(middle(a) - y) ? t : a));\n' +
+     '    const row = tiles.filter((t) => t.top === nearest.top);\n' +
+     '    const target = row.find((t) => x < (t.left + t.right) / 2) || null;\n' +
+     '    const from = target ? tiles.indexOf(target) : tiles.indexOf(row[row.length - 1]) + 1;\n' +
+     '    const beforeId = tiles.slice(from).find((t) => t.id !== source.id)?.id ?? null;\n' +
+     '    const last = row[row.length - 1];\n' +
+     '    return {\n' +
+     '      intent: { kind: \'tab\', id: source.id, groupId: section.groupId, beforeId },\n' +
+     '      // Clamped to the list, so a row scrolled partly out of view draws its line\n' +
+     '      // only over the part that shows.\n' +
+     '      indicator: { type: \'vline\', x: target ? target.left - 3 : last.right + 2,\n' +
+     '        top: Math.max(nearest.top, model.top), bottom: Math.min(nearest.bottom, model.bottom) },\n' +
+     '    };\n' +
+     '  }\n\n' +
+     '  function resolveTabDrop(model, source, y, x) {\n    if (!model || !source || !(y >= model.top && y <= model.bottom)) return null;\n' +
+     '    const tile = resolveTileDrop(model, source, y, x);\n    if (tile) return tile;\n'],
+    ['        : resolveTabDrop(model, source, lastY);', '        : resolveTabDrop(model, source, lastY, lastX);'],
+    ['      fx.showGhost(source, lastY);', '      fx.showGhost(source, lastY, lastX);'],
+    ['        fx.moveGhost(lastY);', '        fx.moveGhost(lastY, lastX);'],
+    ['    let grabOffset = 0;', '    let grabOffset = 0;\n    let grabOffsetX = null;'],
+    ["          collapsed: el.dataset.collapsed === 'true',", "          collapsed: el.dataset.collapsed === 'true',\n          tiles: el.dataset.tiles !== undefined,"],
+    ["              id: row.dataset.tabId, pinned: row.dataset.pinned === 'true', top: rr.top, bottom: rr.bottom,",
+     "              id: row.dataset.tabId, pinned: row.dataset.pinned === 'true', top: rr.top, bottom: rr.bottom,\n              left: rr.left, right: rr.right,"],
+    ['      showGhost: (_source, y) => {', '      showGhost: (_source, y, x) => {'],
+    ['        grabOffset = y - r.top;',
+     "        grabOffset = y - r.top;\n        // A tile's preview keeps the tile's look and follows the pointer sideways.\n        const tile = !!grab.closest('[data-tiles]') && grab.matches('[data-drag-tab]');\n        grabOffsetX = tile && Number.isFinite(x) ? x - r.left : null;"],
+    ["        ghost.classList.add('tab-drag-ghost');", "        ghost.classList.add('tab-drag-ghost');\n        if (grabOffsetX !== null) ghost.classList.add('tab-drag-tile');"],
+    ["      moveGhost: (y) => ghost?.style.setProperty('--drag-y', `${y - grabOffset}px`),",
+     "      moveGhost: (y, x) => {\n        ghost?.style.setProperty('--drag-y', `${y - grabOffset}px`);\n        if (grabOffsetX !== null && Number.isFinite(x)) ghost?.style.setProperty('--drag-left', `${x - grabOffsetX}px`);\n      },"],
+    ["        line.hidden = !(indicator && indicator.type === 'line');",
+     "        line.hidden = !(indicator && (indicator.type === 'line' || indicator.type === 'vline'));\n        line.classList.toggle('tab-drag-vline', indicator?.type === 'vline');"],
+    ["        } else if (indicator?.type === 'header') {",
+     "        } else if (indicator?.type === 'vline') {\n          line.style.setProperty('--drag-left', `${indicator.x - 1}px`);\n          line.style.setProperty('--drag-width', '2px');\n          line.style.setProperty('--drag-y', `${indicator.top}px`);\n          line.style.setProperty('--drag-height', `${indicator.bottom - indicator.top}px`);\n        } else if (indicator?.type === 'header') {"],
   ],
   // #1642's three hunks, which its menu files (from blanc/spaces-menu.json's
   // commit) draw with; the rest of styles.css stays at the release, since
@@ -301,6 +357,18 @@ export const EDITS = {
      '  window.browserAPI.onRemoteTabsUpdated((devices) => {\n    if (JSON.stringify(devices) === JSON.stringify(remoteDevices)) return;\n'],
     ['  window.browserAPI.onSentToThisDeviceUpdated((items) => {\n',
      '  window.browserAPI.onSentToThisDeviceUpdated((items) => {\n    if (JSON.stringify(Array.isArray(items) ? items : []) === JSON.stringify(sentItems)) return;\n'],
+    // Pinned tiles (fork, #1915): the panel's Pinned section draws its tabs
+    // as site icons (prototype.css), each naming its tab in a tooltip.
+    ['    section.dataset.dragSection = kind;\n',
+     "    section.dataset.dragSection = kind;\n    if (kind === 'pinned' && !nodes.some((node) => node.classList?.contains('split-row'))) {\n      section.dataset.tiles = '';\n" +
+     "      for (const node of nodes) {\n        const primary = node.classList?.contains('tab-row') ? node.querySelector('.row-primary') : null;\n" +
+     "        if (!primary) continue;\n        // A renamed pin's tooltip carries the page's own title too (F46).\n" +
+     "        const name = node.getAttribute('aria-label') || '';\n        const page = node.querySelector('.row-title')?.title || '';\n" +
+     "        primary.dataset.tooltip = page && page !== name ? `${name} — ${page}` : name;\n      }\n    }\n"],
+    // A control the tile hides (its pin, Glance or close) can't take focus,
+    // so focus after a rebuild falls back to the tile itself.
+    ["    (row?.querySelector(`.${anchor.control}`) ?? row?.querySelector('.row-primary'))?.focus();",
+     "    const control = row?.querySelector(`.${anchor.control}`);\n    (control?.getClientRects().length ? control : row?.querySelector('.row-primary'))?.focus();"],
   ],
 };
 

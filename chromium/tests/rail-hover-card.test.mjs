@@ -24,6 +24,9 @@ test('a tab card: title, host and what picture it may show', () => {
   const mail = plain(card.cardModel(snapshot, {kind: 'tab', tabId: '1'}, {image: 'data:image/jpeg;base64,AA'}));
   assert.equal(mail.kind, 'picture');
   assert.equal(mail.title, 'Inbox (3) – Mail');
+  // A renamed tab's card carries its page's own title too (F46).
+  const renamed = {...snapshot, tabs: snapshot.tabs.map(t => t.id === 1 ? {...t, title: 'Mail', pageTitle: 'Inbox (3) – Mail'} : t)};
+  assert.equal(plain(card.cardModel(renamed, {kind: 'tab', tabId: 1}, {})).title, 'Mail — Inbox (3) – Mail');
   assert.equal(mail.host, 'mail.example.com');
   assert.equal(mail.picture, 'live');
   assert.equal(mail.image, 'data:image/jpeg;base64,AA');

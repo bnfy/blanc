@@ -26,7 +26,10 @@
   function tabModel(snapshot, tab, image) {
     const picture = root.BlancRailHover.pictureFor(tab,
       {activeTabId: snapshot.activeTabId, visibleTabIds: visibleTabIds(snapshot)});
-    return {tabId: tab.id, title: String(tab.title || tab.url || ''), host: hostOf(tab.url), picture,
+    // A renamed tab's card shows its page's own title too (F46).
+    const name = String(tab.title || tab.url || '');
+    const title = tab.pageTitle && tab.pageTitle !== name ? `${name} — ${tab.pageTitle}` : name;
+    return {tabId: tab.id, title, host: hostOf(tab.url), picture,
       image: (picture === 'live' || picture === 'quiet') && typeof image === 'string' ? image : null,
       favicon: tab.favicon ?? null, private: !!tab.private, quiet: !!tab.asleep};
   }

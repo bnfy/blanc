@@ -114,3 +114,132 @@ html, body { background: transparent; }
   max-width: calc(100vw - 24px);
   max-height: calc(100vh - var(--linux-panel-top) - 12px);
 }
+
+/* Pinned tiles (fork, #1915, owner's pick of direction A on 2026-12-10): the
+   Pinned section of the side list and of the ⌘L panel draws its tabs as a grid
+   of site icons, as Arc's Essentials do. Pins inside a group stay rows, and a
+   Pinned section holding a split stays a list (vertical-tabs.js, overlay.js). The section's heading stays for screen readers only; each
+   tile names its tab in a tooltip (the rail's own title or hover card, the
+   panel's data-tooltip). The title, pin and close controls stay in the DOM,
+   hidden, so the row's tab state and accessible name are unchanged. */
+[data-tiles][data-drag-section="pinned"] {
+  display: grid;
+  gap: 6px;
+  padding: 2px 0 6px;
+}
+.vertical-tabs-section[data-tiles] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.island-drag-section[data-tiles] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+[data-tiles] > .vertical-tabs-section-heading,
+[data-tiles] > .island-ghead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-tiles] > .vertical-tab-row,
+[data-tiles] > .island-row.tab-row,
+.tab-drag-ghost.tab-drag-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 48px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+}
+[data-tiles] > .vertical-tab-row:hover,
+[data-tiles] > .island-row.tab-row:hover { background: var(--accent-dim); }
+[data-tiles] > .vertical-tab-row.active,
+[data-tiles] > .island-row.tab-row.active {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+/* Selection keeps its row's fill (styles.css), and a private tab its outline,
+   so a selected private tile shows both. The panel marks privacy with its
+   .row-private label, which a tile hides. */
+[data-tiles] > .vertical-tab-row.selected,
+[data-tiles] > .island-row.tab-row.selected,
+[data-tiles] > .island-row.tab-row.selected:hover { background: var(--row-selected); color: var(--text); }
+[data-tiles] > .vertical-tab-row.private,
+[data-tiles] > .island-row.tab-row:has(.row-private) { border-color: var(--border); }
+[data-tiles] > .vertical-tab-row.private.active,
+[data-tiles] > .island-row.tab-row.active:has(.row-private) { border-color: var(--text-dim); }
+
+[data-tiles] > .vertical-tab-row .vertical-tab-primary,
+[data-tiles] > .island-row.tab-row .row-primary,
+.tab-drag-ghost.tab-drag-tile .vertical-tab-primary,
+.tab-drag-ghost.tab-drag-tile .row-primary {
+  position: static;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+}
+[data-tiles] > .vertical-tab-row .vertical-tab-favicon,
+[data-tiles] > .island-row.tab-row .row-favicon-wrap > :first-child,
+.tab-drag-ghost.tab-drag-tile .vertical-tab-favicon,
+.tab-drag-ghost.tab-drag-tile .row-favicon-wrap > :first-child {
+  width: 20px;
+  height: 20px;
+  background-size: 20px 20px;
+}
+[data-tiles] > .vertical-tab-row :is(.vertical-tab-title, .vertical-tab-pin, .vertical-tab-private),
+[data-tiles] > .island-row.tab-row :is(.row-title, .row-private, .row-pin, .row-glance, .row-close, .row-mute-badge, .sync-not-synced),
+.tab-drag-ghost.tab-drag-tile :is(.vertical-tab-title, .vertical-tab-pin, .vertical-tab-private, .vertical-tab-close, .vertical-tab-audio,
+  .row-title, .row-pin, .row-glance, .row-close, .row-mute, .row-mute-badge, .sync-not-synced) { display: none; }
+
+/* Sound: a small badge in the tile's corner. In the panel it is the row's own
+   mute button, so a click still mutes; while sound plays it shows the
+   speaker the side list's marker shows, and the crossed speaker once muted. */
+[data-tiles] > .vertical-tab-row .vertical-tab-audio,
+[data-tiles] > .island-row.tab-row .row-mute {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 1px var(--border);
+  opacity: 1;
+}
+[data-tiles] > .vertical-tab-row .vertical-tab-audio svg,
+[data-tiles] > .island-row.tab-row .row-mute svg { width: 11px; height: 11px; }
+[data-tiles] > .island-row.tab-row .row-mute:not(.on) svg { display: none; }
+[data-tiles] > .island-row.tab-row .row-mute:not(.on)::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6.25h2L8 3.5v9L5 9.75H3zM10.25 6a3 3 0 0 1 0 4M11.75 4.5a5 5 0 0 1 0 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* The rail's close button stays reachable from the keyboard (ArrowRight on a
+   tile): unseen and unclickable at rest, a corner badge while it has focus. */
+[data-tiles] > .vertical-tab-row .vertical-tab-close {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 1px var(--border);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-tiles] > .vertical-tab-row .vertical-tab-close:focus-visible { opacity: 1; pointer-events: auto; }
+[data-tiles] > .vertical-tab-row .vertical-tab-close svg { width: 9px; height: 9px; }
+
+/* Dropping among the tiles: a short upright line between two tiles. */
+.tab-drag-line.tab-drag-vline { height: var(--drag-height); }

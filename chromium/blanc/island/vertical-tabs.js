@@ -369,6 +369,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-vertical-tabs", {c
     );
     if (active) primary.setAttribute('aria-current', 'page');
     if (document.documentElement.dataset.railPreviews !== 'on') primary.title = tab.pageTitle || title;
+    // A renamed pin drawn as a tile shows neither name, so its tooltip carries both (F46).
+    if (primary.title && tab.pinned && !tab.groupId && tab.pageTitle && tab.pageTitle !== title) primary.title = `${title} — ${tab.pageTitle}`;
     // A tab title is page data, not interface copy (pseudo-locale sweep): only
     // this button's title attribute and the title text below are exempt.
     if (tab.title) primary.dataset.i18nIgnore = 'title';
@@ -454,6 +456,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-vertical-tabs", {c
     if (!tabs.length) return emptyZone(kind);
     const section = document.createElement('section');
     section.dataset.dragSection = kind;
+    if (kind === 'pinned' && !tabs.some((tab) => tab.splitId)) section.dataset.tiles = '';
     section.className = 'vertical-tabs-section';
     section.setAttribute('role', 'group');
     section.setAttribute('aria-label', label);
