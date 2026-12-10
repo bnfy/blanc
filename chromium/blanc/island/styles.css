@@ -1764,7 +1764,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   border: none;
   border-radius: 50%;
   background: none;
-  color: var(--text);
+  color: var(--text-dim);
   flex: 0 0 auto;
   cursor: pointer;
 }
@@ -1773,7 +1773,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
    Without this the hidden shield lingers on internal pages as an empty
    hover-highlightable ghost. */
 .shield[hidden] { display: none; }
-.shield:hover, .shield[aria-expanded="true"] { background: var(--border); }
+.shield:hover, .shield[aria-expanded="true"] { background: var(--border); color: var(--text); }
 /* Keep the measured attachment still while its popover is open. */
 #islandPill.shield-open { transform: none; transition: none; }
 #islandPill.spaces-open { transform: none; transition: none; }

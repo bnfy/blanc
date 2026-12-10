@@ -99,13 +99,14 @@ test('an icon with a mask erases its slash with PATH_MODE_CLEAR after the masked
   assert.ok(clear > 0 && lastStroke > clear, 'clear comes after the mic and before the slash');
 });
 
-test("Hairline's broken 16-grid circle-stop is vendored corrected, and extensions draw the plug", async () => {
+test("Hairline's broken 16-grid circle-stop is vendored corrected, and extensions draw Blanc's puzzle", async () => {
   const {loadIcons, loadMap} = await import('./hairline.mjs');
   const icons = loadIcons().icons, map = loadMap();
   for (const key of ['o16', 's16']) {
     assert.ok(!icons['circle-stop'][key].includes('A6.4 6.4'), key);
     assert.ok(icons['circle-stop'][key].includes('A6.25 6.25 0 1 0 14.25 8'), key);
   }
-  assert.equal(map.native.icons['components/vector_icons/chrome_extension.icon'], 'plug');
+  assert.equal(map.native.icons['components/vector_icons/chrome_extension.icon'], 'blanc-puzzle');
+  assert.equal(icons['blanc-puzzle'].o16, map.custom['blanc-puzzle'].o16);
   assert.ok(!JSON.stringify(map).includes('"puzzle"'));
 });

@@ -50,8 +50,9 @@ hardware stays pending.
   Loading drew Hairline's 16-grid `circle-stop`, whose circle is two radius-6.4 arcs across a
   12.49 chord (a tall lumpy oval cut off at the edges), so `hairline-map.json` `fixes` corrects
   it to 6.25 as `--vendor` copies it; and every extensions icon (the Island's button, Settings'
-  menu item, the Extensions page) is Hairline's `plug` instead of its cloud-like `puzzle`
-  (owner's pick). Not yet: Android's drawables. Chromium 160's
+  menu item, the Extensions page) is `blanc-puzzle`, a puzzle piece drawn for Blanc in Hairline's style (the map's `custom`
+  section; the owner turned down Hairline's cloud-like `puzzle` and then its `plug`), and the
+  Blanc Blocker shield takes the pill buttons' gray instead of full ink. Not yet: Android's drawables. Chromium 160's
   `kSettingsRefresh2026` row icons stay off (disabled by default upstream). The Settings menu
   shows its icons at full width again (owner, 2026-12-10), styled like Blancmail's Settings
   sidebar (`SettingsSidebarRow`): 18px Hairline icons 10px from 13px labels in full ink,

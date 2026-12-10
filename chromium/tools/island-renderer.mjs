@@ -274,6 +274,13 @@ export const EDITS = {
   // later shipping changes to it (#1622, #1624) aren't in the fork yet.
   'styles.css': [
     ...ISLAND_REFINEMENT,
+    // Blanc Blocker's shield takes the pill buttons' gray, like the Hairline
+    // icons beside it, and full ink only while it's hovered or open (owner,
+    // 2026-12-10: in black it stood out from its neighbors).
+    ['  border-radius: 50%;\n  background: none;\n  color: var(--text);\n',
+     '  border-radius: 50%;\n  background: none;\n  color: var(--text-dim);\n'],
+    ['.shield:hover, .shield[aria-expanded="true"] { background: var(--border); }\n',
+     '.shield:hover, .shield[aria-expanded="true"] { background: var(--border); color: var(--text); }\n'],
     // Both text actions use the shipping pill's button dimensions.
     // (and the mini window's Spaces button, #1734, #1763's styles.css hunk)
     ['#pillMiniOpen {', '#pillMiniOpen,\n#pillMiniSpaces,\n:root[data-platform="linux"] #pillRestartToUpdate {'],

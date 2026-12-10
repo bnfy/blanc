@@ -27,6 +27,12 @@ Chromium's own icons. The owner wants Blanc Beta and Blancmail to read as one fa
    and a 9px rounded selection. This reverses patch 0037's text-only menu (November 9,
    2026); the narrow rail from patch 0119 is unchanged.
 
+6. **Icons drawn for Blanc where Hairline's don't suit.** Extensions draws `blanc-puzzle`, a
+   puzzle piece in Hairline's style (the map's `custom` section): Hairline's `puzzle` reads as
+   a cloud at 16 px and the owner turned down its `plug`. Hairline's 16-grid `circle-stop` is
+   corrected in our copy (the map's `fixes`). The Blanc Blocker shield is Hairline's
+   `shield-ban` in the pill buttons' gray.
+
 Out of scope: app icons, the Sunrise mark, wordmarks, favicons, Mahjong tile art, QR codes.
 
 ## Approaches considered
