@@ -27,8 +27,12 @@ hardware stays pending.
   the pinned copies, the source map, `policy.mjs` and the release fixtures moved. No toolchain
   change (clang, Rust, Siso, GN, the macOS SDK, the Windows toolchain and the Linux sysroots are
   the same as .7's). `check-patches.py` passes for both lanes and the fork unit suite passes
-  (1809/0/16). The checkout moves and hand rebuilds of all eight outputs wait for the H.264/AAC
-  rebuild on the build server and the owner's approval; the ledger row is open.
+  (1809/0/16). Stage 2 (2026-12-09 to 12-10): merged into `chromium/next` (`ba15dca39`); the
+  Mac Studio's two outputs and the build server's six were rebuilt on .19 (44–70 minutes each,
+  no toolchain change). The 2026-12-10 nights: Windows 160.0.8195.941 passed; Linux 942/943
+  passed both suites but failed the Fedora x64 install check (cpio EPIPE, addressed by
+  `89d16c59a`); the Mac night runs on `89d16c59a`. The ledger row stays open until a .19 beta
+  is public on all three platforms.
 - **2026-12-05 — Desktop lane on Chromium 160.0.8195.7 (plan `docs/superpowers/plans/2026-12-05-desktop-fork-chromium-160.md`, branch `chromium/rebase-160`; merged into `chromium/next` 2026-12-06 in `3da4fce3a` and `fa8d751bc`, nightlies loaded again).**
   Stage 3 (2026-12-06): the Mac suite passes 638 of 667 with 29 excluded, the Windows and Linux
   suites' few failures were harness timing, fixed and rerun clean, and the four Review Focus checks pass (command overrides on all
