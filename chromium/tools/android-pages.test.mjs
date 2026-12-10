@@ -12,9 +12,15 @@ import path from 'node:path';
 import {PAGES, PAGES_DIR, START_DIR, pinned} from './android-pages.mjs';
 
 test('the five pages and the iPhone phone layout are listed, and no Mahjong', () => {
-  const {files, start} = pinned();
-  for (const page of ['bookmarks.html', 'history.html', 'shortcuts.html', 'error.html', 'ios-pages.css'])
+  const {files, start, local} = pinned();
+  for (const page of ['history.html', 'shortcuts.html', 'error.html', 'ios-pages.css'])
     assert.ok(files.includes(page), page);
+  // Favorites is Android's own page since its folder manager (December 2026).
+  for (const page of ['bookmarks.html', 'bookmarks.js']) {
+    assert.ok(!files.includes(page), `${page} is no longer shipping's copy`);
+    assert.ok(local.includes(page), `${page} is Android's own`);
+  }
+  for (const file of ['favorites-model.js', 'favorites-strings.js']) assert.ok(local.includes(file), file);
   // Blanc doesn't offer Mahjong on phones yet (owner, November 14 and 24, 2026): none of it ships.
   assert.deepEqual(files.filter(f => f.startsWith('mahjong')), []);
   // The Start Page is the fork's, not shipping's.

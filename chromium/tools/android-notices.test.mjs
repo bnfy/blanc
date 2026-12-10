@@ -210,3 +210,38 @@ test('missingLocalNoticeDirectoryProducesAClearDiagnostic', t => {
   assert.match(result.stderr, /notices\/LICENSE\.txt is missing/);
   assert.doesNotMatch(result.stderr, /ENOENT/);
 });
+
+// The Favorites page (Android-owned since its folder manager) reads its text
+// from favorites-strings.js: its android.favorites.* keys plus the desktop
+// folder manager's translated keys, in the language ui-language.js names.
+test('favoritesStringsFollowThePageLanguage', async () => {
+  const {FAVORITES_SHARED_KEYS} = await api();
+  const script = fs.readFileSync(path.join(pages, 'favorites-strings.js'), 'utf8');
+  const i18n = fs.readFileSync(path.join(pages, 'i18n.js'), 'utf8');
+  const en = JSON.parse(read('copy/messages/en.json'));
+  const androidKeys = Object.keys(en).filter(key => key.startsWith('android.favorites.'));
+  assert.ok(androidKeys.length >= 10, 'the page has its own keys');
+  assert.ok(FAVORITES_SHARED_KEYS.includes('favorites.manager.moveTo'));
+  for (const key of FAVORITES_SHARED_KEYS) assert.ok(en[key], `${key} is in the catalog`);
+  for (const locale of ['en', 'de', 'es', 'fr', 'it', 'pt-BR']) {
+    const scope = {document: {
+      documentElement: {style: {}}, readyState: 'complete', querySelectorAll: () => [], getElementsByTagName: () => [],
+    }};
+    scope.self = scope;
+    vm.runInNewContext(`window.__blancUiLanguage = ${JSON.stringify(locale)};`, {window: scope});
+    vm.runInNewContext(script, {window: scope});
+    vm.runInNewContext(i18n, scope);
+    const catalog = locale === 'en' ? en : JSON.parse(read(`copy/messages/${locale}.json`));
+    assert.equal(scope.blancStrings.locale, locale);
+    assert.deepEqual(Object.keys(scope.blancStrings.messages).sort(), [...androidKeys, ...FAVORITES_SHARED_KEYS].sort(), locale);
+    assert.ok(!Object.keys(scope.blancStrings.messages).some(key => key.startsWith('android.licenses.')), locale);
+    for (const key of [...androidKeys, ...FAVORITES_SHARED_KEYS])
+      assert.equal(scope.blancStrings.messages[key], catalog[key].message, `${locale}: ${key}`);
+    assert.equal(scope.blancI18n.t('android.favorites.removed', {count: 2}),
+      scope.blancI18n.createTranslator({locale, messages: {removed: catalog['android.favorites.removed'].message}})('removed', {count: 2}));
+    assert.match(scope.blancI18n.t('android.favorites.removed', {count: 2}), /2/);
+  }
+  const unknown = {__blancUiLanguage: 'xx'};
+  vm.runInNewContext(script, {window: unknown});
+  assert.equal(unknown.blancStrings.locale, 'en');
+});

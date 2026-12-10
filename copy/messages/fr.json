@@ -10334,5 +10334,73 @@
   "player.menu.openLinkInBlanc": {
     "message": "Ouvrir le lien dans Blanc",
     "source": "sha256:f7b9c98b1fc851add1c871ffcdd75ce6d3d001de296968df3d714a08e6e7e97b"
+  },
+  "android.favorites.sort": {
+    "message": "Trier",
+    "source": "sha256:8c37df67e61cf68eb92b129e085d7aee152e8b8906f9b615a8cc5bc61f80228a"
+  },
+  "android.favorites.sort.newest": {
+    "message": "Plus récents",
+    "source": "sha256:5bf4274c55ec1f2f72976543bda6704061e55cc17814ec46c01dce091569ed99"
+  },
+  "android.favorites.sort.oldest": {
+    "message": "Plus anciens",
+    "source": "sha256:3ff4aa85e44d5faeccdd5d61c7a788a058e6691a1654631b205be13ca5782383"
+  },
+  "android.favorites.sort.az": {
+    "message": "De A à Z",
+    "source": "sha256:b8018b9755993c26f13cff7801d0db02cc3f78ae354a337540097ace6707bc3b"
+  },
+  "android.favorites.sort.za": {
+    "message": "De Z à A",
+    "source": "sha256:cc7099db81a0b1e39f229d8a7a4a8f48f3ac433b256c90119fe239d354432718"
+  },
+  "android.favorites.searchClose": {
+    "message": "Fermer la recherche",
+    "source": "sha256:1f91ca16912cd253dc4c39f7acf81b6185c3a68046a578956141863996723053"
+  },
+  "android.favorites.select": {
+    "message": "Sélectionner",
+    "source": "sha256:6f17f7bff77e5ae60f864f513c22f59c459e636adb6f20dae1c4fd2ee354806d"
+  },
+  "android.favorites.empty": {
+    "message": "Aucun favori pour l’instant. Les pages que vous ajoutez aux favoris apparaîtront ici.",
+    "source": "sha256:c6bbcd4a0bb36cf864fa68bc7dc7ddf4575545153b30026bd10b321939e382cc"
+  },
+  "android.favorites.create": {
+    "message": "Créer",
+    "source": "sha256:e5701871142f67aa2b3cc7a29883b2046f54ead7ddebea00b9c9d9d244547145"
+  },
+  "android.favorites.moveHere": {
+    "message": "Déplacer vers {folder}",
+    "source": "sha256:9fd86a2a96cdcce0f34675afd6bbd1cbb016f7fa285f4bae615d8382b7992a7a"
+  },
+  "android.favorites.newFolderHere": {
+    "message": "Nouveau dossier ici",
+    "source": "sha256:d1e8b9ba6a0a5cda635c197efea080b4fca19125bbac3d7989352dce504ef731"
+  },
+  "android.favorites.removed": {
+    "message": "{count, plural, one {# favori retiré} many {# favoris retirés} other {# favoris retirés}}",
+    "source": "sha256:1bbaaa6802618479c189c8bc9a8bd5835f7ef0d538441db9b8921dc72eca7aa7"
+  },
+  "android.favorites.folderDeleted": {
+    "message": "Dossier {folder} supprimé. Son contenu est remonté d’un niveau.",
+    "source": "sha256:92af57f498ff05b21e5ef4743f6c7a18890a64160501a70d8c8db78487a696e3"
+  },
+  "android.favorites.undoFailed": {
+    "message": "Impossible d’annuler. Les favoris ont changé entre-temps.",
+    "source": "sha256:89979299871196c4935f7b8fb95d0b5de9a96f65bcffb69665d2466d1818673d"
+  },
+  "android.favorites.error.fixed": {
+    "message": "Impossible d’ajouter des favoris à ce dossier.",
+    "source": "sha256:8370530a8daae3f1cd9e564f8255d376d9427d78e54ed692ea088bc365bc05b2"
+  },
+  "android.favorites.error.failed": {
+    "message": "Cela n’a pas fonctionné. Réessayez.",
+    "source": "sha256:efba1acade4fee2b58fcb870131588db076c115d249f8439cf08d8a30ae398c8"
+  },
+  "android.favorites.folderRow": {
+    "message": "{name}, dossier",
+    "source": "sha256:0a913bc60e5beba6cd0e4d7471568770b54fe8fcd34c7d6f2b104f7dd8455faf"
   }
 }

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
-import {PAGES, PAGES_DIR, ADAPTER, adapterMembers} from './android-pages.mjs';
+import {PAGES, PAGES_DIR, ADAPTER, ANDROID_MEMBERS, adapterMembers} from './android-pages.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const bridges = JSON.parse(fs.readFileSync(path.join(root, 'browser-api/bridges.json'), 'utf8')).bowserPages.members;
@@ -53,7 +53,7 @@ test('the adapter is generated from the template and bridges.json', () => {
 });
 
 test('each page gets exactly its bridges.json members, as on the iPhone', () => {
-  const members = adapterMembers();
+  const members = adapterMembers().filter(m => !ANDROID_MEMBERS.some(a => a.name === m.name));
   for (const m of members) {
     const contract = bridges.find(b => b.name === m.name);
     assert.ok(contract, m.name);
@@ -176,4 +176,16 @@ test('the Favorites page keeps its folder picker open when the keyboard resizes 
 test('other pages see every resize', () => {
   const {listeners} = load('chrome://blanc/history.html');
   assert.equal((listeners['window.resize'] || []).length, 0);
+});
+
+// Android's own members: calls only Blanc for Android answers, kept out of the
+// shared contract (Electron's preload would have to implement them).
+test('undo is an Android-only member on the Favorites page', () => {
+  assert.deepEqual(ANDROID_MEMBERS, [{name: 'bookmarks.undo', kind: 'invoke', hosts: ['bookmarks']}]);
+  assert.ok(!bridges.some(b => b.name === 'bookmarks.undo'), 'bridges.json stays shared');
+  assert.equal(typeof load('chrome://blanc/bookmarks.html').window.bowserPages.bookmarks.undo, 'function');
+  assert.equal(load('chrome://blanc/history.html').window.bowserPages.bookmarks?.undo, undefined);
+  const {window, sent} = load('chrome://blanc/bookmarks.html');
+  window.bowserPages.bookmarks.undo();
+  assert.equal(JSON.stringify(sent[0][1].slice(1)), JSON.stringify(['bookmarks', 'undo', []]));
 });
