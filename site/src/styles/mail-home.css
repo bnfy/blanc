@@ -274,7 +274,9 @@
   pointer-events: none;
 }
 .mail-paths.is-animated .mail-paths-letter { animation: mail-ink-float-mira 5.4s ease-in-out infinite; }
-.mail-paths-from { margin: 8px 0 0; color: var(--mail-ink-0); font-size: 0.9375rem; font-weight: 600; }
+/* The gap sits on the wrapper: `.mail-home p` zeroes paragraph margins. */
+.mail-paths-origin-text { margin-top: 18px; }
+.mail-paths-from { color: var(--mail-ink-0); font-size: 0.9375rem; font-weight: 600; }
 .mail-paths-sub { margin: 2px 0 0; color: var(--mail-ink-1); font-size: 0.8125rem; }
 
 .mail-paths-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
@@ -369,7 +371,7 @@
   .mail-paths-map { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
   .mail-paths-origin { flex-direction: row; text-align: left; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--champagne-hairline); }
   .mail-paths-letter { width: 96px; }
-  .mail-paths-from { margin-top: 0; }
+  .mail-paths-origin-text { margin-top: 0; }
   .mail-path-head { flex-direction: column; gap: 2px; }
   .mail-path-sep { display: none; }
   .mail-path { grid-template-columns: 94px minmax(0, 1fr); gap: 14px; padding: 14px 0; }
