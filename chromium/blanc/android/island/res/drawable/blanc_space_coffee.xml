@@ -11,17 +11,17 @@
         android:strokeColor="#FFFFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="1.25" />
+        android:strokeWidth="1.75" />
     <path
         android:pathData="M14 9 L15.04 9 A2.62 2.62 0 0 1 15.04 14 L14 14"
         android:strokeColor="#FFFFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="1.25" />
+        android:strokeWidth="1.75" />
     <path
         android:pathData="M6 1.49 L6 3.59 M11 1.49 L11 3.59"
         android:strokeColor="#FFFFFFFF"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
-        android:strokeWidth="1.25" />
+        android:strokeWidth="1.75" />
 </vector>

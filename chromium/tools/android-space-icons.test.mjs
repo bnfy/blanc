@@ -30,11 +30,14 @@ test('no Android drawable draws or names Lucide', () => {
   for (const [name, text] of Object.entries(files())) assert.match(text, /Hairline Icons "[a-z0-9-]+" \(MIT License, Copyright \(c\) 2026 Hairline UI/, name);
 });
 
-test('16dp or less draws on the 16 grid at 1, larger on the 20 grid at 1.25', () => {
+test("16dp or less draws on the 16 grid, larger on the 20 grid, each at the map's weight", () => {
   assert.equal(gridFor(14), 16); assert.equal(gridFor(16), 16); assert.equal(gridFor(18), 20); assert.equal(gridFor(24), 20);
-  const all = files();
-  assert.match(all.blanc_palette_close, /android:width="14dp"[\s\S]*android:viewportWidth="16"[\s\S]*android:strokeWidth="1" \/>/);
-  assert.match(all.blanc_island_stop, /android:width="20dp"[\s\S]*android:viewportWidth="20"[\s\S]*android:strokeWidth="1.25" \/>/);
+  const {weight} = loadMap(), all = files();
+  assert.ok(all.blanc_palette_close.includes('android:viewportWidth="16"') && all.blanc_palette_close.includes(`android:strokeWidth="${weight[16]}"`));
+  assert.ok(all.blanc_island_plus.includes('android:viewportWidth="20"') && all.blanc_island_plus.includes(`android:strokeWidth="${weight[20]}"`));
+  for (const [name, text] of Object.entries(all))
+    for (const [, w] of text.matchAll(/android:strokeWidth="([^"]+)"/g))
+      assert.ok(Object.values(weight).map(String).includes(w), `${name} draws at ${w}`);
   assert.match(all.blanc_space_book, /android:width="24dp"[\s\S]*android:viewportWidth="20"[\s\S]*android:strokeColor="#FFFFFFFF"/);
 });
 

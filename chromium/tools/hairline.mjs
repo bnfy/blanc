@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Hairline Icons in the fork (owner, December 10, 2026): every icon the fork
 // draws becomes its Hairline equivalent where one fits, at the line weight of
-// Blancmail's Mac and iPhone apps (1 on the 16 grid, 1.25 on the 20 grid).
+// the Island's Blanc Blocker shield (1.4 on the 16 grid, 1.75 on the 20 grid).
 //
 // blanc/hairline-map.json names each drawing as the fork's sources have it and
 // the Hairline icon that replaces it (`markup`), and the icons scripts build
@@ -569,10 +569,17 @@ export function vendor(registry, map = loadMap()) {
     }
     for (const key of ['o16', 's16', 'o20', 's20'])
       if (!drawings[key]) throw Error(`${name}: no ${key} drawing in the registry`);
+    for (const [key, edits] of Object.entries(map.fixes?.[name] ?? {})) {
+      if (key === 'why') continue;
+      for (const [from, to] of edits) {
+        if (drawings[key].split(from).length !== 2) throw Error(`${name} ${key}: the fix's from text must occur once`);
+        drawings[key] = drawings[key].replace(from, to);
+      }
+    }
     icons[name] = drawings;
   }
   return {
-    about: 'Hairline Icons, MIT, Copyright (c) 2026 Hairline UI (LICENSE beside this file). The icons tools/hairline.mjs vendors for blanc/hairline-map.json, as the registry draws them.',
+    about: 'Hairline Icons, MIT, Copyright (c) 2026 Hairline UI (LICENSE beside this file). The icons tools/hairline.mjs vendors for blanc/hairline-map.json, as the registry draws them but for the corrections in its fixes.',
     source: REGISTRY_URL,
     registrySha256: crypto.createHash('sha256').update(bytes).digest('hex'),
     icons,
@@ -601,6 +608,16 @@ export function check(map = loadMap(), icons = loadIcons()) {
     for (const [name, spec] of Object.entries(drawables ?? {}))
       if (!/^blanc_[a-z0-9_]+$/.test(name) || !spec.what || !spec.icon || !(spec.size > 0) || !/^#[0-9A-F]{8}$/.test(spec.color ?? ''))
         throw Error(`hairline-map.json android.drawables.${name} needs what, icon, size and an #AARRGGBB color`);
+  }
+  for (const [name, fix] of Object.entries(map.fixes ?? {})) {
+    if (name === 'about') continue;
+    if (!fix.why) throw Error(`hairline-map.json fixes.${name} needs why`);
+    for (const [key, edits] of Object.entries(fix)) {
+      if (key === 'why') continue;
+      const drawn = icons.icons[name]?.[key] ?? '';
+      for (const [from, to] of edits)
+        if (drawn.includes(from) || !drawn.includes(to)) throw Error(`${name} ${key}: the fix isn't in blanc/hairline/icons.json; run --vendor`);
+    }
   }
   lookup(map);
   return wanted.length;

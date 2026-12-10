@@ -3,8 +3,8 @@
 // since December 10, 2026: the Space symbols and the Spaces glyph, as
 // blanc/hairline-map.json's files.space-identity.js names them, and every
 // other drawable its `android` section lists. Each keeps the size and color it
-// had; one of 16dp or less draws on Hairline's 16 grid at a 1 line, a larger
-// one on the 20 grid at 1.25, the weights of Blancmail's Mac and iPhone apps.
+// had; one of 16dp or less draws on Hairline's 16 grid, a larger one on the
+// 20 grid, each at the map's `weight` for its grid (the desktop fork's).
 //   node chromium/tools/android-space-icons.mjs [--check]
 // --check fails when a file is stale; tools/hairline.mjs --check runs it too.
 import fs from 'node:fs';

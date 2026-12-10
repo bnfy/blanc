@@ -15,8 +15,9 @@ Chromium's own icons. The owner wants Blanc Beta and Blancmail to read as one fa
 1. **Forks only.** Blanc Beta on Mac, Windows and Linux, and Blanc for Android. Electron
    Blanc keeps its icons until Blanc 2.0 replaces it: nothing under `src/renderer/` and no
    Electron release changes.
-2. **Blancmail's Mac and iPhone weight:** a 1.0 line on the 16 grid and 1.25 on the 20 grid,
-   not Hairline's published 1.5 (Blancmail #534, December 2, 2026).
+2. **The Blanc Blocker shield's weight:** a 1.4 line on the 16 grid and 1.75 on the 20 grid.
+   The first build used Blancmail's Mac and iPhone weight (1.0 and 1.25, Blancmail #534); the
+   owner found it too thin beside the Island's shield and asked to match it the same day.
 3. **Every surface that draws an icon uses Hairline where a suitable icon exists**,
    Chromium's own surfaces included. Where none fits, the icon stays and the map says why.
 4. **The Island's Settings button is a gear** (`settings`), not sliders.
@@ -53,7 +54,7 @@ Out of scope: app icons, the Sunrise mark, wordmarks, favicons, Mahjong tile art
   draws the table entry, built with `createElementNS` (Trusted Types), in place of
   Chromium's. Masks keep their ids: each `cr-icon` draws in its own shadow root.
 - **Chromium's vector icons (patch 0134).** Each mapped `.icon` file becomes the Hairline
-  icon at a 20 canvas (1.25 line) and a 16 canvas (1.0 line), as Chromium path commands
+  icon at a 20 canvas and a 16 canvas at that weight, as Chromium path commands
   with `STROKE`, keeping `FLIPS_IN_RTL`. A Hairline mask becomes `PATH_MODE_CLEAR` paths drawn
   after the masked strokes. `ui/gfx/paint_vector_icon.cc` gives stroked icons round joins.
   Chromium 160 turns on `kRoundedIcons` by default, so the current icons are mapped and the
