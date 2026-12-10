@@ -918,6 +918,11 @@ function setupPages(hooks = {}) {
   // its recorded certificate failure (certificate spec §4.4).
   handleEvent('pages:error:continue-unsafe', ['error'], (event) =>
     hooks.errorPage?.continueUnsafe?.(event.sender) ?? { ok: false, error: 'no-certificate-error' });
+  // Argument-free like the above: main resolves this tab and its profile.
+  handleEvent('pages:error:blocking-restartable', ['error'], (event) =>
+    hooks.errorPage?.blockingRestartable?.(event.sender) ?? false);
+  handleEvent('pages:error:blocking-restart', ['error'], (event) =>
+    hooks.errorPage?.restartBlocking?.(event.sender) ?? false);
 
   // Shared with the first-day default-browser signal (default-browser-status.js).
   const defaultBrowserStatus = createDefaultBrowserStatus({ app, platform: process.platform, execFileSync });

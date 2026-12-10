@@ -381,6 +381,7 @@
     <string name="shield_reload_note">Changing site protection reloads this page.</string>
     <string name="shield_ubo_label">Open uBlock Origin controls</string>
     <string name="shield_ubo_open">Open controls</string>
+    <string name="shield_ubo_restart">Restart uBlock Origin</string>
     <string name="shield_dark">Dark website</string>
     <string name="shield_dark_label">Dark website for this site</string>
     <string name="shield_dark_note">Applies while Blanc is dark.</string>
@@ -1736,6 +1737,8 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="error_new_tab">New tab</string>
     <string name="error_retry">Try again</string>
     <string name="error_blocking_settings">Blocking settings</string>
+    <string name="error_blocking_restart">Restart uBlock Origin</string>
+    <string name="error_blocking_restarting">Restarting uBlock Origin…</string>
     <string name="error_code">Error %1$s</string>
     <string name="error_crash_detail">%1$s (reason: %2$s)</string>
     <string name="error_inert_title">This tab can’t be reopened</string>

@@ -395,6 +395,7 @@
     <string name="shield_reload_note">Cambiar la protección del sitio recarga esta página.</string>
     <string name="shield_ubo_label">Abrir los controles de uBlock Origin</string>
     <string name="shield_ubo_open">Abrir controles</string>
+    <string name="shield_ubo_restart">Reiniciar uBlock Origin</string>
     <string name="shield_dark">Sitio web oscuro</string>
     <string name="shield_dark_label">Sitio web oscuro para este sitio</string>
     <string name="shield_dark_note">Se aplica mientras Blanc está en modo oscuro.</string>
@@ -1782,6 +1783,8 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="error_new_tab">Nueva pestaña</string>
     <string name="error_retry">Reintentar</string>
     <string name="error_blocking_settings">Ajustes de bloqueo</string>
+    <string name="error_blocking_restart">Reiniciar uBlock Origin</string>
+    <string name="error_blocking_restarting">Reiniciando uBlock Origin…</string>
     <string name="error_code">Error %1$s</string>
     <string name="error_crash_detail">%1$s (motivo: %2$s)</string>
     <string name="error_inert_title">Esta pestaña no se puede volver a abrir</string>

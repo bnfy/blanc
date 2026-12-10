@@ -13,9 +13,13 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const win = JSON.parse(read('site/src/data/blanc-beta-windows.json'));
 const ledger = JSON.parse(read(`docs/website-blanc-beta-windows-${win.version}-claims.json`));
 const page = read('site/src/pages/download.astro');
-// The Windows beta is built from the desktop lane's Chromium pin; its version
-// keeps the pin's first three numbers and replaces the last with its build.
-const pin = JSON.parse(read('chromium/lanes/desktop.json')).version;
+// The Windows beta keeps its Chromium version's first three numbers and replaces
+// the last with its build. The version is the published release's own, as its
+// approved claims record it, not the lane's current pin: chromium/next moves
+// to a new Chromium build before every platform has published on it, and the
+// pin reaches main only with the Mac beta's tag, so a published beta must not
+// wait for that merge to reach the Download page (owner, 2026-12-10; the Mac
+// beta's test already works this way).
 
 const section = () => {
   const start = page.indexOf('<article class="dl-beta-row" id="beta-windows"');
@@ -37,7 +41,8 @@ test('the data and ledger name the same published Windows pre-release', () => {
   assert.equal(ledger.release, win.version);
   assert.equal(ledger.tag, win.tag);
   assert.equal(win.tag, `chromium-beta-windows-${win.version}`);
-  assert.equal(win.version, `${pin.split('.').slice(0, 3).join('.')}.${win.build}`);
+  assert.match(win.chromium, /^\d+\.\d+\.\d+\.\d+$/);
+  assert.equal(win.version, `${win.chromium.split('.').slice(0, 3).join('.')}.${win.build}`);
   assert.equal(win.version.split('.')[3], String(win.build));
   assert.equal(win.releaseUrl, `https://github.com/bnfy/blanc/releases/tag/${win.tag}`);
   assert.equal(win.setup.name, `Blanc-Beta-Setup-${win.version}.exe`);
@@ -45,7 +50,7 @@ test('the data and ledger name the same published Windows pre-release', () => {
   assert.match(win.setup.sha256, /^[a-f0-9]{64}$/);
   assert.ok(Number.isInteger(win.setup.bytes) && win.setup.bytes > 1e6);
   assert.equal(win.published, ledger.publicRelease);
-  assert.equal(win.chromium, pin);
+  assert.ok(ledger.claims.some((claim) => claim.text === win.chromium), 'the claims ledger records the Chromium version the tile names');
 });
 
 test('/dl/beta-win answers with the same setup and is counted', async () => {

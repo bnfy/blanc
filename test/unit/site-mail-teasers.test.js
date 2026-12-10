@@ -49,6 +49,7 @@ test('public Mail artwork contains only the address dialogs and the approved cap
   assert.deepEqual(files('screens'), [
     'hero-dark-1100.webp', 'hero-dark.webp',
     'hero-light-1100.webp', 'hero-light.webp',
+    'mac-hero-light-1100.webp', 'mac-hero-light.webp',
     'iphone-inbox-640.webp', 'iphone-inbox.webp', 'iphone-welcome-640.webp', 'iphone-welcome.webp',
     'iphone-inbox-light-640.webp', 'iphone-inbox-light.webp', 'iphone-mailboxes-dark-640.webp', 'iphone-mailboxes-dark.webp',
     'iphone-spaces-light-640.webp', 'iphone-spaces-light.webp', 'iphone-welcome-dark-640.webp', 'iphone-welcome-dark.webp',

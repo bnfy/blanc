@@ -161,7 +161,11 @@ if (window.location.protocol === 'blanc:') {
     // Argument-free by design: main resolves this tab's own certificate
     // failure and re-checks eligibility (certificate spec §4.4).
     api = {
-      errorPage: { continueUnsafe: () => invoke('pages:error:continue-unsafe') },
+      errorPage: {
+        continueUnsafe: () => invoke('pages:error:continue-unsafe'),
+        blockingRestartable: () => invoke('pages:error:blocking-restartable'),
+        restartBlocking: () => invoke('pages:error:blocking-restart'),
+      },
     };
   } else if (host === 'player-settings') {
     // Blanc Player's own Settings: only what Player keeps.

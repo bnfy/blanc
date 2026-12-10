@@ -6,6 +6,7 @@ const builtin = require('./adblock');
 const matrix = require('./ublock-platforms.json');
 const { isBrowserResource } = require('./blocking-resources');
 const { createUblockProvider } = require('./ublock-provider');
+const { createBlockerTracker } = require('./diagnostics-model');
 
 function createBlockingProviders({ settings, hooks, onStateChange, onBlocked }) {
   const requested = settings.getSettings().adblockProvider;
@@ -83,9 +84,12 @@ function createBlockingProviders({ settings, hooks, onStateChange, onBlocked }) 
     prepare(profileId, owned);
     if (active !== 'ublock-origin') return;
     if (!profiles.has(profileId)) {
+      const track = createBlockerTracker();
       const provider = createUblockProvider({
         session: owned.normal, profileId, hooks,
         onStateChange: state => {
+          const event = track(state);
+          if (event) hooks.recordBlockerEvent?.(event);
           if (state.error) {
             diagnostics.push({ provider: state.id, version: state.version, error: state.error, stage: state.stage, timings: state.timings,
               ...(state.recovery ? { recovery: state.recovery.kind, attempt: state.recovery.attempt, ...(state.recovery.reason ? { reason: state.recovery.reason } : {}) } : {}) });

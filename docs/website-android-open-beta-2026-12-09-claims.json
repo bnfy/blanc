@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "retired": "2026-12-10: Blanc for Android 1.0.0 reached Google Play's production track; the site's Android wording is recorded in docs/website-android-1.0-2026-12-10-claims.json, and the Betas panel's Android row (aob-02) left the Download page.",
+  "scope": "Blanc for Android's open beta on Google Play, on the website: the Download page's Android tab and the Betas panel's Android row, the homepage comparison cell, and blanc.day/android-beta, the former signup page, now a short noindex page linking the store listing.",
+  "approvedOn": "2026-12-09",
+  "ownerDecisions": [
+    "Make the Android beta public (owner, December 9, 2026: \"yes I want the Android beta public NOW!\"): the open testing track holding 1.0.0-beta.10 was resumed and Google approved it the same day.",
+    "Update the website for the public Android beta (owner, December 9, 2026: \"Yes, update the site\"): the Android tab and the Betas row lead to the Google Play listing, the signup page at /android-beta points there, and pages that said there is no Android app say it is an open beta.",
+    "Claim nothing about what Blanc for Android does on these surfaces; call it a beta, never released, until a production version ships (docs/android/channels.md)."
+  ],
+  "publicBaseline": "Blanc for Android 1.0.0-beta.10 (versionCode 10, tag android-v1.0.0-beta.10-10, from c624c99fc; chromium/android/release/ledger.json) is on Google Play's open testing track. Google approved it on December 9, 2026, and https://play.google.com/store/apps/details?id=me.bnfy.blanc answered 200 (\"Blanc: Web Browser - Apps on Google Play\") by 6:55 p.m. EST. The production track is empty: no released version exists.",
+  "claims": [
+    {
+      "id": "aob-01",
+      "source": "site/src/pages/download.astro",
+      "exactWording": "Open beta on Google Play, Android 10 or later",
+      "verdict": "verified",
+      "rests": [],
+      "evidence": "The Android tab's panel. The store listing above is live for anyone since December 9, 2026 (open testing, 178 countries and regions in Play Console). Android 10 is the minimum of the pinned Chromium 159's Chrome-public target that Blanc for Android follows (docs/superpowers/specs/2026-11-03-android-port-design.md, Minimum Android version), the same minimum the owner-approved tester invitation states."
+    },
+    {
+      "id": "aob-02",
+      "source": "site/src/pages/download.astro",
+      "exactWording": "Open beta on Google Play",
+      "verdict": "verified",
+      "rests": [
+        "aob-01"
+      ],
+      "evidence": "The Betas panel's Android row, aob-01 shortened; its only link is the Google Play listing."
+    },
+    {
+      "id": "aob-03",
+      "source": "site/src/pages/index.astro",
+      "exactWording": "iPhone and iPad; Android in beta",
+      "verdict": "qualified",
+      "rests": [
+        "ipad103-001",
+        "aob-01"
+      ],
+      "replaces": "ipad103-003",
+      "evidence": "The homepage comparison's Phone and tablet apps cell (Partly). iPhone and iPad as in ipad103-003; Android is the open beta of aob-01. Qualified: a beta, not a release."
+    },
+    {
+      "id": "aob-04",
+      "source": "site/src/pages/android-beta.astro",
+      "exactWording": "Blanc for Android is an open beta on Google Play.",
+      "verdict": "verified",
+      "rests": [
+        "aob-01"
+      ],
+      "evidence": "The /android-beta page's sentence, aob-01 as a sentence. Its only link is the store listing. The page's meta description adds “It runs on Android 10 or later, and you install it from its Google Play listing.”, resting on aob-01."
+    }
+  ],
+  "labels": [
+    "Get it on Google Play",
+    "Get the beta on Google Play",
+    "Blanc for Android beta",
+    "Blanc for Android beta on Google Play"
+  ],
+  "relatedClaims": {
+    "compare-1451-015": "docs/website-compare-claims-v1.56.0.json: the comparison page's Phones and tablets line now ends “Blanc for Android is an open beta on Google Play.”, with the androidOpenBeta evidence group."
+  }
+}

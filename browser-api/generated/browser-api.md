@@ -2,7 +2,7 @@
 
 # browserAPI reference
 
-163 members, exposed only to `blanc-chrome://index/`, `blanc-chrome://overlay/`, `blanc-chrome://permission/`, `blanc-chrome://float/`, `blanc-chrome://glance/`.
+164 members, exposed only to `blanc-chrome://index/`, `blanc-chrome://overlay/`, `blanc-chrome://permission/`, `blanc-chrome://float/`, `blanc-chrome://glance/`.
 
 | Member | Group | Kind | Channel | Signature | Platforms |
 | --- | --- | --- | --- | --- | --- |
@@ -82,6 +82,7 @@
 | `openShieldPopover` | blocking | send | `chrome:open-shield` | `(anchor: ShieldAnchor)` | all |
 | `selectBlockingProvider` | blocking | invoke | `chrome:blocking-provider` | `(provider: string, restart?: boolean) => Promise<boolean>` | all |
 | `openBlockingPopup` | blocking | invoke | `chrome:blocking-popup` | `() => Promise<boolean>` | all |
+| `retryBlocking` | blocking | invoke | `chrome:blocking-retry` | `() => Promise<boolean>` | all |
 | `openCapturePopover` | capture | send | `chrome:open-capture` | `(anchor: CaptureAnchor)` | all |
 | `openSpacesMenu` | workspaces | send | `chrome:open-spaces` | `(anchor: SpacesAnchor)` | all |
 | `openGroupMenu` | groups | send | `chrome:open-group-menu` | `(groupId: GroupId, anchor: GroupMenuAnchor)` | all |
@@ -459,6 +460,7 @@ Blocking provider controls, from shieldProviderModel() in shield-model.js.
 | `activeLabel` | `'Off' \| 'Active' \| 'Starting' \| 'Unavailable'` |  |
 | `ublockAvailable` | `boolean` |  |
 | `canOpenUblock` | `boolean` |  |
+| `canRestartUblock` | `boolean` |  |
 | `detail` | `string` |  |
 | `availability` | `string` |  |
 | `scope` | `string` |  |

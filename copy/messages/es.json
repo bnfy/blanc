@@ -1358,6 +1358,10 @@
     "message": "Abrir controles",
     "source": "sha256:0f8cd447319d8d8dce256f48c766f81893c5e3b8fd71c7edbf6f658e215c6b9c"
   },
+  "shield.uboRestart": {
+    "message": "Reiniciar uBlock Origin",
+    "source": "sha256:04b1a2c27f0805c5278ab90d96127669fb089f5856f4bb503881d35d2aac56af"
+  },
   "shield.dark": {
     "message": "Sitio web oscuro",
     "source": "sha256:8023bef3056aa3f2a04839113898abe7536e527b48099a0da11fcba39bb297dd"
@@ -6358,6 +6362,14 @@
   "error.blockingSettings": {
     "message": "Ajustes de bloqueo",
     "source": "sha256:f80ea79615732b55da3de18b246d27a2597439a24e1e01d4497a8dfe5e14cc15"
+  },
+  "error.blockingRestart": {
+    "message": "Reiniciar uBlock Origin",
+    "source": "sha256:852c3860aedcd06abedc5ddf1456dab28e6faabf8d7c7d58f6a810c5aa0c78f0"
+  },
+  "error.blockingRestarting": {
+    "message": "Reiniciando uBlock Origin…",
+    "source": "sha256:afeb2ce092343f951e570b663f1afcdaea383115af893bf998dc4b8179eef116"
   },
   "error.code": {
     "message": "Error {code}",

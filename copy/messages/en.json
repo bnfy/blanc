@@ -1406,6 +1406,11 @@
     "note": "Visible label of that button.",
     "maxLength": 18
   },
+  "shield.uboRestart": {
+    "message": "Restart uBlock Origin",
+    "note": "Site protection popover: button that restarts uBlock Origin after it stopped; shown only while it has failed.",
+    "maxLength": 28
+  },
   "shield.dark": {
     "message": "Dark website",
     "note": "Label of the per-site dark website switch."
@@ -6560,6 +6565,16 @@
     "message": "Blocking settings",
     "note": "Error page: link to Settings when the blocker stopped the page.",
     "maxLength": 24
+  },
+  "error.blockingRestart": {
+    "message": "Restart uBlock Origin",
+    "note": "Error page: button that restarts uBlock Origin when it stopped the page; the page loads again once it is back. Shown only while uBlock Origin has failed.",
+    "maxLength": 28
+  },
+  "error.blockingRestarting": {
+    "message": "Restarting uBlock Origin…",
+    "note": "Error page: the same button while uBlock Origin restarts.",
+    "maxLength": 36
   },
   "error.code": {
     "message": "Error {code}",

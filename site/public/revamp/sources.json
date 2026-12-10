@@ -15,6 +15,16 @@
     "sha256": "72cdb6253a075d210b461a10211eee76bc2cd22ce08bf53ee745caa6260dc778"
   },
   {
+    "file": "android.svg",
+    "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.7.2/svgs/brands/android.svg",
+    "sha256": "317e20eacbbb5a20e4cd36c0592c1eb4a820328f67ae1126d815f3a7263339aa"
+  },
+  {
+    "file": "google-play.svg",
+    "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.7.2/svgs/brands/google-play.svg",
+    "sha256": "48678ce16597a1c4c3ac514d50515a5bfe7dda37df1bd1ac405c653141da912d"
+  },
+  {
     "file": "LICENSE.txt",
     "url": "https://raw.githubusercontent.com/FortAwesome/Font-Awesome/6.7.2/LICENSE.txt",
     "sha256": "9b914eae88817d63b576eab5aafde7068c7a1abae125d7cdfb034f1da43a9afc"

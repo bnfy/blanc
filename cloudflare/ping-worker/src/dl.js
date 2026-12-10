@@ -12,12 +12,12 @@ export const DL_TARGETS = new Set(['mac-arm64', 'mac-x64', 'win', 'linux', 'beta
 // the others but always answers with the current beta's DMG, never the latest
 // (stable) release. Update with site/src/data/blanc-beta.json for each beta;
 // test/unit/site-blanc-beta.test.js keeps the two equal.
-export const BETA_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-2.0.0-beta.16/Blanc-Beta-2.0.0-beta.16-mac-arm64.dmg';
+export const BETA_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-2.0.0-beta.17/Blanc-Beta-2.0.0-beta.17-mac-arm64.dmg';
 
 // Blanc Beta for Windows (owner, 2026-11-21): /dl/beta-win answers with its
 // public online installer. Update with site/src/data/blanc-beta-windows.json;
 // test/unit/site-blanc-beta-windows.test.js keeps the two equal.
-export const BETA_WINDOWS_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-windows-160.0.8195.934/Blanc-Beta-Setup-160.0.8195.934.exe';
+export const BETA_WINDOWS_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-windows-160.0.8195.941/Blanc-Beta-Setup-160.0.8195.941.exe';
 
 // Blanc Beta for Linux (owner, 2026-11-23): one counted route per package.
 // Update with site/src/data/blanc-beta-linux.json;

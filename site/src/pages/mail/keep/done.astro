@@ -1,0 +1,19 @@
+---
+// Where Polar returns a beta tester after the early opt-in checkout (Blancmail repo
+// spec 2026-12-09-early-opt-in-design.md). The Worker attaches the purchase from
+// Polar's webhook and emails the confirmation, so this page only says what happens next.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MailBar from '../../../components/MailBar.astro';
+import '../../../styles/mail.css';
+---
+<BaseLayout title="You’re keeping your Blancmail address" description="Your Blancmail beta address is yours to keep. We’ll email you to confirm, and nothing is charged until the beta ends." path="/mail/keep/done" header="legal" analytics={false} social="none" robots="noindex,nofollow">
+  <MailBar />
+  <main id="main-content" class="mail-page mail-doc mail-type">
+    <header class="mail-page-head">
+      <p class="mail-eyebrow">Blancmail · Beta</p><h1>You’re keeping your address.</h1>
+    </header>
+    <div class="mail-keep">
+      <p>We’ll email you to confirm in a few minutes. Nothing is charged until the beta ends.</p>
+    </div>
+  </main>
+</BaseLayout>
