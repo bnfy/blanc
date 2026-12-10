@@ -45,7 +45,15 @@ hardware stays pending.
   A guarded Prototype build compiles it (607 steps); the icons were checked as drawn from the
   generated files, not yet in a native window (the Studio refuses captures over SSH). Blanc
   Beta's notice and SBOM credit Hairline Icons in place of Lucide, which the desktop fork no
-  longer ships. Not yet: Android's drawables. Chromium 160's
+  longer ships. Android's 41 icon drawables (the Island, palette, find bar, tab grid, Spaces
+  card, Sync screen and the 16 Space symbols) are Hairline too, from the map's `android` section
+  through `tools/android-space-icons.mjs`, which no longer reads the Electron app's
+  `space-identity.js`: 16dp or less on the 16 grid at 1.0, larger on the 20 grid at 1.25, dots
+  filled, masks refused, and a path over 800 characters (the gear) drawn in pieces so release
+  lint's VectorPath passes. Android's release attestation records Hairline and refuses an artifact
+  that still names Lucide; the fork notices Android shows carry Hairline's MIT text. The same
+  change reached `main` for the Android lane in its own PR; Robolectric passed 948 of 948 on the
+  build server (`out/AndroidDebugX64`). Chromium 160's
   `kSettingsRefresh2026` row icons stay off (disabled by default upstream). The Settings menu
   shows its icons at full width again (owner, 2026-12-10), styled like Blancmail's Settings
   sidebar (`SettingsSidebarRow`): 18px Hairline icons 10px from 13px labels in full ink,
