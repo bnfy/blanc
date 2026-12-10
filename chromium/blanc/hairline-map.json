@@ -663,5 +663,236 @@
   "weightCss": [
     "pages/pages.css",
     "host.css"
-  ]
+  ],
+  "webui": {
+    "about": "Chromium's WebUI iconsets (Settings, Extensions and every chrome:// page that uses cr-icon): cr_iconset.ts draws the Hairline icon named here in place of the icon with this id in the set with this name, on Hairline's 20 grid (patch 0133, tools/hairline.mjs --webui). An id not listed keeps Chromium's drawing: Google and Gemini features Blanc doesn't show, and marks with no Hairline equivalent (chrome-product, family-link, google, gshield, incognito, the -spark and agent icons). A solid icon whose Hairline drawing needs a mask draws its outline.",
+    "grid": 20,
+    "sets": {
+      "cr": {
+        "add": "plus",
+        "arrow-back": "arrow-left",
+        "arrow-drop-down": "chevron-down",
+        "arrow-drop-up": "chevron-up",
+        "arrow-forward": "arrow-right",
+        "arrow-right": "chevron-right",
+        "cancel-filled": [
+          "circle-x",
+          "solid"
+        ],
+        "check": "check",
+        "check-circle": "circle-check",
+        "chevron-left": "chevron-left",
+        "chevron-right": "chevron-right",
+        "chrome-extension-filled": [
+          "puzzle",
+          "solid"
+        ],
+        "close": "x",
+        "computer": "monitor",
+        "delete": "trash",
+        "devices": "monitor-smartphone",
+        "domain": "building",
+        "download": "download",
+        "draft-filled": [
+          "file",
+          "solid"
+        ],
+        "edit-filled": [
+          "pencil",
+          "solid"
+        ],
+        "error": "alert",
+        "error-filled": [
+          "alert",
+          "solid"
+        ],
+        "fullscreen": "maximize",
+        "group-filled": [
+          "users",
+          "solid"
+        ],
+        "help": "help",
+        "history": "history",
+        "info": "info",
+        "info-filled": [
+          "info",
+          "solid"
+        ],
+        "insert-drive-file": "file",
+        "keyboard-arrow-down": "chevron-down",
+        "keyboard-arrow-up": "chevron-up",
+        "location-on-filled": [
+          "map-pin",
+          "solid"
+        ],
+        "mic-filled": [
+          "mic",
+          "solid"
+        ],
+        "more-vert": "more-vertical",
+        "open-in-new": "external-link",
+        "person": "user",
+        "person-filled": [
+          "user",
+          "solid"
+        ],
+        "print-filled": [
+          "printer",
+          "solid"
+        ],
+        "schedule": "clock",
+        "search": "search",
+        "security": "shield",
+        "settings-filled": [
+          "settings",
+          "solid"
+        ],
+        "star-filled": [
+          "star",
+          "solid"
+        ],
+        "sync": "sync",
+        "thumb-down": "thumbs-down",
+        "thumb-down-filled": [
+          "thumbs-down",
+          "solid"
+        ],
+        "thumb-up": "thumbs-up",
+        "thumb-up-filled": [
+          "thumbs-up",
+          "solid"
+        ],
+        "videocam": "video",
+        "warning-filled": [
+          "alert",
+          "solid"
+        ]
+      },
+      "cr20": {
+        "cloud-off": "cloud-off",
+        "delete": "trash",
+        "domain": "building",
+        "menu": "menu",
+        "password-manager": "key",
+        "warning": "alert"
+      },
+      "settings": {
+        "accessibility": "accessibility",
+        "block": "ban",
+        "bluetooth": "bluetooth",
+        "bluetooth-disabled": "bluetooth-off",
+        "bluetooth-searching": "bluetooth-searching",
+        "build": "wrench",
+        "chrome-extension": "puzzle",
+        "cloud-filled": [
+          "cloud",
+          "solid"
+        ],
+        "devices": "monitor-smartphone",
+        "domain-verification": "badge-check",
+        "download": "download",
+        "feedback": "message-square-warning",
+        "forward": "arrow-right",
+        "install-desktop": "monitor-down",
+        "language": "languages",
+        "location-on": "map-pin",
+        "mail-filled": [
+          "mail",
+          "solid"
+        ],
+        "palette": "palette",
+        "password-manager": "key",
+        "person": "user",
+        "picture-in-picture": "picture-in-picture",
+        "power-settings-new": "power",
+        "print": "printer",
+        "print-disabled": "printer",
+        "refresh": "refresh",
+        "restart-alt": "refresh-ccw",
+        "search": "search",
+        "security": "shield",
+        "smartphone": "smartphone",
+        "speed": "gauge",
+        "sync-disabled": "cloud-off",
+        "sync-problem": "cloud-alert",
+        "tablet": "tablet",
+        "touchpad-mouse": "mouse",
+        "translate": "languages",
+        "web-asset": "app-window"
+      },
+      "settings20": {
+        "account-box": "square-user",
+        "account-circle": "circle-user",
+        "account-circle-filled": [
+          "circle-user",
+          "solid"
+        ],
+        "apps": "grid-2x2",
+        "archive": "archive",
+        "block": "ban",
+        "broken-image": "file-x",
+        "checklist": "list-checks",
+        "credit-card": "credit-card",
+        "dashboard": "layout-dashboard",
+        "delete": "trash",
+        "desktop-windows": "monitor",
+        "directions-car": "car",
+        "dns": "server",
+        "download": "download",
+        "downloading": "cloud-download",
+        "edit-square": "square-pen",
+        "fact-check": "clipboard-check",
+        "filter-list": "list-filter",
+        "flash-on-filled": [
+          "zap",
+          "solid"
+        ],
+        "front-hand": "hand",
+        "gavel": "gavel",
+        "globe": "globe",
+        "history": "history",
+        "home": "home",
+        "hourglass": "hourglass",
+        "id-card": "id-card",
+        "interests": "star",
+        "keyboard-lock": "keyboard",
+        "keyboard-lock-off": "keyboard-off",
+        "lightbulb": "lightbulb",
+        "lightbulb-2": "lightbulb",
+        "lightbulb-tips": "lightbulb",
+        "link": "link",
+        "local-shipping": "truck",
+        "location-on": "map-pin",
+        "loyalty-programs": "ticket",
+        "mark-email-read": "mail-check",
+        "notification-add": "bell-plus",
+        "orders": "package",
+        "passkey": "key-square",
+        "passport": "id-card",
+        "router": "router",
+        "router-off": "wifi-off",
+        "rule-folder": "folder-check",
+        "security": "shield",
+        "sell": "tag",
+        "settings-backup-restore": "history",
+        "shield": "shield",
+        "shopping-bag": "shopping-bag",
+        "stacked-email": "mails",
+        "summarize": "notebook-text",
+        "sync-saved-locally": "hard-drive",
+        "text-select-cursor": "text-cursor",
+        "text-select-end": "text-select",
+        "timer": "timer",
+        "travel": "plane",
+        "undo": "undo",
+        "update": "refresh",
+        "wallet": "wallet",
+        "warning": "alert",
+        "web": "app-window",
+        "work": "briefcase",
+        "bar-chart": "bar-chart",
+        "auto-delete": "timer-off"
+      }
+    }
+  }
 }

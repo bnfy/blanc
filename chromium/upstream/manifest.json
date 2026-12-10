@@ -263,6 +263,7 @@
     "ui/views/controls/native/native_view_host_mac.h": "8b49b50599965d549a459769cca12061183d31db45bdd510636d54f857c4a310",
     "ui/views/controls/native/native_view_host_mac.mm": "22bf7dd496d1cfd56bde41afce81af984296f245c8652838b371365f35a66c75",
     "ui/views/controls/native/native_view_host_mac_unittest.mm": "2a90d7f5f06c4a23cd6b8259b066bf75cc17b6a7fe8dad230bf3a9b0954dd7b4",
+    "ui/webui/resources/cr_elements/cr_icon/cr_iconset.ts": "191b5d51da682522702d880b86de661bd5b2e0a8822f75e4443e130af4cc5820",
     "ui/webui/resources/cr_elements/cr_link_row/cr_link_row.css": "20f296cfcab21d77a8119497ec5374e1f77e56dc825c6a9d439c4ae1a758c942",
     "ui/webui/resources/cr_elements/cr_profile_avatar_selector/cr_profile_avatar_selector.css": "f01e4a86c1884592cd12f96ab9de419abec3b512b54d26f0cf3723bc53a9f60d",
     "ui/webui/resources/cr_elements/cr_shared_style_lit.css": "bd6273f5257e2fa7052eb974ce97f2bae3e0f0eb0bd8982b330fc57768fcf786",

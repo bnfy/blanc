@@ -55,3 +55,17 @@ test('every source drawing is listed once', () => {
     seen.add(normalize(from));
   }
 });
+
+test('patch 0133 is what the WebUI icon table generates', async () => {
+  const {webuiPatch, WEBUI_PATCH} = await import('./hairline.mjs');
+  const committed = fs.readFileSync(new URL(`../${WEBUI_PATCH}`, import.meta.url), 'utf8');
+  assert.equal(committed, await webuiPatch());
+  const lane = JSON.parse(fs.readFileSync(new URL('../lanes/desktop.json', import.meta.url), 'utf8'));
+  assert.ok(lane.patches.includes(WEBUI_PATCH));
+});
+
+test('every WebUI icon names a vendored Hairline icon', () => {
+  const {icons} = loadIcons();
+  for (const [set, ids] of Object.entries(loadMap().webui.sets))
+    for (const [id, value] of Object.entries(ids)) assert.ok(icons[Array.isArray(value) ? value[0] : value], `${set}:${id}`);
+});
