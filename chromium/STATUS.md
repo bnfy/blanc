@@ -4311,9 +4311,9 @@ Prototype the old sampler made 20 in 5 s of idle and the fixed one (framework
 `pushState`, none after the pointer rested low on the page and one after it
 rested near the top; N13 and `native-island-backdrop.mjs` pass on the same
 build.
-Unproven as the cause until a reporter confirms that
-turning Match site colors off stops the flicker (asked on #1842 and by email,
-2026-12-09); no Intel PC to reproduce on.
+Confirmed as the cause: turning Match site colors off stopped the flicker for
+the #1842 reporter (UHD), and on 160.0.8195.940 with it back on both reporters
+(UHD on #1842, December 10, 2026; Arc A770 by email, December 9) see no flicker.
 
 **Eleventh Windows beta public (2026-12-09):** Blanc Beta 160.0.8195.940, GitHub
 pre-release `chromium-beta-windows-160.0.8195.940` at `24fe6658e` (never latest;
