@@ -2763,6 +2763,9 @@
     removeFromSplit: async id => { await request('removeFromSplit', [nativeId(id)]); await refresh(); },
     previewSplitPair: (main, reference) => request('previewSplitPair', [nativeId(main), nativeId(reference)]),
     selectedTabsMenuState: ids => request('batchTabsMenuState', [ids.map(nativeId)]),
+    // The menu closed: a tab marked only as its target (prepareTabMenu) is
+    // unmarked, as shipping's native menu leaves no selection behind.
+    endTabMenu: () => { if (tabSelection.contextMenu) clearSelection(); },
     prepareTabMenu: async id => {
       await refresh();
       if (!snapshot?.tabs.some(tab => tab.id === id)) return false;

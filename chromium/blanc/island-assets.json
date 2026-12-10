@@ -132,7 +132,7 @@
     "space-picker.js": "docs/superpowers/plans/assets/2026-10-13-blanc-spaces/space-picker.js"
   },
   "manifest": {
-    "adapter.js": "bd5228746dff57737a236eca7dd97e4c391ed61a17e27e33627c71008298909b",
+    "adapter.js": "8da8212918425668945af48a373d88c264f81e35b19001f12686ea47c9e2ae26",
     "address-input.js": "7d6e1c7c9294cc135379e6ad69794e120dfb58002c20ce16d548b1f7e65ad609",
     "browser-api-codec.js": "9d02d2b26145ac476218177ef33350f388d65d219c298cd1f84390cd70b0e3a0",
     "browser-api.js": "80598d001be4cdd5f48183c37c2ccfdc2fa7e05a815a6ca8ddc9989e2b7fc1f3",
@@ -143,7 +143,7 @@
     "glance-card.js": "3dede7f39231795ee861571c3cd053fb097425f195741eebbab72474a2cdb659",
     "host.css": "f5a94580dc940fbe33e192573d3a2a4cfad99a8175748320806187a5a084b9a4",
     "host.html": "f6e9ebf257f74547b4cdf953ae370021e83126e3a151aa56dec7f7a81fadc532",
-    "host.js": "d1c38fbb5a0d0ed239b6f635b89c293b3931c7aaa134f262243999bc59bd0393",
+    "host.js": "f0e4569da05ea65c0d7942c492f37b9b1f84322d32473c959ab363e216b925b8",
     "hover-panel-leave.js": "b1dec3e1bfc4f53932e651d6345fdea1199b07cdfea6c0926928377b28b7eb1a",
     "i18n.js": "5749b9e67f1876fdd535f6f47908d8a3982ee7c5868b2e23dc50085a1ab27793",
     "icons/chevron-left.svg": "83b0681aa38bf55e9d52a1e4b4cced624abe1fe7678ecafda133a574f1161d93",
