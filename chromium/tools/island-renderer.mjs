@@ -276,6 +276,9 @@ export const EDITS = {
   // later shipping changes to it (#1622, #1624) aren't in the fork yet.
   'styles.css': [
     ...ISLAND_REFINEMENT,
+    // The panel's contents fade in as it starts to grow, not 60 ms later.
+    ['#islandPanel.morph-run > * { transition: opacity 160ms ease 60ms; }',
+     '#islandPanel.morph-run > * { transition: opacity 150ms ease-out; }'],
     // Blanc Blocker's shield takes the pill buttons' gray, like the Hairline
     // icons beside it, and full ink only while it's hovered or open (owner,
     // 2026-12-10: in black it stood out from its neighbors).
@@ -349,6 +352,13 @@ export const EDITS = {
      '.ws-select:focus { outline: none; background: var(--surface-raised); border-color: var(--border); }\n'],
   ],
   'overlay.js': [
+    // The panel grows out of the pill at once (owner, 2026-12-10: the opening
+    // felt janky). cubic-bezier(0.4, 0, 0.2, 1) moved 15% in the first 67 ms,
+    // so an empty bar sat over the pill before anything grew; the decelerating
+    // cubic-bezier(0.2, 0.8, 0.2, 1) moves 11% on its first frame and settles.
+    ['  const MORPH_MS = 320;', '  const MORPH_MS = 300;'],
+    ['      if (at(0.4, 0.2, mid) < x) lo = mid;', '      if (at(0.2, 0.2, mid) < x) lo = mid;'],
+    ['    return at(0, 1, (lo + hi) / 2);', '    return at(0.8, 1, (lo + hi) / 2);'],
     // On Linux and Windows a wake publishes an awake, still-loading tab
     // before it finishes, so the chosen quiet tab is remembered by id.
     ['  let glancePickerBusy = false;', '  let glancePickerBusy = false;\n  let openingTabId = null;'],

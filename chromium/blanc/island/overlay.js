@@ -3494,7 +3494,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
    * when the overlay is starved of frames for a moment (100–550 ms has been
    * measured mid-expand) the panel froze and then jumped most of the way at
    * once. Capping how far one frame may advance turns a stall into a pause. */
-  const MORPH_MS = 320;          // the contents' 60 ms delay + 160 ms fade in styles.css finish inside this
+  const MORPH_MS = 300;          // the contents' 60 ms delay + 160 ms fade in styles.css finish inside this
   const MORPH_MAX_STEP_MS = 50;  // a longer gap between frames is a stall, not time to make up
   const RETRACT_MS = 200; // keep in step with OVERLAY_RETRACT_MS in main.js
   const SPACES_EXIT_MS = 340; // the Spaces menu's display transition in styles.css
@@ -3525,10 +3525,10 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     let hi = 1;
     for (let i = 0; i < 24; i += 1) {
       const mid = (lo + hi) / 2;
-      if (at(0.4, 0.2, mid) < x) lo = mid;
+      if (at(0.2, 0.2, mid) < x) lo = mid;
       else hi = mid;
     }
-    return at(0, 1, (lo + hi) / 2);
+    return at(0.8, 1, (lo + hi) / 2);
   }
 
   function morphPanelFromPill(pillRect) {

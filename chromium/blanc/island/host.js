@@ -1798,7 +1798,7 @@
     });
   }
 
-  async function close(focus = true, restoreTrigger = null) {
+  async function close(focus = true, restoreTrigger = null, retract = true) {
     // The window a Space came forward in keeps the focus (settleElsewhere).
     if (focusLeftWindow) focus = false;
     overlayDragging = false;
@@ -1807,12 +1807,16 @@
     await dismissPaneMenu();
     if (epoch !== findShowEpoch) return;
     const leaving = overlayMode;
-    overlayClosing = leaving === 'spaces' || leaving === 'glance' ? leaving : null;
+    // The panel and palette shrink back into the pill (overlay.js
+    // retractPanelIntoPill) while the overlay stays up for its 200 ms, as
+    // shipping's hideOverlay does; closing in one frame read as a cut.
+    const retracts = retract && (leaving === 'panel' || leaving === 'palette');
+    overlayClosing = leaving === 'spaces' || leaving === 'glance' || retracts ? leaving : null;
     tooltip.hidden = true;
     extensionsOpened = false;
     extensionsPanel.hide();
     strip.style.visibility = '';
-    emit('onOverlayHide', {});
+    emit('onOverlayHide', retracts ? { retract: true } : {});
     if (restoreTrigger) strip.contentWindow.focus();
     emit('onIslandState', { mode: null, trigger: groupMenuClosed(), restoreTrigger });
     opened = false;
@@ -3015,6 +3019,10 @@
           return;
         }
       }
+      // The pointer leaving a hover-opened panel closes it at once: a retract
+      // would keep the overlay over the strip and swallow the press it was
+      // heading for (shipping's hideOverlay does the same).
+      if (reason === 'hover-leave') return close(true, null, false);
       return close(reason);
     },
     reportIslandRect: (rect) => { pillRect = rect; reportGeometry(); syncFloat(); },

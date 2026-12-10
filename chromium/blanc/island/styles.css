@@ -2369,7 +2369,7 @@ body[data-mode="palette"] #backdrop {
 #islandPanel.morph-start > * { opacity: 0; }
 /* Contents come in early now — nothing squashes them any more, they are simply
    uncovered as the box grows. */
-#islandPanel.morph-run > * { transition: opacity 160ms ease 60ms; }
+#islandPanel.morph-run > * { transition: opacity 150ms ease-out; }
 
 /* Closing: the same movement in reverse, quicker — exits that match their
    entrance in length feel slow. The panel stops taking clicks the moment it

@@ -57,7 +57,13 @@ hardware stays pending.
   on-screen line weight whatever its box (non-scaling strokes), the chevrons, the close x and
   the New Tab plus grow, the shield and Reload shrink to the heart's size, and the four trailing
   buttons sit 5px apart instead of 1px; the ⌘L panel footer's tools get the same treatment
-  (1.4 line, 12.5 to 13.5 of ink each, 8px apart instead of 4). Android's 41 icon drawables (the Island, palette, find bar, tab grid, Spaces
+  (1.4 line, 12.5 to 13.5 of ink each, 8px apart instead of 4). The panel's opening and
+  closing were smoothed the same day (owner: "a little janky"): it grows on a decelerating
+  curve from its first frame (cubic-bezier(0.2, 0.8, 0.2, 1), 300 ms, where the old curve
+  had moved 15% after 67 ms and left an empty bar over the pill), its contents fade in from
+  that frame instead of 60 ms later, and closing retracts it into the pill over 200 ms as
+  shipping does, where the fork's host had hidden it in one frame (a hover-opened panel the
+  pointer leaves still closes at once; tests/island-close-retract.test.mjs). Android's 41 icon drawables (the Island, palette, find bar, tab grid, Spaces
   card, Sync screen and the 16 Space symbols) are Hairline too, from the map's `android` section
   through `tools/android-space-icons.mjs`, which no longer reads the Electron app's
   `space-identity.js`: 16dp or less on the 16 grid, larger on the 20 grid, at the map's weights, dots
