@@ -298,6 +298,23 @@ export const EDITS = {
      '#pillActions .pill-close svg { width: 15.5px; height: 15.5px; }\n' +
      '#pillActions .pill-reload svg { width: 13px; height: 13px; }\n' +
      '#pillActions { gap: 5px; }\n'],
+    // The panel footer's tools get the same balance (owner, 2026-12-10): one 1.4
+    // line on screen, each glyph sized to read like the Island's heart (12.5 to
+    // 13.5 of ink, measured: they ran from an 11 bookmark to a 15 Spaces planet),
+    // and 8px between buttons instead of 4.
+    ['#footerWorkspace svg { width: 17px; height: 17px; stroke-width: 2; }\n',
+     '#footerWorkspace svg { width: 17px; height: 17px; stroke-width: 2; }\n' +
+     '/* Optical balance, as in the closed Island (owner, December 10, 2026). */\n' +
+     '#islandFooter .footer-act svg[data-hl] * { vector-effect: non-scaling-stroke; }\n' +
+     '#islandFooter .footer-act svg[data-hl], #islandFooter .footer-act svg[data-hl] * { stroke-width: 1.4px !important; }\n' +
+     '#footerWorkspace svg { width: 15.4px; height: 15.4px; }\n' +
+     '#footerFavorites svg { width: 16.4px; height: 16.4px; }\n' +
+     '#footerHistory svg { width: 15.2px; height: 15.2px; }\n' +
+     '#footerDownloads svg { width: 14.5px; height: 14.5px; }\n' +
+     '#footerTabLayout svg { width: 14.9px; height: 14.9px; }\n' +
+     '#footerSettings svg { width: 14.3px; height: 14.3px; }\n'],
+    ['.footer-tools { flex: 1 1 197px; min-width: 197px; justify-content: flex-end; }\n',
+     '.footer-tools { flex: 1 1 208px; min-width: 208px; justify-content: flex-end; gap: 8px; }\n'],
     ['.pill-shortcut svg {\n  width: calc(11px / var(--pill-zoom));\n  height: calc(11px / var(--pill-zoom));\n',
      '.pill-shortcut svg {\n  width: calc(13px / var(--pill-zoom));\n  height: calc(13px / var(--pill-zoom));\n'],
     ['.shield svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n',

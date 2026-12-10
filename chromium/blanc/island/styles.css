@@ -3340,7 +3340,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   min-width: 0;
   flex-wrap: wrap;
 }
-.footer-tools { flex: 1 1 197px; min-width: 197px; justify-content: flex-end; }
+.footer-tools { flex: 1 1 208px; min-width: 208px; justify-content: flex-end; gap: 8px; }
 
 /* "new tab" is the panel's one primary action, so it's the one solid accent
    pill in the chrome. Everything else in the footer is quiet by comparison. */
@@ -3461,6 +3461,15 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 /* The Spaces planet is on a 24 grid and drawn a touch larger than its 16-grid
    neighbours so it reads at a glance; 2 units there is their 1.5 line. */
 #footerWorkspace svg { width: 17px; height: 17px; stroke-width: 2; }
+/* Optical balance, as in the closed Island (owner, December 10, 2026). */
+#islandFooter .footer-act svg[data-hl] * { vector-effect: non-scaling-stroke; }
+#islandFooter .footer-act svg[data-hl], #islandFooter .footer-act svg[data-hl] * { stroke-width: 1.4px !important; }
+#footerWorkspace svg { width: 15.4px; height: 15.4px; }
+#footerFavorites svg { width: 16.4px; height: 16.4px; }
+#footerHistory svg { width: 15.2px; height: 15.2px; }
+#footerDownloads svg { width: 14.5px; height: 14.5px; }
+#footerTabLayout svg { width: 14.9px; height: 14.9px; }
+#footerSettings svg { width: 14.3px; height: 14.3px; }
 /* No thick focus ring — keyboard focus uses the same surface cue as hover
    (island footer policy; global button:focus-visible outline is suppressed). */
 .footer-act:focus-visible {

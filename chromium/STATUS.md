@@ -56,7 +56,8 @@ hardware stays pending.
   ink. The closed Island is balanced optically (owner, same day): every glyph keeps one
   on-screen line weight whatever its box (non-scaling strokes), the chevrons, the close x and
   the New Tab plus grow, the shield and Reload shrink to the heart's size, and the four trailing
-  buttons sit 5px apart instead of 1px. Android's 41 icon drawables (the Island, palette, find bar, tab grid, Spaces
+  buttons sit 5px apart instead of 1px; the ⌘L panel footer's tools get the same treatment
+  (1.4 line, 12.5 to 13.5 of ink each, 8px apart instead of 4). Android's 41 icon drawables (the Island, palette, find bar, tab grid, Spaces
   card, Sync screen and the 16 Space symbols) are Hairline too, from the map's `android` section
   through `tools/android-space-icons.mjs`, which no longer reads the Electron app's
   `space-identity.js`: 16dp or less on the 16 grid, larger on the 20 grid, at the map's weights, dots
