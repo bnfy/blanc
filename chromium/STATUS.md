@@ -53,7 +53,10 @@ hardware stays pending.
   menu item, the Extensions page) is `blanc-puzzle`, a puzzle piece drawn for Blanc in Hairline's
   style (the map's `custom` section; the owner turned down Hairline's cloud-like `puzzle` and
   then its `plug`), and the Blanc Blocker shield takes the pill buttons' gray instead of full
-  ink. Android's 41 icon drawables (the Island, palette, find bar, tab grid, Spaces
+  ink. The closed Island is balanced optically (owner, same day): every glyph keeps one
+  on-screen line weight whatever its box (non-scaling strokes), the chevrons, the close x and
+  the New Tab plus grow, the shield and Reload shrink to the heart's size, and the four trailing
+  buttons sit 5px apart instead of 1px. Android's 41 icon drawables (the Island, palette, find bar, tab grid, Spaces
   card, Sync screen and the 16 Space symbols) are Hairline too, from the map's `android` section
   through `tools/android-space-icons.mjs`, which no longer reads the Electron app's
   `space-identity.js`: 16dp or less on the 16 grid, larger on the 20 grid, at the map's weights, dots

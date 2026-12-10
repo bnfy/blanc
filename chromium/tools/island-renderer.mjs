@@ -119,6 +119,8 @@ export const EDITS = {
     ['      <div id="islandHint"></div>\n', '      <button id="previewStatusLink" class="preview-notice-button" type="button" hidden>Security &amp; updates</button>\n<div id="islandHint"></div>\n'],
   ],
   'renderer.js': [
+    // Reload gets a class so the Island's optical balance can size its glyph.
+    ["  closeBtn.classList.add('pill-close');\n", "  closeBtn.classList.add('pill-close');\n  reloadBtn.classList.add('pill-reload');\n"],
     // A recommended package update stays actionable across normal pill notices.
     ['  function showPillNotice(kind) {', `  function showPillNotice(kind) {
     if (platform === 'linux' && kind?.kind === 'update-ready') {
@@ -281,6 +283,25 @@ export const EDITS = {
      '  border-radius: 50%;\n  background: none;\n  color: var(--text-dim);\n'],
     ['.shield:hover, .shield[aria-expanded="true"] { background: var(--border); }\n',
      '.shield:hover, .shield[aria-expanded="true"] { background: var(--border); color: var(--text); }\n'],
+    // The closed Island's optical balance (owner, 2026-12-10): one line weight
+    // whatever a glyph's box (non-scaling strokes, 1.4 on screen at the default
+    // size), and each glyph sized so it reads alike beside Reload and the heart.
+    // Measured on screen at the default size: chevrons 9 to 10.5 tall, the
+    // close x 10 to 11, the New Tab plus 8 to 9.5, the shield 16 to 14 tall.
+    ['.pill-sep { width: 1px; height: 15px; background: var(--border); flex: 0 0 auto; margin: 0 2px; }\n',
+     '.pill-sep { width: 1px; height: 15px; background: var(--border); flex: 0 0 auto; margin: 0 2px; }\n' +
+     '/* Optical balance: one line weight in every glyph box, each glyph sized to\n' +
+     '   read alike beside Reload and the heart (owner, December 10, 2026). */\n' +
+     '#islandPill svg[data-hl] * { vector-effect: non-scaling-stroke; }\n' +
+     '#islandPill svg[data-hl], #islandPill svg[data-hl] * { stroke-width: 1.22px !important; }\n' +
+     '#pillNav .pill-btn svg { width: 16.5px; height: 16.5px; }\n' +
+     '#pillActions .pill-close svg { width: 15.5px; height: 15.5px; }\n' +
+     '#pillActions .pill-reload svg { width: 13px; height: 13px; }\n' +
+     '#pillActions { gap: 5px; }\n'],
+    ['.pill-shortcut svg {\n  width: calc(11px / var(--pill-zoom));\n  height: calc(11px / var(--pill-zoom));\n',
+     '.pill-shortcut svg {\n  width: calc(13px / var(--pill-zoom));\n  height: calc(13px / var(--pill-zoom));\n'],
+    ['.shield svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n',
+     '.shield svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n'],
     // Both text actions use the shipping pill's button dimensions.
     // (and the mini window's Spaces button, #1734, #1763's styles.css hunk)
     ['#pillMiniOpen {', '#pillMiniOpen,\n#pillMiniSpaces,\n:root[data-platform="linux"] #pillRestartToUpdate {'],
