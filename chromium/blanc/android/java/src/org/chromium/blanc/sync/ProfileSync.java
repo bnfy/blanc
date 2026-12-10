@@ -18,6 +18,7 @@ import org.chromium.build.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -58,6 +59,8 @@ final class ProfileSync {
     // this added isn't recorded as held by both, so dying in the gap can't read as a removal.
     static final long SETTLE_MILLIS = 10_000;
     static final String SEEN_FAVORITES = "blanc.sync.favorites.seen";
+    // The folder both sides last held for each address, as a JSON object ("" for none).
+    static final String AGREED_FOLDERS = "blanc.sync.favorites.folders";
     private static final String SEEN_THEME = "blanc.sync.theme.seen";
     private static final String SEEN_BLOCKING = "blanc.sync.blocking.seen";
     private static final String SEEN_SEARCH_ENGINE = "blanc.sync.searchEngine.seen";
@@ -93,7 +96,7 @@ final class ProfileSync {
                 // The runner didn't answer. That says nothing about Sync being off.
                 finish();
             } else if (!status.optBoolean("enabled")) {
-                mHost.prefs().edit().remove(SEEN_FAVORITES).remove(SEEN_THEME).remove(SEEN_BLOCKING).remove(SEEN_SEARCH_ENGINE).apply();
+                mHost.prefs().edit().remove(SEEN_FAVORITES).remove(AGREED_FOLDERS).remove(SEEN_THEME).remove(SEEN_BLOCKING).remove(SEEN_SEARCH_ENGINE).apply();
                 schedule(false);
                 finish();
             } else {
@@ -183,7 +186,7 @@ final class ProfileSync {
             mine.add(new Entry(url, item.optString("title", url), folder(item)));
         }
         SyncedFavorites.Plan plan = SyncedFavorites.plan(mine, theirs,
-                mHost.prefs().getStringSet(SEEN_FAVORITES, new HashSet<>()));
+                mHost.prefs().getStringSet(SEEN_FAVORITES, new HashSet<>()), agreedFolders());
         long now = mHost.now();
         mFresh.values().removeIf(at -> now - at >= SETTLE_MILLIS);
         for (Entry entry : plan.addToModel) mFresh.put(entry.url, now);
@@ -201,15 +204,37 @@ final class ProfileSync {
         for (Entry entry : plan.removeFromRunner) {
             calls.add(new String[] {"bookmarks.removeBookmark", new JSONArray().put(ids.get(entry.url)).toString()});
         }
+        for (Entry entry : plan.moveInRunner) {
+            calls.add(new String[] {"bookmarks.setBookmarkFolder", new JSONArray().put(ids.get(entry.url))
+                    .put(entry.folder == null ? JSONObject.NULL : entry.folder).toString()});
+        }
         calls.add(new String[] {"runner.flush", "[]"});
         run(calls, 0, confirmed -> {
             if (!confirmed) {
                 finish();
                 return;
             }
-            mHost.prefs().edit().putStringSet(SEEN_FAVORITES, plan.seen).apply();
+            plan.agreed.keySet().retainAll(plan.seen);
+            mHost.prefs().edit().putStringSet(SEEN_FAVORITES, plan.seen)
+                    .putString(AGREED_FOLDERS, new JSONObject(plan.agreed).toString()).apply();
             settings();
         });
+    }
+
+    private Map<String, String> agreedFolders() {
+        Map<String, String> out = new HashMap<>();
+        String raw = mHost.prefs().getString(AGREED_FOLDERS, null);
+        if (raw == null) return out;
+        try {
+            JSONObject saved = new JSONObject(raw);
+            for (Iterator<String> keys = saved.keys(); keys.hasNext(); ) {
+                String url = keys.next();
+                out.put(url, saved.optString(url));
+            }
+        } catch (JSONException e) {
+            // Nothing agreed yet: the runner's folders stand for one pass.
+        }
+        return out;
     }
 
     /** The calls in order, stopping at the first the runner refuses. */
