@@ -130,6 +130,23 @@
           "editId": "16712800036281283646"
         }
       ]
+    },
+    {
+      "versionCode": 11,
+      "versionName": "1.0.0",
+      "tag": "android-v1.0.0-11",
+      "commit": "d47f327d8c4e705750d5fcabf06bbdfc8a87cad7",
+      "state": "uploaded",
+      "date": "2026-12-10T04:43:51.279Z",
+      "note": "Verified local Android handoff; release/device evidence pending.",
+      "published": [
+        {
+          "track": "production",
+          "status": "completed",
+          "date": "2026-12-10T12:50:16.477Z",
+          "editId": "00862076806678562842"
+        }
+      ]
     }
   ]
 }
