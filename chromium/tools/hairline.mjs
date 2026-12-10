@@ -12,6 +12,7 @@
 //   node chromium/tools/hairline.mjs --files     write island-assets.json's hairlineFiles
 //   node chromium/tools/hairline.mjs --apply     swap the icons in the map's forkFiles
 //   node chromium/tools/hairline.mjs --webui     write patch 0133, Chromium's WebUI iconsets
+//   node chromium/tools/hairline.mjs --native    write patch 0134, Chromium's vector icons
 //   node chromium/tools/hairline.mjs --check
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,6 +35,7 @@ export function mapIconNames(map = loadMap()) {
     for (const table of [spec.sprite, spec.symbols, spec.glyphs]) if (table) names.push(...Object.values(table));
     if (spec.spacesGlyph) names.push(spec.spacesGlyph);
   }
+  for (const value of Object.values(map.native?.icons ?? {})) names.push(Array.isArray(value) ? value[0] : value);
   for (const set of Object.values(map.webui?.sets ?? {}))
     for (const value of Object.values(set)) names.push(Array.isArray(value) ? value[0] : value);
   return [...new Set(names)].sort();
@@ -386,6 +388,162 @@ export async function webuiPatch() {
   }
 }
 
+// Chromium's vector icons (patch 0134): each mapped .icon file becomes the
+// Hairline icon at a 20 and a 16 canvas, as Chromium's path commands.
+export const NATIVE_PATCH = 'patches/0134-blanc-hairline-native-icons.patch';
+export const NATIVE_JOIN_FILE = 'ui/gfx/paint_vector_icon.cc';
+
+const num = value => {
+  const n = Math.round(Number(value) * 100) / 100;
+  if (!Number.isFinite(n)) throw Error(`Not a number: ${value}`);
+  return Number.isInteger(n) ? String(n) : `${n}f`;
+};
+
+// An SVG path's data as absolute MOVE_TO, LINE_TO, CUBIC_TO, QUADRATIC_TO,
+// ARC_TO and CLOSE commands.
+export function pathCommands(d) {
+  const tokens = d.match(/[MmLlHhVvCcSsQqTtAaZz]|-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? [];
+  const out = [];
+  let i = 0, cmd = null, x = 0, y = 0, sx = 0, sy = 0, cx = null, cy = null, qx = null, qy = null;
+  const next = () => Number(tokens[i++]);
+  while (i < tokens.length) {
+    if (/[A-Za-z]/.test(tokens[i])) cmd = tokens[i++];
+    else if (!cmd) throw Error(`Path data starts with a number: ${d}`);
+    const rel = cmd === cmd.toLowerCase(), C = cmd.toUpperCase();
+    const ox = rel ? x : 0, oy = rel ? y : 0;
+    if (C === 'Z') { out.push('CLOSE'); x = sx; y = sy; cx = cy = qx = qy = null; cmd = null; continue; }
+    if (C === 'M') { x = ox + next(); y = oy + next(); sx = x; sy = y; out.push(`MOVE_TO, ${num(x)}, ${num(y)}`); cmd = rel ? 'l' : 'L'; cx = cy = qx = qy = null; continue; }
+    if (C === 'L') { x = ox + next(); y = oy + next(); out.push(`LINE_TO, ${num(x)}, ${num(y)}`); cx = cy = qx = qy = null; continue; }
+    if (C === 'H') { x = ox + next(); out.push(`LINE_TO, ${num(x)}, ${num(y)}`); cx = cy = qx = qy = null; continue; }
+    if (C === 'V') { y = oy + next(); out.push(`LINE_TO, ${num(x)}, ${num(y)}`); cx = cy = qx = qy = null; continue; }
+    if (C === 'C' || C === 'S') {
+      let x1, y1;
+      if (C === 'C') { x1 = ox + next(); y1 = oy + next(); } else { x1 = cx === null ? x : 2 * x - cx; y1 = cy === null ? y : 2 * y - cy; }
+      const x2 = ox + next(), y2 = oy + next(); x = ox + next(); y = oy + next();
+      out.push(`CUBIC_TO, ${[x1, y1, x2, y2, x, y].map(num).join(', ')}`); cx = x2; cy = y2; qx = qy = null; continue;
+    }
+    if (C === 'Q' || C === 'T') {
+      let x1, y1;
+      if (C === 'Q') { x1 = ox + next(); y1 = oy + next(); } else { x1 = qx === null ? x : 2 * x - qx; y1 = qy === null ? y : 2 * y - qy; }
+      x = ox + next(); y = oy + next();
+      out.push(`QUADRATIC_TO, ${[x1, y1, x, y].map(num).join(', ')}`); qx = x1; qy = y1; cx = cy = null; continue;
+    }
+    if (C === 'A') {
+      const rx = next(), ry = next(), rot = next(), large = next(), sweep = next();
+      x = ox + next(); y = oy + next();
+      out.push(`ARC_TO, ${[rx, ry, rot].map(num).join(', ')}, ${large ? 1 : 0}, ${sweep ? 1 : 0}, ${num(x)}, ${num(y)}`); cx = cy = qx = qy = null; continue;
+    }
+    throw Error(`Unsupported path command ${cmd}`);
+  }
+  return out;
+}
+
+// One element's geometry as commands.
+function shapeCommands([tag, a]) {
+  if (tag === 'path') return pathCommands(a.d);
+  if (tag === 'circle') return [`CIRCLE, ${num(a.cx)}, ${num(a.cy)}, ${num(a.r)}`];
+  if (tag === 'ellipse') return [`OVAL, ${num(a.cx)}, ${num(a.cy)}, ${num(a.rx)}, ${num(a.ry)}`];
+  if (tag === 'rect') return [`ROUND_RECT, ${num(a.x ?? 0)}, ${num(a.y ?? 0)}, ${num(a.width)}, ${num(a.height)}, ${num(a.rx ?? a.ry ?? 0)}`];
+  if (tag === 'line') return [`MOVE_TO, ${num(a.x1)}, ${num(a.y1)}`, `LINE_TO, ${num(a.x2)}, ${num(a.y2)}`];
+  if (tag === 'polyline' || tag === 'polygon') {
+    const p = a.points.trim().split(/[\s,]+/).map(Number), out = [];
+    for (let k = 0; k < p.length; k += 2) out.push(`${k ? 'LINE_TO' : 'MOVE_TO'}, ${num(p[k])}, ${num(p[k + 1])}`);
+    if (tag === 'polygon') out.push('CLOSE');
+    return out;
+  }
+  throw Error(`Unsupported element <${tag}>`);
+}
+
+// The paths of one drawing: [{fill, stroke, clear, commands}], strokes at weight
+// unless an element sets its own width. A masked group draws first, then its
+// mask's black shapes clear it, then everything else draws.
+function iconPaths(markup, weight) {
+  const nodes = tree(markup), masks = new Map(), first = [], rest = [];
+  const paint = (node, list, clear = false) => {
+    const [tag, a, children] = node;
+    if (tag === 'g') { for (const child of children ?? []) paint(child, list, clear); return; }
+    const fill = clear ? a.fill === '#000' : a.fill === 'currentColor';
+    const stroke = clear ? a.stroke === '#000' : a.stroke !== 'none';
+    const width = a['stroke-width'] !== undefined ? Number(a['stroke-width']) : weight;
+    const commands = shapeCommands(node);
+    if (fill) list.push({fill: true, clear, commands});
+    if (stroke) list.push({stroke: width, clear, commands});
+  };
+  for (const node of nodes) if (node[0] === 'mask') masks.set(node[1].id, node[2]);
+  const masked = nodes.filter(node => node[0] === 'g' && node[1].mask);
+  if (masked.length > 1) throw Error('More than one masked group');
+  for (const node of masked) {
+    paint(['g', {}, node[2]], first);
+    const shapes = masks.get(node[1].mask.replace(/^url\(#|\)$/g, ''));
+    if (!shapes) throw Error(`Missing mask ${node[1].mask}`);
+    const [reveal, ...hide] = shapes;
+    if (reveal[0] !== 'rect' || reveal[1].fill !== '#fff') throw Error('A mask must start by revealing the whole canvas');
+    for (const shape of hide) paint(shape, first, true);
+  }
+  for (const node of nodes) if (node[0] !== 'mask' && !(node[0] === 'g' && node[1].mask)) paint(node, rest);
+  return [...first, ...rest];
+}
+
+export function nativeIcon(original, value, {map = loadMap(), icons = loadIcons()} = {}) {
+  const [name, variant] = Array.isArray(value) ? value : [value, 'outline'];
+  const header = original.match(/^(?:\/\/[^\n]*\n)+/)?.[0] ?? '';
+  const flips = /^\s*FLIPS_IN_RTL\s*,/m.test(original);
+  const reps = [20, 16].map(grid => {
+    const lines = [`CANVAS_DIMENSIONS, ${grid},`];
+    if (flips) lines.push('FLIPS_IN_RTL,');
+    iconPaths(drawing(name, {grid, variant, icons}), map.weight[grid]).forEach((path, index) => {
+      if (index) lines.push('NEW_PATH,');
+      if (path.clear) lines.push('PATH_MODE_CLEAR,');
+      if (path.stroke !== undefined) lines.push(`STROKE, ${num(path.stroke)},`);
+      for (const command of path.commands) lines.push(`${command},`);
+    });
+    lines[lines.length - 1] = lines.at(-1).replace(/,$/, '');
+    return lines.join('\n');
+  });
+  return `${header}// Blanc: Hairline Icons' ${name}${variant === 'solid' ? ' (solid)' : ''} (MIT License, Copyright (c)
+// 2026 Hairline UI, hairlineui.com), generated by chromium/tools/hairline.mjs
+// --native from chromium/blanc/hairline-map.json.
+
+${reps.join('\n\n')}
+`;
+}
+
+export function nativeSources(read, {map = loadMap(), icons = loadIcons()} = {}) {
+  const files = {};
+  for (const [file, value] of Object.entries(map.native.icons)) files[file] = nativeIcon(read(file), value, {map, icons});
+  files[NATIVE_JOIN_FILE] = once(read(NATIVE_JOIN_FILE),
+    '      flags_array.back().setStrokeCap(cc::PaintFlags::kRound_Cap);\n',
+    '      flags_array.back().setStrokeCap(cc::PaintFlags::kRound_Cap);\n' +
+    '      // Blanc: round joins, as Hairline Icons draw (patch 0134).\n' +
+    '      flags_array.back().setStrokeJoin(cc::PaintFlags::kRound_Join);\n', NATIVE_JOIN_FILE);
+  return files;
+}
+
+// A patch from the pinned upstream copies to the given sources, as git writes it.
+async function upstreamPatch(sources) {
+  const {execFileSync} = await import('node:child_process');
+  const os = await import('node:os');
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-hairline-'));
+  try {
+    const git = (...args) => execFileSync('git', ['-c', 'core.autocrlf=false', ...args], {cwd: work, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024});
+    git('init', '-q');
+    const files = Object.keys(sources).sort();
+    for (const file of files) {
+      fs.mkdirSync(path.join(work, path.dirname(file)), {recursive: true});
+      fs.copyFileSync(path.join(root, 'upstream', file), path.join(work, file));
+    }
+    git('add', '--', ...files);
+    for (const file of files) fs.writeFileSync(path.join(work, file), sources[file]);
+    return git('diff', '--no-color', '--no-ext-diff', '--', ...files);
+  } finally {
+    fs.rmSync(work, {recursive: true, force: true});
+  }
+}
+
+export async function nativePatch() {
+  return upstreamPatch(nativeSources(file => fs.readFileSync(path.join(root, 'upstream', file), 'utf8')));
+}
+
 // The icons, as Hairline's registry draws them, for exactly the names the map
 // uses.
 export function vendor(registry, map = loadMap()) {
@@ -456,15 +614,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const problems = applyForkFiles({write: true});
     if (problems.length) throw Error(problems.join('\n'));
     console.log(`Swapped the icons in ${loadMap().forkFiles.length} fork files`);
+  } else if (args[0] === '--native') {
+    fs.writeFileSync(path.join(root, NATIVE_PATCH), await nativePatch());
+    console.log(`Wrote ${NATIVE_PATCH}`);
   } else if (args[0] === '--webui') {
     fs.writeFileSync(path.join(root, WEBUI_PATCH), await webuiPatch());
     console.log(`Wrote ${WEBUI_PATCH}`);
   } else if (args[0] === '--check') {
     const problems = applyForkFiles();
     if (fs.readFileSync(path.join(root, WEBUI_PATCH), 'utf8') !== await webuiPatch()) problems.push(`${WEBUI_PATCH} is stale; run tools/hairline.mjs --webui`);
+    if (fs.readFileSync(path.join(root, NATIVE_PATCH), 'utf8') !== await nativePatch()) problems.push(`${NATIVE_PATCH} is stale; run tools/hairline.mjs --native`);
     if (problems.length) throw Error(problems.join('\n'));
     console.log(`Hairline: ${check()} icons vendored, every one the map uses; fork files swapped`);
   } else {
-    throw Error('Usage: hairline.mjs --vendor <registry icons.json> | --files | --apply | --webui | --check');
+    throw Error('Usage: hairline.mjs --vendor <registry icons.json> | --files | --apply | --webui | --native | --check');
   }
 }

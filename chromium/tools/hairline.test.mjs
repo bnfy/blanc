@@ -69,3 +69,32 @@ test('every WebUI icon names a vendored Hairline icon', () => {
   for (const [set, ids] of Object.entries(loadMap().webui.sets))
     for (const [id, value] of Object.entries(ids)) assert.ok(icons[Array.isArray(value) ? value[0] : value], `${set}:${id}`);
 });
+
+test('patch 0134 is what the native icon map generates', async () => {
+  const {nativePatch, NATIVE_PATCH} = await import('./hairline.mjs');
+  const committed = fs.readFileSync(new URL(`../${NATIVE_PATCH}`, import.meta.url), 'utf8');
+  assert.equal(committed, await nativePatch());
+  const lane = JSON.parse(fs.readFileSync(new URL('../lanes/desktop.json', import.meta.url), 'utf8'));
+  assert.ok(lane.patches.includes(NATIVE_PATCH));
+});
+
+test('SVG path data becomes absolute vector icon commands', async () => {
+  const {pathCommands} = await import('./hairline.mjs');
+  assert.deepEqual(pathCommands('M2 10 l2 0 h1 v-1 c1 1 2 2 3 3 a1 1 0 0 1 1 1 Z'), [
+    'MOVE_TO, 2, 10', 'LINE_TO, 4, 10', 'LINE_TO, 5, 10', 'LINE_TO, 5, 9',
+    'CUBIC_TO, 6, 10, 7, 11, 8, 12', 'ARC_TO, 1, 1, 0, 0, 1, 9, 13', 'CLOSE']);
+});
+
+test('a native icon keeps its header and RTL flip, and draws both sizes', async () => {
+  const {nativeIcon} = await import('./hairline.mjs');
+  const text = nativeIcon('// Copyright 2026 The Chromium Authors\n\nCANVAS_DIMENSIONS, 16,\nFLIPS_IN_RTL,\nMOVE_TO, 1, 1\n', 'chevron-right');
+  assert.match(text, /^\/\/ Copyright 2026 The Chromium Authors\n\/\/ Blanc: Hairline Icons' chevron-right/);
+  assert.deepEqual([...text.matchAll(/^CANVAS_DIMENSIONS, (\d+),\nFLIPS_IN_RTL,\nSTROKE, ([\d.]+f?),/gm)].map(m => [m[1], m[2]]), [['20', '1.25f'], ['16', '1']]);
+});
+
+test('an icon with a mask erases its slash with PATH_MODE_CLEAR after the masked strokes', async () => {
+  const {nativeIcon} = await import('./hairline.mjs');
+  const rep = nativeIcon('', 'mic-off').split('\n\n')[1];
+  const clear = rep.indexOf('PATH_MODE_CLEAR'), lastStroke = rep.lastIndexOf('STROKE, 1.25f');
+  assert.ok(clear > 0 && lastStroke > clear, 'clear comes after the mic and before the slash');
+});
