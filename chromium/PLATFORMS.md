@@ -55,6 +55,16 @@ gap with the milestone that closes it. Windows design:
 | Uninstall | `apt purge` or `dnf remove` removes the program, the repository source, its key and the cron job, and keeps `~/.config/blanc-beta`, as Chrome's packages do. Shipping Blanc's and other browsers' profiles and repositories are untouched (checked on all six legs). | L3 |
 | Spell check | Hunspell, as in Chromium; the dictionary for the interface language downloads from `redirector.gvt1.com/edgedl/chrome/dict/`, as shipping Electron Blanc does on Linux. On a Mac the system spell checker is used instead. | L3 |
 
+### Blanc's shortcuts
+
+Shipping's keys that Chromium has no command for go through Blanc's key layer
+(`blanc_shortcuts.h`): on the Mac an NSEvent local monitor, ahead of the main
+menu's key equivalents and the page; on Windows and Linux the same aura::Env
+system pre-target handler as Ctrl+Tab below. Windows and Linux skip AltGr
+(Ctrl+Alt is AltGr on many layouts, so the Mac's ⌥⌘Z and ⌥⇧⌘C have no key
+there, as in shipping); on the Mac a chord with ⌥ matches the physical key,
+because ⌥ changes the character. Key repeats are taken and do nothing.
+
 ### Ctrl+Tab
 
 At the 160.0.8195.7 pin (re-checked 2026-12-06; first written at 158.0.8127.2), X11Window::DispatchUiEvent forwards the translated
