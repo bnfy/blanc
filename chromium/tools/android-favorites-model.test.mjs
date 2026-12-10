@@ -101,8 +101,9 @@ test('moveTargets refuses a moving folder, its insides and fixed folders', () =>
   assert.equal(disabled.Recipes, false);
   assert.equal(disabled['Bookmarks bar'], true);
   assert.equal(disabled['Bookmarks bar › Old'], true);
-  assert.deepEqual(targets.map(t => [t.path, t.depth]).slice(0, 4),
-    [['', 0], ['Bookmarks bar', 1], ['Bookmarks bar › Old', 2], ['Recipes', 1]]);
+  // Chromium's own folders come after the person's, at every level.
+  assert.deepEqual(JSON.parse(JSON.stringify(targets.map(t => [t.path, t.depth]))),
+    [['', 0], ['Recipes', 1], ['Work', 1], ['Work › Clients', 2], ['Bookmarks bar', 1], ['Bookmarks bar › Old', 2]]);
 });
 
 test('the address-bar hash round-trips a path', () => {

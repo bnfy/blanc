@@ -241,7 +241,7 @@ class PagesHandler : public content::WebUIMessageHandler {
     if (method == "shortcuts.list") return Reply(id, true, base::Value(base::ListValue()));
     if (method == "bookmarks.list") return Reply(id, true, base::Value(Favorites(Bookmarks())));
     if (method == "bookmarks.capabilities")
-      return Reply(id, true, base::Value(base::DictValue().Set("editable", true).Set("import", false).Set("pins", false)));
+      return Reply(id, true, base::Value(base::DictValue().Set("editable", true).Set("import", false).Set("pins", false).Set("tree", true)));
     if (method == "bookmarks.remove") return RemoveFavorite(id, args);
     if (method == "bookmarks.setFolder") return SetFolder(id, args);
     if (method == "history.list") return ListHistory(id, args);

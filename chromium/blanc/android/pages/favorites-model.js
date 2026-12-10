@@ -100,7 +100,9 @@
     (function walk(folder, depth, underFixed) {
       const fixed = underFixed || folder.fixed;
       targets.push({path: folder.path, name: folder.name, depth, disabled: fixed || insideMoving(folder.path)});
-      for (const each of sortFolders(folder.folders, locale)) walk(each, depth + 1, fixed);
+      // Chromium's own folders (Bookmarks bar) after the person's.
+      const children = sortFolders(folder.folders, locale).sort((a, b) => Number(!!a.fixed) - Number(!!b.fixed));
+      for (const each of children) walk(each, depth + 1, fixed);
     })(tree, 0, false);
     return targets;
   }

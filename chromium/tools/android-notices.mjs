@@ -27,7 +27,7 @@ export function notices() {
 // plus the desktop folder manager's keys it shares (translated there already).
 export const FAVORITES_SHARED_KEYS = [
   'pagesNav.bookmarks', 'pill.back', 'menu.undo',
-  'favorites.manager.search', 'favorites.manager.newFolder', 'favorites.manager.newFolderPlaceholder',
+  'favorites.manager.search', 'favorites.manager.breadcrumb', 'favorites.manager.newFolder', 'favorites.manager.newFolderPlaceholder',
   'favorites.manager.open', 'favorites.manager.openNewTab', 'favorites.manager.rename', 'favorites.manager.moveTo',
   'favorites.manager.remove', 'favorites.manager.deleteFolder', 'favorites.manager.topLevel', 'favorites.manager.more',
   'favorites.manager.moreShort', 'favorites.manager.items', 'favorites.manager.selected',

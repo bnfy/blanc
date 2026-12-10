@@ -34,8 +34,10 @@
   "local": [
     "bookmarks.html",
     "bookmarks.js",
+    "favorites-icons.js",
     "favorites-model.js",
     "favorites-strings.js",
+    "favorites.css",
     "licenses-strings.js",
     "licenses.css",
     "licenses.html",
