@@ -323,6 +323,132 @@
       "what": "Downloads (the Island's button)",
       "icon": "download",
       "where": "renderer.js, PILL_ICONS.download and the cistern's glyph, from DOWNLOAD_D (tools/island-renderer.mjs iconEdits)"
+    },
+    {
+      "what": "Spaces menu: back",
+      "icon": "chevron-left",
+      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+    },
+    {
+      "what": "Spaces menu: more",
+      "icon": "more",
+      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+    },
+    {
+      "what": "Spaces menu: plus",
+      "icon": "plus",
+      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+    },
+    {
+      "what": "Spaces menu: recover",
+      "icon": "refresh-ccw",
+      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+    },
+    {
+      "what": "Spaces menu: import",
+      "icon": "download",
+      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+    },
+    {
+      "what": "Spaces menu: trash",
+      "icon": "trash",
+      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+    },
+    {
+      "what": "The Island's Space mark",
+      "icon": "orbit",
+      "where": "renderer.js symbolSvg, from space-identity.js (files below)"
     }
-  ]
+  ],
+  "files": {
+    "icons/chevron-left.svg": {
+      "what": "Extensions view: back to tabs",
+      "icon": "chevron-left",
+      "grid": 16
+    },
+    "icons/external-link.svg": {
+      "what": "Extensions view: open the extension's site",
+      "icon": "external-link",
+      "grid": 16
+    },
+    "icons/search.svg": {
+      "what": "Extensions view: search",
+      "icon": "search",
+      "grid": 16
+    },
+    "icons/settings.svg": {
+      "what": "Extensions view: Manage extensions",
+      "icon": "settings",
+      "grid": 16
+    },
+    "pages/close.svg": {
+      "what": "Pages: close",
+      "icon": "x",
+      "grid": 16
+    },
+    "pages/select-caret.svg": {
+      "what": "Pages: a menu's caret, light",
+      "icon": "chevron-down",
+      "grid": 16,
+      "crop": true
+    },
+    "pages/select-caret-dark.svg": {
+      "what": "Pages: a menu's caret, dark",
+      "icon": "chevron-down",
+      "grid": 16,
+      "crop": true
+    },
+    "panel-left.svg": {
+      "what": "Vertical tabs toggle",
+      "icon": "sidebar",
+      "grid": 16
+    },
+    "pages/mahjong-icons.svg": {
+      "what": "Mahjong's dock",
+      "grid": 20,
+      "sprite": {
+        "boards": "grid-2x2",
+        "records": "trophy",
+        "undo": "arrow-undo",
+        "hint": "lightbulb",
+        "shuffle": "shuffle",
+        "sound-on": "volume",
+        "sound-off": "volume-x"
+      }
+    },
+    "space-identity.js": {
+      "what": "Blanc Spaces' symbols (ids unchanged, Blancmail's bySpaceSymbol) and the Spaces glyph",
+      "grid": 16,
+      "symbols": {
+        "briefcase": "briefcase",
+        "house": "home",
+        "code": "code",
+        "flask": "flask-conical",
+        "book": "book",
+        "music": "music",
+        "camera": "camera",
+        "plane": "plane",
+        "heart": "heart",
+        "star": "star",
+        "leaf": "leaf",
+        "coffee": "coffee",
+        "cap": "graduation-cap",
+        "gamepad": "gamepad",
+        "wallet": "wallet",
+        "sun": "sun"
+      },
+      "spacesGlyph": "orbit"
+    },
+    "pages/space-identity.js": {
+      "as": "space-identity.js"
+    },
+    "pages/start-pins.js": {
+      "what": "Start Page pins: pin and close",
+      "grid": 16,
+      "glyphs": {
+        "pin": "pin",
+        "close": "x"
+      }
+    }
+  }
 }

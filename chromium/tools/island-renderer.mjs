@@ -13,7 +13,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {hardenMarkup} from './trusted-markup.mjs';
-import {swapIcons, weightCss, drawing, loadMap, loadIcons} from './hairline.mjs';
+import {swapIcons, weightCss, drawing, loadMap, loadIcons, shapes as hairlineShapes, shapesLiteral} from './hairline.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const island = path.join(root, 'blanc/island');
@@ -442,6 +442,9 @@ export function pathData(name) {
   return parts.map(([, attrs]) => attrs.d).join(' ');
 }
 
+// The Spaces menu's own glyphs (workspace-ui.js GLYPHS) and their Hairline icons.
+export const WORKSPACE_GLYPHS = {back: 'chevron-left', more: 'more', plus: 'plus', recover: 'refresh-ccw', import: 'download', trash: 'trash'};
+
 // Glyphs built with createElementNS, from path data or shape lists rather
 // than markup: the downloads cistern's glyph and its check (renderer.js) and
 // the capture popover's (overlay.js).
@@ -451,8 +454,26 @@ function iconEdits() {
       ["  const DOWNLOAD_D = 'M8 2.5v6.5M5.3 6.3 8 9l2.7-2.7M3.5 12.5h9';\n", `  const DOWNLOAD_D = '${pathData('download')}';\n`],
       ['    download: `<svg viewBox="0 0 16 16"><path d="${DOWNLOAD_D}"/></svg>`,\n', '    download: `<svg data-hl="16" viewBox="0 0 16 16"><path d="${DOWNLOAD_D}"/></svg>`,\n'],
       ["  const underGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });\n", "  const underGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'data-hl': '16', 'aria-hidden': 'true' });\n"],
+      ["    svg.setAttribute('viewBox', '0 0 24 24');\n", "    svg.setAttribute('viewBox', '0 0 16 16');\n    svg.setAttribute('data-hl', '16');\n"],
       ["  const checkGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });\n  checkGlyph.append(svgEl('path', { d: 'M3.5 8.5l3 3 6-6.5' }));\n",
        `  const checkGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'data-hl': '16', 'aria-hidden': 'true' });\n  checkGlyph.append(svgEl('path', { d: '${pathData('check')}' }));\n`],
+    ],
+    'workspace-ui.js': [
+      [`  // Interface glyphs on Lucide's 24×24 grid, drawn like the symbols.
+  const GLYPHS = {
+    back: [['path', { d: 'm15 18-6-6 6-6' }]],
+    more: [['circle', { cx: 5, cy: 12, r: 1 }], ['circle', { cx: 12, cy: 12, r: 1 }], ['circle', { cx: 19, cy: 12, r: 1 }]],
+    plus: [['path', { d: 'M12 5v14M5 12h14' }]],
+    recover: [['path', { d: 'M3 12a9 9 0 1 0 3-6.7L3 8' }], ['path', { d: 'M3 3v5h5' }]],
+    import: [['path', { d: 'M12 3v12m-4-4 4 4 4-4' }], ['path', { d: 'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2' }]],
+    trash: [['path', { d: 'M4 7h16' }], ['path', { d: 'M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2' }], ['path', { d: 'M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12' }], ['path', { d: 'M10 11v6M14 11v6' }]],
+  };
+`, `  // Interface glyphs: Hairline's, on its 16 grid, drawn like the symbols (fork, tools/hairline.mjs).
+  const GLYPHS = {
+${Object.entries(WORKSPACE_GLYPHS).map(([key, name]) => `    ${key}: ${shapesLiteral(hairlineShapes(name))},\n`).join('')}  };
+`],
+      ["    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', className);\n",
+       "    svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('data-hl', '16'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', className);\n"],
     ],
     'overlay.js': [
       ["  const MIC_SHAPES = [\n    ['rect', { x: '6', y: '2.2', width: '4', height: '7', rx: '2' }],\n    ['path', { d: 'M3.8 8.2a4.2 4.2 0 0 0 8.4 0M8 12.4v1.8' }],\n  ];\n", shapesSource('MIC_SHAPES', 'mic')],

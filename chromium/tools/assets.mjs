@@ -1,5 +1,6 @@
 // Island assets in blanc/island/: fork files plus byte-identical copies of
-// shipping files at the pinned commit, checked against the recorded manifest.
+// shipping files at the pinned commit, and copies with Hairline icons derived
+// from them, checked against the recorded manifest.
 //   node chromium/tools/assets.mjs --check          verify, write nothing
 //   node chromium/tools/assets.mjs --out=/durable    assemble a served folder
 import fs from 'node:fs';
@@ -7,6 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {deriveFile} from './hairline.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sha=data=>crypto.createHash('sha256').update(data).digest('hex');
 // The browser's single allowlist, read by GN and by the native fallback.
@@ -22,6 +24,12 @@ export function islandFiles(spec=JSON.parse(fs.readFileSync(path.join(root,'blan
   const shipped=execFileSync('git',['show',`${spec.shipping}:${source}`],{cwd:root,maxBuffer:64*1024*1024});
   if(!files.has(served))problems.push('missing shipping copy '+served);
   else if(!files.get(served).equals(shipped))problems.push('shipping copy differs '+served);
+ }
+ // Hairline copies: the shipping source with its icons redrawn (tools/hairline.mjs --files).
+ for(const [served,source] of Object.entries(spec.hairlineFiles??{})){
+  const shipped=execFileSync('git',['show',`${spec.shipping}:${source}`],{cwd:root,maxBuffer:64*1024*1024});
+  if(!files.has(served))problems.push('missing Hairline copy '+served);
+  else if(files.get(served).toString()!==deriveFile(served,shipped))problems.push('Hairline copy differs '+served+'; run tools/hairline.mjs --files');
  }
  for(const [served,source] of Object.entries(spec.brandFiles)){
   const brand=fs.readFileSync(path.join(root,'..',source));

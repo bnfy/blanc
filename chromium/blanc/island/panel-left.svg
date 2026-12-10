@@ -1,5 +1,4 @@
-<!-- Lucide "Panel Left" icon (ISC License), used as Blanc's sidebar toggle. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <rect width="18" height="18" x="3" y="3" rx="2"/>
-  <path d="M9 3v18"/>
+<!-- Hairline Icons "sidebar" (MIT License, Copyright (c) 2026 Hairline UI), for Blanc's fork (tools/hairline.mjs). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="#000" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M6.16 2.75 L9.66 2.75 C13.6 2.75 14.25 3.40 14.25 7.34 L14.25 9.16 C14.25 13.09 13.6 13.75 9.66 13.75 L6.16 13.75 C2.36 13.75 1.75 13.09 1.75 9.16 L1.75 7.34 C1.75 3.40 2.36 2.75 6.16 2.75 Z"/><path d="M4.75 5.71 L4.75 10.78"/>
 </svg>

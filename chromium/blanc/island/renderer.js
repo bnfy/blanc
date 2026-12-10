@@ -1142,7 +1142,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   let spaceMarkPainted = false;
   function symbolSvg(elements) {
     const svg = document.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('data-hl', '16');
     for (const [tag, attrs] of elements) {
       const node = document.createElementNS(SVG_NS, tag);
       for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));

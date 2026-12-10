@@ -198,15 +198,20 @@ test('Android SBOM refuses omitted Lucide geometry even when the inventory claim
   assert.throws(() => mod.attest(w.work, pins, w.run), /missing known Android inventory component: Lucide/);
   assert.equal(w.calls.filter(c => c.command === 'cosign').length, 0);
 });
-test('Android Lucide provenance binds native and Start Page artifacts to the source commit and ISC text', async t => {
+test('Android icon provenance binds native and Start Page artifacts to the source commit and their licence texts', async t => {
   const mod = await api(), w = fixture(t, mod);
   const additions = mod.reviewTemplate(w.record, w.run).additions;
-  for (const file of ['island/res/drawable/blanc_space_book.xml', 'pages/start/space-identity.js']) {
+  for (const [file, set, license, licenseFile] of [
+    ['island/res/drawable/blanc_space_book.xml', 'Lucide', 'ISC', 'src/renderer/ublock-popup-icons/lucide-LICENSE.txt'],
+    ['pages/start/space-identity.js', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
+    ['pages/start/start-pins.js', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
+  ]) {
     const c = additions.find(c => c.artifactFile === `blanc/android/${file}`);
-    assert.ok(c, `Lucide artifact recorded: ${file}`);
-    assert.equal(c.license, 'ISC'); assert.equal(c.version, null, 'no invented Lucide version');
+    assert.ok(c, `${set} artifact recorded: ${file}`);
+    assert.equal(c.name, `${set} geometry (Android)`);
+    assert.equal(c.license, license); assert.equal(c.version, null, `no invented ${set} version`);
     assert.equal(c.artifactSha256, sha256(fs.readFileSync(path.join(repo, 'chromium/blanc/android', file))));
-    assert.ok(c.licenseFiles.some(f => f.sha256 === sha256(fs.readFileSync(path.join(repo, 'src/renderer/ublock-popup-icons/lucide-LICENSE.txt')))));
+    assert.ok(c.licenseFiles.some(f => f.sha256 === sha256(fs.readFileSync(path.join(repo, licenseFile)))));
   }
   fs.rmSync(path.join(w.work, 'sbom-inputs.json'));
   fs.appendFileSync(path.join(w.src, 'blanc/android/island/res/drawable/blanc_space_book.xml'), 'changed');

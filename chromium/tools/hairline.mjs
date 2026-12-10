@@ -9,6 +9,7 @@
 // the icons the map uses, as Hairline's registry draws them (MIT, Copyright
 // (c) 2026 Hairline UI; blanc/hairline/LICENSE).
 //   node chromium/tools/hairline.mjs --vendor <icons.json from hairlineui.com/r/icons.json>
+//   node chromium/tools/hairline.mjs --files     write island-assets.json's hairlineFiles
 //   node chromium/tools/hairline.mjs --check
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,7 +26,13 @@ export const loadIcons = () => JSON.parse(fs.readFileSync(iconsPath, 'utf8'));
 
 // Every Hairline icon the map asks for.
 export function mapIconNames(map = loadMap()) {
-  return [...new Set([...map.markup, ...(map.scripted ?? [])].map(entry => entry.icon))].sort();
+  const names = [...map.markup, ...(map.scripted ?? [])].map(entry => entry.icon);
+  for (const spec of Object.values(map.files ?? {})) {
+    if (spec.icon) names.push(spec.icon);
+    for (const table of [spec.sprite, spec.symbols, spec.glyphs]) if (table) names.push(...Object.values(table));
+    if (spec.spacesGlyph) names.push(spec.spacesGlyph);
+  }
+  return [...new Set(names)].sort();
 }
 
 // A drawing's markup is collapsed between tags, so a source's formatting
@@ -89,6 +96,109 @@ export function swapIcons(text, {map = loadMap(), icons = loadIcons()} = {}) {
   return {text: out, used, left};
 }
 
+// One icon as [tag, attributes] elements, the form the fork's scripts draw from.
+export function shapes(name, {grid = 16, icons = loadIcons()} = {}) {
+  const markup = drawing(name, {grid, icons});
+  if (/<\/|<(mask|g|defs)\b/.test(markup)) throw Error(`Hairline ${name} nests elements; a shape list can't draw it`);
+  return [...markup.matchAll(/<(\w+)\b([^>]*?)\/>/g)].map(([, tag, attrs]) =>
+    [tag, Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]))]);
+}
+
+// An icon as one path's data, for scripts that draw only <path d>.
+export function pathData(name, options) {
+  return shapes(name, options).map(([tag, attrs]) => {
+    if (tag !== 'path') throw Error(`Hairline ${name} draws a <${tag}>, not only paths`);
+    return attrs.d;
+  });
+}
+
+const ATTRIBUTION = name => `<!-- Hairline Icons "${name}" (MIT License, Copyright (c) 2026 Hairline UI), for Blanc's fork (tools/hairline.mjs). -->`;
+const numberish = value => (/^-?\d+(\.\d+)?$/.test(value) ? String(Number(value)) : `'${value}'`);
+export const shapesLiteral = list => `[${list.map(([tag, attrs]) =>
+  `['${tag}', { ${Object.entries(attrs).map(([key, value]) => `${/^[a-z]+$/.test(key) ? key : `'${key}'`}: ${numberish(value)}`).join(', ')} }]`).join(', ')}]`;
+
+// Replaces `from` exactly once in a derived file's text.
+function once(text, from, to, where) {
+  const at = text.indexOf(from);
+  if (at < 0 || text.indexOf(from, at + 1) >= 0) throw Error(`${where}: expected exactly one ${JSON.stringify(from.slice(0, 80))}`);
+  return text.slice(0, at) + to + text.slice(at + from.length);
+}
+function between(text, start, end, to, where) {
+  const at = text.indexOf(start);
+  const stop = text.indexOf(end, at + start.length);
+  if (at < 0 || stop < 0 || text.indexOf(start, at + 1) >= 0) throw Error(`${where}: no single block from ${JSON.stringify(start)}`);
+  return text.slice(0, at) + to + text.slice(stop + end.length);
+}
+
+// The bounds of a drawing's coordinates, for a caret drawn in a crop.
+function bounds(inner) {
+  const numbers = [...inner.matchAll(/\bd="([^"]*)"/g)].flatMap(([, d]) => d.match(/-?\d*\.?\d+/g).map(Number));
+  const xs = numbers.filter((_, i) => i % 2 === 0), ys = numbers.filter((_, i) => i % 2 === 1);
+  return {x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys)};
+}
+const round2 = n => Math.round(n * 100) / 100;
+
+// A shipping file the fork serves with Hairline's drawings: the copy is
+// derived from the pinned shipping source, so tools/assets.mjs can still prove
+// where it came from (island-assets.json hairlineFiles).
+export function deriveFile(served, shipped, {map = loadMap(), icons = loadIcons()} = {}) {
+  let spec = map.files?.[served];
+  if (!spec) throw Error(`hairline-map.json files has no entry for ${served}`);
+  if (spec.as) spec = map.files[spec.as];
+  const grid = spec.grid ?? 16, weight = map.weight[grid];
+  let text = shipped.toString();
+  if (spec.icon) {
+    // A whole SVG file, shown as an <img> or a mask: its own weight and caps.
+    const root = text.match(/<svg\b([^>]*)>/);
+    if (!root) throw Error(`${served}: no <svg>`);
+    const attr = name => root[1].match(new RegExp(`(?:^|\\s)${name}="([^"]*)"`))?.[1];
+    // A color the file draws in (an <img> or background can't take currentColor).
+    const color = attr('stroke') ?? text.match(/\sstroke="(#[0-9a-fA-F]{3,8})"/)?.[1] ?? 'currentColor';
+    const inner = drawing(spec.icon, {grid, icons});
+    let viewBox = `0 0 ${grid} ${grid}`, size = '';
+    if (spec.crop) {
+      // Keep the file's own box (a select caret): the drawing cropped to it.
+      const [, , boxW, boxH] = attr('viewBox').split(/\s+/).map(Number);
+      const b = bounds(inner), pad = weight;
+      const scale = Math.max((b.w + 2 * pad) / boxW, (b.h + 2 * pad) / boxH);
+      const w = boxW * scale, h = boxH * scale;
+      viewBox = [b.x + b.w / 2 - w / 2, b.y + b.h / 2 - h / 2, w, h].map(round2).join(' ');
+    }
+    if (attr('width')) size = ` width="${attr('width')}" height="${attr('height')}"`;
+    return `${ATTRIBUTION(spec.icon)}\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"${size} fill="none" stroke="${color}" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round">\n  ${inner}\n</svg>\n`;
+  }
+  if (spec.sprite) {
+    // An SVG sprite of <symbol>s, each drawn whole by <use>.
+    for (const [id, name] of Object.entries(spec.sprite))
+      text = between(text, `  <symbol id="${id}" `, '</symbol>',
+        `  <symbol id="${id}" viewBox="0 0 ${grid} ${grid}">\n    <g fill="none" stroke="currentColor" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round">\n      ${drawing(name, {grid, icons}).replaceAll(`hl-${name}-`, `hl-${id}-`)}\n    </g>\n  </symbol>`, served);
+    return once(text, '<svg xmlns="http://www.w3.org/2000/svg">', `${ATTRIBUTION(Object.values(spec.sprite).join('", "'))}\n<svg xmlns="http://www.w3.org/2000/svg">`, served);
+  }
+  if (spec.symbols) {
+    // Blanc Spaces' symbols: same ids, so a Space keeps its symbol everywhere
+    // it syncs; only the drawing is Hairline's, as Blancmail draws them.
+    text = once(text, "// Symbol geometry is Lucide's (ISC; see THIRD-PARTY-NOTICES.md).",
+      `// Symbol geometry is Hairline Icons' (MIT; see THIRD-PARTY-NOTICES.md), on Blancmail's\n// choices (fork, tools/hairline.mjs).`, served);
+    const rows = Object.entries(spec.symbols).map(([id, name]) => `    ${id}: ${shapesLiteral(shapes(name, {grid, icons}))},`);
+    text = between(text, '  // Each symbol is a list of SVG elements on a 24×24 grid: [tag, attributes].\n  const SYMBOLS = Object.freeze({', '\n  });',
+      `  // Each symbol is a list of SVG elements on a ${grid}×${grid} grid: [tag, attributes].\n  const SYMBOLS = Object.freeze({\n${rows.join('\n')}\n  });`, served);
+    text = between(text, '  // The Spaces glyph itself', '\n  ]);',
+      `  // The Spaces glyph itself, not a space's symbol: Hairline's orbit, the\n  // glyph Blancmail draws for Spaces. The Island's quiet mark draws it from here.\n  const SPACES_GLYPH = Object.freeze([\n${shapes(spec.spacesGlyph, {grid, icons}).map(shape => `    ${shapesLiteral([shape]).slice(1, -1)},\n`).join('')}  ]);`, served);
+    const ids = [...text.matchAll(/^ {4}(\w+): \[\[/gm)].map(m => m[1]);
+    const shippedIds = [...shipped.toString().matchAll(/^ {4}(\w+): \[\[/gm)].map(m => m[1]);
+    if (ids.join() !== shippedIds.join()) throw Error(`${served}: symbol ids must stay ${shippedIds.join(', ')}`);
+    return text;
+  }
+  if (spec.glyphs) {
+    // The Start Page's path-only glyphs.
+    text = once(text, '  const GLYPHS = {\n', `  // Hairline Icons (MIT License, Copyright (c) 2026 Hairline UI), for Blanc's fork (tools/hairline.mjs).\n  const GLYPHS = {\n`, served);
+    for (const [key, name] of Object.entries(spec.glyphs))
+      text = text.replace(new RegExp(`^(    ${key}: )\\[[^\\]]*\\],$`, 'm'), (_, head) => `${head}[${pathData(name, {grid, icons}).map(d => `'${d}'`).join(', ')}],`);
+    return once(text, "    svg.setAttribute('viewBox', '0 0 16 16');", `    svg.setAttribute('viewBox', '0 0 ${grid} ${grid}');\n    svg.setAttribute('data-hl', '${grid}');`, served);
+  }
+  throw Error(`${served}: a files entry needs icon, sprite, symbols or glyphs`);
+}
+
 // The icons, as Hairline's registry draws them, for exactly the names the map
 // uses.
 export function vendor(registry, map = loadMap()) {
@@ -133,6 +243,8 @@ export function check(map = loadMap(), icons = loadIcons()) {
     if (!entry.what || !entry.icon || !entry.from?.length) throw Error(`hairline-map.json entry needs what, icon and from: ${JSON.stringify(entry)}`);
     if (entry.grid && !(String(entry.grid) in map.weight)) throw Error(`${entry.icon}: no weight for grid ${entry.grid}`);
   }
+  for (const [served, spec] of Object.entries(map.files ?? {}))
+    if (!(spec.what || spec.as) || (spec.as && !map.files[spec.as])) throw Error(`hairline-map.json files.${served} needs what (or as, naming another entry)`);
   for (const entry of map.scripted ?? [])
     if (!entry.what || !entry.icon || !entry.where) throw Error(`hairline-map.json scripted entry needs what, icon and where: ${JSON.stringify(entry)}`);
   lookup(map);
@@ -144,9 +256,18 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (args[0] === '--vendor' && args[1]) {
     fs.writeFileSync(iconsPath, JSON.stringify(vendor(args[1]), null, 2) + '\n');
     console.log(`Vendored ${mapIconNames().length} Hairline icons`);
+  } else if (args[0] === '--files') {
+    // Writes every derived copy from the shipping source island-assets.json pins.
+    const spec = JSON.parse(fs.readFileSync(path.join(root, 'blanc/island-assets.json'), 'utf8'));
+    for (const [served, source] of Object.entries(spec.hairlineFiles)) {
+      const {execFileSync} = await import('node:child_process');
+      const shipped = execFileSync('git', ['show', `${spec.shipping}:${source}`], {cwd: root, maxBuffer: 64 * 1024 * 1024});
+      fs.writeFileSync(path.join(root, 'blanc/island', served), deriveFile(served, shipped));
+    }
+    console.log(`Wrote ${Object.keys(spec.hairlineFiles).length} Hairline copies of shipping files`);
   } else if (args[0] === '--check') {
     console.log(`Hairline: ${check()} icons vendored, every one the map uses`);
   } else {
-    throw Error('Usage: hairline.mjs --vendor <registry icons.json> | --check');
+    throw Error('Usage: hairline.mjs --vendor <registry icons.json> | --files | --check');
   }
 }
