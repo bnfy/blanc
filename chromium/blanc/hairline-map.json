@@ -235,7 +235,7 @@
     },
     {
       "what": "Settings",
-      "icon": "sliders",
+      "icon": "settings",
       "from": [
         "<path d=\"M2.5 4.75h6M12 4.75h1.5M2.5 11.25h1.5M7.5 11.25h6\"/><circle cx=\"10.25\" cy=\"4.75\" r=\"1.75\"/><circle cx=\"5.75\" cy=\"11.25\" r=\"1.75\"/>"
       ]
