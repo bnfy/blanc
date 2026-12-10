@@ -58,9 +58,9 @@ const callouts = [
 // on a message uses Blanc (EndToEndCopies.swift, e2e-plan.ts), so with Lee and
 // Ana on this one every copy keeps its subject visible.
 const paths = [
-  { to: 'sam@inbox.day', locked: true, title: 'End-to-end encrypted', text: 'Sam’s message body is encrypted. The subject stays visible because the message also goes outside Blanc.' },
-  { to: 'lee@proton.me', locked: true, title: 'End-to-end encrypted', text: 'With the key Proton publishes for Lee, found automatically.' },
-  { to: 'ana@gmail.com', locked: false, title: 'Standard email', text: 'No published key, so it goes the usual way, readable by the servers it passes through.' },
+  { key: 'sam', to: 'sam@inbox.day', locked: true, title: 'End-to-end encrypted', text: 'Sam’s message body is encrypted. The subject stays visible because the message also goes outside Blanc.', img: '/mail/illustrations/sam-locked.webp', w: 400, h: 315, alt: 'Hand-drawn champagne-gold envelope sealed with a small padlock' },
+  { key: 'lee', to: 'lee@proton.me', locked: true, title: 'End-to-end encrypted', text: 'With the key Proton publishes for Lee, found automatically.', img: '/mail/illustrations/lee-locked.webp', w: 400, h: 315, alt: 'Hand-drawn parchment envelope sealed with a padlock and a small key' },
+  { key: 'ana', to: 'ana@gmail.com', locked: false, title: 'Standard email', text: 'No published key, so it goes the usual way, readable by the servers it passes through.', img: '/mail/illustrations/ana-open.webp', w: 380, h: 414, alt: 'Hand-drawn open unsealed envelope with a letter peeking out' },
 ];
 
 // The three kinds of address, as on the apps' Addresses page (owner,
@@ -189,21 +189,271 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
         <h2 id="address-title">Private email, end-to-end encrypted.</h2>
         <p class="mail-aside">Mail between Blanc addresses is encrypted on your iPhone or in your browser before it leaves, and opened only by the people you write to. There’s no switch to turn on.</p>
       </header>
-      <figure class="mail-paths">
-        <figcaption class="mail-paths-caption">One message from Mira, to three people.</figcaption>
-        <div class="mail-paths-map">
-          <p class="mail-paths-from"><svg class="mail-paths-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline.send} /></svg><span class="sr-only">From </span><!--email_off-->{exampleAddress}<!--/email_off--></p>
-          <ul class="mail-paths-list">
-            {paths.map(({ to, locked, title, text }) => (
-              <li class:list={['mail-path', { 'mail-path--open': !locked }]}>
-                <p class="mail-path-to"><span class="sr-only">To </span><!--email_off-->{to}<!--/email_off--></p>
-                <p class="mail-path-state"><svg viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[locked ? 'lock' : 'mail']} /></svg>{title}</p>
-                <p class="mail-path-note">{text}</p>
-              </li>
-            ))}
-          </ul>
+      <figure class="mail-paths" data-mail-paths>
+        <div class="mail-paths-top">
+          <figcaption class="mail-paths-caption">One message from Mira, to three people.</figcaption>
+          <span class="mail-paths-replay" aria-hidden="true">Click to replay</span>
+        </div>
+        <div class="mail-paths-plate">
+          <div class="mail-paths-ink" aria-hidden="true">
+            <svg class="mail-paths-svg">
+              <path data-ghost="sam" class="mail-paths-ghost mail-paths-ghost--sam" />
+              <path data-ghost="lee" class="mail-paths-ghost mail-paths-ghost--lee" />
+              <path data-ghost="ana" class="mail-paths-ghost mail-paths-ghost--ana" />
+              <path data-ink="sam" class="mail-paths-stroke mail-paths-stroke--sam" />
+              <path data-ink="lee" class="mail-paths-stroke mail-paths-stroke--lee" />
+              <path data-ink="ana" class="mail-paths-stroke mail-paths-stroke--ana" />
+              <circle data-nib="sam" class="mail-paths-nib mail-paths-nib--sam" r="3" opacity="0" />
+              <circle data-nib="lee" class="mail-paths-nib mail-paths-nib--lee" r="3" opacity="0" />
+              <circle data-nib="ana" class="mail-paths-nib mail-paths-nib--ana" r="2.5" opacity="0" />
+            </svg>
+          </div>
+          <div class="mail-paths-map">
+            <div class="mail-paths-origin" data-origin>
+              <img
+                class="mail-paths-letter"
+                src="/mail/illustrations/mira-letter.webp"
+                width="420"
+                height="465"
+                loading="lazy"
+                decoding="async"
+                alt="Hand-drawn folded letter with a fountain pen resting across the corner"
+              />
+              <div class="mail-paths-origin-text">
+                <p class="mail-paths-from"><span class="sr-only">From </span><!--email_off-->{exampleAddress}<!--/email_off--></p>
+                <p class="mail-paths-sub">One letter sent</p>
+              </div>
+            </div>
+            <div class="mail-paths-gap" aria-hidden="true"></div>
+            <ul class="mail-paths-list">
+              {paths.map(({ key, to, locked, title, text, img, w, h, alt }) => (
+                <li class:list={['mail-path', { 'mail-path--open': !locked }]} data-path={key}>
+                  <div class="mail-path-spot" data-anchor={key}>
+                    {locked && (
+                      <svg class="mail-path-ticks" viewBox="0 0 34 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                        <line x1="7" y1="12" x2="4" y2="5" />
+                        <line x1="17" y1="10" x2="17" y2="2" />
+                        <line x1="27" y1="12" x2="30" y2="5" />
+                      </svg>
+                    )}
+                    <img
+                      class:list={['mail-path-art', { 'mail-path-art--open': !locked }]}
+                      data-art={key}
+                      src={img}
+                      width={w}
+                      height={h}
+                      loading="lazy"
+                      decoding="async"
+                      alt={alt}
+                    />
+                  </div>
+                  <div class="mail-path-copy">
+                    <div class="mail-path-head">
+                      <p class="mail-path-to"><span class="sr-only">To </span><!--email_off-->{to}<!--/email_off--></p>
+                      <span class="mail-path-sep" aria-hidden="true">·</span>
+                      <p class="mail-path-state">{title}</p>
+                    </div>
+                    <p class="mail-path-note">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </figure>
+      <script is:inline>
+        (() => {
+          const figure = document.querySelector('[data-mail-paths]');
+          if (!figure) return;
+          const plate = figure.querySelector('.mail-paths-plate');
+          const origin = figure.querySelector('[data-origin]');
+          const keys = ['sam', 'lee', 'ana'];
+          const items = Object.fromEntries(keys.map((k) => [k, {
+            row: figure.querySelector(`[data-path="${k}"]`),
+            anchor: figure.querySelector(`[data-anchor="${k}"]`),
+            art: figure.querySelector(`[data-art="${k}"]`),
+            ghost: figure.querySelector(`[data-ghost="${k}"]`),
+            ink: figure.querySelector(`[data-ink="${k}"]`),
+            nib: figure.querySelector(`[data-nib="${k}"]`),
+            len: 0,
+            settled: false,
+          }]));
+
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+          const narrow = matchMedia('(max-width: 760px)');
+          const CYCLE_MS = 9600;
+          let cycleStart = 0;
+          let running = false;
+          let rafId = 0;
+
+          const clamp01 = (v) => Math.max(0, Math.min(1, v));
+          const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+          const easeInOutQuad = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+          const layout = () => {
+            const pr = plate.getBoundingClientRect();
+            if (pr.width < 10) return;
+            const or = origin.getBoundingClientRect();
+            const startX = or.right - pr.left - 8;
+            const startY = (or.top + or.bottom) / 2 - pr.top - 12;
+
+            for (const k of keys) {
+              const it = items[k];
+              const ar = it.anchor.getBoundingClientRect();
+              const endX = ar.left - pr.left - 10;
+              const endY = (ar.top + ar.bottom) / 2 - pr.top;
+              const dx = endX - startX;
+              const lift = k === 'sam' ? -18 : k === 'ana' ? 18 : -4;
+              const c1x = startX + dx * 0.42;
+              const c1y = startY + lift;
+              const c2x = endX - dx * 0.36;
+              const c2y = endY;
+              const d = `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+              it.ghost.setAttribute('d', d);
+              it.ink.setAttribute('d', d);
+              it.len = it.ink.getTotalLength();
+            }
+          };
+
+          const showStatic = () => {
+            figure.classList.remove('is-animated');
+            for (const k of keys) {
+              const it = items[k];
+              it.art.style.opacity = '';
+              it.art.style.transform = '';
+              it.ink.style.opacity = '';
+              it.ink.style.strokeDasharray = k === 'ana' ? '3 6' : '';
+              it.ink.style.strokeDashoffset = '0';
+              it.nib.setAttribute('opacity', '0');
+              it.row.classList.remove('is-settled', 'is-ticking');
+            }
+          };
+
+          const resetLoop = () => {
+            cycleStart = performance.now();
+            for (const k of keys) {
+              items[k].settled = false;
+              items[k].row.classList.remove('is-settled', 'is-ticking');
+            }
+          };
+
+          const schedule = {
+            sam: { lineStart: 180, lineDur: 1050, spotStart: 920, spotDur: 780 },
+            lee: { lineStart: 420, lineDur: 1050, spotStart: 1180, spotDur: 780 },
+            ana: { lineStart: 660, lineDur: 1050, spotStart: 1420, spotDur: 780 },
+          };
+
+          const tick = (now) => {
+            if (!running) return;
+            if (reduced.matches || narrow.matches) {
+              showStatic();
+              running = false;
+              return;
+            }
+            if (!cycleStart) cycleStart = now;
+            if (now - cycleStart >= CYCLE_MS) resetLoop();
+            const t = (now - cycleStart) % CYCLE_MS;
+            const loopFade = t > 8850 ? 1 - clamp01((t - 8850) / 650) : 1;
+
+            for (const k of keys) {
+              const it = items[k];
+              if (!it.len) continue;
+              const s = schedule[k];
+
+              const lp = easeInOutQuad(clamp01((t - s.lineStart) / s.lineDur));
+              if (lp > 0) {
+                if (k === 'ana') {
+                  it.ink.style.strokeDasharray = '3 6';
+                  it.ink.style.strokeDashoffset = `${(1 - lp) * 32}`;
+                  it.ink.style.opacity = (lp * 0.78 * loopFade).toFixed(3);
+                } else {
+                  it.ink.style.strokeDasharray = `${it.len}`;
+                  it.ink.style.strokeDashoffset = `${it.len * (1 - lp)}`;
+                  it.ink.style.opacity = (0.85 * loopFade).toFixed(3);
+                }
+                if (lp > 0.02 && lp < 0.98) {
+                  const pt = it.ink.getPointAtLength(it.len * lp);
+                  it.nib.setAttribute('cx', pt.x.toFixed(1));
+                  it.nib.setAttribute('cy', pt.y.toFixed(1));
+                  it.nib.setAttribute('opacity', (0.85 * loopFade).toFixed(3));
+                } else {
+                  it.nib.setAttribute('opacity', '0');
+                }
+              } else {
+                it.ink.style.opacity = '0';
+                it.nib.setAttribute('opacity', '0');
+              }
+
+              const sp = clamp01((t - s.spotStart) / s.spotDur);
+              if (sp <= 0) {
+                it.art.style.opacity = '0';
+                it.art.style.transform = 'translate(-34px, 6px) rotate(-5deg) scale(0.84)';
+              } else if (sp < 1) {
+                const e = easeOutCubic(sp);
+                const tx = -34 * (1 - e);
+                const ty = (k === 'sam' ? 8 : k === 'ana' ? -8 : 3) * (1 - e);
+                const rot = -4.5 * (1 - e);
+                const sc = 0.84 + 0.16 * e;
+                it.art.style.opacity = (clamp01(sp / 0.35) * loopFade).toFixed(3);
+                it.art.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+              } else {
+                it.art.style.opacity = loopFade.toFixed(3);
+                if (!it.settled) {
+                  it.settled = true;
+                  it.art.style.transform = '';
+                  it.row.classList.add('is-settled');
+                  if (k !== 'ana') it.row.classList.add('is-ticking');
+                }
+              }
+            }
+            rafId = requestAnimationFrame(tick);
+          };
+
+          const start = () => {
+            if (reduced.matches || narrow.matches) {
+              showStatic();
+              return;
+            }
+            figure.classList.add('is-animated');
+            layout();
+            if (!running) {
+              running = true;
+              resetLoop();
+              rafId = requestAnimationFrame(tick);
+            }
+          };
+
+          const stop = () => {
+            running = false;
+            if (rafId) cancelAnimationFrame(rafId);
+          };
+
+          plate.addEventListener('click', () => {
+            if (reduced.matches || narrow.matches) return;
+            if (!running) start();
+            else resetLoop();
+          });
+
+          const ro = new ResizeObserver(() => layout());
+          ro.observe(plate);
+          window.addEventListener('resize', layout);
+          reduced.addEventListener('change', () => (reduced.matches ? (stop(), showStatic()) : start()));
+          narrow.addEventListener('change', () => (narrow.matches ? (stop(), showStatic()) : start()));
+
+          layout();
+          if ('IntersectionObserver' in window) {
+            const io = new IntersectionObserver((entries) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) start();
+                else stop();
+              }
+            }, { threshold: 0.2 });
+            io.observe(plate);
+          } else {
+            start();
+          }
+        })();
+      </script>
       <ul class="mail-kinds" aria-label="Your addresses">
         {addressKinds.map(({ kind, icon, title, tag, text }) => (
           <li class={`mail-kind mail-kind--${kind}`}>

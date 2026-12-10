@@ -215,40 +215,170 @@
 }
 
 /* ---------- Private email: one message, three paths ----------
-   Owner, December 9, 2026: the message path diagram. Mira's message branches
-   to three cards; a solid line is end to end, a dashed one standard email.
-   Each card draws its own branch (::before) and its piece of the spine
-   (::after), so the spine runs from the first card's middle to the last's
-   whatever the cards' heights. */
+   Editorial ink-and-wash spot illustration set directly on Champagne paper
+   (--mail-paper-2). Fountain-pen ink curves draw outward from Mira's folded
+   letter to three unboxed rows: Sam and Lee arrive sealed with hand-drawn
+   padlocks; Ana arrives as an open letter along a dotted ink trail. */
 .mail-paths { margin: clamp(32px, 4vw, 48px) 0 0; }
-.mail-paths-caption { margin-bottom: 20px; color: var(--mail-ink-2); font-size: 0.8125rem; font-weight: 600; }
-.mail-paths-map { --branch: 36px; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: calc(2 * var(--branch)); }
-.mail-paths-from { position: relative; display: flex; align-items: center; gap: 10px; padding: 14px 22px 14px 18px; border-radius: 999px; background: var(--mail-ink-0); color: var(--mail-paper-1); font-weight: 600; }
-.mail-paths-from::after { content: ""; position: absolute; top: 50%; left: 100%; width: var(--branch); border-top: 1px solid var(--mail-ink-0); }
-.mail-paths-icon, .mail-path-state svg { flex: none; width: 20px; height: 20px; fill: currentColor; }
-.mail-paths-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.mail-path { position: relative; display: grid; grid-template-columns: 10rem 12.5rem minmax(0, 1fr); align-items: center; gap: 6px 24px; padding: 18px 22px; border: 1px solid var(--line-soft); border-radius: 16px; background: var(--mail-paper-1); }
-.mail-path::before { content: ""; position: absolute; top: 50%; right: 100%; width: var(--branch); border-top: 1px solid var(--mail-ink-0); }
-.mail-path::after { content: ""; position: absolute; top: -7px; bottom: -7px; left: calc(-1 * var(--branch)); border-left: 1px solid var(--mail-ink-0); }
-.mail-path:first-child::after { top: 50%; }
-.mail-path:last-child::after { bottom: 50%; }
-.mail-path--open::before { border-top-style: dashed; border-top-color: var(--mail-ink-2); }
-.mail-path--open::after { border-left-style: dashed; border-left-color: var(--mail-ink-2); }
-.mail-path-to { font-weight: 600; overflow-wrap: anywhere; }
-.mail-path-state { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-.mail-path--open .mail-path-state { color: var(--mail-ink-1); font-weight: 500; }
-.mail-path-note { color: var(--mail-ink-1); font-size: 0.9375rem; line-height: 1.5; }
-@media (max-width: 1100px) {
-  .mail-path { grid-template-columns: minmax(0, 1fr) auto; }
-  .mail-path-note { grid-column: 1 / -1; }
+.mail-paths-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.mail-paths-caption { color: var(--mail-ink-2); font-size: 0.875rem; font-weight: 600; }
+.mail-paths-replay { color: var(--mail-ink-2); font-size: 0.78rem; opacity: 0; transition: opacity 220ms ease; }
+.mail-paths:hover .mail-paths-replay { opacity: 0.72; }
+
+.mail-paths-plate {
+  position: relative;
+  padding: clamp(24px, 3vw, 34px) clamp(24px, 3.4vw, 40px);
+  border: 1px solid var(--mail-rule);
+  border-radius: 24px;
+  background: var(--mail-paper-2);
+  background-image:
+    radial-gradient(ellipse 68% 80% at 15% 50%, rgb(226 194 122 / 0.14), transparent 70%),
+    radial-gradient(ellipse 60% 70% at 86% 50%, rgb(255 252 245 / 0.52), transparent 75%);
+  overflow: hidden;
+  cursor: pointer;
 }
-/* Narrow: the sender above, the spine down the cards' left. */
+
+.mail-paths-ink { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: visible; }
+.mail-paths-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.mail-paths-ghost, .mail-paths-stroke { fill: none; stroke-linecap: round; }
+.mail-paths-ghost--sam { stroke: #b99c62; stroke-opacity: 0.26; stroke-width: 1.5; }
+.mail-paths-ghost--lee { stroke: #9e8e78; stroke-opacity: 0.26; stroke-width: 1.5; }
+.mail-paths-ghost--ana { stroke: #a89b84; stroke-opacity: 0.34; stroke-width: 1.4; stroke-dasharray: 3 6; }
+.mail-paths-stroke--sam { stroke: #7a5718; stroke-width: 1.9; opacity: 0.85; }
+.mail-paths-stroke--lee { stroke: #5b4d44; stroke-width: 1.8; opacity: 0.85; }
+.mail-paths-stroke--ana { stroke: #857760; stroke-width: 1.5; stroke-dasharray: 3 6; opacity: 0.78; }
+.mail-paths-nib--sam { fill: #7a5718; }
+.mail-paths-nib--lee { fill: #5b4d44; }
+.mail-paths-nib--ana { fill: #857760; }
+
+.mail-paths-map {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 184px minmax(110px, 1fr) minmax(440px, 560px);
+  align-items: center;
+}
+
+.mail-paths-origin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.mail-paths-letter {
+  display: block;
+  width: 158px;
+  height: auto;
+  transform-origin: 50% 55%;
+  pointer-events: none;
+}
+.mail-paths.is-animated .mail-paths-letter { animation: mail-ink-float-mira 5.4s ease-in-out infinite; }
+.mail-paths-from { margin: 8px 0 0; color: var(--mail-ink-0); font-size: 0.9375rem; font-weight: 600; }
+.mail-paths-sub { margin: 2px 0 0; color: var(--mail-ink-1); font-size: 0.8125rem; }
+
+.mail-paths-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.mail-path {
+  position: relative;
+  display: grid;
+  grid-template-columns: 126px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  padding: 16px 4px;
+  border-top: 1px solid var(--champagne-hairline);
+}
+.mail-path:first-child { border-top: 0; padding-top: 4px; }
+.mail-path:last-child { padding-bottom: 4px; }
+
+.mail-path-spot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 126px;
+  height: 92px;
+}
+.mail-path-art {
+  display: block;
+  width: 116px;
+  height: auto;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.mail-path-art--open { width: 94px; }
+
+.mail-paths.is-animated .mail-path.is-settled[data-path="sam"] .mail-path-art { animation: mail-ink-float-a 5.8s ease-in-out infinite; }
+.mail-paths.is-animated .mail-path.is-settled[data-path="lee"] .mail-path-art { animation: mail-ink-float-b 6.3s ease-in-out infinite; }
+.mail-paths.is-animated .mail-path.is-settled[data-path="ana"] .mail-path-art { animation: mail-ink-float-c 5.5s ease-in-out infinite; }
+
+.mail-path-ticks {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  width: 34px;
+  height: 16px;
+  color: var(--mail-gold-ink);
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+.mail-path[data-path="lee"] .mail-path-ticks { color: #6c5968; }
+.mail-path.is-ticking .mail-path-ticks { animation: mail-ink-wink 780ms var(--mail-spring) forwards; }
+
+.mail-path-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.mail-path-to { margin: 0; color: var(--mail-ink-0); font-size: 0.96875rem; font-weight: 600; overflow-wrap: anywhere; }
+.mail-path-sep { color: rgb(100 87 64 / 0.42); font-size: 0.875rem; }
+.mail-path-state { margin: 0; color: var(--mail-gold-ink); font-size: 0.875rem; font-weight: 600; }
+.mail-path--open .mail-path-state { color: var(--mail-ink-1); font-weight: 500; }
+.mail-path-note { margin: 5px 0 0; color: var(--mail-ink-1); font-size: 0.9rem; line-height: 1.48; }
+
+@keyframes mail-ink-wink {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.7); }
+  32%  { opacity: 0.9; transform: translateX(-50%) translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-3px) scale(1.06); }
+}
+@keyframes mail-ink-float-mira {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-2.5px) rotate(-0.8deg); }
+}
+@keyframes mail-ink-float-a {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-2.2px) rotate(0.9deg); }
+}
+@keyframes mail-ink-float-b {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-2px) rotate(-0.8deg); }
+}
+@keyframes mail-ink-float-c {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-2.4px) rotate(0.7deg); }
+}
+
+@media (max-width: 960px) {
+  .mail-paths-map { grid-template-columns: 156px minmax(64px, 1fr) minmax(360px, 1.3fr); }
+  .mail-paths-letter { width: 134px; }
+  .mail-path { grid-template-columns: 108px minmax(0, 1fr); gap: 14px; }
+  .mail-path-spot { width: 108px; height: 82px; }
+  .mail-path-art { width: 100px; }
+  .mail-path-art--open { width: 82px; }
+}
+
 @media (max-width: 760px) {
-  .mail-paths-map { --branch: 20px; grid-template-columns: minmax(0, 1fr); row-gap: 24px; justify-items: start; }
-  .mail-paths-from::after { display: none; }
-  .mail-paths-list { justify-self: stretch; margin-left: 26px; padding-left: var(--branch); }
-  .mail-path { grid-template-columns: minmax(0, 1fr); padding: 16px 18px; }
-  .mail-path:first-child::after { top: -24px; }
+  .mail-paths-replay { display: none; }
+  .mail-paths-plate { padding: 20px; cursor: default; }
+  .mail-paths-ink, .mail-paths-gap { display: none; }
+  .mail-paths-map { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  .mail-paths-origin { flex-direction: row; text-align: left; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--champagne-hairline); }
+  .mail-paths-letter { width: 96px; }
+  .mail-paths-from { margin-top: 0; }
+  .mail-path { grid-template-columns: 94px minmax(0, 1fr); gap: 14px; padding: 14px 0; }
+  .mail-path-spot { width: 94px; height: 74px; }
+  .mail-path-art { width: 88px; opacity: 1 !important; transform: none !important; }
+  .mail-path-art--open { width: 72px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mail-paths-letter, .mail-path-art, .mail-path-ticks { animation: none !important; }
+  .mail-path-art { opacity: 1 !important; transform: none !important; }
 }
 
 /* The three kinds of address, as on the apps' Addresses page (owner,
