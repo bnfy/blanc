@@ -1,0 +1,1396 @@
+{
+  "about": "Hairline Icons in the fork (owner, December 10, 2026): every icon the fork draws becomes its Hairline equivalent where one fits. Each entry names a drawing as the fork's sources have it (its inner markup) and the Hairline icon that replaces it; tools/hairline.mjs vendors the icons and tools/island-renderer.mjs swaps them. Line weight matches the Island's Blanc Blocker shield (1.4 on the 16 grid, 1.75 on the 20), heavier than Blancmail's Mac and iPhone weight, which looked too thin beside it (owner, December 10, 2026).",
+  "weight": {
+    "16": 1.4,
+    "20": 1.75
+  },
+  "fixes": {
+    "about": "Corrections to Hairline's own drawings, applied as tools/hairline.mjs --vendor copies them; each `from` must occur exactly once in that drawing. Report each upstream.",
+    "circle-stop": {
+      "why": "Hairline's 16-grid circle is two arcs of radius 6.4 across a 12.49 chord, so it draws a tall lumpy oval cut off at the top and bottom; radius 6.25 across 1.75..14.25 is the circle its 20-grid drawing has (owner saw it in the Island's Stop, December 10, 2026).",
+      "o16": [
+        [
+          "M1.75 8 A6.4 6.4 0 1 0 14.24 8 A6.4 6.4 0 1 0 1.75 8 Z",
+          "M1.75 8 A6.25 6.25 0 1 0 14.25 8 A6.25 6.25 0 1 0 1.75 8 Z"
+        ]
+      ],
+      "s16": [
+        [
+          "M1.75 8 A6.4 6.4 0 1 0 14.24 8 A6.4 6.4 0 1 0 1.75 8 Z",
+          "M1.75 8 A6.25 6.25 0 1 0 14.25 8 A6.25 6.25 0 1 0 1.75 8 Z"
+        ]
+      ]
+    }
+  },
+  "markup": [
+    {
+      "what": "Close",
+      "icon": "x",
+      "from": [
+        "<path d=\"M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5\"/>",
+        "<path d=\"M4 4l8 8M12 4l-8 8\"/>",
+        "<path d=\"m5 5 6 6m0-6-6 6\"/>"
+      ]
+    },
+    {
+      "what": "Minimize",
+      "icon": "minus",
+      "from": [
+        "<path d=\"M3.5 8h9\"/>"
+      ]
+    },
+    {
+      "what": "Maximize",
+      "icon": "square",
+      "from": [
+        "<rect x=\"3.5\" y=\"3.5\" width=\"9\" height=\"9\" rx=\"1\"/>"
+      ]
+    },
+    {
+      "what": "Main menu",
+      "icon": "menu",
+      "from": [
+        "<path d=\"M3 4.5h10M3 8h10M3 11.5h10\"/>"
+      ]
+    },
+    {
+      "what": "Open in Blanc, Open as tab, Open controls",
+      "icon": "external-link",
+      "from": [
+        "<path d=\"M9 3h4v4M13 3L7.5 8.5M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3\"/>",
+        "<path d=\"M15 3h6v6\" /><path d=\"M10 14 21 3\" /><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />"
+      ]
+    },
+    {
+      "what": "Spaces",
+      "icon": "orbit",
+      "from": [
+        "<circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M20.29 13.84A11.3 3.1 27 1 1 5.64 6.37\"/>"
+      ]
+    },
+    {
+      "what": "Not secure",
+      "icon": "unlock",
+      "from": [
+        "<rect x=\"3.25\" y=\"7.25\" width=\"9.5\" height=\"6\" rx=\"1.75\"/><path d=\"M5.5 7.25V4.9a2.6 2.6 0 0 1 5.1-.72\"/>"
+      ]
+    },
+    {
+      "what": "Secure",
+      "icon": "lock",
+      "from": [
+        "<rect x=\"3.25\" y=\"7.25\" width=\"9.5\" height=\"6\" rx=\"1.75\"/><path d=\"M5.5 7.25V4.9a2.5 2.5 0 0 1 5 0v2.35\"/>"
+      ]
+    },
+    {
+      "what": "Local address",
+      "icon": "circle-dot",
+      "from": [
+        "<circle cx=\"8\" cy=\"8\" r=\"5.25\"/><circle cx=\"8\" cy=\"8\" r=\"1.5\"/>"
+      ]
+    },
+    {
+      "what": "Microphone",
+      "icon": "mic",
+      "from": [
+        "<rect x=\"6\" y=\"2.2\" width=\"4\" height=\"7\" rx=\"2\"/><path d=\"M3.8 8.2a4.2 4.2 0 0 0 8.4 0M8 12.4v1.8\"/>"
+      ]
+    },
+    {
+      "what": "Camera",
+      "icon": "video",
+      "from": [
+        "<rect x=\"2.2\" y=\"4.6\" width=\"8.2\" height=\"6.8\" rx=\"1.6\"/><path d=\"M10.4 7.2l3.4-1.8v5.2l-3.4-1.8z\"/>"
+      ]
+    },
+    {
+      "what": "Sharing the screen",
+      "icon": "screen-share",
+      "from": [
+        "<rect x=\"2\" y=\"3\" width=\"12\" height=\"8\" rx=\"1.4\"/><path d=\"M6 13h4M8 11v2\"/>"
+      ]
+    },
+    {
+      "what": "1Password fill",
+      "icon": "key",
+      "from": [
+        "<circle cx=\"6\" cy=\"6.4\" r=\"3.1\"/><path d=\"M8.3 8.7 13.2 13.6M10.9 11.3l1.7-1.7M12.7 13.1l1.3-1.3\"/>"
+      ]
+    },
+    {
+      "what": "Site protection",
+      "icon": "shield-ban",
+      "from": [
+        "<path d=\"M8 1.8l5 1.9v3.8c0 3.1-2.1 5.3-5 6.7-2.9-1.4-5-3.6-5-6.7V3.7z\"/><path d=\"M4.4 11.47 12.61 3.55\"/>"
+      ]
+    },
+    {
+      "what": "Glance: change",
+      "icon": "arrow-left-right",
+      "from": [
+        "<path d=\"M3 6h9.5L10 3.5M13 10H3.5L6 12.5\"/>"
+      ]
+    },
+    {
+      "what": "Keep as split",
+      "icon": "columns",
+      "from": [
+        "<rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"9\" rx=\"1.5\"/><path d=\"M8 3.5v9\"/>"
+      ]
+    },
+    {
+      "what": "Move or resize Glance",
+      "icon": "move",
+      "from": [
+        "<path d=\"M8 2.5v11M2.5 8h11M8 2.5L6.5 4M8 2.5L9.5 4M8 13.5L6.5 12M8 13.5L9.5 12M2.5 8L4 6.5M2.5 8L4 9.5M13.5 8L12 6.5M13.5 8L12 9.5\"/>"
+      ]
+    },
+    {
+      "what": "New tab",
+      "icon": "plus",
+      "from": [
+        "<path d=\"M8 3v10M3 8h10\"></path>",
+        "<path d=\"M8 3v10M3 8h10\"/>",
+        "<path d=\"M8 3.25v9.5M3.25 8h9.5\"/>"
+      ]
+    },
+    {
+      "what": "New group",
+      "icon": "square-plus",
+      "from": [
+        "<rect x=\"2.25\" y=\"3.25\" width=\"11.5\" height=\"9.5\" rx=\"2.25\"></rect><path d=\"M8 5.75v4.5M5.75 8h4.5\"></path>"
+      ]
+    },
+    {
+      "what": "Back",
+      "icon": "chevron-left",
+      "from": [
+        "<path d=\"M9.75 3.5 5.25 8l4.5 4.5\"/>",
+        "<path d=\"m9.5 3.5-4.5 4.5 4.5 4.5\"/>"
+      ]
+    },
+    {
+      "what": "Forward, disclosure",
+      "icon": "chevron-right",
+      "from": [
+        "<path d=\"M6.25 3.5 10.75 8l-4.5 4.5\"/>",
+        "<path d=\"m9 18 6-6-6-6\" />",
+        "<path d=\"M6.25 4.5 9.75 8l-3.5 3.5\"/>",
+        "<path d=\"m6 3.75 4 4.25-4 4.25\"/>",
+        "<path d=\"M3.5 2 L7 5 L3.5 8\"/>"
+      ]
+    },
+    {
+      "what": "Collapse, previous match, devices caret",
+      "icon": "chevron-up",
+      "from": [
+        "<path d=\"M4.5 10.25 8 6.75l3.5 3.5\"/>",
+        "<path d=\"M4.5 9.75 8 6.25l3.5 3.5\"/>"
+      ]
+    },
+    {
+      "what": "Next match",
+      "icon": "chevron-down",
+      "from": [
+        "<path d=\"M4.5 5.75 8 9.25l3.5-3.5\"/>"
+      ]
+    },
+    {
+      "what": "Reader",
+      "icon": "book-open",
+      "from": [
+        "<path d=\"M8 3.5c-2-1-4-1-6 0v9c2-1 4-1 6 0m0-9c2-1 4-1 6 0v9c-2-1-4-1-6 0m0-9v9\"/>"
+      ]
+    },
+    {
+      "what": "Favorite",
+      "icon": "heart",
+      "from": [
+        "<path d=\"M8 13.25C4.6 11 2.75 8.9 2.75 6.6a2.85 2.85 0 0 1 5.25-1.54A2.85 2.85 0 0 1 13.25 6.6c0 2.3-1.85 4.4-5.25 6.65z\"/>"
+      ]
+    },
+    {
+      "what": "Private",
+      "icon": "eye-off",
+      "from": [
+        "<path d=\"M1.75 8C3.1 5.4 5.4 3.75 8 3.75S12.9 5.4 14.25 8C12.9 10.6 10.6 12.25 8 12.25S3.1 10.6 1.75 8Z\"/><circle cx=\"8\" cy=\"8\" r=\"1.75\"/><path d=\"M3 3l10 10\"/>"
+      ]
+    },
+    {
+      "what": "Other devices",
+      "icon": "monitor-smartphone",
+      "from": [
+        "<rect x=\"2\" y=\"3.5\" width=\"8\" height=\"6\" rx=\"1\"/><path d=\"M1.25 11.75h9.25\"/><rect x=\"12.25\" y=\"6\" width=\"2.75\" height=\"6.25\" rx=\"0.75\"/>"
+      ]
+    },
+    {
+      "what": "Favorites",
+      "icon": "bookmark",
+      "from": [
+        "<path d=\"M4.25 2.75h7.5v10.5L8 10.5l-3.75 2.75z\"/>"
+      ]
+    },
+    {
+      "what": "History",
+      "icon": "history",
+      "from": [
+        "<circle cx=\"8\" cy=\"8\" r=\"5.75\"/><path d=\"M8 4.75V8l2.25 1.5\"/>"
+      ]
+    },
+    {
+      "what": "Downloads",
+      "icon": "download",
+      "from": [
+        "<path d=\"M8 2.5v6.5M5.3 6.3 8 9l2.7-2.7M3.5 12.5h9\"/>"
+      ]
+    },
+    {
+      "what": "Tab layout",
+      "icon": "sidebar",
+      "from": [
+        "<rect x=\"2.5\" y=\"2.75\" width=\"11\" height=\"10.5\" rx=\"1.5\"/><path d=\"M6 2.75v10.5\"/>"
+      ]
+    },
+    {
+      "what": "Settings",
+      "icon": "settings",
+      "from": [
+        "<path d=\"M2.5 4.75h6M12 4.75h1.5M2.5 11.25h1.5M7.5 11.25h6\"/><circle cx=\"10.25\" cy=\"4.75\" r=\"1.75\"/><circle cx=\"5.75\" cy=\"11.25\" r=\"1.75\"/>"
+      ]
+    },
+    {
+      "what": "Reload",
+      "icon": "refresh",
+      "from": [
+        "<path d=\"M12.42 10.35a5 5 0 1 1-4.42-7.35c1.4 0 2.74.56 3.74 1.53L13 5.78\"/><path d=\"M13 3v2.78h-2.78\"/>"
+      ]
+    },
+    {
+      "what": "Stop",
+      "icon": "circle-stop",
+      "from": [
+        "<circle cx=\"8\" cy=\"8\" r=\"5\"/><rect class=\"stop-mark\" x=\"6.05\" y=\"6.05\" width=\"3.9\" height=\"3.9\" rx=\"0.8\"/>"
+      ]
+    },
+    {
+      "what": "More",
+      "icon": "more-vertical",
+      "from": [
+        "<circle cx=\"8\" cy=\"3.75\" r=\"1.1\"/><circle cx=\"8\" cy=\"8\" r=\"1.1\"/><circle cx=\"8\" cy=\"12.25\" r=\"1.1\"/>"
+      ]
+    },
+    {
+      "what": "Pin",
+      "icon": "pin",
+      "from": [
+        "<path d=\"M5 3h6l-1 5 2 2v1H4v-1l2-2z\"/><path d=\"M8 11v3\"/>",
+        "<path d=\"m5.2 2.75 5.6 5.6M9.9 3.65l2.45 2.45-2.1 2.1.35 2.25-1.05 1.05-2.3-2.3-3.5 3.5-.45-.45 3.5-3.5-2.3-2.3 1.05-1.05 2.25.35z\"/>"
+      ]
+    },
+    {
+      "what": "Muted",
+      "icon": "volume-x",
+      "from": [
+        "<path d=\"M2.75 6.25h2.5L9 3.25v9.5l-3.75-3H2.75z\" stroke-linejoin=\"round\"/><path d=\"M11.25 6.5l3 3M14.25 6.5l-3 3\"/>",
+        "<path d=\"M3 6.25h2L8 3.5v9L5 9.75H3zM10.25 6.25l3.5 3.5M13.75 6.25l-3.5 3.5\"/>"
+      ]
+    },
+    {
+      "what": "Playing sound",
+      "icon": "volume",
+      "from": [
+        "<path d=\"M3 6.25h2L8 3.5v9L5 9.75H3zM10.25 6a3 3 0 0 1 0 4M11.75 4.5a5 5 0 0 1 0 7\"/>"
+      ]
+    },
+    {
+      "what": "Search",
+      "icon": "search",
+      "from": [
+        "<circle cx=\"7\" cy=\"7\" r=\"4.25\"/><path d=\"m10.25 10.25 3 3\"/>"
+      ]
+    },
+    {
+      "what": "Reopen closed",
+      "icon": "arrow-undo",
+      "from": [
+        "<path d=\"M3.5 6.75h6a3 3 0 0 1 0 6h-3\"/><path d=\"M6.25 4 3.5 6.75l2.75 2.75\"/>"
+      ]
+    },
+    {
+      "what": "Archived tabs",
+      "icon": "archive",
+      "from": [
+        "<rect x=\"2.25\" y=\"3\" width=\"11.5\" height=\"3\" rx=\"0.75\"/><path d=\"M3.25 6v6.25c0 .4.35.75.75.75h8c.4 0 .75-.35.75-.75V6M6.5 8.5h3\"/>"
+      ]
+    },
+    {
+      "what": "Glance",
+      "icon": "picture-in-picture",
+      "from": [
+        "<rect x=\"2\" y=\"3\" width=\"12\" height=\"10\" rx=\"1.75\"/><path d=\"M8 3v10\"/><rect class=\"glance-mark\" x=\"9.6\" y=\"4.6\" width=\"2.8\" height=\"6.8\" rx=\"0.6\"/>"
+      ]
+    },
+    {
+      "what": "Start Page: a widget card's drag handle",
+      "icon": "grip",
+      "from": [
+        "<circle cx=\"3\" cy=\"3\" r=\"1.3\"></circle><circle cx=\"7\" cy=\"3\" r=\"1.3\"></circle><circle cx=\"3\" cy=\"8\" r=\"1.3\"></circle><circle cx=\"7\" cy=\"8\" r=\"1.3\"></circle><circle cx=\"3\" cy=\"13\" r=\"1.3\"></circle><circle cx=\"7\" cy=\"13\" r=\"1.3\"></circle>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: close (checklist, Patron, What's new)",
+      "icon": "x",
+      "from": [
+        "<path d=\"M2 2l6 6M8 2l-6 6\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: restore the Blancmail invitation",
+      "icon": "chevron-up",
+      "from": [
+        "<path d=\"M2 6.5l3-3 3 3\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: fewer shortcuts",
+      "icon": "minus",
+      "from": [
+        "<path d=\"M2.5 6h7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: more shortcuts",
+      "icon": "plus",
+      "from": [
+        "<path d=\"M2.5 6h7M6 2.5v7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: Font & color",
+      "icon": "chevron-right",
+      "from": [
+        "<path d=\"M4.5 2.5 8 6l-3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: back to Customize",
+      "icon": "chevron-left",
+      "from": [
+        "<path d=\"M7.5 2.5 4 6l3.5 3.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Start Page: minimize the Blancmail invitation",
+      "icon": "chevron-down",
+      "from": [
+        "<path d=\"M2 3.5l3 3 3-3\"></path>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Onboarding: the web",
+      "icon": "globe",
+      "from": [
+        "<circle cx=\"8\" cy=\"8\" r=\"5.75\"></circle><path d=\"M2.5 8h11M8 2.25c-1.8 1.6-2.7 3.5-2.7 5.75S6.2 12.15 8 13.75c1.8-1.6 2.7-3.5 2.7-5.75S9.8 3.85 8 2.25z\"></path>"
+      ],
+      "grid": 20
+    },
+    {
+      "what": "Onboarding: notifications",
+      "icon": "bell",
+      "from": [
+        "<path d=\"M2.75 12.5c0-4.5 2.5-8.25 5.25-8.25s5.25 3.75 5.25 8.25\"></path><path d=\"M8 4.25V2.5M5 12.5h6\"></path>"
+      ],
+      "grid": 20
+    },
+    {
+      "what": "Onboarding: apps",
+      "icon": "app-window",
+      "from": [
+        "<rect x=\"2.75\" y=\"3.25\" width=\"10.5\" height=\"9.5\" rx=\"1.5\"></rect><path d=\"M2.75 6h10.5M5 4.6h.01M6.8 4.6h.01\"></path>"
+      ],
+      "grid": 20
+    },
+    {
+      "what": "Onboarding: podcasts",
+      "icon": "podcast",
+      "from": [
+        "<path d=\"M3.5 11.5c-.6-1-1-2.2-1-3.5a5.5 5.5 0 1 1 11 0c0 1.3-.4 2.5-1 3.5\"></path><circle cx=\"8\" cy=\"8\" r=\"1.75\"></circle><path d=\"M8 9.75V13\"></path>"
+      ],
+      "grid": 20
+    },
+    {
+      "what": "Onboarding: Favorites",
+      "icon": "heart",
+      "from": [
+        "<path d=\"M8 13.25C4.6 11 2.75 8.9 2.75 6.6a2.85 2.85 0 0 1 5.25-1.54A2.85 2.85 0 0 1 13.25 6.6c0 2.3-1.85 4.4-5.25 6.65z\"></path>"
+      ]
+    },
+    {
+      "what": "Onboarding: import arrow",
+      "icon": "arrow-right",
+      "from": [
+        "<path d=\"M2.5 8h11M10.25 4.75 13.5 8l-3.25 3.25\"></path>"
+      ],
+      "grid": 20
+    },
+    {
+      "what": "Onboarding: blocking",
+      "icon": "shield-ban",
+      "from": [
+        "<path d=\"M8 1.8l5 1.9v3.8c0 3.1-2.1 5.3-5 6.7-2.9-1.4-5-3.6-5-6.7V3.7z\"></path><path d=\"M4.4 11.47 12.61 3.55\"></path>"
+      ],
+      "grid": 20
+    },
+    {
+      "what": "Settings sheet: close",
+      "icon": "x",
+      "from": [
+        "<path d=\"M2 2l8 8M10 2l-8 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/>"
+      ],
+      "crop": true
+    },
+    {
+      "what": "Favorites page: search",
+      "icon": "search",
+      "from": [
+        "<circle cx=\"7\" cy=\"7\" r=\"4.75\"/><path d=\"m10.5 10.5 3.25 3.25\"/>"
+      ]
+    },
+    {
+      "what": "Favorites page: a folder",
+      "icon": "folder",
+      "from": [
+        "<path d=\"M1.75 4.25c0-.69.56-1.25 1.25-1.25h3l1.5 1.75H13c.69 0 1.25.56 1.25 1.25v6c0 .69-.56 1.25-1.25 1.25H3c-.69 0-1.25-.56-1.25-1.25z\"/>"
+      ]
+    },
+    {
+      "what": "Favorites page: Favorites",
+      "icon": "heart",
+      "from": [
+        "<path d=\"M8 13.5s-5.25-3.1-5.25-6.9A2.85 2.85 0 0 1 8 4.9a2.85 2.85 0 0 1 5.25 1.7C13.25 10.4 8 13.5 8 13.5z\"/>"
+      ]
+    },
+    {
+      "what": "Favorites page: new folder",
+      "icon": "folder-plus",
+      "from": [
+        "<path d=\"M1.75 4.25c0-.69.56-1.25 1.25-1.25h3l1.5 1.75H13c.69 0 1.25.56 1.25 1.25v6c0 .69-.56 1.25-1.25 1.25H3c-.69 0-1.25-.56-1.25-1.25zM8 7v4M6 9h4\"/>"
+      ]
+    },
+    {
+      "what": "Favorites page: import",
+      "icon": "download",
+      "from": [
+        "<path d=\"M8 2v8m-3.25-3.25L8 10l3.25-3.25M2.75 11.5v1.25c0 .55.45 1 1 1h8.5c.55 0 1-.45 1-1V11.5\"/>"
+      ]
+    },
+    {
+      "what": "Favorites page: clear search",
+      "icon": "x",
+      "from": [
+        "<path d=\"m2.5 2.5 7 7m0-7-7 7\"/>"
+      ],
+      "crop": true
+    }
+  ],
+  "scripted": [
+    {
+      "what": "Download finished",
+      "icon": "check",
+      "where": "renderer.js, the downloads button's check (tools/island-renderer.mjs iconEdits)"
+    },
+    {
+      "what": "Downloads (the Island's button)",
+      "icon": "download",
+      "where": "renderer.js, PILL_ICONS.download and the cistern's glyph, from DOWNLOAD_D (tools/island-renderer.mjs iconEdits)"
+    },
+    {
+      "what": "Spaces menu: back",
+      "icon": "chevron-left",
+      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+    },
+    {
+      "what": "Spaces menu: more",
+      "icon": "more",
+      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+    },
+    {
+      "what": "Spaces menu: plus",
+      "icon": "plus",
+      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+    },
+    {
+      "what": "Spaces menu: recover",
+      "icon": "refresh-ccw",
+      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+    },
+    {
+      "what": "Spaces menu: import",
+      "icon": "download",
+      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+    },
+    {
+      "what": "Spaces menu: trash",
+      "icon": "trash",
+      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+    },
+    {
+      "what": "The Island's Space mark",
+      "icon": "orbit",
+      "where": "renderer.js symbolSvg, from space-identity.js (files below)"
+    },
+    {
+      "what": "Split View corner: a site without an icon",
+      "icon": "globe",
+      "where": "host.js, the split corner's fallback icon (edited by hand)"
+    },
+    {
+      "what": "Split View corner: remove from Split View",
+      "icon": "x",
+      "where": "host.js, the split corner's close (edited by hand)"
+    },
+    {
+      "what": "Start Page: another device, a phone",
+      "icon": "smartphone",
+      "where": "pages/newtab.js remoteDeviceGlyph (edited by hand)"
+    },
+    {
+      "what": "Start Page: another device, a computer",
+      "icon": "laptop",
+      "where": "pages/newtab.js remoteDeviceGlyph (edited by hand)"
+    }
+  ],
+  "files": {
+    "icons/chevron-left.svg": {
+      "what": "Extensions view: back to tabs",
+      "icon": "chevron-left",
+      "grid": 16
+    },
+    "icons/external-link.svg": {
+      "what": "Extensions view: open the extension's site",
+      "icon": "external-link",
+      "grid": 16
+    },
+    "icons/search.svg": {
+      "what": "Extensions view: search",
+      "icon": "search",
+      "grid": 16
+    },
+    "icons/settings.svg": {
+      "what": "Extensions view: Manage extensions",
+      "icon": "settings",
+      "grid": 16
+    },
+    "pages/close.svg": {
+      "what": "Pages: close",
+      "icon": "x",
+      "grid": 16
+    },
+    "pages/select-caret.svg": {
+      "what": "Pages: a menu's caret, light",
+      "icon": "chevron-down",
+      "grid": 16,
+      "crop": true
+    },
+    "pages/select-caret-dark.svg": {
+      "what": "Pages: a menu's caret, dark",
+      "icon": "chevron-down",
+      "grid": 16,
+      "crop": true
+    },
+    "panel-left.svg": {
+      "what": "Vertical tabs toggle",
+      "icon": "sidebar",
+      "grid": 16
+    },
+    "pages/mahjong-icons.svg": {
+      "what": "Mahjong's dock",
+      "grid": 20,
+      "sprite": {
+        "boards": "grid-2x2",
+        "records": "trophy",
+        "undo": "arrow-undo",
+        "hint": "lightbulb",
+        "shuffle": "shuffle",
+        "sound-on": "volume",
+        "sound-off": "volume-x"
+      }
+    },
+    "space-identity.js": {
+      "what": "Blanc Spaces' symbols (ids unchanged, Blancmail's bySpaceSymbol) and the Spaces glyph",
+      "grid": 16,
+      "symbols": {
+        "briefcase": "briefcase",
+        "house": "home",
+        "code": "code",
+        "flask": "flask-conical",
+        "book": "book",
+        "music": "music",
+        "camera": "camera",
+        "plane": "plane",
+        "heart": "heart",
+        "star": "star",
+        "leaf": "leaf",
+        "coffee": "coffee",
+        "cap": "graduation-cap",
+        "gamepad": "gamepad",
+        "wallet": "wallet",
+        "sun": "sun"
+      },
+      "spacesGlyph": "orbit"
+    },
+    "pages/space-identity.js": {
+      "as": "space-identity.js"
+    },
+    "pages/start-pins.js": {
+      "what": "Start Page pins: pin and close",
+      "grid": 16,
+      "glyphs": {
+        "pin": "pin",
+        "close": "x"
+      }
+    }
+  },
+  "android": {
+    "what": "Blanc for Android's vector drawables in blanc/android/island/res/drawable, written by tools/android-space-icons.mjs. Each keeps the size and color it had (its view tints it); a drawable of 16dp or less draws on the 16 grid, a larger one on the 20 grid. The Space symbols and the Spaces glyph (blanc_space_<id> and blanc_spaces_glyph) come from files.space-identity.js, so a Space keeps its symbol id everywhere it syncs. Android's vector drawables can't cut shapes out, so an icon here never uses a mask.",
+    "symbols": "space-identity.js",
+    "symbolSize": 24,
+    "symbolColor": "#FFFFFFFF",
+    "drawables": {
+      "blanc_find_chevron_up": {
+        "what": "Find: the previous match; tinted by the find bar",
+        "icon": "chevron-up",
+        "size": 14,
+        "color": "#FF000000"
+      },
+      "blanc_grid_more": {
+        "what": "Tab grid: a group's menu; tinted by the grid",
+        "icon": "more-vertical",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_island_chevron_left": {
+        "what": "The Island's Back; tinted by IslandView",
+        "icon": "chevron-left",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_island_chevron_right": {
+        "what": "The Island's Forward; tinted by IslandView",
+        "icon": "chevron-right",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_island_plus": {
+        "what": "The Island's New Tab; tinted by IslandView",
+        "icon": "plus",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_island_stop": {
+        "what": "The Island's Stop (Stop Loading); circle-stop like the desktop Island's, tinted by IslandView",
+        "icon": "circle-stop",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_palette_bookmark": {
+        "what": "Palette: Favorites; tinted by the palette",
+        "icon": "bookmark",
+        "size": 20,
+        "optical": {
+          "scale": 1.12,
+          "dy": 1.45,
+          "why": "Hairline's bookmark is 13.4 of 20 tall and sits 1.3 above center, so beside the palette's round history and settings (16 tall, centered) it read short (owner, December 10, 2026); scaled and moved it spans 2.5 to 17.5, centered, the share Lucide's bookmark had."
+        },
+        "color": "#FF000000"
+      },
+      "blanc_palette_chevron_down": {
+        "what": "Palette and find bar: an open group, the next match; tinted by its view",
+        "icon": "chevron-down",
+        "size": 14,
+        "color": "#FF000000"
+      },
+      "blanc_palette_chevron_right": {
+        "what": "Palette and tab grid: a folded group; tinted by its view",
+        "icon": "chevron-right",
+        "size": 14,
+        "color": "#FF000000"
+      },
+      "blanc_palette_close": {
+        "what": "Palette, tab grid and walkthrough: close or clear; tinted by its view",
+        "icon": "x",
+        "size": 14,
+        "color": "#FF000000"
+      },
+      "blanc_palette_cloud": {
+        "what": "Palette: another device's tabs; tinted by the palette",
+        "icon": "cloud",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_palette_command": {
+        "what": "Palette: a slash command; tinted by the palette",
+        "icon": "command",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_palette_globe": {
+        "what": "Palette, tab grid and Island: a page without an icon; tinted by its view",
+        "icon": "globe",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_palette_history": {
+        "what": "Palette: History and Recently closed; tinted by the palette",
+        "icon": "history",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_palette_search": {
+        "what": "Palette: search; tinted by the palette",
+        "icon": "search",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_palette_sent": {
+        "what": "Palette: tabs sent to this device; tinted by the palette",
+        "icon": "send",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_palette_settings": {
+        "what": "Palette: Settings, the gear; tinted by the palette",
+        "icon": "settings",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_palette_trash": {
+        "what": "Palette: swipe to close a tab; tinted by the palette",
+        "icon": "trash",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_spaces_arrow_down": {
+        "what": "Spaces card: move a Space down; tinted by the card",
+        "icon": "arrow-down",
+        "size": 24,
+        "color": "#FFFFFFFF"
+      },
+      "blanc_spaces_arrow_up": {
+        "what": "Spaces card: move a Space up; tinted by the card",
+        "icon": "arrow-up",
+        "size": 24,
+        "color": "#FFFFFFFF"
+      },
+      "blanc_spaces_check": {
+        "what": "Spaces card: the current Space; tinted by the card",
+        "icon": "check",
+        "size": 24,
+        "color": "#FFFFFFFF"
+      },
+      "blanc_spaces_pencil": {
+        "what": "Spaces card: edit a Space; tinted by the card",
+        "icon": "pencil",
+        "size": 24,
+        "color": "#FFFFFFFF"
+      },
+      "blanc_spaces_phone": {
+        "what": "Spaces card: this phone's tabs; tinted by the card",
+        "icon": "smartphone",
+        "size": 24,
+        "color": "#FFFFFFFF"
+      },
+      "blanc_sync_back": {
+        "what": "The Sync screen's back arrow; tinted by its view",
+        "icon": "arrow-left",
+        "size": 24,
+        "color": "#FFFFFFFF"
+      }
+    }
+  },
+  "keep": [
+    {
+      "what": "Start Page clock glass",
+      "match": "bb-clock-defs",
+      "why": "an SVG filter for the clock, not an icon"
+    },
+    {
+      "what": "Start Page: Play Blanc Mahjong",
+      "match": "mahjong-pill-mark",
+      "why": "two Mahjong tiles, the game's own mark; no Hairline icon draws a tile"
+    }
+  ],
+  "forkFiles": [
+    "pages/newtab.html",
+    "host.html",
+    "pages/pages.css",
+    "prototype.css",
+    "host.css"
+  ],
+  "weightCss": [
+    "pages/pages.css",
+    "host.css"
+  ],
+  "webui": {
+    "about": "Chromium's WebUI iconsets (Settings, Extensions and every chrome:// page that uses cr-icon): cr_iconset.ts draws the Hairline icon named here in place of the icon with this id in the set with this name, on Hairline's 20 grid (patch 0133, tools/hairline.mjs --webui). An id not listed keeps Chromium's drawing: Google and Gemini features Blanc doesn't show, and marks with no Hairline equivalent (family-link, google, gshield, incognito, the -spark and agent icons, the Web Store and Drive marks, the PDF viewer's page-fit, pen-size and AI summary icons, and the extensions page's -old set). A solid icon whose Hairline drawing needs a mask draws its outline.",
+    "grid": 20,
+    "sets": {
+      "cr": {
+        "add": "plus",
+        "arrow-back": "arrow-left",
+        "arrow-drop-down": "chevron-down",
+        "arrow-drop-up": "chevron-up",
+        "arrow-forward": "arrow-right",
+        "arrow-right": "chevron-right",
+        "cancel-filled": [
+          "circle-x",
+          "solid"
+        ],
+        "check": "check",
+        "check-circle": "circle-check",
+        "chevron-left": "chevron-left",
+        "chevron-right": "chevron-right",
+        "chrome-extension-filled": [
+          "plug",
+          "solid"
+        ],
+        "close": "x",
+        "computer": "monitor",
+        "delete": "trash",
+        "devices": "monitor-smartphone",
+        "domain": "building",
+        "download": "download",
+        "draft-filled": [
+          "file",
+          "solid"
+        ],
+        "edit-filled": [
+          "pencil",
+          "solid"
+        ],
+        "error": "alert",
+        "error-filled": [
+          "alert",
+          "solid"
+        ],
+        "fullscreen": "maximize",
+        "group-filled": [
+          "users",
+          "solid"
+        ],
+        "help": "help",
+        "history": "history",
+        "info": "info",
+        "info-filled": [
+          "info",
+          "solid"
+        ],
+        "insert-drive-file": "file",
+        "keyboard-arrow-down": "chevron-down",
+        "keyboard-arrow-up": "chevron-up",
+        "location-on-filled": [
+          "map-pin",
+          "solid"
+        ],
+        "mic-filled": [
+          "mic",
+          "solid"
+        ],
+        "more-vert": "more-vertical",
+        "open-in-new": "external-link",
+        "person": "user",
+        "person-filled": [
+          "user",
+          "solid"
+        ],
+        "print-filled": [
+          "printer",
+          "solid"
+        ],
+        "schedule": "clock",
+        "search": "search",
+        "security": "shield",
+        "settings-filled": "settings",
+        "star-filled": [
+          "star",
+          "solid"
+        ],
+        "sync": "sync",
+        "thumb-down": "thumbs-down",
+        "thumb-down-filled": [
+          "thumbs-down",
+          "solid"
+        ],
+        "thumb-up": "thumbs-up",
+        "thumb-up-filled": [
+          "thumbs-up",
+          "solid"
+        ],
+        "videocam": "video",
+        "warning-filled": [
+          "alert",
+          "solid"
+        ],
+        "chrome-product": "info"
+      },
+      "cr20": {
+        "cloud-off": "cloud-off",
+        "delete": "trash",
+        "domain": "building",
+        "menu": "menu",
+        "password-manager": "key",
+        "warning": "alert"
+      },
+      "settings": {
+        "accessibility": "accessibility",
+        "block": "ban",
+        "bluetooth": "bluetooth",
+        "bluetooth-disabled": "bluetooth-off",
+        "bluetooth-searching": "bluetooth-searching",
+        "build": "wrench",
+        "chrome-extension": "plug",
+        "cloud-filled": [
+          "cloud",
+          "solid"
+        ],
+        "devices": "monitor-smartphone",
+        "domain-verification": "badge-check",
+        "download": "download",
+        "feedback": "message-square-warning",
+        "forward": "arrow-right",
+        "install-desktop": "monitor-down",
+        "language": "languages",
+        "location-on": "map-pin",
+        "mail-filled": [
+          "mail",
+          "solid"
+        ],
+        "palette": "palette",
+        "password-manager": "key",
+        "person": "user",
+        "picture-in-picture": "picture-in-picture",
+        "power-settings-new": "power",
+        "print": "printer",
+        "print-disabled": "printer",
+        "refresh": "refresh",
+        "restart-alt": "refresh-ccw",
+        "search": "search",
+        "security": "shield",
+        "smartphone": "smartphone",
+        "speed": "gauge",
+        "sync-disabled": "cloud-off",
+        "sync-problem": "cloud-alert",
+        "tablet": "tablet",
+        "touchpad-mouse": "mouse",
+        "translate": "languages",
+        "web-asset": "app-window"
+      },
+      "settings20": {
+        "account-box": "square-user",
+        "account-circle": "circle-user",
+        "account-circle-filled": [
+          "circle-user",
+          "solid"
+        ],
+        "apps": "grid-2x2",
+        "archive": "archive",
+        "block": "ban",
+        "broken-image": "file-x",
+        "checklist": "list-checks",
+        "credit-card": "credit-card",
+        "dashboard": "layout-dashboard",
+        "delete": "trash",
+        "desktop-windows": "monitor",
+        "directions-car": "car",
+        "dns": "server",
+        "download": "download",
+        "downloading": "cloud-download",
+        "edit-square": "square-pen",
+        "fact-check": "clipboard-check",
+        "filter-list": "list-filter",
+        "flash-on-filled": [
+          "zap",
+          "solid"
+        ],
+        "front-hand": "hand",
+        "gavel": "gavel",
+        "globe": "globe",
+        "history": "history",
+        "home": "home",
+        "hourglass": "hourglass",
+        "id-card": "id-card",
+        "interests": "star",
+        "keyboard-lock": "keyboard",
+        "keyboard-lock-off": "keyboard-off",
+        "lightbulb": "lightbulb",
+        "lightbulb-2": "lightbulb",
+        "lightbulb-tips": "lightbulb",
+        "link": "link",
+        "local-shipping": "truck",
+        "location-on": "map-pin",
+        "loyalty-programs": "ticket",
+        "mark-email-read": "mail-check",
+        "notification-add": "bell-plus",
+        "orders": "package",
+        "passkey": "key-square",
+        "passport": "id-card",
+        "router": "router",
+        "router-off": "wifi-off",
+        "rule-folder": "folder-check",
+        "security": "shield",
+        "sell": "tag",
+        "settings-backup-restore": "history",
+        "shield": "shield",
+        "shopping-bag": "shopping-bag",
+        "stacked-email": "mails",
+        "summarize": "notebook-text",
+        "sync-saved-locally": "hard-drive",
+        "text-select-cursor": "text-cursor",
+        "text-select-end": "text-select",
+        "timer": "timer",
+        "travel": "plane",
+        "undo": "undo",
+        "update": "refresh",
+        "wallet": "wallet",
+        "warning": "alert",
+        "web": "app-window",
+        "work": "briefcase",
+        "bar-chart": "bar-chart",
+        "auto-delete": "timer-off"
+      },
+      "extensions-icons": {
+        "chrome-extension": "plug",
+        "cloud-upload": "cloud-upload",
+        "domain": "building",
+        "keyboard": "keyboard",
+        "tune": "sliders"
+      },
+      "privacy": {
+        "account-circle": "circle-user",
+        "account-circle-off": "user-off",
+        "code": "code",
+        "content-paste": "clipboard-paste",
+        "content-paste-off": "clipboard-x",
+        "cookie": "cookie",
+        "credit-card": "credit-card",
+        "credit-card-off": "credit-card-off",
+        "database": "database",
+        "database-off": "database-off",
+        "developer-board": "cpu",
+        "devices-off": "monitor-off",
+        "drive-pdf": "file",
+        "file-save": "save",
+        "file-save-off": "save-off",
+        "font-download": "type",
+        "hand-gesture": "hand",
+        "hide-image": "image-off",
+        "imagesmode": "image",
+        "location-off": "map-pin-off",
+        "lock": "lock",
+        "mic": "mic",
+        "mic-off": "mic-off",
+        "notifications": "bell",
+        "notifications-off": "bell-off",
+        "open-in-browser": "app-window",
+        "person-check": "user-check",
+        "piano": "music",
+        "protocol-handler": "link",
+        "select-window": "app-window",
+        "sensors": "activity",
+        "signpost": "signpost",
+        "sync-disabled": "cloud-off",
+        "sync-saved-locally": "hard-drive",
+        "usb": "usb",
+        "videocam-off": "video-off",
+        "videogame-asset": "gamepad",
+        "volume-off": "volume-x",
+        "volume-up": "volume",
+        "warning": "alert",
+        "web-asset": "app-window",
+        "zoom-in": "zoom-in",
+        "page-info": "sliders"
+      },
+      "privacy20": {
+        "account-circle": "circle-user",
+        "account-circle-off": "user-off",
+        "code": "code",
+        "content-paste": "clipboard-paste",
+        "content-paste-off": "clipboard-x",
+        "cookie": "cookie",
+        "credit-card": "credit-card",
+        "credit-card-off": "credit-card-off",
+        "database": "database",
+        "database-off": "database-off",
+        "developer-board": "cpu",
+        "devices-off": "monitor-off",
+        "drive-pdf": "file",
+        "file-save": "save",
+        "file-save-off": "save-off",
+        "font-download": "type",
+        "hand-gesture": "hand",
+        "hide-image": "image-off",
+        "imagesmode": "image",
+        "location-off": "map-pin-off",
+        "lock": "lock",
+        "mic": "mic",
+        "mic-off": "mic-off",
+        "notifications": "bell",
+        "notifications-off": "bell-off",
+        "open-in-browser": "app-window",
+        "person-check": "user-check",
+        "piano": "music",
+        "protocol-handler": "link",
+        "select-window": "app-window",
+        "sensors": "activity",
+        "signpost": "signpost",
+        "sync-disabled": "cloud-off",
+        "sync-saved-locally": "hard-drive",
+        "usb": "usb",
+        "videocam-off": "video-off",
+        "videogame-asset": "gamepad",
+        "volume-off": "volume-x",
+        "volume-up": "volume",
+        "warning": "alert",
+        "web-asset": "app-window",
+        "zoom-in": "zoom-in",
+        "page-info": "sliders"
+      },
+      "all-sites": {
+        "logout-custom": "log-out",
+        "offline-custom": "wifi-off",
+        "shoppingmode": "shopping-bag"
+      },
+      "print-preview": {
+        "domain": "building",
+        "print-filled": [
+          "printer",
+          "solid"
+        ]
+      },
+      "pdf": {
+        "add": "plus",
+        "remove": "minus",
+        "fullscreen-exit": "minimize",
+        "image": "image",
+        "list-alt": "list",
+        "menu": "menu",
+        "more-vert": "more-vertical",
+        "print": "printer",
+        "undo": "arrow-undo",
+        "redo": "arrow-redo",
+        "rotate-90-degrees-ccw": "refresh-ccw",
+        "attach-file": "paperclip",
+        "check-small": "check",
+        "cancel": "circle-x",
+        "arrow-upward-alt": "arrow-up",
+        "format-align-left": "align-left",
+        "format-align-center": "align-center",
+        "format-align-right": "align-right",
+        "format-bold": "bold",
+        "format-italic": "italic",
+        "format-underlined": "underline",
+        "strikethrough-s": "strikethrough",
+        "text-fields": "type",
+        "ink-pen": "pen-line",
+        "ink-pen-filled": [
+          "pen-line",
+          "solid"
+        ],
+        "ink-eraser": "eraser",
+        "ink-eraser-filled": [
+          "eraser",
+          "solid"
+        ],
+        "ink-highlighter": "highlighter",
+        "ink-highlighter-filled": [
+          "highlighter",
+          "solid"
+        ],
+        "signature": "signature"
+      }
+    }
+  },
+  "native": {
+    "about": "Chromium's vector icons (.icon) that Blanc Beta's native surfaces show: the app menu, the Extensions menu and button, Site Info, permission prompts, info bars, bubble and dialog close buttons, context menus. Patch 0134 (tools/hairline.mjs --native) replaces each listed file with the Hairline icon at both sizes, a 20 canvas at a 1.25 line and a 16 canvas at a 1.0 line, keeping FLIPS_IN_RTL, and gives every stroked vector icon round joins (ui/gfx/paint_vector_icon.cc). A mask's black shapes become PATH_MODE_CLEAR paths. Not listed, so Chromium's: Google, Gemini and Chrome marks, incognito, DevTools docking, split-scene, QR codes, cardboard and VR, the old (pre-rounded) icons, which kRoundedIcons leaves unused.",
+    "icons": {
+      "chrome/app/vector_icons/account_box.icon": "square-user",
+      "chrome/app/vector_icons/account_circle.icon": "circle-user",
+      "chrome/app/vector_icons/account_circle_filled.icon": [
+        "circle-user",
+        "solid"
+      ],
+      "chrome/app/vector_icons/cast.icon": "cast",
+      "chrome/app/vector_icons/close.icon": "x",
+      "chrome/app/vector_icons/code.icon": "code",
+      "chrome/app/vector_icons/content_cut.icon": "scissors",
+      "chrome/app/vector_icons/content_paste.icon": "clipboard-paste",
+      "chrome/app/vector_icons/contract.icon": "file-pen-line",
+      "chrome/app/vector_icons/credit_card.icon": "credit-card",
+      "chrome/app/vector_icons/delete.icon": "trash",
+      "chrome/app/vector_icons/desktop_windows.icon": "monitor",
+      "chrome/app/vector_icons/devices.icon": "monitor-smartphone",
+      "chrome/app/vector_icons/download.icon": "download",
+      "chrome/app/vector_icons/edit.icon": "pencil",
+      "chrome/app/vector_icons/exit_to_app.icon": "log-out",
+      "chrome/app/vector_icons/feedback.icon": "message-square-warning",
+      "chrome/app/vector_icons/file_save.icon": "save",
+      "chrome/app/vector_icons/file_save_off.icon": "save-off",
+      "chrome/app/vector_icons/find_in_page.icon": "text-search",
+      "chrome/app/vector_icons/fullscreen.icon": "maximize",
+      "chrome/app/vector_icons/globe.icon": "globe",
+      "chrome/app/vector_icons/grid_view.icon": "grid-2x2",
+      "chrome/app/vector_icons/help_custom.icon": "help",
+      "chrome/app/vector_icons/history.icon": "history",
+      "chrome/app/vector_icons/image.icon": "image",
+      "chrome/app/vector_icons/info.icon": "info",
+      "chrome/app/vector_icons/keep.icon": "pin",
+      "chrome/app/vector_icons/keep_off.icon": "pin-off",
+      "chrome/app/vector_icons/list_alt.icon": "list",
+      "chrome/app/vector_icons/manage_accounts.icon": "user-cog",
+      "chrome/app/vector_icons/menu_book.icon": "book-open",
+      "chrome/app/vector_icons/mobile.icon": "smartphone",
+      "chrome/app/vector_icons/more_vert.icon": "more-vertical",
+      "chrome/app/vector_icons/new_window.icon": "app-window",
+      "chrome/app/vector_icons/open_in_new.icon": "external-link",
+      "chrome/app/vector_icons/person_add.icon": "user-plus",
+      "chrome/app/vector_icons/print.icon": "printer",
+      "chrome/app/vector_icons/rocket_launch.icon": "rocket",
+      "chrome/app/vector_icons/schedule.icon": "clock",
+      "chrome/app/vector_icons/security.icon": "shield",
+      "chrome/app/vector_icons/settings.icon": "settings",
+      "chrome/app/vector_icons/speed.icon": "gauge",
+      "chrome/app/vector_icons/star.icon": "star",
+      "chrome/app/vector_icons/warning_filled.icon": [
+        "alert",
+        "solid"
+      ],
+      "chrome/app/vector_icons/web_asset.icon": "app-window",
+      "chrome/app/vector_icons/zoom_in.icon": "zoom-in",
+      "components/vector_icons/account_circle.icon": "circle-user",
+      "components/vector_icons/account_circle_off.icon": "user-off",
+      "components/vector_icons/arrow_back.icon": "arrow-left",
+      "components/vector_icons/arrow_right_flippable.icon": "chevron-right",
+      "components/vector_icons/bluetooth.icon": "bluetooth",
+      "components/vector_icons/bluetooth_disabled.icon": "bluetooth-off",
+      "components/vector_icons/bluetooth_searching.icon": "bluetooth-searching",
+      "components/vector_icons/chrome_extension.icon": "plug",
+      "components/vector_icons/close.icon": "x",
+      "components/vector_icons/code.icon": "code",
+      "components/vector_icons/content_copy.icon": "copy",
+      "components/vector_icons/content_paste.icon": "clipboard-paste",
+      "components/vector_icons/content_paste_off.icon": "clipboard-x",
+      "components/vector_icons/cookie.icon": "cookie",
+      "components/vector_icons/database.icon": "database",
+      "components/vector_icons/database_off.icon": "database-off",
+      "components/vector_icons/desktop_windows.icon": "monitor",
+      "components/vector_icons/developer_board.icon": "cpu",
+      "components/vector_icons/devices.icon": "monitor-smartphone",
+      "components/vector_icons/devices_off.icon": "monitor-off",
+      "components/vector_icons/domain.icon": "building",
+      "components/vector_icons/download.icon": "download",
+      "components/vector_icons/edit.icon": "pencil",
+      "components/vector_icons/error.icon": "alert",
+      "components/vector_icons/extension_filled.icon": [
+        "plug",
+        "solid"
+      ],
+      "components/vector_icons/folder_filled.icon": [
+        "folder",
+        "solid"
+      ],
+      "components/vector_icons/folder_flippable.icon": "folder",
+      "components/vector_icons/font_download.icon": "type",
+      "components/vector_icons/globe.icon": "globe",
+      "components/vector_icons/hand_gesture.icon": "hand",
+      "components/vector_icons/hide_image.icon": "image-off",
+      "components/vector_icons/history.icon": "history",
+      "components/vector_icons/id_card.icon": "id-card",
+      "components/vector_icons/info.icon": "info",
+      "components/vector_icons/install_desktop.icon": "monitor-down",
+      "components/vector_icons/keyboard_arrow_right_flippable.icon": "chevron-right",
+      "components/vector_icons/keyboard_lock.icon": "keyboard",
+      "components/vector_icons/keyboard_lock_off.icon": "keyboard-off",
+      "components/vector_icons/link.icon": "link",
+      "components/vector_icons/location_off.icon": "map-pin-off",
+      "components/vector_icons/location_on.icon": "map-pin",
+      "components/vector_icons/lock.icon": "lock",
+      "components/vector_icons/mic.icon": "mic",
+      "components/vector_icons/mic_filled.icon": [
+        "mic",
+        "solid"
+      ],
+      "components/vector_icons/mic_off.icon": "mic-off",
+      "components/vector_icons/mouse_lock.icon": "mouse-pointer",
+      "components/vector_icons/notifications.icon": "bell",
+      "components/vector_icons/notifications_filled.icon": [
+        "bell",
+        "solid"
+      ],
+      "components/vector_icons/notifications_off.icon": "bell-off",
+      "components/vector_icons/open_in_new_flippable.icon": "external-link",
+      "components/vector_icons/password_manager.icon": "key",
+      "components/vector_icons/photo.icon": "image",
+      "components/vector_icons/photo_filled.icon": [
+        "image",
+        "solid"
+      ],
+      "components/vector_icons/piano.icon": "music",
+      "components/vector_icons/picture_in_picture.icon": "picture-in-picture",
+      "components/vector_icons/print.icon": "printer",
+      "components/vector_icons/protocol_handler.icon": "link",
+      "components/vector_icons/router.icon": "router",
+      "components/vector_icons/router_off.icon": "wifi-off",
+      "components/vector_icons/search.icon": "search",
+      "components/vector_icons/select_window.icon": "app-window",
+      "components/vector_icons/sell.icon": "tag",
+      "components/vector_icons/sensors.icon": "radio",
+      "components/vector_icons/settings.icon": "settings",
+      "components/vector_icons/star_filled.icon": [
+        "star",
+        "solid"
+      ],
+      "components/vector_icons/storefront.icon": "store",
+      "components/vector_icons/sync.icon": "sync",
+      "components/vector_icons/sync_disabled.icon": "cloud-off",
+      "components/vector_icons/sync_saved_locally.icon": "hard-drive",
+      "components/vector_icons/touchpad_mouse.icon": "mouse",
+      "components/vector_icons/trip.icon": "luggage",
+      "components/vector_icons/usb.icon": "usb",
+      "components/vector_icons/videocam.icon": "video",
+      "components/vector_icons/videocam_filled.icon": [
+        "video",
+        "solid"
+      ],
+      "components/vector_icons/videocam_off.icon": "video-off",
+      "components/vector_icons/videogame_asset.icon": "gamepad",
+      "components/vector_icons/visibility.icon": "eye",
+      "components/vector_icons/visibility_off.icon": "eye-off",
+      "components/vector_icons/volume_off.icon": "volume-x",
+      "components/vector_icons/volume_up.icon": "volume",
+      "components/vector_icons/warning_filled.icon": [
+        "alert",
+        "solid"
+      ],
+      "ui/views/vector_icons/close.icon": "x",
+      "ui/views/vector_icons/delete.icon": "trash",
+      "ui/views/vector_icons/info.icon": "info",
+      "ui/views/vector_icons/keep.icon": "pin",
+      "ui/views/vector_icons/keep_filled.icon": [
+        "pin",
+        "solid"
+      ],
+      "ui/views/vector_icons/new_window.icon": "app-window",
+      "ui/views/vector_icons/open_in_new.icon": "external-link",
+      "ui/views/vector_icons/visibility.icon": "eye",
+      "ui/views/vector_icons/visibility_off.icon": "eye-off"
+    }
+  }
+}
