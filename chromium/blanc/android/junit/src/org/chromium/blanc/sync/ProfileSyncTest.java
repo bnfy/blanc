@@ -312,4 +312,62 @@ public class ProfileSyncTest implements ProfileSync.Host {
         reconcile();
         assertEquals(null, agreed());
     }
+
+    // Folder manager (December 2026): names, re-saves and favorites Sync leaves alone.
+
+    private static String titled(String url, String title) {
+        return "{\"id\":\"" + url + "\",\"url\":\"" + url + "\",\"title\":\"" + title + "\",\"folder\":null,\"addedAt\":5}";
+    }
+
+    @Test
+    public void aRenameHereIsMergedIntoTheRunnerAndSentOut() throws JSONException {
+        seen("a");
+        mNow = 9000;
+        mPrefs.edit().putString(ProfileSync.AGREED_FOLDERS, "{\"a\":\"\"}")
+                .putString(ProfileSync.AGREED_TITLES, "{\"a\":\"Was\"}").commit();
+        mModel = "[" + titled("a", "Mine") + "]";
+        mReplies.put("bookmarks.listBookmarks", "{\"ok\":true,\"value\":[" + titled("a", "Was") + "]}");
+        reconcile();
+        JSONObject merged = new JSONArray(mArgs.get("bookmarks.mergeFromSync")).getJSONObject(0);
+        JSONObject item = merged.getJSONArray("items").getJSONObject(0);
+        assertEquals("Mine", item.getString("title"));
+        assertEquals("a", item.getString("id"));
+        assertEquals(9000, item.getLong("updatedAt"));
+        assertEquals(0, merged.getJSONArray("tombstones").length());
+        assertTrue(mCalls.toString(), mCalls.indexOf("runner.flush") > mCalls.indexOf("bookmarks.mergeFromSync"));
+        assertEquals("[[\"bookmarks\"]]", mArgs.get("sync.syncNow"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+        assertEquals("Mine", new JSONObject(mPrefs.getString(ProfileSync.AGREED_TITLES, null)).getString("a"));
+        assertEquals(9000, mPrefs.getLong(ProfileSync.LAST_PASS, 0));
+    }
+
+    @Test
+    public void aFavoriteSavedAgainHereAfterTheLastPassIsPublished() {
+        seen("a");
+        mPrefs.edit().putLong(ProfileSync.LAST_PASS, 1000).commit();
+        mModel = "[{\"url\":\"a\",\"title\":\"a\",\"folder\":null,\"addedAt\":500,\"restoredAt\":2000}]";
+        reconcile();
+        assertTrue(mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+    }
+
+    @Test
+    public void aBlockedFavoriteIsLeftAloneOnBothSides() {
+        seen("a");
+        mModel = "[{\"url\":\"a\",\"title\":\"a\",\"folder\":null,\"blocked\":true}]";
+        reconcile();
+        assertFalse(mCalls.contains("bookmarks.removeBookmark"));
+        assertFalse(mCalls.contains("bookmarks.saveFavorite"));
+        assertTrue(mApplied.toString(), mApplied.isEmpty());
+        assertEquals(Set.of("a"), seen());
+    }
+
+    @Test
+    public void syncOffForgetsTheAgreedNamesAndLastPass() {
+        mPrefs.edit().putString(ProfileSync.AGREED_TITLES, "{\"a\":\"x\"}").putLong(ProfileSync.LAST_PASS, 5).commit();
+        mReplies.put("sync.status", "{\"ok\":true,\"value\":{\"enabled\":false}}");
+        reconcile();
+        assertEquals(null, mPrefs.getString(ProfileSync.AGREED_TITLES, null));
+        assertEquals(0, mPrefs.getLong(ProfileSync.LAST_PASS, 0));
+    }
 }
