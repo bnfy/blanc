@@ -4349,7 +4349,8 @@ comparison the styles read now gives the pixel color on 50 sites in light, 49 in
 dark and 48 after scrolling, without one new wrong color; it still differs on
 The Washington Post (a 1 px border above the row read) and Instagram in dark.
 `native-tint-styles.mjs` adds the border, the gradient over a color and the
-top-to-bottom gradient; it has not yet run on a build with the change.
+top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
+prototype (run 48549913021; no page copies from styles, none while idle).
 
 **Tenth Windows beta public, the first on Chromium 160 (2026-12-07):** Blanc Beta
 160.0.8195.934, GitHub pre-release `chromium-beta-windows-160.0.8195.934` at
