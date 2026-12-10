@@ -20,6 +20,10 @@ die() { echo "dev-tree.sh: $*" >&2; exit 1; }
 [[ -d "${SRC}" && -d "${CLONE}" ]] || die "expected ${SRC} and ${CLONE}"
 mkdir "${LOCK}" 2>/dev/null || die "the second tree is in use (${LOCK} exists)"
 trap 'rmdir "${LOCK}"' EXIT
+# The guard never takes this lock, so also refuse while it is building here: changing the source or
+# the GN files under a running build corrupts it.
+if pgrep -af 'siso ninja' | grep -qF -- "-C ${SRC}/"; then die "a build is running in ${SRC}; wait for it"; fi
+if compgen -G "${SRC}/out/*/.blanc-build-guard.lock" >/dev/null; then die "the build guard holds an output in ${SRC}; wait for it"; fi
 
 case "${1:-}" in
   apply)
@@ -39,6 +43,21 @@ json.dump({'upstream': android['upstream'], 'upstreamFiles': android['upstreamFi
 PY
     python3 "${work}/export/chromium/tools/apply.py" --lane android --src "${SRC}" \
       --previous-map "${work}/previous-map.json" --apply --backup "${work}/backup"
+    # As a release apply does (record.mjs applyToCheckout): Chromium at the lane's pin, and no change
+    # in the tree that Blanc doesn't apply, or the build tests something the commit doesn't name.
+    python3 - "${SRC}" "${work}/export/chromium/source-map-android.json" <<'PY'
+import json, re, subprocess, sys
+src, source_map = sys.argv[1:]
+android = json.load(open(source_map))
+head = subprocess.check_output(['git', '-C', src, 'rev-parse', 'HEAD'], text=True).strip()
+if head != android['upstream']:
+    sys.exit(f'dev-tree.sh: Chromium is at {head}, not the pinned {android["upstream"]}; copy the shared tree again')
+status = subprocess.check_output(['git', '-C', src, 'status', '--porcelain', '--untracked-files=no'], text=True)
+paths = [p for line in status.splitlines() if line for p in re.sub(r'^\s*[MADRCUT?!]{1,2}\s+', '', line).split(' -> ')]
+stray = [p for p in paths if p not in android['upstreamFiles']]
+if stray:
+    sys.exit("dev-tree.sh: Chromium has changes Blanc doesn't apply: " + ', '.join(stray[:5]))
+PY
     echo "${commit}" > "${APPLIED}"
     for asset in zxing/core-3.5.3.jar:blanc/android/zxing/core-3.5.3.jar blocker/engine.js:blanc/android/blocker_assets/engine.js; do
       mkdir -p "$(dirname "${SRC}/${asset#*:}")"

@@ -156,6 +156,11 @@ test('android lane refuses a competing build', () => {
   assert.equal(competingBuild(shared, '/home/b/chromium-android-dev/src'), false);
   assert.equal(competingBuild(shared, '/home/b/chromium-android/src/'), true);
   assert.equal(competingBuild('siso /home/b/src/third_party/siso/cipd/siso ninja -C out/AndroidDebug chrome_public_apk', '/home/b/chromium-android-dev/src'), true, 'a relative -C names no tree, so it competes');
+  // Only the Android lane narrows the check; desktop lanes keep one build at a time.
+  const read = name => fs.readFileSync(new URL(name, import.meta.url), 'utf8');
+  assert.match(read('./build.mjs'), /competingBuild\(run\('\/bin\/ps', processListArgs\(\)\), lane === 'android' \? src : null\)/);
+  assert.match(read('../android/release/record.mjs'), /competingBuild\(run\('ps', processListArgs\(\)\), canonicalSrc\)/);
+  assert.match(read('../android/release/nightly.mjs'), /competingBuild\(run\('ps', processListArgs\(\)\), fs\.existsSync\(src\) \? fs\.realpathSync\(src\) : src\)/);
   assert.deepEqual(processListArgs('linux'), ['-eo', 'comm=,args=']);
   assert.deepEqual(processListArgs('darwin'), ['-axo', 'comm=,args=']);
 });

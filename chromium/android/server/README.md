@@ -85,7 +85,9 @@ December 10, 2026, so a release or the nightly holding `~/chromium-android` does
 Blanc source comes from the clone `~/blanc-dev`; its outputs are its own (`out/AndroidDebugX64`
 first), built through the same guard with `--local-jobs=8` at `nice 19` while another build runs, so
 the release on the shared tree keeps most of the 20 cores. For the Android lane the guard (and `release-build.sh`)
-refuse only a competing build in the same tree; the nightly still skips while any build runs.
+refuse only a competing build in the same tree, and so does the nightly, which changes only the
+shared tree. `dev-tree.sh` refuses to apply or regenerate while a build runs in the second tree. The
+nightly's release gate uses `emulator-5554`, so feature checks run on `emulator-5556`.
 `dev-tree.sh apply COMMIT` applies a commit over the tree's own `.blanc-applied-commit` and
 `dev-tree.sh gen OUTPUT` writes that commit's arguments and runs `gn gen`; build with the applied
 commit's own `build.mjs` and the tree's own Node (`third_party/node/linux/node-linux-x64/bin/node`). Nothing release-bound builds there: release
