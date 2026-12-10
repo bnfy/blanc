@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "Blanc for Android 1.0.0 on Google Play's production track, on the website: the Download page's Android tab, the homepage's platform line, comparison cell and Android store button, the comparison page's Phones and tablets line, and blanc.day/android-beta, a short noindex page linking the store listing. The Betas panel's Android row is gone.",
+  "scope": "Blanc for Android 1.0.0 on Google Play's production track, on the website: the Download page's opening line and Android tab, the homepage's platform line, comparison cell and Android store button, the comparison page's Phones and tablets line, and blanc.day/android-beta, a short noindex page linking the store listing. The Betas panel's Android row is gone.",
   "approvedOn": "2026-12-10",
   "ownerDecisions": [
     "Release Blanc for Android 1.0.0 to production before beta.10's seven-day soak ended (owner, December 9, 2026: \"Can we just move 1.0.0 to production now?\", then \"Yes, build it now\"). Google Play refuses a staged rollout for the first release on a track, so the owner chose a full release (December 10, 2026).",
@@ -51,6 +51,18 @@
       ],
       "replaces": "aob-04",
       "evidence": "The /android-beta page's sentence; its only link is the store listing. The page's meta description adds “It runs on Android 10 or later, and you install it from its Google Play listing.”, resting on a10-01."
+    },
+    {
+      "id": "a10-05",
+      "source": "site/src/pages/download.astro",
+      "exactWording": "Free for Mac, Windows, Linux, iPhone, iPad and Android.",
+      "verdict": "verified",
+      "rests": [
+        "dl-2026-11-14-01",
+        "a10-01"
+      ],
+      "replaces": "dl-2026-11-14-01",
+      "evidence": "The Download page's opening line. Mac, Windows, Linux, iPhone and iPad as in dl-2026-11-14-01; Android is 1.0.0 on Google Play, free (publicBaseline). On the iPhone and Android tabs the desktop version line (Blanc 1.56.0 · What’s new) is hidden, since that release doesn't apply to them."
     }
   ],
   "labels": [

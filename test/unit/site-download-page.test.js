@@ -75,6 +75,8 @@ test('the system switch works without scripting and every download is a counted 
   assert.match(mobile[0][0], /href=\{ios\.joinUrl\}/);
   assert.match(page, /const androidStoreUrl = 'https:\/\/play\.google\.com\/store\/apps\/details\?id=me\.bnfy\.blanc';/);
   assert.match(page, /<h1 id="download-title">Download Blanc<\/h1>/);
+  // The desktop version line doesn't apply to the iPhone and Android tabs (owner, December 10, 2026).
+  assert.ok(css.includes('.dl-chooser:has(#dl-os-iphone:checked, #dl-os-android:checked) ~ .dl-version { display: none; }'), 'the version line hides on the phone tabs');
   assert.doesNotMatch(main, /<h[12][^>]*>[^<]*\.<\/h[12]>/, 'no full stops after large headings');
 });
 
