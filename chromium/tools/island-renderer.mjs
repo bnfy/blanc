@@ -276,9 +276,10 @@ export const EDITS = {
   // later shipping changes to it (#1622, #1624) aren't in the fork yet.
   'styles.css': [
     ...ISLAND_REFINEMENT,
-    // The panel's contents fade in as it starts to grow, not 60 ms later.
+    // The panel's contents follow its height (overlay.js morphContentOpacity)
+    // instead of a timer of their own.
     ['#islandPanel.morph-run > * { transition: opacity 160ms ease 60ms; }',
-     '#islandPanel.morph-run > * { transition: opacity 150ms ease-out; }'],
+     '#islandPanel.morph-run > * { opacity: var(--morph-content, 1); }'],
     // Blanc Blocker's shield takes the pill buttons' gray, like the Hairline
     // icons beside it, and full ink only while it's hovered or open (owner,
     // 2026-12-10: in black it stood out from its neighbors).
@@ -359,6 +360,29 @@ export const EDITS = {
     ['  const MORPH_MS = 320;', '  const MORPH_MS = 300;'],
     ['      if (at(0.4, 0.2, mid) < x) lo = mid;', '      if (at(0.2, 0.2, mid) < x) lo = mid;'],
     ['    return at(0, 1, (lo + hi) / 2);', '    return at(0.8, 1, (lo + hi) / 2);'],
+    // The height leads and the width follows, with the address row appearing
+    // as the width starts to grow, so the row and the island widen together
+    // (owner, same day: "the URL bar expands to full-width before the island
+    // does"; "the island needs to grow in height first while the URL bar and
+    // island grow in width together"). The pill and the panel differ by about
+    // 100px in width and 220px in height, so at one shared progress the width
+    // looked done in a few frames.
+    ['  function morphEase(x) {',
+     '  /** How far the width has grown when the height is at p, 0..1. The\n' +
+     '   * height leads: the width holds at the pill\'s until the panel is 30%\n' +
+     '   * open, then eases out to full, landing with the height. */\n' +
+     '  function morphWidthProgress(p) {\n' +
+     '    const x = Math.min(1, Math.max(0, (p - 0.3) / 0.7));\n' +
+     '    return x * x * (3 - 2 * x);\n  }\n\n' +
+     '  /** The contents\' opacity when the height is at p: they appear as the\n' +
+     '   * width starts to grow, so the address row widens with the island. */\n' +
+     '  function morphContentOpacity(p) {\n    return Math.min(1, Math.max(0, (p - 0.3) / 0.4));\n  }\n\n' +
+     '  function morphEase(x) {'],
+    ["      islandPanel.style.width = `${(from.width + (to.width - from.width) * p).toFixed(1)}px`;\n",
+     "      islandPanel.style.width = `${(from.width + (to.width - from.width) * morphWidthProgress(p)).toFixed(1)}px`;\n" +
+     "      islandPanel.style.setProperty('--morph-content', morphContentOpacity(p).toFixed(3));\n"],
+    ["    islandPanel.style.removeProperty('--morph-y');\n  }\n",
+     "    islandPanel.style.removeProperty('--morph-y');\n    islandPanel.style.removeProperty('--morph-content');\n  }\n"],
     // On Linux and Windows a wake publishes an awake, still-loading tab
     // before it finishes, so the chosen quiet tab is remembered by id.
     ['  let glancePickerBusy = false;', '  let glancePickerBusy = false;\n  let openingTabId = null;'],

@@ -99,17 +99,38 @@ test('closeOverlay passes hover-leave as a close without the retract', () => {
   assert.match(api, /if \(reason === 'hover-leave'\) return close\(true, null, false\);/);
 });
 
-test('the panel starts growing and showing its contents on its first frame', () => {
+test('the panel starts growing on its first frame', () => {
   const ease = section(overlaySource, '  function morphEase(x) {', '\n  }\n') + '\n  }';
   const morphEase = vm.runInNewContext(`(${ease.replace('function morphEase', 'function')})`);
   const MORPH_MS = Number(/const MORPH_MS = (\d+);/.exec(overlaySource)[1]);
   // One frame at 60 Hz must already show visible growth; the old curve
-  // moved under 1% there and only 15% after 67 ms.
+  // moved under 1% there and only 15% after 67 ms, an empty bar over the pill.
   assert.ok(morphEase(16.7 / MORPH_MS) > 0.08, 'first frame moves');
   assert.ok(morphEase(67 / MORPH_MS) > 0.5, 'more than half way by 67 ms');
   assert.equal(morphEase(0), 0);
   assert.equal(morphEase(1), 1);
-  // No delay before the contents start fading in.
-  const rule = /#islandPanel\.morph-run > \* \{ transition: ([^}]*); \}/.exec(stylesSource)[1];
-  assert.doesNotMatch(rule, /\d+ms\s+\S+\s+\d+ms/, 'no transition delay');
+});
+
+test('the width and the contents follow the height', () => {
+  const fn = name => vm.runInNewContext(`(${section(overlaySource, `  function ${name}(p) {`, '\n  }\n')
+    .replace(`function ${name}`, 'function')}\n  })`);
+  const width = fn('morphWidthProgress');
+  const contents = fn('morphContentOpacity');
+  // The height leads: the width holds at the pill's while the panel starts
+  // to open, then grows and lands with the height.
+  assert.equal(width(0), 0);
+  assert.equal(width(0.3), 0);
+  for (const p of [0.4, 0.5, 0.7]) assert.ok(width(p) > 0 && width(p) < p, `width follows at ${p}`);
+  assert.ok(width(0.9) > 0.8 && width(0.9) < 1, 'nearly there as the height lands');
+  assert.equal(width(1), 1);
+  // The contents appear as the width starts to grow, so the address row
+  // widens with the island, and are in full well before it lands.
+  assert.equal(contents(0.3), 0);
+  assert.ok(contents(0.5) > 0 && contents(0.5) < 1);
+  assert.ok(contents(0.7) > 0.999);
+  assert.equal(contents(1), 1);
+  // No timer of their own: the contents' opacity is the morph's value.
+  assert.match(stylesSource, /#islandPanel\.morph-run > \* \{ opacity: var\(--morph-content, 1\); \}/);
+  assert.match(overlaySource, /setProperty\('--morph-content', morphContentOpacity\(p\)/);
+  assert.match(section(overlaySource, '  function clearMorphStyles() {', '\n  }\n'), /removeProperty\('--morph-content'\)/);
 });

@@ -3517,6 +3517,20 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
 
   /** cubic-bezier(0.4, 0, 0.2, 1) at progress x, 0..1: the curve the CSS
    * transition used. Bisection finds the curve parameter whose x matches. */
+  /** How far the width has grown when the height is at p, 0..1. The
+   * height leads: the width holds at the pill's until the panel is 30%
+   * open, then eases out to full, landing with the height. */
+  function morphWidthProgress(p) {
+    const x = Math.min(1, Math.max(0, (p - 0.3) / 0.7));
+    return x * x * (3 - 2 * x);
+  }
+
+  /** The contents' opacity when the height is at p: they appear as the
+   * width starts to grow, so the address row widens with the island. */
+  function morphContentOpacity(p) {
+    return Math.min(1, Math.max(0, (p - 0.3) / 0.4));
+  }
+
   function morphEase(x) {
     const at = (p1, p2, t) => 3 * (1 - t) * (1 - t) * t * p1 + 3 * (1 - t) * t * t * p2 + t * t * t;
     if (x <= 0) return 0;
@@ -3557,7 +3571,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     };
     const to = { width: panelBox.width, height: panelBox.height };
     const paint = (p) => {
-      islandPanel.style.width = `${(from.width + (to.width - from.width) * p).toFixed(1)}px`;
+      islandPanel.style.width = `${(from.width + (to.width - from.width) * morphWidthProgress(p)).toFixed(1)}px`;
+      islandPanel.style.setProperty('--morph-content', morphContentOpacity(p).toFixed(3));
       islandPanel.style.height = `${(from.height + (to.height - from.height) * p).toFixed(1)}px`;
       islandPanel.style.borderRadius =
         `calc(var(--island-resting-radius) * ${(1 - p).toFixed(4)} + var(--island-panel-radius) * ${p.toFixed(4)})`;
@@ -3733,6 +3748,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     islandPanel.style.borderRadius = '';
     islandPanel.style.removeProperty('--morph-x');
     islandPanel.style.removeProperty('--morph-y');
+    islandPanel.style.removeProperty('--morph-content');
   }
 
   window.browserAPI.onOverlayHide((payload) => {
