@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Hairline Icons in the fork (owner, December 10, 2026): every icon the fork
 // draws becomes its Hairline equivalent where one fits, at the line weight of
-// Blancmail's Mac and iPhone apps (1 on the 16 grid, 1.25 on the 20 grid).
+// the Island's Blanc Blocker shield (1.4 on the 16 grid, 1.75 on the 20 grid).
 //
 // blanc/hairline-map.json names each drawing as the fork's sources have it and
 // the Hairline icon that replaces it (`markup`), and the icons scripts build

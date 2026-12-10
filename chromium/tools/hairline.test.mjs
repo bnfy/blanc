@@ -18,11 +18,11 @@ test('Hairline is credited beside its icons', () => {
   assert.match(loadIcons().about, /MIT, Copyright \(c\) 2026 Hairline UI/);
 });
 
-test('the weight is Blancmail\'s Mac and iPhone one', () => {
-  assert.deepEqual(loadMap().weight, {16: 1, 20: 1.25});
+test('the weight is the Blanc Blocker shield\'s', () => {
+  assert.deepEqual(loadMap().weight, {16: 1.4, 20: 1.75});
   const css = weightCss();
-  assert.match(css, /svg\[data-hl="16"\], svg\[data-hl="16"\] \* \{ stroke-width: 1 !important; \}/);
-  assert.match(css, /svg\[data-hl="20"\], svg\[data-hl="20"\] \* \{ stroke-width: 1\.25 !important; \}/);
+  assert.match(css, /svg\[data-hl="16"\], svg\[data-hl="16"\] \* \{ stroke-width: 1\.4 !important; \}/);
+  assert.match(css, /svg\[data-hl="20"\], svg\[data-hl="20"\] \* \{ stroke-width: 1\.75 !important; \}/);
 });
 
 test('a mapped drawing is swapped in HTML, keeping its other attributes', () => {
@@ -89,13 +89,13 @@ test('a native icon keeps its header and RTL flip, and draws both sizes', async 
   const {nativeIcon} = await import('./hairline.mjs');
   const text = nativeIcon('// Copyright 2026 The Chromium Authors\n\nCANVAS_DIMENSIONS, 16,\nFLIPS_IN_RTL,\nMOVE_TO, 1, 1\n', 'chevron-right');
   assert.match(text, /^\/\/ Copyright 2026 The Chromium Authors\n\/\/ Blanc: Hairline Icons' chevron-right/);
-  assert.deepEqual([...text.matchAll(/^CANVAS_DIMENSIONS, (\d+),\nFLIPS_IN_RTL,\nSTROKE, ([\d.]+f?),/gm)].map(m => [m[1], m[2]]), [['20', '1.25f'], ['16', '1']]);
+  assert.deepEqual([...text.matchAll(/^CANVAS_DIMENSIONS, (\d+),\nFLIPS_IN_RTL,\nSTROKE, ([\d.]+f?),/gm)].map(m => [m[1], m[2]]), [['20', '1.75f'], ['16', '1.4f']]);
 });
 
 test('an icon with a mask erases its slash with PATH_MODE_CLEAR after the masked strokes', async () => {
   const {nativeIcon} = await import('./hairline.mjs');
   const rep = nativeIcon('', 'mic-off').split('\n\n')[1];
-  const clear = rep.indexOf('PATH_MODE_CLEAR'), lastStroke = rep.lastIndexOf('STROKE, 1.25f');
+  const clear = rep.indexOf('PATH_MODE_CLEAR'), lastStroke = rep.lastIndexOf('STROKE, 1.75f');
   assert.ok(clear > 0 && lastStroke > clear, 'clear comes after the mic and before the slash');
 });
 

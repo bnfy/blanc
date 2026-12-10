@@ -1,5 +1,5 @@
 diff --git a/ui/webui/resources/cr_elements/cr_icon/cr_iconset.ts b/ui/webui/resources/cr_elements/cr_icon/cr_iconset.ts
-index e5f880a..47c296d 100644
+index e5f880a..312b82e 100644
 --- a/ui/webui/resources/cr_elements/cr_icon/cr_iconset.ts
 +++ b/ui/webui/resources/cr_elements/cr_icon/cr_iconset.ts
 @@ -13,6 +13,349 @@ import {IconsetMap} from './iconset_map.js';
@@ -330,7 +330,7 @@ index e5f880a..47c296d 100644
 +  const group = document.createElementNS(ns, 'g');
 +  group.setAttribute('fill', 'none');
 +  group.setAttribute('stroke', 'currentColor');
-+  group.setAttribute('stroke-width', '1.25');
++  group.setAttribute('stroke-width', '1.75');
 +  group.setAttribute('stroke-linecap', 'round');
 +  group.setAttribute('stroke-linejoin', 'round');
 +  const append = (parent: Element, list: BlancHairlineShape[]) => {

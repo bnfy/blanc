@@ -229,7 +229,7 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 /* Begin Hairline weight (tools/hairline.mjs --apply). */
 /* Hairline Icons (fork, tools/hairline.mjs): the line weight of Blancmail's
    Mac and iPhone apps, whatever a rule above gives the icon it replaced. */
-svg[data-hl="16"], svg[data-hl="16"] * { stroke-width: 1 !important; }
-svg[data-hl="20"], svg[data-hl="20"] * { stroke-width: 1.25 !important; }
+svg[data-hl="16"], svg[data-hl="16"] * { stroke-width: 1.4 !important; }
+svg[data-hl="20"], svg[data-hl="20"] * { stroke-width: 1.75 !important; }
 svg[data-hl] { stroke-linecap: round; stroke-linejoin: round; }
 /* End Hairline weight. */
