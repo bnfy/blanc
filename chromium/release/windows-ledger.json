@@ -165,6 +165,21 @@
       "signingRun": 48397953448,
       "stagingGateRun": 48407208995,
       "note": "Eleventh Windows Blanc Beta, from night 20261209-1225 (636 suite cases, none rerun), published 2026-12-09 21:39 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: with Match site colors on, the Island takes its color from the page's styles instead of capturing the page, and reads nothing while the page sits idle (#1842; c761fbb74, 24fe6658e), checked on the night's prototype by native-tint-styles.mjs and native-tint-idle.mjs (run 48396047401) before release. Its staging gate's update proof updated the public 160.0.8195.934 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 48411773198."
+    },
+    {
+      "build": 941,
+      "version": "160.0.8195.941",
+      "tag": "chromium-beta-windows-160.0.8195.941",
+      "date": "2026-12-10",
+      "sourceCommit": "97c82393ba5a06982f32ce50fa43ac63dc30e6ed",
+      "candidate": "windows-x64-1101fb1174a80806",
+      "candidateZipSha256": "2b3a9cd1e2c049eb14de21582f0770a2054891c0f508bade31b430954e1c5e15",
+      "setupSHA256": "cea48a515fb89185b344980312ca89d3a0bf5e69fed9d367e54b8c497d8c8b29",
+      "installerSHA256": "10d96933932fac6f990cdbbd46b33e1a464bf5cf5017ca6e66cb7ea8d241fdd8",
+      "packageSHA256": "b74f087de0fa375b066597627d7566f946ec401a42043d092a0d085297d098cb",
+      "signingRun": 48575306879,
+      "stagingGateRun": 48579249392,
+      "note": "Twelfth Windows Blanc Beta and the first on Chromium 160.0.8195.19, from night 20261210-0400 (636 suite cases, none rerun), published 2026-12-10 16:03 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: H.264 and AAC play (197c54fd5), checked on the night's prototype by native-media-formats.mjs (run 48572678072) before release, and with Match site colors on the Island reads top borders and simple gradients too (898ebdd82), checked by the night's native checks (run 48549913021). Its staging gate's update proof updated the public 160.0.8195.940 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 48589317030."
     }
   ]
 }
