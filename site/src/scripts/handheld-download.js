@@ -3,7 +3,9 @@
 // instead of opening it. On an iPhone or iPad, where Blanc for iPhone and iPad
 // is on the App Store, the page also shows its App Store button
 // ([data-ios-store]) and hides copy that is only true of other handhelds
-// ([data-not-ios]).
+// ([data-not-ios]). On Android, where Blanc for Android is on Google Play
+// (since December 10, 2026), it shows the Google Play button
+// ([data-android-store]) the same way.
 import { SITE_ORIGIN } from '../lib/site-origin.mjs';
 
 const DOWNLOAD_URL = `${SITE_ORIGIN}/download`;
@@ -23,19 +25,25 @@ export function isAppleHandheld(nav) {
   return /Macintosh/i.test(ua) && Number(nav?.maxTouchPoints) > 1;
 }
 
+export function isAndroidHandheld(nav) {
+  return /Android/i.test(String(nav?.userAgent || ''));
+}
+
 export function initHandheldDownload({ document = window.document, view = window } = {}) {
   if (!isHandheld(view.navigator)) return false;
   document.querySelectorAll('[data-handheld-note]').forEach(note => { note.hidden = false; });
   const apple = isAppleHandheld(view.navigator);
+  const android = !apple && isAndroidHandheld(view.navigator);
   if (apple) {
     document.querySelectorAll('[data-ios-store]').forEach(item => { item.hidden = false; });
     document.querySelectorAll('[data-not-ios]').forEach(item => { item.hidden = true; });
   }
+  if (android) document.querySelectorAll('[data-android-store]').forEach(item => { item.hidden = false; });
   document.querySelectorAll('a[data-handheld-share]').forEach(link => {
     const status = document.getElementById(link.dataset.handheldShare);
     link.textContent = link.dataset.handheldLabel;
-    // On an iPhone or iPad the App Store button leads; sending the link is secondary.
-    if (apple && link.classList) link.classList.add('is-secondary');
+    // On a phone or tablet with a Blanc app, its store button leads; sending the link is secondary.
+    if ((apple || android) && link.classList) link.classList.add('is-secondary');
     // Nothing is downloaded on this path, so it must not count as a download.
     delete link.dataset.track;
     link.addEventListener('click', async event => {

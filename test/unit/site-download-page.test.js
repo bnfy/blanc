@@ -14,7 +14,7 @@ const page = read('site/src/pages/download.astro');
 const record = JSON.parse(read('docs/website-download-redesign-2026-11-14-claims.json'));
 // Since the Android open beta (December 9, 2026) the Android tab and row are
 // recorded in their own ledger; its Download page claims join the record.
-const androidRecord = JSON.parse(read('docs/website-android-open-beta-2026-12-09-claims.json'));
+const androidRecord = JSON.parse(read('docs/website-android-1.0-2026-12-10-claims.json'));
 record.claims = [...record.claims, ...androidRecord.claims.filter((claim) => claim.source === 'site/src/pages/download.astro')];
 record.labels = [...record.labels, ...androidRecord.labels];
 const entities = { rsquo: '’', lsquo: '‘', amp: '&', ldquo: '“', rdquo: '”' };
@@ -28,7 +28,7 @@ const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'))
   .replace(/\{testflight\.(version|build)\}/g, (_, key) => testflight[key])
   .replace(/<p class="dl-beta-brief">([\s\S]*?)<\/p>/g, (_, inner) => inner.replace(/<span>/g, '<p>').replace(/<\/span>/g, '</p>'));
 // The Betas panel's heading and sentence and its Mac, Windows and Linux rows are
-// recorded in the beta ledgers; its iPhone and Android rows are checked here.
+// recorded in the beta ledgers; its iPhone row is checked here.
 const withoutBeta = main
   .replace(/<div class="dl-betas-head">[\s\S]*?<\/div>/, '')
   .replace(/<article class="dl-beta-row(?! dl-beta-row--mobile)[^"]*"[\s\S]*?<\/article>/g, '');
@@ -70,9 +70,9 @@ test('the system switch works without scripting and every download is a counted 
   for (const os of ['mac', 'win', 'linux', 'iphone', 'android']) assert.ok(css.includes(`#dl-os-${os}:checked ~ .dl-panels .dl-panel[data-os="${os}"]`), `${os} panel switches in CSS`);
   for (const target of ['mac-arm64', 'mac-x64', 'win', 'linux', 'beta', 'beta-win']) assert.match(page, new RegExp(`href="/dl/${target}"`));
   const mobile = [...main.matchAll(/<article class="dl-beta-row dl-beta-row--mobile" id="(beta-\w+)"[\s\S]*?<\/article>/g)];
-  assert.deepEqual(mobile.map((m) => m[1]), ['beta-iphone', 'beta-android'], 'the Betas panel ends with the iPhone and Android betas');
+  // No Android betas are planned once 1.0.0 is on Google Play (owner, December 9, 2026).
+  assert.deepEqual(mobile.map((m) => m[1]), ['beta-iphone'], 'the Betas panel ends with the iPhone beta');
   assert.match(mobile[0][0], /href=\{ios\.joinUrl\}/);
-  assert.deepEqual([...mobile[1][0].matchAll(/href=(\{[^}]+\}|"[^"]+")/g)].map((m) => m[1]), ['{androidStoreUrl}'], 'the Android row leads only to the Google Play listing');
   assert.match(page, /const androidStoreUrl = 'https:\/\/play\.google\.com\/store\/apps\/details\?id=me\.bnfy\.blanc';/);
   assert.match(page, /<h1 id="download-title">Download Blanc<\/h1>/);
   assert.doesNotMatch(main, /<h[12][^>]*>[^<]*\.<\/h[12]>/, 'no full stops after large headings');

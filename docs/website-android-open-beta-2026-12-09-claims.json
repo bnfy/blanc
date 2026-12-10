@@ -1,5 +1,6 @@
 {
   "schemaVersion": 1,
+  "retired": "2026-12-10: Blanc for Android 1.0.0 reached Google Play's production track; the site's Android wording is recorded in docs/website-android-1.0-2026-12-10-claims.json, and the Betas panel's Android row (aob-02) left the Download page.",
   "scope": "Blanc for Android's open beta on Google Play, on the website: the Download page's Android tab and the Betas panel's Android row, the homepage comparison cell, and blanc.day/android-beta, the former signup page, now a short noindex page linking the store listing.",
   "approvedOn": "2026-12-09",
   "ownerDecisions": [

@@ -3,7 +3,7 @@
 // markup); this only preselects the visitor's own system. iPadOS asks for
 // desktop sites with a Mac user agent, so touch decides it is an iPad. Nothing
 // is stored or sent. Android preselects the Android tab, which leads to
-// Blanc for Android's open beta on Google Play. An address naming a
+// Blanc for Android on Google Play. An address naming a
 // panel (#iphone) opens that panel instead.
 
 export function detectSystem(userAgent, maxTouchPoints = 0) {
