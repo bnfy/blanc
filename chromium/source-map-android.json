@@ -48,7 +48,7 @@
     "chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/TabUndoBarController.java": "89fa106cc2a01c077e3432a35a9bb91198f92fbb4dd8adba2a06b03de1dea016",
     "chrome/browser/ui/autofill/autofill_client_provider.cc": "8aea3295b39421fa222a5e583df12990fc34e25912a63d6e42edc56b218f4bbc",
     "chrome/browser/ui/autofill/autofill_client_provider_unittest.cc": "3c9ef4d95b395c6c40d0ba3b9b573b787248d1cb6ce160a731c23a86c23afab4",
-    "chrome/browser/ui/webui/BUILD.gn": "c9f067f9478c56f326c7266a461782122416591956cba7100b2d976b43e62444",
+    "chrome/browser/ui/webui/BUILD.gn": "606c90e11da12bf5abefcc61a853e6e2c0a588d724ed4c48ea13355a24036f97",
     "chrome/browser/ui/webui/chrome_web_ui_configs.cc": "f4cae5a67f29586904f6df76906d67d4086f5f55e11aae4eff3211b0f2a54a5b",
     "chrome/browser/url_constants/android/java/src/org/chromium/chrome/browser/url_constants/UrlConstantResolverFactory.java": "726a662752eec8f58339d776ab9d1cb05d44fd583e5c729d70b02b0a1d778b2b",
     "chrome/browser/usb/android/java/src/org/chromium/chrome/browser/usb/UsbNotificationManager.java": "dca9b12a5d118533e5cb4a1292c51388bba6283499e274e84d5d8852dee7c3f4",
