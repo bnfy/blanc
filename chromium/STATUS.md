@@ -45,7 +45,12 @@ hardware stays pending.
   A guarded Prototype build compiles it (607 steps); the icons were checked as drawn from the
   generated files, not yet in a native window (the Studio refuses captures over SSH). Blanc
   Beta's notice and SBOM credit Hairline Icons in place of Lucide, which the desktop fork no
-  longer ships. Not yet: Android's drawables. Chromium 160's
+  longer ships. The owner disliked two icons in the dev build (December 10, 2026): Stop
+  Loading drew Hairline's 16-grid `circle-stop`, whose circle is two radius-6.4 arcs across a
+  12.49 chord (a tall lumpy oval cut off at the edges), so `hairline-map.json` `fixes` corrects
+  it to 6.25 as `--vendor` copies it; and every extensions icon (the Island's button, Settings'
+  menu item, the Extensions page) is Hairline's `plug` instead of its cloud-like `puzzle`
+  (owner's pick). Not yet: Android's drawables. Chromium 160's
   `kSettingsRefresh2026` row icons stay off (disabled by default upstream). The Settings menu
   shows its icons at full width again (owner, 2026-12-10), styled like Blancmail's Settings
   sidebar (`SettingsSidebarRow`): 18px Hairline icons 10px from 13px labels in full ink,

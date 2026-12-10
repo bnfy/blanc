@@ -4,6 +4,24 @@
     "16": 1,
     "20": 1.25
   },
+  "fixes": {
+    "about": "Corrections to Hairline's own drawings, applied as tools/hairline.mjs --vendor copies them; each `from` must occur exactly once in that drawing. Report each upstream.",
+    "circle-stop": {
+      "why": "Hairline's 16-grid circle is two arcs of radius 6.4 across a 12.49 chord, so it draws a tall lumpy oval cut off at the top and bottom; radius 6.25 across 1.75..14.25 is the circle its 20-grid drawing has (owner saw it in the Island's Stop, December 10, 2026).",
+      "o16": [
+        [
+          "M1.75 8 A6.4 6.4 0 1 0 14.24 8 A6.4 6.4 0 1 0 1.75 8 Z",
+          "M1.75 8 A6.25 6.25 0 1 0 14.25 8 A6.25 6.25 0 1 0 1.75 8 Z"
+        ]
+      ],
+      "s16": [
+        [
+          "M1.75 8 A6.4 6.4 0 1 0 14.24 8 A6.4 6.4 0 1 0 1.75 8 Z",
+          "M1.75 8 A6.25 6.25 0 1 0 14.25 8 A6.25 6.25 0 1 0 1.75 8 Z"
+        ]
+      ]
+    }
+  },
   "markup": [
     {
       "what": "Close",
@@ -684,7 +702,7 @@
         "chevron-left": "chevron-left",
         "chevron-right": "chevron-right",
         "chrome-extension-filled": [
-          "puzzle",
+          "plug",
           "solid"
         ],
         "close": "x",
@@ -781,7 +799,7 @@
         "bluetooth-disabled": "bluetooth-off",
         "bluetooth-searching": "bluetooth-searching",
         "build": "wrench",
-        "chrome-extension": "puzzle",
+        "chrome-extension": "plug",
         "cloud-filled": [
           "cloud",
           "solid"
@@ -892,7 +910,7 @@
         "auto-delete": "timer-off"
       },
       "extensions-icons": {
-        "chrome-extension": "puzzle",
+        "chrome-extension": "plug",
         "cloud-upload": "cloud-upload",
         "domain": "building",
         "keyboard": "keyboard",
@@ -1106,7 +1124,7 @@
       "components/vector_icons/bluetooth.icon": "bluetooth",
       "components/vector_icons/bluetooth_disabled.icon": "bluetooth-off",
       "components/vector_icons/bluetooth_searching.icon": "bluetooth-searching",
-      "components/vector_icons/chrome_extension.icon": "puzzle",
+      "components/vector_icons/chrome_extension.icon": "plug",
       "components/vector_icons/close.icon": "x",
       "components/vector_icons/code.icon": "code",
       "components/vector_icons/content_copy.icon": "copy",
@@ -1124,7 +1142,7 @@
       "components/vector_icons/edit.icon": "pencil",
       "components/vector_icons/error.icon": "alert",
       "components/vector_icons/extension_filled.icon": [
-        "puzzle",
+        "plug",
         "solid"
       ],
       "components/vector_icons/folder_filled.icon": [

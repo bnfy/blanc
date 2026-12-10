@@ -567,10 +567,17 @@ export function vendor(registry, map = loadMap()) {
     }
     for (const key of ['o16', 's16', 'o20', 's20'])
       if (!drawings[key]) throw Error(`${name}: no ${key} drawing in the registry`);
+    for (const [key, edits] of Object.entries(map.fixes?.[name] ?? {})) {
+      if (key === 'why') continue;
+      for (const [from, to] of edits) {
+        if (drawings[key].split(from).length !== 2) throw Error(`${name} ${key}: the fix's from text must occur once`);
+        drawings[key] = drawings[key].replace(from, to);
+      }
+    }
     icons[name] = drawings;
   }
   return {
-    about: 'Hairline Icons, MIT, Copyright (c) 2026 Hairline UI (LICENSE beside this file). The icons tools/hairline.mjs vendors for blanc/hairline-map.json, as the registry draws them.',
+    about: 'Hairline Icons, MIT, Copyright (c) 2026 Hairline UI (LICENSE beside this file). The icons tools/hairline.mjs vendors for blanc/hairline-map.json, as the registry draws them but for the corrections in its fixes.',
     source: REGISTRY_URL,
     registrySha256: crypto.createHash('sha256').update(bytes).digest('hex'),
     icons,
@@ -592,6 +599,16 @@ export function check(map = loadMap(), icons = loadIcons()) {
     if (!(spec.what || spec.as) || (spec.as && !map.files[spec.as])) throw Error(`hairline-map.json files.${served} needs what (or as, naming another entry)`);
   for (const entry of map.scripted ?? [])
     if (!entry.what || !entry.icon || !entry.where) throw Error(`hairline-map.json scripted entry needs what, icon and where: ${JSON.stringify(entry)}`);
+  for (const [name, fix] of Object.entries(map.fixes ?? {})) {
+    if (name === 'about') continue;
+    if (!fix.why) throw Error(`hairline-map.json fixes.${name} needs why`);
+    for (const [key, edits] of Object.entries(fix)) {
+      if (key === 'why') continue;
+      const drawn = icons.icons[name]?.[key] ?? '';
+      for (const [from, to] of edits)
+        if (drawn.includes(from) || !drawn.includes(to)) throw Error(`${name} ${key}: the fix isn't in blanc/hairline/icons.json; run --vendor`);
+    }
+  }
   lookup(map);
   return wanted.length;
 }
