@@ -29,7 +29,9 @@
  background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 32px #0003;}
 .prototype-tab-menu button {display:block; width:100%; border:0; border-radius:5px; padding:7px 10px;
  background:transparent; color:inherit; text-align:left; font:12px system-ui;}
-.prototype-tab-menu button:hover,.prototype-tab-menu button:focus-visible {background:var(--accent-dim); outline:none;}
+.prototype-tab-menu button:enabled:hover,.prototype-tab-menu button:focus-visible {background:var(--accent-dim); outline:none;}
+/* An item that can't act here reads as unavailable, as a native menu's does. */
+.prototype-tab-menu button:disabled {opacity:.45; cursor:default;}
 
 /* The reviewed rail already reserves the header in its own top padding.
    Keep its original top:0; offsetting it again doubles that reservation. */

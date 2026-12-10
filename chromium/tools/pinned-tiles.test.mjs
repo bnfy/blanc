@@ -91,3 +91,11 @@ test('both lists mark their Pinned section as tiles, keeping splits, names and f
   assert.match(css, /\[data-tiles\] > \.vertical-tab-row \.vertical-tab-close:focus-visible \{ opacity: 1; pointer-events: auto;/);
   assert.doesNotMatch(css, /:is\(\.vertical-tab-title, \.vertical-tab-pin, \.vertical-tab-private, \.vertical-tab-close\)/);
 });
+
+test("the panel's tab menu takes clicks where it hangs past the panel", () => {
+  const host = read('host.js');
+  assert.match(host, /const tabMenu = opened \? overlay\.contentDocument\?\.querySelector\('body > \.prototype-tab-menu'\) : null;/);
+  assert.match(host, /const b = menuBox\?\.width \?/);
+  assert.match(host, /menuChanges\.observe\(tabMenu, \{ attributes: true, attributeFilter: \['style'\], childList: true \}\);/);
+  assert.match(host, /\}\)\.observe\(win\.document\.body, \{ childList: true \}\);/);
+});

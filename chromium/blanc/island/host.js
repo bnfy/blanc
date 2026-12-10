@@ -1634,9 +1634,18 @@
     const a = pill ? restingRect(pill, slot) : slot.getBoundingClientRect();
     // The palette scrim, and the group menu's transparent layer (a click
     // beside the menu closes it), own outside clicks across the viewport.
-    const b = (opened && (overlayMode === 'palette' || overlayMode === 'group-menu')) || (sheet.page && !opened)
+    const surface = (opened && (overlayMode === 'palette' || overlayMode === 'group-menu')) || (sheet.page && !opened)
       ? { x: 0, y: 0, width: innerWidth, height: innerHeight }
       : panel.getBoundingClientRect();
+    // A row's or tile's menu (adapter.js) can hang past the panel's edge, and
+    // the part outside it must take clicks and hover too (#1915).
+    const tabMenu = opened ? overlay.contentDocument?.querySelector('body > .prototype-tab-menu') : null;
+    const menuBox = tabMenu?.getBoundingClientRect();
+    const b = menuBox?.width ? (() => {
+      const x = Math.min(surface.x, menuBox.x), y = Math.min(surface.y, menuBox.y);
+      return { x, y, width: Math.max(surface.x + surface.width, menuBox.right) - x,
+        height: Math.max(surface.y + surface.height, menuBox.bottom) - y };
+    })() : surface;
     const overlayRect = opened ? overlay.getBoundingClientRect() : {x: 0, y: 0};
     const offsetY = opened && overlayMode !== 'palette' ? overlayRect.y : 0;
     const offsetX = opened && overlayMode !== 'palette' ? overlayRect.x : 0;
@@ -1912,6 +1921,15 @@
         overlayMenuOpen = false;
       }, true);
     }
+    // The tab menu opening, closing, moving or changing its list re-reports
+    // what the Island takes clicks on (reportGeometry adds the menu's area).
+    const menuChanges = new win.MutationObserver(() => reportGeometry());
+    new win.MutationObserver(() => {
+      menuChanges.disconnect();
+      const tabMenu = win.document.querySelector('body > .prototype-tab-menu');
+      if (tabMenu) menuChanges.observe(tabMenu, { attributes: true, attributeFilter: ['style'], childList: true });
+      reportGeometry();
+    }).observe(win.document.body, { childList: true });
   };
   overlay.addEventListener('load', watchOverlay);
   if (overlay.contentDocument?.readyState === 'complete') watchOverlay();
