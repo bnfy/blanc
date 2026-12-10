@@ -1,20 +1,20 @@
 ---
-// Signup for the Blanc for Android beta (a Google Play closed test). Noindex
-// and left out of the sitemap; the only link to it on the site is the Download
-// page's Android tab. Blanc for Android isn't
-// released, so the page says only that a beta is coming and how invitations
-// work, and claims nothing about what the app does (docs/marketing-claims.md).
+// blanc.day/android-beta was the Blanc for Android beta signup (November 14 to
+// December 9, 2026). Blanc for Android opened as a beta on Google Play on
+// December 9, so the address now points to the store listing. Noindex and left
+// out of the sitemap, as before; it claims nothing about what the app does
+// (docs/website-android-open-beta-2026-12-09-claims.json).
 import BaseLayout from '../layouts/BaseLayout.astro';
-import AndroidBetaForm from '../components/AndroidBetaForm.astro';
 import '../styles/reference.css';
-import '../styles/android-beta.css';
+
+const androidStoreUrl = 'https://play.google.com/store/apps/details?id=me.bnfy.blanc';
 ---
-<BaseLayout title="Join the Blanc for Android beta" description="Sign up to test Blanc for Android before it is released. We’ll email you an invitation when the beta opens on Google Play." path="/android-beta" robots="noindex,follow">
+<BaseLayout title="Blanc for Android beta on Google Play" description="Blanc for Android is an open beta on Google Play. It runs on Android 10 or later, and you install it from its Google Play listing." path="/android-beta" robots="noindex,follow">
   <main id="main-content" class="reference-page">
     <header class="reference-heading">
-      <h1>Test Blanc for Android</h1>
-      <p>Blanc for Android isn’t released yet. Leave your email address and we’ll invite you when the beta opens on Google Play. Use the address of the Google account you use on Google Play, because that’s how Google Play invites testers.</p>
+      <h1>Blanc for Android beta</h1>
+      <p>Blanc for Android is an open beta on Google Play.</p>
     </header>
-    <AndroidBetaForm />
+    <p><a class="cta" href={androidStoreUrl}>Get it on Google Play</a></p>
   </main>
 </BaseLayout>

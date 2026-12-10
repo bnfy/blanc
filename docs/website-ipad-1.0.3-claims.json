@@ -108,17 +108,6 @@
    "replaces": "iphone10-006"
   },
   {
-   "id": "ipad103-003",
-   "source": "site/src/pages/index.astro",
-   "exactWording": "iPhone and iPad; no Android",
-   "subject": "Blanc",
-   "evidenceGroups": [
-    "ipadAppStore"
-   ],
-   "verdict": "qualified",
-   "replaces": "cinema-data-22"
-  },
-  {
    "id": "ipad103-009",
    "source": "site/src/pages/pair.astro",
    "exactWording": "Open Blanc on your iPhone or iPad, choose Pair with your Blanc in Settings → Sync, and point it at the code on your computer.",
@@ -332,6 +321,19 @@
    "verdict": "verified",
    "replaces": "iphone10-007",
    "reason": "Removed from /download on November 14, 2026, with the \"On a phone or tablet?\" box: the platform switcher now opens on the iPhone tab for iPhones and iPads and on the Android tab for Android phones, so phone visitors no longer need to send the page to a computer (owner decision recorded in docs/website-download-redesign-2026-11-14-claims.json)."
+  },
+  {
+   "id": "ipad103-003",
+   "source": "site/src/pages/index.astro",
+   "exactWording": "iPhone and iPad; no Android",
+   "subject": "Blanc",
+   "evidenceGroups": [
+    "ipadAppStore"
+   ],
+   "verdict": "qualified",
+   "replaces": "cinema-data-22",
+   "ledger": "docs/website-ipad-1.0.3-claims.json",
+   "reason": "Retired 2026-12-09: Blanc for Android opened as a beta on Google Play, so the homepage cell reads “iPhone and iPad; Android in beta” (docs/website-android-open-beta-2026-12-09-claims.json, aob-03)."
   }
  ]
 }
