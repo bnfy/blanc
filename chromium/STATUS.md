@@ -50,9 +50,18 @@ hardware stays pending.
   Loading drew Hairline's 16-grid `circle-stop`, whose circle is two radius-6.4 arcs across a
   12.49 chord (a tall lumpy oval cut off at the edges), so `hairline-map.json` `fixes` corrects
   it to 6.25 as `--vendor` copies it; and every extensions icon (the Island's button, Settings'
-  menu item, the Extensions page) is `blanc-puzzle`, a puzzle piece drawn for Blanc in Hairline's style (the map's `custom`
-  section; the owner turned down Hairline's cloud-like `puzzle` and then its `plug`), and the
-  Blanc Blocker shield takes the pill buttons' gray instead of full ink. Not yet: Android's drawables. Chromium 160's
+  menu item, the Extensions page) is `blanc-puzzle`, a puzzle piece drawn for Blanc in Hairline's
+  style (the map's `custom` section; the owner turned down Hairline's cloud-like `puzzle` and
+  then its `plug`), and the Blanc Blocker shield takes the pill buttons' gray instead of full
+  ink. Android's 41 icon drawables (the Island, palette, find bar, tab grid, Spaces
+  card, Sync screen and the 16 Space symbols) are Hairline too, from the map's `android` section
+  through `tools/android-space-icons.mjs`, which no longer reads the Electron app's
+  `space-identity.js`: 16dp or less on the 16 grid, larger on the 20 grid, at the map's weights, dots
+  filled, masks refused, and a path over 800 characters (the gear) drawn in pieces so release
+  lint's VectorPath passes. Android's release attestation records Hairline and refuses an artifact
+  that still names Lucide; the fork notices Android shows carry Hairline's MIT text. The same
+  change reached `main` for the Android lane in its own PR; Robolectric passed 948 of 948 on the
+  build server (`out/AndroidDebugX64`). Chromium 160's
   `kSettingsRefresh2026` row icons stay off (disabled by default upstream). The Settings menu
   shows its icons at full width again (owner, 2026-12-10), styled like Blancmail's Settings
   sidebar (`SettingsSidebarRow`): 18px Hairline icons 10px from 13px labels in full ink,
