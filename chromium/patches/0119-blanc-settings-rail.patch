@@ -13,10 +13,69 @@ index 67c0438..8b17fa3 100644
      '--color-button-foreground': p.text,
      '--color-button-border': p.border,
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.css b/chrome/browser/resources/settings/settings_menu/settings_menu.css
-index 5c6f2b7..31f82d3 100644
+index 5c6f2b7..0ac783c 100644
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.css
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.css
-@@ -174,3 +174,28 @@
+@@ -19,24 +19,25 @@
+   padding-top: 8px;
+ }
+ 
+-/* Blanc (S3, owner): shipping's text-only pill navigation, also without
+- * Chromium's refresh flag. */
++/* Blanc (S3, owner): shipping's pill navigation, also without Chromium's
++ * refresh flag; each item leads with its icon (below). */
+ :host .cr-nav-menu-item {
+   --cr-nav-menu-item-content-height: 20px;
+-  border-radius: 10px;
+-  font-size: 13.5px;
+-  font-weight: 450;
++  border-radius: 9px;
++  color: var(--cr-nav-menu-item-color-selected);
++  font-size: 13px;
++  font-weight: 400;
+   line-height: var(--cr-nav-menu-item-content-height);
+   margin-bottom: 1px;
+   margin-inline: 20px 8px;
+-  min-height: 34px;
+-  padding-block: 7px;
++  min-height: 31px;
++  padding-block: 5.5px;
+   padding-inline: 12px;
+   transition: background-color 120ms ease-out;
+ }
+ 
+ :host .cr-nav-menu-item[selected] {
+-  font-weight: 500;
++  font-weight: 600;
+ }
+ 
+ /* Feedback on the press, not the release. */
+@@ -48,7 +49,23 @@
+   display: none;
+ }
+ 
+-:host .cr-nav-menu-item cr-icon,
++/* Blanc (2026-12-10, owner): the menu looks like Blancmail's Settings sidebar
++ * (SettingsSidebarRow on the Mac): each item leads with its Hairline icon
++ * (patch 0133), 18px and 10px from the label, muted except the selected
++ * one; the item rules above give 13px labels in full ink, semibold when
++ * selected, in 31px rows with a 9px rounded selection. The extensions
++ * link's external-link mark stays off. */
++:host .cr-nav-menu-item cr-icon {
++  color: var(--cr-nav-menu-item-color);
++  height: 18px;
++  margin-inline-end: 10px;
++  width: 18px;
++}
++
++:host .cr-nav-menu-item[selected] cr-icon {
++  color: var(--cr-nav-menu-item-color-selected);
++}
++
+ :host .cr-nav-menu-item .cr-icon {
+   display: none;
+ }
+@@ -174,3 +191,29 @@
    outline: solid 2px var(--cr-focus-outline-color);
  }
  
@@ -27,6 +86,7 @@ index 5c6f2b7..31f82d3 100644
 +  justify-content: center;
 +  margin-bottom: 2px;
 +  margin-inline: 12px;
++  min-height: 34px;
 +  padding-inline: 0;
 +  width: 40px;
 +}

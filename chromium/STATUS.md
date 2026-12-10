@@ -37,8 +37,11 @@ hardware stays pending.
   content, appearance, search, downloads, languages, help, security, clear browsing data) and
   on chrome://extensions. Not yet: Chromium's native vector icons (menus, bubbles, info bars,
   the Extensions button), Android's drawables, the notices. Chromium 160's
-  `kSettingsRefresh2026` row icons stay off (disabled by default upstream), and the Settings
-  menu keeps patch 0037's text-only pills, with icons only in 0119's narrow rail.
+  `kSettingsRefresh2026` row icons stay off (disabled by default upstream). The Settings menu
+  shows its icons at full width again (owner, 2026-12-10), styled like Blancmail's Settings
+  sidebar (`SettingsSidebarRow`): 18px Hairline icons 10px from 13px labels in full ink,
+  semibold when selected, muted icons but the selected one, 31px rows, a 9px rounded selection
+  (patch 0119's CSS); About's icon is info instead of Chromium's logo.
   With 0133 the desktop lane has 125 incremental patches covering 236 paths and 802 hunks
   (269 paths and 991 hunks with the foundation baseline). Checked: the fork unit suite
   (1842 pass, 0 fail, 16 skipped) and patch reconstruction.
