@@ -161,7 +161,7 @@ test('Look closer marks five details on one Inbox capture, beside it on wide scr
       const tour = page.locator('#features');
       assert.equal(await tour.locator('h2').innerText(), 'Look closer.');
       assert.deepEqual(await tour.locator('.mail-tour-note h3').allInnerTexts(), titles);
-      assert.deepEqual(await tour.locator('figcaption').allTextContents(), ['Preview builds']);
+      assert.equal(await tour.locator('figcaption').count(), 0, 'no caption under the tour');
       const image = tour.locator('.mail-tour-phone img');
       assert.match(await image.getAttribute('alt'), /Studio Space.*Stories/);
       await image.evaluate(img => { img.loading = 'eager'; return img.decode(); });
@@ -234,12 +234,67 @@ test('the private-email section shows each path candidly, then the three kinds o
       assert.match(text, /Mail you send from an alias isn’t end-to-end encrypted\./);
       assert.match(text, /With the plan/);
       assert.match(text, /Blanc’s server can read mail without end-to-end encryption as it arrives or is sent\./);
-      // The branches reach the cards: each card's spine piece sits on one line.
-      const spines = await address.locator('.mail-path').evaluateAll(cards => cards.map(card => Math.round(card.getBoundingClientRect().left + parseFloat(getComputedStyle(card, '::after').left))));
-      assert.equal(new Set(spines).size, 1, `one spine (${spines})`);
+      // The drawings are decorative (the rows say it all), and the caption is
+      // the figure's own.
+      assert.equal(await address.locator('figure.mail-paths > figcaption').innerText(), 'One message from Mira, to three people.');
+      assert.deepEqual(await address.locator('.mail-paths img').evaluateAll(imgs => imgs.map(img => img.alt)), ['', '', '', '']);
+      // On desktop the ink leaves Mira's letter from one point and ends at each
+      // envelope's middle: solid where encrypted, dotted to Gmail. The phone
+      // stacks the rows without the lines.
+      const ink = await address.evaluate(section => {
+        if (getComputedStyle(section.querySelector('.mail-paths-ink')).display === 'none') return null;
+        const plate = section.querySelector('.mail-paths-plate').getBoundingClientRect();
+        return ['sam', 'lee', 'ana'].map(key => {
+          const path = section.querySelector(`[data-ink="${key}"]`);
+          const spot = section.querySelector(`[data-anchor="${key}"]`).getBoundingClientRect();
+          const start = path.getPointAtLength(0);
+          const end = path.getPointAtLength(path.getTotalLength());
+          return {
+            start: `${Math.round(start.x)},${Math.round(start.y)}`,
+            gap: Math.round(spot.left - plate.left - end.x),
+            off: Math.round(Math.abs(end.y - (spot.top + spot.height / 2 - plate.top))),
+            dotted: getComputedStyle(path).strokeDasharray !== 'none',
+          };
+        });
+      });
+      if (width === 1440) {
+        assert.equal(new Set(ink.map(line => line.start)).size, 1, `one start (${ink.map(line => line.start)})`);
+        for (const line of ink) assert.ok(line.gap >= 0 && line.gap <= 16 && line.off <= 1, `the ink reaches its envelope (${JSON.stringify(line)})`);
+        assert.deepEqual(ink.map(line => line.dotted), [false, false, true]);
+      } else assert.equal(ink, null);
       assert.ok(await fitsWidth(page));
     } finally { await context.close(); }
   }
+});
+
+// The private-email drawing plays once, when it comes into view: before that
+// the plate is empty (no flash of the finished picture), and it never loops.
+// Replay is a real button, so it works from the keyboard too.
+test('the private-email drawing plays once in view and replays from the keyboard', async () => {
+  const { page, context } = await openPage('/mail', 1440, { reducedMotion: 'no-preference' });
+  try {
+    const figure = page.locator('#address .mail-paths');
+    const art = page.locator('[data-art="sam"]');
+    assert.equal(await art.evaluate(el => getComputedStyle(el).opacity), '0', 'nothing drawn before it is in view');
+    await figure.locator('.mail-paths-plate').evaluate(el => el.scrollIntoView({ block: 'center' }));
+    const settled = () => page.waitForFunction(() => document.querySelectorAll('#address .mail-path.is-settled').length === 3, null, { timeout: 5000 });
+    await settled();
+    await page.waitForTimeout(400);
+    const done = await page.evaluate(() => [...document.querySelectorAll('#address [data-ink]')].map(ink => ink.getAttribute('style') || ''));
+    assert.ok(done.every(style => !/opacity|dash/.test(style)), `the lines end in the stylesheet's look (${done})`);
+    assert.equal(await art.evaluate(el => getComputedStyle(el).opacity), '1');
+    const replay = figure.getByRole('button', { name: 'Replay' });
+    await replay.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#address .mail-path.is-settled').count(), 0, 'Replay starts the drawing again');
+    await settled();
+  } finally { await context.close(); }
+  // Reduced motion (openPage's default) shows the finished drawing, no Replay.
+  const still = await openPage('/mail#address', 1440);
+  try {
+    assert.equal(await still.page.locator('#address .mail-paths-replay').isVisible(), false, 'no Replay when the drawing stays still');
+    assert.equal(await still.page.locator('[data-art="sam"]').evaluate(el => getComputedStyle(el).opacity), '1');
+  } finally { await still.context.close(); }
 });
 
 // The Mac (owner, December 9, 2026: accounts merge): three accounts in the

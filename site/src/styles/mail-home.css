@@ -135,7 +135,6 @@
 
 /* ---------- Look closer: one Inbox, five callouts ---------- */
 .mail-tour-figure { margin: 56px 0 0; }
-.mail-tour-figure figcaption { margin-top: 20px; color: var(--mail-ink-2); font-size: 0.8125rem; font-weight: 600; text-align: center; }
 .mail-tour-phone { position: relative; width: min(320px, 78vw); margin: 0 auto; }
 .mail-tour-phone img {
   display: block;
@@ -220,10 +219,12 @@
    letter to three unboxed rows: Sam and Lee arrive sealed with hand-drawn
    padlocks; Ana arrives as an open letter along a dotted ink trail. */
 .mail-paths { margin: clamp(32px, 4vw, 48px) 0 0; }
-.mail-paths-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-.mail-paths-caption { color: var(--mail-ink-2); font-size: 0.875rem; font-weight: 600; }
-.mail-paths-replay { color: var(--mail-ink-2); font-size: 0.78rem; opacity: 0; transition: opacity 220ms ease; }
-.mail-paths:hover .mail-paths-replay { opacity: 0.72; }
+.mail-paths-caption { margin-bottom: 16px; color: var(--mail-ink-2); font-size: 0.875rem; font-weight: 600; }
+/* Replay shows only while the drawing can move (JavaScript on, motion allowed,
+   wide enough for the ink), on hover or keyboard focus. */
+.mail-paths-replay { display: none; position: absolute; top: 12px; right: 14px; z-index: 3; padding: 4px 10px; border: 0; border-radius: 999px; background: none; color: var(--mail-ink-2); font: inherit; font-size: 0.78rem; opacity: 0; transition: opacity 220ms ease; cursor: pointer; }
+.mail-paths.is-animated .mail-paths-replay { display: block; }
+.mail-paths:hover .mail-paths-replay, .mail-paths-replay:focus-visible { opacity: 0.72; }
 
 .mail-paths-plate {
   position: relative;
@@ -235,8 +236,8 @@
     radial-gradient(ellipse 68% 80% at 15% 50%, rgb(226 194 122 / 0.14), transparent 70%),
     radial-gradient(ellipse 60% 70% at 86% 50%, rgb(255 252 245 / 0.52), transparent 75%);
   overflow: hidden;
-  cursor: pointer;
 }
+.mail-paths.is-animated .mail-paths-plate { cursor: pointer; }
 
 .mail-paths-ink { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: visible; }
 .mail-paths-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -316,7 +317,7 @@
   left: 50%;
   width: 34px;
   height: 16px;
-  color: var(--mail-gold-ink);
+  color: var(--mail-ink-1);
   transform: translateX(-50%);
   opacity: 0;
   pointer-events: none;
@@ -327,7 +328,7 @@
 .mail-path-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .mail-path-to { margin: 0; color: var(--mail-ink-0); font-size: 0.96875rem; font-weight: 600; overflow-wrap: anywhere; }
 .mail-path-sep { color: rgb(100 87 64 / 0.42); font-size: 0.875rem; }
-.mail-path-state { margin: 0; color: var(--mail-gold-ink); font-size: 0.875rem; font-weight: 600; }
+.mail-path-state { margin: 0; color: var(--mail-ink-0); font-size: 0.875rem; font-weight: 600; }
 .mail-path--open .mail-path-state { color: var(--mail-ink-1); font-weight: 500; }
 .mail-path-note { margin: 5px 0 0; color: var(--mail-ink-1); font-size: 0.9rem; line-height: 1.48; }
 
@@ -363,13 +364,14 @@
 }
 
 @media (max-width: 760px) {
-  .mail-paths-replay { display: none; }
-  .mail-paths-plate { padding: 20px; cursor: default; }
+  .mail-paths-plate { padding: 20px; }
   .mail-paths-ink, .mail-paths-gap { display: none; }
   .mail-paths-map { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
   .mail-paths-origin { flex-direction: row; text-align: left; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--champagne-hairline); }
   .mail-paths-letter { width: 96px; }
   .mail-paths-from { margin-top: 0; }
+  .mail-path-head { flex-direction: column; gap: 2px; }
+  .mail-path-sep { display: none; }
   .mail-path { grid-template-columns: 94px minmax(0, 1fr); gap: 14px; padding: 14px 0; }
   .mail-path-spot { width: 94px; height: 74px; }
   .mail-path-art { width: 88px; opacity: 1 !important; transform: none !important; }
