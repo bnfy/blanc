@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {files, gridFor, MAX_PATH, pathData, splitPath, vector} from './android-space-icons.mjs';
+import {files, gridFor, MAX_PATH, optical, pathData, splitPath, vector} from './android-space-icons.mjs';
 import {loadIcons, loadMap} from './hairline.mjs';
 
 const tools = path.dirname(fileURLToPath(import.meta.url));
@@ -98,4 +98,15 @@ test('a stale drawable fails the check', t => {
   const result = spawnSync(process.execPath, [tool, '--check'], {encoding: 'utf8'});
   assert.equal(result.status, 1);
   assert.match(result.stderr, /blanc_space_sun\.xml is stale/);
+});
+
+test('optical scales and moves a drawing about its box, keeping the stroke and arc flags', () => {
+  assert.equal(optical('M2 2 L18 18 A2 2 0 0 1 10 10 C2 2 4 4 6 6 Z', {scale: 0.5, dy: 1}, 20),
+    'M6 7 L14 15 A1 1 0 0 1 10 11 C6 7 7 8 8 9 Z');
+  assert.throws(() => optical('M2 2 l4 4', {scale: 1}, 20), /can't scale path data with l/);
+  const map = loadMap(), {optical: adjust} = map.android.drawables.blanc_palette_bookmark;
+  const text = files().blanc_palette_bookmark;
+  assert.ok(adjust?.why, 'the bookmark says why it is adjusted');
+  assert.ok(text.includes(`android:strokeWidth="${map.weight[20]}"`), 'the stroke keeps the map weight');
+  assert.ok(text.includes(`android:pathData="${optical(pathData(['path', {d: /M9\.07 2 [^"]+/.exec(loadIcons().icons.bookmark.o20)[0]}]), adjust, 20)}"`));
 });
