@@ -21,7 +21,7 @@ hardware stays pending.
 
 ## Current work
 
-- **2026-12-10 — Hairline icons in the fork (owner, December 10, 2026; patch 0133).**
+- **2026-12-10 — Hairline icons in the fork (owner, December 10, 2026; patches 0133 and 0134).**
   The owner asked for the forks to draw Blancmail's Hairline Icons (hairlineui.com, MIT) wherever
   a suitable icon exists, at Blancmail's Mac weight (1.0 on the 16 grid, 1.25 on the 20 grid).
   `tools/hairline.mjs` vendors the icons the map uses into `blanc/hairline/` and swaps them from
@@ -35,15 +35,24 @@ hardware stays pending.
   marks, the PDF viewer's page-fit, pen-size and AI icons. A guarded Prototype build on the Mac
   Studio draws Hairline in every Settings section the sheet opens (top, people, privacy,
   content, appearance, search, downloads, languages, help, security, clear browsing data) and
-  on chrome://extensions. Not yet: Chromium's native vector icons (menus, bubbles, info bars,
-  the Extensions button), Android's drawables, the notices. Chromium 160's
+  on chrome://extensions. Patch 0134 (`--native`) replaces 137 of Chromium's vector icons on
+  the surfaces the beta shows (the app menu, the Extensions menu and button, Site Info,
+  permission prompts, info bars, bubble and dialog close buttons, context menus) with Hairline
+  at a 20 canvas (1.25 line) and a 16 canvas (1.0 line), keeping FLIPS_IN_RTL; a Hairline mask
+  becomes PATH_MODE_CLEAR paths, and `ui/gfx/paint_vector_icon.cc` gives stroked vector icons
+  round joins. Kept: Google, Gemini and Chrome marks, incognito, DevTools docking, split-scene,
+  QR, cardboard and VR, and the old icons `kRoundedIcons` (on by default in 160) leaves unused.
+  A guarded Prototype build compiles it (607 steps); the icons were checked as drawn from the
+  generated files, not yet in a native window (the Studio refuses captures over SSH). Blanc
+  Beta's notice and SBOM credit Hairline Icons in place of Lucide, which the desktop fork no
+  longer ships. Not yet: Android's drawables. Chromium 160's
   `kSettingsRefresh2026` row icons stay off (disabled by default upstream). The Settings menu
   shows its icons at full width again (owner, 2026-12-10), styled like Blancmail's Settings
   sidebar (`SettingsSidebarRow`): 18px Hairline icons 10px from 13px labels in full ink,
   semibold when selected, muted icons but the selected one, 31px rows, a 9px rounded selection
   (patch 0119's CSS); About's icon is info instead of Chromium's logo.
-  With 0133 the desktop lane has 125 incremental patches covering 236 paths and 802 hunks
-  (269 paths and 991 hunks with the foundation baseline). Checked: the fork unit suite
+  With 0134 the desktop lane has 126 incremental patches covering 374 paths and 942 hunks
+  (407 paths and 1131 hunks with the foundation baseline). Checked: the fork unit suite
   (1842 pass, 0 fail, 16 skipped) and patch reconstruction.
 - **2026-12-10 — Shipping's keyboard shortcuts in the fork (plan `docs/superpowers/plans/2026-12-10-fork-keyboard-shortcuts.md`; replacement spec §5.3).**
   An audit found the fork answered most of shipping's keys through Chromium's own commands, but
