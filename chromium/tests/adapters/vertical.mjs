@@ -16,7 +16,8 @@ export const vertical={
   await b.click();return true;
  },
  async pressVerticalTabsShortcut(w){
-  const p=w.frame('strip');await p.bringToFront();await p.keyboard.press('Meta+Alt+v');return true;
+  // The platform's own key (⌥⌘V, Ctrl+Alt+V) through Blanc's key layer.
+  const p=w.frame('strip');await p.bringToFront();return await w.native('postShortcutKey',['toggle-vertical-tabs'])===true;
  },
  async activeWebContentsId(w){return (await activePage(w)).targetId;},
  async activePageState(w){return (await activePage(w)).evaluate(()=>({

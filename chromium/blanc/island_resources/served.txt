@@ -175,6 +175,8 @@ pages/select-caret.svg
 pages/sheet-adapter.js
 pages/sheet.js
 pages/shipping-clock-style.js
+pages/shortcuts.html
+pages/shortcuts.js
 pages/space-identity.js
 pages/start-page-day.png
 pages/start-page-dusk.png
@@ -205,6 +207,7 @@ rail-hover.js
 renderer.js
 selection-tab-sections.js
 shield-model.js
+shortcuts-table.js
 site-security.js
 space-identity.js
 space-picker.js

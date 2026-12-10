@@ -21,6 +21,24 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-10 — Shipping's keyboard shortcuts in the fork (plan `docs/superpowers/plans/2026-12-10-fork-keyboard-shortcuts.md`; replacement spec §5.3).**
+  An audit found the fork answered most of shipping's keys through Chromium's own commands, but
+  not these: Copy Link (⇧⌘C / Ctrl+Shift+C opened the DevTools picker), Copy Clean Link (⌥⇧⌘C),
+  Auto-hide the Island (⇧⌘B / Ctrl+Alt+B), vertical tabs on Windows and Linux (Ctrl+Alt+V),
+  Switch to Last Tab (⌥⌘Z), the four group keys (⌥⌘ or Ctrl+Alt with the arrows), Show All
+  Shortcuts (⌘/ / Ctrl+/, with no shortcuts page at all), Settings on Windows and Linux (Ctrl+,)
+  and Downloads there (Ctrl+Shift+J opened the DevTools console). `chromium/tools/shortcuts.mjs`
+  now reads shipping's `browser-shortcuts.js` and `menu-accelerators.js` at the pin, records a
+  decision for every shortcut (Chromium answers it, Blanc answers it, or excluded: only 1Password
+  fill, left to its extension) and generates `blanc/shortcuts.json`, the native key table and the
+  shortcuts sheet's rows. A key layer (`blanc_shortcuts_mac.mm`, an AppKit local monitor;
+  `blanc_shortcuts_aura.cc`, aura's system pre-target handler) takes Blanc's keys before
+  Chromium's accelerators, the menu and the page; ⌘/ opens shipping's Keyboard Shortcuts page as
+  an Island sheet. Patch 0045's Mac ⌥⌘V stays as a fallback. Checks: `shortcuts.test.mjs`
+  (freshness, every id decided, the matcher compiled with the system compiler) and
+  `native-shortcuts.mjs` (each key posted through the real dispatch path, `postShortcutKey`);
+  syntax-checked against the Mac Prototype's and the Linux Prototype's build flags, not yet built.
+
 - **2026-12-09 — Desktop lane to Chromium 160.0.8195.19 (branch `chromium/rebase-160-19`).**
   Google's newest 160 Beta (released 2026-12-09, commit `5a8465c2f0d8`, the same on Mac, Windows
   and Linux) carries the 160 branch's fixes since .7. Every desktop patch applies unchanged; only

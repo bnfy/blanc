@@ -29,7 +29,9 @@
     "pages/tab-import-arc.js",
     "pages/tab-handoff.html",
     "pages/tab-handoff.js",
-    "pages/tab-handoff.css"
+    "pages/tab-handoff.css",
+    "pages/shortcuts.html",
+    "pages/shortcuts.js"
   ],
   "mainFiles": [
     "island-hover-open.js",

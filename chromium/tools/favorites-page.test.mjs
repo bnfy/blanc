@@ -112,7 +112,7 @@ test('every call the adapter sends has a handler, and the handler answers only i
 
 test('Favorites left the sheet: every way to it opens its tab', () => {
   const host = read('blanc/island/host.js');
-  assert.match(host, /const SHEET_PAGES = \['history', 'downloads', 'tab-import', 'tab-handoff'\];/);
+  assert.match(host, /const SHEET_PAGES = \['history', 'downloads', 'tab-import', 'tab-handoff', 'shortcuts'\];/);
   assert.match(host, /if \(name === 'bookmarks'\) return openFavorites\(\);/);
   assert.ok(!/if \(page === 'bookmarks'\) return \{ surface/.test(host), 'no sheet bridge for Favorites');
   const ui = read('blanc/browser/ui/blanc_prototype_ui.cc');
