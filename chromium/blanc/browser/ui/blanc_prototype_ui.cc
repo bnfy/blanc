@@ -144,6 +144,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include <vector>
 #include <cmath>
 #include <algorithm>
+#include <numeric>
 #include <atomic>
 #include <memory>
 #include <limits>
@@ -428,6 +429,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "third_party/blink/public/mojom/use_counter/metrics/web_feature.mojom.h"
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 #include "blanc/browser/ui/tab_switch_keys.h"
+#include "blanc/browser/ui/blanc_shortcuts.h"
 #endif
 #if BUILDFLAG(IS_MAC)
 #include "blanc/browser/ui/app_menus_mac.h"
@@ -8640,6 +8642,15 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // F59: one key of a Ctrl+Tab gesture, posted to this app's own event
     // queue for this window, so the real key path runs (the Select Next Tab
     // command and the Control-release watcher). Nothing leaves the process.
+    // Blanc's key layer (blanc_shortcuts.h): the running platform's key for
+    // a shortcut id, posted to this window as the OS would deliver it.
+    if (message[1].GetString() == "postShortcutKey" && message[2].GetList().size() == 1 &&
+        message[2].GetList()[0].is_string()) {
+      auto* window = GetOwner(web_ui()->GetWebContents())->browser->GetWindow();
+      Reply(id, true, base::Value(blanc::PostShortcutKeyForTesting(
+          window->GetNativeWindow(), message[2].GetList()[0].GetString())));
+      return;
+    }
     if (message[1].GetString() == "postTabSwitchKey" && message[2].GetList().size() == 1 &&
         message[2].GetList()[0].is_string()) {
       auto* window = GetOwner(web_ui()->GetWebContents())->browser->GetWindow();
@@ -14454,6 +14465,123 @@ bool SelectIslandSlot(BrowserWindowInterface* browser, int slot) {
   model->ActivateTabAt(index);
   return true;
 }
+namespace {
+// Shipping's clusterSlots: ungrouped pinned tabs first, then each group and
+// each run of loose tabs in tab order, the order ⌘1–9 uses with groups.
+std::vector<std::vector<int>> IslandClusters(TabStripModel* model) {
+  std::vector<int> pins;
+  std::vector<std::vector<int>> clusters;
+  std::optional<tab_groups::TabGroupId> previous_group;
+  bool loose = false;
+  for (int i = 0; i < model->count(); ++i) {
+    const auto group = model->GetTabGroupForTab(i);
+    if (group) {
+      if (group != previous_group) clusters.emplace_back();
+      clusters.back().push_back(i);
+      loose = false;
+    } else if (TabPinned(model, i)) {
+      pins.push_back(i);
+      loose = false;
+    } else {
+      if (!loose) clusters.emplace_back();
+      clusters.back().push_back(i);
+      loose = true;
+    }
+    previous_group = group;
+  }
+  if (!pins.empty()) clusters.insert(clusters.begin(), std::move(pins));
+  return clusters;
+}
+// The most recently active tab of |indices| other than |except| that was
+// ever active, or -1.
+int MostRecentlyActive(TabStripModel* model, const std::vector<int>& indices, int except) {
+  int best = -1;
+  base::TimeTicks best_at;
+  for (int i : indices) {
+    const auto at = model->GetWebContentsAt(i)->GetLastActiveTimeTicks();
+    if (i == except || at.is_null()) continue;
+    if (best < 0 || at > best_at) { best = i; best_at = at; }
+  }
+  return best;
+}
+// ⌥⌘Z: the tab used before this one (shipping's switchToLastActiveTab).
+void SwitchToLastActiveTab(TabStripModel* model) {
+  std::vector<int> all(model->count());
+  std::iota(all.begin(), all.end(), 0);
+  const int target = MostRecentlyActive(model, all, model->active_index());
+  if (target >= 0) model->ActivateTabAt(target);
+}
+// ⌥⌘→/←: the next or previous tab in the active tab's cluster, wrapping
+// (shipping's cycleTabInCluster).
+void CycleTabInCluster(TabStripModel* model, int direction) {
+  const int active = model->active_index();
+  for (const auto& cluster : IslandClusters(model)) {
+    const auto at = std::ranges::find(cluster, active);
+    if (at == cluster.end()) continue;
+    const int n = static_cast<int>(cluster.size());
+    if (n > 1) model->ActivateTabAt(cluster[(static_cast<int>(at - cluster.begin()) + direction + n) % n]);
+    return;
+  }
+}
+// ⌥⌘↓/↑: the next or previous cluster, wrapping, landing on its most recently
+// used tab and unfolding a collapsed group (shipping's cycleCluster).
+void CycleCluster(TabStripModel* model, int direction) {
+  const auto clusters = IslandClusters(model);
+  const int count = static_cast<int>(clusters.size());
+  if (count < 2) return;
+  const auto from = std::ranges::find_if(clusters, [&](const auto& cluster) {
+    return std::ranges::find(cluster, model->active_index()) != cluster.end();
+  });
+  if (from == clusters.end()) return;
+  const auto& target = clusters[(static_cast<int>(from - clusters.begin()) + direction + count) % count];
+  int index = MostRecentlyActive(model, target, -1);
+  if (index < 0) index = target.front();
+  if (auto group = model->GetTabGroupForTab(index)) {
+    const auto* visual = model->group_model()->GetTabGroup(*group)->visual_data();
+    if (visual->is_collapsed())
+      model->ChangeTabGroupVisuals(*group, tab_groups::TabGroupVisualData(visual->title(), visual->color(), false));
+  }
+  model->ActivateTabAt(index);
+}
+}  // namespace
+// Shipping's shortcuts that Chromium has no key for (blanc_shortcuts.h).
+bool RunBlancShortcut(gfx::NativeWindow window, std::string_view id, bool repeat) {
+  auto* view = BrowserView::GetBrowserViewForNativeWindow(window);
+  BrowserWindowInterface* browser = view ? view->browser() : nullptr;
+  if (!browser || !IsIslandWindow(browser)) return false;
+  // Held keys are consumed without repeating, as shipping's.
+  if (repeat) return true;
+  auto* model = browser->GetTabStripModel();
+  if (id == "toggle-vertical-tabs") {
+    ToggleTabLayout(browser);
+  } else if (id == "settings" || id == "downloads") {
+    OpenUtilitySheet(browser, id);
+  } else if (id == "toggle-island-autohide") {
+    auto* prefs = browser->GetProfile()->GetOriginalProfile()->GetPrefs();
+    const std::string pref(blanc::island_autohide::kPref);
+    prefs->SetBoolean(pref, !prefs->GetBoolean(pref));
+  } else if (model->empty()) {
+    return true;
+  } else if (id == "switch-last-active-tab") {
+    SwitchToLastActiveTab(model);
+  } else if (id == "next-tab-in-group" || id == "previous-tab-in-group") {
+    CycleTabInCluster(model, id.front() == 'n' ? 1 : -1);
+  } else if (id == "next-group" || id == "previous-group") {
+    CycleCluster(model, id.front() == 'n' ? 1 : -1);
+  } else if (id == "copy-link" || id == "copy-clean-link" || id == "show-shortcuts") {
+    // The Island's own copy (with its "Link copied" notice) and shortcuts sheet.
+    auto* island = static_cast<views::WebView*>(view->GetViewByID(kIslandViewId));
+    auto* host = island ? island->GetWebContents() : nullptr;
+    if (!host || host->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
+        !host->GetPrimaryMainFrame()->IsRenderFrameLive()) return true;
+    host->GetPrimaryMainFrame()->ExecuteJavaScript(
+        id == "show-shortcuts" ? u"window.BlancPrototypeHost?.openSheet('shortcuts')"
+        : id == "copy-link"    ? u"window.BlancPrototypeHost?.api.copyActiveLink(false)"
+                               : u"window.BlancPrototypeHost?.api.copyActiveLink(true)",
+        base::NullCallback());
+  }
+  return true;
+}
 bool IsPersistentSplitTab(content::WebContents* tab) {
   return IsEnabled() && !tab->GetBrowserContext()->IsOffTheRecord() && tab->GetUserData(kPersistentSplitKey);
 }
@@ -15052,6 +15180,9 @@ std::unique_ptr<views::WebView> CreateIsland(
     BrowserWindowInterface* browser) {
 #if BUILDFLAG(IS_LINUX)
   blanc::InstallTabSwitchWatcher();
+#endif
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+  blanc::WatchShortcutKeys(base::BindRepeating(&RunBlancShortcut));
 #endif
   blanc::browser_api::EnsureBlancDefaultSearch(browser->GetProfile()->GetOriginalProfile());
   // Start persisted desktop Sync with the first eligible window, even if

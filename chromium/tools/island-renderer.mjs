@@ -31,7 +31,7 @@ export const spacesMenuPin = () => {
 // of the Island host over Chromium's own models. Favorites is a page in a tab
 // of its own with a pin of its own (tools/favorites-page.mjs).
 export const SHEET_FILES = ['sheet.js', 'row-icon.js', 'history-groups.js', 'downloads-row-model.js',
-  'history.html', 'history.js', 'downloads.html', 'downloads.js', 'tab-import.html', 'tab-import-open-tabs.js', 'tab-import-arc.js', 'tab-handoff.html', 'tab-handoff.js', 'tab-handoff.css'].map(file => `pages/${file}`);
+  'history.html', 'history.js', 'downloads.html', 'downloads.js', 'tab-import.html', 'tab-import-open-tabs.js', 'tab-import-arc.js', 'tab-handoff.html', 'tab-handoff.js', 'tab-handoff.css', 'shortcuts.html', 'shortcuts.js'].map(file => `pages/${file}`);
 export const FILES = ['index.html', 'overlay.html', 'overlay.js', 'renderer.js', 'styles.css', 'tab-drag.js',
   'tab-sections.js', 'vertical-tabs.js', 'workspace-ui.js', 'glance-card-drag.js', 'hover-panel-leave.js',
   'permission.html', 'permission.js', 'pages/onboarding.js', ...SHEET_FILES];
@@ -92,6 +92,7 @@ export const EDITS = {
   'pages/downloads.html': [SHEET_BRIDGE],
   'pages/tab-import.html': [SHEET_BRIDGE],
   'pages/tab-handoff.html': [SHEET_BRIDGE],
+  'pages/shortcuts.html': [SHEET_BRIDGE],
   'pages/tab-import-open-tabs.js': [["'incomplete-session', 'missing-session-marker'", "'incomplete-session', 'missing-session-marker', 'invalid-session', 'invalid-session-header', 'invalid-session-command', 'unsupported-session-version', 'unreadable', 'permission'"]],
   'pages/onboarding.js': [["    window.location.href = 'blanc://tab-import/';", "    return window.bowserPages.start.openTabImport();"]],
   'index.html': [

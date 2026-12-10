@@ -2026,7 +2026,7 @@
   // window.bowserPages (pages/sheet-adapter.js) from Chromium's models.
   // Favorites left the sheet for a page in a tab of its own (F63; owner,
   // November 18, 2026): every way to it below opens or switches to that tab.
-  const SHEET_PAGES = ['history', 'downloads', 'tab-import', 'tab-handoff'];
+  const SHEET_PAGES = ['history', 'downloads', 'tab-import', 'tab-handoff', 'shortcuts'];
   async function openFavorites() {
     if (sheet.page) await hideSheet(false);
     await request('openFavorites');
@@ -2230,6 +2230,23 @@
     else hideSheet();
   }
   // shipping's tab preload's API for one sheet page, answered by native ops.
+  function shortcutRows() {
+    const t = strip.contentWindow.blancI18n.t;
+    const platform = /Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux';
+    const MAC = { ctrl: '⌃', alt: '⌥', shift: '⇧', meta: '⌘' };
+    const OTHER = { ctrl: t('key.ctrl'), alt: t('key.alt'), shift: t('key.shift') };
+    const spell = ({ mods, key }) => platform === 'mac'
+      ? ['ctrl', 'alt', 'shift', 'meta'].filter(m => mods.includes(m)).map(m => MAC[m]).join('') + key
+      : [...mods.map(m => OTHER[m]), key].join('+');
+    const rows = window.BlancShortcuts[platform].map(row => ({ category: t(row.category), label: t(row.label),
+      keys: row.keys.map(spell).join(' / ') }));
+    const island = t('shortcuts.island');
+    rows.push({ category: island, label: t('shortcuts.dismiss'), keys: t('key.escape') },
+      { category: island, label: t('shortcuts.submit'), keys: t('key.return') },
+      { category: island, label: t('shortcuts.backgroundLink'),
+        keys: t('key.click', { modifier: platform === 'mac' ? '⌘' : `${t('key.ctrl')}+` }) });
+    return rows;
+  }
   function sheetBridge(win, page) {
     const call = (method, args = []) => sheetCurrent(win, page) ? request(method, args)
       : Promise.reject(new Error('This page is no longer shown.'));
@@ -2262,6 +2279,13 @@
         return result;
       },
       cancel: async () => { await hideSheet(); return { ok: true }; },
+    } };
+    // ⌘/ and Help's Show All Shortcuts…: shipping's Keyboard Shortcuts page,
+    // its rows from the fork's own table (shortcuts-table.js, generated from
+    // shipping's), keys spelled as shipping's formatAccelerator spells them.
+    // No 1Password row: the fork leaves 1Password to its extension.
+    if (page === 'shortcuts') return { surface, shortcuts: {
+      list: async () => ({ rows: shortcutRows(), onePasswordAvailable: false }),
     } };
     if (page === 'tab-import') return { surface, tabImport: {
       sources: () => call('importSources'),
