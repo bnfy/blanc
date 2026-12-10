@@ -60,18 +60,40 @@ export function splitPath(d, max = MAX_PATH) {
   return pieces;
 }
 
+// A drawing the map scales about its box's center and moves, so it fills the
+// box like its neighbors (`optical` on an android drawable, with its reason).
+// The coordinates move, not the stroke, so the line keeps the map's weight.
+// Only absolute M, L, C, A and Z, as Hairline draws its paths.
+export function optical(d, {scale, dy = 0}, grid) {
+  const c = grid / 2, x = v => num(c + (v - c) * scale), y = v => num(c + (v - c) * scale + dy);
+  return [...d.matchAll(/([A-Za-z])([^A-Za-z]*)/g)].map(([, op, args]) => {
+    if (!'MLCAZ'.includes(op)) throw Error(`can't scale path data with ${op}: ${d.slice(0, 60)}…`);
+    const n = (args.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+    if (op === 'Z') return 'Z';
+    if (op === 'A') {
+      const out = [];
+      for (let i = 0; i < n.length; i += 7)
+        out.push(num(n[i] * scale), num(n[i + 1] * scale), n[i + 2], n[i + 3], n[i + 4], x(n[i + 5]), y(n[i + 6]));
+      return `A${out.join(' ')}`;
+    }
+    const out = [];
+    for (let i = 0; i < n.length; i += 2) out.push(x(n[i]), y(n[i + 1]));
+    return `${op}${out.join(' ')}`;
+  }).join(' ');
+}
+
 const GEOMETRY = new Set(['d', 'cx', 'cy', 'r', 'x', 'y', 'width', 'height', 'rx', 'x1', 'y1', 'x2', 'y2']);
 
 // One Hairline icon as an Android vector drawable. shapes() refuses a drawing
 // that nests elements (a mask), which a vector drawable can't cut out.
-export function vector(icon, {size, color, what}, {map = loadMap(), icons = loadIcons()} = {}) {
+export function vector(icon, {size, color, what, optical: adjust}, {map = loadMap(), icons = loadIcons()} = {}) {
   const grid = gridFor(size), weight = map.weight[grid];
   const paths = shapes(icon, {grid, icons}).flatMap(([tag, attrs]) => {
     for (const key of Object.keys(attrs)) if (!GEOMETRY.has(key) && key !== 'fill' && key !== 'stroke')
       throw Error(`Hairline ${icon} draws a ${tag} with ${key}, which the Android drawables don't carry`);
     // A dot (more-vertical's, the gamepad's buttons) is filled, not stroked.
     const filled = attrs.fill && attrs.fill !== 'none';
-    const d = pathData([tag, attrs]);
+    const d = adjust ? optical(pathData([tag, attrs]), adjust, grid) : pathData([tag, attrs]);
     // Only a stroke can be drawn in pieces; a fill would close each piece.
     if (filled && d.length > MAX_PATH) throw Error(`Hairline ${icon} fills a path over ${MAX_PATH} characters`);
     return splitPath(d).map(piece => {
