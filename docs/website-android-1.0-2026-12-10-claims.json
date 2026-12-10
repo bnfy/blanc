@@ -47,7 +47,7 @@
       "exactWording": "Blanc for Android is on Google Play.",
       "verdict": "verified",
       "rests": [
-        "aob-04"
+        "a10-01"
       ],
       "replaces": "aob-04",
       "evidence": "The /android-beta page's sentence; its only link is the store listing. The page's meta description adds “It runs on Android 10 or later, and you install it from its Google Play listing.”, resting on a10-01."
