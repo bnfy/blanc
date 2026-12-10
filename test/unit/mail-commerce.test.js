@@ -1,41 +1,33 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 
-test('Mail and Bundle checkout selects one production plan and stays closed', async () => {
+test('Blancmail checkout selects one production plan and stays closed', async () => {
   const commerce = await import('../../site/src/data/mail-commerce.mjs');
   const expected = {
-    'mail-monthly': 'b39dbdde-a607-4b94-bbba-f20c5acd6439',
-    'mail-annual': '72c489be-30a0-4dee-9a02-2a482458f17b',
-    'mail-address-annual': '77d31f96-aa36-4012-a2d9-7a1587fbf532',
-    'suite-monthly': 'bb3a14c5-7fab-4f64-a7b2-718aafec9966',
-    'suite-annual': '28957184-d99d-4954-bdb6-56397a606816',
+    monthly: 'b80e1d9f-37f2-4fb6-8541-af4707cdcdff',
+    annual: '77d31f96-aa36-4012-a2d9-7a1587fbf532',
   };
+  assert.deepEqual(Object.keys(commerce.products), Object.keys(expected));
   for (const [plan, id] of Object.entries(expected)) {
     assert.deepEqual(commerce.checkoutRequestFor(plan), {
       products: [id], return_url: 'https://blanc.day/mail#pricing',
     });
     assert.equal(commerce.checkoutHrefFor(plan), null);
+    // Every plan includes the mailbox: the Mail Worker makes an address only for the Address benefit.
+    assert.deepEqual(commerce.productFor(plan).benefits, [commerce.mailBenefitId, commerce.addressBenefitId]);
   }
-  assert.throws(() => commerce.checkoutRequestFor('toString'), RangeError);
+  for (const retired of ['mail-monthly', 'mail-annual', 'mail-address-annual', 'suite-monthly', 'suite-annual', 'toString']) {
+    assert.throws(() => commerce.checkoutRequestFor(retired), RangeError);
+  }
   assert.throws(() => commerce.checkoutHrefFor('patron-monthly'), RangeError);
   assert.equal(commerce.purchaseTestingPassed, false);
   assert.equal(commerce.keyContinuityTestingPassed, false);
   assert.equal(commerce.checkoutEnabled, false);
-  assert.equal(commerce.noddingOffBenefitId, '972583d1-c22d-415d-bd69-494ed63c5220');
-  assert.deepEqual(commerce.productFor('suite-monthly').benefits, [
-    'ed1cce8c-d87e-4d27-b9d7-d30bda2de402', commerce.mailBenefitId, commerce.noddingOffBenefitId,
-  ]);
-  assert.deepEqual(commerce.productFor('suite-annual').benefits, [
-    'ed1cce8c-d87e-4d27-b9d7-d30bda2de402', commerce.mailBenefitId, commerce.noddingOffBenefitId,
-  ]);
-  // Nodding Off is only in Bundle, never in a Mail-only plan.
-  assert.ok(!commerce.productFor('mail-monthly').benefits.includes(commerce.noddingOffBenefitId));
-  assert.ok(!commerce.productFor('mail-annual').benefits.includes(commerce.noddingOffBenefitId));
-  assert.deepEqual(commerce.productFor('mail-address-annual').benefits, [commerce.mailBenefitId]);
-  assert.equal(commerce.priceFor('mail-annual'), '$39.99');
-  assert.equal(commerce.priceFor('mail-address-annual'), '$49.99');
-  // The address adds $10 a year to Blancmail Annual; the page says so from these amounts.
-  assert.equal(commerce.productFor('mail-address-annual').amount - commerce.productFor('mail-annual').amount, 1000);
-  assert.equal(commerce.priceFor('suite-monthly'), '$7.99');
-  assert.equal(commerce.priceFor('suite-annual'), '$79.99');
+  assert.equal(commerce.addressBenefitId, '99b5499a-843e-4567-98d9-ceea77db23a2');
+  assert.equal(commerce.priceFor('monthly'), '$5.99');
+  assert.equal(commerce.priceFor('annual'), '$49.99');
+  assert.equal(commerce.productFor('monthly').interval, 'month');
+  assert.equal(commerce.productFor('annual').interval, 'year');
+  // Reservers pay $34.99 for their first year; the code itself lives only in Polar and their email.
+  assert.equal(commerce.reserverFirstYearPrice(), '$34.99');
 });

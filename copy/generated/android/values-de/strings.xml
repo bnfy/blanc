@@ -381,6 +381,7 @@
     <string name="shield_reload_note">Eine Änderung des Website-Schutzes lädt diese Seite neu.</string>
     <string name="shield_ubo_label">Steuerung von uBlock Origin öffnen</string>
     <string name="shield_ubo_open">Steuerung öffnen</string>
+    <string name="shield_ubo_restart">uBlock Origin neu starten</string>
     <string name="shield_dark">Dunkle Website</string>
     <string name="shield_dark_label">Dunkle Darstellung für diese Website</string>
     <string name="shield_dark_note">Gilt, solange Blanc dunkel ist.</string>
@@ -1736,6 +1737,8 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="error_new_tab">Neuer Tab</string>
     <string name="error_retry">Erneut versuchen</string>
     <string name="error_blocking_settings">Blockier-Einstellungen</string>
+    <string name="error_blocking_restart">uBlock Origin neu starten</string>
+    <string name="error_blocking_restarting">uBlock Origin wird neu gestartet…</string>
     <string name="error_code">Fehler %1$s</string>
     <string name="error_crash_detail">%1$s (Grund: %2$s)</string>
     <string name="error_inert_title">Dieser Tab kann nicht wieder geöffnet werden</string>

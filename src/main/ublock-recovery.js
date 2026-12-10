@@ -14,6 +14,10 @@ const RECOVERABLE = new Set([
 const ATTEMPT_RECOVERABLE = new Set([...RECOVERABLE, 'ubo-startup-timeout', 'ubo-initialization-failed']);
 
 const RECOVERY_DEADLINE_MS = 30000;
+// After an episode runs out of attempts, uBO tries again once the budget
+// allows another restart, and never sooner than this
+// (docs/superpowers/specs/2026-12-07-ubo-outage-tab-recovery-design.md).
+const LATER_RECOVERY_MIN_MS = 60000;
 const HOLD_CAPACITY = 512;
 const DRAIN_RESERVE = 32;
 const OUTAGE_CLAIM_MS = 10000;
@@ -44,6 +48,13 @@ function createRecoveryBudget({ limit = 3, windowMs = 600000, delaysMs = [0, 200
       const attempt = started.length;
       return { allowed: true, attempt, delayMs: delaysMs[Math.min(attempt, delaysMs.length) - 1] ?? 0 };
     },
+    // Milliseconds until take() would allow an attempt: 0 when it would now,
+    // Infinity when it never will (a budget of no attempts).
+    nextAllowedIn() {
+      const t = age();
+      if (limit <= 0) return Infinity;
+      return started.length < limit ? 0 : started[0] + windowMs - t;
+    },
     // Test-only use through the provider's guarded hook.
     exhaust() {
       const t = age();
@@ -66,7 +77,7 @@ function outageReloadTarget(currentUrl, token) {
 }
 
 module.exports = {
-  RECOVERABLE, ATTEMPT_RECOVERABLE, RECOVERY_DEADLINE_MS, HOLD_CAPACITY, DRAIN_RESERVE,
+  RECOVERABLE, ATTEMPT_RECOVERABLE, RECOVERY_DEADLINE_MS, LATER_RECOVERY_MIN_MS, HOLD_CAPACITY, DRAIN_RESERVE,
   OUTAGE_CLAIM_MS, MAX_OUTAGE_TOKENS, LATE_TIMER_MS, FIRST_GRACE_MS, GRACE_MS, MAX_GRACE_COUNT,
   createRecoveryBudget, outageReloadTarget,
 };

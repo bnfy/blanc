@@ -1,0 +1,73 @@
+---
+// The Blancmail footer, on /mail and every page under it (owner, December 9,
+// 2026: the Browser's sitemap read oddly under the Mail pages). It keeps the
+// site footer's layout and white band, but leads with Blancmail: the
+// Sunrise and lettering, the beta, Compare, Pricing and help, then a small
+// "From Blanc" column, the way back to Blanc Browser now that the Mail bar
+// has no Blanc Browser menu. Its legal links are Blancmail's own Privacy
+// Policy and Terms. No newsletter form: that one is the Browser's.
+import iphoneBeta from '../data/mail-iphone-beta.json';
+import reservations from '../data/mail-reservations.json';
+import { social } from '../data/blanc-social.mjs';
+
+// notes: the page's numbered footnotes, shown above the links.
+const { measurementControls = true, notes = false } = Astro.props;
+// Blanc's own accounts, not the Browser's Substack, Facebook, TikTok or Reddit.
+const follow = social.filter(({ name }) => ['X', 'Instagram', 'Threads'].includes(name));
+---
+
+<footer class="website-footer mail-footer" id="site-footer" aria-label="Blancmail website footer">
+  <div class="website-footer-inner">
+    {
+      notes && (
+        <div class="website-footer-notes">
+          <slot name="notes" />
+        </div>
+      )
+    }
+    <div class="website-footer-grid">
+      <div class="website-footer-identity">
+        <a class="mail-footer-brand" href="/mail"><img class="mail-footer-mark"
+          src="/lockup/sunrise-mark-256.webp" width="256" height="256" alt="" /><img class="mail-footer-wordmark"
+          src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" /></a>
+        <p>A better place for your mail.</p>
+      </div>
+      <nav aria-label="Explore Blancmail">
+        <h2>Blancmail</h2>
+        <a href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta</a>
+        {reservations.open && <a href="/mail/reserve">Reserve your address</a>}
+        <a href="/mail/compare">Compare</a>
+        <a href="/mail#pricing">Pricing</a>
+        <a href="/mail#mac">Mac app</a>
+      </nav>
+      <nav aria-label="Blancmail help">
+        <h2>Help</h2>
+        <a href="/mail#support">FAQ</a>
+        <a href="/support">Support</a>
+        <!--email_off--><a href="mailto:support@blanc.day">Contact</a><!--/email_off-->
+      </nav>
+      <nav aria-label="From Blanc">
+        <h2>From Blanc</h2>
+        <a href="/">Blanc Browser</a>
+        <a href="/about">About Blanc</a>
+      </nav>
+    </div>
+    <div class="website-footer-bottom">
+      <p>© 2026 <a href="https://bnfy.me">Bananify</a></p><nav aria-label="Legal">
+        <a href="/mail/privacy">Privacy Policy</a><a href="/mail/terms">Terms</a>{
+          measurementControls && (
+            <button class="footer-privacy-choice" type="button" data-consent-open>Privacy choices</button>
+          )
+        }
+      </nav><nav class="footer-social" aria-label="Follow Blanc">
+        {
+          follow.map(({ name, href, path }) => (
+            <a href={href} aria-label={`Blanc on ${name}`} title={name}>
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={path} /></svg>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </div>
+</footer>

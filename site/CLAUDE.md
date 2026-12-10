@@ -280,11 +280,15 @@ not yet taken is `pending` (an empty frame saying what goes there), and
 while one is left. The Mac and iPhone are recaptured in light mode only when the
 owner says, because the Mac must sit idle.
 
-**Mail pricing and providers (owner, November 24 and December 4–5, 2026):** the
-page shows one plan, Blancmail ($4.99 a month or $39.99 a year), with the Blanc
-address as an annual add-on inside its card (the Blancmail + Address product,
-$49.99 a year including the 15 GB mailbox, $10 more than the app alone) and Blanc Bundle as one line under it, the upgrade for Browser
-Patrons. The owner committed on December 4, 2026 to launching with Gmail and
+**Mail pricing and providers (owner, December 7, 2026, and December 4, 2026):** the
+page shows one plan, Blancmail, at $5.99 a month or $49.99 a year, and every
+subscription includes the mailbox: one Blanc address with 15 GB, one custom domain with
+up to 10 addresses, 10 hide-my-email aliases, on iPhone and the web and the Mac when it
+arrives. Reservers pay $34.99 for their first year (a $15 Polar code emailed only to
+them, never shown on the site). There is no app-only plan, address add-on or Blanc
+Bundle for new customers; existing ones keep renewing, which the Mail terms say. Decision:
+bnfy/blanc-mail `docs/superpowers/specs/2026-12-07-one-plan-pricing-design.md`, which
+supersedes the November 24 add-on layout and the December 5 prices. The owner committed on December 4, 2026 to launching with Gmail and
 Proton Mail, so the Mail pages name both again, always as Mac accounts, with
 Proton through Proton Mail Bridge (reversing
 `docs/website-mail-no-proton-2026-11-24.md`). The Mail repository still builds

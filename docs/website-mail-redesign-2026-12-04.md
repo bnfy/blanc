@@ -98,7 +98,6 @@ Gold stays in the wordmark's Sunrise and in small text only.
 | “15 GB for your mail” / “Each address includes 15 GB of storage for messages and attachments.” | Unchanged. |
 | “Spam and phishing checks” / “Blanc checks incoming mail for spam and phishing before it reaches your inbox.” | Unchanged from the earlier record (server side, for every Blanc address). |
 | “Choose when images load” / “Remote images can reveal your IP address and when you opened an email. They load automatically by default. Turn off Load Remote Content in Settings to stop them.” | The November 17 line, reworded for the iPhone's one switch: Settings › Load Remote Content, on by default (`PhoneSettings.swift`). The Mac's Settings › Privacy does the same and more. |
-| “$10 more a year” / “Add a Blanc address to an annual Blancmail plan. Reserving a name before launch is free.” | The difference between the Blancmail + Address and annual Blancmail products in `mail-commerce.mjs`. |
 | “Collections” / “A place for mail that can wait.” | Chapter. Collections is the current name (`9c5a9160`, #540, renamed from Groups; the frozen RC2 still says Groups). |
 | “Move conversations into a named Collection, like “Read on the flight”, and they leave your Inbox to wait there until you’re ready. Give each one a color.” | The November 17 Groups line, renamed. On iPhone: New Collection and Move to Collection (`PhoneDirectory.swift`), colors (`PhoneCollectionActions.swift`, `f26c82fe`); #545, #546, #547. |
 | “Spaces” / “Work in one Space, home in another.” | Chapter. Decision 5. |
@@ -118,9 +117,9 @@ Gold stays in the wordmark's Sunrise and in small text only.
 | “Rules that read like sentences” / “Say what should happen, like “When a message is from northwind.example, label it receipts.” Before you save, see the past conversations it matches.” | Mail `AGENTS.md`, “Rules replace Filters and read as sentences”: the example is the one recorded there, and the builder previews past matches before saving. Mac only. |
 | “Ghost Mode” / “Hide a conversation from view, then unlock it with Touch ID or your password. It locks again on a timer. Ghost Mode keeps things off your screen; it isn’t encryption.” | The November 12 line, shortened. Mac only: the iPhone has no Ghost Mode. |
 | “Templates, signatures and Send Later” / “Save the replies you send often, add a signature, and write now to send later. Templates and signatures you make on the Mac are ready on your iPhone too.” | Templates `5e9777d1`, #19; synced through Blanc State, `da234457`, #384; the iPhone inserts them (“Insert Template”, signatures in `ComposeView.swift`) but has no editor. Send Later is Mac only. |
-| “Pricing” / “One plan, with an address if you want one.” | Section heading. One plan with an add-on, as decided November 24. |
+| “Pricing” / “One plan, with your address included.” | Section heading. One plan that always includes the mailbox (owner, December 7, 2026; see *One plan* below). |
 | “The iPhone beta is free. You’ll have at least 30 days’ notice before it moves to a paid plan. Planned pricing at launch is below; purchases are not open yet.” | Onboarding: free in beta, at least 30 days' notice to upgrade or export (`PhoneOnboardingView.swift`); paid checkout stays closed (`docs/IPHONE_BETA_SIGNUP.md`). The November 20 “Planned pricing at launch. Purchases are not open yet.” reworded. |
-| “Use your Gmail and Proton Mail accounts in Blancmail on your Mac.” | Plan description. Decision 3. |
+| “Your Blanc address and mailbox, in Blancmail on iPhone and on the web.” | Plan description (December 7): what a subscriber can use today. |
 | “Be among the first on iPhone.” | Closing heading. Decision 7. |
 | “The beta is for iPhone with iOS 26 or later. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when each is ready.” | iPhone minimum from `native/project-iphone.yml` (`IPHONEOS_DEPLOYMENT_TARGET: "26.0"`, iPhone only). Mac minimum from `native/project.yml` (`MACOSX_DEPLOYMENT_TARGET: "15.0"`): it said macOS 14 until December 7, 2026, when the owner raised Blancmail's Mac minimum to macOS 15 Sequoia. |
 
@@ -133,10 +132,6 @@ against this file.
 | Wording | Earlier record |
 | --- | --- |
 | “Blancmail sends your message without adding tracking pixels, rewriting links to count clicks, or asking the recipient for a read receipt.” | November 12 |
-| “14-day trial on your Mac. No payment card needed.” | November 20 |
-| “$49.99/year total for Blancmail + Address” | November 24; price from `mail-commerce.mjs` |
-| “Choose Blancmail + Address — annual” | November 24, shown only when checkout is open |
-| “Browser Patrons can upgrade to Blanc Bundle for $79.99/year or $7.99/month. It adds Blancmail, a Blanc address and Nodding Off, bedtime stories for iPhone.” | November 24; prices from `mail-commerce.mjs` |
 | “Questions about Mail” | October 22 |
 | “For help, email support@blanc.day.” | October 22 |
 
@@ -185,6 +180,37 @@ Mode or AI feature. The December 2 captures
 (`iphone-inbox`, `iphone-welcome`) stay in place for the live page until this
 one deploys.
 
+### Day-and-night hero captures, December 9, 2026
+
+Decision 16's hero replaces the first two rows above and lifts decision 7:
+the Mac is back. All three captures show Mira's one sample inbox, with mail
+dated back from 9:41 AM, from Blancmail's `claude/mira-hero-sample-mail`
+branch (`MiraSampleMail`). No real account or mail is in them; five
+newsletter rows are real issues, of which only the sender's name, the subject
+and a first line of 15 words or fewer are copied, from each newsletter's
+public web archive (owner: "Use real newsletters", "Copy into sample data").
+
+| Capture | How it was taken | What it shows |
+| --- | --- | --- |
+| `mac-hero-light.webp` (2200 × 1271, with a 1100px copy) | `capture-public-shots.sh … website-hero-light`: the signed Debug build, light, Ask Blanc off, the window's own frame, kept only with no other window over it | All Inboxes for inbox.day, Gmail and Proton Mail in the Studio Space, Mailboxes folded to its rail, the accounts popover open on Studio and Personal, and The Public Domain Review's issue “Harold T. Clark’s Talking Gloves for the Deaf and Blind (1917)” in the reader with its two plates |
+| `iphone-inbox-light.webp` | `--fixture --fixture-website`, light, Ink tab bar, iPhone 17 simulator, status bar 9:41 | The same Inbox on iPhone: Jonah Wells, Dense Discovery, the print proofs PDF and the newsletters, mira@inbox.day and Gmail together |
+| `iphone-mailboxes-dark.webp` | The same demo, dark, Floating tab bar | Mailboxes, with the Studio Collection and a Receipts folder |
+
+Unlike the December 4 shots, these show Gmail and Proton Mail beside
+inbox.day: the lead says both arrive with the Mac app, and the Mac capture
+is the one that shows Proton Mail. The Mac turned light the same night, reading a real newsletter (owner:
+"never want to see that sample gold envelope email in screenshots ever again.
+The Mac screen needs to be light mode and be featuring a highly visual real
+newsletter email"). The issue is The Public Domain Review's, chosen by the
+owner because its pictures are public domain: the two plates are from Clark's
+1917 pamphlet, scanned by the Internet Archive from the University of
+California Libraries, and only the issue's subject and first line are copied
+besides them; the captions are written for the demo. The dark capture with
+the envelope is gone from the site. The owner kept Gmail in the iPhone captures after review (December 9,
+2026: "Keep Gmail"), beside a lead that names Gmail with the Mac app. A dark capture taken earlier the same
+night caught a system AirDrop code panel over the window and was discarded;
+the capture script now refuses a frame another window covers.
+
 ## Share card
 
 `site/public/mail-og.png`, the share card for every /mail page, is redrawn
@@ -222,24 +248,361 @@ The owner identified Proton switchers as the primary audience. Retain the iPhone
 - “Your own address, encrypted where it’s stored.” Replaces the address band’s heading “A private mailbox of your own.”, which suggested end-to-end encryption Blanc doesn’t offer yet (owner’s December 5 positioning: claim only what’s true). Stored bodies and attachments are encrypted with a key made on the user’s device (“Encrypted mailbox storage” on the same band; existing Blanc encryption disclosure).
 - “New mail still goes to Proton. You can keep reading it there. Automatic forwarding requires a paid Proton plan, and forwarding to Blanc turns off end-to-end encryption for mail to and from that Proton address.” Replaces the last sentence of the “What happens to my Proton address when I switch?” answer above. [Proton email forwarding](https://proton.me/support/email-forwarding): automatic forwarding comes with paid Proton Mail plans (forwarding single emails works on any plan), and forwarding to a non-Proton address disables end-to-end encryption for all mail to and from that address.
 
+## Stories on iPhone · December 7, 2026
+
+“Stories on iPhone” / “Flip through your newsletters.” / “Pick a cover in your Inbox, tap through the latest issues, and swipe up when you want to read the email.” Stories opens the feature chapters before Collections. The guide plays once and ends on the Inbox. Tapping a cover hands control to the visitor. The guide’s tap cues, timer and playback controls belong to the website.
+
+The “iPhone preview” is the Debug build of `bnfy/blanc-mail` at `d45e57757a8b37a7e34054b211be82fe0d12c33a`, on iPhone 17 Pro in light appearance, with the sample address mira@inbox.day. Launch with `--fixture --fixture-stories-gallery -PhoneShowsStories YES`. The seven screen images are the Inbox, each of the first three Stories, and each original email opened through “Swipe up to read email”. The picker thumbnails crop the same fixture photographs. Source: `native/iPhone/Mailbox.swift`, `PhoneStoriesView.swift`, and `native/iPhoneUITests/PhoneStoriesFlowTests.swift`.
+
+For the three email sheets, the capture mailbox supplies the same artwork as an HTTPS image in each sample newsletter. In the temporary gallery fixture, replace the `cid:` image source with `https://letters.example.test/photos/<contentID>.webp` and set its dimensions to 900 × 506. The simulator’s Debug image proxy on localhost serves the bundled `story-*.webp` bytes for those six URLs. The normal hosted reader renders each message; the website serves the resulting WebP screenshots locally.
+
+| Publication | Subject | Excerpt |
+| --- | --- | --- |
+| Noodle Notes | The broth that took three days | Why the best bowls start the night before. |
+| Weekend Atlas | Slow mornings on the coast | Three harbor towns that are better out of season. |
+| Green Room | Five plants that forgive you | For windowsills, busy weeks and forgotten watering. |
+
+“Back to Story” dismisses the email sheet. “Play tour”, “Pause”, “Resume” and “Replay tour” operate the guided sequence.
+
 ## The iPhone beta opens on TestFlight, December 7, 2026
 
 The owner opened the public TestFlight beta of Blancmail: Private Email (App
 Store Connect app 6843119623, external group "Public beta", public link capped
 at 100 testers) and asked for it on the website. The hero's one primary action
 becomes the beta; reserving and the waitlist stay as quiet links. The link is
-`site/src/data/mail-iphone-beta.json`. Free for the first 100 people: the
-TestFlight link's 100-tester limit and the Mail Worker's `IOS_BETA_CAP` of 100
-beta mailboxes (bnfy/blanc-mail `docs/IPHONE_BETA_SIGNUP.md`).
+`site/src/data/mail-iphone-beta.json`. The beta is free (the pricing section:
+at least 30 days' notice before a paid plan). The TestFlight link's tester limit
+and the Mail Worker's `IOS_BETA_CAP` still limit it to 100, but the owner chose
+not to name the number (December 7, 2026); both are raised before they fill.
+The page waited for Apple's beta review: #1893 was reverted the same day (#1899)
+and comes back with this wording.
 
 - “Now in beta on iPhone” Hero eyebrow; replaces “Coming to iPhone first”.
 - “Join the iPhone beta on TestFlight and get your own Blanc address.” Page description, before the Proton sentence carried over from December 5.
 - “Coming from Proton Mail? Get a name like {exampleAddress} in the iPhone beta today. It’s free and doesn’t touch your Proton account. When Blancmail comes to Mac, read Proton beside it, then bring your folders and labels over when you’re ready.” Replaces the December 5 hero lead: the name is now created in the app's Create an Address step rather than only reserved.
 - “Join the beta on TestFlight” The hero's primary action and the closing's button, opening the public TestFlight link.
-- “Free for the first 100 people, on iPhone with {iphoneBeta.minimumOS} or later. Choose your address in the app.” Beta capacity above; iOS 26 deployment target (`project-iphone.yml`); Create an Address.
+- “Free while Blancmail is in beta, on iPhone with {iphoneBeta.minimumOS} or later. Choose your address in the app.” The app's own words (its start screen); iOS 26 deployment target (`project-iphone.yml`); Create an Address.
 - “Not ready yet? Reserve your address” Shown while `mail-reservations.json` says open; the reserve form is unchanged.
 - “Waiting for the Mac? Join the waitlist” The waitlist form, now for the Mac app.
 - “Join the iPhone beta.” Closing heading; replaces “Be among the first on iPhone.”
-- “The beta is for iPhone with iOS 26 or later, and free for the first 100 people. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when it’s ready.” Replaces the closing lead, which offered an email when each app was ready.
-- “How do I join the iPhone beta?” and “On an iPhone with iOS 26 or later, open the TestFlight link on this page and install Blancmail. Then choose Create an Address. The beta is free for the first 100 people.” New question (`mail-questions.mjs`).
+- “The beta is free, for iPhone with iOS 26 or later. The Mac app follows, for macOS 15 or later on an Apple Silicon or Intel Mac. Join the waitlist for an email when it’s ready.” Replaces the closing lead, which offered an email when each app was ready.
+- “How do I join the iPhone beta?” and “On an iPhone with iOS 26 or later, open the TestFlight link on this page and install Blancmail. Then choose Create an Address. The beta is free.” New question (`mail-questions.mjs`).
 - “To claim it in the iPhone beta, choose Create an Address in Blancmail, enter your name and use the email you reserved with as your backup email.” Replaces the reservation answer's last two sentences. A reserved name is created only when the sign-up's verified backup email equals the reservation email (bnfy/blanc-mail `services/mail-worker`, reservations honoured at sign-up).
+
+## One plan, December 7, 2026
+
+The owner made Blancmail one plan that always includes the mailbox: $5.99 a month or
+$49.99 a year, with a $34.99 first year for people who reserved a name (bnfy/blanc-mail
+`docs/superpowers/specs/2026-12-07-one-plan-pricing-design.md`). There is no app-only plan,
+address add-on or Blanc Bundle for new customers. Prices come from `mail-commerce.mjs`, which
+now holds only the `monthly` and `annual` products. Removed: “$10 more a year” and its
+sentence, “14-day trial on your Mac. No payment card needed.” (the plan no longer sells the
+Mac app; the Mac trial stays in the FAQ and the terms), the Blancmail + Address lines and the
+Blanc Bundle upgrade line.
+
+- “One Blanc address with 15 GB for mail and attachments”, “One custom domain with up to 10 addresses on it”, “10 hide-my-email aliases” and “Blancmail on iPhone and on the web, and on the Mac when it arrives, with your Gmail and Proton Mail accounts there”: what every plan includes, from the spec's §2.
+- “Reserved a name? Your first year is $34.99, then $49.99/year.” The reservers' $15 discount on Annual, once (spec §2). Its code is emailed only to reservers and never appears on the site.
+- “Claiming requires Blancmail at $49.99/year or $5.99/month. Reservers pay $34.99 for their first year.” and “See pricing”: the reservation form's pricing line, replacing the Blancmail + Address and Bundle prices and “Compare plans”.
+- “At launch, Blancmail with your address and a 15 GB mailbox is $49.99/year or $5.99/month. If you reserved a name, your first year is $34.99.” The reservation page's aside, replacing the app-alone sentence.
+- “I’m a Browser Patron. Is Blancmail included?” / “No. Blancmail is its own subscription, and Patron stays a way to support Blanc Browser. Patron and founding benefits apply to Browser, and its free features stay free. If you already have Blanc Bundle, it keeps renewing with everything it includes.” Replaces the Bundle question (id `mail-patron`, was `mail-bundle`). Existing Bundle subscriptions keep their benefits (spec §4).
+
+
+## Minimal editorial redesign and comparison, December 8, 2026
+
+Refined `/mail` into a minimal, high-contrast Apple-style editorial page on warm paper (`#FBF8F2`), crisp white (`#FFFFFF`), warm sandstone, and deep warm-espresso showcase stages, set in Allo, with scroll-triggered choreography and zero card-grid/pill-farm clutter: redesigned Hero featuring an oversized sunlit architectural stone portal (`hero-stone-stage.webp`) with adaptive Day/Night contrast switching, pointer-reactive 3D micro-tilt, unified wordmark/beta lockup, single-row hairline secondary bar, and interactive `Inbox` / `Welcome` screen toggle; unboxed full-bleed interactive Stories (`#features`); oversized 1260px Day/Night adaptive Collections & Spaces cross-dissolve (`MailOrganize.astro`); Your Address & Privacy (`#address`) featuring an oversized cinema key-and-stationery photograph (`private-key-mail.webp`) with scroll-scrubbed zoom, a monumental warm-sandstone domain morph (`mira@inbox.day` / `@blnc.day` / `@blancmail.me`), and a borderless 6-item hairline list with instant inline tap-to-copy sign-in code and expandable remote-images note; Coming to the Mac (`#mac`) featuring a scroll-driven 3-card convergence animation (`Gmail`, `Blancmail`, `Proton`), a borderless 6-item hairline list, and an optional platform availability drawer; a high-contrast warm-sandstone comparison bridge (`#compare-preview`) linking to the streamlined `/mail/compare` page (`docs/website-mail-compare-claims-2026-12-08.json`); an elevated crisp-white Pricing monolith on warm linen; curated Top-5 FAQ with zero-JS reveal for the rest; and a calm Closing CTA.
+
+| Wording | Source and qualification |
+| --- | --- |
+| “Get a name like {exampleAddress} free in the iPhone beta—and bring Gmail and Proton Mail beside it when the Mac app arrives.” / “Free while Blancmail is in beta, for iPhone with {iphoneBeta.minimumOS} or later, and on the web at inbox.day.” | Tightened hero lead and caption; reflects live TestFlight beta (iOS 26+), `inbox.day` webmail, and upcoming Mac app with Gmail and Proton Mail. |
+| “Choose Collections or Spaces” / “Set aside conversations you’ll come back to, like “Read on the flight”, and keep them out of your Inbox until then. Give each Collection a color—and on Mac, hold Gmail and Proton conversations together.” | `MailOrganize.astro` gliding-hairline Collections & Spaces cross-dissolve chapter. |
+| “Choose a name at inbox.day, blnc.day or blancmail.me—yours on iPhone, in any browser at inbox.day, and on Mac when it arrives.” / “Reserve your address” | `#address` header and open typographic domain morph. |
+| “15 GB, spam checks & remote images” / “Each address includes 15 GB of storage for messages and attachments, with spam and phishing checks before mail reaches your inbox.” / “How remote images work” | Quiet hairline address & privacy list with candid expandable remote-images note. |
+| “Safe to read. Clean to send.” / “Opening mail can’t run sender JavaScript, attached photos lose GPS details, and Blanc adds no tracking pixels.” / “Snooze, Undo Send & drafts” / “Snoozed mail returns on schedule even while your iPhone is off, Undo Send takes messages back in the moment, and drafts pick up right where you left off.” | Quiet hairline craft facts (`MailHTMLSanitizer`, `MailImageMetadataScrubber`, server-side Snooze, Undo Send, `PhoneOutbox`). |
+| “Bring Gmail and Proton Mail with you.” / “Start with your Blanc address in the iPhone beta today. When the Mac app arrives, read Gmail and Proton beside it in one inbox—without touching the originals.” | `#mac` header with scroll-driven 3-card account convergence animation (no Mac app screenshots). |
+| “Move from Proton” / “Preview what fits, then copy your messages, folders and labels from a paid Proton plan via Bridge—pausing anytime.” / “Gmail and Proton Mail” / “Read Gmail and Proton beside your Blanc address in one calm inbox, each with its own color.” / “One Collection across accounts” / “File a Proton flight confirmation and a Gmail hotel booking into one Trip Collection.” / “Rules that read like sentences” / “Write plain-language rules like “When a message is from northwind.example, label it receipts” and preview past matches first.” / “Ghost Mode” / “Keep sensitive threads off screen behind Touch ID or your password, locked again on a timer.” / “Templates, signatures & Send Later” / “Save replies and signatures that sync to iPhone, and write now to send later.” | Quiet hairline list of the six Mac additions. |
+| “Compare what’s on iPhone, Web and Mac” / “iPhone · Free beta” / “Web · inbox.day” / “Mac · Coming next” / “Everything in the iPhone beta is free today, with at least 30 days’ notice before paid plans open.” / “Blancmail capabilities across iPhone beta, inbox.day webmail and Mac” | On-demand hairline platform availability table (`mail-features.mjs`). |
+| “Switching from somewhere else?” / “See Blancmail side by side with Proton Mail, Gmail, Apple Mail & iCloud+, Mimestream, Spark, HEY and Superhuman—backed by first-party sources.” / “Compare all 8 side by side” / “Or jump straight to:” / “First-party sources checked December 8, 2026, including where other services are ahead.” | Quiet editorial bridge linking to `/mail/compare` and `/mail/compare?vs=<id>`. |
+| “Every plan includes” / “For help, email support@blanc.day, or browse all Mail support answers.” / “Try Blancmail on iPhone.” / “Or reserve your address for launch” / “Free for iPhone with iOS 26 or later. The Mac app follows for macOS 15 or later on Apple Silicon or Intel Macs.” / “Report a bug” | Editorial hairline pricing label, curated Top-5 FAQ support link, and calm closing copy. |
+
+## The letter with the app inside, December 9, 2026
+
+The owner chose a new direction for `/mail` from design mock-ups (“I like a mix
+of A & B”: A, the page as a letter; B, the app does the talking), and built it
+after reviewing the mock-up section by section (“Yes, build it”). It replaces
+the December 8 editorial page above: the stone portal, the domain morph, the
+convergence cards, the Stories tour, the Collections and Spaces switch and the
+platform drawer are gone, with `MailOrganize.astro`, `MailStories.astro`,
+`mail-editorial.css/js`, `mail-stories.css/js`, `mail-features.mjs`, the two
+`/mail/art/` images and the Stories tour's covers, issues and emails.
+
+Owner decisions, December 9, 2026:
+
+1. **White ground and a closer look.** “Let's try the white bg of B, Look
+   closer, Type and colour.”
+2. **No serif, no letter in the hero.** “There should be no serif fonts used
+   on this page. I also don't like the design of the letter in the hero.” The
+   hero shows two iPhone captures on a sand tray.
+3. **“Rise and shine. It's inbox.day.”** The headline, picked from a set that
+   plays on the inbox.day ending. **Website only**: the apps and the page's
+   share card keep “A better place for your mail.”
+4. **The site's headline styling.** “I prefer the bolder/sharper headline
+   styling of the current site”: Allo Black at ROND 10, as above.
+5. **Sunrise gold, not copper.** “I don't like the copper accent color”; the
+   owner chose “Brighter Sunrise gold”, `#BD8332`, sampled from the wordmark's
+   brushed-metal Sunrise (`--mail-sunrise` in `mail-brand.css`). At 3.25:1 on
+   white it is used on large text only: “inbox.day” in the headline and the
+   first address ending. (Superseded by 17 and 18.)
+6. **The Sunrise in the bar.** “The header needs sunrise mark in front of
+   wordmark.” The Mail bar shows the site's Sunrise mark
+   (`/lockup/sunrise-mark-256.webp`) before the lettering, reversing the
+   December 4 lettering-alone bar.
+7. **A simplified comparison.** “Can we add a simplified competitor analysis
+   chart to the home page? Gemini made a very dense one.” Six rows, Blancmail
+   beside the four services that also give you a mailbox
+   (`mail-compare-summary.mjs`; each cell shortens the `/mail/compare` cell
+   it names, which carries the sources).
+8. **Simpler pricing.** “Pricing section needs to be even simpler/clearer,
+   perhaps more visual”: free now, then the plan after at least 30 days'
+   notice, with what's included beneath.
+9. **Spaces and Stories in one capture.** “We need a more inclusive
+   screenshot that allows callouts for Spaces/Stories so we can combine two
+   sections into one.” “Look closer.” annotates one Inbox capture
+   (`/mail/stories/shelf.webp`, the December 7 Stories capture) with five
+   callouts placed on what they name (“Look closer section labels aren't
+   pointing to relevant things”). On narrow screens the dots are numbered and
+   the notes follow the capture.
+10. **A contrasting FAQ.** “Add contrasting FAQ section above footer”: the
+    one dark band (Champagne's dark paper since 18, a ground colour, not gold), with the six
+    questions people ask first; the rest stay on `/support`.
+
+11. **One bar.** “No i don't want stacked navbars anymore. Needs to be one
+    clean bar”: the Mail pages show no site header (it keeps only its skip
+    link there); the Mail bar is the one bar, at the top.
+12. **The mock-up's bar.** “Need to have cleaner styling like the nav bar in
+    the mockup”: white, no glass and no shadow, the Sunrise and the lettering
+    at the left, 15px ink links at the right on the page's measure; a hairline
+    shows only once the page scrolls under it.
+13. **A way back to the Browser.** “Hide the Blanc Browser nav items on the
+    Blancmail pages, but give a way for users to get back to the browser
+    links”: a Blanc Browser button beside Join opened Blanc Browser home,
+    Features, Download, Privacy & Security and Support. Superseded by 13a.
+13a. **Three links.** “simplify header nav even more” (December 9, 2026):
+    the bar keeps only Compare, Pricing and FAQ and Join the beta; The app,
+    Your address, Mac and the Blanc Browser button are gone. The links
+    stand in the bar down to 601px and move behind ≡ at 600px.
+13c. **Everything in Blancmail.** “the current Blancmail page does a better
+    job listing all the features … Should we add a new section that elegantly
+    lists all the features in one spot?”, then the card grid (December 9,
+    2026): sixteen cards between the Mac section and How it compares, eleven
+    in the iPhone beta and five the Mac app adds, marked Mac (and “with the
+    Mac app” for screen readers). It brings back what the redesign had
+    dropped: Ghost Mode, rules, templates and Send Later, no tracking,
+    scripts blocked and image loading. Icons are the apps' Hairline glyphs
+    (MIT), in site/src/data/hairline-icons.mjs; four across, three under
+    1100px and two under 760px. On phones (560px and narrower; owner, December
+    9, 2026: “more mobile-friendly … to reduce scrolling”, then two-column
+    tiles) each card folds to its icon and name, two across, and a tap opens
+    its line; the section runs about 1,200px on a 390px phone, down from about
+    2,300px. Each card is a details element, open on wider screens and
+    without script.
+13b. **A Blancmail footer.** “is it odd that the page footer is the Browser
+    sitemap primarily?”, then “Yes, build it” (December 9, 2026): /mail and
+    the pages under it end on MailFooter.astro, with the site footer's band
+    and grid but Blancmail first: the Sunrise and lettering with “A better
+    place for your mail.”; Blancmail (Join the beta, Reserve your address,
+    Compare, Pricing, Mac app); Help (FAQ, Support, Contact); and From Blanc
+    (Blanc Browser, About Blanc), now the way back to the Browser. Its legal
+    links are Blancmail's own Privacy Policy and Terms (the site footer sent
+    Mail readers to the Browser's), it follows Blanc on X, Instagram and
+    Threads, and it has no newsletter form, which is the Browser's.
+14. **Join the beta.** “The CTA in header can be joining the beta instead of
+    waitlist”: the bar's Join opens the TestFlight beta. The Mac waitlist
+    stays in the Mac section.
+15. **No live chat.** “Remove Live Chat option from website”: the Crisp chat
+    button and the Support page's Live chat row are gone site-wide, with
+    Crisp's hosts in `_headers` and its flow in
+    `security/network-data-inventory.json`. The privacy policy says when it
+    ended and how to ask for an earlier conversation's deletion.
+16. **Day and night.** “Redesign the hero to include the iOS and macOS
+    interfaces”; the owner picked option C from three mock-ups. The headline
+    stands beside its lead, then a stone band the width of the window holds
+    the dark Mac in the centre, with the light iPhone Inbox in front on the
+    left and the dark Mailboxes on the right. This replaces decision 2's sand
+    tray. Before the captures, Mira's sample account changed (“Spaces and
+    collapsed rail on Mac”, “Same inbox on both”, “Fixed clock times”, “Gmail
+    and Proton beside it”, “New, more varied emails”): Blancmail's
+    `MiraSampleMail`, and AGENTS.md's demo corpus paragraph there.
+17. **No gold in the headline.** A retro contour-line gold for “inbox.day”
+    was mocked up and chosen, then dropped (“ditch the gold/retro”); the owner
+    then chose “Plain ink, no gold”. The whole headline is one ink. This
+    changes decision 5: gold text is now only the first address ending.
+18. **Champagne.** “Use champagne theme tokens from the app on website”:
+    every Mail page draws its colours from the apps' default theme,
+    Champagne (`--champagne-*` in `mail-brand.css`, copied from
+    `champagnePalette` in Blancmail's `MailThemeTokens.swift`, which the
+    inbox.day webmail mirrors). The page is Champagne paper `#FDFCF9`, the
+    band its canvas `#F5EFE1`, text its ink and secondary, the questions band
+    and the reserve page its dark set, and gold its accent `#825E16`, which
+    replaces the Sunrise `#BD8332` of decision 5. Buttons keep Champagne ink
+    rather than the apps' gold primary control, since gold is never a ground
+    here (“no gold backgrounds”); the reserve page's gilt became Champagne's
+    flat dark accent.
+
+`/mail#download` (the reservation banner's link) is the signed-off close,
+which carries the TestFlight button.
+
+| Wording | Source and qualification |
+| --- | --- |
+| “Blancmail — Rise and shine. It’s inbox.day.” | Page title. Decision 3. |
+| “Join the Blancmail iPhone beta on TestFlight for a free @inbox.day address, see Stories, Spaces and privacy up close, and compare Blancmail side by side.” | Meta description, reworded for what the page now shows. |
+| “Rise and shine. It’s inbox.day.” | Headline. Decision 3; “inbox.day” is the default ending in `mail-reservations.json`. |
+| “The app” / “Your address” / “Mac” / “Compare” / “Pricing” / “FAQ” | The Mail bar's links. |
+| “Join the beta” / “Blanc Browser” / “Blanc Browser home” / “Features” / “Download” / “Privacy & Security” / “Support” | The Mail bar's call to action (decision 14) and its way back to the Browser (decision 13). |
+| “Look closer.” / “The Inbox as it looks in the iPhone beta today.” | The capture is mira@inbox.day's sample Inbox in a Debug build (December 7 record above), unedited. |
+| “Spaces” / “Work in one Space, home in another. A Space is a saved set of your accounts and Collections; switch to see just the mail that belongs there.” | The December 4 Spaces lines in one note. The capture's Space switcher shows the Studio Space. |
+| “Sign-in codes, ready to copy” / “When an email carries a sign-in code, it’s one tap away in your Inbox and the reader.” | Unchanged from December 4 (`PhoneSignInCode.swift`). |
+| “Attachments in the row” / “The PDF someone sent sits right under their message.” | The Inbox row's attachment chip, as the capture shows (“Print proofs”). |
+| “Newsletters as Stories” / “Pick a cover above your Inbox, tap through the latest issues, and swipe up to read the email.” | The December 7 Stories line, placed for this capture: the shelf sits above the Inbox. |
+| “Write from anywhere” / “The compose button floats over your Inbox, and Undo Send takes a message back in the moment.” | The floating compose button in the capture; Undo Send as recorded December 4 (`ComposeView.swift`, `PhoneOutbox.swift`). |
+| “Encrypted mailbox storage” / “Your iPhone creates the key that protects stored message bodies and attachments. Blanc’s server can read mail when it receives or sends it.” | The December 4 line for the iPhone the page offers today; the headers sentence stays in the FAQ answer below. |
+| “Your password stays on your device” / “It unlocks your mail key on your iPhone. Blanc gets a separate sign-in credential.” | The November 17 line, shortened. |
+| “15 GB, with spam checks” / “Room for messages and attachments, with spam and phishing checks before mail reaches your inbox.” | The 15 GB and spam-check lines, joined. |
+| “Photos without their location” / “Attached photos lose their GPS details before they’re sent.” | The November 12 geotag line, shortened (`MailAttachmentPipeline`). |
+| “Snooze that keeps its word” / “Snoozed mail returns on schedule even while your iPhone is off.” | The December 4 Snooze line; the server wakes the conversation. |
+| “Then Blancmail comes to your Mac.” / “When the Mac app arrives, for macOS 15 or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.” / “Join the Mac waitlist” | Decision 7 of December 4; macOS 15 minimum as in the FAQ and terms. The waitlist form is unchanged. |
+| “Gmail and Proton Mail” / “Each in its own color, in one calm inbox.” | The December 8 line, shortened. “Move from Proton” and “One Collection across accounts” keep their December 8 wording. |
+| “How it compares.” / “Blancmail beside four services that also give you a mailbox. Apps that bring none of their own, like Mimestream, Spark and Superhuman, are in the full comparison.” / “See all eight, with every source” | Decision 7. The full comparison is `/mail/compare`. |
+| “Price” / “Ads” / “Stored mail locked with your own key” / “Your own domain” / “Hide-my-email aliases” / “Built-in AI” | Row names, shortened from `mail-compare.json`'s rows `price`, `ads-outgoing`, `encryption`, `custom-domain`, `aliases` and `ai`. |
+| “$49.99 a year, planned; free in the beta” / “$47.88 a year” / “Free; your own domain needs Workspace” / “From $0.99 a month” / “$99 a year” / “None” / “On free Gmail” / “None stated” / “Yes, a key made on your iPhone” / “Yes, zero-access storage” / “Only on some Workspace plans” / “No, Apple holds the keys” / “No, HEY holds the keys” / “1 included” / “1 on Mail Plus” / “Workspace only” / “Up to 5” / “Separate plan” / “10 included” / “10 on Mail Plus” / “Not stated” / “Included” / “None, by choice” / “Scribe, optional” / “Gemini” / “Apple Intelligence” / “AI agents” | Each shortens the same cell of `mail-compare.json`, sources there (checked December 8, 2026). “Not stated” is its `notStated`. |
+| “Checked {date}. Blancmail’s prices are planned and purchases aren’t open yet. Blanc’s server can read mail when it receives or sends it.” | The date is `mail-compare.json`'s `checked`. |
+| “Now, in the iPhone beta” / “Free” / “Everything below, while the beta runs.” / “At least 30 days’ notice” / “After the beta” / “a year” / “or $5.99 a month · reserved an address? $34.99 the first year” | Decision 8. The One plan record of December 7; prices from `mail-commerce.mjs`. |
+| “15 GB” / “for your Blanc address, with spam checks” / “1 domain” / “of your own, with up to 10 addresses on it” / “10 aliases” / “hide-my-email addresses, included” / “Planned pricing; purchases aren’t open yet.” | What the plan includes (December 7), shortened. |
+| “Questions, answered.” / “More on accounts, updates and uninstalling on the Support page, or write to support@blanc.day.” | Decision 10. The Support page's Mail tab holds every question and the accounts, uninstalling and updates topics (`mail-questions.mjs`). |
+| “Yours,” / “Join the beta on TestFlight” / “Reserve your address” / “Privacy” / “Terms” | The signed-off close and its links. |
+
+## Everything in Blancmail, December 9, 2026
+
+Decision 13c. Each card's line shortens a sentence an earlier ledger already
+holds; the source column names it.
+
+| Text | Source |
+| --- | --- |
+| “The whole app in one place. Cards marked Mac arrive with the Mac app; the rest are in the iPhone beta today.” / “Tap one to read more.” | The section's aside; the hint shows only on phones once the cards fold into tiles. |
+| “Newsletters as Stories” / “Pick a cover above your Inbox and tap through the latest issues.” | The December 7 Stories line, its last clause dropped. |
+| “Spaces” / “Work in one Space, home in another, each with its own accounts and Collections.” | The Spaces chapter (decision 5), with what each Space holds. |
+| “Collections” / “A place for mail that can wait, right beside your Inbox.” | The Collections chapter line. |
+| “Sign-in codes, ready to copy” / “One tap away in your Inbox and the reader.” | The December 4 line, shortened (`PhoneSignInCode.swift`). |
+| “Snooze” / “Mail comes back on time, even while your iPhone is off.” | The Snooze line: the server wakes the conversation (`native/iPhone/README.md`). |
+| “Undo Send” / “Take a message back in the moment after you send it.” | The Undo Send line, its question dropped (`PhoneOutbox.swift`). |
+| “Encrypted mailbox storage” / “Your iPhone makes the key that protects stored message bodies and attachments.” | The December 4 line; the server-reading sentence stays in How it compares and the FAQ. |
+| “Read with scripts blocked” / “Opening a message can’t run the sender’s JavaScript.” | The details line on sender JavaScript (`MailHTMLSanitizer`, JavaScript off in the reader). |
+| “Blanc adds no tracking” / “No tracking pixels, counted links or read-receipt requests on the mail you send.” | The November 12 sending line, shortened (`PhoneMIME.swift`). |
+| “Choose when images load” / “Turn off remote images in Settings, so a sender can’t see when you opened their mail.” | The remote-images line: they load by default and Settings turns them off (`PrivacySettingsPane.swift`). |
+| “Photos without geotags” / “Attached photos lose their GPS location and camera details before they go out.” | The November 12 photo line (`MailImageMetadataScrubber`). |
+| “Gmail and Proton Mail” / “Each in its own color, beside your Blanc address in one inbox.” / “, with the Mac app” | The accounts line (decision 3, Mac only). The suffix follows each Mac card's title for screen readers, in place of the visible Mac tag. |
+| “Move from Proton” / “Copy your messages, folders and labels from a paid Proton plan, and pause anytime.” | The December 8 switcher line, without “Preview what fits”. Mac only. |
+| “Rules that read like sentences” / “When a message is from northwind.example, label it receipts.” | The rule example recorded in Mail `AGENTS.md`. Mac only. |
+| “Ghost Mode” / “Hide a conversation, then unlock it with Touch ID or your password.” | The November 12 line, shortened. Mac only. |
+| “Templates and Send Later” / “Save the replies you send often, add a signature, and write now to send later.” | The templates line (`5e9777d1`, #19). Mac only. |
+
+## Private email and the Mac, December 9, 2026
+
+Owner, December 9, 2026: “redesign encryption and Mac sections. we're also not
+using the "private email" keywords or custom domain language yet on site”, then
+the message path diagram for encryption and the accounts merge drawing for the
+Mac. End-to-end encryption has shipped (iPhone 1.1 and later, the beta's
+builds; webmail), so the page now says so, which bnfy/blanc-mail `AGENTS.md`
+(“until end-to-end encryption between Blanc users ships, no page says or
+implies it, and "private" alone counts as implying it”) allows from here on.
+Sources: bnfy/blanc-mail `docs/superpowers/specs/2026-12-05-end-to-end-encryption-design.md`
+(OpenPGP, automatic, real subject inside and `...` outside between Blanc
+users, outside keys found through WKD by `services/mail-worker/src/key-directory.js`);
+`AGENTS.md` › Hide-my-email aliases and custom domains (aliases on
+`blncmail.com`, up to 10, on or off, no end-to-end encryption from an alias;
+a custom domain is for paid plans only, enforced by `paid()` in
+`services/mail-worker/src/custom-domains.js`, with up to 10 addresses); the
+iPhone's Settings › Addresses (`PhoneAddressesSettings.swift`). The beta
+mailbox's 1 GB is in the Mail terms.
+
+| Text | Source |
+| --- | --- |
+| “Blancmail: Private Email — Rise and shine. It’s inbox.day.” / “Private email with end-to-end encryption, a free @inbox.day address in the iPhone beta, hide-my-email aliases and, with the plan, your own custom domain. Compare Blancmail side by side.” | Page title and description. “Blancmail: Private Email” is the App Store name. |
+| “Private email, end-to-end encrypted.” / “Mail between Blanc addresses is encrypted on your iPhone or in your browser before it leaves, and opened only by the people you write to. There’s no switch to turn on.” | The design's decisions 1 and 3; the iPhone and webmail encrypt. |
+| “One message from Mira, to three people.” / “From ” / “To ” | The diagram's caption and its screen-reader words. |
+| “One email sent” / “Replay” | Under Mira's letter (owner, December 9, 2026: email, not letter), and the button that draws the paths again (bnfy/blanc#1916: the owner kept the ink-and-wash drawings in place of the diagram, December 9, 2026). The drawings carry no claim and have empty alt text; the rows say it all. |
+| “mira@inbox.day” / “mira@blnc.day and mira@blancmail.me reach you too.” | The address card (owner, December 9, 2026: nobody picks an ending, so it names one). Sign-up makes the address at inbox.day only (bnfy/blanc-mail `native/iPhone/PhoneSignupFlow.swift`, `services/mail-worker/src/ios-beta.js`), and every mailbox answers to its name on the other endings (`services/mail-worker/src/mailbox-aliases.js`, spec 2026-11-23-hosted-address-aliases). Replaces the three endings set large with @inbox.day in gold. |
+| “End-to-end encrypted” / “Sam’s message body is encrypted. The subject stays visible because the message also goes outside Blanc.” | The outer subject is `...` only when everyone on the message uses Blanc (`plan.allBlanc` in bnfy/blanc-mail `native/JMAPMailKit/EndToEndCopies.swift`, webmail's `e2e-plan.ts`); this message also goes to Lee and Ana, so every copy keeps its subject. |
+| “With the key Proton publishes for Lee, found automatically.” | The key directory fetches outside keys through WKD. |
+| “Standard email” / “No published key, so it goes the usual way, readable by the servers it passes through.” | No key, no end-to-end encryption. |
+| “Your address” / “Free in the iPhone beta, and in any browser at inbox.day.” | The beta and the webmail. |
+| “Hide-my-email aliases” / “Up to 10, each on or off, so a store never learns your real address. Mail you send from an alias isn’t end-to-end encrypted.” | `AGENTS.md`, aliases. The example `maple.harbor.4821@blncmail.com` has the `word.word.NNNN` form. |
+| “Your own domain” / “With the plan” / “Bring a custom domain with up to 10 addresses on it, when purchases open.” | Paid plans only. The example is `mira@yourname.com`. |
+| “Everything in your mailbox is also stored encrypted with a key made on your iPhone, and your password never leaves your device. Blanc’s server can read mail without end-to-end encryption as it arrives or is sent.” | The December 4 storage and password lines, joined. |
+| “Three accounts, mira@inbox.day, Gmail and Proton Mail, each in its own color, flowing into one inbox” / “Inbox” / “The Public Domain Review” / “Talking gloves” / “Northwind Hotels” / “Your booking” / “Lee” / “Flight details” | The Mac drawing, in the apps' first three account colours (`MailAccountPalette`); the rows echo the hero's newsletter and the Trip Collection example. |
+| “End-to-end encryption” / “Automatic between Blanc addresses and to anyone who publishes a key. The subject line too, when everyone on the message uses Blanc.” | Everything card, from the design, with the subject scoped as in the diagram. |
+| “Hide-my-email aliases” / “Up to 10 addresses that keep your real one private, each on or off.” | Everything card. |
+| “Webmail at inbox.day” / “Read and write from any browser, end-to-end encryption included.” | Everything card; webmail encryption shipped as #650. |
+| “Your own domain” / “A custom domain with up to 10 addresses on it.” / “Plan” / “, with the plan” | Everything card, tagged Plan. |
+| “The whole app in one place. Cards marked Mac arrive with the Mac app and Plan with the paid plan; the rest are in the beta today.” | The section's aside, with the Plan tag. |
+| “Your address and aliases, with 1 GB, while the beta runs.” | Replaces “Everything below, while the beta runs.”, which promised the domain and 15 GB to the beta. |
+| “Checked {date}. Blancmail’s prices are planned and purchases aren’t open yet. Blanc’s server can read mail without end-to-end encryption when it receives or sends it.” | The comparison's foot, narrowed to mail without end-to-end encryption. |
+
+The two FAQ answers on encryption, the /mail/compare encryption note and
+platform line, and `mail-compare.json`'s Blancmail encryption and alias cells
+now say the same: end to end between Blanc addresses and to published keys,
+storage encryption for everything, and the server reading only mail without
+end-to-end encryption; subjects are no longer listed among what stays visible.
+
+| Text | Source |
+| --- | --- |
+| “End-to-end encryption” / “Between Blanc addresses, and to published keys” / “Between Proton users” / “Only on some Workspace plans” / “No” | A row of the short comparison, shortened from `mail-compare.json`'s `encryption` cells (Proton: automatic between Proton users; Gmail: S/MIME and Client-Side Encryption on select Workspace plans; iCloud+ and HEY: not end-to-end encrypted, by their own statements). |
+
+Code review, December 9, 2026: the Proton FAQ answer and the /mail/compare note
+now claim only Blancmail's direction (it encrypts to Proton addresses with the
+keys Proton publishes); nothing cited shows Proton looking up Blanc's keys.
+
+Correction, December 9, 2026 (bnfy/blanc#1910): Sam's caption said the
+subject was hidden, but the diagram's message also goes to Proton and Gmail,
+and the apps and webmail hide the subject only when everyone on a message uses
+Blanc. Sam's caption, the Everything card, the encryption FAQ answer, the
+/mail/compare note and `mail-compare.json`'s Blancmail encryption cell now give
+that rule.
+
+### The address cards, December 9, 2026
+
+The owner asked the three address cards for “refinement and more pop”. The
+free address now leads on a dark Champagne-ink card across both rows, its
+three endings set large with @inbox.day in the dark theme's gold (large text
+only, never a ground). The aliases card shows an alias list as the apps draw
+it, one switch on and one off, and the domain card shows the address in a
+field with a caret that blinks four times and then holds (steady under Reduce Motion). The fine print gains
+the file-lock icon. No sentence changed.
+
+| Text | Source |
+| --- | --- |
+| “maple.harbor.4821@blncmail.com” (on) / “quiet.fern.1207@blncmail.com” (off) | Example aliases in the apps' word.word.number@blncmail.com form; the second is from the iPhone app's Addresses sample data. |
+| “mira@yourname.com” | Unchanged; now in a field. |
+
+### The waitlist label, December 9, 2026
+
+| Text | Source |
+| --- | --- |
+| “Get an email when Blancmail for Mac is ready” | Owner, December 9, 2026: the waitlist sits in the Mac section and is for the Mac app; replaces “Get an email when Blancmail is ready”. |
+| “Your Blancmail address” | Owner, December 9, 2026: the free address card's heading; replaces “Your address”. |
+
+### Feature card hover, December 9, 2026
+
+The owner asked for hover microinteractions in Everything in Blancmail. With
+a mouse, a card lifts onto white with a soft shadow and its icon acts out the
+feature (the alarm rings, Undo turns back, the key turns, the eye blinks, the
+pin drops, the ghost fades; other icons tip). Reduce Motion keeps only the
+colour change, and touch screens keep the tap-to-open tiles. No text changed.
+
+### Comparison table hover, December 9, 2026
+
+The owner asked for hover microinteractions in the short comparison, then
+turned down the first take (row and column tints, an ink bar and an outlined
+cell) for a soft row only. With a mouse, the row under the pointer takes a
+faint warm tint and its words go to full ink; Blancmail's cell in that row
+deepens its own tint. Colour only, so nothing moves under Reduce Motion. No
+text changed.

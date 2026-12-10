@@ -1,5 +1,249 @@
 [
   {
+    "tag": "chromium-beta-windows-160.0.8195.941",
+    "product": "beta",
+    "platform": "windows",
+    "version": "160.0.8195.941",
+    "name": "Blanc Beta 160.0.8195.941 for Windows",
+    "publishedAt": "2026-12-10T16:03:43.000Z",
+    "humanDate": "December 10, 2026",
+    "machineDate": "2026-12-10",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-160.0.8195.941",
+    "anchor": "beta-windows-160-0-8195-941",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "New."
+              },
+              {
+                "type": "text",
+                "value": " Built on Chromium 160.0.8195.19, Google's newest Chromium 160 Beta build."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Fixed."
+              },
+              {
+                "type": "text",
+                "value": " Video in H.264 and audio in AAC now play. Some sites need them, YouTube live streams among them, which stopped with \"An error occurred\" before. With Match site colors on, the Island matches more sites, including pages whose top edge is a border or a simple gradient."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 160.0.8195.940, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-160.0.8195.941.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-2.0.0-beta.17",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.17",
+    "name": "Blanc Beta 2.0.0-beta.17",
+    "publishedAt": "2026-12-10T14:27:41.000Z",
+    "humanDate": "December 10, 2026",
+    "machineDate": "2026-12-10",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.17",
+    "anchor": "beta-mac-2-0-0-beta-17",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Chromium 160.0.8195.19."
+                  },
+                  {
+                    "type": "text",
+                    "value": " This beta moves to Google's newest Chromium 160 Beta build, with the fixes Chromium has made since the build beta.16 used."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Match site colors rests when the page does."
+                  },
+                  {
+                    "type": "text",
+                    "value": " With Match site colors on, the Island no longer reads the top of the page several times a second while it sits idle. It reads the page's color when you scroll, click or type, when the page loads or changes, and when the pointer rests near the top of the page."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-windows-160.0.8195.940",
+    "product": "beta",
+    "platform": "windows",
+    "version": "160.0.8195.940",
+    "name": "Blanc Beta 160.0.8195.940 for Windows",
+    "publishedAt": "2026-12-09T21:39:56.000Z",
+    "humanDate": "December 9, 2026",
+    "machineDate": "2026-12-09",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-160.0.8195.940",
+    "anchor": "beta-windows-160-0-8195-940",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Fixed."
+              },
+              {
+                "type": "text",
+                "value": " With Match site colors on, the Island now takes its color from the page's styles instead of capturing the page, which stops the white flicker some PCs showed while scrolling (Intel graphics in particular). The Island also no longer reads the page while it sits idle."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 160.0.8195.934, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-160.0.8195.940.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.16",
     "product": "beta",
     "platform": "mac",

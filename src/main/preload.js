@@ -143,6 +143,7 @@ if (TRUSTED_CHROME_DOCUMENTS.has(window.location.href)) {
   openShieldPopover: (anchor) => ipcRenderer.send('chrome:open-shield', anchor),
   selectBlockingProvider: (provider, restart = false) => ipcRenderer.invoke('chrome:blocking-provider', provider, restart),
   openBlockingPopup: () => ipcRenderer.invoke('chrome:blocking-popup'),
+  retryBlocking: () => ipcRenderer.invoke('chrome:blocking-retry'),
   openCapturePopover: (anchor) => ipcRenderer.send('chrome:open-capture', anchor),
   openSpacesMenu: (anchor) => ipcRenderer.send('chrome:open-spaces', anchor),
   openGroupMenu: (groupId, anchor) => ipcRenderer.send('chrome:open-group-menu', groupId, anchor),

@@ -1,16 +1,16 @@
 {
-  "version": "160.0.8195.934",
-  "build": 934,
-  "tag": "chromium-beta-windows-160.0.8195.934",
-  "published": "2026-12-07",
-  "publishedAt": "2026-12-07T14:52:01Z",
-  "releaseUrl": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-160.0.8195.934",
+  "version": "160.0.8195.941",
+  "build": 941,
+  "tag": "chromium-beta-windows-160.0.8195.941",
+  "published": "2026-12-10",
+  "publishedAt": "2026-12-10T16:03:43Z",
+  "releaseUrl": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-160.0.8195.941",
   "setup": {
-    "name": "Blanc-Beta-Setup-160.0.8195.934.exe",
-    "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-windows-160.0.8195.934/Blanc-Beta-Setup-160.0.8195.934.exe",
-    "bytes": 10952248,
-    "sha256": "d385b30d052336b00ac9093db2344cbcaac77da18971d3344a7415cee22e5292"
+    "name": "Blanc-Beta-Setup-160.0.8195.941.exe",
+    "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-windows-160.0.8195.941/Blanc-Beta-Setup-160.0.8195.941.exe",
+    "bytes": 10952256,
+    "sha256": "cea48a515fb89185b344980312ca89d3a0bf5e69fed9d367e54b8c497d8c8b29"
   },
   "requirement": "x64 Windows PCs \u00b7 tested on Windows 11",
-  "chromium": "160.0.8195.7"
+  "chromium": "160.0.8195.19"
 }

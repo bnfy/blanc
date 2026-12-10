@@ -1,0 +1,254 @@
+---
+// /mail/compare: Blancmail next to Proton Mail, Gmail, Apple Mail & iCloud+,
+// Mimestream, Spark, HEY and Superhuman. Every row comes from
+// site/src/data/mail-compare.json, backed by first-party sources read on
+// December 8, 2026 and recorded in docs/website-mail-compare-claims-2026-12-08.json.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MailBar from '../../components/MailBar.astro';
+import data from '../../data/mail-compare.json';
+import iphoneBeta from '../../data/mail-iphone-beta.json';
+import {
+  competitorColumns,
+  displayUrl,
+  formatIsoDate,
+  sourcesForColumn,
+} from '../../lib/mail-compare.mjs';
+import '../../styles/mail.css';
+import '../../styles/mail-brand.css';
+import '../../styles/mail-compare.css';
+
+const columns = data.columns;
+const competitors = competitorColumns(data);
+const rows = new Map(data.rows.map((row) => [row.id, row]));
+const checkedDate = formatIsoDate(data.checked);
+const checkedBlancDate = formatIsoDate(data.checkedBlancmail);
+---
+<BaseLayout
+  title="Compare Blancmail with Proton, Gmail, Apple Mail & more"
+  description="Blancmail next to Proton Mail, Gmail, Apple Mail & iCloud+, Mimestream, Spark, HEY and Superhuman on price, privacy, platforms and everyday tools."
+  path="/mail/compare"
+  header="solid"
+>
+  <script type="application/ld+json" is:inline slot="head">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://blanc.day/"},{"@type":"ListItem","position":2,"name":"Blancmail","item":"https://blanc.day/mail"},{"@type":"ListItem","position":3,"name":"Compare Blancmail","item":"https://blanc.day/mail/compare"}]}
+</script>
+  <MailBar />
+  <main id="main-content" class="mail-compare mail-type">
+    <section class="mc-hero" aria-labelledby="mc-title">
+      <div class="mc-inner">
+        <nav class="mc-breadcrumb" aria-label="Breadcrumb">
+          <a href="/mail">Blancmail</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Compare</span>
+        </nav>
+        <h1 id="mc-title">How Blancmail compares.</h1>
+        <p class="mc-lead">
+          Blancmail next to Proton Mail, Gmail, Apple Mail &amp; iCloud+, Mimestream, Spark, HEY and Superhuman — on the questions that decide a switch.
+        </p>
+        <div class="mc-actions">
+          <a class="mc-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">
+            Join the beta on TestFlight <span aria-hidden="true">↗</span>
+          </a>
+          <a class="mc-link" href="#chart-title">See the comparison</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="mc-choices-band" aria-label="What Blancmail chose">
+      <div class="mc-inner">
+        <div class="mc-choices">
+          <article class="mc-choice">
+            <span class="mc-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7l8 6 8-6" /></svg>
+            </span>
+            <h2>App and mailbox in one plan</h2>
+            <p>Planned at $49.99/year or $5.99/month with your Blanc address, 15 GB, a custom domain and 10 aliases — plus Gmail and Proton accounts on Mac.</p>
+          </article>
+          <article class="mc-choice">
+            <span class="mc-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" /><path d="M9 12l2 2 4-4" /></svg>
+            </span>
+            <h2>Privacy without ads or trackers</h2>
+            <p>Mail between Blanc addresses is end-to-end encrypted, stored bodies and attachments are encrypted with a key created on your device, scripts and photo geotags are stripped, and Blanc adds no ads or outgoing tracking pixels.</p>
+          </article>
+          <article class="mc-choice">
+            <span class="mc-glyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>
+            </span>
+            <h2>Calm mail, no built-in AI</h2>
+            <p>Stories for newsletters, Collections and Spaces keep focus on your mail — with no built-in AI assistant, by choice.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="mc-chart-section" aria-labelledby="chart-title">
+      <div class="mc-inner">
+        <div class="mc-chart-head">
+          <div>
+            <h2 id="chart-title">Side by side</h2>
+            <p class="mc-checked">Checked {checkedBlancDate} against the {data.checkedStage}.</p>
+            <p class="mc-hint" data-mc-hint hidden>
+              Click any column heading to compare it head-to-head with Blancmail.
+            </p>
+          </div>
+          <div class="mc-controls" data-mc-controls hidden>
+            <div class="mc-filter-group" data-mc-filter-group role="group" aria-label="Filter by category">
+              {data.filters.map((filter, index) => (
+                <button
+                  type="button"
+                  class="mc-filter-btn"
+                  data-mc-filter={filter.id}
+                  aria-pressed={index === 0 ? 'true' : 'false'}
+                >
+                  {filter.label}
+                </button>
+              ))}
+              <span class="mc-filter-indicator" data-mc-indicator aria-hidden="true"></span>
+            </div>
+            <button type="button" class="mc-vs-reset" data-mc-reset hidden>Show all 8</button>
+          </div>
+        </div>
+
+        <div class="mc-scroller" role="region" tabindex="0" aria-label="Blancmail comparison chart, scrolls sideways on small screens">
+          <table class="mc-table" data-mc-table>
+            <caption class="sr-only">
+              Blancmail compared with Proton Mail, Gmail, Apple Mail &amp; iCloud+, Mimestream, Spark, HEY and Superhuman
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col" class="mc-corner"><span class="mc-corner-label">Question</span></th>
+                {columns.map((column) => (
+                  <th
+                    scope="col"
+                    data-col={column.id}
+                    data-categories={column.categories.join(',')}
+                    class={column.id === 'blancmail' ? 'mc-lane' : undefined}
+                  >
+                    {column.id === 'blancmail' ? (
+                      <div class="mc-col-head">
+                        <span class="mc-col-name">{column.name}</span>
+                        <span class="mc-col-role">{column.role}</span>
+                      </div>
+                    ) : (
+                      <button type="button" class="mc-col-focus" data-mc-col-btn={column.id} aria-pressed="false">
+                        <span class="mc-col-name">{column.name}</span>
+                        <span class="mc-col-role">{column.role}</span>
+                      </button>
+                    )}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            {data.groups.map((group) => (
+              <tbody>
+                <tr class="mc-group">
+                  <th scope="rowgroup" colspan={columns.length + 1}>{group.label}</th>
+                </tr>
+                {group.rows.map((rowId) => {
+                  const row = rows.get(rowId);
+                  return (
+                    <tr data-row={row.id}>
+                      <th scope="row">{row.label}</th>
+                      {columns.map((column) => {
+                        const cell = row.cells[column.id];
+                        return (
+                          <td
+                            data-col={column.id}
+                            data-categories={column.categories.join(',')}
+                            class={column.id === 'blancmail' ? 'mc-lane' : undefined}
+                          >
+                            {cell.text === data.notStated ? (
+                              <span class="mc-absent">{cell.text}</span>
+                            ) : (
+                              cell.text
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            ))}
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="mc-know-band" aria-labelledby="mc-know-title">
+      <div class="mc-inner mc-know">
+        <div>
+          <h2 id="mc-know-title">Good to know before you switch.</h2>
+        </div>
+        <ul>
+          <li>
+            <p><strong>Platforms and beta stage.</strong> Blancmail is currently a free iPhone beta on TestFlight (iOS 26+) plus webmail at inbox.day. The Mac app (macOS 15+) comes next; there is no Windows, Linux, Android or iPad app.</p>
+          </li>
+          <li>
+            <p><strong>End-to-end encryption.</strong> Proton Mail encrypts mail end to end between Proton users, and Blancmail between Blanc addresses, subject line included when everyone on the message uses Blanc. Blancmail also encrypts mail to Proton addresses end to end, with the keys Proton publishes, found automatically. Blancmail also encrypts stored message bodies and attachments with a key made on your device. Mail without end-to-end encryption can be read by Blanc’s server during delivery, and senders, recipients and dates remain visible.</p>
+          </li>
+          <li>
+            <p><strong>Gmail and Proton accounts.</strong> Reading Gmail or Proton Mail beside your Blanc address — and copying mail with Move from Proton — arrives with the Mac app (Proton connects through Proton Mail Bridge on a paid Proton plan). The iPhone beta uses a Blanc address only.</p>
+          </li>
+          <li>
+            <p><strong>No built-in AI.</strong> If you rely on AI drafting, thread summaries or inbox agents, Gmail, Apple Mail, Spark, HEY and Superhuman build those in. Blancmail leaves AI out on purpose.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="mc-sources-section" aria-labelledby="mc-sources-title">
+      <div class="mc-inner">
+        <h2 id="mc-sources-title">Sources</h2>
+        <p class="mc-sources-intro">
+          Blancmail’s answers come from the current {data.checkedStage}, checked on {checkedBlancDate}, and the <a href="/mail">Blancmail overview</a> and <a href="/mail/privacy">Privacy Policy</a>. Answers about other services and apps come from the first-party pages below, read on {checkedDate}.
+        </p>
+        <p class="mc-sources-intro">
+          “{data.notStated}” means the first-party pages listed for that product don’t say.
+        </p>
+        <div class="mc-source-groups">
+          {competitors.map((column) => (
+            <div class="mc-source-group">
+              <h3>{column.name}</h3>
+              <ul>
+                {sourcesForColumn(data, column.id).map((source) => (
+                  <li>
+                    <a href={source.url} rel="noopener">{displayUrl(source.url)}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="mc-closing" aria-labelledby="mc-close-title">
+      <div class="mc-inner">
+        <img
+          class="mc-closing-wordmark"
+          src="/mail/wordmark/blancmail-wordmark-light.svg?v=f6df4f23"
+          width="650"
+          height="205"
+          alt=""
+          loading="lazy"
+        />
+        <h2 id="mc-close-title">A better place for your mail.</h2>
+        <p class="mc-lead">Try Blancmail free in the iPhone beta on TestFlight, or explore every feature on the overview page.</p>
+        <div class="mc-actions">
+          <a class="mc-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">
+            Join the beta on TestFlight <span aria-hidden="true">↗</span>
+          </a>
+          <a class="mc-link" href="/mail">Explore Blancmail</a>
+        </div>
+        <p class="mc-legal">
+          <a href="/mail">Overview</a> · <a href="/mail/reserve">Reserve your address</a> · <a href="/mail/privacy">Privacy</a> · <a href="/mail/terms">Terms</a>
+        </p>
+      </div>
+    </section>
+  </main>
+</BaseLayout>
+<script>
+  import '../../scripts/mail-compare.js';
+</script>

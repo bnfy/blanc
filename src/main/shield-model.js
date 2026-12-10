@@ -166,6 +166,9 @@ function shieldProviderModel(status, privateTab, t) {
         : status?.phase === 'initializing' ? 'shield.badge.starting' : 'shield.badge.unavailable'),
     ublockAvailable: !privateTab && status?.supported === true,
     canOpenUblock: active === 'ublock-origin' && status?.phase === 'ready',
+    // A failed uBO restarts from here as from Settings; never while blocking
+    // is switched off, when nothing is closed.
+    canRestartUblock: !privateTab && active === 'ublock-origin' && status?.phase === 'failed' && status?.enabled !== false,
     detail,
     availability: !privateTab && status?.exposed !== false && status?.supported === false
       ? status?.fallback ? '' : t('shield.provider.availability') : '',

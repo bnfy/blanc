@@ -66,7 +66,7 @@
     },
     {
       "file": "cloudflare/ping-worker/src/dl.js",
-      "sha256": "af70f1603da6f855beba2707f73557f90b1c21e458b97141428af13246f40ae1",
+      "sha256": "e8f80b18765083fd705835a4c69f110bf68d27eb1109e7f722f3de4f74bc02a8",
       "literalChannels": [],
       "role": "privileged implementation or service"
     },
@@ -273,7 +273,7 @@
     },
     {
       "file": "src/main/main.js",
-      "sha256": "db29746f6fe3759d76d5b4c41f59c135510c45201b333d793f226aa4f0f4224a",
+      "sha256": "a8f2d674e706867fda4996c3e7f34ee76b7566ea1adb5c185fae45e841c81a22",
       "literalChannels": [
         "activate",
         "bang-icons:changed",
@@ -300,6 +300,7 @@
         "chrome:bangs",
         "chrome:blocking-popup",
         "chrome:blocking-provider",
+        "chrome:blocking-retry",
         "chrome:capture-focus",
         "chrome:capture-stop",
         "chrome:copy-link",
@@ -545,7 +546,7 @@
     },
     {
       "file": "src/main/pages.js",
-      "sha256": "f6b022fa21c302fa76de1fb660639ad13a8b502850d060eda535fcc506544d7b",
+      "sha256": "377db11b2698055ea95f16f6fa052de55d2f3895b714f6c1504dbf39ae8f0325",
       "literalChannels": [
         "blanc",
         "pages:app-version",
@@ -590,6 +591,8 @@
         "pages:downloads:resume",
         "pages:downloads:retry",
         "pages:downloads:show",
+        "pages:error:blocking-restart",
+        "pages:error:blocking-restartable",
         "pages:error:continue-unsafe",
         "pages:history:clear",
         "pages:history:list",
@@ -722,7 +725,7 @@
     },
     {
       "file": "src/main/preload.js",
-      "sha256": "f253a66eddeb65dd5517e1a432e94b5ad9d36a6116e681f7c75f36dc0ce224be",
+      "sha256": "06583e6d8cdcc089388d1c7e9783645ff17c8ad30cddef37d26b02a6195041df",
       "literalChannels": [
         "bang-icons:changed",
         "bangs:changed",
@@ -736,6 +739,7 @@
         "chrome:bangs",
         "chrome:blocking-popup",
         "chrome:blocking-provider",
+        "chrome:blocking-retry",
         "chrome:capture-focus",
         "chrome:capture-stop",
         "chrome:copy-link",
@@ -1050,7 +1054,7 @@
     },
     {
       "file": "src/main/tab-preload.js",
-      "sha256": "8b2cd584b57e54ef8f6623a1ef57f9e9a9d33d7863498c610c1f6b29bf090e7b",
+      "sha256": "94d1e0baba672ec46eb05f2e8992156947343bd384ec6e1ba3654d96e2fcb0b6",
       "literalChannels": [
         "page-tint:changed",
         "pages:app-version",
@@ -1096,6 +1100,8 @@
         "pages:downloads:resume",
         "pages:downloads:retry",
         "pages:downloads:show",
+        "pages:error:blocking-restart",
+        "pages:error:blocking-restartable",
         "pages:error:continue-unsafe",
         "pages:history:clear",
         "pages:history:list",
@@ -1232,7 +1238,7 @@
     },
     {
       "file": "src/main/tab-view.js",
-      "sha256": "611fe78706c583306c2e0a6a10223736461e585ddd18f0aa2ed1c6c4a2e39154",
+      "sha256": "033ae7380591ee6eaa23d86aac3a30a478ac02c7f2b5bca1592a99db55566a0e",
       "literalChannels": [
         "audio-state-changed",
         "before-input-event",

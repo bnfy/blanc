@@ -76,6 +76,8 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `start.onSentItems` | event | `pages:start:sent-items` | newtab | Pages other devices sent here changed. |
 | `mahjong.played` | invoke | `pages:mahjong:played` | mahjong | Record the once-per-session mahjong_play event after the first real move (subject to telemetry consent). |
 | `errorPage.continueUnsafe` | invoke | `pages:error:continue-unsafe` | error | Continue past this tab's certificate warning for the session. Takes no arguments: main reads the tab's own recorded failure and re-checks eligibility. |
+| `errorPage.blockingRestartable` | invoke | `pages:error:blocking-restartable` | error | Whether uBlock Origin has failed in this tab's profile and can be restarted from the page. Takes no arguments: main reads the tab's own profile. |
+| `errorPage.restartBlocking` | invoke | `pages:error:blocking-restart` | error | Restart uBlock Origin for this tab's profile after it failed, then retry the address this error page shows. Resolves to whether uBlock Origin is filtering again. Takes no arguments. |
 | `playerSettings.sites` | invoke | `pages:player-settings:sites` | player-settings | Blanc Player: the recent sites, for Settings → Sites. |
 | `playerSettings.clearSiteData` | invoke | `pages:player-settings:clear-site-data` | player-settings | Blanc Player: clear one site's cookies and storage (signs out of it); the row stays. |
 | `playerHome.list` | invoke | `pages:player-home:list` | player-home | Blanc Player: the recent sites (newest first, no page addresses) and whether Blanc is installed. |
