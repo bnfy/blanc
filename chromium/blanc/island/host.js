@@ -1698,7 +1698,16 @@
     await refresh();
     if (epoch !== findShowEpoch) return;
     // The palette's scrim and the side list's group menu cover the window.
-    await request('height', [mode === 'palette' || mode === 'group-menu' ? 10000 : mode === 'shield' ? 648 : 640]);
+    const restingHeight = innerHeight;
+    const height = mode === 'palette' || mode === 'group-menu' ? 10000 : mode === 'shield' ? 648 : 640;
+    await request('height', [height]);
+    if (epoch !== findShowEpoch) return;
+    // The panel and palette measure the size they grow to as they open,
+    // against the overlay's viewport (max-height: 100vh - 24px), and the view
+    // grows a frame or more after the height request returns. Opened at once,
+    // the panel took the strip's 68px viewport for its target: only its width
+    // animated and its height jumped to full at the end (December 10, 2026).
+    if (mode === 'panel' || mode === 'palette') await viewGrown(height, restingHeight);
     if (epoch !== findShowEpoch) return;
     // Another surface replacing the side list's group menu closes it too.
     const replacedMenu = mode !== 'group-menu' ? groupMenuClosed() : null;
@@ -1732,6 +1741,16 @@
       overlay.contentWindow.focus();
       resolve();
     }));
+  }
+
+  /** Wait, a few frames at most, until the host view has grown from
+   * `before` toward `height`. A window shorter than `height` that is already
+   * at full height never grows, so the wait is capped. */
+  async function viewGrown(height, before, frames = 6) {
+    for (let i = 0; i < frames && innerHeight <= before && innerHeight < height; i++) {
+      // A backgrounded host can stop receiving frames; the timer keeps going.
+      await new Promise(resolve => { requestAnimationFrame(resolve); setTimeout(resolve, 32); });
+    }
   }
 
   // A backgrounded host can stop receiving animation frames. The timer also

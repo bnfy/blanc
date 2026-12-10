@@ -137,3 +137,33 @@ test('the width and the contents follow the height', () => {
   assert.match(overlaySource, /setProperty\('--morph-content', morphContentOpacity\(p\)/);
   assert.match(section(overlaySource, '  function clearMorphStyles() {', '\n  }\n'), /removeProperty\('--morph-content'\)/);
 });
+
+// The panel measures the size it grows to as it opens, against the overlay's
+// viewport, which follows the host view's height a frame or more after the
+// height request. Opened before that, it grew only in width (December 10,
+// 2026, on the Mac Studio: a 68px viewport capped its target at 44px).
+test('the panel opens only once the host view has grown', async () => {
+  const show = section(hostSource, '  async function show(', '\n  }\n');
+  const wait = show.indexOf("await viewGrown(height, restingHeight)");
+  assert.ok(wait > show.indexOf("await request('height', [height])"), 'after the height request');
+  assert.ok(wait < show.indexOf("emit('onOverlayShow'"), 'before the overlay opens');
+
+  const source = section(hostSource, '  async function viewGrown(', '\n  }\n') + '\n  }';
+  const run = async ({ heights, height, before }) => {
+    let frames = 0;
+    const ctx = { innerHeight: heights[0], setTimeout: () => {}, Promise };
+    ctx.requestAnimationFrame = (cb) => { frames += 1; ctx.innerHeight = heights[Math.min(frames, heights.length - 1)]; cb(); };
+    vm.createContext(ctx);
+    vm.runInContext(source + ';globalThis.viewGrown = viewGrown;', ctx);
+    await ctx.viewGrown(height, before);
+    return frames;
+  };
+  // Waits until the view has grown.
+  assert.equal(await run({ heights: [68, 68, 640], height: 640, before: 68 }), 2);
+  // Already tall enough: no wait.
+  assert.equal(await run({ heights: [640], height: 640, before: 68 }), 0);
+  // A window shorter than the request grows only to its own height.
+  assert.equal(await run({ heights: [68, 500], height: 10000, before: 68 }), 1);
+  // A view that never grows is waited on for six frames at most.
+  assert.equal(await run({ heights: [500], height: 640, before: 500 }), 6);
+});
