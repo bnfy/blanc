@@ -1854,9 +1854,16 @@
     // at once (switching the tab it chose, focusing the page) and the overlay
     // finishes hiding on its own, as shipping's hideOverlay does. Awaiting
     // the retract here held every such action back by 200 ms.
-    const settled = settleClose(epoch, focus, restoreTrigger);
-    if (retracts) settled.catch(() => {});
-    else await settled;
+    if (retracts) {
+      // As shipping's hideOverlay does for a retract: the page takes clicks at
+      // once, and the pointer is sampled where it rests now, not after the
+      // panel has shrunk away.
+      reportGeometry();
+      await samplePointer(epoch);
+      settleClose(epoch, focus, restoreTrigger).catch(() => {});
+      return;
+    }
+    await settleClose(epoch, focus, restoreTrigger);
   }
 
   /** The rest of close(): after the exit's pixels are gone, hide the overlay,
@@ -1876,9 +1883,13 @@
     else if (focus) await request('focusPage');
     if (epoch !== findShowEpoch) return;
     reportGeometry();
-    // The resting pointer is sampled where it is now, as shipping's
-    // hideOverlay does: still over the address it disarms hover-open instead
-    // of reopening, and anywhere off the Island (no point) it re-arms it.
+    await samplePointer(epoch);
+  }
+
+  /** The resting pointer is sampled where it is now, as shipping's
+   * hideOverlay does: still over the address it disarms hover-open instead
+   * of reopening, and anywhere off the Island (no point) it re-arms it. */
+  async function samplePointer(epoch) {
     const cursor = await request('sampleIslandCursor');
     if (epoch !== findShowEpoch) return;
     const stripBounds = strip.getBoundingClientRect();

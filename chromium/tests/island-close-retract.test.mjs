@@ -24,7 +24,7 @@ function section(source, start, end) {
 function harness(mode) {
   const timers = [];
   const ctx = {
-    events: [], hiddenAtHide: null,
+    events: [], calls: [], hiddenAtHide: null,
     overlay: { hidden: false, dataset: {}, style: {} },
     strip: { style: {}, contentWindow: { focus() {} }, getBoundingClientRect: () => ({ x: 0, y: 0 }) },
     tooltip: { hidden: false },
@@ -46,9 +46,9 @@ function harness(mode) {
       events.push([name, payload]);
       if (name === 'onOverlayHide') hiddenAtHide = overlay.hidden;
     }
-    async function request() { return null; }
+    async function request(name) { calls.push(name); return null; }
     async function restHeight() {}
-    function reportGeometry() {}
+    function reportGeometry() { calls.push('geometry'); }
     function wakeProximity() {}
     function updateHover() {}
   ` + section(hostSource, '  async function close(', '  const extensionsPanel = ') + `
@@ -70,6 +70,9 @@ for (const mode of ['panel', 'palette']) {
     assert.equal(ctx.overlayMode, null);
     assert.equal(ctx.overlay.hidden, false, 'the overlay stays up while the panel shrinks');
     assert.equal(ctx.overlay.style.pointerEvents, 'none', 'and takes no clicks meanwhile');
+    // As shipping does: the page takes clicks and the resting pointer is
+    // sampled at once, not after the exit.
+    assert.deepEqual([...ctx.calls], ['geometry', 'sampleIslandCursor']);
     assert.equal(timers.length, 1);
     timers.shift()();
     await tick();
