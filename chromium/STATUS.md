@@ -21,6 +21,15 @@ hardware stays pending.
 
 ## Current work
 
+- **V35 — pinned tiles show no title, so F28-18 measures a row's (2026-12-10, owner, #1915 direction A; fork only):**
+  the rail's standalone Pinned section is a grid of site tiles (`a1bf67f85`),
+  and a tile hides its title, naming its tab in a tooltip and to screen
+  readers. Shipping's F28-18 step (vertical-tabs.feature:217) measures the
+  rail's first title, which is now a tile's hidden one (height 0), so the case
+  failed on the Mac Studio from `a1bf67f85` on and passed on `a1bf67f85~1`.
+  That step now runs as a V35 replacement: every title takes the chosen size,
+  the first title drawn in a row (outside the tiles) isn't clipped, and group
+  headers are 2px smaller, as shipping checks.
 - **2026-12-10 — Hairline icons in the fork (owner, December 10, 2026; patches 0133 and 0134).**
   The owner asked for the forks to draw Blancmail's Hairline Icons (hairlineui.com, MIT) wherever
   a suitable icon exists, at first at Blancmail's Mac weight (1.0 on the 16 grid, 1.25 on the 20 grid),

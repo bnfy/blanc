@@ -76,3 +76,32 @@ int main() {
   const run=spawnSync(binary,[],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+// The runner saves its favorites store after it answers. A check that finds
+// the file not written yet is retried, and the retry usually passes (Windows
+// 941, December 10, 2026: Settings said "Could not check sync" while every
+// favorite reached the other device). Only a lag that outlasts five retries
+// is news to the person.
+test('a lagging runner store is reported only after five checks in a row',()=>{
+ const root=fileURLToPath(new URL('../',import.meta.url));
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-store-lag-'));
+ try {
+  const source=path.join(dir,'lag.cc'),binary=path.join(dir,'lag');
+  fs.writeFileSync(source,`
+#include "blanc/browser/sync/runner_wait.h"
+#include <cassert>
+using blanc::sync_merge::ShowRunnerStoreLag;
+int main() {
+ assert(!ShowRunnerStoreLag(0));
+ assert(!ShowRunnerStoreLag(1));
+ assert(!ShowRunnerStoreLag(4));
+ assert(ShowRunnerStoreLag(5));
+ assert(ShowRunnerStoreLag(9));
+ assert(!ShowRunnerStoreLag(-1));
+}
+`);
+  const built=spawnSync('clang++',['-std=c++20','-Wall','-Wextra','-Werror','-I',root,source,'-o',binary],{encoding:'utf8'});
+  assert.equal(built.status,0,built.stderr);
+  const run=spawnSync(binary,[],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});

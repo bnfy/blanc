@@ -112,12 +112,12 @@ index 00a5052..f260bcc 100644
 +      <dialog id="syncPairingDialog" aria-labelledby="syncPairingTitle" @cancel="${this.onPairCancel_}">
 +        <h2 id="syncPairingTitle">${this.pair_.viaIphone ? 'Connect your iPhone' : 'Add another device'}</h2>
 +        <div id="syncPairingStart" ?hidden="${!this.pairView_().startShown && !this.pairView_().notReadyShown}">
-+          <p ?hidden="${this.pairView_().notReadyShown}">This turns on Sync for this Mac. You won’t need a name or passphrase.</p>
++          <p ?hidden="${this.pairView_().notReadyShown}">$i18n{blancSyncPairingTurnsOnHere}</p>
 +          <p ?hidden="${!this.pairView_().notReadyShown}">Sync is on, but couldn’t reach the server yet. Blanc will keep trying.</p>
 +          <cr-button id="syncPairingContinue" ?hidden="${this.pairView_().notReadyShown}"
 +              ?disabled="${this.pairView_().startBusy}" @click="${this.onPairContinueClick_}">Continue</cr-button>
 +          <cr-button id="syncPairingRetry" ?hidden="${!this.pairView_().notReadyShown}" @click="${this.onPairRetryClick_}">Try again</cr-button>
-+          <cr-button id="syncPairingAddThisFirst" ?hidden="${this.pairView_().notReadyShown}" @click="${this.onAddThisFirstClick_}">Add this Mac with a code first</cr-button>
++          <cr-button id="syncPairingAddThisFirst" ?hidden="${this.pairView_().notReadyShown}" @click="${this.onAddThisFirstClick_}">$i18n{blancSyncPairingAddThisFirst}</cr-button>
 +        </div>
 +        <p ?hidden="${!this.pairView_().makingCode}">Making a code…</p>
 +        <div id="syncPairing" ?hidden="${!this.pairView_().showing}">
@@ -761,11 +761,18 @@ diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui
 index 5cdbe1a..f307ca4 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -315,6 +315,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -315,6 +315,14 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    html_source->AddString("blancSyncRecoveryTitle", u"Keep a way back in");
    html_source->AddString("blancSyncRecoveryBody", u"This sync has no passphrase. If you ever lose all your devices, its recovery code is the only way to reach your synced data. Save it in your password manager.");
    html_source->AddString("blancSyncOff", u"Sync is off.");
 +  html_source->AddString("blancSyncNotReady", u"Sync is on, but couldn’t reach the server yet. Blanc will keep trying.");
++#if BUILDFLAG(IS_MAC)
++  html_source->AddString("blancSyncPairingTurnsOnHere", u"This turns on Sync for this Mac. You won’t need a name or passphrase.");
++  html_source->AddString("blancSyncPairingAddThisFirst", u"Add this Mac with a code first");
++#else
++  html_source->AddString("blancSyncPairingTurnsOnHere", u"This turns on Sync for this computer. You won’t need a name or passphrase.");
++  html_source->AddString("blancSyncPairingAddThisFirst", u"Add this computer with a code first");
++#endif
    html_source->AddString("blancSyncPairInvalid", u"That doesn’t look like a code. Check it and try again.");
    html_source->AddString("blancSyncPairNotFound", u"That code isn’t valid any more. Make a new one on your other device.");
    html_source->AddString("blancSyncPairUnavailable", u"Pairing isn’t available right now. You can still connect with your sync name and passphrase.");
