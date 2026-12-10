@@ -192,17 +192,18 @@ test('Android SBOM validates the scanner inventory before adding Blanc component
   w.inputs.scanSha256 = sha256(JSON.stringify(w.scan)); w.saveInputs();
   assert.throws(() => mod.attest(w.work, pins, w.run), /too few/);
 });
-test('Android SBOM refuses omitted Lucide geometry even when the inventory claims completeness', async t => {
+test('Android SBOM refuses omitted Hairline geometry even when the inventory claims completeness', async t => {
   const mod = await api(), w = fixture(t, mod);
-  w.inputs.additions = w.inputs.additions.filter(c => !c.name.startsWith('Lucide')); w.saveInputs();
-  assert.throws(() => mod.attest(w.work, pins, w.run), /missing known Android inventory component: Lucide/);
+  w.inputs.additions = w.inputs.additions.filter(c => !c.name.startsWith('Hairline')); w.saveInputs();
+  assert.throws(() => mod.attest(w.work, pins, w.run), /missing known Android inventory component: Hairline/);
   assert.equal(w.calls.filter(c => c.command === 'cosign').length, 0);
 });
 test('Android icon provenance binds native and Start Page artifacts to the source commit and their licence texts', async t => {
   const mod = await api(), w = fixture(t, mod);
   const additions = mod.reviewTemplate(w.record, w.run).additions;
   for (const [file, set, license, licenseFile] of [
-    ['island/res/drawable/blanc_space_book.xml', 'Lucide', 'ISC', 'src/renderer/ublock-popup-icons/lucide-LICENSE.txt'],
+    ['island/res/drawable/blanc_space_book.xml', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
+    ['island/res/drawable/blanc_palette_close.xml', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
     ['pages/start/space-identity.js', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
     ['pages/start/start-pins.js', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
     ['pages/start/newtab.html', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
@@ -216,5 +217,13 @@ test('Android icon provenance binds native and Start Page artifacts to the sourc
   }
   fs.rmSync(path.join(w.work, 'sbom-inputs.json'));
   fs.appendFileSync(path.join(w.src, 'blanc/android/island/res/drawable/blanc_space_book.xml'), 'changed');
-  assert.throws(() => mod.prepareInputs(w.work, w.src, {...w.inputs.review, upstream, chromiumVersion: w.inputs.chromiumVersion, additions: w.inputs.additions, reviewedSkips: {}}, w.run), /artifact digest mismatch: Lucide/);
+  assert.throws(() => mod.prepareInputs(w.work, w.src, {...w.inputs.review, upstream, chromiumVersion: w.inputs.chromiumVersion, additions: w.inputs.additions, reviewedSkips: {}}, w.run), /artifact digest mismatch: Hairline/);
+});
+test('Android icon provenance records no Lucide and refuses an artifact that still draws it', async t => {
+  const mod = await api(), w = fixture(t, mod);
+  assert.ok(!mod.reviewTemplate(w.record, w.run).additions.some(c => /Lucide/i.test(c.name)));
+  const book = 'chromium/blanc/android/island/res/drawable/blanc_space_book.xml';
+  const run = (command, args, options) => (command === 'git' && args.at(-1) === `${commit}:${book}`
+    ? {status: 0, stdout: Buffer.from('<!-- Lucide "book" (ISC) -->')} : w.run(command, args, options));
+  assert.throws(() => mod.reviewTemplate(w.record, run), /still draws Lucide geometry: blanc\/android\/island\/res\/drawable\/blanc_space_book\.xml/);
 });

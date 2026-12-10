@@ -641,6 +641,158 @@
       }
     }
   },
+  "android": {
+    "what": "Blanc for Android's vector drawables in blanc/android/island/res/drawable, written by tools/android-space-icons.mjs. Each keeps the size and color it had (its view tints it); a drawable of 16dp or less draws on the 16 grid, a larger one on the 20 grid. The Space symbols and the Spaces glyph (blanc_space_<id> and blanc_spaces_glyph) come from files.space-identity.js, so a Space keeps its symbol id everywhere it syncs. Android's vector drawables can't cut shapes out, so an icon here never uses a mask.",
+    "symbols": "space-identity.js",
+    "symbolSize": 24,
+    "symbolColor": "#FFFFFFFF",
+    "drawables": {
+      "blanc_find_chevron_up": {
+        "what": "Find: the previous match; tinted by the find bar",
+        "icon": "chevron-up",
+        "size": 14,
+        "color": "#FF000000"
+      },
+      "blanc_grid_more": {
+        "what": "Tab grid: a group's menu; tinted by the grid",
+        "icon": "more-vertical",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_island_chevron_left": {
+        "what": "The Island's Back; tinted by IslandView",
+        "icon": "chevron-left",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_island_chevron_right": {
+        "what": "The Island's Forward; tinted by IslandView",
+        "icon": "chevron-right",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_island_plus": {
+        "what": "The Island's New Tab; tinted by IslandView",
+        "icon": "plus",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_island_stop": {
+        "what": "The Island's Stop; tinted by IslandView",
+        "icon": "x",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_palette_bookmark": {
+        "what": "Palette: Favorites; tinted by the palette",
+        "icon": "bookmark",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_palette_chevron_down": {
+        "what": "Palette and find bar: an open group, the next match; tinted by its view",
+        "icon": "chevron-down",
+        "size": 14,
+        "color": "#FF000000"
+      },
+      "blanc_palette_chevron_right": {
+        "what": "Palette and tab grid: a folded group; tinted by its view",
+        "icon": "chevron-right",
+        "size": 14,
+        "color": "#FF000000"
+      },
+      "blanc_palette_close": {
+        "what": "Palette, tab grid and walkthrough: close or clear; tinted by its view",
+        "icon": "x",
+        "size": 14,
+        "color": "#FF000000"
+      },
+      "blanc_palette_cloud": {
+        "what": "Palette: another device's tabs; tinted by the palette",
+        "icon": "cloud",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_palette_command": {
+        "what": "Palette: a slash command; tinted by the palette",
+        "icon": "command",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_palette_globe": {
+        "what": "Palette, tab grid and Island: a page without an icon; tinted by its view",
+        "icon": "globe",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_palette_history": {
+        "what": "Palette: History and Recently closed; tinted by the palette",
+        "icon": "history",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_palette_search": {
+        "what": "Palette: search; tinted by the palette",
+        "icon": "search",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_palette_sent": {
+        "what": "Palette: tabs sent to this device; tinted by the palette",
+        "icon": "send",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_palette_settings": {
+        "what": "Palette: Settings, the gear; tinted by the palette",
+        "icon": "settings",
+        "size": 20,
+        "color": "#FF000000"
+      },
+      "blanc_palette_trash": {
+        "what": "Palette: swipe to close a tab; tinted by the palette",
+        "icon": "trash",
+        "size": 18,
+        "color": "#FF000000"
+      },
+      "blanc_spaces_arrow_down": {
+        "what": "Spaces card: move a Space down; tinted by the card",
+        "icon": "arrow-down",
+        "size": 24,
+        "color": "#FFFFFFFF"
+      },
+      "blanc_spaces_arrow_up": {
+        "what": "Spaces card: move a Space up; tinted by the card",
+        "icon": "arrow-up",
+        "size": 24,
+        "color": "#FFFFFFFF"
+      },
+      "blanc_spaces_check": {
+        "what": "Spaces card: the current Space; tinted by the card",
+        "icon": "check",
+        "size": 24,
+        "color": "#FFFFFFFF"
+      },
+      "blanc_spaces_pencil": {
+        "what": "Spaces card: edit a Space; tinted by the card",
+        "icon": "pencil",
+        "size": 24,
+        "color": "#FFFFFFFF"
+      },
+      "blanc_spaces_phone": {
+        "what": "Spaces card: this phone's tabs; tinted by the card",
+        "icon": "smartphone",
+        "size": 24,
+        "color": "#FFFFFFFF"
+      },
+      "blanc_sync_back": {
+        "what": "The Sync screen's back arrow; tinted by its view",
+        "icon": "arrow-left",
+        "size": 24,
+        "color": "#FFFFFFFF"
+      }
+    }
+  },
   "keep": [
     {
       "what": "Start Page clock glass",

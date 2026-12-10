@@ -13,7 +13,8 @@
 //   node chromium/tools/hairline.mjs --apply     swap the icons in the map's forkFiles
 //   node chromium/tools/hairline.mjs --webui     write patch 0133, Chromium's WebUI iconsets
 //   node chromium/tools/hairline.mjs --native    write patch 0134, Chromium's vector icons
-//   node chromium/tools/hairline.mjs --check
+//   node chromium/tools/hairline.mjs --check     also refuses a stale Android drawable
+//                                                (map.android; tools/android-space-icons.mjs writes them)
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -36,6 +37,7 @@ export function mapIconNames(map = loadMap()) {
     if (spec.spacesGlyph) names.push(spec.spacesGlyph);
   }
   for (const value of Object.values(map.native?.icons ?? {})) names.push(Array.isArray(value) ? value[0] : value);
+  for (const spec of Object.values(map.android?.drawables ?? {})) names.push(spec.icon);
   for (const set of Object.values(map.webui?.sets ?? {}))
     for (const value of Object.values(set)) names.push(Array.isArray(value) ? value[0] : value);
   return [...new Set(names)].sort();
@@ -592,6 +594,14 @@ export function check(map = loadMap(), icons = loadIcons()) {
     if (!(spec.what || spec.as) || (spec.as && !map.files[spec.as])) throw Error(`hairline-map.json files.${served} needs what (or as, naming another entry)`);
   for (const entry of map.scripted ?? [])
     if (!entry.what || !entry.icon || !entry.where) throw Error(`hairline-map.json scripted entry needs what, icon and where: ${JSON.stringify(entry)}`);
+  if (map.android) {
+    const {symbols, symbolSize, symbolColor, drawables} = map.android;
+    if (!map.files?.[symbols]?.symbols || !(symbolSize > 0) || !/^#[0-9A-F]{8}$/.test(symbolColor ?? ''))
+      throw Error('hairline-map.json android needs symbols (a files entry with symbols), symbolSize and an #AARRGGBB symbolColor');
+    for (const [name, spec] of Object.entries(drawables ?? {}))
+      if (!/^blanc_[a-z0-9_]+$/.test(name) || !spec.what || !spec.icon || !(spec.size > 0) || !/^#[0-9A-F]{8}$/.test(spec.color ?? ''))
+        throw Error(`hairline-map.json android.drawables.${name} needs what, icon, size and an #AARRGGBB color`);
+  }
   lookup(map);
   return wanted.length;
 }
@@ -622,6 +632,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`Wrote ${WEBUI_PATCH}`);
   } else if (args[0] === '--check') {
     const problems = applyForkFiles();
+    if (loadMap().android) {
+      // Its own process: it imports this module, which is still running here.
+      const {spawnSync} = await import('node:child_process');
+      const android = spawnSync(process.execPath, [path.join(root, 'tools/android-space-icons.mjs'), '--check'], {encoding: 'utf8'});
+      if (android.status !== 0) problems.push(android.stderr.trim() || 'Android drawables are stale; run tools/android-space-icons.mjs');
+    }
     if (fs.readFileSync(path.join(root, WEBUI_PATCH), 'utf8') !== await webuiPatch()) problems.push(`${WEBUI_PATCH} is stale; run tools/hairline.mjs --webui`);
     if (fs.readFileSync(path.join(root, NATIVE_PATCH), 'utf8') !== await nativePatch()) problems.push(`${NATIVE_PATCH} is stale; run tools/hairline.mjs --native`);
     if (problems.length) throw Error(problems.join('\n'));
