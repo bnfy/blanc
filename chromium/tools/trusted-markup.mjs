@@ -9,7 +9,8 @@ export function hardenMarkup(input, name) {
   source = source.replace('row.innerHTML = `${CARET}<span class="ghead-name"></span><span class="ghead-n"></span><span class="ghead-kbd">${modKey}${clusterIndex + 1}</span>`;', 'row.innerHTML = `${CARET}<span class="ghead-name"></span><span class="ghead-n"></span><span class="ghead-kbd"></span>`;\n    row.querySelector(\'.ghead-kbd\').textContent = modKey + (clusterIndex + 1);');
   // Resolve the one packaged SVG path interpolation at build time only.
   const downloadPath = source.match(/const DOWNLOAD_D = '([MmLlHhVvCcSsQqTtAaZz0-9., -]+)';/);
-  if (downloadPath) source = source.replace('`<svg viewBox="0 0 16 16"><path d="${DOWNLOAD_D}"/></svg>`', JSON.stringify('<svg viewBox="0 0 16 16"><path d="' + downloadPath[1] + '"/></svg>'));
+  // The fork's Hairline pass (tools/hairline.mjs) marks the icon data-hl="16".
+  if (downloadPath) source = source.replace(/`<svg( data-hl="16")? viewBox="0 0 16 16"><path d="\$\{DOWNLOAD_D\}"\/><\/svg>`/, (_, mark = '') => JSON.stringify('<svg' + mark + ' viewBox="0 0 16 16"><path d="' + downloadPath[1] + '"/></svg>'));
   const tree = parse(source, {ecmaVersion: 'latest', sourceType: 'script'});
   const nodes=[];
   function walk(node) { if (!node || typeof node !== 'object') return; if(node.type) nodes.push(node); for(const value of Object.values(node)) {if(Array.isArray(value)) value.forEach(walk);else if(value && typeof value==='object')walk(value);} }

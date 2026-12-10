@@ -1,0 +1,328 @@
+{
+  "about": "Hairline Icons in the fork (owner, December 10, 2026): every icon the fork draws becomes its Hairline equivalent where one fits. Each entry names a drawing as the fork's sources have it (its inner markup) and the Hairline icon that replaces it; tools/hairline.mjs vendors the icons and tools/island-renderer.mjs swaps them. Line weight is Blancmail's Mac and iPhone one, lighter than Hairline's own.",
+  "weight": {
+    "16": 1,
+    "20": 1.25
+  },
+  "markup": [
+    {
+      "what": "Close",
+      "icon": "x",
+      "from": [
+        "<path d=\"M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5\"/>",
+        "<path d=\"M4 4l8 8M12 4l-8 8\"/>",
+        "<path d=\"m5 5 6 6m0-6-6 6\"/>"
+      ]
+    },
+    {
+      "what": "Minimize",
+      "icon": "minus",
+      "from": [
+        "<path d=\"M3.5 8h9\"/>"
+      ]
+    },
+    {
+      "what": "Maximize",
+      "icon": "square",
+      "from": [
+        "<rect x=\"3.5\" y=\"3.5\" width=\"9\" height=\"9\" rx=\"1\"/>"
+      ]
+    },
+    {
+      "what": "Main menu",
+      "icon": "menu",
+      "from": [
+        "<path d=\"M3 4.5h10M3 8h10M3 11.5h10\"/>"
+      ]
+    },
+    {
+      "what": "Open in Blanc, Open as tab, Open controls",
+      "icon": "external-link",
+      "from": [
+        "<path d=\"M9 3h4v4M13 3L7.5 8.5M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3\"/>",
+        "<path d=\"M15 3h6v6\" /><path d=\"M10 14 21 3\" /><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\" />"
+      ]
+    },
+    {
+      "what": "Spaces",
+      "icon": "orbit",
+      "from": [
+        "<circle cx=\"12\" cy=\"12\" r=\"7\"/><path d=\"M20.29 13.84A11.3 3.1 27 1 1 5.64 6.37\"/>"
+      ]
+    },
+    {
+      "what": "Not secure",
+      "icon": "unlock",
+      "from": [
+        "<rect x=\"3.25\" y=\"7.25\" width=\"9.5\" height=\"6\" rx=\"1.75\"/><path d=\"M5.5 7.25V4.9a2.6 2.6 0 0 1 5.1-.72\"/>"
+      ]
+    },
+    {
+      "what": "Secure",
+      "icon": "lock",
+      "from": [
+        "<rect x=\"3.25\" y=\"7.25\" width=\"9.5\" height=\"6\" rx=\"1.75\"/><path d=\"M5.5 7.25V4.9a2.5 2.5 0 0 1 5 0v2.35\"/>"
+      ]
+    },
+    {
+      "what": "Local address",
+      "icon": "circle-dot",
+      "from": [
+        "<circle cx=\"8\" cy=\"8\" r=\"5.25\"/><circle cx=\"8\" cy=\"8\" r=\"1.5\"/>"
+      ]
+    },
+    {
+      "what": "Microphone",
+      "icon": "mic",
+      "from": [
+        "<rect x=\"6\" y=\"2.2\" width=\"4\" height=\"7\" rx=\"2\"/><path d=\"M3.8 8.2a4.2 4.2 0 0 0 8.4 0M8 12.4v1.8\"/>"
+      ]
+    },
+    {
+      "what": "Camera",
+      "icon": "video",
+      "from": [
+        "<rect x=\"2.2\" y=\"4.6\" width=\"8.2\" height=\"6.8\" rx=\"1.6\"/><path d=\"M10.4 7.2l3.4-1.8v5.2l-3.4-1.8z\"/>"
+      ]
+    },
+    {
+      "what": "Sharing the screen",
+      "icon": "screen-share",
+      "from": [
+        "<rect x=\"2\" y=\"3\" width=\"12\" height=\"8\" rx=\"1.4\"/><path d=\"M6 13h4M8 11v2\"/>"
+      ]
+    },
+    {
+      "what": "1Password fill",
+      "icon": "key",
+      "from": [
+        "<circle cx=\"6\" cy=\"6.4\" r=\"3.1\"/><path d=\"M8.3 8.7 13.2 13.6M10.9 11.3l1.7-1.7M12.7 13.1l1.3-1.3\"/>"
+      ]
+    },
+    {
+      "what": "Site protection",
+      "icon": "shield-ban",
+      "from": [
+        "<path d=\"M8 1.8l5 1.9v3.8c0 3.1-2.1 5.3-5 6.7-2.9-1.4-5-3.6-5-6.7V3.7z\"/><path d=\"M4.4 11.47 12.61 3.55\"/>"
+      ]
+    },
+    {
+      "what": "Glance: change",
+      "icon": "arrow-left-right",
+      "from": [
+        "<path d=\"M3 6h9.5L10 3.5M13 10H3.5L6 12.5\"/>"
+      ]
+    },
+    {
+      "what": "Keep as split",
+      "icon": "columns",
+      "from": [
+        "<rect x=\"2.5\" y=\"3.5\" width=\"11\" height=\"9\" rx=\"1.5\"/><path d=\"M8 3.5v9\"/>"
+      ]
+    },
+    {
+      "what": "Move or resize Glance",
+      "icon": "move",
+      "from": [
+        "<path d=\"M8 2.5v11M2.5 8h11M8 2.5L6.5 4M8 2.5L9.5 4M8 13.5L6.5 12M8 13.5L9.5 12M2.5 8L4 6.5M2.5 8L4 9.5M13.5 8L12 6.5M13.5 8L12 9.5\"/>"
+      ]
+    },
+    {
+      "what": "New tab",
+      "icon": "plus",
+      "from": [
+        "<path d=\"M8 3v10M3 8h10\"></path>",
+        "<path d=\"M8 3v10M3 8h10\"/>",
+        "<path d=\"M8 3.25v9.5M3.25 8h9.5\"/>"
+      ]
+    },
+    {
+      "what": "New group",
+      "icon": "square-plus",
+      "from": [
+        "<rect x=\"2.25\" y=\"3.25\" width=\"11.5\" height=\"9.5\" rx=\"2.25\"></rect><path d=\"M8 5.75v4.5M5.75 8h4.5\"></path>"
+      ]
+    },
+    {
+      "what": "Back",
+      "icon": "chevron-left",
+      "from": [
+        "<path d=\"M9.75 3.5 5.25 8l4.5 4.5\"/>",
+        "<path d=\"m9.5 3.5-4.5 4.5 4.5 4.5\"/>"
+      ]
+    },
+    {
+      "what": "Forward, disclosure",
+      "icon": "chevron-right",
+      "from": [
+        "<path d=\"M6.25 3.5 10.75 8l-4.5 4.5\"/>",
+        "<path d=\"m9 18 6-6-6-6\" />",
+        "<path d=\"M6.25 4.5 9.75 8l-3.5 3.5\"/>",
+        "<path d=\"m6 3.75 4 4.25-4 4.25\"/>",
+        "<path d=\"M3.5 2 L7 5 L3.5 8\"/>"
+      ]
+    },
+    {
+      "what": "Collapse, previous match, devices caret",
+      "icon": "chevron-up",
+      "from": [
+        "<path d=\"M4.5 10.25 8 6.75l3.5 3.5\"/>",
+        "<path d=\"M4.5 9.75 8 6.25l3.5 3.5\"/>"
+      ]
+    },
+    {
+      "what": "Next match",
+      "icon": "chevron-down",
+      "from": [
+        "<path d=\"M4.5 5.75 8 9.25l3.5-3.5\"/>"
+      ]
+    },
+    {
+      "what": "Reader",
+      "icon": "book-open",
+      "from": [
+        "<path d=\"M8 3.5c-2-1-4-1-6 0v9c2-1 4-1 6 0m0-9c2-1 4-1 6 0v9c-2-1-4-1-6 0m0-9v9\"/>"
+      ]
+    },
+    {
+      "what": "Favorite",
+      "icon": "heart",
+      "from": [
+        "<path d=\"M8 13.25C4.6 11 2.75 8.9 2.75 6.6a2.85 2.85 0 0 1 5.25-1.54A2.85 2.85 0 0 1 13.25 6.6c0 2.3-1.85 4.4-5.25 6.65z\"/>"
+      ]
+    },
+    {
+      "what": "Private",
+      "icon": "eye-off",
+      "from": [
+        "<path d=\"M1.75 8C3.1 5.4 5.4 3.75 8 3.75S12.9 5.4 14.25 8C12.9 10.6 10.6 12.25 8 12.25S3.1 10.6 1.75 8Z\"/><circle cx=\"8\" cy=\"8\" r=\"1.75\"/><path d=\"M3 3l10 10\"/>"
+      ]
+    },
+    {
+      "what": "Other devices",
+      "icon": "monitor-smartphone",
+      "from": [
+        "<rect x=\"2\" y=\"3.5\" width=\"8\" height=\"6\" rx=\"1\"/><path d=\"M1.25 11.75h9.25\"/><rect x=\"12.25\" y=\"6\" width=\"2.75\" height=\"6.25\" rx=\"0.75\"/>"
+      ]
+    },
+    {
+      "what": "Favorites",
+      "icon": "bookmark",
+      "from": [
+        "<path d=\"M4.25 2.75h7.5v10.5L8 10.5l-3.75 2.75z\"/>"
+      ]
+    },
+    {
+      "what": "History",
+      "icon": "history",
+      "from": [
+        "<circle cx=\"8\" cy=\"8\" r=\"5.75\"/><path d=\"M8 4.75V8l2.25 1.5\"/>"
+      ]
+    },
+    {
+      "what": "Downloads",
+      "icon": "download",
+      "from": [
+        "<path d=\"M8 2.5v6.5M5.3 6.3 8 9l2.7-2.7M3.5 12.5h9\"/>"
+      ]
+    },
+    {
+      "what": "Tab layout",
+      "icon": "sidebar",
+      "from": [
+        "<rect x=\"2.5\" y=\"2.75\" width=\"11\" height=\"10.5\" rx=\"1.5\"/><path d=\"M6 2.75v10.5\"/>"
+      ]
+    },
+    {
+      "what": "Settings",
+      "icon": "sliders",
+      "from": [
+        "<path d=\"M2.5 4.75h6M12 4.75h1.5M2.5 11.25h1.5M7.5 11.25h6\"/><circle cx=\"10.25\" cy=\"4.75\" r=\"1.75\"/><circle cx=\"5.75\" cy=\"11.25\" r=\"1.75\"/>"
+      ]
+    },
+    {
+      "what": "Reload",
+      "icon": "refresh",
+      "from": [
+        "<path d=\"M12.42 10.35a5 5 0 1 1-4.42-7.35c1.4 0 2.74.56 3.74 1.53L13 5.78\"/><path d=\"M13 3v2.78h-2.78\"/>"
+      ]
+    },
+    {
+      "what": "Stop",
+      "icon": "circle-stop",
+      "from": [
+        "<circle cx=\"8\" cy=\"8\" r=\"5\"/><rect class=\"stop-mark\" x=\"6.05\" y=\"6.05\" width=\"3.9\" height=\"3.9\" rx=\"0.8\"/>"
+      ]
+    },
+    {
+      "what": "More",
+      "icon": "more-vertical",
+      "from": [
+        "<circle cx=\"8\" cy=\"3.75\" r=\"1.1\"/><circle cx=\"8\" cy=\"8\" r=\"1.1\"/><circle cx=\"8\" cy=\"12.25\" r=\"1.1\"/>"
+      ]
+    },
+    {
+      "what": "Pin",
+      "icon": "pin",
+      "from": [
+        "<path d=\"M5 3h6l-1 5 2 2v1H4v-1l2-2z\"/><path d=\"M8 11v3\"/>",
+        "<path d=\"m5.2 2.75 5.6 5.6M9.9 3.65l2.45 2.45-2.1 2.1.35 2.25-1.05 1.05-2.3-2.3-3.5 3.5-.45-.45 3.5-3.5-2.3-2.3 1.05-1.05 2.25.35z\"/>"
+      ]
+    },
+    {
+      "what": "Muted",
+      "icon": "volume-x",
+      "from": [
+        "<path d=\"M2.75 6.25h2.5L9 3.25v9.5l-3.75-3H2.75z\" stroke-linejoin=\"round\"/><path d=\"M11.25 6.5l3 3M14.25 6.5l-3 3\"/>",
+        "<path d=\"M3 6.25h2L8 3.5v9L5 9.75H3zM10.25 6.25l3.5 3.5M13.75 6.25l-3.5 3.5\"/>"
+      ]
+    },
+    {
+      "what": "Playing sound",
+      "icon": "volume",
+      "from": [
+        "<path d=\"M3 6.25h2L8 3.5v9L5 9.75H3zM10.25 6a3 3 0 0 1 0 4M11.75 4.5a5 5 0 0 1 0 7\"/>"
+      ]
+    },
+    {
+      "what": "Search",
+      "icon": "search",
+      "from": [
+        "<circle cx=\"7\" cy=\"7\" r=\"4.25\"/><path d=\"m10.25 10.25 3 3\"/>"
+      ]
+    },
+    {
+      "what": "Reopen closed",
+      "icon": "arrow-undo",
+      "from": [
+        "<path d=\"M3.5 6.75h6a3 3 0 0 1 0 6h-3\"/><path d=\"M6.25 4 3.5 6.75l2.75 2.75\"/>"
+      ]
+    },
+    {
+      "what": "Archived tabs",
+      "icon": "archive",
+      "from": [
+        "<rect x=\"2.25\" y=\"3\" width=\"11.5\" height=\"3\" rx=\"0.75\"/><path d=\"M3.25 6v6.25c0 .4.35.75.75.75h8c.4 0 .75-.35.75-.75V6M6.5 8.5h3\"/>"
+      ]
+    },
+    {
+      "what": "Glance",
+      "icon": "picture-in-picture",
+      "from": [
+        "<rect x=\"2\" y=\"3\" width=\"12\" height=\"10\" rx=\"1.75\"/><path d=\"M8 3v10\"/><rect class=\"glance-mark\" x=\"9.6\" y=\"4.6\" width=\"2.8\" height=\"6.8\" rx=\"0.6\"/>"
+      ]
+    }
+  ],
+  "scripted": [
+    {
+      "what": "Download finished",
+      "icon": "check",
+      "where": "renderer.js, the downloads button's check (tools/island-renderer.mjs iconEdits)"
+    },
+    {
+      "what": "Downloads (the Island's button)",
+      "icon": "download",
+      "where": "renderer.js, PILL_ICONS.download and the cistern's glyph, from DOWNLOAD_D (tools/island-renderer.mjs iconEdits)"
+    }
+  ]
+}

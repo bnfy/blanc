@@ -4756,3 +4756,9 @@ html[data-surface="glance"] .glance-header {
   .switcher-card { animation: none; }
   .switcher-tile { transition: none; }
 }
+
+/* Hairline Icons (fork, tools/hairline.mjs): the line weight of Blancmail's
+   Mac and iPhone apps, whatever a rule above gives the icon it replaced. */
+svg[data-hl="16"], svg[data-hl="16"] * { stroke-width: 1 !important; }
+svg[data-hl="20"], svg[data-hl="20"] * { stroke-width: 1.25 !important; }
+svg[data-hl] { stroke-linecap: round; stroke-linejoin: round; }

@@ -1,5 +1,5 @@
 {
-const __blancAllowed = new Set(["<svg viewBox=\"0 0 16 16\"><path d=\"M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M3.5 8h9\"/></svg>","<svg viewBox=\"0 0 16 16\"><rect x=\"3.5\" y=\"3.5\" width=\"9\" height=\"9\" rx=\"1\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M9.75 3.5 5.25 8l4.5 4.5\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M6.25 3.5 10.75 8l-4.5 4.5\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M8 3v10M3 8h10\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M12.42 10.35a5 5 0 1 1-4.42-7.35c1.4 0 2.74.56 3.74 1.53L13 5.78\"/><path d=\"M13 3v2.78h-2.78\"/></svg>","<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"5\"/><rect class=\"stop-mark\" x=\"6.05\" y=\"6.05\" width=\"3.9\" height=\"3.9\" rx=\"0.8\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M8 13.25C4.6 11 2.75 8.9 2.75 6.6a2.85 2.85 0 0 1 5.25-1.54A2.85 2.85 0 0 1 13.25 6.6c0 2.3-1.85 4.4-5.25 6.65z\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M8 2.5v6.5M5.3 6.3 8 9l2.7-2.7M3.5 12.5h9\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M4 4l8 8M12 4l-8 8\"/></svg>"]);
+const __blancAllowed = new Set(["<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3.00 8.25 L12.99 8.25\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M6.59 1.75 L9.40 1.75 C13.56 1.75 14.25 2.43 14.25 6.59 L14.25 9.40 C14.25 13.56 13.56 14.25 9.40 14.25 L6.59 14.25 C2.43 14.25 1.75 13.56 1.75 9.40 L1.75 6.59 C1.75 2.43 2.43 1.75 6.59 1.75 Z\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M9.87 4.25 L7.30 6.82 C6.65 7.47 6.65 8.52 7.30 9.17 L9.87 11.74\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M8.25 3.25 L8.25 13.24 M3.25 8.25 L13.24 8.25\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M14.25 7.98 A6.38 6.38 0 1 1 7.86 1.60 A6.93 6.93 0 0 1 12.65 3.65 L13.76 4.76 M14.25 1.60 L14.25 3.60 C14.25 4.51 13.51 5.25 12.60 5.25 L10.60 5.25\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M1.75 8 A6.4 6.4 0 1 0 14.24 8 A6.4 6.4 0 1 0 1.75 8 Z\"/><path d=\"M6.78 5.75 L9.21 5.75 A1.10 1.10 0 0 1 10.25 6.78 L10.25 9.21 A1.10 1.10 0 0 1 9.21 10.25 L6.78 10.25 A1.10 1.10 0 0 1 5.75 9.21 L5.75 6.78 A1.10 1.10 0 0 1 6.78 5.75 Z\" fill=\"currentColor\" stroke=\"none\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M8 14.17 C7.73 14.17 7.47 14.09 7.25 13.91 C4.11 11.48 1.6 9.28 1.6 6.23 C1.6 4.16 3.18 2.48 5.26 2.48 C6.41 2.48 7.42 3.05 8 3.93 C8.57 3.05 9.58 2.48 10.73 2.48 C12.81 2.48 14.4 4.16 14.4 6.23 C14.4 9.28 11.88 11.48 8.75 13.91 C8.53 14.09 8.26 14.17 8 14.17 Z\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M8.25 1.48 L8.25 8.93 M4.53 6.04 L6.93 8.4 C7.66 9.11 8.79 9.11 9.46 8.4 L11.67 6.04 M1.75 9.69 L1.75 11.97 A2.28 2.28 0 0 0 4.07 14.25 L12.10 14.25 A2.28 2.28 0 0 0 14.25 11.97 L14.25 9.69\"/></svg>"]);
 const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {createHTML(value) { if (!__blancAllowed.has(value)) throw new TypeError('Unapproved static markup'); return value; }});
 // Renderer for the chrome strip — the slim band the resting island pill
 // floats in, plus window controls. The island's
@@ -215,20 +215,20 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   const darkSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
   const ICONS = {
-    close: '<svg viewBox="0 0 16 16"><path d="M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5"/></svg>',
-    minimize: '<svg viewBox="0 0 16 16"><path d="M3.5 8h9"/></svg>',
-    maximize: '<svg viewBox="0 0 16 16"><rect x="3.5" y="3.5" width="9" height="9" rx="1"/></svg>',
+    close: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg>',
+    minimize: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M3.00 8.25 L12.99 8.25"/></svg>',
+    maximize: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M6.59 1.75 L9.40 1.75 C13.56 1.75 14.25 2.43 14.25 6.59 L14.25 9.40 C14.25 13.56 13.56 14.25 9.40 14.25 L6.59 14.25 C2.43 14.25 1.75 13.56 1.75 9.40 L1.75 6.59 C1.75 2.43 2.43 1.75 6.59 1.75 Z"/></svg>',
   };
 
   // Shared by the downloads button's own glyph and its submerged copy in the
   // cistern, which must be the same drawing at a different size.
-  const DOWNLOAD_D = 'M8 2.5v6.5M5.3 6.3 8 9l2.7-2.7M3.5 12.5h9';
+  const DOWNLOAD_D = 'M8.25 1.48 L8.25 8.93 M4.53 6.04 L6.93 8.4 C7.66 9.11 8.79 9.11 9.46 8.4 L11.67 6.04 M1.75 9.69 L1.75 11.97 A2.28 2.28 0 0 0 4.07 14.25 L12.10 14.25 A2.28 2.28 0 0 0 14.25 11.97 L14.25 9.69';
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const PILL_ICONS = {
-    back: '<svg viewBox="0 0 16 16"><path d="M9.75 3.5 5.25 8l4.5 4.5"/></svg>',
-    forward: '<svg viewBox="0 0 16 16"><path d="M6.25 3.5 10.75 8l-4.5 4.5"/></svg>',
-    plus: '<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>',
-    reload: '<svg viewBox="0 0 16 16"><path d="M12.42 10.35a5 5 0 1 1-4.42-7.35c1.4 0 2.74.56 3.74 1.53L13 5.78"/><path d="M13 3v2.78h-2.78"/></svg>',
+    back: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M9.87 4.25 L7.30 6.82 C6.65 7.47 6.65 8.52 7.30 9.17 L9.87 11.74"/></svg>',
+    forward: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74"/></svg>',
+    plus: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M8.25 3.25 L8.25 13.24 M3.25 8.25 L13.24 8.25"/></svg>',
+    reload: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M14.25 7.98 A6.38 6.38 0 1 1 7.86 1.60 A6.93 6.93 0 0 1 12.65 3.65 L13.76 4.76 M14.25 1.60 L14.25 3.60 C14.25 4.51 13.51 5.25 12.60 5.25 L10.60 5.25"/></svg>',
     // Deliberately NOT an ✕ (which is what most browsers use for stop): the
     // pill's trailing cluster already ends in the close-tab ✕, so a loading
     // tab drew a second, near-identical ✕ two buttons away from it. The ring
@@ -236,14 +236,14 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     // two swap; the filled square inside reads as an action rather than
     // progress, which the favicon slot's spinner (.favicon.loading) already
     // carries a centimetre to the left.
-    stop: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><rect class="stop-mark" x="6.05" y="6.05" width="3.9" height="3.9" rx="0.8"/></svg>',
-    heart: '<svg viewBox="0 0 16 16"><path d="M8 13.25C4.6 11 2.75 8.9 2.75 6.6a2.85 2.85 0 0 1 5.25-1.54A2.85 2.85 0 0 1 13.25 6.6c0 2.3-1.85 4.4-5.25 6.65z"/></svg>',
-    download: "<svg viewBox=\"0 0 16 16\"><path d=\"M8 2.5v6.5M5.3 6.3 8 9l2.7-2.7M3.5 12.5h9\"/></svg>",
+    stop: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M1.75 8 A6.4 6.4 0 1 0 14.24 8 A6.4 6.4 0 1 0 1.75 8 Z"/><path d="M6.78 5.75 L9.21 5.75 A1.10 1.10 0 0 1 10.25 6.78 L10.25 9.21 A1.10 1.10 0 0 1 9.21 10.25 L6.78 10.25 A1.10 1.10 0 0 1 5.75 9.21 L5.75 6.78 A1.10 1.10 0 0 1 6.78 5.75 Z" fill="currentColor" stroke="none"/></svg>',
+    heart: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M8 14.17 C7.73 14.17 7.47 14.09 7.25 13.91 C4.11 11.48 1.6 9.28 1.6 6.23 C1.6 4.16 3.18 2.48 5.26 2.48 C6.41 2.48 7.42 3.05 8 3.93 C8.57 3.05 9.58 2.48 10.73 2.48 C12.81 2.48 14.4 4.16 14.4 6.23 C14.4 9.28 11.88 11.48 8.75 13.91 C8.53 14.09 8.26 14.17 8 14.17 Z"/></svg>',
+    download: "<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M8.25 1.48 L8.25 8.93 M4.53 6.04 L6.93 8.4 C7.66 9.11 8.79 9.11 9.46 8.4 L11.67 6.04 M1.75 9.69 L1.75 11.97 A2.28 2.28 0 0 0 4.07 14.25 L12.10 14.25 A2.28 2.28 0 0 0 14.25 11.97 L14.25 9.69\"/></svg>",
     // The only ✕ in the pill; see `stop` above. Drawn 8 units across — larger
     // than the panel row's close (overlay.js ICONS.close) — so it carries the
     // same optical weight as its neighbours, reload's r=5 ring and the heart,
     // instead of reading a size smaller beside them.
-    close: '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+    close: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg>',
   };
 
   // ---- Split View (F53, spec D9): pane cards and dividers --------------
@@ -469,7 +469,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   const vessel = span('dl-vessel');
   vessel.append(fluid);
   const under = span('dl-under');
-  const underGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
+  const underGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'data-hl': '16', 'aria-hidden': 'true' });
   underGlyph.append(svgEl('path', { d: DOWNLOAD_D }));
   under.append(underGlyph);
   downloadsBtn.append(span('dl-glass'), vessel, under);
@@ -487,8 +487,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   // A check knocked out of the disc: the disc paints --accent and sets its own
   // color to --surface-raised, so the stroke reads as a hole in it.
   const doneDisc = span('dl-done-disc');
-  const checkGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });
-  checkGlyph.append(svgEl('path', { d: 'M3.5 8.5l3 3 6-6.5' }));
+  const checkGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'data-hl': '16', 'aria-hidden': 'true' });
+  checkGlyph.append(svgEl('path', { d: 'M2.8 8.41 L4.95 10.56 C5.60 11.21 6.65 11.21 7.30 10.56 L13.2 4.67' }));
   doneDisc.append(checkGlyph);
   downloadsBtn.append(doneDisc);
 
