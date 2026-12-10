@@ -155,7 +155,13 @@ on the phone is therefore undone at the next sync pass, and other devices
 never see it. This already applies to #1924's Move; The Betas was told on
 December 10.
 
-**Fix: a three-way merge, as the desktop fork has** (`sync_merge`'s
+**Owner of the fix: #1924.** The Betas took the three-way merge into
+#1924 on December 10, 2026, because the Move fix does nothing for anyone who
+syncs without it. This design builds on it and doesn't touch
+`SyncedFavorites.java`, `ProfileSync.java` or their tests until #1924
+merges. What #1924 is expected to provide:
+
+**A three-way merge, as the desktop fork has** (`sync_merge`'s
 `FavoriteDirection`):
 
 - `seen` grows from a set of addresses to each address's last-agreed title
@@ -365,12 +371,10 @@ favorite's are today.
 
 ## Order of work and release
 
-- Builds on #1924 once it merges (its `favorite_folder.h` is replaced by
-  the path rules here; its adapter keyboard guard stays for any page that
-  still needs it). If #1924 takes on the three-way merge itself, §2 shrinks
-  to what's left; The Betas decides that with the owner.
-- Sync's three-way merge (§2) lands first in the PR's history, since every
-  folder change depends on it; then the native calls, then the page.
+- Builds on #1924 once it merges: its three-way merge (§2) is the base, its
+  `favorite_folder.h` is replaced by the path rules (§2b), and its adapter
+  keyboard guard stays for any page that still needs it.
+- Then Sync's path rules (§2b), the native calls (§3), and the page (§4).
 - It doesn't hold up Android 1.0.1 (the 159.0.8154.80 pin move). It ships in
   the Android production update after that, once the emulator checks pass,
   like 1.0.0 (no beta track, per the owner's plan).
