@@ -149,7 +149,10 @@ test('the page is Champagne paper and set in Allo, with one dark band and gold o
     assert.equal(look.allo, true, 'Allo loaded');
     assert.deepEqual(look.dark, ['support'], 'the questions are the one dark band');
     assert.equal(look.goldGround, 0, 'gold is never a ground');
-    assert.ok(look.goldText.length >= 1 && look.goldText.every(size => size >= 24), `gold only on large text: ${look.goldText}`);
+    // Gold is an accent, and wherever it is text it is large. Since the
+    // address card went to one address in paper (December 9, 2026) no text on
+    // /mail needs it.
+    assert.ok(look.goldText.every(size => size >= 24), `gold only on large text: ${look.goldText}`);
   } finally { await context.close(); }
 });
 
@@ -161,7 +164,7 @@ test('Look closer marks five details on one Inbox capture, beside it on wide scr
       const tour = page.locator('#features');
       assert.equal(await tour.locator('h2').innerText(), 'Look closer.');
       assert.deepEqual(await tour.locator('.mail-tour-note h3').allInnerTexts(), titles);
-      assert.deepEqual(await tour.locator('figcaption').allTextContents(), ['Preview builds']);
+      assert.equal(await tour.locator('figcaption').count(), 0, 'no caption under the tour');
       const image = tour.locator('.mail-tour-phone img');
       assert.match(await image.getAttribute('alt'), /Studio Space.*Stories/);
       await image.evaluate(img => { img.loading = 'eager'; return img.decode(); });
@@ -219,14 +222,17 @@ test('the private-email section shows each path candidly, then the three kinds o
       assert.deepEqual((await address.locator('.mail-path-to').allTextContents()).map(text => text.trim()), ['To sam@inbox.day', 'To lee@proton.me', 'To ana@gmail.com']);
       assert.deepEqual(await address.locator('.mail-path-state').allInnerTexts(), ['End-to-end encrypted', 'End-to-end encrypted', 'Standard email']);
       assert.deepEqual(await address.locator('.mail-kind h3').allInnerTexts(), ['Your Blancmail address', 'Hide-my-email aliases', 'Your own domain']);
-      assert.deepEqual(await address.locator('.mail-endings li').allInnerTexts(), reservations.endings.map(ending => `mira@${ending}`));
       // The free address leads on a dark card (owner, December 9, 2026: more
-      // pop), @inbox.day in the dark theme's gold and still large text.
+      // pop). Nobody picks an ending: the address is made at the first one and
+      // the same name answers at the others, so the card names one address,
+      // large, and the others in a quieter line (owner, December 9, 2026).
       const free = address.locator('.mail-kind--address');
       assert.equal(await free.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(35, 28, 17)');
-      const gold = await address.locator('.mail-endings li').first().locator('.mail-sunrise-text').evaluate(el => [getComputedStyle(el).color, parseFloat(getComputedStyle(el).fontSize)]);
-      assert.equal(gold[0], DARK_GOLD);
-      assert.ok(gold[1] >= 24, `gold only on large text: ${gold[1]}`);
+      const [first, ...others] = reservations.endings;
+      assert.equal(await free.locator('.mail-address-main').innerText(), `mira@${first}`);
+      assert.equal(await free.locator('.mail-address-also').innerText(), `${others.map(ending => `mira@${ending}`).join(' and ')} reach you too.`);
+      const sizes = await free.evaluate(card => ['.mail-address-main', '.mail-address-also'].map(selector => parseFloat(getComputedStyle(card.querySelector(selector)).fontSize)));
+      assert.ok(sizes[0] >= 24 && sizes[0] > sizes[1] * 1.5, `one address leads (${sizes})`);
       // The aliases show one switch on and one off; the domain is a field.
       assert.deepEqual((await address.locator('.mail-alias').allTextContents()).map(text => text.replace(/\s+/g, ' ').trim()), ['maple.harbor.4821@blncmail.com On', 'quiet.fern.1207@blncmail.com Off']);
       assert.equal((await address.locator('.mail-domain-field').innerText()).trim(), 'mira@yourname.com');
@@ -234,12 +240,67 @@ test('the private-email section shows each path candidly, then the three kinds o
       assert.match(text, /Mail you send from an alias isn’t end-to-end encrypted\./);
       assert.match(text, /With the plan/);
       assert.match(text, /Blanc’s server can read mail without end-to-end encryption as it arrives or is sent\./);
-      // The branches reach the cards: each card's spine piece sits on one line.
-      const spines = await address.locator('.mail-path').evaluateAll(cards => cards.map(card => Math.round(card.getBoundingClientRect().left + parseFloat(getComputedStyle(card, '::after').left))));
-      assert.equal(new Set(spines).size, 1, `one spine (${spines})`);
+      // The drawings are decorative (the rows say it all), and the caption is
+      // the figure's own.
+      assert.equal(await address.locator('figure.mail-paths > figcaption').innerText(), 'One message from Mira, to three people.');
+      assert.deepEqual(await address.locator('.mail-paths img').evaluateAll(imgs => imgs.map(img => img.alt)), ['', '', '', '']);
+      // On desktop the ink leaves Mira's letter from one point and ends at each
+      // envelope's middle: solid where encrypted, dotted to Gmail. The phone
+      // stacks the rows without the lines.
+      const ink = await address.evaluate(section => {
+        if (getComputedStyle(section.querySelector('.mail-paths-ink')).display === 'none') return null;
+        const plate = section.querySelector('.mail-paths-plate').getBoundingClientRect();
+        return ['sam', 'lee', 'ana'].map(key => {
+          const path = section.querySelector(`[data-ink="${key}"]`);
+          const spot = section.querySelector(`[data-anchor="${key}"]`).getBoundingClientRect();
+          const start = path.getPointAtLength(0);
+          const end = path.getPointAtLength(path.getTotalLength());
+          return {
+            start: `${Math.round(start.x)},${Math.round(start.y)}`,
+            gap: Math.round(spot.left - plate.left - end.x),
+            off: Math.round(Math.abs(end.y - (spot.top + spot.height / 2 - plate.top))),
+            dotted: getComputedStyle(path).strokeDasharray !== 'none',
+          };
+        });
+      });
+      if (width === 1440) {
+        assert.equal(new Set(ink.map(line => line.start)).size, 1, `one start (${ink.map(line => line.start)})`);
+        for (const line of ink) assert.ok(line.gap >= 0 && line.gap <= 16 && line.off <= 1, `the ink reaches its envelope (${JSON.stringify(line)})`);
+        assert.deepEqual(ink.map(line => line.dotted), [false, false, true]);
+      } else assert.equal(ink, null);
       assert.ok(await fitsWidth(page));
     } finally { await context.close(); }
   }
+});
+
+// The private-email drawing plays once, when it comes into view: before that
+// the plate is empty (no flash of the finished picture), and it never loops.
+// Replay is a real button, so it works from the keyboard too.
+test('the private-email drawing plays once in view and replays from the keyboard', async () => {
+  const { page, context } = await openPage('/mail', 1440, { reducedMotion: 'no-preference' });
+  try {
+    const figure = page.locator('#address .mail-paths');
+    const art = page.locator('[data-art="sam"]');
+    assert.equal(await art.evaluate(el => getComputedStyle(el).opacity), '0', 'nothing drawn before it is in view');
+    await figure.locator('.mail-paths-plate').evaluate(el => el.scrollIntoView({ block: 'center' }));
+    const settled = () => page.waitForFunction(() => document.querySelectorAll('#address .mail-path.is-settled').length === 3, null, { timeout: 5000 });
+    await settled();
+    await page.waitForTimeout(400);
+    const done = await page.evaluate(() => [...document.querySelectorAll('#address [data-ink]')].map(ink => ink.getAttribute('style') || ''));
+    assert.ok(done.every(style => !/opacity|dash/.test(style)), `the lines end in the stylesheet's look (${done})`);
+    assert.equal(await art.evaluate(el => getComputedStyle(el).opacity), '1');
+    const replay = figure.getByRole('button', { name: 'Replay' });
+    await replay.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#address .mail-path.is-settled').count(), 0, 'Replay starts the drawing again');
+    await settled();
+  } finally { await context.close(); }
+  // Reduced motion (openPage's default) shows the finished drawing, no Replay.
+  const still = await openPage('/mail#address', 1440);
+  try {
+    assert.equal(await still.page.locator('#address .mail-paths-replay').isVisible(), false, 'no Replay when the drawing stays still');
+    assert.equal(await still.page.locator('[data-art="sam"]').evaluate(el => getComputedStyle(el).opacity), '1');
+  } finally { await still.context.close(); }
 });
 
 // The Mac (owner, December 9, 2026: accounts merge): three accounts in the
