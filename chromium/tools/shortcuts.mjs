@@ -199,7 +199,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const check = process.argv.includes('--check');
   let stale = [];
   for (const [file, text] of Object.entries(outputs())) {
-    const current = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
+    let current = null;
+    try { current = fs.readFileSync(file, 'utf8'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
     if (current === text) continue;
     if (check) stale.push(path.relative(repo, file));
     else fs.writeFileSync(file, text);
