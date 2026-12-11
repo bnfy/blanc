@@ -45,14 +45,18 @@ const READ = `(() => {
   };
 })()`;
 
-// The middle of an element on the screen in device pixels, scrolled into view first; null when it
-// isn't there. The page runs to the screen's bottom.
+// The middle of an element in the page, and where the page starts on the screen, in device pixels,
+// scrolled into view first; null when it isn't there. The page runs to the screen's bottom while the
+// keyboard is down; with it up only the visible part shrinks (and may scroll, hence visualViewport),
+// so press() keeps the start it measured with the keyboard down.
 const centerOf = selector => `(() => {
   const element = ${selector};
   if (!element) return null;
   element.scrollIntoView({block: 'nearest'});
-  const r = element.getBoundingClientRect(), top = screen.height - innerHeight;
-  return {x: Math.round((r.left + r.width / 2) * devicePixelRatio), y: Math.round((top + r.top + r.height / 2) * devicePixelRatio)};
+  const r = element.getBoundingClientRect(), view = visualViewport;
+  return {x: Math.round((r.left + r.width / 2 - view.offsetLeft) * devicePixelRatio),
+    y: Math.round((r.top + r.height / 2 - view.offsetTop) * devicePixelRatio),
+    top: Math.round((screen.height - innerHeight) * devicePixelRatio)};
 })()`;
 const rowNamed = name => `[...document.querySelectorAll('#favList .fav-row')].find(r => r.querySelector('.fav-name').textContent === ${JSON.stringify(name)})`;
 const moreOf = name => `${rowNamed(name)}?.querySelector('.fav-row-more')`;
@@ -81,9 +85,12 @@ async function main(argv) {
   const screenshot = name => fs.writeFileSync(path.join(evidence, `${theme}-${name}.png`),
     execFileSync('adb', ['exec-out', 'screencap', '-p'], {maxBuffer: 64 * 1024 * 1024}));
   const read = () => d.page(READ);
+  let pageTop = null;
   const press = async (selector, ms) => {
     const at = await d.page(centerOf(selector));
     if (!at) throw Error(`nothing on screen for ${selector}`);
+    if (pageTop === null || !keyboardShown(adb('shell', 'dumpsys', 'input_method'))) pageTop = at.top;
+    at.y += pageTop;
     sleep(0.5);
     // Two seconds for a long press: on the emulator a shorter adb press sometimes lands as a tap.
     adb('shell', 'input', ...(ms ? ['swipe', at.x, at.y, at.x, at.y, ms] : ['tap', at.x, at.y]).map(String));
@@ -115,6 +122,11 @@ async function main(argv) {
     for (theme of ['light', 'dark']) {
       adb('shell', 'cmd', 'uimode', 'night', theme === 'dark' ? 'yes' : 'no');
       await d.reset();
+      // A brand-new profile keeps no localStorage written in its first seconds if the app is stopped
+      // then (on the emulator, a first session of 20 s is enough), so the checks run in a second
+      // session after a full first one, as a person's would.
+      sleep(20);
+      await d.relaunch();
       if (!(await call('test.favoritesSeed', SEED)).ok) throw Error('the seed failed (is this a build with test hooks?)');
       await d.page(`location.assign(${JSON.stringify(PAGE)})`);
       await d.waitForUrl(PAGE);
@@ -146,8 +158,11 @@ async function main(argv) {
       await expect('New folder here', {dialog: true, focus: 'favNameInput'});
       await fill(byId('favNameInput'), 'Reading');
       await tap(byId('favDialogOk'));
+      await expect('the new folder is picked', {dialog: false, picker: true});
       await tap(byId('favPickerMove'));
+      await expect('Move closes the picker', {picker: false, rows: ['Recipes', 'Work', 'Mail', 'Weather']});
       await tap(rowNamed('Work'));
+      await expect('Work holds the new folder', {hash: 'Work', rows: ['Clients', 'Reading', 'GitHub', 'Linear']});
       await tap(rowNamed('Reading'));
       await expect('News moved into a new folder', {hash: `Work${S}Reading`, rows: ['News'], picker: false});
       d.back();

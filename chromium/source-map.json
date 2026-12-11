@@ -380,7 +380,7 @@
     "blanc/android/junit/src/org/chromium/blanc/tabs/TabGridTest.java": "07fc2434ea748303905cd5bc312353d7dda0dfcc78c2328bd67d9ed65182a68a",
     "blanc/android/junit/src/org/chromium/blanc/tabs/TabSectionsFixtures.java": "ee02e1face9360f16c0ff0ed08c60778115da4a0b058aba8d8facbe1cdcb3263",
     "blanc/android/junit/src/org/chromium/blanc/tabs/TabSectionsTest.java": "2aca9e904091df6a84183968a446a3274c6276ec54bde0f5e896f8371527d7ac",
-    "blanc/android/pages/bookmarks.html": "343ce3b40caa83b1d85726c0c8720e6bc5d73e7313737b4154dfcf77464b0291",
+    "blanc/android/pages/bookmarks.html": "cc3f4a9bda4266da84c653f2bb7f9547a69aa1efda825e137bce376a32c5dc67",
     "blanc/android/pages/bookmarks.js": "2758d44573a4e12a3044821c6a39589aa72fbb9952595ade4bb13aa5bfc883d7",
     "blanc/android/pages/caveat-latin.woff2": "d0b7b931b8980049327e8f8f9ac264617c8200b8422d62e886473d3d9527bad3",
     "blanc/android/pages/error.html": "4191fbb3a607ce9e889a590c96bd1f4a8d6bb51a6a147180a65eaec8fcd7235f",
