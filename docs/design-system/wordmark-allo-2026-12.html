@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light" data-ground="champagne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blanc Wordmark — Custom Studio Lettering Lockups (Dec 2026)</title>
+<style>
+@font-face {
+  font-family: "Allo";
+  src: url("assets/Allo-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #F5EFE1;
+  --paper: #FDFCF9;
+  --surface: #FFFFFF;
+  --muted: #F8F4E9;
+  --ink: #24211F;
+  --sub: #645740;
+  --accent: #825E16;
+  --on-accent: #FFFFFF;
+  --hairline: rgb(100 87 64 / 0.14);
+  --raised-edge: rgb(100 87 64 / 0.18);
+  --shadow: 0 4px 16px rgb(0 0 0 / 0.06);
+}
+:root[data-ground="monochrome"] {
+  --bg: #F1F1F2; --paper: #FCFCFC; --surface: #FFFFFF; --muted: #F5F5F5;
+  --ink: #1B1B1B; --sub: #5D5D5D; --accent: #252525; --on-accent: #FFFFFF;
+  --hairline: rgb(93 93 93 / 0.14); --raised-edge: #E4E4E4;
+}
+:root[data-ground="midnight"] {
+  --bg: #EAEFF6; --paper: #FAFCFE; --surface: #FFFFFF; --muted: #F3F6FA;
+  --ink: #141E2E; --sub: #4B586B; --accent: #1F3A60; --on-accent: #FFFFFF;
+  --hairline: rgb(75 88 107 / 0.14); --raised-edge: rgb(75 88 107 / 0.18);
+}
+:root[data-ground="obsidian"] {
+  --bg: #EEEDEB; --paper: #FCFCFB; --surface: #FFFFFF; --muted: #F5F4F2;
+  --ink: #151412; --sub: #595651; --accent: #1E1C19; --on-accent: #FFFFFF;
+  --hairline: rgb(89 86 81 / 0.14); --raised-edge: rgb(89 86 81 / 0.18);
+}
+
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --bg: #120E08; --paper: #15110A; --surface: #221C11; --muted: #2C2416;
+  --ink: #F8F2E8; --sub: #C1B49C; --accent: #E5C57B; --on-accent: #181208;
+  --hairline: rgb(193 180 156 / 0.14); --raised-edge: rgb(193 180 156 / 0.18);
+  --shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+}
+:root[data-mode="dark"][data-ground="monochrome"] {
+  --bg: #121212; --paper: #121212; --surface: #1E1E1E; --muted: #262626;
+  --ink: #F5F5F5; --sub: #B5B5B5; --accent: #EFEFEF; --on-accent: #121212;
+  --hairline: rgb(181 181 181 / 0.14); --raised-edge: #343434;
+}
+:root[data-mode="dark"][data-ground="midnight"] {
+  --bg: #0B111B; --paper: #0D131E; --surface: #141D2C; --muted: #1B2639;
+  --ink: #EFF3FA; --sub: #9BAAC0; --accent: #9BB8E8; --on-accent: #0B121E;
+  --hairline: rgb(155 170 192 / 0.14); --raised-edge: rgb(155 170 192 / 0.18);
+}
+:root[data-mode="dark"][data-ground="obsidian"] {
+  --bg: #080807; --paper: #0A0A09; --surface: #161514; --muted: #201F1D;
+  --ink: #F6F4F0; --sub: #B2AEA7; --accent: #E0BD74; --on-accent: #110F0B;
+  --hairline: rgb(178 174 167 / 0.14); --raised-edge: rgb(178 174 167 / 0.18);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Allo", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  font-variation-settings: "ROND" 50;
+  font-feature-settings: "clig" 0, "calt" 0;
+  -webkit-font-smoothing: antialiased; line-height: 1.5;
+}
+button, input { font-family: inherit; font-variation-settings: inherit; font-feature-settings: inherit; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-bottom: 1px solid var(--hairline);
+}
+.topbar-in {
+  max-width: 1360px; margin: 0 auto; padding: 10px 24px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+}
+.topbar-title {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13.5px; font-weight: 600;
+}
+.topbar-title img { width: 22px; height: 22px; display: block; }
+.topbar-link {
+  font-size: 12px; color: var(--accent); text-decoration: none; font-weight: 600;
+  padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.controls { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.seg {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  background: var(--muted); border: 1px solid var(--hairline); white-space: nowrap;
+}
+.seg button {
+  border: 0; background: transparent; color: var(--sub); cursor: pointer;
+  padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+.wrap { max-width: 1360px; margin: 0 auto; padding: 36px 24px 96px; }
+.hero-intro { max-width: 780px; margin-bottom: 34px; }
+.eyebrow { font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: 0.02em; margin-bottom: 8px; }
+.hero-intro h1 {
+  margin: 0 0 10px; font-size: clamp(30px, 3.8vw, 42px); line-height: 1.08;
+  font-weight: 900; font-variation-settings: "ROND" 10, "opsz" 14;
+  font-feature-settings: "ss01" 1, "ss05" 1, "clig" 0, "calt" 0; letter-spacing: -0.022em;
+}
+.hero-intro p { margin: 0; font-size: 14.5px; color: var(--sub); }
+
+.section { margin-top: 48px; scroll-margin-top: 130px; }
+.section-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 8px 16px; margin-bottom: 18px; border-bottom: 1px solid var(--hairline); padding-bottom: 12px;
+}
+.section-head h2 {
+  margin: 0; font-size: 22px; font-weight: 900;
+  font-variation-settings: "ROND" 10, "opsz" 14;
+  font-feature-settings: "ss01" 1, "ss05" 1, "clig" 0, "calt" 0; letter-spacing: -0.02em;
+}
+.section-head span { font-size: 13px; color: var(--sub); }
+
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.card {
+  background: var(--surface); border: 1px solid var(--raised-edge);
+  border-radius: 20px; box-shadow: var(--shadow); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.card.dark-stage { background: #120E08; color: #F8F2E8; border-color: rgb(193 180 156 / 0.22); }
+.card.dark-stage .card-meta { border-top-color: rgb(193 180 156 / 0.16); color: #C1B49C; }
+.card.dark-stage .card-meta strong { color: #F8F2E8; }
+.card.light-stage { background: #FDFCF9; color: #24211F; border-color: rgb(100 87 64 / 0.18); }
+.card.light-stage .card-meta { border-top-color: rgb(100 87 64 / 0.14); color: #645740; }
+.card.light-stage .card-meta strong { color: #24211F; }
+
+.stage {
+  padding: 44px 28px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 220px; position: relative; color: var(--ink);
+}
+.card.light-stage .stage { color: #24211F; }
+.card.dark-stage .stage { color: #F8F2E8; }
+.stage.twin-row {
+  flex-direction: row; align-items: flex-end; justify-content: center; gap: 44px; flex-wrap: wrap;
+}
+.twin-col { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.twin-mail-img { height: 112px; width: auto; display: block; }
+
+/* Refined T2 Engraved Stationery Stamp Variants (T2a / T2b / T2c / T2d) */
+.wm-tagline {
+  margin-top: 17px; transition: all 160ms ease;
+  font-feature-settings: "ss01" 1, "ss05" 1, "clig" 0, "calt" 0;
+  text-transform: uppercase;
+}
+
+/* T2a: Exact-Width Tapered Hairlines (locks B→c width, Allo 600, ROND 0, +0.22em, gold) */
+[data-tag-style="t2a"] .wm-tagline {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-width: 236px; justify-content: center;
+  font-size: 11.5px; line-height: 1; font-weight: 600;
+  font-variation-settings: "wght" 600, "ROND" 0, "opsz" 12;
+  letter-spacing: 0.22em; color: #825E16;
+}
+[data-tag-style="t2a"] .card.dark-stage .wm-tagline,
+.card.dark-stage [data-tag-style="t2a"] .wm-tagline { color: #E5C57B; }
+[data-tag-style="t2a"] .wm-tagline::before,
+[data-tag-style="t2a"] .wm-tagline::after {
+  content: ""; flex: 1; min-width: 18px; height: 1px;
+}
+[data-tag-style="t2a"] .wm-tagline::before {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 65%, transparent));
+}
+[data-tag-style="t2a"] .wm-tagline::after {
+  background: linear-gradient(270deg, transparent, color-mix(in srgb, currentColor 65%, transparent));
+}
+
+/* T2b: Warm Ink Engraving + Gold Finials (Allo 600, ROND 0, +0.25em, warm ink text + gold diamond/dot stops) */
+[data-tag-style="t2b"] .wm-tagline {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 11.5px; line-height: 1; font-weight: 600;
+  font-variation-settings: "wght" 600, "ROND" 0, "opsz" 12;
+  letter-spacing: 0.25em;
+  color: color-mix(in srgb, currentColor 76%, transparent);
+}
+[data-tag-style="t2b"] .wm-tagline::before,
+[data-tag-style="t2b"] .wm-tagline::after {
+  content: ""; width: 4px; height: 4px; border-radius: 999px;
+  background: #825E16; opacity: 0.85; flex: none;
+}
+[data-tag-style="t2b"] .card.dark-stage .wm-tagline::before,
+[data-tag-style="t2b"] .card.dark-stage .wm-tagline::after { background: #E5C57B; }
+
+/* T2c: Horizon Rule Stamp (tapered gold horizon line above uppercase Allo 600, echoing Sunrise reflections) */
+[data-tag-style="t2c"] .wm-tagline {
+  margin-top: 14px; padding-top: 12px; position: relative;
+  display: inline-block;
+  font-size: 11.5px; line-height: 1; font-weight: 600;
+  font-variation-settings: "wght" 600, "ROND" 0, "opsz" 12;
+  letter-spacing: 0.26em; color: #825E16;
+}
+[data-tag-style="t2c"] .card.dark-stage .wm-tagline { color: #E5C57B; }
+[data-tag-style="t2c"] .wm-tagline::before {
+  content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 68%, transparent), transparent);
+}
+
+/* T2d: Whisper Architectural Medium (12px Allo 500, ROND 0, +0.28em, warm ink + fine crisp rules) */
+[data-tag-style="t2d"] .wm-tagline {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-size: 12px; line-height: 1; font-weight: 500;
+  font-variation-settings: "wght" 500, "ROND" 0, "opsz" 12;
+  letter-spacing: 0.28em;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+}
+[data-tag-style="t2d"] .wm-tagline::before,
+[data-tag-style="t2d"] .wm-tagline::after {
+  content: ""; width: 22px; height: 1px;
+  background: color-mix(in srgb, #825E16 55%, transparent); flex: none;
+}
+[data-tag-style="t2d"] .card.dark-stage .wm-tagline::before,
+[data-tag-style="t2d"] .card.dark-stage .wm-tagline::after {
+  background: color-mix(in srgb, #E5C57B 60%, transparent);
+}
+.wm-tagline .tag-dot { display: none; }
+
+/* Interactive Tagline Studio Bar */
+.tag-studio-bar {
+  background: var(--surface); border: 1px solid var(--raised-edge);
+  border-radius: 16px; padding: 14px 16px; margin-bottom: 18px;
+  display: flex; flex-direction: column; gap: 11px; box-shadow: var(--shadow);
+}
+.tag-bar-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+}
+.tag-bar-label {
+  font-size: 11.5px; font-weight: 700; color: var(--sub);
+  text-transform: uppercase; letter-spacing: 0.06em; min-width: 112px;
+}
+.tag-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.tag-chip {
+  border: 1px solid var(--hairline); background: var(--muted); color: var(--ink);
+  padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all 120ms ease;
+}
+.tag-chip:hover { border-color: var(--raised-edge); background: var(--paper); }
+.tag-chip[aria-pressed="true"] {
+  background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600;
+}
+.tag-custom-input {
+  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--hairline);
+  background: var(--paper); color: var(--ink); font-size: 12px; width: 210px; outline: none;
+}
+.tag-custom-input:focus { border-color: var(--accent); }
+.tag-compare-grid {
+  margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+}
+@media (max-width: 780px) { .tag-compare-grid { grid-template-columns: 1fr; } }
+.tag-specimen {
+  background: var(--surface); border: 1.5px solid var(--hairline); border-radius: 16px;
+  padding: 18px 20px; cursor: pointer; text-align: left;
+  display: flex; flex-direction: column; gap: 10px; transition: border-color 140ms ease;
+}
+.tag-specimen[data-active="true"] {
+  border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.tag-specimen-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--sub); }
+.tag-specimen-head strong { color: var(--ink); font-size: 13px; }
+.tag-specimen-preview {
+  padding: 18px 14px; border-radius: 12px; background: var(--paper); border: 1px solid var(--hairline);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 76px; color: var(--ink);
+}
+.tag-specimen-preview .wm-tagline { margin-top: 0; }
+
+.wm-svg { display: block; overflow: visible; }
+.guide-layer { display: none; }
+body.guides .guide-layer { display: block; }
+
+.card-meta {
+  padding: 14px 18px; border-top: 1px solid var(--hairline);
+  font-size: 12.5px; color: var(--sub);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  margin-top: auto;
+}
+.card-meta strong { color: var(--ink); font-weight: 600; }
+.pill-tag {
+  font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  color: var(--accent); white-space: nowrap; flex: none;
+}
+
+/* Interactive Calibration Sandbox */
+.tuner-card {
+  background: var(--surface); border: 1px solid var(--raised-edge);
+  border-radius: 20px; box-shadow: var(--shadow); padding: 22px;
+  display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; align-items: center;
+}
+@media (max-width: 820px) { .tuner-card { grid-template-columns: 1fr; } }
+.tuner-stage {
+  min-height: 220px; border-radius: 14px; background: var(--paper); border: 1px solid var(--hairline);
+  display: flex; align-items: center; justify-content: center; padding: 28px; color: var(--ink);
+}
+.tuner-controls { display: flex; flex-direction: column; gap: 12px; }
+.tuner-row { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.tuner-row-head { display: flex; justify-content: space-between; font-weight: 600; }
+.tuner-row-head output { font-variant-numeric: tabular-nums; color: var(--accent); }
+.tuner-row input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+/* Scale Ladder & Context */
+.scale-ladder { display: flex; flex-direction: column; gap: 18px; padding: 26px 30px; }
+.scale-row {
+  display: grid; grid-template-columns: 110px 1fr auto; align-items: center; gap: 20px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--hairline);
+}
+.scale-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.scale-label, .scale-note { font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
+.scale-note { text-align: right; }
+@media (max-width: 720px) { .scale-row { grid-template-columns: 1fr; gap: 6px; } .scale-note { text-align: left; } }
+
+.masthead-mock {
+  width: 100%; height: 52px; padding: 0 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-radius: 14px; border: 1px solid var(--raised-edge); background: var(--surface); color: #24211F;
+}
+.masthead-mock.dark { background: #18130B; color: #F8F2E8; border-color: rgb(193 180 156 / 0.2); }
+.masthead-links { display: flex; gap: 18px; font-size: 12.5px; font-weight: 500; opacity: 0.78; }
+.masthead-cta { padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #24211F; color: #FDFCF9; }
+.masthead-mock.dark .masthead-cta { background: #F8F2E8; color: #181208; }
+@media (max-width: 640px) { .masthead-links { display: none; } }
+
+.email-frame {
+  width: 100%; max-width: 540px; margin: 0 auto;
+  background: #F5EFE1; border-radius: 16px; padding: 26px 22px;
+  border: 1px solid #EAE3D3; color: #24211F;
+}
+.email-card { background: #FFFFFF; border: 1px solid #EAE3D3; border-radius: 14px; padding: 24px 22px; margin-top: 16px; }
+.email-card h3 {
+  margin: 0 0 10px; font-size: 22px; font-weight: 900; line-height: 1.15;
+  font-variation-settings: "ROND" 10, "opsz" 14; font-feature-settings: "ss01" 1, "ss05" 1, "clig" 0, "calt" 0; letter-spacing: -0.02em;
+}
+.email-card p { margin: 0 0 14px; font-size: 14px; color: #463C2A; }
+.email-btn {
+  display: inline-block; padding: 9px 18px; border-radius: 999px;
+  background: #825E16; color: #FFFFFF; font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.email-foot { margin-top: 14px; font-size: 12px; color: #645740; display: flex; justify-content: space-between; }
+.email-foot span:first-child { color: #825E16; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="topbar-title">
+      <img src="assets/sunrise-mark-256.webp" alt="">
+      <span>Blanc Wordmark · Custom Studio Lettering</span>
+    </div>
+    <a class="topbar-link" href="workbench.html">Open Browser Workbench →</a>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Appearance">
+        <button type="button" data-mode-btn="light" aria-pressed="true">Light</button>
+        <button type="button" data-mode-btn="dark" aria-pressed="false">Dark</button>
+      </div>
+      <div class="seg" role="group" aria-label="Theme ground">
+        <button type="button" data-ground-btn="champagne" aria-pressed="true">Champagne</button>
+        <button type="button" data-ground-btn="monochrome" aria-pressed="false">Monochrome</button>
+        <button type="button" data-ground-btn="midnight" aria-pressed="false">Midnight</button>
+        <button type="button" data-ground-btn="obsidian" aria-pressed="false">Obsidian</button>
+      </div>
+      <div class="seg">
+        <button type="button" id="guidesBtn" aria-pressed="false">Construction Guides</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero-intro">
+    <div class="eyebrow">PHASE 0 · BRAND &amp; WORDMARK MASTER CALIBRATION</div>
+    <h1>Custom sculpted Blanc lettering — exact geometric twin of Blancmail.</h1>
+    <p>Every lockup below uses the <strong>exact custom <code>B-l-a-n-c</code> bezier paths</strong> extracted verbatim from Blancmail’s approved December 3, 2026 wordmark (signature curved-foot <code>l</code>, circular single-story <code>a</code> counter, architectural <code>26/100</code> stems) — <strong>not</strong> typeset Allo — paired with the unaltered gold Sunrise measured to its exact visible artwork bounds (eliminating transparent PNG margin drift). Allo 1.2.3 remains our UI and display headline face.</p>
+  </div>
+
+  <!-- SECTION 1: TRUE FAMILY TWINS — T2 REFINEMENT STUDIO -->
+  <section class="section" id="twins">
+    <div class="section-head">
+      <h2>1. True Family Twins — Refining T2 for Blanc (Blancmail: Wordmark Only)</h2>
+      <span>Click any T2 refinement below to preview live under Blanc on Light Paper &amp; Dark Champagne; Blancmail stays tagline-free</span>
+    </div>
+
+    <div class="grid-2" id="twinsCards" data-tag-style="t2a">
+      <article class="card light-stage">
+        <div class="stage twin-row">
+          <div class="twin-col">
+            <svg class="wm-svg" id="twin-blanc-light" viewBox="0 0 394.50 210.26" style="height:112px;width:auto" role="img" aria-label="Blanc stacked wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="159.06" y="8.00" width="71.99" height="66.54" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="14.00" y="98.26" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="98.26" x2="394.50" y2="98.26" stroke="#376694" opacity="0.4"/>
+    <line x1="0" y1="198.26" x2="394.50" y2="198.26" stroke="#376694" opacity="0.4"/>
+    <line x1="195.05" y1="0" x2="195.05" y2="210.26" stroke="#825E16" stroke-dasharray="3 3" opacity="0.5"/>
+  </g>
+  <image x="150.46" y="-3.03" width="89.18" height="89.18" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(14.00 98.26)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg>
+            <div class="wm-tagline" data-blanc-tagline>A little less browser</div>
+          </div>
+          <div class="twin-col">
+            <img class="twin-mail-img" src="assets/blancmail-wordmark-light.svg" alt="Blancmail wordmark">
+          </div>
+        </div>
+        <div class="card-meta">
+          <strong>Light Paper (#FDFCF9 · Warm Ink #24211F · Gold #825E16)</strong>
+          <span class="pill-tag" id="activeT2Badge">T2a · Tapered Rules</span>
+        </div>
+      </article>
+
+      <article class="card dark-stage">
+        <div class="stage twin-row">
+          <div class="twin-col">
+            <svg class="wm-svg" id="twin-blanc-dark" viewBox="0 0 394.50 210.26" style="height:112px;width:auto" role="img" aria-label="Blanc stacked wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="159.06" y="8.00" width="71.99" height="66.54" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="14.00" y="98.26" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="98.26" x2="394.50" y2="98.26" stroke="#376694" opacity="0.4"/>
+    <line x1="0" y1="198.26" x2="394.50" y2="198.26" stroke="#376694" opacity="0.4"/>
+    <line x1="195.05" y1="0" x2="195.05" y2="210.26" stroke="#825E16" stroke-dasharray="3 3" opacity="0.5"/>
+  </g>
+  <image x="150.46" y="-3.03" width="89.18" height="89.18" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(14.00 98.26)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg>
+            <div class="wm-tagline" data-blanc-tagline>A little less browser</div>
+          </div>
+          <div class="twin-col">
+            <img class="twin-mail-img" src="assets/blancmail-wordmark-dark.svg" alt="Blancmail wordmark dark">
+          </div>
+        </div>
+        <div class="card-meta">
+          <strong>Dark Champagne (#120E08 · Blanc White #F8F2E8 · Gold #E5C57B)</strong>
+          <span class="pill-tag">Dark Stage</span>
+        </div>
+      </article>
+    </div>
+
+    <!-- 4 Refined Sub-Variants of T2 Engraved Stationery Stamp -->
+    <div class="tag-compare-grid" id="tagCompareGrid">
+      <button type="button" class="tag-specimen" data-tag-pick="t2a" data-label="T2a · Tapered Rules" data-active="true">
+        <div class="tag-specimen-head"><strong>T2a · Exact-Width Tapered Rules</strong><span>11.5px Allo 600 · +0.22em · Gold text &amp; tapered hairlines</span></div>
+        <div class="tag-specimen-preview" data-tag-style="t2a"><div class="wm-tagline">A little less browser</div></div>
+      </button>
+      <button type="button" class="tag-specimen" data-tag-pick="t2b" data-label="T2b · Ink + Gold Finials" data-active="false">
+        <div class="tag-specimen-head"><strong>T2b · Warm Ink + Gold Finial Dots</strong><span>11.5px Allo 600 · +0.25em · Warm ink letters, 4px gold dots</span></div>
+        <div class="tag-specimen-preview" data-tag-style="t2b"><div class="wm-tagline">A little less browser</div></div>
+      </button>
+      <button type="button" class="tag-specimen" data-tag-pick="t2c" data-label="T2c · Horizon Rule" data-active="false">
+        <div class="tag-specimen-head"><strong>T2c · Sunrise Horizon Overline</strong><span>11.5px Allo 600 · +0.26em · Tapered gold horizon line above</span></div>
+        <div class="tag-specimen-preview" data-tag-style="t2c"><div class="wm-tagline">A little less browser</div></div>
+      </button>
+      <button type="button" class="tag-specimen" data-tag-pick="t2d" data-label="T2d · Whisper Medium" data-active="false">
+        <div class="tag-specimen-head"><strong>T2d · Whisper Architectural Medium</strong><span>12px Allo 500 · +0.28em · Quiet warm ink + fine bronze rules</span></div>
+        <div class="tag-specimen-preview" data-tag-style="t2d"><div class="wm-tagline">A little less browser</div></div>
+      </button>
+    </div>
+  </section>
+
+  <!-- SECTION 2: STACKED LOCKUPS -->
+  <section class="section" id="stacked">
+    <div class="section-head">
+      <h2>2. Stacked Lockups — Optical Sunrise Proportion (Hero, Splash &amp; Media Kit)</h2>
+      <span>Toggle <strong>Construction Guides</strong> above to inspect visible Sunrise bounds, optical centerline, and exact cap gap</span>
+    </div>
+    <div class="grid-3">
+      <article class="card">
+        <div class="stage"><svg class="wm-svg" id="wm-s1" viewBox="0 0 394.50 210.26" style="height:122px;width:auto" role="img" aria-label="Blanc stacked wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="159.06" y="8.00" width="71.99" height="66.54" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="14.00" y="98.26" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="98.26" x2="394.50" y2="98.26" stroke="#376694" opacity="0.4"/>
+    <line x1="0" y1="198.26" x2="394.50" y2="198.26" stroke="#376694" opacity="0.4"/>
+    <line x1="195.05" y1="0" x2="195.05" y2="210.26" stroke="#825E16" stroke-dasharray="3 3" opacity="0.5"/>
+  </g>
+  <image x="150.46" y="-3.03" width="89.18" height="89.18" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(14.00 98.26)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg></div>
+        <div class="card-meta">
+          <div><strong>S1 · Exact Blancmail Match</strong><br>Visible Sunrise <code>0.67×</code> cap · Gap <code>0.24×</code> cap — identical mark scale when paired side-by-side with Blancmail</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="stage" id="s2HeroStage" data-tag-style="t2a">
+          <svg class="wm-svg" id="wm-s2" viewBox="0 0 394.50 228.00" style="height:132px;width:auto" role="img" aria-label="Blanc stacked wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="148.53" y="8.00" width="93.04" height="86.00" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="14.00" y="116.00" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="116.00" x2="394.50" y2="116.00" stroke="#376694" opacity="0.4"/>
+    <line x1="0" y1="216.00" x2="394.50" y2="216.00" stroke="#376694" opacity="0.4"/>
+    <line x1="195.05" y1="0" x2="195.05" y2="228.00" stroke="#825E16" stroke-dasharray="3 3" opacity="0.5"/>
+  </g>
+  <image x="137.42" y="-6.26" width="115.27" height="115.27" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(14.00 116.00)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg>
+          <div class="wm-tagline" data-blanc-tagline>A little less browser</div>
+        </div>
+        <div class="card-meta">
+          <div><strong>S2 · Balanced Short-Word Crest + T2 Stamp (Approved)</strong><br>Visible Sunrise <code>0.86×</code> cap · Gap <code>0.22×</code> cap · Follows active T2 refinement above</div>
+          <span class="pill-tag">Approved</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="stage"><svg class="wm-svg" id="wm-s3" viewBox="0 0 394.50 254.00" style="height:142px;width:auto" role="img" aria-label="Blanc stacked wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="136.63" y="8.00" width="116.84" height="108.00" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="14.00" y="142.00" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="142.00" x2="394.50" y2="142.00" stroke="#376694" opacity="0.4"/>
+    <line x1="0" y1="242.00" x2="394.50" y2="242.00" stroke="#376694" opacity="0.4"/>
+    <line x1="195.05" y1="0" x2="195.05" y2="254.00" stroke="#825E16" stroke-dasharray="3 3" opacity="0.5"/>
+  </g>
+  <image x="122.67" y="-9.91" width="144.75" height="144.75" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(14.00 142.00)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg></div>
+        <div class="card-meta">
+          <div><strong>S3 · Monumental Hero Emblem</strong><br>Visible Sunrise <code>1.08×</code> cap · Gap <code>0.26×</code> cap — bold presence for landing heroes &amp; onboarding</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECTION 3: HORIZONTAL LOCKUPS -->
+  <section class="section" id="horizontal">
+    <div class="section-head">
+      <h2>3. Horizontal Lockups — Vertical Optical Alignment (Masthead, Footer &amp; Emails)</h2>
+      <span>Notice the red dashed horizon line under <strong>Construction Guides</strong> — comparing B-mid, Cap-lock, and Baseline-Horizon alignment</span>
+    </div>
+    <div class="grid-2">
+      <article class="card">
+        <div class="stage"><svg class="wm-svg" id="wm-h1" viewBox="0 0 540.92 138.00" style="height:56px;width:auto" role="img" aria-label="Blanc horizontal wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="10.00" y="8.34" width="124.42" height="115.00" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="164.42" y="22.00" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="22.00" x2="540.92" y2="22.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="47.00" x2="540.92" y2="47.00" stroke="#376694" stroke-dasharray="2 3" opacity="0.35"/>
+    <line x1="0" y1="122.00" x2="540.92" y2="122.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="85.61" x2="540.92" y2="85.61" stroke="#D85A30" stroke-dasharray="3 3" opacity="0.55"/>
+  </g>
+  <image x="-4.86" y="-10.72" width="154.13" height="154.13" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(164.42 22.00)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg></div>
+        <div class="card-meta">
+          <div><strong>H1 · Construction C (B-Middle Centered)</strong><br>Visible Sunrise <code>1.15×</code> cap · Gap <code>0.30×</code> cap · Sunrise visual mass centered on vertical middle of <code>B</code></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="stage"><svg class="wm-svg" id="wm-h2" viewBox="0 0 520.69 138.00" style="height:52px;width:auto" role="img" aria-label="Blanc horizontal wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="10.00" y="22.00" width="108.19" height="100.00" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="144.19" y="22.00" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="22.00" x2="520.69" y2="22.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="47.00" x2="520.69" y2="47.00" stroke="#376694" stroke-dasharray="2 3" opacity="0.35"/>
+    <line x1="0" y1="122.00" x2="520.69" y2="122.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="89.19" x2="520.69" y2="89.19" stroke="#D85A30" stroke-dasharray="3 3" opacity="0.55"/>
+  </g>
+  <image x="-2.92" y="5.42" width="134.03" height="134.03" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(144.19 22.00)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg></div>
+        <div class="card-meta">
+          <div><strong>H2 · Cap-Locked Compact</strong><br>Visible Sunrise <code>1.00×</code> cap · Gap <code>0.26×</code> cap · Top ray and bottom reflection lock flush to <code>B</code>/<code>l</code> cap height — ultra-clean in 52px mastheads</div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="stage"><svg class="wm-svg" id="wm-h3" viewBox="0 0 531.34 138.00" style="height:54px;width:auto" role="img" aria-label="Blanc horizontal wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="10.00" y="16.00" width="116.84" height="108.00" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="154.84" y="22.00" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="22.00" x2="531.34" y2="22.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="47.00" x2="531.34" y2="47.00" stroke="#376694" stroke-dasharray="2 3" opacity="0.35"/>
+    <line x1="0" y1="122.00" x2="531.34" y2="122.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="88.56" x2="531.34" y2="88.56" stroke="#D85A30" stroke-dasharray="3 3" opacity="0.55"/>
+  </g>
+  <image x="-3.95" y="-1.91" width="144.75" height="144.75" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(154.84 22.00)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg></div>
+        <div class="card-meta">
+          <div><strong>H3 · Baseline-Horizon Signature (Approved)</strong><br>Visible Sunrise <code>1.08×</code> cap · Gap <code>0.28×</code> cap · Reflection tip rests on baseline while horizon aligns across <code>a-n-c</code> midline</div>
+          <span class="pill-tag">Approved</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="stage"><svg class="wm-svg" id="wm-h4" viewBox="0 0 374.50 110.00" style="height:36px;width:auto" role="img" aria-label="Blanc lettering">
+  <g class="wm-ink" fill="currentColor" transform="translate(4 4)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg></div>
+        <div class="card-meta">
+          <div><strong>H4 · Lettering-Only Sub-Bar</strong><br>Exact custom <code>B-l-a-n-c</code> paths alone for tight sub-bars where Sunrise already anchors the hero</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- SECTION 4: INTERACTIVE LOCKUP TUNER -->
+  <section class="section" id="tuner">
+    <div class="section-head">
+      <h2>4. Live Optical Lockup Calibrator</h2>
+      <span>Dial in exact Sunrise scale, gap, and vertical offset directly on the custom <code>B-l-a-n-c</code> vector master</span>
+    </div>
+    <div class="tuner-card">
+      <div class="tuner-stage" id="liveTunerStage"></div>
+      <div class="tuner-controls">
+        <div class="seg" role="group" aria-label="Lockup orientation" style="align-self:flex-start">
+          <button type="button" data-tuner-orient="stacked" aria-pressed="true">Stacked</button>
+          <button type="button" data-tuner-orient="horiz" aria-pressed="false">Horizontal</button>
+        </div>
+        <label class="tuner-row">
+          <span class="tuner-row-head"><span>Visible Sunrise Height (% of Cap)</span><output id="outSunH">86%</output></span>
+          <input id="slSunH" type="range" min="60" max="130" step="1" value="86">
+        </label>
+        <label class="tuner-row">
+          <span class="tuner-row-head"><span>Gap (% of Cap)</span><output id="outGap">22%</output></span>
+          <input id="slGap" type="range" min="10" max="44" step="1" value="22">
+        </label>
+        <label class="tuner-row" id="offsetRow" hidden>
+          <span class="tuner-row-head"><span>Horizontal Vertical Nudge (units)</span><output id="outNudge">0</output></span>
+          <input id="slNudge" type="range" min="-16" max="16" step="1" value="0">
+        </label>
+        <div style="font-size:12px;color:var(--sub)" id="tunerSpecReadout"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: OPTICAL SCALE LADDER & REAL CONTEXT -->
+  <section class="section" id="context">
+    <div class="section-head">
+      <h2>5. Scale Ladder &amp; Real Placement (blanc.day Masthead &amp; Branded Email)</h2>
+      <span>Custom lettering stays sharp from 20px sticky mastheads to 74px press heroes</span>
+    </div>
+    <div class="grid-2">
+      <article class="card">
+        <div class="scale-ladder">
+          <div class="scale-row"><div class="scale-label">74px · Hero</div><div><svg class="wm-svg" id="lad-72" viewBox="0 0 531.34 138.00" style="height:74px;width:auto" role="img" aria-label="Blanc horizontal wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="10.00" y="16.00" width="116.84" height="108.00" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="154.84" y="22.00" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="22.00" x2="531.34" y2="22.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="47.00" x2="531.34" y2="47.00" stroke="#376694" stroke-dasharray="2 3" opacity="0.35"/>
+    <line x1="0" y1="122.00" x2="531.34" y2="122.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="88.56" x2="531.34" y2="88.56" stroke="#D85A30" stroke-dasharray="3 3" opacity="0.55"/>
+  </g>
+  <image x="-3.95" y="-1.91" width="144.75" height="144.75" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(154.84 22.00)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg></div><div class="scale-note">Press kit &amp; OG cards</div></div>
+          <div class="scale-row"><div class="scale-label">42px · Footer</div><div><svg class="wm-svg" id="lad-40" viewBox="0 0 531.34 138.00" style="height:42px;width:auto" role="img" aria-label="Blanc horizontal wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="10.00" y="16.00" width="116.84" height="108.00" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="154.84" y="22.00" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="22.00" x2="531.34" y2="22.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="47.00" x2="531.34" y2="47.00" stroke="#376694" stroke-dasharray="2 3" opacity="0.35"/>
+    <line x1="0" y1="122.00" x2="531.34" y2="122.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="88.56" x2="531.34" y2="88.56" stroke="#D85A30" stroke-dasharray="3 3" opacity="0.55"/>
+  </g>
+  <image x="-3.95" y="-1.91" width="144.75" height="144.75" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(154.84 22.00)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg></div><div class="scale-note">Site footer &amp; decks</div></div>
+          <div class="scale-row"><div class="scale-label">26px · Dialog</div><div><svg class="wm-svg" id="lad-26" viewBox="0 0 531.34 138.00" style="height:26px;width:auto" role="img" aria-label="Blanc horizontal wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="10.00" y="16.00" width="116.84" height="108.00" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="154.84" y="22.00" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="22.00" x2="531.34" y2="22.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="47.00" x2="531.34" y2="47.00" stroke="#376694" stroke-dasharray="2 3" opacity="0.35"/>
+    <line x1="0" y1="122.00" x2="531.34" y2="122.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="88.56" x2="531.34" y2="88.56" stroke="#D85A30" stroke-dasharray="3 3" opacity="0.55"/>
+  </g>
+  <image x="-3.95" y="-1.91" width="144.75" height="144.75" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(154.84 22.00)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg></div><div class="scale-note">Onboarding &amp; About</div></div>
+          <div class="scale-row"><div class="scale-label">20px · Nav</div><div><svg class="wm-svg" id="lad-20" viewBox="0 0 520.69 138.00" style="height:20px;width:auto" role="img" aria-label="Blanc horizontal wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="10.00" y="22.00" width="108.19" height="100.00" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="144.19" y="22.00" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="22.00" x2="520.69" y2="22.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="47.00" x2="520.69" y2="47.00" stroke="#376694" stroke-dasharray="2 3" opacity="0.35"/>
+    <line x1="0" y1="122.00" x2="520.69" y2="122.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="89.19" x2="520.69" y2="89.19" stroke="#D85A30" stroke-dasharray="3 3" opacity="0.55"/>
+  </g>
+  <image x="-2.92" y="5.42" width="134.03" height="134.03" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(144.19 22.00)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg></div><div class="scale-note">52px sticky bar</div></div>
+        </div>
+        <div class="card-meta"><strong>Optical Scale Ladder (20px → 74px)</strong><span class="pill-tag">Vector Master</span></div>
+      </article>
+
+      <article class="card">
+        <div class="stage" style="gap:16px;padding:28px 20px">
+          <div class="masthead-mock">
+            <svg class="wm-svg" id="mh-light" viewBox="0 0 520.69 138.00" style="height:22px;width:auto" role="img" aria-label="Blanc horizontal wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="10.00" y="22.00" width="108.19" height="100.00" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="144.19" y="22.00" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="22.00" x2="520.69" y2="22.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="47.00" x2="520.69" y2="47.00" stroke="#376694" stroke-dasharray="2 3" opacity="0.35"/>
+    <line x1="0" y1="122.00" x2="520.69" y2="122.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="89.19" x2="520.69" y2="89.19" stroke="#D85A30" stroke-dasharray="3 3" opacity="0.55"/>
+  </g>
+  <image x="-2.92" y="5.42" width="134.03" height="134.03" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(144.19 22.00)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg>
+            <nav class="masthead-links"><span>Browser</span><span>Privacy &amp; Security</span><span>Support</span><span>Mail</span></nav>
+            <span class="masthead-cta">Download</span>
+          </div>
+          <div class="masthead-mock dark">
+            <svg class="wm-svg" id="mh-dark" viewBox="0 0 520.69 138.00" style="height:22px;width:auto" role="img" aria-label="Blanc horizontal wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="10.00" y="22.00" width="108.19" height="100.00" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="144.19" y="22.00" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="22.00" x2="520.69" y2="22.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="47.00" x2="520.69" y2="47.00" stroke="#376694" stroke-dasharray="2 3" opacity="0.35"/>
+    <line x1="0" y1="122.00" x2="520.69" y2="122.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="89.19" x2="520.69" y2="89.19" stroke="#D85A30" stroke-dasharray="3 3" opacity="0.55"/>
+  </g>
+  <image x="-2.92" y="5.42" width="134.03" height="134.03" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(144.19 22.00)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg>
+            <nav class="masthead-links"><span>Browser</span><span>Privacy &amp; Security</span><span>Support</span><span>Mail</span></nav>
+            <span class="masthead-cta">Download</span>
+          </div>
+          <div class="email-frame">
+            <div style="padding-left:2px"><svg class="wm-svg" id="em-lockup" viewBox="0 0 531.34 138.00" style="height:30px;width:auto" role="img" aria-label="Blanc horizontal wordmark">
+  <g class="guide-layer" fill="none" stroke-width="1.2">
+    <rect x="10.00" y="16.00" width="116.84" height="108.00" stroke="#D85A30" stroke-dasharray="4 3"/>
+    <rect x="154.84" y="22.00" width="366.50" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+    <line x1="0" y1="22.00" x2="531.34" y2="22.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="47.00" x2="531.34" y2="47.00" stroke="#376694" stroke-dasharray="2 3" opacity="0.35"/>
+    <line x1="0" y1="122.00" x2="531.34" y2="122.00" stroke="#376694" opacity="0.45"/>
+    <line x1="0" y1="88.56" x2="531.34" y2="88.56" stroke="#D85A30" stroke-dasharray="3 3" opacity="0.55"/>
+  </g>
+  <image x="-3.95" y="-1.91" width="144.75" height="144.75" href="assets/sunrise-mark-256.webp" preserveAspectRatio="xMidYMid meet"/>
+  <g class="wm-ink" fill="currentColor" transform="translate(154.84 22.00)">
+      <path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>
+  </g>
+</svg></div>
+            <div class="email-card">
+              <h3>Blanc Beta 160 is ready.</h3>
+              <p>Now unified with Blancmail’s Champagne warmth, Allo 1.2.3 UI typography, and Hairline icons across every platform.</p>
+              <a class="email-btn" href="#top" onclick="return false">Read what’s new</a>
+            </div>
+            <div class="email-foot"><span>A little less browser.</span><span>blanc.day · Unsubscribe</span></div>
+          </div>
+        </div>
+        <div class="card-meta"><strong>blanc.day 52px Masthead (Current Nav) &amp; Email Header</strong><span class="pill-tag">Custom Wordmark + Allo UI</span></div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+const root = document.documentElement;
+document.querySelectorAll('[data-mode-btn]').forEach(btn => btn.addEventListener('click', () => {
+  root.dataset.mode = btn.dataset.modeBtn;
+  document.querySelectorAll('[data-mode-btn]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+}));
+document.querySelectorAll('[data-ground-btn]').forEach(btn => btn.addEventListener('click', () => {
+  root.dataset.ground = btn.dataset.groundBtn;
+  document.querySelectorAll('[data-ground-btn]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+}));
+const guidesBtn = document.getElementById('guidesBtn');
+guidesBtn.addEventListener('click', () => {
+  const next = guidesBtn.getAttribute('aria-pressed') !== 'true';
+  guidesBtn.setAttribute('aria-pressed', String(next));
+  document.body.classList.toggle('guides', next);
+});
+
+/* T2 refinement click handler */
+const twinsSec = document.getElementById('twinsCards');
+const s2HeroStage = document.getElementById('s2HeroStage');
+const activeT2Badge = document.getElementById('activeT2Badge');
+function setTagStyle(styleId, label) {
+  twinsSec.dataset.tagStyle = styleId;
+  if (s2HeroStage) s2HeroStage.dataset.tagStyle = styleId;
+  if (activeT2Badge && label) activeT2Badge.textContent = label;
+  document.querySelectorAll('[data-tag-pick]').forEach(c => c.dataset.active = String(c.dataset.tagPick === styleId));
+}
+document.querySelectorAll('[data-tag-pick]').forEach(c => c.addEventListener('click', () => setTagStyle(c.dataset.tagPick, c.dataset.label)));
+
+/* Live Optical Lockup Calibrator using exact custom B-l-a-n-c paths */
+const BLANC_PATHS_JS = `<path fill-rule="evenodd" transform="translate(0.00 0)" d="M0 0H50C72 0 83 10 83 25C83 37 78 44 67 48C81 52 87 59 87 73C87 89 74 100 53 100H0Z M29 21V39H44C50 39 54 36 54 30C54 24 50 21 44 21Z M29 59V79H47C54 79 58 75 58 69C58 63 54 59 47 59Z"/>
+      <path fill-rule="evenodd" transform="translate(91.60 0)" d="M0 0H26V73Q26 79 32 79H35V100H11Q0 100 0 89Z"/>
+      <path fill-rule="evenodd" transform="translate(126.50 0)" d="M32 25C41 25 47 28 52 34V27H77V100H52V93C47 99 41 102 32 102C13 102 0 86 0 64C0 41 13 25 32 25Z M39 51a13 13 0 1 0 0 26a13 13 0 1 0 0 -26Z"/>
+      <path fill-rule="evenodd" transform="translate(210.00 0)" d="M0 27H25V35C30 28 37 25 47 25C66 25 76 37 76 57V100H50V61Q50 50 39 50Q26 50 26 64V100H0Z"/>
+      <path fill-rule="evenodd" transform="translate(289.50 0)" d="M76 55H51C49 50 45 48 39 48C31 48 26 55 26 64C26 73 31 79 39 79C45 79 50 76 52 71H77C74 90 59 102 39 102C16 102 0 86 0 64C0 41 16 25 39 25C60 25 74 37 76 55Z"/>`;
+const SUN_X0 = 0.0964, SUN_X1 = 0.9036, SUN_Y0 = 0.1237, SUN_Y1 = 0.8698;
+const VIS_W_FRAC = SUN_X1 - SUN_X0, VIS_H_FRAC = SUN_Y1 - SUN_Y0, CY_FRAC = 0.5367;
+const WORD_W = 366.50, WORD_H = 102.0;
+
+let tunerOrient = 'stacked';
+const slSunH = document.getElementById('slSunH');
+const slGap = document.getElementById('slGap');
+const slNudge = document.getElementById('slNudge');
+const outSunH = document.getElementById('outSunH');
+const outGap = document.getElementById('outGap');
+const outNudge = document.getElementById('outNudge');
+const offsetRow = document.getElementById('offsetRow');
+const liveTunerStage = document.getElementById('liveTunerStage');
+const tunerSpecReadout = document.getElementById('tunerSpecReadout');
+
+function renderTuner() {
+  const visH = Number(slSunH.value);
+  const gap = Number(slGap.value);
+  const nudge = Number(slNudge.value);
+  outSunH.textContent = visH + '%';
+  outGap.textContent = gap + '%';
+  outNudge.textContent = (nudge > 0 ? '+' : '') + nudge;
+
+  const imgSize = visH / VIS_H_FRAC;
+  const visW = imgSize * VIS_W_FRAC;
+
+  if (tunerOrient === 'stacked') {
+    const padX = 14, padTop = 8, padBot = 10;
+    const vbW = WORD_W + padX * 2;
+    const sunY = padTop - SUN_Y0 * imgSize;
+    const wordY = padTop + visH + gap;
+    const vbH = wordY + WORD_H + padBot;
+    const sunCx = padX + WORD_W * 0.494;
+    const sunX = sunCx - imgSize * 0.5;
+    const visLeft = sunX + SUN_X0 * imgSize;
+    liveTunerStage.innerHTML = `<svg class="wm-svg" viewBox="0 0 ${vbW.toFixed(2)} ${vbH.toFixed(2)}" style="height:142px;width:auto">
+      <g class="guide-layer" fill="none" stroke-width="1.2">
+        <rect x="${visLeft.toFixed(2)}" y="${padTop}" width="${visW.toFixed(2)}" height="${visH}" stroke="#D85A30" stroke-dasharray="4 3"/>
+        <rect x="${padX}" y="${wordY.toFixed(2)}" width="${WORD_W}" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+        <line x1="${sunCx.toFixed(2)}" y1="0" x2="${sunCx.toFixed(2)}" y2="${vbH.toFixed(2)}" stroke="#825E16" stroke-dasharray="3 3" opacity="0.5"/>
+      </g>
+      <image x="${sunX.toFixed(2)}" y="${sunY.toFixed(2)}" width="${imgSize.toFixed(2)}" height="${imgSize.toFixed(2)}" href="assets/sunrise-mark-256.webp"/>
+      <g fill="currentColor" transform="translate(${padX} ${wordY.toFixed(2)})">${BLANC_PATHS_JS}</g>
+    </svg>`;
+    tunerSpecReadout.textContent = `Stacked · Visible Sunrise ${(visH/100).toFixed(2)}× cap · Gap ${(gap/100).toFixed(2)}× cap · SVG viewBox ${vbW.toFixed(0)} × ${vbH.toFixed(0)}`;
+  } else {
+    const padX = 10, padY = 14, wordY = padY + 8;
+    const sunY = (wordY + 102) - SUN_Y1 * imgSize + nudge;
+    const visTop = sunY + SUN_Y0 * imgSize;
+    const visBot = sunY + SUN_Y1 * imgSize;
+    const sunX = padX - SUN_X0 * imgSize;
+    const wordX = padX + visW + gap;
+    const vbW = wordX + WORD_W + padX;
+    const vbH = Math.max(wordY + WORD_H, visBot) + padY;
+    liveTunerStage.innerHTML = `<svg class="wm-svg" viewBox="0 0 ${vbW.toFixed(2)} ${vbH.toFixed(2)}" style="height:62px;width:auto">
+      <g class="guide-layer" fill="none" stroke-width="1.2">
+        <rect x="${padX}" y="${visTop.toFixed(2)}" width="${visW.toFixed(2)}" height="${visH}" stroke="#D85A30" stroke-dasharray="4 3"/>
+        <rect x="${wordX.toFixed(2)}" y="${wordY}" width="${WORD_W}" height="100" stroke="#376694" stroke-dasharray="4 3"/>
+        <line x1="0" y1="${wordY + 100}" x2="${vbW.toFixed(2)}" y2="${wordY + 100}" stroke="#376694" opacity="0.45"/>
+      </g>
+      <image x="${sunX.toFixed(2)}" y="${sunY.toFixed(2)}" width="${imgSize.toFixed(2)}" height="${imgSize.toFixed(2)}" href="assets/sunrise-mark-256.webp"/>
+      <g fill="currentColor" transform="translate(${wordX.toFixed(2)} ${wordY})">${BLANC_PATHS_JS}</g>
+    </svg>`;
+    tunerSpecReadout.textContent = `Horizontal · Visible Sunrise ${(visH/100).toFixed(2)}× cap · Gap ${(gap/100).toFixed(2)}× cap · Vertical nudge ${nudge}u · viewBox ${vbW.toFixed(0)} × ${vbH.toFixed(0)}`;
+  }
+}
+
+document.querySelectorAll('[data-tuner-orient]').forEach(b => b.addEventListener('click', () => {
+  tunerOrient = b.dataset.tunerOrient;
+  document.querySelectorAll('[data-tuner-orient]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  offsetRow.hidden = tunerOrient !== 'horiz';
+  if (tunerOrient === 'stacked') { slSunH.value = 86; slGap.value = 22; }
+  else { slSunH.value = 108; slGap.value = 28; slNudge.value = 0; }
+  renderTuner();
+}));
+[slSunH, slGap, slNudge].forEach(el => el.addEventListener('input', renderTuner));
+renderTuner();
+</script>
+</body>
+</html>
