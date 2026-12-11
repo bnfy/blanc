@@ -126,7 +126,8 @@ test('the switcher preselects the visitor’s system and nothing else', async ()
 test('nothing on the page sends visitors to TestFlight while the iPhone and iPad beta is retired', () => {
   // The owner turned the public TestFlight link off on December 11, 2026; the
   // iPhone tab's App Store button is how to get Blanc for iPhone and iPad.
-  assert.doesNotMatch(page.replace(/<!--[\s\S]*?-->/g, ''), /testflight/i);
+  assert.doesNotMatch(normalize(main), /testflight/i, 'no TestFlight in the page text');
+  assert.doesNotMatch(page, /testflight\.apple\.com|joinUrl/, 'no TestFlight link');
   assert.match(page, /<a class="dl-button" href=\{ios\.storeUrl\}[^>]*>Get it on the App Store<\/a>/);
   const ios = JSON.parse(read('site/src/data/ios-availability.json'));
   assert.equal(ios.joinUrl, undefined, 'no TestFlight link left in the iOS data');
