@@ -87,6 +87,11 @@ public final class SyncBridge {
         }
 
         @Override
+        public long wallClock() {
+            return System.currentTimeMillis();
+        }
+
+        @Override
         public void later(Runnable run, long millis) {
             new Handler(Looper.getMainLooper()).postDelayed(run, millis);
         }
@@ -159,6 +164,11 @@ public final class SyncBridge {
         return sKeys.lost();
     }
 
+    /** Test builds: sets Chromium's Favorites up as a check describes (sync_bridge.cc). */
+    static boolean favoritesSeed(String seedJson) {
+        return SyncBridgeJni.get().favoritesSeed(seedJson);
+    }
+
     /** Chromium's Favorites as JSON, or null until they've loaded. */
     static @Nullable String favoritesList() {
         return SyncBridgeJni.get().favoritesList();
@@ -229,6 +239,8 @@ public final class SyncBridge {
         @Nullable String favoritesList();
 
         void favoritesApply(String planJson);
+
+        boolean favoritesSeed(String seedJson);
 
         void setStartData(String devicesJson, String sentJson);
 

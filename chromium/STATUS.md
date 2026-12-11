@@ -5397,6 +5397,27 @@ address to its own error page, which drops the search. Blanc had sent the right
 address. `duckduckgo.com` is now a fixture host, so the scenario no longer depends
 on that site, and a wrong search address still fails it.
 
+### Favorites folder manager (December 2026)
+
+- **Request:** a touch folder manager in place of the flat Favorites list, as Chrome
+  and Edge for Android have (from The Betas). Design
+  `docs/superpowers/specs/2026-12-10-android-favorites-folders-design.md` (owner
+  approved layout A, Chrome's one-folder-at-a-time, December 10, 2026), plan
+  `docs/superpowers/plans/2026-12-10-android-favorites-folders.md` (Codex reviewed;
+  owner approved). The page's look was approved from a local preview on December 10.
+- **Built on the branch, not yet compiled:** Sync keeps whole folder paths and a
+  name changed on the phone, and leaves an address saved twice or an over-long path
+  alone (`favorite_folder.h`, `sync_bridge.cc`, `SyncedFavorites.java`,
+  `ProfileSync.java`); `favorites_ops.{h,cc}` and the page handler answer the
+  folder calls with desktop's error codes and an Undo that refuses once anything
+  moved; `bookmarks.html`/`bookmarks.js`/`favorites.css` are Android's own page,
+  with Hairline icons (`favorites-icons.js`, from `chromium/next` until #1922 brings
+  the set to `main`). Patch 0105 only gains `//blanc/browser/sync:favorite_helpers`.
+- **Checks:** the page's rules, strings, the bridge and touch checks' own rules and
+  the Sync plan pass here (fork unit suite; `SyncedFavoritesTest` 25 of 25 against
+  stub JUnit). Waiting for the build server: the Robolectric suite,
+  `favorites-bridge.mjs` and `favorites-touch.mjs` (A5a gate), and `pages-phone.mjs`.
+
 <!-- BEGIN GENERATED PROGRESS -->
 ### Bar A — executable shipping cases on the fork
 

@@ -48,14 +48,18 @@ diff -ruN a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
  import("//chrome/common/features.gni")
  import("//chrome/test/include_js_tests.gni")
  import("//chromeos/dbus/config/use_real_dbus_clients.gni")
-@@ -172,6 +173,10 @@
+@@ -172,6 +173,14 @@
        "//chrome/browser/ui/webui/notifications_internals",
        "//chrome/browser/ui/webui/webapks",
      ]
 +
-+    # Blanc (patch 0105): chrome://blanc/, Blanc's pages.
++    # Blanc (patch 0105): chrome://blanc/, Blanc's pages, and the Favorites
++    # page's folder rules shared with desktop.
 +    sources += blanc_android_browser_sources
-+    deps += [ "//blanc/android/pages_resources" ]
++    deps += [
++      "//blanc/android/pages_resources",
++      "//blanc/browser/sync:favorite_helpers",
++    ]
    }
  
    if (enable_webui_tabstrip_ntb) {

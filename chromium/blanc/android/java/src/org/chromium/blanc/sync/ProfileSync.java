@@ -21,6 +21,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Carries Favorites and settings between the runner and the rest of the app while Sync is on. What
@@ -49,7 +50,11 @@ final class ProfileSync {
         /** Background sync on or off. */
         void schedule(boolean on);
 
+        /** Milliseconds since boot: for how long ago, never for a date. */
         long now();
+
+        /** The date in Unix milliseconds, the clock favorites and the runner keep. */
+        long wallClock();
 
         void later(Runnable run, long millis);
     }
@@ -61,6 +66,11 @@ final class ProfileSync {
     static final String SEEN_FAVORITES = "blanc.sync.favorites.seen";
     // The folder both sides last held for each address, as a JSON object ("" for none).
     static final String AGREED_FOLDERS = "blanc.sync.favorites.folders";
+    // The name both sides last held for each address, as a JSON object.
+    static final String AGREED_TITLES = "blanc.sync.favorites.titles";
+    // When the last pass was written down, in ms: a favorite saved here (or put back by Undo) after
+    // it is this phone's newer word, not one removed elsewhere.
+    static final String LAST_PASS = "blanc.sync.favorites.lastPass";
     private static final String SEEN_THEME = "blanc.sync.theme.seen";
     private static final String SEEN_BLOCKING = "blanc.sync.blocking.seen";
     private static final String SEEN_SEARCH_ENGINE = "blanc.sync.searchEngine.seen";
@@ -96,7 +106,7 @@ final class ProfileSync {
                 // The runner didn't answer. That says nothing about Sync being off.
                 finish();
             } else if (!status.optBoolean("enabled")) {
-                mHost.prefs().edit().remove(SEEN_FAVORITES).remove(AGREED_FOLDERS).remove(SEEN_THEME).remove(SEEN_BLOCKING).remove(SEEN_SEARCH_ENGINE).apply();
+                mHost.prefs().edit().remove(SEEN_FAVORITES).remove(AGREED_FOLDERS).remove(AGREED_TITLES).remove(LAST_PASS).remove(SEEN_THEME).remove(SEEN_BLOCKING).remove(SEEN_SEARCH_ENGINE).apply();
                 schedule(false);
                 finish();
             } else {
@@ -172,21 +182,25 @@ final class ProfileSync {
         // Chromium can't hold every address the runner can. Those stay in the runner, out of the plan.
         List<Entry> theirs = new ArrayList<>();
         Map<String, String> ids = new HashMap<>();
+        Map<String, JSONObject> items = new HashMap<>();
         for (int i = 0; i < runner.length(); i++) {
             JSONObject item = runner.getJSONObject(i);
             String url = canonical.optString(i);
             if (url.isEmpty()) continue;
             theirs.add(new Entry(url, item.optString("title", url), folder(item)));
             ids.put(url, item.optString("id"));
+            items.put(url, item);
         }
         List<Entry> mine = new ArrayList<>();
         for (int i = 0; i < model.length(); i++) {
             JSONObject item = model.getJSONObject(i);
             String url = item.optString("url");
-            mine.add(new Entry(url, item.optString("title", url), folder(item)));
+            long changedAt = Math.max(item.optLong("addedAt"), item.optLong("restoredAt"));
+            mine.add(new Entry(url, item.optString("title", url), folder(item), item.optBoolean("blocked"), changedAt));
         }
         SyncedFavorites.Plan plan = SyncedFavorites.plan(mine, theirs,
-                mHost.prefs().getStringSet(SEEN_FAVORITES, new HashSet<>()), agreedFolders());
+                mHost.prefs().getStringSet(SEEN_FAVORITES, new HashSet<>()), agreed(AGREED_FOLDERS),
+                agreed(AGREED_TITLES), mHost.prefs().getLong(LAST_PASS, 0));
         long now = mHost.now();
         mFresh.values().removeIf(at -> now - at >= SETTLE_MILLIS);
         for (Entry entry : plan.addToModel) mFresh.put(entry.url, now);
@@ -204,9 +218,30 @@ final class ProfileSync {
         for (Entry entry : plan.removeFromRunner) {
             calls.add(new String[] {"bookmarks.removeBookmark", new JSONArray().put(ids.get(entry.url)).toString()});
         }
+        // A favorite both moved and renamed here goes in the merge below with its folder and name, as
+        // one change: a move first would advance the runner's clock past the rename.
+        Set<String> renaming = new HashSet<>();
+        for (Entry entry : plan.renameInRunner) renaming.add(entry.url);
         for (Entry entry : plan.moveInRunner) {
+            if (renaming.contains(entry.url)) continue;
             calls.add(new String[] {"bookmarks.setBookmarkFolder", new JSONArray().put(ids.get(entry.url))
                     .put(entry.folder == null ? JSONObject.NULL : entry.folder).toString()});
+        }
+        // The runner has no call that renames a favorite: its merge takes the name with a newer clock,
+        // as it would from another device. The runner keeps dates, so this is one too, and newer than
+        // the runner's copy even if that clock ran ahead.
+        long renamedAt = mHost.wallClock();
+        JSONArray renamed = new JSONArray();
+        for (Entry entry : plan.renameInRunner) {
+            JSONObject item = items.get(entry.url);
+            if (item == null) continue;
+            renamed.put(new JSONObject(item.toString()).put("title", entry.title)
+                    .put("folder", entry.folder == null ? JSONObject.NULL : entry.folder)
+                    .put("updatedAt", Math.max(renamedAt, item.optLong("updatedAt") + 1)));
+        }
+        if (renamed.length() > 0) {
+            calls.add(new String[] {"bookmarks.mergeFromSync", new JSONArray()
+                    .put(new JSONObject().put("items", renamed).put("tombstones", new JSONArray())).toString()});
         }
         calls.add(new String[] {"runner.flush", "[]"});
         run(calls, 0, confirmed -> {
@@ -215,15 +250,22 @@ final class ProfileSync {
                 return;
             }
             plan.agreed.keySet().retainAll(plan.seen);
+            plan.agreedTitles.keySet().retainAll(plan.seen);
+            // Written after this pass's changes reached the model, so a favorite it added there isn't
+            // newer than the pass.
             mHost.prefs().edit().putStringSet(SEEN_FAVORITES, plan.seen)
-                    .putString(AGREED_FOLDERS, new JSONObject(plan.agreed).toString()).apply();
+                    .putString(AGREED_FOLDERS, new JSONObject(plan.agreed).toString())
+                    .putString(AGREED_TITLES, new JSONObject(plan.agreedTitles).toString())
+                    .putLong(LAST_PASS, mHost.wallClock()).apply();
+            // A merge isn't a change the runner uploads by itself, so a rename goes out now.
+            if (renamed.length() > 0) mHost.call("sync.syncNow", "[[\"bookmarks\"]]", reply -> {});
             settings();
         });
     }
 
-    private Map<String, String> agreedFolders() {
+    private Map<String, String> agreed(String key) {
         Map<String, String> out = new HashMap<>();
-        String raw = mHost.prefs().getString(AGREED_FOLDERS, null);
+        String raw = mHost.prefs().getString(key, null);
         if (raw == null) return out;
         try {
             JSONObject saved = new JSONObject(raw);
@@ -232,7 +274,7 @@ final class ProfileSync {
                 out.put(url, saved.optString(url));
             }
         } catch (JSONException e) {
-            // Nothing agreed yet: the runner's folders stand for one pass.
+            // Nothing agreed yet: the runner's folders and names stand for one pass.
         }
         return out;
     }

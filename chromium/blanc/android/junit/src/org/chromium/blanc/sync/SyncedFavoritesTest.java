@@ -148,4 +148,105 @@ public class SyncedFavoritesTest {
         Plan plan = SyncedFavorites.plan(List.of(entry("a"), entry("local")), List.of(entry("a"), entry("remote")), seen("a"), Map.of());
         assertEquals(Map.of("a", ""), plan.agreed);
     }
+
+    // Folder manager (December 2026): names, paths and favorites Sync leaves alone.
+
+    private static Entry blocked(String url, String folder) {
+        return new Entry(url, url, folder, true, 0);
+    }
+
+    private static Entry saved(String url, long at) {
+        return new Entry(url, url, null, false, at);
+    }
+
+    @Test
+    public void aPhoneRenameIsPublished() {
+        Plan plan = SyncedFavorites.plan(List.of(new Entry("a", "Mine", null)), List.of(new Entry("a", "Was", null)),
+                seen("a"), Map.of("a", ""), Map.of("a", "Was"), 0);
+        assertEquals(List.of("a"), urls(plan.renameInRunner));
+        assertEquals("Mine", plan.renameInRunner.get(0).title);
+        assertTrue(plan.retitleModel.isEmpty());
+        assertEquals("Mine", plan.agreedTitles.get("a"));
+    }
+
+    @Test
+    public void bothRenamedTheRunnerDecides() {
+        Plan plan = SyncedFavorites.plan(List.of(new Entry("a", "Mine", null)), List.of(new Entry("a", "Theirs", null)),
+                seen("a"), Map.of("a", ""), Map.of("a", "Was"), 0);
+        assertTrue(plan.renameInRunner.isEmpty());
+        assertEquals("Theirs", plan.retitleModel.get(0).title);
+        assertEquals("Theirs", plan.agreedTitles.get("a"));
+    }
+
+    @Test
+    public void aRenameElsewhereStillComesHere() {
+        Plan plan = SyncedFavorites.plan(List.of(new Entry("a", "Was", null)), List.of(new Entry("a", "Theirs", null)),
+                seen("a"), Map.of("a", ""), Map.of("a", "Was"), 0);
+        assertTrue(plan.renameInRunner.isEmpty());
+        assertEquals("Theirs", plan.retitleModel.get(0).title);
+    }
+
+    @Test
+    public void withNoTitleAgreedYetNothingIsPublished() {
+        Plan plan = SyncedFavorites.plan(List.of(new Entry("a", "Mine", null)), List.of(new Entry("a", "Theirs", null)),
+                seen("a"), Map.of("a", ""));
+        assertTrue(plan.renameInRunner.isEmpty());
+        assertEquals("Theirs", plan.retitleModel.get(0).title);
+        assertEquals("Theirs", plan.agreedTitles.get("a"));
+    }
+
+    @Test
+    public void aMoveAndARenameHereBothReachTheRunner() {
+        Plan plan = SyncedFavorites.plan(List.of(new Entry("a", "Mine", "Work › Clients")), List.of(new Entry("a", "Was", null)),
+                seen("a"), Map.of("a", ""), Map.of("a", "Was"), 0);
+        assertEquals(List.of("a"), urls(plan.moveInRunner));
+        assertEquals(List.of("a"), urls(plan.renameInRunner));
+        assertEquals("Work › Clients", plan.renameInRunner.get(0).folder);
+        assertTrue(plan.retitleModel.isEmpty());
+    }
+
+    @Test
+    public void aFolderSpelledDifferentlyIsTheSameFolder() {
+        Plan plan = SyncedFavorites.plan(List.of(new Entry("a", "a", "Work › Clients")), List.of(new Entry("a", "a", "work › clients")),
+                seen("a"), Map.of("a", "work › clients"), Map.of("a", "a"), 0);
+        assertTrue(plan.isEmpty());
+        assertEquals("work › clients", plan.agreed.get("a"));
+    }
+
+    @Test
+    public void blockedUrlsAreNeverPlanned() {
+        Plan plan = SyncedFavorites.plan(List.of(blocked("dup", "Work"), blocked("long", null)), List.of(entry("long")),
+                seen("dup", "long"), Map.of("dup", "Home"), Map.of(), 0);
+        assertTrue(plan.isEmpty());
+        assertEquals("what was agreed stays", seen("dup", "long"), plan.seen);
+        assertEquals("Home", plan.agreed.get("dup"));
+    }
+
+    @Test
+    public void aFavoriteSavedAgainAfterTheLastPassIsPublished() {
+        Plan plan = SyncedFavorites.plan(List.of(saved("a", 2000)), List.of(), seen("a"), Map.of(), Map.of(), 1000);
+        assertEquals(List.of("a"), urls(plan.addToRunner));
+        assertTrue(plan.removeFromModel.isEmpty());
+    }
+
+    @Test
+    public void aFavoriteSavedBeforeTheLastPassStillGoes() {
+        Plan plan = SyncedFavorites.plan(List.of(saved("a", 500)), List.of(), seen("a"), Map.of(), Map.of(), 1000);
+        assertEquals(List.of("a"), urls(plan.removeFromModel));
+        Plan unknown = SyncedFavorites.plan(List.of(saved("a", 2000)), List.of(), seen("a"), Map.of(), Map.of(), 0);
+        assertEquals("no pass recorded yet: removed elsewhere", List.of("a"), urls(unknown.removeFromModel));
+    }
+
+    @Test
+    public void aSecondPassWritesNothing() {
+        List<Entry> mine = List.of(new Entry("a", "Mine", "Work"), entry("b"));
+        Plan first = SyncedFavorites.plan(mine, List.of(new Entry("a", "Was", null), entry("b")),
+                seen("a", "b"), Map.of("a", "", "b", ""), Map.of("a", "Was", "b", "b"), 0);
+        assertEquals(List.of("a"), urls(first.renameInRunner));
+        Plan second = SyncedFavorites.plan(mine, List.of(new Entry("a", "Mine", "Work"), entry("b")),
+                first.seen, first.agreed, first.agreedTitles, 0);
+        assertTrue(second.isEmpty());
+        assertEquals(first.agreed, second.agreed);
+        assertEquals(first.agreedTitles, second.agreedTitles);
+    }
 }
