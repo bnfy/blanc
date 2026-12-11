@@ -97,6 +97,11 @@ async function main(argv) {
     sleep(1.2);
   };
   const tap = selector => press(selector);
+  // Back as a person presses it after typing: Android's first Back only puts the keyboard away.
+  const backPastKeyboard = () => {
+    if (keyboardShown(adb('shell', 'dumpsys', 'input_method'))) d.back();
+    d.back();
+  };
   const longPress = selector => press(selector, 2000);
   // Taps a field as a person does, so the keyboard comes up, clears it, and types.
   const fill = async (selector, text) => {
@@ -201,7 +206,7 @@ async function main(argv) {
       await tap(byId('favSearch'));
       await fill(byId('favSearchInput'), 'hub');
       await expect('search finds by name', {searching: true, rows: ['GitHub']});
-      d.back();
+      backPastKeyboard();
       await expect('Back closes search', {searching: false, title: 'Work'});
 
       await tap(moreOf('Accounts'));
@@ -210,7 +215,7 @@ async function main(argv) {
       await call('test.favoritesSeed', {items: [{folders: ['Work'], url: 'https://later.example/', title: 'Later'}]});
       sleep(2);
       await expect('a change from elsewhere keeps the dialog and its text', {dialog: true, nameField: 'Partners'});
-      d.back();
+      backPastKeyboard();
       await expect('Back closes the dialog', {dialog: false});
     }
   } catch (error) {
