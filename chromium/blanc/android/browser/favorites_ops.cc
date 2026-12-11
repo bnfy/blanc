@@ -2,16 +2,19 @@
 #include "blanc/android/browser/favorites_ops.h"
 
 #include <algorithm>
+#include <optional>
 #include <set>
 
 #include "base/location.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/uuid.h"
 #include "components/bookmarks/browser/bookmark_client.h"
 #include "components/bookmarks/browser/bookmark_model.h"
 #include "components/bookmarks/browser/bookmark_node.h"
 #include "components/bookmarks/common/bookmark_metrics.h"
+#include "ui/base/models/tree_node_iterator.h"
 
 namespace blanc::android::favorites_ops {
 namespace {
@@ -423,6 +426,14 @@ base::DictValue EditFavorite(BookmarkModel* model, const base::Value& id, const 
   return Ok().Set("url", url.spec()).Set("previousUrl", from_url.spec()).Set("title", base::UTF16ToUTF8(title));
 }
 
+// Whether everything inside `folder` is in `own`.
+bool HoldsOnly(const BookmarkNode* folder, const std::set<base::Uuid>& own) {
+  ui::TreeNodeIterator<const BookmarkNode> it(folder);
+  while (it.has_next())
+    if (!own.contains(it.Next()->uuid())) return false;
+  return true;
+}
+
 base::DictValue Undo(BookmarkModel* model, const UndoRecord& undo) {
   const BookmarkNode::MetaInfoMap restored = {
       {kFavoriteRestoredAtKey, base::NumberToString(base::Time::Now().InMillisecondsSinceUnixEpoch())}};
@@ -463,17 +474,23 @@ base::DictValue Undo(BookmarkModel* model, const UndoRecord& undo) {
   const BookmarkNode* folder = model->AddFolder(parent, std::min(undo.folder_index, parent->children().size()),
                                                 undo.folder_name, nullptr, undo.folder_added, undo.folder_uuid);
   if (!folder) return Refused("stale");
+  std::set<base::Uuid> own;
+  for (const auto& item : undo.items) own.insert(item.uuid);
   for (const auto& item : undo.items) {
     const BookmarkNode* target = fav::FindFolderPath(model, folder, item.parent);
     if (!target) continue;
     const size_t index = std::min(item.index, target->children().size());
     const BookmarkNode* node = ByUuid(model, item.uuid);
     if (item.is_folder) {
-      // A folder that moved up comes back as itself, with what it holds; one merged into a
-      // same-named folder is made again, and its favorites follow below.
-      if (node && !IsWithin(node, folder)) model->Move(node, target, index);
-      else if (!node && !fav::FindChildFolder(model, target, item.title))
-        model->AddFolder(target, index, item.title, nullptr, item.added, item.uuid);
+      // A folder that moved up comes back as itself, with what it holds, unless it now also holds
+      // something from elsewhere (another same-named folder was merged into it): then, like one
+      // merged away, it is made again and only its own favorites follow below.
+      if (node && !IsWithin(node, folder) && HoldsOnly(node, own)) {
+        model->Move(node, target, index);
+      } else if (!fav::FindChildFolder(model, target, item.title)) {
+        model->AddFolder(target, index, item.title, nullptr, item.added,
+                         node ? std::optional<base::Uuid>() : std::optional<base::Uuid>(item.uuid));
+      }
     } else if (node && node->parent() != target) {
       model->Move(node, target, index);
     }

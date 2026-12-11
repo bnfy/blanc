@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {Device, adb, setSwitches, sleep} from './acceptance/support/device.mjs';
+import {Device, adb, setSwitches, sleep, startFixtures} from './acceptance/support/device.mjs';
 import {call} from './support/sync-device.mjs';
 
 const PAGE = 'chrome://blanc/bookmarks.html';
@@ -76,6 +76,8 @@ async function main(argv) {
     return found;
   };
   adb('install', '-r', apk);
+  // startFixtures sets the folder setSwitches writes the command line from.
+  const stopFixtures = startFixtures();
   setSwitches('--blanc-sync-test');
   try {
     await d.reset();
@@ -148,6 +150,7 @@ async function main(argv) {
     results.push({case: 'the run', problems: [error.message]});
   } finally {
     setSwitches();
+    stopFixtures();
   }
   fs.writeFileSync(path.join(evidence, 'favorites-bridge.json'), JSON.stringify({results, checkedAt: new Date().toISOString()}, null, 2) + '\n');
   for (const r of results) console.log(`${r.problems.length ? 'FAIL' : 'pass'} ${r.case}${r.problems.length ? ': ' + r.problems.join('; ') : ''}`);

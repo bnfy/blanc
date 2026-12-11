@@ -111,7 +111,7 @@ test('the address-bar hash round-trips a path', () => {
   assert.equal(m.pathFromHash(m.hashFor('Work › A&B #1')), 'Work › A&B #1');
   assert.equal(m.pathFromHash('#'), '');
   assert.equal(m.pathFromHash(''), '');
-  assert.equal(m.hashFor(''), '#');
+  assert.equal(m.hashFor(''), '', 'the top level drops the fragment');
   assert.equal(m.pathFromHash('#%E0%A4%A'), '');
 });
 

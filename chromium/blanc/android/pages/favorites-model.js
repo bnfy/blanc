@@ -107,7 +107,9 @@
     return targets;
   }
 
-  const hashFor = path => '#' + encodeURIComponent(path || '');
+  // The top level has no fragment at all, so its address stays chrome://blanc/bookmarks.html (an
+  // empty URL in pushState drops the fragment).
+  const hashFor = path => path ? '#' + encodeURIComponent(path) : '';
 
   function pathFromHash(hash) {
     const raw = String(hash || '').replace(/^#/, '');
