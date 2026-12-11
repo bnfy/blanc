@@ -84,6 +84,6 @@ test('the beta is never one of the platform choices, and leads the tiles', () =>
   assert.doesNotMatch(chooser, /Blanc Beta/);
   assert.doesNotMatch(chooser, /dl\/beta/);
   const tiles = page.slice(page.indexOf('id="download-more"'));
-  assert.ok(tiles.indexOf('id="betas"') > 0 && tiles.indexOf('id="betas"') < tiles.indexOf('id="beta-iphone"'), 'Blanc Beta is the first tile');
+  assert.ok(tiles.indexOf('id="betas"') > 0 && tiles.indexOf('id="betas"') < tiles.indexOf('id="beta"'), 'Blanc Beta is the first tile');
   assert.ok(tiles.indexOf('id="beta"') < tiles.indexOf('id="beta-windows"'), 'the Mac row leads');
 });

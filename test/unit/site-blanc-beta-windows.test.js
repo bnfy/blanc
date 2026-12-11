@@ -79,7 +79,7 @@ test('it follows the Mac beta and is never one of the platform choices', () => {
   assert.doesNotMatch(chooser, /beta-win|Blanc Beta for Windows/);
   const tiles = page.slice(page.indexOf('id="download-more"'));
   assert.ok(tiles.indexOf('id="beta"') < tiles.indexOf('id="beta-windows"'));
-  assert.ok(tiles.indexOf('id="beta-windows"') < tiles.indexOf('id="beta-iphone"'));
+  assert.ok(tiles.indexOf('id="beta-windows"') < tiles.indexOf('id="beta-linux"'));
 });
 
 test('the Mac beta tile no longer lists Windows (or Linux) as missing', () => {

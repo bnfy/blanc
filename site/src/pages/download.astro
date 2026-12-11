@@ -3,7 +3,6 @@ import PlatformLogo from '../components/PlatformLogo.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import releases from '../data/releases.json';
 import ios from '../data/ios-availability.json';
-import testflight from '../data/ios-testflight.json';
 import beta from '../data/blanc-beta.json';
 import betaWin from '../data/blanc-beta-windows.json';
 import betaLinux from '../data/blanc-beta-linux.json';
@@ -177,16 +176,18 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
     <!-- Blanc Beta (owner, 2026-11-14): never a platform choice, so the regular
          Blanc stays the download, but first among the tiles. The iPhone and iPad
          tile left on 2026-11-23 (owner); the App Store button stays in the
-         iPhone tab above, and TestFlight in the Betas panel. Homebrew moved up
+         iPhone tab above. Homebrew moved up
          into the Mac panel the same day. Since 2026-11-23
          (owner: compact cards that expand) the three betas share one dark panel
-         across the row, one row each, every row closed until its Details opens;
-         the iPhone and iPad TestFlight beta follows as a row without details
+         across the row, one row each, every row closed until its Details opens
          (the Android open beta's row left on 2026-12-10, when 1.0.0 reached
-         Google Play and the owner planned no further Android betas). The panel's heading and sentence, and the Mac
+         Google Play and the owner planned no further Android betas; the iPhone
+         and iPad TestFlight row left on 2026-12-11, when the owner turned off
+         the public TestFlight link for now). The panel's heading and sentence, and the Mac
          row, are recorded in docs/website-blanc-beta-<version>-claims.json; the
-         Windows and Linux rows in their own ledgers; the iPhone row in
-         docs/website-download-redesign-2026-11-14-claims.json. Each row's
+         Windows and Linux rows in their own ledgers (the retired iPhone row's
+         wording stays under retiredClaims in
+         docs/website-download-redesign-2026-11-14-claims.json). Each row's
          detail is a <details>, so it opens without scripting. -->
     <section class="dl-tile dl-tile--beta dl-betas" id="betas" aria-labelledby="betas-title">
       <div class="dl-betas-head">
@@ -341,20 +342,6 @@ const betaReleased = new Date(`${beta.published}T00:00:00Z`)
             </div>
           </div>
         </details>
-      </article>
-
-      <!-- Blanc for iPhone and iPad's public TestFlight beta, for early builds.
-           It isn't Blanc Beta, so it has no details. -->
-      <article class="dl-beta-row dl-beta-row--mobile" id="beta-iphone" aria-labelledby="beta-iphone-title">
-        <div class="dl-beta-line">
-          <span class="dl-beta-logo" aria-hidden="true"><PlatformLogo platform="apple" /></span>
-          <div class="dl-beta-name">
-            <h3 id="beta-iphone-title">iPhone and iPad</h3>
-            <p class="dl-beta-brief"><span>Public beta on TestFlight</span><span>{testflight.version} ({testflight.build})</span></p>
-            <p class="dl-beta-updated" hidden>Last updated: <time datetime={testflight.uploaded} data-beta-updated></time></p>
-          </div>
-          <a class="dl-tile-button" href={ios.joinUrl} target="_blank" rel="noopener"><PlatformLogo platform="apple" />Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
-        </div>
       </article>
     </section>
 
