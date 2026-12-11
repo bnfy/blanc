@@ -129,6 +129,10 @@ async function main(argv) {
       await tap(byId('favSort'));
       await expect('the sort menu', {sheet: true});
       await tap(sheetItem('A to Z'));
+      await expect('A to Z sorts', {sort: 'az', sheet: false});
+      // Chromium writes localStorage in batches a few seconds apart, and relaunch() force-stops the
+      // app, which a person leaving it doesn't: give the write time to reach disk first.
+      sleep(6);
       await d.relaunch();
       await d.waitForUrl(PAGE);
       await expect('A to Z survives a relaunch', {sort: 'az', rows: ['Recipes', 'Work', 'Mail', 'News', 'Weather']});

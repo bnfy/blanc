@@ -21,6 +21,7 @@
 #include "base/scoped_observation.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/time/time.h"
 #include "base/values.h"
 #include "blanc/android/browser/favorite_folder.h"
 #include "blanc/android/browser/sync_start_data.h"
@@ -238,6 +239,10 @@ static jboolean JNI_SyncBridge_FavoritesSeed(JNIEnv* env, const jni_zero::JavaRe
     }
   }
   bool ok = true;
+  // Each favorite a millisecond after the one before, in the seed's order, so Newest first has an
+  // order to show (favorites added in one go would otherwise share a time).
+  const base::Time start = base::Time::Now();
+  int added = 0;
   ForEach(*seed, "items", [&](const base::DictValue& item) {
     const bookmarks::BookmarkNode* parent = root(item.FindString("root"));
     if (const base::ListValue* folders = item.FindList("folders")) {
@@ -256,7 +261,8 @@ static jboolean JNI_SyncBridge_FavoritesSeed(JNIEnv* env, const jni_zero::JavaRe
     const std::string* title = item.FindString("title");
     const GURL address(*url);
     if (!address.is_valid()) { ok = false; return; }
-    model->AddURL(parent, parent->children().size(), base::UTF8ToUTF16(title ? *title : *url), address);
+    model->AddURL(parent, parent->children().size(), base::UTF8ToUTF16(title ? *title : *url), address,
+                  nullptr, start + base::Milliseconds(added++));
   });
   return ok;
 #else

@@ -14,6 +14,17 @@
   const locale = blancI18n.formatLocale?.() || document.documentElement.lang || undefined;
   const $ = id => document.getElementById(id);
 
+  // Where Blanc's Island floats (Settings → Island position), as the Start Page learns it: the last
+  // answer at once (it shares this origin's storage), then the browser's own (favorites.css makes room).
+  const ISLAND_KEY = 'blanc.android.island';
+  const placeIsland = value => { document.documentElement.dataset.island = value === 'top' ? 'top' : 'bottom'; };
+  try { placeIsland(localStorage.getItem(ISLAND_KEY)); } catch { placeIsland('bottom'); }
+  window.blancAndroidIsland = value => {
+    placeIsland(value);
+    try { localStorage.setItem(ISLAND_KEY, document.documentElement.dataset.island); } catch { /* the mark still applies */ }
+  };
+  window.chrome?.send?.('blancAndroidIsland', []);
+
   const els = {
     bar: $('favBar'), back: $('favBack'), title: $('favTitle'), search: $('favSearch'), sort: $('favSort'),
     more: $('favMore'), searchBar: $('favSearchBar'), searchClose: $('favSearchClose'),
