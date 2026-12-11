@@ -21,6 +21,7 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Carries Favorites and settings between the runner and the rest of the app while Sync is on. What
@@ -49,7 +50,11 @@ final class ProfileSync {
         /** Background sync on or off. */
         void schedule(boolean on);
 
+        /** Milliseconds since boot: for how long ago, never for a date. */
         long now();
+
+        /** The date in Unix milliseconds, the clock favorites and the runner keep. */
+        long wallClock();
 
         void later(Runnable run, long millis);
     }
@@ -213,19 +218,26 @@ final class ProfileSync {
         for (Entry entry : plan.removeFromRunner) {
             calls.add(new String[] {"bookmarks.removeBookmark", new JSONArray().put(ids.get(entry.url)).toString()});
         }
+        // A favorite both moved and renamed here goes in the merge below with its folder and name, as
+        // one change: a move first would advance the runner's clock past the rename.
+        Set<String> renaming = new HashSet<>();
+        for (Entry entry : plan.renameInRunner) renaming.add(entry.url);
         for (Entry entry : plan.moveInRunner) {
+            if (renaming.contains(entry.url)) continue;
             calls.add(new String[] {"bookmarks.setBookmarkFolder", new JSONArray().put(ids.get(entry.url))
                     .put(entry.folder == null ? JSONObject.NULL : entry.folder).toString()});
         }
         // The runner has no call that renames a favorite: its merge takes the name with a newer clock,
-        // as it would from another device.
-        long renamedAt = mHost.now();
+        // as it would from another device. The runner keeps dates, so this is one too, and newer than
+        // the runner's copy even if that clock ran ahead.
+        long renamedAt = mHost.wallClock();
         JSONArray renamed = new JSONArray();
         for (Entry entry : plan.renameInRunner) {
             JSONObject item = items.get(entry.url);
             if (item == null) continue;
             renamed.put(new JSONObject(item.toString()).put("title", entry.title)
-                    .put("folder", entry.folder == null ? JSONObject.NULL : entry.folder).put("updatedAt", renamedAt));
+                    .put("folder", entry.folder == null ? JSONObject.NULL : entry.folder)
+                    .put("updatedAt", Math.max(renamedAt, item.optLong("updatedAt") + 1)));
         }
         if (renamed.length() > 0) {
             calls.add(new String[] {"bookmarks.mergeFromSync", new JSONArray()
@@ -244,7 +256,7 @@ final class ProfileSync {
             mHost.prefs().edit().putStringSet(SEEN_FAVORITES, plan.seen)
                     .putString(AGREED_FOLDERS, new JSONObject(plan.agreed).toString())
                     .putString(AGREED_TITLES, new JSONObject(plan.agreedTitles).toString())
-                    .putLong(LAST_PASS, mHost.now()).apply();
+                    .putLong(LAST_PASS, mHost.wallClock()).apply();
             // A merge isn't a change the runner uploads by itself, so a rename goes out now.
             if (renamed.length() > 0) mHost.call("sync.syncNow", "[[\"bookmarks\"]]", reply -> {});
             settings();

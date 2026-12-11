@@ -87,6 +87,11 @@ public final class SyncBridge {
         }
 
         @Override
+        public long wallClock() {
+            return System.currentTimeMillis();
+        }
+
+        @Override
         public void later(Runnable run, long millis) {
             new Handler(Looper.getMainLooper()).postDelayed(run, millis);
         }
