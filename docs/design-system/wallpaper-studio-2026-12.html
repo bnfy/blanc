@@ -1,0 +1,2075 @@
+<!doctype html>
+<html lang="en" data-visual-theme="champagne" data-appearance="light" data-wash="true-phase">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Blanc 2.0 — Start Page Dynamic Wallpaper Studio (Still Water &amp; Horizon)</title>
+<style>
+@font-face {
+  font-family: "Allo";
+  src: url("assets/Allo-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Blanc Clock Flex";
+  src: url("../../chromium/blanc/island/pages/roboto-flex-clock.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 25% 151%;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-ui: "Allo", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Allo", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-flex: "Blanc Clock Flex", "Allo", sans-serif;
+
+  /* Default: Champagne Light */
+  --canvas: #F5EFE1;
+  --paper: #F9F5EB;
+  --surface: #FFFDF8;
+  --muted-surface: #EAE3D3;
+  --selected: #DFD5C0;
+  --hairline: rgba(45, 36, 20, 0.13);
+  --ink: #1A1713;
+  --ink-dim: #665B4A;
+  --accent: #825E16;
+  --on-accent: #FFFBF2;
+  --accent-soft: rgba(130, 94, 22, 0.14);
+
+  --page-bg: #F5EFE1;
+  --page-card: #FFFDF8;
+  --page-border: rgba(45, 36, 20, 0.12);
+}
+
+/* 8 Blancmail Themes — Light */
+html[data-visual-theme="champagne"] { --canvas:#F5EFE1; --paper:#F9F5EB; --surface:#FFFDF8; --muted-surface:#EAE3D3; --selected:#DFD5C0; --hairline:rgba(45,36,20,.13); --ink:#1A1713; --ink-dim:#665B4A; --accent:#825E16; --on-accent:#FFFBF2; --accent-soft:rgba(130,94,22,.14); }
+html[data-visual-theme="golden"]    { --canvas:#F6F0DF; --paper:#FBF7EB; --surface:#FFFDF6; --muted-surface:#ECE3CC; --selected:#E2D5B6; --hairline:rgba(68,48,10,.14); --ink:#1C160C; --ink-dim:#6C5B3E; --accent:#946610; --on-accent:#FFFDF6; --accent-soft:rgba(148,102,16,.15); }
+html[data-visual-theme="monochrome"]{ --canvas:#F4F4F3; --paper:#F9F9F8; --surface:#FFFFFF; --muted-surface:#E9E9E7; --selected:#DCDCD9; --hairline:rgba(20,20,18,.12); --ink:#161615; --ink-dim:#60605C; --accent:#232321; --on-accent:#FFFFFF; --accent-soft:rgba(35,35,33,.11); }
+html[data-visual-theme="midnight"]  { --canvas:#ECF0F6; --paper:#F4F7FB; --surface:#FCFDFE; --muted-surface:#DFE6F0; --selected:#CED9E8; --hairline:rgba(20,34,58,.13); --ink:#121926; --ink-dim:#52617A; --accent:#2D4F85; --on-accent:#F7FAFF; --accent-soft:rgba(45,79,133,.14); }
+html[data-visual-theme="sage"]      { --canvas:#EDF2EC; --paper:#F5F8F4; --surface:#FCFDFB; --muted-surface:#DFE8DE; --selected:#CEDBCE; --hairline:rgba(24,46,28,.13); --ink:#162017; --ink-dim:#516354; --accent:#3B6646; --on-accent:#F7FBF7; --accent-soft:rgba(59,102,70,.14); }
+html[data-visual-theme="terracotta"]{ --canvas:#F5ECE6; --paper:#FAF4F0; --surface:#FFFCF9; --muted-surface:#EBDCD3; --selected:#E0CBC0; --hairline:rgba(68,30,18,.13); --ink:#221612; --ink-dim:#73574D; --accent:#A14B2F; --on-accent:#FFF9F5; --accent-soft:rgba(161,75,47,.14); }
+html[data-visual-theme="obsidian"]  { --canvas:#EEEDE9; --paper:#F6F5F2; --surface:#FDFCFA; --muted-surface:#E2E0DA; --selected:#D3D0C8; --hairline:rgba(26,24,20,.14); --ink:#161513; --ink-dim:#5D5A53; --accent:#38342E; --on-accent:#FAF9F6; --accent-soft:rgba(56,52,46,.13); }
+html[data-visual-theme="muted-blues"]{ --canvas:#EDF1F5; --paper:#F5F8FB; --surface:#FCFDFE; --muted-surface:#E0E7EE; --selected:#CFDBE6; --hairline:rgba(22,40,64,.13); --ink:#141C24; --ink-dim:#556578; --accent:#3B6596; --on-accent:#F7FAFD; --accent-soft:rgba(59,101,150,.14); }
+
+/* 8 Blancmail Themes — Dark */
+html[data-appearance="dark"][data-visual-theme="champagne"]  { --canvas:#120E08; --paper:#18130C; --surface:#221C11; --muted-surface:#2B2316; --selected:#3A2F1C; --hairline:rgba(248,238,218,.13); --ink:#F8F2E8; --ink-dim:#B9AC98; --accent:#E5C57B; --on-accent:#1A1408; --accent-soft:rgba(229,197,123,.18); }
+html[data-appearance="dark"][data-visual-theme="golden"]     { --canvas:#140F07; --paper:#1B140A; --surface:#261D0F; --muted-surface:#312513; --selected:#423319; --hairline:rgba(255,236,192,.14); --ink:#FBF4E4; --ink-dim:#C3B192; --accent:#ECC76A; --on-accent:#1B1306; --accent-soft:rgba(236,199,106,.20); }
+html[data-appearance="dark"][data-visual-theme="monochrome"] { --canvas:#121211; --paper:#181817; --surface:#222220; --muted-surface:#2B2B29; --selected:#383835; --hairline:rgba(255,255,255,.12); --ink:#F5F5F3; --ink-dim:#A8A8A3; --accent:#E8E8E4; --on-accent:#151514; --accent-soft:rgba(232,232,228,.16); }
+html[data-appearance="dark"][data-visual-theme="midnight"]   { --canvas:#0D121B; --paper:#121926; --surface:#1A2334; --muted-surface:#222E43; --selected:#2C3B56; --hairline:rgba(216,230,255,.13); --ink:#EEF3FB; --ink-dim:#9AA9C2; --accent:#8AB0EA; --on-accent:#0D1524; --accent-soft:rgba(138,176,234,.18); }
+html[data-appearance="dark"][data-visual-theme="sage"]       { --canvas:#0F1510; --paper:#151D17; --surface:#1D2720; --muted-surface:#26332A; --selected:#314236; --hairline:rgba(222,244,226,.13); --ink:#EEF5EF; --ink-dim:#9FB3A3; --accent:#8EC29B; --on-accent:#0F1A12; --accent-soft:rgba(142,194,155,.18); }
+html[data-appearance="dark"][data-visual-theme="terracotta"] { --canvas:#170F0C; --paper:#1F1511; --surface:#2A1D18; --muted-surface:#35251F; --selected:#463129; --hairline:rgba(252,228,218,.13); --ink:#FAF0EB; --ink-dim:#C2A59A; --accent:#E29172; --on-accent:#1F110B; --accent-soft:rgba(226,145,114,.19); }
+html[data-appearance="dark"][data-visual-theme="obsidian"]   { --canvas:#0C0C0B; --paper:#121211; --surface:#1B1A18; --muted-surface:#242320; --selected:#312F2B; --hairline:rgba(245,240,230,.12); --ink:#F4F1EC; --ink-dim:#A7A298; --accent:#D7C49E; --on-accent:#14120E; --accent-soft:rgba(215,196,158,.17); }
+html[data-appearance="dark"][data-visual-theme="muted-blues"]{ --canvas:#0E1319; --paper:#141B23; --surface:#1C2530; --muted-surface:#24303E; --selected:#2E3E50; --hairline:rgba(220,235,250,.13); --ink:#EDF3F8; --ink-dim:#9BAEC2; --accent:#89B4E2; --on-accent:#0E1620; --accent-soft:rgba(137,180,226,.18); }
+
+/* Private mode overrides */
+html[data-appearance="private"] {
+  --canvas:#110E0B; --paper:#171310; --surface:#211B16; --muted-surface:#2B241D; --selected:#393026;
+  --hairline:rgba(248,238,220,.15); --ink:#F8F2E8; --ink-dim:#B8AB98; --accent:#E5C57B; --on-accent:#18130A; --accent-soft:rgba(229,197,123,.18);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-variation-settings: "ROND" 50, "opsz" 14;
+  font-feature-settings: "clig" 0, "calt" 0;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+button {
+  font-family: inherit;
+  font-variation-settings: inherit;
+  font-feature-settings: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+.hl {
+  display: inline-block;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tnum { font-variant-numeric: tabular-nums; font-feature-settings: "clig" 0, "calt" 0, "tnum" 1; }
+
+/* ── Studio Top Header & Dock ── */
+.studio-top {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--canvas) 88%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--hairline);
+  padding: 10px 24px;
+}
+.studio-top-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.studio-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.studio-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.studio-brand img { width: 22px; height: 22px; display: block; }
+.studio-brand h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  font-variation-settings: "ROND" 10, "opsz" 18;
+  letter-spacing: -0.01em;
+}
+.studio-brand .sub {
+  font-size: 12.5px;
+  color: var(--ink-dim);
+  font-weight: 500;
+  margin-left: 4px;
+}
+.studio-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.studio-links a {
+  color: var(--ink-dim);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  transition: border-color .15s, color .15s;
+}
+.studio-links a:hover { color: var(--ink); border-color: var(--accent); }
+
+.controls-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.ctrl-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ctrl-label {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--ink-dim);
+  letter-spacing: 0.02em;
+}
+.seg {
+  display: inline-flex;
+  align-items: center;
+  background: var(--muted-surface);
+  padding: 2.5px;
+  border-radius: 10px;
+  gap: 2px;
+  border: 1px solid var(--hairline);
+}
+.seg button {
+  border: none;
+  background: transparent;
+  padding: 4.5px 10px;
+  border-radius: 7.5px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--ink-dim);
+  transition: background .15s, color .15s, box-shadow .15s;
+  white-space: nowrap;
+}
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 650;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+}
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: all .15s;
+  white-space: nowrap;
+}
+.pill-btn:hover { border-color: var(--accent); }
+.pill-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+.theme-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  background: var(--muted-surface);
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+}
+.theme-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0,0,0,0.18);
+  padding: 0;
+  position: relative;
+  transition: transform .15s;
+}
+.theme-dot:hover { transform: scale(1.12); }
+.theme-dot[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Main Container ── */
+.studio-main {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 14px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+/* ── Browser Hero Stage ── */
+.stage-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.browser-frame {
+  position: relative;
+  width: 100%;
+  height: clamp(560px, calc(100vh - 168px), 700px);
+  border-radius: 20px;
+  corner-shape: squircle;
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  box-shadow: 0 28px 70px -20px rgba(18, 14, 8, 0.28), 0 4px 16px rgba(18, 14, 8, 0.08);
+  isolation: isolate;
+  background: #141210;
+}
+
+/* Dual wallpaper crossfade layers matching newtab-wallpaper.js */
+.wp-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 2s ease;
+  will-change: opacity;
+}
+.wp-layer.is-visible { opacity: 1; }
+
+/* Atmospheric wash overlay (switches by wash mode + phase + appearance) */
+.wp-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: background 1.4s ease, opacity 1.4s ease;
+}
+
+/* Footer bottom scrim blending into bottom horizon mist/water */
+.wp-footer-scrim {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 140px;
+  z-index: 2;
+  pointer-events: none;
+  transition: background 1.6s ease;
+}
+
+/* Chrome Shell inside Browser Window */
+.browser-shell {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Island Strip (#bandBackdrop continuation — seamless over top wallpaper sky!) */
+.island-band {
+  position: relative;
+  height: 58px;
+  padding: 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.traffic-lights {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 8px;
+}
+.traffic-lights span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: block;
+}
+.tl-r { background: #FF5F57; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); }
+.tl-y { background: #FEBC2E; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); }
+.tl-g { background: #28C840; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.16); }
+
+/* Floating 2.0 Closed Island Pill — exact 1:1 match to signed-off workbench.html */
+.island-pill {
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 999px;
+  corner-shape: round;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--pill-bg, rgba(255, 253, 248, 0.92));
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid var(--pill-border, rgba(45, 36, 20, 0.14));
+  box-shadow: var(--pill-shadow, inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24));
+  color: var(--pill-ink, #1A1713);
+  position: relative;
+  transition: background .5s ease, border-color .5s ease, box-shadow .5s ease, color .5s ease;
+}
+.browser-frame[data-private="on"] .island-pill {
+  border-style: dashed;
+  border-width: 1.25px;
+}
+.browser-frame[data-liquid-glass="on"] .island-pill {
+  background: var(--glass-pill-bg, rgba(255, 253, 248, 0.38));
+  backdrop-filter: blur(24px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.04);
+  border: 1px solid var(--glass-pill-edge, rgba(255, 255, 255, 0.56));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.72),
+              inset 0 -0.75px 0 rgba(255,255,255,0.22),
+              0 10px 28px -8px rgba(0, 0, 0, 0.24);
+}
+.pill-space {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 6px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--pill-space-bg, rgba(59, 102, 70, 0.16));
+  color: var(--pill-space-ink, #3B6646);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .2s ease, color .2s ease;
+}
+.browser-frame[data-vtabs="on"] .pill-space { display: none; }
+.pill-nav { display: inline-flex; align-items: center; gap: 1px; }
+
+/* Direction D: Docked Pinned Mini-Tiles + Frameless Loose Favicons w/ Underline (exact workbench spec) */
+.ind-cluster { display: inline-flex; align-items: center; gap: 5px; }
+.browser-frame[data-vtabs="on"] #livePillIndicators { display: none; }
+.pin-dock-well {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 3px;
+  border-radius: 8px;
+  corner-shape: squircle;
+  background: var(--well-bg, rgba(45, 36, 20, 0.06));
+  border: 1px solid var(--well-border, rgba(45, 36, 20, 0.11));
+}
+.mini-pin-tile {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: 5.5px;
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  flex: none;
+  transition: all 140ms ease;
+}
+.mini-pin-tile:hover { background: var(--well-active); border-color: var(--well-border); }
+.mini-pin-tile.active {
+  background: var(--well-active);
+  border-color: var(--pill-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+}
+.mini-pin-fav {
+  width: 13px;
+  height: 13px;
+  border-radius: 3.5px;
+  display: grid;
+  place-items: center;
+  font-size: 8px;
+  font-weight: 800;
+  color: #fff;
+}
+.mini-pin-fav.img-fav { background: transparent; }
+.mini-pin-fav.img-fav img { width: 13px; height: 13px; display: block; }
+
+.loose-fav-btn {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border-radius: 5.5px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  opacity: 0.64;
+  transition: all 140ms ease;
+}
+.loose-fav-btn:hover { opacity: 1; background: var(--well-bg); }
+.loose-fav-btn.active { opacity: 1; }
+.loose-fav-btn.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--stage-accent, #825E16);
+}
+.browser-frame[data-private="on"] .loose-fav-btn.private-dot {
+  outline: 1px dashed var(--pill-muted);
+  outline-offset: -1px;
+}
+.browser-frame[data-private="on"] .loose-fav-btn.private-dot.active {
+  outline-color: var(--stage-accent);
+}
+.pill-overflow-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pill-muted);
+  padding: 0 2px;
+}
+.dot-peek {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 7px);
+  transform: translate(-50%, -3px) scale(0.9);
+  opacity: 0;
+  pointer-events: none;
+  padding: 3px 6px 3px 4px;
+  border-radius: 8px;
+  white-space: nowrap;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+  z-index: 40;
+  transition: opacity 120ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mini-pin-tile:hover .dot-peek,
+.loose-fav-btn:hover .dot-peek {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.pill-domain {
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 0 4px;
+  white-space: nowrap;
+  color: var(--pill-ink);
+}
+.pill-domain.is-placeholder {
+  font-weight: 500;
+  color: var(--pill-muted);
+}
+.pill-private {
+  display: none;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px dashed var(--pill-border);
+  color: var(--stage-accent);
+}
+.browser-frame[data-private="on"] .pill-private { display: inline-flex; }
+.pill-shield {
+  position: relative;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--pill-muted);
+  transition: background .15s, color .15s;
+}
+.pill-shield:hover { background: var(--well-bg); color: var(--pill-ink); }
+.pill-sep {
+  width: 1px;
+  height: 15px;
+  background: var(--well-border);
+  flex: 0 0 auto;
+  margin: 0 1px;
+}
+.pill-actions { display: inline-flex; align-items: center; gap: 5px; }
+.pill-icon-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--pill-muted);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: background .15s, color .15s;
+}
+.pill-icon-btn:hover { background: var(--well-bg); color: var(--pill-ink); }
+/* Exact optical balance matching Chromium fork commit 256e401ae & workbench.html */
+.island-pill .hl { vector-effect: non-scaling-stroke; }
+.island-pill .pill-nav .hl { width: 16.5px; height: 16.5px; }
+.island-pill .pill-shield .hl { width: 14px; height: 14px; }
+.island-pill .pill-ext .hl { width: 15px; height: 15px; }
+.island-pill .pill-reload .hl { width: 13px; height: 13px; }
+.island-pill .pill-heart .hl { width: 14px; height: 14px; }
+.island-pill .pill-close .hl { width: 15.5px; height: 15.5px; }
+
+/* Workspace Body (Optional Vertical Tabs Rail + Start Page) */
+.browser-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.vtabs-rail {
+  display: none;
+  width: 224px;
+  flex: none;
+  background: var(--canvas);
+  border-right: 1px solid var(--hairline);
+  padding: 10px 12px 14px;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--ink);
+}
+.browser-frame[data-vtabs="on"] .vtabs-rail { display: flex; }
+.vtabs-space-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 4px 6px;
+}
+.vtabs-pins {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.vtabs-pin {
+  height: 44px;
+  border-radius: 12px;
+  background: var(--muted-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--ink);
+}
+.vtabs-pin.active {
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.vtabs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.vtabs-item {
+  padding: 7px 9px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--ink-dim);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vtabs-item.active {
+  background: var(--selected);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+/* Start Page Canvas (default Light Champagne variables prevent initial transition flash) */
+.start-page {
+  --sp-ink: #1A1713;
+  --sp-ink-dim: rgba(26, 23, 19, 0.66);
+  --sp-clock-ink: #1A1713;
+  --sp-glass-top: rgba(255, 253, 248, 0.92);
+  --sp-glass-bot: rgba(255, 250, 240, 0.48);
+  --sp-glass-stroke: rgba(255, 255, 255, 0.85);
+  --sp-card-bg: rgba(255, 253, 248, 0.70);
+  --sp-card-border: rgba(45, 36, 20, 0.11);
+  --sp-row-bg: rgba(45, 36, 20, 0.045);
+  --sp-pill-bg: rgba(255, 253, 248, 0.64);
+  --sp-pill-border: rgba(45, 36, 20, 0.12);
+  --sp-footer-ink: #3E362C;
+  --sp-fpill-bg: rgba(255, 253, 248, 0.66);
+  --sp-fpill-border: rgba(45, 36, 20, 0.13);
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 28px 18px;
+  color: var(--sp-ink);
+  transition: color 0.8s ease;
+}
+.sp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sp-brand-date {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.sp-brand-date img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(130, 94, 22, 0.22));
+}
+.sp-date-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.sp-date {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--sp-ink);
+}
+.sp-phase-meta {
+  font-size: 11.5px;
+  font-weight: 550;
+  color: var(--sp-ink-dim);
+}
+.sp-live-tag {
+  font-size: 11px;
+  font-weight: 650;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--sp-pill-bg);
+  border: 1px solid var(--sp-pill-border);
+  color: var(--sp-ink-dim);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Center Billboard Grid (1-col or 3-col with Widgets) */
+.sp-center {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  justify-items: center;
+  gap: 24px;
+  padding-bottom: 48px;
+}
+.browser-frame[data-widgets="on"] .sp-center {
+  grid-template-columns: 230px minmax(300px, 1fr) 230px;
+  align-items: start;
+  padding-top: 28px;
+}
+.sp-widget-col {
+  display: none;
+  width: 100%;
+}
+.browser-frame[data-widgets="on"] .sp-widget-col { display: block; }
+
+.sp-widget {
+  background: var(--sp-card-bg);
+  border: 1px solid var(--sp-card-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border-radius: 18px;
+  corner-shape: squircle;
+  padding: 14px 15px;
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.14);
+  transition: background .8s ease, border-color .8s ease;
+}
+.sp-widget h3 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sp-ink-dim);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sp-widget-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sp-widget-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--sp-ink);
+  background: var(--sp-row-bg);
+}
+.sp-widget-row .meta {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--sp-ink-dim);
+}
+
+/* Billboard Hero Center */
+.sp-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+}
+.bb-clock-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.bb-clock {
+  font-family: var(--font-display);
+  font-size: 98px;
+  line-height: 0.94;
+  font-weight: 760;
+  font-variation-settings: "ROND" 10, "opsz" 32;
+  letter-spacing: -0.025em;
+  color: var(--sp-clock-ink);
+  transition: color 0.8s ease, text-shadow 0.8s ease, font-size 0.25s ease;
+  user-select: none;
+}
+.browser-frame[data-tall-clock="on"] .bb-clock {
+  font-family: var(--font-flex);
+  font-size: 142px;
+  line-height: 0.84;
+  font-weight: 640;
+  font-variation-settings: "wdth" 44, "opsz" 144;
+  letter-spacing: -0.015em;
+}
+.browser-frame[data-glass-clock="on"] .bb-clock {
+  color: transparent;
+  background: linear-gradient(180deg, var(--sp-glass-top) 0%, var(--sp-glass-bot) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1.25px var(--sp-glass-stroke);
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.14));
+}
+.bb-sub {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--sp-ink-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sp-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(6, 62px);
+  gap: 10px;
+  margin-top: 6px;
+}
+.sp-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.sp-tile-box {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  corner-shape: squircle;
+  background: var(--sp-card-bg);
+  border: 1px solid var(--sp-card-border);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--sp-ink);
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.16);
+  transition: background .8s ease, border-color .8s ease, transform .15s;
+}
+.sp-tile-box:hover { transform: translateY(-2px); }
+.sp-tile span {
+  font-size: 11px;
+  font-weight: 550;
+  color: var(--sp-ink-dim);
+}
+
+/* Start Page Footer */
+.sp-footer {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 6px;
+}
+.sp-footer-left, .sp-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sp-ver {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sp-footer-ink);
+  opacity: 0.85;
+  margin-right: 4px;
+}
+.sp-fpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--sp-fpill-bg);
+  border: 1px solid var(--sp-fpill-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--sp-footer-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background .6s ease, color .6s ease, border-color .6s ease;
+}
+.sp-fpill img.bm-word { height: 11px; width: auto; display: block; }
+.sp-fpill img.bm-sun { width: 14px; height: 14px; display: block; }
+.sp-kbd {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--sp-footer-ink);
+  opacity: 0.88;
+}
+
+/* Mini Customize Wallpaper Popover inside Stage */
+.sp-customize-pop {
+  position: absolute;
+  left: 50%;
+  bottom: 56px;
+  transform: translateX(-50%);
+  width: 310px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  corner-shape: squircle;
+  padding: 14px 16px;
+  box-shadow: 0 20px 50px -12px rgba(0,0,0,0.34);
+  z-index: 12;
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+.browser-frame[data-customize="on"] .sp-customize-pop { display: flex; }
+.pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-dim);
+}
+.pop-cover {
+  width: 100%;
+  height: 108px;
+  border-radius: 12px;
+  background-size: cover;
+  background-position: center bottom;
+  border: 1px solid var(--hairline);
+  position: relative;
+  overflow: hidden;
+}
+.pop-cover-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  font-size: 10.5px;
+  font-weight: 650;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(18,14,8,0.62);
+  color: #F8F2E8;
+  backdrop-filter: blur(8px);
+}
+.pop-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.toggle-track {
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--accent);
+  position: relative;
+}
+.toggle-track::after {
+  content: "";
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--on-accent);
+}
+
+/* ── Telemetry Strip under Hero Stage ── */
+.telemetry-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.tele-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tele-k {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--ink-dim);
+}
+.tele-v {
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.swatch-mini {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  border: 1px solid var(--hairline);
+  display: inline-block;
+  flex: none;
+}
+.badge-pass {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(59, 102, 70, 0.14);
+  color: #2C5E3B;
+}
+html[data-appearance="dark"] .badge-pass,
+html[data-appearance="private"] .badge-pass {
+  background: rgba(142, 194, 155, 0.2);
+  color: #9DD6AB;
+}
+
+/* ── Section Headings & Filmstrip Contact Sheet ── */
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.sec-head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 850;
+  font-variation-settings: "ROND" 10, "opsz" 24;
+  letter-spacing: -0.015em;
+}
+.sec-head p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+
+.filmstrips {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.strip-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.strip-card.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.strip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.strip-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.strip-title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 780;
+  font-variation-settings: "ROND" 10, "opsz" 16;
+}
+.strip-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.strip-tag.muted {
+  background: var(--muted-surface);
+  color: var(--ink-dim);
+}
+.strip-desc {
+  font-size: 12.5px;
+  color: var(--ink-dim);
+}
+.strip-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.thumb-btn {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 13px;
+  background: var(--paper);
+  overflow: hidden;
+  text-align: left;
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.thumb-btn:hover { transform: translateY(-2px); border-color: var(--hairline); }
+.thumb-btn.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.thumb-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background-size: cover;
+  background-position: center bottom;
+  position: relative;
+}
+.thumb-hor-line {
+  position: absolute;
+  left: 0; right: 0;
+  top: 77%;
+  height: 1px;
+  background: rgba(255,255,255,0.45);
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+}
+.thumb-btn:hover .thumb-hor-line { opacity: 1; }
+.thumb-meta {
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 650;
+}
+.thumb-meta span.hours {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-dim);
+}
+
+/* ── Spec & Comparison Cards ── */
+.notes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.note-card {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+.note-card h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 780;
+  font-variation-settings: "ROND" 10, "opsz" 16;
+}
+.note-card p, .note-card li {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+.note-card ul {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.note-card strong { color: var(--ink); }
+.note-card code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--muted-surface);
+  color: var(--ink);
+}
+
+@media (max-width: 1020px) {
+  .telemetry-bar { grid-template-columns: repeat(2, 1fr); }
+  .strip-grid { grid-template-columns: repeat(2, 1fr); }
+  .notes-grid { grid-template-columns: 1fr; }
+  .browser-frame[data-widgets="on"] .sp-center { grid-template-columns: 1fr; }
+  .browser-frame[data-widgets="on"] .sp-widget-col { display: none; }
+}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none" aria-hidden="true" class="sprite" aria-hidden="true">
+  <symbol id="hl-search" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.59" cy="8.59" r="7.01"/><path d="M13.93 13.93 L17.57 17.57"/></symbol>
+  <symbol id="hl-chevron-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.34 5.32 L9.13 8.52 C8.31 9.34 8.31 10.65 9.13 11.47 L12.34 14.68"/></symbol>
+  <symbol id="hl-chevron-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.66 5.32 L10.86 8.52 C11.68 9.34 11.68 10.65 10.86 11.47 L7.66 14.68"/></symbol>
+  <symbol id="hl-chevron-down" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.32 7.66 L8.52 10.86 C9.34 11.68 10.65 11.68 11.47 10.86 L14.68 7.66"/></symbol>
+  <symbol id="hl-chevron-up" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.32 12.34 L8.52 9.13 C9.34 8.31 10.65 8.31 11.47 9.13 L14.68 12.34"/></symbol>
+  <symbol id="hl-refresh" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.42 A7.98 7.98 0 1 1 10.02 2.44 A8.66 8.66 0 0 1 16.00 5.00 L17.39 6.39 M18 2.44 L18 4.94 C18 6.08 17.08 7 15.94 7 L13.44 7"/></symbol>
+  <symbol id="hl-refresh-ccw" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10 A7.98 7.98 0 0 0 10 2.44 A8.66 8.66 0 0 0 4 5.00 L2.60 6.39 M2 2.44 L2 4.94 C2 6.08 2.92 7 4.05 7 L6.57 7 M2 10 A7.98 7.98 0 0 0 10 17.56 A8.66 8.66 0 0 0 16 14.99 L17.39 13.60 M13.42 13 L15.94 13 C17.07 13 18 13.91 18 15.05 L18 17.56"/></symbol>
+  <symbol id="hl-heart" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17.72 C9.66 17.72 9.33 17.61 9.06 17.39 C5.14 14.35 2 11.6 2 7.79 C2 5.2 3.98 3.10 6.57 3.10 C8.01 3.10 9.28 3.82 10 4.92 C10.71 3.82 11.98 3.10 13.42 3.10 C16.01 3.10 18 5.2 18 7.79 C18 11.6 14.85 14.35 10.93 17.39 C10.66 17.61 10.33 17.72 10 17.72 Z"/></symbol>
+  <symbol id="hl-book-open" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.54 5.07 L6 4.66 C2.56 3.75 2 4.18 2 7.74 L2 11.39 C2 14.77 2.54 15.46 5.83 16.22 L6 16.26 C9.43 17.06 10 16.61 10 13.09 L10 8.27 C10 6.09 9.65 5.64 7.54 5.07 Z"/><path d="M12.45 5.07 L14 4.66 C17.43 3.75 18 4.18 18 7.74 L18 11.39 C18 14.77 17.45 15.46 14.16 16.22 L14 16.26 C10.56 17.06 10 16.61 10 13.09 L10 8.27 C10 6.09 10.34 5.64 12.45 5.07 Z"/></symbol>
+  <symbol id="hl-plus" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.76 L10 16.24 M3.76 10 L16.24 10"/></symbol>
+  <symbol id="hl-eye-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><mask id="hl-eye-off-0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M3.20 3.20 L16.79 16.79" stroke="#000" stroke-width="5.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#hl-eye-off-0)"><path d="M2.26 10.94 C1.84 10.36 1.84 9.63 2.26 9.05 C4.35 6.02 7.07 4.24 10 4.24 C12.92 4.24 15.64 6.02 17.74 9.05 C18.15 9.63 18.15 10.36 17.74 10.94 C15.64 13.97 12.92 15.75 10 15.75 C7.07 15.75 4.35 13.97 2.26 10.94 Z"/><circle cx="10" cy="10" r="2.87"/></g><path d="M3.20 3.20 L16.79 16.79"/></symbol>
+  <symbol id="hl-bookmark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.07 2 L10.92 2 C15.28 2 16 2.75 16 7.30 L16 13.47 A1.99 1.99 0 0 1 13.06 15.15 L11.02 13.79 A1.99 1.99 0 0 0 8.97 13.79 L6.93 15.15 A1.99 1.99 0 0 1 4 13.47 L4 7.30 C4 2.75 4.72 2 9.07 2 Z"/></symbol>
+  <symbol id="hl-history" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10.42 A7.98 7.98 0 1 0 10 2.44 A8.66 8.66 0 0 0 4 5.00 L2.60 6.39 M2 2.44 L2 4.94 C2 6.08 2.92 7 4.05 7 L6.57 7"/><path d="M10 6.71 L10 9.1 C10 9.91 10.44 10.66 11.15 11.06 L12.56 11.84"/></symbol>
+  <symbol id="hl-download" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.04 L10 11.35 M5.42 7.74 L8.38 10.68 C9.27 11.57 10.72 11.57 11.61 10.68 L14.57 7.74"/><path d="M2 12.3 L2 15.15 A2.85 2.85 0 0 0 4.85 18 L15.14 18 A2.85 2.85 0 0 0 18 15.15 L18 12.3"/></symbol>
+  <symbol id="hl-sidebar" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.78 3 L12.21 3 C17.17 3 18 3.82 18 8.84 L18 11.15 C18 16.17 17.17 17 12.21 17 L7.78 17 C2.82 17 2 16.17 2 11.15 L2 8.84 C2 3.82 2.82 3 7.78 3 Z"/><path d="M6 6.76 L6 13.23"/></symbol>
+  <symbol id="hl-settings" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.21 3.54 L8.29 2.85 A0.99 0.99 0 0 1 9.25 2 L10.74 2 A0.99 0.99 0 0 1 11.70 2.85 L11.78 3.54 A0.99 0.99 0 0 0 12.26 4.27 L13.73 5.14 A0.99 0.99 0 0 0 14.59 5.19 L15.22 4.92 A0.99 0.99 0 0 1 16.44 5.33 L17.22 6.66 A0.99 0.99 0 0 1 16.95 7.93 L16.39 8.35 A0.99 0.99 0 0 0 16 9.13 L16 10.86 A0.99 0.99 0 0 0 16.39 11.64 L16.95 12.06 A0.99 0.99 0 0 1 17.22 13.34 L16.44 14.66 A0.99 0.99 0 0 1 15.22 15.07 L14.59 14.80 A0.99 0.99 0 0 0 13.73 14.85 L12.26 15.72 A0.99 0.99 0 0 0 11.78 16.45 L11.70 17.14 A0.99 0.99 0 0 1 10.74 18 L9.25 18 A0.99 0.99 0 0 1 8.29 17.14 L8.21 16.45 A0.99 0.99 0 0 0 7.73 15.72 L6.26 14.85 A0.99 0.99 0 0 0 5.40 14.80 L4.77 15.07 A0.99 0.99 0 0 1 3.55 14.66 L2.77 13.34 A0.99 0.99 0 0 1 3.04 12.06 L3.60 11.64 A0.99 0.99 0 0 0 4 10.86 L4 9.13 A0.99 0.99 0 0 0 3.60 8.35 L3.04 7.93 A0.99 0.99 0 0 1 2.77 6.66 L3.55 5.33 A0.99 0.99 0 0 1 4.77 4.92 L5.40 5.19 A0.99 0.99 0 0 0 6.26 5.14 L7.73 4.27 A0.99 0.99 0 0 0 8.21 3.54 Z"/><circle cx="10" cy="10" r="2.77"/></symbol>
+  <symbol id="hl-sliders" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><mask id="hl-sliders-0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><circle cx="13" cy="4" r="3.25" fill="#000"/><circle cx="7" cy="10" r="3.25" fill="#000"/><circle cx="12" cy="16" r="3.25" fill="#000"/></mask><g mask="url(#hl-sliders-0)"><path d="M3 4 L17 4 M3 10 L17 10 M3 16 L17 16"/></g><circle cx="13" cy="4" r="2" fill="currentColor" stroke="none"/><circle cx="7" cy="10" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="16" r="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="hl-palette" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.26 17.8 A8 8 0 0 1 10.26 1.8 C14.69 1.8 18.26 4.84 18.26 8.62 C18.26 11.02 16.29 13 13.89 13 L12.61 13 A1.44 1.44 0 0 0 11.49 15.34 L11.76 15.66 A1.44 1.44 0 0 1 10.64 17.8 Z"/><circle cx="6.26" cy="10.33" r="1.17" fill="currentColor" stroke="none"/><circle cx="7.06" cy="6.33" r="1.17" fill="currentColor" stroke="none"/><circle cx="11.06" cy="5" r="1.17" fill="currentColor" stroke="none"/><circle cx="14.53" cy="7.4" r="1.17" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="hl-shield" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.76 2.69 C9.49 2.21 10.50 2.21 11.23 2.69 C12.52 3.54 13.75 4.08 14.92 4.24 A2.13 2.13 0 0 1 17 6.37 L17 10 C17 13.84 14.36 16.4 11.23 17.84 C10.44 18.21 9.55 18.21 8.76 17.84 C5.63 16.4 3 13.84 3 10 L3 6.37 A2.13 2.13 0 0 1 5.07 4.24 C6.24 4.08 7.48 3.54 8.76 2.69 Z"/></symbol>
+  <symbol id="hl-shield-ban" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.76 2.69 C9.49 2.21 10.50 2.21 11.23 2.69 C12.52 3.54 13.75 4.08 14.92 4.24 A2.13 2.13 0 0 1 17 6.37 L17 10 C17 13.84 14.36 16.4 11.23 17.84 C10.44 18.21 9.55 18.21 8.76 17.84 C5.63 16.4 3 13.84 3 10 L3 6.37 A2.13 2.13 0 0 1 5.07 4.24 C6.24 4.08 7.48 3.54 8.76 2.69 Z"/><path d="M3.95 4.77 L15.15 14.90"/></symbol>
+  <symbol id="hl-lock" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.57 9 L13.42 9 C17.34 9 17.99 9.63 17.99 13.5 L17.99 13.5 C17.99 17.36 17.34 18 13.42 18 L6.57 18 C2.65 18 2.01 17.36 2.01 13.5 L2.01 13.5 C2.01 9.63 2.65 9 6.57 9 Z"/><path d="M6 9 L6 6.72 A3.99 3.99 0 0 1 14 6.72 L14 9"/><path d="M10 12.37 L10 14.62"/></symbol>
+  <symbol id="hl-globe" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 A8 8 0 1 0 18 10 A8 8 0 1 0 2 10 Z"/><path d="M10 2 C6.57 5.14 6.57 14.85 10 18 C13.42 14.85 13.42 5.14 10 2"/><path d="M2 10 L18 10"/></symbol>
+  <symbol id="hl-orbit" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.68 17.72 A7.82 7.82 0 0 0 16.77 6.06 M11.31 2.27 A7.82 7.82 0 0 0 3.22 13.94"/><circle cx="10" cy="10" r="2.46"/><circle cx="15.51" cy="4.48" r="1.68"/><circle cx="4.48" cy="15.51" r="1.68"/></symbol>
+  <symbol id="hl-blocks" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.63 6 L6.63 6 A1.33 1.33 0 0 1 8 7.66 L8 12 L12.33 12 A1.33 1.33 0 0 1 14 13.36 L14 16.36 A1.6 1.6 0 0 1 12 18 L4.18 18 A2.13 2.13 0 0 1 2 15.81 L2 8 A1.6 1.6 0 0 1 3.63 6 Z"/><path d="M2 12 L8 12 M8 12 L8 18"/><path d="M13.66 2 L16.75 2 A1.33 1.33 0 0 1 18 3.25 L18 6.33 A1.33 1.33 0 0 1 16.75 8 L13.66 8 A1.33 1.33 0 0 1 12 6.33 L12 3.25 A1.33 1.33 0 0 1 13.66 2 Z"/></symbol>
+  <symbol id="hl-users" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.16" cy="6.16" r="3.09"/><path d="M3.80 17 L10.51 17 A1.80 1.80 0 0 0 12.32 15.19 C12.11 13.85 9.84 12.87 7.16 12.87 C4.47 12.87 2.20 13.85 2 15.19 A1.80 1.80 0 0 0 3.80 17 Z"/><path d="M13.35 2.29 A3.35 3.35 0 0 1 13.35 9"/><path d="M14.90 12.61 C16.86 13.18 18 14.62 18 16.38 L18 17"/></symbol>
+  <symbol id="hl-user" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="5.31" r="3.31"/><path d="M6.41 18 L13.58 18 A2.75 2.75 0 0 0 16.34 15.24 C16.34 13.14 13.53 11.65 10 11.65 C6.46 11.65 3.65 13.14 3.65 15.24 A2.75 2.75 0 0 0 6.41 18 Z"/></symbol>
+  <symbol id="hl-laptop" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.26 4 L12.73 4 C16.39 4 17 4.57 17 8.03 L17 8.96 C17 12.42 16.39 13 12.73 13 L8.26 13 C4.60 13 4 12.42 4 8.96 L4 8.03 C4 4.57 4.60 4 8.26 4 Z"/><path d="M2.25 16 L18.75 16"/></symbol>
+  <symbol id="hl-smartphone" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L10 2 C14.29 2 15 2.71 15 7 L15 13 C15 17.29 14.29 18 10 18 L10 18 C5.71 18 5 17.29 5 13 L5 7 C5 2.71 5.71 2 10 2 Z"/><path d="M8.75 15 L11.25 15"/></symbol>
+  <symbol id="hl-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.52 L6.18 13.20 C7.00 14.02 8.31 14.02 9.13 13.20 L16.5 5.84"/></symbol>
+  <symbol id="hl-x" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 4.8 L15.2 15.2 M15.2 4.8 L4.8 15.2"/></symbol>
+  <symbol id="hl-info" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 A8 8 0 1 0 18 10 A8 8 0 1 0 2 10 Z"/><path d="M10 9.17 L10 14.13"/><circle cx="10" cy="6.13" r="1.21" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="hl-zap" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.28 3.61 L4.20 8.97 A1.36 1.36 0 0 0 5.20 11 L8.59 11 A0.68 0.68 0 0 1 9.26 11.81 L8.57 15.27 A1.25 1.25 0 0 0 10.71 16.38 L15.79 11.02 A1.36 1.36 0 0 0 14.79 9 L11.40 9 A0.68 0.68 0 0 1 10.73 8.18 L11.42 4.72 A1.25 1.25 0 0 0 9.28 3.61 Z"/></symbol>
+  <symbol id="hl-languages" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.75" cy="2.5" r="0.9" fill="currentColor" stroke="none"/><path d="M2.75 5 L10.75 5 M4.5 5 C5.3 8.15 7.4 10.3 10.25 11.25 M9 5 C8.2 8.15 6.1 10.3 3.25 11.25 M10.75 17.75 L13.30 11.71 C13.66 10.88 14.83 10.88 15.19 11.71 L17.75 17.75 M12 15 L16.5 15"/></symbol>
+  <symbol id="hl-key" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.01" cy="13.99" r="3.99"/><path d="M8.86 11.14 L17.41 2.59 M13.99 6.01 L16.27 8.29"/></symbol>
+  <symbol id="hl-star" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11.44 4.17 L12.69 6.75 A0.87 0.87 0 0 0 13.35 7.23 L16.19 7.62 A1.61 1.61 0 0 1 17.08 10.38 L15.02 12.36 A0.87 0.87 0 0 0 14.77 13.14 L15.27 15.95 A1.61 1.61 0 0 1 12.93 17.66 L10.41 16.31 A0.87 0.87 0 0 0 9.58 16.31 L7.06 17.66 A1.61 1.61 0 0 1 4.72 15.95 L5.22 13.14 A0.87 0.87 0 0 0 4.97 12.36 L2.91 10.38 A1.61 1.61 0 0 1 3.80 7.62 L6.64 7.23 A0.87 0.87 0 0 0 7.30 6.75 L8.55 4.17 A1.61 1.61 0 0 1 11.44 4.17 Z"/></symbol>
+  <symbol id="hl-trash" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.3 5 L18.7 5 M8 5 L8 4.25 A1.71 1.71 0 0 1 9.87 2 L11.12 2 A1.71 1.71 0 0 1 13 4.25 L13 5"/><path d="M4.29 5 L5.26 13.86 C5.65 17.41 6.34 18 10.30 18 L10.69 18 C14.65 18 15.34 17.41 15.73 13.86 L16.70 5"/><path d="M8.31 8.79 L8.62 14.20 M12.68 8.79 L12.37 14.20"/></symbol>
+  <symbol id="hl-external-link" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.92 3 L5.96 3 C3.42 3 3 3.42 3 5.96 L3 11.99 C3 16.28 3.71 17 8.00 17 L14.03 17 C16.58 17 17 16.58 17 14.03 L17 11.07"/><path d="M12.15 3 L14.84 3 C16.03 3 17 3.96 17 5.15 L17 7.84 M16.36 3.63 L10 10"/></symbol>
+  <symbol id="hl-pin" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.48 2 L12.51 2 A0.91 0.91 0 0 1 13.22 3.51 L12.18 4.79 A0.81 0.81 0 0 0 12 5.32 L12 7.30 C12 7.94 12.07 8.12 12.54 8.55 L14.92 10.79 C15.44 11.27 15.52 11.46 15.52 12.17 L15.52 12.17 A0.81 0.81 0 0 1 14.71 13 L5.28 13 A0.81 0.81 0 0 1 4.47 12.17 L4.47 12.17 C4.47 11.46 4.55 11.27 5.07 10.79 L7.45 8.55 C7.92 8.12 8 7.94 8 7.30 L8 5.32 A0.81 0.81 0 0 0 7.81 4.79 L6.78 3.51 A0.91 0.91 0 0 1 7.48 2 Z"/><path d="M10 13 L10 18.15"/></symbol>
+  <symbol id="hl-volume" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.71 7 L5.10 7 A0.85 0.85 0 0 0 5.67 6.78 L7.71 5.00 A1.37 1.37 0 0 1 10 6.04 L10 13.96 A1.37 1.37 0 0 1 7.71 14.99 L5.67 13.21 A0.85 0.85 0 0 0 5.10 13 L3.71 13 A1.71 1.71 0 0 1 2 11.2 L2 8.8 A1.71 1.71 0 0 1 3.71 7 Z"/><path d="M13.13 6.71 A4.27 4.27 0 0 1 13.13 13.28 M15.64 4.20 A7.98 7.98 0 0 1 15.64 15.79"/></symbol>
+  <symbol id="hl-volume-x" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.71 7 L5.10 7 A0.82 0.82 0 0 0 5.67 6.79 L7.71 5.06 A1.33 1.33 0 0 1 10 6.07 L10 13.92 A1.33 1.33 0 0 1 7.71 14.93 L5.67 13.20 A0.82 0.82 0 0 0 5.10 13 L3.71 13 A1.65 1.65 0 0 1 2 11.2 L2 8.8 A1.65 1.65 0 0 1 3.71 7 Z"/><path d="M13.31 7.3 L18.27 12.7 M18.27 7.3 L13.31 12.7"/></symbol>
+  <symbol id="hl-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="3.2"/><path d="M15.86 10 L18 10 M14.33 14.33 L15.46 15.46 M10 15.86 L10 18 M5.66 14.33 L4.53 15.46 M4.13 10 L2 10 M5.66 5.66 L4.53 4.53 M10 4.13 L10 2 M14.33 5.66 L15.46 4.53"/></symbol>
+  <symbol id="hl-columns" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.78 3 L12.21 3 C17.17 3 18 3.82 18 8.84 L18 11.15 C18 16.17 17.17 17 12.21 17 L7.78 17 C2.82 17 2 16.17 2 11.15 L2 8.84 C2 3.82 2.82 3 7.78 3 Z"/><path d="M10 3 L10 17"/></symbol>
+  <symbol id="hl-screen-share" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><mask id="hl-screen-share-0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M12.58 8.5 L17.52 3.71 M14.38 3 L16.37 3 C17.27 3 18 3.95 18 4.82 L18 6.75" stroke="#000" stroke-width="4.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#hl-screen-share-0)"><path d="M6.65 3.5 L13.45 3.5 C17.57 3.5 18.5 4.16 18.5 8.15 L18.5 9.35 C18.5 13.34 17.57 14 13.45 14 L6.65 14 C2.66 14 2 13.34 2 9.35 L2 8.15 C2 4.16 2.66 3.5 6.65 3.5 Z"/></g><path d="M10 14 L10 17 M6.5 17 L13.61 17"/><path d="M12.58 8.5 L17.52 3.71 M14.38 3 L16.37 3 C17.27 3 18 3.95 18 4.82 L18 6.75"/></symbol>
+  <symbol id="hl-mic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L10 2 A3.2 3.2 0 0 1 13 5.2 L13 7.86 A3.2 3.2 0 0 1 10 11.06 L10 11.06 A3.2 3.2 0 0 1 7 7.86 L7 5.2 A3.2 3.2 0 0 1 10 2 Z"/><path d="M3.8 8.93 A6.4 6.4 0 0 0 16.2 8.93 M10 15.33 L10 18"/></symbol>
+  <symbol id="hl-camera" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.25 6 L5.91 6 A1 1 0 0 0 6.78 5.54 L7.39 4.57 A1.25 1.25 0 0 1 8.48 4 L11.51 4 A1.25 1.25 0 0 1 12.60 4.57 L13.21 5.54 A1 1 0 0 0 14.08 6 L15.75 6 C17.68 6 18 6.34 18 8.41 L18 11.5 C18 16.21 17.27 17 12.87 17 L7.12 17 C2.72 17 2 16.21 2 11.5 L2 8.41 C2 6.34 2.32 6 4.25 6 Z"/><circle cx="10" cy="11.36" r="3"/></symbol>
+  <symbol id="hl-copy" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><mask id="hl-copy-0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M11.65 7 L12.35 7 C17.17 7 18 7.66 18 11.65 L18 12.35 C18 17.17 17.17 18 12.35 18 L11.65 18 C7.66 18 7 17.17 7 12.35 L7 11.65 C7 7.66 7.66 7 11.65 7 Z" fill="#000" stroke="#000" stroke-width="4.75" stroke-linejoin="round"/></mask><g mask="url(#hl-copy-0)"><path d="M7.65 2 L8.35 2 C12.34 2 13 2.82 13 7.65 L13 8.35 C13 12.34 12.34 13 8.35 13 L7.65 13 C2.82 13 2 12.34 2 8.35 L2 7.65 C2 2.82 2.82 2 7.65 2 Z"/></g><path d="M11.65 7 L12.35 7 C17.17 7 18 7.66 18 11.65 L18 12.35 C18 17.17 17.17 18 12.35 18 L11.65 18 C7.66 18 7 17.17 7 12.35 L7 11.65 C7 7.66 7.66 7 11.65 7 Z"/></symbol>
+  <symbol id="hl-cookie" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 A8 8 0 1 0 18 10 A3.2 3.2 0 0 1 14 6 A3.2 3.2 0 0 1 10 2 Z"/><circle cx="6.41" cy="8.06" r="1.10" fill="currentColor" stroke="none"/><circle cx="10" cy="11.65" r="1.10" fill="currentColor" stroke="none"/><circle cx="14.13" cy="13.86" r="1.10" fill="currentColor" stroke="none"/><circle cx="6.96" cy="14.13" r="1.10" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="hl-bell" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.92 C13.07 2.92 15 5.39 15 8.60 L15 10.82 C15 12.12 15.60 13.13 16.40 13.93 C17.31 14.79 16.76 16 15.55 16 L4.44 16 C3.24 16 2.68 14.79 3.59 13.93 C4.39 13.13 5 12.12 5 10.82 L5 8.60 C5 5.39 6.92 2.92 10 2.92 Z"/><path d="M8.31 17.76 A1.91 1.91 0 0 0 11.68 17.76"/></symbol>
+  <symbol id="hl-help" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 A8 8 0 1 0 18 10 A8 8 0 1 0 2 10 Z"/><path d="M7.51 7.51 C7.51 6.13 8.62 5.31 10 5.31 C11.37 5.31 12.48 6.13 12.48 7.51 C12.48 9.17 10 9.44 10 11.10"/><circle cx="10" cy="14.13" r="1.15" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="hl-badge-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11.30 2.78 L12.23 3.44 C12.55 3.66 12.67 3.71 13.05 3.77 L14.17 3.97 C15.52 4.21 15.78 4.47 16.02 5.82 L16.22 6.94 C16.28 7.32 16.33 7.44 16.56 7.76 L17.21 8.69 C18 9.81 18 10.18 17.21 11.30 L16.56 12.23 C16.33 12.55 16.28 12.67 16.22 13.05 L16.02 14.17 C15.78 15.52 15.52 15.78 14.17 16.02 L13.05 16.22 C12.67 16.28 12.55 16.33 12.23 16.56 L11.30 17.21 C10.18 18 9.81 18 8.69 17.21 L7.76 16.56 C7.44 16.33 7.32 16.28 6.94 16.22 L5.82 16.02 C4.47 15.78 4.21 15.52 3.97 14.17 L3.77 13.05 C3.71 12.67 3.66 12.55 3.44 12.23 L2.78 11.30 C2 10.18 2 9.81 2.78 8.69 L3.44 7.76 C3.66 7.44 3.71 7.32 3.77 6.94 L3.97 5.82 C4.21 4.47 4.47 4.21 5.82 3.97 L6.94 3.77 C7.32 3.71 7.44 3.66 7.76 3.44 L8.69 2.78 C9.81 2 10.18 2 11.30 2.78 Z"/><path d="M7.11 10 L8.26 11.15 C8.79 11.67 9.63 11.67 10.15 11.15 L12.88 8.42"/></symbol>
+  <symbol id="hl-layout-dashboard" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2 L5 2 C7.57 2 8 2.39 8 4.75 L8 6.92 C8 9.82 7.57 10.30 5 10.30 L5 10.30 C2.42 10.30 2 9.82 2 6.92 L2 4.75 C2 2.39 2.42 2 5 2 Z"/><path d="M4.18 14 L5.81 14 C7.69 14 8 14.28 8 16 L8 16 C8 17.71 7.69 18 5.81 18 L4.18 18 C2.31 18 2 17.71 2 16 L2 16 C2 14.28 2.31 14 4.18 14 Z"/><path d="M14.18 2 L15.81 2 C17.69 2 18 2.28 18 4 L18 4 C18 5.71 17.69 6 15.81 6 L14.18 6 C12.31 6 12 5.71 12 4 L12 4 C12 2.28 12.31 2 14.18 2 Z"/><path d="M15 9.69 L15 9.69 C17.57 9.69 18 10.17 18 13.07 L18 15.25 C18 17.61 17.57 18 15 18 L15 18 C12.42 18 12 17.61 12 15.25 L12 13.07 C12 10.17 12.42 9.69 15 9.69 Z"/></symbol>
+  <symbol id="hl-folder" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10.99 L2 6.69 C2 4.40 2.37 4 4.66 4 L6.01 4 C7.14 4 7.46 4.14 8.26 5 L8.26 5 C9.06 5.85 9.38 6 10.51 6 L13.6 6 C17.37 6 18 6.54 18 9.94 L18 10.99 C18 15.28 17.29 16 13.04 16 L6.96 16 C2.70 16 2 15.28 2 10.99 Z"/><path d="M12.13 9 L14.8 9"/></symbol>
+  <symbol id="hl-link" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.95 11.61 L6.77 8.79 A3.13 3.13 0 0 1 11.21 8.79 L11.21 8.79 A3.13 3.13 0 0 1 11.21 13.22 L8.38 16.04 A3.13 3.13 0 0 1 3.95 16.04 L3.95 16.04 A3.13 3.13 0 0 1 3.95 11.61 Z"/><path d="M8.79 6.77 L11.61 3.95 A3.13 3.13 0 0 1 16.04 3.95 L16.04 3.95 A3.13 3.13 0 0 1 16.04 8.38 L13.22 11.21 A3.13 3.13 0 0 1 8.79 11.21 L8.79 11.21 A3.13 3.13 0 0 1 8.79 6.77 Z"/></symbol>
+  <symbol id="hl-send" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.27 2.77 L4.80 6.47 A1.75 1.75 0 0 0 4.72 9.71 L8.17 11.24 A1.14 1.14 0 0 1 8.75 11.82 L10.28 15.27 A1.75 1.75 0 0 0 13.52 15.19 L17.22 5.72 A2.28 2.28 0 0 0 14.27 2.77 Z"/><path d="M8.57 11.42 L13.99 6.01"/></symbol>
+  <symbol id="mark-mahjong" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="2.25" y="3.75" width="6.5" height="9.5" rx="1.5"/><rect x="7.25" y="2.25" width="6.5" height="9.5" rx="1.5"/></symbol>
+</svg>
+
+<header class="studio-top">
+  <div class="studio-top-inner">
+    <div class="studio-title-row">
+      <div class="studio-brand">
+        <img src="../../site/public/lockup/sunrise-mark-256.webp" alt="Blanc Sunrise" />
+        <h1>Blanc 2.0 — Start Page Dynamic Wallpaper Studio</h1>
+        <span class="sub">Approved 2.0 Wallpaper · Pure Open Sea (4-Phase Pixel-Locked + True-Phase Wash)</span>
+      </div>
+      <div class="studio-links">
+        <a href="workbench.html">Design System Workbench</a>
+        <a href="wordmark-allo-2026-12.html">Wordmark Lockups</a>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="ctrl-group">
+        <span class="ctrl-label">Set</span>
+        <div class="seg" role="group" aria-label="Wallpaper composition">
+          <button type="button" data-set="sea" aria-pressed="true">2.0 · Pure Open Sea (Approved)</button>
+          <button type="button" data-set="mountain" aria-pressed="false">1.x · Mountain Mist</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Time</span>
+        <div class="seg" role="group" aria-label="Time of day phase">
+          <button type="button" data-phase="dawn" aria-pressed="true">Dawn</button>
+          <button type="button" data-phase="day" aria-pressed="false">Day</button>
+          <button type="button" data-phase="dusk" aria-pressed="false">Dusk</button>
+          <button type="button" data-phase="night" aria-pressed="false">Night</button>
+        </div>
+        <button type="button" class="pill-btn" id="playCycleBtn" aria-pressed="false">
+          <span id="playCycleIcon">▶</span> <span id="playCycleLabel">Cycle 24h</span>
+        </button>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Mode</span>
+        <div class="seg" role="group" aria-label="Appearance">
+          <button type="button" data-app="light" aria-pressed="true">Light</button>
+          <button type="button" data-app="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-app="private" aria-pressed="false">Private</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Wash</span>
+        <div class="seg" role="group" aria-label="Wallpaper wash mode">
+          <button type="button" data-wash-mode="true-phase" aria-pressed="true">2.0 True-Phase</button>
+          <button type="button" data-wash-mode="os-faithful" aria-pressed="false">1.x OS-Faithful</button>
+          <button type="button" data-wash-mode="raw" aria-pressed="false">Raw Photo</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="ctrl-label">Theme</span>
+        <div class="theme-dots" role="group" aria-label="Blancmail theme">
+          <button type="button" class="theme-dot" data-theme="champagne" aria-pressed="true" title="Champagne (Default)" style="background:#EAE0C8"></button>
+          <button type="button" class="theme-dot" data-theme="golden" aria-pressed="false" title="Golden" style="background:#D9B35C"></button>
+          <button type="button" class="theme-dot" data-theme="monochrome" aria-pressed="false" title="Monochrome" style="background:#D4D4D0"></button>
+          <button type="button" class="theme-dot" data-theme="midnight" aria-pressed="false" title="Midnight" style="background:#3B5B8C"></button>
+          <button type="button" class="theme-dot" data-theme="sage" aria-pressed="false" title="Sage" style="background:#7FA688"></button>
+          <button type="button" class="theme-dot" data-theme="terracotta" aria-pressed="false" title="Terracotta" style="background:#C26D52"></button>
+          <button type="button" class="theme-dot" data-theme="obsidian" aria-pressed="false" title="Obsidian" style="background:#2A2825"></button>
+          <button type="button" class="theme-dot" data-theme="muted-blues" aria-pressed="false" title="Muted Blues" style="background:#6B93BF"></button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <button type="button" class="pill-btn" id="toggleWidgets" aria-pressed="true">Widgets</button>
+        <button type="button" class="pill-btn" id="toggleGlassClock" aria-pressed="false">Glass Clock</button>
+        <button type="button" class="pill-btn" id="toggleTallClock" aria-pressed="false">Tall Clock</button>
+        <button type="button" class="pill-btn" id="toggleVtabs" aria-pressed="false">Vertical Tabs</button>
+        <button type="button" class="pill-btn" id="toggleLiquidGlass" aria-pressed="false">Liquid Glass Pill</button>
+        <button type="button" class="pill-btn" id="toggleCustomize" aria-pressed="false">Customize</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="studio-main">
+
+  <!-- 1. Interactive Blanc 2.0 Start Page Browser Window -->
+  <section class="stage-wrap">
+    <div class="browser-frame" id="browserFrame" data-widgets="on" data-glass-clock="off" data-tall-clock="off" data-vtabs="off" data-liquid-glass="off" data-customize="off" data-private="off">
+      <div class="wp-layer is-visible" id="wpLayer0"></div>
+      <div class="wp-layer" id="wpLayer1"></div>
+      <div class="wp-wash" id="wpWash"></div>
+      <div class="wp-footer-scrim" id="wpFooterScrim"></div>
+
+      <div class="browser-shell">
+        <!-- Seamless Island Top Band (#bandBackdrop) -->
+        <div class="island-band">
+          <div class="traffic-lights" aria-hidden="true">
+            <span class="tl-r"></span><span class="tl-y"></span><span class="tl-g"></span>
+          </div>
+
+          <div class="island-pill" id="islandPill">
+            <span class="pill-nav">
+              <button class="pill-icon-btn" type="button" aria-label="Back"><svg class="hl"><use href="#hl-chevron-left"/></svg></button>
+              <button class="pill-icon-btn" type="button" aria-label="Forward"><svg class="hl"><use href="#hl-chevron-right"/></svg></button>
+            </span>
+
+            <!-- Direction D: exact docked pinned well + frameless open site icons from workbench.html -->
+            <span id="livePillIndicators" class="ind-cluster" aria-label="Direction D tab indicators"></span>
+
+            <span class="pill-domain is-placeholder" id="pillPrompt">Search or type URL</span>
+            <span class="pill-private"><svg class="hl" width="13" height="13"><use href="#hl-eye-off"/></svg>Private</span>
+            <button class="pill-shield tnum" type="button" title="Site protection"><svg class="hl"><use href="#hl-shield-ban"/></svg>14</button>
+            <span class="pill-sep"></span>
+            <span class="pill-actions">
+              <button class="pill-icon-btn pill-ext" type="button" aria-label="Extensions" title="Extensions (Hairline blocks)"><svg class="hl"><use href="#hl-blocks"/></svg></button>
+              <button class="pill-icon-btn pill-reload" type="button" aria-label="Reload"><svg class="hl"><use href="#hl-refresh"/></svg></button>
+              <button class="pill-icon-btn pill-heart" type="button" aria-label="Favorite"><svg class="hl"><use href="#hl-heart"/></svg></button>
+              <button class="pill-icon-btn pill-close" type="button" aria-label="Close tab"><svg class="hl"><use href="#hl-x"/></svg></button>
+            </span>
+          </div>
+        </div>
+
+        <div class="browser-body">
+          <!-- Optional Docked Vertical Tabs Rail -->
+          <aside class="vtabs-rail" aria-label="Vertical tabs rail">
+            <div class="vtabs-space-row">
+              <svg class="hl" width="15" height="15" style="color:var(--accent)"><use href="#hl-orbit"/></svg>
+              <span>Studio</span>
+            </div>
+            <div class="vtabs-pins">
+              <div class="vtabs-pin">B</div>
+              <div class="vtabs-pin">L</div>
+              <div class="vtabs-pin">G</div>
+              <div class="vtabs-pin">F</div>
+            </div>
+            <div class="vtabs-list">
+              <div class="vtabs-item active">Start Page</div>
+              <div class="vtabs-item">bnfy/blanc · PR #1935</div>
+              <div class="vtabs-item">Blancmail Webmail</div>
+              <div class="vtabs-item">Design Tokens Spec</div>
+              <div class="vtabs-item">Apple HIG — Materials</div>
+            </div>
+          </aside>
+
+          <!-- Start Page Content -->
+          <div class="start-page" id="startPage">
+            <div class="sp-header">
+              <div class="sp-brand-date">
+                <img src="../../site/public/lockup/sunrise-mark-256.webp" alt="Blanc Sunrise" />
+                <div class="sp-date-text">
+                  <span class="sp-date">Friday, December 11</span>
+                  <span class="sp-phase-meta tnum" id="phaseCaption">Dawn · 06:30 · Pure Open Sea</span>
+                </div>
+              </div>
+              <span class="sp-live-tag tnum" id="liveBadge">2.0 True-Phase · Champagne</span>
+            </div>
+
+            <div class="sp-center">
+              <!-- Left Widget: Favorites -->
+              <div class="sp-widget-col">
+                <div class="sp-widget">
+                  <h3>
+                    <span>Favorites</span>
+                    <svg class="hl" width="13" height="13"><use href="#hl-bookmark"/></svg>
+                  </h3>
+                  <div class="sp-widget-list">
+                    <div class="sp-widget-row"><svg class="hl" width="14" height="14"><use href="#hl-globe"/></svg><span>blanc.day</span><span class="meta">Site</span></div>
+                    <div class="sp-widget-row"><svg class="hl" width="14" height="14"><use href="#hl-globe"/></svg><span>inbox.day</span><span class="meta">Mail</span></div>
+                    <div class="sp-widget-row"><svg class="hl" width="14" height="14"><use href="#hl-globe"/></svg><span>GitHub · bnfy/blanc</span><span class="meta">Repo</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Center Billboard Clock + Shortcuts -->
+              <div class="sp-hero">
+                <div class="bb-clock-wrap">
+                  <div class="bb-clock tnum" id="bbClock">6:30</div>
+                  <div class="bb-sub tnum">
+                    <svg class="hl" width="14" height="14"><use href="#hl-shield-ban"/></svg>
+                    <span>418 trackers blocked this week</span>
+                  </div>
+                </div>
+
+                <div class="sp-shortcuts">
+                  <div class="sp-tile"><div class="sp-tile-box">B</div><span>Blancmail</span></div>
+                  <div class="sp-tile"><div class="sp-tile-box">G</div><span>GitHub</span></div>
+                  <div class="sp-tile"><div class="sp-tile-box">L</div><span>Linear</span></div>
+                  <div class="sp-tile"><div class="sp-tile-box">F</div><span>Figma</span></div>
+                  <div class="sp-tile"><div class="sp-tile-box">M</div><span>MDN</span></div>
+                  <div class="sp-tile"><div class="sp-tile-box">N</div><span>News</span></div>
+                </div>
+              </div>
+
+              <!-- Right Widget: On your other devices -->
+              <div class="sp-widget-col">
+                <div class="sp-widget">
+                  <h3>
+                    <span>On your other devices</span>
+                    <svg class="hl" width="13" height="13"><use href="#hl-smartphone"/></svg>
+                  </h3>
+                  <div class="sp-widget-list">
+                    <div class="sp-widget-row"><svg class="hl" width="14" height="14"><use href="#hl-smartphone"/></svg><span>iPhone Air</span><span class="meta tnum">3 tabs</span></div>
+                    <div class="sp-widget-row"><svg class="hl" width="14" height="14"><use href="#hl-laptop"/></svg><span>Mac Studio</span><span class="meta tnum">5 tabs</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Customize Wallpaper Popover -->
+            <div class="sp-customize-pop" aria-label="Customize wallpaper preview">
+              <div class="pop-head">
+                <span>Wallpaper</span>
+                <span class="tnum" id="popPhaseTag">Dawn</span>
+              </div>
+              <div class="seg" style="width:100%; justify-content:space-between;">
+                <button type="button" aria-pressed="true" style="flex:1">Sunrise</button>
+                <button type="button" aria-pressed="false" style="flex:1">Color</button>
+                <button type="button" aria-pressed="false" style="flex:1">Your image</button>
+              </div>
+              <div class="pop-cover" id="popCover">
+                <span class="pop-cover-badge" id="popCoverBadge">Still Water · Dawn</span>
+              </div>
+              <div class="pop-toggle">
+                <span>Change with time of day</span>
+                <span class="toggle-track" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <!-- Fixed Start Page Footer -->
+            <footer class="sp-footer">
+              <div class="sp-footer-left">
+                <span class="sp-ver tnum">2.0.0</span>
+                <span class="sp-fpill">Finish setup</span>
+                <span class="sp-fpill">
+                  <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+                    <rect x="2.25" y="3.75" width="6.5" height="9.5" rx="1.5"></rect>
+                    <rect x="7.25" y="2.25" width="6.5" height="9.5" rx="1.5"></rect>
+                  </svg>
+                  Play Blanc Mahjong
+                </span>
+                <span class="sp-fpill">
+                  <img class="bm-sun" src="../../site/public/lockup/sunrise-mark-256.webp" alt="" />
+                  <img class="bm-word" id="bmWordImg" src="../../chromium/blanc/island/pages/blancmail-lettering-light.svg" alt="Blancmail" />
+                </span>
+              </div>
+              <button type="button" class="sp-fpill" id="footerCustomizeBtn">Customize</button>
+              <div class="sp-footer-right">
+                <span class="sp-kbd tnum">⌘L to search</span>
+              </div>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Contrast & Geometry Telemetry -->
+    <div class="telemetry-bar">
+      <div class="tele-card">
+        <span class="tele-k">Active Composition &amp; Phase</span>
+        <span class="tele-v tnum" id="teleName">Pure Open Sea · Dawn</span>
+      </div>
+      <div class="tele-card">
+        <span class="tele-k">Horizon Crossfade Lock</span>
+        <span class="tele-v tnum" id="teleLock">Δ 0px (77.0% y) <span class="badge-pass">Locked</span></span>
+      </div>
+      <div class="tele-card">
+        <span class="tele-k">Clock Contrast vs. Sky</span>
+        <span class="tele-v tnum" id="teleClockCr">—</span>
+      </div>
+      <div class="tele-card">
+        <span class="tele-k">Footer Ink vs. Bottom Tint</span>
+        <span class="tele-v tnum" id="teleFooterCr">—</span>
+      </div>
+      <div class="tele-card">
+        <span class="tele-k">Band Backdrop &amp; Footer Hex</span>
+        <span class="tele-v tnum" id="teleSwatches">—</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Full 4-Phase Filmstrip Contact Sheet -->
+  <section>
+    <div class="sec-head">
+      <h2>4-Phase Time-of-Day Filmstrips (Click Any Frame to Preview Live)</h2>
+      <p>Hover any thumbnail to inspect the shared 77% horizon line. Dawn is also the static default when “Change with time of day” is off.</p>
+    </div>
+
+    <div class="filmstrips" id="filmstrips"></div>
+  </section>
+
+  <!-- 3. Design & Engineering Notes -->
+  <section class="notes-grid">
+    <div class="note-card">
+      <h3>Why Still Water Fits Blanc 2.0</h3>
+      <ul>
+        <li><strong>Mirrors the Sunrise mark directly:</strong> small rising/setting sun disc, clean horizon, and tapered vertical golden reflections — unifying the app icon, wordmark, and Start Page into one visual metaphor.</li>
+        <li><strong>Calmer 77% sky zone:</strong> medium-format tonal roll-off gives the Allo Billboard clock and <code>#bandBackdrop</code> floating Island dramatically higher breathing room than high-contrast cyan Day or saturated Dusk.</li>
+        <li><strong>Zero-shift 2-second crossfade:</strong> all 4 phases are derived from the exact same Dawn master (<code>Δ = 0px</code> vertical drift across Dawn, Dusk &amp; Night, <code>≤1px</code> Day).</li>
+      </ul>
+    </div>
+    <div class="note-card">
+      <h3>Wash Mode Decision: 2.0 True-Phase vs. 1.x</h3>
+      <ul>
+        <li><strong>2.0 True-Phase (Recommended):</strong> Dawn &amp; Day keep crisp warm-ink Light typography; Dusk &amp; Night automatically switch Start Page ink to Blanc White (<code>#F8F2E8</code>) with frosted glass cards so sunset and starlit skies aren't buried under an 84% cream veil when macOS is in Light Mode.</li>
+        <li><strong>1.x OS-Faithful:</strong> Keeps current <code>pages.css</code> behavior (heavy cream wash over Night in Light Mode; heavy obsidian wash over Day in Dark Mode).</li>
+        <li><strong>Locked (Decision #8):</strong> Blanc 2.0 ships <strong>2.0 True-Phase</strong> as the dynamic wallpaper behavior (Dusk upper-sky veil tuned to 4.6:1 AA for 13px subtext).</li>
+      </ul>
+    </div>
+    <div class="note-card">
+      <h3>Drop-In Compatibility (Phase 2)</h3>
+      <ul>
+        <li><strong>Zero new Chromium patches:</strong> replaces the 4 files in <code>chromium/blanc/island/pages/start-page-{sunrise,day,dusk,night}.png</code> and updates <code>--start-footer-tint-*</code> tokens in <code>pages.css</code>.</li>
+        <li><strong>Retina production export:</strong> the approved masters are <code>1344×756</code> (<code>16:9</code>) AI images; Phase 2 generates each phase again at full size (<code>2560×1600</code>, <code>16:10</code>) from the same composition for Desktop, Android (<code>chromium/blanc/android/pages.json</code>), and Mahjong (<code>start-page-sunrise.png</code>).</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const SETS = {
+  sea: {
+    id: "sea",
+    name: "Blanc 2.0 · Pure Open Sea",
+    short: "Pure Open Sea",
+    badge: "Approved 2.0",
+    desc: "Approved December 11, 2026: uninterrupted flat sea horizon at 77.0% height (Δ = 0px crossfade lock), mirroring the Sunrise mark's rising disc and tapered golden reflections.",
+    lock: "Δ 0px (77.0% y)",
+    phases: {
+      dawn:  { img: "wallpapers/pure-open-sea-dawn.jpg",  top: "#e6dfd6", mid: "#f5e5cf", bot: "#e3ceb4", footerLight: "#efe4d4", footerDark: "#241d15" },
+      day:   { img: "wallpapers/pure-open-sea-day.jpg",   top: "#d0d9e2", mid: "#dde0e2", bot: "#cccdc8", footerLight: "#e3e4e0", footerDark: "#1c2126" },
+      dusk:  { img: "wallpapers/pure-open-sea-dusk.jpg",  top: "#907f82", mid: "#c09c85", bot: "#966b4c", footerLight: "#c8b2a4", footerDark: "#271b17" },
+      night: { img: "wallpapers/pure-open-sea-night.jpg", top: "#0e1625", mid: "#182738", bot: "#202832", footerLight: "#9aa5b6", footerDark: "#131922" },
+    }
+  },
+  mountain: {
+    id: "mountain",
+    name: "Current 1.x · Mountain Mist",
+    short: "Mountain Mist (1.x)",
+    badge: "Baseline",
+    desc: "Shipping Blanc 1.x / Beta dynamic wallpaper (1586×992, 4.8 MB) loaded directly from chromium/blanc/island/pages/ for side-by-side comparison.",
+    lock: "Baseline (1.x)",
+    phases: {
+      dawn:  { img: "../../chromium/blanc/island/pages/start-page-sunrise.png", top: "#faf6f0", mid: "#fbf3e9", bot: "#f8ede2", footerLight: "#f8ede2", footerDark: "#2b241d" },
+      day:   { img: "../../chromium/blanc/island/pages/start-page-day.png",     top: "#acd2fa", mid: "#d7eafc", bot: "#f4f1ee", footerLight: "#f4f1ee", footerDark: "#232528" },
+      dusk:  { img: "../../chromium/blanc/island/pages/start-page-dusk.png",    top: "#9c7c93", mid: "#d18781", bot: "#9c7d8d", footerLight: "#bca6ae", footerDark: "#2c1e24" },
+      night: { img: "../../chromium/blanc/island/pages/start-page-night.png",   top: "#172c54", mid: "#213c6b", bot: "#4a5c7a", footerLight: "#9fabc3", footerDark: "#1a2030" },
+    }
+  }
+};
+
+const PHASE_INFO = {
+  dawn:  { label: "Dawn",  clock: "6:30",  hours: "05:00 – 08:00", darkNatural: false },
+  day:   { label: "Day",   clock: "12:15", hours: "08:00 – 17:00", darkNatural: false },
+  dusk:  { label: "Dusk",  clock: "18:10", hours: "17:00 – 19:00", darkNatural: true  },
+  night: { label: "Night", clock: "22:40", hours: "19:00 – 05:00", darkNatural: true  },
+};
+
+const PHASE_ORDER = ["dawn", "day", "dusk", "night"];
+
+const THEME_LIGHT_WASH = {
+  champagne:   [245, 239, 225],
+  golden:      [246, 240, 223],
+  monochrome:  [244, 244, 243],
+  midnight:    [236, 240, 246],
+  sage:        [237, 242, 236],
+  terracotta:  [245, 236, 230],
+  obsidian:    [238, 237, 233],
+  "muted-blues":[237, 241, 245],
+};
+const THEME_DARK_WASH = {
+  champagne:   [18, 14, 8],
+  golden:      [20, 15, 7],
+  monochrome:  [18, 18, 17],
+  midnight:    [13, 18, 27],
+  sage:        [15, 21, 16],
+  terracotta:  [23, 15, 12],
+  obsidian:    [12, 12, 11],
+  "muted-blues":[14, 19, 25],
+};
+
+const state = {
+  set: "sea",
+  phase: "dawn",
+  appearance: "light",
+  wash: "true-phase",
+  theme: "champagne",
+  widgets: true,
+  glassClock: false,
+  tallClock: false,
+  vtabs: false,
+  liquidGlass: false,
+  customize: false,
+  activeLayer: 0,
+  playing: false,
+  playTimer: null,
+};
+
+// Color utilities for real-time WCAG contrast calculation
+function hexToRgb(hex) {
+  const c = hex.replace("#", "");
+  return [parseInt(c.slice(0,2),16), parseInt(c.slice(2,4),16), parseInt(c.slice(4,6),16)];
+}
+function rgbToHex([r,g,b]) {
+  return "#" + [r,g,b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2,"0")).join("");
+}
+function blend(bg, fg, alpha) {
+  return [
+    bg[0]*(1-alpha) + fg[0]*alpha,
+    bg[1]*(1-alpha) + fg[1]*alpha,
+    bg[2]*(1-alpha) + fg[2]*alpha,
+  ];
+}
+function relLum([r,g,b]) {
+  const f = v => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126*f(r) + 0.7152*f(g) + 0.0722*f(b);
+}
+function contrastRatio(rgb1, rgb2) {
+  const l1 = relLum(rgb1), l2 = relLum(rgb2);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+const layers = [document.getElementById("wpLayer0"), document.getElementById("wpLayer1")];
+let lastImg = null;
+
+function render() {
+  const html = document.documentElement;
+  html.dataset.visualTheme = state.theme;
+  html.dataset.appearance = state.appearance;
+  html.dataset.wash = state.wash;
+
+  const frame = document.getElementById("browserFrame");
+  frame.dataset.widgets = state.widgets ? "on" : "off";
+  frame.dataset.glassClock = state.glassClock ? "on" : "off";
+  frame.dataset.tallClock = state.tallClock ? "on" : "off";
+  frame.dataset.vtabs = state.vtabs ? "on" : "off";
+  frame.dataset.liquidGlass = state.liquidGlass ? "on" : "off";
+  frame.dataset.customize = state.customize ? "on" : "off";
+  frame.dataset.private = state.appearance === "private" ? "on" : "off";
+
+  const setObj = SETS[state.set];
+  const phObj = setObj.phases[state.phase];
+  const phInfo = PHASE_INFO[state.phase];
+
+  // 2-layer crossfade matching newtab-wallpaper.js
+  if (lastImg !== phObj.img) {
+    const nextIdx = lastImg === null ? 0 : (state.activeLayer === 0 ? 1 : 0);
+    const nextLayer = layers[nextIdx];
+    const prevLayer = layers[1 - nextIdx];
+    nextLayer.style.backgroundImage = `url("${phObj.img}")`;
+    nextLayer.style.zIndex = "0";
+    if (lastImg !== null) {
+      prevLayer.style.zIndex = "0";
+      nextLayer.style.zIndex = "1";
+      void nextLayer.offsetWidth;
+      nextLayer.classList.add("is-visible");
+      prevLayer.classList.remove("is-visible");
+    } else {
+      nextLayer.classList.add("is-visible");
+    }
+    state.activeLayer = nextIdx;
+    lastImg = phObj.img;
+  }
+
+  // Determine effective Start Page tone (light ink vs dark ink) & wash gradient
+  const lw = THEME_LIGHT_WASH[state.theme];
+  const dw = state.appearance === "private" ? [14, 11, 8] : THEME_DARK_WASH[state.theme];
+  const rgba = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+
+  let isDarkInkUI; // true = white text on dark backdrop; false = dark text on light backdrop
+  let washCss;
+  let midWashAlpha = 0;
+  let washRgb = lw;
+  let footerScrimColor;
+
+  if (state.wash === "raw") {
+    washCss = "none";
+    isDarkInkUI = phInfo.darkNatural || state.appearance !== "light";
+    if (state.phase === "dusk" && state.appearance === "light") isDarkInkUI = true;
+    footerScrimColor = isDarkInkUI ? "rgba(16,14,12,0.45)" : "rgba(250,245,235,0.45)";
+  } else if (state.wash === "os-faithful") {
+    // Matches existing pages.css behavior closely
+    if (state.appearance === "light") {
+      isDarkInkUI = false;
+      washRgb = lw;
+      if (state.phase === "dusk" || state.phase === "night") {
+        washCss = `linear-gradient(180deg, ${rgba(lw, 0.92)} 0%, ${rgba(lw, 0.80)} 58%, ${rgba(lw, 0.34)} 100%)`;
+        midWashAlpha = 0.82;
+      } else {
+        washCss = `linear-gradient(180deg, ${rgba(lw, 0.68)} 0%, ${rgba(lw, 0.24)} 48%, ${rgba(lw, 0.04)} 100%)`;
+        midWashAlpha = 0.32;
+      }
+      footerScrimColor = phObj.footerLight;
+    } else {
+      isDarkInkUI = true;
+      washRgb = dw;
+      const a0 = state.appearance === "private" ? 0.88 : 0.82;
+      const a1 = state.appearance === "private" ? 0.78 : 0.70;
+      const a2 = state.appearance === "private" ? 0.74 : 0.62;
+      washCss = `linear-gradient(180deg, ${rgba(dw, a0)} 0%, ${rgba(dw, a1)} 52%, ${rgba(dw, a2)} 100%)`;
+      midWashAlpha = a1;
+      footerScrimColor = phObj.footerDark;
+    }
+  } else {
+    // 2.0 True-Phase Atmospheric (Recommended!)
+    // In Light mode: Dawn & Day stay luminous warm-ink with gentle theme wash;
+    // Dusk & Night honor the real sky by flipping Start Page ink to luminous Blanc White!
+    // In Dark/Private mode: Dawn & Day get a refined dark dusk veil (~0.68), while Dusk (0.36) & Night (0.18) breathe naturally!
+    if (state.appearance === "light") {
+      if (phInfo.darkNatural) {
+        isDarkInkUI = true;
+        washRgb = state.phase === "dusk" ? [28, 20, 22] : [12, 18, 30];
+        const aTop = state.phase === "dusk" ? 0.50 : 0.14;
+        const aMid = state.phase === "dusk" ? 0.38 : 0.08;
+        washCss = `linear-gradient(180deg, ${rgba(washRgb, aTop)} 0%, ${rgba(washRgb, aMid)} 52%, ${rgba(washRgb, 0.04)} 82%, rgba(0,0,0,0) 100%)`;
+        midWashAlpha = aMid;
+        footerScrimColor = phObj.footerDark;
+      } else {
+        isDarkInkUI = false;
+        washRgb = lw;
+        const aTop = state.phase === "day" ? 0.34 : 0.28;
+        const aMid = state.phase === "day" ? 0.14 : 0.10;
+        washCss = `linear-gradient(180deg, ${rgba(lw, aTop)} 0%, ${rgba(lw, aMid)} 50%, ${rgba(lw, 0.02)} 100%)`;
+        midWashAlpha = aMid;
+        footerScrimColor = phObj.footerLight;
+      }
+    } else {
+      isDarkInkUI = true;
+      washRgb = dw;
+      if (state.phase === "night") {
+        const aTop = state.appearance === "private" ? 0.36 : 0.16;
+        washCss = `linear-gradient(180deg, ${rgba(dw, aTop)} 0%, ${rgba(dw, aTop*0.5)} 60%, rgba(0,0,0,0.08) 100%)`;
+        midWashAlpha = aTop * 0.6;
+      } else if (state.phase === "dusk") {
+        const aTop = state.appearance === "private" ? 0.56 : 0.38;
+        washCss = `linear-gradient(180deg, ${rgba(dw, aTop)} 0%, ${rgba(dw, aTop*0.65)} 58%, ${rgba(dw, 0.28)} 100%)`;
+        midWashAlpha = aTop * 0.72;
+      } else {
+        const aTop = state.appearance === "private" ? 0.80 : 0.72;
+        washCss = `linear-gradient(180deg, ${rgba(dw, aTop)} 0%, ${rgba(dw, aTop*0.82)} 54%, ${rgba(dw, aTop*0.64)} 100%)`;
+        midWashAlpha = aTop * 0.82;
+      }
+      footerScrimColor = phObj.footerDark;
+    }
+  }
+
+  document.getElementById("wpWash").style.background = washCss;
+  document.getElementById("wpFooterScrim").style.background =
+    `linear-gradient(to top, ${footerScrimColor} 0%, color-mix(in srgb, ${footerScrimColor} 72%, transparent) 38%, transparent 100%)`;
+
+  // Apply Start Page & Floating Island Pill tokens
+  const sp = document.getElementById("startPage");
+  const accentHex = getComputedStyle(html).getPropertyValue("--accent").trim();
+  const stageAccent = isDarkInkUI ? "#E5C57B" : accentHex;
+  frame.style.setProperty("--stage-accent", stageAccent);
+
+  const clockInkHex = isDarkInkUI ? "#F8F2E8" : "#1A1713";
+  const footerInkHex = isDarkInkUI ? "#EDE4D6" : "#3E362C";
+
+  if (isDarkInkUI) {
+    sp.style.setProperty("--sp-ink", "#F8F2E8");
+    sp.style.setProperty("--sp-ink-dim", "rgba(248, 242, 232, 0.76)");
+    sp.style.setProperty("--sp-clock-ink", "#F8F2E8");
+    sp.style.setProperty("--sp-glass-top", "rgba(255, 250, 240, 0.86)");
+    sp.style.setProperty("--sp-glass-bot", "rgba(248, 238, 220, 0.42)");
+    sp.style.setProperty("--sp-glass-stroke", "rgba(255, 250, 240, 0.56)");
+    sp.style.setProperty("--sp-card-bg", "rgba(24, 20, 16, 0.54)");
+    sp.style.setProperty("--sp-card-border", "rgba(248, 238, 220, 0.16)");
+    sp.style.setProperty("--sp-row-bg", "rgba(255, 250, 242, 0.06)");
+    sp.style.setProperty("--sp-pill-bg", "rgba(24, 20, 16, 0.46)");
+    sp.style.setProperty("--sp-pill-border", "rgba(248, 238, 220, 0.18)");
+    sp.style.setProperty("--sp-footer-ink", footerInkHex);
+    sp.style.setProperty("--sp-fpill-bg", "rgba(24, 20, 16, 0.46)");
+    sp.style.setProperty("--sp-fpill-border", "rgba(248, 238, 220, 0.18)");
+
+    frame.style.setProperty("--pill-bg", "rgba(26, 22, 18, 0.86)");
+    frame.style.setProperty("--pill-border", "rgba(248, 238, 220, 0.16)");
+    frame.style.setProperty("--pill-shadow", state.appearance === "private"
+      ? "inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)"
+      : "inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5)");
+    frame.style.setProperty("--pill-ink", "#F8F2E8");
+    frame.style.setProperty("--pill-muted", "rgba(248, 242, 232, 0.68)");
+    frame.style.setProperty("--pill-space-bg", "rgba(85, 132, 92, 0.30)");
+    frame.style.setProperty("--pill-space-ink", "#9EC29B");
+    frame.style.setProperty("--glass-pill-bg", "rgba(26, 22, 18, 0.34)");
+    frame.style.setProperty("--glass-pill-edge", "rgba(248, 238, 220, 0.24)");
+    frame.style.setProperty("--well-bg", "rgba(255, 248, 236, 0.08)");
+    frame.style.setProperty("--well-border", "rgba(248, 238, 220, 0.14)");
+    frame.style.setProperty("--well-active", "rgba(44, 38, 30, 0.94)");
+    document.getElementById("bmWordImg").src = "../../chromium/blanc/island/pages/blancmail-lettering-dark.svg";
+  } else {
+    sp.style.setProperty("--sp-ink", "#1A1713");
+    sp.style.setProperty("--sp-ink-dim", "rgba(26, 23, 19, 0.66)");
+    sp.style.setProperty("--sp-clock-ink", "#1A1713");
+    sp.style.setProperty("--sp-glass-top", "rgba(255, 253, 248, 0.92)");
+    sp.style.setProperty("--sp-glass-bot", "rgba(255, 250, 240, 0.48)");
+    sp.style.setProperty("--sp-glass-stroke", "rgba(255, 255, 255, 0.85)");
+    sp.style.setProperty("--sp-card-bg", "rgba(255, 253, 248, 0.70)");
+    sp.style.setProperty("--sp-card-border", "rgba(45, 36, 20, 0.11)");
+    sp.style.setProperty("--sp-row-bg", "rgba(45, 36, 20, 0.045)");
+    sp.style.setProperty("--sp-pill-bg", "rgba(255, 253, 248, 0.64)");
+    sp.style.setProperty("--sp-pill-border", "rgba(45, 36, 20, 0.12)");
+    sp.style.setProperty("--sp-footer-ink", footerInkHex);
+    sp.style.setProperty("--sp-fpill-bg", "rgba(255, 253, 248, 0.66)");
+    sp.style.setProperty("--sp-fpill-border", "rgba(45, 36, 20, 0.13)");
+
+    frame.style.setProperty("--pill-bg", "rgba(255, 253, 248, 0.92)");
+    frame.style.setProperty("--pill-border", "rgba(45, 36, 20, 0.14)");
+    frame.style.setProperty("--pill-shadow", "inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24)");
+    frame.style.setProperty("--pill-ink", "#1A1713");
+    frame.style.setProperty("--pill-muted", "#665B4A");
+    frame.style.setProperty("--pill-space-bg", "rgba(59, 102, 70, 0.16)");
+    frame.style.setProperty("--pill-space-ink", "#3B6646");
+    frame.style.setProperty("--glass-pill-bg", "rgba(255, 253, 248, 0.38)");
+    frame.style.setProperty("--glass-pill-edge", "rgba(255, 255, 255, 0.56)");
+    frame.style.setProperty("--well-bg", "rgba(45, 36, 20, 0.06)");
+    frame.style.setProperty("--well-border", "rgba(45, 36, 20, 0.12)");
+    frame.style.setProperty("--well-active", "rgba(255, 253, 248, 0.96)");
+    document.getElementById("bmWordImg").src = "../../chromium/blanc/island/pages/blancmail-lettering-light.svg";
+  }
+
+  // Update dynamic labels & Customize cover
+  document.getElementById("bbClock").textContent = phInfo.clock;
+  document.getElementById("phaseCaption").textContent = `${phInfo.label} · ${phInfo.clock} · ${setObj.short}`;
+  const washLabel = state.wash === "true-phase" ? "2.0 True-Phase" : state.wash === "os-faithful" ? "1.x OS-Faithful" : "Raw Photo";
+  const themeCap = state.theme.replace("-", " ").replace(/\b\w/g, c => c.toUpperCase());
+  document.getElementById("liveBadge").textContent = `${washLabel} · ${themeCap}`;
+  document.getElementById("popPhaseTag").textContent = `${phInfo.label} (${phInfo.hours})`;
+  document.getElementById("popCover").style.backgroundImage = `url("${phObj.img}")`;
+  document.getElementById("popCoverBadge").textContent = `${setObj.short} · ${phInfo.label}`;
+
+  // Compute live WCAG contrast telemetry
+  const skyEffective = state.wash === "raw" ? hexToRgb(phObj.mid) : blend(hexToRgb(phObj.mid), washRgb, midWashAlpha);
+  const clockCr = contrastRatio(hexToRgb(clockInkHex), skyEffective);
+  const footerBgRgb = footerScrimColor.startsWith("#") ? hexToRgb(footerScrimColor) : blend(hexToRgb(phObj.bot), isDarkInkUI ? [16,14,12] : [250,245,235], 0.45);
+  const footerCr = contrastRatio(hexToRgb(footerInkHex), footerBgRgb);
+
+  document.getElementById("teleName").textContent = `${setObj.short} · ${phInfo.label}`;
+  document.getElementById("teleLock").innerHTML = `${setObj.lock} <span class="badge-pass">Locked</span>`;
+  document.getElementById("teleClockCr").innerHTML = `${clockCr.toFixed(1)}:1 <span class="badge-pass">${clockCr >= 4.5 ? "AAA/AA" : "Check"}</span>`;
+  document.getElementById("teleFooterCr").innerHTML = `${footerCr.toFixed(1)}:1 <span class="badge-pass">${footerCr >= 5.0 ? "≥5:1 Pass" : footerCr >= 4.5 ? "AA" : "Low"}</span>`;
+  const bandHex = rgbToHex(state.wash === "raw" ? hexToRgb(phObj.top) : blend(hexToRgb(phObj.top), washRgb, midWashAlpha));
+  const fHex = rgbToHex(footerBgRgb);
+  document.getElementById("teleSwatches").innerHTML = `<span class="swatch-mini" style="background:${bandHex}"></span>${bandHex} · <span class="swatch-mini" style="background:${fHex}"></span>${fHex}`;
+
+  // Sync active states across buttons and filmstrips
+  document.querySelectorAll("[data-set]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.set === state.set)));
+  document.querySelectorAll("[data-phase]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.phase === state.phase)));
+  document.querySelectorAll("[data-app]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.app === state.appearance)));
+  document.querySelectorAll("[data-wash-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.washMode === state.wash)));
+  document.querySelectorAll("[data-theme]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.theme === state.theme)));
+
+  document.getElementById("toggleWidgets").setAttribute("aria-pressed", String(state.widgets));
+  document.getElementById("toggleGlassClock").setAttribute("aria-pressed", String(state.glassClock));
+  document.getElementById("toggleTallClock").setAttribute("aria-pressed", String(state.tallClock));
+  document.getElementById("toggleVtabs").setAttribute("aria-pressed", String(state.vtabs));
+  document.getElementById("toggleLiquidGlass").setAttribute("aria-pressed", String(state.liquidGlass));
+  document.getElementById("toggleCustomize").setAttribute("aria-pressed", String(state.customize));
+
+  document.querySelectorAll(".strip-card").forEach(c => c.classList.toggle("is-selected", c.dataset.stripSet === state.set));
+  document.querySelectorAll(".thumb-btn").forEach(t => {
+    t.classList.toggle("is-active", t.dataset.thumbSet === state.set && t.dataset.thumbPhase === state.phase);
+  });
+}
+
+// Build 4-Phase Filmstrips
+const stripsRoot = document.getElementById("filmstrips");
+["sea", "mountain"].forEach(setId => {
+  const s = SETS[setId];
+  const card = document.createElement("div");
+  card.className = "strip-card";
+  card.dataset.stripSet = setId;
+  card.innerHTML = `
+    <div class="strip-top">
+      <div class="strip-title">
+        <h3>${s.name}</h3>
+        <span class="strip-tag ${setId === "mountain" ? "muted" : ""}">${s.badge}</span>
+      </div>
+      <span class="strip-desc">${s.desc}</span>
+    </div>
+    <div class="strip-grid">
+      ${PHASE_ORDER.map(ph => `
+        <button type="button" class="thumb-btn" data-thumb-set="${setId}" data-thumb-phase="${ph}">
+          <div class="thumb-img" style="background-image:url('${s.phases[ph].img}')">
+            <div class="thumb-hor-line"></div>
+          </div>
+          <div class="thumb-meta">
+            <span>${PHASE_INFO[ph].label}</span>
+            <span class="hours tnum">${PHASE_INFO[ph].hours}</span>
+          </div>
+        </button>
+      `).join("")}
+    </div>
+  `;
+  stripsRoot.appendChild(card);
+});
+
+// Wire controls
+document.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => { state.set = b.dataset.set; render(); }));
+document.querySelectorAll("[data-phase]").forEach(b => b.addEventListener("click", () => { stopCycle(); state.phase = b.dataset.phase; render(); }));
+document.querySelectorAll("[data-app]").forEach(b => b.addEventListener("click", () => { state.appearance = b.dataset.app; render(); }));
+document.querySelectorAll("[data-wash-mode]").forEach(b => b.addEventListener("click", () => { state.wash = b.dataset.washMode; render(); }));
+document.querySelectorAll("[data-theme]").forEach(b => b.addEventListener("click", () => { state.theme = b.dataset.theme; render(); }));
+
+document.getElementById("toggleWidgets").addEventListener("click", () => { state.widgets = !state.widgets; render(); });
+document.getElementById("toggleGlassClock").addEventListener("click", () => { state.glassClock = !state.glassClock; render(); });
+document.getElementById("toggleTallClock").addEventListener("click", () => { state.tallClock = !state.tallClock; render(); });
+document.getElementById("toggleVtabs").addEventListener("click", () => { state.vtabs = !state.vtabs; render(); });
+document.getElementById("toggleLiquidGlass").addEventListener("click", () => { state.liquidGlass = !state.liquidGlass; render(); });
+document.getElementById("toggleCustomize").addEventListener("click", () => { state.customize = !state.customize; render(); });
+document.getElementById("footerCustomizeBtn").addEventListener("click", () => { state.customize = !state.customize; render(); });
+
+document.querySelectorAll(".thumb-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    stopCycle();
+    state.set = btn.dataset.thumbSet;
+    state.phase = btn.dataset.thumbPhase;
+    render();
+    document.getElementById("browserFrame").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+});
+
+function stopCycle() {
+  if (state.playTimer) clearInterval(state.playTimer);
+  state.playTimer = null;
+  state.playing = false;
+  document.getElementById("playCycleBtn").setAttribute("aria-pressed", "false");
+  document.getElementById("playCycleIcon").textContent = "▶";
+  document.getElementById("playCycleLabel").textContent = "Cycle 24h";
+}
+
+document.getElementById("playCycleBtn").addEventListener("click", () => {
+  if (state.playing) {
+    stopCycle();
+  } else {
+    state.playing = true;
+    document.getElementById("playCycleBtn").setAttribute("aria-pressed", "true");
+    document.getElementById("playCycleIcon").textContent = "■";
+    document.getElementById("playCycleLabel").textContent = "Stop Cycle";
+    const step = () => {
+      const idx = PHASE_ORDER.indexOf(state.phase);
+      state.phase = PHASE_ORDER[(idx + 1) % PHASE_ORDER.length];
+      render();
+    };
+    step();
+    state.playTimer = setInterval(step, 3200);
+  }
+});
+
+// Exact Direction D indicator renderer from workbench.html
+const IND_TABS = [
+  { id: "mail",   pinned: true,  label: "Blancmail", img: "../../site/public/lockup/sunrise-mark-256.webp" },
+  { id: "gh",     pinned: true,  label: "GitHub",    short: "G", bg: "#24292F" },
+  { id: "linear", pinned: true,  label: "Linear",    short: "L", bg: "#6D5BD0" },
+  { id: "start",  pinned: false, label: "Start Page", img: "../../site/public/lockup/sunrise-mark-256.webp" },
+  { id: "allo",   pinned: false, label: "Allo Spec", short: "A", bg: "#A14B2F" },
+  { id: "mdn",    pinned: false, label: "MDN Docs",  short: "M", bg: "#556578", priv: true },
+];
+let activeIndTab = "start";
+
+function favMarkup(tab) {
+  if (tab.img) return `<span class="mini-pin-fav img-fav"><img src="${tab.img}" alt=""></span>`;
+  return `<span class="mini-pin-fav" style="background:${tab.bg}">${tab.short}</span>`;
+}
+function peekMarkup(tab) {
+  return `<span class="dot-peek">${favMarkup(tab)}<span>${tab.label}</span></span>`;
+}
+function renderPillIndicators() {
+  const pins = IND_TABS.filter(t => t.pinned);
+  const loose = IND_TABS.filter(t => !t.pinned);
+  const pHtml = pins.map(t =>
+    `<button type="button" class="mini-pin-tile${t.id === activeIndTab ? " active" : ""}" data-ind-pick="${t.id}" aria-label="${t.label} (pinned)">${favMarkup(t)}${peekMarkup(t)}</button>`
+  ).join("");
+  const lHtml = loose.map(t =>
+    `<button type="button" class="loose-fav-btn${t.id === activeIndTab ? " active" : ""}${t.priv ? " private-dot" : ""}" data-ind-pick="${t.id}" aria-label="${t.label}">${favMarkup(t)}${peekMarkup(t)}</button>`
+  ).join("");
+  const root = document.getElementById("livePillIndicators");
+  root.innerHTML = `<span class="pin-dock-well">${pHtml}</span><span class="ind-cluster" style="gap:2px">${lHtml}</span><span class="pill-overflow-count tnum">+4</span>`;
+  root.querySelectorAll("[data-ind-pick]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      activeIndTab = btn.dataset.indPick;
+      const picked = IND_TABS.find(t => t.id === activeIndTab);
+      const prompt = document.getElementById("pillPrompt");
+      if (picked && picked.id !== "start") {
+        prompt.textContent = picked.id === "mail" ? "inbox.day" : picked.label.toLowerCase().replace(/\s+/g, ".") + ".dev";
+        prompt.classList.remove("is-placeholder");
+      } else {
+        prompt.textContent = "Search or type URL";
+        prompt.classList.add("is-placeholder");
+      }
+      renderPillIndicators();
+    });
+  });
+}
+
+// Preload all wallpaper images so crossfades are instant
+Object.values(SETS).forEach(s => Object.values(s.phases).forEach(p => { const i = new Image(); i.src = p.img; }));
+
+renderPillIndicators();
+render();
+</script>
+</body>
+</html>
