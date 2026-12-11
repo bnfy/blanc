@@ -71,21 +71,21 @@ export function reviewTemplate(record, run = spawnSync) {
   ];
   const shippedPages = [...pages.files, ...(pages.start?.files || []).map(f => `start/${f}`)];
   // Native resources are compiled from BUILD.gn's explicit XML inputs; the
-  // Start Page also embeds icon geometry, Lucide's or (since December 10, 2026,
-  // tools/hairline.mjs) Hairline Icons'. Record each shipped artifact under the
-  // set it names so preparation verifies all of their bytes without inventing
-  // a package version.
+  // Start Page also embeds icon geometry. Every icon Android draws is Hairline
+  // Icons' since December 10, 2026 (tools/hairline.mjs, the drawables from
+  // tools/android-space-icons.mjs). Record each shipped artifact that draws
+  // one so preparation verifies all of their bytes without inventing a package
+  // version, and refuse an artifact that still names Lucide, whose provenance
+  // Android no longer records.
   const iconArtifacts = new Set([...build.matchAll(/"(island\/res\/drawable\/[^"]+\.xml)"/g)].map(m => m[1]));
   for (const file of shippedPages.filter(f => /^start\/.+\.(js|svg|html|css)$/.test(f))) iconArtifacts.add(`pages/${file}`);
   for (const file of iconArtifacts) {
     const bytes = source(`chromium/blanc/android/${file}`), text = bytes.toString();
+    check(!/Lucide/i.test(text), `Android artifact still draws Lucide geometry: blanc/android/${file}`);
     // tools/hairline.mjs marks every icon it draws data-hl, or names the set.
     if (/Hairline Icons|\bdata-hl=/.test(text))
       additions.push({name: 'Hairline Icons geometry (Android)', dir: `blanc/android/${file}`, type: 'file', version: null, license: 'MIT', url: 'https://hairlineui.com/icons',
         artifactFile: `blanc/android/${file}`, artifactSha256: sha256(bytes), licenseFiles: [licence('chromium/blanc/hairline/LICENSE')]});
-    else if (/Lucide/i.test(text))
-      additions.push({name: 'Lucide geometry (Android)', dir: `blanc/android/${file}`, type: 'file', version: null, license: 'ISC', url: 'https://github.com/lucide-icons/lucide',
-        artifactFile: `blanc/android/${file}`, artifactSha256: sha256(bytes), licenseFiles: [licence('src/renderer/ublock-popup-icons/lucide-LICENSE.txt')]});
   }
   for (const a of policy.assets.filter(a => a.licenseFile)) for (const file of shippedPages.filter(f => path.basename(f) === path.basename(a.file))) {
     const bytes = source(`chromium/blanc/android/pages/${file}`);

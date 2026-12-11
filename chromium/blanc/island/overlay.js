@@ -1,5 +1,5 @@
 {
-const __blancAllowed = new Set(["<svg viewBox=\"0 0 16 16\"><path d=\"M12.42 10.35a5 5 0 1 1-4.42-7.35c1.4 0 2.74.56 3.74 1.53L13 5.78\"/><path d=\"M13 3v2.78h-2.78\"/></svg>","<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"5\"/><rect class=\"stop-mark\" x=\"6.05\" y=\"6.05\" width=\"3.9\" height=\"3.9\" rx=\"0.8\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5\"/></svg>","<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"3.75\" r=\"1.1\"/><circle cx=\"8\" cy=\"8\" r=\"1.1\"/><circle cx=\"8\" cy=\"12.25\" r=\"1.1\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M5 3h6l-1 5 2 2v1H4v-1l2-2z\"/><path d=\"M8 11v3\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M6.25 4.5 9.75 8l-3.5 3.5\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M2.75 6.25h2.5L9 3.25v9.5l-3.75-3H2.75z\" stroke-linejoin=\"round\"/><path d=\"M11.25 6.5l3 3M14.25 6.5l-3 3\"/></svg>","<svg viewBox=\"0 0 16 16\"><circle cx=\"7\" cy=\"7\" r=\"4.25\"/><path d=\"m10.25 10.25 3 3\"/></svg>","<svg viewBox=\"0 0 16 16\"><rect x=\"3.25\" y=\"7.25\" width=\"9.5\" height=\"6\" rx=\"1.75\"/><path d=\"M5.5 7.25V4.9a2.5 2.5 0 0 1 5 0v2.35\"/></svg>","<svg viewBox=\"0 0 16 16\"><rect x=\"3.25\" y=\"7.25\" width=\"9.5\" height=\"6\" rx=\"1.75\"/><path d=\"M5.5 7.25V4.9a2.6 2.6 0 0 1 5.1-.72\"/></svg>","<svg viewBox=\"0 0 16 16\"><circle cx=\"8\" cy=\"8\" r=\"5.25\"/><circle cx=\"8\" cy=\"8\" r=\"1.5\"/></svg>","<svg viewBox=\"0 0 16 16\"><path d=\"M3.5 6.75h6a3 3 0 0 1 0 6h-3\"/><path d=\"M6.25 4 3.5 6.75l2.75 2.75\"/></svg>","<svg viewBox=\"0 0 16 16\"><rect x=\"2.25\" y=\"3\" width=\"11.5\" height=\"3\" rx=\"0.75\"/><path d=\"M3.25 6v6.25c0 .4.35.75.75.75h8c.4 0 .75-.35.75-.75V6M6.5 8.5h3\"/></svg>","<svg viewBox=\"0 0 16 16\"><rect x=\"2\" y=\"3\" width=\"12\" height=\"10\" rx=\"1.75\"/><path d=\"M8 3v10\"/><rect class=\"glance-mark\" x=\"9.6\" y=\"4.6\" width=\"2.8\" height=\"6.8\" rx=\"0.6\"/></svg>","<svg class=\"caret\" viewBox=\"0 0 10 10\"><path d=\"M3.5 2 L7 5 L3.5 8\"/></svg>","<svg class=\"caret\" viewBox=\"0 0 10 10\"><path d=\"M3.5 2 L7 5 L3.5 8\"/></svg><span class=\"ghead-name\"></span><span class=\"ghead-n\"></span><span class=\"ghead-kbd\"></span>","<svg class=\"caret\" viewBox=\"0 0 10 10\"><path d=\"M3.5 2 L7 5 L3.5 8\"/></svg><span class=\"ghead-name\"></span><span class=\"ghead-n\"></span><span class=\"ghead-n\"></span>","<svg class=\"caret\" viewBox=\"0 0 10 10\"><path d=\"M3.5 2 L7 5 L3.5 8\"/></svg><span class=\"ghead-name\"></span><span class=\"ghead-n\"></span>","<svg class=\"caret\" viewBox=\"0 0 10 10\"><path d=\"M3.5 2 L7 5 L3.5 8\"/></svg><span class=\"ghead-name dim\"></span><span class=\"ghead-n\"></span>"]);
+const __blancAllowed = new Set(["<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M14.25 7.98 A6.38 6.38 0 1 1 7.86 1.60 A6.93 6.93 0 0 1 12.65 3.65 L13.76 4.76 M14.25 1.60 L14.25 3.60 C14.25 4.51 13.51 5.25 12.60 5.25 L10.60 5.25\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M1.75 8 A6.25 6.25 0 1 0 14.25 8 A6.25 6.25 0 1 0 1.75 8 Z\"/><path d=\"M6.78 5.75 L9.21 5.75 A1.10 1.10 0 0 1 10.25 6.78 L10.25 9.21 A1.10 1.10 0 0 1 9.21 10.25 L6.78 10.25 A1.10 1.10 0 0 1 5.75 9.21 L5.75 6.78 A1.10 1.10 0 0 1 6.78 5.75 Z\" fill=\"currentColor\" stroke=\"none\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><circle cx=\"7.78\" cy=\"2.94\" r=\"1.40\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"7.78\" cy=\"8.22\" r=\"1.40\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"7.78\" cy=\"13.5\" r=\"1.40\" fill=\"currentColor\" stroke=\"none\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M5.84 1.75 L10.16 1.75 A0.73 0.73 0 0 1 10.72 2.91 L9.89 3.91 A0.65 0.65 0 0 0 9.75 4.31 L9.75 5.84 C9.75 6.34 9.81 6.48 10.18 6.81 L12.09 8.54 C12.50 8.91 12.57 9.06 12.57 9.61 L12.57 9.61 A0.65 0.65 0 0 1 11.91 10.25 L4.08 10.25 A0.65 0.65 0 0 1 3.43 9.61 L3.43 9.61 C3.43 9.06 3.49 8.91 3.90 8.54 L5.81 6.81 C6.18 6.48 6.25 6.34 6.25 5.84 L6.25 4.31 A0.65 0.65 0 0 0 6.10 3.91 L5.27 2.91 A0.73 0.73 0 0 1 5.84 1.75 Z\"/><path d=\"M8.25 10.25 L8.25 14.37\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3.14 5.75 L4.27 5.75 A0.66 0.66 0 0 0 4.73 5.58 L6.39 4.20 A1.06 1.06 0 0 1 8.25 5.00 L8.25 10.99 A1.06 1.06 0 0 1 6.39 11.79 L4.73 10.41 A0.66 0.66 0 0 0 4.27 10.25 L3.14 10.25 A1.32 1.32 0 0 1 1.75 8.9 L1.75 7.1 A1.32 1.32 0 0 1 3.14 5.75 Z\"/><path d=\"M10.89 5.97 L14.87 10.02 M14.87 5.97 L10.89 10.02\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><circle cx=\"6.87\" cy=\"6.87\" r=\"5.61\"/><path d=\"M11.14 11.14 L14.06 14.06\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M5.25 7.25 L10.82 7.25 C13.92 7.25 14.44 7.74 14.44 10.75 L14.44 10.75 C14.44 13.75 13.92 14.25 10.82 14.25 L5.25 14.25 C2.07 14.25 1.55 13.75 1.55 10.75 L1.55 10.75 C1.55 7.74 2.07 7.25 5.25 7.25 Z\"/><path d=\"M4.75 7.25 L4.75 5.42 A3.19 3.19 0 0 1 11.25 5.42 L11.25 7.25\"/><path d=\"M8.25 9.87 L8.25 11.62\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M5.25 7.25 L10.98 7.25 C14.11 7.25 14.63 7.74 14.63 10.75 L14.63 10.75 C14.63 13.75 14.11 14.25 10.98 14.25 L5.25 14.25 C2.07 14.25 1.55 13.75 1.55 10.75 L1.55 10.75 C1.55 7.74 2.07 7.25 5.25 7.25 Z\"/><path d=\"M4.75 7.25 L4.75 4.97 A3.19 3.19 0 0 1 11.33 4.14\"/><path d=\"M8.25 9.87 L8.25 11.62\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M1.6 8 A6.4 6.4 0 1 0 14.4 8 A6.4 6.4 0 1 0 1.6 8 Z\"/><circle cx=\"8\" cy=\"8\" r=\"1.98\" fill=\"currentColor\" stroke=\"none\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M5.92 2.42 L3.76 4.57 C3.11 5.22 3.11 6.27 3.76 6.91 L5.92 9.04 M3.28 5.75 L9.87 5.75 A3.53 3.53 0 0 1 9.87 12.75 L7.58 12.75\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M3.18 2.25 L12.81 2.25 A1.70 1.70 0 0 1 14.53 4 L14.53 4 A1.70 1.70 0 0 1 12.81 5.75 L3.18 5.75 A1.70 1.70 0 0 1 1.47 4 L1.47 4 A1.70 1.70 0 0 1 3.18 2.25 Z\"/><path d=\"M2.75 5.75 L2.75 11.25 A2.56 2.56 0 0 0 5.37 13.75 L10.62 13.75 A2.56 2.56 0 0 0 13.25 11.25 L13.25 5.75\"/><path d=\"M6.46 8.75 L9.53 8.75\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\"><path d=\"M6.24 2.25 L9.84 2.25 C13.69 2.25 14.25 2.95 14.25 7.22 L14.25 8.93 C14.25 12.98 13.69 13.75 9.84 13.75 L6.24 13.75 C2.38 13.75 1.75 12.98 1.75 8.93 L1.75 7.22 C1.75 2.95 2.38 2.25 6.24 2.25 Z\"/><path d=\"M8.74 7.75 L11.26 7.75 A0.93 0.93 0 0 1 12.25 8.57 L12.25 9.92 A0.93 0.93 0 0 1 11.26 10.75 L8.74 10.75 A0.93 0.93 0 0 1 7.75 9.92 L7.75 8.57 A0.93 0.93 0 0 1 8.74 7.75 Z\" fill=\"currentColor\" stroke=\"none\"/></svg>","<svg data-hl=\"16\" class=\"caret\" viewBox=\"0 0 16 16\"><path d=\"M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74\"/></svg>","<svg data-hl=\"16\" class=\"caret\" viewBox=\"0 0 16 16\"><path d=\"M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74\"/></svg><span class=\"ghead-name\"></span><span class=\"ghead-n\"></span><span class=\"ghead-kbd\"></span>","<svg data-hl=\"16\" class=\"caret\" viewBox=\"0 0 16 16\"><path d=\"M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74\"/></svg><span class=\"ghead-name\"></span><span class=\"ghead-n\"></span><span class=\"ghead-n\"></span>","<svg data-hl=\"16\" class=\"caret\" viewBox=\"0 0 16 16\"><path d=\"M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74\"/></svg><span class=\"ghead-name\"></span><span class=\"ghead-n\"></span>","<svg data-hl=\"16\" class=\"caret\" viewBox=\"0 0 16 16\"><path d=\"M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74\"/></svg><span class=\"ghead-name dim\"></span><span class=\"ghead-n\"></span>"]);
 const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createHTML(value) { if (!__blancAllowed.has(value)) throw new TypeError('Unapproved static markup'); return value; }});
 // Renderer for the overlay WebContentsView — the island's expanded states,
 // floating over web content: the command bar ('panel', anchored where the
@@ -367,31 +367,31 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   });
 
   const ICONS = {
-    reload: '<svg viewBox="0 0 16 16"><path d="M12.42 10.35a5 5 0 1 1-4.42-7.35c1.4 0 2.74.56 3.74 1.53L13 5.78"/><path d="M13 3v2.78h-2.78"/></svg>',
+    reload: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M14.25 7.98 A6.38 6.38 0 1 1 7.86 1.60 A6.93 6.93 0 0 1 12.65 3.65 L13.76 4.76 M14.25 1.60 L14.25 3.60 C14.25 4.51 13.51 5.25 12.60 5.25 L10.60 5.25"/></svg>',
     // Ring + square, not an ✕ — the same drawing as the pill's stop
     // (renderer.js PILL_ICONS.stop). Here too the ✕ belongs to `close`, which
     // every row in the list carries.
-    stop: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5"/><rect class="stop-mark" x="6.05" y="6.05" width="3.9" height="3.9" rx="0.8"/></svg>',
-    close: '<svg viewBox="0 0 16 16"><path d="M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5"/></svg>',
+    stop: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M1.75 8 A6.25 6.25 0 1 0 14.25 8 A6.25 6.25 0 1 0 1.75 8 Z"/><path d="M6.78 5.75 L9.21 5.75 A1.10 1.10 0 0 1 10.25 6.78 L10.25 9.21 A1.10 1.10 0 0 1 9.21 10.25 L6.78 10.25 A1.10 1.10 0 0 1 5.75 9.21 L5.75 6.78 A1.10 1.10 0 0 1 6.78 5.75 Z" fill="currentColor" stroke="none"/></svg>',
+    close: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg>',
     // The group header's ⋮ (tab group colors spec §6).
-    more: '<svg viewBox="0 0 16 16"><circle cx="8" cy="3.75" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="8" cy="12.25" r="1.1"/></svg>',
-    pin: '<svg viewBox="0 0 16 16"><path d="M5 3h6l-1 5 2 2v1H4v-1l2-2z"/><path d="M8 11v3"/></svg>',
+    more: '<svg data-hl="16" viewBox="0 0 16 16"><circle cx="7.78" cy="2.94" r="1.40" fill="currentColor" stroke="none"/><circle cx="7.78" cy="8.22" r="1.40" fill="currentColor" stroke="none"/><circle cx="7.78" cy="13.5" r="1.40" fill="currentColor" stroke="none"/></svg>',
+    pin: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M5.84 1.75 L10.16 1.75 A0.73 0.73 0 0 1 10.72 2.91 L9.89 3.91 A0.65 0.65 0 0 0 9.75 4.31 L9.75 5.84 C9.75 6.34 9.81 6.48 10.18 6.81 L12.09 8.54 C12.50 8.91 12.57 9.06 12.57 9.61 L12.57 9.61 A0.65 0.65 0 0 1 11.91 10.25 L4.08 10.25 A0.65 0.65 0 0 1 3.43 9.61 L3.43 9.61 C3.43 9.06 3.49 8.91 3.90 8.54 L5.81 6.81 C6.18 6.48 6.25 6.34 6.25 5.84 L6.25 4.31 A0.65 0.65 0 0 0 6.10 3.91 L5.27 2.91 A0.73 0.73 0 0 1 5.84 1.75 Z"/><path d="M8.25 10.25 L8.25 14.37"/></svg>',
     // A split row's disclosure (F53): points right when closed, down when open.
-    caret: '<svg viewBox="0 0 16 16"><path d="M6.25 4.5 9.75 8l-3.5 3.5"/></svg>',
-    mute: '<svg viewBox="0 0 16 16"><path d="M2.75 6.25h2.5L9 3.25v9.5l-3.75-3H2.75z" stroke-linejoin="round"/><path d="M11.25 6.5l3 3M14.25 6.5l-3 3"/></svg>',
-    search: '<svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.25"/><path d="m10.25 10.25 3 3"/></svg>',
-    secure: '<svg viewBox="0 0 16 16"><rect x="3.25" y="7.25" width="9.5" height="6" rx="1.75"/><path d="M5.5 7.25V4.9a2.5 2.5 0 0 1 5 0v2.35"/></svg>',
-    insecure: '<svg viewBox="0 0 16 16"><rect x="3.25" y="7.25" width="9.5" height="6" rx="1.75"/><path d="M5.5 7.25V4.9a2.6 2.6 0 0 1 5.1-.72"/></svg>',
-    local: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.25"/><circle cx="8" cy="8" r="1.5"/></svg>',
+    caret: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74"/></svg>',
+    mute: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M3.14 5.75 L4.27 5.75 A0.66 0.66 0 0 0 4.73 5.58 L6.39 4.20 A1.06 1.06 0 0 1 8.25 5.00 L8.25 10.99 A1.06 1.06 0 0 1 6.39 11.79 L4.73 10.41 A0.66 0.66 0 0 0 4.27 10.25 L3.14 10.25 A1.32 1.32 0 0 1 1.75 8.9 L1.75 7.1 A1.32 1.32 0 0 1 3.14 5.75 Z"/><path d="M10.89 5.97 L14.87 10.02 M14.87 5.97 L10.89 10.02"/></svg>',
+    search: '<svg data-hl="16" viewBox="0 0 16 16"><circle cx="6.87" cy="6.87" r="5.61"/><path d="M11.14 11.14 L14.06 14.06"/></svg>',
+    secure: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M5.25 7.25 L10.82 7.25 C13.92 7.25 14.44 7.74 14.44 10.75 L14.44 10.75 C14.44 13.75 13.92 14.25 10.82 14.25 L5.25 14.25 C2.07 14.25 1.55 13.75 1.55 10.75 L1.55 10.75 C1.55 7.74 2.07 7.25 5.25 7.25 Z"/><path d="M4.75 7.25 L4.75 5.42 A3.19 3.19 0 0 1 11.25 5.42 L11.25 7.25"/><path d="M8.25 9.87 L8.25 11.62"/></svg>',
+    insecure: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M5.25 7.25 L10.98 7.25 C14.11 7.25 14.63 7.74 14.63 10.75 L14.63 10.75 C14.63 13.75 14.11 14.25 10.98 14.25 L5.25 14.25 C2.07 14.25 1.55 13.75 1.55 10.75 L1.55 10.75 C1.55 7.74 2.07 7.25 5.25 7.25 Z"/><path d="M4.75 7.25 L4.75 4.97 A3.19 3.19 0 0 1 11.33 4.14"/><path d="M8.25 9.87 L8.25 11.62"/></svg>',
+    local: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M1.6 8 A6.4 6.4 0 1 0 14.4 8 A6.4 6.4 0 1 0 1.6 8 Z"/><circle cx="8" cy="8" r="1.98" fill="currentColor" stroke="none"/></svg>',
     // Reopen: a leftward return arrow — drawn, not the Unicode ↶, which sits
     // baseline-low and renders unevenly across platforms.
-    reopen: '<svg viewBox="0 0 16 16"><path d="M3.5 6.75h6a3 3 0 0 1 0 6h-3"/><path d="M6.25 4 3.5 6.75l2.75 2.75"/></svg>',
-    archive: '<svg viewBox="0 0 16 16"><rect x="2.25" y="3" width="11.5" height="3" rx="0.75"/><path d="M3.25 6v6.25c0 .4.35.75.75.75h8c.4 0 .75-.35.75-.75V6M6.5 8.5h3"/></svg>',
+    reopen: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M5.92 2.42 L3.76 4.57 C3.11 5.22 3.11 6.27 3.76 6.91 L5.92 9.04 M3.28 5.75 L9.87 5.75 A3.53 3.53 0 0 1 9.87 12.75 L7.58 12.75"/></svg>',
+    archive: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M3.18 2.25 L12.81 2.25 A1.70 1.70 0 0 1 14.53 4 L14.53 4 A1.70 1.70 0 0 1 12.81 5.75 L3.18 5.75 A1.70 1.70 0 0 1 1.47 4 L1.47 4 A1.70 1.70 0 0 1 3.18 2.25 Z"/><path d="M2.75 5.75 L2.75 11.25 A2.56 2.56 0 0 0 5.37 13.75 L10.62 13.75 A2.56 2.56 0 0 0 13.25 11.25 L13.25 5.75"/><path d="M6.46 8.75 L9.53 8.75"/></svg>',
     // Glance: a window split down the middle with the far half filled, "this
     // tab goes in the other half". The earlier page-and-sliver glyph read as a
     // video camera. The filled half keeps it apart from the footer's sidebar
     // glyph (the tab-layout toggle), whose divider sits off-centre.
-    glance: '<svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.75"/><path d="M8 3v10"/><rect class="glance-mark" x="9.6" y="4.6" width="2.8" height="6.8" rx="0.6"/></svg>',
+    glance: '<svg data-hl="16" viewBox="0 0 16 16"><path d="M6.24 2.25 L9.84 2.25 C13.69 2.25 14.25 2.95 14.25 7.22 L14.25 8.93 C14.25 12.98 13.69 13.75 9.84 13.75 L6.24 13.75 C2.38 13.75 1.75 12.98 1.75 8.93 L1.75 7.22 C1.75 2.95 2.38 2.25 6.24 2.25 Z"/><path d="M8.74 7.75 L11.26 7.75 A0.93 0.93 0 0 1 12.25 8.57 L12.25 9.92 A0.93 0.93 0 0 1 11.26 10.75 L8.74 10.75 A0.93 0.93 0 0 1 7.75 9.92 L7.75 8.57 A0.93 0.93 0 0 1 8.74 7.75 Z" fill="currentColor" stroke="none"/></svg>',
   };
   reloadBtn.innerHTML = __blancMarkup.createHTML(ICONS.reload);
 
@@ -949,7 +949,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return row;
   }
 
-  const CARET = '<svg class="caret" viewBox="0 0 10 10"><path d="M3.5 2 L7 5 L3.5 8"/></svg>';
+  const CARET = '<svg data-hl="16" class="caret" viewBox="0 0 16 16"><path d="M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74"/></svg>';
   // Lowercase kind tags on Quick Switcher results (search rows show the
   // provider name instead).
   const RESULT_TAGS = {
@@ -983,6 +983,17 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     const section = document.createElement('div');
     section.className = 'island-drag-section';
     section.dataset.dragSection = kind;
+    if (kind === 'pinned' && !nodes.some((node) => node.classList?.contains('split-row'))) {
+      section.dataset.tiles = '';
+      for (const node of nodes) {
+        const primary = node.classList?.contains('tab-row') ? node.querySelector('.row-primary') : null;
+        if (!primary) continue;
+        // A renamed pin's tooltip carries the page's own title too (F46).
+        const name = node.getAttribute('aria-label') || '';
+        const page = node.querySelector('.row-title')?.title || '';
+        primary.dataset.tooltip = page && page !== name ? `${name} — ${page}` : name;
+      }
+    }
     section.append(...nodes);
     return section;
   }
@@ -2438,7 +2449,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     }
     const row = islandList.querySelector(
       `.island-row[data-tab-id="${CSS.escape(anchor.tabId)}"]`);
-    (row?.querySelector(`.${anchor.control}`) ?? row?.querySelector('.row-primary'))?.focus();
+    const control = row?.querySelector(`.${anchor.control}`);
+    (control?.getClientRects().length ? control : row?.querySelector('.row-primary'))?.focus();
   }
 
   // Applied at the tail of renderList / paintWorkspaceSwitcher, after the
@@ -3193,16 +3205,17 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   // markup by a later edit.
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const MIC_SHAPES = [
-    ['rect', { x: '6', y: '2.2', width: '4', height: '7', rx: '2' }],
-    ['path', { d: 'M3.8 8.2a4.2 4.2 0 0 0 8.4 0M8 12.4v1.8' }],
+    ['path', { d: 'M8.25 1.6 L8.25 1.6 A2.56 2.56 0 0 1 10.75 4.16 L10.75 6.29 A2.56 2.56 0 0 1 8.25 8.85 L8.25 8.85 A2.56 2.56 0 0 1 5.25 6.29 L5.25 4.16 A2.56 2.56 0 0 1 8.25 1.6 Z' }],
+    ['path', { d: 'M2.69 7.14 A5.12 5.12 0 0 0 13.31 7.14 M8.25 12.26 L8.25 14.4' }],
   ];
   const CAM_SHAPES = [
-    ['rect', { x: '2.2', y: '4.6', width: '8.2', height: '6.8', rx: '1.6' }],
-    ['path', { d: 'M10.4 7.2l3.4-1.8v5.2l-3.4-1.8z' }],
+    ['path', { d: 'M5.87 3.75 L6.68 3.75 C10.17 3.75 10.75 4.35 10.75 8 L10.75 8 C10.75 11.64 10.17 12.25 6.68 12.25 L5.87 12.25 C2.38 12.25 1.81 11.64 1.81 8 L1.81 8 C1.81 4.35 2.38 3.75 5.87 3.75 Z' }],
+    ['path', { d: 'M11.2 6.69 L12.89 5.79 A1.21 1.21 0 0 1 14.75 6.92 L14.75 9.07 A1.21 1.21 0 0 1 12.89 10.20 L11.2 9.30 A0.81 0.81 0 0 1 10.75 8.54 L10.75 7.45 A0.81 0.81 0 0 1 11.2 6.69 Z' }],
   ];
   function captureGlyph(shapes) {
     const svg = document.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('data-hl', '16');
     svg.setAttribute('aria-hidden', 'true');
     for (const [tag, attrs] of shapes) {
       const el = document.createElementNS(SVG_NS, tag);
@@ -3481,7 +3494,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
    * when the overlay is starved of frames for a moment (100–550 ms has been
    * measured mid-expand) the panel froze and then jumped most of the way at
    * once. Capping how far one frame may advance turns a stall into a pause. */
-  const MORPH_MS = 320;          // the contents' 60 ms delay + 160 ms fade in styles.css finish inside this
+  const MORPH_MS = 300;          // the contents' 60 ms delay + 160 ms fade in styles.css finish inside this
   const MORPH_MAX_STEP_MS = 50;  // a longer gap between frames is a stall, not time to make up
   const RETRACT_MS = 200; // keep in step with OVERLAY_RETRACT_MS in main.js
   const SPACES_EXIT_MS = 340; // the Spaces menu's display transition in styles.css
@@ -3504,6 +3517,20 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
 
   /** cubic-bezier(0.4, 0, 0.2, 1) at progress x, 0..1: the curve the CSS
    * transition used. Bisection finds the curve parameter whose x matches. */
+  /** How far the width has grown when the height is at p, 0..1. The
+   * height leads: the width holds at the pill's until the panel is 30%
+   * open, then eases out to full, landing with the height. */
+  function morphWidthProgress(p) {
+    const x = Math.min(1, Math.max(0, (p - 0.3) / 0.7));
+    return x * x * (3 - 2 * x);
+  }
+
+  /** The contents' opacity when the height is at p: they appear as the
+   * width starts to grow, so the address row widens with the island. */
+  function morphContentOpacity(p) {
+    return Math.min(1, Math.max(0, (p - 0.3) / 0.4));
+  }
+
   function morphEase(x) {
     const at = (p1, p2, t) => 3 * (1 - t) * (1 - t) * t * p1 + 3 * (1 - t) * t * t * p2 + t * t * t;
     if (x <= 0) return 0;
@@ -3512,10 +3539,10 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     let hi = 1;
     for (let i = 0; i < 24; i += 1) {
       const mid = (lo + hi) / 2;
-      if (at(0.4, 0.2, mid) < x) lo = mid;
+      if (at(0.2, 0.2, mid) < x) lo = mid;
       else hi = mid;
     }
-    return at(0, 1, (lo + hi) / 2);
+    return at(0.8, 1, (lo + hi) / 2);
   }
 
   function morphPanelFromPill(pillRect) {
@@ -3544,7 +3571,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     };
     const to = { width: panelBox.width, height: panelBox.height };
     const paint = (p) => {
-      islandPanel.style.width = `${(from.width + (to.width - from.width) * p).toFixed(1)}px`;
+      islandPanel.style.width = `${(from.width + (to.width - from.width) * morphWidthProgress(p)).toFixed(1)}px`;
+      islandPanel.style.setProperty('--morph-content', morphContentOpacity(p).toFixed(3));
       islandPanel.style.height = `${(from.height + (to.height - from.height) * p).toFixed(1)}px`;
       islandPanel.style.borderRadius =
         `calc(var(--island-resting-radius) * ${(1 - p).toFixed(4)} + var(--island-panel-radius) * ${p.toFixed(4)})`;
@@ -3720,6 +3748,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     islandPanel.style.borderRadius = '';
     islandPanel.style.removeProperty('--morph-x');
     islandPanel.style.removeProperty('--morph-y');
+    islandPanel.style.removeProperty('--morph-content');
   }
 
   window.browserAPI.onOverlayHide((payload) => {

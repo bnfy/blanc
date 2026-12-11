@@ -1270,21 +1270,20 @@
         icon = document.createElement('img'); icon.alt = ''; icon.src = tab.favicon;
       } else {
         icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        icon.setAttribute('viewBox', '0 0 16 16'); icon.setAttribute('aria-hidden', 'true');
-        const circle = document.createElementNS(icon.namespaceURI, 'circle');
-        for (const [k,v] of Object.entries({cx:8,cy:8,r:6})) circle.setAttribute(k,v);
-        const path = document.createElementNS(icon.namespaceURI, 'path');
-        path.setAttribute('d', 'M2 8h12M8 2c1.7 1.6 2.5 3.6 2.5 6S9.7 12.4 8 14C6.3 12.4 5.5 10.4 5.5 8S6.3 3.6 8 2z');
-        icon.append(circle,path);
+        icon.setAttribute('viewBox', '0 0 16 16'); icon.setAttribute('data-hl', '16'); icon.setAttribute('aria-hidden', 'true');
+        // Hairline Icons (MIT License, Copyright (c) 2026 Hairline UI): globe.
+        for (const d of ['M1.6 8.25 A6.4 6.4 0 1 0 14.4 8.25 A6.4 6.4 0 1 0 1.6 8.25 Z', 'M8 1.85 C5.26 4.36 5.26 12.13 8 14.65 C10.73 12.13 10.73 4.36 8 1.85', 'M1.6 8.25 L14.4 8.25']) {
+          const path = document.createElementNS(icon.namespaceURI, 'path'); path.setAttribute('d', d); icon.append(path);
+        }
       }
       const label = document.createElement('span'); label.textContent = site;
       focus.append(icon, label); focus.hidden = active;
       focus.addEventListener('click', () => request('switchTab', [nativeId(tab.id)]).then(refresh).catch(e => notice(e.message)));
       const closeButton = document.createElement('button'); closeButton.className = 'split-corner-close';
       const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      closeIcon.setAttribute('viewBox', '0 0 16 16'); closeIcon.setAttribute('aria-hidden', 'true');
+      closeIcon.setAttribute('viewBox', '0 0 16 16'); closeIcon.setAttribute('data-hl', '16'); closeIcon.setAttribute('aria-hidden', 'true');
       const cross = document.createElementNS(closeIcon.namespaceURI, 'path');
-      cross.setAttribute('d', 'M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5');
+      cross.setAttribute('d', 'M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16');
       closeIcon.append(cross); closeButton.append(closeIcon);
       closeButton.setAttribute('aria-label', `Remove ${tab.title || site} from Split View`);
       closeButton.title = 'Remove from Split View';
@@ -1608,9 +1607,9 @@
       const root = overlay.contentDocument?.documentElement;
       const clearance = panelSideClearance();
       root?.style.setProperty('--panel-side-clear', clearance + 'px');
-      // The footer's tools need 197px plus 26px of panel padding and borders.
+      // The footer's tools need 208px plus 26px of panel padding and borders.
       // If caption clearance leaves less, put the card below the buttons.
-      const below = overlay.clientWidth - 2 * clearance < 223;
+      const below = overlay.clientWidth - 2 * clearance < 234;
       root?.toggleAttribute('data-linux-panel-below-controls', below);
       if (below) {
         const bottom = Math.max(0, ...windowButtons.buttons.map(b => b.y + b.height));
@@ -1634,9 +1633,18 @@
     const a = pill ? restingRect(pill, slot) : slot.getBoundingClientRect();
     // The palette scrim, and the group menu's transparent layer (a click
     // beside the menu closes it), own outside clicks across the viewport.
-    const b = (opened && (overlayMode === 'palette' || overlayMode === 'group-menu')) || (sheet.page && !opened)
+    const surface = (opened && (overlayMode === 'palette' || overlayMode === 'group-menu')) || (sheet.page && !opened)
       ? { x: 0, y: 0, width: innerWidth, height: innerHeight }
       : panel.getBoundingClientRect();
+    // A row's or tile's menu (adapter.js) can hang past the panel's edge, and
+    // the part outside it must take clicks and hover too (#1915).
+    const tabMenu = opened ? overlay.contentDocument?.querySelector('body > .prototype-tab-menu') : null;
+    const menuBox = tabMenu?.getBoundingClientRect();
+    const b = menuBox?.width ? (() => {
+      const x = Math.min(surface.x, menuBox.x), y = Math.min(surface.y, menuBox.y);
+      return { x, y, width: Math.max(surface.x + surface.width, menuBox.right) - x,
+        height: Math.max(surface.y + surface.height, menuBox.bottom) - y };
+    })() : surface;
     const overlayRect = opened ? overlay.getBoundingClientRect() : {x: 0, y: 0};
     const offsetY = opened && overlayMode !== 'palette' ? overlayRect.y : 0;
     const offsetX = opened && overlayMode !== 'palette' ? overlayRect.x : 0;
@@ -1690,7 +1698,16 @@
     await refresh();
     if (epoch !== findShowEpoch) return;
     // The palette's scrim and the side list's group menu cover the window.
-    await request('height', [mode === 'palette' || mode === 'group-menu' ? 10000 : mode === 'shield' ? 648 : 640]);
+    const restingHeight = innerHeight;
+    const height = mode === 'palette' || mode === 'group-menu' ? 10000 : mode === 'shield' ? 648 : 640;
+    await request('height', [height]);
+    if (epoch !== findShowEpoch) return;
+    // The panel and palette measure the size they grow to as they open,
+    // against the overlay's viewport (max-height: 100vh - 24px), and the view
+    // grows a frame or more after the height request returns. Opened at once,
+    // the panel took the strip's 68px viewport for its target: only its width
+    // animated and its height jumped to full at the end (December 10, 2026).
+    if (mode === 'panel' || mode === 'palette') await viewGrown(height, restingHeight);
     if (epoch !== findShowEpoch) return;
     // Another surface replacing the side list's group menu closes it too.
     const replacedMenu = mode !== 'group-menu' ? groupMenuClosed() : null;
@@ -1724,6 +1741,16 @@
       overlay.contentWindow.focus();
       resolve();
     }));
+  }
+
+  /** Wait, a few frames at most, until the host view has grown from
+   * `before` toward `height`. A window shorter than `height` that is already
+   * at full height never grows, so the wait is capped. */
+  async function viewGrown(height, before, frames = 6) {
+    for (let i = 0; i < frames && innerHeight <= before && innerHeight < height; i++) {
+      // A backgrounded host can stop receiving frames; the timer keeps going.
+      await new Promise(resolve => { requestAnimationFrame(resolve); setTimeout(resolve, 32); });
+    }
   }
 
   // A backgrounded host can stop receiving animation frames. The timer also
@@ -1790,7 +1817,7 @@
     });
   }
 
-  async function close(focus = true, restoreTrigger = null) {
+  async function close(focus = true, restoreTrigger = null, retract = true) {
     // The window a Space came forward in keeps the focus (settleElsewhere).
     if (focusLeftWindow) focus = false;
     overlayDragging = false;
@@ -1799,12 +1826,16 @@
     await dismissPaneMenu();
     if (epoch !== findShowEpoch) return;
     const leaving = overlayMode;
-    overlayClosing = leaving === 'spaces' || leaving === 'glance' ? leaving : null;
+    // The panel and palette shrink back into the pill (overlay.js
+    // retractPanelIntoPill) while the overlay stays up for its 200 ms, as
+    // shipping's hideOverlay does; closing in one frame read as a cut.
+    const retracts = retract && (leaving === 'panel' || leaving === 'palette');
+    overlayClosing = leaving === 'spaces' || leaving === 'glance' || retracts ? leaving : null;
     tooltip.hidden = true;
     extensionsOpened = false;
     extensionsPanel.hide();
     strip.style.visibility = '';
-    emit('onOverlayHide', {});
+    emit('onOverlayHide', retracts ? { retract: true } : {});
     if (restoreTrigger) strip.contentWindow.focus();
     emit('onIslandState', { mode: null, trigger: groupMenuClosed(), restoreTrigger });
     opened = false;
@@ -1819,6 +1850,25 @@
     overlay.style.pointerEvents = 'none';
     if (!overlayClosing) overlay.hidden = true;
     if (focus && !restoreTrigger) await request('focusPage');
+    // A retracting panel or palette lingers only as pixels: the caller goes on
+    // at once (switching the tab it chose, focusing the page) and the overlay
+    // finishes hiding on its own, as shipping's hideOverlay does. Awaiting
+    // the retract here held every such action back by 200 ms.
+    if (retracts) {
+      // As shipping's hideOverlay does for a retract: the page takes clicks at
+      // once, and the pointer is sampled where it rests now, not after the
+      // panel has shrunk away.
+      reportGeometry();
+      await samplePointer(epoch);
+      settleClose(epoch, focus, restoreTrigger).catch(() => {});
+      return;
+    }
+    await settleClose(epoch, focus, restoreTrigger);
+  }
+
+  /** The rest of close(): after the exit's pixels are gone, hide the overlay,
+   * give the window back its resting height and sample the pointer. */
+  async function settleClose(epoch, focus, restoreTrigger) {
     if (overlayClosing) await new Promise(resolve => setTimeout(resolve, 200));
     if (epoch !== findShowEpoch) return;
     overlayClosing = null;
@@ -1833,9 +1883,13 @@
     else if (focus) await request('focusPage');
     if (epoch !== findShowEpoch) return;
     reportGeometry();
-    // The resting pointer is sampled where it is now, as shipping's
-    // hideOverlay does: still over the address it disarms hover-open instead
-    // of reopening, and anywhere off the Island (no point) it re-arms it.
+    await samplePointer(epoch);
+  }
+
+  /** The resting pointer is sampled where it is now, as shipping's
+   * hideOverlay does: still over the address it disarms hover-open instead
+   * of reopening, and anywhere off the Island (no point) it re-arms it. */
+  async function samplePointer(epoch) {
     const cursor = await request('sampleIslandCursor');
     if (epoch !== findShowEpoch) return;
     const stripBounds = strip.getBoundingClientRect();
@@ -1912,6 +1966,15 @@
         overlayMenuOpen = false;
       }, true);
     }
+    // The tab menu opening, closing, moving or changing its list re-reports
+    // what the Island takes clicks on (reportGeometry adds the menu's area).
+    const menuChanges = new win.MutationObserver(() => reportGeometry());
+    new win.MutationObserver(() => {
+      menuChanges.disconnect();
+      const tabMenu = win.document.querySelector('body > .prototype-tab-menu');
+      if (tabMenu) menuChanges.observe(tabMenu, { attributes: true, attributeFilter: ['style'], childList: true });
+      reportGeometry();
+    }).observe(win.document.body, { childList: true });
   };
   overlay.addEventListener('load', watchOverlay);
   if (overlay.contentDocument?.readyState === 'complete') watchOverlay();
@@ -2026,7 +2089,7 @@
   // window.bowserPages (pages/sheet-adapter.js) from Chromium's models.
   // Favorites left the sheet for a page in a tab of its own (F63; owner,
   // November 18, 2026): every way to it below opens or switches to that tab.
-  const SHEET_PAGES = ['history', 'downloads', 'tab-import', 'tab-handoff'];
+  const SHEET_PAGES = ['history', 'downloads', 'tab-import', 'tab-handoff', 'shortcuts'];
   async function openFavorites() {
     if (sheet.page) await hideSheet(false);
     await request('openFavorites');
@@ -2230,6 +2293,23 @@
     else hideSheet();
   }
   // shipping's tab preload's API for one sheet page, answered by native ops.
+  function shortcutRows() {
+    const t = strip.contentWindow.blancI18n.t;
+    const platform = /Mac/.test(navigator.platform) ? 'mac' : /Win/.test(navigator.platform) ? 'win' : 'linux';
+    const MAC = { ctrl: '⌃', alt: '⌥', shift: '⇧', meta: '⌘' };
+    const OTHER = { ctrl: t('key.ctrl'), alt: t('key.alt'), shift: t('key.shift') };
+    const spell = ({ mods, key }) => platform === 'mac'
+      ? ['ctrl', 'alt', 'shift', 'meta'].filter(m => mods.includes(m)).map(m => MAC[m]).join('') + key
+      : [...mods.map(m => OTHER[m]), key].join('+');
+    const rows = window.BlancShortcuts[platform].map(row => ({ category: t(row.category), label: t(row.label),
+      keys: row.keys.map(spell).join(' / ') }));
+    const island = t('shortcuts.island');
+    rows.push({ category: island, label: t('shortcuts.dismiss'), keys: t('key.escape') },
+      { category: island, label: t('shortcuts.submit'), keys: t('key.return') },
+      { category: island, label: t('shortcuts.backgroundLink'),
+        keys: t('key.click', { modifier: platform === 'mac' ? '⌘' : `${t('key.ctrl')}+` }) });
+    return rows;
+  }
   function sheetBridge(win, page) {
     const call = (method, args = []) => sheetCurrent(win, page) ? request(method, args)
       : Promise.reject(new Error('This page is no longer shown.'));
@@ -2262,6 +2342,13 @@
         return result;
       },
       cancel: async () => { await hideSheet(); return { ok: true }; },
+    } };
+    // ⌘/ and Help's Show All Shortcuts…: shipping's Keyboard Shortcuts page,
+    // its rows from the fork's own table (shortcuts-table.js, generated from
+    // shipping's), keys spelled as shipping's formatAccelerator spells them.
+    // No 1Password row: the fork leaves 1Password to its extension.
+    if (page === 'shortcuts') return { surface, shortcuts: {
+      list: async () => ({ rows: shortcutRows(), onePasswordAvailable: false }),
     } };
     if (page === 'tab-import') return { surface, tabImport: {
       sources: () => call('importSources'),
@@ -2721,6 +2808,9 @@
     removeFromSplit: async id => { await request('removeFromSplit', [nativeId(id)]); await refresh(); },
     previewSplitPair: (main, reference) => request('previewSplitPair', [nativeId(main), nativeId(reference)]),
     selectedTabsMenuState: ids => request('batchTabsMenuState', [ids.map(nativeId)]),
+    // The menu closed: a tab marked only as its target (prepareTabMenu) is
+    // unmarked, as shipping's native menu leaves no selection behind.
+    endTabMenu: () => { if (tabSelection.contextMenu) clearSelection(); },
     prepareTabMenu: async id => {
       await refresh();
       if (!snapshot?.tabs.some(tab => tab.id === id)) return false;
@@ -2971,6 +3061,10 @@
           return;
         }
       }
+      // The pointer leaving a hover-opened panel closes it at once: a retract
+      // would keep the overlay over the strip and swallow the press it was
+      // heading for (shipping's hideOverlay does the same).
+      if (reason === 'hover-leave') return close(true, null, false);
       return close(reason);
     },
     reportIslandRect: (rect) => { pillRect = rect; reportGeometry(); syncFloat(); },

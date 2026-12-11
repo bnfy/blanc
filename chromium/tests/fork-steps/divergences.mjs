@@ -432,4 +432,38 @@ export const DIVERGENCES = new Map([
     assert.ok(frame.kind === 'own' || frame.kind === 'refused', `the strip holds neither Blanc's page nor Chromium's refusal page: ${JSON.stringify(frame)}`);
     if (frame.kind === 'refused') assert.equal(frame.text, '', 'the refusal page shows no content');
   }}],
+  // V35 (owner, 2026-12-10, #1915 direction A; fork only): the rail's
+  // standalone Pinned section is a grid of site tiles, and a tile shows no
+  // title (it names its tab in a tooltip and to screen readers). Shipping's
+  // F28-18 step measures the rail's first title, which is now a tile's hidden
+  // one. Same promise: every title takes the chosen size, the first title
+  // drawn in a row isn't clipped, and group headers are 2px smaller.
+  ['vertical tab titles use {float} pixel text without clipping', {divergence: 'V35', async run(size) {
+    const strip = this.frame('strip');
+    const rowTitles = `#verticalTabsRail .vertical-tab-title:not([data-tiles] > .vertical-tab-row .vertical-tab-title)`;
+    try {
+      await strip.waitForFunction(([expected, selector]) => {
+        const titles = [...document.querySelectorAll('.vertical-tab-title')];
+        return document.querySelector(selector) && titles.length > 0
+          && titles.every((title) => parseFloat(getComputedStyle(title).fontSize) === expected);
+      }, [size, rowTitles]);
+    } catch (error) {
+      error.message += JSON.stringify(await strip.evaluate(() => ({
+        size: document.getElementById('verticalTabsRail')?.dataset.textSize,
+        titles: [...document.querySelectorAll('.vertical-tab-title')].map((el) => getComputedStyle(el).fontSize),
+      })));
+      throw error;
+    }
+    const metrics = await strip.locator(rowTitles).first().evaluate((title) => {
+      const row = title.closest('.vertical-tab-primary').getBoundingClientRect();
+      const rect = title.getBoundingClientRect();
+      return {top: rect.top - row.top, bottom: row.bottom - rect.bottom, height: rect.height, lineHeight: parseFloat(getComputedStyle(title).lineHeight)};
+    });
+    assert.ok(metrics.top >= 0 && metrics.bottom >= 0 && metrics.height >= metrics.lineHeight - 1, JSON.stringify(metrics));
+    // One pass, as shipping reads them: the rail re-renders on each tab update.
+    const headerSizes = await strip.evaluate(() => [...document.querySelectorAll('.vertical-tabs-group-header')]
+      .map((el) => parseFloat(getComputedStyle(el).fontSize)));
+    assert.ok(headerSizes.length > 0, 'the rail shows group headers');
+    for (const fontSize of headerSizes) assert.equal(fontSize, size - 2);
+  }}],
 ]);

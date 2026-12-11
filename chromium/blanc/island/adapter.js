@@ -39,6 +39,9 @@ if (location.origin === 'chrome://blanc-prototype' && parent !== window) {
   const dismissMenu = (restoreFocus = false) => {
     ++menuEpoch;
     menu?.remove(); menu = null;
+    // A tab marked only as this menu's target goes back to unmarked; a
+    // several-tab selection the person made stays (host.js endTabMenu).
+    window.browserAPI.endTabMenu();
     const origin = menuOrigin; menuOrigin = null;
     if (restoreFocus && origin?.isConnected) origin.focus();
   };

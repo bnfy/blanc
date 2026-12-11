@@ -1,9 +1,9 @@
 {
   "appId": "{459fd3cf-456c-4a06-8b37-2084cf64ddce}",
-  "version": "160.0.8195.940",
-  "url": "https://blanc.day/update/win/pkg/4d4770fd5a3e3525802fc59a42f9c761efccd6a04d2506c89c7261831747cdfc.crx3",
-  "size": 244018687,
-  "sha256": "4d4770fd5a3e3525802fc59a42f9c761efccd6a04d2506c89c7261831747cdfc",
+  "version": "160.0.8195.941",
+  "url": "https://blanc.day/update/win/pkg/b74f087de0fa375b066597627d7566f946ec401a42043d092a0d085297d098cb.crx3",
+  "size": 247543807,
+  "sha256": "b74f087de0fa375b066597627d7566f946ec401a42043d092a0d085297d098cb",
   "run": "mini_installer.exe",
   "arguments": "--do-not-launch-chrome --verbose-logging"
 }

@@ -186,8 +186,8 @@ test('the beta notice is generated, current, and names only what the beta ships'
   const {makeNotice: make, blockerBundle, NOTICE} = await import('./fork-notice.mjs');
   const notice = fs.readFileSync(path.join(ROOT, NOTICE), 'utf8');
   assert.equal(notice, make(), 'run node chromium/release/fork-notice.mjs');
-  for (const name of ['Electron', '@1password', 'uBlock Origin', 'Dark Reader', 'electron-updater']) assert.ok(!notice.includes(name), name);
-  for (const name of ['@ghostery/adblocker 2.18.2', 'EasyList', 'EasyPrivacy', 'Inter Latin webfont', 'Kagi bangs', 'Lucide', 'Mozilla Public License'])
+  for (const name of ['Electron', '@1password', 'uBlock Origin', 'Dark Reader', 'electron-updater', 'Lucide']) assert.ok(!notice.includes(name), name);
+  for (const name of ['@ghostery/adblocker 2.18.2', 'EasyList', 'EasyPrivacy', 'Inter Latin webfont', 'Kagi bangs', 'Hairline Icons', 'Mozilla Public License'])
     assert.ok(notice.includes(name), name);
   const w = world();
   blockerBundle(w.root);

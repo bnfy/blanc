@@ -785,11 +785,13 @@ function remoteDeviceGlyph(kind) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('data-hl', '16');
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('class', 'remote-device-glyph');
   const shapes = kind === 'phone'
-    ? [['rect', { x: 4.5, y: 1.75, width: 7, height: 12.5, rx: 1.8 }], ['path', { d: 'M7 11.9h2' }]]
-    : [['rect', { x: 2.5, y: 3, width: 11, height: 7.5, rx: 1.2 }], ['path', { d: 'M1 13h14' }]];
+    // Hairline Icons (MIT License, Copyright (c) 2026 Hairline UI): smartphone and laptop.
+    ? [['path', { d: 'M8.25 1.85 L8.25 1.85 C11.68 1.85 12.25 2.41 12.25 5.85 L12.25 10.65 C12.25 14.08 11.68 14.65 8.25 14.65 L8.25 14.65 C4.81 14.65 4.25 14.08 4.25 10.65 L4.25 5.85 C4.25 2.41 4.81 1.85 8.25 1.85 Z' }], ['path', { d: 'M7.25 12.25 L9.25 12.25' }]]
+    : [['path', { d: 'M6.19 2.75 L9.80 2.75 C12.76 2.75 13.25 3.22 13.25 6.11 L13.25 6.88 C13.25 9.77 12.76 10.25 9.80 10.25 L6.19 10.25 C3.23 10.25 2.75 9.77 2.75 6.88 L2.75 6.11 C2.75 3.22 3.23 2.75 6.19 2.75 Z' }], ['path', { d: 'M1.35 13.25 L14.65 13.25' }]];
   for (const [tag, attrs] of shapes) {
     const node = document.createElementNS(ns, tag);
     for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));

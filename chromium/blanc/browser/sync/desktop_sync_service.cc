@@ -939,11 +939,15 @@ void DesktopSyncService::VerifyRunnerFile(std::string name, base::DictValue expe
         if (!self) return;
         if (epoch != self->account_epoch_) { self->Finish(true); return; }
         if (!ok) {
-          self->Notify("desktop-error", "\"runner-store-not-durable\"");
-          // May simply be the host writer lagging. Keep every journal and retry;
+          // Usually the host writer lagging: keep every journal and retry;
           // no missing file or refused write can install a deletion baseline.
+          // Settings shows any error code as "Could not check sync", so a
+          // lag the retry clears stays quiet.
+          if (sync_merge::ShowRunnerStoreLag(++self->store_lag_checks_))
+            self->Notify("desktop-error", "\"runner-store-not-durable\"");
           self->again_ = false; self->Finish(); return;
         }
+        self->store_lag_checks_ = 0;
         std::move(done).Run();
       }, weak_factory_.GetWeakPtr(), epoch, std::move(done)));
 }

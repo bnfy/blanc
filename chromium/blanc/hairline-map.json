@@ -22,6 +22,16 @@
       ]
     }
   },
+  "custom": {
+    "about": "Icons drawn for Blanc in Hairline's style where Hairline's own didn't suit (MIT, part of Blanc). --vendor copies them into blanc/hairline/icons.json beside Hairline's; their names must not be Hairline's.",
+    "blanc-puzzle": {
+      "why": "Extensions: Hairline's puzzle reads as a cloud at 16 px and its plug didn't suit; a square body with a knob on the top and right, shaped like Chromium's (owner, December 10, 2026).",
+      "o16": "<path d=\"M3.5 4.5 H5.25 A1.75 1.75 0 1 1 8.25 4.5 H10 A1.5 1.5 0 0 1 11.5 6 V7.75 A1.75 1.75 0 1 1 11.5 10.75 V12.5 A1.5 1.5 0 0 1 10 14 H3.5 A1.5 1.5 0 0 1 2 12.5 V6 A1.5 1.5 0 0 1 3.5 4.5 Z\"/>",
+      "s16": "<path d=\"M3.5 4.5 H5.25 A1.75 1.75 0 1 1 8.25 4.5 H10 A1.5 1.5 0 0 1 11.5 6 V7.75 A1.75 1.75 0 1 1 11.5 10.75 V12.5 A1.5 1.5 0 0 1 10 14 H3.5 A1.5 1.5 0 0 1 2 12.5 V6 A1.5 1.5 0 0 1 3.5 4.5 Z\" fill=\"currentColor\"/>",
+      "o20": "<path d=\"M4.375 5.625 H6.5625 A2.1875 2.1875 0 1 1 10.3125 5.625 H12.5 A1.875 1.875 0 0 1 14.375 7.5 V9.6875 A2.1875 2.1875 0 1 1 14.375 13.4375 V15.625 A1.875 1.875 0 0 1 12.5 17.5 H4.375 A1.875 1.875 0 0 1 2.5 15.625 V7.5 A1.875 1.875 0 0 1 4.375 5.625 Z\"/>",
+      "s20": "<path d=\"M4.375 5.625 H6.5625 A2.1875 2.1875 0 1 1 10.3125 5.625 H12.5 A1.875 1.875 0 0 1 14.375 7.5 V9.6875 A2.1875 2.1875 0 1 1 14.375 13.4375 V15.625 A1.875 1.875 0 0 1 12.5 17.5 H4.375 A1.875 1.875 0 0 1 2.5 15.625 V7.5 A1.875 1.875 0 0 1 4.375 5.625 Z\" fill=\"currentColor\"/>"
+    }
+  },
   "markup": [
     {
       "what": "Close",
@@ -859,7 +869,7 @@
         "chevron-left": "chevron-left",
         "chevron-right": "chevron-right",
         "chrome-extension-filled": [
-          "plug",
+          "blanc-puzzle",
           "solid"
         ],
         "close": "x",
@@ -956,7 +966,7 @@
         "bluetooth-disabled": "bluetooth-off",
         "bluetooth-searching": "bluetooth-searching",
         "build": "wrench",
-        "chrome-extension": "plug",
+        "chrome-extension": "blanc-puzzle",
         "cloud-filled": [
           "cloud",
           "solid"
@@ -1067,7 +1077,7 @@
         "auto-delete": "timer-off"
       },
       "extensions-icons": {
-        "chrome-extension": "plug",
+        "chrome-extension": "blanc-puzzle",
         "cloud-upload": "cloud-upload",
         "domain": "building",
         "keyboard": "keyboard",
@@ -1281,7 +1291,7 @@
       "components/vector_icons/bluetooth.icon": "bluetooth",
       "components/vector_icons/bluetooth_disabled.icon": "bluetooth-off",
       "components/vector_icons/bluetooth_searching.icon": "bluetooth-searching",
-      "components/vector_icons/chrome_extension.icon": "plug",
+      "components/vector_icons/chrome_extension.icon": "blanc-puzzle",
       "components/vector_icons/close.icon": "x",
       "components/vector_icons/code.icon": "code",
       "components/vector_icons/content_copy.icon": "copy",
@@ -1299,7 +1309,7 @@
       "components/vector_icons/edit.icon": "pencil",
       "components/vector_icons/error.icon": "alert",
       "components/vector_icons/extension_filled.icon": [
-        "plug",
+        "blanc-puzzle",
         "solid"
       ],
       "components/vector_icons/folder_filled.icon": [

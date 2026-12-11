@@ -120,5 +120,8 @@ test('rail rows drop their tooltip while hover previews are on', () => {
   const guard = "document.documentElement.dataset.railPreviews !== 'on'";
   assert.ok(rail.includes(`if (${guard}) primary.title = tab.pageTitle || title;`));
   assert.ok(rail.includes(`if (primary && !primary.hasAttribute('title') && ${guard}) {`));
-  assert.equal(rail.match(/primary\.title = /g)?.length, 2, 'no other assignment');
+  // A renamed pin tile (#1915) only extends a tooltip already set, so it adds
+  // none while previews are on.
+  assert.ok(rail.includes('if (primary.title && tab.pinned && !tab.groupId && tab.pageTitle && tab.pageTitle !== title) primary.title = '));
+  assert.equal(rail.match(/primary\.title = /g)?.length, 3, 'no other assignment');
 });
