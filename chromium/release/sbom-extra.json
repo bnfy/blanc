@@ -13,9 +13,9 @@
      "files": ["pages/allo-variable-latin.woff2"]},
     {"asset": "kagi-bangs-data", "derived": true, "files": ["pages/bangs-catalog.js"],
      "attribution": "Kagi Search and contributors; compiled into the Island's pages/bangs-catalog.js by bangs/build.mjs"},
-    {"name": "Lucide icons (Island)", "license": "ISC", "licenseFile": "src/renderer/ublock-popup-icons/lucide-LICENSE.txt",
-     "homepage": "https://github.com/lucide-icons/lucide", "noticeMatch": "Lucide",
-     "attribution": "Lucide Contributors; panel-left.svg is adapted from Lucide's Panel Left icon",
+    {"name": "Hairline Icons", "license": "MIT", "licenseFile": "chromium/blanc/hairline/LICENSE",
+     "homepage": "https://github.com/Hairline-UI/hairline-icons", "noticeMatch": "Hairline Icons",
+     "attribution": "Hairline UI (hairlineui.com); the Island's, Start Page's and Settings' icons and Chromium's WebUI and vector icons the beta shows, drawn at Blancmail's line weight by chromium/tools/hairline.mjs from chromium/blanc/hairline/icons.json (patches 0133 and 0134)",
      "files": ["icons/chevron-left.svg", "icons/external-link.svg", "icons/search.svg", "icons/settings.svg", "panel-left.svg"]}
   ],
   "chromiumAdditions": [

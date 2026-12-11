@@ -60,10 +60,10 @@
         "chromium/release/stage-sparkle.py"
       ],
       "lastPass": {
-        "version": "2.0.0-beta.16",
-        "sourceCommit": "5e91c956a07131a84cb0b8cf659dabb50736c18a",
-        "evidence": "evidence/foundation/beta16/sparkle-N-to-N+1.json",
-        "sha256": "079b1cd53c666544050755bd2b8d29ecc51e7c6ef6ae81c5f1d214a41fbe9654"
+        "version": "2.0.0-beta.17",
+        "sourceCommit": "89d16c59abf01e3151d5975b7e52c1920d3b3431",
+        "evidence": "evidence/foundation/beta17/sparkle-N-to-N+1.json",
+        "sha256": "f6180bd941d9df128278a728fb1b35ffe3ccc46b09b1f5ed52b53f83a96cf46b"
       }
     },
     "desktop-sync": {
@@ -75,10 +75,10 @@
         "chromium/patches/*sync*"
       ],
       "lastPass": {
-        "version": "2.0.0-beta.16",
-        "sourceCommit": "5e91c956a07131a84cb0b8cf659dabb50736c18a",
-        "evidence": "evidence/foundation/beta16/desktop-sync.json",
-        "sha256": "45598dd7292068781293521271845acc289bb74f42e2ff6a0dba3d352c759c6b"
+        "version": "2.0.0-beta.17",
+        "sourceCommit": "89d16c59abf01e3151d5975b7e52c1920d3b3431",
+        "evidence": "evidence/foundation/beta17/desktop-sync.json",
+        "sha256": "88c8b466fd3eaaf534fe428e143bd5dc8ba40d9aa45611313072a1837e5123b9"
       }
     },
     "no-drm-handoff": {
@@ -91,10 +91,10 @@
         "chromium/patches/*protected-media*"
       ],
       "lastPass": {
-        "version": "2.0.0-beta.16",
-        "sourceCommit": "5e91c956a07131a84cb0b8cf659dabb50736c18a",
-        "evidence": "evidence/foundation/beta16/no-drm-handoff.json",
-        "sha256": "0ef70daeb1c1ffb4ae0815636caf56f5be7030406db41ed26e3d5554540ac436"
+        "version": "2.0.0-beta.17",
+        "sourceCommit": "89d16c59abf01e3151d5975b7e52c1920d3b3431",
+        "evidence": "evidence/foundation/beta17/no-drm-handoff.json",
+        "sha256": "a2b8de49525275085ce26054adc8f8e6854948201eb760079954e704cec704d7"
       }
     }
   },

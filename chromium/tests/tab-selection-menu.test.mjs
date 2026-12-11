@@ -26,10 +26,12 @@ function fixture({selected=['a','b','c'],target='a',pill=false,split=false,rules
  const hostSource=fs.readFileSync(new URL('../blanc/island/host.js',import.meta.url),'utf8');
  const start=hostSource.indexOf('    prepareTabMenu:');
  const prepare=vm.runInContext('({'+hostSource.slice(start,hostSource.indexOf('    selectTab:',start))+'}).prepareTabMenu',hostContext);
+ vm.runInContext(hostSource.slice(hostSource.indexOf('  function clearSelection('),hostSource.indexOf('  function retainSelection(')),hostContext);
+ const endTabMenu=vm.runInContext('({'+hostSource.slice(hostSource.indexOf('    endTabMenu:'),start)+'}).endTabMenu',hostContext);
  const api={getAllTabs:async()=>state,onOverlayHide:()=>{},
   selectedTabsMenuState:async()=>({canPlace:true,canMove:true,canMutate:true,canGroup:true,canQuiet:false,canReload:true,canCopy:true,...rules}),
   listWorkspaces:async()=>({items:[{id:'one',name:'One',active:true},{id:'reading',name:'Reading'}]}),
-  prepareTabMenu:async id=>{calls.push(['prepare',id]);await prepare(id);},
+  prepareTabMenu:async id=>{calls.push(['prepare',id]);await prepare(id);},endTabMenu:()=>endTabMenu(),
   openIsland:async()=>calls.push(['openIsland']),
   runSelectedTabsAction:async(...args)=>calls.push(args)};
  const document={body,activeElement:null,createElement:tag=>new Element(tag),addEventListener:(name,fn)=>{listeners[name]=fn;}};
@@ -40,7 +42,8 @@ function fixture({selected=['a','b','c'],target='a',pill=false,split=false,rules
  const row={dataset:{tabId:target},closest:selector=>selector.includes('.tab-row')?row:null};
  const event={preventDefault(){},clientX:20,clientY:30,target:{closest:selector=>selector==='[data-tab-id]'?(pill?null:row):selector==='#islandPill'&&pill?{}:null}};
  if(pill) overlay=fixture({selected,target:'c'});
- return {open:async extra=>{await listeners.contextmenu({...event,...extra,target:event.target});if(forwarded) await forwarded;},escape:()=>listeners.keydown({key:'Escape',preventDefault(){},stopImmediatePropagation(){}}),body:pill?overlay.body:body,calls,dispatched};
+ return {open:async extra=>{await listeners.contextmenu({...event,...extra,target:event.target});if(forwarded) await forwarded;},escape:()=>listeners.keydown({key:'Escape',preventDefault(){},stopImmediatePropagation(){}}),
+  selection:()=>({ids:[...hostContext.tabSelection.selectedTabIds],menu:!!hostContext.tabSelection.contextMenu}),body:pill?overlay.body:body,calls,dispatched};
 }
 test('right-clicking a selected row builds only the several-tab menu',async()=>{
  const f=fixture();await f.open();const menu=f.body.children.at(-1);
@@ -93,4 +96,14 @@ test('memory-only placement stays enabled when a Space cannot store the selectio
  assert.equal(menu.children.find(b=>b.dataset.action==='batch-space').disabled,true);
  assert.equal(menu.children.find(b=>b.dataset.action==='batch-new-window').disabled,false);
  assert.equal(menu.children.find(b=>b.dataset.action==='batch-group').disabled,false);
+});
+test('closing the menu of an unselected row leaves no selection behind',async()=>{
+ const f=fixture({selected:['b','c']});await f.open();
+ assert.deepEqual(f.selection(),{ids:['a'],menu:true});
+ f.escape();
+ assert.deepEqual(f.selection(),{ids:[],menu:false});
+});
+test('closing the several-tab menu keeps the selection the person made',async()=>{
+ const f=fixture();await f.open();f.escape();
+ assert.deepEqual(f.selection(),{ids:['a','b','c'],menu:false});
 });

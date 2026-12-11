@@ -13,6 +13,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {hardenMarkup} from './trusted-markup.mjs';
+import {swapIcons, weightCss, drawing, loadMap, loadIcons, shapes as hairlineShapes, shapesLiteral} from './hairline.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const island = path.join(root, 'blanc/island');
@@ -31,7 +32,7 @@ export const spacesMenuPin = () => {
 // of the Island host over Chromium's own models. Favorites is a page in a tab
 // of its own with a pin of its own (tools/favorites-page.mjs).
 export const SHEET_FILES = ['sheet.js', 'row-icon.js', 'history-groups.js', 'downloads-row-model.js',
-  'history.html', 'history.js', 'downloads.html', 'downloads.js', 'tab-import.html', 'tab-import-open-tabs.js', 'tab-import-arc.js', 'tab-handoff.html', 'tab-handoff.js', 'tab-handoff.css'].map(file => `pages/${file}`);
+  'history.html', 'history.js', 'downloads.html', 'downloads.js', 'tab-import.html', 'tab-import-open-tabs.js', 'tab-import-arc.js', 'tab-handoff.html', 'tab-handoff.js', 'tab-handoff.css', 'shortcuts.html', 'shortcuts.js'].map(file => `pages/${file}`);
 export const FILES = ['index.html', 'overlay.html', 'overlay.js', 'renderer.js', 'styles.css', 'tab-drag.js',
   'tab-sections.js', 'vertical-tabs.js', 'workspace-ui.js', 'glance-card-drag.js', 'hover-panel-leave.js',
   'permission.html', 'permission.js', 'pages/onboarding.js', ...SHEET_FILES];
@@ -92,6 +93,7 @@ export const EDITS = {
   'pages/downloads.html': [SHEET_BRIDGE],
   'pages/tab-import.html': [SHEET_BRIDGE],
   'pages/tab-handoff.html': [SHEET_BRIDGE],
+  'pages/shortcuts.html': [SHEET_BRIDGE],
   'pages/tab-import-open-tabs.js': [["'incomplete-session', 'missing-session-marker'", "'incomplete-session', 'missing-session-marker', 'invalid-session', 'invalid-session-header', 'invalid-session-command', 'unsupported-session-version', 'unreadable', 'permission'"]],
   'pages/onboarding.js': [["    window.location.href = 'blanc://tab-import/';", "    return window.bowserPages.start.openTabImport();"]],
   'index.html': [
@@ -117,6 +119,8 @@ export const EDITS = {
     ['      <div id="islandHint"></div>\n', '      <button id="previewStatusLink" class="preview-notice-button" type="button" hidden>Security &amp; updates</button>\n<div id="islandHint"></div>\n'],
   ],
   'renderer.js': [
+    // Reload gets a class so the Island's optical balance can size its glyph.
+    ["  closeBtn.classList.add('pill-close');\n", "  closeBtn.classList.add('pill-close');\n  reloadBtn.classList.add('pill-reload');\n"],
     // A recommended package update stays actionable across normal pill notices.
     ['  function showPillNotice(kind) {', `  function showPillNotice(kind) {
     if (platform === 'linux' && kind?.kind === 'update-ready') {
@@ -208,14 +212,120 @@ export const EDITS = {
   // Rail hover previews (fork): rows leave their tooltip to the host's hover
   // card while it is on (host.js sets data-rail-previews on the strip's root).
   'vertical-tabs.js': [
-    ["    primary.title = tab.pageTitle || title;", "    if (document.documentElement.dataset.railPreviews !== 'on') primary.title = tab.pageTitle || title;"],
+    ["    primary.title = tab.pageTitle || title;", "    if (document.documentElement.dataset.railPreviews !== 'on') primary.title = tab.pageTitle || title;\n" +
+      "    // A renamed pin drawn as a tile shows neither name, so its tooltip carries both (F46).\n" +
+      "    if (primary.title && tab.pinned && !tab.groupId && tab.pageTitle && tab.pageTitle !== title) primary.title = `${title} — ${tab.pageTitle}`;"],
     ["    if (primary && !primary.hasAttribute('title')) {", "    if (primary && !primary.hasAttribute('title') && document.documentElement.dataset.railPreviews !== 'on') {"],
+    // Pinned tiles (fork, #1915): the Pinned section draws its tabs as a
+    // grid of site icons (prototype.css), which tab-drag.js reads in two
+    // dimensions. A section holding a pinned split stays a list, so the
+    // split is still drawn, and dropped around, as one item (F53).
+    ["    section.dataset.dragSection = kind;\n", "    section.dataset.dragSection = kind;\n    if (kind === 'pinned' && !tabs.some((tab) => tab.splitId)) section.dataset.tiles = '';\n"],
+  ],
+  // Pinned tiles (fork, #1915): a pin dragged among the tiles lands before the
+  // tile under the pointer, read across each row, and its preview follows the
+  // pointer sideways; elsewhere every drop resolves by height, as shipping's.
+  'tab-drag.js': [
+    ['  function resolveTabDrop(model, source, y) {\n    if (!model || !source || !(y >= model.top && y <= model.bottom)) return null;\n',
+     '  /** A pin dropped among the pinned tiles: before the tile whose left half\n' +
+     '   * is under the pointer, in the row nearest the pointer, or after that\n' +
+     '   * row\'s last tile. Null outside the tiles, for other tabs, or with no x. */\n' +
+     '  function resolveTileDrop(model, source, y, x) {\n' +
+     '    if (!source.pinned || !Number.isFinite(x)) return null;\n' +
+     '    const section = model.sections.find((s) => s.kind === \'pinned\' && s.tiles);\n' +
+     '    const tiles = (section?.rows || []).filter((r) => Number.isFinite(r.left) && Number.isFinite(r.right));\n' +
+     '    if (!tiles.length) return null;\n' +
+     '    if (y < Math.min(...tiles.map((t) => t.top)) || y > Math.max(...tiles.map((t) => t.bottom))) return null;\n' +
+     '    const middle = (t) => (t.top + t.bottom) / 2;\n' +
+     '    const nearest = tiles.reduce((a, t) => (Math.abs(middle(t) - y) < Math.abs(middle(a) - y) ? t : a));\n' +
+     '    const row = tiles.filter((t) => t.top === nearest.top);\n' +
+     '    const target = row.find((t) => x < (t.left + t.right) / 2) || null;\n' +
+     '    const from = target ? tiles.indexOf(target) : tiles.indexOf(row[row.length - 1]) + 1;\n' +
+     '    const beforeId = tiles.slice(from).find((t) => t.id !== source.id)?.id ?? null;\n' +
+     '    const last = row[row.length - 1];\n' +
+     '    return {\n' +
+     '      intent: { kind: \'tab\', id: source.id, groupId: section.groupId, beforeId },\n' +
+     '      // Clamped to the list, so a row scrolled partly out of view draws its line\n' +
+     '      // only over the part that shows.\n' +
+     '      indicator: { type: \'vline\', x: target ? target.left - 3 : last.right + 2,\n' +
+     '        top: Math.max(nearest.top, model.top), bottom: Math.min(nearest.bottom, model.bottom) },\n' +
+     '    };\n' +
+     '  }\n\n' +
+     '  function resolveTabDrop(model, source, y, x) {\n    if (!model || !source || !(y >= model.top && y <= model.bottom)) return null;\n' +
+     '    const tile = resolveTileDrop(model, source, y, x);\n    if (tile) return tile;\n'],
+    ['        : resolveTabDrop(model, source, lastY);', '        : resolveTabDrop(model, source, lastY, lastX);'],
+    ['      fx.showGhost(source, lastY);', '      fx.showGhost(source, lastY, lastX);'],
+    ['        fx.moveGhost(lastY);', '        fx.moveGhost(lastY, lastX);'],
+    ['    let grabOffset = 0;', '    let grabOffset = 0;\n    let grabOffsetX = null;'],
+    ["          collapsed: el.dataset.collapsed === 'true',", "          collapsed: el.dataset.collapsed === 'true',\n          tiles: el.dataset.tiles !== undefined,"],
+    ["              id: row.dataset.tabId, pinned: row.dataset.pinned === 'true', top: rr.top, bottom: rr.bottom,",
+     "              id: row.dataset.tabId, pinned: row.dataset.pinned === 'true', top: rr.top, bottom: rr.bottom,\n              left: rr.left, right: rr.right,"],
+    ['      showGhost: (_source, y) => {', '      showGhost: (_source, y, x) => {'],
+    ['        grabOffset = y - r.top;',
+     "        grabOffset = y - r.top;\n        // A tile's preview keeps the tile's look and follows the pointer sideways.\n        const tile = !!grab.closest('[data-tiles]') && grab.matches('[data-drag-tab]');\n        grabOffsetX = tile && Number.isFinite(x) ? x - r.left : null;"],
+    ["        ghost.classList.add('tab-drag-ghost');", "        ghost.classList.add('tab-drag-ghost');\n        if (grabOffsetX !== null) ghost.classList.add('tab-drag-tile');"],
+    ["      moveGhost: (y) => ghost?.style.setProperty('--drag-y', `${y - grabOffset}px`),",
+     "      moveGhost: (y, x) => {\n        ghost?.style.setProperty('--drag-y', `${y - grabOffset}px`);\n        if (grabOffsetX !== null && Number.isFinite(x)) ghost?.style.setProperty('--drag-left', `${x - grabOffsetX}px`);\n      },"],
+    ["        line.hidden = !(indicator && indicator.type === 'line');",
+     "        line.hidden = !(indicator && (indicator.type === 'line' || indicator.type === 'vline'));\n        line.classList.toggle('tab-drag-vline', indicator?.type === 'vline');"],
+    ["        } else if (indicator?.type === 'header') {",
+     "        } else if (indicator?.type === 'vline') {\n          line.style.setProperty('--drag-left', `${indicator.x - 1}px`);\n          line.style.setProperty('--drag-width', '2px');\n          line.style.setProperty('--drag-y', `${indicator.top}px`);\n          line.style.setProperty('--drag-height', `${indicator.bottom - indicator.top}px`);\n        } else if (indicator?.type === 'header') {"],
   ],
   // #1642's three hunks, which its menu files (from blanc/spaces-menu.json's
   // commit) draw with; the rest of styles.css stays at the release, since
   // later shipping changes to it (#1622, #1624) aren't in the fork yet.
   'styles.css': [
     ...ISLAND_REFINEMENT,
+    // The panel's contents follow its height (overlay.js morphContentOpacity)
+    // instead of a timer of their own.
+    ['#islandPanel.morph-run > * { transition: opacity 160ms ease 60ms; }',
+     '#islandPanel.morph-run > * { opacity: var(--morph-content, 1); }'],
+    // Blanc Blocker's shield takes the pill buttons' gray, like the Hairline
+    // icons beside it, and full ink only while it's hovered or open (owner,
+    // 2026-12-10: in black it stood out from its neighbors).
+    ['  border-radius: 50%;\n  background: none;\n  color: var(--text);\n',
+     '  border-radius: 50%;\n  background: none;\n  color: var(--text-dim);\n'],
+    ['.shield:hover, .shield[aria-expanded="true"] { background: var(--border); }\n',
+     '.shield:hover, .shield[aria-expanded="true"] { background: var(--border); color: var(--text); }\n'],
+    // The closed Island's optical balance (owner, 2026-12-10): one line weight
+    // whatever a glyph's box (non-scaling strokes, 1.4 on screen at the default
+    // size), and each glyph sized so it reads alike beside Reload and the heart.
+    // Measured on screen at the default size: chevrons 9 to 10.5 tall, the
+    // close x 10 to 11, the New Tab plus 8 to 9.5, the shield 16 to 14 tall.
+    ['.pill-sep { width: 1px; height: 15px; background: var(--border); flex: 0 0 auto; margin: 0 2px; }\n',
+     '.pill-sep { width: 1px; height: 15px; background: var(--border); flex: 0 0 auto; margin: 0 2px; }\n' +
+     '/* Optical balance: one line weight in every glyph box, each glyph sized to\n' +
+     '   read alike beside Reload and the heart (owner, December 10, 2026). */\n' +
+     '#islandPill svg[data-hl] * { vector-effect: non-scaling-stroke; }\n' +
+     '#islandPill svg[data-hl], #islandPill svg[data-hl] * { stroke-width: 1.22px !important; }\n' +
+     '#pillNav .pill-btn svg { width: 16.5px; height: 16.5px; }\n' +
+     '#pillActions .pill-close svg { width: 15.5px; height: 15.5px; }\n' +
+     '#pillActions .pill-reload svg { width: 13px; height: 13px; }\n' +
+     '#pillActions { gap: 5px; }\n'],
+    // The panel footer's tools get the same balance (owner, 2026-12-10): one 1.4
+    // line on screen, each glyph sized to read like the Island's heart (12.5 to
+    // 13.5 of ink, measured: they ran from an 11 bookmark to a 15 Spaces planet),
+    // and 8px between buttons instead of 4.
+    ['#footerWorkspace svg { width: 17px; height: 17px; stroke-width: 2; }\n',
+     '#footerWorkspace svg { width: 17px; height: 17px; stroke-width: 2; }\n' +
+     '/* Optical balance, as in the closed Island (owner, December 10, 2026). */\n' +
+     '#islandFooter .footer-act svg[data-hl] * { vector-effect: non-scaling-stroke; }\n' +
+     '#islandFooter .footer-act svg[data-hl], #islandFooter .footer-act svg[data-hl] * { stroke-width: 1.4px !important; }\n' +
+     '#footerWorkspace svg { width: 15.4px; height: 15.4px; }\n' +
+     // Hairline's bookmark sits above its box's centre (it spans 2 to 15.4 on
+     // the 20 grid), so it is drawn larger and moved down to centre its ink
+     // on its neighbours' (measured: 0.9px high and 0.75px short).
+     '#footerFavorites svg { width: 17.4px; height: 17.4px; transform: translateY(0.95px); }\n' +
+     '#footerHistory svg { width: 15.2px; height: 15.2px; }\n' +
+     '#footerDownloads svg { width: 14.5px; height: 14.5px; }\n' +
+     '#footerTabLayout svg { width: 14.9px; height: 14.9px; }\n' +
+     '#footerSettings svg { width: 14.3px; height: 14.3px; }\n'],
+    ['.footer-tools { flex: 1 1 197px; min-width: 197px; justify-content: flex-end; }\n',
+     '.footer-tools { flex: 1 1 208px; min-width: 208px; justify-content: flex-end; gap: 8px; }\n'],
+    ['.pill-shortcut svg {\n  width: calc(11px / var(--pill-zoom));\n  height: calc(11px / var(--pill-zoom));\n',
+     '.pill-shortcut svg {\n  width: calc(13px / var(--pill-zoom));\n  height: calc(13px / var(--pill-zoom));\n'],
+    ['.shield svg {\n  display: block;\n  width: 16px;\n  height: 16px;\n',
+     '.shield svg {\n  display: block;\n  width: 14px;\n  height: 14px;\n'],
     // Both text actions use the shipping pill's button dimensions.
     // (and the mini window's Spaces button, #1734, #1763's styles.css hunk)
     ['#pillMiniOpen {', '#pillMiniOpen,\n#pillMiniSpaces,\n:root[data-platform="linux"] #pillRestartToUpdate {'],
@@ -246,6 +356,36 @@ export const EDITS = {
      '.ws-select:focus { outline: none; background: var(--surface-raised); border-color: var(--border); }\n'],
   ],
   'overlay.js': [
+    // The panel grows out of the pill at once (owner, 2026-12-10: the opening
+    // felt janky). cubic-bezier(0.4, 0, 0.2, 1) moved 15% in the first 67 ms,
+    // so an empty bar sat over the pill before anything grew; the decelerating
+    // cubic-bezier(0.2, 0.8, 0.2, 1) moves 11% on its first frame and settles.
+    ['  const MORPH_MS = 320;', '  const MORPH_MS = 300;'],
+    ['      if (at(0.4, 0.2, mid) < x) lo = mid;', '      if (at(0.2, 0.2, mid) < x) lo = mid;'],
+    ['    return at(0, 1, (lo + hi) / 2);', '    return at(0.8, 1, (lo + hi) / 2);'],
+    // The height leads and the width follows, with the address row appearing
+    // as the width starts to grow, so the row and the island widen together
+    // (owner, same day: "the URL bar expands to full-width before the island
+    // does"; "the island needs to grow in height first while the URL bar and
+    // island grow in width together"). The pill and the panel differ by about
+    // 100px in width and 220px in height, so at one shared progress the width
+    // looked done in a few frames.
+    ['  function morphEase(x) {',
+     '  /** How far the width has grown when the height is at p, 0..1. The\n' +
+     '   * height leads: the width holds at the pill\'s until the panel is 30%\n' +
+     '   * open, then eases out to full, landing with the height. */\n' +
+     '  function morphWidthProgress(p) {\n' +
+     '    const x = Math.min(1, Math.max(0, (p - 0.3) / 0.7));\n' +
+     '    return x * x * (3 - 2 * x);\n  }\n\n' +
+     '  /** The contents\' opacity when the height is at p: they appear as the\n' +
+     '   * width starts to grow, so the address row widens with the island. */\n' +
+     '  function morphContentOpacity(p) {\n    return Math.min(1, Math.max(0, (p - 0.3) / 0.4));\n  }\n\n' +
+     '  function morphEase(x) {'],
+    ["      islandPanel.style.width = `${(from.width + (to.width - from.width) * p).toFixed(1)}px`;\n",
+     "      islandPanel.style.width = `${(from.width + (to.width - from.width) * morphWidthProgress(p)).toFixed(1)}px`;\n" +
+     "      islandPanel.style.setProperty('--morph-content', morphContentOpacity(p).toFixed(3));\n"],
+    ["    islandPanel.style.removeProperty('--morph-y');\n  }\n",
+     "    islandPanel.style.removeProperty('--morph-y');\n    islandPanel.style.removeProperty('--morph-content');\n  }\n"],
     // On Linux and Windows a wake publishes an awake, still-loading tab
     // before it finishes, so the chosen quiet tab is remembered by id.
     ['  let glancePickerBusy = false;', '  let glancePickerBusy = false;\n  let openingTabId = null;'],
@@ -300,6 +440,18 @@ export const EDITS = {
      '  window.browserAPI.onRemoteTabsUpdated((devices) => {\n    if (JSON.stringify(devices) === JSON.stringify(remoteDevices)) return;\n'],
     ['  window.browserAPI.onSentToThisDeviceUpdated((items) => {\n',
      '  window.browserAPI.onSentToThisDeviceUpdated((items) => {\n    if (JSON.stringify(Array.isArray(items) ? items : []) === JSON.stringify(sentItems)) return;\n'],
+    // Pinned tiles (fork, #1915): the panel's Pinned section draws its tabs
+    // as site icons (prototype.css), each naming its tab in a tooltip.
+    ['    section.dataset.dragSection = kind;\n',
+     "    section.dataset.dragSection = kind;\n    if (kind === 'pinned' && !nodes.some((node) => node.classList?.contains('split-row'))) {\n      section.dataset.tiles = '';\n" +
+     "      for (const node of nodes) {\n        const primary = node.classList?.contains('tab-row') ? node.querySelector('.row-primary') : null;\n" +
+     "        if (!primary) continue;\n        // A renamed pin's tooltip carries the page's own title too (F46).\n" +
+     "        const name = node.getAttribute('aria-label') || '';\n        const page = node.querySelector('.row-title')?.title || '';\n" +
+     "        primary.dataset.tooltip = page && page !== name ? `${name} — ${page}` : name;\n      }\n    }\n"],
+    // A control the tile hides (its pin, Glance or close) can't take focus,
+    // so focus after a rebuild falls back to the tile itself.
+    ["    (row?.querySelector(`.${anchor.control}`) ?? row?.querySelector('.row-primary'))?.focus();",
+     "    const control = row?.querySelector(`.${anchor.control}`);\n    (control?.getClientRects().length ? control : row?.querySelector('.row-primary'))?.focus();"],
   ],
 };
 
@@ -349,6 +501,70 @@ export const MENU_EDITS = {
   ],
 };
 
+// Hairline Icons (owner, December 10, 2026; tools/hairline.mjs): every icon
+// these files draw becomes its Hairline equivalent, swapped before their
+// scripts are hardened so the Trusted Types allowlist holds the new markup.
+// A file listed here may keep no <svg> of its own; styles.css carries the
+// weight rule for them all.
+export const ICON_FILES = ['index.html', 'overlay.html', 'permission.html', 'renderer.js', 'overlay.js', 'vertical-tabs.js'];
+
+// A Hairline drawing as the [tag, attributes] list a script builds with
+// createElementNS.
+export function shapes(name) {
+  return [...drawing(name).matchAll(/<(\w+)((?:\s+[\w-]+="[^"]*")*)\s*\/>/g)]
+    .map(([, tag, attrs]) => [tag, Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(m => [m[1], m[2]]))]);
+}
+const shapesSource = (constant, name) =>
+  `  const ${constant} = [\n${shapes(name).map(([tag, attrs]) => `    ['${tag}', ${JSON.stringify(attrs).replace(/"([\w]+)":/g, '$1: ').replaceAll('"', "'").replaceAll(',', ', ').replace(/^\{/, '{ ').replace(/\}$/, ' }')}],\n`).join('')}  ];\n`;
+
+// A drawing of paths alone, as one path's data.
+export function pathData(name) {
+  const parts = shapes(name);
+  if (parts.some(([tag]) => tag !== 'path')) throw Error(`Hairline ${name} isn't paths alone`);
+  return parts.map(([, attrs]) => attrs.d).join(' ');
+}
+
+// The Spaces menu's own glyphs (workspace-ui.js GLYPHS) and their Hairline icons.
+export const WORKSPACE_GLYPHS = {back: 'chevron-left', more: 'more', plus: 'plus', recover: 'refresh-ccw', import: 'download', trash: 'trash'};
+
+// Glyphs built with createElementNS, from path data or shape lists rather
+// than markup: the downloads cistern's glyph and its check (renderer.js) and
+// the capture popover's (overlay.js).
+function iconEdits() {
+  return {
+    'renderer.js': [
+      ["  const DOWNLOAD_D = 'M8 2.5v6.5M5.3 6.3 8 9l2.7-2.7M3.5 12.5h9';\n", `  const DOWNLOAD_D = '${pathData('download')}';\n`],
+      ['    download: `<svg viewBox="0 0 16 16"><path d="${DOWNLOAD_D}"/></svg>`,\n', '    download: `<svg data-hl="16" viewBox="0 0 16 16"><path d="${DOWNLOAD_D}"/></svg>`,\n'],
+      ["  const underGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });\n", "  const underGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'data-hl': '16', 'aria-hidden': 'true' });\n"],
+      ["    svg.setAttribute('viewBox', '0 0 24 24');\n", "    svg.setAttribute('viewBox', '0 0 16 16');\n    svg.setAttribute('data-hl', '16');\n"],
+      ["  const checkGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'aria-hidden': 'true' });\n  checkGlyph.append(svgEl('path', { d: 'M3.5 8.5l3 3 6-6.5' }));\n",
+       `  const checkGlyph = svgEl('svg', { viewBox: '0 0 16 16', 'data-hl': '16', 'aria-hidden': 'true' });\n  checkGlyph.append(svgEl('path', { d: '${pathData('check')}' }));\n`],
+    ],
+    'workspace-ui.js': [
+      [`  // Interface glyphs on Lucide's 24×24 grid, drawn like the symbols.
+  const GLYPHS = {
+    back: [['path', { d: 'm15 18-6-6 6-6' }]],
+    more: [['circle', { cx: 5, cy: 12, r: 1 }], ['circle', { cx: 12, cy: 12, r: 1 }], ['circle', { cx: 19, cy: 12, r: 1 }]],
+    plus: [['path', { d: 'M12 5v14M5 12h14' }]],
+    recover: [['path', { d: 'M3 12a9 9 0 1 0 3-6.7L3 8' }], ['path', { d: 'M3 3v5h5' }]],
+    import: [['path', { d: 'M12 3v12m-4-4 4 4 4-4' }], ['path', { d: 'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2' }]],
+    trash: [['path', { d: 'M4 7h16' }], ['path', { d: 'M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2' }], ['path', { d: 'M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12' }], ['path', { d: 'M10 11v6M14 11v6' }]],
+  };
+`, `  // Interface glyphs: Hairline's, on its 16 grid, drawn like the symbols (fork, tools/hairline.mjs).
+  const GLYPHS = {
+${Object.entries(WORKSPACE_GLYPHS).map(([key, name]) => `    ${key}: ${shapesLiteral(hairlineShapes(name))},\n`).join('')}  };
+`],
+      ["    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', className);\n",
+       "    svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('data-hl', '16'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', className);\n"],
+    ],
+    'overlay.js': [
+      ["  const MIC_SHAPES = [\n    ['rect', { x: '6', y: '2.2', width: '4', height: '7', rx: '2' }],\n    ['path', { d: 'M3.8 8.2a4.2 4.2 0 0 0 8.4 0M8 12.4v1.8' }],\n  ];\n", shapesSource('MIC_SHAPES', 'mic')],
+      ["  const CAM_SHAPES = [\n    ['rect', { x: '2.2', y: '4.6', width: '8.2', height: '6.8', rx: '1.6' }],\n    ['path', { d: 'M10.4 7.2l3.4-1.8v5.2l-3.4-1.8z' }],\n  ];\n", shapesSource('CAM_SHAPES', 'video')],
+      ["    svg.setAttribute('viewBox', '0 0 16 16');\n    svg.setAttribute('aria-hidden', 'true');\n", "    svg.setAttribute('viewBox', '0 0 16 16');\n    svg.setAttribute('data-hl', '16');\n    svg.setAttribute('aria-hidden', 'true');\n"],
+    ],
+  };
+}
+
 const show = (ref, file) => execFileSync('git', ['show', `${ref}:src/renderer/${file}`], {cwd: root, maxBuffer: 64 * 1024 * 1024});
 
 const wrapMain = (source, name) => `// Generated by tools/island-renderer.mjs from shipping's src/main; do not edit.
@@ -361,16 +577,24 @@ window.${name} = Object.freeze(module.exports);
 
 export function generate(ref, files = FILES, menu = spacesMenuPin()) {
   const out = {};
+  const hairline = {map: loadMap(), icons: loadIcons()};
+  const ICON_EDITS = iconEdits();
   for (const [file, name] of Object.entries(MAIN_FILES))
     out[file] = wrapMain(execFileSync('git', ['show', `${ref}:src/main/${file}`], {cwd: root, encoding: 'utf8'}), name);
   for (const file of files) {
     const pinned = !!menu?.files.includes(file);
     let text = show(pinned ? menu.commit : ref, file).toString('utf8');
-    for (const [find, replace] of [...(EDITS[file] ?? []), ...(pinned ? MENU_EDITS[file] ?? [] : [])]) {
+    for (const [find, replace] of [...(EDITS[file] ?? []), ...(pinned ? MENU_EDITS[file] ?? [] : []), ...(ICON_EDITS[file] ?? [])]) {
       const count = text.split(find).length - 1;
       if (count !== 1) throw Error(`${file}: expected the anchor once, found ${count}: ${JSON.stringify(find.slice(0, 80))}`);
       text = text.replace(find, () => replace);
     }
+    if (ICON_FILES.includes(file)) {
+      const swapped = swapIcons(text, hairline);
+      if (swapped.left.length) throw Error(`${file}: an icon hairline-map.json doesn't name: ${swapped.left[0].slice(0, 160)}`);
+      text = swapped.text;
+    }
+    if (file === 'styles.css') text += weightCss(hairline.map);
     if (HARDEN[file]) text = hardenMarkup(text, HARDEN[file]);
     out[file] = text;
   }

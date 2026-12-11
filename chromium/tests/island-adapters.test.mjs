@@ -60,7 +60,9 @@ test('every platform waits for the Space editor to settle before clicking in it'
  const edit='I edit {string} to the color {string} and the symbol {string}';
  for(const platform of ['win32','linux','darwin'])for(const step of [edit,'I delete {string} from its editor','I give {string} the custom color {string}','I open the color picker for {string}'])
   assert.ok(windowLayoutSteps(platform).has(step),platform+': '+step);
- assert.equal(windowLayoutSteps('darwin').has('I move the pointer off the panel'),false);
+ // The hover-leave check aims outside the settled panel on every platform:
+ // macOS too since the panel opens height first and its width follows.
+ for(const platform of ['win32','linux','darwin'])assert.ok(windowLayoutSteps(platform).has('I move the pointer off the panel'),platform);
 });
 
 test('a state wait outlasted by the blocker starting waits for the blocker, then retries', async () => {

@@ -1,0 +1,112 @@
+// Hairline Icons in the fork (tools/hairline.mjs): the vendored set is
+// exactly what the map uses, and the swap replaces mapped drawings in HTML
+// and script strings, marks them with their grid, and leaves anything else
+// for its caller to refuse.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {check, drawing, loadIcons, loadMap, mapIconNames, normalize, swapIcons, weightCss} from './hairline.mjs';
+
+test('the vendored icons are exactly the ones the map uses', () => {
+  assert.ok(check() > 0);
+  assert.deepEqual(Object.keys(loadIcons().icons).sort(), mapIconNames());
+});
+
+test('Hairline is credited beside its icons', () => {
+  const license = fs.readFileSync(new URL('../blanc/hairline/LICENSE', import.meta.url), 'utf8');
+  assert.match(license, /^MIT License\n\nCopyright \(c\) 2026 Hairline UI\n/);
+  assert.match(loadIcons().about, /MIT, Copyright \(c\) 2026 Hairline UI/);
+});
+
+test('the weight is the Blanc Blocker shield\'s', () => {
+  assert.deepEqual(loadMap().weight, {16: 1.4, 20: 1.75});
+  const css = weightCss();
+  assert.match(css, /svg\[data-hl="16"\], svg\[data-hl="16"\] \* \{ stroke-width: 1\.4 !important; \}/);
+  assert.match(css, /svg\[data-hl="20"\], svg\[data-hl="20"\] \* \{ stroke-width: 1\.75 !important; \}/);
+});
+
+test('a mapped drawing is swapped in HTML, keeping its other attributes', () => {
+  const html = '<svg id="x" class="caret" viewBox="0 0 10 10" aria-hidden="true">\n  <path d="M3.5 2 L7 5 L3.5 8"/>\n</svg>';
+  const {text, left, used} = swapIcons(html);
+  assert.deepEqual(left, []);
+  assert.equal(used.size, 1);
+  assert.equal(text, `<svg data-hl="16" id="x" class="caret" viewBox="0 0 16 16" aria-hidden="true">${drawing('chevron-right')}</svg>`);
+});
+
+test('a drawing inside an escaped script string stays escaped', () => {
+  const js = 'const a = "<svg viewBox=\\"0 0 16 16\\"><path d=\\"M3.5 8h9\\"/></svg>";';
+  const {text, left} = swapIcons(js);
+  assert.deepEqual(left, []);
+  assert.equal(text, `const a = "${`<svg data-hl="16" viewBox="0 0 16 16">${drawing('minus')}</svg>`.replaceAll('"', '\\"')}";`);
+});
+
+test('a swap is idempotent, and an unmapped drawing is left for the caller', () => {
+  const once = swapIcons('<svg viewBox="0 0 16 16"><path d="M3.5 8h9"/></svg>').text;
+  assert.equal(swapIcons(once).text, once);
+  assert.deepEqual(swapIcons(once).left, []);
+  const unknown = '<svg viewBox="0 0 16 16"><path d="M1 1h2"/></svg>';
+  assert.deepEqual(swapIcons(unknown).left, [unknown]);
+});
+
+test('every source drawing is listed once', () => {
+  const seen = new Set();
+  for (const entry of loadMap().markup) for (const from of entry.from) {
+    assert.ok(!seen.has(normalize(from)), from);
+    seen.add(normalize(from));
+  }
+});
+
+test('patch 0133 is what the WebUI icon table generates', async () => {
+  const {webuiPatch, WEBUI_PATCH} = await import('./hairline.mjs');
+  const committed = fs.readFileSync(new URL(`../${WEBUI_PATCH}`, import.meta.url), 'utf8');
+  assert.equal(committed, await webuiPatch());
+  const lane = JSON.parse(fs.readFileSync(new URL('../lanes/desktop.json', import.meta.url), 'utf8'));
+  assert.ok(lane.patches.includes(WEBUI_PATCH));
+});
+
+test('every WebUI icon names a vendored Hairline icon', () => {
+  const {icons} = loadIcons();
+  for (const [set, ids] of Object.entries(loadMap().webui.sets))
+    for (const [id, value] of Object.entries(ids)) assert.ok(icons[Array.isArray(value) ? value[0] : value], `${set}:${id}`);
+});
+
+test('patch 0134 is what the native icon map generates', async () => {
+  const {nativePatch, NATIVE_PATCH} = await import('./hairline.mjs');
+  const committed = fs.readFileSync(new URL(`../${NATIVE_PATCH}`, import.meta.url), 'utf8');
+  assert.equal(committed, await nativePatch());
+  const lane = JSON.parse(fs.readFileSync(new URL('../lanes/desktop.json', import.meta.url), 'utf8'));
+  assert.ok(lane.patches.includes(NATIVE_PATCH));
+});
+
+test('SVG path data becomes absolute vector icon commands', async () => {
+  const {pathCommands} = await import('./hairline.mjs');
+  assert.deepEqual(pathCommands('M2 10 l2 0 h1 v-1 c1 1 2 2 3 3 a1 1 0 0 1 1 1 Z'), [
+    'MOVE_TO, 2, 10', 'LINE_TO, 4, 10', 'LINE_TO, 5, 10', 'LINE_TO, 5, 9',
+    'CUBIC_TO, 6, 10, 7, 11, 8, 12', 'ARC_TO, 1, 1, 0, 0, 1, 9, 13', 'CLOSE']);
+});
+
+test('a native icon keeps its header and RTL flip, and draws both sizes', async () => {
+  const {nativeIcon} = await import('./hairline.mjs');
+  const text = nativeIcon('// Copyright 2026 The Chromium Authors\n\nCANVAS_DIMENSIONS, 16,\nFLIPS_IN_RTL,\nMOVE_TO, 1, 1\n', 'chevron-right');
+  assert.match(text, /^\/\/ Copyright 2026 The Chromium Authors\n\/\/ Blanc: Hairline Icons' chevron-right/);
+  assert.deepEqual([...text.matchAll(/^CANVAS_DIMENSIONS, (\d+),\nFLIPS_IN_RTL,\nSTROKE, ([\d.]+f?),/gm)].map(m => [m[1], m[2]]), [['20', '1.75f'], ['16', '1.4f']]);
+});
+
+test('an icon with a mask erases its slash with PATH_MODE_CLEAR after the masked strokes', async () => {
+  const {nativeIcon} = await import('./hairline.mjs');
+  const rep = nativeIcon('', 'mic-off').split('\n\n')[1];
+  const clear = rep.indexOf('PATH_MODE_CLEAR'), lastStroke = rep.lastIndexOf('STROKE, 1.75f');
+  assert.ok(clear > 0 && lastStroke > clear, 'clear comes after the mic and before the slash');
+});
+
+test("Hairline's broken 16-grid circle-stop is vendored corrected, and extensions draw Blanc's puzzle", async () => {
+  const {loadIcons, loadMap} = await import('./hairline.mjs');
+  const icons = loadIcons().icons, map = loadMap();
+  for (const key of ['o16', 's16']) {
+    assert.ok(!icons['circle-stop'][key].includes('A6.4 6.4'), key);
+    assert.ok(icons['circle-stop'][key].includes('A6.25 6.25 0 1 0 14.25 8'), key);
+  }
+  assert.equal(map.native.icons['components/vector_icons/chrome_extension.icon'], 'blanc-puzzle');
+  assert.equal(icons['blanc-puzzle'].o16, map.custom['blanc-puzzle'].o16);
+  assert.ok(!JSON.stringify(map).includes('"puzzle"'));
+});

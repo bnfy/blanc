@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {deriveFile, swapIcons} from './hairline.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pages = path.join(root, 'blanc/island/pages');
@@ -87,7 +88,8 @@ export function managerRules(ref) {
   once(css, CSS_START, 'pages.css');
   once(css, CSS_END, 'pages.css');
   const start = css.indexOf(CSS_START);
-  return css.slice(start, css.indexOf(CSS_END, start));
+  // The fork draws the block's icons with Hairline (tools/hairline.mjs).
+  return swapIcons(css.slice(start, css.indexOf(CSS_END, start))).text;
 }
 
 // The fork's pages.css with the block at `ref` in its place.
@@ -103,8 +105,13 @@ export function withManagerRules(forkCss, ref) {
   return forkCss.replace(CSS_AFTER, () => CSS_AFTER + '\n' + block);
 }
 
+// A shared file the fork serves with Hairline's icons (island-assets.json
+// hairlineFiles) is compared as that derivation of the pinned file.
+const hairlineFiles = () => JSON.parse(fs.readFileSync(path.join(root, 'blanc/island-assets.json'), 'utf8')).hairlineFiles ?? {};
 export function sharedProblems(ref) {
-  return SHARED_FILES.filter(file => fs.readFileSync(path.join(pages, file), 'utf8') !== show(ref, file))
+  const derived = hairlineFiles();
+  const expected = file => (`pages/${file}` in derived ? deriveFile(`pages/${file}`, show(ref, file)) : show(ref, file));
+  return SHARED_FILES.filter(file => fs.readFileSync(path.join(pages, file), 'utf8') !== expected(file))
     .map(file => `pages/${file} at ${ref} differs from the fork's copy`);
 }
 

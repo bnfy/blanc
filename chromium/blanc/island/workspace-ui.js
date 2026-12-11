@@ -57,20 +57,20 @@
   // A profile whose saved Spaces can't be read (spaces-across-profiles.js).
   const UNREADABLE = ['read-failed', 'future-format', 'repair-failed'];
   const SVG = 'http://www.w3.org/2000/svg';
-  // Interface glyphs on Lucide's 24×24 grid, drawn like the symbols.
+  // Interface glyphs: Hairline's, on its 16 grid, drawn like the symbols (fork, tools/hairline.mjs).
   const GLYPHS = {
-    back: [['path', { d: 'm15 18-6-6 6-6' }]],
-    more: [['circle', { cx: 5, cy: 12, r: 1 }], ['circle', { cx: 12, cy: 12, r: 1 }], ['circle', { cx: 19, cy: 12, r: 1 }]],
-    plus: [['path', { d: 'M12 5v14M5 12h14' }]],
-    recover: [['path', { d: 'M3 12a9 9 0 1 0 3-6.7L3 8' }], ['path', { d: 'M3 3v5h5' }]],
-    import: [['path', { d: 'M12 3v12m-4-4 4 4 4-4' }], ['path', { d: 'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2' }]],
-    trash: [['path', { d: 'M4 7h16' }], ['path', { d: 'M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2' }], ['path', { d: 'M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12' }], ['path', { d: 'M10 11v6M14 11v6' }]],
+    back: [['path', { d: 'M9.87 4.25 L7.30 6.82 C6.65 7.47 6.65 8.52 7.30 9.17 L9.87 11.74' }]],
+    more: [['circle', { cx: 2.72, cy: 7.78, r: 1.4, fill: 'currentColor', stroke: 'none' }], ['circle', { cx: 8, cy: 7.78, r: 1.4, fill: 'currentColor', stroke: 'none' }], ['circle', { cx: 13.28, cy: 7.78, r: 1.4, fill: 'currentColor', stroke: 'none' }]],
+    plus: [['path', { d: 'M8.25 3.25 L8.25 13.24 M3.25 8.25 L13.24 8.25' }]],
+    recover: [['path', { d: 'M14.25 8 A6.38 6.38 0 0 0 8 1.60 A6.93 6.93 0 0 0 3.31 3.65 L2.22 4.76 M1.75 1.60 L1.75 3.60 C1.75 4.51 2.47 5.25 3.35 5.25 L5.32 5.25 M1.75 8 A6.38 6.38 0 0 0 8 14.39 A6.93 6.93 0 0 0 12.68 12.34 L13.77 11.23 M10.67 10.75 L12.64 10.75 C13.53 10.75 14.25 11.48 14.25 12.39 L14.25 14.39' }]],
+    import: [['path', { d: 'M8.25 1.48 L8.25 8.93 M4.53 6.04 L6.93 8.4 C7.66 9.11 8.79 9.11 9.46 8.4 L11.67 6.04' }], ['path', { d: 'M1.75 9.69 L1.75 11.97 A2.28 2.28 0 0 0 4.07 14.25 L12.10 14.25 A2.28 2.28 0 0 0 14.25 11.97 L14.25 9.69' }]],
+    trash: [['path', { d: 'M1.69 3.75 L14.81 3.75 M6.25 3.75 L6.25 3.25 A1.36 1.36 0 0 1 7.75 1.75 L8.75 1.75 A1.36 1.36 0 0 1 10.25 3.25 L10.25 3.75' }], ['path', { d: 'M3.28 3.75 L4.06 11.24 C4.37 14.25 4.92 14.75 8.09 14.75 L8.40 14.75 C11.57 14.75 12.12 14.25 12.43 11.24 L13.21 3.75' }], ['path', { d: 'M6.5 6.95 L6.75 11.54 M10 6.95 L9.75 11.54' }]],
   };
   const SPACE_NAME_DATA = 'data-i18n-ignore';
   /** An inline SVG from a [tag, attributes] list on a 24×24 grid. */
   function svgFrom(doc, elements, className) {
     const svg = doc.createElementNS(SVG, 'svg');
-    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', className);
+    svg.setAttribute('viewBox', '0 0 16 16'); svg.setAttribute('data-hl', '16'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', className);
     for (const [tag, attrs] of elements) {
       const node = doc.createElementNS(SVG, tag);
       for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
