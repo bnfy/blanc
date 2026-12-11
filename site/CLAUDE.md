@@ -89,6 +89,8 @@ measurement stays off until the visitor turns it on there. Anything needing a **
 `shots/**` (the Island figures' page captures) — lives in `public/`; never hash or
 rename these.
 
+**Blanc 2.0 website rebrand (owner decisions, December 11, 2026; PR #1934; readiness plan G9 Phase 5):** The Blubird Display + Instrument Sans + Blubird Construction C rules below continue to govern the currently deployed `blanc.day` and its guards (`test/site/blubird-reach.test.mjs`, `npm run site:fonts`) until Phase 5 lands for Blanc 2.0. At Phase 5, every `blanc.day` page, share card (`render-og-cards.mjs`, `render-press-card.mjs`), press lockup and email unifies onto **Allo Variable 1.2.3** (OFL, no git-ignored commercial font install needed), **Champagne** surfaces and the custom sculpted `B-l-a-n-c` wordmark masters (**H3** horizontal, **S2** stacked, **H4** lettering-only, with `T2a` tagline for Blanc and **no tagline** for Blancmail; `docs/design-system/`), retiring `blubird.css`, `public/fonts/blubird/`, Instrument Sans and unused Newsreader (`src/fonts/`).
+
 **Blubird and the lockup:** the homepage, header and footer use Blubird by
 Rajesh Rajput (`src/styles/blubird.css`: `--font-brand-display` for headlines,
 set at 0 letter-spacing; copy is Instrument Sans through `--font-brand-text`),
