@@ -39,6 +39,6 @@ action("generate") {
   }
 }
 source_set("pages_resources") {
-  sources = [ "pages_resources.h" ] + get_target_outputs(":generate")
-  deps = [ ":generate", "//base" ]
+  sources = [ "pages_disk.cc", "pages_disk.h", "pages_resources.h" ] + get_target_outputs(":generate")
+  deps = [ ":generate", "//base", "//blanc:buildflags" ]
 }
