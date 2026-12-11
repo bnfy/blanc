@@ -622,6 +622,9 @@ export function check(map = loadMap(), icons = loadIcons()) {
     for (const [name, spec] of Object.entries(drawables ?? {}))
       if (!/^blanc_[a-z0-9_]+$/.test(name) || !spec.what || !spec.icon || !(spec.size > 0) || !/^#[0-9A-F]{8}$/.test(spec.color ?? ''))
         throw Error(`hairline-map.json android.drawables.${name} needs what, icon, size and an #AARRGGBB color`);
+    for (const [name, spec] of Object.entries(drawables ?? {}))
+      if (spec.optical && (!(spec.optical.scale > 0) || typeof (spec.optical.dy ?? 0) !== 'number' || !spec.optical.why))
+        throw Error(`hairline-map.json android.drawables.${name}.optical needs a scale above 0, a numeric dy and why`);
   }
   for (const [name, fix] of Object.entries(map.fixes ?? {})) {
     if (name === 'about') continue;

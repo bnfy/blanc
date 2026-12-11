@@ -715,6 +715,11 @@
         "what": "Palette: Favorites; tinted by the palette",
         "icon": "bookmark",
         "size": 20,
+        "optical": {
+          "scale": 1.12,
+          "dy": 1.45,
+          "why": "Hairline's bookmark is 13.4 of 20 tall and sits 1.3 above center, so beside the palette's round history and settings (16 tall, centered) it read short (owner, December 10, 2026); scaled and moved it spans 2.5 to 17.5, centered, the share Lucide's bookmark had."
+        },
         "color": "#FF000000"
       },
       "blanc_palette_chevron_down": {
