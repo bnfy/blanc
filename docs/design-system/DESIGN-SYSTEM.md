@@ -88,7 +88,8 @@ Private tabs never apply a purple cast. Per theme, Private deepens `canvas`, `pa
 
 ## 4. Geometry, Layout & Component Grammar
 
-### 4.1 Continuous Radius Scale (Squircle)
+### 4.1 Continuous Radius Scale (Squircle — `corner-shape: squircle`)
+All rounded chrome surfaces (resting Island, Open Island panel, attached popovers, pinned dock well, Start Page cards, and Settings correspondence cards) apply CSS `corner-shape: squircle;` alongside their token radius so corners stay continuous (matching `chromium/blanc/island/styles.css` / `#1865`).
 | Token | Value | Usage |
 |---|---|---|
 | `--radius-control` | `8px` | Buttons, inputs, small chips, sidebar items |
