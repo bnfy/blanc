@@ -1,7 +1,7 @@
 // Copyright 2026 Bananify Creative. MIT; see LICENSE.
 // The Hairline icons the Android Favorites page draws (owner, December 10,
 // 2026: the forks draw Hairline). Each is the 20-grid outline drawing from
-// chromium/blanc/hairline/icons.json on chromium/next (0659645d6), unchanged.
+// chromium/blanc/hairline/icons.json, unchanged (android-favorites-icons.test.mjs keeps them equal).
 // Hairline Icons: MIT, Copyright (c) 2026 Hairline UI, https://hairlineui.com.
 (function () {
   const DRAWINGS = {

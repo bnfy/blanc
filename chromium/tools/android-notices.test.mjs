@@ -245,3 +245,11 @@ test('favoritesStringsFollowThePageLanguage', async () => {
   vm.runInNewContext(script, {window: unknown});
   assert.equal(unknown.blancStrings.locale, 'en');
 });
+
+test('the fork notices Android shows credit Hairline Icons with its license', () => {
+  const notice = read('chromium/blanc/android/pages/notices/CHROMIUM-FORK-NOTICES.txt');
+  const license = read('chromium/blanc/hairline/LICENSE').trim();
+  assert.match(notice, /Hairline Icons \(MIT, https:\/\/hairlineui\.com\/icons\) draw the icons in Blanc for Android/);
+  assert.ok(notice.includes(license), 'the Hairline MIT text is reproduced in full');
+  assert.doesNotMatch(notice, /Lucide/i);
+});
