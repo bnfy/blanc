@@ -10,10 +10,10 @@ import {fileURLToPath} from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const source = fs.readFileSync(path.join(root, 'chromium/blanc/android/pages/favorites-model.js'), 'utf8');
 
-function model() {
+function model(prelude = '') {
   const context = {};
   context.globalThis = context;
-  vm.runInNewContext(source, context);
+  vm.runInNewContext(prelude + source, context);
   // Results built inside the vm carry its Array and Object; copy them out so
   // deepStrictEqual compares values, not realms.
   const outside = value => (value && typeof value === 'object' ? structuredClone(value) : value);
@@ -127,4 +127,31 @@ test('the sort choice is read and written, and a bad value reads as newest', () 
   assert.equal(m.readSort(storage), 'newest');
   assert.equal(m.readSort({getItem() { throw new Error('denied'); }}), 'newest');
   assert.deepEqual([...m.SORTS], ['newest', 'oldest', 'az', 'za']);
+});
+
+test('folders match by name as desktop and Chromium do, whatever the device language', () => {
+  // A Turkish device lowercases I to dotless ı; desktop and Chromium's folder key don't.
+  const m = model(`String.prototype.toLocaleLowerCase = function () { return String(this).replace(/I/g, 'ı').toLowerCase(); };`);
+  const turkish = {path: '', name: '', fixed: false, favorites: [],
+    folders: [folder('I', [], [fav('x', 'X', 1)]), folder('ı', [], [fav('y', 'Y', 2)])]};
+  assert.equal(m.findFolder(turkish, 'ı').name, 'ı');
+  assert.equal(m.findFolder(turkish, 'I').name, 'I');
+  const targets = Object.fromEntries(m.moveTargets(turkish, {folders: ['I'], favorites: []}).map(t => [t.path, t.disabled]));
+  assert.equal(targets['ı'], false);
+  assert.equal(targets.I, true);
+});
+
+test('movedPathsFit refuses a selection whose folders would pass 100 units anywhere inside', () => {
+  const m = model();
+  const deep = 'X'.repeat(50);
+  const t = {path: '', name: '', fixed: false, favorites: [], folders: [
+    folder('Deep', [folder(`Deep › ${deep}`)]),
+    folder('T'.repeat(48)),
+    folder('Short'),
+  ]};
+  // 48 + 3 + "Deep" 4 + 3 + 50 = 108.
+  assert.equal(m.movedPathsFit(t, ['Deep'], 'T'.repeat(48)), false);
+  assert.equal(m.movedPathsFit(t, ['Deep'], 'Short'), true);
+  assert.equal(m.movedPathsFit(t, ['Deep'], ''), true);
+  assert.equal(m.movedPathsFit(t, [], 'T'.repeat(48)), true);
 });

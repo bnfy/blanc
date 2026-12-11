@@ -353,12 +353,23 @@ base::DictValue RemoveFolder(BookmarkModel* model, const base::Value& path_value
   record.folder_added = folder->date_added();
   record.folder_index = index;
   RecordInside(folder, {}, &record);
+  // The folders already beside where its contents go, to tell afterwards which were merged away.
+  std::vector<std::pair<base::Uuid, fav::FolderPath>> beside;
+  ui::TreeNodeIterator<const BookmarkNode> around(parent);
+  while (around.has_next()) {
+    const BookmarkNode* node = around.Next();
+    if (node->is_folder() && !IsWithin(node, folder)) beside.emplace_back(node->uuid(), PathOf(model, node));
+  }
   while (!folder->children().empty()) model->Move(folder->children().front().get(), parent, index++);
   model->Remove(folder, kUser, FROM_HERE);
   fav::NormalizeFavoriteFolders(model);
   // Where everything ended up (a folder merged into a same-named one is gone).
   for (auto& item : record.items)
     if (const BookmarkNode* node = ByUuid(model, item.uuid)) item.left_in = node->parent()->uuid();
+  for (const auto& [uuid, where] : beside) {
+    if (ByUuid(model, uuid)) continue;
+    if (const BookmarkNode* survivor = Resolve(model, where)) record.merged_into.insert(survivor->uuid());
+  }
   if (undo) *undo = std::move(record);
   return Ok();
 }
@@ -383,8 +394,12 @@ base::DictValue RemoveFavorites(BookmarkModel* model, const base::Value& ids, Un
   UndoRecord record;
   record.kind = UndoRecord::Kind::kRemove;
   const auto nodes = ReadFavorites(model, ids);
+  std::set<base::Uuid> removing;
+  for (const BookmarkNode* node : nodes) removing.insert(node->uuid());
   for (const BookmarkNode* node : nodes) {
     UndoRecord::Item item;
+    for (const auto& twin : model->GetNodesByURL(node->url()))
+      if (!removing.contains(twin->uuid())) item.twins.insert(twin->uuid());
     item.uuid = node->uuid();
     item.title = node->GetTitle();
     item.url = node->url();
@@ -439,10 +454,12 @@ base::DictValue Undo(BookmarkModel* model, const UndoRecord& undo) {
       {kFavoriteRestoredAtKey, base::NumberToString(base::Time::Now().InMillisecondsSinceUnixEpoch())}};
   if (undo.kind == UndoRecord::Kind::kRemove) {
     // Each favorite goes back to its folder (that very folder if it's still there, else one made at
-    // its path), unless it, or another favorite with its address, is back already.
+    // its path), unless it, or a favorite with its address saved since, is back already.
     std::vector<std::pair<const UndoRecord::Item*, const BookmarkNode*>> plan;
     for (const auto& item : undo.items) {
-      if (ByUuid(model, item.uuid) || model->IsBookmarked(item.url)) return Refused("stale");
+      if (ByUuid(model, item.uuid)) return Refused("stale");
+      for (const auto& holder : model->GetNodesByURL(item.url))
+        if (!item.twins.contains(holder->uuid())) return Refused("stale");
       // Bookmarks bar and Other bookmarks keep their ids even when emptied.
       const BookmarkNode* parent = item.left_in ? ByUuid(model, *item.left_in) : nullptr;
       if (!parent || !parent->is_folder()) parent = Resolve(model, item.parent);
@@ -462,10 +479,16 @@ base::DictValue Undo(BookmarkModel* model, const UndoRecord& undo) {
   }
 
   // Delete: the folder comes back in its place with what was inside it, unless it, or another
-  // folder of its name, is there again, or anything that was inside has moved since.
+  // folder of its name, is there again, or anything that was inside has moved since. A folder of its
+  // name that was inside it and moved up in its place (Work › Work) is its own, not another.
   const BookmarkNode* parent = ByUuid(model, undo.folder_parent_uuid);
   if (!parent || !parent->is_folder() || ByUuid(model, undo.folder_uuid)) return Refused("stale");
-  if (fav::FindChildFolder(model, parent, undo.folder_name)) return Refused("stale");
+  if (const BookmarkNode* same = fav::FindChildFolder(model, parent, undo.folder_name)) {
+    const bool own = std::any_of(undo.items.begin(), undo.items.end(), [&](const auto& item) {
+      return item.is_folder && item.parent.empty() && item.uuid == same->uuid();
+    });
+    if (!own) return Refused("stale");
+  }
   for (const auto& item : undo.items) {
     if (item.is_folder) continue;
     const BookmarkNode* node = ByUuid(model, item.uuid);
@@ -482,10 +505,10 @@ base::DictValue Undo(BookmarkModel* model, const UndoRecord& undo) {
     const size_t index = std::min(item.index, target->children().size());
     const BookmarkNode* node = ByUuid(model, item.uuid);
     if (item.is_folder) {
-      // A folder that moved up comes back as itself, with what it holds, unless it now also holds
-      // something from elsewhere (another same-named folder was merged into it): then, like one
-      // merged away, it is made again and only its own favorites follow below.
-      if (node && !IsWithin(node, folder) && HoldsOnly(node, own)) {
+      // A folder that moved up comes back as itself, with what it holds, unless another same-named
+      // folder was merged into it (even an empty one) or it holds something from elsewhere: then,
+      // like one merged away, it is made again and only its own favorites follow below.
+      if (node && !IsWithin(node, folder) && !undo.merged_into.contains(node->uuid()) && HoldsOnly(node, own)) {
         model->Move(node, target, index);
       } else if (!fav::FindChildFolder(model, target, item.title)) {
         model->AddFolder(target, index, item.title, nullptr, item.added,

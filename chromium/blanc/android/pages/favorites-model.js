@@ -7,7 +7,10 @@
   const SORTS = Object.freeze(['newest', 'oldest', 'az', 'za']);
   const SORT_KEY = 'blanc.favorites.sort';
 
+  // Search folds in the device's language; a folder's name matches as desktop and Chromium's folder
+  // key match it, in no particular language (a Turkish phone would otherwise make I and ı one).
   const fold = text => String(text).toLocaleLowerCase();
+  const folderKey = text => String(text).toLowerCase();
   const parts = path => (path ? String(path).split(SEPARATOR) : []);
   const collator = locale => new Intl.Collator(locale || undefined, {sensitivity: 'base', numeric: true});
 
@@ -26,8 +29,8 @@
   }
 
   function child(folder, name) {
-    const wanted = fold(name);
-    return folder.folders.find(each => fold(each.name) === wanted) || null;
+    const wanted = folderKey(name);
+    return folder.folders.find(each => folderKey(each.name) === wanted) || null;
   }
 
   function findFolder(tree, path) {
@@ -83,17 +86,17 @@
       }
       for (const each of folder.folders) walk(each);
     })(tree);
-    const order = sortFavorites(hits.map(hit => hit.favorite), sort, locale);
-    return order.map(favorite => hits.find(hit => hit.favorite === favorite));
+    const hitOf = new Map(hits.map(hit => [hit.favorite, hit]));
+    return sortFavorites(hits.map(hit => hit.favorite), sort, locale).map(favorite => hitOf.get(favorite));
   }
 
   // Every folder in drawing order (A to Z at each level), with whether the
   // selection may go there: never into a fixed folder, a moving folder, or
   // anything inside one.
   function moveTargets(tree, moving, locale) {
-    const movingPaths = (moving.folders || []).map(fold);
+    const movingPaths = (moving.folders || []).map(folderKey);
     const insideMoving = path => movingPaths.some(each => {
-      const p = fold(path);
+      const p = folderKey(path);
       return p === each || p.startsWith(each + SEPARATOR);
     });
     const targets = [];
@@ -107,6 +110,24 @@
     return targets;
   }
 
+  // Whether moving these folders into `target` keeps every path inside them within Chromium's 100
+  // units (kFolderMaxLength), so a selection is refused whole rather than moved in part.
+  const FOLDER_MAX = 100;
+  function movedPathsFit(tree, folders, target) {
+    const prefix = target ? target + SEPARATOR : '';
+    return folders.every(path => {
+      const from = findFolder(tree, path);
+      if (!from) return true;
+      const cut = path.length - parts(path).pop().length;
+      let fits = true;
+      (function walk(each) {
+        if (prefix.length + each.path.length - cut > FOLDER_MAX) fits = false;
+        for (const inner of each.folders) walk(inner);
+      })(from);
+      return fits;
+    });
+  }
+
   // The top level has no fragment at all, so its address stays chrome://blanc/bookmarks.html (an
   // empty URL in pushState drops the fragment).
   const hashFor = path => path ? '#' + encodeURIComponent(path) : '';
@@ -117,7 +138,7 @@
   }
 
   globalThis.BlancFavoritesModel = Object.freeze({
-    SEPARATOR, SORTS, readSort, writeSort, findFolder, nearestFolder, sortFolders,
+    SEPARATOR, SORTS, readSort, writeSort, findFolder, nearestFolder, sortFolders, movedPathsFit,
     sortFavorites, crumbs, search, moveTargets, hashFor, pathFromHash,
   });
 })();

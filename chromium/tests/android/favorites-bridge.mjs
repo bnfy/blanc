@@ -134,6 +134,28 @@ async function main(argv) {
     check('Undo puts every favorite back where it was',
       [...answerProblems(await bridge('undo'), {ok: true}), ...placeProblems(await tree(), before)]);
 
+    // One of two favorites with one address: Undo brings it back beside the other, which was there all along.
+    await bridge('removeMany', [await idOf('Dup in Work')]);
+    check('Undo restores one of two favorites with one address',
+      [...answerProblems(await bridge('undo'), {ok: true}), ...placeProblems(await tree(), {'Dup in Work': 'Work', 'Dup in Home': 'Home'})]);
+
+    // Deleting the outer of Nest › Nest moves the inner one up in its place; Undo puts it back inside.
+    await call('test.favoritesSeed', {items: [{folders: ['Nest', 'Nest'], url: 'https://inner.example/', title: 'Inner'}]});
+    sleep(1);
+    await bridge('removeFolder', 'Nest');
+    check('Undo of a folder holding one of its own name',
+      [...answerProblems(await bridge('undo'), {ok: true}), ...placeProblems(await tree(), {Inner: `Nest${S}Nest`})]);
+
+    // Box holds Shelf, and an empty Shelf sits at the top level after it: deleting Box merges the two, and
+    // Undo must leave the empty Shelf where it was.
+    await call('test.favoritesSeed', {items: [{folders: ['Box', 'Shelf'], url: 'https://boxed.example/', title: 'Boxed'}, {folders: ['Shelf']}]});
+    sleep(1);
+    await bridge('removeFolder', 'Box');
+    const unboxed = [...answerProblems(await bridge('undo'), {ok: true})];
+    const shelved = await tree();
+    check('Undo keeps an empty folder its own merged into', [...unboxed, ...placeProblems(shelved, {Boxed: `Box${S}Shelf`}),
+      ...(shelved.folders.some(f => f.path === 'Shelf') ? [] : ['the top-level Shelf is gone'])]);
+
     check('a remove answers', answerProblems(await bridge('removeMany', [await idOf('Top page')]), {ok: true, removed: 1}));
     await call('test.favoritesSeed', {items: [{url: 'https://elsewhere.example/', title: 'Elsewhere'}]});
     sleep(1);

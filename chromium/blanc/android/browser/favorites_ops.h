@@ -15,6 +15,7 @@
 
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -60,6 +61,9 @@ struct UndoRecord {
     // Remove: it was under Bookmarks bar or Other bookmarks, where Undo never
     // makes a missing folder again.
     bool fixed = false;
+    // Remove: the other favorites that held its address then, which don't
+    // stop Undo (one saved there since does).
+    std::set<base::Uuid> twins;
   };
 
   enum class Kind { kRemove, kDelete };
@@ -74,6 +78,9 @@ struct UndoRecord {
   // Remove: the favorites, each with its folder's uuid in left_in. Delete:
   // the folder's contents.
   std::vector<Item> items;
+  // Delete: its folders that a folder already there was merged into, so Undo
+  // makes them again rather than taking that folder with them.
+  std::set<base::Uuid> merged_into;
 };
 
 // Every favorite's page address (for the caller's icon lookup).

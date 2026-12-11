@@ -298,11 +298,12 @@ class PagesHandler : public content::WebUIMessageHandler {
     if (model && !bookmark_observation_.IsObserving()) bookmark_observation_.Observe(model);
   }
 
-  // Where the Island sits (Settings → Island position). It's read each time a Start Page asks, and
-  // the Island reloads open Start Pages when it moves (IslandCoordinator), as the iPhone does.
+  // Where the Island sits (Settings → Island position). It's read each time a Start Page or the
+  // Favorites page asks, and the Island reloads them when it moves (IslandCoordinator), as the
+  // iPhone does.
   void OnIslandCall(const base::ListValue& message) {
     AllowJavascript();
-    if (!message.empty() || !IsStartPage()) return;
+    if (!message.empty() || !(IsStartPage() || IsFavoritesPage())) return;
     CallJavascriptFunction("blancAndroidIsland", base::Value(::blanc::IslandAtTop() ? "top" : "bottom"));
   }
 

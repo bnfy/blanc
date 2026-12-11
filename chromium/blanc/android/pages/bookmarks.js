@@ -95,9 +95,14 @@
   // --- Layers. Each sheet, picker, dialog, search and selection is a history
   // entry, so Android's Back closes the top one before it leaves a folder.
   const layers = [];
+  // While the bottom menu or the Move picker is up, nothing behind it takes focus or a tap, as
+  // behind the name dialog (a modal <dialog>).
+  const page = document.querySelector('main');
+  const keepFocusIn = () => { page.inert = !els.sheet.hidden || !els.picker.hidden; };
   function openLayer(name, close) {
     layers.push({name, close});
-    history.pushState({folder: current, layer: layers.length}, '', M.hashFor(current));
+    history.pushState({folder: current, layer: layers.length, depth: pushed}, '', M.hashFor(current));
+    keepFocusIn();
   }
   // Resolves once Back has closed the layer, so whatever opens next lands
   // on top of the right history entry.
@@ -109,10 +114,13 @@
   const hasLayer = name => layers.some(layer => layer.name === name);
   window.addEventListener('popstate', event => {
     const depth = event.state?.layer || 0;
-    while (layers.length > depth) layers.pop().close();
+    // Each layer's close puts focus back behind it, so the page is live again first.
+    while (layers.length > depth) { page.inert = false; layers.pop().close(); }
+    keepFocusIn();
     for (const resolve of settling.splice(0)) resolve();
     if (!layers.length) {
-      pushed = Math.max(0, pushed - 1);
+      // How many folders deep this page is comes with the entry: closing a menu leaves it as it was.
+      pushed = event.state?.depth || 0;
       const wanted = M.pathFromHash(location.hash);
       if (wanted !== current) { current = wanted; render({focusTop: true}); }
     }
@@ -123,7 +131,7 @@
     if (layers.length) return;
     pushed++;
     current = path;
-    history.pushState({folder: path, layer: 0}, '', M.hashFor(path));
+    history.pushState({folder: path, layer: 0, depth: pushed}, '', M.hashFor(path));
     render({focusTop: true});
     window.scrollTo(0, 0);
   }
@@ -603,6 +611,8 @@
   els.pickerMove.addEventListener('click', async () => {
     const ids = moving.filter(item => item.kind === 'favorite').map(item => item.id);
     const folders = moving.filter(item => item.kind === 'folder').map(item => item.path);
+    // Checked before anything moves, so a selection never moves in part.
+    if (!M.movedPathsFit(tree, folders, target)) { announce(errorText('too-long')); return; }
     let reply = {ok: true};
     if (ids.length) reply = await call('move', ids, target);
     for (const path of folders) {
@@ -659,11 +669,11 @@
     if (pushed > 0) { history.back(); return; }
     const crumbs = M.crumbs(current);
     current = crumbs.length > 1 ? crumbs[crumbs.length - 2].path : '';
-    history.replaceState({folder: current, layer: 0}, '', M.hashFor(current));
+    history.replaceState({folder: current, layer: 0, depth: 0}, '', M.hashFor(current));
     render({focusTop: true});
   });
 
   window.bowserPages.bookmarks.onChanged?.(() => { refresh(); });
-  history.replaceState({folder: current, layer: 0}, '', M.hashFor(current));
+  history.replaceState({folder: current, layer: 0, depth: 0}, '', M.hashFor(current));
   await refresh();
 })();

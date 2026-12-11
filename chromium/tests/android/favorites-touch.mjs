@@ -217,6 +217,34 @@ async function main(argv) {
       await expect('a change from elsewhere keeps the dialog and its text', {dialog: true, nameField: 'Partners'});
       backPastKeyboard();
       await expect('Back closes the dialog', {dialog: false});
+
+      // Closing a menu inside a folder leaves the history as it was: the back arrow returns to the
+      // top level, and Android's Back then leaves Favorites.
+      await tap(byId('favSort'));
+      d.back();
+      await expect('Back closes the sort menu inside Work', {sheet: false, title: 'Work'});
+      await tap(byId('favBack'));
+      await expect('the back arrow returns to the top level', {title: 'Favorites', hash: ''});
+      d.back();
+      const left = await d.page('location.href');
+      results.push({case: `${theme}: Back then leaves Favorites`, report: {left},
+        problems: String(left).startsWith(PAGE) ? [`still on ${left}`] : []});
+      await d.page(`location.assign(${JSON.stringify(PAGE)})`);
+      await d.waitForUrl(PAGE);
+
+      // The page asks where the Island sits rather than trusting what a Start Page last saw.
+      if (theme === 'light') {
+        await d.page(`localStorage.setItem('blanc.android.island', 'bottom')`);
+        await d.setPref('<string name="blanc.island_position">top</string>', 'blanc.island_position');
+        await d.waitForUrl(PAGE);
+        let island = null;
+        await d.waitFor(async () => (island = await d.page('document.documentElement.dataset.island')) === 'top', 'the Island at the top', 10).catch(() => {});
+        screenshot('island-at-the-top');
+        results.push({case: `${theme}: Favorites makes room for an Island at the top`, report: {island},
+          problems: island === 'top' ? [] : [`data-island is ${island}`]});
+        await d.setPref('<string name="blanc.island_position">bottom</string>', 'blanc.island_position');
+        await d.waitForUrl(PAGE);
+      }
     }
   } catch (error) {
     results.push({case: `${theme}: the run`, problems: [error.message]});
