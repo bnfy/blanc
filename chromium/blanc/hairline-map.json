@@ -1254,6 +1254,7 @@
       "chrome/app/vector_icons/grid_view.icon": "grid-2x2",
       "chrome/app/vector_icons/help_custom.icon": "help",
       "chrome/app/vector_icons/history.icon": "history",
+      "chrome/app/vector_icons/home_repair_service.icon": "wrench",
       "chrome/app/vector_icons/image.icon": "image",
       "chrome/app/vector_icons/info.icon": "info",
       "chrome/app/vector_icons/keep.icon": "pin",
@@ -1273,6 +1274,7 @@
       "chrome/app/vector_icons/settings.icon": "settings",
       "chrome/app/vector_icons/speed.icon": "gauge",
       "chrome/app/vector_icons/star.icon": "star",
+      "chrome/app/vector_icons/tab.icon": "panel-top",
       "chrome/app/vector_icons/warning_filled.icon": [
         "alert",
         "solid"
@@ -1313,6 +1315,7 @@
       ],
       "components/vector_icons/folder_flippable.icon": "folder",
       "components/vector_icons/font_download.icon": "type",
+      "components/vector_icons/g_translate.icon": "languages",
       "components/vector_icons/globe.icon": "globe",
       "components/vector_icons/hand_gesture.icon": "hand",
       "components/vector_icons/hide_image.icon": "image-off",

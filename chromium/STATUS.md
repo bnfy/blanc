@@ -30,6 +30,18 @@ hardware stays pending.
   That step now runs as a V35 replacement: every title takes the chosen size,
   the first title drawn in a row (outside the tiles) isn't clipped, and group
   headers are 2px smaller, as shipping checks.
+- **2026-12-11 — Three more app-menu icons draw Hairline (owner, December 11, 2026; patch 0134).**
+  The first nights with the swap (Mac `20261211-0700`, Windows 942, Linux 944, all from
+  `dbe3e8b97`) passed, and Windows' `frame/menu.png` showed the app menu in Hairline but for
+  New tab, More tools and Translate, whose files the map didn't list: `chrome/app/vector_icons/
+  tab.icon` (kTabIcon, the rounded New tab icon) is now `panel-top`, not the `square-plus` first
+  proposed, because recent tabs and Task Manager draw it for a tab; `home_repair_service.icon`
+  (More tools) is `wrench`; `components/vector_icons/g_translate.icon` (Translate, also the page
+  context menu, live captions and the translate toast) is `languages`, as Settings has it.
+  Incognito stays Chromium's (no Hairline equivalent). The three upstream copies come from
+  gitiles at the pin and match the Mac Studio's tree byte for byte. 0134 now replaces 140
+  icons; the desktop lane has 126 incremental patches covering 377 paths and 945 hunks (410
+  paths and 1134 hunks with the foundation baseline).
 - **2026-12-10 — Hairline icons in the fork (owner, December 10, 2026; patches 0133 and 0134).**
   The owner asked for the forks to draw Blancmail's Hairline Icons (hairlineui.com, MIT) wherever
   a suitable icon exists, at first at Blancmail's Mac weight (1.0 on the 16 grid, 1.25 on the 20 grid),
