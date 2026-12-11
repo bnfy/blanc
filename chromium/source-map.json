@@ -1085,7 +1085,7 @@
     "chrome/browser/resources/extensions/item_list.html.ts": "3752ac1e7e0b5d0eb03aa8fa5ab45e7abfb12378b13f7ca8c8cb0f7a0b0ad907",
     "chrome/browser/resources/glic/glic_api_impl/generate_impl/BUILD.gn": "fbb0ab8c6cdef3e3b000b9c464f7432868b0a3acce5f8b77c3d0a42d25998d93",
     "chrome/browser/resources/settings/BUILD.gn": "cfb753c6ca2e877ae2bc91b685a2ab6a1ec9dd701cd5db39863817e715b68ed5",
-    "chrome/browser/resources/settings/about_page/about_page.html.ts": "c65e24366ea131eee863f7c5f078153dbf192d63753da0f299fc05769a37421c",
+    "chrome/browser/resources/settings/about_page/about_page.html.ts": "92c46468664808220b8d5ef7e4b0726416693779e589592a72dc6f59202bca21",
     "chrome/browser/resources/settings/about_page/about_page.ts": "859ca2878675532aad8d530cebf3572bdff307b7401cbf62cf5e0cfd48e73049",
     "chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts": "af2aa8dd2a5f43df5cb240400bc9e7c01a1ab78f6551463e5fc3580455e47ae1",
     "chrome/browser/resources/settings/appearance_page/appearance_page.html.ts": "72ab93e52bf288b24176bfad96aa62a74d66f12b38d318a86ca675f98700c0c8",
