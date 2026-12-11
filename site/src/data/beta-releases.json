@@ -1,5 +1,397 @@
 [
   {
+    "tag": "chromium-beta-linux-160.0.8195.944",
+    "product": "beta",
+    "platform": "linux",
+    "version": "160.0.8195.944",
+    "name": "Blanc Beta 160.0.8195.944 for Linux",
+    "publishedAt": "2026-12-11T20:28:23.000Z",
+    "humanDate": "December 11, 2026",
+    "machineDate": "2026-12-11",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-160.0.8195.944",
+    "anchor": "beta-linux-160-0-8195-944",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Chromium 160.0.8195.19."
+                  },
+                  {
+                    "type": "text",
+                    "value": " This beta moves to Google's newest Chromium 160 Beta build."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Pinned tabs as site tiles."
+                  },
+                  {
+                    "type": "text",
+                    "value": " In the vertical tabs list and the Ctrl+L panel, pinned tabs that aren't in a group now show as a grid of site icons. Drag a tile to reorder it, and point at it to see its tab's name."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Hairline icons."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Island, the Start Page, Favorites, Settings, Chromium's own menus and dialogs, and Blanc's other pages now draw their icons from one lighter, matching set."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A smoother Island panel."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The open Island grows from the closed one and shrinks back into it when it closes, instead of appearing and vanishing at once."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "More of Blanc's keyboard shortcuts."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Copy Link, Copy Clean Link, Auto-hide the Island, Switch to Last Tab, the tab group keys, Settings, Downloads and Show All Shortcuts now work as they do in Blanc. Several of these keys used to open the developer tools."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Settings no longer shows \"Could not check sync. Try again.\" when one check fails and the next one passes, and Sync's prompts say \"this computer\" instead of \"this Mac\"."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With Match site colors on, the Island no longer reads the top of the page while it sits idle, and it matches more sites, including pages whose top edge is a border or a simple gradient."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The part of a tab's menu that hangs below a short Ctrl+L panel takes clicks, and a tab you right-clicked no longer stays selected after its menu closes."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-windows-160.0.8195.942",
+    "product": "beta",
+    "platform": "windows",
+    "version": "160.0.8195.942",
+    "name": "Blanc Beta 160.0.8195.942 for Windows",
+    "publishedAt": "2026-12-11T18:32:04.000Z",
+    "humanDate": "December 11, 2026",
+    "machineDate": "2026-12-11",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-160.0.8195.942",
+    "anchor": "beta-windows-160-0-8195-942",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "New."
+              },
+              {
+                "type": "text",
+                "value": " Pinned tabs show as a grid of site icons in the vertical tabs list and the Ctrl+L panel. Icons across the Island, the Start Page, Settings and Chromium's own menus come from one lighter, matching set. The open Island grows out of the closed one and shrinks back into it. More of Blanc's keyboard shortcuts work, among them Copy Link, Auto-hide the Island, Switch to Last Tab, the tab group keys, Settings and Downloads; several of these opened the developer tools before."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Fixed."
+              },
+              {
+                "type": "text",
+                "value": " Settings no longer shows \"Could not check sync. Try again.\" when one check fails and the next one passes. Sync's prompts say \"this computer\" instead of \"this Mac\". A tab's menu that hangs below a short Ctrl+L panel takes clicks, and a tab you right-clicked no longer stays selected after its menu closes."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 160.0.8195.941, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-160.0.8195.942.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-2.0.0-beta.18",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.18",
+    "name": "Blanc Beta 2.0.0-beta.18",
+    "publishedAt": "2026-12-11T17:56:33.000Z",
+    "humanDate": "December 11, 2026",
+    "machineDate": "2026-12-11",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.18",
+    "anchor": "beta-mac-2-0-0-beta-18",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Pinned tabs as site tiles."
+                  },
+                  {
+                    "type": "text",
+                    "value": " In the vertical tabs list and the ⌘L panel, pinned tabs that aren't in a group now show as a grid of site icons. Drag a tile to reorder it, and point at it to see its tab's name."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Hairline icons."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Island, the Start Page, Favorites, Settings, Chromium's own menus and dialogs, and Blanc's other pages now draw their icons from one lighter, matching set."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A smoother Island panel."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The open Island grows from the closed one and shrinks back into it when it closes, instead of appearing and vanishing at once."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "More of Blanc's keyboard shortcuts."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Copy Link, Copy Clean Link, Auto-hide the Island, Switch to Last Tab, the tab group keys and Show All Shortcuts (⌘/) now work as they do in Blanc. Several of these keys used to open the developer tools."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "No false \"Could not check sync\"."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings no longer shows \"Could not check sync. Try again.\" when a check fails once and the next one passes."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Tab menus in a short ⌘L panel."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The part of a tab's menu that hangs below the panel now takes clicks, and a tab you right-clicked no longer stays selected after its menu closes."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-windows-160.0.8195.941",
     "product": "beta",
     "platform": "windows",

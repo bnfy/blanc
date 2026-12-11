@@ -454,9 +454,10 @@ platform, its beta or build number and Chromium major version and its
 download, every row closed until its Details (`<details>`, so it works
 without scripting) opens the full versions, the requirement and release day,
 what isn't in the beta yet and the release notes; Linux shows an x64 / arm64
-switch (two radios, CSS `:has()`) beside .deb and .rpm buttons; then rows
-without details for the iPhone and iPad TestFlight beta and the Android beta
-signup. A click anywhere on a desktop beta row opens its details, and each
+switch (two radios, CSS `:has()`) beside .deb and .rpm buttons. The Android
+beta row left on December 10, 2026, and the iPhone and iPad TestFlight row on
+December 11, 2026, when the owner turned the public TestFlight link off (retired
+for now; its claims wait under `retiredClaims` in the Download ledger). A click anywhere on a desktop beta row opens its details, and each
 beta row shows "Last updated" as a relative date filled in by
 `src/scripts/beta-rows.js` (hidden without scripting). It counts calendar
 days where the viewer is from the data's `publishedAt`, the release's exact
@@ -465,11 +466,11 @@ falls back to the UTC `published` day; counting UTC days alone made the three
 betas published on December 2, 2026 read "yesterday" in New York from 7 p.m.
 that evening. A Windows or Linux beta's website PR sets both fields
 (`test/unit/site-beta-rows.test.js` requires it), and the Mac generator
-(`site-pr.mjs`) writes them. The iPhone and iPad row names the newest build in the public
-TestFlight group from `src/data/ios-testflight.json`: after a build reaches
-that group, run `npm run site:ios-testflight` on the owner's Mac (App Store
-Connect through 1Password), which also rewrites that row's claim in the
-Download ledger. The iPhone and iPad and Homebrew tiles were removed on November 23,
+(`site-pr.mjs`) writes them. While the iPhone and iPad row was up it named the newest build in the public
+TestFlight group from `src/data/ios-testflight.json`, kept current by
+`npm run site:ios-testflight` on the owner's Mac; if the beta returns, restore
+the row and its two retired claims, and add `joinUrl` back to
+`src/data/ios-availability.json`. The iPhone and iPad and Homebrew tiles were removed on November 23,
 2026: the App Store button stays in the iPhone tab, and Homebrew moved into the
 Mac panel. Keep every `/dl/*`
 link, the `#download-options` anchor the rest of the site links to, the

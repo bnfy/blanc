@@ -1,11 +1,12 @@
 // Shipping's Favorites manager (F63, bnfy/blanc#1590 at b76337fcd) draws nested folders as a
 // tree. The desktop fork's Favorites page is the manager's, in a tab of its own (V30, #1614);
-// Android's is still the flat list (D40 in spec/divergence-register.md). So:
+// Android's is its own folder manager, one folder at a time (December 2026), reading the same
+// tree from its native handler. So:
 //  - the Sync bundle turns the manager's two behaviors off (bookmarks.setManagerLive(false)),
 //    because the bundle also serves Android's flat page and the desktop keeps order in
 //    Chromium's bookmark model, not in the bundle's layout;
 //  - a page that loads the manager's scripts gets them served (served.txt, pages.json);
-//  - a host reports `tree: true` exactly when its Favorites page is the manager's.
+//  - a host reports `tree: true` exactly when its Favorites page reads the tree.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -82,11 +83,12 @@ test('a fork Favorites page that loads the manager\'s scripts has them served', 
   }
 });
 
-test('a fork host reports the tree exactly when its Favorites page is the manager\'s', () => {
-  const manager = page => /capabilities\.tree === true/.test(page);
+test('a fork host reports the tree exactly when its Favorites page reads it', () => {
   const desktopPage = read('blanc/island/pages/bookmarks.js');
   const androidPage = read('blanc/android/pages/bookmarks.js');
-  for (const page of [desktopPage, androidPage]) assert.match(page, /bowserPages\.bookmarks\.capabilities\(\)/);
+  // Desktop's page asks first; Android's own page only ever draws the tree.
+  assert.match(desktopPage, /bowserPages\.bookmarks\.capabilities\(\)/);
+  const manager = page => /capabilities\.tree === true/.test(page) || (page === androidPage && /\bapi\.tree\(\)/.test(page));
   // The desktop tab's handler (favorites_page.inc) and Android's native page handler.
   const desktop = /method == "capabilities"[\s\S]*?base::DictValue\(\)([\s\S]*?)\)\);/.exec(read('blanc/browser/ui/favorites_page.inc'));
   const android = /method == "bookmarks\.capabilities"\)([^;]*);/.exec(read('blanc/android/browser/blanc_pages_ui.cc'));

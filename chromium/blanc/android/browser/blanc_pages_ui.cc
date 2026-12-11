@@ -1,5 +1,7 @@
 // Copyright 2026 Bananify Creative. MIT; see LICENSE.
 #include "blanc/android/browser/blanc_pages_ui.h"
+#include "blanc/android/browser/favorite_folder.h"
+#include "blanc/android/browser/favorites_ops.h"
 #include "blanc/android/browser/island_position.h"
 #include "blanc/android/browser/sync_start_data.h"
 
@@ -15,6 +17,8 @@
 
 #include "base/barrier_callback.h"
 #include "base/base64.h"
+#include "base/files/file_path.h"
+#include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/ref_counted_memory.h"
 #include "base/memory/weak_ptr.h"
@@ -24,9 +28,14 @@
 #include "base/strings/string_view_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/cancelable_task_tracker.h"
+#include "base/task/sequenced_task_runner.h"
+#include "base/task/task_traits.h"
+#include "base/task/thread_pool.h"
 #include "base/time/time.h"
+#include "base/timer/timer.h"
 #include "base/uuid.h"
 #include "base/values.h"
+#include "blanc/android/pages_resources/pages_disk.h"
 #include "blanc/android/pages_resources/pages_resources.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
 #include "chrome/browser/browser_process.h"
@@ -37,7 +46,6 @@
 #include "components/bookmarks/browser/base_bookmark_model_observer.h"
 #include "components/bookmarks/browser/bookmark_model.h"
 #include "components/bookmarks/browser/bookmark_node.h"
-#include "components/bookmarks/common/bookmark_metrics.h"
 #include "components/favicon/core/favicon_service.h"
 #include "components/favicon_base/favicon_types.h"
 #include "components/prefs/pref_change_registrar.h"
@@ -87,6 +95,13 @@ constexpr std::string_view kPages[] = {"newtab", "bookmarks", "history", "shortc
 constexpr std::pair<std::string_view, std::string_view> kAnswered[] = {
     {"bookmarks", "bookmarks.list"},   {"bookmarks", "bookmarks.capabilities"},
     {"bookmarks", "bookmarks.remove"}, {"bookmarks", "bookmarks.clearFavicon"},
+    {"bookmarks", "bookmarks.setFolder"},
+    // The folder manager (December 2026; favorites_ops.h).
+    {"bookmarks", "bookmarks.tree"},          {"bookmarks", "bookmarks.createFolder"},
+    {"bookmarks", "bookmarks.renameFolder"},  {"bookmarks", "bookmarks.moveFolder"},
+    {"bookmarks", "bookmarks.removeFolder"},  {"bookmarks", "bookmarks.move"},
+    {"bookmarks", "bookmarks.removeMany"},    {"bookmarks", "bookmarks.edit"},
+    {"bookmarks", "bookmarks.undo"},
     {"history", "history.list"},       {"history", "history.remove"},
     {"history", "history.clear"},      {"shortcuts", "shortcuts.list"},
 };
@@ -196,6 +211,9 @@ class PagesHandler : public content::WebUIMessageHandler {
     tracker_.TryCancelAll();
     favicons_changed_ = {};
     history_observation_.Reset();
+    bookmark_observation_.Reset();
+    pending_trees_.clear();
+    ForgetUndo();
   }
 
  private:
@@ -239,8 +257,14 @@ class PagesHandler : public content::WebUIMessageHandler {
     if (method == "shortcuts.list") return Reply(id, true, base::Value(base::ListValue()));
     if (method == "bookmarks.list") return Reply(id, true, base::Value(Favorites(Bookmarks())));
     if (method == "bookmarks.capabilities")
-      return Reply(id, true, base::Value(base::DictValue().Set("editable", true).Set("import", false).Set("pins", false)));
-    if (method == "bookmarks.remove") return RemoveFavorite(id, args);
+      return Reply(id, true, base::Value(base::DictValue().Set("editable", true).Set("import", false).Set("pins", false).Set("tree", true)));
+    if (method.starts_with("bookmarks.") && page == "bookmarks") WatchFavorites();
+    if (method == "bookmarks.remove" || method == "bookmarks.removeMany" || method == "bookmarks.tree" ||
+        method == "bookmarks.createFolder" || method == "bookmarks.renameFolder" || method == "bookmarks.moveFolder" ||
+        method == "bookmarks.removeFolder" || method == "bookmarks.move" || method == "bookmarks.edit" ||
+        method == "bookmarks.undo")
+      return FolderCall(id, method, args);
+    if (method == "bookmarks.setFolder") return SetFolder(id, args);
     if (method == "history.list") return ListHistory(id, args);
     if (method == "history.remove") return RemoveHistory(id, args);
     if (method == "history.clear") return ClearHistory(id);
@@ -279,11 +303,12 @@ class PagesHandler : public content::WebUIMessageHandler {
     if (model && !bookmark_observation_.IsObserving()) bookmark_observation_.Observe(model);
   }
 
-  // Where the Island sits (Settings → Island position). It's read each time a Start Page asks, and
-  // the Island reloads open Start Pages when it moves (IslandCoordinator), as the iPhone does.
+  // Where the Island sits (Settings → Island position). It's read each time a Start Page or the
+  // Favorites page asks, and the Island reloads them when it moves (IslandCoordinator), as the
+  // iPhone does.
   void OnIslandCall(const base::ListValue& message) {
     AllowJavascript();
-    if (!message.empty() || !IsStartPage()) return;
+    if (!message.empty() || !(IsStartPage() || IsFavoritesPage())) return;
     CallJavascriptFunction("blancAndroidIsland", base::Value(::blanc::IslandAtTop() ? "top" : "bottom"));
   }
 
@@ -654,22 +679,171 @@ class PagesHandler : public content::WebUIMessageHandler {
   };
 
   // Favorites changed (the Island's heart, the Favorites page, Sync): the Start Page reads them again.
+  // On the Favorites page: a change this page didn't make ends its Undo and redraws it, and a
+  // tree asked for before the model loaded is answered once it has.
   class FavoritesWatch : public bookmarks::BaseBookmarkModelObserver {
    public:
     explicit FavoritesWatch(PagesHandler* handler) : handler_(handler) {}
-    void BookmarkModelChanged() override { handler_->StartEvent("bookmarks"); }
+    void BookmarkModelChanged() override {
+      handler_->StartEvent("bookmarks");
+      handler_->FavoritesChanged(/*structure=*/true);
+    }
+    void BookmarkModelLoaded(bool ids_reassigned) override {
+      handler_->AnswerPendingTrees();
+      BaseBookmarkModelObserver::BookmarkModelLoaded(ids_reassigned);
+    }
+    // A new icon redraws the page but leaves its Undo.
+    void BookmarkNodeFaviconChanged(const bookmarks::BookmarkNode*) override {
+      handler_->StartEvent("bookmarks");
+      handler_->FavoritesChanged(/*structure=*/false);
+    }
 
    private:
     raw_ptr<PagesHandler> handler_;
   };
 
-  void RemoveFavorite(int id, const base::ListValue& args) {
+  // ---- The Favorites page's folder manager (favorites_ops.h) ----
+
+  bool IsFavoritesPage() { return PageOf(web_ui()->GetWebContents()->GetLastCommittedURL()) == "bookmarks"; }
+
+  void WatchFavorites() {
     bookmarks::BookmarkModel* model = Bookmarks();
+    if (model && !bookmark_observation_.IsObserving()) bookmark_observation_.Observe(model);
+  }
+
+  void FavoritesChanged(bool structure) {
+    if (!IsFavoritesPage()) return;
+    if (own_change_) return;
+    if (structure) ForgetUndo();
+    // One notice per task, however many nodes a change touches.
+    if (change_posted_) return;
+    change_posted_ = true;
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, base::BindOnce(
+                       [](base::WeakPtr<PagesHandler> self) {
+                         if (!self) return;
+                         self->change_posted_ = false;
+                         if (self->IsJavascriptAllowed())
+                           self->CallJavascriptFunction("__blancEmit", base::Value("bookmarks.onChanged"), base::Value());
+                       },
+                       weak_factory_.GetWeakPtr()));
+  }
+
+  void ForgetUndo() {
+    undo_.reset();
+    undo_timer_.Stop();
+  }
+
+  void AnswerPendingTrees() {
+    for (int id : std::exchange(pending_trees_, {})) ReplyTree(id);
+  }
+
+  // Each call answers {ok, ...}; only a broken message rejects.
+  void FolderCall(int id, const std::string& method, const base::ListValue& args) {
+    namespace ops = favorites_ops;
+    bookmarks::BookmarkModel* model = Bookmarks();
+    if (!model) return Reply(id, true, base::Value(base::DictValue().Set("ok", false).Set("error", "missing")));
+    if (!model->loaded()) {
+      if (method == "bookmarks.tree") return pending_trees_.push_back(id);
+      return Reply(id, true, base::Value(base::DictValue().Set("ok", false).Set("error", "missing")));
+    }
+    if (method == "bookmarks.tree") return ReplyTree(id);
+    const auto arg = [&](size_t i) -> const base::Value& {
+      static const base::NoDestructor<base::Value> none;
+      return i < args.size() ? args[i] : *none;
+    };
+    base::DictValue result;
+    std::optional<ops::UndoRecord> undo;
+    own_change_ = true;
+    if (method == "bookmarks.createFolder") {
+      result = ops::CreateFolder(model, arg(0), arg(1));
+    } else if (method == "bookmarks.renameFolder") {
+      result = ops::RenameFolder(model, arg(0), arg(1));
+    } else if (method == "bookmarks.moveFolder") {
+      result = ops::MoveFolder(model, arg(0), arg(1));
+    } else if (method == "bookmarks.removeFolder") {
+      undo.emplace();
+      result = ops::RemoveFolder(model, arg(0), &*undo);
+    } else if (method == "bookmarks.move") {
+      result = ops::MoveFavorites(model, arg(0), arg(1));
+    } else if (method == "bookmarks.removeMany" || method == "bookmarks.remove") {
+      base::Value ids = method == "bookmarks.remove" ? base::Value(base::ListValue().Append(arg(0).Clone())) : arg(0).Clone();
+      undo.emplace();
+      result = ops::RemoveFavorites(model, ids, &*undo);
+    } else if (method == "bookmarks.edit") {
+      result = ops::EditFavorite(model, arg(0), arg(1));
+      const std::string* from = result.FindString("previousUrl");
+      const std::string* to = result.FindString("url");
+      const std::string* title = result.FindString("title");
+      // A pinned favorite's Start Page shortcut follows its new address and name.
+      if (result.FindBool("ok").value_or(false) && from && to && title && !profile()->IsOffTheRecord())
+        ReplaceStartPin(StartPrefs(), *from, *to, *title);
+    } else if (method == "bookmarks.undo") {
+      result = undo_ ? ops::Undo(model, *undo_) : base::DictValue().Set("ok", false).Set("error", "stale");
+    }
+    own_change_ = false;
+    const bool ok = result.FindBool("ok").value_or(false);
+    // Undo covers the newest change only, for 30 seconds; any other change here ends it.
+    if (method != "bookmarks.undo" || ok) ForgetUndo();
+    if (ok && undo && (undo->kind == ops::UndoRecord::Kind::kDelete || !undo->items.empty())) {
+      undo_ = std::move(undo);
+      undo_timer_.Start(FROM_HERE, base::Seconds(30), base::BindOnce(&PagesHandler::ForgetUndo, base::Unretained(this)));
+    }
+    Reply(id, true, base::Value(std::move(result)));
+  }
+
+  void ReplyTree(int id) {
+    bookmarks::BookmarkModel* model = Bookmarks();
+    if (!model || !model->loaded()) return Reply(id, true, base::Value(base::DictValue().Set("ok", false).Set("error", "missing")));
+    base::ListValue urls;
+    for (const GURL& url : favorites_ops::FavoriteUrls(model)) urls.Append(base::DictValue().Set("url", url.spec()));
+    WithIcons(std::move(urls), base::BindOnce(&PagesHandler::ReplyTreeWithIcons, weak_factory_.GetWeakPtr(), id));
+  }
+  void ReplyTreeWithIcons(int id, base::ListValue loaded) {
+    favorites_ops::Icons icons;
+    for (const base::Value& item : loaded) {
+      const std::string* url = item.GetDict().FindString("url");
+      const std::string* icon = item.GetDict().FindString("favicon");
+      if (url && icon) icons[*url] = *icon;
+    }
+    // The tree as it is now, with whatever icons came back for it.
+    bookmarks::BookmarkModel* model = Bookmarks();
+    if (!model || !model->loaded()) return Reply(id, true, base::Value(base::DictValue().Set("ok", false).Set("error", "missing")));
+    own_change_ = true;  // Tree() may tidy folder names, which is no one's change to undo
+    base::DictValue tree = favorites_ops::Tree(model, icons);
+    own_change_ = false;
+    Reply(id, true, base::Value(std::move(tree)));
+  }
+
+  // The favorite args[0] names (bookmarks.list's id), or null.
+  const bookmarks::BookmarkNode* FavoriteNode(bookmarks::BookmarkModel* model, const base::ListValue& args) {
     const base::Uuid uuid = args.size() && args[0].is_string() ? base::Uuid::ParseLowercase(args[0].GetString()) : base::Uuid();
     const bookmarks::BookmarkNode* node = model && model->loaded() && uuid.is_valid()
         ? model->GetNodeByUuid(uuid, bookmarks::BookmarkModel::NodeTypeForUuidLookup::kLocalOrSyncableNodes)
         : nullptr;
-    if (node && node->is_url()) model->Remove(node, bookmarks::metrics::BookmarkEditSource::kUser, FROM_HERE);
+    return node && node->is_url() ? node : nullptr;
+  }
+
+  // bookmarks.setFolder(id, folder): Move on the Favorites page. null is no folder; a folder is a
+  // path ("Work › Clients") whose every name is trimmed and the whole at most 100 characters, as on
+  // desktop, or the call is refused and nothing moves. Missing folders are made under Mobile
+  // bookmarks, as Sync files favorites (favorite_folder.h).
+  void SetFolder(int id, const base::ListValue& args) {
+    bookmarks::BookmarkModel* model = Bookmarks();
+    const bookmarks::BookmarkNode* node = FavoriteNode(model, args);
+    if (!node || args.size() < 2) return Done(id);
+    std::string folder;
+    if (args[1].is_string()) {
+      if (!::blanc::favorites::ValidFolderPath(args[1].GetString())) return Reply(id, false, base::Value("invalid"));
+      folder = args[1].GetString();
+    } else if (!args[1].is_none()) {
+      return Reply(id, false, base::Value("invalid"));
+    }
+    own_change_ = true;
+    const bookmarks::BookmarkNode* parent = FavoriteFolder(model, folder);
+    if (node->parent() != parent) model->Move(node, parent, parent->children().size());
+    own_change_ = false;
+    ForgetUndo();
     Done(id);
   }
 
@@ -728,9 +902,31 @@ class PagesHandler : public content::WebUIMessageHandler {
   base::ScopedObservation<history::HistoryService, history::HistoryServiceObserver> history_observation_{
       &history_watch_};
   base::CallbackListSubscription favicons_changed_;
+  // The Favorites page: its last Remove or Delete, which Undo puts back.
+  std::optional<favorites_ops::UndoRecord> undo_;
+  base::OneShotTimer undo_timer_;
+  bool own_change_ = false;
+  bool change_posted_ = false;
+  std::vector<int> pending_trees_;
   base::CancelableTaskTracker tracker_;
   base::WeakPtrFactory<PagesHandler> weak_factory_{this};
 };
+
+// A page's bytes, with the adapter (or the Start Page's phone files) put first in its head.
+void ServePage(const std::string& file, bool start_page, content::WebUIDataSource::GotDataCallback callback,
+               scoped_refptr<base::RefCountedMemory> bytes) {
+  if (!bytes || !file.ends_with(".html") || PageOf(GURL("chrome://blanc/" + file)).empty())
+    return std::move(callback).Run(std::move(bytes));
+  std::string html(base::as_string_view(*bytes));
+  const size_t head = html.find("<head>");
+  if (head == std::string::npos) return std::move(callback).Run(nullptr);
+  // The Start Page's own files load from start/, Android's phone script and stylesheet first.
+  // Every other page loads the adapter first.
+  html.insert(head + 6, start_page ? "<base href=\"start/\"><script src=\"/android-start.js\"></script>"
+                                     "<link rel=\"stylesheet\" href=\"/android-start.css\">"
+                                   : "<script src=\"android-pages-adapter.js\"></script>");
+  std::move(callback).Run(base::MakeRefCounted<base::RefCountedString>(std::move(html)));
+}
 
 }  // namespace
 
@@ -747,7 +943,6 @@ PagesUI::PagesUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
       base::BindRepeating([](const std::string& path, content::WebUIDataSource::GotDataCallback callback) {
         // The private Start Page and Mahjong deals carry a query; nothing else does.
         const std::string file = path.substr(0, path.find_first_of("?#"));
-        if (file == "strings.js") return std::move(callback).Run(pages_resources::Find(StringsFile()));
         // The fork's Start Page reads its language from this before its all-language catalog
         // (start/strings.js): the one Android's other pages are in.
         if (file == "ui-language.js") {
@@ -757,18 +952,18 @@ PagesUI::PagesUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
         // The fork's Start Page is served only as the Start Page, at newtab.html.
         if (file.starts_with("start/") && file.ends_with(".html")) return std::move(callback).Run(nullptr);
         const bool start_page = file == "newtab.html";
-        scoped_refptr<base::RefCountedMemory> bytes = pages_resources::Find(start_page ? "start/newtab.html" : file);
-        if (!bytes || !file.ends_with(".html") || PageOf(GURL("chrome://blanc/" + file)).empty())
-          return std::move(callback).Run(std::move(bytes));
-        std::string html(base::as_string_view(*bytes));
-        const size_t head = html.find("<head>");
-        if (head == std::string::npos) return std::move(callback).Run(nullptr);
-        // The Start Page's own files load from start/, Android's phone script and stylesheet first.
-        // Every other page loads the adapter first.
-        html.insert(head + 6, start_page ? "<base href=\"start/\"><script src=\"/android-start.js\"></script>"
-                                           "<link rel=\"stylesheet\" href=\"/android-start.css\">"
-                                         : "<script src=\"android-pages-adapter.js\"></script>");
-        std::move(callback).Run(base::MakeRefCounted<base::RefCountedString>(std::move(html)));
+        const std::string key = file == "strings.js" ? StringsFile() : start_page ? "start/newtab.html" : file;
+        auto serve = base::BindOnce(&ServePage, file, start_page, std::move(callback));
+        // A preview build started with --blanc-pages-dir reads the folder first (pages_disk.h).
+        const base::FilePath root = pages_resources::DiskRoot();
+        if (root.empty()) return std::move(serve).Run(pages_resources::Find(key));
+        base::ThreadPool::PostTaskAndReplyWithResult(
+            FROM_HERE, {base::MayBlock(), base::TaskPriority::USER_BLOCKING},
+            base::BindOnce([](base::FilePath root, std::string key) {
+              auto bytes = pages_resources::ReadFromDisk(root, key);
+              return bytes ? bytes : pages_resources::Find(key);
+            }, root, key),
+            std::move(serve));
       }));
   web_ui->AddMessageHandler(std::make_unique<PagesHandler>());
 }

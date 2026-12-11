@@ -1091,7 +1091,14 @@ change elsewhere for nothing to be lost.
   unreleased):** the tree, as Chromium's own nested bookmark folders, in a
   Favorites tab (V30). Its order and empty folders are Chromium's and stay on
   that Mac: it keeps `favoritesLayout` whole by its clock and doesn't apply it.
-- **iPhone, Android and older desktops:** each path is one flat
+- **Android (folder manager, December 2026, unreleased):** the tree, as
+  Chromium's own nested folders under Mobile bookmarks, one folder at a time
+  (Chrome for Android's layout), with a sort order of its own that stays on the
+  phone. It has no chosen order or empty folders in Sync: Android doesn't read or
+  write `favoritesLayout`. Bookmarks bar and Other bookmarks show as fixed
+  folders. An address saved twice on the phone, or a path longer than Sync
+  stores, stays out of Sync, as desktop leaves them.
+- **iPhone and older desktops:** each path is one flat
   folder named by the path (`Work › Clients`). A folder edit there acts on that
   one string: renaming `Work` renames only the favorites directly in it, so the
   desktop then shows both the new folder and a `Work` that still holds its
@@ -1103,5 +1110,6 @@ change elsewhere for nothing to be lost.
 **Parity contract that still holds:** every favorite and its full path survive
 every sync, and no client rewrites a path it didn't edit.
 
-**Status:** desktop merged, unreleased. Each other client adopts the tree in its
-own follow-up.
+**Status:** desktop merged, unreleased; Android's folder manager built on its
+own branch (December 2026), unreleased. The iPhone adopts the tree in its own
+follow-up.

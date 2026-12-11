@@ -12,9 +12,15 @@ import path from 'node:path';
 import {PAGES, PAGES_DIR, START_DIR, pinned} from './android-pages.mjs';
 
 test('the five pages and the iPhone phone layout are listed, and no Mahjong', () => {
-  const {files, start} = pinned();
-  for (const page of ['bookmarks.html', 'history.html', 'shortcuts.html', 'error.html', 'ios-pages.css'])
+  const {files, start, local} = pinned();
+  for (const page of ['history.html', 'shortcuts.html', 'error.html', 'ios-pages.css'])
     assert.ok(files.includes(page), page);
+  // Favorites is Android's own page since its folder manager (December 2026).
+  for (const page of ['bookmarks.html', 'bookmarks.js']) {
+    assert.ok(!files.includes(page), `${page} is no longer shipping's copy`);
+    assert.ok(local.includes(page), `${page} is Android's own`);
+  }
+  for (const file of ['favorites-model.js', 'favorites-strings.js', 'favorites-icons.js', 'favorites.css']) assert.ok(local.includes(file), file);
   // Blanc doesn't offer Mahjong on phones yet (owner, November 14 and 24, 2026): none of it ships.
   assert.deepEqual(files.filter(f => f.startsWith('mahjong')), []);
   // The Start Page is the fork's, not shipping's.
@@ -66,4 +72,29 @@ test('the Start Page list holds every file the fork\'s page names', () => {
 test('every file is the pinned shipping bytes', () => {
   const r = spawnSync(process.execPath, [fileURLToPath(new URL('./android-pages.mjs', import.meta.url)), '--check'], {encoding: 'utf8'});
   assert.equal(r.status, 0, r.stderr);
+});
+
+// A labelled div or span needs a role, or screen readers read its label
+// inconsistently and Chromium's debug builds stop on it in WebUI (#1748, the
+// desktop rule in test/unit/aria-label-roles.test.js). Android's own pages are
+// checked here, in their markup and in the elements their scripts build.
+test('labelled divs and spans in Android-owned pages carry a role', () => {
+  const {local} = pinned();
+  const problems = [];
+  for (const file of local.filter(f => /\.(html|js)$/.test(f) && !f.startsWith('notices/'))) {
+    const text = fs.readFileSync(path.join(PAGES_DIR, file), 'utf8');
+    if (file.endsWith('.html')) {
+      for (const [tag] of text.matchAll(/<(?:div|span)\b[^>]*>/g)) {
+        if (/\saria-label(?:ledby)?=|data-i18n-aria-label=/.test(tag) && !/\srole=/.test(tag)) problems.push(`${file}: ${tag}`);
+      }
+    } else {
+      // A script's element: createElement('div'|'span') whose variable later gets an aria-label and no role.
+      for (const [, name, tag] of text.matchAll(/const (\w+) = document\.createElement\('(div|span)'\)/g)) {
+        const labelled = new RegExp(`\\b${name}\\.setAttribute\\('aria-label'`).test(text);
+        const roled = new RegExp(`\\b${name}\\.setAttribute\\('role'`).test(text);
+        if (labelled && !roled) problems.push(`${file}: ${name} (${tag})`);
+      }
+    }
+  }
+  assert.deepEqual(problems, []);
 });

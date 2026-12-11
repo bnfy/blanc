@@ -2,8 +2,6 @@
   "note": "Shipping page files Blanc for Android serves unchanged at chrome://blanc/, copied by tools/android-pages.mjs from this commit (v1.47.1). The adapter in pages-adapter/ marks them for the phone, as the iPhone does. The Start Page is the desktop fork's own (start: copied unchanged from that folder into pages/start/, A5b), with Android's phone files from pages-adapter/.",
   "commit": "cfd3daa03ad50e6d0d77c402599d94e771d937be",
   "files": [
-    "bookmarks.html",
-    "bookmarks.js",
     "caveat-latin.woff2",
     "error.html",
     "error.js",
@@ -34,6 +32,12 @@
     "sunrise-mark.png"
   ],
   "local": [
+    "bookmarks.html",
+    "bookmarks.js",
+    "favorites-icons.js",
+    "favorites-model.js",
+    "favorites-strings.js",
+    "favorites.css",
     "licenses-strings.js",
     "licenses.css",
     "licenses.html",

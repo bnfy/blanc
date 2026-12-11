@@ -10636,5 +10636,90 @@
   "player.menu.openLinkInBlanc": {
     "message": "Open Link in Blanc",
     "note": "Blanc Player: page context menu item on a link; opens it in Blanc."
+  },
+  "android.favorites.sort": {
+    "message": "Sort",
+    "note": "Android Favorites page: the title bar button that opens the sort menu.",
+    "androidOnly": true
+  },
+  "android.favorites.sort.newest": {
+    "message": "Newest",
+    "note": "Android Favorites page → sort menu: newest saved first.",
+    "androidOnly": true
+  },
+  "android.favorites.sort.oldest": {
+    "message": "Oldest",
+    "note": "Android Favorites page → sort menu: oldest saved first.",
+    "androidOnly": true
+  },
+  "android.favorites.sort.az": {
+    "message": "A to Z",
+    "note": "Android Favorites page → sort menu: by name, A to Z.",
+    "androidOnly": true
+  },
+  "android.favorites.sort.za": {
+    "message": "Z to A",
+    "note": "Android Favorites page → sort menu: by name, Z to A.",
+    "androidOnly": true
+  },
+  "android.favorites.searchClose": {
+    "message": "Close search",
+    "note": "Android Favorites page: button that closes the search field.",
+    "androidOnly": true
+  },
+  "android.favorites.select": {
+    "message": "Select",
+    "note": "Android Favorites page → the ⋮ menu: start choosing several favorites to move or remove.",
+    "androidOnly": true
+  },
+  "android.favorites.empty": {
+    "message": "No favorites yet. Pages you save to Favorites appear here.",
+    "note": "Android Favorites page: shown when there are no favorites at all.",
+    "androidOnly": true
+  },
+  "android.favorites.create": {
+    "message": "Create",
+    "note": "Android Favorites page → New folder dialog: the button that makes the folder.",
+    "androidOnly": true
+  },
+  "android.favorites.moveHere": {
+    "message": "Move to {folder}",
+    "note": "Android Favorites page → Move to…: the button that moves the chosen items into {folder}, the folder open in the picker.",
+    "androidOnly": true
+  },
+  "android.favorites.newFolderHere": {
+    "message": "New folder here",
+    "note": "Android Favorites page → Move to…: makes a folder inside the folder open in the picker.",
+    "androidOnly": true
+  },
+  "android.favorites.removed": {
+    "message": "{count, plural, one {Removed # favorite} other {Removed # favorites}}",
+    "note": "Android Favorites page: the bar shown after removing favorites, beside Undo.",
+    "androidOnly": true
+  },
+  "android.favorites.folderDeleted": {
+    "message": "Deleted {folder}. What was inside moved up a level.",
+    "note": "Android Favorites page: the bar shown after deleting a folder, beside Undo. Deleting a folder keeps its favorites and folders, one level up.",
+    "androidOnly": true
+  },
+  "android.favorites.undoFailed": {
+    "message": "Couldn’t undo. Favorites changed since.",
+    "note": "Android Favorites page: shown when Undo can’t run because something changed after the action.",
+    "androidOnly": true
+  },
+  "android.favorites.error.fixed": {
+    "message": "Favorites can’t be added to this folder.",
+    "note": "Android Favorites page: refusal for a folder from another browser (Bookmarks bar, Other bookmarks), which can be emptied but not added to.",
+    "androidOnly": true
+  },
+  "android.favorites.error.failed": {
+    "message": "That didn’t work. Try again.",
+    "note": "Android Favorites page: a change failed for a reason with no message of its own.",
+    "androidOnly": true
+  },
+  "android.favorites.folderRow": {
+    "message": "{name}, folder",
+    "note": "Android Favorites page: what a screen reader says for a folder row; {name} is the folder’s name.",
+    "androidOnly": true
   }
 }

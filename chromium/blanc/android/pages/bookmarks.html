@@ -1,42 +1,90 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-platform="ios">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:;" />
-  <script src="strings.js"></script>
+  <script src="ui-language.js"></script>
+  <script src="favorites-strings.js"></script>
   <script src="i18n.js"></script>
-  <title data-i18n="pagesNav.bookmarks">Favorites</title>
+  <title>Favorites</title>
   <link rel="icon" type="image/png" href="icon-sunrise.png" />
   <link rel="stylesheet" href="pages.css" />
+  <link rel="stylesheet" href="ios-pages.css" />
+  <link rel="stylesheet" href="favorites.css" />
 </head>
-<body class="sheet">
-  <div class="page">
-    <nav class="page-nav">
-      <a href="blanc://settings/" data-i18n="pagesNav.settings">Settings</a>
-      <a href="blanc://bookmarks/" class="current" data-i18n="pagesNav.bookmarks">Favorites</a>
-      <a href="blanc://history/" data-i18n="pagesNav.history">History</a>
-      <a href="blanc://downloads/" data-i18n="pagesNav.downloads">Downloads</a>
-    </nav>
-    <div class="page-head">
-      <h1 data-i18n="pagesNav.bookmarks">Favorites</h1>
-      <div class="import-actions">
-        <button id="bringTabsBtn" type="button" data-i18n="favorites.bringTabs">Bring open tabs…</button>
-        <button id="browserFindBtn" type="button" data-i18n="favorites.import.look">Look for other browsers</button>
-        <span id="browserSourceWrap" hidden>
-          <select id="browserSource" aria-label="Browser profile" data-i18n-aria-label="favorites.import.source"></select>
-        </span>
-        <button id="browserImportBtn" type="button" hidden data-i18n="favorites.import.fromBrowser">Import from browser</button>
-        <button id="importBtn" type="button" data-i18n="favorites.import.html">Import HTML…</button>
-      </div>
+<!-- Blanc for Android's Favorites: one folder at a time, as Chrome for Android
+     draws them. bookmarks.js draws everything below from bookmarks.tree(). -->
+<body class="sheet fav-body">
+  <main class="page fav-page">
+    <header id="favBar" class="fav-bar">
+      <button id="favBack" class="fav-icon-btn" type="button" data-i18n-aria-label="pill.back" aria-label="Back" hidden></button>
+      <h1 id="favTitle" class="fav-title"></h1>
+      <button id="favSearch" class="fav-icon-btn" type="button" data-i18n-aria-label="favorites.manager.search" aria-label="Search favorites"></button>
+      <button id="favSort" class="fav-icon-btn" type="button" aria-haspopup="dialog" data-i18n-aria-label="android.favorites.sort" aria-label="Sort"></button>
+      <button id="favMore" class="fav-icon-btn" type="button" aria-haspopup="dialog" data-i18n-aria-label="favorites.manager.moreShort" aria-label="More actions"></button>
+    </header>
+    <div id="favSearchBar" class="fav-bar fav-search-bar" hidden>
+      <button id="favSearchClose" class="fav-icon-btn" type="button" data-i18n-aria-label="android.favorites.searchClose" aria-label="Close search"></button>
+      <input id="favSearchInput" class="fav-search-input" type="search" enterkeyhint="search" autocomplete="off" data-i18n-placeholder="favorites.manager.search" placeholder="Search favorites" data-i18n-aria-label="favorites.manager.search" aria-label="Search favorites" />
     </div>
-    <p id="browserImportGuidance" class="section-hint import-guidance" hidden></p>
-    <p id="readOnlyNote" class="section-hint" data-i18n="favorites.readOnlyNote" hidden>Favorites sync from your computer. Edit them there for now.</p>
-    <p id="importStatus" class="section-hint" role="status"></p>
-    <div id="list" class="row-list"></div>
+    <div id="favSelectBar" class="fav-bar fav-select-bar" hidden>
+      <button id="favSelClose" class="fav-icon-btn" type="button" data-i18n-aria-label="favorites.manager.clearSelection" aria-label="Clear selection"></button>
+      <span id="favSelCount" class="fav-title"></span>
+      <button id="favSelMove" class="fav-icon-btn" type="button" data-i18n-aria-label="favorites.manager.moveTo" aria-label="Move to…"></button>
+      <button id="favSelRemove" class="fav-icon-btn" type="button" data-i18n-aria-label="favorites.manager.remove" aria-label="Remove"></button>
+    </div>
+    <nav id="favPath" class="fav-path" data-i18n-aria-label="favorites.manager.breadcrumb" aria-label="Folder path"></nav>
+    <div id="favList" class="fav-list"></div>
+  </main>
+
+  <div id="favSheet" class="fav-sheet" role="dialog" aria-modal="true" hidden>
+    <div class="fav-sheet-card">
+      <p class="fav-sheet-title" id="favSheetTitle"></p>
+      <div class="fav-sheet-items" id="favSheetItems"></div>
+    </div>
   </div>
-  <script src="sheet.js"></script>
+
+  <div id="favPicker" class="fav-picker" role="dialog" aria-modal="true" aria-labelledby="favPickerTitle" hidden>
+    <header class="fav-bar">
+      <button id="favPickerClose" class="fav-icon-btn" type="button" data-i18n-aria-label="favorites.manager.cancel" aria-label="Cancel"></button>
+      <h2 id="favPickerTitle" class="fav-title" data-i18n="favorites.manager.moveTo">Move to…</h2>
+    </header>
+    <div id="favPickerList" class="fav-picker-list" role="listbox"></div>
+    <footer class="fav-picker-foot">
+      <button id="favPickerNew" class="fav-text-btn" type="button" data-i18n="android.favorites.newFolderHere">New folder here</button>
+      <button id="favPickerMove" class="fav-primary-btn" type="button"></button>
+    </footer>
+  </div>
+
+  <dialog id="favDialog" class="fav-dialog">
+    <form id="favDialogForm" method="dialog">
+      <h2 id="favDialogTitle" class="fav-dialog-title"></h2>
+      <label id="favNameLabel" class="fav-field">
+        <span id="favNameText" data-i18n="favorites.manager.editName">Name</span>
+        <input id="favNameInput" type="text" maxlength="100" autocomplete="off" />
+      </label>
+      <label id="favUrlLabel" class="fav-field">
+        <span data-i18n="favorites.manager.editAddress">Address</span>
+        <input id="favUrlInput" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      </label>
+      <p id="favDialogError" class="fav-dialog-error" role="alert"></p>
+      <div class="fav-dialog-actions">
+        <button id="favDialogCancel" class="fav-text-btn" type="button" data-i18n="favorites.manager.cancel">Cancel</button>
+        <button id="favDialogOk" class="fav-primary-btn" type="submit"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="favUndo" class="fav-undo" hidden>
+    <span id="favUndoText"></span>
+    <button id="favUndoBtn" class="fav-text-btn" type="button" data-i18n="menu.undo">Undo</button>
+  </div>
+  <p id="favStatus" class="fav-visually-hidden" role="status" aria-live="polite"></p>
+
   <script src="row-icon.js"></script>
-  <script src="start-pins.js"></script>
+  <script src="favorites-icons.js"></script>
+  <script src="favorites-model.js"></script>
   <script src="bookmarks.js"></script>
 </body>
 </html>

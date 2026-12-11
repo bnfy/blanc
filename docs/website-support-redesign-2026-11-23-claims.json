@@ -12,7 +12,8 @@
     "Product tabs on one page for Blanc for desktop, iPhone & iPad, Blanc Beta and Mail; starter answers for iPhone & iPad and Blanc Beta; contact at the bottom as Still need help? (owner, 2026-11-23).",
     "Look 1 of three mock-ups: a night hero like Privacy & Security's with the gold Sunrise export of assets/sunrise-mark.svg (owner, 2026-11-23).",
     "Every new string in this ledger approved by the owner on 2026-11-23.",
-    "Review fixes after approval (2026-11-23): the Beta Sync caveat now covers every platform with the release notes’ “don’t rely on it yet”; the Linux requirement carries the Linux ledger’s tested-systems and KDE/x64 sentences word for word; Get the app links /download#iphone; new copy uses curly apostrophes. Wording changes are confined to these corrections."
+    "Review fixes after approval (2026-11-23): the Beta Sync caveat now covers every platform with the release notes’ “don’t rely on it yet”; the Linux requirement carries the Linux ledger’s tested-systems and KDE/x64 sentences word for word; Get the app links /download#iphone; new copy uses curly apostrophes. Wording changes are confined to these corrections.",
+    "iPhone and iPad TestFlight beta retired for now (2026-12-11): the owner turned off the public TestFlight link, so the How do I get Blanc for iPhone and iPad? answer drops its TestFlight sentence and its link reads Get the app →."
   ],
   "evidenceGroups": {
     "iosRelease": {
@@ -377,23 +378,15 @@
       "verdict": "verified"
     },
     {
-      "id": "support-1123-032",
-      "source": "site/src/data/support-questions.json",
-      "exactWording": "Blanc for iPhone and iPad is available on Apple’s App Store, and as a beta through Apple’s TestFlight, where new builds arrive first.",
-      "evidenceGroups": [
-        "iosLedgers"
-      ],
-      "verdict": "verified"
-    },
-    {
       "id": "support-1123-033",
       "source": "site/src/data/support-questions.json",
-      "exactWording": "Get the app or join the beta →",
+      "exactWording": "Get the app →",
       "evidenceGroups": [
         "pageLabel"
       ],
       "verdict": "verified",
-      "kind": "label"
+      "kind": "label",
+      "reworded": "2026-12-11, from “Get the app or join the beta →”, when the iPhone and iPad TestFlight beta was retired for now."
     },
     {
       "id": "support-1123-034",
@@ -734,6 +727,19 @@
         "betaNotes"
       ],
       "verdict": "verified"
+    }
+  ],
+  "retiredClaims": [
+    {
+      "id": "support-1123-032",
+      "source": "site/src/data/support-questions.json",
+      "exactWording": "Blanc for iPhone and iPad is available on Apple’s App Store, and as a beta through Apple’s TestFlight, where new builds arrive first.",
+      "evidenceGroups": [
+        "iosLedgers"
+      ],
+      "verdict": "verified",
+      "retiredOn": "2026-12-11",
+      "retiredBecause": "The owner turned off the public TestFlight link for Blanc for iPhone and iPad on 2026-12-11 (retired for now); the answer keeps only its App Store sentence."
     }
   ]
 }
