@@ -71,9 +71,9 @@ hardware stays pending.
   Loading drew Hairline's 16-grid `circle-stop`, whose circle is two radius-6.4 arcs across a
   12.49 chord (a tall lumpy oval cut off at the edges), so `hairline-map.json` `fixes` corrects
   it to 6.25 as `--vendor` copies it; and every extensions icon (the Island's button, Settings'
-  menu item, the Extensions page) is `blanc-puzzle`, a puzzle piece drawn for Blanc in Hairline's
-  style (the map's `custom` section; the owner turned down Hairline's cloud-like `puzzle` and
-  then its `plug`), and the Blanc Blocker shield takes the pill buttons' gray instead of full
+  menu item, the Extensions page) is Hairline's `blocks`, three squares and a fourth set apart
+  (owner, December 11, 2026; it replaced `blanc-puzzle`, a puzzle piece drawn for Blanc, after
+  the owner had turned down Hairline's cloud-like `puzzle` and its `plug`), and the Blanc Blocker shield takes the pill buttons' gray instead of full
   ink. The closed Island is balanced optically (owner, same day): every glyph keeps one
   on-screen line weight whatever its box (non-scaling strokes), the chevrons, the close x and
   the New Tab plus grow, the shield and Reload shrink to the heart's size, and the four trailing
