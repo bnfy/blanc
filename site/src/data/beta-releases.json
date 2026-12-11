@@ -1,5 +1,85 @@
 [
   {
+    "tag": "chromium-beta-windows-160.0.8195.942",
+    "product": "beta",
+    "platform": "windows",
+    "version": "160.0.8195.942",
+    "name": "Blanc Beta 160.0.8195.942 for Windows",
+    "publishedAt": "2026-12-11T18:32:04.000Z",
+    "humanDate": "December 11, 2026",
+    "machineDate": "2026-12-11",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-160.0.8195.942",
+    "anchor": "beta-windows-160-0-8195-942",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "New."
+              },
+              {
+                "type": "text",
+                "value": " Pinned tabs show as a grid of site icons in the vertical tabs list and the Ctrl+L panel. Icons across the Island, the Start Page, Settings and Chromium's own menus come from one lighter, matching set. The open Island grows out of the closed one and shrinks back into it. More of Blanc's keyboard shortcuts work, among them Copy Link, Auto-hide the Island, Switch to Last Tab, the tab group keys, Settings and Downloads; several of these opened the developer tools before."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Fixed."
+              },
+              {
+                "type": "text",
+                "value": " Settings no longer shows \"Could not check sync. Try again.\" when one check fails and the next one passes. Sync's prompts say \"this computer\" instead of \"this Mac\". A tab's menu that hangs below a short Ctrl+L panel takes clicks, and a tab you right-clicked no longer stays selected after its menu closes."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 160.0.8195.941, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-160.0.8195.942.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.18",
     "product": "beta",
     "platform": "mac",
