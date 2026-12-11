@@ -161,10 +161,10 @@ static jni_zero::ScopedJavaLocalRef<jstring> JNI_SyncBridge_FavoritesList(JNIEnv
     const auto folder = ::blanc::favorites::FavoriteFolderPath(node);
     const bool blocked = !folder || model->GetNodesByURL(node->url()).size() > 1;
     base::DictValue entry;
-    entry.Set("url", node->url().spec())
-        .Set("title", base::UTF16ToUTF8(node->GetTitle()))
-        .Set("folder", folder && !folder->empty() ? base::Value(*folder) : base::Value())
-        .Set("addedAt", static_cast<double>(node->date_added().InMillisecondsSinceUnixEpoch()));
+    entry.Set("url", node->url().spec());
+    entry.Set("title", base::UTF16ToUTF8(node->GetTitle()));
+    entry.Set("folder", folder && !folder->empty() ? base::Value(*folder) : base::Value());
+    entry.Set("addedAt", static_cast<double>(node->date_added().InMillisecondsSinceUnixEpoch()));
     if (blocked) entry.Set("blocked", true);
     std::string restored;
     int64_t restored_at = 0;
