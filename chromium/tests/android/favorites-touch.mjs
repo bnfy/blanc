@@ -229,8 +229,13 @@ async function main(argv) {
       const left = await d.page('location.href');
       results.push({case: `${theme}: Back then leaves Favorites`, report: {left},
         problems: String(left).startsWith(PAGE) ? [`still on ${left}`] : []});
-      await d.page(`location.assign(${JSON.stringify(PAGE)})`);
-      await d.waitForUrl(PAGE);
+      // Back to Favorites once the page Back reached has settled (an address sent while it still
+      // loads is lost).
+      sleep(3);
+      for (let tries = 0; ; tries++) {
+        await d.page(`location.assign(${JSON.stringify(PAGE)})`);
+        try { await d.waitForUrl(PAGE); break; } catch (error) { if (tries === 2) throw error; }
+      }
 
       // The page asks where the Island sits rather than trusting what a Start Page last saw.
       if (theme === 'light') {
