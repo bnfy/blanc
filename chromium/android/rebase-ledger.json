@@ -21,8 +21,8 @@
       "from": "159.0.8154.18",
       "to": "159.0.8154.80",
       "startedAt": "2026-12-10T17:29:19Z",
-      "finishedAt": null,
-      "hours": null,
+      "finishedAt": "2026-12-10T18:43:39Z",
+      "hours": 1.2,
       "patchesConflicted": [
         "patches/android/0124-android-context-menu.patch"
       ],
