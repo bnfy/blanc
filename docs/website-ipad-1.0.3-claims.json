@@ -15,7 +15,8 @@
    "Privacy policy: disclose that the launch count says whether it came from an iPhone or an iPad (the device field LaunchPing adds in #1479).",
    "Blanc vs. Chrome row “Phone and tablet apps”: Partly, “iPhone and iPad; no Android”, replacing “Desktop only”.",
    "/pair claims iPad pairing on #1479’s word and the simulator, without a check on a real iPad.",
-   "Terms keeps “A mobile version is in development” unchanged for now."
+   "Terms keeps “A mobile version is in development” unchanged for now.",
+   "TestFlight beta retired for now (2026-12-11): the owner turned off the public TestFlight link for Blanc for iPhone and iPad, so the privacy policy names only the App Store."
   ]
  },
  "scope": "Site copy naming iPad beside iPhone, for Blanc for iPhone and iPad 1.0.3, the first App Store version that runs on iPad: the homepage hero platforms line, its “Can I sync with my phone?” answer and the Blanc vs. Chrome row “Phone and tablet apps”; the download page’s handheld note, platform card and iPhone and iPad section (which gains the App Store description’s ON IPAD sentence); /pair; the privacy policy’s Blanc for iPhone and iPad section (which now also discloses that the launch count says whether it came from an iPhone or an iPad); the header’s Browser menu; and the /compare chart’s Where it runs cell and Phones and tablets note, edited in place in docs/website-compare-claims-v1.48.0.json. On the download page and homepage an iPad visitor, including one whose Safari sends a Mac user agent, is shown the App Store button and is no longer offered a Mac installer first. The wording follows the owner-approved App Store description, which opens “Blanc for iPhone and iPad is the companion to Blanc”.",
@@ -129,15 +130,15 @@
    "verdict": "verified"
   },
   {
-   "id": "ipad103-012",
+   "id": "ipad103-012r",
    "source": "site/src/pages/privacy.astro",
-   "exactWording": "Blanc for iPhone and iPad is available on Apple's App Store, and as a beta through Apple's TestFlight.",
+   "exactWording": "Blanc for iPhone and iPad is available on Apple's App Store.",
    "subject": "Blanc",
    "evidenceGroups": [
     "ipadAppStore"
    ],
    "verdict": "verified",
-   "replaces": "iphone10-005"
+   "replaces": "ipad103-012"
   },
   {
    "id": "ipad103-013",
@@ -336,6 +337,18 @@
    "replaces": "iphone10-006",
    "ledger": "docs/website-ipad-1.0.3-claims.json",
    "reason": "Retired 2026-12-10: Blanc for Android 1.0.0 reached Google Play, so the homepage line reads “For macOS, Windows, Linux, iPhone, iPad and Android” (docs/website-android-1.0-2026-12-10-claims.json, a10-03)."
+  },
+  {
+   "id": "ipad103-012",
+   "source": "site/src/pages/privacy.astro",
+   "exactWording": "Blanc for iPhone and iPad is available on Apple's App Store, and as a beta through Apple's TestFlight.",
+   "subject": "Blanc",
+   "evidenceGroups": [
+    "ipadAppStore"
+   ],
+   "verdict": "verified",
+   "replaces": "iphone10-005",
+   "reason": "Retired 2026-12-11: the owner turned off the public TestFlight link for Blanc for iPhone and iPad (retired for now), so the privacy policy names only the App Store (ipad103-012r)."
   }
  ]
 }

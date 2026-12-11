@@ -139,7 +139,8 @@ test('it follows the Windows beta, its panel spans the row, and it is never one 
   assert.doesNotMatch(chooser, /beta-linux|Blanc Beta for Linux/);
   const tiles = page.slice(page.indexOf('id="download-more"'));
   assert.ok(tiles.indexOf('id="beta-windows"') < tiles.indexOf('id="beta-linux"'));
-  assert.ok(tiles.indexOf('id="beta-linux"') < tiles.indexOf('id="beta-iphone"'));
+  // The iPhone and iPad TestFlight row left on 2026-12-11 (public link off), so Linux is the last row.
+  assert.ok(tiles.indexOf('id="beta-linux"') > 0 && tiles.indexOf('id="beta-linux"') < tiles.indexOf('</section>'));
   const css = read('site/src/styles/site.css');
   assert.match(css, /\.dl-betas \{ grid-column: 1 \/ -1;/);
   assert.match(section(), /<a class="dl-beta-notes" href=\{betaLinux\.releaseUrl\} target="_blank" rel="noopener">Release notes/);
