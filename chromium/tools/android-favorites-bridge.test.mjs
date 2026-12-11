@@ -10,7 +10,8 @@ const tree = {path: '', name: '', fixed: false, favorites: [{title: 'Top'}], fol
 ]};
 
 test('placesOf names each favorite\'s folder path', () => {
-  assert.deepEqual({...placesOf(tree)}, {Top: '', Mail: 'Work', Acme: 'Work › Clients'});
+  assert.deepEqual(Object.fromEntries(placesOf(tree)), {Top: '', Mail: 'Work', Acme: 'Work › Clients'});
+  assert.deepEqual(placeProblems(tree, placesOf(tree)), []);
 });
 
 test('answerProblems checks only the keys asked for', () => {

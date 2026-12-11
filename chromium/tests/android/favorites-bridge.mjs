@@ -30,11 +30,12 @@ export const SEED = {clear: true, items: [
   {root: 'bar', url: 'https://bar.example/', title: 'Bar'},
 ]};
 
-// Where each favorite is in a tree() reply, by title: "path" ("" for the top level).
+// Where each favorite is in a tree() reply, by title: "path" ("" for the top level). A Map, since
+// the titles come from the page.
 export function placesOf(tree) {
-  const places = {};
+  const places = new Map();
   (function walk(folder) {
-    for (const favorite of folder?.favorites ?? []) places[favorite.title] = folder.path;
+    for (const favorite of folder?.favorites ?? []) places.set(favorite.title, folder.path);
     for (const each of folder?.folders ?? []) walk(each);
   })(tree);
   return places;
@@ -47,11 +48,12 @@ export function answerProblems(got, want) {
     .map(([key, value]) => `${key} is ${JSON.stringify(got[key])}, not ${JSON.stringify(value)}`);
 }
 
-// What's wrong with where favorites are, against `want` (title → path).
+// What's wrong with where favorites are, against `want` (title → path, an object or a placesOf Map).
 export function placeProblems(tree, want) {
   const places = placesOf(tree);
-  return Object.entries(want).filter(([title, folder]) => places[title] !== folder)
-    .map(([title, folder]) => `${title} is in ${JSON.stringify(places[title])}, not ${JSON.stringify(folder)}`);
+  const entries = want instanceof Map ? [...want] : Object.entries(want);
+  return entries.filter(([title, folder]) => places.get(title) !== folder)
+    .map(([title, folder]) => `${title} is in ${JSON.stringify(places.get(title))}, not ${JSON.stringify(folder)}`);
 }
 
 async function main(argv) {
