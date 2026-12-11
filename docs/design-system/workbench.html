@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="champagne" data-appearance="light" data-glass="on" data-contrast="normal">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blanc Browser — Visual Design System Workbench (Phase 0)</title>
+<style>
+@font-face {
+  font-family: "Allo";
+  src: url("assets/Allo-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans Compare";
+  src: url("../../chromium/blanc/island/pages/instrument-sans-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==========================================================================
+   CANONICAL 8-THEME × 3-APPEARANCE TOKEN TABLE
+   Exact hex parity with Blancmail MailThemeTokens.swift + derived Private
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --font-allo: "Allo", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --r-control: 8px;
+  --r-nested: 10px;
+  --r-card: 15px;
+  --r-list: 18px;
+  --r-island-rest: 20px;
+  --r-island-open: 26px;
+  --r-pill: 999px;
+  --t-state: 120ms ease-out;
+  --t-spring: 300ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Shared Spaces palette (identical across Blanc Browser & Blancmail) */
+  --space-sage: #426C4C;
+  --space-sky: #376694;
+  --space-iris: #6757A3;
+  --space-rose: #9B4761;
+  --space-clay: #974F2A;
+  --space-sand: #815C02;
+  --space-slate: #576471;
+  --space-graphite: #3A3A3A;
+
+  /* Default: Champagne Light */
+  --canvas: #F5EFE1;
+  --paper: #FDFCF9;
+  --surface: #FFFFFF;
+  --muted-surface: #F8F4E9;
+  --selected: #F6EFE0;
+  --row-hover: #FAF6EC;
+  --ink: #231C11;
+  --secondary: #645740;
+  --glyph: #463C2A;
+  --accent: #825E16;
+  --accent-pressed: #684A10;
+  --on-accent: #FFFFFF;
+  --toggle-on: #825E16;
+  --glow: #F5E8C8;
+  --separator: #EAE3D3;
+  --subtle-fill: rgb(100 87 64 / 0.055);
+  --hairline: rgb(100 87 64 / 0.14);
+  --card-border: rgb(100 87 64 / 0.09);
+  --raised-edge: rgb(100 87 64 / 0.18);
+  --card-shadow: 0 4px 12px rgb(0 0 0 / 0.06);
+  --panel-shadow: 0 18px 48px -12px rgb(35 28 17 / 0.20), 0 2px 10px rgb(0 0 0 / 0.06);
+  --glass-tint: rgb(255 253 248 / 0.56);
+  --glass-panel-tint: rgb(253 250 243 / 0.74);
+  --glass-spec: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 0 rgb(35 28 17 / 0.08);
+  --danger: #B42318;
+}
+
+/* Light theme overrides */
+:root[data-theme="golden"] {
+  --canvas: #F2ECE5; --paper: #FCFCFC; --surface: #FFFFFF; --muted-surface: #F7F3EE;
+  --selected: #F4EEE4; --row-hover: #F8F5F0; --ink: #211B14; --secondary: #665A4C;
+  --glyph: #463D33; --accent: #805415; --accent-pressed: #664311; --on-accent: #FFFFFF;
+  --toggle-on: #805415; --glow: #F3E0BD; --separator: #E4E4E4;
+  --subtle-fill: rgb(102 90 76 / 0.055); --hairline: rgb(102 90 76 / 0.14);
+  --card-border: rgb(102 90 76 / 0.09); --raised-edge: rgb(102 90 76 / 0.18);
+  --glass-tint: rgb(255 252 248 / 0.56); --glass-panel-tint: rgb(252 248 242 / 0.74);
+}
+:root[data-theme="monochrome"] {
+  --canvas: #F1F1F2; --paper: #FCFCFC; --surface: #FFFFFF; --muted-surface: #F5F5F5;
+  --selected: #EFEFEF; --row-hover: #F6F6F6; --ink: #1B1B1B; --secondary: #5D5D5D;
+  --glyph: #3F3F3F; --accent: #252525; --accent-pressed: #3A3A3A; --on-accent: #FFFFFF;
+  --toggle-on: #545454; --glow: #ECECEC; --separator: #E4E4E4;
+  --subtle-fill: rgb(93 93 93 / 0.055); --hairline: rgb(93 93 93 / 0.14);
+  --card-border: rgb(93 93 93 / 0.09); --raised-edge: #E4E4E4;
+  --glass-tint: rgb(255 255 255 / 0.58); --glass-panel-tint: rgb(250 250 250 / 0.76);
+}
+:root[data-theme="midnight"] {
+  --canvas: #EAEFF6; --paper: #FAFCFE; --surface: #FFFFFF; --muted-surface: #F3F6FA;
+  --selected: #EBF0F7; --row-hover: #F3F6FB; --ink: #141E2E; --secondary: #4B586B;
+  --glyph: #2E3C52; --accent: #1F3A60; --accent-pressed: #162B47; --on-accent: #FFFFFF;
+  --toggle-on: #1F3A60; --glow: #DAE4F4; --separator: #DCE3EE;
+  --subtle-fill: rgb(75 88 107 / 0.055); --hairline: rgb(75 88 107 / 0.14);
+  --card-border: rgb(75 88 107 / 0.09); --raised-edge: rgb(75 88 107 / 0.18);
+  --glass-tint: rgb(246 250 255 / 0.56); --glass-panel-tint: rgb(243 247 253 / 0.74);
+}
+:root[data-theme="sage"] {
+  --canvas: #ECEFE9; --paper: #FBFCFA; --surface: #FFFFFF; --muted-surface: #F4F6F2;
+  --selected: #EEF2EC; --row-hover: #F5F8F4; --ink: #1B241B; --secondary: #505D4F;
+  --glyph: #354234; --accent: #3C5B40; --accent-pressed: #2D4630; --on-accent: #FFFFFF;
+  --toggle-on: #3C5B40; --glow: #DDE7DA; --separator: #DFE5DC;
+  --subtle-fill: rgb(80 93 79 / 0.055); --hairline: rgb(80 93 79 / 0.14);
+  --card-border: rgb(80 93 79 / 0.09); --raised-edge: rgb(80 93 79 / 0.18);
+  --glass-tint: rgb(248 252 247 / 0.56); --glass-panel-tint: rgb(244 248 242 / 0.74);
+}
+:root[data-theme="terracotta"] {
+  --canvas: #F4ECE6; --paper: #FDFBFA; --surface: #FFFFFF; --muted-surface: #F8F2EE;
+  --selected: #F5EDE7; --row-hover: #FAF5F1; --ink: #261813; --secondary: #665048;
+  --glyph: #47352F; --accent: #9A4930; --accent-pressed: #7D3A25; --on-accent: #FFFFFF;
+  --toggle-on: #9A4930; --glow: #F2DDD2; --separator: #EAE0D9;
+  --subtle-fill: rgb(102 80 72 / 0.055); --hairline: rgb(102 80 72 / 0.14);
+  --card-border: rgb(102 80 72 / 0.09); --raised-edge: rgb(102 80 72 / 0.18);
+  --glass-tint: rgb(255 250 247 / 0.56); --glass-panel-tint: rgb(252 246 242 / 0.74);
+}
+:root[data-theme="obsidian"] {
+  --canvas: #EEEDEB; --paper: #FCFCFB; --surface: #FFFFFF; --muted-surface: #F5F4F2;
+  --selected: #F0EFED; --row-hover: #F6F5F3; --ink: #151412; --secondary: #595651;
+  --glyph: #3A3834; --accent: #1E1C19; --accent-pressed: #36332E; --on-accent: #FFFFFF;
+  --toggle-on: #8A6722; --glow: #ECE8DF; --separator: #E4E2DE;
+  --subtle-fill: rgb(89 86 81 / 0.055); --hairline: rgb(89 86 81 / 0.14);
+  --card-border: rgb(89 86 81 / 0.09); --raised-edge: rgb(89 86 81 / 0.18);
+  --glass-tint: rgb(252 251 249 / 0.56); --glass-panel-tint: rgb(248 247 245 / 0.74);
+}
+:root[data-theme="mutedBlues"] {
+  --canvas: #E8EDF4; --paper: #F9FBFE; --surface: #FFFFFF; --muted-surface: #F3F6FA;
+  --selected: #EEF0F3; --row-hover: #F4F7FB; --ink: #1E252E; --secondary: #676C71;
+  --glyph: #3E4349; --accent: #2B55EC; --accent-pressed: #1D3FC0; --on-accent: #F9FBFE;
+  --toggle-on: #2B55EC; --glow: #DCE4FD; --separator: #DDE3EC;
+  --subtle-fill: rgb(73 91 114 / 0.055); --hairline: rgb(73 91 114 / 0.14);
+  --card-border: rgb(73 91 114 / 0.09); --raised-edge: rgb(73 91 114 / 0.14);
+  --glass-tint: rgb(247 250 255 / 0.58); --glass-panel-tint: rgb(242 246 252 / 0.76);
+}
+
+/* Dark & Private common */
+:root[data-appearance="dark"], :root[data-appearance="private"] {
+  color-scheme: dark;
+  --card-shadow: 0 6px 18px rgb(0 0 0 / 0.28);
+  --panel-shadow: 0 22px 54px -10px rgb(0 0 0 / 0.55), 0 2px 12px rgb(0 0 0 / 0.32);
+  --glass-spec: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.35);
+  --danger: #F87171;
+}
+:root[data-appearance="dark"][data-theme="champagne"] {
+  --canvas: #120E08; --paper: #15110A; --surface: #221C11; --muted-surface: #2C2416;
+  --selected: #2A2215; --row-hover: #1C170E; --ink: #F8F3E8; --secondary: #C1B49C;
+  --glyph: #D7CDB9; --accent: #E5C57B; --accent-pressed: #D3AE5C; --on-accent: #181208;
+  --toggle-on: #B69140; --glow: #2E2412; --separator: #3A2F1C;
+  --subtle-fill: rgb(193 180 156 / 0.07); --hairline: rgb(193 180 156 / 0.14);
+  --card-border: rgb(193 180 156 / 0.14); --raised-edge: rgb(193 180 156 / 0.18);
+  --glass-tint: rgb(34 28 17 / 0.58); --glass-panel-tint: rgb(34 28 17 / 0.74);
+}
+:root[data-appearance="dark"][data-theme="golden"] {
+  --canvas: #141210; --paper: #121212; --surface: #1E1E1E; --muted-surface: #262626;
+  --selected: #272522; --row-hover: #1C1B19; --ink: #F5F5F5; --secondary: #B5B5B5;
+  --glyph: #CACACA; --accent: #EFEFEF; --accent-pressed: #CFCFCF; --on-accent: #121212;
+  --toggle-on: #367D58; --glow: #2B2B2B; --separator: #343434;
+  --subtle-fill: rgb(181 181 181 / 0.07); --hairline: rgb(181 181 181 / 0.14);
+  --card-border: rgb(181 181 181 / 0.14); --raised-edge: rgb(181 181 181 / 0.18);
+  --glass-tint: rgb(30 30 30 / 0.58); --glass-panel-tint: rgb(30 30 30 / 0.74);
+}
+:root[data-appearance="dark"][data-theme="monochrome"] {
+  --canvas: #121212; --paper: #121212; --surface: #1E1E1E; --muted-surface: #262626;
+  --selected: #272727; --row-hover: #1C1C1C; --ink: #F5F5F5; --secondary: #B5B5B5;
+  --glyph: #CACACA; --accent: #EFEFEF; --accent-pressed: #CFCFCF; --on-accent: #121212;
+  --toggle-on: #696969; --glow: #2B2B2B; --separator: #343434;
+  --subtle-fill: rgb(181 181 181 / 0.07); --hairline: rgb(181 181 181 / 0.14);
+  --card-border: rgb(181 181 181 / 0.14); --raised-edge: #343434;
+  --glass-tint: rgb(30 30 30 / 0.58); --glass-panel-tint: rgb(30 30 30 / 0.76);
+}
+:root[data-appearance="dark"][data-theme="midnight"] {
+  --canvas: #0B111B; --paper: #0D131E; --surface: #141D2C; --muted-surface: #1B2639;
+  --selected: #1B2639; --row-hover: #121A28; --ink: #EFF3FA; --secondary: #9BAAC0;
+  --glyph: #BFCBE0; --accent: #9BB8E8; --accent-pressed: #7EA1DB; --on-accent: #0B121E;
+  --toggle-on: #5980BC; --glow: #1B283E; --separator: #26354B;
+  --subtle-fill: rgb(155 170 192 / 0.07); --hairline: rgb(155 170 192 / 0.14);
+  --card-border: rgb(155 170 192 / 0.14); --raised-edge: rgb(155 170 192 / 0.18);
+  --glass-tint: rgb(20 29 44 / 0.58); --glass-panel-tint: rgb(20 29 44 / 0.76);
+}
+:root[data-appearance="dark"][data-theme="sage"] {
+  --canvas: #0E140E; --paper: #101610; --surface: #171F17; --muted-surface: #1F291F;
+  --selected: #1E281E; --row-hover: #151D15; --ink: #F1F5F0; --secondary: #A2B3A0;
+  --glyph: #C1D0BF; --accent: #9EC29B; --accent-pressed: #81AC7E; --on-accent: #0E160E;
+  --toggle-on: #588759; --glow: #1F2C1F; --separator: #2C382B;
+  --subtle-fill: rgb(162 179 160 / 0.07); --hairline: rgb(162 179 160 / 0.14);
+  --card-border: rgb(162 179 160 / 0.14); --raised-edge: rgb(162 179 160 / 0.18);
+  --glass-tint: rgb(23 31 23 / 0.58); --glass-panel-tint: rgb(23 31 23 / 0.76);
+}
+:root[data-appearance="dark"][data-theme="terracotta"] {
+  --canvas: #140E0B; --paper: #17100D; --surface: #241915; --muted-surface: #2E211C;
+  --selected: #2C1F1A; --row-hover: #1F1612; --ink: #F7F1EE; --secondary: #BEACA4;
+  --glyph: #D5C6BF; --accent: #E6A388; --accent-pressed: #D6896A; --on-accent: #1B0F0B;
+  --toggle-on: #C46C4F; --glow: #301E17; --separator: #3B2922;
+  --subtle-fill: rgb(190 172 164 / 0.07); --hairline: rgb(190 172 164 / 0.14);
+  --card-border: rgb(190 172 164 / 0.14); --raised-edge: rgb(190 172 164 / 0.18);
+  --glass-tint: rgb(36 25 21 / 0.58); --glass-panel-tint: rgb(36 25 21 / 0.76);
+}
+:root[data-appearance="dark"][data-theme="obsidian"] {
+  --canvas: #080807; --paper: #0A0A09; --surface: #161514; --muted-surface: #201F1D;
+  --selected: #21201E; --row-hover: #121210; --ink: #F6F4F0; --secondary: #B2AEA7;
+  --glyph: #CDCAC3; --accent: #E0BD74; --accent-pressed: #CDA557; --on-accent: #110F0B;
+  --toggle-on: #B99446; --glow: #242018; --separator: #2B2926;
+  --subtle-fill: rgb(178 174 167 / 0.07); --hairline: rgb(178 174 167 / 0.14);
+  --card-border: rgb(178 174 167 / 0.14); --raised-edge: rgb(178 174 167 / 0.18);
+  --glass-tint: rgb(22 21 20 / 0.60); --glass-panel-tint: rgb(22 21 20 / 0.78);
+}
+:root[data-appearance="dark"][data-theme="mutedBlues"] {
+  --canvas: #0B1117; --paper: #11181E; --surface: #1B242B; --muted-surface: #141C23;
+  --selected: #252741; --row-hover: #172028; --ink: #EEF2F7; --secondary: #A3ADB6;
+  --glyph: #C2CCD4; --accent: #8BA4FF; --accent-pressed: #5F7FFA; --on-accent: #08101B;
+  --toggle-on: #4A6BE0; --glow: #1E2740; --separator: #2A3644;
+  --subtle-fill: rgb(185 199 217 / 0.07); --hairline: rgb(185 199 217 / 0.14);
+  --card-border: rgb(185 199 217 / 0.14); --raised-edge: rgb(185 199 217 / 0.16);
+  --glass-tint: rgb(27 36 43 / 0.58); --glass-panel-tint: rgb(27 36 43 / 0.76);
+}
+
+/* Private mode */
+:root[data-appearance="private"][data-theme="champagne"] {
+  --canvas: #0A0804; --paper: #0D0A06; --surface: #17120B; --muted-surface: #201A10;
+  --selected: #231C11; --row-hover: #141009; --ink: #F8F3E8; --secondary: #BFAF95;
+  --glyph: #D7CDB9; --accent: #E5C57B; --accent-pressed: #D3AE5C; --on-accent: #140F06;
+  --toggle-on: #B69140; --glow: #261D0E; --separator: #332918;
+  --subtle-fill: rgb(193 180 156 / 0.07); --hairline: rgb(193 180 156 / 0.16);
+  --card-border: rgb(193 180 156 / 0.16); --raised-edge: rgb(229 197 123 / 0.28);
+  --glass-tint: rgb(23 18 11 / 0.66); --glass-panel-tint: rgb(23 18 11 / 0.80);
+}
+:root[data-appearance="private"][data-theme="golden"] {
+  --canvas: #0B0A08; --paper: #0A0A0A; --surface: #151412; --muted-surface: #1E1C19;
+  --selected: #22201C; --row-hover: #141311; --ink: #F5F5F5; --secondary: #B5B5B5;
+  --glyph: #CACACA; --accent: #EFEFEF; --accent-pressed: #CFCFCF; --on-accent: #0E0E0E;
+  --toggle-on: #367D58; --glow: #23211E; --separator: #2F2D29;
+  --subtle-fill: rgb(181 181 181 / 0.07); --hairline: rgb(181 181 181 / 0.16);
+  --card-border: rgb(181 181 181 / 0.16); --raised-edge: rgb(245 245 245 / 0.24);
+  --glass-tint: rgb(21 20 18 / 0.66); --glass-panel-tint: rgb(21 20 18 / 0.80);
+}
+:root[data-appearance="private"][data-theme="monochrome"] {
+  --canvas: #0A0A0A; --paper: #0A0A0A; --surface: #141414; --muted-surface: #1D1D1D;
+  --selected: #202020; --row-hover: #141414; --ink: #F5F5F5; --secondary: #B0B0B0;
+  --glyph: #CACACA; --accent: #F5F5F5; --accent-pressed: #CFCFCF; --on-accent: #0A0A0A;
+  --toggle-on: #696969; --glow: #222222; --separator: #2E2E2E;
+  --subtle-fill: rgb(181 181 181 / 0.07); --hairline: rgb(181 181 181 / 0.16);
+  --card-border: rgb(181 181 181 / 0.16); --raised-edge: #383838;
+  --glass-tint: rgb(20 20 20 / 0.66); --glass-panel-tint: rgb(20 20 20 / 0.80);
+}
+:root[data-appearance="private"][data-theme="midnight"] {
+  --canvas: #060A11; --paper: #080D16; --surface: #0E1522; --muted-surface: #151E2F;
+  --selected: #162133; --row-hover: #0D1420; --ink: #EFF3FA; --secondary: #9BAAC0;
+  --glyph: #BFCBE0; --accent: #9BB8E8; --accent-pressed: #7EA1DB; --on-accent: #060A11;
+  --toggle-on: #5980BC; --glow: #141F32; --separator: #212F44;
+  --subtle-fill: rgb(155 170 192 / 0.07); --hairline: rgb(155 170 192 / 0.16);
+  --card-border: rgb(155 170 192 / 0.16); --raised-edge: rgb(155 184 232 / 0.28);
+  --glass-tint: rgb(14 21 34 / 0.66); --glass-panel-tint: rgb(14 21 34 / 0.80);
+}
+:root[data-appearance="private"][data-theme="sage"] {
+  --canvas: #080C08; --paper: #0A0E0A; --surface: #111811; --muted-surface: #182118;
+  --selected: #192319; --row-hover: #101610; --ink: #F1F5F0; --secondary: #A2B3A0;
+  --glyph: #C1D0BF; --accent: #9EC29B; --accent-pressed: #81AC7E; --on-accent: #080C08;
+  --toggle-on: #588759; --glow: #182418; --separator: #243024;
+  --subtle-fill: rgb(162 179 160 / 0.07); --hairline: rgb(162 179 160 / 0.16);
+  --card-border: rgb(162 179 160 / 0.16); --raised-edge: rgb(158 194 155 / 0.28);
+  --glass-tint: rgb(17 24 17 / 0.66); --glass-panel-tint: rgb(17 24 17 / 0.80);
+}
+:root[data-appearance="private"][data-theme="terracotta"] {
+  --canvas: #0C0806; --paper: #0F0A08; --surface: #1A120E; --muted-surface: #241914;
+  --selected: #241813; --row-hover: #17100D; --ink: #F7F1EE; --secondary: #BEACA4;
+  --glyph: #D5C6BF; --accent: #E6A388; --accent-pressed: #D6896A; --on-accent: #0F0907;
+  --toggle-on: #C46C4F; --glow: #281711; --separator: #32221B;
+  --subtle-fill: rgb(190 172 164 / 0.07); --hairline: rgb(190 172 164 / 0.16);
+  --card-border: rgb(190 172 164 / 0.16); --raised-edge: rgb(230 163 136 / 0.28);
+  --glass-tint: rgb(26 18 14 / 0.66); --glass-panel-tint: rgb(26 18 14 / 0.80);
+}
+:root[data-appearance="private"][data-theme="obsidian"] {
+  --canvas: #050504; --paper: #060605; --surface: #100F0E; --muted-surface: #181715;
+  --selected: #1A1917; --row-hover: #0E0E0D; --ink: #F6F4F0; --secondary: #B2AEA7;
+  --glyph: #CDCAC3; --accent: #E0BD74; --accent-pressed: #CDA557; --on-accent: #0A0907;
+  --toggle-on: #B99446; --glow: #1E1A12; --separator: #252320;
+  --subtle-fill: rgb(178 174 167 / 0.07); --hairline: rgb(178 174 167 / 0.16);
+  --card-border: rgb(178 174 167 / 0.16); --raised-edge: rgb(224 189 116 / 0.28);
+  --glass-tint: rgb(16 15 14 / 0.68); --glass-panel-tint: rgb(16 15 14 / 0.82);
+}
+:root[data-appearance="private"][data-theme="mutedBlues"] {
+  --canvas: #060B0F; --paper: #091016; --surface: #121A21; --muted-surface: #18222B;
+  --selected: #1E2138; --row-hover: #10181F; --ink: #EEF2F7; --secondary: #A3ADB6;
+  --glyph: #C2CCD4; --accent: #8BA4FF; --accent-pressed: #5F7FFA; --on-accent: #060B0F;
+  --toggle-on: #4A6BE0; --glow: #172035; --separator: #232F3B;
+  --subtle-fill: rgb(185 199 217 / 0.07); --hairline: rgb(185 199 217 / 0.16);
+  --card-border: rgb(185 199 217 / 0.16); --raised-edge: rgb(139 164 255 / 0.28);
+  --glass-tint: rgb(18 26 33 / 0.66); --glass-panel-tint: rgb(18 26 33 / 0.80);
+}
+
+/* Increase Contrast mode (1.5px ink borders) */
+:root[data-contrast="more"] {
+  --raised-edge: var(--ink);
+  --hairline: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+:root[data-contrast="more"] .st-dialog,
+:root[data-contrast="more"] .st-field,
+:root[data-contrast="more"] .st-btn,
+:root[data-contrast="more"] .settings-card,
+:root[data-contrast="more"] .island-pill,
+:root[data-contrast="more"] .island-panel {
+  border-width: 1.5px !important;
+  border-color: var(--ink) !important;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-allo);
+  font-variation-settings: "ROND" 50;
+  font-feature-settings: "clig" 0, "calt" 0;
+  font-size: 14px;
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
+  transition: background 180ms ease, color 180ms ease;
+}
+button, input, select, textarea {
+  font-family: inherit;
+  font-variation-settings: inherit;
+  font-feature-settings: inherit;
+}
+.sprite { position: absolute; width: 0; height: 0; pointer-events: none; }
+.ic { width: 16px; height: 16px; display: block; flex: none; }
+.ic.s13 { width: 13px; height: 13px; }
+.ic.s14 { width: 14px; height: 14px; }
+.ic.s15 { width: 15px; height: 15px; }
+.ic.s18 { width: 18px; height: 18px; }
+.ic.s20 { width: 20px; height: 20px; }
+
+/* Typography voice classes */
+.t-display {
+  font-family: var(--font-allo);
+  font-weight: 900;
+  font-variation-settings: "ROND" 10, "opsz" 14;
+  font-feature-settings: "ss01" 1, "ss05" 1, "clig" 0, "calt" 0;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+.t-subhead {
+  font-family: var(--font-allo);
+  font-weight: 700;
+  font-variation-settings: "ROND" 50;
+  font-feature-settings: "ss01" 1, "ss05" 1, "clig" 0, "calt" 0;
+  letter-spacing: -0.015em;
+}
+.t-num { font-variant-numeric: tabular-nums; }
+.t-code {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 1, "clig" 0, "calt" 0;
+  letter-spacing: 0.04em;
+}
+.t-wm {
+  font-family: var(--font-allo);
+  font-weight: 900;
+  font-variation-settings: "wght" 900, "ROND" 0, "opsz" 14;
+  font-feature-settings: "ss01" 1, "ss05" 1, "kern" 1, "clig" 0, "calt" 0;
+  letter-spacing: -0.025em;
+  line-height: 0.92;
+}
+
+/* ==========================================================================
+   STICKY WORKBENCH CONTROL BAR
+   ========================================================================== */
+.topbar {
+  position: sticky; top: 0; z-index: 80;
+  background: color-mix(in srgb, var(--canvas) 86%, transparent);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border-bottom: 1px solid var(--hairline);
+}
+.topbar-in {
+  max-width: 1480px; margin: 0 auto; padding: 9px 22px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+}
+.tb-brand {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 700; font-size: 13.5px; margin-right: 4px;
+}
+.tb-brand img { width: 22px; height: 22px; display: block; }
+.tb-nav { display: flex; flex-wrap: wrap; gap: 3px; }
+.tb-nav a {
+  text-decoration: none; color: var(--secondary); font-size: 12px; font-weight: 500;
+  padding: 5px 9px; border-radius: 8px; transition: background var(--t-state), color var(--t-state);
+}
+.tb-nav a:hover { background: var(--subtle-fill); color: var(--ink); }
+.tb-nav a.accent-link { color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent); }
+
+.tb-controls {
+  margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.swatch-bar {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px;
+  background: var(--muted-surface); border: 1px solid var(--hairline); border-radius: 999px;
+}
+.swatch-btn {
+  width: 19px; height: 19px; border-radius: 999px; border: 1.5px solid rgb(0 0 0 / 0.14);
+  cursor: pointer; padding: 0; position: relative; transition: transform 120ms ease;
+}
+.swatch-btn:hover { transform: scale(1.12); }
+.swatch-btn[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px; }
+.seg {
+  display: inline-flex; flex: none; padding: 3px; border-radius: 999px;
+  background: var(--muted-surface); border: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+.seg button {
+  border: 0; background: transparent; color: var(--secondary); cursor: pointer;
+  padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
+  white-space: nowrap; flex: none;
+  transition: background var(--t-state), color var(--t-state);
+}
+.seg button[aria-pressed="true"] {
+  background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+/* ==========================================================================
+   PAGE STRUCTURE
+   ========================================================================== */
+.wrap { max-width: 1420px; margin: 0 auto; padding: 36px 24px 110px; }
+.hero-header {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 20px; margin-bottom: 36px;
+}
+.hero-header .eyebrow { font-size: 12px; font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+.hero-header h1 { margin: 0 0 8px; font-size: clamp(32px, 3.6vw, 44px); }
+.hero-header p { margin: 0; max-width: 740px; color: var(--secondary); font-size: 14.5px; }
+.status-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--raised-edge); color: var(--ink);
+}
+.badge .dot { width: 7px; height: 7px; border-radius: 999px; background: var(--accent); }
+
+.sec { margin-top: 58px; scroll-margin-top: calc(var(--topbar-h, 164px) + 18px); }
+.sec-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 10px 20px; padding-bottom: 12px; margin-bottom: 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+.sec-head h2 { margin: 0; font-size: 24px; }
+.sec-head .sub { font-size: 13px; color: var(--secondary); }
+
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--raised-edge);
+  border-radius: var(--r-list);
+  box-shadow: var(--card-shadow);
+  padding: 22px;
+}
+
+/* ==========================================================================
+   SECTION 1: FOUNDATIONS (TOKENS, CONTRAST, TYPE, 100% HAIRLINE ICONS)
+   ========================================================================== */
+.foundations-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+@media (max-width: 1040px) { .foundations-grid { grid-template-columns: 1fr; } }
+
+.plane-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.plane-chip {
+  border-radius: 12px; border: 1px solid var(--hairline); overflow: hidden;
+  background: var(--paper);
+}
+.plane-swatch { height: 50px; border-bottom: 1px solid var(--hairline); }
+.plane-info { padding: 8px 10px; font-size: 11.5px; }
+.plane-info strong { display: block; font-weight: 600; color: var(--ink); }
+.plane-info code { font-family: var(--font-allo); font-variant-numeric: tabular-nums; color: var(--secondary); font-size: 11px; }
+
+.contrast-strip {
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hairline);
+  display: flex; flex-wrap: wrap; gap: 8px;
+}
+.cr-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px; font-size: 11.5px;
+  background: var(--muted-surface); border: 1px solid var(--hairline);
+}
+.cr-pill .pass { color: #1B854F; font-weight: 700; }
+:root[data-appearance="dark"] .cr-pill .pass, :root[data-appearance="private"] .cr-pill .pass { color: #4CC780; }
+
+.type-rows { display: flex; flex-direction: column; gap: 14px; }
+.type-row {
+  display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: baseline;
+  padding-bottom: 12px; border-bottom: 1px solid var(--hairline);
+}
+.type-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.type-meta { font-size: 11.5px; color: var(--secondary); line-height: 1.35; }
+.type-meta strong { display: block; color: var(--ink); font-weight: 600; }
+
+.icon-wall { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.icon-cell {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 11px; border-radius: 10px;
+  background: var(--muted-surface); border: 1px solid var(--hairline);
+  color: var(--glyph); font-size: 11.5px;
+}
+
+/* ==========================================================================
+   SECTION 2: BROWSER WINDOW + ISLAND + LIQUID GLASS + SITE PROTECTION
+   ========================================================================== */
+.local-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.browser-window {
+  border-radius: 20px; border: 1px solid var(--raised-edge);
+  box-shadow: var(--panel-shadow); overflow: hidden;
+  background: var(--canvas); position: relative; min-height: 620px;
+  display: flex; flex-direction: column;
+}
+:root[data-appearance="private"] .browser-window { border-style: dashed; }
+
+.bw-strip {
+  height: 68px; padding: 0 18px;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 15; background: transparent;
+}
+.traffic-lights {
+  position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+  display: flex; gap: 8px;
+}
+.tl { width: 12px; height: 12px; border-radius: 999px; border: 0.5px solid rgb(0 0 0 / 0.14); }
+.tl.r { background: #FF5F57; } .tl.y { background: #FEBC2E; } .tl.g { background: #28C840; }
+
+.bw-body { flex: 1; display: flex; position: relative; min-height: 552px; }
+.bw-rail {
+  width: 224px; flex: none; background: var(--canvas);
+  border-right: 1px solid var(--hairline); padding: 12px 10px;
+  display: flex; flex-direction: column; gap: 4px; z-index: 10;
+}
+.bw-rail[hidden] { display: none; }
+.rail-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 8px 10px; font-size: 12px; font-weight: 600; color: var(--secondary);
+}
+.rail-space-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; color: var(--ink);
+}
+.space-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; flex: none; }
+.rail-tab {
+  display: flex; align-items: center; gap: 9px;
+  padding: 7px 10px; border-radius: var(--r-control);
+  font-size: 13px; color: var(--ink); cursor: pointer;
+  transition: background var(--t-state);
+}
+.rail-tab:hover { background: var(--row-hover); }
+.rail-tab.active { background: var(--selected); font-weight: 600; }
+.rail-tab.quiet { color: var(--secondary); }
+.rail-fav {
+  width: 16px; height: 16px; border-radius: 4px; flex: none;
+  display: grid; place-items: center; font-size: 10px; font-weight: 700; color: #fff;
+}
+.rail-tab span.title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+/* Beta Pinned Tab Tiles (#1915, V35): 4 across in Vertical Tabs rail, 8 across in ⌘L Open Island */
+.pinned-tiles {
+  display: grid; gap: 6px; padding: 2px 0 10px;
+  border-bottom: 1px solid var(--hairline); margin-bottom: 6px;
+}
+.pinned-tiles.rail-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pinned-tiles.panel-tiles {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  padding: 8px 10px 10px; margin-bottom: 0;
+}
+@media (max-width: 640px) { .pinned-tiles.panel-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pin-tile {
+  position: relative; height: 48px; padding: 0; border-radius: var(--r-nested);
+  border: 1px solid transparent; cursor: pointer;
+  background: color-mix(in srgb, var(--surface) 64%, var(--muted-surface));
+  display: flex; align-items: center; justify-content: center;
+  transition: background var(--t-state), border-color var(--t-state), box-shadow var(--t-state);
+}
+:root[data-appearance="dark"] .pin-tile, :root[data-appearance="private"] .pin-tile {
+  background: color-mix(in srgb, var(--surface) 78%, var(--muted-surface));
+}
+.pin-tile:hover { background: var(--row-hover); }
+.pin-tile.active {
+  background: var(--surface);
+  border-color: var(--raised-edge);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+:root[data-glass="on"] .panel-tiles .pin-tile {
+  background: color-mix(in srgb, var(--surface) 52%, transparent);
+}
+:root[data-glass="on"] .panel-tiles .pin-tile.active {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+}
+:root[data-appearance="private"] .pin-tile.private-pin {
+  border-color: var(--raised-edge); border-style: dashed;
+}
+.pin-tile-icon {
+  width: 20px; height: 20px; border-radius: 5px;
+  display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff;
+  flex: none;
+}
+.pin-tile-icon.img-icon { background: transparent; }
+.pin-tile-icon.img-icon img { width: 20px; height: 20px; display: block; }
+.pin-audio-badge {
+  position: absolute; top: 3px; right: 3px; width: 18px; height: 18px;
+  border-radius: 999px; border: 0; padding: 0; cursor: pointer;
+  background: var(--surface); color: var(--glyph);
+  box-shadow: 0 0 0 1px var(--hairline);
+  display: grid; place-items: center;
+}
+.pin-audio-badge svg { width: 11px; height: 11px; }
+.pin-audio-badge[data-muted="true"] { color: var(--secondary); }
+.rail-foot {
+  margin-top: auto; padding-top: 10px; border-top: 1px solid var(--hairline);
+  display: flex; gap: 6px;
+}
+.rail-new-btn {
+  flex: 1; display: flex; align-items: center; gap: 8px;
+  padding: 7px 10px; border-radius: var(--r-control); border: 0;
+  background: transparent; color: var(--glyph); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+.rail-new-btn:hover { background: var(--subtle-fill); color: var(--ink); }
+
+.bw-webpage {
+  flex: 1; position: relative; overflow: hidden;
+  background:
+    radial-gradient(640px 320px at 22% 8%, rgb(229 197 123 / 0.34), transparent 70%),
+    radial-gradient(560px 340px at 80% 18%, rgb(138 179 224 / 0.28), transparent 72%),
+    radial-gradient(500px 320px at 50% 92%, rgb(214 140 106 / 0.22), transparent 70%),
+    linear-gradient(180deg, #FAF8F4 0%, #F1EDE5 100%);
+  color: #1F1B16; padding: 84px 44px 36px; margin-top: -68px;
+}
+:root[data-appearance="dark"] .bw-webpage, :root[data-appearance="private"] .bw-webpage {
+  background:
+    radial-gradient(620px 300px at 24% 10%, rgb(229 197 123 / 0.24), transparent 70%),
+    radial-gradient(560px 340px at 80% 18%, rgb(90 130 194 / 0.24), transparent 72%),
+    radial-gradient(500px 300px at 52% 90%, rgb(196 108 79 / 0.20), transparent 70%),
+    linear-gradient(180deg, #191612 0%, #100E0B 100%);
+  color: #EFEAE1;
+}
+.wp-article { max-width: 720px; margin: 0 auto; }
+.wp-kicker { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.62; margin-bottom: 8px; }
+.wp-h1 { font-size: 34px; font-weight: 800; line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.02em; }
+.wp-photo {
+  height: 150px; border-radius: 16px; margin: 18px 0;
+  background: url("../../chromium/blanc/island/pages/start-page-sunrise.png") center 55% / cover no-repeat;
+  border: 1px solid rgb(0 0 0 / 0.08);
+}
+.wp-p { font-size: 15px; line-height: 1.65; opacity: 0.78; margin: 0 0 12px; }
+
+/* Resting Floating Island Pill */
+.island-pill {
+  height: 44px; padding: 0 12px; border-radius: var(--r-island-rest);
+  display: inline-flex; align-items: center; gap: 10px;
+  color: var(--ink); border: 1px solid var(--raised-edge);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: 0 6px 20px -8px rgb(0 0 0 / 0.22);
+  cursor: pointer; position: relative; transition: all var(--t-spring);
+}
+:root[data-glass="on"] .island-pill {
+  background: var(--glass-tint);
+  backdrop-filter: blur(24px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.04);
+  box-shadow: var(--glass-spec), 0 10px 28px -8px rgb(0 0 0 / 0.24);
+  border-color: color-mix(in srgb, var(--ink) 12%, rgb(255 255 255 / 0.5));
+}
+:root[data-appearance="dark"][data-glass="on"] .island-pill,
+:root[data-appearance="private"][data-glass="on"] .island-pill {
+  border-color: rgb(255 255 255 / 0.20);
+}
+.pill-space {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 8px 3px 6px; border-radius: 999px; border: 0; cursor: pointer;
+  background: color-mix(in srgb, var(--space-sage) 16%, transparent);
+  color: var(--space-sage); font-size: 12px; font-weight: 600;
+  transition: background var(--t-state);
+}
+.pill-space:hover { background: color-mix(in srgb, var(--space-sage) 24%, transparent); }
+:root[data-appearance="dark"] .pill-space, :root[data-appearance="private"] .pill-space {
+  background: color-mix(in srgb, var(--space-sage) 32%, transparent); color: #9EC29B;
+}
+.pill-nav { display: inline-flex; align-items: center; gap: 1px; }
+.pill-dots { display: inline-flex; align-items: center; gap: 6px; padding: 0 2px; }
+.pill-dot {
+  width: 6px; height: 6px; border-radius: 999px; border: 0; padding: 0; cursor: pointer;
+  background: color-mix(in srgb, var(--secondary) 48%, transparent);
+  position: relative; flex: none; transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pill-dot:hover { background: var(--ink); transform: scale(1.18); }
+.pill-dot.pinned { border-radius: 1.5px; background: color-mix(in srgb, var(--secondary) 64%, transparent); }
+.pill-dot.section-start { margin-left: 4px; }
+.pill-dot.active { background: var(--accent); }
+:root[data-appearance="private"] .pill-dot.private-dot {
+  background: transparent; border: 1.25px dashed var(--secondary);
+}
+:root[data-appearance="private"] .pill-dot.private-dot.active {
+  border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+/* Hover favicon peek bubble over dots/pips */
+.dot-peek {
+  position: absolute; left: 50%; bottom: calc(100% + 7px);
+  transform: translate(-50%, 3px) scale(0.86); opacity: 0; pointer-events: none;
+  padding: 3px 6px 3px 4px; border-radius: 8px; white-space: nowrap;
+  background: var(--surface); border: 1px solid var(--raised-edge);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.16);
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; color: var(--ink); z-index: 40;
+  transition: opacity 120ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pill-dot:hover .dot-peek, .pip-bar:hover .dot-peek, .mini-pin-tile:hover .dot-peek, .loose-fav-btn:hover .dot-peek {
+  opacity: 1; transform: translate(-50%, 0) scale(1);
+}
+.peek-fav {
+  width: 14px; height: 14px; border-radius: 4px; display: grid; place-items: center;
+  font-size: 8.5px; font-weight: 800; color: #fff; flex: none;
+}
+.peek-fav.img-fav { background: transparent; }
+.peek-fav.img-fav img { width: 14px; height: 14px; display: block; }
+
+/* Evolved Closed-Island Indicator Systems (Directions A / B / C / D) */
+.ind-cluster { display: inline-flex; align-items: center; gap: 5px; }
+.ind-div { width: 1px; height: 12px; background: var(--hairline); margin: 0 2px; flex: none; }
+
+/* Direction A: Pinned Mini-Tiles + Capsule Active Dot */
+.mini-pin-tile {
+  position: relative; width: 21px; height: 21px; border-radius: 6px; padding: 0;
+  border: 1px solid transparent; cursor: pointer; flex: none;
+  background: color-mix(in srgb, var(--surface) 58%, var(--muted-surface));
+  display: grid; place-items: center; transition: all 140ms ease;
+}
+.mini-pin-tile:hover { background: var(--surface); border-color: var(--hairline); }
+.mini-pin-tile.active {
+  background: var(--surface); border-color: var(--raised-edge);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.10);
+}
+.mini-pin-tile.active::after {
+  content: ""; position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%);
+  width: 3.5px; height: 3.5px; border-radius: 999px; background: var(--accent);
+}
+.mini-pin-fav {
+  width: 13px; height: 13px; border-radius: 3.5px; display: grid; place-items: center;
+  font-size: 8px; font-weight: 800; color: #fff;
+}
+.mini-pin-fav.img-fav { background: transparent; }
+.mini-pin-fav.img-fav img { width: 13px; height: 13px; display: block; }
+.pill-dot.capsule-style { width: 5.5px; height: 5.5px; }
+.pill-dot.capsule-style.active { width: 16px; height: 5.5px; border-radius: 999px; background: var(--accent); }
+
+/* Direction B: Watchmaker Vertical Index Bars (Pinned) + Capsule Active Dot */
+.pin-well {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 6px; border-radius: 8px;
+  background: var(--subtle-fill); border: 1px solid var(--hairline);
+}
+.pip-bar {
+  position: relative; width: 3.5px; height: 10px; border-radius: 999px; border: 0; padding: 0;
+  background: color-mix(in srgb, var(--secondary) 55%, transparent);
+  cursor: pointer; transition: all 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pip-bar:hover { background: var(--ink); height: 12px; }
+.pip-bar.active { width: 4.5px; height: 14px; background: var(--accent); }
+
+/* Direction C: Recessed Pinned Squircle Tray + Capsule Active Pip/Dot */
+.pin-tray {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 7px; border-radius: 999px;
+  background: var(--subtle-fill); border: 1px solid var(--hairline);
+}
+.pin-tray .pill-dot.sq-pip { width: 6.5px; height: 6.5px; border-radius: 2px; }
+.pin-tray .pill-dot.sq-pip.active { width: 14px; height: 6.5px; border-radius: 3px; background: var(--accent); }
+
+/* Direction D: Docked Pinned Mini-Tiles + Frameless Loose Favicons w/ Underline */
+.pin-dock-well {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 3px; border-radius: 8px;
+  background: var(--subtle-fill); border: 1px solid var(--hairline);
+}
+.pin-dock-well .mini-pin-tile { width: 20px; height: 20px; border-radius: 5.5px; background: transparent; }
+.pin-dock-well .mini-pin-tile.active { background: var(--surface); border-color: var(--raised-edge); }
+.pin-dock-well .mini-pin-tile.active::after { display: none; }
+.loose-fav-btn {
+  position: relative; width: 20px; height: 20px; border-radius: 5.5px; border: 0; padding: 0;
+  background: transparent; cursor: pointer; display: grid; place-items: center;
+  opacity: 0.64; transition: all 140ms ease;
+}
+.loose-fav-btn:hover { opacity: 1; background: var(--subtle-fill); }
+.loose-fav-btn.active { opacity: 1; }
+.loose-fav-btn.active::after {
+  content: ""; position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%);
+  width: 10px; height: 2px; border-radius: 999px; background: var(--accent);
+}
+:root[data-appearance="private"] .loose-fav-btn.private-dot {
+  outline: 1px dashed var(--secondary); outline-offset: -1px;
+}
+:root[data-appearance="private"] .loose-fav-btn.private-dot.active {
+  outline-color: var(--accent);
+}
+.pill-overflow-count {
+  font-size: 11px; font-weight: 600; color: var(--secondary);
+  padding: 0 3px; font-variant-numeric: tabular-nums;
+}
+
+/* Closed Island Exploration Studio Grid */
+.ind-studio {
+  margin-top: 18px; background: var(--surface); border: 1px solid var(--raised-edge);
+  border-radius: 18px; padding: 18px 20px; box-shadow: var(--card-shadow);
+}
+.ind-studio-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 8px 16px; margin-bottom: 14px;
+}
+.ind-studio-head h3 { margin: 0; font-size: 17px; }
+.ind-studio-head span { font-size: 12.5px; color: var(--secondary); }
+.ind-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 780px) { .ind-grid { grid-template-columns: 1fr; } }
+.ind-card {
+  border-radius: 14px; border: 1.5px solid var(--hairline); background: var(--paper);
+  padding: 13px 14px; display: flex; flex-direction: column; gap: 11px;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.ind-card[data-selected="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.ind-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ind-card-top strong { font-size: 13.5px; color: var(--ink); }
+.ind-stage {
+  padding: 18px 12px; border-radius: 10px; display: flex; justify-content: center;
+  background:
+    radial-gradient(240px 100px at 20% 20%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 72%),
+    var(--canvas);
+  border: 1px solid var(--hairline);
+}
+.ind-mini-pill {
+  height: 38px; padding: 0 11px; border-radius: 18px;
+  display: inline-flex; align-items: center; gap: 8px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border: 1px solid var(--raised-edge);
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.22);
+  color: var(--ink); font-size: 12.5px; font-weight: 600;
+}
+:root[data-glass="on"] .ind-mini-pill {
+  background: var(--glass-tint);
+  backdrop-filter: blur(20px) saturate(185%);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  box-shadow: var(--glass-spec), 0 8px 20px -8px rgb(0 0 0 / 0.24);
+}
+.ind-desc { margin: 0; font-size: 12px; color: var(--secondary); line-height: 1.42; }
+.ind-use-btn {
+  padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  border: 1px solid var(--hairline); background: var(--surface); color: var(--ink);
+  cursor: pointer; white-space: nowrap; flex: none;
+}
+.ind-card[data-selected="true"] .ind-use-btn {
+  background: var(--accent); color: var(--on-accent); border-color: transparent;
+}
+.pill-domain { font-size: 13.5px; font-weight: 600; padding: 0 4px; white-space: nowrap; }
+.pill-private {
+  display: none; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600;
+  padding: 2px 8px; border-radius: 999px; border: 1px dashed var(--raised-edge); color: var(--accent);
+}
+:root[data-appearance="private"] .pill-private { display: inline-flex; }
+.pill-shield {
+  position: relative; border: 0; background: transparent; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  padding: 4px 6px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  color: var(--secondary); transition: background var(--t-state), color var(--t-state);
+}
+.pill-shield:hover, .pill-shield[aria-expanded="true"] { background: var(--subtle-fill); color: var(--ink); }
+.pill-sep { width: 1px; height: 15px; background: var(--hairline); flex: 0 0 auto; margin: 0 1px; }
+.pill-actions { display: inline-flex; align-items: center; gap: 5px; }
+.pill-icon-btn {
+  width: 26px; height: 26px; border-radius: 999px; border: 0; background: transparent;
+  color: var(--secondary); display: grid; place-items: center; cursor: pointer;
+  transition: background var(--t-state), color var(--t-state);
+}
+.pill-icon-btn:hover, .pill-icon-btn[aria-expanded="true"] { background: var(--subtle-fill); color: var(--ink); }
+/* Optical balance matching Chromium fork commit 256e401ae (Dec 10, 2026) */
+.island-pill .ic { vector-effect: non-scaling-stroke; }
+.island-pill .pill-nav .ic { width: 16.5px; height: 16.5px; }
+.island-pill .pill-shield .ic { width: 14px; height: 14px; }
+.island-pill .pill-ext .ic { width: 15px; height: 15px; }
+.island-pill .pill-reload .ic { width: 13px; height: 13px; }
+.island-pill .pill-heart .ic { width: 14px; height: 14px; }
+.island-pill .pill-close .ic { width: 15.5px; height: 15.5px; }
+.island-pill .pill-plus .ic { width: 13px; height: 13px; }
+
+/* Open Island Panel */
+.island-panel-wrap {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  width: min(640px, calc(100% - 36px)); z-index: 30;
+}
+.island-panel-wrap[hidden] { display: none; }
+.island-panel {
+  border-radius: var(--r-island-open); background: var(--surface);
+  border: 1px solid var(--raised-edge); box-shadow: var(--panel-shadow); overflow: hidden;
+}
+:root[data-glass="on"] .island-panel {
+  background: var(--glass-panel-tint);
+  backdrop-filter: blur(30px) saturate(185%) brightness(1.03);
+  -webkit-backdrop-filter: blur(30px) saturate(185%) brightness(1.03);
+  box-shadow: var(--glass-spec), var(--panel-shadow);
+  border-color: color-mix(in srgb, var(--ink) 12%, rgb(255 255 255 / 0.48));
+}
+:root[data-appearance="dark"][data-glass="on"] .island-panel,
+:root[data-appearance="private"][data-glass="on"] .island-panel {
+  border-color: rgb(255 255 255 / 0.18);
+}
+.ip-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 14px; border-bottom: 1px solid var(--hairline);
+}
+.ip-input {
+  flex: 1; border: 0; background: transparent; color: var(--ink);
+  font-size: 14.5px; font-weight: 500; outline: none;
+}
+.ip-acts { display: flex; gap: 2px; }
+.ip-list { padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.ip-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border-radius: var(--r-nested); font-size: 13.5px; cursor: pointer;
+}
+.ip-item:hover { background: var(--row-hover); }
+.ip-item.selected { background: var(--selected); font-weight: 600; }
+.ip-item .url { font-size: 12px; color: var(--secondary); margin-left: auto; }
+.ip-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 12px; border-top: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--muted-surface) 60%, transparent);
+}
+.ip-launchers { display: flex; gap: 6px; flex-wrap: wrap; }
+.ip-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 10px; border-radius: 999px; border: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  color: var(--ink); font-size: 12px; font-weight: 500; cursor: pointer;
+}
+.ip-chip kbd { font-size: 11px; color: var(--secondary); font-family: var(--font-allo); font-variant-numeric: tabular-nums; }
+.ip-tools { display: flex; gap: 2px; }
+
+/* Attached Floating Popovers (Authentic Chromium Fork Site Protection & Spaces) */
+.island-popover {
+  position: absolute; top: 64px; right: 24px; width: 332px; z-index: 32;
+  border-radius: 18px; background: var(--surface); border: 1px solid var(--raised-edge);
+  box-shadow: var(--panel-shadow); padding: 15px 16px;
+}
+.island-popover[hidden] { display: none; }
+:root[data-glass="on"] .island-popover {
+  background: var(--glass-panel-tint);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  box-shadow: var(--glass-spec), var(--panel-shadow);
+}
+.pop-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.pop-head img { width: 22px; height: 22px; flex: none; }
+.pop-head h4 { margin: 0; font-size: 14.5px; font-weight: 700; }
+.pop-head span { display: block; font-size: 12px; color: var(--secondary); }
+.pop-box {
+  padding: 10px 12px; border-radius: 12px; background: var(--muted-surface);
+  border: 1px solid var(--hairline); margin-bottom: 10px;
+}
+.pop-provider-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pop-eyebrow { font-size: 11px; color: var(--secondary); margin: 0; }
+.pop-change-btn {
+  display: inline-flex; align-items: center; gap: 3px; border: 0; background: transparent;
+  color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; padding: 3px 6px; border-radius: 6px;
+}
+.pop-change-btn:hover { background: var(--subtle-fill); }
+.pop-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 2px; border-top: 1px solid var(--hairline); font-size: 12.5px;
+}
+.pop-note { font-size: 11.5px; color: var(--secondary); margin: 4px 0 0; line-height: 1.35; }
+.pop-footer-link {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 2px 2px; border: 0; border-top: 1px solid var(--hairline);
+  background: transparent; color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.pop-radio-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 9px 10px; border-radius: 10px; background: var(--muted-surface);
+  border: 1px solid var(--hairline); margin-bottom: 8px; cursor: pointer;
+}
+.pop-radio-row small { display: block; font-size: 11.5px; color: var(--secondary); }
+
+/* Liquid Glass vs Fallback comparison strip */
+.glass-compare { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 860px) { .glass-compare { grid-template-columns: 1fr; } }
+.glass-tile { border-radius: 16px; border: 1px solid var(--raised-edge); overflow: hidden; background: var(--surface); }
+.glass-stage {
+  padding: 28px 22px; display: flex; justify-content: center;
+  background:
+    linear-gradient(135deg, rgb(229 197 123 / 0.45), rgb(139 164 255 / 0.35), rgb(214 140 106 / 0.42)),
+    url("../../chromium/blanc/island/pages/start-page-sunrise.png") center / cover no-repeat;
+}
+.glass-demo-pill {
+  height: 44px; padding: 0 14px; border-radius: 20px;
+  display: inline-flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600;
+}
+.glass-demo-pill.native-lg {
+  background: var(--glass-tint); color: var(--ink);
+  backdrop-filter: blur(22px) saturate(195%) brightness(1.06);
+  -webkit-backdrop-filter: blur(22px) saturate(195%) brightness(1.06);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.85), inset 0 -1px 0 rgb(0 0 0 / 0.12), 0 10px 26px -6px rgb(0 0 0 / 0.28);
+}
+.glass-demo-pill.solid-fb {
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--raised-edge);
+  box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.22);
+}
+.glass-caption { padding: 12px 16px; font-size: 12.5px; color: var(--secondary); border-top: 1px solid var(--hairline); }
+.glass-caption strong { color: var(--ink); }
+
+/* ==========================================================================
+   SECTION 3: START PAGE — CHROMIUM FORK BILLBOARD + OPTIONAL WIDGETS
+   ========================================================================== */
+.start-frame {
+  border-radius: 20px; border: 1px solid var(--raised-edge); box-shadow: var(--panel-shadow);
+  overflow: hidden; position: relative; min-height: 540px;
+  display: flex; flex-direction: column; background-color: var(--canvas);
+}
+.start-bg {
+  position: absolute; inset: 0;
+  background: url("../../chromium/blanc/island/pages/start-page-sunrise.png") center bottom / cover no-repeat;
+  opacity: 0.88; transition: opacity 220ms ease;
+}
+.start-frame[data-wp="color"] .start-bg { opacity: 0; }
+.start-frame[data-wp="color"] .start-wash {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--space-sage) 26%, var(--canvas)), color-mix(in srgb, var(--space-sage) 10%, var(--canvas)));
+}
+.start-wash {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--canvas) 90%, transparent) 0%,
+    color-mix(in srgb, var(--canvas) 54%, transparent) 52%,
+    color-mix(in srgb, var(--canvas) 16%, transparent) 100%);
+}
+:root[data-appearance="dark"] .start-wash, :root[data-appearance="private"] .start-wash {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--canvas) 92%, transparent) 0%,
+    color-mix(in srgb, var(--canvas) 76%, transparent) 56%,
+    color-mix(in srgb, var(--canvas) 66%, transparent) 100%);
+}
+.start-in {
+  position: relative; z-index: 2; flex: 1; padding: 20px 26px 18px;
+  display: flex; flex-direction: column;
+}
+.start-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.start-date { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--secondary); font-weight: 500; }
+.start-date img { width: 24px; height: 24px; }
+
+.start-stage {
+  flex: 1; display: grid; grid-template-columns: 240px 1fr 240px; gap: 18px; align-items: center;
+}
+@media (max-width: 980px) { .start-stage { grid-template-columns: 1fr; } }
+.bb-rail-col { display: flex; flex-direction: column; gap: 12px; }
+.bb-center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+.bb-clock {
+  font-family: var(--font-allo);
+  font-size: clamp(78px, 9vw, 114px);
+  line-height: 0.96;
+  font-weight: var(--clock-w, 700);
+  font-variation-settings: "wght" var(--clock-w, 700), "ROND" 25, "opsz" 32;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  margin: 0 0 18px;
+  transition: all 180ms ease;
+}
+.bb-clock.glass-clock {
+  color: transparent;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.88) 0%, rgb(255 255 255 / 0.36) 52%, rgb(255 255 255 / 0.68) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ink) 28%, rgb(255 255 255 / 0.72));
+  filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.22));
+}
+.bb-shortcuts {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+}
+.sp-pin {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 8px 10px; border-radius: 12px; font-size: 11.5px; color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--raised-edge); min-width: 68px;
+}
+.sp-tile {
+  width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
+  font-weight: 700; font-size: 13px; color: #fff;
+}
+.sp-card {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--raised-edge);
+  border-radius: var(--r-list); padding: 13px 15px;
+  box-shadow: var(--card-shadow);
+}
+.sp-card[hidden] { display: none; }
+.sp-card-label { font-size: 11.5px; font-weight: 600; color: var(--secondary); margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+
+/* Lower-left Blancmail invitation card */
+.bm-promo-card {
+  position: absolute; left: 22px; bottom: 60px; width: 274px; z-index: 6;
+  background: var(--surface); border: 1px solid var(--raised-edge);
+  border-radius: 18px; padding: 18px; box-shadow: var(--panel-shadow);
+}
+.bm-promo-card[hidden] { display: none; }
+.bm-promo-card img.wm { height: 42px; width: auto; display: block; margin-bottom: 10px; }
+.bm-promo-card h4 { margin: 0 0 6px; font-size: 16px; }
+.bm-promo-card p { margin: 0 0 12px; font-size: 12.5px; color: var(--secondary); }
+.bm-min-btn {
+  position: absolute; top: 10px; right: 10px; width: 26px; height: 26px;
+  border-radius: 999px; border: 0; background: var(--muted-surface); color: var(--glyph);
+  display: grid; place-items: center; cursor: pointer;
+}
+
+.start-foot {
+  margin-top: 20px; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap;
+}
+.sp-foot-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sp-pill {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border: 1px solid var(--raised-edge); color: var(--ink); cursor: pointer;
+}
+.sp-pill.mahjong { border-color: var(--accent); color: var(--accent); background: transparent; }
+.bm-pill-lettering { height: 12px; width: auto; display: block; }
+:root[data-appearance="light"] .bm-dark-only { display: none !important; }
+:root[data-appearance="dark"] .bm-light-only,
+:root[data-appearance="private"] .bm-light-only { display: none !important; }
+
+/* ==========================================================================
+   SECTION 4: CHROME://SETTINGS (TAKE A + COLLAPSIBLE 64PX RAIL)
+   ========================================================================== */
+.settings-shell {
+  border-radius: 20px; border: 1px solid var(--raised-edge);
+  box-shadow: var(--panel-shadow); background: var(--canvas); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.set-topbar {
+  height: 54px; padding: 0 18px; border-bottom: 1px solid var(--hairline);
+  display: flex; align-items: center; gap: 14px; background: var(--canvas);
+}
+.set-search {
+  flex: 1; max-width: 440px; margin: 0 auto;
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 14px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--hairline); color: var(--secondary);
+  font-size: 13px;
+}
+.set-search input {
+  border: 0; background: transparent; color: var(--ink); font-size: 13px; flex: 1; outline: none;
+}
+.settings-win {
+  display: grid; grid-template-columns: 224px 1fr; min-height: 520px;
+  transition: grid-template-columns 180ms ease;
+}
+.settings-shell[data-rail="collapsed"] .settings-win { grid-template-columns: 64px 1fr; }
+.settings-shell[data-rail="collapsed"] .set-nav-label { display: none; }
+.settings-shell[data-rail="collapsed"] .set-nav-btn { justify-content: center; padding: 9px 0; }
+@media (max-width: 760px) { .settings-win { grid-template-columns: 64px 1fr; } .set-nav-label { display: none; } .set-nav-btn { justify-content: center; padding: 9px 0; } }
+
+.set-sidebar {
+  border-right: 1px solid var(--hairline); padding: 12px 10px 18px;
+  background: var(--canvas); display: flex; flex-direction: column; gap: 2px;
+}
+.set-nav-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; border-radius: 9px; border: 0; background: transparent;
+  color: var(--ink); font-size: 13.5px; font-weight: 500; text-align: left; cursor: pointer;
+  transition: background var(--t-state);
+}
+.set-nav-btn .ic { color: var(--glyph); }
+.set-nav-btn:hover { background: var(--row-hover); }
+.set-nav-btn[aria-current="page"] { background: var(--selected); font-weight: 600; }
+:root[data-theme="mutedBlues"] .set-nav-btn[aria-current="page"] {
+  background: var(--accent); color: var(--on-accent);
+}
+:root[data-theme="mutedBlues"] .set-nav-btn[aria-current="page"] .ic { color: var(--on-accent); }
+
+.set-main { padding: 28px 34px 34px; overflow: auto; }
+.set-pane[hidden] { display: none; }
+.set-pane-head {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+  gap: 12px 16px; margin-bottom: 22px;
+}
+.set-pane-head h3 { margin: 0 0 4px; font-size: 26px; }
+.set-pane-head p { margin: 0; font-size: 13.5px; color: var(--secondary); }
+.set-group-title { font-size: 12px; font-weight: 600; color: var(--secondary); margin: 22px 0 8px 4px; }
+.settings-card {
+  background: var(--surface); border: 1px solid var(--raised-edge);
+  border-radius: var(--r-card); box-shadow: var(--card-shadow); overflow: hidden;
+}
+.set-row {
+  min-height: 46px; padding: 10px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; position: relative;
+}
+.set-row + .set-row::before {
+  content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: var(--hairline);
+}
+.set-row-label strong { display: block; font-size: 13.5px; font-weight: 500; }
+.set-row-label span { display: block; font-size: 12px; color: var(--secondary); }
+.set-foot-note { margin: 8px 4px 0; font-size: 12px; color: var(--secondary); }
+
+.theme-grid { padding: 18px 18px 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 14px; }
+@media (max-width: 960px) { .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.theme-tile {
+  border: 0; padding: 0; background: transparent; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  text-align: center;
+}
+.tt-frame {
+  width: 100%; aspect-ratio: 16 / 10.6; border-radius: 13px;
+  position: relative; overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  transition: transform 130ms ease, box-shadow 130ms ease;
+}
+.theme-tile:hover .tt-frame { transform: translateY(-1.5px); }
+.theme-tile[aria-pressed="true"] .tt-frame {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2.5px;
+}
+.tt-layer {
+  position: absolute; inset: 0; padding: 7px;
+  display: flex;
+}
+.tt-layer.tt-dark {
+  clip-path: polygon(58% 0, 100% 0, 100% 100%, 40% 100%);
+}
+.settings-card[data-theme-preview="light"] .tt-layer.tt-dark { clip-path: none; display: none; }
+.settings-card[data-theme-preview="dark"] .tt-layer.tt-dark { clip-path: none; display: flex; }
+
+.tt-win {
+  flex: 1; border-radius: 7px; overflow: hidden;
+  display: grid; grid-template-columns: 30% 1fr;
+}
+.tt-layer.tt-light .tt-win {
+  box-shadow: 0 2px 7px rgb(0 0 0 / 0.11), 0 0 0 0.5px rgb(0 0 0 / 0.08);
+}
+.tt-layer.tt-dark .tt-win {
+  box-shadow: 0 2px 9px rgb(0 0 0 / 0.42), 0 0 0 0.5px rgb(255 255 255 / 0.10);
+}
+.tt-side {
+  padding: 5px 5px 5px 5px; display: flex; flex-direction: column; gap: 4.5px;
+}
+.tt-tl { display: flex; gap: 2.5px; margin-bottom: 3px; }
+.tt-tl i { width: 3.5px; height: 3.5px; border-radius: 999px; display: block; }
+.tt-srow { display: flex; align-items: center; gap: 3px; }
+.tt-sdot { width: 4px; height: 4px; border-radius: 1.5px; flex: none; }
+.tt-sbar { height: 2.5px; border-radius: 999px; flex: 1; opacity: 0.24; }
+.tt-pane {
+  padding: 5px 6px; display: flex; flex-direction: column; gap: 4.5px;
+}
+.tt-phead { display: flex; align-items: center; gap: 4px; }
+.tt-sun { width: 8.5px; height: 8.5px; border-radius: 999px; flex: none; }
+.tt-pillbar { height: 4.5px; width: 44%; border-radius: 999px; opacity: 0.55; }
+.tt-accent-chip {
+  height: 9px; width: 46%; border-radius: 4.5px; align-self: flex-end; opacity: 0.90;
+}
+.tt-block-lg { height: 11px; width: 66%; border-radius: 3.5px; }
+.tt-block-sm { height: 7px; width: 44%; border-radius: 3px; }
+.tt-footbar {
+  margin-top: auto; height: 10px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: flex-end; padding: 0 2.5px;
+}
+.tt-footdot { width: 5px; height: 5px; border-radius: 999px; }
+
+.tt-caption {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+}
+.tt-radio-row {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 500; color: var(--ink);
+}
+.tt-radio {
+  width: 14px; height: 14px; border-radius: 999px; flex: none;
+  border: 1.5px solid color-mix(in srgb, var(--secondary) 68%, transparent);
+  background: var(--surface); position: relative; transition: all 120ms ease;
+}
+.theme-tile[aria-pressed="true"] .tt-radio {
+  border-color: var(--accent); background: var(--accent);
+}
+.theme-tile[aria-pressed="true"] .tt-radio::after {
+  content: ""; position: absolute; inset: 3px; border-radius: 999px; background: var(--on-accent);
+}
+.tt-sub { font-size: 10.5px; color: var(--secondary); font-weight: 500; line-height: 1.1; }
+
+.toggle {
+  width: 38px; height: 22px; border-radius: 999px; border: 0; padding: 2px;
+  background: var(--hairline); cursor: pointer; position: relative; flex: none;
+  transition: background var(--t-state);
+}
+.toggle::after {
+  content: ""; display: block; width: 18px; height: 18px; border-radius: 999px;
+  background: #FFFFFF; box-shadow: 0 1px 3px rgb(0 0 0 / 0.24);
+  transition: transform var(--t-state);
+}
+.toggle[aria-checked="true"] { background: var(--toggle-on); }
+.toggle[aria-checked="true"]::after { transform: translateX(16px); }
+
+/* ==========================================================================
+   SECTION 5: STATIONERY CARD DIALOGS (TAKE B)
+   ========================================================================== */
+.dialogs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.st-dialog {
+  background: var(--surface); border: 1px solid var(--raised-edge);
+  border-radius: 22px; box-shadow: var(--panel-shadow);
+  padding: 24px 24px 20px; display: flex; flex-direction: column;
+}
+.st-icon-head {
+  width: 42px; height: 42px; border-radius: 12px; margin-bottom: 14px;
+  background: var(--muted-surface); border: 1px solid var(--hairline);
+  display: grid; place-items: center; color: var(--accent);
+}
+.st-dialog h4 { margin: 0 0 6px; font-size: 19px; }
+.st-dialog p { margin: 0 0 16px; font-size: 13px; color: var(--secondary); }
+.st-field {
+  width: 100%; padding: 10px 12px; border-radius: 10px;
+  background: var(--muted-surface); border: 1px solid var(--hairline);
+  color: var(--ink); font-size: 13.5px; outline: none; margin-bottom: 14px;
+}
+.st-field:focus { border-color: var(--accent); }
+.st-rule { height: 1px; background: var(--hairline); margin: 4px 0 14px; }
+.st-dock { margin-top: auto; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.st-btn {
+  padding: 8px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--hairline); background: transparent; color: var(--ink); cursor: pointer;
+}
+.st-btn:hover { background: var(--subtle-fill); }
+.st-btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.st-btn.primary:hover { background: var(--accent-pressed); }
+.st-link { color: var(--accent); font-size: 12.5px; font-weight: 600; text-decoration: none; margin-right: auto; }
+
+/* ==========================================================================
+   SECTION 6: BLANC.DAY WEBSITE & OG SHARE CARD (ZERO BLUBIRD)
+   ========================================================================== */
+.web-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 980px) { .web-grid { grid-template-columns: 1fr; } }
+.site-mock {
+  border-radius: 20px; border: 1px solid var(--raised-edge);
+  background: var(--canvas); overflow: hidden; box-shadow: var(--panel-shadow);
+}
+.site-nav {
+  height: 52px; padding: 0 22px; background: var(--surface);
+  border-bottom: 1px solid var(--hairline);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.site-nav-links { display: flex; gap: 16px; font-size: 12.5px; color: var(--secondary); font-weight: 500; align-items: center; }
+.site-hero { padding: 42px 32px 32px; text-align: center; }
+.site-hero img.sun { width: 60px; height: 60px; margin-bottom: 14px; }
+.site-hero h3 { margin: 0 0 10px; font-size: 40px; }
+.site-hero p { margin: 0 auto 20px; max-width: 440px; color: var(--secondary); font-size: 15px; }
+.site-bento { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 24px 26px; }
+.bento-tile { background: var(--surface); border: 1px solid var(--raised-edge); border-radius: 16px; padding: 16px; }
+.bento-tile strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.bento-tile span { font-size: 12.5px; color: var(--secondary); }
+
+.og-card {
+  aspect-ratio: 1200 / 630; border-radius: 18px; border: 1px solid var(--raised-edge);
+  background:
+    radial-gradient(60% 45% at 50% 108%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 72%),
+    var(--canvas);
+  box-shadow: var(--panel-shadow); padding: 28px 32px;
+  display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;
+}
+.og-top { display: flex; align-items: center; justify-content: space-between; }
+.og-top img { width: 42px; height: 42px; }
+.og-kicker { font-size: 12px; font-weight: 600; color: var(--accent); letter-spacing: 0.03em; }
+.og-body h3 { margin: 0 0 8px; font-size: clamp(24px, 2.5vw, 32px); max-width: 85%; }
+.og-body p { margin: 0; font-size: 14px; color: var(--secondary); max-width: 78%; }
+.og-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 12px; border-top: 1px solid var(--hairline);
+  font-size: 12.5px; font-weight: 600; color: var(--accent);
+}
+
+/* ==========================================================================
+   SECTION 7: ALLO VS INSTRUMENT SANS WIDTH STRESS TEST
+   ========================================================================== */
+.stress-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 820px) { .stress-grid { grid-template-columns: 1fr; } }
+.stress-col { background: var(--surface); border: 1px solid var(--raised-edge); border-radius: 16px; padding: 18px; }
+.stress-col h4 { margin: 0 0 12px; font-size: 14px; display: flex; justify-content: space-between; }
+.isans { font-family: "Instrument Sans Compare", system-ui, sans-serif; font-stretch: 98%; letter-spacing: 0.01em; }
+.stress-box {
+  width: 212px; border: 1px dashed var(--hairline); border-radius: 10px;
+  padding: 8px 10px; margin-bottom: 10px; background: var(--muted-surface);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px;
+}
+.stress-box.wide { width: 300px; }
+.stress-measure { font-size: 11.5px; color: var(--secondary); font-variant-numeric: tabular-nums; margin-top: 8px; }
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+  <symbol id="hl-search" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.59" cy="8.59" r="7.01"/><path d="M13.93 13.93 L17.57 17.57"/></symbol>
+  <symbol id="hl-chevron-left" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12.34 5.32 L9.13 8.52 C8.31 9.34 8.31 10.65 9.13 11.47 L12.34 14.68"/></symbol>
+  <symbol id="hl-chevron-right" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.66 5.32 L10.86 8.52 C11.68 9.34 11.68 10.65 10.86 11.47 L7.66 14.68"/></symbol>
+  <symbol id="hl-chevron-down" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.32 7.66 L8.52 10.86 C9.34 11.68 10.65 11.68 11.47 10.86 L14.68 7.66"/></symbol>
+  <symbol id="hl-chevron-up" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.32 12.34 L8.52 9.13 C9.34 8.31 10.65 8.31 11.47 9.13 L14.68 12.34"/></symbol>
+  <symbol id="hl-refresh" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.42 A7.98 7.98 0 1 1 10.02 2.44 A8.66 8.66 0 0 1 16.00 5.00 L17.39 6.39 M18 2.44 L18 4.94 C18 6.08 17.08 7 15.94 7 L13.44 7"/></symbol>
+  <symbol id="hl-refresh-ccw" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10 A7.98 7.98 0 0 0 10 2.44 A8.66 8.66 0 0 0 4 5.00 L2.60 6.39 M2 2.44 L2 4.94 C2 6.08 2.92 7 4.05 7 L6.57 7 M2 10 A7.98 7.98 0 0 0 10 17.56 A8.66 8.66 0 0 0 16 14.99 L17.39 13.60 M13.42 13 L15.94 13 C17.07 13 18 13.91 18 15.05 L18 17.56"/></symbol>
+  <symbol id="hl-heart" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17.72 C9.66 17.72 9.33 17.61 9.06 17.39 C5.14 14.35 2 11.6 2 7.79 C2 5.2 3.98 3.10 6.57 3.10 C8.01 3.10 9.28 3.82 10 4.92 C10.71 3.82 11.98 3.10 13.42 3.10 C16.01 3.10 18 5.2 18 7.79 C18 11.6 14.85 14.35 10.93 17.39 C10.66 17.61 10.33 17.72 10 17.72 Z"/></symbol>
+  <symbol id="hl-book-open" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.54 5.07 L6 4.66 C2.56 3.75 2 4.18 2 7.74 L2 11.39 C2 14.77 2.54 15.46 5.83 16.22 L6 16.26 C9.43 17.06 10 16.61 10 13.09 L10 8.27 C10 6.09 9.65 5.64 7.54 5.07 Z"/><path d="M12.45 5.07 L14 4.66 C17.43 3.75 18 4.18 18 7.74 L18 11.39 C18 14.77 17.45 15.46 14.16 16.22 L14 16.26 C10.56 17.06 10 16.61 10 13.09 L10 8.27 C10 6.09 10.34 5.64 12.45 5.07 Z"/></symbol>
+  <symbol id="hl-plus" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.76 L10 16.24 M3.76 10 L16.24 10"/></symbol>
+  <symbol id="hl-eye-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><mask id="hl-eye-off-0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M3.20 3.20 L16.79 16.79" stroke="#000" stroke-width="5.25" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#hl-eye-off-0)"><path d="M2.26 10.94 C1.84 10.36 1.84 9.63 2.26 9.05 C4.35 6.02 7.07 4.24 10 4.24 C12.92 4.24 15.64 6.02 17.74 9.05 C18.15 9.63 18.15 10.36 17.74 10.94 C15.64 13.97 12.92 15.75 10 15.75 C7.07 15.75 4.35 13.97 2.26 10.94 Z"/><circle cx="10" cy="10" r="2.87"/></g><path d="M3.20 3.20 L16.79 16.79"/></symbol>
+  <symbol id="hl-bookmark" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.07 2 L10.92 2 C15.28 2 16 2.75 16 7.30 L16 13.47 A1.99 1.99 0 0 1 13.06 15.15 L11.02 13.79 A1.99 1.99 0 0 0 8.97 13.79 L6.93 15.15 A1.99 1.99 0 0 1 4 13.47 L4 7.30 C4 2.75 4.72 2 9.07 2 Z"/></symbol>
+  <symbol id="hl-history" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10.42 A7.98 7.98 0 1 0 10 2.44 A8.66 8.66 0 0 0 4 5.00 L2.60 6.39 M2 2.44 L2 4.94 C2 6.08 2.92 7 4.05 7 L6.57 7"/><path d="M10 6.71 L10 9.1 C10 9.91 10.44 10.66 11.15 11.06 L12.56 11.84"/></symbol>
+  <symbol id="hl-download" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.04 L10 11.35 M5.42 7.74 L8.38 10.68 C9.27 11.57 10.72 11.57 11.61 10.68 L14.57 7.74"/><path d="M2 12.3 L2 15.15 A2.85 2.85 0 0 0 4.85 18 L15.14 18 A2.85 2.85 0 0 0 18 15.15 L18 12.3"/></symbol>
+  <symbol id="hl-sidebar" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.78 3 L12.21 3 C17.17 3 18 3.82 18 8.84 L18 11.15 C18 16.17 17.17 17 12.21 17 L7.78 17 C2.82 17 2 16.17 2 11.15 L2 8.84 C2 3.82 2.82 3 7.78 3 Z"/><path d="M6 6.76 L6 13.23"/></symbol>
+  <symbol id="hl-settings" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.21 3.54 L8.29 2.85 A0.99 0.99 0 0 1 9.25 2 L10.74 2 A0.99 0.99 0 0 1 11.70 2.85 L11.78 3.54 A0.99 0.99 0 0 0 12.26 4.27 L13.73 5.14 A0.99 0.99 0 0 0 14.59 5.19 L15.22 4.92 A0.99 0.99 0 0 1 16.44 5.33 L17.22 6.66 A0.99 0.99 0 0 1 16.95 7.93 L16.39 8.35 A0.99 0.99 0 0 0 16 9.13 L16 10.86 A0.99 0.99 0 0 0 16.39 11.64 L16.95 12.06 A0.99 0.99 0 0 1 17.22 13.34 L16.44 14.66 A0.99 0.99 0 0 1 15.22 15.07 L14.59 14.80 A0.99 0.99 0 0 0 13.73 14.85 L12.26 15.72 A0.99 0.99 0 0 0 11.78 16.45 L11.70 17.14 A0.99 0.99 0 0 1 10.74 18 L9.25 18 A0.99 0.99 0 0 1 8.29 17.14 L8.21 16.45 A0.99 0.99 0 0 0 7.73 15.72 L6.26 14.85 A0.99 0.99 0 0 0 5.40 14.80 L4.77 15.07 A0.99 0.99 0 0 1 3.55 14.66 L2.77 13.34 A0.99 0.99 0 0 1 3.04 12.06 L3.60 11.64 A0.99 0.99 0 0 0 4 10.86 L4 9.13 A0.99 0.99 0 0 0 3.60 8.35 L3.04 7.93 A0.99 0.99 0 0 1 2.77 6.66 L3.55 5.33 A0.99 0.99 0 0 1 4.77 4.92 L5.40 5.19 A0.99 0.99 0 0 0 6.26 5.14 L7.73 4.27 A0.99 0.99 0 0 0 8.21 3.54 Z"/><circle cx="10" cy="10" r="2.77"/></symbol>
+  <symbol id="hl-sliders" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><mask id="hl-sliders-0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><circle cx="13" cy="4" r="3.25" fill="#000"/><circle cx="7" cy="10" r="3.25" fill="#000"/><circle cx="12" cy="16" r="3.25" fill="#000"/></mask><g mask="url(#hl-sliders-0)"><path d="M3 4 L17 4 M3 10 L17 10 M3 16 L17 16"/></g><circle cx="13" cy="4" r="2" fill="currentColor" stroke="none"/><circle cx="7" cy="10" r="2" fill="currentColor" stroke="none"/><circle cx="12" cy="16" r="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="hl-palette" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10.26 17.8 A8 8 0 0 1 10.26 1.8 C14.69 1.8 18.26 4.84 18.26 8.62 C18.26 11.02 16.29 13 13.89 13 L12.61 13 A1.44 1.44 0 0 0 11.49 15.34 L11.76 15.66 A1.44 1.44 0 0 1 10.64 17.8 Z"/><circle cx="6.26" cy="10.33" r="1.17" fill="currentColor" stroke="none"/><circle cx="7.06" cy="6.33" r="1.17" fill="currentColor" stroke="none"/><circle cx="11.06" cy="5" r="1.17" fill="currentColor" stroke="none"/><circle cx="14.53" cy="7.4" r="1.17" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="hl-shield" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.76 2.69 C9.49 2.21 10.50 2.21 11.23 2.69 C12.52 3.54 13.75 4.08 14.92 4.24 A2.13 2.13 0 0 1 17 6.37 L17 10 C17 13.84 14.36 16.4 11.23 17.84 C10.44 18.21 9.55 18.21 8.76 17.84 C5.63 16.4 3 13.84 3 10 L3 6.37 A2.13 2.13 0 0 1 5.07 4.24 C6.24 4.08 7.48 3.54 8.76 2.69 Z"/></symbol>
+  <symbol id="hl-shield-ban" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.76 2.69 C9.49 2.21 10.50 2.21 11.23 2.69 C12.52 3.54 13.75 4.08 14.92 4.24 A2.13 2.13 0 0 1 17 6.37 L17 10 C17 13.84 14.36 16.4 11.23 17.84 C10.44 18.21 9.55 18.21 8.76 17.84 C5.63 16.4 3 13.84 3 10 L3 6.37 A2.13 2.13 0 0 1 5.07 4.24 C6.24 4.08 7.48 3.54 8.76 2.69 Z"/><path d="M3.95 4.77 L15.15 14.90"/></symbol>
+  <symbol id="hl-lock" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6.57 9 L13.42 9 C17.34 9 17.99 9.63 17.99 13.5 L17.99 13.5 C17.99 17.36 17.34 18 13.42 18 L6.57 18 C2.65 18 2.01 17.36 2.01 13.5 L2.01 13.5 C2.01 9.63 2.65 9 6.57 9 Z"/><path d="M6 9 L6 6.72 A3.99 3.99 0 0 1 14 6.72 L14 9"/><path d="M10 12.37 L10 14.62"/></symbol>
+  <symbol id="hl-globe" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 A8 8 0 1 0 18 10 A8 8 0 1 0 2 10 Z"/><path d="M10 2 C6.57 5.14 6.57 14.85 10 18 C13.42 14.85 13.42 5.14 10 2"/><path d="M2 10 L18 10"/></symbol>
+  <symbol id="hl-orbit" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.68 17.72 A7.82 7.82 0 0 0 16.77 6.06 M11.31 2.27 A7.82 7.82 0 0 0 3.22 13.94"/><circle cx="10" cy="10" r="2.46"/><circle cx="15.51" cy="4.48" r="1.68"/><circle cx="4.48" cy="15.51" r="1.68"/></symbol>
+  <symbol id="hl-blocks" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.63 6 L6.63 6 A1.33 1.33 0 0 1 8 7.66 L8 12 L12.33 12 A1.33 1.33 0 0 1 14 13.36 L14 16.36 A1.6 1.6 0 0 1 12 18 L4.18 18 A2.13 2.13 0 0 1 2 15.81 L2 8 A1.6 1.6 0 0 1 3.63 6 Z"/><path d="M2 12 L8 12 M8 12 L8 18"/><path d="M13.66 2 L16.75 2 A1.33 1.33 0 0 1 18 3.25 L18 6.33 A1.33 1.33 0 0 1 16.75 8 L13.66 8 A1.33 1.33 0 0 1 12 6.33 L12 3.25 A1.33 1.33 0 0 1 13.66 2 Z"/></symbol>
+  <symbol id="hl-users" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.16" cy="6.16" r="3.09"/><path d="M3.80 17 L10.51 17 A1.80 1.80 0 0 0 12.32 15.19 C12.11 13.85 9.84 12.87 7.16 12.87 C4.47 12.87 2.20 13.85 2 15.19 A1.80 1.80 0 0 0 3.80 17 Z"/><path d="M13.35 2.29 A3.35 3.35 0 0 1 13.35 9"/><path d="M14.90 12.61 C16.86 13.18 18 14.62 18 16.38 L18 17"/></symbol>
+  <symbol id="hl-user" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="5.31" r="3.31"/><path d="M6.41 18 L13.58 18 A2.75 2.75 0 0 0 16.34 15.24 C16.34 13.14 13.53 11.65 10 11.65 C6.46 11.65 3.65 13.14 3.65 15.24 A2.75 2.75 0 0 0 6.41 18 Z"/></symbol>
+  <symbol id="hl-laptop" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.26 4 L12.73 4 C16.39 4 17 4.57 17 8.03 L17 8.96 C17 12.42 16.39 13 12.73 13 L8.26 13 C4.60 13 4 12.42 4 8.96 L4 8.03 C4 4.57 4.60 4 8.26 4 Z"/><path d="M2.25 16 L18.75 16"/></symbol>
+  <symbol id="hl-smartphone" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L10 2 C14.29 2 15 2.71 15 7 L15 13 C15 17.29 14.29 18 10 18 L10 18 C5.71 18 5 17.29 5 13 L5 7 C5 2.71 5.71 2 10 2 Z"/><path d="M8.75 15 L11.25 15"/></symbol>
+  <symbol id="hl-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.52 L6.18 13.20 C7.00 14.02 8.31 14.02 9.13 13.20 L16.5 5.84"/></symbol>
+  <symbol id="hl-x" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 4.8 L15.2 15.2 M15.2 4.8 L4.8 15.2"/></symbol>
+  <symbol id="hl-info" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 A8 8 0 1 0 18 10 A8 8 0 1 0 2 10 Z"/><path d="M10 9.17 L10 14.13"/><circle cx="10" cy="6.13" r="1.21" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="hl-zap" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9.28 3.61 L4.20 8.97 A1.36 1.36 0 0 0 5.20 11 L8.59 11 A0.68 0.68 0 0 1 9.26 11.81 L8.57 15.27 A1.25 1.25 0 0 0 10.71 16.38 L15.79 11.02 A1.36 1.36 0 0 0 14.79 9 L11.40 9 A0.68 0.68 0 0 1 10.73 8.18 L11.42 4.72 A1.25 1.25 0 0 0 9.28 3.61 Z"/></symbol>
+  <symbol id="hl-languages" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.75" cy="2.5" r="0.9" fill="currentColor" stroke="none"/><path d="M2.75 5 L10.75 5 M4.5 5 C5.3 8.15 7.4 10.3 10.25 11.25 M9 5 C8.2 8.15 6.1 10.3 3.25 11.25 M10.75 17.75 L13.30 11.71 C13.66 10.88 14.83 10.88 15.19 11.71 L17.75 17.75 M12 15 L16.5 15"/></symbol>
+  <symbol id="hl-key" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.01" cy="13.99" r="3.99"/><path d="M8.86 11.14 L17.41 2.59 M13.99 6.01 L16.27 8.29"/></symbol>
+  <symbol id="hl-star" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11.44 4.17 L12.69 6.75 A0.87 0.87 0 0 0 13.35 7.23 L16.19 7.62 A1.61 1.61 0 0 1 17.08 10.38 L15.02 12.36 A0.87 0.87 0 0 0 14.77 13.14 L15.27 15.95 A1.61 1.61 0 0 1 12.93 17.66 L10.41 16.31 A0.87 0.87 0 0 0 9.58 16.31 L7.06 17.66 A1.61 1.61 0 0 1 4.72 15.95 L5.22 13.14 A0.87 0.87 0 0 0 4.97 12.36 L2.91 10.38 A1.61 1.61 0 0 1 3.80 7.62 L6.64 7.23 A0.87 0.87 0 0 0 7.30 6.75 L8.55 4.17 A1.61 1.61 0 0 1 11.44 4.17 Z"/></symbol>
+  <symbol id="hl-trash" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.3 5 L18.7 5 M8 5 L8 4.25 A1.71 1.71 0 0 1 9.87 2 L11.12 2 A1.71 1.71 0 0 1 13 4.25 L13 5"/><path d="M4.29 5 L5.26 13.86 C5.65 17.41 6.34 18 10.30 18 L10.69 18 C14.65 18 15.34 17.41 15.73 13.86 L16.70 5"/><path d="M8.31 8.79 L8.62 14.20 M12.68 8.79 L12.37 14.20"/></symbol>
+  <symbol id="hl-external-link" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.92 3 L5.96 3 C3.42 3 3 3.42 3 5.96 L3 11.99 C3 16.28 3.71 17 8.00 17 L14.03 17 C16.58 17 17 16.58 17 14.03 L17 11.07"/><path d="M12.15 3 L14.84 3 C16.03 3 17 3.96 17 5.15 L17 7.84 M16.36 3.63 L10 10"/></symbol>
+  <symbol id="hl-pin" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.48 2 L12.51 2 A0.91 0.91 0 0 1 13.22 3.51 L12.18 4.79 A0.81 0.81 0 0 0 12 5.32 L12 7.30 C12 7.94 12.07 8.12 12.54 8.55 L14.92 10.79 C15.44 11.27 15.52 11.46 15.52 12.17 L15.52 12.17 A0.81 0.81 0 0 1 14.71 13 L5.28 13 A0.81 0.81 0 0 1 4.47 12.17 L4.47 12.17 C4.47 11.46 4.55 11.27 5.07 10.79 L7.45 8.55 C7.92 8.12 8 7.94 8 7.30 L8 5.32 A0.81 0.81 0 0 0 7.81 4.79 L6.78 3.51 A0.91 0.91 0 0 1 7.48 2 Z"/><path d="M10 13 L10 18.15"/></symbol>
+  <symbol id="hl-volume" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.71 7 L5.10 7 A0.85 0.85 0 0 0 5.67 6.78 L7.71 5.00 A1.37 1.37 0 0 1 10 6.04 L10 13.96 A1.37 1.37 0 0 1 7.71 14.99 L5.67 13.21 A0.85 0.85 0 0 0 5.10 13 L3.71 13 A1.71 1.71 0 0 1 2 11.2 L2 8.8 A1.71 1.71 0 0 1 3.71 7 Z"/><path d="M13.13 6.71 A4.27 4.27 0 0 1 13.13 13.28 M15.64 4.20 A7.98 7.98 0 0 1 15.64 15.79"/></symbol>
+  <symbol id="hl-volume-x" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.71 7 L5.10 7 A0.82 0.82 0 0 0 5.67 6.79 L7.71 5.06 A1.33 1.33 0 0 1 10 6.07 L10 13.92 A1.33 1.33 0 0 1 7.71 14.93 L5.67 13.20 A0.82 0.82 0 0 0 5.10 13 L3.71 13 A1.65 1.65 0 0 1 2 11.2 L2 8.8 A1.65 1.65 0 0 1 3.71 7 Z"/><path d="M13.31 7.3 L18.27 12.7 M18.27 7.3 L13.31 12.7"/></symbol>
+  <symbol id="hl-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="3.2"/><path d="M15.86 10 L18 10 M14.33 14.33 L15.46 15.46 M10 15.86 L10 18 M5.66 14.33 L4.53 15.46 M4.13 10 L2 10 M5.66 5.66 L4.53 4.53 M10 4.13 L10 2 M14.33 5.66 L15.46 4.53"/></symbol>
+  <symbol id="hl-columns" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.78 3 L12.21 3 C17.17 3 18 3.82 18 8.84 L18 11.15 C18 16.17 17.17 17 12.21 17 L7.78 17 C2.82 17 2 16.17 2 11.15 L2 8.84 C2 3.82 2.82 3 7.78 3 Z"/><path d="M10 3 L10 17"/></symbol>
+  <symbol id="hl-screen-share" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><mask id="hl-screen-share-0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M12.58 8.5 L17.52 3.71 M14.38 3 L16.37 3 C17.27 3 18 3.95 18 4.82 L18 6.75" stroke="#000" stroke-width="4.55" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask><g mask="url(#hl-screen-share-0)"><path d="M6.65 3.5 L13.45 3.5 C17.57 3.5 18.5 4.16 18.5 8.15 L18.5 9.35 C18.5 13.34 17.57 14 13.45 14 L6.65 14 C2.66 14 2 13.34 2 9.35 L2 8.15 C2 4.16 2.66 3.5 6.65 3.5 Z"/></g><path d="M10 14 L10 17 M6.5 17 L13.61 17"/><path d="M12.58 8.5 L17.52 3.71 M14.38 3 L16.37 3 C17.27 3 18 3.95 18 4.82 L18 6.75"/></symbol>
+  <symbol id="hl-mic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 L10 2 A3.2 3.2 0 0 1 13 5.2 L13 7.86 A3.2 3.2 0 0 1 10 11.06 L10 11.06 A3.2 3.2 0 0 1 7 7.86 L7 5.2 A3.2 3.2 0 0 1 10 2 Z"/><path d="M3.8 8.93 A6.4 6.4 0 0 0 16.2 8.93 M10 15.33 L10 18"/></symbol>
+  <symbol id="hl-camera" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.25 6 L5.91 6 A1 1 0 0 0 6.78 5.54 L7.39 4.57 A1.25 1.25 0 0 1 8.48 4 L11.51 4 A1.25 1.25 0 0 1 12.60 4.57 L13.21 5.54 A1 1 0 0 0 14.08 6 L15.75 6 C17.68 6 18 6.34 18 8.41 L18 11.5 C18 16.21 17.27 17 12.87 17 L7.12 17 C2.72 17 2 16.21 2 11.5 L2 8.41 C2 6.34 2.32 6 4.25 6 Z"/><circle cx="10" cy="11.36" r="3"/></symbol>
+  <symbol id="hl-copy" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><mask id="hl-copy-0" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="20" stroke="none"><rect width="20" height="20" fill="#fff"/><path d="M11.65 7 L12.35 7 C17.17 7 18 7.66 18 11.65 L18 12.35 C18 17.17 17.17 18 12.35 18 L11.65 18 C7.66 18 7 17.17 7 12.35 L7 11.65 C7 7.66 7.66 7 11.65 7 Z" fill="#000" stroke="#000" stroke-width="4.75" stroke-linejoin="round"/></mask><g mask="url(#hl-copy-0)"><path d="M7.65 2 L8.35 2 C12.34 2 13 2.82 13 7.65 L13 8.35 C13 12.34 12.34 13 8.35 13 L7.65 13 C2.82 13 2 12.34 2 8.35 L2 7.65 C2 2.82 2.82 2 7.65 2 Z"/></g><path d="M11.65 7 L12.35 7 C17.17 7 18 7.66 18 11.65 L18 12.35 C18 17.17 17.17 18 12.35 18 L11.65 18 C7.66 18 7 17.17 7 12.35 L7 11.65 C7 7.66 7.66 7 11.65 7 Z"/></symbol>
+  <symbol id="hl-cookie" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 A8 8 0 1 0 18 10 A3.2 3.2 0 0 1 14 6 A3.2 3.2 0 0 1 10 2 Z"/><circle cx="6.41" cy="8.06" r="1.10" fill="currentColor" stroke="none"/><circle cx="10" cy="11.65" r="1.10" fill="currentColor" stroke="none"/><circle cx="14.13" cy="13.86" r="1.10" fill="currentColor" stroke="none"/><circle cx="6.96" cy="14.13" r="1.10" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="hl-bell" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.92 C13.07 2.92 15 5.39 15 8.60 L15 10.82 C15 12.12 15.60 13.13 16.40 13.93 C17.31 14.79 16.76 16 15.55 16 L4.44 16 C3.24 16 2.68 14.79 3.59 13.93 C4.39 13.13 5 12.12 5 10.82 L5 8.60 C5 5.39 6.92 2.92 10 2.92 Z"/><path d="M8.31 17.76 A1.91 1.91 0 0 0 11.68 17.76"/></symbol>
+  <symbol id="hl-help" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10 A8 8 0 1 0 18 10 A8 8 0 1 0 2 10 Z"/><path d="M7.51 7.51 C7.51 6.13 8.62 5.31 10 5.31 C11.37 5.31 12.48 6.13 12.48 7.51 C12.48 9.17 10 9.44 10 11.10"/><circle cx="10" cy="14.13" r="1.15" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="hl-badge-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11.30 2.78 L12.23 3.44 C12.55 3.66 12.67 3.71 13.05 3.77 L14.17 3.97 C15.52 4.21 15.78 4.47 16.02 5.82 L16.22 6.94 C16.28 7.32 16.33 7.44 16.56 7.76 L17.21 8.69 C18 9.81 18 10.18 17.21 11.30 L16.56 12.23 C16.33 12.55 16.28 12.67 16.22 13.05 L16.02 14.17 C15.78 15.52 15.52 15.78 14.17 16.02 L13.05 16.22 C12.67 16.28 12.55 16.33 12.23 16.56 L11.30 17.21 C10.18 18 9.81 18 8.69 17.21 L7.76 16.56 C7.44 16.33 7.32 16.28 6.94 16.22 L5.82 16.02 C4.47 15.78 4.21 15.52 3.97 14.17 L3.77 13.05 C3.71 12.67 3.66 12.55 3.44 12.23 L2.78 11.30 C2 10.18 2 9.81 2.78 8.69 L3.44 7.76 C3.66 7.44 3.71 7.32 3.77 6.94 L3.97 5.82 C4.21 4.47 4.47 4.21 5.82 3.97 L6.94 3.77 C7.32 3.71 7.44 3.66 7.76 3.44 L8.69 2.78 C9.81 2 10.18 2 11.30 2.78 Z"/><path d="M7.11 10 L8.26 11.15 C8.79 11.67 9.63 11.67 10.15 11.15 L12.88 8.42"/></symbol>
+  <symbol id="hl-layout-dashboard" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2 L5 2 C7.57 2 8 2.39 8 4.75 L8 6.92 C8 9.82 7.57 10.30 5 10.30 L5 10.30 C2.42 10.30 2 9.82 2 6.92 L2 4.75 C2 2.39 2.42 2 5 2 Z"/><path d="M4.18 14 L5.81 14 C7.69 14 8 14.28 8 16 L8 16 C8 17.71 7.69 18 5.81 18 L4.18 18 C2.31 18 2 17.71 2 16 L2 16 C2 14.28 2.31 14 4.18 14 Z"/><path d="M14.18 2 L15.81 2 C17.69 2 18 2.28 18 4 L18 4 C18 5.71 17.69 6 15.81 6 L14.18 6 C12.31 6 12 5.71 12 4 L12 4 C12 2.28 12.31 2 14.18 2 Z"/><path d="M15 9.69 L15 9.69 C17.57 9.69 18 10.17 18 13.07 L18 15.25 C18 17.61 17.57 18 15 18 L15 18 C12.42 18 12 17.61 12 15.25 L12 13.07 C12 10.17 12.42 9.69 15 9.69 Z"/></symbol>
+  <symbol id="hl-folder" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10.99 L2 6.69 C2 4.40 2.37 4 4.66 4 L6.01 4 C7.14 4 7.46 4.14 8.26 5 L8.26 5 C9.06 5.85 9.38 6 10.51 6 L13.6 6 C17.37 6 18 6.54 18 9.94 L18 10.99 C18 15.28 17.29 16 13.04 16 L6.96 16 C2.70 16 2 15.28 2 10.99 Z"/><path d="M12.13 9 L14.8 9"/></symbol>
+  <symbol id="hl-link" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.95 11.61 L6.77 8.79 A3.13 3.13 0 0 1 11.21 8.79 L11.21 8.79 A3.13 3.13 0 0 1 11.21 13.22 L8.38 16.04 A3.13 3.13 0 0 1 3.95 16.04 L3.95 16.04 A3.13 3.13 0 0 1 3.95 11.61 Z"/><path d="M8.79 6.77 L11.61 3.95 A3.13 3.13 0 0 1 16.04 3.95 L16.04 3.95 A3.13 3.13 0 0 1 16.04 8.38 L13.22 11.21 A3.13 3.13 0 0 1 8.79 11.21 L8.79 11.21 A3.13 3.13 0 0 1 8.79 6.77 Z"/></symbol>
+  <symbol id="hl-send" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.27 2.77 L4.80 6.47 A1.75 1.75 0 0 0 4.72 9.71 L8.17 11.24 A1.14 1.14 0 0 1 8.75 11.82 L10.28 15.27 A1.75 1.75 0 0 0 13.52 15.19 L17.22 5.72 A2.28 2.28 0 0 0 14.27 2.77 Z"/><path d="M8.57 11.42 L13.99 6.01"/></symbol>
+  <symbol id="mark-mahjong" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><rect x="2.25" y="3.75" width="6.5" height="9.5" rx="1.5"/><rect x="7.25" y="2.25" width="6.5" height="9.5" rx="1.5"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="tb-brand">
+      <img src="../../site/public/lockup/sunrise-mark-256.webp" alt="">
+      <span>Blanc Browser · Design System</span>
+    </div>
+    <nav class="tb-nav">
+      <a href="#foundations">Tokens &amp; Type</a>
+      <a href="#island">Island &amp; Liquid Glass</a>
+      <a href="#startpage">Start Page</a>
+      <a href="#settings">chrome://settings</a>
+      <a href="#dialogs">Dialogs (Take B)</a>
+      <a href="#website">blanc.day &amp; OG</a>
+      <a href="#stress">Width Test</a>
+      <a class="accent-link" href="wordmark-allo-2026-12.html">Wordmark Sheet →</a>
+    </nav>
+    <div class="tb-controls">
+      <div class="swatch-bar" id="topSwatches" role="group" aria-label="Visual Theme"></div>
+      <div class="seg" role="group" aria-label="Appearance">
+        <button type="button" data-app="light" aria-pressed="true">Light</button>
+        <button type="button" data-app="dark" aria-pressed="false">Dark</button>
+        <button type="button" data-app="private" aria-pressed="false">Private</button>
+      </div>
+      <div class="seg" role="group" aria-label="macOS 26 Liquid Glass">
+        <button type="button" data-glass-btn="on" aria-pressed="true">Liquid Glass (macOS 26)</button>
+        <button type="button" data-glass-btn="off" aria-pressed="false">Fallback</button>
+      </div>
+      <div class="seg" role="group" aria-label="Increase Contrast">
+        <button type="button" id="contrastBtn" aria-pressed="false">Contrast+</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero-header">
+    <div>
+      <div class="eyebrow">PHASE 0 INTERACTIVE WORKBENCH · CHROMIUM BETA 2.0 FORKS, MOBILE &amp; WEB</div>
+      <h1 class="t-display">Blanc Browser, spoken in Blancmail’s language.</h1>
+      <p>Aligned with Chromium Beta 2.0 (<code>origin/chromium/next</code>): <strong>Allo 1.2.3</strong> exclusively, <strong>100% Hairline Icons</strong> (<code>shield-ban</code>, <code>orbit</code>, and <code>blocks</code> for Extensions), Blancmail’s exact 8-theme 4-plane color tokens, and native macOS 26 Liquid Glass for floating Island surfaces.</p>
+    </div>
+    <div class="status-badges">
+      <span class="badge"><span class="dot"></span><span id="activeThemeBadge">Champagne · Light</span></span>
+      <span class="badge">Allo 1.2.3 Only</span>
+      <span class="badge">100% Hairline Icons</span>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       SECTION 1: FOUNDATIONS
+       ====================================================================== -->
+  <section class="sec" id="foundations">
+    <div class="sec-head">
+      <h2 class="t-display">1. Foundations — Shared 8-Theme Planes, Allo Voices &amp; Hairline Icons</h2>
+      <span class="sub">Hex values mirror Blancmail’s <code>MailThemeTokens.swift</code>; all UI icons use Hairline (<code>1.75/20</code> per <code>hairline-map.json</code>)</span>
+    </div>
+    <div class="foundations-grid">
+      <div class="surface-card">
+        <div class="plane-grid" id="planeGrid"></div>
+        <div class="contrast-strip" id="contrastStrip"></div>
+        <div class="icon-wall">
+          <span class="icon-cell"><svg class="ic"><use href="#hl-blocks"/></svg>blocks (extensions)</span>
+          <span class="icon-cell"><svg class="ic"><use href="#hl-shield-ban"/></svg>shield-ban (blocker)</span>
+          <span class="icon-cell"><svg class="ic"><use href="#hl-orbit"/></svg>orbit (spaces)</span>
+          <span class="icon-cell"><svg class="ic"><use href="#hl-search"/></svg>search</span>
+          <span class="icon-cell"><svg class="ic"><use href="#hl-sidebar"/></svg>sidebar</span>
+          <span class="icon-cell"><svg class="ic"><use href="#hl-bookmark"/></svg>bookmark</span>
+          <span class="icon-cell"><svg class="ic"><use href="#hl-history"/></svg>history</span>
+          <span class="icon-cell"><svg class="ic"><use href="#hl-download"/></svg>download</span>
+          <span class="icon-cell"><svg class="ic"><use href="#hl-book-open"/></svg>book-open</span>
+          <span class="icon-cell"><svg class="ic"><use href="#hl-eye-off"/></svg>eye-off</span>
+          <span class="icon-cell"><svg class="ic"><use href="#hl-sliders"/></svg>sliders</span>
+          <span class="icon-cell"><svg class="ic"><use href="#hl-palette"/></svg>palette</span>
+          <span class="icon-cell"><svg class="ic"><use href="#hl-lock"/></svg>lock</span>
+        </div>
+      </div>
+
+      <div class="surface-card">
+        <div class="type-rows">
+          <div class="type-row">
+            <div class="type-meta"><strong>Display Headline</strong>900 · ROND 10 · ss01 ss05 · -0.02em</div>
+            <div class="t-display" style="font-size:28px">Appearance &amp; Island</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><strong>Dialog / Section</strong>700 · ROND 50 · ss01 ss05 · -0.015em</div>
+            <div class="t-subhead" style="font-size:19px">Share your screen with meet.blanc.day</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><strong>UI &amp; Body Copy</strong>400/500 · ROND 50 · 0 tracking</div>
+            <div style="font-size:14px;color:var(--secondary)">Tabs, Spaces, and Favorites stay quietly grounded while floating controls adapt to the page behind them.</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><strong>Tabular Metadata</strong>400 · tnum · 12px</div>
+            <div class="t-num" style="font-size:12.5px;color:var(--secondary)">14 trackers blocked · 42.8 MB of 128.0 MB · ⌘L · ⇧⌘P</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><strong>Codes &amp; Keys</strong>500 · tnum + zero</div>
+            <div class="t-code" style="font-size:15px;font-weight:500">BLNC-0490-8802-A7F0</div>
+          </div>
+          <div class="type-row">
+            <div class="type-meta"><strong>Ligature Safety</strong>clig 0, calt 0</div>
+            <div style="font-size:13.5px;color:var(--secondary)"><code>https://blanc.day/beta -> 160 => ready</code> (arrows stay literal)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SECTION 2: FLOATING ISLAND, LIQUID GLASS & SITE PROTECTION POPOVER
+       ====================================================================== -->
+  <section class="sec" id="island">
+    <div class="sec-head">
+      <h2 class="t-display">2. Floating Island, macOS 26 Liquid Glass &amp; Docked Vertical Tabs</h2>
+      <span class="sub">100% Hairline UI icons (<code>blocks</code>, <code>shield-ban</code>, <code>orbit</code>) · Beta pinned tab tiles (4 across in rail, 8 across in ⌘L panel) · Native <code>NSGlassEffectView</code> on macOS 26+</span>
+    </div>
+
+    <div class="local-controls">
+      <div class="seg" role="group" aria-label="Island state">
+        <button type="button" data-island-state="resting" aria-pressed="true">Resting Pill</button>
+        <button type="button" data-island-state="open" aria-pressed="false">Open Island (⌘L)</button>
+      </div>
+      <div class="seg" role="group" aria-label="Vertical tabs">
+        <button type="button" id="railToggleBtn" aria-pressed="true">Vertical Tabs: On (Docked Solid)</button>
+      </div>
+      <div class="seg" role="group" aria-label="Attached Popover">
+        <button type="button" data-pop-btn="none" aria-pressed="true">No Popover</button>
+        <button type="button" data-pop-btn="shield" aria-pressed="false">Site Protection</button>
+        <button type="button" data-pop-btn="extensions" aria-pressed="false">Extensions</button>
+        <button type="button" data-pop-btn="spaces" aria-pressed="false">Spaces</button>
+      </div>
+      <div class="seg" role="group" aria-label="Closed Island tab indicator style">
+        <button type="button" data-ind-style="d" aria-pressed="true">Indicators: D · Docked Well + Icons (Chosen)</button>
+        <button type="button" data-ind-style="a" aria-pressed="false">A</button>
+        <button type="button" data-ind-style="b" aria-pressed="false">B</button>
+        <button type="button" data-ind-style="c" aria-pressed="false">C</button>
+        <button type="button" data-ind-style="legacy" aria-pressed="false">Current</button>
+      </div>
+    </div>
+
+    <div class="browser-window">
+      <div class="bw-strip">
+        <div class="traffic-lights"><span class="tl r"></span><span class="tl y"></span><span class="tl g"></span></div>
+
+        <!-- Resting Floating Island Pill (order & optical balance matching origin/chromium/next) -->
+        <div class="island-pill" id="restingPill" title="Click domain to open Island (⌘L); click icons for popovers">
+          <button class="pill-space" id="pillSpaceBtn" type="button" aria-expanded="false" title="Spaces"><svg class="ic s13"><use href="#hl-orbit"/></svg>Studio</button>
+          <span class="pill-nav">
+            <button class="pill-icon-btn" type="button" aria-label="Back" onclick="event.stopPropagation()"><svg class="ic"><use href="#hl-chevron-left"/></svg></button>
+            <button class="pill-icon-btn" type="button" aria-label="Forward" onclick="event.stopPropagation()"><svg class="ic"><use href="#hl-chevron-right"/></svg></button>
+          </span>
+          <span id="livePillIndicators" class="ind-cluster" onclick="event.stopPropagation()"></span>
+          <span class="pill-domain">blanc.day/journal</span>
+          <span class="pill-private"><svg class="ic s14"><use href="#hl-eye-off"/></svg>Private</span>
+          <button class="pill-shield t-num" id="pillShieldBtn" type="button" aria-expanded="false" title="Site protection"><svg class="ic"><use href="#hl-shield-ban"/></svg>14</button>
+          <span class="pill-sep"></span>
+          <span class="pill-actions">
+            <button class="pill-icon-btn pill-ext" id="pillExtBtn" type="button" aria-label="Extensions" aria-expanded="false" title="Extensions (Hairline blocks)"><svg class="ic"><use href="#hl-blocks"/></svg></button>
+            <button class="pill-icon-btn pill-reload" type="button" aria-label="Reload" onclick="event.stopPropagation()"><svg class="ic"><use href="#hl-refresh"/></svg></button>
+            <button class="pill-icon-btn pill-heart" type="button" aria-label="Favorite" onclick="event.stopPropagation()"><svg class="ic"><use href="#hl-heart"/></svg></button>
+            <button class="pill-icon-btn pill-close" type="button" aria-label="Close tab" onclick="event.stopPropagation()"><svg class="ic"><use href="#hl-x"/></svg></button>
+          </span>
+        </div>
+      </div>
+
+      <!-- Open Island Command Panel (Floating) -->
+      <div class="island-panel-wrap" id="openPanelWrap" hidden>
+        <div class="island-panel">
+          <div class="ip-row">
+            <svg class="ic" style="color:var(--secondary)"><use href="#hl-search"/></svg>
+            <input class="ip-input" value="blanc.day/journal/design-notes" aria-label="Address and commands">
+            <div class="ip-acts">
+              <button class="pill-icon-btn" type="button"><svg class="ic s15"><use href="#hl-chevron-left"/></svg></button>
+              <button class="pill-icon-btn" type="button"><svg class="ic s15"><use href="#hl-chevron-right"/></svg></button>
+              <button class="pill-icon-btn" type="button"><svg class="ic s15"><use href="#hl-book-open"/></svg></button>
+              <button class="pill-icon-btn" type="button"><svg class="ic s15"><use href="#hl-heart"/></svg></button>
+              <button class="pill-icon-btn" type="button" id="collapsePanelBtn"><svg class="ic s15"><use href="#hl-chevron-up"/></svg></button>
+            </div>
+          </div>
+          <!-- Beta Pinned Tab Tiles: 8 across in ⌘L Open Island panel (#1915) -->
+          <div class="pinned-tiles panel-tiles" data-tile-group="panel" role="list" aria-label="Pinned tabs">
+            <button class="pin-tile active" type="button" title="Blancmail — Inbox" aria-label="Blancmail, pinned, active"><span class="pin-tile-icon img-icon"><img src="../../site/public/lockup/sunrise-mark-256.webp" alt=""></span></button>
+            <button class="pin-tile" type="button" title="GitHub — bnfy/blanc" aria-label="GitHub, pinned"><span class="pin-tile-icon" style="background:#24292F">G</span></button>
+            <button class="pin-tile" type="button" title="Linear — Blanc Roadmap" aria-label="Linear, pinned"><span class="pin-tile-icon" style="background:var(--space-iris)">L</span></button>
+            <div class="pin-tile" role="button" tabindex="0" title="Music — Playing audio" aria-label="Music, pinned, playing audio">
+              <span class="pin-tile-icon" style="background:var(--space-sage)">M</span>
+              <button class="pin-audio-badge" type="button" data-audio-toggle data-muted="false" aria-label="Mute tab" title="Mute tab"><svg><use href="#hl-volume"/></svg></button>
+            </div>
+            <button class="pin-tile" type="button" title="Figma — Blanc System" aria-label="Figma, pinned"><span class="pin-tile-icon" style="background:var(--space-clay)">F</span></button>
+            <button class="pin-tile" type="button" title="Calendar — December 2026" aria-label="Calendar, pinned"><span class="pin-tile-icon" style="background:var(--space-sky)">11</span></button>
+            <button class="pin-tile" type="button" title="Docs — Design Spec" aria-label="Docs, pinned"><span class="pin-tile-icon" style="background:var(--space-sand)">D</span></button>
+            <button class="pin-tile private-pin" type="button" title="Cloudflare — Workers" aria-label="Cloudflare, pinned"><span class="pin-tile-icon" style="background:var(--space-slate)">C</span></button>
+          </div>
+          <div class="ip-list">
+            <div class="ip-item selected">
+              <span class="rail-fav" style="background:var(--accent)">B</span>
+              <span>Quiet Interfaces &amp; Stationery — Blanc Journal</span>
+              <span class="url">blanc.day</span>
+            </div>
+            <div class="ip-item">
+              <span class="rail-fav" style="background:var(--space-sky)">G</span>
+              <span>bnfy/blanc · Beta 2.0.0-beta.18</span>
+              <span class="url">github.com</span>
+            </div>
+            <div class="ip-item">
+              <span class="rail-fav" style="background:var(--space-clay)">A</span>
+              <span>Allo Variable 1.2.3 — Optical Size &amp; Roundness</span>
+              <span class="url">allo.joshpuckett.me</span>
+            </div>
+            <div class="ip-item">
+              <svg class="ic s15" style="color:var(--accent)"><use href="#hl-zap"/></svg>
+              <span><strong>/theme</strong> — Switch between Champagne, Midnight, Sage…</span>
+              <span class="url">command</span>
+            </div>
+          </div>
+          <div class="ip-foot">
+            <div class="ip-launchers">
+              <button class="ip-chip" type="button"><svg class="ic s14"><use href="#hl-plus"/></svg>New tab <kbd>⌘T</kbd></button>
+              <button class="ip-chip" type="button"><svg class="ic s14"><use href="#hl-eye-off"/></svg>Private</button>
+              <button class="ip-chip" type="button"><svg class="ic s14"><use href="#hl-laptop"/></svg>Other devices <kbd>2</kbd></button>
+            </div>
+            <div class="ip-tools">
+              <button class="pill-icon-btn" type="button" title="Spaces"><svg class="ic s15"><use href="#hl-orbit"/></svg></button>
+              <button class="pill-icon-btn" type="button" title="Favorites"><svg class="ic s15"><use href="#hl-bookmark"/></svg></button>
+              <button class="pill-icon-btn" type="button" title="History"><svg class="ic s15"><use href="#hl-history"/></svg></button>
+              <button class="pill-icon-btn" type="button" title="Downloads"><svg class="ic s15"><use href="#hl-download"/></svg></button>
+              <button class="pill-icon-btn" type="button" title="Vertical tabs"><svg class="ic s15"><use href="#hl-sidebar"/></svg></button>
+              <button class="pill-icon-btn" type="button" title="Settings"><svg class="ic s15"><use href="#hl-sliders"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Authentic Chromium Fork Site Protection Popover (overlay.html) -->
+      <div class="island-popover" id="popShield" hidden>
+        <div class="pop-head">
+          <img src="../../site/public/lockup/sunrise-mark-256.webp" alt="">
+          <div style="flex:1">
+            <h4>Site protection</h4>
+            <span>blanc.day</span>
+          </div>
+          <button class="pill-icon-btn" type="button" aria-label="Close" onclick="setPopover('none')"><svg class="ic s14"><use href="#hl-x"/></svg></button>
+        </div>
+
+        <div id="shieldSummaryView">
+          <div class="pop-box">
+            <div class="pop-provider-row">
+              <div>
+                <p class="pop-eyebrow">Current blocker</p>
+                <strong id="activeBlockerName" style="font-size:13.5px">Blanc Blocker</strong>
+              </div>
+              <button class="pop-change-btn" id="openBlockerChooser" type="button">Change <svg class="ic s13"><use href="#hl-chevron-right"/></svg></button>
+            </div>
+          </div>
+
+          <div class="pop-row" style="border-top:0;padding-top:4px">
+            <div>
+              <div>Ad &amp; tracker blocking <strong>on</strong></div>
+              <div class="pop-note t-num">14 blocked · Changing reloads this page.</div>
+            </div>
+            <button class="toggle" type="button" role="switch" aria-checked="true"></button>
+          </div>
+
+          <div class="pop-row">
+            <div>
+              <div>Dark website <strong>off</strong></div>
+              <div class="pop-note">Applies while Blanc is dark.</div>
+            </div>
+            <button class="toggle" type="button" role="switch" aria-checked="false"></button>
+          </div>
+
+          <div class="pop-row">
+            <div>
+              <div>Open links to this site in this profile</div>
+              <div class="pop-note">For links from other apps.</div>
+            </div>
+            <button class="toggle" type="button" role="switch" aria-checked="false"></button>
+          </div>
+
+          <div class="pop-row">
+            <span style="color:var(--secondary)">Connection</span>
+            <span style="font-weight:600;display:inline-flex;align-items:center;gap:5px"><svg class="ic s13"><use href="#hl-lock"/></svg>Encrypted</span>
+          </div>
+          <button class="pop-footer-link" type="button"><span>Blocking settings</span><svg class="ic s14"><use href="#hl-chevron-right"/></svg></button>
+        </div>
+
+        <div id="shieldChooserView" hidden>
+          <label class="pop-radio-row">
+            <div><strong>Blanc Blocker</strong><small>EasyList + EasyPrivacy</small></div>
+            <input type="radio" name="blockerChoice" value="Blanc Blocker" checked style="accent-color:var(--accent)">
+          </label>
+          <label class="pop-radio-row">
+            <div><strong>uBlock Origin</strong><small>Advanced filtering and controls</small></div>
+            <input type="radio" name="blockerChoice" value="uBlock Origin" style="accent-color:var(--accent)">
+          </label>
+          <p class="pop-note" style="margin-bottom:12px">Changes take effect after restarting Blanc. Private tabs always use Blanc Blocker.</p>
+          <div style="display:flex;justify-content:flex-end">
+            <button class="st-btn primary" id="doneBlockerChooser" type="button" style="padding:6px 14px;font-size:12.5px">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Attached Floating Popover: Extensions (extensions.js) -->
+      <div class="island-popover" id="popExtensions" hidden>
+        <div class="pop-head">
+          <svg class="ic s20" style="color:var(--accent)"><use href="#hl-blocks"/></svg>
+          <div style="flex:1">
+            <h4>Extensions</h4>
+            <span>Installed &amp; Chrome Web Store</span>
+          </div>
+          <button class="pill-icon-btn" type="button" aria-label="Close" onclick="setPopover('none')"><svg class="ic s14"><use href="#hl-x"/></svg></button>
+        </div>
+        <input class="st-field" type="text" placeholder="Search extensions or Web Store…" aria-label="Search extensions" style="padding:7px 11px;font-size:12.5px;margin-bottom:10px">
+        <div style="display:flex;flex-direction:column;gap:3px;margin-bottom:10px">
+          <div class="rail-tab"><span class="rail-fav" style="background:var(--space-sky)">1</span><span class="title">1Password</span><span style="font-size:11.5px;color:var(--secondary)">Active</span></div>
+          <div class="rail-tab"><span class="rail-fav" style="background:var(--space-clay)">u</span><span class="title">uBlock Origin</span><span style="font-size:11.5px;color:var(--secondary)">Ready</span></div>
+          <div class="rail-tab"><span class="rail-fav" style="background:var(--space-sage)">B</span><span class="title">Bring Your Tabs</span><span style="font-size:11.5px;color:var(--secondary)">Active</span></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px solid var(--hairline)">
+          <button class="pop-change-btn" type="button">Manage extensions</button>
+          <button class="pop-change-btn" type="button">Chrome Web Store <svg class="ic s13"><use href="#hl-external-link"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Attached Floating Popover: Spaces Switcher -->
+      <div class="island-popover" id="popSpaces" hidden>
+        <div class="pop-head">
+          <svg class="ic s20" style="color:var(--accent)"><use href="#hl-orbit"/></svg>
+          <div>
+            <h4>Spaces</h4>
+            <span>Shared across profiles · Browser &amp; Blancmail</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <div class="rail-tab active"><span class="space-dot" style="background:var(--space-sage)"></span><span class="title">Studio</span><span class="t-num" style="font-size:12px;color:var(--secondary)">4 tabs</span></div>
+          <div class="rail-tab"><span class="space-dot" style="background:var(--space-sky)"></span><span class="title">Engineering</span><span class="t-num" style="font-size:12px;color:var(--secondary)">7 tabs</span></div>
+          <div class="rail-tab"><span class="space-dot" style="background:var(--space-clay)"></span><span class="title">Reading</span><span class="t-num" style="font-size:12px;color:var(--secondary)">3 tabs</span></div>
+          <div class="rail-tab"><span class="space-dot" style="background:var(--space-iris)"></span><span class="title">Personal</span><span class="t-num" style="font-size:12px;color:var(--secondary)">2 tabs</span></div>
+        </div>
+      </div>
+
+      <div class="bw-body">
+        <aside class="bw-rail" id="verticalRail">
+          <div class="rail-head">
+            <span class="rail-space-pill"><svg class="ic s14" style="color:var(--space-sage)"><use href="#hl-orbit"/></svg>Studio</span>
+            <svg class="ic s15"><use href="#hl-sidebar"/></svg>
+          </div>
+          <!-- Beta Pinned Tab Tiles: 4 across in Vertical Tabs rail (#1915, V35) -->
+          <div class="pinned-tiles rail-tiles" data-tile-group="rail" role="list" aria-label="Pinned tabs">
+            <button class="pin-tile active" type="button" title="Blancmail — Inbox" aria-label="Blancmail, pinned, active"><span class="pin-tile-icon img-icon"><img src="../../site/public/lockup/sunrise-mark-256.webp" alt=""></span></button>
+            <button class="pin-tile" type="button" title="GitHub — bnfy/blanc" aria-label="GitHub, pinned"><span class="pin-tile-icon" style="background:#24292F">G</span></button>
+            <button class="pin-tile" type="button" title="Linear — Blanc Roadmap" aria-label="Linear, pinned"><span class="pin-tile-icon" style="background:var(--space-iris)">L</span></button>
+            <div class="pin-tile" role="button" tabindex="0" title="Music — Playing audio" aria-label="Music, pinned, playing audio">
+              <span class="pin-tile-icon" style="background:var(--space-sage)">M</span>
+              <button class="pin-audio-badge" type="button" data-audio-toggle data-muted="false" aria-label="Mute tab" title="Mute tab"><svg><use href="#hl-volume"/></svg></button>
+            </div>
+          </div>
+          <div class="rail-tab active">
+            <span class="rail-fav" style="background:var(--accent)">B</span>
+            <span class="title">Quiet Interfaces &amp; Stationery</span>
+          </div>
+          <div class="rail-tab">
+            <span class="rail-fav" style="background:var(--space-sky)">G</span>
+            <span class="title">Blanc Beta 2.0.0-beta.18</span>
+          </div>
+          <div class="rail-tab">
+            <span class="rail-fav" style="background:var(--space-clay)">A</span>
+            <span class="title">Allo Variable 1.2.3 Specimen</span>
+          </div>
+          <div class="rail-tab quiet">
+            <span class="rail-fav" style="background:var(--space-slate)">M</span>
+            <span class="title">MDN · CSS font-variation-settings</span>
+          </div>
+          <div class="rail-foot">
+            <button class="rail-new-btn" type="button"><svg class="ic s15"><use href="#hl-plus"/></svg>New tab</button>
+          </div>
+        </aside>
+
+        <div class="bw-webpage">
+          <article class="wp-article">
+            <div class="wp-kicker">Design Notes · December 2026</div>
+            <h3 class="wp-h1">A quieter browser, crafted like fine paper.</h3>
+            <p class="wp-p">On macOS 26, floating Island surfaces rest directly over live web content using real AppKit Liquid Glass refraction, while docked chrome, Settings, and sheets stay calm and solid on your chosen Blanc theme.</p>
+            <div class="wp-photo" aria-hidden="true"></div>
+            <p class="wp-p">Click <strong>Change ›</strong> inside Site protection to preview the Blanc Blocker / uBlock Origin chooser, or toggle <strong>Liquid Glass (macOS 26)</strong> vs. <strong>Fallback</strong> in the top control bar.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- Closed Island Tab Indicator Explorations (Evolving dots & pinned squares) -->
+    <div class="ind-studio" id="indicatorStudio">
+      <div class="ind-studio-head">
+        <h3 class="t-subhead">Closed Island Tab Indicators — 4 Directions to Evolve Dots &amp; Pinned Squares</h3>
+        <span>Click any pinned or loose indicator to switch active state · Hover dots for favicon peek · Apply live to the pill above</span>
+      </div>
+      <div class="ind-grid" id="indExplorationGrid"></div>
+    </div>
+
+    <div class="glass-compare">
+      <div class="glass-tile">
+        <div class="glass-stage">
+          <div class="glass-demo-pill native-lg">
+            <svg class="ic s14" style="color:var(--space-sage)"><use href="#hl-orbit"/></svg>
+            <span>blanc.day</span>
+            <span class="pill-shield t-num" style="pointer-events:none"><svg class="ic s14"><use href="#hl-shield-ban"/></svg>14</span>
+            <span class="pill-sep"></span>
+            <svg class="ic s15" style="color:var(--secondary)"><use href="#hl-blocks"/></svg>
+          </div>
+        </div>
+        <div class="glass-caption"><strong>macOS 26+ Native Liquid Glass (<code>NSGlassEffectView</code>):</strong> Real WindowServer refraction over live <code>CALayerHost</code> content, specular catch-light, subtle theme tint. Floating Island surfaces only.</div>
+      </div>
+      <div class="glass-tile">
+        <div class="glass-stage">
+          <div class="glass-demo-pill solid-fb">
+            <svg class="ic s14" style="color:var(--space-sage)"><use href="#hl-orbit"/></svg>
+            <span>blanc.day</span>
+            <span class="pill-shield t-num" style="pointer-events:none"><svg class="ic s14"><use href="#hl-shield-ban"/></svg>14</span>
+            <span class="pill-sep"></span>
+            <svg class="ic s15" style="color:var(--secondary)"><use href="#hl-blocks"/></svg>
+          </div>
+        </div>
+        <div class="glass-caption"><strong>macOS &lt; 26, Windows, Linux &amp; Reduce Transparency Fallback:</strong> Clean themed <code>--surface</code> with <code>1px --raised-edge</code> and soft shadow. Never faked with heavy CSS blurs.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SECTION 3: START PAGE — BILLBOARD + OPTIONAL CUSTOMIZE WIDGETS
+       ====================================================================== -->
+  <section class="sec" id="startpage">
+    <div class="sec-head">
+      <h2 class="t-display">3. Start Page — Billboard Layout &amp; Customize Widgets</h2>
+      <span class="sub">Matches Chromium Beta 2.0: Billboard-only layout, Allo Solid/Glass clock, 1–12 shortcuts, toggleable widgets, Finish setup, Play Blanc Mahjong, and Blancmail invitation</span>
+    </div>
+
+    <div class="local-controls">
+      <div class="seg" role="group" aria-label="Clock style">
+        <button type="button" data-clock-style="solid" aria-pressed="true">Clock: Solid</button>
+        <button type="button" data-clock-style="glass" aria-pressed="false">Clock: Glass</button>
+      </div>
+      <label class="badge" style="gap:10px;cursor:pointer">
+        <span>Allo Weight</span>
+        <input id="clockWeight" type="range" min="200" max="900" step="50" value="700" style="width:86px;accent-color:var(--accent)">
+        <span id="clockWeightVal" class="t-num" style="font-weight:700">700</span>
+      </label>
+      <div class="seg" role="group" aria-label="Customize widgets">
+        <button type="button" data-widget-toggle="favs" aria-pressed="true">Favorites</button>
+        <button type="button" data-widget-toggle="devices" aria-pressed="true">Other devices</button>
+        <button type="button" data-widget-toggle="sent" aria-pressed="false">Sent to device</button>
+      </div>
+      <div class="seg" role="group" aria-label="Wallpaper source">
+        <button type="button" data-wp-btn="sunrise" aria-pressed="true">Sunrise</button>
+        <button type="button" data-wp-btn="color" aria-pressed="false">Color (Sage)</button>
+      </div>
+    </div>
+
+    <div class="start-frame" id="startFrame" data-wp="sunrise">
+      <div class="start-bg"></div>
+      <div class="start-wash"></div>
+      <div class="start-in">
+        <div class="start-head">
+          <div class="start-date">
+            <img src="../../site/public/lockup/sunrise-mark-256.webp" alt="">
+            <span>Friday, December 11</span>
+          </div>
+        </div>
+
+        <div class="start-stage">
+          <!-- Left widget rail -->
+          <div class="bb-rail-col">
+            <div class="sp-card" id="wFavs">
+              <div class="sp-card-label"><span>Favorites</span><svg class="ic s13"><use href="#hl-bookmark"/></svg></div>
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div class="rail-tab" style="padding:5px 6px"><span class="rail-fav" style="background:var(--accent)">B</span><span class="title">Blanc Journal</span></div>
+                <div class="rail-tab" style="padding:5px 6px"><span class="rail-fav" style="background:var(--space-sky)">G</span><span class="title">bnfy/blanc</span></div>
+                <div class="rail-tab" style="padding:5px 6px"><span class="rail-fav" style="background:var(--space-sage)">I</span><span class="title">inbox.day</span></div>
+              </div>
+            </div>
+            <div class="sp-card" id="wSent" hidden>
+              <div class="sp-card-label"><span>Sent to this device</span><svg class="ic s13"><use href="#hl-send"/></svg></div>
+              <div class="rail-tab" style="padding:5px 6px"><svg class="ic s14" style="color:var(--accent)"><use href="#hl-smartphone"/></svg><span class="title">Allo 1.2.3 release notes</span></div>
+            </div>
+          </div>
+
+          <!-- Center Billboard clock + 6 shortcuts -->
+          <div class="bb-center">
+            <div class="bb-clock" id="bbClock">3:42</div>
+            <div class="bb-shortcuts">
+              <div class="sp-pin"><span class="sp-tile" style="background:var(--accent)">B</span><span>Blanc</span></div>
+              <div class="sp-pin"><span class="sp-tile" style="background:var(--space-sky)">G</span><span>GitHub</span></div>
+              <div class="sp-pin"><span class="sp-tile" style="background:var(--space-sage)">L</span><span>Linear</span></div>
+              <div class="sp-pin"><span class="sp-tile" style="background:var(--space-clay)">M</span><span>Blancmail</span></div>
+              <div class="sp-pin"><span class="sp-tile" style="background:var(--space-iris)">F</span><span>Figma</span></div>
+              <div class="sp-pin"><span class="sp-tile" style="background:var(--space-slate)">D</span><span>Docs</span></div>
+            </div>
+          </div>
+
+          <!-- Right widget rail -->
+          <div class="bb-rail-col">
+            <div class="sp-card" id="wDevices">
+              <div class="sp-card-label"><span>On your other devices</span><svg class="ic s13"><use href="#hl-laptop"/></svg></div>
+              <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px">
+                <div style="display:flex;align-items:center;gap:8px"><svg class="ic s14" style="color:var(--secondary)"><use href="#hl-smartphone"/></svg><span>iPhone Air · blanc.day/mail</span></div>
+                <div style="display:flex;align-items:center;gap:8px"><svg class="ic s14" style="color:var(--secondary)"><use href="#hl-laptop"/></svg><span>Mac Studio · Chromium 160</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expandable Lower-Left Blancmail Invitation Card (newtab.html:399) -->
+        <aside class="bm-promo-card" id="bmPromoCard" hidden>
+          <button class="bm-min-btn" id="bmMinimizeBtn" type="button" aria-label="Minimize"><svg class="ic s13"><use href="#hl-chevron-down"/></svg></button>
+          <img class="wm bm-light-only" src="assets/blancmail-wordmark-light.svg" alt="Blancmail">
+          <img class="wm bm-dark-only" src="assets/blancmail-wordmark-dark.svg" alt="Blancmail">
+          <h4 class="t-display">Private email from Blanc is coming.</h4>
+          <p>End-to-end encrypted mail with custom domains, aliases, and Spaces — designed with the same calm paper language.</p>
+          <button class="st-btn primary" type="button" style="width:100%">Reserve your address</button>
+        </aside>
+
+        <div class="start-foot">
+          <div class="sp-foot-left">
+            <span class="sp-pill"><svg class="ic s14"><use href="#hl-badge-check"/></svg>Finish setup</span>
+            <span class="sp-pill mahjong"><svg class="ic s14"><use href="#mark-mahjong"/></svg>Play Blanc Mahjong</span>
+            <button class="sp-pill" id="bmPromoPill" type="button" title="Toggle Blancmail invitation card">
+              <img src="../../site/public/lockup/sunrise-mark-256.webp" style="width:15px;height:15px" alt="">
+              <img class="bm-pill-lettering bm-light-only" src="../../chromium/blanc/island/pages/blancmail-lettering-light.svg" alt="Blancmail">
+              <img class="bm-pill-lettering bm-dark-only" src="../../chromium/blanc/island/pages/blancmail-lettering-dark.svg" alt="Blancmail">
+              <svg class="ic s13"><use href="#hl-chevron-up"/></svg>
+            </button>
+          </div>
+          <span class="sp-pill"><svg class="ic s14"><use href="#hl-sliders"/></svg>Customize</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SECTION 4: CHROME://SETTINGS (TAKE A + COLLAPSIBLE 64PX RAIL)
+       ====================================================================== -->
+  <section class="sec" id="settings">
+    <div class="sec-head">
+      <h2 class="t-display">4. chrome://settings — Take A (Warm Canvas &amp; Correspondence Cards)</h2>
+      <span class="sub">Matches Chromium fork’s <code>blanc_settings_proxy.ts</code>: top search field, collapsible 64px icon rail (patch <code>0119</code>), and shared 2×4 theme grid</span>
+    </div>
+
+    <div class="local-controls">
+      <div class="seg" role="group" aria-label="Settings sidebar mode">
+        <button type="button" data-rail-mode="full" aria-pressed="true">Full Sidebar (224px)</button>
+        <button type="button" data-rail-mode="collapsed" aria-pressed="false">Collapsed Icon Rail (64px · &lt;800px)</button>
+      </div>
+    </div>
+
+    <div class="settings-shell" id="settingsShell" data-rail="full">
+      <div class="set-topbar">
+        <div class="set-tl" style="display:flex;gap:8px"><span class="tl r"></span><span class="tl y"></span><span class="tl g"></span></div>
+        <span style="font-size:13.5px;font-weight:700;margin-left:6px">Settings</span>
+        <div class="set-search">
+          <svg class="ic s14"><use href="#hl-search"/></svg>
+          <input type="text" placeholder="Search settings" aria-label="Search settings">
+        </div>
+      </div>
+
+      <div class="settings-win">
+        <aside class="set-sidebar">
+          <button class="set-nav-btn" type="button" data-set-tab="appearance" aria-current="page" title="Appearance"><svg class="ic s15"><use href="#hl-palette"/></svg><span class="set-nav-label">Appearance</span></button>
+          <button class="set-nav-btn" type="button" data-set-tab="privacy" title="Privacy and security"><svg class="ic s15"><use href="#hl-shield-ban"/></svg><span class="set-nav-label">Privacy and security</span></button>
+          <button class="set-nav-btn" type="button" data-set-tab="appearance" title="Search engine &amp; Bangs"><svg class="ic s15"><use href="#hl-search"/></svg><span class="set-nav-label">Search engine</span></button>
+          <button class="set-nav-btn" type="button" data-set-tab="appearance" title="Sync &amp; Spaces"><svg class="ic s15"><use href="#hl-orbit"/></svg><span class="set-nav-label">Sync &amp; Spaces</span></button>
+          <button class="set-nav-btn" type="button" data-set-tab="appearance" title="Extensions"><svg class="ic s15"><use href="#hl-blocks"/></svg><span class="set-nav-label">Extensions</span></button>
+          <button class="set-nav-btn" type="button" data-set-tab="appearance" title="Languages"><svg class="ic s15"><use href="#hl-languages"/></svg><span class="set-nav-label">Languages</span></button>
+          <button class="set-nav-btn" type="button" data-set-tab="appearance" title="Downloads"><svg class="ic s15"><use href="#hl-download"/></svg><span class="set-nav-label">Downloads</span></button>
+          <button class="set-nav-btn" type="button" data-set-tab="patron" title="Blanc Patron"><svg class="ic s15"><use href="#hl-star"/></svg><span class="set-nav-label">Blanc Patron</span></button>
+          <button class="set-nav-btn" type="button" data-set-tab="appearance" title="About Blanc"><svg class="ic s15"><use href="#hl-info"/></svg><span class="set-nav-label">About Blanc</span></button>
+        </aside>
+
+        <div class="set-main">
+          <!-- Pane: Appearance -->
+          <div class="set-pane" id="pane-appearance">
+            <div class="set-pane-head">
+              <div>
+                <h3 class="t-display">Appearance</h3>
+                <p>Choose your palette, light or dark mode, and how the Island floats on your Mac.</p>
+              </div>
+              <div class="seg" role="group" aria-label="Appearance mode in Settings">
+                <button type="button" data-set-mode="light" aria-pressed="false">Light</button>
+                <button type="button" data-set-mode="system" aria-pressed="true">System</button>
+                <button type="button" data-set-mode="dark" aria-pressed="false">Dark</button>
+              </div>
+            </div>
+
+            <div class="set-group-title">Theme</div>
+            <div class="settings-card" id="themeCardsContainer" data-theme-preview="system" style="overflow:visible">
+              <div class="theme-grid" id="settingsThemeGrid"></div>
+            </div>
+            <p class="set-foot-note">System shows both Light and Dark sides at a glance. Synced with Blancmail across macOS, Windows, Linux, iOS, and Android.</p>
+
+            <div class="set-group-title">Island &amp; Chrome</div>
+            <div class="settings-card">
+              <div class="set-row">
+                <div class="set-row-label">
+                  <strong>Liquid Glass on floating Island surfaces</strong>
+                  <span>Compatible macOS 26+ hardware only · Docked rails and Settings stay solid</span>
+                </div>
+                <button class="toggle" id="settingsGlassToggle" type="button" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="set-row">
+                <div class="set-row-label">
+                  <strong>Match site colors on resting Island</strong>
+                  <span>Tints the floating pill to the top edge of the active webpage</span>
+                </div>
+                <button class="toggle" type="button" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="set-row">
+                <div class="set-row-label">
+                  <strong>Vertical tabs rail</strong>
+                  <span>Show a docked sidebar beside the page on wide windows</span>
+                </div>
+                <button class="toggle" type="button" role="switch" aria-checked="false"></button>
+              </div>
+            </div>
+
+            <div class="set-group-title">App Icon</div>
+            <div class="settings-card">
+              <div class="set-row">
+                <div style="display:flex;align-items:center;gap:12px">
+                  <img src="../../chromium/blanc/island/pages/icon-sunrise-gold.png" style="width:40px;height:40px;border-radius:10px;box-shadow:0 2px 8px rgb(0 0 0 / 0.16)" alt="">
+                  <div class="set-row-label">
+                    <strong>Sunrise Gold (Current Chromium Beta Icon)</strong>
+                    <span>Existing Sunrise icon catalog preserved during this rollout (Decision 6)</span>
+                  </div>
+                </div>
+                <span class="badge" style="font-size:11.5px;padding:4px 12px;white-space:nowrap;flex:none">Unchanged</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane: Privacy and security -->
+          <div class="set-pane" id="pane-privacy" hidden>
+            <div class="set-pane-head">
+              <div>
+                <h3 class="t-display">Privacy and security</h3>
+                <p>Network-level ad and tracker blocking powered by EasyList + EasyPrivacy or uBlock Origin.</p>
+              </div>
+            </div>
+            <div class="set-group-title">Blanc Blocker</div>
+            <div class="settings-card">
+              <div class="set-row">
+                <div class="set-row-label">
+                  <strong>Block ads and trackers</strong>
+                  <span>Active on every site except those in your allowed list</span>
+                </div>
+                <button class="toggle" type="button" role="switch" aria-checked="true"></button>
+              </div>
+              <div class="set-row">
+                <div class="set-row-label">
+                  <strong>Strict WebRTC IP privacy</strong>
+                  <span>Prevent local network address exposure during calls</span>
+                </div>
+                <button class="toggle" type="button" role="switch" aria-checked="true"></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane: Blanc Patron -->
+          <div class="set-pane" id="pane-patron" hidden>
+            <div class="set-pane-head">
+              <div>
+                <h3 class="t-display">Blanc Patron</h3>
+                <p>Support independent browser development. Patron lives in Settings only; Blanc stays free for everyone.</p>
+              </div>
+              <button class="st-btn primary" type="button">Manage key</button>
+            </div>
+            <div class="settings-card">
+              <div class="set-row">
+                <div class="set-row-label">
+                  <strong>Active License Key</strong>
+                  <span class="t-code">BLNC-0490-8802-A7F0</span>
+                </div>
+                <span class="badge"><span class="dot"></span>Verified</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SECTION 5: STATIONERY CARD DIALOGS (TAKE B)
+       ====================================================================== -->
+  <section class="sec" id="dialogs">
+    <div class="sec-head">
+      <h2 class="t-display">5. Modal Dialogs &amp; Prompts — Take B (Stationery Cards)</h2>
+      <span class="sub">Pure <code>--surface</code> sheets adapting to all 8 themes, 100% Hairline icons, and 1.5px ink borders under Increase Contrast</span>
+    </div>
+    <div class="dialogs-grid">
+      <article class="st-dialog">
+        <div class="st-icon-head"><svg class="ic s20"><use href="#hl-camera"/></svg></div>
+        <h4 class="t-display">Allow camera &amp; mic?</h4>
+        <p><strong>meet.blanc.day</strong> wants to use your camera and microphone for this tab only.</p>
+        <div class="st-rule"></div>
+        <div class="st-dock">
+          <a class="st-link" href="#dialogs" onclick="return false">Site settings</a>
+          <button class="st-btn" type="button">Block</button>
+          <button class="st-btn primary" type="button">Allow</button>
+        </div>
+      </article>
+
+      <article class="st-dialog">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <img src="../../site/public/lockup/sunrise-mark-256.webp" style="width:34px;height:34px" alt="">
+          <span class="t-num" style="font-size:12px;color:var(--secondary)">6 / 6</span>
+        </div>
+        <h4 class="t-display">Pick your ink.</h4>
+        <p>Start with Champagne warmth or switch to Monochrome, Midnight, Sage, or Obsidian anytime with <code>/theme</code>.</p>
+        <div class="st-rule"></div>
+        <div class="st-dock">
+          <button class="st-btn" type="button">Back</button>
+          <button class="st-btn primary" type="button">Finish</button>
+        </div>
+      </article>
+
+      <article class="st-dialog">
+        <div class="st-icon-head"><svg class="ic s20"><use href="#hl-orbit"/></svg></div>
+        <h4 class="t-display">Create a Space</h4>
+        <p>Keep work, research, and personal tabs neatly separated across devices.</p>
+        <input class="st-field" type="text" value="Design Studio" aria-label="Space name">
+        <div class="st-dock">
+          <button class="st-btn" type="button">Cancel</button>
+          <button class="st-btn primary" type="button">Create</button>
+        </div>
+      </article>
+
+      <article class="st-dialog">
+        <div class="st-icon-head"><svg class="ic s20"><use href="#hl-key"/></svg></div>
+        <h4 class="t-display">Activate Blanc Patron</h4>
+        <p>Enter your license key. Tabular slashed-zero Allo keeps <code>0</code> and <code>O</code> unmistakable.</p>
+        <input class="st-field t-code" type="text" value="BLNC-0490-8802-A7F0" aria-label="License key">
+        <div class="st-dock">
+          <button class="st-btn" type="button">Cancel</button>
+          <button class="st-btn primary" type="button">Activate</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SECTION 6: BLANC.DAY WEBSITE & OG SHARE CARD (ZERO BLUBIRD)
+       ====================================================================== -->
+  <section class="sec" id="website">
+    <div class="sec-head">
+      <h2 class="t-display">6. blanc.day Website &amp; Share Card — Unified Allo + Champagne</h2>
+      <span class="sub">Matches current <code>navigation.mjs</code> (Browser · Privacy &amp; Security · Support · Mail) with zero Blubird or Instrument Sans</span>
+    </div>
+    <div class="web-grid">
+      <div class="site-mock">
+        <div class="site-nav">
+          <img class="bm-light-only" src="wordmark/blanc-wordmark-horizontal-light.svg" style="height:22px;width:auto;display:block" alt="Blanc">
+          <img class="bm-dark-only" src="wordmark/blanc-wordmark-horizontal-dark.svg" style="height:22px;width:auto;display:block" alt="Blanc">
+          <div class="site-nav-links">
+            <span style="display:inline-flex;align-items:center;gap:3px">Browser <svg class="ic s13"><use href="#hl-chevron-down"/></svg></span>
+            <span>Privacy &amp; Security</span>
+            <span>Support</span>
+            <span>Mail</span>
+          </div>
+          <div style="display:inline-flex;align-items:center;gap:8px">
+            <svg class="ic s15" style="color:var(--glyph)"><use href="#hl-search"/></svg>
+            <button class="st-btn primary" type="button" style="padding:5px 13px;font-size:12px">Download</button>
+          </div>
+        </div>
+        <div class="site-hero">
+          <img class="sun" src="../../site/public/lockup/sunrise-mark-256.webp" alt="">
+          <h3 class="t-display">A little less browser.</h3>
+          <p>One quiet floating Island for tabs, search, and commands — with built-in ad blocking and zero distractions.</p>
+          <div style="display:inline-flex;gap:10px;align-items:center">
+            <button class="st-btn primary" type="button">Download for Mac</button>
+            <button class="st-btn" type="button">See what’s new</button>
+          </div>
+        </div>
+        <div class="site-bento">
+          <div class="bento-tile">
+            <strong class="t-subhead">The Island</strong>
+            <span>Tabs, omnibox, and slash commands live in one calm floating pill.</span>
+          </div>
+          <div class="bento-tile">
+            <strong class="t-subhead">Blanc Blocker</strong>
+            <span>Network-level EasyList + EasyPrivacy blocking built straight into the engine.</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="og-card">
+          <div class="og-top">
+            <span class="og-kicker">BLANC BROWSER · ISLAND</span>
+            <img src="../../site/public/lockup/sunrise-mark-256.webp" alt="">
+          </div>
+          <div class="og-body">
+            <h3 class="t-display">One floating command pill, instead of cluttered chrome.</h3>
+            <p>Set entirely in Allo 1.2.3 on Champagne paper — zero Blubird or git-ignored font gates in CI.</p>
+          </div>
+          <div class="og-foot">
+            <span>blanc.day/features/island</span>
+            <img class="bm-light-only" src="wordmark/blanc-wordmark-lettering-light.svg" style="height:15px;width:auto;display:block" alt="Blanc">
+            <img class="bm-dark-only" src="wordmark/blanc-wordmark-lettering-dark.svg" style="height:15px;width:auto;display:block" alt="Blanc">
+          </div>
+        </div>
+        <p class="set-foot-note" style="margin-top:10px">1200×630 OG card composition (<code>render-og-cards.mjs</code>): unaltered Sunrise, Allo Black <code>ROND 10</code> title, Allo Friendly <code>ROND 50</code> subtitle, warm gold horizon glow.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SECTION 7: ALLO VS INSTRUMENT SANS WIDTH STRESS TEST
+       ====================================================================== -->
+  <section class="sec" id="stress">
+    <div class="sec-head">
+      <h2 class="t-display">7. Allo vs. Instrument Sans — Width &amp; Truncation Stress Test</h2>
+      <span class="sub">Allo sets slightly wider than Instrument Sans (<code>wdth 98</code>); measuring fixed-width chrome slots upfront for Phase 2</span>
+    </div>
+    <div class="stress-grid">
+      <div class="stress-col">
+        <h4><span>Allo 1.2.3 (ROND 50 · 0 tracking)</span><span class="badge" style="padding:2px 9px;font-size:11px">Target</span></h4>
+        <div class="stress-box" data-m="allo-1">Privacy &amp; Security · Blanc Blocker</div>
+        <div class="stress-box" data-m="allo-2">Datenschutz &amp; Sicherheit (DE)</div>
+        <div class="stress-box" data-m="allo-3">Onglets récents et Favoris (FR)</div>
+        <div class="stress-box wide" data-m="allo-4">blanc.day/features/command-palette</div>
+        <div class="stress-measure" id="measureAllo"></div>
+      </div>
+      <div class="stress-col isans">
+        <h4><span>Instrument Sans (wdth 98 · +0.01em)</span><span class="badge" style="padding:2px 9px;font-size:11px">Outgoing</span></h4>
+        <div class="stress-box" data-m="is-1">Privacy &amp; Security · Blanc Blocker</div>
+        <div class="stress-box" data-m="is-2">Datenschutz &amp; Sicherheit (DE)</div>
+        <div class="stress-box" data-m="is-3">Onglets récents et Favoris (FR)</div>
+        <div class="stress-box wide" data-m="is-4">blanc.day/features/command-palette</div>
+        <div class="stress-measure" id="measureIsans"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const THEMES = [
+  { id: 'champagne',  name: 'Champagne',   swatchL: '#CFA958', swatchD: '#E8CB84',
+    l: { tray:'#EAE2D0', cv:'#F5EFE1', sf:'#FFFFFF', ms:'#F2EBDC', ac:'#A47926', ik:'#231C11', sep:'#E5DEC9' },
+    d: { tray:'#322A1D', cv:'#120E08', sf:'#221C11', ms:'#2E2618', ac:'#E5C57B', ik:'#F8F3E8', sep:'#3A2F1C' } },
+  { id: 'golden',     name: 'Golden',      swatchL: '#805415', swatchD: '#CC9E54',
+    l: { tray:'#E5DED5', cv:'#F2ECE5', sf:'#FFFFFF', ms:'#EFE9E1', ac:'#9A6922', ik:'#211B14', sep:'#E0D9D0' },
+    d: { tray:'#302D29', cv:'#141210', sf:'#1E1E1E', ms:'#2B2824', ac:'#CC9E54', ik:'#F5F5F5', sep:'#343434' } },
+  { id: 'monochrome', name: 'Monochrome',  swatchL: '#7A7A7A', swatchD: '#A8A8A8',
+    l: { tray:'#E3E3E5', cv:'#F1F1F2', sf:'#FFFFFF', ms:'#ECECED', ac:'#4A4A4A', ik:'#1B1B1B', sep:'#E0E0E2' },
+    d: { tray:'#2E2E2E', cv:'#121212', sf:'#1E1E1E', ms:'#2B2B2B', ac:'#CFCFCF', ik:'#F5F5F5', sep:'#343434' } },
+  { id: 'midnight',   name: 'Midnight',    swatchL: '#1F3A60', swatchD: '#5A82C2',
+    l: { tray:'#DCE4F0', cv:'#EAEFF6', sf:'#FFFFFF', ms:'#E7EEF7', ac:'#2B5082', ik:'#141E2E', sep:'#D6DFEC' },
+    d: { tray:'#233046', cv:'#0B111B', sf:'#141D2C', ms:'#1F2C42', ac:'#9BB8E8', ik:'#EFF3FA', sep:'#26354B' } },
+  { id: 'sage',       name: 'Sage',        swatchL: '#3C5B40', swatchD: '#9EC29B',
+    l: { tray:'#DEE4DB', cv:'#ECEFE9', sf:'#FFFFFF', ms:'#E9EFE6', ac:'#486E4D', ik:'#1B241B', sep:'#D8E0D4' },
+    d: { tray:'#263226', cv:'#0E140E', sf:'#171F17', ms:'#222E22', ac:'#9EC29B', ik:'#F1F5F0', sep:'#2C382B' } },
+  { id: 'terracotta', name: 'Terracotta',  swatchL: '#9A4930', swatchD: '#E6A388',
+    l: { tray:'#E8DDD5', cv:'#F4ECE6', sf:'#FFFFFF', ms:'#F1E6DF', ac:'#B3593D', ik:'#261813', sep:'#E4D7CE' },
+    d: { tray:'#352620', cv:'#140E0B', sf:'#241915', ms:'#32231D', ac:'#E6A388', ik:'#F7F1EE', sep:'#3B2922' } },
+  { id: 'obsidian',   name: 'Obsidian',    swatchL: '#181715', swatchD: '#3B362E',
+    l: { tray:'#E2E0DC', cv:'#EEEDEB', sf:'#FFFFFF', ms:'#ECEAE6', ac:'#38342D', ik:'#151412', sep:'#DDDAD4' },
+    d: { tray:'#262522', cv:'#080807', sf:'#161514', ms:'#232220', ac:'#E0BD74', ik:'#F6F4F0', sep:'#2B2926' } },
+  { id: 'mutedBlues', name: 'Muted Blues', swatchL: '#2B55EC', swatchD: '#8BA4FF',
+    l: { tray:'#DAE2EE', cv:'#E8EDF4', sf:'#FFFFFF', ms:'#E7EEF8', ac:'#3B63F0', ik:'#1E252E', sep:'#D5DDEA' },
+    d: { tray:'#25313D', cv:'#0B1117', sf:'#1B242B', ms:'#24303B', ac:'#8BA4FF', ik:'#EEF2F7', sep:'#2A3644' } },
+];
+
+const root = document.documentElement;
+const topSwatches = document.getElementById('topSwatches');
+const settingsThemeGrid = document.getElementById('settingsThemeGrid');
+const planeGrid = document.getElementById('planeGrid');
+const contrastStrip = document.getElementById('contrastStrip');
+const activeThemeBadge = document.getElementById('activeThemeBadge');
+
+function hexToRgb(hex) {
+  const c = hex.trim().replace('#', '');
+  if (c.length !== 6) return null;
+  return [parseInt(c.slice(0,2),16), parseInt(c.slice(2,4),16), parseInt(c.slice(4,6),16)];
+}
+function relLum([r,g,b]) {
+  const f = v => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+  return 0.2126*f(r) + 0.7152*f(g) + 0.0722*f(b);
+}
+function contrastRatio(h1, h2) {
+  const a = hexToRgb(h1), b = hexToRgb(h2);
+  if (!a || !b) return 0;
+  const l1 = relLum(a), l2 = relLum(b);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+function miniWinHTML(p, cls) {
+  return `<div class="tt-layer ${cls}" style="background:${p.tray}">
+    <div class="tt-win" style="background:${p.sf}">
+      <div class="tt-side" style="background:${p.cv};border-right:0.5px solid ${p.sep}">
+        <div class="tt-tl"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div>
+        <div class="tt-srow"><span class="tt-sdot" style="background:#D06A4C"></span><span class="tt-sbar" style="background:${p.ik}"></span></div>
+        <div class="tt-srow"><span class="tt-sdot" style="background:#DDA03A"></span><span class="tt-sbar" style="background:${p.ik};max-width:74%"></span></div>
+        <div class="tt-srow"><span class="tt-sdot" style="background:#4A86C8"></span><span class="tt-sbar" style="background:${p.ik};max-width:86%"></span></div>
+        <div class="tt-srow"><span class="tt-sdot" style="background:#C2628E"></span><span class="tt-sbar" style="background:${p.ik};max-width:65%"></span></div>
+      </div>
+      <div class="tt-pane" style="background:${p.sf}">
+        <div class="tt-phead"><span class="tt-sun" style="background:${p.ac}"></span><span class="tt-pillbar" style="background:${p.ik}"></span></div>
+        <div class="tt-accent-chip" style="background:${p.ac}"></div>
+        <div class="tt-block-lg" style="background:${p.ms}"></div>
+        <div class="tt-block-sm" style="background:${p.ms}"></div>
+        <div class="tt-footbar" style="background:${p.sf};border:0.5px solid ${p.sep}"><span class="tt-footdot" style="background:${p.ik}"></span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderSwatches() {
+  const isDark = root.dataset.appearance !== 'light';
+  const cur = root.dataset.theme;
+  topSwatches.innerHTML = THEMES.map(t =>
+    `<button type="button" class="swatch-btn" data-theme-pick="${t.id}" title="${t.name}" aria-label="${t.name}" aria-pressed="${t.id===cur}" style="background:${isDark?t.swatchD:t.swatchL}"></button>`
+  ).join('');
+
+  settingsThemeGrid.innerHTML = THEMES.map(t => {
+    return `<button type="button" class="theme-tile" data-theme-pick="${t.id}" aria-pressed="${t.id===cur}">
+      <div class="tt-frame">
+        ${miniWinHTML(t.l, 'tt-light')}
+        ${miniWinHTML(t.d, 'tt-dark')}
+      </div>
+      <div class="tt-caption">
+        <span class="tt-radio-row"><span class="tt-radio" aria-hidden="true"></span><span>${t.name}</span></span>
+        ${t.id==='champagne'?'<span class="tt-sub">Default</span>':''}
+      </div>
+    </button>`;
+  }).join('');
+
+  document.querySelectorAll('[data-theme-pick]').forEach(btn => {
+    btn.addEventListener('click', () => setTheme(btn.dataset.themePick));
+  });
+}
+
+function renderTokens() {
+  const cs = getComputedStyle(root);
+  const tokens = [
+    ['canvas', '--canvas'], ['paper', '--paper'], ['surface', '--surface'],
+    ['mutedSurface', '--muted-surface'], ['selected', '--selected'], ['ink', '--ink'],
+    ['secondary', '--secondary'], ['accent', '--accent'], ['separator', '--separator']
+  ];
+  planeGrid.innerHTML = tokens.map(([label, varName]) => {
+    const val = cs.getPropertyValue(varName).trim();
+    return `<div class="plane-chip"><div class="plane-swatch" style="background:${val}"></div><div class="plane-info"><strong>${label}</strong><code>${val}</code></div></div>`;
+  }).join('');
+
+  const ink = cs.getPropertyValue('--ink').trim();
+  const sec = cs.getPropertyValue('--secondary').trim();
+  const sf = cs.getPropertyValue('--surface').trim();
+  const cv = cs.getPropertyValue('--canvas').trim();
+  const ac = cs.getPropertyValue('--accent').trim();
+  const oa = cs.getPropertyValue('--on-accent').trim();
+  const pairs = [
+    ['ink / surface', contrastRatio(ink, sf)],
+    ['ink / canvas', contrastRatio(ink, cv)],
+    ['secondary / surface', contrastRatio(sec, sf)],
+    ['onAccent / accent', contrastRatio(oa, ac)],
+  ];
+  contrastStrip.innerHTML = pairs.map(([name, ratio]) =>
+    `<span class="cr-pill t-num"><span>${name}</span><span class="pass">${ratio.toFixed(1)}:1 AA</span></span>`
+  ).join('');
+
+  const tObj = THEMES.find(t => t.id === root.dataset.theme);
+  const appLabel = root.dataset.appearance[0].toUpperCase() + root.dataset.appearance.slice(1);
+  activeThemeBadge.textContent = `${tObj.name} · ${appLabel}`;
+}
+
+function setTheme(id) { root.dataset.theme = id; renderSwatches(); renderTokens(); }
+function setAppearance(app, fromSettingsMode) {
+  root.dataset.appearance = app;
+  document.querySelectorAll('[data-app]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.app === app)));
+  if (!fromSettingsMode) {
+    const mode = app === 'light' ? 'light' : 'dark';
+    const curSetMode = document.querySelector('[data-set-mode][aria-pressed="true"]')?.dataset.setMode;
+    if (curSetMode !== 'system') {
+      setSettingsMode(mode, true);
+    }
+  }
+  renderSwatches();
+  renderTokens();
+}
+function setSettingsMode(mode, skipAppearanceSync) {
+  themeCardsContainer.dataset.themePreview = mode;
+  document.querySelectorAll('[data-set-mode]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.setMode === mode)));
+  if (!skipAppearanceSync) {
+    if (mode === 'light') setAppearance('light', true);
+    else if (mode === 'dark') setAppearance('dark', true);
+  }
+}
+function setGlass(state) {
+  root.dataset.glass = state;
+  document.querySelectorAll('[data-glass-btn]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.glassBtn === state)));
+  const st = document.getElementById('settingsGlassToggle');
+  if (st) st.setAttribute('aria-checked', String(state === 'on'));
+}
+
+document.querySelectorAll('[data-app]').forEach(b => b.addEventListener('click', () => setAppearance(b.dataset.app)));
+document.querySelectorAll('[data-glass-btn]').forEach(b => b.addEventListener('click', () => setGlass(b.dataset.glassBtn)));
+document.getElementById('settingsGlassToggle').addEventListener('click', () => setGlass(root.dataset.glass === 'on' ? 'off' : 'on'));
+
+const contrastBtn = document.getElementById('contrastBtn');
+contrastBtn.addEventListener('click', () => {
+  const more = root.dataset.contrast !== 'more';
+  root.dataset.contrast = more ? 'more' : 'normal';
+  contrastBtn.setAttribute('aria-pressed', String(more));
+});
+
+/* Island & Popovers (mutually exclusive, matching real Blanc Browser) */
+const restingPill = document.getElementById('restingPill');
+const openPanelWrap = document.getElementById('openPanelWrap');
+const popShield = document.getElementById('popShield');
+const popExtensions = document.getElementById('popExtensions');
+const popSpaces = document.getElementById('popSpaces');
+const pillShieldBtn = document.getElementById('pillShieldBtn');
+const pillExtBtn = document.getElementById('pillExtBtn');
+const pillSpaceBtn = document.getElementById('pillSpaceBtn');
+function setPopover(v) {
+  popShield.hidden = v !== 'shield';
+  popExtensions.hidden = v !== 'extensions';
+  popSpaces.hidden = v !== 'spaces';
+  pillShieldBtn.setAttribute('aria-expanded', String(v === 'shield'));
+  pillExtBtn.setAttribute('aria-expanded', String(v === 'extensions'));
+  pillSpaceBtn.setAttribute('aria-expanded', String(v === 'spaces'));
+  document.querySelectorAll('[data-pop-btn]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.popBtn === v)));
+}
+function setIslandState(st) {
+  if (st === 'open') setPopover('none');
+  openPanelWrap.hidden = st !== 'open';
+  restingPill.style.opacity = st === 'open' ? '0' : '1';
+  restingPill.style.pointerEvents = st === 'open' ? 'none' : 'auto';
+  document.querySelectorAll('[data-island-state]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.islandState === st)));
+}
+document.querySelectorAll('[data-island-state]').forEach(b => b.addEventListener('click', () => setIslandState(b.dataset.islandState)));
+restingPill.addEventListener('click', () => setIslandState('open'));
+pillShieldBtn.addEventListener('click', (e) => { e.stopPropagation(); setIslandState('resting'); setPopover(popShield.hidden ? 'shield' : 'none'); });
+pillExtBtn.addEventListener('click', (e) => { e.stopPropagation(); setIslandState('resting'); setPopover(popExtensions.hidden ? 'extensions' : 'none'); });
+pillSpaceBtn.addEventListener('click', (e) => { e.stopPropagation(); setIslandState('resting'); setPopover(popSpaces.hidden ? 'spaces' : 'none'); });
+document.getElementById('collapsePanelBtn').addEventListener('click', () => setIslandState('resting'));
+
+/* Beta Pinned Tab Tiles interactivity (active raised state & corner audio mute toggle) */
+document.querySelectorAll('.pinned-tiles').forEach(group => {
+  group.querySelectorAll('.pin-tile').forEach(tile => {
+    tile.addEventListener('click', () => {
+      group.querySelectorAll('.pin-tile').forEach(t => t.classList.remove('active'));
+      tile.classList.add('active');
+    });
+  });
+});
+
+/* Closed Island Tab Indicator Explorations (Directions A / B / C / D + Current) */
+const IND_TABS = [
+  { id: 'mail',   pinned: true,  label: 'Blancmail', img: '../../site/public/lockup/sunrise-mark-256.webp' },
+  { id: 'gh',     pinned: true,  label: 'GitHub',    short: 'G', bg: '#24292F' },
+  { id: 'linear', pinned: true,  label: 'Linear',    short: 'L', bg: 'var(--space-iris)' },
+  { id: 'blanc',  pinned: false, label: 'blanc.day', short: 'B', bg: 'var(--accent)' },
+  { id: 'allo',   pinned: false, label: 'Allo Spec', short: 'A', bg: 'var(--space-clay)' },
+  { id: 'mdn',    pinned: false, label: 'MDN Docs',  short: 'M', bg: 'var(--space-slate)', priv: true },
+];
+const IND_META = [
+  { id: 'd', name: 'D · Docked Pin Well + Frameless Loose Icons', badge: 'Chosen',
+    desc: 'Chosen direction: pinned tabs live inside a soft recessed tile well (active tile raises onto surface); loose tabs float frameless with a slim 10px active accent underline and +N overflow.' },
+  { id: 'a', name: 'A · Pinned Mini-Tiles + Capsule Bar', badge: 'Alt',
+    desc: 'Pinned tabs echo the Beta pinned tiles as crisp 21px micro-tiles; loose tabs stay whisper-quiet dots with a 16px active capsule.' },
+  { id: 'b', name: 'B · Vertical Index Bars + Capsule', badge: 'Alt',
+    desc: 'Zero favicons in the resting pill: pinned tabs stand as tall rounded vertical ticks in a subtle tray, next to low circular loose dots.' },
+  { id: 'c', name: 'C · Recessed Pinned Tray + Capsule Pips', badge: 'Alt',
+    desc: 'Compact fallback: a subtle recessed capsule groups pinned squircle pips together; active pip or dot elongates cleanly.' },
+];
+let currentIndStyle = 'd';
+let activeIndTab = 'blanc';
+
+function favMarkup(tab, cls) {
+  if (tab.img) return `<span class="${cls} img-fav"><img src="${tab.img}" alt=""></span>`;
+  return `<span class="${cls}" style="background:${tab.bg}">${tab.short}</span>`;
+}
+function peekMarkup(tab) {
+  return `<span class="dot-peek">${favMarkup(tab, 'peek-fav')}<span>${tab.label}</span></span>`;
+}
+function buildIndicatorsHTML(style, activeId) {
+  const pins = IND_TABS.filter(t => t.pinned);
+  const loose = IND_TABS.filter(t => !t.pinned);
+  if (style === 'a') {
+    const pHtml = pins.map(t =>
+      `<button type="button" class="mini-pin-tile${t.id===activeId?' active':''}" data-ind-pick="${t.id}" aria-label="${t.label} (pinned)">${favMarkup(t, 'mini-pin-fav')}${peekMarkup(t)}</button>`
+    ).join('');
+    const lHtml = loose.map(t =>
+      `<button type="button" class="pill-dot capsule-style${t.id===activeId?' active':''}${t.priv?' private-dot':''}" data-ind-pick="${t.id}" aria-label="${t.label}">${peekMarkup(t)}</button>`
+    ).join('');
+    return `${pHtml}<span class="ind-div"></span><span class="pill-dots">${lHtml}</span>`;
+  }
+  if (style === 'b') {
+    const pHtml = pins.map(t =>
+      `<button type="button" class="pip-bar${t.id===activeId?' active':''}" data-ind-pick="${t.id}" aria-label="${t.label} (pinned)">${peekMarkup(t)}</button>`
+    ).join('');
+    const lHtml = loose.map(t =>
+      `<button type="button" class="pill-dot capsule-style${t.id===activeId?' active':''}${t.priv?' private-dot':''}" data-ind-pick="${t.id}" aria-label="${t.label}">${peekMarkup(t)}</button>`
+    ).join('');
+    return `<span class="pin-well">${pHtml}</span><span class="pill-dots" style="margin-left:2px">${lHtml}</span>`;
+  }
+  if (style === 'c') {
+    const pHtml = pins.map(t =>
+      `<button type="button" class="pill-dot sq-pip${t.id===activeId?' active':''}" data-ind-pick="${t.id}" aria-label="${t.label} (pinned)">${peekMarkup(t)}</button>`
+    ).join('');
+    const lHtml = loose.map(t =>
+      `<button type="button" class="pill-dot capsule-style${t.id===activeId?' active':''}${t.priv?' private-dot':''}" data-ind-pick="${t.id}" aria-label="${t.label}">${peekMarkup(t)}</button>`
+    ).join('');
+    return `<span class="pin-tray">${pHtml}</span><span class="pill-dots" style="margin-left:2px">${lHtml}</span>`;
+  }
+  if (style === 'd') {
+    const pHtml = pins.map(t =>
+      `<button type="button" class="mini-pin-tile${t.id===activeId?' active':''}" data-ind-pick="${t.id}" aria-label="${t.label} (pinned)">${favMarkup(t, 'mini-pin-fav')}${peekMarkup(t)}</button>`
+    ).join('');
+    const lHtml = loose.map(t =>
+      `<button type="button" class="loose-fav-btn${t.id===activeId?' active':''}${t.priv?' private-dot':''}" data-ind-pick="${t.id}" aria-label="${t.label}">${favMarkup(t, 'mini-pin-fav')}${peekMarkup(t)}</button>`
+    ).join('');
+    return `<span class="pin-dock-well">${pHtml}</span><span class="ind-cluster" style="gap:2px">${lHtml}</span>`;
+  }
+  // Current Beta (6px rounded squares + 6px dots)
+  const pHtml = pins.map(t =>
+    `<button type="button" class="pill-dot pinned${t.id===activeId?' active':''}" data-ind-pick="${t.id}" aria-label="${t.label} (pinned)">${peekMarkup(t)}</button>`
+  ).join('');
+  const lHtml = loose.map((t, i) =>
+    `<button type="button" class="pill-dot${i===0?' section-start':''}${t.id===activeId?' active':''}${t.priv?' private-dot':''}" data-ind-pick="${t.id}" aria-label="${t.label}">${peekMarkup(t)}</button>`
+  ).join('');
+  return `<span class="pill-dots">${pHtml}${lHtml}</span>`;
+}
+
+const livePillIndicators = document.getElementById('livePillIndicators');
+const indExplorationGrid = document.getElementById('indExplorationGrid');
+const pillDomainEl = document.querySelector('#restingPill .pill-domain');
+
+function renderIndicators() {
+  const activeTabObj = IND_TABS.find(t => t.id === activeIndTab) || IND_TABS[3];
+  livePillIndicators.innerHTML = buildIndicatorsHTML(currentIndStyle, activeIndTab);
+  if (pillDomainEl) pillDomainEl.textContent = activeTabObj.id === 'blanc' ? 'blanc.day/journal' : activeTabObj.label.toLowerCase().replace(/\s+/g, '.');
+
+  document.querySelectorAll('[data-ind-style]').forEach(b => {
+    b.setAttribute('aria-pressed', String(b.dataset.indStyle === currentIndStyle));
+  });
+
+  indExplorationGrid.innerHTML = IND_META.map(m => {
+    const sel = m.id === currentIndStyle;
+    return `<div class="ind-card" data-ind-card="${m.id}" data-selected="${sel}">
+      <div class="ind-card-top">
+        <strong>${m.name}</strong>
+        <button type="button" class="ind-use-btn" data-use-ind="${m.id}">${sel ? 'Active in Pill ↑' : 'Use in Pill ↑'}</button>
+      </div>
+      <div class="ind-stage">
+        <div class="ind-mini-pill">
+          <svg class="ic s14" style="color:var(--secondary)"><use href="#hl-chevron-left"/></svg>
+          <span class="ind-cluster">${buildIndicatorsHTML(m.id, activeIndTab)}</span>
+          <span style="padding-left:2px;white-space:nowrap">${activeTabObj.label}</span>
+          <span class="pill-sep"></span>
+          <svg class="ic s14" style="color:var(--secondary)"><use href="#hl-blocks"/></svg>
+        </div>
+      </div>
+      <p class="ind-desc">${m.desc}</p>
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('[data-ind-pick]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      activeIndTab = el.dataset.indPick;
+      renderIndicators();
+    });
+  });
+  document.querySelectorAll('[data-use-ind]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentIndStyle = btn.dataset.useInd;
+      setIslandState('resting');
+      renderIndicators();
+    });
+  });
+}
+document.querySelectorAll('[data-ind-style]').forEach(b => b.addEventListener('click', () => {
+  currentIndStyle = b.dataset.indStyle;
+  setIslandState('resting');
+  renderIndicators();
+}));
+renderIndicators();
+document.querySelectorAll('[data-audio-toggle]').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const muted = btn.dataset.muted !== 'true';
+    btn.dataset.muted = String(muted);
+    btn.setAttribute('aria-label', muted ? 'Unmute tab' : 'Mute tab');
+    btn.title = muted ? 'Unmute tab' : 'Mute tab';
+    btn.querySelector('use').setAttribute('href', muted ? '#hl-volume-x' : '#hl-volume');
+  });
+});
+
+const railToggleBtn = document.getElementById('railToggleBtn');
+const verticalRail = document.getElementById('verticalRail');
+railToggleBtn.addEventListener('click', () => {
+  const show = verticalRail.hidden;
+  verticalRail.hidden = !show;
+  railToggleBtn.setAttribute('aria-pressed', String(show));
+  railToggleBtn.textContent = show ? 'Vertical Tabs: On (Docked Solid)' : 'Vertical Tabs: Off';
+});
+document.querySelectorAll('[data-pop-btn]').forEach(b => b.addEventListener('click', () => {
+  const v = b.dataset.popBtn;
+  if (v !== 'none') setIslandState('resting');
+  setPopover(v);
+}));
+
+/* Site protection Blocker chooser toggle */
+const shieldSummary = document.getElementById('shieldSummaryView');
+const shieldChooser = document.getElementById('shieldChooserView');
+document.getElementById('openBlockerChooser').addEventListener('click', () => {
+  shieldSummary.hidden = true; shieldChooser.hidden = false;
+});
+document.getElementById('doneBlockerChooser').addEventListener('click', () => {
+  const picked = document.querySelector('input[name="blockerChoice"]:checked')?.value || 'Blanc Blocker';
+  document.getElementById('activeBlockerName').textContent = picked;
+  shieldChooser.hidden = true; shieldSummary.hidden = false;
+});
+
+/* Start Page Billboard Customize controls */
+const bbClock = document.getElementById('bbClock');
+document.querySelectorAll('[data-clock-style]').forEach(b => b.addEventListener('click', () => {
+  const isGlass = b.dataset.clockStyle === 'glass';
+  bbClock.classList.toggle('glass-clock', isGlass);
+  document.querySelectorAll('[data-clock-style]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+const clockWeight = document.getElementById('clockWeight');
+const clockWeightVal = document.getElementById('clockWeightVal');
+clockWeight.addEventListener('input', () => {
+  bbClock.style.setProperty('--clock-w', clockWeight.value);
+  clockWeightVal.textContent = clockWeight.value;
+});
+const widgetEls = { favs: document.getElementById('wFavs'), devices: document.getElementById('wDevices'), sent: document.getElementById('wSent') };
+document.querySelectorAll('[data-widget-toggle]').forEach(b => b.addEventListener('click', () => {
+  const next = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', String(next));
+  widgetEls[b.dataset.widgetToggle].hidden = !next;
+}));
+const startFrame = document.getElementById('startFrame');
+document.querySelectorAll('[data-wp-btn]').forEach(b => b.addEventListener('click', () => {
+  startFrame.dataset.wp = b.dataset.wpBtn;
+  document.querySelectorAll('[data-wp-btn]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+const bmPromoCard = document.getElementById('bmPromoCard');
+document.getElementById('bmPromoPill').addEventListener('click', () => { bmPromoCard.hidden = !bmPromoCard.hidden; });
+document.getElementById('bmMinimizeBtn').addEventListener('click', () => { bmPromoCard.hidden = true; });
+
+/* chrome://settings rail collapse, mode & tabs */
+const themeCardsContainer = document.getElementById('themeCardsContainer');
+document.querySelectorAll('[data-set-mode]').forEach(b => b.addEventListener('click', () => {
+  setSettingsMode(b.dataset.setMode, false);
+}));
+const settingsShell = document.getElementById('settingsShell');
+document.querySelectorAll('[data-rail-mode]').forEach(b => b.addEventListener('click', () => {
+  settingsShell.dataset.rail = b.dataset.railMode;
+  document.querySelectorAll('[data-rail-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+document.querySelectorAll('[data-set-tab]').forEach(b => b.addEventListener('click', () => {
+  const target = b.dataset.setTab;
+  document.querySelectorAll('.set-pane').forEach(p => p.hidden = p.id !== `pane-${target}`);
+  document.querySelectorAll('[data-set-tab]').forEach(x => x.removeAttribute('aria-current'));
+  b.setAttribute('aria-current', 'page');
+}));
+document.querySelectorAll('.toggle').forEach(t => {
+  if (t.id === 'settingsGlassToggle') return;
+  t.addEventListener('click', () => t.setAttribute('aria-checked', String(t.getAttribute('aria-checked') !== 'true')));
+});
+
+/* Dynamic sticky topbar clearance */
+const topbar = document.querySelector('.topbar');
+if (topbar) {
+  const syncBar = () => root.style.setProperty('--topbar-h', Math.ceil(topbar.getBoundingClientRect().height) + 'px');
+  syncBar();
+  new ResizeObserver(syncBar).observe(topbar);
+}
+
+/* Width delta measurement */
+function measureWidths() {
+  const m = (el) => {
+    const s = document.createElement('span');
+    s.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-size:13px;';
+    s.className = el.closest('.isans') ? 'isans' : '';
+    s.textContent = el.textContent;
+    document.body.appendChild(s);
+    const w = Math.round(s.getBoundingClientRect().width);
+    s.remove();
+    return w;
+  };
+  const aW = [1,2,3,4].map(i => m(document.querySelector(`[data-m="allo-${i}"]`)));
+  const iW = [1,2,3,4].map(i => m(document.querySelector(`[data-m="is-${i}"]`)));
+  const deltas = aW.map((w, idx) => `+${w - iW[idx]}px`);
+  document.getElementById('measureAllo').textContent = `Measured widths: ${aW.join('px / ')}px (vs Instrument Sans: ${deltas.join(', ')})`;
+  document.getElementById('measureIsans').textContent = `Measured widths: ${iW.join('px / ')}px`;
+}
+
+renderSwatches();
+renderTokens();
+document.fonts?.ready.then(measureWidths);
+</script>
+</body>
+</html>
