@@ -297,13 +297,32 @@ keep Electron Blanc.
 | Move all three betas to Chromium 160's first beta build as soon as it exists (around Dec 9) | Claude, owner approves checkout moves and large builds | Dec 19 |
 | No open severity-1 bug in the betas through that cycle | Claude | Jan 5 |
 
+### G9. Visual rebrand (Blanc 2.0)
+
+Scoped in `docs/design-system/BLANC-2.0-REBRAND-SCOPING.md` and `docs/design-system/DESIGN-SYSTEM.md` (merged in bnfy/blanc#1934). On December 11, 2026 the owner decided that **Phases 1–3 ship together in Blanc 2.0.0** (Decision #6), so a slip in Phases 1–3 delays the January 15 RC and cutover rehearsal. Identity mechanics (bundle ID, Windows publisher/uninstall entry, Linux AppImage replacement, update channels) remain G4's; G9 supplies the artwork, wording and UI that G4's builds carry.
+
+| Step | Owner | Target |
+| --- | --- | --- |
+| **Phase 1:** 8-theme tokens (Champagne default), reproducible Allo 1.2.3 font build, custom `B-l-a-n-c` wordmark masters (`S2`/`H3`/`H4`), and stable artwork/wording for G4 (`Icon` Mac release catalog, Windows updater BMPs, Linux `.desktop`/AppStream text) | Claude, owner approves captures | Dec 29 *(feeds G4's Dec 31 update-channel builds)* |
+| **Phase 2:** unpin `chromium/blanc/island-renderer.json` from Electron `v1.49.1` (Decision #7), ship Allo 1.2.3 (switching Android's Start Page and deleting retired `.woff2` files), Champagne/8-theme grounding, Direction D closed-Island indicators (retiring `6px` dots), Start Page (Allo clock + `roboto-flex-clock.woff2` stretch), Vertical Tabs, utility sheets and onboarding | Claude, owner approves desktop and Android captures | Jan 5 |
+| **Phase 3:** one grouped Chromium rebuild — `BlancColorMixer` (`0135`), Settings Take A 8-theme Appearance grid (`0038`), `cr_shared_vars` styling for `chrome://extensions` and Print Preview, error/interstitial pages without the dino mascot (`0136`), and PDF viewer chrome (`0137`) | Claude, owner approves large build and captures | Jan 9 *(lands ahead of the Jan 12 160-stable rebuild and Jan 15 G2 visual/a11y check and G4 rehearsal)* |
+| **Phase 5:** `blanc.day` website unification onto Champagne + Allo 1.2.3 + `H3`/`S2` wordmarks, refreshed `/download` platform tiles, and 2.0 release notes/feeds | Claude, owner approves copy and captures | Jan 15 |
+| **Phase 4 (non-blocking):** macOS 26 native `NSGlassEffectView` Liquid Glass spike behind `kBlancMacLiquidGlass` (4 Go/No-Go checks on Mac Studio) | Claude, owner approves | Non-blocking for 2.0.0 *(ships only if all 4 checks pass before freeze; otherwise 2.0.1)* |
+
+**Decided December 11, 2026 (owner; PR #1934).**
+
+- **Visual direction:** Blanc 2.0 adopts Blancmail's visual language — **Champagne** default across Blancmail's 8 themes, **Allo Variable 1.2.3** (OFL) across WebUI, `blanc.day`, email and Android's Start Page (retiring Instrument Sans, UI Inter, Caveat, unused Newsreader and Blubird; keeping Reader Mode fonts and 11 KB `roboto-flex-clock.woff2` for tall Billboard clock stretch), custom sculpted `B-l-a-n-c` wordmarks (`S2`/`H3`/`H4`) with the `T2a` tagline for Blanc (no tagline for Blancmail), and 100% Hairline icons.
+- **Cutover and scope (Decisions #1–#7):** Stable macOS bundle icon is `Icon` (Sunrise ivory) while Beta keeps `BlancDK` (Sunrise Gold); closed Island uses Direction D only (retiring `6px` dots); Windows/Linux native Chromium Views keep OS system fonts while WebUI uses Allo; macOS 26 Liquid Glass is non-blocking behind `kBlancMacLiquidGlass`; Android's Start Page switches to Allo in Phase 2 so legacy `.woff2` files are deleted immediately; **Phases 1–3 all gate 2.0.0**; and `chromium/blanc/island-renderer.json` unpins from Electron `v1.49.1` before Phase 2 (later Island fixes made in Electron Blanc are ported to `chromium/blanc/island/` by hand).
+
 ## The release candidate
 
-Every gate is targeted for January 15, 2027. The owner decided on November
-29, 2026 to ship without protected video, so the first replacement release
-candidate, Blanc 2.0.0, builds on Chromium 160 stable (released January 5)
-and goes out by staged rollout through the bridge release in the second half
-of January 2027, with protected-video sites handed to the Electron companion.
+Every gate (G1–G9) is targeted for January 15, 2027. The owner decided on November
+29, 2026 to ship without protected video, and on December 11, 2026 to ship
+rebrand Phases 1–3 (plus the Phase 5 website and download-page cutover) in
+2.0.0, so the first replacement release candidate, Blanc 2.0.0, builds on
+Chromium 160 stable (released January 5) carrying the completed rebrand and
+goes out by staged rollout through the bridge release in the second half of
+January 2027, with protected-video sites handed to the Electron companion.
 
 ## Decisions this plan needs from the owner
 
@@ -324,6 +343,10 @@ of January 2027, with protected-video sites handed to the Electron companion.
 4. ~~Each exclusion that stays in a platform's suite (G2).~~ Signed off
    November 29, 2026: all stay, except that custom search engines must use
    `https:` (V12 amended).
+6. ~~Rebrand scope, 2.0 cut line, and Island renderer pin (G9).~~ Decided
+   December 11, 2026 (#1934): ship Phases 1–3 (plus Phase 5 website/download
+   cutover) in 2.0.0, keep Phase 4 Liquid Glass non-blocking behind its flag,
+   and unpin `island-renderer.json` from Electron `v1.49.1` before Phase 2.
 
 ## Not in this plan
 
