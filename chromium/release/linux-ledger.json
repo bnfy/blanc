@@ -524,6 +524,75 @@
       "checksumsSigstoreSha256": "3e8269c9ba411c23a9ca7eacef3797712395fbc151f22878d875695b2e19afe2",
       "publishedAt": "2026-12-07T16:16:17Z",
       "note": "The first Linux beta on Chromium 160 (160.0.8195.7), and the first with a plain tarball per architecture for people who package Blanc themselves (#1422). VM hand check 924 -> 936 across the milestone: apt, PackageKit and the DEP-11 catalog App Center reads offered 936 from staging, Restart to update relaunched into it. The draft stage stopped once reading back a draft GitHub hadn't listed yet; running it again finished from its journal."
+    },
+    {
+      "build": 943,
+      "version": "160.0.8195.943",
+      "date": "2026-12-11",
+      "sourceCommit": "dbe3e8b9737192c9b115e63cf739948bff93fc4f",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-d4c7fd3bfd4d82c7",
+          "tarSha256": "a8bbe63500e47904bb2ee168c36e831aee6e614e94488b0b9aa3594924b71ccf"
+        },
+        "arm64": {
+          "id": "linux-arm64-242585a93f069fa4",
+          "tarSha256": "5a15b7959edfffa3e4bc86ab5e9d14bbffb81e34c8ac3313bf5bde0860321a41"
+        }
+      },
+      "packages": {
+        "blanc-beta_160.0.8195.943-1_amd64.deb": "92d4581663b7e7dd5bb02b1e876fda7238f00446f15ee3a45e5979ed19b01acb",
+        "blanc-beta-160.0.8195.943-1.x86_64.rpm": "a2517a947112222dbcd8248b46517c279932780b365ddb65eb2ecd0f65f294ff",
+        "blanc-beta_160.0.8195.943-1_arm64.deb": "069d8339f72a3ae6d629adfce35b7e892cf8eef425c1e762905d81813c1396ac",
+        "blanc-beta-160.0.8195.943-1.aarch64.rpm": "604982e426547c7255198c8083682952e10b42523d3f4c2953f943b2e4808c7e"
+      },
+      "buildCheckRuns": {
+        "x64": 48848548727,
+        "arm64": 48849152281
+      },
+      "note": "Proof-only N-1 for 944's update proof; never published."
+    },
+    {
+      "build": 944,
+      "version": "160.0.8195.944",
+      "tag": "chromium-beta-linux-160.0.8195.944",
+      "date": "2026-12-11",
+      "sourceCommit": "dbe3e8b9737192c9b115e63cf739948bff93fc4f",
+      "chromiumVersion": "160.0.8195.19",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-9d20b7d9d974828d",
+          "tarSha256": "764f09a1580b438bf7d6d7ce2234c38c92493222ee00d520928f79ea13d0dc91"
+        },
+        "arm64": {
+          "id": "linux-arm64-4f66cfa0c603ec52",
+          "tarSha256": "3e6de1199af93aa27ff6e195dfd08f16c0b0aa5e84852d3df94bc2cbc730a21d"
+        }
+      },
+      "packages": {
+        "blanc-beta_160.0.8195.944-1_amd64.deb": "0f18281f3ca65167a4aa10866b2c7187408653f45489fc18f5047a514880cd00",
+        "blanc-beta-160.0.8195.944-1.x86_64.rpm": "a452eb00fc48ac02f7e52587b5336a81a3007337bb4165eeb2ec1382d8eed0f0",
+        "blanc-beta_160.0.8195.944-1_arm64.deb": "79e679b30ddd4766c71f30467844b4da0da516fc4b4dd9e38a2686a43a3eb265",
+        "blanc-beta-160.0.8195.944-1.aarch64.rpm": "e0c11339b4ca05d77c622e6a4c1fde5bd6ead58a732014f5606d955df7b07e53"
+      },
+      "tarballs": {
+        "blanc-beta-160.0.8195.944-linux-x64.tar.gz": "b6eae27d2537f4ae02aaa2d5906f490bec61519692bac48eda0c4efc3d7d36ba",
+        "blanc-beta-160.0.8195.944-linux-arm64.tar.gz": "45c76bfdb5da07d73d06d0df7d6432165ad1f7350b7dbce8eb934b01f8aa4e52"
+      },
+      "buildCheckRuns": {
+        "x64": 48849736284,
+        "arm64": 48850489255
+      },
+      "repositoryGeneration": 944,
+      "repositoryDigest": "2ce0cfd46898fa1b48a76e6acd3d824ed0208766bdf3f3e268cd43bbedad59f8",
+      "updateProofRun": 48861940531,
+      "repoLifecycleRun": 48862641968,
+      "verifyPublicRun": 48869197800,
+      "checksumsSigstoreSha256": "a152c12cc76e9d858ccbe0464c306e8f8e977a758808df2e354153eedbbffac1",
+      "publishedAt": "2026-12-11T20:28:23Z",
+      "note": "The first Linux beta on Chromium 160.0.8195.19: pinned tabs as site tiles, the Hairline icons, the smoother Island panel, more keyboard shortcuts and the Sync check fixes. The first update proof (48854659912) updated 943 to 944 on all six legs, but its Fedora x64 container never exited after the last check and it was cancelled; the rerun passed. VM hand check 936 -> 944: apt and PackageKit offered 944 from staging, Restart to update relaunched into it."
     }
   ]
 }

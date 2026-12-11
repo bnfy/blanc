@@ -4458,6 +4458,18 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Thirteenth Windows beta public (2026-12-11):** Blanc Beta 160.0.8195.942, GitHub
+pre-release `chromium-beta-windows-160.0.8195.942` at `dbe3e8b97` (never latest;
+v1.56.0 stayed latest), published 18:32 UTC through `windows-beta-prep.mjs` and
+`windows-release.mjs`, all ten stages: night `20261211-0400` passed 636 suite cases,
+one (`quiet-tabs.feature:70`) on the rerun, signing run 48843580239 (owner-approved),
+owner-signed package `4df6f975…`, staging gate 48846779565, whose update proof updated
+the public 941 to 942, Sigstore-signed `SHA256SUMS`, verify-public 48848462785.
+Candidate `windows-x64-0427b60a9a91f4aa`. Its changes: pinned tabs as site tiles,
+Hairline icons (patches 0133 and 0134), the smoother Island panel, more keyboard
+shortcuts, and no false "Could not check sync" (`008205b6f`). blanc.day offers
+160.0.8195.942 (#1930).
+
 **Twelfth Windows beta public (2026-12-10):** Blanc Beta 160.0.8195.941, GitHub
 pre-release `chromium-beta-windows-160.0.8195.941` at `97c82393b` (never latest;
 v1.56.0 stayed latest), the first Windows beta on Chromium 160.0.8195.19, published
@@ -4804,6 +4816,17 @@ verify-public 46323285969 passed on all six legs. Update-proof and verify-public
 a GitHub API error reading a run's jobs while the run passed; `c4d1ff608` (`follow-run.mjs`) makes
 both release scripts follow a run's own result instead. Production pkg.blanc.day is on generation
 918; latest stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 160.0.8195.944 is public (December 11, 2026)**, published at 20:28 UTC from
+`dbe3e8b97` with 943 as its proof-only N-1, the first Linux beta on Chromium 160.0.8195.19. It carries
+pinned tabs as site tiles, the Hairline icons, the smoother Island panel, more keyboard shortcuts and
+the Sync check fixes. The first update proof (48854659912) updated 943 to 944 on all six legs, but
+its Fedora x64 container never exited after its last check, so it was cancelled after 34 idle minutes;
+the rerun 48861940531 passed on all six. Repository lifecycle 48862641968 passed; the VM hand check
+moved the public 936 to 944 through Restart to update, with apt and PackageKit offering it
+(`chromium/linux/hand-checks-l3.md`); verify-public 48869197800 passed on all six legs. Production
+pkg.blanc.day is on generation 944; latest stayed v1.56.0. Website #1932. Ledger:
+`chromium/release/linux-ledger.json`.
 
 **Blanc Beta for Linux 160.0.8195.936 is public (December 7, 2026)**, published at 16:16 UTC from
 `fdd8b1225` with 935 as its proof-only N-1, the first Linux beta on Chromium 160 (160.0.8195.7). It
