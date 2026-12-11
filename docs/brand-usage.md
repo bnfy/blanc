@@ -29,6 +29,8 @@ The editable Mac original is in `build/app-icons/Icon.icon`. The 4096px transpar
 
 For full-color social artwork, use the original gold Sunrise asset at `site/public/sunrise-hero-mark.png`, preserving its geometry, transparency and gold detail. Use the Sunrise theme: Blanc White `#F8F2E8`, warm surfaces `#F2EADE`, near-black headings, muted brown-gray `#6B6257`, and restrained gold `#805D28`. The approved September 11 general Sunrise creative in `marketing/social/sunrise-milestone-2026-09-11/general-review-v2-1080x1350.png` is a visual reference for the treatment, not content to recycle.
 
+**Owner direction, December 11, 2026 (Blanc 2.0 rebrand; PR #1934):** For Blanc 2.0 (the Chromium fork and its Phase 5 `blanc.day`, share-card and email cutover, `docs/design-system/DESIGN-SYSTEM.md`), **Allo Variable 1.2.3** (SIL OFL 1.1) replaces Blubird, Instrument Sans, UI Inter, Caveat and unused Newsreader across the app, website and email (`ROND 50` UI / `ROND 10` display, `0` tracking, `clig 0, calt 0`, `tnum 1` counts/keys, `zero 1` codes; keeping Reader Mode fonts and 11 KB `roboto-flex-clock.woff2` for tall Billboard clock stretch). **Champagne** becomes the default across Blancmail's 8 themes, and the Blubird wordmark is replaced by custom sculpted `B-l-a-n-c` lettering paired with the unaltered gold Sunrise (*Blanc lockup* below). The October 15 / November 15 Blubird and Instrument Sans rules below still govern the currently deployed website and shipping Electron Blanc (`v1.56.0`) until Blanc 2.0 replaces them.
+
 **Owner direction, October 17, 2026:** Blanc no longer uses Newsreader or Inter in marketing; the Newsreader and Inter guidance below records earlier work and is superseded. Email uses Instrument Sans, the app's face (see *Email*). On the website, every page uses Blubird (see *Blanc lockup*; owner direction, October 15, 2026): Blubird Display for headings, set at 0 letter-spacing, and Blubird Text for copy. Product replicas on the site keep Inter, the app's face. Choose title alignment to suit the composition; not every social asset should use the same centered poster layout. Keep generous clear space around the Sunrise symbol. Do not redraw it, replace it with a letterform, tint the original artwork, add a badge or place a glow immediately behind it. A subtle gold horizon may appear away from the symbol. Existing monochrome Sunrise site variants remain valid for the specifically documented placements below.
 
 **Visual variety, September 12 owner direction:** A shared brand does not mean an identical layout. Give each editorial idea an appropriate composition, and let carousel panels progress through distinct visual structures. Use a restrained mix of imagery, useful diagrams, typography, light and dark Sunrise surfaces. Keep the exact mark, palette and type family coherent. Conceptual illustrations must not impersonate product footage or evidence.
@@ -273,6 +275,8 @@ colors. Gold marks state and navigation; primary buttons stay ink on ivory
 (ivory on ink in dark mode). Keyboard focus on `blanc://` pages is one 1px
 ring in `--text-dim`; Mahjong keeps its own.
 
+**Blanc 2.0 desktop surfaces and typography (owner decisions, December 11, 2026; PR #1934):** The System v3 and neutral-Island rules below continue to describe shipping Electron Blanc (`v1.56.0`). In **Blanc 2.0** (the Chromium fork, `docs/design-system/DESIGN-SYSTEM.md`), UI text moves to **Allo Variable 1.2.3** (`ROND 50` UI / `ROND 10` display, `clig 0, calt 0`, `tnum 1`, `zero 1`, retiring Instrument Sans, UI Inter and Caveat while keeping Reader Mode fonts and `roboto-flex-clock.woff2` for tall Billboard clock stretch); surfaces adopt Blancmail's **8 themes** (**Champagne** default) with subtle theme grounding on the Open Island, Vertical Tabs, popovers and Settings (Take A Warm Canvas); and the closed Island replaces `6px` dots with **Direction D** (recessed pinned-tab tile well + frameless open icons + `+N`, hidden when Vertical Tabs are on) and 100% Hairline icons.
+
 **System v3, October 15, 2026 (owner decision):** UI text on the internal
 pages and in the Island and overlay, including the Billboard clock and the
 Start Page and sheet headings, is Instrument Sans (SIL OFL 1.1, committed with
@@ -302,6 +306,15 @@ cards are rendered images and still use Blubird Text until they are
 regenerated.
 
 ### Blanc lockup
+
+**Blanc 2.0 wordmark (owner decisions, December 11, 2026; PR #1934):** Beginning with Blanc 2.0 (Phase 1 masters and Phase 5 `blanc.day`/press/email cutover), Blubird Construction C below is superseded by **custom sculpted `B-l-a-n-c` vector lettering** extracted verbatim from paths 0–4 of Blancmail's approved December 3 wordmark (NOT Allo) paired with the unaltered gold Sunrise (`assets/sunrise-mark.lock.json`, measured to visible gold bounds). Masters live in `docs/design-system/wordmark/` (`wordmark-allo-2026-12.html`), in warm ink `#24211F` on light grounds and Blanc White `#F8F2E8` on dark ones:
+
+- **S2 (stacked):** visible Sunrise `0.86×` cap height centered above `Blanc` with a `0.22×` cap gap (optical center `0.494`).
+- **H3 (horizontal):** visible Sunrise `1.08×` cap height beside `Blanc` with a `0.28×` cap gap, baseline-horizon aligned (reflection tips on baseline, horizon across the `a-n-c` midline).
+- **H4 (lettering-only):** `Blanc` lettering alone for compact product-bar placements.
+- **Tagline (`T2a` Exact-Width Tapered Rules):** `— A LITTLE LESS BROWSER —` (`11.5px` uppercase Allo 600, `ROND 0`, `+0.22em`, warm gold `#825E16` light / `#E5C57B` dark, tapered gradient hairlines matching the width of `Blanc`). **Blancmail uses no tagline** (wordmark alone).
+
+Until Phase 5 ships on `blanc.day`, the currently deployed website, media kit and emails keep the Blubird Construction C lockup documented below:
 
 The Blanc lockup is the Sunrise mark beside the word “Blanc” set in
 **Blubird** by Rajesh Rajput (owner choice, October 15, 2026: Regular Display,
@@ -370,7 +383,9 @@ appears without the icon, and it is never recoloured, re-spaced or stacked.
   Allo, the Mail apps' typeface, on warm paper, with no gold envelope or dark
   stage (*Mail page* in `site/CLAUDE.md`). Blubird is never used with Blanc
   Mail (owner, December 4, 2026): every Mail page and the homepage's Mail band
-  set their headings in Allo. The lockup below still serves the
+  set their headings in Allo. On December 11, 2026 the owner decided that
+  **Blancmail carries no tagline** alongside its wordmark (replacing “A better
+  place for your mail.” on brand lockups). The lockup below still serves the
   media kit and Blanc Mail's emails until they move to the wordmark.
 - Until December 4, 2026 the website product bar used the short form:
   `MailBar.astro` paired the gold app icon with “Mail” in white, the
