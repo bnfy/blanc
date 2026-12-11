@@ -2,7 +2,7 @@
 
 **Version:** 1.0 Draft (Phase 0 — December 11, 2026)  
 **Scope:** Blanc Browser Chromium Desktop Forks (macOS, Windows, Linux), Chromium Android Fork, Blanc Browser iOS & iPadOS, `blanc.day` website / share cards / media kit, `inbox.day` webmail, and all Blanc Browser & Blancmail emails.  
-**Excluded:** Paused Blanc Electron (`src/`) and Nodding Off (retains Marcellus + Hanken Grotesk).
+**Excluded:** Electron Blanc (`src/`), still the shipping app, which keeps its current look until 2.0 replaces it, and Nodding Off (retains Marcellus + Hanken Grotesk).
 
 ---
 
