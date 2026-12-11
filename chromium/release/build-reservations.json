@@ -217,6 +217,14 @@
           "linux"
         ],
         "purpose": "proof"
+      },
+      {
+        "build": 944,
+        "sourceCommit": "dbe3e8b9737192c9b115e63cf739948bff93fc4f",
+        "platforms": [
+          "linux"
+        ],
+        "purpose": "release"
       }
     ]
   }
