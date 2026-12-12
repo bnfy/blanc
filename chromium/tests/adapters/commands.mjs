@@ -286,9 +286,11 @@ export const commands={
  searchSuggestions:w=>readSwitch(w,'search','blancSearchSuggestions'),
  setAppearance:(w,theme)=>inSettings(w,'appearance',async(a,d)=>{const select=d.find('#colorSchemeModeSelect');
   if(!select)return {missing:'#colorSchemeModeSelect'};
-  if(a.mode!==null&&select.value!==a.mode){select.value=a.mode;select.dispatchEvent(new Event('change',{bubbles:true}));
+  const current=()=>select.querySelector('input:checked')?.value;
+  if(a.mode!==null&&current()!==a.mode){const radio=select.querySelector(`input[value="${a.mode}"]`);
+   if(!radio)return {missing:`#colorSchemeModeSelect input[value="${a.mode}"]`};radio.click();
    await new Promise(r=>setTimeout(r,300));}
-  return {value:Object.keys(a.modes).find(k=>a.modes[k]===select.value)??select.value};},{mode:MODES[theme]??null,modes:MODES}),
+  return {value:Object.keys(a.modes).find(k=>a.modes[k]===current())??current()};},{mode:MODES[theme]??null,modes:MODES}),
  // Shipping's hook writes the setting without UI; Settings would close the
  // open command bar, which F47-7 keeps open.
  setBangsEnabled:(w,on)=>w.native('setBangsEnabled',[!!on]),
