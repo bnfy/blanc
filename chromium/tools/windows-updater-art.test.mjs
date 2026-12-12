@@ -1,8 +1,5 @@
-// W3 Task E1 (owner, 2026-11-19: "A, Sunrise"): the Windows beta's online
-// installer and updater show Blanc's Sunrise, not Chromium's or Google's art.
-// The images come from assets/sunrise-mark-4096.png through
-// chromium/tools/windows-updater-art.sh and are pinned here by hash; each is
-// the size and format Chromium's resource loader expects.
+// The Windows beta's installer and updater use Champagne artwork generated
+// by windows-updater-art.sh from the Sunrise and S2 masters.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -10,7 +7,11 @@ import fs from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
 const file = rel => fileURLToPath(new URL(`../${rel}`, import.meta.url));
-const lock = JSON.parse(fs.readFileSync(file('blanc/branding/win-beta/updater/art.lock.json'), 'utf8'));
+const readJson = rel => JSON.parse(fs.readFileSync(file(rel), 'utf8'));
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+const rgb = hex => parseInt(hex.slice(1), 16);
+const champagne = readJson('../tokens/tokens.json').visualThemes.champagne;
+const lock = readJson('blanc/branding/win-beta/updater/art.lock.json');
 // Each image's size, as Chromium's art that it replaces (or, for the served
 // logos, the 48×48 square the progress window expects).
 const SIZES = {
@@ -23,44 +24,81 @@ const SIZES = {
   '../cloudflare/update-worker/assets/logo_dark.bmp': [48, 48],
 };
 // A 24-bit Windows bitmap (BITMAPINFOHEADER): width, height, bit depth.
+const rowBytes = width => Math.ceil(width * 3 / 4) * 4;
 function bmp(bytes) {
   assert.equal(bytes.subarray(0, 2).toString('latin1'), 'BM');
-  return {width: bytes.readInt32LE(18), height: Math.abs(bytes.readInt32LE(22)), bits: bytes.readUInt16LE(28), header: bytes.readUInt32LE(14)};
+  assert.equal(bytes.readUInt32LE(30), 0, 'uncompressed BMP');
+  return {width: bytes.readInt32LE(18), height: bytes.readInt32LE(22), bits: bytes.readUInt16LE(28), header: bytes.readUInt32LE(14)};
 }
 
-test('every Sunrise image for the updater is pinned and the size Chromium expects', () => {
+test('the artwork uses the pinned Sunrise and light S2 masters', () => {
+  const sunrise = readJson('../assets/sunrise-mark.lock.json').master;
+  assert.equal(lock.source, sunrise.sha256);
+  assert.equal(lock.source, sha(fs.readFileSync(file(`../${sunrise.file}`))));
+  const dir = '../docs/design-system/wordmark/';
+  const wordmarks = readJson(dir + 'wordmarks.lock.json');
+  const name = 'blanc-wordmark-stacked-light.svg';
+  assert.equal(lock.wordmark, wordmarks[name]);
+  assert.equal(lock.wordmark, sha(fs.readFileSync(file(dir + name))));
+});
+
+test('every updater image is pinned and the size Chromium expects', () => {
   assert.deepEqual(Object.keys(lock.files).sort(), Object.keys(SIZES).sort());
   for (const [rel, [w, h]] of Object.entries(SIZES)) {
     const bytes = fs.readFileSync(file(rel));
-    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), lock.files[rel], `${rel} matches the lock`);
+    assert.equal(sha(bytes), lock.files[rel], `${rel} matches the lock`);
     const info = bmp(bytes);
     assert.deepEqual([info.width, info.height, info.bits, info.header], [w, h, 24, 40], rel);
+    assert.equal(bytes.length, 54 + h * rowBytes(w), `${rel} byte size`);
   }
-  assert.equal(lock.source, crypto.createHash('sha256').update(fs.readFileSync(file('../assets/sunrise-mark-4096.png'))).digest('hex'),
-    'made from the current Sunrise master');
 });
-test('the logo and error art sit on the window\'s own flat color (the window draws them opaque)', () => {
-  // progress_wnd.cc draws SS_BITMAP statics without alpha: their corners must
-  // equal the background bitmap at the window's middle.
-  const pixel = (bytes, x, y) => {
-    const {width, height} = bmp(bytes), row = Math.ceil(width * 3 / 4) * 4, at = bytes.readUInt32LE(10) + (height - 1 - y) * row + x * 3;
-    return bytes.subarray(at, at + 3).toString('hex');
-  };
-  for (const theme of ['light', 'dark']) {
-    const bg = fs.readFileSync(file(`blanc/branding/win-beta/updater/background_${theme}.bmp`));
-    const middle = pixel(bg, 248, 200);
-    const error = fs.readFileSync(file(`blanc/branding/win-beta/updater/${theme === 'light' ? 'error' : 'error_dark'}.bmp`));
-    const logo = fs.readFileSync(file(`../cloudflare/update-worker/assets/logo_${theme}.bmp`));
-    for (const [name, img] of [['error', error], ['logo', logo]]) assert.equal(pixel(img, 0, 0), middle, `${theme} ${name} corner`);
-    assert.equal(pixel(bg, 248, 60), middle, `${theme} background is flat where the error art sits`);
+
+// BMP3 stores BGR triples in bottom-up, four-byte-aligned rows.
+function pixels(rel) {
+  const bytes = fs.readFileSync(file(rel));
+  const {width, height} = bmp(bytes);
+  const row = rowBytes(width);
+  const offset = bytes.readUInt32LE(10);
+  const pixel = (x, y) => bytes.readUIntLE(offset + (height - 1 - y) * row + x * 3, 3);
+  return {width, height, pixel};
+}
+
+function checkEdges({width, height, pixel}, canvas, name) {
+  for (let x = 0; x < width; x++) {
+    assert.equal(pixel(x, 0), canvas, `${name} top`);
+    assert.equal(pixel(x, height - 1), canvas, `${name} bottom`);
   }
+  for (let y = 0; y < height; y++) {
+    assert.equal(pixel(0, y), canvas, `${name} left`);
+    assert.equal(pixel(width - 1, y), canvas, `${name} right`);
+  }
+}
+
+test('the Champagne canvas stays flat behind the controls and matches every opaque tile edge', () => {
+  for (const theme of ['light', 'dark']) {
+    const canvas = rgb(champagne[theme].canvas);
+    const bg = pixels(`blanc/branding/win-beta/updater/background_${theme}.bmp`);
+    // Leave the upper area and a 136px center strip clear even below the bar.
+    for (let y = 0; y < bg.height; y++) {
+      const inset = y < 178 ? 0 : 180;
+      for (let x = inset; x < bg.width - inset; x++) {
+        assert.equal(bg.pixel(x, y), canvas, `${theme} background at ${x},${y}`);
+      }
+    }
+    const error = pixels(`blanc/branding/win-beta/updater/${theme === 'light' ? 'error' : 'error_dark'}.bmp`);
+    const logo = pixels(`../cloudflare/update-worker/assets/logo_${theme}.bmp`);
+    assert.equal(error.pixel(50, 30), rgb(champagne[theme].secondary), `${theme} error tone`);
+    checkEdges(error, canvas, `${theme} error`);
+    checkEdges(logo, canvas, `${theme} logo`);
+  }
+  checkEdges(pixels('blanc/branding/win-beta/updater/splash.bmp'), rgb(champagne.light.canvas), 'splash');
 });
 
 // Patch 0105: the Windows beta's updater resources name Blanc's art; every
 // other build keeps Chromium's.
 test('patch 0105 points the Windows beta\'s installer and updater at the Sunrise art', () => {
   const patch = fs.readFileSync(file('patches/0105-blanc-windows-updater-art.patch'), 'utf8');
-  const lane = JSON.parse(fs.readFileSync(file('lanes/desktop.json'), 'utf8')).patches.map(p => p.split('/').pop());
+  const lane = readJson('lanes/desktop.json').patches.map(p => p.split('/').pop());
   assert.equal(lane.indexOf('0105-blanc-windows-updater-art.patch'), lane.indexOf('0104-blanc-skip-chromium-welcome.patch') + 1);
   const added = name => {
     const start = patch.indexOf(`+++ b/${name}\n`);
@@ -100,6 +138,6 @@ test('patch 0105 keeps the install window\'s taskbar icon the plain Sunrise', ()
   // Chromium's badged call stays for every other build.
   assert.match(hunk, /^[ +] {2}UpdateWindowIcon\(big_logo, small_logo, effective_dpi, IDI_INSTALLER_BADGE\);$/m);
   assert.doesNotMatch(hunk, /^- {2}UpdateWindowIcon\(big_logo/m);
-  const manifest = JSON.parse(fs.readFileSync(file('upstream/manifest.json'), 'utf8'));
+  const manifest = readJson('upstream/manifest.json');
   assert.ok(manifest.files['chrome/updater/win/ui/progress_wnd.cc'], 'the pristine file is pinned');
 });
