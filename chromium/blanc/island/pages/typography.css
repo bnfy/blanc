@@ -1,0 +1,60 @@
+/* Shared by the Island, overlay, host and internal pages. Allo 1.2.3, OFL 1.1. */
+@font-face {
+  font-family: "Allo";
+  src: url("allo-variable-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --font-text: "Allo", -apple-system, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-ui: var(--font-text);
+  --text-word-spacing: normal;
+  --text-tracking: 0;
+  font-family: var(--font-text);
+  font-variation-settings: "ROND" 50;
+  font-feature-settings: "clig" 0, "calt" 0;
+  letter-spacing: 0;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  font-variation-settings: inherit;
+  font-feature-settings: inherit;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+}
+
+kbd, code, pre, samp {
+  font-family: inherit;
+}
+
+kbd, time, output, .row-kbd, .footer-kbd, .ghead-kbd, .ob-kbd,
+.shortcut-count, .group-count, .chip-count, .tab-import-badge,
+.bb-blocked, .start-brand-date, .sync-pairing-remaining {
+  font-variant-numeric: tabular-nums;
+}
+
+code, .space-picker-hex, .settings-content #patronKey, .sync-code-input, .sync-pairing-code {
+  font-feature-settings: "clig" 0, "calt" 0, "tnum" 1, "zero" 1;
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
+
+h1, h2, .fav-edit-title, .clock-popover-title, #shieldPopTitle {
+  font-feature-settings: "clig" 0, "calt" 0, "ss01" 1, "ss05" 1;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+}
+
+body.sheet .page h1, .tab-import-header h1, body.fav-page .fav-top h1,
+.ob-content h1, .mj-modal h1, .mj-card-overlay h1 {
+  font-variation-settings: "ROND" 10, "opsz" 14;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.14;
+}

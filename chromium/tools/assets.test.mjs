@@ -36,3 +36,26 @@ test('--out assembles the checked files without Git',()=>{
   assert.equal(fs.readdirSync(out,{recursive:true}).filter(p=>fs.statSync(path.join(out,p)).isFile()).length,files.size);
  }finally{fs.rmSync(parent,{recursive:true,force:true});}
 });
+
+test('the Island, host and pages share the full-axis workbench font and text rules', () => {
+ const {files}=islandFiles();
+ const css=files.get('pages/typography.css').toString();
+ assert.deepEqual(files.get('pages/allo-variable-latin.woff2'),
+   fs.readFileSync(new URL('../../docs/design-system/assets/Allo-Variable.woff2',import.meta.url)));
+ assert.deepEqual([...files.keys()].filter(f=>f.endsWith('.woff2')).sort(),
+   ['pages/allo-variable-latin.woff2','pages/jetbrains-mono-latin.woff2','pages/roboto-flex-clock.woff2']);
+ for(const sheet of ['styles.css','host.css','pages/pages.css'])
+   assert.match(files.get(sheet).toString(),/^@import "(?:pages\/)?typography\.css";/);
+ assert.match(css,/font-weight: 100 900;/);
+ assert.match(css,/font-variation-settings: "ROND" 50;/);
+ assert.match(css,/font-variation-settings: "ROND" 10, "opsz" 14;/);
+ assert.match(css,/button, input, select, textarea \{\s*font-family: inherit;\s*font-variation-settings: inherit;\s*font-feature-settings: inherit;/);
+ assert.match(css,/kbd, time, output,[^{}]+\{\s*font-variant-numeric: tabular-nums;/);
+ assert.match(css,/\.sync-pairing-code \{[^}]*"tnum" 1, "zero" 1/);
+ for(const [file,bytes] of files) if(file.endsWith('.css')) {
+   const text=bytes.toString().replace(/\/\*[\s\S]*?\*\//g,'');
+   assert.doesNotMatch(text,/--text-width|font-stretch:\s*98%|Instrument Sans|Caveat|"Inter"/,file);
+   for(const [,features] of text.matchAll(/font-feature-settings:\s*([^;]+);/g))
+     if(features!=='inherit') assert.match(features,/"clig" 0, "calt" 0/,file);
+ }
+});

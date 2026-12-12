@@ -74,6 +74,11 @@ const favoritesRecord = path.join(root, 'blanc/favorites-page.json');
 export const favoritesPin = () => fs.existsSync(favoritesRecord)
   ? JSON.parse(fs.readFileSync(favoritesRecord, 'utf8')).commit : null;
 export function withPinnedMessages(catalog, favorites = favoritesPin(), menu = spacesMenuPin()) {
+  // The fork offers only Allo and Roboto Flex in Customize.
+  for (const {messages} of Object.values(catalog)) {
+    for (const old of ['instrument', 'condensed', 'inter']) delete messages[`newtab.clock.font.${old}`];
+    messages['newtab.clock.font.allo'] = 'Allo';
+  }
   if (favorites) {
     const page = catalogs(favorites);
     for (const language of LANGUAGES)

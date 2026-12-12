@@ -29,7 +29,8 @@ function world({notice} = {}) {
     ...fs.readdirSync(path.join(ROOT, 'chromium/blanc/third_party/blocker/licenses')).map(f => `chromium/blanc/third_party/blocker/licenses/${f}`),
     'chromium/blanc/notices/LICENSE', 'chromium/blanc/notices/ASSET-LICENSE.md', 'chromium/blanc/notices/THIRD-PARTY-NOTICES.md'].forEach(copy);
   for (const entry of extra.blancAssets) {
-    entry.files.forEach(file => copy(`chromium/blanc/island/${file}`));
+    if (entry.embedded) copy(`chromium/blanc/${entry.embedded}`);
+    else entry.files.forEach(file => copy(`chromium/blanc/island/${file}`));
     const asset = entry.asset ? policy.assets.find(a => a.id === entry.asset) : entry;
     copy(asset.licenseFile); if (entry.asset) copy(asset.file);
   }
@@ -109,9 +110,9 @@ test('build refuses inputs nobody reviewed', () => {
   assert.throws(() => gather(release, w.scan, w.src, w.options), /changed since the scan: Lib 4/);
   w.done();
   const v = world();
-  const swapped = {...extra, blancAssets: [{asset: 'inter-font', files: ['pages/caveat-latin.woff2']}]};
-  assert.throws(() => gather(release, v.scan, v.src, {...v.options, extra: swapped}), /not the reviewed inter-font file/);
-  fs.appendFileSync(path.join(v.root, 'chromium/blanc/island/pages/inter-latin.woff2'), 'x');
+  const swapped = {...extra, blancAssets: [{asset: 'jetbrains-mono-font', files: ['pages/roboto-flex-clock.woff2']}]};
+  assert.throws(() => gather(release, v.scan, v.src, {...v.options, extra: swapped}), /not the reviewed jetbrains-mono-font file/);
+  fs.appendFileSync(path.join(v.root, 'chromium/blanc/island/pages/allo-variable-latin.woff2'), 'x');
   assert.throws(() => gather(release, v.scan, v.src, v.options), /differs from the pinned asset manifest/);
   assert.throws(() => gather(release, {...v.scan, target: '//chrome:other'}, v.src, v.options), /scan target/);
   assert.throws(() => gather(release, {...v.scan, components: v.scan.components.slice(1)}, v.src, v.options), /Chromium itself/);
@@ -187,9 +188,12 @@ test('the beta notice is generated, current, and names only what the beta ships'
   const notice = fs.readFileSync(path.join(ROOT, NOTICE), 'utf8');
   assert.equal(notice, make(), 'run node chromium/release/fork-notice.mjs');
   for (const name of ['Electron', '@1password', 'uBlock Origin', 'Dark Reader', 'electron-updater', 'Lucide']) assert.ok(!notice.includes(name), name);
-  for (const name of ['@ghostery/adblocker 2.18.2', 'EasyList', 'EasyPrivacy', 'Inter Latin webfont', 'Kagi bangs', 'Hairline Icons', 'Mozilla Public License'])
+  for (const name of ['@ghostery/adblocker 2.18.2', 'EasyList', 'EasyPrivacy', 'Allo Latin variable webfont', 'Embedded only in chrome://extensions', 'Kagi bangs', 'Hairline Icons', 'Mozilla Public License'])
     assert.ok(notice.includes(name), name);
+  assert.doesNotMatch(notice, /Caveat/);
   const w = world();
+  fs.writeFileSync(path.join(w.root, 'chromium/blanc/browser/ui/blanc_extensions_branding.h'), '');
+  assert.throws(() => gather(release, w.scan, w.src, w.options), /missing embedded/);
   blockerBundle(w.root);
   fs.appendFileSync(path.join(w.root, 'chromium/blanc/third_party/blocker/licenses/tldts-experimental-LICENSE'), 'x');
   assert.throws(() => blockerBundle(w.root), /licence text changed/);

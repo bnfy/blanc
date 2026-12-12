@@ -1,11 +1,6 @@
-// Shipping v1.44.1 3b0c000b: browser binding adaptation only.
+// Shared desktop and Android Billboard clock settings.
 (() => {
 'use strict';
-// Pure rules for the Billboard clock's Font & Color choices (spec
-// docs/superpowers/specs/2026-10-21-billboard-clock-style-design.md).
-// No Electron here: main sends the page the finished values (the weight
-// already inside the font's range, the ink as one hex), so the rules are
-// unit-tested in one place and the fork ports this file unchanged.
 
 const Identity = globalThis.SpaceIdentity;
 // The preset lookup the Color wallpaper paints with, and the tone rule the
@@ -13,17 +8,9 @@ const Identity = globalThis.SpaceIdentity;
 const { presetHex } = globalThis.BlancStartPaint;
 const { toneInk } = globalThis.blancClockInk;
 
-// Each face is one the app bundles (OFL, src/renderer/pages/), with the weight
-// range its variable file carries and how tall it can stand (percent). Height
-// comes from the face's own width axis: taller type, drawn narrower and
-// lighter so the clock keeps its width and stroke, with no distortion.
-// Instrument Sans narrows from the interface's 98% to 75%, about 1.3 times;
-// Roboto Flex (25–151%) reaches about twice and then grows a little wider up
-// to three times; the condensed cut and Inter have no room.
+// Allo has no width axis. Only Roboto Flex can narrow as it grows taller.
 const FONTS = Object.freeze({
-  instrument: Object.freeze({ min: 400, max: 700, height: 130 }),
-  condensed: Object.freeze({ min: 400, max: 700, height: 100 }),
-  inter: Object.freeze({ min: 100, max: 900, height: 100 }),
+  allo: Object.freeze({ min: 100, max: 900, height: 100 }),
   flex: Object.freeze({ min: 100, max: 1000, height: 300 }),
 });
 const FONT_IDS = Object.freeze(Object.keys(FONTS));
@@ -32,8 +19,7 @@ const PRESET_IDS = Object.freeze(Identity.PRESETS.map((p) => p.id));
 // `auto` draws the page's own text color, so the clock follows the theme and
 // the wallpaper's text set as it always has.
 const COLORS = Object.freeze(['auto', ...PRESET_IDS]);
-// The clock as it was before these choices existed.
-const DEFAULTS = Object.freeze({ font: 'instrument', weight: 500, color: 'auto', tone: 50, style: 'solid', height: 100 });
+const DEFAULTS = Object.freeze({ font: 'allo', weight: 500, color: 'auto', tone: 50, style: 'solid', height: 100 });
 const WEIGHT_MIN = 100;
 const WEIGHT_MAX = 1000;
 // How tall the figures stand, in percent of their typeset height: the Lock
@@ -41,7 +27,10 @@ const WEIGHT_MAX = 1000;
 const HEIGHT_MIN = 100;
 const HEIGHT_MAX = 300;
 
-const normalizeFont = (value) => (FONT_IDS.includes(value) ? value : null);
+function normalizeFont(value) {
+  if (['instrument', 'condensed', 'inter'].includes(value)) return 'allo';
+  return FONT_IDS.includes(value) ? value : null;
+}
 const normalizeStyle = (value) => (STYLES.includes(value) ? value : null);
 const normalizeColor = (value) => (COLORS.includes(value) ? value : null);
 const normalizeWeight = (value) => (Number.isInteger(value) && value >= WEIGHT_MIN && value <= WEIGHT_MAX ? value : null);
@@ -112,7 +101,8 @@ function clockStyleFromSettings(current = {}) {
 function settingsForClock(partial) {
   if (!partial || typeof partial !== 'object') return {};
   const write = {};
-  if (normalizeFont(partial.font) !== null) write.newtabClockFont = partial.font;
+  const font = normalizeFont(partial.font);
+  if (font !== null) write.newtabClockFont = font;
   if (normalizeWeight(partial.weight) !== null) write.newtabClockWeight = partial.weight;
   if (normalizeColor(partial.color) !== null) write.newtabClockColor = partial.color;
   if (normalizeTone(partial.tone) !== null) write.newtabClockTone = partial.tone;

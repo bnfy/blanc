@@ -35,7 +35,6 @@ pages/blancmail-wordmark-light.svg
 pages/bookmark-file.js
 pages/bookmarks.html
 pages/bookmarks.js
-pages/caveat-latin.woff2
 pages/clock-art.js
 pages/clock-ink.js
 pages/close.svg
@@ -58,8 +57,6 @@ pages/icon-sunrise-spectrum-dark.png
 pages/icon-sunrise-spectrum.png
 pages/icon-sunrise.png
 pages/installed-theme.js
-pages/instrument-sans-latin-wdth-normal.woff2
-pages/inter-latin.woff2
 pages/jetbrains-mono-latin.woff2
 pages/mahjong-combo-glint.png
 pages/mahjong-combo-particles.png
@@ -195,6 +192,7 @@ pages/tab-import-arc.js
 pages/tab-import-open-tabs.js
 pages/tab-import.html
 pages/type-to-open.js
+pages/typography.css
 panel-left.svg
 permission.html
 permission.js

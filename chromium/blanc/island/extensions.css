@@ -1,5 +1,3 @@
-@font-face { font-family: "Instrument Sans"; src: url('pages/instrument-sans-latin-wdth-normal.woff2') format('woff2'); font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; }
-@font-face { font-family: Inter; src: url('pages/inter-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 #extensionsPanel {
   --extension-border: #e6e1d9;
   --extension-muted: #77736d;
@@ -8,18 +6,18 @@
   box-sizing: border-box; display: flex; flex-direction: column;
   padding: 0 14px; border: 1px solid #dedede; border-radius: 18px;
   background: #fff; color: #202020; box-shadow: 0 8px 24px #0000000c;
-  font: 14px/1.4 "Instrument Sans", Inter, system-ui, sans-serif; font-stretch: 98%; letter-spacing: .01em;
+  font-size: 14px; line-height: 1.38;
   /* The Island expanded in place, on the ⌘L panel's layer (host.css #overlay):
      above Auto-hide's floating pill and the Glance card, as shipping's overlay
      is above its float views and the card. */
   z-index: 5;
 }
 #extensionsPanel[hidden] { display: none; }
-#extensionsPanel button, #extensionsPanel input { font: inherit; font-stretch: 98%; letter-spacing: inherit; }
-#extensionsPanel #extensionsEscape, #extensionsPanel .extension-enter { font-family: Inter, system-ui, sans-serif; }
+#extensionsPanel button, #extensionsPanel input { font: inherit; letter-spacing: inherit; }
+#extensionsPanel #extensionsEscape, #extensionsPanel .extension-enter { font-variant-numeric: tabular-nums; }
 #extensionsPanel button { cursor: pointer; }
 .extensions-heading { display: flex; align-items: center; gap: 12px; min-height: 48px; flex-shrink: 0; border-bottom: 1px solid var(--extension-border); }
-.extensions-heading h1 { margin: 0; font-size: 16px; font-weight: 550; flex: 1; }
+.extensions-heading h1 { margin: 0; font-size: 18px; font-weight: 700; flex: 1; }
 #extensionsBack { border: 0; border-right: 1px solid var(--extension-border); background: transparent; padding: 0 12px 0 4px; height: 26px; }
 #extensionsBack img { width: 18px; height: 18px; display: block; }
 #extensionsEscape { color: #555; background: #fafafa; border: 1px solid #e2e2e2; border-radius: 6px; padding: 3px 7px; font-size: 12px; }

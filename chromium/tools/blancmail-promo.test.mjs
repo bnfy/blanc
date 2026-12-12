@@ -28,9 +28,10 @@ test('the Start Page carries the card, its pill and their served assets', () => 
   const served = fs.readFileSync(path.join(chromium, 'blanc/island_resources/served.txt'), 'utf8').split('\n');
   for (const file of ['allo-variable-latin.woff2', 'blancmail-wordmark-light.svg', 'blancmail-wordmark-dark.svg', 'blancmail-lettering-light.svg', 'blancmail-lettering-dark.svg']) {
     assert.ok(served.includes(`pages/${file}`), `${file} is served`);
-    assert.ok(html.includes(file) || read('pages/pages.css').includes(file), `${file} is used`);
+    assert.ok(html.includes(file) || read('pages/pages.css').includes(file) || read('pages/typography.css').includes(file), `${file} is used`);
   }
-  assert.match(read('pages/pages.css'), /@font-face \{\n  font-family: "Allo";\n  src: url\("allo-variable-latin\.woff2"\)/);
+  assert.match(read('pages/pages.css'), /@import "typography.css"/);
+  assert.match(read('pages/typography.css'), /@font-face \{\n  font-family: "Allo";\n  src: url\("allo-variable-latin\.woff2"\)/);
   // The left widget column ends above the card on a wide window.
   assert.match(read('pages/newtab-prototype.css'), /\.bb-rail\[data-side="left"\] \{\n\s*max-height: calc\([^;]*var\(--start-promo-h, 0px\)/);
 });

@@ -220,7 +220,8 @@
   function makeFace(url, stretch, weight) {
     const family = `Blanc Clock ${++faceCount}`;
     const face = new FontFace(family, `url("${url}")`, {
-      stretch: `${stretch}%`, weight: String(weight), featureSettings: '"pnum" 1',
+      stretch: `${stretch}%`, weight: String(weight), featureSettings: '"pnum" 1, "clig" 0, "calt" 0',
+      variationSettings: '"ROND" 50',
     });
     document.fonts.add(face);
     return { face, family: `"${family}"` };
