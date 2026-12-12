@@ -77,6 +77,13 @@ entitlement on 2026-11-04).
 
 **Marketing URL:** https://blanc.day
 
+**What's New in 1.1.1** (release notes; owner-approved 2026-12-11):
+
+> • Ad and tracker blocking is updated with the latest EasyList and
+> EasyPrivacy filter lists.
+> • Blanc now removes its old copy of the blocking rules after an update,
+> freeing about 50 MB.
+
 **What's New in 1.1** (release notes; owner-approved 2026-11-21, with the
 Island section above):
 
