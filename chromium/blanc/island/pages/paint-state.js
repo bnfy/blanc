@@ -15,6 +15,14 @@
   const DATA_URL_PNG_RE = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
   const HEX_RE = /^#[0-9a-f]{6}$/i;
 
+  // A write the open database refused. Callers tell the person it wasn't saved.
+  class PaintSaveError extends Error {
+    constructor(cause) {
+      super('Blanc Paint could not save', { cause });
+      this.name = 'PaintSaveError';
+    }
+  }
+
   function makeId() {
     const c = typeof globalThis !== 'undefined' ? globalThis.crypto : null;
     if (c && typeof c.randomUUID === 'function') return c.randomUUID();
@@ -258,6 +266,10 @@
       return dbPromise;
     }
 
+    // Resolves to null only when the database can't be opened, the one case
+    // that falls back to memory for every read and write alike. A write the
+    // open database refuses (a full disk, the quota) rejects, so Paint never
+    // calls a picture saved that the Gallery would not show.
     async function runTx(storeName, mode, work) {
       const db = await openDb();
       if (!db) return null;
@@ -273,7 +285,7 @@
         } catch (err) {
           reject(err);
         }
-      }).catch(() => null);
+      }).catch((err) => { throw new PaintSaveError(err); });
     }
 
     async function getAll(storeName) {
@@ -297,7 +309,9 @@
       const rows = await getAll(storeName);
       if (!rows || rows.length <= max) return;
       const extra = rows.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(max);
-      await runTx(storeName, 'readwrite', (store) => { for (const row of extra) store.delete(row.id); return true; });
+      // Trimming is housekeeping: the record itself is already saved.
+      await runTx(storeName, 'readwrite', (store) => { for (const row of extra) store.delete(row.id); return true; })
+        .catch(() => {});
     }
 
     return {
@@ -318,14 +332,14 @@
           updatedAt: Date.now(),
         };
         const saved = await runTx('artworks', 'readwrite', (store) => { store.put(record); return record; });
-        if (!saved) return fallback.saveArtwork(record);
+        if (saved === null) return fallback.saveArtwork(record);
         await trim('artworks', MAX_ARTWORKS);
         broadcast('artworks');
         return record;
       },
       async deleteArtwork(id) {
         const ok = await runTx('artworks', 'readwrite', (store) => { store.delete(id); return true; });
-        if (!ok) return fallback.deleteArtwork(id);
+        if (ok === null) return fallback.deleteArtwork(id);
         broadcast('artworks');
         return true;
       },
@@ -346,14 +360,14 @@
           updatedAt: Date.now(),
         };
         const saved = await runTx('stamps', 'readwrite', (store) => { store.put(record); return record; });
-        if (!saved) return fallback.saveCustomStamp(record);
+        if (saved === null) return fallback.saveCustomStamp(record);
         await trim('stamps', MAX_STAMPS);
         broadcast('stamps');
         return record;
       },
       async deleteCustomStamp(id) {
         const ok = await runTx('stamps', 'readwrite', (store) => { store.delete(id); return true; });
-        if (!ok) return fallback.deleteCustomStamp(id);
+        if (ok === null) return fallback.deleteCustomStamp(id);
         broadcast('stamps');
         return true;
       },
@@ -374,14 +388,14 @@
           updatedAt: Date.now(),
         };
         const saved = await runTx('songs', 'readwrite', (store) => { store.put(record); return record; });
-        if (!saved) return fallback.saveSong(record);
+        if (saved === null) return fallback.saveSong(record);
         await trim('songs', MAX_SONGS);
         broadcast('songs');
         return record;
       },
       async deleteSong(id) {
         const ok = await runTx('songs', 'readwrite', (store) => { store.delete(id); return true; });
-        if (!ok) return fallback.deleteSong(id);
+        if (ok === null) return fallback.deleteSong(id);
         broadcast('songs');
         return true;
       },
@@ -389,7 +403,7 @@
         if (!VALID_MODES.has(mode)) return false;
         const record = { ...draft, mode, updatedAt: Date.now() };
         const ok = await runTx('drafts', 'readwrite', (store) => { store.put(record); return true; });
-        return ok ? true : fallback.saveDraft(mode, draft);
+        return ok === null ? fallback.saveDraft(mode, draft) : true;
       },
       async loadDraft(mode) {
         const db = await openDb();
@@ -419,7 +433,7 @@
           updatedAt: Date.now(),
         };
         const ok = await runTx('drafts', 'readwrite', (store) => { store.put(next); return true; });
-        if (!ok) return fallback.saveSwatScore(score, wave);
+        if (ok === null) return fallback.saveSwatScore(score, wave);
         broadcast('swat');
         return next;
       },
@@ -434,6 +448,7 @@
     DB_NAME,
     CHANNEL_NAME,
     PROJECT_VERSION,
+    PaintSaveError,
     sanitizeStampPixels,
     validateProjectPayload,
     buildProjectPayload,

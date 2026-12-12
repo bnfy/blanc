@@ -206,7 +206,9 @@
 .pt-canvas-frame {
   position: absolute; top: 0; left: 0; transform-origin: 0 0;
   border-radius: 14px; overflow: hidden; background: #fffdf9;
-  border: 1px solid var(--pt-border); box-shadow: var(--pt-paper-shadow);
+  /* An outline, not a border: the frame must be exactly the document's size
+     for pointer positions to land on the pixels under them. */
+  outline: 1px solid var(--pt-border); box-shadow: var(--pt-paper-shadow);
   will-change: transform;
 }
 .pt-canvas-frame[data-pixelated="1"] { border-radius: 6px; }

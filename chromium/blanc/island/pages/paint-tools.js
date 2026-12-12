@@ -637,6 +637,19 @@
     return segments;
   }
 
+  // Segment i of midpointSegments(points) (0 <= i <= points.length - 2),
+  // computed alone so a live stroke can draw only its new segments.
+  function midpointSegmentAt(points, i) {
+    const mid = (a, b) => ({
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
+      pressure: ((a.pressure ?? 0.5) + (b.pressure ?? 0.5)) / 2,
+    });
+    const from = i === 0 ? points[0] : mid(points[i - 1], points[i]);
+    const to = i + 1 === points.length - 1 ? points[i + 1] : mid(points[i], points[i + 1]);
+    return { from, control: points[i], to };
+  }
+
   function clientToDoc(clientX, clientY, stageRect, view) {
     const localX = clientX - stageRect.left;
     const localY = clientY - stageRect.top;
@@ -795,6 +808,7 @@
     pressureWidth,
     tiltScale,
     midpointSegments,
+    midpointSegmentAt,
     clientToDoc,
     fitTransform,
     clampTransform,

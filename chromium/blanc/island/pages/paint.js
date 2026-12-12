@@ -6,6 +6,13 @@
   'use strict';
 
   const { t } = window.blancI18n;
+  // A built-in catalog item's name in the interface language; custom stamps
+  // keep the name they were given.
+  function catalogName(group, item) {
+    const key = `paint.catalog.${group}.${item.id}`;
+    const text = t(key);
+    return text === key ? (item.name || item.label || '') : text;
+  }
   const T = window.PaintTools;
   const Stamps = window.PaintStamps;
   const Fx = window.PaintFx;
@@ -166,6 +173,7 @@
   const saveToGalleryBtn = document.getElementById('ptSaveToGallery');
   const exportProjectBtn = document.getElementById('ptExportProject');
   const importProjectInput = document.getElementById('ptImportProject');
+  document.getElementById('ptOpenProject').addEventListener('click', () => importProjectInput.click());
   const galleryGridEl = document.getElementById('ptGalleryGrid');
   const galleryEmptyEl = document.getElementById('ptGalleryEmpty');
   const galleryPrivateNoteEl = document.getElementById('ptGalleryPrivateNote');
@@ -223,7 +231,7 @@
   function saveDraftNow() {
     autosaveTimer = null;
     store.saveDraft(canvas.getMode(), {
-      dataUrl: canvas.exportRawDataUrl(),
+      dataUrl: canvas.snapshotDataUrl(),
       coloringId: canvas.getColoringPageId(),
     }).catch(() => {});
   }
@@ -279,7 +287,7 @@
     state.tool = tool;
     syncToolButtons();
     if (tool === 'stamp' && openDrawer) {
-      if (stampPopover.hidden) togglePopover(stampPopover);
+      if (stampPopover.hidden && togglePopover(stampPopover)) showStampTab('stamps');
     } else if (tool !== 'stamp') {
       stampPopover.hidden = true;
     }
@@ -368,8 +376,8 @@
     btn.className = 'pt-pat-btn';
     btn.setAttribute('role', 'radio');
     btn.dataset.pattern = pat.id;
-    btn.title = pat.name;
-    btn.setAttribute('aria-label', pat.name);
+    btn.title = catalogName('pattern', pat);
+    btn.setAttribute('aria-label', catalogName('pattern', pat));
     btn.setAttribute('aria-checked', state.patternId === pat.id ? 'true' : 'false');
     const c = document.createElement('canvas');
     c.width = 32;
@@ -403,7 +411,7 @@
       btn.type = 'button';
       btn.className = 'pt-chip-btn';
       btn.classList.toggle('selected', cat.id === activeStampCategory);
-      btn.textContent = cat.label;
+      btn.textContent = cat.id === 'custom' ? cat.label : catalogName('category', cat);
       btn.addEventListener('click', () => {
         activeStampCategory = cat.id;
         renderStampCategories();
@@ -423,8 +431,9 @@
       btn.type = 'button';
       btn.className = 'pt-stamp-tile';
       btn.classList.toggle('selected', state.activeStamp?.id === stamp.id);
-      btn.title = stamp.name;
-      btn.setAttribute('aria-label', stamp.name);
+      const stampName = activeStampCategory === 'custom' ? stamp.name : catalogName('stamp', stamp);
+      btn.title = stampName;
+      btn.setAttribute('aria-label', stampName);
       const c = document.createElement('canvas');
       c.width = 48;
       c.height = 48;
@@ -567,10 +576,16 @@
   });
   makerSaveBtn.addEventListener('click', async () => {
     if (!makerGrid.hasInk()) return;
-    const saved = await store.saveCustomStamp({
-      name: t('paint.stamp.customName', { index: customStamps.length + 1 }),
-      pixels: makerGrid.getPixels(),
-    });
+    let saved;
+    try {
+      saved = await store.saveCustomStamp({
+        name: t('paint.stamp.customName', { index: customStamps.length + 1 }),
+        pixels: makerGrid.getPixels(),
+      });
+    } catch {
+      announce(t('paint.status.saveFailed'));
+      return;
+    }
     customStamps = await store.listCustomStamps();
     state.activeStamp = saved;
     activeStampCategory = 'custom';
@@ -594,7 +609,7 @@
       c.height = 160;
       page.draw(c.getContext('2d'), 256, 160);
       const label = document.createElement('span');
-      label.textContent = page.name;
+      label.textContent = catalogName('coloring', page);
       btn.append(c, label);
       btn.addEventListener('click', () => {
         canvas.setColoringPage(page.id);
@@ -708,7 +723,11 @@
       delBtn.textContent = '×';
       delBtn.setAttribute('aria-label', t('paint.select.delete'));
       delBtn.addEventListener('click', async () => {
-        await store.deleteArtwork(item.id);
+        try {
+          await store.deleteArtwork(item.id);
+        } catch {
+          announce(t('paint.status.saveFailed'));
+        }
         renderGallery();
       });
       actions.append(openBtn, delBtn);
@@ -835,13 +854,18 @@
   saveToGalleryBtn.addEventListener('click', async () => {
     const mode = canvas.getMode();
     const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    await store.saveArtwork({
-      title: `${mode === 'pixel' ? t('paint.mode.pixel') : t('paint.mode.smooth')} · ${stamp}`,
-      mode,
-      coloringId: canvas.getColoringPageId(),
-      dataUrl: canvas.exportRawDataUrl(),
-      thumbUrl: canvas.exportThumbDataUrl(),
-    });
+    try {
+      await store.saveArtwork({
+        title: `${mode === 'pixel' ? t('paint.mode.pixel') : t('paint.mode.smooth')} · ${stamp}`,
+        mode,
+        coloringId: canvas.getColoringPageId(),
+        dataUrl: canvas.exportRawDataUrl(),
+        thumbUrl: canvas.exportThumbDataUrl(),
+      });
+    } catch {
+      announce(t('paint.status.saveFailed'));
+      return;
+    }
     Sound.play('saveDone');
     renderGallery();
     announce(t('paint.status.savedGallery'));
@@ -885,24 +909,32 @@
     const file = importProjectInput.files?.[0];
     importProjectInput.value = '';
     if (!file) return;
+    let project;
     try {
-      const raw = JSON.parse(await file.text());
-      const check = StateMod.validateProjectPayload(raw);
-      if (!check.ok) return;
-      const { project } = check;
-      for (const s of project.customStamps) {
-        await store.saveCustomStamp(s);
-      }
-      customStamps = await store.listCustomStamps();
-      await canvas.loadDataUrl(project.image, {
-        mode: project.mode,
-        coloringId: project.coloringId,
-        recordUndo: true,
-      });
-      scheduleAutosave();
-      galleryModal.hidden = true;
-      Sound.play('saveDone');
+      const check = StateMod.validateProjectPayload(JSON.parse(await file.text()));
+      if (check.ok) project = check.project;
     } catch {}
+    // Nothing changes until the picture has decoded: a damaged file must not
+    // switch modes or push saved stamps out past the limit.
+    const opened = project && await canvas.loadDataUrl(project.image, {
+      mode: project.mode,
+      coloringId: project.coloringId,
+      recordUndo: true,
+    });
+    if (!opened) {
+      announce(t('paint.status.openFailed'));
+      return;
+    }
+    scheduleAutosave();
+    galleryModal.hidden = true;
+    try {
+      for (const s of project.customStamps) await store.saveCustomStamp(s);
+    } catch {
+      announce(t('paint.status.saveFailed'));
+    }
+    customStamps = await store.listCustomStamps();
+    Sound.play('saveDone');
+    announce(t('paint.status.projectOpened'));
   });
 
   zenBtn.addEventListener('click', () => { setZen(!state.zen); Sound.play('toggle'); });
@@ -1093,8 +1125,8 @@
       btn.className = 'pt-voice-btn';
       btn.dataset.voice = inst.id;
       btn.setAttribute('role', 'radio');
-      btn.setAttribute('aria-label', inst.name);
-      btn.title = inst.name;
+      btn.setAttribute('aria-label', catalogName('instrument', inst));
+      btn.title = catalogName('instrument', inst);
       const sel = inst.id === active;
       btn.classList.toggle('selected', sel);
       btn.setAttribute('aria-checked', sel ? 'true' : 'false');
@@ -1178,7 +1210,11 @@
         delBtn.textContent = '×';
         delBtn.setAttribute('aria-label', t('paint.select.delete'));
         delBtn.addEventListener('click', async () => {
-          await store.deleteSong(song.id);
+          try {
+            await store.deleteSong(song.id);
+          } catch {
+            announce(t('paint.status.saveFailed'));
+          }
           renderSongsDrawer();
         });
         btns.appendChild(delBtn);
@@ -1259,11 +1295,16 @@
   songSaveBtn.addEventListener('click', async () => {
     const song = songCtrl.getSong();
     const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    await store.saveSong({
-      ...song,
-      id: undefined,
-      title: `${t('paint.studio.music')} · ${stamp}`,
-    });
+    try {
+      await store.saveSong({
+        ...song,
+        id: undefined,
+        title: `${t('paint.studio.music')} · ${stamp}`,
+      });
+    } catch {
+      announce(t('paint.status.saveFailed'));
+      return;
+    }
     Sound.play('saveDone');
     renderSongsDrawer();
     announce(t('paint.status.songSaved'));
@@ -1319,7 +1360,7 @@
       color: state.color,
       size: state.size,
       patternId: state.patternId,
-      stamp: state.stamp,
+      stamp: state.activeStamp,
       stampSize: state.stampSize,
       stampRotation: state.stampRotation,
     }),
@@ -1634,7 +1675,7 @@
     isReducedMotion: prefersReducedMotion,
     onHudChange: renderSwatHud,
     onScoreFinish: async (st) => {
-      swatBest = await store.saveSwatScore(st.score, st.wave);
+      swatBest = await store.saveSwatScore(st.score, st.wave).catch(() => swatBest);
       updateBestChip();
       announce(st.status === 'victory' ? t('paint.swat.victory') : t('paint.swat.gameover'));
     },
@@ -1731,8 +1772,10 @@
         }
       } else if (activeStudio === 'flipbook') {
         if (!event.shiftKey && animWs.undoCel()) Sound.play('undoDog');
-      } else if (event.shiftKey) performRedo();
-      else performUndo();
+      } else if (activeStudio === 'paint') {
+        if (event.shiftKey) performRedo();
+        else performUndo();
+      }
       return;
     }
     if (mod && key === 'y') {

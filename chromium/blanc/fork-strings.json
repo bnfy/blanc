@@ -1702,5 +1702,1333 @@
     "fr": "Rejouer",
     "it": "Gioca ancora",
     "pt-BR": "Jogar de novo"
+  },
+  "paint.status.saveFailed": {
+    "en": "Couldn't save. Your device may be out of space.",
+    "de": "Speichern nicht möglich. Möglicherweise ist dein Gerät voll.",
+    "es": "No se ha podido guardar. Puede que el dispositivo no tenga espacio.",
+    "fr": "Enregistrement impossible. L’appareil manque peut-être d’espace.",
+    "it": "Impossibile salvare. Il dispositivo potrebbe essere pieno.",
+    "pt-BR": "Não foi possível salvar. O dispositivo pode estar sem espaço."
+  },
+  "paint.status.openFailed": {
+    "en": "This file isn't a Blanc Canvas project that can be opened.",
+    "de": "Diese Datei ist kein Blanc-Canvas-Projekt, das geöffnet werden kann.",
+    "es": "Este archivo no es un proyecto de Blanc Canvas que se pueda abrir.",
+    "fr": "Ce fichier n’est pas un projet Blanc Canvas qui peut être ouvert.",
+    "it": "Questo file non è un progetto Blanc Canvas che si può aprire.",
+    "pt-BR": "Este arquivo não é um projeto do Blanc Canvas que possa ser aberto."
+  },
+  "paint.status.projectOpened": {
+    "en": "Project opened",
+    "de": "Projekt geöffnet",
+    "es": "Proyecto abierto",
+    "fr": "Projet ouvert",
+    "it": "Progetto aperto",
+    "pt-BR": "Projeto aberto"
+  },
+  "paint.catalog.category.nature": {
+    "en": "Nature",
+    "de": "Natur",
+    "es": "Naturaleza",
+    "fr": "Nature",
+    "it": "Natura",
+    "pt-BR": "Natureza"
+  },
+  "paint.catalog.category.sky": {
+    "en": "Sky",
+    "de": "Himmel",
+    "es": "Cielo",
+    "fr": "Ciel",
+    "it": "Cielo",
+    "pt-BR": "Céu"
+  },
+  "paint.catalog.category.animals": {
+    "en": "Creatures",
+    "de": "Tiere",
+    "es": "Criaturas",
+    "fr": "Créatures",
+    "it": "Creature",
+    "pt-BR": "Criaturas"
+  },
+  "paint.catalog.category.studio": {
+    "en": "Studio",
+    "de": "Atelier",
+    "es": "Estudio",
+    "fr": "Atelier",
+    "it": "Studio",
+    "pt-BR": "Estúdio"
+  },
+  "paint.catalog.category.places": {
+    "en": "Places",
+    "de": "Orte",
+    "es": "Lugares",
+    "fr": "Lieux",
+    "it": "Luoghi",
+    "pt-BR": "Lugares"
+  },
+  "paint.catalog.category.retro": {
+    "en": "Retro",
+    "de": "Retro",
+    "es": "Retro",
+    "fr": "Rétro",
+    "it": "Retrò",
+    "pt-BR": "Retrô"
+  },
+  "paint.catalog.category.emblems": {
+    "en": "Emblems",
+    "de": "Embleme",
+    "es": "Emblemas",
+    "fr": "Emblèmes",
+    "it": "Emblemi",
+    "pt-BR": "Emblemas"
+  },
+  "paint.catalog.category.marks": {
+    "en": "Marks",
+    "de": "Zeichen",
+    "es": "Marcas",
+    "fr": "Signes",
+    "it": "Segni",
+    "pt-BR": "Marcas"
+  },
+  "paint.catalog.stamp.gingko": {
+    "en": "Gingko Leaf",
+    "de": "Ginkgoblatt",
+    "es": "Hoja de ginkgo",
+    "fr": "Feuille de ginkgo",
+    "it": "Foglia di ginkgo",
+    "pt-BR": "Folha de ginkgo"
+  },
+  "paint.catalog.stamp.pine": {
+    "en": "Pine Tree",
+    "de": "Kiefer",
+    "es": "Pino",
+    "fr": "Pin",
+    "it": "Pino",
+    "pt-BR": "Pinheiro"
+  },
+  "paint.catalog.stamp.daisy": {
+    "en": "Daisy",
+    "de": "Gänseblümchen",
+    "es": "Margarita",
+    "fr": "Marguerite",
+    "it": "Margherita",
+    "pt-BR": "Margarida"
+  },
+  "paint.catalog.stamp.tulip": {
+    "en": "Tulip",
+    "de": "Tulpe",
+    "es": "Tulipán",
+    "fr": "Tulipe",
+    "it": "Tulipano",
+    "pt-BR": "Tulipa"
+  },
+  "paint.catalog.stamp.mushroom": {
+    "en": "Toadstool",
+    "de": "Fliegenpilz",
+    "es": "Seta",
+    "fr": "Champignon",
+    "it": "Fungo",
+    "pt-BR": "Cogumelo"
+  },
+  "paint.catalog.stamp.leaf": {
+    "en": "Botanical Leaf",
+    "de": "Botanisches Blatt",
+    "es": "Hoja botánica",
+    "fr": "Feuille botanique",
+    "it": "Foglia botanica",
+    "pt-BR": "Folha botânica"
+  },
+  "paint.catalog.stamp.acorn": {
+    "en": "Acorn",
+    "de": "Eichel",
+    "es": "Bellota",
+    "fr": "Gland",
+    "it": "Ghianda",
+    "pt-BR": "Bolota"
+  },
+  "paint.catalog.stamp.blossom": {
+    "en": "Cherry Blossom",
+    "de": "Kirschblüte",
+    "es": "Flor de cerezo",
+    "fr": "Fleur de cerisier",
+    "it": "Fiore di ciliegio",
+    "pt-BR": "Flor de cerejeira"
+  },
+  "paint.catalog.stamp.cactus": {
+    "en": "Potted Succulent",
+    "de": "Sukkulente im Topf",
+    "es": "Suculenta en maceta",
+    "fr": "Plante grasse en pot",
+    "it": "Succulenta in vaso",
+    "pt-BR": "Suculenta no vaso"
+  },
+  "paint.catalog.stamp.bamboo": {
+    "en": "Bamboo Sprig",
+    "de": "Bambuszweig",
+    "es": "Rama de bambú",
+    "fr": "Brin de bambou",
+    "it": "Rametto di bambù",
+    "pt-BR": "Ramo de bambu"
+  },
+  "paint.catalog.stamp.clover": {
+    "en": "Four-Leaf Clover",
+    "de": "Vierblättriges Kleeblatt",
+    "es": "Trébol de cuatro hojas",
+    "fr": "Trèfle à quatre feuilles",
+    "it": "Quadrifoglio",
+    "pt-BR": "Trevo de quatro folhas"
+  },
+  "paint.catalog.stamp.fern": {
+    "en": "Fern Frond",
+    "de": "Farnwedel",
+    "es": "Fronda de helecho",
+    "fr": "Fronde de fougère",
+    "it": "Fronda di felce",
+    "pt-BR": "Folha de samambaia"
+  },
+  "paint.catalog.stamp.sunrise": {
+    "en": "Blanc Sunrise",
+    "de": "Blanc-Sonnenaufgang",
+    "es": "Amanecer de Blanc",
+    "fr": "Lever de soleil Blanc",
+    "it": "Alba di Blanc",
+    "pt-BR": "Nascer do sol Blanc"
+  },
+  "paint.catalog.stamp.moon": {
+    "en": "Crescent Moon",
+    "de": "Mondsichel",
+    "es": "Luna creciente",
+    "fr": "Croissant de lune",
+    "it": "Falce di luna",
+    "pt-BR": "Lua crescente"
+  },
+  "paint.catalog.stamp.sun": {
+    "en": "Golden Sun",
+    "de": "Goldene Sonne",
+    "es": "Sol dorado",
+    "fr": "Soleil doré",
+    "it": "Sole dorato",
+    "pt-BR": "Sol dourado"
+  },
+  "paint.catalog.stamp.cloud": {
+    "en": "Soft Cloud",
+    "de": "Weiche Wolke",
+    "es": "Nube suave",
+    "fr": "Nuage doux",
+    "it": "Nuvola soffice",
+    "pt-BR": "Nuvem macia"
+  },
+  "paint.catalog.stamp.raincloud": {
+    "en": "Rain Cloud",
+    "de": "Regenwolke",
+    "es": "Nube de lluvia",
+    "fr": "Nuage de pluie",
+    "it": "Nuvola di pioggia",
+    "pt-BR": "Nuvem de chuva"
+  },
+  "paint.catalog.stamp.rainbow": {
+    "en": "Rainbow Arc",
+    "de": "Regenbogen",
+    "es": "Arcoíris",
+    "fr": "Arc-en-ciel",
+    "it": "Arcobaleno",
+    "pt-BR": "Arco-íris"
+  },
+  "paint.catalog.stamp.shooting-star": {
+    "en": "Shooting Star",
+    "de": "Sternschnuppe",
+    "es": "Estrella fugaz",
+    "fr": "Étoile filante",
+    "it": "Stella cadente",
+    "pt-BR": "Estrela cadente"
+  },
+  "paint.catalog.stamp.twinkles": {
+    "en": "Twinkle Cluster",
+    "de": "Funkelsterne",
+    "es": "Destellos",
+    "fr": "Scintillements",
+    "it": "Scintillii",
+    "pt-BR": "Brilhos"
+  },
+  "paint.catalog.stamp.snowflake": {
+    "en": "Snowflake",
+    "de": "Schneeflocke",
+    "es": "Copo de nieve",
+    "fr": "Flocon de neige",
+    "it": "Fiocco di neve",
+    "pt-BR": "Floco de neve"
+  },
+  "paint.catalog.stamp.wind": {
+    "en": "Breeze Swirl",
+    "de": "Windwirbel",
+    "es": "Remolino de brisa",
+    "fr": "Tourbillon de brise",
+    "it": "Soffio di brezza",
+    "pt-BR": "Redemoinho de brisa"
+  },
+  "paint.catalog.stamp.origami-dog": {
+    "en": "Origami Dog",
+    "de": "Origami-Hund",
+    "es": "Perro de origami",
+    "fr": "Chien en origami",
+    "it": "Cane origami",
+    "pt-BR": "Cachorro de origami"
+  },
+  "paint.catalog.stamp.cat": {
+    "en": "Ceramic Cat",
+    "de": "Keramikkatze",
+    "es": "Gato de cerámica",
+    "fr": "Chat en céramique",
+    "it": "Gatto in ceramica",
+    "pt-BR": "Gato de cerâmica"
+  },
+  "paint.catalog.stamp.songbird": {
+    "en": "Songbird",
+    "de": "Singvogel",
+    "es": "Pájaro cantor",
+    "fr": "Oiseau chanteur",
+    "it": "Uccellino",
+    "pt-BR": "Pássaro canoro"
+  },
+  "paint.catalog.stamp.fox": {
+    "en": "Studio Fox",
+    "de": "Atelierfuchs",
+    "es": "Zorro del estudio",
+    "fr": "Renard de l’atelier",
+    "it": "Volpe dello studio",
+    "pt-BR": "Raposa do estúdio"
+  },
+  "paint.catalog.stamp.whale": {
+    "en": "Paper Whale",
+    "de": "Papierwal",
+    "es": "Ballena de papel",
+    "fr": "Baleine en papier",
+    "it": "Balena di carta",
+    "pt-BR": "Baleia de papel"
+  },
+  "paint.catalog.stamp.koi": {
+    "en": "Koi Fish",
+    "de": "Koi",
+    "es": "Pez koi",
+    "fr": "Carpe koï",
+    "it": "Carpa koi",
+    "pt-BR": "Peixe koi"
+  },
+  "paint.catalog.stamp.butterfly": {
+    "en": "Butterfly",
+    "de": "Schmetterling",
+    "es": "Mariposa",
+    "fr": "Papillon",
+    "it": "Farfalla",
+    "pt-BR": "Borboleta"
+  },
+  "paint.catalog.stamp.bee": {
+    "en": "Honeybee",
+    "de": "Honigbiene",
+    "es": "Abeja",
+    "fr": "Abeille",
+    "it": "Ape",
+    "pt-BR": "Abelha"
+  },
+  "paint.catalog.stamp.snail": {
+    "en": "Garden Snail",
+    "de": "Gartenschnecke",
+    "es": "Caracol",
+    "fr": "Escargot",
+    "it": "Lumaca",
+    "pt-BR": "Caracol"
+  },
+  "paint.catalog.stamp.duckling": {
+    "en": "Duckling",
+    "de": "Entenküken",
+    "es": "Patito",
+    "fr": "Caneton",
+    "it": "Anatroccolo",
+    "pt-BR": "Patinho"
+  },
+  "paint.catalog.stamp.owl": {
+    "en": "Studio Owl",
+    "de": "Ateliereule",
+    "es": "Búho del estudio",
+    "fr": "Hibou de l’atelier",
+    "it": "Gufo dello studio",
+    "pt-BR": "Coruja do estúdio"
+  },
+  "paint.catalog.stamp.dragon": {
+    "en": "Paper Dragon",
+    "de": "Papierdrache",
+    "es": "Dragón de papel",
+    "fr": "Dragon en papier",
+    "it": "Drago di carta",
+    "pt-BR": "Dragão de papel"
+  },
+  "paint.catalog.stamp.teacup": {
+    "en": "Ceramic Teacup",
+    "de": "Keramiktasse",
+    "es": "Taza de cerámica",
+    "fr": "Tasse en céramique",
+    "it": "Tazza in ceramica",
+    "pt-BR": "Xícara de cerâmica"
+  },
+  "paint.catalog.stamp.pencil": {
+    "en": "Wood Pencil",
+    "de": "Holzstift",
+    "es": "Lápiz de madera",
+    "fr": "Crayon de bois",
+    "it": "Matita di legno",
+    "pt-BR": "Lápis de madeira"
+  },
+  "paint.catalog.stamp.palette": {
+    "en": "Paint Palette",
+    "de": "Malpalette",
+    "es": "Paleta de pintura",
+    "fr": "Palette de peinture",
+    "it": "Tavolozza",
+    "pt-BR": "Paleta de tintas"
+  },
+  "paint.catalog.stamp.notebook": {
+    "en": "Sketchbook",
+    "de": "Skizzenbuch",
+    "es": "Cuaderno de bocetos",
+    "fr": "Carnet de croquis",
+    "it": "Album da disegno",
+    "pt-BR": "Caderno de desenho"
+  },
+  "paint.catalog.stamp.paper-plane": {
+    "en": "Paper Airplane",
+    "de": "Papierflieger",
+    "es": "Avión de papel",
+    "fr": "Avion en papier",
+    "it": "Aeroplano di carta",
+    "pt-BR": "Avião de papel"
+  },
+  "paint.catalog.stamp.crane": {
+    "en": "Origami Crane",
+    "de": "Origami-Kranich",
+    "es": "Grulla de origami",
+    "fr": "Grue en origami",
+    "it": "Gru origami",
+    "pt-BR": "Tsuru de origami"
+  },
+  "paint.catalog.stamp.postage": {
+    "en": "Postage Stamp",
+    "de": "Briefmarke",
+    "es": "Sello postal",
+    "fr": "Timbre-poste",
+    "it": "Francobollo",
+    "pt-BR": "Selo postal"
+  },
+  "paint.catalog.stamp.wax-seal": {
+    "en": "Wax Seal",
+    "de": "Wachssiegel",
+    "es": "Sello de lacre",
+    "fr": "Sceau de cire",
+    "it": "Sigillo di ceralacca",
+    "pt-BR": "Selo de cera"
+  },
+  "paint.catalog.stamp.lamp": {
+    "en": "Desk Lamp",
+    "de": "Schreibtischlampe",
+    "es": "Lámpara de escritorio",
+    "fr": "Lampe de bureau",
+    "it": "Lampada da scrivania",
+    "pt-BR": "Luminária de mesa"
+  },
+  "paint.catalog.stamp.coffee-pot": {
+    "en": "Pour-Over Kettle",
+    "de": "Kaffeekanne",
+    "es": "Tetera de goteo",
+    "fr": "Bouilloire à café",
+    "it": "Bollitore per caffè",
+    "pt-BR": "Chaleira de café"
+  },
+  "paint.catalog.stamp.lighthouse": {
+    "en": "Lighthouse",
+    "de": "Leuchtturm",
+    "es": "Faro",
+    "fr": "Phare",
+    "it": "Faro",
+    "pt-BR": "Farol"
+  },
+  "paint.catalog.stamp.sailboat": {
+    "en": "Sailboat",
+    "de": "Segelboot",
+    "es": "Velero",
+    "fr": "Voilier",
+    "it": "Barca a vela",
+    "pt-BR": "Veleiro"
+  },
+  "paint.catalog.stamp.cabin": {
+    "en": "Cozy Cabin",
+    "de": "Gemütliche Hütte",
+    "es": "Cabaña acogedora",
+    "fr": "Cabane douillette",
+    "it": "Baita accogliente",
+    "pt-BR": "Cabana aconchegante"
+  },
+  "paint.catalog.stamp.observatory": {
+    "en": "Observatory",
+    "de": "Sternwarte",
+    "es": "Observatorio",
+    "fr": "Observatoire",
+    "it": "Osservatorio",
+    "pt-BR": "Observatório"
+  },
+  "paint.catalog.stamp.torii": {
+    "en": "Torii Gate",
+    "de": "Torii",
+    "es": "Puerta torii",
+    "fr": "Portique torii",
+    "it": "Portale torii",
+    "pt-BR": "Portal torii"
+  },
+  "paint.catalog.stamp.mountain": {
+    "en": "Mountain Peak",
+    "de": "Berggipfel",
+    "es": "Cima de montaña",
+    "fr": "Sommet",
+    "it": "Vetta",
+    "pt-BR": "Pico da montanha"
+  },
+  "paint.catalog.stamp.balloon": {
+    "en": "Hot Air Balloon",
+    "de": "Heißluftballon",
+    "es": "Globo aerostático",
+    "fr": "Montgolfière",
+    "it": "Mongolfiera",
+    "pt-BR": "Balão de ar quente"
+  },
+  "paint.catalog.stamp.anchor": {
+    "en": "Anchor",
+    "de": "Anker",
+    "es": "Ancla",
+    "fr": "Ancre",
+    "it": "Ancora",
+    "pt-BR": "Âncora"
+  },
+  "paint.catalog.stamp.bridge": {
+    "en": "Arch Bridge",
+    "de": "Bogenbrücke",
+    "es": "Puente de arco",
+    "fr": "Pont en arc",
+    "it": "Ponte ad arco",
+    "pt-BR": "Ponte em arco"
+  },
+  "paint.catalog.stamp.lantern": {
+    "en": "Paper Lantern",
+    "de": "Papierlaterne",
+    "es": "Farolillo de papel",
+    "fr": "Lanterne en papier",
+    "it": "Lanterna di carta",
+    "pt-BR": "Lanterna de papel"
+  },
+  "paint.catalog.stamp.floppy": {
+    "en": "Floppy Disk",
+    "de": "Diskette",
+    "es": "Disquete",
+    "fr": "Disquette",
+    "it": "Floppy disk",
+    "pt-BR": "Disquete"
+  },
+  "paint.catalog.stamp.retro-pc": {
+    "en": "Classic Computer",
+    "de": "Klassischer Computer",
+    "es": "Ordenador clásico",
+    "fr": "Ordinateur classique",
+    "it": "Computer d’epoca",
+    "pt-BR": "Computador clássico"
+  },
+  "paint.catalog.stamp.vinyl": {
+    "en": "Vinyl Record",
+    "de": "Schallplatte",
+    "es": "Disco de vinilo",
+    "fr": "Disque vinyle",
+    "it": "Disco in vinile",
+    "pt-BR": "Disco de vinil"
+  },
+  "paint.catalog.stamp.cassette": {
+    "en": "Cassette Tape",
+    "de": "Kassette",
+    "es": "Casete",
+    "fr": "Cassette audio",
+    "it": "Musicassetta",
+    "pt-BR": "Fita cassete"
+  },
+  "paint.catalog.stamp.handheld": {
+    "en": "Pocket Synth",
+    "de": "Taschensynthesizer",
+    "es": "Sintetizador de bolsillo",
+    "fr": "Synthé de poche",
+    "it": "Synth tascabile",
+    "pt-BR": "Sintetizador de bolso"
+  },
+  "paint.catalog.stamp.camera": {
+    "en": "Film Camera",
+    "de": "Filmkamera",
+    "es": "Cámara de carrete",
+    "fr": "Appareil argentique",
+    "it": "Fotocamera a pellicola",
+    "pt-BR": "Câmera de filme"
+  },
+  "paint.catalog.stamp.compass": {
+    "en": "Compass Rose",
+    "de": "Kompassrose",
+    "es": "Rosa de los vientos",
+    "fr": "Rose des vents",
+    "it": "Rosa dei venti",
+    "pt-BR": "Rosa dos ventos"
+  },
+  "paint.catalog.stamp.hourglass": {
+    "en": "Hourglass",
+    "de": "Sanduhr",
+    "es": "Reloj de arena",
+    "fr": "Sablier",
+    "it": "Clessidra",
+    "pt-BR": "Ampulheta"
+  },
+  "paint.catalog.stamp.key": {
+    "en": "Brass Key",
+    "de": "Messingschlüssel",
+    "es": "Llave de latón",
+    "fr": "Clé en laiton",
+    "it": "Chiave d’ottone",
+    "pt-BR": "Chave de latão"
+  },
+  "paint.catalog.stamp.rocket": {
+    "en": "Paper Rocket",
+    "de": "Papierrakete",
+    "es": "Cohete de papel",
+    "fr": "Fusée en papier",
+    "it": "Razzo di carta",
+    "pt-BR": "Foguete de papel"
+  },
+  "paint.catalog.stamp.eighth-note": {
+    "en": "Music Note",
+    "de": "Musiknote",
+    "es": "Nota musical",
+    "fr": "Note de musique",
+    "it": "Nota musicale",
+    "pt-BR": "Nota musical"
+  },
+  "paint.catalog.stamp.beamed-notes": {
+    "en": "Beamed Notes",
+    "de": "Verbundene Noten",
+    "es": "Notas unidas",
+    "fr": "Notes liées",
+    "it": "Note unite",
+    "pt-BR": "Notas ligadas"
+  },
+  "paint.catalog.stamp.star-seal": {
+    "en": "Star Seal",
+    "de": "Sternsiegel",
+    "es": "Sello de estrella",
+    "fr": "Sceau étoilé",
+    "it": "Sigillo a stella",
+    "pt-BR": "Selo de estrela"
+  },
+  "paint.catalog.stamp.heart": {
+    "en": "Heart",
+    "de": "Herz",
+    "es": "Corazón",
+    "fr": "Cœur",
+    "it": "Cuore",
+    "pt-BR": "Coração"
+  },
+  "paint.catalog.stamp.sparkle-burst": {
+    "en": "Sparkle Burst",
+    "de": "Funkenregen",
+    "es": "Destello",
+    "fr": "Éclat scintillant",
+    "it": "Esplosione di scintille",
+    "pt-BR": "Explosão de brilhos"
+  },
+  "paint.catalog.stamp.ribbon": {
+    "en": "Ribbon Bow",
+    "de": "Schleife",
+    "es": "Lazo",
+    "fr": "Nœud de ruban",
+    "it": "Fiocco",
+    "pt-BR": "Laço de fita"
+  },
+  "paint.catalog.stamp.crown": {
+    "en": "Crown",
+    "de": "Krone",
+    "es": "Corona",
+    "fr": "Couronne",
+    "it": "Corona",
+    "pt-BR": "Coroa"
+  },
+  "paint.catalog.stamp.laurel": {
+    "en": "Laurel Wreath",
+    "de": "Lorbeerkranz",
+    "es": "Corona de laurel",
+    "fr": "Couronne de laurier",
+    "it": "Corona d’alloro",
+    "pt-BR": "Coroa de louros"
+  },
+  "paint.catalog.stamp.check-badge": {
+    "en": "Stamp Approved",
+    "de": "Genehmigt-Stempel",
+    "es": "Sello de aprobado",
+    "fr": "Tampon approuvé",
+    "it": "Timbro approvato",
+    "pt-BR": "Carimbo aprovado"
+  },
+  "paint.catalog.stamp.diamond-gem": {
+    "en": "Faceted Gem",
+    "de": "Facettierter Edelstein",
+    "es": "Gema facetada",
+    "fr": "Gemme taillée",
+    "it": "Gemma sfaccettata",
+    "pt-BR": "Gema lapidada"
+  },
+  "paint.catalog.stamp.corner": {
+    "en": "Corner Flourish",
+    "de": "Eckverzierung",
+    "es": "Adorno de esquina",
+    "fr": "Fioriture d’angle",
+    "it": "Fregio d’angolo",
+    "pt-BR": "Ornamento de canto"
+  },
+  "paint.catalog.stamp.dotted-line": {
+    "en": "Dotted Divider",
+    "de": "Gepunktete Linie",
+    "es": "Separador punteado",
+    "fr": "Séparateur pointillé",
+    "it": "Divisore punteggiato",
+    "pt-BR": "Divisor pontilhado"
+  },
+  "paint.catalog.stamp.wave-border": {
+    "en": "Wave Line",
+    "de": "Wellenlinie",
+    "es": "Línea ondulada",
+    "fr": "Ligne ondulée",
+    "it": "Linea ondulata",
+    "pt-BR": "Linha ondulada"
+  },
+  "paint.catalog.stamp.arrow-right": {
+    "en": "Arrow",
+    "de": "Pfeil",
+    "es": "Flecha",
+    "fr": "Flèche",
+    "it": "Freccia",
+    "pt-BR": "Seta"
+  },
+  "paint.catalog.stamp.curved-arrow": {
+    "en": "Curved Arrow",
+    "de": "Gebogener Pfeil",
+    "es": "Flecha curva",
+    "fr": "Flèche courbe",
+    "it": "Freccia curva",
+    "pt-BR": "Seta curva"
+  },
+  "paint.catalog.stamp.speech": {
+    "en": "Speech Bubble",
+    "de": "Sprechblase",
+    "es": "Bocadillo",
+    "fr": "Bulle de dialogue",
+    "it": "Fumetto",
+    "pt-BR": "Balão de fala"
+  },
+  "paint.catalog.stamp.thought": {
+    "en": "Thought Cloud",
+    "de": "Gedankenblase",
+    "es": "Nube de pensamiento",
+    "fr": "Bulle de pensée",
+    "it": "Nuvoletta di pensiero",
+    "pt-BR": "Balão de pensamento"
+  },
+  "paint.catalog.stamp.tape": {
+    "en": "Washi Tape",
+    "de": "Washi-Tape",
+    "es": "Cinta washi",
+    "fr": "Masking tape",
+    "it": "Nastro washi",
+    "pt-BR": "Fita washi"
+  },
+  "paint.catalog.stamp.frame-tag": {
+    "en": "Label Tag",
+    "de": "Etikett",
+    "es": "Etiqueta",
+    "fr": "Étiquette",
+    "it": "Etichetta",
+    "pt-BR": "Etiqueta"
+  },
+  "paint.catalog.stamp.spiral": {
+    "en": "Ink Spiral",
+    "de": "Tintenspirale",
+    "es": "Espiral de tinta",
+    "fr": "Spirale d’encre",
+    "it": "Spirale d’inchiostro",
+    "pt-BR": "Espiral de tinta"
+  },
+  "paint.catalog.coloring.lighthouse": {
+    "en": "Coastal Lighthouse",
+    "de": "Leuchtturm an der Küste",
+    "es": "Faro costero",
+    "fr": "Phare côtier",
+    "it": "Faro costiero",
+    "pt-BR": "Farol costeiro"
+  },
+  "paint.catalog.coloring.observatory": {
+    "en": "Starry Observatory",
+    "de": "Sternwarte bei Nacht",
+    "es": "Observatorio estrellado",
+    "fr": "Observatoire étoilé",
+    "it": "Osservatorio stellato",
+    "pt-BR": "Observatório estrelado"
+  },
+  "paint.catalog.coloring.greenhouse": {
+    "en": "Botanical Greenhouse",
+    "de": "Botanisches Gewächshaus",
+    "es": "Invernadero botánico",
+    "fr": "Serre botanique",
+    "it": "Serra botanica",
+    "pt-BR": "Estufa botânica"
+  },
+  "paint.catalog.coloring.desk": {
+    "en": "Cozy Studio Desk",
+    "de": "Gemütlicher Schreibtisch",
+    "es": "Escritorio acogedor",
+    "fr": "Bureau douillet",
+    "it": "Scrivania accogliente",
+    "pt-BR": "Mesa aconchegante"
+  },
+  "paint.catalog.coloring.dragon": {
+    "en": "Paper Dragon",
+    "de": "Papierdrache",
+    "es": "Dragón de papel",
+    "fr": "Dragon en papier",
+    "it": "Drago di carta",
+    "pt-BR": "Dragão de papel"
+  },
+  "paint.catalog.coloring.sunrise-valley": {
+    "en": "Sunrise Valley",
+    "de": "Tal im Sonnenaufgang",
+    "es": "Valle al amanecer",
+    "fr": "Vallée au lever du soleil",
+    "it": "Valle all’alba",
+    "pt-BR": "Vale ao nascer do sol"
+  },
+  "paint.catalog.coloring.mandala": {
+    "en": "Geometric Tile Mandala",
+    "de": "Geometrisches Mandala",
+    "es": "Mandala geométrico",
+    "fr": "Mandala géométrique",
+    "it": "Mandala geometrico",
+    "pt-BR": "Mandala geométrica"
+  },
+  "paint.catalog.coloring.teacup-garden": {
+    "en": "Teacup & Origami Garden",
+    "de": "Teetasse und Origami-Garten",
+    "es": "Taza y jardín de origami",
+    "fr": "Tasse et jardin d’origami",
+    "it": "Tazza e giardino origami",
+    "pt-BR": "Xícara e jardim de origami"
+  },
+  "paint.catalog.pattern.risograph-dots": {
+    "en": "Risograph Dots",
+    "de": "Risografie-Punkte",
+    "es": "Puntos de risografía",
+    "fr": "Points risographie",
+    "it": "Punti risografia",
+    "pt-BR": "Pontos de risografia"
+  },
+  "paint.catalog.pattern.terrazzo": {
+    "en": "Terrazzo",
+    "de": "Terrazzo",
+    "es": "Terrazo",
+    "fr": "Terrazzo",
+    "it": "Terrazzo",
+    "pt-BR": "Granilite"
+  },
+  "paint.catalog.pattern.seigaiha": {
+    "en": "Seigaiha Waves",
+    "de": "Seigaiha-Wellen",
+    "es": "Olas seigaiha",
+    "fr": "Vagues seigaiha",
+    "it": "Onde seigaiha",
+    "pt-BR": "Ondas seigaiha"
+  },
+  "paint.catalog.pattern.brick": {
+    "en": "Brickwork",
+    "de": "Mauerwerk",
+    "es": "Ladrillos",
+    "fr": "Briques",
+    "it": "Mattoni",
+    "pt-BR": "Tijolos"
+  },
+  "paint.catalog.pattern.diag-stripes": {
+    "en": "Diagonal Stripes",
+    "de": "Diagonale Streifen",
+    "es": "Rayas diagonales",
+    "fr": "Rayures diagonales",
+    "it": "Strisce diagonali",
+    "pt-BR": "Listras diagonais"
+  },
+  "paint.catalog.pattern.checker-md": {
+    "en": "Checkerboard",
+    "de": "Schachbrett",
+    "es": "Tablero de ajedrez",
+    "fr": "Damier",
+    "it": "Scacchiera",
+    "pt-BR": "Xadrez"
+  },
+  "paint.catalog.pattern.woven-linen": {
+    "en": "Woven Linen",
+    "de": "Leinengewebe",
+    "es": "Lino tejido",
+    "fr": "Lin tissé",
+    "it": "Lino intrecciato",
+    "pt-BR": "Linho tecido"
+  },
+  "paint.catalog.pattern.bayer-50": {
+    "en": "Pixel Dither 50%",
+    "de": "Pixelraster 50 %",
+    "es": "Trama de píxeles 50 %",
+    "fr": "Tramage 50 %",
+    "it": "Retino pixel 50%",
+    "pt-BR": "Pontilhado 50%"
+  },
+  "paint.catalog.pattern.dots-fine": {
+    "en": "Fine Halftone",
+    "de": "Feines Raster",
+    "es": "Semitono fino",
+    "fr": "Trame fine",
+    "it": "Retino fine",
+    "pt-BR": "Meio-tom fino"
+  },
+  "paint.catalog.pattern.dots-bold": {
+    "en": "Bold Polka",
+    "de": "Große Tupfen",
+    "es": "Lunares grandes",
+    "fr": "Gros pois",
+    "it": "Pois grandi",
+    "pt-BR": "Bolinhas grandes"
+  },
+  "paint.catalog.pattern.diag-rev": {
+    "en": "Reverse Stripes",
+    "de": "Gegenläufige Streifen",
+    "es": "Rayas inversas",
+    "fr": "Rayures inversées",
+    "it": "Strisce inverse",
+    "pt-BR": "Listras invertidas"
+  },
+  "paint.catalog.pattern.h-stripes": {
+    "en": "Horizontal Stripes",
+    "de": "Waagerechte Streifen",
+    "es": "Rayas horizontales",
+    "fr": "Rayures horizontales",
+    "it": "Strisce orizzontali",
+    "pt-BR": "Listras horizontais"
+  },
+  "paint.catalog.pattern.v-stripes": {
+    "en": "Vertical Stripes",
+    "de": "Senkrechte Streifen",
+    "es": "Rayas verticales",
+    "fr": "Rayures verticales",
+    "it": "Strisce verticali",
+    "pt-BR": "Listras verticais"
+  },
+  "paint.catalog.pattern.pinstripe-h": {
+    "en": "Ledger Lines",
+    "de": "Linien",
+    "es": "Renglones",
+    "fr": "Lignes de cahier",
+    "it": "Righe",
+    "pt-BR": "Pautas"
+  },
+  "paint.catalog.pattern.pinstripe-v": {
+    "en": "Vertical Pin",
+    "de": "Feine Längsstreifen",
+    "es": "Raya diplomática",
+    "fr": "Fines rayures verticales",
+    "it": "Gessato verticale",
+    "pt-BR": "Risca de giz"
+  },
+  "paint.catalog.pattern.graph-paper": {
+    "en": "Graph Paper",
+    "de": "Millimeterpapier",
+    "es": "Papel cuadriculado",
+    "fr": "Papier millimétré",
+    "it": "Carta millimetrata",
+    "pt-BR": "Papel quadriculado"
+  },
+  "paint.catalog.pattern.checker-sm": {
+    "en": "Micro Checker",
+    "de": "Feines Karo",
+    "es": "Cuadros diminutos",
+    "fr": "Petit damier",
+    "it": "Scacchi minuti",
+    "pt-BR": "Xadrez miúdo"
+  },
+  "paint.catalog.pattern.checker-lg": {
+    "en": "Big Checker",
+    "de": "Großes Karo",
+    "es": "Cuadros grandes",
+    "fr": "Grand damier",
+    "it": "Scacchi grandi",
+    "pt-BR": "Xadrez grande"
+  },
+  "paint.catalog.pattern.bayer-25": {
+    "en": "Dither 25%",
+    "de": "Raster 25 %",
+    "es": "Trama 25 %",
+    "fr": "Tramage 25 %",
+    "it": "Retino 25%",
+    "pt-BR": "Pontilhado 25%"
+  },
+  "paint.catalog.pattern.bayer-75": {
+    "en": "Dither 75%",
+    "de": "Raster 75 %",
+    "es": "Trama 75 %",
+    "fr": "Tramage 75 %",
+    "it": "Retino 75%",
+    "pt-BR": "Pontilhado 75%"
+  },
+  "paint.catalog.pattern.crosshatch": {
+    "en": "Crosshatch",
+    "de": "Kreuzschraffur",
+    "es": "Sombreado cruzado",
+    "fr": "Hachures croisées",
+    "it": "Tratteggio incrociato",
+    "pt-BR": "Hachura cruzada"
+  },
+  "paint.catalog.pattern.dense-hatch": {
+    "en": "Fine Hatch",
+    "de": "Feine Schraffur",
+    "es": "Sombreado fino",
+    "fr": "Hachures fines",
+    "it": "Tratteggio fine",
+    "pt-BR": "Hachura fina"
+  },
+  "paint.catalog.pattern.herringbone": {
+    "en": "Herringbone",
+    "de": "Fischgrät",
+    "es": "Espiga",
+    "fr": "Chevrons à bâtons rompus",
+    "it": "Spina di pesce",
+    "pt-BR": "Espinha de peixe"
+  },
+  "paint.catalog.pattern.chevron": {
+    "en": "Chevron",
+    "de": "Zickzack",
+    "es": "Zigzag",
+    "fr": "Chevron",
+    "it": "Zigzag",
+    "pt-BR": "Chevron"
+  },
+  "paint.catalog.pattern.diamonds": {
+    "en": "Diamonds",
+    "de": "Rauten",
+    "es": "Rombos",
+    "fr": "Losanges",
+    "it": "Rombi",
+    "pt-BR": "Losangos"
+  },
+  "paint.catalog.pattern.diamond-fill": {
+    "en": "Argyle",
+    "de": "Argyle",
+    "es": "Rombos escoceses",
+    "fr": "Jacquard losanges",
+    "it": "Argyle",
+    "pt-BR": "Argyle"
+  },
+  "paint.catalog.pattern.honeycomb": {
+    "en": "Honeycomb",
+    "de": "Wabenmuster",
+    "es": "Panal",
+    "fr": "Nid d’abeille",
+    "it": "Nido d’ape",
+    "pt-BR": "Favo de mel"
+  },
+  "paint.catalog.pattern.wood-grain": {
+    "en": "Wood Grain",
+    "de": "Holzmaserung",
+    "es": "Veta de madera",
+    "fr": "Veinage du bois",
+    "it": "Venatura del legno",
+    "pt-BR": "Veios da madeira"
+  },
+  "paint.catalog.pattern.bamboo": {
+    "en": "Bamboo Slats",
+    "de": "Bambuslatten",
+    "es": "Listones de bambú",
+    "fr": "Lattes de bambou",
+    "it": "Listelli di bambù",
+    "pt-BR": "Ripas de bambu"
+  },
+  "paint.catalog.pattern.tatami": {
+    "en": "Tatami Weave",
+    "de": "Tatami-Geflecht",
+    "es": "Trenzado tatami",
+    "fr": "Tressage tatami",
+    "it": "Intreccio tatami",
+    "pt-BR": "Trama de tatame"
+  },
+  "paint.catalog.pattern.tartan": {
+    "en": "Tartan Plaid",
+    "de": "Schottenkaro",
+    "es": "Tartán escocés",
+    "fr": "Tartan écossais",
+    "it": "Tartan scozzese",
+    "pt-BR": "Xadrez escocês"
+  },
+  "paint.catalog.pattern.basketweave": {
+    "en": "Basketweave",
+    "de": "Korbgeflecht",
+    "es": "Cestería",
+    "fr": "Vannerie",
+    "it": "Intreccio a cesto",
+    "pt-BR": "Trama de cesto"
+  },
+  "paint.catalog.pattern.confetti": {
+    "en": "Paper Confetti",
+    "de": "Papierkonfetti",
+    "es": "Confeti de papel",
+    "fr": "Confettis en papier",
+    "it": "Coriandoli di carta",
+    "pt-BR": "Confete de papel"
+  },
+  "paint.catalog.pattern.starlight": {
+    "en": "Starlight",
+    "de": "Sternenlicht",
+    "es": "Luz de estrellas",
+    "fr": "Lumière d’étoiles",
+    "it": "Luce di stelle",
+    "pt-BR": "Luz das estrelas"
+  },
+  "paint.catalog.pattern.scallops": {
+    "en": "Scallops",
+    "de": "Bogenkante",
+    "es": "Festones",
+    "fr": "Festons",
+    "it": "Smerlo",
+    "pt-BR": "Escamas"
+  },
+  "paint.catalog.pattern.pebbles": {
+    "en": "River Pebbles",
+    "de": "Flusskiesel",
+    "es": "Cantos rodados",
+    "fr": "Galets",
+    "it": "Ciottoli di fiume",
+    "pt-BR": "Seixos de rio"
+  },
+  "paint.catalog.pattern.rings": {
+    "en": "Concentric Rings",
+    "de": "Konzentrische Ringe",
+    "es": "Anillos concéntricos",
+    "fr": "Anneaux concentriques",
+    "it": "Anelli concentrici",
+    "pt-BR": "Anéis concêntricos"
+  },
+  "paint.catalog.pattern.mosaic": {
+    "en": "Mosaic Tile",
+    "de": "Mosaikfliesen",
+    "es": "Mosaico",
+    "fr": "Mosaïque",
+    "it": "Mosaico",
+    "pt-BR": "Mosaico"
+  },
+  "paint.catalog.pattern.raindrops": {
+    "en": "Raindrops",
+    "de": "Regentropfen",
+    "es": "Gotas de lluvia",
+    "fr": "Gouttes de pluie",
+    "it": "Gocce di pioggia",
+    "pt-BR": "Gotas de chuva"
+  },
+  "paint.catalog.pattern.swiss-cross": {
+    "en": "Plus Marks",
+    "de": "Pluszeichen",
+    "es": "Signos de más",
+    "fr": "Signes plus",
+    "it": "Segni più",
+    "pt-BR": "Sinais de mais"
+  },
+  "paint.catalog.pattern.isometric": {
+    "en": "Isometric Grid",
+    "de": "Isometrisches Raster",
+    "es": "Cuadrícula isométrica",
+    "fr": "Grille isométrique",
+    "it": "Griglia isometrica",
+    "pt-BR": "Grade isométrica"
+  },
+  "paint.catalog.pattern.stipple": {
+    "en": "Paper Stipple",
+    "de": "Papiertupfen",
+    "es": "Punteado de papel",
+    "fr": "Pointillé de papier",
+    "it": "Puntinato su carta",
+    "pt-BR": "Pontilhismo em papel"
+  },
+  "paint.catalog.pattern.morse": {
+    "en": "Dash Stitch",
+    "de": "Strichstich",
+    "es": "Puntada de trazos",
+    "fr": "Point de tiret",
+    "it": "Punto a tratti",
+    "pt-BR": "Ponto tracejado"
+  },
+  "paint.catalog.pattern.archway": {
+    "en": "Archway",
+    "de": "Torbögen",
+    "es": "Arcadas",
+    "fr": "Arcades",
+    "it": "Archi",
+    "pt-BR": "Arcos"
+  },
+  "paint.catalog.pattern.gingko-tile": {
+    "en": "Botanical Fan",
+    "de": "Botanischer Fächer",
+    "es": "Abanico botánico",
+    "fr": "Éventail botanique",
+    "it": "Ventaglio botanico",
+    "pt-BR": "Leque botânico"
+  },
+  "paint.catalog.pattern.grad-h": {
+    "en": "Horizontal Fade",
+    "de": "Waagerechter Verlauf",
+    "es": "Degradado horizontal",
+    "fr": "Dégradé horizontal",
+    "it": "Sfumatura orizzontale",
+    "pt-BR": "Degradê horizontal"
+  },
+  "paint.catalog.pattern.grad-v": {
+    "en": "Vertical Fade",
+    "de": "Senkrechter Verlauf",
+    "es": "Degradado vertical",
+    "fr": "Dégradé vertical",
+    "it": "Sfumatura verticale",
+    "pt-BR": "Degradê vertical"
+  },
+  "paint.catalog.pattern.sun-rays": {
+    "en": "Sunburst Tile",
+    "de": "Sonnenstrahlen",
+    "es": "Rayos de sol",
+    "fr": "Rayons de soleil",
+    "it": "Raggi di sole",
+    "pt-BR": "Raios de sol"
+  },
+  "paint.catalog.instrument.marimba": {
+    "en": "Marimba",
+    "de": "Marimba",
+    "es": "Marimba",
+    "fr": "Marimba",
+    "it": "Marimba",
+    "pt-BR": "Marimba"
+  },
+  "paint.catalog.instrument.rhodes": {
+    "en": "Electric Piano",
+    "de": "E-Piano",
+    "es": "Piano eléctrico",
+    "fr": "Piano électrique",
+    "it": "Piano elettrico",
+    "pt-BR": "Piano elétrico"
+  },
+  "paint.catalog.instrument.chiptune": {
+    "en": "Chiptune",
+    "de": "Chiptune",
+    "es": "Chiptune",
+    "fr": "Chiptune",
+    "it": "Chiptune",
+    "pt-BR": "Chiptune"
+  },
+  "paint.catalog.instrument.brass": {
+    "en": "Brass Horn",
+    "de": "Blechbläser",
+    "es": "Metales",
+    "fr": "Cuivres",
+    "it": "Ottoni",
+    "pt-BR": "Metais"
+  },
+  "paint.catalog.instrument.guitar": {
+    "en": "Acoustic Guitar",
+    "de": "Akustikgitarre",
+    "es": "Guitarra acústica",
+    "fr": "Guitare acoustique",
+    "it": "Chitarra acustica",
+    "pt-BR": "Violão"
+  },
+  "paint.catalog.instrument.bass": {
+    "en": "Upright Bass",
+    "de": "Kontrabass",
+    "es": "Contrabajo",
+    "fr": "Contrebasse",
+    "it": "Contrabbasso",
+    "pt-BR": "Contrabaixo"
+  },
+  "paint.catalog.instrument.musicbox": {
+    "en": "Music Box",
+    "de": "Spieluhr",
+    "es": "Caja de música",
+    "fr": "Boîte à musique",
+    "it": "Carillon",
+    "pt-BR": "Caixinha de música"
+  },
+  "paint.catalog.instrument.organ": {
+    "en": "Pipe Organ",
+    "de": "Pfeifenorgel",
+    "es": "Órgano de tubos",
+    "fr": "Orgue à tuyaux",
+    "it": "Organo a canne",
+    "pt-BR": "Órgão de tubos"
+  },
+  "paint.catalog.instrument.drums": {
+    "en": "Drum Kit",
+    "de": "Schlagzeug",
+    "es": "Batería",
+    "fr": "Batterie",
+    "it": "Batteria",
+    "pt-BR": "Bateria"
+  },
+  "paint.catalog.instrument.woodblock": {
+    "en": "Woodblock",
+    "de": "Holzblock",
+    "es": "Bloque de madera",
+    "fr": "Wood-block",
+    "it": "Woodblock",
+    "pt-BR": "Bloco de madeira"
+  },
+  "paint.catalog.instrument.dog": {
+    "en": "Undo Dog",
+    "de": "Rückgängig-Hund",
+    "es": "Perro deshacer",
+    "fr": "Chien d’annulation",
+    "it": "Cane annulla",
+    "pt-BR": "Cachorro desfazer"
+  },
+  "paint.catalog.instrument.cat": {
+    "en": "Studio Cat",
+    "de": "Atelierkatze",
+    "es": "Gato del estudio",
+    "fr": "Chat de l’atelier",
+    "it": "Gatto dello studio",
+    "pt-BR": "Gato do estúdio"
+  },
+  "paint.catalog.instrument.bird": {
+    "en": "Bluebird",
+    "de": "Blauvogel",
+    "es": "Pájaro azul",
+    "fr": "Oiseau bleu",
+    "it": "Uccellino azzurro",
+    "pt-BR": "Pássaro azul"
+  },
+  "paint.catalog.instrument.boing": {
+    "en": "Spring Boing",
+    "de": "Sprungfeder",
+    "es": "Muelle",
+    "fr": "Ressort",
+    "it": "Molla",
+    "pt-BR": "Mola"
+  },
+  "paint.catalog.instrument.bubble": {
+    "en": "Bubble Pop",
+    "de": "Blubberblase",
+    "es": "Burbuja",
+    "fr": "Bulle",
+    "it": "Bolla",
+    "pt-BR": "Bolha"
   }
 }

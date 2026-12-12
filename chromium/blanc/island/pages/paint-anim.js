@@ -376,11 +376,12 @@
       editorCtx.drawImage(frames[displayIdx], 0, 0);
     }
 
-    function renderTheater(elapsedMs = 0, livePoint = null) {
+    // `clean` draws the finished picture: exports never show the path guide.
+    function renderTheater(elapsedMs = 0, livePoint = null, { clean = false } = {}) {
       theaterCtx.drawImage(backdropCanvas, 0, 0);
 
       // Draw faint dotted motion-path guide when not actively playing cleanly
-      if (motionPath.length > 1 && (!playing || recordingPath)) {
+      if (!clean && motionPath.length > 1 && (!playing || recordingPath)) {
         theaterCtx.save();
         theaterCtx.strokeStyle = recordingPath ? 'rgba(224, 79, 51, 0.7)' : 'rgba(128, 93, 40, 0.35)';
         theaterCtx.lineWidth = 2.5;
@@ -595,11 +596,17 @@
     }
 
     // --- Public Studio Controls --------------------------------------------
+    let spareFrames = [];
+
     function setFrameCount(n) {
       if (!FRAME_COUNTS.includes(n)) return;
       if (playing) stop();
-      while (frames.length < n) frames.push(makeBlankCel());
-      frames = frames.slice(0, n);
+      // Frames past a smaller count are set aside, not dropped: choosing the
+      // larger count again brings them back as they were.
+      const all = frames.concat(spareFrames);
+      while (all.length < n) all.push(makeBlankCel());
+      frames = all.slice(0, n);
+      spareFrames = all.slice(n);
       frameCount = n;
       currentFrame = Math.min(currentFrame, frameCount - 1);
       renderEditor();
@@ -692,7 +699,7 @@
         const rgbaFrames = [];
         for (let i = 0; i < count; i += 1) {
           const t = (i / count) * totalMs;
-          renderTheater(t);
+          renderTheater(t, null, { clean: true });
           tctx.drawImage(theaterCanvas, 0, 0, outW, outH);
           rgbaFrames.push(tctx.getImageData(0, 0, outW, outH).data);
         }
@@ -701,7 +708,9 @@
           width: outW,
           height: outH,
           frames: rgbaFrames,
-          delayCs: Math.round(100 / sampleFps),
+          // Each frame holds its share of the path's time, so the GIF lasts
+          // as long as the preview even when the frame count is capped.
+          delayCs: Math.max(2, Math.round(totalMs / 10 / count)),
         });
         return new Blob([bytes], { type: 'image/gif' });
       }
@@ -768,7 +777,7 @@
         const t0 = performance.now();
         function step(now) {
           const el = now - t0;
-          renderTheater(el);
+          renderTheater(el, null, { clean: true });
           if (el < durationMs) requestAnimationFrame(step);
           else recorder.stop();
         }
@@ -802,7 +811,20 @@
       setFps(val) { fps = Math.max(MIN_FPS, Math.min(MAX_FPS, Math.round(Number(val) || DEFAULT_FPS))); return fps; },
       getFps: () => fps,
       setSpriteScale(val) { spriteScale = Math.max(0.25, Math.min(1.0, Number(val) || 0.52)); if (subMode === 'theater') renderTheater(0); },
-      setSyncMusic(on) { syncMusic = Boolean(on); },
+      setSyncMusic(on) {
+        const next = Boolean(on);
+        if (next === syncMusic) return;
+        syncMusic = next;
+        // Change the music with the switch while the Theater plays: off stops
+        // it, on starts the song and the path together from the beginning.
+        if (!playing || subMode !== 'theater') return;
+        if (syncMusic) {
+          playStartTime = performance.now();
+          getMusicWorkspace()?.play?.({ fromStart: true });
+        } else {
+          getMusicWorkspace()?.stop?.({ keepScroll: true });
+        }
+      },
       getSyncMusic: () => syncMusic,
       clearMotionPath() { motionPath = []; renderTheater(0); onPathChange({ recording: false, count: 0 }); },
       getMotionPath: () => motionPath,

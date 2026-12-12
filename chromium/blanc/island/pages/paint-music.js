@@ -886,6 +886,8 @@
     let playing = false;
     let playStartAudioTime = 0;
     let nextStepIndex = 0;
+    // The step length playStartAudioTime was laid out with.
+    let anchoredStepSec = 0;
     let playheadStep = -1;
     let scheduleTimer = 0;
     let rafId = 0;
@@ -1000,12 +1002,20 @@
       c.restore();
     }
 
+    // Dark exactly when paint.css is: a private tab, or the system in dark.
+    const darkQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
+    function effectiveDark() {
+      const theme = document.documentElement.dataset.theme;
+      return theme === 'dark' || theme === 'private' || Boolean(darkQuery?.matches);
+    }
+    darkQuery?.addEventListener?.('change', () => render());
+
     function render() {
       const w = (canvas.clientWidth || 960);
       const h = (canvas.clientHeight || 336);
       const song = songCtrl.getSong();
       const spm = stepsPerMeasure(song.timeSig);
-      const isDark = document.documentElement.dataset.theme === 'dark' || document.documentElement.dataset.theme === 'private';
+      const isDark = effectiveDark();
 
       ctx.clearRect(0, 0, w, h);
 
@@ -1190,10 +1200,22 @@
     }
 
     // --- Lookahead Playback Engine -----------------------------------------
+    // A tempo change mid-song keeps the next unscheduled step at the time it
+    // was due and spaces the following ones at the new tempo, so there's no
+    // burst of late notes and no silent gap.
+    function rebaseTempo(stepSec) {
+      if (anchoredStepSec && anchoredStepSec !== stepSec) {
+        const nextDue = playStartAudioTime + nextStepIndex * anchoredStepSec;
+        playStartAudioTime = nextDue - nextStepIndex * stepSec;
+      }
+      anchoredStepSec = stepSec;
+    }
+
     function schedulerTick() {
       if (!playing || !audioCtx) return;
       const song = songCtrl.getSong();
       const stepSec = 60 / song.bpm;
+      rebaseTempo(stepSec);
       const endStep = songCtrl.lastActiveStep();
       const lookahead = 0.14;
 
@@ -1222,6 +1244,7 @@
       if (!playing || !audioCtx) return;
       const song = songCtrl.getSong();
       const stepSec = 60 / song.bpm;
+      rebaseTempo(stepSec);
       const elapsed = (audioCtx.currentTime - playStartAudioTime) / stepSec;
       playheadStep = Math.max(0, elapsed);
 
@@ -1244,6 +1267,7 @@
       nextStepIndex = 0;
       playheadStep = 0;
       playStartAudioTime = ac.currentTime + 0.04;
+      anchoredStepSec = 60 / songCtrl.getSong().bpm;
       scheduleTimer = setInterval(schedulerTick, 25);
       schedulerTick();
       rafId = requestAnimationFrame(animLoop);

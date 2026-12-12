@@ -189,6 +189,7 @@ test('paint.html enforces offline CSP, inline SVG symbols, script order, touch g
   assert.match(html, /<link rel="icon" type="image\/png" href="icon-sunrise\.png" \/>/);
 
   const order = [
+    '../ui-language.js',
     'strings.js',
     'i18n.js',
     'paint-sound.js',
@@ -750,13 +751,35 @@ test('the saved studio keeps at most 64 stamps and 32 songs, as in a private tab
   assert.equal(idb.stores.get('songs').size, 32);
 });
 
-test('a save the database aborts settles instead of hanging', async () => {
-  const store = State.createPaintState({ indexedDBApi: fakeIndexedDB({ abortWrites: true }), BroadcastChannelClass: quietChannel });
-  const outcome = await Promise.race([
-    store.saveArtwork({ title: 'Big', mode: 'smooth', dataUrl: 'data:image/png;base64,AAAA' }).then(() => 'settled'),
+test('a save the open database refuses fails, and nothing claims it was saved', async () => {
+  const idb = fakeIndexedDB({ abortWrites: true });
+  const store = State.createPaintState({ indexedDBApi: idb, BroadcastChannelClass: quietChannel });
+  const pixels = Array.from({ length: 256 }, () => '#abcdef');
+  const attempts = [
+    store.saveArtwork({ title: 'Big', mode: 'smooth', dataUrl: 'data:image/png;base64,AAAA' }),
+    store.saveCustomStamp({ name: 'Dot', pixels }),
+    store.saveSong({ title: 'Tune', notes: [] }),
+    store.saveDraft('smooth', { dataUrl: 'data:image/png;base64,AAAA' }),
+    store.deleteArtwork('x'),
+  ];
+  const outcomes = await Promise.race([
+    Promise.allSettled(attempts),
     new Promise((resolve) => setTimeout(() => resolve('hung'), 1000)),
   ]);
-  assert.equal(outcome, 'settled');
+  assert.notEqual(outcomes, 'hung');
+  for (const outcome of outcomes) {
+    assert.equal(outcome.status, 'rejected');
+    assert.ok(outcome.reason instanceof State.PaintSaveError);
+  }
+  // Nothing was kept anywhere that a list would later show.
+  assert.deepEqual(await store.listArtworks(), []);
+  assert.deepEqual(await store.listCustomStamps(), []);
+});
+
+test('without a database at all, Paint keeps its work in memory and lists it', async () => {
+  const store = State.createPaintState({ indexedDBApi: { open() { throw new Error('blocked'); } }, BroadcastChannelClass: quietChannel });
+  const saved = await store.saveArtwork({ title: 'Kept', mode: 'smooth', dataUrl: 'data:image/png;base64,AAAA' });
+  assert.deepEqual((await store.listArtworks()).map((a) => a.id), [saved.id]);
 });
 
 test('drafts keep their own mode, and imported stamps never reuse the file’s ids', async () => {
@@ -784,10 +807,117 @@ test('Paint restores the newer of its two drafts, writes a pending draft on leav
   assert.match(page, /store\.loadDraft\('smooth'\), store\.loadDraft\('pixel'\)/);
   assert.match(page, /\.sort\(\(a, b\) => \(a\.updatedAt \|\| 0\) - \(b\.updatedAt \|\| 0\)\)/);
   assert.match(page, /shouldApply: \(\) => !pictureChanged/);
-  assert.match(canvasSource, /if \(shouldApply && !shouldApply\(\)\) \{ resolve\(false\); return; \}/);
+  assert.match(canvasSource, /if \(shouldApply && !shouldApply\(\)\) return false;/);
   assert.match(page, /window\.addEventListener\('pagehide', flushAutosave\)/);
   assert.match(page, /document\.visibilityState === 'hidden'\) flushAutosave\(\)/);
   assert.equal((page.match(/recordUndo: true \}\);\n\s+scheduleAutosave\(\);/g) || []).length, 2, 'both Gallery opens autosave');
-  assert.match(page, /recordUndo: true,\n\s+\}\);\n\s+scheduleAutosave\(\);/, 'an imported project autosaves');
+  assert.match(page, /if \(!opened\) \{\n\s+announce\(t\('paint\.status\.openFailed'\)\);\n\s+return;\n\s+\}\n\s+scheduleAutosave\(\);/,
+    'an imported project autosaves only once its picture opened');
   assert.match(page, /event\.code === 'Space' && event\.target instanceof Element &&\n\s+event\.target\.closest\(FOCUSED_CONTROL\)\) return;/);
+});
+
+// --- Codex review fixes (bnfy/blanc#1939) -----------------------------------
+const read = (name) => fs.readFileSync(path.join(PAGES, name), 'utf8');
+
+test('a live smooth stroke draws each segment exactly as midpointSegments does', () => {
+  const points = Array.from({ length: 9 }, (_, i) => ({ x: i * 7.5, y: Math.sin(i) * 20, pressure: 0.2 + i * 0.07 }));
+  for (let n = 2; n <= points.length; n += 1) {
+    const slice = points.slice(0, n);
+    const whole = T.midpointSegments(slice);
+    whole.forEach((seg, i) => assert.deepEqual(T.midpointSegmentAt(slice, i), seg, `segment ${i} of ${n}`));
+  }
+  const canvasSource = read('paint-canvas.js');
+  assert.match(canvasSource, /for \(let i = strokeCtx\.drawnSegments; i < finished; i \+= 1\)/, 'finished segments are drawn once');
+  assert.ok(!/T\.midpointSegments\(points\)/.test(canvasSource), 'no full redraw of the stroke on each move');
+});
+
+test('every built-in Paint name has words in every language', () => {
+  const own = JSON.parse(fs.readFileSync(path.join(ROOT, 'blanc/fork-strings.json'), 'utf8'));
+  const languages = ['en', 'de', 'es', 'fr', 'it', 'pt-BR'];
+  const groups = {
+    category: Stamps.STAMP_CATEGORIES,
+    stamp: Stamps.BUILTIN_STAMPS,
+    coloring: Stamps.COLORING_PAGES,
+    pattern: T.PATTERNS,
+    instrument: Music.INSTRUMENTS,
+  };
+  for (const [group, items] of Object.entries(groups)) {
+    for (const item of items) {
+      const entry = own[`paint.catalog.${group}.${item.id}`];
+      assert.ok(entry, `paint.catalog.${group}.${item.id}`);
+      assert.equal(entry.en, item.name || item.label, `${group} ${item.id} English matches the catalog`);
+      for (const lang of languages) assert.ok(entry[lang]?.trim(), `${group} ${item.id} ${lang}`);
+    }
+  }
+  const page = read('paint.js');
+  for (const group of Object.keys(groups)) assert.match(page, new RegExp(`catalogName\\('${group}'`), group);
+  for (const key of ['paint.status.saveFailed', 'paint.status.openFailed', 'paint.status.projectOpened']) {
+    for (const lang of languages) assert.ok(own[key]?.[lang]?.trim(), `${key} ${lang}`);
+  }
+});
+
+test('canvas loads decode first, land in their own mode, and undo their coloring page', () => {
+  const src = read('paint-canvas.js');
+  const load = src.slice(src.indexOf('async function loadDataUrl'), src.indexOf('const router = createPointerRouter'));
+  assert.ok(load.indexOf('await decodePng(dataUrl)') < load.indexOf('setMode(target'), 'no mode change before the image decodes');
+  assert.match(load, /if \(!img \|\| generation !== loadGeneration\) return false;/);
+  assert.match(load, /coloringBefore,\n\s+coloringAfter: coloringId \|\| null,/);
+  assert.match(src, /if \('coloringBefore' in entry\) applyColoring\(entry\.coloringBefore\);/);
+  assert.match(src, /if \('coloringAfter' in entry\) applyColoring\(entry\.coloringAfter\);/);
+});
+
+test('a touch bucket fill waits for the tap to finish, and pointer positions skip the borders', () => {
+  const src = read('paint-canvas.js');
+  assert.match(src, /if \(active\.pointerType === 'touch'\) \{\n\s+strokeCtx = \{ tool: 'bucket-pending'/);
+  assert.match(src, /if \(strokeCtx\.tool === 'bucket-pending'\) \{[\s\S]{0,120}executeBucketFill\(pt, state\);/);
+  assert.equal(src.split('stage.getBoundingClientRect()').length - 1, 1, 'every measurement goes through stageBox()');
+  assert.match(src, /left: r\.left \+ stage\.clientLeft,/);
+  const css = read('paint.css');
+  const frame = css.slice(css.indexOf('.pt-canvas-frame {'), css.indexOf('}', css.indexOf('.pt-canvas-frame {')));
+  assert.ok(!/(^|;)\s*border:/m.test(frame), 'the frame has no layout border');
+  assert.match(frame, /outline: 1px solid var\(--pt-border\)/);
+});
+
+test('autosave snapshots without ending a selection', () => {
+  const src = read('paint-canvas.js');
+  const snap = src.slice(src.indexOf('function snapshotDataUrl'), src.indexOf('function exportThumbDataUrl'));
+  assert.ok(snap.length > 0 && !snap.includes('commitSelection'), 'snapshot never commits');
+  assert.match(read('paint.js'), /store\.saveDraft\(canvas\.getMode\(\), \{\n\s+dataUrl: canvas\.snapshotDataUrl\(\),/);
+});
+
+test('Theater exports are clean and as long as the preview; frame counts and music sync keep work', () => {
+  const src = read('paint-anim.js');
+  assert.match(src, /if \(!clean && motionPath\.length > 1/);
+  assert.equal((src.match(/renderTheater\((?:t|el), null, \{ clean: true \}\)/g) || []).length, 2, 'GIF and WebM render clean');
+  assert.match(src, /delayCs: Math\.max\(2, Math\.round\(totalMs \/ 10 \/ count\)\)/);
+  // 5 s at the 48-frame cap: each frame holds 10.4 cs, not 100/12.
+  assert.equal(Math.max(2, Math.round(5000 / 10 / 48)), 10);
+  assert.match(src, /const all = frames\.concat\(spareFrames\);/);
+  assert.match(src, /getMusicWorkspace\(\)\?\.stop\?\.\(\{ keepScroll: true \}\);\n\s+\}\n\s+\},/, 'turning sync off stops the music');
+  assert.match(read('paint.js'), /stamp: state\.activeStamp,/);
+});
+
+test('a live tempo change keeps the next beat on time', () => {
+  const src = read('paint-music.js');
+  const rebase = src.slice(src.indexOf('function rebaseTempo'), src.indexOf('function schedulerTick'));
+  const run = new Function(`${rebase}; let playStartAudioTime = 10, nextStepIndex = 8, anchoredStepSec = 0.5;
+    rebaseTempo(0.5); const due = playStartAudioTime + nextStepIndex * anchoredStepSec;
+    rebaseTempo(0.25); return { due, after: playStartAudioTime + nextStepIndex * 0.25, stepSec: anchoredStepSec };`
+    .replace('function rebaseTempo', 'function rebaseTempo'));
+  const { due, after, stepSec } = run();
+  assert.equal(after, due);
+  assert.equal(stepSec, 0.25);
+  assert.match(src, /rebaseTempo\(stepSec\);\n\s+const elapsed/);
+  assert.match(src, /const isDark = effectiveDark\(\);/);
+  assert.match(src, /matchMedia\('\(prefers-color-scheme: dark\)'\)/);
+});
+
+test('Swat, keyboard and drawer fixes', () => {
+  const page = read('paint.js');
+  assert.match(page, /\} else if \(activeStudio === 'paint'\) \{\n\s+if \(event\.shiftKey\) performRedo\(\);\n\s+else performUndo\(\);\n\s+\}/);
+  assert.match(page, /if \(stampPopover\.hidden && togglePopover\(stampPopover\)\) showStampTab\('stamps'\);/);
+  const html = fs.readFileSync(path.join(PAGES, 'paint.html'), 'utf8');
+  assert.match(html, /<button id="ptOpenProject" class="pt-chip-btn" type="button" data-i18n="paint\.gallery\.openProject">/);
+  assert.ok(!/<label[^>]*>\s*<span data-i18n="paint\.gallery\.openProject"/.test(html));
+  assert.match(page, /getElementById\('ptOpenProject'\)\.addEventListener\('click', \(\) => importProjectInput\.click\(\)\)/);
 });

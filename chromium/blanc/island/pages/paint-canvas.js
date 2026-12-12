@@ -323,6 +323,18 @@
       return T.CANVAS_MODES[currentModeId] || T.CANVAS_MODES.smooth;
     }
 
+    // The stage's content box, where the frame is placed: its 1px border is
+    // outside it, so pointer positions map to document pixels exactly.
+    function stageBox() {
+      const r = stage.getBoundingClientRect();
+      return {
+        left: r.left + stage.clientLeft,
+        top: r.top + stage.clientTop,
+        width: stage.clientWidth,
+        height: stage.clientHeight,
+      };
+    }
+
     function activeUndo() {
       return modeState[currentModeId].undo;
     }
@@ -364,6 +376,11 @@
       if (page) page.draw(lineArtCtx, cfg.width, cfg.height);
     }
 
+    function applyColoring(coloringId) {
+      modeState[currentModeId].coloringId = coloringId || null;
+      renderLineArtLayer();
+    }
+
     function setColoringPage(coloringId) {
       modeState[currentModeId].coloringId = coloringId || null;
       renderLineArtLayer();
@@ -386,7 +403,7 @@
 
     function fitToStage() {
       const cfg = modeConfig();
-      const rect = stage.getBoundingClientRect();
+      const rect = stageBox();
       if (rect.width < 10 || rect.height < 10) return;
       view = T.fitTransform(rect.width, rect.height, cfg.width, cfg.height, {
         padding: rect.width < 720 ? 18 : 34,
@@ -601,16 +618,39 @@
         return;
       }
 
-      const segs = T.midpointSegments(points);
-      for (const seg of segs) {
-        const pressure = seg.to.pressure ?? 0.5;
-        const w = T.pressureWidth(baseSize, pressure, pointerType, { dynamic: isDynamic }) * (seg.to.tiltRatio ?? 1);
-        liveCtx.lineWidth = w;
-        liveCtx.beginPath();
-        liveCtx.moveTo(seg.from.x, seg.from.y);
-        liveCtx.quadraticCurveTo(seg.control.x, seg.control.y, seg.to.x, seg.to.y);
-        liveCtx.stroke();
+      // Every segment but the last ends at a midpoint that new points can't
+      // move, so each is drawn once onto the stroke's own layer; only the
+      // unfinished tail is drawn again on each move.
+      if (!strokeCtx.layer) {
+        const layer = document.createElement('canvas');
+        layer.width = cfg.width;
+        layer.height = cfg.height;
+        const lctx = layer.getContext('2d');
+        lctx.lineCap = 'round';
+        lctx.lineJoin = 'round';
+        lctx.strokeStyle = tool === 'eraser' ? T.PAPER_COLOR : getFillStyle(lctx, color, patternId);
+        lctx.globalAlpha = tool === 'eraser' ? 1 : opacity;
+        strokeCtx.layer = layer;
+        strokeCtx.layerCtx = lctx;
+        strokeCtx.drawnSegments = 0;
       }
+      const strokeSegment = (ctx, seg) => {
+        const pressure = seg.to.pressure ?? 0.5;
+        ctx.lineWidth = T.pressureWidth(baseSize, pressure, pointerType, { dynamic: isDynamic }) * (seg.to.tiltRatio ?? 1);
+        ctx.beginPath();
+        ctx.moveTo(seg.from.x, seg.from.y);
+        ctx.quadraticCurveTo(seg.control.x, seg.control.y, seg.to.x, seg.to.y);
+        ctx.stroke();
+      };
+      const finished = points.length - 2;
+      for (let i = strokeCtx.drawnSegments; i < finished; i += 1) {
+        strokeSegment(strokeCtx.layerCtx, T.midpointSegmentAt(points, i));
+      }
+      strokeCtx.drawnSegments = Math.max(strokeCtx.drawnSegments, finished);
+      liveCtx.globalAlpha = 1;
+      liveCtx.drawImage(strokeCtx.layer, 0, 0);
+      liveCtx.globalAlpha = tool === 'eraser' ? 1 : opacity;
+      strokeSegment(liveCtx, T.midpointSegmentAt(points, points.length - 2));
       liveCtx.restore();
     }
 
@@ -698,7 +738,7 @@
         loupeEl.hidden = true;
         return;
       }
-      const stageRect = stage.getBoundingClientRect();
+      const stageRect = stageBox();
       const lx = Math.max(54, Math.min(stageRect.width - 54, clientX - stageRect.left));
       const ly = Math.max(54, clientY - stageRect.top - 78);
       loupeEl.hidden = false;
@@ -735,7 +775,7 @@
         cursorEl.hidden = true;
         return;
       }
-      const stageRect = stage.getBoundingClientRect();
+      const stageRect = stageBox();
       const cfg = modeConfig();
       const size = state.tool === 'stamp'
         ? (cfg.pixelated ? Math.max(12, Math.round(state.stampSize * 0.45)) : state.stampSize)
@@ -750,7 +790,7 @@
 
     function pickColorAt(event) {
       const cfg = modeConfig();
-      const pt = T.clientToDoc(event.clientX, event.clientY, stage.getBoundingClientRect(), view);
+      const pt = T.clientToDoc(event.clientX, event.clientY, stageBox(), view);
       const x = Math.max(0, Math.min(cfg.width - 1, Math.floor(pt.x)));
       const y = Math.max(0, Math.min(cfg.height - 1, Math.floor(pt.y)));
       const pixel = docCtx.getImageData(x, y, 1, 1).data;
@@ -813,7 +853,7 @@
       const state = getState();
       const tool = active.overrideTool || state.tool;
       const cfg = modeConfig();
-      const pt = T.clientToDoc(event.clientX, event.clientY, stage.getBoundingClientRect(), view);
+      const pt = T.clientToDoc(event.clientX, event.clientY, stageBox(), view);
 
       if (tool !== 'select' && selection) commitSelection();
 
@@ -823,6 +863,12 @@
       }
 
       if (tool === 'bucket') {
+        // A finger may turn out to be the first of a pinch, pan or two-finger
+        // undo; fill only once the single-finger tap completes.
+        if (active.pointerType === 'touch') {
+          strokeCtx = { tool: 'bucket-pending', pt, state: { ...state } };
+          return;
+        }
         executeBucketFill(pt, state);
         return;
       }
@@ -941,7 +987,7 @@
         return;
       }
       const cfg = modeConfig();
-      const stageRect = stage.getBoundingClientRect();
+      const stageRect = stageBox();
       const lastEvent = samples[samples.length - 1];
       const latestPt = T.clientToDoc(lastEvent.clientX, lastEvent.clientY, stageRect, view);
 
@@ -1038,6 +1084,13 @@
       if (!strokeCtx) return;
       const cfg = modeConfig();
 
+      if (strokeCtx.tool === 'bucket-pending') {
+        const { pt, state } = strokeCtx;
+        strokeCtx = null;
+        executeBucketFill(pt, state);
+        return;
+      }
+
       if (strokeCtx.tool === 'select-drag') {
         if (selection) selection.dragging = false;
         strokeCtx = null;
@@ -1118,6 +1171,7 @@
       const entry = activeUndo().undo();
       if (!entry) return false;
       docCtx.putImageData(entry.before, entry.rect.x, entry.rect.y);
+      if ('coloringBefore' in entry) applyColoring(entry.coloringBefore);
       emitHistory();
       onDirtyCommit?.();
       return true;
@@ -1129,6 +1183,7 @@
       const entry = activeUndo().redo();
       if (!entry) return false;
       docCtx.putImageData(entry.after, entry.rect.x, entry.rect.y);
+      if ('coloringAfter' in entry) applyColoring(entry.coloringAfter);
       emitHistory();
       onDirtyCommit?.();
       return true;
@@ -1190,6 +1245,23 @@
       return docCanvas.toDataURL('image/png');
     }
 
+    // The picture as committing the selection would leave it, without
+    // committing it: autosave must not end a selection being moved.
+    function snapshotDataUrl() {
+      if (!selection?.imageData) return docCanvas.toDataURL('image/png');
+      const out = document.createElement('canvas');
+      out.width = docCanvas.width;
+      out.height = docCanvas.height;
+      const octx = out.getContext('2d');
+      octx.drawImage(docCanvas, 0, 0);
+      const tmp = document.createElement('canvas');
+      tmp.width = selection.width;
+      tmp.height = selection.height;
+      tmp.getContext('2d').putImageData(selection.imageData, 0, 0);
+      octx.drawImage(tmp, Math.round(selection.x), Math.round(selection.y));
+      return out.toDataURL('image/png');
+    }
+
     function exportThumbDataUrl(maxW = 320, maxH = 200) {
       const comp = buildCompositeCanvas();
       const out = document.createElement('canvas');
@@ -1214,40 +1286,51 @@
       }
     }
 
-    function loadDataUrl(dataUrl, { mode, coloringId = null, recordUndo = true, shouldApply = null } = {}) {
+    function decodePng(dataUrl) {
       return new Promise((resolve) => {
-        if (mode && T.CANVAS_MODES[mode] && mode !== currentModeId) {
-          setMode(mode, { fit: true });
-        }
         const blobUrl = pngDataUrlToBlobUrl(dataUrl);
-        if (!blobUrl) { resolve(false); return; }
+        if (!blobUrl) { resolve(null); return; }
         const img = new Image();
-        img.onload = () => {
-          URL.revokeObjectURL(blobUrl);
-          // The caller may withdraw a load that finished too late (startup's
-          // draft restore once the person has started drawing).
-          if (shouldApply && !shouldApply()) { resolve(false); return; }
-          commitSelection();
-          const cfg = modeConfig();
-          const before = recordUndo ? docCtx.getImageData(0, 0, cfg.width, cfg.height) : null;
-          fillPaper(docCtx, cfg.width, cfg.height);
-          docCtx.imageSmoothingEnabled = !cfg.pixelated;
-          docCtx.drawImage(img, 0, 0, cfg.width, cfg.height);
-          if (recordUndo && before) {
-            const after = docCtx.getImageData(0, 0, cfg.width, cfg.height);
-            activeUndo().push({ rect: { x: 0, y: 0, width: cfg.width, height: cfg.height }, before, after });
-          }
-          modeState[currentModeId].coloringId = coloringId || null;
-          renderLineArtLayer();
-          emitHistory();
-          resolve(true);
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(blobUrl);
-          resolve(false);
-        };
+        img.onload = () => { URL.revokeObjectURL(blobUrl); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(blobUrl); resolve(null); };
         img.src = blobUrl;
       });
+    }
+
+    let loadGeneration = 0;
+
+    // Resolves true once the picture is on the canvas. Nothing changes until
+    // the image has decoded: a picture that won't decode changes no mode,
+    // and one decoding when another load starts is dropped.
+    async function loadDataUrl(dataUrl, { mode, coloringId = null, recordUndo = true, shouldApply = null } = {}) {
+      const generation = ++loadGeneration;
+      const target = mode && T.CANVAS_MODES[mode] ? mode : currentModeId;
+      const img = await decodePng(dataUrl);
+      if (!img || generation !== loadGeneration) return false;
+      // The caller may withdraw a load that finished too late (startup's
+      // draft restore once the person has started drawing).
+      if (shouldApply && !shouldApply()) return false;
+      if (target !== currentModeId) setMode(target, { fit: true });
+      commitSelection();
+      const cfg = modeConfig();
+      const before = recordUndo ? docCtx.getImageData(0, 0, cfg.width, cfg.height) : null;
+      const coloringBefore = modeState[currentModeId].coloringId;
+      fillPaper(docCtx, cfg.width, cfg.height);
+      docCtx.imageSmoothingEnabled = !cfg.pixelated;
+      docCtx.drawImage(img, 0, 0, cfg.width, cfg.height);
+      if (recordUndo && before) {
+        const after = docCtx.getImageData(0, 0, cfg.width, cfg.height);
+        activeUndo().push({
+          rect: { x: 0, y: 0, width: cfg.width, height: cfg.height },
+          before,
+          after,
+          coloringBefore,
+          coloringAfter: coloringId || null,
+        });
+      }
+      applyColoring(coloringId);
+      emitHistory();
+      return true;
     }
 
     const router = createPointerRouter({
@@ -1262,7 +1345,7 @@
       onHoverEnd: () => updateCursor(null, false),
       onPanZoomMove: ({ dx, dy, scaleFactor, cx, cy }) => {
         const cfg = modeConfig();
-        const rect = stage.getBoundingClientRect();
+        const rect = stageBox();
         let next = { scale: view.scale, tx: view.tx + dx, ty: view.ty + dy };
         if (scaleFactor !== 1) {
           next = T.zoomAroundPoint(next, scaleFactor, cx - rect.left, cy - rect.top, rect.width, rect.height, cfg.width, cfg.height, cfg);
@@ -1307,7 +1390,7 @@
     stage.addEventListener('wheel', (event) => {
       event.preventDefault();
       const cfg = modeConfig();
-      const rect = stage.getBoundingClientRect();
+      const rect = stageBox();
       if (event.ctrlKey || event.metaKey) {
         const factor = Math.exp(-event.deltaY * 0.008);
         view = T.zoomAroundPoint(
@@ -1338,7 +1421,7 @@
     const resizeObserver = typeof ResizeObserver === 'function'
       ? new ResizeObserver(() => {
         const cfg = modeConfig();
-        const rect = stage.getBoundingClientRect();
+        const rect = stageBox();
         if (rect.width < 10 || rect.height < 10) return;
         view = T.clampTransform(view, rect.width, rect.height, cfg.width, cfg.height, cfg);
         applyTransform();
@@ -1364,6 +1447,7 @@
       stampText,
       exportPngBlob,
       exportRawDataUrl,
+      snapshotDataUrl,
       exportThumbDataUrl,
       loadDataUrl,
       setSpaceHeld: (held) => { spaceHeld = !!held; stage.dataset.pan = spaceHeld ? '1' : '0'; },
