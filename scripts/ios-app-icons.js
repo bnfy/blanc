@@ -1,7 +1,8 @@
 'use strict';
 
-// Sunrise Amber Glass is the authored iOS primary (AppIcon.icon). This catalog
-// drives its picker preview and the seven alternates generated below.
+// Sunrise is the iOS primary (AppIcon.icon, owner, 2026-12-12; Sunrise Amber
+// Glass was in 1.1.1). Sunrise Amber Glass is authored in Icon Composer and
+// kept as made (SunriseAmberGlass.icon); this catalog generates the rest.
 //
 // Bronze, Dawn and Gold use the Classic Icon Composer sun, ray and water masks, each a
 // flat-painted glass layer that Icon Composer lights. Sunrise, Sunrise Dark,
@@ -21,8 +22,8 @@ const SCHEMA_LABELS = new Map(SCHEMA_ICONS.map((icon) => [icon.id, icon.label]))
 
 // The primary icon comes first. Shared icons take their labels from the settings schema.
 const IOS_APP_ICONS = Object.freeze([
-  ['sunrise-amber-glass', 'AppIcon', 'Sunrise Amber Glass'],
-  ['sunrise', 'Sunrise'],
+  ['sunrise', 'AppIcon'],
+  ['sunrise-amber-glass', 'SunriseAmberGlass', 'Sunrise Amber Glass'],
   ['sunrise-bronze', 'SunriseBronze', 'Sunrise Bronze'],
   ['sunrise-gold', 'SunriseGold'],
   ['sunrise-dawn', 'SunriseDawn', 'Sunrise Dawn'],
@@ -254,11 +255,11 @@ function macPackage(definition) {
   return { doc: createIconDocument(definition), images };
 }
 
-// The authored iOS primary is retained verbatim. Generate the seven alternates.
+// Every package but the authored Amber Glass, which is retained verbatim.
 async function iosAppIconFiles() {
   const parts = await classicParts();
   const packages = {
-    Sunrise: macPackage(APP_ICON_ASSETS.sunrise),
+    AppIcon: macPackage(APP_ICON_ASSETS.sunrise),
     SunriseBronze: await bronzePackage(parts),
     SunriseGold: await goldPackage(parts),
     SunriseDawn: await dawnPackage(parts),

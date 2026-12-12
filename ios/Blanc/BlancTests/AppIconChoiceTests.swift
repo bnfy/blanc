@@ -5,16 +5,16 @@ import UIKit
 final class AppIconChoiceTests: XCTestCase {
     func testCatalogOrderMatchesBrandBuild() {
         XCTAssertEqual(AppIconChoice.allCases.map(\.rawValue),
-                       ["sunrise-amber-glass", "sunrise", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark",
+                       ["sunrise", "sunrise-amber-glass", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark",
                         "sunrise-spectrum", "sunrise-amber"])
     }
 
-    func testSunriseAmberGlassIsPrimary() {
-        XCTAssertNil(AppIconChoice.sunriseAmberGlass.alternateIconName)
-        XCTAssertEqual(AppIconChoice.sunriseAmberGlass.label, "Sunrise Amber Glass")
-        XCTAssertEqual(AppIconChoice.sunrise.alternateIconName, "Sunrise")
-        XCTAssertEqual(AppIconChoice.current(alternateIconName: nil), .sunriseAmberGlass)
+    func testSunriseIsPrimary() {
+        XCTAssertNil(AppIconChoice.sunrise.alternateIconName)
         XCTAssertEqual(AppIconChoice.sunrise.label, "Sunrise")
+        XCTAssertEqual(AppIconChoice.sunriseAmberGlass.alternateIconName, "SunriseAmberGlass")
+        XCTAssertEqual(AppIconChoice.current(alternateIconName: nil), .sunrise)
+        XCTAssertEqual(AppIconChoice.sunriseAmberGlass.label, "Sunrise Amber Glass")
         XCTAssertEqual(AppIconChoice.sunriseGold.alternateIconName, "SunriseGold")
         XCTAssertEqual(AppIconChoice.sunriseBronze.alternateIconName, "SunriseBronze")
         XCTAssertEqual(AppIconChoice.sunriseBronze.label, "Sunrise Bronze")
@@ -22,18 +22,19 @@ final class AppIconChoiceTests: XCTestCase {
     }
 
     func testAlternateNamesRoundTrip() {
-        for choice in AppIconChoice.allCases where choice != .sunriseAmberGlass {
+        for choice in AppIconChoice.allCases where choice != .sunrise {
             XCTAssertNotNil(choice.alternateIconName, choice.rawValue)
             XCTAssertEqual(AppIconChoice.current(alternateIconName: choice.alternateIconName), choice)
-            if ![.sunriseDawn, .sunriseBronze].contains(choice) {
+            if ![.sunriseAmberGlass, .sunriseDawn, .sunriseBronze].contains(choice) {
                 XCTAssertEqual(choice.label, BlancAppIcon(rawValue: choice.rawValue)?.label)
             }
         }
     }
 
     func testUnknownNameFallsBackToPrimary() {
-        XCTAssertEqual(AppIconChoice.current(alternateIconName: "Ember"), .sunriseAmberGlass)
-        // Older installations can still report the original Sunrise alternate.
+        XCTAssertEqual(AppIconChoice.current(alternateIconName: "Ember"), .sunrise)
+        // 1.1.1 offered Sunrise as an alternate; a phone that chose it still
+        // reports that name, and it now shows as the primary Sunrise.
         XCTAssertEqual(AppIconChoice.current(alternateIconName: "Sunrise"), .sunrise)
     }
 
@@ -59,7 +60,7 @@ final class AppIconChoiceTests: XCTestCase {
     func testChooseSwitches() async {
         let switcher = FakeIconSwitcher()
         let model = AppIconModel(switcher: switcher)
-        XCTAssertEqual(model.current, .sunriseAmberGlass)
+        XCTAssertEqual(model.current, .sunrise)
         await model.choose(.sunriseDawn)
         XCTAssertEqual(switcher.requested, ["SunriseDawn"])
         XCTAssertEqual(model.current, .sunriseDawn)
@@ -70,9 +71,9 @@ final class AppIconChoiceTests: XCTestCase {
         switcher.alternateIconName = "SunriseAmber"
         let model = AppIconModel(switcher: switcher)
         XCTAssertEqual(model.current, .sunriseAmber)
-        await model.choose(.sunriseAmberGlass)
+        await model.choose(.sunrise)
         XCTAssertEqual(switcher.requested, [nil])
-        XCTAssertEqual(model.current, .sunriseAmberGlass)
+        XCTAssertEqual(model.current, .sunrise)
     }
 
     func testFailedSwitchKeepsCurrent() async {
@@ -86,10 +87,10 @@ final class AppIconChoiceTests: XCTestCase {
 
     func testChoosingPrimaryClearsAStaleName() async {
         let switcher = FakeIconSwitcher()
-        switcher.alternateIconName = "Ember"
+        switcher.alternateIconName = "Sunrise"
         let model = AppIconModel(switcher: switcher)
-        XCTAssertEqual(model.current, .sunriseAmberGlass)
-        await model.choose(.sunriseAmberGlass)
+        XCTAssertEqual(model.current, .sunrise)
+        await model.choose(.sunrise)
         XCTAssertEqual(switcher.requested, [nil])
         XCTAssertNil(switcher.alternateIconName)
     }
