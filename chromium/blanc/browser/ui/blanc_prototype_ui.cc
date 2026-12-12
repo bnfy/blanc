@@ -3715,9 +3715,6 @@ bool IsAsset(const std::string& path) {
   return blanc::island_resources::IsServed(path);
 }
 
-// pages.css under the chosen Surface style: Neutral appends
-// pages-neutral.css, and a marker tells the Start Page which palette its
-// wallpaper paint uses.
 // CSS zoom enlarges viewport units too, so a page's 100vh would overflow the
 // window. Each positive vh, dvh or vw divides back out the page's zoom.
 std::string UnzoomViewportUnits(const std::string& css) {
@@ -3751,12 +3748,19 @@ std::string UnzoomViewportUnits(const std::string& css) {
   return out;
 }
 
+// The Start Page markup and pages.css are shared byte for byte with Android.
+// Keep desktop onboarding and its artwork in the desktop bundle only.
 scoped_refptr<base::RefCountedMemory> SurfaceStylesheet(
     scoped_refptr<base::RefCountedMemory> css,
-    scoped_refptr<base::RefCountedMemory> neutral,
+    scoped_refptr<base::RefCountedMemory> onboarding,
+    bool neutral,
     double zoom) {
   if (!css) return nullptr;
   std::string text(reinterpret_cast<const char*>(css->front()), css->size());
+  if (onboarding) {
+    text += "\n";
+    text.append(reinterpret_cast<const char*>(onboarding->front()), onboarding->size());
+  }
   if (zoom != 1.0) {
     text = UnzoomViewportUnits(text);
     // Mahjong and Blanc Paint manage their own stage/canvas scaling.
@@ -3764,11 +3768,8 @@ scoped_refptr<base::RefCountedMemory> SurfaceStylesheet(
         "\n:root{zoom:%.3f;--blanc-page-zoom:%.3f}\n"
         ":root:has(body.mahjong-body),:root:has(body.paint-body){zoom:1;--blanc-page-zoom:1}\n", zoom, zoom);
   }
-  if (neutral) {
-    text += "\n";
-    text.append(reinterpret_cast<const char*>(neutral->front()), neutral->size());
-    text += "\n:root{--blanc-surface-style:neutral}\n";
-  }
+  // Only the wallpaper paint still reads the old Surface style.
+  if (neutral) text += "\n:root{--blanc-surface-style:neutral}\n";
   return base::MakeRefCounted<base::RefCountedString>(std::move(text));
 }
 
@@ -15040,9 +15041,7 @@ UI::UI(content::WebUI* web_ui) : ui::MojoWebUIController(web_ui, /*enable_chrome
               std::move(callback).Run(base::MakeRefCounted<base::RefCountedString>(script));
               return;
             }
-            // Shipping's Surface style (S1.7): Neutral appends its overrides
-            // to the same pages.css, so no Sunrise palette shows first; a
-            // restyle asks again with a fresh query.
+            // A change to Surface style or zoom requests a fresh stylesheet.
             if (path == "pages/pages.css" || path.starts_with("pages/pages.css?restyle=")) {
               const bool neutral = profile &&
                   profile->GetOriginalProfile()->GetPrefs()->GetString(kSurfaceStylePref) == "neutral";
@@ -15053,13 +15052,13 @@ UI::UI(content::WebUI* web_ui) : ui::MojoWebUIController(web_ui, /*enable_chrome
                     FROM_HERE, {base::MayBlock()},
                     base::BindOnce([](base::FilePath root, bool neutral, double zoom) {
                       return SurfaceStylesheet(ReadAsset(root, "pages/pages.css"),
-                          neutral ? ReadAsset(root, "pages/pages-neutral.css") : nullptr, zoom);
+                          ReadAsset(root, "pages/onboarding.css"), neutral, zoom);
                     }, root, neutral, zoom), std::move(callback));
                 return;
               }
 #endif
               std::move(callback).Run(SurfaceStylesheet(blanc::island_resources::Find("pages/pages.css"),
-                  neutral ? blanc::island_resources::Find("pages/pages-neutral.css") : nullptr, zoom));
+                  blanc::island_resources::Find("pages/onboarding.css"), neutral, zoom));
               return;
             }
             if (path == "pages/mahjong-state.js") {

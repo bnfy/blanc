@@ -29,6 +29,8 @@ pages/appearance.css
 pages/bangs-catalog.js
 pages/bangs.js
 pages/billboard-clock-adapter.js
+pages/blanc-wordmark-stacked-dark.svg
+pages/blanc-wordmark-stacked-light.svg
 pages/blancmail-lettering-dark.svg
 pages/blancmail-lettering-light.svg
 pages/blancmail-wordmark-dark.svg
@@ -163,8 +165,8 @@ pages/newtab.js
 pages/onboarding-guard.js
 pages/onboarding-island-dark.png
 pages/onboarding-island-light.png
+pages/onboarding.css
 pages/onboarding.js
-pages/pages-neutral.css
 pages/pages.css
 pages/paint-anim.js
 pages/paint-canvas.js
@@ -206,6 +208,7 @@ pages/tab-import-open-tabs.js
 pages/tab-import.html
 pages/type-to-open.js
 pages/typography.css
+pages/utility-sheets.css
 pages/visual-themes.css
 panel-left.svg
 permission.html

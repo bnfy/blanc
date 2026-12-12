@@ -85,7 +85,7 @@ test('both lists mark their Pinned section as tiles, keeping splits, names and f
   // Focus after a rebuild falls back to the tile when its control is hidden.
   assert.match(overlay, /\(control\?\.getClientRects\(\)\.length \? control : row\?\.querySelector\('\.row-primary'\)\)\?\.focus\(\);/);
   const css = read('prototype.css');
-  assert.match(css, /\.vertical-tabs-section\[data-tiles\] \{ grid-template-columns: repeat\(4,/);
+  assert.match(css, /\.vertical-tabs-section\[data-tiles\] \{\s*grid-template-columns: repeat\(4,/);
   assert.match(css, /\.island-drag-section\[data-tiles\] \{ grid-template-columns: repeat\(8,/);
   // The rail's close button stays focusable, shown only while focused.
   assert.match(css, /\[data-tiles\] > \.vertical-tab-row \.vertical-tab-close:focus-visible \{ opacity: 1; pointer-events: auto;/);
@@ -98,4 +98,19 @@ test("the panel's tab menu takes clicks where it hangs past the panel", () => {
   assert.match(host, /const b = menuBox\?\.width \?/);
   assert.match(host, /menuChanges\.observe\(tabMenu, \{ attributes: true, attributeFilter: \['style'\], childList: true \}\);/);
   assert.match(host, /\}\)\.observe\(win\.document\.body, \{ childList: true \}\);/);
+});
+
+test('the docked rail keeps its solid ground, spaced rows and raised 48px pins', () => {
+  const styles = read('styles.css');
+  assert.match(styles, /\.vertical-tabs-rail \{[^}]*top: 0;\s*bottom: 0;[^}]*background: var\(--canvas\);/);
+  assert.doesNotMatch(styles, /\.vertical-tabs-rail \{[^}]*background-image:/);
+  assert.match(styles, /\.vertical-tabs-rail::after \{[^}]*inset: 0 0 0 auto;\s*width: 1px;[^}]*background: var\(--hairline\);/);
+  assert.match(styles, /\.vertical-tabs-section \{[^}]*gap: 4px;/);
+  assert.doesNotMatch(styles, /\.vertical-tab-row(?:\.active)? \{[^}]*\b(?:border|box-shadow):/);
+  assert.match(styles, /\.vertical-tab-row\.active \{\s*background: var\(--surface\);/);
+  const tiles = read('prototype.css');
+  assert.match(styles, /--radius-md: 10px;/);
+  assert.match(tiles, /\[data-tiles\] > \.vertical-tab-row,[^}]*height: 48px;[^}]*border-radius: var\(--radius-md\);/);
+  assert.match(tiles, /\[data-tiles\] > \.vertical-tab-row \.vertical-tab-favicon,[^}]*width: 20px;\s*height: 20px;/);
+  assert.match(tiles, /\[data-tiles\] > \.vertical-tab-row\.active \{\s*background: var\(--surface\);\s*border-color: var\(--raised-edge\);\s*box-shadow:/);
 });

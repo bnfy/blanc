@@ -417,7 +417,7 @@ html { --stage-w: 100vw; }
 }
 
 /* ---------- Vertical tabs: optional trusted-chrome rail ----------
-   The rail starts below the strip and reserves space only from page-scoped
+   The rail spans the window and reserves space only from page-scoped
    surfaces. With the rail now owning the full left edge, the remaining website
    pane is the visual frame for both resting and expanded Island states. ---------- */
 
@@ -608,7 +608,7 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 .vertical-tabs-section {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .vertical-tabs-section + .vertical-tabs-section {
@@ -663,13 +663,11 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
   border-radius: 10px;
   padding: 2px 0 4px;
 }
-/* Keep the group tint visible around its square rows. */
+/* Keep the group tint visible behind its header and between rows. */
 .vertical-tabs-group .vertical-tabs-group-header:hover,
 .vertical-tabs-group .vertical-tabs-group-header.contains-active {
   background: transparent;
 }
-.vertical-tabs-group .vertical-tab-row { border-radius: 0; }
-.vertical-tabs-group .vertical-tab-row.active { background: var(--selected); }
 
 .vertical-tabs-group-header {
   width: 100%;
@@ -741,8 +739,7 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
   grid-template-columns: minmax(0, 1fr) 28px;
   align-items: center;
   gap: 1px;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
 }
 
 .vertical-tab-row:hover {
@@ -750,8 +747,12 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 }
 .vertical-tab-row:focus-within { background: var(--row-hover); }
 
+/* The rail stands on --canvas, and every theme's --selected is drawn for
+   rows on --surface: on the canvas the two differ by a step or two, so an
+   active row would show only by its bold title. Raise it onto --surface,
+   as the active pinned tile above it is, still a fill and never a border. */
 .vertical-tab-row.active {
-  background: var(--selected);
+  background: var(--surface);
 }
 
 .vertical-tab-primary {
@@ -798,6 +799,8 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
   font-weight: 500;
   line-height: 1.38;
 }
+
+.vertical-tab-row.active .vertical-tab-title { font-weight: 600; }
 
 .vertical-tab-title-text {
   display: block;
@@ -4116,7 +4119,6 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 :root[data-space-tint="island"] .space-mark[data-state="space"] .space-mark-symbol { background: none; box-shadow: none; }
 :root[data-space-tint="island"] .space-mark[data-state="space"] .space-mark-name { display: none; }
 :root[data-space-tint="frame"] #strip { background-image: linear-gradient(180deg, var(--space-band-wash, transparent), transparent); }
-:root[data-space-tint="frame"] .vertical-tabs-rail { background-image: linear-gradient(180deg, var(--space-band-wash, transparent), transparent 70%); }
 
 /* Group menu (tab group colors spec §6): the name, the color row and the
    group actions, beside the header that opened it. The ⌘L panel hosts it in

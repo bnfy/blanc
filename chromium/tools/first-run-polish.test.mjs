@@ -61,3 +61,24 @@ test('the walkthrough uses the refreshed Island picture at its own size', () => 
   const oldPicture = '467e249215c2f31359b1185864d5635de68d2d37cf0c5e49c5d446540eb74cac';
   assert.notEqual(createHash('sha256').update(png).digest('hex'), oldPicture);
 });
+
+test('the desktop tour serves the approved stacked artwork in both appearances', () => {
+  const read = file => fs.readFileSync(path.join(island, file), 'utf8');
+  const served = read('../island_resources/served.txt').split('\n');
+  const css = read('pages/onboarding.css');
+  assert.ok(served.includes('pages/onboarding.css'));
+  for (const mode of ['light', 'dark']) {
+    const file = 'blanc-wordmark-stacked-' + mode + '.svg';
+    assert.ok(served.includes('pages/' + file));
+    assert.equal(read('pages/' + file), read('../../../docs/design-system/wordmark/' + file));
+    assert.ok(css.includes('.ob-vignette-apps img { content: url("' + file + '"); }'));
+  }
+  assert.match(css, /\.ob-dialog \{[^}]*background: var\(--surface\);[^}]*corner-shape: squircle;/);
+  assert.match(css, /\.ob-content h1 \{[^}]*font-weight: 900;\s*font-variation-settings: "ROND" 10/);
+  const server = read('../browser/ui/blanc_prototype_ui.cc');
+  assert.match(server, /ReadAsset\(root, "pages\/onboarding.css"\), neutral, zoom/);
+  assert.match(server, /Find\("pages\/onboarding.css"\), neutral, zoom/);
+  assert.ok(!served.includes('pages/pages-neutral.css'));
+  assert.doesNotMatch(server, /pages-neutral\.css/);
+  assert.match(server, /if \(neutral\).*--blanc-surface-style:neutral/);
+});

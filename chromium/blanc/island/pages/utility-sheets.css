@@ -1,0 +1,139 @@
+/* Desktop utility pages. pages.css is also the Android Start Page stylesheet.
+   Keep the sheet scrim, sticky navigation and Favorites' independent tab. */
+body.sheet, body.fav-page {
+  --radius-card: 15px;
+  --radius-list-card: 18px;
+  font-variation-settings: "ROND" 50;
+  accent-color: var(--accent);
+}
+body.sheet .page, body.fav-page {
+  background: var(--canvas);
+  color: var(--ink);
+}
+body.sheet .page {
+  border-radius: var(--radius-list-card);
+  corner-shape: squircle;
+}
+body.sheet .page-nav, body.fav-page .fav-top, .tab-import-panel-actions {
+  background: var(--canvas);
+  border-color: var(--hairline);
+}
+body.sheet .page-nav-links:empty { display: none; }
+body.sheet .page-nav-links, .history-views, .fav-search-box {
+  background: var(--subtle-fill);
+}
+body.sheet .page-nav a.current, body.sheet .history-views > button[aria-pressed="true"] {
+  background: var(--surface-raised);
+  box-shadow: var(--card-shadow);
+}
+body.sheet .page-nav .sheet-close {
+  background: transparent;
+  font-size: 0;
+}
+body.sheet .page-nav .sheet-close::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("close.svg") center / contain no-repeat;
+}
+
+/* The sheet title role in typography.css also covers the Favorites header. */
+body.sheet .page h1, body.fav-page .fav-top h1 {
+  font-size: var(--type-sheet-title-size);
+  overflow-wrap: anywhere;
+}
+body.sheet .shortcut-section .section-title,
+body.sheet .tab-import-panel-title, body.fav-page .fav-heading {
+  font-size: var(--type-section-title-size);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+/* The legacy sheet scopes assign --surface to inset controls. Restore the
+   palette's opaque surface on cards only, leaving nested controls muted. */
+body.sheet .page > .row-list:not(:empty),
+body.fav-page .fav-list:not(:has(> .fav-empty)),
+body.sheet .shortcut-list,
+.tab-import-browser-btn, .tab-import-source-btn, .arc-import-space,
+.tab-import-window, .tab-import-review-group, .tab-import-final-summary {
+  background: var(--surface-raised);
+  border: var(--panel-edge);
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+  box-shadow: var(--card-shadow);
+}
+body.sheet .page > .row-list:not(:empty),
+body.fav-page .fav-list:not(:has(> .fav-empty)),
+.tab-import-window, .tab-import-review-group {
+  border-radius: var(--radius-list-card);
+}
+body.fav-page .fav-empty, .tab-handoff-error, .tab-import-source-recovery,
+.tab-import-status:not(:empty), .tab-import-window-heading,
+.tab-import-review-heading, .tab-import-lane-heading {
+  background: var(--paper);
+  border-color: var(--hairline);
+}
+body.fav-page .fav-empty, .tab-handoff-error, .tab-import-source-recovery,
+.tab-import-status:not(:empty) {
+  border-radius: var(--radius-card);
+  corner-shape: squircle;
+}
+body.fav-page :is(.import-dialog, .fav-edit-dialog) {
+  border: var(--panel-edge);
+  border-radius: var(--radius-list-card);
+  corner-shape: squircle;
+}
+body.sheet .tab-import-browser-btn.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+body.sheet .tab-import-primary, body.sheet .tab-import-primary:hover {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+body.sheet .tab-handoff-actions button { border-radius: var(--radius-full); }
+.tab-import-review-group[data-confidence="review"] { border-style: dashed; }
+
+/* Keep subgrid alignment, the trailing actions and their hover targets. */
+body.sheet .row .title, body.sheet .shortcut-row,
+.tab-import-browser-name, .tab-import-source-name, .arc-import-space-name,
+body.fav-page .fav-tree-row {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.38;
+}
+body.sheet .shortcut-row {
+  min-height: 46px;
+  border-color: var(--hairline);
+}
+body.sheet .shortcut-row kbd {
+  background: var(--muted-surface);
+  border-color: var(--hairline);
+}
+body.fav-page .fav-row + .fav-row::before { background: var(--hairline); }
+body.sheet .page > .row-list > .row { position: relative; }
+body.sheet .page > .row-list > .row + .row { border-top: 0; margin-top: 2px; }
+body.sheet .page > .row-list > .row + .row::before {
+  content: "";
+  position: absolute;
+  inset: -2px 10px auto;
+  height: 1px;
+  background: var(--hairline);
+}
+body.sheet .page > .row-list > .row:is(:hover, :focus-within) + .row::before,
+body.sheet .page > .row-list > .row:is(:hover, :focus-within)::before { opacity: 0; }
+
+body.sheet .row :is(.meta, .url), .tab-import-header p,
+.tab-import-window-heading span, .tab-import-browser-count, .tab-import-lane-count,
+.tab-import-summary-metrics span { font-size: 12px; }
+body.sheet .row .meta, body.sheet .day-heading, .shortcut-row kbd,
+.fav-count, .fav-selection-count, .fav-meta, #importStatus, .import-note,
+.tab-import-header p, .tab-import-browser-count, .tab-import-status,
+.tab-import-badge, .tab-import-window-heading, .tab-import-unsupported-note,
+.tab-import-lane-count, .tab-import-final-summary, .arc-import-space-meta,
+.arc-import-message, .tab-handoff-summary, .tab-handoff-page #skipped {
+  font-variant-numeric: tabular-nums;
+}
