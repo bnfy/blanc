@@ -548,6 +548,16 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     const auto bytes = blanc::island_resources::Find("pages/allo-variable-latin.woff2");
     ResolveJavascriptCallback(args[0], bytes ? base::Value(base::Base64Encode(*bytes)) : base::Value());
   }
+  // The horizontal Blanc wordmark (H3) for About's header, light and dark,
+  // as base64 SVG from Blanc's bundled pages; null if either is missing.
+  void HandleWordmark(const base::ListValue& args) {
+    if (!Begin(args, 0)) return;
+    const auto light = blanc::island_resources::Find("pages/blanc-wordmark-horizontal-light.svg");
+    const auto dark = blanc::island_resources::Find("pages/blanc-wordmark-horizontal-dark.svg");
+    ResolveJavascriptCallback(args[0], light && dark
+        ? base::Value(base::DictValue().Set("light", base::Base64Encode(*light)).Set("dark", base::Base64Encode(*dark)))
+        : base::Value());
+  }
   // Chromium's profile picker (V18): add, open and delete profiles there.
   void HandleProfilePicker(const base::ListValue& args) {
     if (!Begin(args, 0)) return;
@@ -669,6 +679,7 @@ void ChromiumSettingsHandler::RegisterMessages() {
   bind("blancSettingsWelcomeTour", &ChromiumSettingsHandler::HandleWelcomeTour);
   bind("blancSettingsPreviewNotice", &ChromiumSettingsHandler::HandlePreviewNotice);
   bind("blancSettingsFont", &ChromiumSettingsHandler::HandleFont);
+  bind("blancSettingsWordmark", &ChromiumSettingsHandler::HandleWordmark);
 }
 
 void ChromiumSettingsHandler::OnJavascriptAllowed() {

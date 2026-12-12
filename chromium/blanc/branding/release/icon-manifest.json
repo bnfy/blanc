@@ -1,0 +1,24 @@
+{
+  "note": "Compiled from this checkout’s Mac Icon Composer packages by branding/beta/build-catalog.mjs release. BlancDK is Blanc 2.0’s Sunrise default; Sunrise Gold is SunriseGold.",
+  "colorway": "sunrise",
+  "minimumDeploymentTarget": "13.0",
+  "iconJson": {
+    "BlancDK": "d3c9e7a31f10ac15d34cbdbee9c7b91302f00b2317504db4f59aecbc54988b89",
+    "SunriseDark": "d427ad36e976d070f5c01ca45cc91e0779cd723f5e4e0daea850a358dc77b4dc",
+    "SunriseGold": "5ae35ee65292285c68b46171af26a6449f9297eba2db60858c8928444243b324",
+    "SunriseSpectrum": "b24f1675fc2c84c85bfa0761b852215387957fda422843781c83e6c17b474477",
+    "SunriseAmber": "bc81b1ac0edfc5542c5301ee61e5e506d873bf76c471afb9d4f8db6960e6a039"
+  },
+  "outputs": {
+    "Assets.car": "7ed66dc35ca2192edda1cb3715731ff5eccbcf9670381a9d8d05b39086a4f71d",
+    "app.icns": "c31a712e25d10c091098d810cee354a77d550d65f3200cd7187c6cb80aa902b5"
+  },
+  "stacks": {
+    "sunrise": "BlancDK",
+    "sunrise-dark": "SunriseDark",
+    "sunrise-gold": "SunriseGold",
+    "sunrise-spectrum": "SunriseSpectrum",
+    "sunrise-amber": "SunriseAmber"
+  },
+  "actool": "27.2"
+}

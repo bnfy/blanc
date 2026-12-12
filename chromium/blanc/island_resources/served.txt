@@ -29,6 +29,8 @@ pages/appearance.css
 pages/bangs-catalog.js
 pages/bangs.js
 pages/billboard-clock-adapter.js
+pages/blanc-wordmark-horizontal-dark.svg
+pages/blanc-wordmark-horizontal-light.svg
 pages/blanc-wordmark-stacked-dark.svg
 pages/blanc-wordmark-stacked-light.svg
 pages/blancmail-lettering-dark.svg

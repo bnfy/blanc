@@ -62,6 +62,29 @@ hardware stays pending.
   checks only. The guarded build, live theme changes and native surface checks
   in light, dark and private are pending.
 
+- **2026-12-12 — About's wordmark, the stable Mac icon catalog and slash hints in other languages (Blanc 2.0 Phases 1–3, patches 0082 and 0142).**
+  Settings › About opens with the horizontal Blanc wordmark (H3), light or
+  dark with the appearance, then the channel's name after it (Beta).
+  `blancSettingsWordmark` hands the page both SVGs from the Island's pages
+  (now serving `pages/blanc-wordmark-horizontal-{light,dark}.svg`, so
+  regenerate GN for both desktop outputs); until it answers, the Sunrise and
+  product name stay. Patch 0142 adds 4 paths and 5 hunks, 1 path new to the
+  lane. `branding/beta/build-catalog.mjs release` compiles
+  `branding/release/Assets.car` and `app.icns`, plain Sunrise under the
+  bundle's BlancDK name (patch 0005) and Sunrise Gold as SunriseGold; patch
+  0082 uses them when `blanc_channel` is `release`, with no new hunk. Release
+  has no Dock images yet: the app falls back to the Island's Sunrise PNGs
+  until G4's release bundle adds them. actool's catalog and one Dock render
+  don't reproduce byte for byte, so the beta's committed files stay as they
+  are. Slash command hints take a second line instead of an ellipsis: with
+  the panel open in English, German, Spanish, French, Italian and Brazilian
+  Portuguese, only German /space and Spanish /copy were cut, and none is now
+  (the fork has no long test language). The rail, sheets and Settings were
+  not measured. The 133 incremental desktop patches cover 423 distinct paths
+  and 1089 hunks (456 paths and 1278 hunks with the foundation baseline).
+  Guarded Prototype build on the Mac Studio; About checked by DevTools capture
+  in light and dark. The release catalog is unbuilt in a release app.
+
 - **2026-12-12 — Extensions, default-browser dialog and Print Preview follow the theme (Blanc 2.0 Phase 3, patches 0109 and 0141).**
   chrome://extensions takes the profile's theme from Chromium's own color
   variables (patch 0135's mixer) instead of a fixed Sunrise palette, and Allo

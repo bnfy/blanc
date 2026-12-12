@@ -2868,6 +2868,14 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A slash command's hint explains it, so a long one (German /space, Spanish
+   /copy in Allo) takes a second line instead of losing its end. */
+.island-row .row-cmd + .row-hint {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
 
 /* Quick Switcher source tag ("tab" / "favorite" / "history") */
 .island-row .row-tag {

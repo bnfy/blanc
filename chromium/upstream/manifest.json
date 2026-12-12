@@ -128,6 +128,7 @@
     "chrome/browser/resources/print_preview/ui/print_preview_vars.css": "0e5152ad4fec0ffefcaa1665338b37c4420a94660cc4839fb266594dc07af878",
     "chrome/browser/resources/print_preview/ui/sidebar.css": "644ab34931517ff56092431e8780b2a64b28e2744ec09e20119726905b9b369f",
     "chrome/browser/resources/settings/BUILD.gn": "5e989b9edc807b312a7ef3077e2f2aa4ec21f05e43245431c72faaa5ab48013b",
+    "chrome/browser/resources/settings/about_page/about_page.css": "790bcf12119ec18d5da355839f0f0bb2c839de90461c6645545e2f52b08f2387",
     "chrome/browser/resources/settings/about_page/about_page.html.ts": "fe5324f211c805e1484b43edfc0f974c48fa127114b6810db15302427f09d3f7",
     "chrome/browser/resources/settings/about_page/about_page.ts": "f766336500342b46a006ca8d7e49ebb1f9991f299b7688c17c429c4b659e81e9",
     "chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts": "bc9e464b92b86802240a1ec40d68faa074e90d88e4ff6d14e93187885cc33015",
