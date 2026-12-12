@@ -1,7 +1,7 @@
 {
   "images": [
     {
-      "filename": "Sunrise.png",
+      "filename": "SunriseAmberGlass.png",
       "idiom": "universal",
       "scale": "3x"
     },
@@ -12,7 +12,7 @@
           "value": "dark"
         }
       ],
-      "filename": "Sunrise-dark.png",
+      "filename": "SunriseAmberGlass-dark.png",
       "idiom": "universal",
       "scale": "3x"
     }

@@ -2,11 +2,11 @@ import Combine
 import SwiftUI
 import UIKit
 
-/// iOS icons in picker order. AppIcon.icon holds the primary Sunrise Amber
-/// Glass artwork. The alternates use their Icon Composer package names.
+/// iOS icons in picker order. AppIcon.icon holds the primary Sunrise; the
+/// alternates use their Icon Composer package names.
 enum AppIconChoice: String, CaseIterable, Identifiable {
-    case sunriseAmberGlass = "sunrise-amber-glass"
     case sunrise
+    case sunriseAmberGlass = "sunrise-amber-glass"
     case sunriseBronze = "sunrise-bronze"
     case sunriseGold = "sunrise-gold"
     case sunriseDawn = "sunrise-dawn"
@@ -19,8 +19,8 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     /// The name `setAlternateIconName` takes; nil for the primary icon.
     var alternateIconName: String? {
         switch self {
-        case .sunriseAmberGlass: return nil
-        case .sunrise: return "Sunrise"
+        case .sunrise: return nil
+        case .sunriseAmberGlass: return "SunriseAmberGlass"
         case .sunriseBronze: return "SunriseBronze"
         case .sunriseGold: return "SunriseGold"
         case .sunriseDawn: return "SunriseDawn"
@@ -44,9 +44,10 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
     /// Icon Composer's own render of the icon (npm run ios:icon-previews).
     var previewImageName: String { "AppIconPreview-\(alternateIconName ?? "AppIcon")" }
 
-    /// iOS reports nil for the primary icon. An unknown name falls back to it.
+    /// iOS reports nil for the primary icon. An unknown name falls back to it,
+    /// including 1.1.1's "Sunrise" alternate, now the primary.
     static func current(alternateIconName name: String?) -> AppIconChoice {
-        allCases.first { $0.alternateIconName == name } ?? .sunriseAmberGlass
+        allCases.first { $0.alternateIconName == name } ?? .sunrise
     }
 }
 
