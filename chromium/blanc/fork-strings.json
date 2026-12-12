@@ -351,6 +351,38 @@
     "it": "Torna alla nuova scheda di Blanc",
     "pt-BR": "Voltar para a nova aba do Blanc"
   },
+  "paint.more": {
+    "en": "More actions",
+    "de": "Weitere Aktionen",
+    "es": "Más acciones",
+    "fr": "Plus d’actions",
+    "it": "Altre azioni",
+    "pt-BR": "Mais ações"
+  },
+  "paint.options": {
+    "en": "Options",
+    "de": "Optionen",
+    "es": "Opciones",
+    "fr": "Options",
+    "it": "Opzioni",
+    "pt-BR": "Opções"
+  },
+  "paint.previous": {
+    "en": "Scroll left",
+    "de": "Nach links scrollen",
+    "es": "Desplazar a la izquierda",
+    "fr": "Défiler vers la gauche",
+    "it": "Scorri a sinistra",
+    "pt-BR": "Rolar para a esquerda"
+  },
+  "paint.next": {
+    "en": "Scroll right",
+    "de": "Nach rechts scrollen",
+    "es": "Desplazar a la derecha",
+    "fr": "Défiler vers la droite",
+    "it": "Scorri a destra",
+    "pt-BR": "Rolar para a direita"
+  },
   "paint.head.brand": {
     "en": "canvas",
     "de": "canvas",

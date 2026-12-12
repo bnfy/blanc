@@ -876,8 +876,8 @@
     const ctx = canvas.getContext('2d');
     const LEFT_GUTTER = 112;
     const COL_W = 54;
-    const TOP_PAD = 70;
-    const SLOT_H = 16;
+    let topPad = 70;
+    let slotHeight = 16;
 
     let activeVoice = 'marimba';
     let accidental = 0; // 0 natural, 1 sharp, -1 flat
@@ -940,7 +940,7 @@
     }
 
     function slotToY(slot) {
-      return TOP_PAD + slot * SLOT_H;
+      return topPad + slot * slotHeight;
     }
 
     function hitTest(clientX, clientY) {
@@ -949,7 +949,7 @@
       const y = clientY - rect.top;
       if (x < LEFT_GUTTER - 6) return null;
       const step = Math.floor((x - LEFT_GUTTER + scrollX) / COL_W);
-      const slot = Math.round((y - TOP_PAD) / SLOT_H);
+      const slot = Math.round((y - topPad) / slotHeight);
       if (step < 0 || step >= songCtrl.totalSteps()) return null;
       const clampedSlot = Math.max(0, Math.min(STAFF_PITCHES.length - 1, slot));
       return { step, slot: clampedSlot, x, y };
@@ -959,7 +959,11 @@
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       const w = Math.max(320, Math.round(rect.width || 960));
-      const h = Math.max(290, Math.round(rect.height || 336));
+      const h = Math.round(rect.height || 336);
+      // Rendering and hit testing share the same pitch spacing, even on a
+      // short staff. Leave room above for measure numbers and below for B3.
+      slotHeight = Math.min(16, (h - 90) / (STAFF_PITCHES.length - 1));
+      topPad = Math.round((h - 12 * slotHeight) / 2) + 16;
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -970,9 +974,10 @@
 
     function drawTrebleClef(c, x, topY) {
       c.save();
-      c.translate(x, topY + 62);
-      c.strokeStyle = '#5c4628';
-      c.fillStyle = '#5c4628';
+      c.translate(x, topY + 62 * slotHeight / 16);
+      c.scale(slotHeight / 16, slotHeight / 16);
+      c.strokeStyle = effectiveDark() ? '#d4ad66' : '#5c4628';
+      c.fillStyle = c.strokeStyle;
       c.lineWidth = 3.2;
       c.lineCap = 'round';
       // Stylized tactile treble clef curve
@@ -1006,7 +1011,7 @@
     const darkQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
     function effectiveDark() {
       const theme = document.documentElement.dataset.theme;
-      return theme === 'dark' || theme === 'private' || Boolean(darkQuery?.matches);
+      return theme === 'dark' || theme === 'private' || (!theme && Boolean(darkQuery?.matches));
     }
     darkQuery?.addEventListener?.('change', () => render());
 
@@ -1073,7 +1078,7 @@
 
           ctx.fillStyle = labelColor;
           ctx.font = '600 12px "Allo", sans-serif';
-          ctx.fillText(`M${Math.floor(step / spm) + 1}`, colLeft + 8, TOP_PAD - 24);
+          ctx.fillText(`M${Math.floor(step / spm) + 1}`, colLeft + 8, topPad - 24);
         }
 
         // Subtle center-beat guide
@@ -1089,7 +1094,7 @@
       if (playheadStep >= 0) {
         const px = stepToX(playheadStep);
         if (px >= LEFT_GUTTER - 24 && px <= w + 24) {
-          const grad = ctx.createLinearGradient(0, TOP_PAD - 34, 0, slotToY(12) + 28);
+          const grad = ctx.createLinearGradient(0, topPad - 34, 0, slotToY(12) + 28);
           grad.addColorStop(0, 'rgba(208, 152, 62, 0)');
           grad.addColorStop(0.25, 'rgba(208, 152, 62, 0.85)');
           grad.addColorStop(0.75, 'rgba(208, 152, 62, 0.85)');
@@ -1097,13 +1102,13 @@
           ctx.strokeStyle = grad;
           ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.moveTo(px, TOP_PAD - 34);
+          ctx.moveTo(px, topPad - 34);
           ctx.lineTo(px, slotToY(12) + 28);
           ctx.stroke();
 
           const phase = playheadStep - Math.floor(playheadStep);
           const hop = isReducedMotion() ? 0 : Math.sin(phase * Math.PI) * 14;
-          drawOrigamiDogPlayhead(ctx, px, TOP_PAD - 8, hop);
+          drawOrigamiDogPlayhead(ctx, px, topPad - 8, hop);
         }
       }
 
@@ -1190,7 +1195,7 @@
         const y = slotToY(slot);
         ctx.beginPath(); ctx.moveTo(22, y); ctx.lineTo(LEFT_GUTTER - 6, y); ctx.stroke();
       }
-      drawTrebleClef(ctx, 48, TOP_PAD + 14);
+      drawTrebleClef(ctx, 48, topPad + 14);
       ctx.fillStyle = isDark ? '#e9dcc6' : '#3a2d1d';
       ctx.font = '700 28px Georgia, serif';
       ctx.textAlign = 'center';

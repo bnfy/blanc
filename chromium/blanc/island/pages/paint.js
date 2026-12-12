@@ -148,7 +148,6 @@
   const patternsPopover = document.getElementById('ptPatternsPopover');
   const songsPopover = document.getElementById('ptSongsPopover');
   const galleryModal = document.getElementById('ptGalleryModal');
-  const allOverlays = [stampPopover, coloringPopover, wipesPopover, patternsPopover, songsPopover, galleryModal];
 
   const tabStampsBtn = document.getElementById('ptTabStamps');
   const tabMakerBtn = document.getElementById('ptTabMaker');
@@ -187,19 +186,186 @@
     requestAnimationFrame(() => { statusEl.textContent = message; });
   }
 
-  function closeAllPopovers(except = null) {
-    for (const el of allOverlays) {
-      if (el !== except) el.hidden = true;
+  // The same tabs, sliders and buttons stay wired across breakpoints.
+  const compact = matchMedia('(max-width: 1099px)');
+  const split = matchMedia('(max-width: 860px)');
+  const switchBtn = document.getElementById('ptSwitch');
+  const studios = document.getElementById('ptStudios');
+  const moreBtn = document.getElementById('ptMore');
+  const extraActions = document.getElementById('ptExtraActions');
+  const tray = document.getElementById('ptPaletteTray');
+  const colorBtn = document.getElementById('ptColorBtn');
+  const optionsBtn = document.getElementById('ptOptionsBtn');
+  const sizeField = sizeInput.closest('.pt-slider-field');
+  const tip = document.getElementById('ptTip');
+  const shortcuts = { pen: 'P', brush: 'B', spray: 'A', bucket: 'G', shape: 'U',
+    stamp: 'S', select: 'M', text: 'T', eyedropper: 'I', eraser: 'E' };
+  let panel = null;
+  let opener = null;
+
+  function layoutStudio() {
+    closeAllPopovers();
+    studios.hidden = compact.matches;
+    studios.setAttribute('role', compact.matches ? 'menu' : 'tablist');
+    extraActions.hidden = split.matches;
+    tray.hidden = split.matches;
+    const holder = document.getElementById(split.matches ? 'ptQuickSize' : 'ptSliders');
+    holder.prepend(sizeField);
+    for (const btn of studioBtns) {
+      btn.setAttribute('role', compact.matches ? 'menuitemradio' : 'tab');
+      btn.removeAttribute(compact.matches ? 'aria-selected' : 'aria-checked');
     }
-    coloringBtn.setAttribute('aria-pressed', coloringPopover.hidden ? 'false' : 'true');
+    syncStudioTabs();
   }
 
-  function togglePopover(el) {
-    const opening = el.hidden;
-    closeAllPopovers(opening ? el : null);
-    el.hidden = !opening;
-    coloringBtn.setAttribute('aria-pressed', coloringPopover.hidden ? 'false' : 'true');
-    return opening;
+  function syncStudioTabs() {
+    for (const btn of studioBtns) {
+      const selected = btn.dataset.studio === activeStudio;
+      btn.classList.toggle('selected', selected);
+      btn.setAttribute(compact.matches ? 'aria-checked' : 'aria-selected', String(selected));
+      btn.tabIndex = selected ? 0 : -1;
+      if (selected) document.getElementById('ptCurrentStudio').textContent = btn.textContent;
+    }
+  }
+
+  // Keep the whole panel on screen, including after the stamp library or songs load.
+  function positionPanel() {
+    if (!panel || panel === galleryModal) return;
+    const anchor = opener.getBoundingClientRect();
+    const { width, height } = panel.getBoundingClientRect();
+    const gap = 10;
+    const side = opener.closest('.pt-tool-rail, .pt-palette-tray');
+    const x = side ? (anchor.left < innerWidth / 2 ? anchor.right + gap : anchor.left - width - gap)
+      : anchor.left + (anchor.width - width) / 2;
+    const y = side ? anchor.top : (anchor.bottom + height + gap <= innerHeight ? anchor.bottom + gap : anchor.top - height - gap);
+    panel.style.left = Math.max(gap, Math.min(x, innerWidth - width - gap)) + 'px';
+    panel.style.top = Math.max(gap, Math.min(y, innerHeight - height - gap)) + 'px';
+  }
+  const panelObserver = new ResizeObserver(positionPanel);
+  window.addEventListener('resize', positionPanel);
+  document.getElementById('ptToolRail').addEventListener('scroll', positionPanel, true);
+  tray.addEventListener('scroll', positionPanel);
+
+  function closeAllPopovers(restore = true) {
+    if (!panel) return;
+    panelObserver.disconnect();
+    panel.hidden = true;
+    panel.classList.remove('pt-floating');
+    panel.style.removeProperty('left');
+    panel.style.removeProperty('top');
+    opener.setAttribute('aria-expanded', 'false');
+    coloringBtn.setAttribute('aria-pressed', 'false');
+    const target = opener;
+    panel = opener = null;
+    if (restore) target.focus({ preventScroll: true });
+  }
+
+  function togglePopover(el, trigger = document.activeElement) {
+    if (panel === el) {
+      closeAllPopovers();
+      return false;
+    }
+    // A picker launched inside the compact tray replaces it. Return to the
+    // tray's visible launcher when the picker closes.
+    const parentTrigger = panel?.contains(trigger) ? opener : null;
+    closeAllPopovers(false);
+    panel = el;
+    const selector = '[aria-controls="' + el.id + '"]';
+    opener = parentTrigger || (trigger.matches(selector) ? trigger : document.querySelector(selector) || trigger);
+    opener.setAttribute('aria-expanded', 'true');
+    panel.hidden = false;
+    if (panel !== galleryModal) {
+      panel.classList.add('pt-floating');
+      panelObserver.observe(panel);
+      positionPanel();
+    }
+    coloringBtn.setAttribute('aria-pressed', String(panel === coloringPopover));
+    const first = panel === studios ? panel.querySelector('.selected') :
+      panel.querySelector('button:not(:disabled)');
+    first?.focus({ preventScroll: true });
+    return true;
+  }
+
+  switchBtn.addEventListener('click', () => togglePopover(studios, switchBtn));
+  moreBtn.addEventListener('click', () => togglePopover(extraActions, moreBtn));
+  extraActions.addEventListener('click', () => { if (panel === extraActions) closeAllPopovers(); });
+  function showTray(view) {
+    tray.dataset.view = view;
+    for (const tab of tray.querySelectorAll('[data-tray]')) {
+      const selected = tab.dataset.tray === view;
+      tab.classList.toggle('selected', selected);
+      tab.setAttribute('aria-pressed', String(selected));
+    }
+    tray.scrollTop = 0;
+  }
+  for (const tab of tray.querySelectorAll('[data-tray]')) {
+    tab.addEventListener('click', () => showTray(tab.dataset.tray));
+  }
+  for (const btn of [colorBtn, optionsBtn]) {
+    btn.addEventListener('click', () => {
+      showTray(btn === colorBtn ? 'palette' : 'options');
+      if (togglePopover(tray, btn)) tray.querySelector('.pt-tab-btn.selected').focus();
+    });
+  }
+
+  document.addEventListener('pointerdown', (event) => {
+    if (!panel || panel.contains(event.target) || opener.contains(event.target)) return;
+    closeAllPopovers(false);
+    // The tap dismissing a picker must not ink the paper or add a note.
+    if (event.target.closest('.pt-stage, .pt-music-canvas')) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+
+  document.addEventListener('keydown', (event) => {
+    if (!panel) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      closeAllPopovers();
+    } else if (event.key === 'Tab') {
+      const controls = [...panel.querySelectorAll('button:not(:disabled),input,select,[tabindex]')]
+        .filter(el => el.tabIndex >= 0 && el.getClientRects().length);
+      const end = event.shiftKey ? controls[0] : controls.at(-1);
+      if (document.activeElement === end || !panel.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? controls.at(-1) : controls[0])?.focus();
+      }
+    }
+  }, true);
+
+  // A shared tooltip lives outside clipped rails and follows keyboard focus too.
+  const keys = { ptColoringBtn: 'C', ptZen: 'F', ptZoomFit: '0', ptModeSmooth: 'X', ptModePixel: 'X' };
+  for (const btn of toolButtons) btn.setAttribute('aria-keyshortcuts', shortcuts[btn.dataset.tool]);
+  let tipTimer;
+  function hideTip() {
+    clearTimeout(tipTimer);
+    tip.hidden = true;
+  }
+  function showTip(event) {
+    const btn = event.target.closest('button[aria-label], button[data-tooltip]');
+    if (!btn || event.pointerType === 'touch' || btn.contains(event.relatedTarget)) return;
+    if (event.type === 'focusin' && !btn.matches(':focus-visible')) return;
+    hideTip();
+    tipTimer = setTimeout(() => {
+      if (!btn.getClientRects().length) return;
+      const accelerators = btn.getAttribute('aria-keyshortcuts')?.split(' ');
+      const key = keys[btn.id] || shortcuts[btn.dataset.tool] ||
+        accelerators?.[navigator.platform.startsWith('Mac') ? 0 : 1];
+      const label = btn.dataset.tooltip || btn.getAttribute('aria-label');
+      tip.textContent = key ? label + '  ·  ' + key : label;
+      tip.hidden = false;
+      const r = btn.getBoundingClientRect();
+      const y = r.bottom + tip.offsetHeight + 8 < innerHeight ? r.bottom + 6 : r.top - tip.offsetHeight - 6;
+      tip.style.top = Math.max(4, y) + 'px';
+      tip.style.left = Math.max(4, Math.min(innerWidth - tip.offsetWidth - 4, r.left + (r.width - tip.offsetWidth) / 2)) + 'px';
+    }, event.type === 'focusin' ? 150 : 430);
+  }
+  document.addEventListener('pointerover', showTip);
+  document.addEventListener('focusin', showTip);
+  for (const type of ['pointerout', 'focusout', 'pointerdown', 'keydown', 'scroll']) {
+    document.addEventListener(type, hideTip, true);
   }
 
   function scheduleDogRest() {
@@ -268,6 +434,7 @@
       if (show) any = true;
     }
     toolOptionsEl.hidden = !any;
+    if (!split.matches && any) tray.scrollTop = 0;
   }
 
   function syncToolButtons() {
@@ -275,8 +442,10 @@
       const active = btn.dataset.tool === state.tool;
       btn.classList.toggle('selected', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active) document.getElementById('ptToolName').textContent = btn.getAttribute('aria-label');
     }
     syncContextualOptions();
+    optionsBtn.classList.toggle('selected', !toolOptionsEl.hidden);
   }
 
   function selectTool(tool, { silent = false, openDrawer = false } = {}) {
@@ -288,8 +457,8 @@
     syncToolButtons();
     if (tool === 'stamp' && openDrawer) {
       if (stampPopover.hidden && togglePopover(stampPopover)) showStampTab('stamps');
-    } else if (tool !== 'stamp') {
-      stampPopover.hidden = true;
+    } else if (tool !== 'stamp' && panel === stampPopover) {
+      closeAllPopovers();
     }
     if (!silent) Sound.play('toolPick');
   }
@@ -297,6 +466,7 @@
   function syncSwatches() {
     const activeHex = state.color.toLowerCase();
     customColorInput.value = activeHex;
+    colorBtn.style.setProperty('--swatch-color', activeHex);
     for (const btn of swatchesEl.querySelectorAll('.pt-swatch')) {
       btn.setAttribute('aria-checked', btn.dataset.color === activeHex ? 'true' : 'false');
     }
@@ -376,7 +546,6 @@
     btn.className = 'pt-pat-btn';
     btn.setAttribute('role', 'radio');
     btn.dataset.pattern = pat.id;
-    btn.title = catalogName('pattern', pat);
     btn.setAttribute('aria-label', catalogName('pattern', pat));
     btn.setAttribute('aria-checked', state.patternId === pat.id ? 'true' : 'false');
     const c = document.createElement('canvas');
@@ -386,7 +555,7 @@
     btn.appendChild(c);
     btn.addEventListener('click', () => {
       selectPattern(pat.id);
-      patternsPopover.hidden = true;
+      if (panel === patternsPopover) closeAllPopovers();
     });
     return btn;
   }
@@ -432,7 +601,6 @@
       btn.className = 'pt-stamp-tile';
       btn.classList.toggle('selected', state.activeStamp?.id === stamp.id);
       const stampName = activeStampCategory === 'custom' ? stamp.name : catalogName('stamp', stamp);
-      btn.title = stampName;
       btn.setAttribute('aria-label', stampName);
       const c = document.createElement('canvas');
       c.width = 48;
@@ -443,7 +611,7 @@
         state.activeStamp = stamp;
         selectTool('stamp', { silent: true });
         renderStampGrid();
-        stampPopover.hidden = true;
+        if (panel === stampPopover) closeAllPopovers();
         Sound.play('stamp');
       });
       stampGridEl.appendChild(btn);
@@ -614,7 +782,7 @@
       btn.addEventListener('click', () => {
         canvas.setColoringPage(page.id);
         renderColoringDrawer();
-        coloringPopover.hidden = true;
+        if (panel === coloringPopover) closeAllPopovers();
         coloringBtn.setAttribute('aria-pressed', 'false');
         Sound.play('coloring');
         announce(t('paint.status.coloringLoaded'));
@@ -629,7 +797,7 @@
   coloringClearBtn.addEventListener('click', () => {
     canvas.setColoringPage(null);
     renderColoringDrawer();
-    coloringPopover.hidden = true;
+    if (panel === coloringPopover) closeAllPopovers();
     coloringBtn.setAttribute('aria-pressed', 'false');
     Sound.play('toggle');
   });
@@ -651,7 +819,7 @@
       span.textContent = t(`paint.wipe.${wipe.id}`);
       btn.append(svg, span);
       btn.addEventListener('click', () => {
-        wipesPopover.hidden = true;
+        if (panel === wipesPopover) closeAllPopovers();
         canvas.clearWithWipe(wipe.id, { reducedMotion: prefersReducedMotion() });
         animateDog('hop');
         announce(t('paint.status.cleared'));
@@ -697,7 +865,7 @@
       thumb.addEventListener('click', async () => {
         await canvas.loadDataUrl(item.dataUrl, { mode: item.mode, coloringId: item.coloringId, recordUndo: true });
         scheduleAutosave();
-        galleryModal.hidden = true;
+        if (panel === galleryModal) closeAllPopovers();
         Sound.play('modeSwitch');
       });
 
@@ -714,7 +882,7 @@
       openBtn.addEventListener('click', async () => {
         await canvas.loadDataUrl(item.dataUrl, { mode: item.mode, coloringId: item.coloringId, recordUndo: true });
         scheduleAutosave();
-        galleryModal.hidden = true;
+        if (panel === galleryModal) closeAllPopovers();
         Sound.play('modeSwitch');
       });
       const delBtn = document.createElement('button');
@@ -764,8 +932,8 @@
     appEl.dataset.zen = state.zen ? '1' : '0';
     zenBtn.setAttribute('aria-pressed', state.zen ? 'true' : 'false');
     zenExitBtn.hidden = !state.zen;
-    if (state.zen) closeAllPopovers();
-    requestAnimationFrame(() => canvas.fitToStage());
+    if (state.zen) closeAllPopovers(false);
+    (state.zen ? zenExitBtn : split.matches ? moreBtn : zenBtn).focus({ preventScroll: true });
   }
   function syncModeButtons(modeId) {
     appEl.dataset.mode = modeId;
@@ -823,11 +991,9 @@
     onTextRequest: ({ docX, docY, clientX, clientY }) => {
       pendingTextPos = { x: docX, y: docY };
       const rect = stageEl.getBoundingClientRect();
-      const left = Math.max(12, Math.min(rect.width - 340, clientX - rect.left));
-      const top = Math.max(12, Math.min(rect.height - 56, clientY - rect.top));
-      textBoxEl.style.left = `${left}px`;
-      textBoxEl.style.top = `${top}px`;
       textBoxEl.hidden = false;
+      textBoxEl.style.left = Math.max(10, Math.min(rect.width - textBoxEl.offsetWidth - 14, clientX - rect.left)) + 'px';
+      textBoxEl.style.top = Math.max(10, Math.min(rect.height - textBoxEl.offsetHeight - 14, clientY - rect.top)) + 'px';
       textInput.value = '';
       textInput.focus();
     },
@@ -929,7 +1095,7 @@
       return;
     }
     scheduleAutosave();
-    galleryModal.hidden = true;
+    if (panel === galleryModal) closeAllPopovers();
     try {
       for (const s of project.customStamps) await store.saveCustomStamp(s);
     } catch {
@@ -942,6 +1108,9 @@
 
   zenBtn.addEventListener('click', () => { setZen(!state.zen); Sound.play('toggle'); });
   zenExitBtn.addEventListener('click', () => { setZen(false); Sound.play('toggle'); });
+
+  // Keep pointer input in the text editor out of the stage drawing router.
+  textBoxEl.addEventListener('pointerdown', event => event.stopPropagation());
 
   // --- Wire Tool Rail & Popovers -------------------------------------------
   for (const btn of toolButtons) {
@@ -1066,7 +1235,6 @@
     syncHandedness();
     persistPrefs();
     Sound.play('railFlip');
-    requestAnimationFrame(() => canvas.fitToStage());
   });
   soundBtn.addEventListener('click', () => {
     const enabled = Sound.setEnabled(!Sound.isEnabled());
@@ -1122,6 +1290,7 @@
   function renderMusicDock() {
     musicDockEl.textContent = '';
     const active = musicWs.getVoice();
+    const voiceName = document.getElementById('ptVoiceName');
     for (const inst of MusicMod.INSTRUMENTS) {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1129,8 +1298,9 @@
       btn.dataset.voice = inst.id;
       btn.setAttribute('role', 'radio');
       btn.setAttribute('aria-label', catalogName('instrument', inst));
-      btn.title = catalogName('instrument', inst);
       const sel = inst.id === active;
+      btn.tabIndex = sel ? 0 : -1;
+      if (sel) voiceName.textContent = btn.getAttribute('aria-label');
       btn.classList.toggle('selected', sel);
       btn.setAttribute('aria-checked', sel ? 'true' : 'false');
 
@@ -1148,8 +1318,11 @@
         musicEraseBtn.classList.remove('selected');
         musicEraseBtn.setAttribute('aria-pressed', 'false');
         musicWs.setVoice(inst.id);
+        voiceName.textContent = btn.getAttribute('aria-label');
+        reveal(btn);
         for (const el of musicDockEl.children) {
           const on = el.dataset.voice === inst.id;
+          el.tabIndex = on ? 0 : -1;
           el.classList.toggle('selected', on);
           el.setAttribute('aria-checked', on ? 'true' : 'false');
         }
@@ -1394,6 +1567,7 @@
   }
 
   function renderFilmstrip() {
+    const focused = animFilmstripEl.contains(document.activeElement);
     animFilmstripEl.textContent = '';
     const list = animWs.getFrames();
     const cur = animWs.getCurrentFrame();
@@ -1401,6 +1575,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pt-frame-thumb';
+      btn.tabIndex = idx === cur ? 0 : -1;
       btn.setAttribute('role', 'option');
       btn.classList.toggle('selected', idx === cur);
       btn.setAttribute('aria-selected', idx === cur ? 'true' : 'false');
@@ -1425,6 +1600,9 @@
       });
       animFilmstripEl.appendChild(btn);
     });
+    const current = animFilmstripEl.children[cur];
+    if (focused) current.focus({ preventScroll: true });
+    reveal(current);
   }
 
   function setAnimView(view) {
@@ -1578,22 +1756,21 @@
 
   function renderTitleToybox() {
     titleToyboxEl.textContent = '';
+    let word;
     SwatMod.TITLE_TOYS.forEach((item, idx) => {
-      if (idx === 5) {
-        const gap = document.createElement('span');
-        gap.className = 'pt-toy-gap';
-        gap.setAttribute('aria-hidden', 'true');
-        titleToyboxEl.appendChild(gap);
+      if (idx === 0 || idx === 5) {
+        word = document.createElement('span');
+        word.className = 'pt-toy-word';
+        titleToyboxEl.appendChild(word);
       }
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pt-toy-letter';
       btn.textContent = item.letter;
       btn.style.setProperty('--toy-color', item.color);
-      btn.setAttribute('aria-label', `${item.letter} — ${item.toy}`);
+      btn.setAttribute('aria-label', item.letter);
 
-      btn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
+      btn.addEventListener('click', () => {
         Sound.play(item.cue);
         btn.dataset.toyAnim = '';
         void btn.offsetWidth;
@@ -1645,7 +1822,7 @@
           spawnToyParticles(btn, ['🐾', '✦'], 60);
         }
       });
-      titleToyboxEl.appendChild(btn);
+      word.appendChild(btn);
     });
   }
 
@@ -1699,6 +1876,7 @@
     Sound.play('modeSwitch');
     swatWs.startGame();
   });
+  document.getElementById('ptReturnTitle').addEventListener('click', () => swatTitleBtn.click());
   swatTitleBtn.addEventListener('click', () => {
     Sound.play('toolPick');
     swatWs.showTitle();
@@ -1710,19 +1888,15 @@
   });
 
   function switchStudio(next) {
-    if (next === activeStudio) return;
     closeAllPopovers();
+    if (next === activeStudio) return;
     if (activeStudio === 'music') musicWs.stop({ keepScroll: true });
     if (activeStudio === 'flipbook') animWs.stop();
     if (activeStudio === 'swat') swatWs.pause();
 
     activeStudio = next;
     appEl.dataset.studio = next;
-    for (const btn of studioBtns) {
-      const sel = btn.dataset.studio === next;
-      btn.classList.toggle('selected', sel);
-      btn.setAttribute('aria-selected', sel ? 'true' : 'false');
-    }
+    syncStudioTabs();
 
     paintWorkspaceEl.hidden = next !== 'paint';
     flipbookWorkspaceEl.hidden = next !== 'flipbook';
@@ -1735,8 +1909,10 @@
     swatActionsEl.hidden = next !== 'swat';
 
     Sound.play('modeSwitch');
-    if (next === 'paint') requestAnimationFrame(() => canvas.fitToStage());
-    else if (next === 'music') requestAnimationFrame(() => musicWs.resize());
+    if (next === 'music') requestAnimationFrame(() => {
+      musicWs.resize();
+      reveal(musicDockEl.querySelector('.selected'));
+    });
     else if (next === 'flipbook') {
       renderAnimSwatches();
       renderFilmstrip();
@@ -1750,14 +1926,69 @@
   for (const btn of studioBtns) {
     btn.addEventListener('click', () => switchStudio(btn.dataset.studio));
   }
-  window.addEventListener('resize', () => {
+  new ResizeObserver(() => {
     if (activeStudio === 'music') musicWs.resize();
-  });
+  }).observe(musicWorkspaceEl.querySelector('.pt-music-staff-card'));
+  new MutationObserver(() => {
+    if (activeStudio === 'music') musicWs.render();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // Scroll the strip only, never the enclosing page.
+  function reveal(btn) {
+    if (!btn || !btn.offsetWidth) return;
+    const strip = btn.parentElement;
+    const item = btn.getBoundingClientRect();
+    const bounds = strip.getBoundingClientRect();
+    if (item.left < bounds.left + 8) strip.scrollLeft += item.left - bounds.left - 8;
+    else if (item.right > bounds.right - 8) strip.scrollLeft += item.right - bounds.right + 8;
+  }
+  for (const strip of [animFilmstripEl, musicDockEl]) {
+    const [prev, next] = strip.parentElement.querySelectorAll('.pt-scroll-btn');
+    const update = () => {
+      const max = strip.scrollWidth - strip.clientWidth;
+      prev.disabled = strip.scrollLeft <= 1;
+      next.disabled = strip.scrollLeft >= max - 1;
+      strip.parentElement.classList.toggle('fits', max <= 1);
+    };
+    for (const btn of [prev, next]) {
+      btn.addEventListener('click', () => {
+        strip.scrollBy({ left: Number(btn.dataset.step) * strip.clientWidth * 0.75,
+          behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+      });
+    }
+    strip.addEventListener('scroll', update);
+    new ResizeObserver(() => {
+      reveal(strip.querySelector('.selected'));
+      update();
+    }).observe(strip);
+    new MutationObserver(update).observe(strip, { childList: true });
+  }
+
+  // Arrow keys select within tab lists, instrument radios and frame options.
+  for (const group of [studios, musicDockEl, animFilmstripEl, animViewEditorBtn.parentElement]) {
+    group.addEventListener('keydown', event => {
+      const items = [...group.children];
+      const index = items.indexOf(event.target);
+      if (index < 0) return;
+      const last = items.length - 1;
+      const target = { ArrowLeft: index ? index - 1 : last, ArrowRight: index === last ? 0 : index + 1,
+        ArrowUp: index ? index - 1 : last, ArrowDown: index === last ? 0 : index + 1,
+        Home: 0, End: last }[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      const btn = items[target];
+      btn.focus({ preventScroll: true });
+      if (group !== studios || !compact.matches) btn.click();
+    });
+  }
+  compact.addEventListener('change', layoutStudio);
+  split.addEventListener('change', layoutStudio);
 
   // --- Keyboard Shortcuts --------------------------------------------------
   const FOCUSED_CONTROL = 'button, a[href], summary, [role="button"], [role="tab"], [role="checkbox"], ' +
     '[role="switch"], [role="radio"], [role="menuitem"], [role="option"], [contenteditable]:not([contenteditable="false"])';
   window.addEventListener('keydown', (event) => {
+    if (panel) return;
     if (event.key === 'Shift') canvas.setShiftHeld(true);
     const tag = event.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -1853,7 +2084,9 @@
   });
 
   // --- Initial Boot --------------------------------------------------------
+  layoutStudio();
   renderSwatches();
+  syncSwatches();
   renderPatterns();
   renderWipesGrid();
   renderMusicDock();

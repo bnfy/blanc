@@ -16,6 +16,15 @@
   <!-- Inline icon sprite: Chromium blocks external SVG <use> on chrome:// pages. -->
   <div hidden aria-hidden="true">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <symbol id="pt-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+        <path d="m6 9 6 6 6-6"/>
+      </symbol>
+      <symbol id="pt-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M7 12h10"/>
+      </symbol>
+      <symbol id="pt-options" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+        <path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>
+      </symbol>
       <symbol id="pt-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="1.5" fill="currentColor" stroke="none"/>
       </symbol>
@@ -155,11 +164,14 @@
 
       <!-- Studio Switcher (matches approved Mockup 4) -->
       <div class="pt-head-center">
-        <div class="pt-mode-pill pt-studio-pill" role="tablist" aria-label="Creative studios" data-i18n-aria-label="paint.studio.group">
-          <button id="ptStudioPaint" class="pt-mode-btn selected" type="button" role="tab" data-studio="paint" aria-selected="true" data-i18n="paint.studio.paint">Paint</button>
-          <button id="ptStudioFlipbook" class="pt-mode-btn" type="button" role="tab" data-studio="flipbook" aria-selected="false" data-i18n="paint.studio.flipbook">Flipbook</button>
-          <button id="ptStudioMusic" class="pt-mode-btn" type="button" role="tab" data-studio="music" aria-selected="false" data-i18n="paint.studio.music">Music</button>
-          <button id="ptStudioSwat" class="pt-mode-btn" type="button" role="tab" data-studio="swat" aria-selected="false" data-i18n="paint.studio.swat">Swat</button>
+        <button type="button" class="pt-switch pt-mode-btn" id="ptSwitch" aria-expanded="false" aria-controls="ptStudios" aria-haspopup="menu">
+          <span id="ptCurrentStudio"></span><svg class="pt-icon" aria-hidden="true"><use href="#pt-chevron"></use></svg>
+        </button>
+        <div id="ptStudios" class="pt-mode-pill pt-studio-pill" role="tablist" aria-label="Creative studios" data-i18n-aria-label="paint.studio.group">
+          <button id="ptStudioPaint" class="pt-mode-btn selected" type="button" role="tab" data-studio="paint" aria-selected="true"><svg class="pt-icon" aria-hidden="true"><use href="#pt-brush"></use></svg><span data-i18n="paint.studio.paint">Paint</span></button>
+          <button id="ptStudioFlipbook" class="pt-mode-btn" type="button" role="tab" data-studio="flipbook" aria-selected="false"><svg class="pt-icon" aria-hidden="true"><use href="#pt-film"></use></svg><span data-i18n="paint.studio.flipbook">Flipbook</span></button>
+          <button id="ptStudioMusic" class="pt-mode-btn" type="button" role="tab" data-studio="music" aria-selected="false"><svg class="pt-icon" aria-hidden="true"><use href="#pt-music-note"></use></svg><span data-i18n="paint.studio.music">Music</span></button>
+          <button id="ptStudioSwat" class="pt-mode-btn" type="button" role="tab" data-studio="swat" aria-selected="false"><svg class="pt-icon" aria-hidden="true"><use href="#pt-wipe-origami"></use></svg><span data-i18n="paint.studio.swat">Swat</span></button>
         </div>
 
         <div id="ptPaintModePill" class="pt-mode-pill pt-canvas-mode-pill" role="group" aria-label="Canvas mode and zoom" data-i18n-aria-label="paint.head.modeGroup">
@@ -177,14 +189,17 @@
           <span data-i18n="paint.head.gallery">Gallery</span>
         </button>
         <span class="pt-pill-sep" aria-hidden="true"></span>
-        <button id="ptExport" class="pt-head-btn" type="button" aria-label="Export PNG" data-i18n-aria-label="paint.head.exportLabel">
-          <svg class="pt-icon" aria-hidden="true"><use href="#pt-export"></use></svg>
-          <span data-i18n="paint.head.export">Export</span>
-        </button>
-        <span class="pt-pill-sep" aria-hidden="true"></span>
-        <button id="ptZen" class="pt-head-btn pt-head-btn-icon" type="button" aria-label="Clean-screen Zen mode" aria-pressed="false" data-i18n-aria-label="paint.head.zen">
-          <svg class="pt-icon" aria-hidden="true"><use href="#pt-zen-enter"></use></svg>
-        </button>
+        <button type="button" class="pt-head-btn pt-head-btn-icon" id="ptMore" aria-controls="ptExtraActions" aria-expanded="false" data-i18n-aria-label="paint.more">•••</button>
+        <div id="ptExtraActions">
+          <button id="ptExport" class="pt-head-btn" type="button" aria-label="Export PNG" data-i18n-aria-label="paint.head.exportLabel">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-export"></use></svg>
+            <span data-i18n="paint.head.export">Export</span>
+          </button>
+          <span class="pt-pill-sep" aria-hidden="true"></span>
+          <button id="ptZen" class="pt-head-btn pt-head-btn-icon" type="button" aria-label="Clean-screen Zen mode" aria-pressed="false" data-i18n-aria-label="paint.head.zen">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-zen-enter"></use></svg><span data-i18n="paint.head.zen"></span>
+          </button>
+        </div>
       </div>
 
       <div id="ptFlipbookActions" class="pt-head-actions" role="group" aria-label="Flipbook actions" data-i18n-aria-label="paint.anim.actions" hidden>
@@ -307,8 +322,24 @@
         </div>
       </div>
 
+      <div id="ptQuick" class="pt-quick">
+        <strong id="ptToolName"></strong>
+        <button id="ptColorBtn" class="pt-head-btn" type="button" aria-controls="ptPaletteTray" aria-expanded="false" data-i18n-aria-label="paint.tray.palette"><span></span></button>
+        <div id="ptQuickSize"></div>
+        <button id="ptOptionsBtn" class="pt-head-btn" type="button" aria-controls="ptPaletteTray" aria-expanded="false">
+          <svg class="pt-icon" aria-hidden="true"><use href="#pt-options"></use></svg><span data-i18n="paint.options">Options</span>
+        </button>
+      </div>
+
       <aside id="ptPaletteTray" class="pt-palette-tray" aria-label="Pigments and studio controls" data-i18n-aria-label="paint.tray.label">
-        <div class="pt-tray-section">
+        <header class="pt-pop-head">
+          <div class="pt-pop-tabs">
+            <button type="button" class="pt-tab-btn" data-tray="palette" data-i18n="paint.tray.palette">Palette</button>
+            <button type="button" class="pt-tab-btn" data-tray="options" data-i18n="paint.options">Options</button>
+          </div>
+          <button class="pt-pop-close" type="button" data-close-pop data-i18n-aria-label="paint.common.close">×</button>
+        </header>
+        <div class="pt-tray-section pt-pigments">
           <div class="pt-tray-head-row">
             <h2 class="pt-tray-heading" data-i18n="paint.tray.palette">Palette</h2>
             <label class="pt-custom-color" title="Custom color" data-i18n-title="paint.tray.customColor">
@@ -382,7 +413,7 @@
           </div>
         </div>
 
-        <div class="pt-tray-section pt-sliders">
+        <div class="pt-tray-section pt-sliders" id="ptSliders">
           <div class="pt-slider-field">
             <div class="pt-slider-label">
               <label for="ptSize" data-i18n="paint.tray.size">Brush Size</label>
@@ -456,17 +487,17 @@
             <input id="ptAnimScale" class="pt-slider" type="range" min="25" max="100" step="5" value="52" />
           </label>
         </div>
+      </div>
 
-        <div class="pt-anim-bar-group">
-          <button id="ptAnimPlay" class="pt-transport-play" type="button" aria-pressed="false" aria-label="Play animation" data-i18n-aria-label="paint.anim.play">
-            <svg class="pt-icon pt-play-ico" aria-hidden="true"><use href="#pt-play"></use></svg>
-            <svg class="pt-icon pt-pause-ico" aria-hidden="true"><use href="#pt-pause"></use></svg>
-          </button>
-          <label class="pt-inline-slider">
-            <span id="ptAnimFpsVal" data-i18n-ignore>8 FPS</span>
-            <input id="ptAnimFps" class="pt-slider" type="range" min="2" max="18" step="1" value="8" aria-label="Frames per second" data-i18n-aria-label="paint.anim.fps" />
-          </label>
-        </div>
+      <div class="pt-anim-playback">
+        <button id="ptAnimPlay" class="pt-transport-play" type="button" aria-pressed="false" aria-label="Play animation" data-i18n-aria-label="paint.anim.play">
+          <svg class="pt-icon pt-play-ico" aria-hidden="true"><use href="#pt-play"></use></svg>
+          <svg class="pt-icon pt-pause-ico" aria-hidden="true"><use href="#pt-pause"></use></svg>
+        </button>
+        <label class="pt-inline-slider">
+          <span id="ptAnimFpsVal" data-i18n-ignore>8 FPS</span>
+          <input id="ptAnimFps" class="pt-slider" type="range" min="2" max="18" step="1" value="8" aria-label="Frames per second" data-i18n-aria-label="paint.anim.fps" />
+        </label>
       </div>
 
       <div id="ptAnimEditorPane" class="pt-anim-editor-pane">
@@ -488,12 +519,21 @@
         <canvas id="ptAnimTheaterCanvas" class="pt-anim-theater-canvas" width="960" height="600" aria-label="Motion-path theater stage" data-i18n-aria-label="paint.anim.theaterLabel"></canvas>
       </div>
 
-      <div id="ptAnimFilmstrip" class="pt-anim-filmstrip" role="listbox" aria-label="Animation frames" data-i18n-aria-label="paint.anim.frames"></div>
+      <div class="pt-scroller pt-frames">
+        <button type="button" class="pt-scroll-btn" data-step="-1" data-i18n-aria-label="paint.previous"><svg class="pt-icon" aria-hidden="true"><use href="#pt-chevron"></use></svg></button>
+        <div id="ptAnimFilmstrip" class="pt-anim-filmstrip" role="listbox" aria-label="Animation frames" data-i18n-aria-label="paint.anim.frames"></div>
+        <button type="button" class="pt-scroll-btn" data-step="1" data-i18n-aria-label="paint.next"><svg class="pt-icon" aria-hidden="true"><use href="#pt-chevron"></use></svg></button>
+      </div>
     </section>
 
     <!-- Phase 2 Studio: 15-Voice Music Composer (matches approved Mockup 4) -->
     <section id="ptMusicWorkspace" class="pt-music-workspace" aria-label="Music Composer Studio" data-i18n-aria-label="paint.music.workspace" hidden>
-      <div id="ptMusicDock" class="pt-music-dock" role="radiogroup" aria-label="15 musical voices" data-i18n-aria-label="paint.music.voices"></div>
+      <div class="pt-scroller pt-voices">
+        <button type="button" class="pt-scroll-btn" data-step="-1" data-i18n-aria-label="paint.previous"><svg class="pt-icon" aria-hidden="true"><use href="#pt-chevron"></use></svg></button>
+        <div id="ptMusicDock" class="pt-music-dock" role="radiogroup" aria-label="15 musical voices" data-i18n-aria-label="paint.music.voices"></div>
+        <button type="button" class="pt-scroll-btn" data-step="1" data-i18n-aria-label="paint.next"><svg class="pt-icon" aria-hidden="true"><use href="#pt-chevron"></use></svg></button>
+      </div>
+      <strong id="ptVoiceName"></strong>
 
       <div class="pt-music-staff-card">
         <canvas id="ptMusicCanvas" class="pt-music-canvas" aria-label="Musical staff" data-i18n-aria-label="paint.music.staffLabel"></canvas>
@@ -571,6 +611,7 @@
           <p id="ptSwatResultScore" class="pt-swat-result-score" data-i18n-ignore>0</p>
           <div class="pt-swat-result-actions">
             <button id="ptSwatEncoreBtn" class="pt-swat-cta" type="button" hidden data-i18n="paint.swat.encore">Encore Wave</button>
+            <button id="ptReturnTitle" type="button" class="pt-chip-btn" data-i18n="paint.swat.toybox">Toybox</button>
             <button id="ptSwatAgainBtn" class="pt-chip-btn pt-swat-again" type="button" data-i18n="paint.swat.playAgain">Play Again</button>
           </div>
         </div>
@@ -674,6 +715,7 @@
       <svg class="pt-icon" aria-hidden="true"><use href="#pt-zen-exit"></use></svg>
     </button>
 
+    <div id="ptTip" role="tooltip" hidden></div>
     <div id="ptLiveStatus" class="page-sr-only" aria-live="polite"></div>
   </main>
 

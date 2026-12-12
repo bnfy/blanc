@@ -309,6 +309,7 @@
     };
 
     let currentModeId = 'smooth';
+    let fitted = true;
     let view = { scale: 1, tx: 0, ty: 0 };
     let spaceHeld = false;
     let shiftHeld = false;
@@ -402,6 +403,7 @@
     }
 
     function fitToStage() {
+      fitted = true;
       const cfg = modeConfig();
       const rect = stageBox();
       if (rect.width < 10 || rect.height < 10) return;
@@ -1358,6 +1360,7 @@
         } else {
           next = T.clampTransform(next, rect.width, rect.height, cfg.width, cfg.height, cfg);
         }
+        fitted = false;
         view = next;
         modeState[currentModeId].view = { ...view };
         applyTransform();
@@ -1397,6 +1400,7 @@
       event.preventDefault();
       const cfg = modeConfig();
       const rect = stageBox();
+      fitted = false;
       if (event.ctrlKey || event.metaKey) {
         const factor = Math.exp(-event.deltaY * 0.008);
         view = T.zoomAroundPoint(
@@ -1429,6 +1433,7 @@
         const cfg = modeConfig();
         const rect = stageBox();
         if (rect.width < 10 || rect.height < 10) return;
+        if (fitted) { fitToStage(); return; }
         view = T.clampTransform(view, rect.width, rect.height, cfg.width, cfg.height, cfg);
         applyTransform();
       })
