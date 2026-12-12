@@ -127,6 +127,7 @@
     "chrome/browser/resources/pdf/pdf_viewer.ts": "f7268fee69690ea66a5919958dbe66dbb461c335c7a40213667e9f0dd49e9351",
     "chrome/browser/resources/pdf/pdf_viewer_print.ts": "c53bc6683d6cebfc6d75abc99b522b95865f5e9fb958b239e067ddcf9be35242",
     "chrome/browser/resources/print_preview/print_preview.html": "d75ae2178cc45a5c6a224ebf9510ab70e3f446e7e064685a92cd521d2c248bb2",
+    "chrome/browser/resources/print_preview/print_preview_utils.ts": "21c49d2b13f309f7d99b8dd348124dce645b355d72b62a995eef9c52a35eb0cb",
     "chrome/browser/resources/print_preview/ui/app.css": "59e55a79fd97f5802ca3a0de375605e32cd6bdc1329c43127baa7eae21a4af06",
     "chrome/browser/resources/print_preview/ui/header.css": "00ad166845824a5c8d1ccdc35b14900d748137b7921c61fcdd99df17ec857337",
     "chrome/browser/resources/print_preview/ui/print_preview_vars.css": "0e5152ad4fec0ffefcaa1665338b37c4420a94660cc4839fb266594dc07af878",

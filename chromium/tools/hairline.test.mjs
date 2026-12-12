@@ -134,6 +134,16 @@ test('patch 0133 is what the WebUI icon table generates', async () => {
   assert.ok(lane.patches.includes(WEBUI_PATCH));
 });
 
+test('Print Preview colors a Hairline icon it turns into an image, not only its fill', async () => {
+  const {webuiPrintSource, WEBUI_PRINT_FILE} = await import('./hairline.mjs');
+  const upstream = fs.readFileSync(new URL(`../upstream/${WEBUI_PRINT_FILE}`, import.meta.url), 'utf8');
+  // The serialized icon's currentColor lines would otherwise be black, also in dark mode.
+  assert.match(webuiPrintSource(upstream),
+    /iconElement\.style\.fill = fillColor;\n[^\n]*\n[^\n]*\n  iconElement\.style\.color = fillColor;\n  const serializedIcon/);
+  assert.match(fs.readFileSync(new URL('../patches/0133-blanc-hairline-webui-icons.patch', import.meta.url), 'utf8'),
+    /^\+\+\+ b\/chrome\/browser\/resources\/print_preview\/print_preview_utils\.ts$/m);
+});
+
 test('every WebUI icon names a vendored Hairline icon', () => {
   const {icons} = loadIcons();
   for (const [set, ids] of Object.entries(loadMap().webui.sets))

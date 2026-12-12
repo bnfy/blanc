@@ -290,6 +290,16 @@ export function applyForkFiles({write = false, map = loadMap(), icons = loadIcon
 // from the pinned upstream copy, so it never drifts from the map.
 export const WEBUI_FILE = 'ui/webui/resources/cr_elements/cr_icon/cr_iconset.ts';
 export const WEBUI_PATCH = 'patches/0133-blanc-hairline-webui-icons.patch';
+// Print Preview turns an icon into an image and colors only its fill, which
+// would leave Hairline's currentColor lines black on the dark sidebar.
+export const WEBUI_PRINT_FILE = 'chrome/browser/resources/print_preview/print_preview_utils.ts';
+export function webuiPrintSource(upstream) {
+  return once(upstream, '  iconElement.style.fill = fillColor;\n', `  iconElement.style.fill = fillColor;
+  // Blanc: Hairline icons (patch 0133) draw with currentColor, which an
+  // image would otherwise resolve to black.
+  iconElement.style.color = fillColor;
+`, WEBUI_PRINT_FILE);
+}
 
 // An icon as a tree of [tag, attributes, children?] elements, masks
 // included, the solid drawing or the outline.
@@ -387,20 +397,24 @@ function blancHairlineIcon(set: string, id: string): SVGGElement|null {
   return text;
 }
 
-// The patch, as git writes it, from the pinned upstream copy to webuiSource.
+// The patch, as git writes it, from the pinned upstream copies to
+// webuiSource and webuiPrintSource.
 export async function webuiPatch() {
   const {execFileSync} = await import('node:child_process');
   const os = await import('node:os');
-  const upstream = fs.readFileSync(path.join(root, 'upstream', WEBUI_FILE), 'utf8');
+  const files = [[WEBUI_FILE, webuiSource], [WEBUI_PRINT_FILE, webuiPrintSource]];
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-hairline-'));
   try {
     const git = (...args) => execFileSync('git', ['-c', 'core.autocrlf=false', ...args], {cwd: work, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
     git('init', '-q');
-    fs.mkdirSync(path.join(work, path.dirname(WEBUI_FILE)), {recursive: true});
-    fs.writeFileSync(path.join(work, WEBUI_FILE), upstream);
-    git('add', WEBUI_FILE);
-    fs.writeFileSync(path.join(work, WEBUI_FILE), webuiSource(upstream));
-    return git('diff', '--no-color', '--no-ext-diff', WEBUI_FILE);
+    for (const [file, source] of files) {
+      const upstream = fs.readFileSync(path.join(root, 'upstream', file), 'utf8');
+      fs.mkdirSync(path.join(work, path.dirname(file)), {recursive: true});
+      fs.writeFileSync(path.join(work, file), upstream);
+      git('add', file);
+      fs.writeFileSync(path.join(work, file), source(upstream));
+    }
+    return git('diff', '--no-color', '--no-ext-diff', ...files.map(([file]) => file));
   } finally {
     fs.rmSync(work, {recursive: true, force: true});
   }
