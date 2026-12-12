@@ -28,7 +28,9 @@ async function directionD(world, pinned) {
   assert.deepEqual(row.sizes, [[20, 20], [20, 20], [20, 20]]);
   assert.equal(active === pin, pinned);
   assert.equal(row.raised, pinned);
-  assert.deepEqual(row.underline, pinned ? null : ['10px', '2px']);
+  // The dots row undoes the pill's zoom (1.15 × 1/1.15), which lands a hair
+  // under 1, so layout measures the 10 × 2 px underline as 9.98 × 1.98.
+  assert.deepEqual(row.underline?.map(v => Math.round(parseFloat(v))) ?? null, pinned ? null : [10, 2]);
 }
 
 export const DIVERGENCES = new Map([

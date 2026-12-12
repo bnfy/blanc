@@ -114,7 +114,8 @@ async function islandAtRest(pill,strip) {
   m=>Math.round(restingPillHeight(m))===pill&&Math.round(m.strip)===strip&&m.pageTop===strip,
   `a ${pill}px Island in a ${strip}px strip`);
  assert.deepEqual([Math.round(restingPillHeight(geometry)),Math.round(geometry.strip),geometry.pageTop],[pill,strip,strip]);
- assert.equal(geometry.shape,'round');
+ // Chromium reports corner-shape: round back as superellipse(1).
+ assert.ok(['round','superellipse(1)'].includes(geometry.shape),geometry.shape);
  assert.ok(geometry.radius>=pill/2);
  assert.equal(geometry.space,0);
  const scale=pill===44?1:pill===50?1.3/1.15:1.45/1.15;
