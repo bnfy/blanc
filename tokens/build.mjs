@@ -73,8 +73,8 @@ function palette(id, appearance) {
   // §3.2 changes only the four planes. "One perceptual step" has no
   // numerical definition. Use the three specified Champagne values and
   // the signed-off workbench's darker plane swatches for the other steps.
-  // Muted Blues has one unresolved step: the workbench's #18222B is
-  // lighter than Dark #141C23. Leave it unset (CSS initial, no map entry).
+  // Muted Blues' mutedSurface is #0E1419 (owner, December 11, 2026), one
+  // step darker than Dark #141C23; the workbench's #18222B was lighter.
   const colors = priv ? { ...theme.dark, ...theme.privatePlanes } : theme[appearance];
   // MailThemeTokens.swift washBase uses secondary except for Muted Blues
   // (slate700 in Light and slate300 in Dark, also in the Phase 0 workbench).

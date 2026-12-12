@@ -41,10 +41,9 @@ Android Start Page's old CSS names. No page loads it yet. The mobile files
 expose `BlancTokens.visualThemes` keyed by id, appearance and role.
 
 The private plane swatches come from [§3.2](../docs/design-system/DESIGN-SYSTEM.md)
-and the [workbench](../docs/design-system/workbench.html). Muted Blues Private
-`mutedSurface` is unresolved. Its workbench swatch is lighter than Dark, so
-that property is invalidated in CSS and absent from the mobile maps. Supply
-the approved darker swatch in `privatePlanes` before wiring the stylesheet.
+and the [workbench](../docs/design-system/workbench.html), except Muted Blues
+Private `mutedSurface`: the workbench's `#18222B` was lighter than Dark, so the
+owner chose `#0E1419`, one step darker than Dark's `#141C23` (December 11, 2026).
 Run `node --test -- tokens/contrast.test.mjs` after generation.
 
 ## Electron model

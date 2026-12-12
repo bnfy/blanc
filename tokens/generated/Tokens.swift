@@ -744,6 +744,7 @@ public enum BlancTokens {
                 "canvas": "#060B0F",
                 "paper": "#091016",
                 "surface": "#121A21",
+                "mutedSurface": "#0E1419",
                 "selected": "#252741",
                 "rowHover": "transparent",
                 "ink": "#EEF2F7",

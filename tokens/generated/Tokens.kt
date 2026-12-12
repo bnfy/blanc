@@ -688,6 +688,7 @@ object BlancTokens {
                 "canvas" to "#060B0F",
                 "paper" to "#091016",
                 "surface" to "#121A21",
+                "mutedSurface" to "#0E1419",
                 "selected" to "#252741",
                 "rowHover" to "transparent",
                 "ink" to "#EEF2F7",

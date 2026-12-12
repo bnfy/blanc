@@ -78,15 +78,7 @@ for (const id of ids) {
         // Muted Blues has no hover fill. Its underlying planes are checked directly.
         if (bg === 'rowHover' && id === 'muted-blues' && colors[bg] === 'transparent') continue;
         if (mode === 'private' && planes.includes(bg)) {
-          if (id === 'muted-blues' && bg === 'mutedSurface' && colors[bg] === 'initial') {
-            // §3.2 requires a darker plane. With light text, Dark is the
-            // worst-case contrast bound until the private swatch is resolved.
-            t.diagnostic('Muted Blues Private mutedSurface unresolved. Checking the Dark upper luminance bound.');
-            colors[bg] = theme.dark[bg];
-            assert.ok(luminance(colors.secondary) > luminance(colors[bg]));
-          } else {
-            assert.ok(luminance(colors[bg]) < luminance(theme.dark[bg]), `${bg} should deepen Dark`);
-          }
+          assert.ok(luminance(colors[bg]) < luminance(theme.dark[bg]), `${bg} should deepen Dark`);
         }
         check('ink', bg, 4.5);
         check('secondary', bg, 3);
