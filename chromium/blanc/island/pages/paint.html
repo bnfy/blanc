@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'" />
+  <script src="../ui-language.js"></script>
+  <script src="strings.js"></script>
+  <script src="i18n.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title data-i18n="paint.title">Blanc Canvas</title>
+  <link rel="icon" type="image/png" href="icon-sunrise.png" />
+  <link rel="stylesheet" href="pages.css" />
+  <link rel="stylesheet" href="paint.css" />
+</head>
+<body class="paint-body">
+  <!-- Inline icon sprite: Chromium blocks external SVG <use> on chrome:// pages. -->
+  <div hidden aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <symbol id="pt-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="1.5" fill="currentColor" stroke="none"/>
+      </symbol>
+      <symbol id="pt-brush" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18.37 2.63a2.12 2.12 0 0 1 3 3L11.5 15.5l-4 1 1-4Z"/><path d="M9.5 14.5c-1.8 0-3.2 1.2-3.7 2.8-.4 1.3-1.4 2.2-2.8 2.4 1.6 1.2 4.1 1.6 6.1.7 1.7-.7 2.9-2.2 2.9-4.1"/>
+      </symbol>
+      <symbol id="pt-spray" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3h.01M7 5h.01M11 7h.01M3 7h.01M7 9h.01M3 11h.01"/><rect x="14" y="10" width="7" height="11" rx="2"/><path d="M15.5 10V7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3"/>
+      </symbol>
+      <symbol id="pt-bucket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/>
+      </symbol>
+      <symbol id="pt-shape" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><circle cx="17.5" cy="17.5" r="3.5"/>
+      </symbol>
+      <symbol id="pt-stamp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 20h14"/><path d="M4 17h16v-2a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v2Z"/><path d="M10 13V9.5c0-1.1-1-1.7-1-3A3 3 0 0 1 12 3.5a3 3 0 0 1 3 3c0 1.3-1 1.9-1 3V13"/>
+      </symbol>
+      <symbol id="pt-coloring" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/><path d="M9 7h6M9 11h4"/>
+      </symbol>
+      <symbol id="pt-select" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 3a2 2 0 0 0-2 2M19 3a2 2 0 0 1 2 2M21 19a2 2 0 0 1-2 2M5 21a2 2 0 0 1-2-2M9 3h1M14 3h1M9 21h1M14 21h1M3 9v1M3 14v1M21 9v1M21 14v1"/>
+      </symbol>
+      <symbol id="pt-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/>
+      </symbol>
+      <symbol id="pt-eyedropper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/>
+      </symbol>
+      <symbol id="pt-eraser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>
+      </symbol>
+      <symbol id="pt-undo-dog" viewBox="0 0 28 28" fill="none">
+        <path d="M8.5 10.5L7 5.5l4.4 2.8h5.2L21 5.5l-1.5 5 1.8 3.6c.4.8.2 1.8-.5 2.4l-2.3 2v3.8c0 .9-.7 1.7-1.6 1.7h-5.8c-.9 0-1.6-.8-1.6-1.7v-3.8l-2.3-2c-.7-.6-.9-1.6-.5-2.4l1.8-3.6Z" fill="var(--pt-dog-body, #fbf6ee)" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
+        <path d="M7.5 6.4l3 1.9-2 1.7-1-3.6Z" fill="var(--pt-dog-ear, #c78b4a)"/>
+        <path d="M20.5 6.4l-3 1.9 2 1.7 1-3.6Z" fill="var(--pt-dog-ear, #c78b4a)"/>
+        <circle cx="11.4" cy="12.7" r="1.15" fill="currentColor"/><circle cx="16.6" cy="12.7" r="1.15" fill="currentColor"/>
+        <path d="M13 15.1h2l-1 1.1-1-1.1Z" fill="currentColor"/>
+        <path d="M11.6 22.8v-2.6M16.4 22.8v-2.6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+        <path d="M20.4 19.8c1.5-.4 2.4-1.6 2.1-3" stroke="var(--pt-dog-ear, #c78b4a)" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="pt-redo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>
+      </symbol>
+      <symbol id="pt-clear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 4l-7 7"/><path d="M11.2 10.2c-2.2-1-4.8-.4-6.4 1.2L3 13.2l7.8 7.8 1.8-1.8c1.6-1.6 2.2-4.2 1.2-6.4Z"/><path d="M6.5 16.5l2 2"/>
+      </symbol>
+      <symbol id="pt-gallery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L6 20"/>
+      </symbol>
+      <symbol id="pt-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>
+      </symbol>
+      <symbol id="pt-zen-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/>
+      </symbol>
+      <symbol id="pt-zen-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="m14 10 7-7"/><path d="m3 21 7-7"/>
+      </symbol>
+      <symbol id="pt-pen-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>
+      </symbol>
+      <symbol id="pt-finger-draws" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.8-5.9-2.4L3.3 16a2 2 0 0 1 2.8-2.8L8 15"/>
+      </symbol>
+      <symbol id="pt-flip-rails" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4v16"/><path d="m8 8-4 4 4 4"/><path d="m16 8 4 4-4 4"/>
+      </symbol>
+      <symbol id="pt-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/>
+      </symbol>
+      <symbol id="pt-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>
+      </symbol>
+      <!-- 9 Clear Wipe Icons (matching approved Mockup 3) -->
+      <symbol id="pt-wipe-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1 0-2.8-.8-.7-2.2-.7-3-.2Z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.9 12.9 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.3 22.3 0 0 1-4 2Z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>
+      </symbol>
+      <symbol id="pt-wipe-confetti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2"/>
+      </symbol>
+      <symbol id="pt-wipe-origami" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M4 4h16v16H4z"/><path d="M4 4l16 16M12 4v8h8"/>
+      </symbol>
+      <symbol id="pt-wipe-drain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 5h16v4c-2 0-2 5-4 5s-2-3-4-3-2 7-4 7-2-6-4-6Z"/>
+      </symbol>
+      <symbol id="pt-wipe-checker" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="4" y="4" width="5" height="5" fill="currentColor"/><rect x="15" y="4" width="5" height="5" fill="currentColor"/><rect x="9.5" y="9.5" width="5" height="5" fill="currentColor"/><rect x="4" y="15" width="5" height="5" fill="currentColor"/><rect x="15" y="15" width="5" height="5" fill="currentColor"/>
+      </symbol>
+      <symbol id="pt-wipe-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M5 4v10M9.5 6v12M14.5 4v14M19 7v11"/>
+      </symbol>
+      <symbol id="pt-wipe-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M3 8h12a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 13h16a2.5 2.5 0 1 1-2.5 2.5"/><path d="M5 18h8"/>
+      </symbol>
+      <symbol id="pt-wipe-shutter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M4 5h16M4 10h16M4 15h16M4 20h16"/>
+      </symbol>
+      <symbol id="pt-wipe-sweep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 4l-6 6"/><path d="M11 10c-2-1-4.5-.5-6 1L3 13l8 8 2-2c1.5-1.5 2-4 1-6Z"/>
+      </symbol>
+      <!-- Phase 2 Studio Icons (Music Composer & Flipbook Animation) -->
+      <symbol id="pt-music-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+      </symbol>
+      <symbol id="pt-play" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+        <path d="M7.5 5.2a1 1 0 0 1 1.5-.86l10.2 6.8a1 1 0 0 1 0 1.72L9 19.66a1 1 0 0 1-1.5-.86V5.2Z"/>
+      </symbol>
+      <symbol id="pt-pause" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+        <rect x="6" y="5" width="4.2" height="14" rx="1.4"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/>
+      </symbol>
+      <symbol id="pt-stop" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+        <rect x="6.5" y="6.5" width="11" height="11" rx="2"/>
+      </symbol>
+      <symbol id="pt-loop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+      </symbol>
+      <symbol id="pt-onion" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9.5" cy="12" r="5.5" opacity="0.45"/><circle cx="14.5" cy="12" r="5.5"/>
+      </symbol>
+    </svg>
+  </div>
+
+  <a class="pt-skip" href="#ptStage" data-i18n="paint.skip">Skip to canvas</a>
+
+  <main id="ptApp" class="pt" data-studio="paint" data-mode="smooth" data-handed="right" data-zen="0">
+    <header class="pt-head">
+      <div class="pt-brand-lockup">
+        <a id="ptBackLink" class="pt-title" href="newtab.html" aria-label="Back to Blanc new tab" data-i18n-aria-label="paint.head.back">
+          <span class="pt-brand-mark" aria-hidden="true"></span>
+          <span data-i18n="paint.head.brand">paint</span>
+        </a>
+        <span id="ptPrivateChip" class="pt-private-chip" data-i18n="paint.head.private">private</span>
+      </div>
+
+      <!-- Studio Switcher (matches approved Mockup 4) -->
+      <div class="pt-head-center">
+        <div class="pt-mode-pill pt-studio-pill" role="tablist" aria-label="Creative studios" data-i18n-aria-label="paint.studio.group">
+          <button id="ptStudioPaint" class="pt-mode-btn selected" type="button" role="tab" data-studio="paint" aria-selected="true" data-i18n="paint.studio.paint">Paint</button>
+          <button id="ptStudioFlipbook" class="pt-mode-btn" type="button" role="tab" data-studio="flipbook" aria-selected="false" data-i18n="paint.studio.flipbook">Flipbook</button>
+          <button id="ptStudioMusic" class="pt-mode-btn" type="button" role="tab" data-studio="music" aria-selected="false" data-i18n="paint.studio.music">Music</button>
+          <button id="ptStudioSwat" class="pt-mode-btn" type="button" role="tab" data-studio="swat" aria-selected="false" data-i18n="paint.studio.swat">Swat</button>
+        </div>
+
+        <div id="ptPaintModePill" class="pt-mode-pill pt-canvas-mode-pill" role="group" aria-label="Canvas mode and zoom" data-i18n-aria-label="paint.head.modeGroup">
+          <button id="ptModeSmooth" class="pt-mode-btn selected" type="button" data-mode="smooth" aria-pressed="true" data-i18n="paint.mode.smooth">Studio Smooth</button>
+          <button id="ptModePixel" class="pt-mode-btn" type="button" data-mode="pixel" aria-pressed="false" data-i18n="paint.mode.pixel">Pixel Crisp</button>
+          <span class="pt-pill-sep" aria-hidden="true"></span>
+          <button id="ptZoomFit" class="pt-zoom-btn" type="button" aria-label="Reset zoom to fit canvas" data-i18n-aria-label="paint.head.resetZoom" data-i18n-ignore>100%</button>
+        </div>
+      </div>
+
+      <!-- Context-sensitive Studio Actions -->
+      <div id="ptPaintActions" class="pt-head-actions" role="group" aria-label="Studio actions" data-i18n-aria-label="paint.head.actions">
+        <button id="ptGalleryBtn" class="pt-head-btn" type="button" aria-haspopup="dialog" aria-controls="ptGalleryModal">
+          <svg class="pt-icon" aria-hidden="true"><use href="#pt-gallery"></use></svg>
+          <span data-i18n="paint.head.gallery">Gallery</span>
+        </button>
+        <span class="pt-pill-sep" aria-hidden="true"></span>
+        <button id="ptExport" class="pt-head-btn" type="button" aria-label="Export PNG" data-i18n-aria-label="paint.head.exportLabel">
+          <svg class="pt-icon" aria-hidden="true"><use href="#pt-export"></use></svg>
+          <span data-i18n="paint.head.export">Export</span>
+        </button>
+        <span class="pt-pill-sep" aria-hidden="true"></span>
+        <button id="ptZen" class="pt-head-btn pt-head-btn-icon" type="button" aria-label="Clean-screen Zen mode" aria-pressed="false" data-i18n-aria-label="paint.head.zen">
+          <svg class="pt-icon" aria-hidden="true"><use href="#pt-zen-enter"></use></svg>
+        </button>
+      </div>
+
+      <div id="ptFlipbookActions" class="pt-head-actions" role="group" aria-label="Flipbook actions" data-i18n-aria-label="paint.anim.actions" hidden>
+        <button id="ptAnimExportGif" class="pt-head-btn" type="button">
+          <svg class="pt-icon" aria-hidden="true"><use href="#pt-export"></use></svg>
+          <span data-i18n="paint.anim.exportGif">Export GIF</span>
+        </button>
+        <span class="pt-pill-sep" aria-hidden="true"></span>
+        <button id="ptAnimExportWebm" class="pt-head-btn" type="button">
+          <svg class="pt-icon" aria-hidden="true"><use href="#pt-export"></use></svg>
+          <span data-i18n="paint.anim.exportWebm">Export WebM</span>
+        </button>
+      </div>
+
+      <div id="ptMusicActions" class="pt-head-actions" role="group" aria-label="Music actions" data-i18n-aria-label="paint.music.actions" hidden>
+        <button id="ptSongsBtn" class="pt-head-btn" type="button" aria-haspopup="dialog" aria-controls="ptSongsPopover">
+          <svg class="pt-icon" aria-hidden="true"><use href="#pt-music-note"></use></svg>
+          <span data-i18n="paint.music.songs">Songs</span>
+        </button>
+        <span class="pt-pill-sep" aria-hidden="true"></span>
+        <button id="ptMusicExportWav" class="pt-head-btn" type="button">
+          <svg class="pt-icon" aria-hidden="true"><use href="#pt-export"></use></svg>
+          <span data-i18n="paint.music.exportWav">Export WAV</span>
+        </button>
+        <span class="pt-pill-sep" aria-hidden="true"></span>
+        <button id="ptMusicSoundBtn" class="pt-head-btn" type="button" aria-pressed="true">
+          <svg class="pt-icon pt-icon-sound-on" aria-hidden="true"><use href="#pt-sound-on"></use></svg>
+          <svg class="pt-icon pt-icon-sound-off" aria-hidden="true"><use href="#pt-sound-off"></use></svg>
+          <span data-i18n="paint.tray.sound">Sound</span>
+        </button>
+      </div>
+
+      <div id="ptSwatActions" class="pt-head-actions" role="group" aria-label="Studio Swat actions" data-i18n-aria-label="paint.swat.actions" hidden>
+        <span id="ptSwatBestChip" class="pt-swat-best-chip" data-i18n-ignore>Best 0</span>
+        <span class="pt-pill-sep" aria-hidden="true"></span>
+        <button id="ptSwatTitleBtn" class="pt-head-btn" type="button" data-i18n="paint.swat.toybox">Toybox</button>
+        <span class="pt-pill-sep" aria-hidden="true"></span>
+        <button id="ptSwatSoundBtn" class="pt-head-btn" type="button" aria-pressed="true">
+          <svg class="pt-icon pt-icon-sound-on" aria-hidden="true"><use href="#pt-sound-on"></use></svg>
+          <svg class="pt-icon pt-icon-sound-off" aria-hidden="true"><use href="#pt-sound-off"></use></svg>
+          <span data-i18n="paint.tray.sound">Sound</span>
+        </button>
+      </div>
+    </header>
+
+    <section id="ptPaintWorkspace" class="pt-workspace" aria-label="Blanc Canvas workspace" data-i18n-aria-label="paint.workspace">
+      <nav id="ptToolRail" class="pt-tool-rail" aria-label="Drawing tools" data-i18n-aria-label="paint.rail.tools">
+        <div class="pt-rail-group">
+          <button id="ptToolPen" class="pt-rail-btn" type="button" data-tool="pen" aria-pressed="false" aria-label="Pen" data-tooltip="Pen" data-i18n-aria-label="paint.tool.pen" data-i18n-tooltip="paint.tool.pen">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-pen"></use></svg>
+          </button>
+          <button id="ptToolBrush" class="pt-rail-btn selected" type="button" data-tool="brush" aria-pressed="true" aria-label="Brush" data-tooltip="Brush" data-i18n-aria-label="paint.tool.brush" data-i18n-tooltip="paint.tool.brush">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-brush"></use></svg>
+          </button>
+          <button id="ptToolSpray" class="pt-rail-btn" type="button" data-tool="spray" aria-pressed="false" aria-label="Spray" data-tooltip="Spray" data-i18n-aria-label="paint.tool.spray" data-i18n-tooltip="paint.tool.spray">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-spray"></use></svg>
+          </button>
+          <button id="ptToolBucket" class="pt-rail-btn" type="button" data-tool="bucket" aria-pressed="false" aria-label="Paint Bucket" data-tooltip="Paint Bucket" data-i18n-aria-label="paint.tool.bucket" data-i18n-tooltip="paint.tool.bucket">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-bucket"></use></svg>
+          </button>
+          <button id="ptToolShape" class="pt-rail-btn" type="button" data-tool="shape" aria-pressed="false" aria-label="Shapes" data-tooltip="Shapes" data-i18n-aria-label="paint.tool.shape" data-i18n-tooltip="paint.tool.shape">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-shape"></use></svg>
+          </button>
+          <button id="ptToolStamp" class="pt-rail-btn" type="button" data-tool="stamp" aria-pressed="false" aria-haspopup="dialog" aria-controls="ptStampPopover" aria-label="Stamps" data-tooltip="Stamps" data-i18n-aria-label="paint.tool.stamp" data-i18n-tooltip="paint.tool.stamp">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-stamp"></use></svg>
+          </button>
+          <button id="ptColoringBtn" class="pt-rail-btn" type="button" aria-pressed="false" aria-haspopup="dialog" aria-controls="ptColoringPopover" aria-label="Coloring Book" data-tooltip="Coloring Book" data-i18n-aria-label="paint.tool.coloring" data-i18n-tooltip="paint.tool.coloring">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-coloring"></use></svg>
+          </button>
+          <button id="ptToolSelect" class="pt-rail-btn" type="button" data-tool="select" aria-pressed="false" aria-label="Selection" data-tooltip="Selection" data-i18n-aria-label="paint.tool.select" data-i18n-tooltip="paint.tool.select">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-select"></use></svg>
+          </button>
+          <button id="ptToolText" class="pt-rail-btn" type="button" data-tool="text" aria-pressed="false" aria-label="Text" data-tooltip="Text" data-i18n-aria-label="paint.tool.text" data-i18n-tooltip="paint.tool.text">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-text"></use></svg>
+          </button>
+          <button id="ptToolEyedropper" class="pt-rail-btn" type="button" data-tool="eyedropper" aria-pressed="false" aria-label="Eyedropper" data-tooltip="Eyedropper" data-i18n-aria-label="paint.tool.eyedropper" data-i18n-tooltip="paint.tool.eyedropper">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-eyedropper"></use></svg>
+          </button>
+          <button id="ptToolEraser" class="pt-rail-btn" type="button" data-tool="eraser" aria-pressed="false" aria-label="Eraser" data-tooltip="Eraser" data-i18n-aria-label="paint.tool.eraser" data-i18n-tooltip="paint.tool.eraser">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-eraser"></use></svg>
+          </button>
+        </div>
+
+        <div class="pt-rail-group pt-rail-utility">
+          <button id="ptUndo" class="pt-rail-btn pt-undo-dog" type="button" disabled data-dog-state="idle" aria-label="Undo" data-tooltip="Undo" aria-keyshortcuts="Meta+Z Control+Z" data-i18n-aria-label="paint.action.undo" data-i18n-tooltip="paint.action.undo">
+            <svg class="pt-icon-dog" aria-hidden="true"><use href="#pt-undo-dog"></use></svg>
+          </button>
+          <button id="ptRedo" class="pt-rail-btn" type="button" disabled aria-label="Redo" data-tooltip="Redo" aria-keyshortcuts="Meta+Shift+Z Control+Shift+Z Control+Y" data-i18n-aria-label="paint.action.redo" data-i18n-tooltip="paint.action.redo">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-redo"></use></svg>
+          </button>
+          <button id="ptClear" class="pt-rail-btn" type="button" aria-haspopup="dialog" aria-controls="ptWipesPopover" aria-label="Clear canvas" data-tooltip="Clear canvas" data-i18n-aria-label="paint.action.clear" data-i18n-tooltip="paint.action.clear">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-clear"></use></svg>
+          </button>
+        </div>
+      </nav>
+
+      <div id="ptStage" class="pt-stage" tabindex="0" role="application" aria-label="Drawing canvas" data-i18n-aria-label="paint.canvas.label">
+        <div id="ptCanvasFrame" class="pt-canvas-frame">
+          <canvas id="ptDocCanvas" class="pt-canvas pt-doc-canvas"></canvas>
+          <canvas id="ptLineArtCanvas" class="pt-canvas pt-lineart-canvas"></canvas>
+          <canvas id="ptLiveCanvas" class="pt-canvas pt-live-canvas"></canvas>
+          <div class="pt-pixel-grid" aria-hidden="true"></div>
+        </div>
+        <div id="ptCursor" class="pt-cursor" hidden aria-hidden="true"></div>
+        <div id="ptLoupe" class="pt-loupe" hidden aria-hidden="true">
+          <canvas id="ptLoupeCanvas" width="120" height="120"></canvas>
+        </div>
+
+        <!-- Inline text stamp composer popover -->
+        <div id="ptTextBox" class="pt-text-box" hidden>
+          <input id="ptTextInput" type="text" maxlength="120" placeholder="Type text…" data-i18n-placeholder="paint.text.placeholder" />
+          <select id="ptTextFont" aria-label="Font" data-i18n-aria-label="paint.text.font">
+            <option value='"Allo", sans-serif'>Allo</option>
+            <option value='"JetBrains Mono", monospace'>JetBrains Mono</option>
+            <option value='Georgia, serif'>Georgia</option>
+            <option value='cursive'>Handwritten</option>
+          </select>
+          <button id="ptTextPlace" class="pt-mini-primary" type="button" data-i18n="paint.text.place">Place</button>
+          <button id="ptTextCancel" class="pt-mini-btn" type="button" aria-label="Cancel" data-i18n-aria-label="paint.common.close">×</button>
+        </div>
+      </div>
+
+      <aside id="ptPaletteTray" class="pt-palette-tray" aria-label="Pigments and studio controls" data-i18n-aria-label="paint.tray.label">
+        <div class="pt-tray-section">
+          <div class="pt-tray-head-row">
+            <h2 class="pt-tray-heading" data-i18n="paint.tray.palette">Palette</h2>
+            <label class="pt-custom-color" title="Custom color" data-i18n-title="paint.tray.customColor">
+              <input id="ptCustomColor" type="color" value="#e04f33" aria-label="Custom color" data-i18n-aria-label="paint.tray.customColor" />
+            </label>
+          </div>
+          <div id="ptSwatches" class="pt-swatches" role="radiogroup" aria-label="Studio pigments" data-i18n-aria-label="paint.tray.swatches"></div>
+        </div>
+
+        <div class="pt-tray-section pt-patterns-section">
+          <div class="pt-tray-head-row">
+            <h2 class="pt-tray-heading" data-i18n="paint.tray.patterns">Patterns</h2>
+            <div class="pt-pattern-actions">
+              <button id="ptPatternSolid" class="pt-chip-btn selected" type="button" aria-pressed="true" data-i18n="paint.pattern.solid">Solid</button>
+              <button id="ptPatternAllBtn" class="pt-chip-btn" type="button" aria-haspopup="dialog" aria-controls="ptPatternsPopover" data-i18n="paint.pattern.all">All 48</button>
+            </div>
+          </div>
+          <div id="ptQuickPatterns" class="pt-quick-patterns" role="radiogroup" aria-label="Quick patterns" data-i18n-aria-label="paint.tray.patterns"></div>
+        </div>
+
+        <!-- Contextual tool options strip (Spray / Shapes / Stamps / Selection) -->
+        <div id="ptToolOptions" class="pt-tray-section pt-tool-options" hidden>
+          <div id="ptOptSpray" class="pt-opt-group" hidden>
+            <h2 class="pt-tray-heading" data-i18n="paint.spray.density">Spray Density</h2>
+            <div class="pt-seg-row">
+              <button type="button" class="pt-chip-btn" data-spray="fine" data-i18n="paint.spray.fine">Fine</button>
+              <button type="button" class="pt-chip-btn selected" data-spray="medium" data-i18n="paint.spray.medium">Medium</button>
+              <button type="button" class="pt-chip-btn" data-spray="bold" data-i18n="paint.spray.bold">Bold</button>
+            </div>
+          </div>
+
+          <div id="ptOptShape" class="pt-opt-group" hidden>
+            <h2 class="pt-tray-heading" data-i18n="paint.tool.shape">Shapes</h2>
+            <div class="pt-seg-row">
+              <button type="button" class="pt-chip-btn" data-shape-kind="line" data-i18n="paint.shape.line">Line</button>
+              <button type="button" class="pt-chip-btn selected" data-shape-kind="rect" data-i18n="paint.shape.rect">Rect</button>
+              <button type="button" class="pt-chip-btn" data-shape-kind="ellipse" data-i18n="paint.shape.ellipse">Oval</button>
+            </div>
+            <div class="pt-seg-row">
+              <button type="button" class="pt-chip-btn selected" data-shape-fill="outline" data-i18n="paint.shape.outline">Outline</button>
+              <button type="button" class="pt-chip-btn" data-shape-fill="solid" data-i18n="paint.shape.fill">Fill</button>
+              <button type="button" class="pt-chip-btn" data-shape-fill="pattern" data-i18n="paint.shape.pattern">Pattern</button>
+            </div>
+          </div>
+
+          <div id="ptOptStamp" class="pt-opt-group" hidden>
+            <div class="pt-tray-head-row">
+              <h2 class="pt-tray-heading" data-i18n="paint.tool.stamp">Stamps</h2>
+              <button id="ptOpenStampsAgain" class="pt-chip-btn" type="button" data-i18n="paint.stamp.browse">Browse</button>
+            </div>
+            <div class="pt-slider-field">
+              <div class="pt-slider-label"><label for="ptStampSize" data-i18n="paint.stamp.size">Stamp Size</label><output id="ptStampSizeVal" data-i18n-ignore>56</output></div>
+              <input id="ptStampSize" class="pt-slider" type="range" min="24" max="140" step="4" value="56" />
+            </div>
+            <div class="pt-slider-field">
+              <div class="pt-slider-label"><label for="ptStampRot" data-i18n="paint.stamp.rotate">Angle</label><output id="ptStampRotVal" data-i18n-ignore>0°</output></div>
+              <input id="ptStampRot" class="pt-slider" type="range" min="-180" max="180" step="15" value="0" />
+            </div>
+          </div>
+
+          <div id="ptOptSelect" class="pt-opt-group" hidden>
+            <h2 class="pt-tray-heading" data-i18n="paint.tool.select">Selection</h2>
+            <div class="pt-seg-grid">
+              <button id="ptSelFlipH" type="button" class="pt-chip-btn" disabled data-i18n="paint.select.flipH">Flip H</button>
+              <button id="ptSelFlipV" type="button" class="pt-chip-btn" disabled data-i18n="paint.select.flipV">Flip V</button>
+              <button id="ptSelRot" type="button" class="pt-chip-btn" disabled data-i18n="paint.select.rotate">Rotate 90°</button>
+              <button id="ptSelDup" type="button" class="pt-chip-btn" disabled data-i18n="paint.select.duplicate">Duplicate</button>
+              <button id="ptSelStamp" type="button" class="pt-chip-btn" disabled data-i18n="paint.select.toStamp">To Stamp</button>
+              <button id="ptSelDel" type="button" class="pt-chip-btn" disabled data-i18n="paint.select.delete">Delete</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-tray-section pt-sliders">
+          <div class="pt-slider-field">
+            <div class="pt-slider-label">
+              <label for="ptSize" data-i18n="paint.tray.size">Brush Size</label>
+              <output id="ptSizeValue" for="ptSize" data-i18n-ignore>14</output>
+            </div>
+            <input id="ptSize" class="pt-slider" type="range" min="2" max="48" step="1" value="14" />
+          </div>
+
+          <div class="pt-slider-field">
+            <div class="pt-slider-label">
+              <label for="ptOpacity" data-i18n="paint.tray.opacity">Opacity</label>
+              <output id="ptOpacityValue" for="ptOpacity" data-i18n-ignore>100%</output>
+            </div>
+            <input id="ptOpacity" class="pt-slider" type="range" min="15" max="100" step="5" value="100" />
+          </div>
+        </div>
+
+        <div class="pt-tray-footer" role="group" aria-label="Touch and sound controls" data-i18n-aria-label="paint.tray.controls">
+          <button id="ptFingerToggle" class="pt-tray-btn" type="button" aria-pressed="true" aria-label="Finger draws enabled" data-i18n-aria-label="paint.tray.fingerOnLabel">
+            <svg class="pt-icon pt-icon-finger" aria-hidden="true"><use href="#pt-finger-draws"></use></svg>
+            <svg class="pt-icon pt-icon-pen" aria-hidden="true"><use href="#pt-pen-only"></use></svg>
+            <span id="ptFingerLabel" data-i18n="paint.tray.finger">Finger</span>
+          </button>
+          <button id="ptFlipRails" class="pt-tray-btn" type="button" aria-pressed="false" aria-label="Flip tool and palette rails" data-i18n-aria-label="paint.tray.flipLabel">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-flip-rails"></use></svg>
+            <span data-i18n="paint.tray.flip">Flip Rails</span>
+          </button>
+          <button id="ptSound" class="pt-tray-btn" type="button" aria-pressed="true" aria-label="Sound effects on" data-i18n-aria-label="paint.sound.onLabel">
+            <svg class="pt-icon pt-icon-sound-on" aria-hidden="true"><use href="#pt-sound-on"></use></svg>
+            <svg class="pt-icon pt-icon-sound-off" aria-hidden="true"><use href="#pt-sound-off"></use></svg>
+            <span data-i18n="paint.tray.sound">Sound</span>
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Phase 2 Studio: Flipbook Animation & Motion-Path Theater -->
+    <section id="ptFlipbookWorkspace" class="pt-flipbook-workspace" aria-label="Flipbook Animation Studio" data-i18n-aria-label="paint.anim.workspace" hidden>
+      <div class="pt-anim-bar">
+        <div class="pt-mode-pill" role="tablist" aria-label="Flipbook view" data-i18n-aria-label="paint.anim.view">
+          <button id="ptAnimViewEditor" class="pt-mode-btn selected" type="button" role="tab" aria-selected="true" data-i18n="paint.anim.frames">Frames</button>
+          <button id="ptAnimViewTheater" class="pt-mode-btn" type="button" role="tab" aria-selected="false" data-i18n="paint.anim.theater">Motion Theater</button>
+        </div>
+
+        <div id="ptAnimFrameControls" class="pt-anim-bar-group">
+          <div class="pt-mode-pill" role="group" aria-label="Frame count" data-i18n-aria-label="paint.anim.frameCount">
+            <button type="button" class="pt-chip-btn" data-anim-frames="4" data-i18n-ignore>4</button>
+            <button type="button" class="pt-chip-btn selected" data-anim-frames="6" data-i18n-ignore>6</button>
+            <button type="button" class="pt-chip-btn" data-anim-frames="9" data-i18n-ignore>9</button>
+            <button type="button" class="pt-chip-btn" data-anim-frames="12" data-i18n-ignore>12</button>
+          </div>
+          <button id="ptAnimOnion" class="pt-chip-btn selected" type="button" aria-pressed="true">
+            <svg class="pt-icon" aria-hidden="true"><use href="#pt-onion"></use></svg>
+            <span data-i18n="paint.anim.onion">Onion Skin</span>
+          </button>
+          <button id="ptAnimDup" class="pt-chip-btn" type="button" data-i18n="paint.select.duplicate">Duplicate</button>
+          <button id="ptAnimFromPaint" class="pt-chip-btn" type="button" data-i18n="paint.anim.fromPaint">From Paint</button>
+          <button id="ptAnimClearCel" class="pt-chip-btn" type="button" data-i18n="paint.stamp.clearGrid">Clear</button>
+          <button id="ptAnimUndo" class="pt-chip-btn" type="button" aria-label="Undo" data-i18n-aria-label="paint.action.undo">
+            <svg class="pt-icon-dog-sm" aria-hidden="true"><use href="#pt-undo-dog"></use></svg>
+          </button>
+        </div>
+
+        <div id="ptAnimTheaterControls" class="pt-anim-bar-group" hidden>
+          <button id="ptAnimUseBackdrop" class="pt-chip-btn" type="button" data-i18n="paint.anim.useBackdrop">Use Paint Backdrop</button>
+          <button id="ptAnimClearBackdrop" class="pt-chip-btn" type="button" data-i18n="paint.coloring.none">Blank Paper</button>
+          <button id="ptAnimSyncMusic" class="pt-chip-btn selected" type="button" aria-pressed="true" data-i18n="paint.anim.syncMusic">Sync Music</button>
+          <button id="ptAnimClearPath" class="pt-chip-btn" type="button" data-i18n="paint.anim.clearPath">Clear Path</button>
+          <label class="pt-inline-slider">
+            <span data-i18n="paint.anim.scale">Scale</span>
+            <input id="ptAnimScale" class="pt-slider" type="range" min="25" max="100" step="5" value="52" />
+          </label>
+        </div>
+
+        <div class="pt-anim-bar-group">
+          <button id="ptAnimPlay" class="pt-transport-play" type="button" aria-pressed="false" aria-label="Play animation" data-i18n-aria-label="paint.anim.play">
+            <svg class="pt-icon pt-play-ico" aria-hidden="true"><use href="#pt-play"></use></svg>
+            <svg class="pt-icon pt-pause-ico" aria-hidden="true"><use href="#pt-pause"></use></svg>
+          </button>
+          <label class="pt-inline-slider">
+            <span id="ptAnimFpsVal" data-i18n-ignore>8 FPS</span>
+            <input id="ptAnimFps" class="pt-slider" type="range" min="2" max="18" step="1" value="8" aria-label="Frames per second" data-i18n-aria-label="paint.anim.fps" />
+          </label>
+        </div>
+      </div>
+
+      <div id="ptAnimEditorPane" class="pt-anim-editor-pane">
+        <div class="pt-anim-mini-tools">
+          <button type="button" class="pt-rail-btn selected" data-anim-tool="brush" aria-pressed="true" aria-label="Brush" data-i18n-aria-label="paint.tool.brush"><svg class="pt-icon" aria-hidden="true"><use href="#pt-brush"></use></svg></button>
+          <button type="button" class="pt-rail-btn" data-anim-tool="pen" aria-pressed="false" aria-label="Pen" data-i18n-aria-label="paint.tool.pen"><svg class="pt-icon" aria-hidden="true"><use href="#pt-pen"></use></svg></button>
+          <button type="button" class="pt-rail-btn" data-anim-tool="bucket" aria-pressed="false" aria-label="Paint Bucket" data-i18n-aria-label="paint.tool.bucket"><svg class="pt-icon" aria-hidden="true"><use href="#pt-bucket"></use></svg></button>
+          <button type="button" class="pt-rail-btn" data-anim-tool="stamp" aria-pressed="false" aria-label="Stamps" data-i18n-aria-label="paint.tool.stamp"><svg class="pt-icon" aria-hidden="true"><use href="#pt-stamp"></use></svg></button>
+          <button type="button" class="pt-rail-btn" data-anim-tool="eraser" aria-pressed="false" aria-label="Eraser" data-i18n-aria-label="paint.tool.eraser"><svg class="pt-icon" aria-hidden="true"><use href="#pt-eraser"></use></svg></button>
+          <div id="ptAnimSwatches" class="pt-anim-swatches"></div>
+        </div>
+        <div class="pt-anim-stage-wrap">
+          <canvas id="ptAnimEditorCanvas" class="pt-anim-editor-canvas" width="320" height="320" aria-label="Flipbook frame canvas" data-i18n-aria-label="paint.anim.editorLabel"></canvas>
+        </div>
+      </div>
+
+      <div id="ptAnimTheaterPane" class="pt-anim-theater-pane" hidden>
+        <p class="pt-theater-hint" data-i18n="paint.anim.theaterHint">Drag on stage with finger, pen, or mouse to record a motion path.</p>
+        <canvas id="ptAnimTheaterCanvas" class="pt-anim-theater-canvas" width="960" height="600" aria-label="Motion-path theater stage" data-i18n-aria-label="paint.anim.theaterLabel"></canvas>
+      </div>
+
+      <div id="ptAnimFilmstrip" class="pt-anim-filmstrip" role="listbox" aria-label="Animation frames" data-i18n-aria-label="paint.anim.frames"></div>
+    </section>
+
+    <!-- Phase 2 Studio: 15-Voice Music Composer (matches approved Mockup 4) -->
+    <section id="ptMusicWorkspace" class="pt-music-workspace" aria-label="Music Composer Studio" data-i18n-aria-label="paint.music.workspace" hidden>
+      <div id="ptMusicDock" class="pt-music-dock" role="radiogroup" aria-label="15 musical voices" data-i18n-aria-label="paint.music.voices"></div>
+
+      <div class="pt-music-staff-card">
+        <canvas id="ptMusicCanvas" class="pt-music-canvas" aria-label="Musical staff" data-i18n-aria-label="paint.music.staffLabel"></canvas>
+      </div>
+
+      <div class="pt-music-transport" role="group" aria-label="Playback transport" data-i18n-aria-label="paint.music.transport">
+        <button id="ptMusicPlay" class="pt-transport-play" type="button" aria-pressed="false" aria-label="Play song" data-i18n-aria-label="paint.music.play">
+          <svg class="pt-icon pt-play-ico" aria-hidden="true"><use href="#pt-play"></use></svg>
+          <svg class="pt-icon pt-pause-ico" aria-hidden="true"><use href="#pt-pause"></use></svg>
+        </button>
+        <button id="ptMusicStop" class="pt-transport-btn" type="button" aria-label="Stop song" data-i18n-aria-label="paint.music.stop">
+          <svg class="pt-icon" aria-hidden="true"><use href="#pt-stop"></use></svg>
+        </button>
+        <button id="ptMusicLoop" class="pt-transport-btn selected" type="button" aria-pressed="true" aria-label="Loop song" data-i18n-aria-label="paint.music.loop">
+          <svg class="pt-icon" aria-hidden="true"><use href="#pt-loop"></use></svg>
+        </button>
+
+        <span class="pt-pill-sep" aria-hidden="true"></span>
+
+        <div class="pt-seg-pill" role="group" aria-label="Time signature" data-i18n-aria-label="paint.music.timeSig">
+          <button id="ptMusicSig4" class="pt-mode-btn selected" type="button" aria-pressed="true" data-i18n-ignore>4/4</button>
+          <button id="ptMusicSig3" class="pt-mode-btn" type="button" aria-pressed="false" data-i18n-ignore>3/4</button>
+        </div>
+
+        <span class="pt-pill-sep" aria-hidden="true"></span>
+
+        <button id="ptMusicAcc" class="pt-chip-btn pt-music-acc" type="button" aria-label="Chromatic accidental" data-i18n-aria-label="paint.music.accidental" data-i18n-ignore>♯ / ♭</button>
+        <button id="ptMusicErase" class="pt-chip-btn" type="button" aria-pressed="false" data-i18n="paint.tool.eraser">Eraser</button>
+
+        <span class="pt-pill-sep" aria-hidden="true"></span>
+
+        <label class="pt-inline-slider pt-bpm-field">
+          <input id="ptMusicBpm" class="pt-slider" type="range" min="60" max="200" step="2" value="124" aria-label="Tempo BPM" data-i18n-aria-label="paint.music.tempo" />
+          <output id="ptMusicBpmVal" data-i18n-ignore>124 BPM</output>
+        </label>
+
+        <span class="pt-pill-sep" aria-hidden="true"></span>
+
+        <button id="ptMusicUndo" class="pt-transport-btn" type="button" disabled aria-label="Undo" data-i18n-aria-label="paint.action.undo">
+          <svg class="pt-icon-dog-sm" aria-hidden="true"><use href="#pt-undo-dog"></use></svg>
+        </button>
+        <button id="ptMusicClear" class="pt-chip-btn" type="button" data-i18n="paint.music.clearStaff">Clear Staff</button>
+      </div>
+    </section>
+
+    <!-- Phase 3 Studio: Interactive Title Toybox & Multi-Touch Studio Swat -->
+    <section id="ptSwatWorkspace" class="pt-swat-workspace" aria-label="Studio Swat and Title Toybox" data-i18n-aria-label="paint.swat.workspace" hidden>
+      <div class="pt-swat-hud" aria-live="polite">
+        <div class="pt-swat-stat">
+          <span class="pt-swat-stat-label" data-i18n="paint.swat.wave">Wave</span>
+          <strong id="ptSwatWaveVal" data-i18n-ignore>1</strong>
+        </div>
+        <div class="pt-swat-stat">
+          <span class="pt-swat-stat-label" data-i18n="paint.swat.score">Score</span>
+          <strong id="ptSwatScoreVal" data-i18n-ignore>0</strong>
+        </div>
+        <div id="ptSwatComboBadge" class="pt-swat-combo" hidden data-i18n-ignore>×2</div>
+        <div id="ptSwatLives" class="pt-swat-lives" role="img" aria-label="Lives" data-i18n-aria-label="paint.swat.lives"></div>
+      </div>
+
+      <div class="pt-swat-stage-card">
+        <canvas id="ptSwatCanvas" class="pt-swat-canvas" width="960" height="560" aria-label="Studio Swat playfield" data-i18n-aria-label="paint.swat.playfield"></canvas>
+
+        <!-- Interactive Welcome Title Toybox Overlay -->
+        <div id="ptSwatTitleOverlay" class="pt-swat-overlay">
+          <div id="ptToyFxLayer" class="pt-toy-fx-layer" aria-hidden="true"></div>
+          <div id="ptTitleToybox" class="pt-title-toybox" role="group" aria-label="Interactive Blanc Canvas title letters" data-i18n-aria-label="paint.swat.titleLetters"></div>
+          <p class="pt-swat-subtitle" data-i18n="paint.swat.subtitle">Tap the letters for playful studio toys, or start swatting paper bugs with mouse, pen, or multi-touch!</p>
+          <button id="ptSwatStartBtn" class="pt-swat-cta" type="button" data-i18n="paint.swat.start">Start Studio Swat</button>
+        </div>
+
+        <!-- Victory / Game Over Overlay -->
+        <div id="ptSwatResultOverlay" class="pt-swat-overlay" hidden>
+          <h2 id="ptSwatResultTitle" class="pt-swat-result-title" data-i18n="paint.swat.victory">Queen Defeated!</h2>
+          <p id="ptSwatResultScore" class="pt-swat-result-score" data-i18n-ignore>0</p>
+          <div class="pt-swat-result-actions">
+            <button id="ptSwatEncoreBtn" class="pt-swat-cta" type="button" hidden data-i18n="paint.swat.encore">Encore Wave</button>
+            <button id="ptSwatAgainBtn" class="pt-chip-btn pt-swat-again" type="button" data-i18n="paint.swat.playAgain">Play Again</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Popover 5: Music Composer Songs Drawer -->
+    <section id="ptSongsPopover" class="pt-popover pt-songs-popover" role="dialog" aria-label="Songs" data-i18n-aria-label="paint.music.songs" hidden>
+      <header class="pt-pop-head">
+        <h2 class="pt-pop-title" data-i18n="paint.music.songs">Songs</h2>
+        <div class="pt-pop-head-right">
+          <button id="ptSongSaveBtn" class="pt-mini-primary" type="button" data-i18n="paint.music.saveSong">Save Tune</button>
+          <button class="pt-pop-close" type="button" data-close-pop aria-label="Close" data-i18n-aria-label="paint.common.close">×</button>
+        </div>
+      </header>
+      <div id="ptSongsList" class="pt-songs-list"></div>
+    </section>
+
+    <!-- Popover 1: Stamps Drawer & 16x16 Custom Stamp Maker (matches Mockup 2) -->
+    <section id="ptStampPopover" class="pt-popover pt-stamp-popover" role="dialog" aria-label="Stamps and Stamp Maker" data-i18n-aria-label="paint.stamp.dialog" hidden>
+      <header class="pt-pop-head">
+        <div class="pt-pop-tabs" role="tablist">
+          <button id="ptTabStamps" class="pt-tab-btn selected" type="button" role="tab" aria-selected="true" data-i18n="paint.tool.stamp">Stamps</button>
+          <button id="ptTabMaker" class="pt-tab-btn" type="button" role="tab" aria-selected="false" data-i18n="paint.stamp.maker">Stamp Maker (16×16)</button>
+        </div>
+        <button class="pt-pop-close" type="button" data-close-pop aria-label="Close" data-i18n-aria-label="paint.common.close">×</button>
+      </header>
+      <div id="ptStampLibraryView" class="pt-pop-body">
+        <div id="ptStampCats" class="pt-cat-bar"></div>
+        <div id="ptStampGrid" class="pt-stamp-grid"></div>
+      </div>
+      <div id="ptStampMakerView" class="pt-pop-body" hidden>
+        <div class="pt-maker-layout">
+          <canvas id="ptMakerCanvas" class="pt-maker-canvas" width="256" height="256"></canvas>
+          <div class="pt-maker-side">
+            <canvas id="ptMakerPreview" class="pt-maker-preview" width="64" height="64" aria-hidden="true"></canvas>
+            <div id="ptMakerColors" class="pt-maker-colors"></div>
+            <div class="pt-maker-toggles">
+              <button id="ptMakerMirrorH" class="pt-chip-btn" type="button" aria-pressed="false" data-i18n="paint.stamp.mirrorH">Mirror H</button>
+              <button id="ptMakerMirrorV" class="pt-chip-btn" type="button" aria-pressed="false" data-i18n="paint.stamp.mirrorV">Mirror V</button>
+              <button id="ptMakerErase" class="pt-chip-btn" type="button" aria-pressed="false" data-i18n="paint.tool.eraser">Eraser</button>
+              <button id="ptMakerClear" class="pt-chip-btn" type="button" data-i18n="paint.stamp.clearGrid">Clear</button>
+            </div>
+            <button id="ptMakerSave" class="pt-mini-primary pt-maker-save" type="button" data-i18n="paint.stamp.save">Save Stamp</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Popover 2: Coloring Book Templates -->
+    <section id="ptColoringPopover" class="pt-popover pt-coloring-popover" role="dialog" aria-label="Coloring Book" data-i18n-aria-label="paint.tool.coloring" hidden>
+      <header class="pt-pop-head">
+        <h2 class="pt-pop-title" data-i18n="paint.tool.coloring">Coloring Book</h2>
+        <div class="pt-pop-head-right">
+          <button id="ptColoringClear" class="pt-chip-btn" type="button" data-i18n="paint.coloring.none">Blank Paper</button>
+          <button class="pt-pop-close" type="button" data-close-pop aria-label="Close" data-i18n-aria-label="paint.common.close">×</button>
+        </div>
+      </header>
+      <div id="ptColoringGrid" class="pt-coloring-grid"></div>
+    </section>
+
+    <!-- Popover 3: Clear Canvas · 9 Full-Screen Wipes (matches Mockup 3) -->
+    <section id="ptWipesPopover" class="pt-popover pt-wipes-popover" role="dialog" aria-label="Clear canvas wipes" data-i18n-aria-label="paint.action.clear" hidden>
+      <header class="pt-pop-head">
+        <h2 class="pt-pop-title" data-i18n="paint.action.clear">Clear canvas</h2>
+        <button class="pt-pop-close" type="button" data-close-pop aria-label="Close" data-i18n-aria-label="paint.common.close">×</button>
+      </header>
+      <div id="ptWipesGrid" class="pt-wipes-grid"></div>
+    </section>
+
+    <!-- Popover 4: All 48 Patterns -->
+    <section id="ptPatternsPopover" class="pt-popover pt-patterns-popover" role="dialog" aria-label="All 48 patterns" data-i18n-aria-label="paint.pattern.all" hidden>
+      <header class="pt-pop-head">
+        <h2 class="pt-pop-title" data-i18n="paint.tray.patterns">Patterns</h2>
+        <button class="pt-pop-close" type="button" data-close-pop aria-label="Close" data-i18n-aria-label="paint.common.close">×</button>
+      </header>
+      <div id="ptAllPatternsGrid" class="pt-all-patterns-grid"></div>
+    </section>
+
+    <!-- Modal: Studio Gallery & Project Files -->
+    <section id="ptGalleryModal" class="pt-modal" role="dialog" aria-modal="true" aria-labelledby="ptGalleryTitle" hidden>
+      <div class="pt-modal-scrim" data-close-pop aria-hidden="true"></div>
+      <div class="pt-modal-card">
+        <header class="pt-pop-head">
+          <h2 id="ptGalleryTitle" class="pt-pop-title" data-i18n="paint.head.gallery">Gallery</h2>
+          <div class="pt-pop-head-right">
+            <button id="ptSaveToGallery" class="pt-mini-primary" type="button" data-i18n="paint.gallery.save">Save Current</button>
+            <button id="ptExportProject" class="pt-chip-btn" type="button" data-i18n="paint.gallery.saveProject">Save Project</button>
+            <button id="ptOpenProject" class="pt-chip-btn" type="button" data-i18n="paint.gallery.openProject">Open Project</button>
+            <input id="ptImportProject" type="file" accept=".json,.blanccanvas.json,application/json" hidden />
+            <button class="pt-pop-close" type="button" data-close-pop aria-label="Close" data-i18n-aria-label="paint.common.close">×</button>
+          </div>
+        </header>
+        <p id="ptGalleryPrivateNote" class="pt-gallery-note" hidden data-i18n="paint.gallery.privateNote">Private tab: paintings stay in memory until you close this tab.</p>
+        <div id="ptGalleryGrid" class="pt-gallery-grid"></div>
+        <p id="ptGalleryEmpty" class="pt-gallery-empty" hidden data-i18n="paint.gallery.empty">No saved paintings yet. Tap Save Current to keep your canvas here.</p>
+      </div>
+    </section>
+
+    <button id="ptZenExit" class="pt-zen-exit" type="button" hidden aria-label="Exit clean-screen Zen mode" data-i18n-aria-label="paint.head.zenExit">
+      <svg class="pt-icon" aria-hidden="true"><use href="#pt-zen-exit"></use></svg>
+    </button>
+
+    <div id="ptLiveStatus" class="page-sr-only" aria-live="polite"></div>
+  </main>
+
+  <script src="paint-sound.js"></script>
+  <script src="paint-tools.js"></script>
+  <script src="paint-stamps.js"></script>
+  <script src="paint-fx.js"></script>
+  <script src="paint-state.js"></script>
+  <script src="paint-music.js"></script>
+  <script src="paint-anim.js"></script>
+  <script src="paint-swat.js"></script>
+  <script src="paint-canvas.js"></script>
+  <script src="paint.js"></script>
+</body>
+</html>

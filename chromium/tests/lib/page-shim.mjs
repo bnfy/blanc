@@ -249,6 +249,7 @@ export function shippingPageUrl(url){
  // The fork's chrome://newtab/ commits its Start Page document here.
  if(url.startsWith('chrome://blanc-prototype/pages/newtab.html'))return 'blanc://newtab/'+url.slice('chrome://blanc-prototype/pages/newtab.html'.length);
  if(url.startsWith('chrome://blanc-prototype/pages/mahjong.html'))return 'blanc://mahjong/'+url.slice('chrome://blanc-prototype/pages/mahjong.html'.length);
+ if(url.startsWith('chrome://blanc-prototype/pages/paint.html'))return 'blanc://canvas/'+url.slice('chrome://blanc-prototype/pages/paint.html'.length);
  if(url.startsWith('chrome://settings/'))return 'blanc://settings/';
  return url;
 }

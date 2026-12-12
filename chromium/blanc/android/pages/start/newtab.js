@@ -1770,6 +1770,19 @@ document.getElementById('mahjongLink').addEventListener('auxclick', (event) => {
   event.preventDefault();
   window.bowserPages.start.openMahjong(true).catch(() => {});
 });
+const paintLink = document.getElementById('paintLink');
+if (paintLink) {
+  paintLink.href = isPrivate ? 'blanc://canvas/?private=1' : 'blanc://canvas/';
+  paintLink.addEventListener('click', (event) => {
+    event.preventDefault();
+    window.bowserPages.start.openPaint?.(event.metaKey || event.ctrlKey)?.catch?.(() => {});
+  });
+  paintLink.addEventListener('auxclick', (event) => {
+    if (event.button !== 1) return;
+    event.preventDefault();
+    window.bowserPages.start.openPaint?.(true)?.catch?.(() => {});
+  });
+}
 
 // V24 (fork only): Billboard is the one layout. What Ledger, Shelf and Tally
 // showed comes back as optional widgets (applyWidgets below).

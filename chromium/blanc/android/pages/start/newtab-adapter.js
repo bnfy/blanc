@@ -638,6 +638,7 @@
       onUtilitySheetVisibility: fn => { utilityListeners.add(fn); return () => utilityListeners.delete(fn); },
       openIsland: text => request('openIsland', [text]),
       openMahjong: background => request('openMahjong', [background === true]),
+      openPaint: background => request('openPaint', [background === true]),
     },
   };
   // The native handler reports bookmark-model changes (Island heart, /save,
