@@ -15,7 +15,8 @@ tokens/
   generated/         emitted; committed so mobile devs see them without a build
     Tokens.swift     iOS
     Tokens.kt        Android
-    tokens.css       reference (what a future codegen'd desktop block looks like)
+    tokens.css       reference for the guarded Electron styles
+    visual-themes.css  standalone Blanc 2.0 colors, aliases and shadows
 ```
 
 ## Commands
@@ -30,7 +31,23 @@ Run `tokens:check` in CI / before a release; it fails loudly if anyone edits a
 token value in `styles.css` or `pages.css` without updating the source (or vice
 versa), which is exactly the hand-sync drift the substrate exists to prevent.
 
-## Model
+## Blanc 2.0 visual themes
+
+`visualThemes` is separate from the Electron `tokens` array. The fork stylesheet
+takes `data-visual-theme` (default `champagne`) and the resolved `data-theme`
+(`light` by default, `dark` or `private`) on the root element. It accepts
+`sunrise` and `neutral` as aliases for Champagne and Monochrome and keeps the
+Android Start Page's old CSS names. No page loads it yet. The mobile files
+expose `BlancTokens.visualThemes` keyed by id, appearance and role.
+
+The private plane swatches come from [§3.2](../docs/design-system/DESIGN-SYSTEM.md)
+and the [workbench](../docs/design-system/workbench.html). Muted Blues Private
+`mutedSurface` is unresolved. Its workbench swatch is lighter than Dark, so
+that property is invalidated in CSS and absent from the mobile maps. Supply
+the approved darker swatch in `privatePlanes` before wiring the stylesheet.
+Run `node --test -- tokens/contrast.test.mjs` after generation.
+
+## Electron model
 
 A token in `tokens.json` is **themed** if it has `light`/`dark`/`private` values
 (the ten color roles + the select caret) — emitted in all three scopes. Otherwise
