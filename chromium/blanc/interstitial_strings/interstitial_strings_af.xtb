@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<!DOCTYPE translationbundle>
+<translationbundle lang="af">
+<translation id="4970950628035258848">Jy verbind gewoonlik veilig aan hierdie werf, maar Blanc kon nie hierdie keer ’n veilige verbinding gebruik nie. ’n Aanvaller probeer dalk afluister of jou netwerkverbinding wysig. <ph name="LEARN_MORE" /></translation>
+<translation id="8597192634576702508">Jy koppel gewoonlik veilig aan werwe, maar Blanc kon nie hierdie keer ’n veilige verbinding gebruik nie. ’n Aanvaller probeer dalk afluister of jou netwerkverbinding wysig. <ph name="LEARN_MORE" /></translation>
+<translation id="6724786711000016096">Hierdie bediener kon nie bewys dat dit <ph name="DOMAIN" /> is nie omdat dit ’n sekuriteitsertifikaat gebruik wat nie deur Blanc of jou stelselopstelling vir webverkeerenkripsie vertrou word nie. Dit is dalk veroorsaak deur 'n wanopstelling of 'n aanvaller wat jou verbinding onderskep het. <ph name="BEGIN_VIEW_CERTIFICATE_LINK" />Bekyk sertifikaat<ph name="END_VIEW_CERTIFICATE_LINK" /></translation>
+<translation id="8144044507408815364">Om 'n veilige verbinding te maak, moet jou horlosie reg gestel wees. Die rede hiervoor is omdat sertifikate wat webwerwe gebruik om hulself te identifiseer, net vir sekere tydperke beskikbaar is. Blanc kan nie hierdie sertifikate verifieer nie, omdat jou toestel se horlosie nie reg gestel is nie.</translation>
+<translation id="7159535524348136013">&lt;h4&gt;Stap 1: Meld by die portaal aan&lt;/h4&gt;
+    &lt;p&gt;Wi-Fi-netwerke in plekke soos kafees of lughawens vereis dat jy aanmeld. Om die aanmeldbladsy te sien, besoek 'n bladsy wat &lt;code&gt;http://&lt;/code&gt; gebruik.&lt;/p&gt;
+    &lt;ol&gt;
+    &lt;li&gt;Gaan na enige webwerf wat begin met &lt;code&gt;http://&lt;/code&gt;, soos&lt;a href="http://example.com" target="_blank"&gt;http://example.com&lt;/a&gt;.&lt;/li&gt;
+    &lt;li&gt;Meld op die aanmeldbladsy wat oopmaak aan om die internet te gebruik.&lt;/li&gt;
+    &lt;/ol&gt;
+    &lt;h4&gt;Stap 2: Maak die bladsy in incognitomodus oop (net rekenaar)&lt;/h4&gt;
+    &lt;p&gt;Maak die bladsy wat jy besoek het in 'n incognitovenster oop.&lt;/p&gt;
+    &lt;p&gt;As die bladsy oopmaak, werk 'n Blanc-uitbreiding nie reg nie. Skakel die uitbreiding af om die fout reg te stel.&lt;/p&gt;
+    &lt;h4&gt;Stap 3: Dateer jou bedryfstelsel op&lt;/h4&gt;
+    &lt;p&gt;Maak seker jou toestel is op datum.&lt;/p&gt;
+    &lt;h4&gt;Stap 4: Skakel jou antivirussagteware tydelik af&lt;/h4&gt;
+    &lt;p&gt;Jy sal hierdie fout sien as jy antivirussagteware het wat "HTTPS-beskerming" of "HTTPS-skandering" voorsien. Die antivirussagteware verhoed Blanc om sekuriteit te verskaf.&lt;/p&gt;
+    &lt;p&gt;Skakel jou antivirussagteware af om die probleem reg te stel. As die bladsy werk nadat die sagteware afgeskakel is, moet jy hierdie sagteware afskakel wanneer jy beveiligde webwerwe gebruik.&lt;/p&gt;
+    &lt;p&gt;Onthou om jou antivirusprogram weer aan te skakel wanneer jy klaar is.&lt;/p&gt;
+    &lt;h4&gt;Stap 5: Kry bykomende hulp&lt;/h4&gt;
+    &lt;p&gt;Kontak die webwerfeienaar as jy steeds die fout sien.&lt;/p&gt;</translation>
+<translation id="6709140504347798527">&lt;p&gt;Jy sal hierdie fout sien as jy Superfish-sagteware op jou Windows-rekenaar het.&lt;/p&gt;
+      &lt;p&gt;Volg hierdie stappe om die sagteware tydelik te deaktiveer sodat jy aan die web kan koppel. Jy het administrateursvoorregte nodig.&lt;/p&gt;
+      &lt;ol&gt;
+      &lt;li&gt;Klik &lt;strong&gt;Begin&lt;/strong&gt;, soek dan vir en kies &lt;strong&gt;"Bekyk plaaslike dienste"&lt;/strong&gt;
+      &lt;li&gt;Kies &lt;strong&gt;VisualDiscovery&lt;/strong&gt;
+      &lt;li&gt;Onder &lt;strong&gt;Afskopsoort&lt;/strong&gt;, kies &lt;strong&gt;Gedeaktiveer&lt;/strong&gt;
+      &lt;li&gt;Onder &lt;strong&gt;Diensstatus&lt;/strong&gt;, klik &lt;strong&gt;Stop&lt;/strong&gt;
+      &lt;li&gt;Klik &lt;strong&gt;Pas toe&lt;/strong&gt; en klik dan &lt;strong&gt;OK&lt;/strong&gt;
+      &lt;li&gt;Besoek die &lt;a href="https://support.google.com/chrome/answer/6098869"&gt;Blanc-hulpsentrum&lt;/a&gt; 
+om uit te vind hoe om die sagteware permanent van jou rekenaar te verwyder&lt;/ol&gt;</translation>
+<translation id="3723878031728873525">"Sagteware op jou rekenaar verhoed dat Blanc veilig aan die web koppel" (Net Windows-rekenaars)</translation>
+<translation id="6277940714055287001">Blanc het ingeboude veiligheidkenmerke om jou te beskerm terwyl jy blaai – soos Google Veiligblaai, wat <ph name="BEGIN_LINK" />onlangs skadelike sagteware gevind het<ph name="END_LINK" /> op die werf wat jy probeer besoek het.</translation>
+<translation id="6101813002199347308">Aanvallers op die werf wat jy probeer besoek het, kan jou dalk mislei om skadelike sagteware te installeer wat ’n invloed kan hê op die manier waarop jy blaai – byvoorbeeld deur jou tuisblad te verander of vir jou ekstra advertensies te wys op werwe wat jy besoek. Blanc beveel sterk aan dat jy na veiligheid terugkeer om skade te vermy. <ph name="BEGIN_LEARN_MORE_LINK" />Kry meer inligting oor hierdie waarskuwing<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1595750899109895817">Jy verbind gewoonlik veilig aan werwe, maar Blanc kon nie hierdie keer ’n veilige verbinding gebruik nie. ’n Aanvaller probeer dalk afluister of jou netwerkverbinding wysig. <ph name="BEGIN_LEARN_MORE_LINK" />Kry meer inligting oor hierdie waarskuwing<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2478887852680052282">Jy verbind gewoonlik veilig aan hierdie werf, maar Blanc kon nie hierdie keer ’n veilige verbinding gebruik nie. ’n Aanvaller probeer dalk afluister of jou netwerkverbinding wysig. <ph name="BEGIN_LEARN_MORE_LINK" />Kry meer inligting oor hierdie waarskuwing<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2566950978803784372">Hierdie probleem word veroorsaak deur 'n sertifikaat wat jy of iemand anders op jou toestel geïnstalleer het. Dit is bekend dat hierdie sertifikaat gebruik word om netwerke te monitor en te onderskep, en dit word nie deur Blanc vertrou nie. Terwyl sommige wettige gevalle vir monitering wel bestaan, soos op 'n skool- of maatskappynetwerk, wil Blanc seker maak dat jy weet dit gebeur, selfs al kan jy dit nie keer nie. Monitering kan in enige blaaier of app met toegang tot die web plaasvind.</translation>
+<translation id="5465799373566729312">Blanc het ingeboude veiligheidkenmerke om jou te beskerm terwyl jy blaai – soos Google Veiligblaai, wat <ph name="BEGIN_LINK" />onlangs wanware gevind het<ph name="END_LINK" /> op die werf wat jy probeer besoek het.</translation>
+<translation id="179953318248952746">Aanvallers op die werf wat jy probeer besoek het, kan skadelike sagteware installeer wat dinge soos jou wagwoorde, foto’s, boodskappe of kredietkaartnommers steel of uitvee. Blanc beveel sterk aan dat jy na veiligheid terugkeer. <ph name="BEGIN_LEARN_MORE_LINK" />Kry meer inligting oor hierdie waarskuwing<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="4188578826354286045">'n App verhinder Blanc om veilig aan hierdie werf te koppel</translation>
+<translation id="9215893682428464876">Blanc het ingeboude veiligheidkenmerke om jou te beskerm terwyl jy blaai – soos Google Veiligblaai, wat <ph name="BEGIN_LINK" />onlangs uitvissing gevind het<ph name="END_LINK" /> op die werf wat jy probeer besoek het. Uitvissingwerwe gee voor om ander werwe te wees om jou te mislei.<ph name="NEW_LINE" />Selfs werwe wat normaalweg veilig is, word soms deur aanvallers gekompromitteer. <ph name="BEGIN_ERROR_LINK" />Laat ons weet<ph name="END_ERROR_LINK" /> as jy dink daar ’n fout is en dat hierdie werf nie ’n gevaar inhou nie.</translation>
+<translation id="161192476529020096">Aanvallers op die webwerf wat jy probeer besoek het, kan jou dalk mislei om sagteware te installeer of dinge soos jou wagwoorde, foonnommer of kredietkaartnommers te openbaar. Blanc beveel sterk aan dat jy na veiligheid terugkeer. <ph name="BEGIN_LEARN_MORE_LINK" />Kry meer inligting oor hierdie waarskuwing<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1276041929512448348"><ph name="BEGIN_ENHANCED_PROTECTION_LINK" />Skakel verbeterde beskerming aan<ph name="END_ENHANCED_PROTECTION_LINK" /> om Blanc se hoogste sekuriteitvlak te kry</translation>
+<translation id="5020743091607744527">Jy kan <ph name="SITE" /> nie nou onmiddelllik besoek nie, omdat die webwerf deurmekaar eiebewyse gestuur het wat Blanc nie kan verwerk nie. Netwerkfoute en -aanvalle is gewoonlik tydelik, so hierdie bladsy sal waarskynlik later werk.</translation>
+<translation id="1182193403952659309"><ph name="SITE" /> gebruik gewoonlik enkripsie om jou inligting te beskerm. Toe Blanc hierdie keer aan <ph name="SITE" /> probeer koppel het, het die webwerf ongewone en verkeerde eiebewyse teruggestuur. Dit kan gebeur wanneer 'n aanvaller probeer voorgee om <ph name="SITE" /> te wees, óf wanneer 'n Wi-Fi-aanmeldskerm die verbinding onderbreek het. Jou inligting is steeds veilig, want Blanc het die verbinding gestaak voordat enige data uitgeruil is.</translation>
+</translationbundle>

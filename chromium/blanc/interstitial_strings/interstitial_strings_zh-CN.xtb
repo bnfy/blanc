@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<!DOCTYPE translationbundle>
+<translationbundle lang="zh-CN">
+<translation id="4970950628035258848">您通常可以安全地连接到此网站，但目前 Blanc 无法使用安全连接。攻击者可能会试图窃听或篡改您的网络连接。<ph name="LEARN_MORE" /></translation>
+<translation id="8597192634576702508">您通常可以安全地连接到网站，但目前 Blanc 无法使用安全连接。攻击者可能会试图窃听或篡改您的网络连接。<ph name="LEARN_MORE" /></translation>
+<translation id="6724786711000016096">此服务器无法证明其所在网域是 <ph name="DOMAIN" />，因为它使用的安全证书不受 Blanc 或您系统的网站流量加密配置所信任。出现此问题的原因可能是配置有误，或是有攻击者拦截您的连接。<ph name="BEGIN_VIEW_CERTIFICATE_LINK" />查看证书<ph name="END_VIEW_CERTIFICATE_LINK" /></translation>
+<translation id="8144044507408815364">要建立安全连接，您的时钟设置必须正确。这是因为，网站用于证明身份的证书仅在特定时间段有效。由于您设备的时钟不正确，因此 Blanc 无法验证这些证书。</translation>
+<translation id="7159535524348136013">&lt;h4&gt;第 1 步：登录门户网站&lt;/h4&gt;
+    &lt;p&gt;咖啡馆或机场等地方的 Wi-Fi 网络会要求用户进行登录。您只需随意访问一个以 &lt;code&gt;http://&lt;/code&gt; 开头的网页，即可看到登录页面。&lt;/p&gt;
+    &lt;ol&gt;
+    &lt;li&gt;前往任意一个以 &lt;code&gt;http://&lt;/code&gt; 开头的网站，例如 &lt;a href="http://example.com" target="_blank"&gt;http://example.com&lt;/a&gt;。&lt;/li&gt;
+    &lt;li&gt;在随即打开的登录页面中，登录以使用互联网。&lt;/li&gt;
+    &lt;/ol&gt;
+    &lt;h4&gt;第 2 步：在无痕模式下打开该网页（仅限计算机）&lt;/h4&gt;
+    &lt;p&gt;在无痕式窗口中打开您在第 1 步中访问的那个网页。&lt;/p&gt;
+    &lt;p&gt;如果该页面顺利打开了，则说明某个 Blanc 扩展程序出现了异常。要想解决该问题，请关闭这款扩展程序。&lt;/p&gt;
+    &lt;h4&gt;第 3 步：更新您的操作系统&lt;/h4&gt;
+    &lt;p&gt;确保您的设备运行的是最新版操作系统。&lt;/p&gt;
+    &lt;h4&gt;第 4 步：暂时关闭您的杀毒软件&lt;/h4&gt;
+    &lt;p&gt;如果您安装了可提供“HTTPS 保护”或“HTTPS 扫描”功能的杀毒软件，您就会看到这条出错提示。此类杀毒软件会阻止 Blanc 提供安全保护。&lt;/p&gt;
+    &lt;p&gt;要想解决该问题，请关闭您的杀毒软件。如果关闭杀毒软件后该网页可以正常打开，那么当您使用安全网站时，请一定关闭此软件。&lt;/p&gt;
+    &lt;p&gt;事后请记得要重新开启您的杀毒程序。&lt;/p&gt;
+    &lt;h4&gt;第 5 步：获取额外帮助&lt;/h4&gt;
+    &lt;p&gt;如果您仍会看到这条出错提示，请与网站所有者联系。&lt;/p&gt;</translation>
+<translation id="6709140504347798527">&lt;p&gt;如果您的 Windows 计算机上装有 SuperFish 软件，您将会看到这条出错提示。&lt;/p&gt;
+      &lt;p&gt;您可以按照下述步骤暂时停用该软件，以便连接到网络。您需要拥有管理员权限才能执行下列操作。&lt;/p&gt;
+      &lt;ol&gt;
+      &lt;li&gt;点击&lt;strong&gt;开始&lt;/strong&gt;，然后搜索并选择&lt;strong&gt;“查看本地服务”&lt;/strong&gt;
+      &lt;li&gt;选择 &lt;strong&gt;VisualDiscovery&lt;/strong&gt;
+      &lt;li&gt;在&lt;strong&gt;启动类型&lt;/strong&gt;下方，选择&lt;strong&gt;已停用&lt;/strong&gt;
+      &lt;li&gt;在&lt;strong&gt;服务状态&lt;/strong&gt;下方，点击&lt;strong&gt;停止&lt;/strong&gt;
+      &lt;li&gt;依次点击&lt;strong&gt;应用&lt;/strong&gt;和&lt;strong&gt;确定&lt;/strong&gt;
+      &lt;li&gt;访问 &lt;a href="https://support.google.com/chrome/answer/6098869"&gt;Blanc 帮助中心&lt;/a&gt;，了解如何从您的计算机中永久移除该软件
+      &lt;/ol&gt;</translation>
+<translation id="3723878031728873525">“您计算机上的软件导致 Blanc 无法安全地连接到网络”（仅限 Windows 计算机）</translation>
+<translation id="6277940714055287001">Blanc 内置的安全功能可在您浏览网页时为您提供保护，例如 Google 安全浏览功能近期在您尝试访问的网站上<ph name="BEGIN_LINK" />发现了有害软件<ph name="END_LINK" />。</translation>
+<translation id="6101813002199347308">您尝试访问的网站上的攻击者可能会诱使您安装影响浏览体验的有害软件，例如，更改您的主页或在您访问的网站上展示额外的广告。Blanc 强烈建议您返回到安全的浏览环境，以免造成损害。<ph name="BEGIN_LEARN_MORE_LINK" />详细了解此警告<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1595750899109895817">您通常可以安全地连接到网站，但目前 Blanc 无法使用安全连接。攻击者可能会试图对您的网络连接进行窃听或修改。<ph name="BEGIN_LEARN_MORE_LINK" />详细了解此警告<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2478887852680052282">您通常可以安全地连接到此网站，但目前 Blanc 无法使用安全连接。攻击者可能会试图对您的网络连接进行窃听或修改。<ph name="BEGIN_LEARN_MORE_LINK" />详细了解此警告<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2566950978803784372">此问题是由您或他人在您设备上安装的某个证书导致的。该证书已知被用于监控和拦截网络，因此不受 Blanc 信任。尽管某些情况下的监控确实是合理的（例如监控学校网络或公司网络），但 Blanc 想确保您知道自己正被监控，即使您无法改变这一事实。监控可能会发生在已联网的任何浏览器或应用中。</translation>
+<translation id="5465799373566729312">Blanc 内置的安全功能可在您浏览网页时为您提供保护，例如 Google 安全浏览功能近期在您尝试访问的网站上<ph name="BEGIN_LINK" />发现了恶意软件<ph name="END_LINK" />。</translation>
+<translation id="179953318248952746">您尝试访问的网站上的攻击者可能会安装有害软件，以窃取或删除某些信息，例如您的密码、照片、消息或信用卡号码。Blanc 强烈建议您返回到安全的浏览环境。<ph name="BEGIN_LEARN_MORE_LINK" />详细了解此警告<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="4188578826354286045">有一款应用正在阻止 Blanc 安全地连接到此网站</translation>
+<translation id="9215893682428464876">Blanc 内置的安全功能可在您浏览网页时为您提供保护，例如 Google 安全浏览功能近期在您尝试访问的网站上<ph name="BEGIN_LINK" />发现了钓鱼式攻击<ph name="END_LINK" />。钓鱼式攻击网站会假冒其他网站来诱骗您。<ph name="NEW_LINE" />即使是通常很安全的网站，有时也会遭到攻击者的入侵。如果您认为我们的判定有误，并认为此网站不会构成危险，请<ph name="BEGIN_ERROR_LINK" />告知我们<ph name="END_ERROR_LINK" />。</translation>
+<translation id="161192476529020096">您尝试访问的网站上的攻击者可能会诱使您安装软件或泄露某些信息，例如您的密码、手机号码或信用卡号码。Blanc 强烈建议您返回到安全的浏览环境。<ph name="BEGIN_LEARN_MORE_LINK" />详细了解此警告<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1276041929512448348"><ph name="BEGIN_ENHANCED_PROTECTION_LINK" />开启增强型保护<ph name="END_ENHANCED_PROTECTION_LINK" />，获享 Blanc 的最高级别安全防护</translation>
+<translation id="5020743091607744527">您目前无法访问 <ph name="SITE" />，因为此网站发送了 Blanc 无法处理的杂乱凭据。网络错误和攻击通常是暂时的，因此，此网页稍后可能会恢复正常。</translation>
+<translation id="1182193403952659309"><ph name="SITE" /> 通常会使用加密技术来保护您的信息。Blanc 此次尝试连接到 <ph name="SITE" /> 时，此网站发回了异常的错误凭据。这可能是因为有攻击者在试图冒充 <ph name="SITE" />，或 Wi-Fi 登录屏幕中断了此次连接。请放心，您的信息仍然是安全的，因为 Blanc 尚未进行任何数据交换便停止了连接。</translation>
+</translationbundle>

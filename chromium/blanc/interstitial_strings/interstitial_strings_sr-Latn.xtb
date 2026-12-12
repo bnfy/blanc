@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<!DOCTYPE translationbundle>
+<translationbundle lang="sr-Latn">
+<translation id="4970950628035258848">Obično se bezbedno povezujete s ovim sajtom, ali Blanc ovog puta ne može da koristi bezbednu vezu. Napadač možda pokušava da špijunira ili izmeni mrežnu vezu. <ph name="LEARN_MORE" /></translation>
+<translation id="8597192634576702508">Obično se bezbedno povezujete sa sajtovima, ali Blanc ovog puta ne može da koristi bezbednu vezu. Napadač možda pokušava da špijunira ili izmeni mrežnu vezu. <ph name="LEARN_MORE" /></translation>
+<translation id="6724786711000016096">Ovaj server ne može da dokaže da je <ph name="DOMAIN" /> jer koristi bezbednosni sertifikat koji Blanc ili konfiguracija sistema za šifrovanje veb-saobraćaja ne smatraju pouzdanim. Uzrok tome je možda pogrešna konfiguracija ili napadač koji je prekinuo vezu. <ph name="BEGIN_VIEW_CERTIFICATE_LINK" />Prikaži sertifikat<ph name="END_VIEW_CERTIFICATE_LINK" /></translation>
+<translation id="8144044507408815364">Da biste uspostavili bezbednu vezu, sat na uređaju mora da bude tačan. To je zato što sertifikati koje veb-sajtovi koriste za identifikaciju važe samo određeni vremenski period. Pošto sat na vašem uređaju nije tačan, Blanc ne može da verifikuje ove sertifikate.</translation>
+<translation id="7159535524348136013">&lt;h4&gt;1. korak: Prijavite se na portal&lt;/h4&gt;
+    &lt;p&gt;Na mestima poput kafića ili aerodroma morate da se prijavite na WiFi mreže. Da biste videli stranicu za prijavljivanje, posetite stranicu koja koristi &lt;code&gt;http://&lt;/code&gt;.&lt;/p&gt;
+    &lt;ol&gt;
+    &lt;li&gt;Idite na bilo koji veb-sajt koji počinje sa &lt;code&gt;http://&lt;/code&gt;, poput &lt;a href="http://example.com" target="_blank"&gt;http://example.com&lt;/a&gt;.&lt;/li&gt;
+    &lt;li&gt;Da biste koristili internet, prijavite se na stranici za prijavljivanje koja se otvori.&lt;/li&gt;
+    &lt;/ol&gt;
+    &lt;h4&gt;2. korak: Otvorite stranicu u režimu bez arhiviranja (samo za računare)&lt;/h4&gt;
+    &lt;p&gt;Stranicu koju ste posetili otvorite u prozoru bez arhiviranja.&lt;/p&gt;
+    &lt;p&gt;Ako se stranica otvori, dodatak za Blanc ne radi kako treba. Da biste otklonili grešku, isključite dodatak.&lt;/p&gt;
+    &lt;h4&gt;3. korak: Ažurirajte operativni sistem&lt;/h4&gt;
+    &lt;p&gt;Proverite da li je uređaj ažuriran.&lt;/p&gt;
+    &lt;h4&gt;4. korak: Privremeno isključite antivirusni program&lt;/h4&gt;
+    &lt;p&gt;Ova greška će vam se prikazati ako imate antivirusni softver koji pruža „HTTPS zaštitu“ ili „HTTPS skeniranje“. Antivirus sprečava Blanc da pruža zaštitu.&lt;/p&gt;
+    &lt;p&gt;Da biste otklonili ovaj problem, isključite antivirusni softver. Ako stranica radi kada isključite softver, isključite taj softver kada koristite bezbedne sajtove.&lt;/p&gt;
+    &lt;p&gt;Ne zaboravite da ponovo uključite antivirusni program kada završite.&lt;/p&gt;
+    &lt;h4&gt;5. korak: Potražite dodatnu pomoć&lt;/h4&gt;
+    &lt;p&gt;Ako vam se i dalje prikazuje greška, kontaktirajte vlasnika veb-sajta.&lt;/p&gt;</translation>
+<translation id="6709140504347798527">&lt;p&gt;Ova greška će vam se prikazati ako imate Superfish softver na Windows računaru.&lt;/p&gt;
+    &lt;p&gt;Pratite ove korake da biste privremeno onemogućili softver i pristupili vebu. Trebaće vam privilegije administratora.&lt;/p&gt;
+    &lt;ol&gt;
+    &lt;li&gt;Kliknite na &lt;strong&gt;Start&lt;/strong&gt; (Pokreni), pa pretražite i izaberite &lt;strong&gt;„View local services“&lt;/strong&gt; (Prikaži lokalne usluge)
+    &lt;li&gt;Izaberite &lt;strong&gt;VisualDiscovery&lt;/strong&gt;
+    &lt;li&gt;U opciji &lt;strong&gt;Startup type&lt;/strong&gt; (Tip pokretanja) izaberite &lt;strong&gt;Disabled&lt;/strong&gt; (Onemogućeno)
+    &lt;li&gt;U opciji &lt;strong&gt;Service status&lt;/strong&gt; (Status usluge) kliknite na &lt;strong&gt;Stop&lt;/strong&gt; (Zaustavi)
+    &lt;li&gt;Prvo kliknite na &lt;strong&gt;Apply&lt;/strong&gt; (Primeni), pa na &lt;strong&gt;OK&lt;/strong&gt; (U redu)
+    &lt;li&gt;Posetite &lt;a href="https://support.google.com/chrome/answer/6098869"&gt;Blanc centar za pomoć&lt;/a&gt; da biste saznali kako da trajno uklonite softver sa računara
+    &lt;/ol&gt;</translation>
+<translation id="3723878031728873525">„Softver na vašem računaru onemogućava Blanc-u da se bezbedno poveže na veb“ (samo na Windows računarima)</translation>
+<translation id="6277940714055287001">Blanc ima ugrađene bezbednosne funkcije koje vas štite tokom pregledanja – poput Google bezbednog pregledanja, koje je nedavno <ph name="BEGIN_LINK" />otkrilo štetan softver<ph name="END_LINK" /> na sajtu koji ste probali da posetite.</translation>
+<translation id="6101813002199347308">Napadači na sajtu koji ste probali da posetite mogu da vas prevare da instalirate štetan softver koji utiče na način na koji pregledate – na primer, tako što će promeniti početnu stranicu ili vam prikazivati dodatne oglase na sajtovima koje posećujete. Blanc iskreno preporučuje da se vratite na bezbedno kako ne bi bilo štete. <ph name="BEGIN_LEARN_MORE_LINK" />Saznajte više o ovom upozorenju<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1595750899109895817">Obično se bezbedno povezujete sa sajtovima, ali Blanc ovog puta ne može da koristi bezbednu vezu. Napadač možda pokušava da špijunira ili izmeni mrežnu vezu. <ph name="BEGIN_LEARN_MORE_LINK" />Saznajte više o ovom upozorenju<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2478887852680052282">Obično se bezbedno povezujete s ovim sajtom, ali Blanc ovog puta ne može da koristi bezbednu vezu. Napadač možda pokušava da špijunira ili izmeni mrežnu vezu. <ph name="BEGIN_LEARN_MORE_LINK" />Saznajte više o ovom upozorenju<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2566950978803784372">Ovaj problem se javlja zbog sertifikata koji ste vi ili neko drugi instalirali na uređaju. Sertifikat se koristi za nadgledanje i presretanje mreža i Blanc ga ne smatra pouzdanim. Iako postoje pojedini opravdani razlozi za nadgledanje, na primer na školskoj ili poslovnoj mreži, Blanc želi da budete svesni da se to događa, čak i ako to ne možete da sprečite. Nadgledanje je moguće u bilo kom pregledaču ili aplikaciji koja pristupa vebu.</translation>
+<translation id="5465799373566729312">Blanc ima ugrađene bezbednosne funkcije koje vas štite tokom pregledanja – kao što je Google bezbedno pregledanje, koje je <ph name="BEGIN_LINK" />nedavno pronašlo malver<ph name="END_LINK" /> na sajtu koji ste probali da posetite.</translation>
+<translation id="179953318248952746">Napadači na sajtu koji ste probali da posetite mogu da instaliraju štetan softver koji krade ili briše stvari poput lozinki, slika, poruka ili brojeva kreditnih kartica. Blanc toplo preporučuje da se vratite na bezbedno mesto. <ph name="BEGIN_LEARN_MORE_LINK" />Saznajte više o ovom upozorenju<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="4188578826354286045">Aplikacija onemogućava Blanc-u da se bezbedno poveže sa ovim sajtom</translation>
+<translation id="9215893682428464876">Blanc ima ugrađene bezbednosne funkcije koje vas štite tokom pregledanja – kao što je Google bezbedno pregledanje, koje je <ph name="BEGIN_LINK" />nedavno pronašlo „pecanje“<ph name="END_LINK" /> na sajtu koji ste probali da posetite. Sajtovi sa „pecanjem“ se pretvaraju da su drugi sajtovi da bi vas prevarili.<ph name="NEW_LINE" />Napadači ponekad ugrožavaju čak i sajtove koji su obično bezbedni. <ph name="BEGIN_ERROR_LINK" />Obavestite nas<ph name="END_ERROR_LINK" /> ako mislite da je došlo do greške i da ovaj sajt ne predstavlja opasnost.</translation>
+<translation id="161192476529020096">Napadači na sajtu koji ste probali da posetite mogu da vas prevare da instalirate softver ili otkrijete stvari poput lozinki, telefona ili brojeva kreditnih kartica. Blanc toplo preporučuje da se vratite na bezbedno mesto. <ph name="BEGIN_LEARN_MORE_LINK" />Saznajte više o ovom upozorenju<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1276041929512448348"><ph name="BEGIN_ENHANCED_PROTECTION_LINK" />Uključite Poboljšanu zaštitu<ph name="END_ENHANCED_PROTECTION_LINK" /> da biste dobili najviši nivo bezbednosti u Blanc-u</translation>
+<translation id="5020743091607744527">Trenutno ne možete da posetite <ph name="SITE" /> jer je veb-sajt poslao kodirane akreditive koje Blanc ne može da obradi. Greške na mreži i napadi su uglavnom privremeni, pa će stranica verovatno proraditi kasnije.</translation>
+<translation id="1182193403952659309"><ph name="SITE" /> obično koristi šifrovanje da bi zaštitio informacije. Kada je Blanc ovog puta pokušao da se poveže sa <ph name="SITE" />, veb-sajt je vratio neobične i netačne akreditive. Ili napadač pokušava da se predstavi kao <ph name="SITE" /> ili je ekran za WiFi prijavljivanje prekinuo vezu. Informacije su i dalje bezbedne zato što je Blanc prekinuo vezu pre nego što su razmenjeni bilo kakvi podaci.</translation>
+</translationbundle>

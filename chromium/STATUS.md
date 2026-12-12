@@ -25,12 +25,22 @@ hardware stays pending.
   The regular viewer keeps dark chrome in both system appearances. The toolbar
   uses Obsidian, with Champagne panels, page gutters, gold accents and 1px
   focus rings. The extension packages the existing Allo subset from patch 0136
-  through a PDF grit resource list. Hairline icons and print preview are unchanged.
-  Patch 0137 touches 22 paths in 41 hunks. The desktop lane has 128 incremental
-  patches covering 407 paths and 1025 hunks (440 paths and 1214 hunks with the
-  foundation baseline). Reconstruction and Node checks only. Regenerate GN for
-  the guarded Phase 3 build and check the font, page and zoom fields, menus,
-  sidebar, focus and print preview in light and dark.
+  through a PDF grit resource list (`input_files_base_dir` is relative to the
+  source root, `rebase_path(..., "//")`; relative to the build folder grit
+  couldn't find it). Hairline icons and print preview are unchanged.
+  Patch 0137 touches 22 paths in 41 hunks. A guarded Prototype build on the Mac
+  Studio (13 steps) opened a 194-page PDF in light and dark: Allo loaded in the
+  viewer, the toolbar drew `#161514`, the thumbnails panel and focus showed in
+  gold, and the console had no errors.
+- **2026-12-11 — Desktop warning and error page wording (Blanc 2.0, patch 0138).**
+  Desktop warnings and connection help name Blanc in 20 English messages,
+  including two Windows-only messages. Across 81 locales, 1,569 translations
+  carry over and 51 use the English fallback. Google Safe Browsing keeps its
+  name. Grit generated identical `components_strings.h` files before and after
+  on each desktop target. Patch 0138 touches 4 paths in 15 hunks. With 0137 and
+  0138 the desktop lane has 129 incremental patches covering 411 paths and 1040
+  hunks (444 paths and 1229 hunks with the foundation baseline). See the
+  [wording and build inputs](reports/0138-interstitial-wording.md).
 - **2026-12-11 — Desktop error pages and security warnings (Blanc 2.0, patch 0136).**
   Network errors and both large warning templates use Champagne in light and dark.
   Grit inlines a 48,880-byte Allo subset (`tools/error-page-font.mjs`, ROND 50,

@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<!DOCTYPE translationbundle>
+<translationbundle lang="is">
+<translation id="4970950628035258848">Yfirleitt tengistu þessu vefsvæði á öruggan hátt en Blanc gat ekki notað örugga tengingu í þetta sinn. Árásaraðili gæti verið að reyna að hlera eða breyta nettengingunni þinni. <ph name="LEARN_MORE" /></translation>
+<translation id="8597192634576702508">Yfirleitt tengistu vefsvæðum á öruggan hátt en Blanc gat ekki notað örugga tengingu í þetta sinn. Árásaraðili gæti verið að reyna að hlera eða breyta nettengingunni þinni. <ph name="LEARN_MORE" /></translation>
+<translation id="6724786711000016096">Þessi þjónn gat ekki sannað að hann væri <ph name="DOMAIN" /> vegna þess að hann notar öryggisvottorð sem Blanc eða kerfisstillingin þín treystir ekki fyrir dulkóðun vefumferðar. Þetta kann að orsakast af rangri stillingu eða tölvuþrjóti sem hefur komist inn í tenginguna. <ph name="BEGIN_VIEW_CERTIFICATE_LINK" />Skoða vottorð<ph name="END_VIEW_CERTIFICATE_LINK" /></translation>
+<translation id="8144044507408815364">Klukka tölvunnar þarf að vera rétt til að hægt sé að koma á öruggri nettengingu. Þetta er vegna þess að vottorðin sem vefsvæði nota til að auðkenna sig eru aðeins gild í tiltekinn tíma. Blanc getur ekki kannað vottorðin þar sem klukka tækisins er röng.</translation>
+<translation id="7159535524348136013">&lt;h4&gt;Skref 1: Skráðu þig inn á gáttina&lt;/h4&gt;
+    &lt;p&gt;Þegar þú notar Wi-Fi net á stöðum eins og kaffihúsum og flugvöllum þarftu að skrá þig inn. Innskráningarsíðan birtist þegar þú ferð á síðu sem notar &lt;code&gt;http://&lt;/code&gt;.&lt;/p&gt;
+    &lt;ol&gt;
+    &lt;li&gt;Farðu á vefsvæði sem byrjar á &lt;code&gt;http://&lt;/code&gt;, eins og &lt;a href="http://example.com" target="_blank"&gt;http://example.com&lt;/a&gt;.&lt;/li&gt;
+    &lt;li&gt;Á innskráningarsíðunni sem opnast skráirðu þig inn til að nota internetið.&lt;/li&gt;
+    &lt;/ol&gt;
+    &lt;h4&gt;Skref 2: Opnaðu síðuna í huliðsstillingu (aðeins í tölvu)&lt;/h4&gt;
+    &lt;p&gt;Opnaðu síðuna sem þú fórst á í huliðsglugga.&lt;/p&gt;
+    &lt;p&gt;Ef síðan opnast er vandamálið það að viðbót í Blanc virkar ekki rétt. Slökktu á viðbótinni til að leysa vandann.&lt;/p&gt;
+    &lt;h4&gt;Skref 3: Uppfærðu stýrikerfið&lt;/h4&gt;
+    &lt;p&gt;Gakktu úr skugga um að nýjustu uppfærslur hafi verið settar upp í tækinu.&lt;/p&gt;
+    &lt;h4&gt;Skref 4: Slökktu tímabundið á vírusvörn&lt;/h4&gt;
+    &lt;p&gt;Þú sérð þessa villu ef þú notar vírusvörn sem býður upp á HTTPS-vörn eða HTTPS-skönnun. Vírusvörnin kemur í veg fyrir að Blanc geti tryggt öryggi.&lt;/p&gt;
+    &lt;p&gt;Til að leysa vandann skaltu slökkva á vírusvarnarforritinu. Ef síðan virkar eftir að þú slekkur á forritinu skaltu slökkva á því þegar þú ferð á örugg vefsvæði.&lt;/p&gt;
+    &lt;p&gt;Mundu að kveikja aftur á vírusvörninni að því loknu.&lt;/p&gt;
+    &lt;h4&gt;Skref 5: Leitaðu meiri hjálpar&lt;/h4&gt;
+    &lt;p&gt;Ef þú færð áfram sömu villu skaltu hafa samband við eiganda vefsvæðisins.&lt;/p&gt;</translation>
+<translation id="6709140504347798527">&lt;p&gt;Þessi villa birtist ef þú ert að nota Superfish-hugbúnað í Windows-tölvu.&lt;/p&gt;
+    &lt;p&gt;Fylgdu þessum skrefum til að slökkva tímabundið á hugbúnaðinum til að þú getir farið á vefinn. Þú þarft að hafa stjórnandaréttindi.&lt;/p&gt;
+    &lt;ol&gt;
+    &lt;li&gt;Smelltu á &lt;strong&gt;upphafsvalmyndina&lt;/strong&gt; og leitaðu að og veldu &lt;strong&gt;„Skoða staðbundnar þjónustur“&lt;/strong&gt;
+    &lt;li&gt;Veldu &lt;strong&gt;VisualDiscovery&lt;/strong&gt;
+    &lt;li&gt;Undir &lt;strong&gt;Gerð ræsingar&lt;/strong&gt; skaltu velja &lt;strong&gt;Slökkt&lt;/strong&gt;
+    &lt;li&gt;Undir &lt;strong&gt;Service status&lt;/strong&gt; (staða þjónustu) skaltu smella á &lt;strong&gt;Stöðva&lt;/strong&gt;
+    &lt;li&gt;Smelltu á &lt;strong&gt;Nota&lt;/strong&gt; og síðan á &lt;strong&gt;Í lagi&lt;/strong&gt;
+    &lt;li&gt;Farðu í &lt;a href="https://support.google.com/chrome/answer/6098869"&gt;hjálparmiðstöð Blanc&lt;/a&gt; til að fá upplýsingar um hvernig hugbúnaður er fjarlægður varanlega af tölvunni
+    &lt;/ol&gt;</translation>
+<translation id="3723878031728873525">„Hugbúnaður í tölvunni þinni hindrar Blanc í að tengjast netinu á öruggan máta“ (einungis Windows-tölvur)</translation>
+<translation id="6277940714055287001">Blanc er með innbyggða öryggiseiginleika sem vernda þig þegar þú skoðar vefinn, t.d. örugg vefskoðun Google sem <ph name="BEGIN_LINK" />greindi nýlega skaðlegan hugbúnað<ph name="END_LINK" /> á vefsvæðinu sem þú reyndir að opna.</translation>
+<translation id="6101813002199347308">Tölvuþrjótar á vefsvæðinu sem reyndir að opna gætu reynt að plata þig til að setja upp skaðlegan hugbúnað sem hefur áhrif á vefskoðun þína, t.d. með því að breyta heimasíðunni þinni eða birta þér fleiri auglýsingar á vefsvæðunum sem þú skoðar. Blanc mælir eindregið með því að þú lokir vefsvæðinu til að forðast skaða. <ph name="BEGIN_LEARN_MORE_LINK" />Nánar um þessa viðvörun<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1595750899109895817">Yfirleitt tengistu vefsvæðum á öruggan hátt en Blanc gat ekki notað örugga tengingu í þetta sinn. Árásaraðili gæti verið að reyna að hlera eða breyta nettengingunni þinni. <ph name="BEGIN_LEARN_MORE_LINK" />Nánar um þessa viðvörun<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2478887852680052282">Yfirleitt tengistu þessu vefsvæði á öruggan hátt en Blanc gat ekki notað örugga tengingu í þetta sinn. Árásaraðili gæti verið að reyna að hlera eða breyta nettengingunni þinni. <ph name="BEGIN_LEARN_MORE_LINK" />Nánar um þessa viðvörun<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2566950978803784372">Þetta vandamál tengist vottorði sem þú eða einhver annar setti upp í tækinu þínu. Vitað er að þetta vottorð er notað til að fylgjast með og grípa inn í netkerfi og Blanc treystir því ekki. Þrátt fyrir að notkun þess geti í einhverjum tilvikum átt rétt á sér, svo sem á skóla- eða fyrirtækjaneti, vill Blanc tryggja að þú vitir af því, þótt þú getir ekki komið í veg fyrir notkun þess. Eftirlit getur átt sér stað í öllum vöfrum eða forritum sem nota vefinn.</translation>
+<translation id="5465799373566729312">Blanc er með innbyggða öryggiseiginleika sem vernda þig þegar þú skoðar vefinn, t.d. örugg vefskoðun Google sem <ph name="BEGIN_LINK" />greindi nýlega spilliforrit<ph name="END_LINK" /> á vefsvæðinu sem þú reyndir að opna.</translation>
+<translation id="179953318248952746">Árásaraðilar á vefsvæðinu sem þú reyndir að opna gætu sett upp hugbúnað sem stelur eða eyðir hlutum á borð við aðgangsorðin þín, myndir, skilaboð eða kreditkortanúmer. Blanc mælir eindregið með því að þú lokir vefsvæðinu. <ph name="BEGIN_LEARN_MORE_LINK" />Nánar um þessa viðvörun<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="4188578826354286045">Forrit kemur í veg fyrir að Blanc geti tengst vefsvæðinu á öruggan máta</translation>
+<translation id="9215893682428464876">Blanc er með innbyggða öryggiseiginleika sem vernda þig þegar þú skoðar vefinn, t.d. örugg vefskoðun Google sem <ph name="BEGIN_LINK" />greindi nýlega vefveiðar<ph name="END_LINK" /> á vefsvæðinu sem þú reyndir að opna. Vefsvæði sem stunda vefveiðar birtast undir fölsku flaggi til að blekkja þig.<ph name="NEW_LINE" />Jafnvel vefsvæði sem eru almennt örugg eiga það til að lenda í klóm tölvuþrjóta. <ph name="BEGIN_ERROR_LINK" />Láttu okkur vita<ph name="END_ERROR_LINK" /> ef þú telur þetta vera mistök og að þetta vefsvæði sé ekki skaðlegt.</translation>
+<translation id="161192476529020096">Árásaraðilar á vefsvæðinu sem þú reyndir að opna gætu reynt að plata þig til að setja upp hugbúnað eða afhjúpa atriði á borð við aðgangsorðið þitt, símanúmer eða kreditkortanúmer. Blanc mælir eindregið með því að þú lokir vefsvæðinu. <ph name="BEGIN_LEARN_MORE_LINK" />Nánar um þessa viðvörun<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1276041929512448348"><ph name="BEGIN_ENHANCED_PROTECTION_LINK" />Kveiktu á aukinni vörn<ph name="END_ENHANCED_PROTECTION_LINK" /> til að fá hámarksöryggi Blanc.</translation>
+<translation id="5020743091607744527">Þú getur ekki heimsótt <ph name="SITE" /> í augnablikinu vegna þess að vefsvæðið sendi dulkóðuð skilríki sem Blanc getur ekki unnið úr. Netkerfisvillur og árásir ganga yfirleitt fljótt yfir svo síðan mun líklega virka aftur síðar.</translation>
+<translation id="1182193403952659309"><ph name="SITE" /> notast yfirleitt við dulkóðun til að vernda upplýsingarnar þínar. Þegar Blanc reyndi að tengjast <ph name="SITE" /> í þetta skiptið sendi vefsvæðið óvenjuleg og röng skilríki til baka. Þetta getur gerst þegar tölvuþrjótur reynir að þykjast vera <ph name="SITE" /> eða innskráningarskjár fyrir Wi-Fi hefur truflað tenginguna. Upplýsingarnar þínar eru enn öruggar vegna þess að Blanc sleit tengingunni áður en skipst var á gögnum.</translation>
+</translationbundle>
