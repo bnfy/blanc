@@ -90,10 +90,13 @@ lives with the Blanc Mail app, outside this repository):
   outlined “Blanc Mail” word of the Blanc Mail lockup, drawn from Blubird by
   Rajesh Rajput (its source and build live with the Blanc Mail app, in
   `docs/brand/wordmark/`); copied unchanged into `site/public/lockup/`
-- `site/public/press/blanc-mail-lockup-{ink,white}{.svg,.png,-480.png,-600.webp,-1200.webp}` —
+- `site/public/press/blanc-mail-lockup-{ink,white}{.svg,.png,-600.webp,-1200.webp}` —
   the Blancmail wordmark as media-kit downloads and previews, rendered from
   `site/public/mail/wordmark/blancmail-wordmark-{light,dark}.svg` by
   `site/scripts/render-press-lockup.mjs`
+- `site/public/press/blanc-mail-lockup-{ink,white}-480.png` — the earlier
+  Blanc Mail lockup, which Blancmail's emails still show, built with the
+  Blancmail app's `docs/brand/wordmark/source/build.py`
 - `site/public/mail/wordmark/blancmail-{wordmark-light,wordmark-dark,lettering-light}.svg` —
   the Blancmail wordmark (the Sunrise above the upright Blancmail lettering),
   approved December 3, 2026 and built by `site/scripts/build-mail-brand.py`;

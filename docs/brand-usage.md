@@ -315,7 +315,7 @@ regenerated.
 - **H4 (lettering-only):** `Blanc` lettering alone for compact product-bar placements.
 - **No tagline.** The `T2a` tagline (`— A LITTLE LESS BROWSER —`), approved on December 11, 2026, was retired with the line itself on December 12, 2026 (owner), before it shipped. Neither Blanc nor Blancmail carries a tagline: the wordmark stands alone.
 
-The website, its share cards and the media kit moved to these masters in Phase 5 (December 2026; `site/src/components/BlancLockup.astro`, `site/scripts/render-press-lockup.mjs`). The emails keep the Blubird Construction C lockup documented below, as the record of the earlier brand, until the newsletter Worker changes:
+The website, its share cards, the media kit and Blanc's emails moved to these masters in Phase 5 (December 2026; `site/src/components/BlancLockup.astro`, `site/scripts/render-press-lockup.mjs`, `cloudflare/newsletter-worker/src/email.js`). Blancmail's emails (bnfy/blanc-mail) still show the earlier Blanc Mail lockup. The Blubird Construction C lockup below is the record of the earlier brand:
 
 The Blanc lockup is the Sunrise mark beside the word “Blanc” set in
 **Blubird** by Rajesh Rajput (owner choice, October 15, 2026: Regular Display,
@@ -404,17 +404,17 @@ appears without the icon, and it is never recoloured, re-spaced or stacked.
 
 **Owner direction, October 17, 2026:** every email Blanc sends is branded and
 carries the full lockup. `renderEmail()` in
-`cloudflare/newsletter-worker/src/email.js` is the one layout: the Display
-lockup (`site/public/press/blanc-lockup-ink-480.png`, drawn 160 × 46px and
-linked to blanc.day) on Blanc White `#F8F2E8`, one white card with a
-`#E1D7C9` border, ink `#111111` buttons with Blanc White labels, and a footer
-with the tagline “A little less browser.” (retired December 12, 2026; it leaves the emails when they move to the 2.0 brand) in gold `#805D28` above muted
-`#6B6257` fine print. All text is Instrument Sans at the app's width 98 and
-+0.01em (headings at weight 500 and -0.01em), loaded from
-`site/public/fonts/instrument-sans/` on blanc.day, never from a font CDN,
-which would tell a third party whenever someone opens a Blanc email. Apple
-Mail, Outlook for Mac and Thunderbird show it; Gmail and Outlook for Windows
-ignore web fonts and fall back to the system sans. Many clients also drop
+`cloudflare/newsletter-worker/src/email.js` is the one layout, in the Blanc
+2.0 brand since December 2026: the horizontal (H3) lockup
+(`site/public/press/blanc-lockup-ink-480.png`, drawn 160 × 47px and linked to
+blanc.day) on Champagne `#F5EFE1`, one white card with a `#EAE3D3` border,
+ink `#231C11` buttons with Champagne labels, and muted `#645740` fine print
+below the card, with no tagline (retired December 12, 2026). The heading is
+Allo Display (Black) at 0 tracking and the text Allo Text, the website's own
+files, loaded from `site/public/fonts/allo/` on blanc.day, never from a font
+CDN, which would tell a third party whenever someone opens a Blanc email.
+Apple Mail, Outlook for Mac and Thunderbird show them; Gmail and Outlook for
+Windows ignore web fonts and fall back to the system sans. Many clients also drop
 SVG and WebP, so the layout is inline-styled tables and the lockup is a PNG.
 Blanc Mail's emails (sign-up and reset codes, password and backup-email
 notices, licence keys, mailbox deletion warnings), sent by

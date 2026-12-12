@@ -29,8 +29,12 @@ const LOGOS = [
     box: [531.34, 138], boxText: 'viewBox="0 0 531.34 138.00" width="531.34" height="138.00"',
     masters: { ink: 'docs/design-system/wordmark/blanc-wordmark-horizontal-light.svg', white: 'docs/design-system/wordmark/blanc-wordmark-horizontal-dark.svg' },
   },
+  // Blancmail's own emails (bnfy/blanc-mail) still draw the earlier 480 × 93
+  // blanc-mail-lockup-*-480.png at 220 × 43, so this logo makes no email PNG
+  // until they move to the wordmark.
   {
     name: 'blanc-mail-lockup',
+    email: false,
     box: [649.8, 205], boxText: 'viewBox="0 0 649.80 205" width="649.80" height="205"',
     masters: { ink: 'site/public/mail/wordmark/blancmail-wordmark-light.svg', white: 'site/public/mail/wordmark/blancmail-wordmark-dark.svg' },
   },
@@ -69,7 +73,8 @@ for (const logo of LOGOS) for (const color of Object.keys(logo.masters)) {
   const svg = compose(logo, color, viewBox);
   if (check) {
     if (!fs.existsSync(f.svg) || fs.readFileSync(f.svg, 'utf8') !== svg) problems.push(`${rel(f.svg)} no longer matches its master`);
-    for (const [file, width] of [[f.png, PNG_WIDTH], [f.email, EMAIL_PNG_WIDTH], ...f.previews.map(([w, p]) => [p, w])]) {
+    const rasters = [[f.png, PNG_WIDTH], ...(logo.email === false ? [] : [[f.email, EMAIL_PNG_WIDTH]]), ...f.previews.map(([w, p]) => [p, w])];
+    for (const [file, width] of rasters) {
       if (!fs.existsSync(file)) { problems.push(`${rel(file)} is missing`); continue; }
       const meta = await sharp(file).metadata();
       if (meta.width !== width || Math.abs(meta.height - height(width)) > 1) problems.push(`${rel(file)} is ${meta.width} × ${meta.height}, expected ${width} × ${height(width)}`);
@@ -79,7 +84,9 @@ for (const logo of LOGOS) for (const color of Object.keys(logo.masters)) {
   fs.writeFileSync(f.svg, svg);
   const density = (width) => 72 * width / viewBox[2];
   await sharp(Buffer.from(svg), { density: density(PNG_WIDTH) }).resize({ width: PNG_WIDTH }).png({ compressionLevel: 9 }).toFile(f.png);
-  await sharp(Buffer.from(svg), { density: density(EMAIL_PNG_WIDTH) * 2 }).resize({ width: EMAIL_PNG_WIDTH }).png({ compressionLevel: 9 }).toFile(f.email);
+  if (logo.email !== false) {
+    await sharp(Buffer.from(svg), { density: density(EMAIL_PNG_WIDTH) * 2 }).resize({ width: EMAIL_PNG_WIDTH }).png({ compressionLevel: 9 }).toFile(f.email);
+  }
   for (const [width, file] of f.previews) {
     await sharp(Buffer.from(svg), { density: density(width) * 2 }).resize({ width }).webp({ quality: 90, alphaQuality: 100 }).toFile(file);
   }
