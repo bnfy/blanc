@@ -743,20 +743,26 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
    * starts again from the full Island, so it grows back when room returns;
    * when nothing changed, the last fit stands and nothing is measured. */
   function fitIslandDots() {
-    const key = islandFitKey();
-    const refit = key !== dotFitKey;
-    if (refit) {
+    const full = islandTabPresentation(DOT_CAP);
+    const key = islandFitKey(full);
+    let needsMeasure = key !== dotFitKey;
+    if (needsMeasure) {
       dotFitKey = key;
       dotBudget = DOT_CAP;
       islandPill.classList.remove('slim');
-    } else if (dotsSignature() === lastDotsSig) {
-      return;
     }
-    // With vertical tabs or a split the dot row is not drawn, so fewer dots
-    // free nothing.
+    // With the rail or a split the row is hidden, so skip straight to slim.
     const dotsShown = state.tabLayout !== 'vertical' && !stripEl.classList.contains('split-open');
     for (;;) {
-      renderDotRow();
+      const row = dotBudget === DOT_CAP ? full : islandTabPresentation(dotBudget);
+      const signature = dotsSignature(row);
+      if (signature !== lastDotsSig) {
+        lastDotsSig = signature;
+        pillDots.replaceChildren(...islandDots(row));
+      } else if (!needsMeasure) {
+        return; // Same layout and icons. Keep focus and hover through count updates.
+      }
+      needsMeasure = true;
       if (!pillOverflows() && !addressTruncated()) break;
       if (dotsShown && dotBudget > 1) dotBudget -= 1;
       else if (!islandPill.classList.contains('slim')) islandPill.classList.add('slim');
@@ -764,13 +770,13 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     }
   }
 
-  /** Everything the fit depends on except the dots themselves: the room the
+  /** The fit depends on the pin well and open icon counts, the room the
    * stylesheet gives the pill (styles.css #islandPill max-width rules follow
    * the window, the platform, the rail and Glance — read from those inputs,
    * not the computed max-width, which the fit's own .uncentred changes),
    * which chips are showing, and the address. Not the blocked count: it is a
    * badge over the shield and takes no width. No layout. */
-  function islandFitKey() {
+  function islandFitKey(full) {
     const root = document.documentElement;
     const shown = [...islandPill.children, ...pillShortcuts.children, ...pillActions.children]
       .map((element) => (element.hidden ? 0 : 1)).join('');
@@ -779,14 +785,13 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
       floatSurface ? root.style.getPropertyValue('--float-stage-width') : window.innerWidth,
       root.dataset.platform, state.tabLayout, root.style.getPropertyValue('--vertical-tabs-w'),
       shown, state.tabs.length, state.activeTabId, pillDomain.textContent,
-      // Site icons are wider than dots, so switching starts a fresh fit.
-      state.islandTabIcons === true,
+      // In a narrow pill a pin can move into or out of +N without changing
+      // the visible ids. Refit from the full row if its geometry changed.
+      state.islandSize, stripEl.classList.contains('split-open'), full.pinned.length, full.section.length,
     ].join('|');
   }
 
-  // The interface fonts load with font-display: swap, so a fit made before
-  // they arrive was measured in the fallback. Every label changes width when
-  // they swap in, with nothing in the fit key changing: fit again from scratch.
+  // Loading the interface fonts changes label widths without changing the fit key.
   document.fonts.addEventListener('loadingdone', () => {
     dotFitKey = '';
     fitIslandDots();
@@ -794,18 +799,6 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     fitGlanceHeader();
     requestAnimationFrame(() => reportIslandRect());
   });
-
-  /** Only rebuild the dot row when the dots themselves change — not on every
-   * blocked-count broadcast. Rebuilding tears down each dot's peek span and
-   * any keyboard focus on it. */
-  function renderDotRow() {
-    const dotsSig = dotsSignature();
-    if (dotsSig !== lastDotsSig) {
-      lastDotsSig = dotsSig;
-      pillDots.classList.toggle('icons', state.islandTabIcons === true);
-      pillDots.replaceChildren(...islandDots());
-    }
-  }
 
   /** The pill's on-screen width without the proximity swell (reportIslandRect
    * applies the same correction). */
@@ -984,7 +977,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
    * slots for an active-containing window of the current section. Quiet
    * state is deliberately irrelevant: discarding a renderer must not make
    * its tab disappear, move, or churn the dot DOM. */
-  function islandTabPresentation() {
+  function islandTabPresentation(budget) {
     const tab = activeTab();
     if (!tab) return { pinned: [], section: [], shown: [], hidden: 0 };
 
@@ -1014,10 +1007,10 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     if (tab.pinned) {
       const entry = (tab.groupId && sections.find((e) => e.groupId === tab.groupId))
         ?? sections.find((e) => e.tabIds.includes(lastSectionTabId)) ?? sections[0];
-      const pinned = activeWindow(pins, entry ? Math.max(1, dotBudget - 1) : dotBudget);
+      const pinned = activeWindow(pins, entry ? Math.max(1, budget - 1) : budget);
       const members = entry ? membersOf(entry) : [];
       const anchor = members.find((t) => t.id === lastSectionTabId) ?? members[0];
-      const section = entry ? activeWindow(members, dotBudget - pinned.length, anchor) : [];
+      const section = entry ? activeWindow(members, budget - pinned.length, anchor) : [];
       const shown = [...pinned, ...section];
       return {
         pinned,
@@ -1030,11 +1023,11 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
 
     // Reserve one slot for the active tab before applying pinned-first
     // priority. Any additional pins remain included in +N.
-    const pinned = pins.slice(0, Math.max(0, dotBudget - 1));
+    const pinned = pins.slice(0, Math.max(0, budget - 1));
     // The active tab's group, or its run of ungrouped tabs (tab-sections.js:
     // ungrouped tabs between groups form separate runs, spec 2026-10-17).
     const sectionMembers = membersOf(sections.find((entry) => entry.tabIds.includes(tab.id)) ?? { tabIds: [tab.id] });
-    const section = activeWindow(sectionMembers, dotBudget - pinned.length);
+    const section = activeWindow(sectionMembers, budget - pinned.length);
     const shown = [...pinned, ...section];
     return {
       pinned,
@@ -1044,12 +1037,15 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     };
   }
 
-  function islandDots() {
-    const { pinned, section, hidden } = islandTabPresentation();
-    const pinnedNodes = pinned.map(tabDot);
-    const sectionNodes = section.map(tabDot);
-    if (pinnedNodes.length && sectionNodes.length) sectionNodes[0].classList.add('dot-section-start');
-    const nodes = [...pinnedNodes, ...sectionNodes];
+  function islandDots({ pinned, section, hidden }) {
+    const nodes = [];
+    for (const [tabs, className] of [[pinned, 'pin-dock-well'], [section, 'loose-tabs']]) {
+      if (!tabs.length) continue;
+      const cluster = document.createElement('span');
+      cluster.className = className;
+      cluster.append(...tabs.map(tabDot));
+      nodes.push(cluster);
+    }
     if (hidden > 0) {
       const more = document.createElement('button');
       more.className = 'pill-overflow';
@@ -1066,12 +1062,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
    * blockedCount (the shield owns it): tab loads emit ~10 tabs:updated/s that
    * only bump blocked counts, and rebuilding the row on each would restart a
    * hovered peek's reveal and drop keyboard focus off a focused dot. */
-  function dotsSignature() {
-    const { pinned, shown, hidden } = islandTabPresentation();
+  function dotsSignature({ pinned, shown, hidden }) {
     return JSON.stringify({
-      icons: state.islandTabIcons === true,
-      // The first active-section dot gains spacing after the pinned set, so a
-      // pin/group move can change the DOM even if the visible ids do not.
+      // A pin can change clusters without changing the visible ids.
       pinnedCount: pinned.length,
       shown: shown.map((t) => ({
         id: t.id,
@@ -1088,7 +1081,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
           ? 'loading'
           : t.url?.startsWith('blanc://')
             ? 'internal'
-            : t.favicon || 'fallback',
+            : t.favicon || faviconFallbackLabel(t),
       })),
       hidden,
     });
@@ -1103,12 +1096,10 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     // A colored group's dots take its color (tab group colors spec §5).
     const dotGroup = t.groupId ? (state.groups || []).find((g) => g.id === t.groupId) : null;
     dot.className =
-      'island-dot' +
+      'island-dot ' + (t.pinned ? 'mini-pin-tile pinned' : 'loose-fav-btn') +
       (t.id === state.activeTabId ? ' active' : '') +
       (t.isLoading ? ' loading' : '') +
-      (t.private ? ' private' : '') +
-      // A pinned tab's dot is a rounded square (#1176), wherever it sits.
-      (t.pinned ? ' pinned' : '');
+      (t.private ? ' private' : '');
     TabSections.paintGroup(dot, dotGroup, 'dot-group-colored');
     const dotTitle = t.title || blancI18n.t('tab.untitled');
     dot.dataset.tooltip = dotTitle;
@@ -1117,13 +1108,11 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     // A dot is a switch target, not a status field: quiet is carried by the
     // row-level dim on the panel row and rail, never on the dot.
     dot.setAttribute('aria-label', blancI18n.t('dot.switchTo', { title: dotTitle }));
-    // Hover/focus peek: the dot blooms into its tab's favicon so you can tell
-    // which site it holds before switching. Reuses the pill favicon rendering
-    // (has-icon / internal / loading / fallback); the native title tooltip
-    // still carries the exact page title a beat later. With site icons on
-    // (#1175) the icon is drawn at rest instead, so there is nothing to peek.
+    // One favicon at rest and on hover/focus. The title stays in the
+    // strip's tooltip, and the button supplies the accessible name.
     const icon = document.createElement('span');
-    setFavicon(icon, t, state.islandTabIcons === true ? 'dot-icon favicon' : 'dot-peek favicon');
+    icon.setAttribute('aria-hidden', 'true');
+    setFavicon(icon, t, 'dot-icon dot-peek favicon');
     dot.appendChild(icon);
     dot.addEventListener('click', (e) => {
       e.stopPropagation(); // switch without expanding

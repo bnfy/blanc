@@ -1,13 +1,12 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index 1eefbd2..923707a 100644
+index 1eefbd2..158ea57 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -226,6 +226,12 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -226,6 +226,11 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        settings_api::PrefType::kString;
    (*s_allowlist)["blanc.bangs.enabled"] = settings_api::PrefType::kBoolean;
    (*s_allowlist)["blanc.blocking.enabled"] = settings_api::PrefType::kBoolean;
 +  (*s_allowlist)["blanc.island.site_colors"] = settings_api::PrefType::kBoolean;
-+  (*s_allowlist)["blanc.island.tab_icons"] = settings_api::PrefType::kBoolean;
 +  (*s_allowlist)["blanc.island.search_priority_results"] =
 +      settings_api::PrefType::kBoolean;
 +  (*s_allowlist)["blanc.appearance.surface_style"] =
@@ -16,17 +15,16 @@ index 1eefbd2..923707a 100644
    // Miscellaneous
    (*s_allowlist)[::embedder_support::kAlternateErrorPagesEnabled] =
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index d781348..ddd8778 100644
+index d781348..1b80a9f 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2186,6 +2186,13 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2186,6 +2186,12 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    registry->RegisterBooleanPref("blanc.island.hover_open", false);
    registry->RegisterBooleanPref("blanc.island.auto_hide", false);
    registry->RegisterStringPref("blanc.island.auto_hide_style", "float");
-+  // Match site colors, site icons instead of dots, and search priority
++  // Match site colors and search priority
 +  // results (S1.7), with shipping's defaults.
 +  registry->RegisterBooleanPref("blanc.island.site_colors", true);
-+  registry->RegisterBooleanPref("blanc.island.tab_icons", false);
 +  registry->RegisterBooleanPref("blanc.island.search_priority_results", false);
 +  // Blanc's own pages: Sunrise or Neutral (S1.7).
 +  registry->RegisterStringPref("blanc.appearance.surface_style", "sunrise");
@@ -34,10 +32,10 @@ index d781348..ddd8778 100644
  #if __has_include("blanc/browser/ui/blanc_prototype_ui.h")
    registry->RegisterStringPref("blanc.prototype.preference_write", "");
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index 666515f..0c86c5f 100644
+index 666515f..a9613ab 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-@@ -84,6 +84,16 @@ export function getHtml(this: SettingsAppearancePageElement) {
+@@ -84,6 +84,11 @@ export function getHtml(this: SettingsAppearancePageElement) {
          label="$i18n{blancIslandHoverOpen}"
          sub-label="$i18n{blancIslandHoverOpenHint}">
      </settings-toggle-button>
@@ -46,15 +44,10 @@ index 666515f..0c86c5f 100644
 +        label="$i18n{blancIslandSiteColors}"
 +        sub-label="$i18n{blancIslandSiteColorsHint}">
 +    </settings-toggle-button>
-+    <settings-toggle-button id="blancIslandTabIcons" class="hr"
-+        pref-key="blanc.island.tab_icons"
-+        label="$i18n{blancIslandTabIcons}"
-+        sub-label="$i18n{blancIslandTabIconsHint}">
-+    </settings-toggle-button>
      <settings-toggle-button id="blancIslandAutoHide" class="hr"
          pref-key="blanc.island.auto_hide"
          label="$i18n{blancIslandAutoHide}"
-@@ -102,6 +112,18 @@ export function getHtml(this: SettingsAppearancePageElement) {
+@@ -102,6 +107,18 @@ export function getHtml(this: SettingsAppearancePageElement) {
          </settings-dropdown-menu>
        </div>
      ` : ''}

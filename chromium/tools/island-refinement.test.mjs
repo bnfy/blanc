@@ -1,4 +1,4 @@
-// The closed Island's quiet edge (#1822) and continuous corners. An installed
+// The rounded pill, open panel and quiet edge (#1822). An installed
 // Chrome theme recolors that edge as it recolors --border.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,12 +10,11 @@ import {fileURLToPath} from 'node:url';
 const island = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../blanc/island');
 const styles = fs.readFileSync(path.join(island, 'styles.css'), 'utf8');
 
-test('the Island has continuous corners, 20px closed (in proportion at each size) and 26px open', () => {
-  assert.match(styles, /:root \{[^}]*--island-resting-radius: 20px;/);
+test('the resting pill stays round at every size and opens into a 26px squircle', () => {
+  assert.deepEqual(styles.match(/--island-resting-radius: [^;]+;/g), ['--island-resting-radius: 999px;']);
   assert.match(styles, /:root \{[^}]*--island-panel-radius: 26px;/);
-  assert.match(styles, /:root\[data-island-size="large"\] \{[^}]*--island-resting-radius: 23px;/);
-  assert.match(styles, /:root\[data-island-size="extra-large"\] \{[^}]*--island-resting-radius: 26px;/);
-  assert.match(styles, /#islandPill \{[^}]*corner-shape: squircle;/);
+  assert.match(styles, /#islandPanel \{[^}]*border-radius: var\(--island-panel-radius\);/);
+  assert.match(styles, /#islandPill \{[^}]*border-radius: var\(--island-resting-radius\);\s*corner-shape: round;/);
   assert.match(styles, /#islandPill::after \{[^}]*corner-shape: inherit;/);
   assert.match(styles, /#islandPanel,\n\.display-share-picker,\n\.glance-picker,\n#shieldPop,\n#workspaceSwitcher\.ws-switcher,\n\.group-menu \{ corner-shape: squircle; \}/);
 });

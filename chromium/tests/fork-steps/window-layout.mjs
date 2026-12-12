@@ -98,15 +98,28 @@ async function islandAtRest(pill,strip) {
  const measure=async()=>({
   ...await this.frame('strip').evaluate(()=>{
    const el=document.getElementById('islandPill');
-   return {height:el.getBoundingClientRect().height,k:el.style.getPropertyValue('--island-k'),
+   const style=getComputedStyle(el),rect=el.getBoundingClientRect();
+   const ends=[el.querySelector('#pillNav button'),el.querySelector('.pill-close')];
+   const padding=[style.paddingLeft,style.paddingRight].map(n=>parseFloat(n)*Number(style.zoom));
+   return {radius:parseFloat(style.borderTopLeftRadius),shape:style.cornerTopLeftShape,
+    padding,controls:ends.map(button=>button.getBoundingClientRect().width/rect.height),
+    space:el.querySelector('#pillSpace')?.getBoundingClientRect().width||0,
+    height:rect.height,k:el.style.getPropertyValue('--island-k'),
     open:el.classList.contains('shield-open')||el.classList.contains('spaces-open'),
     strip:document.getElementById('strip').getBoundingClientRect().height};
   }),
   pageTop:(await this.call('activeGuestBounds'))?.y??null,
  });
- const got=await this.waitFor(async()=>{const m=await measure();return {pill:Math.round(restingPillHeight(m)),strip:Math.round(m.strip),pageTop:m.pageTop};},
-  v=>v.pill===pill&&v.strip===strip&&v.pageTop===strip,`a ${pill}px Island in a ${strip}px strip`);
- assert.deepEqual(got,{pill,strip,pageTop:strip});
+ const geometry=await this.waitFor(measure,
+  m=>Math.round(restingPillHeight(m))===pill&&Math.round(m.strip)===strip&&m.pageTop===strip,
+  `a ${pill}px Island in a ${strip}px strip`);
+ assert.deepEqual([Math.round(restingPillHeight(geometry)),Math.round(geometry.strip),geometry.pageTop],[pill,strip,strip]);
+ assert.equal(geometry.shape,'round');
+ assert.ok(geometry.radius>=pill/2);
+ assert.equal(geometry.space,0);
+ const scale=pill===44?1:pill===50?1.3/1.15:1.45/1.15;
+ for(const padding of geometry.padding)assert.ok(Math.abs(padding-10*scale)<0.1,JSON.stringify(geometry));
+ for(const ratio of geometry.controls)assert.ok(Math.abs(ratio*pill-26*scale)<0.1,JSON.stringify(geometry));
 }
 // Every platform measures the panel mid-morph without the settled step:
 // Linux and Windows first (the first Windows nightly's

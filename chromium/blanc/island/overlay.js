@@ -3555,10 +3555,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     //
     // Scaling warps the corners: a round corner under a non-uniform scale
     // renders as an ellipse, and no amount of pre-compensating the radius
-    // holds it steady, because the radius interpolates linearly while the
-    // scale does not. The panel moves from the resting island's canonical
-    // 17px corner to its own 18px corner, so the corner barely moves at all —
-    // and with real width and height it doesn't.
+    // holds it steady. Interpolate the actual end radius, since the CSS
+    // pill radius (999px) would keep the growing panel round until the end.
+    // superellipse(1) is round and superellipse(2) is a squircle.
     //
     // It also means the contents are revealed rather than squashed, so they
     // never rubber out on the way in.
@@ -3575,7 +3574,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       islandPanel.style.setProperty('--morph-content', morphContentOpacity(p).toFixed(3));
       islandPanel.style.height = `${(from.height + (to.height - from.height) * p).toFixed(1)}px`;
       islandPanel.style.borderRadius =
-        `calc(var(--island-resting-radius) * ${(1 - p).toFixed(4)} + var(--island-panel-radius) * ${p.toFixed(4)})`;
+        `calc(${(from.height / 2 * (1 - p)).toFixed(3)}px + var(--island-panel-radius) * ${p.toFixed(4)})`;
+      islandPanel.style.cornerShape = `superellipse(${(1 + p).toFixed(4)})`;
       islandPanel.style.setProperty('--morph-x', `${(from.x * (1 - p)).toFixed(2)}px`);
       islandPanel.style.setProperty('--morph-y', `${(from.y * (1 - p)).toFixed(2)}px`);
     };
@@ -3729,7 +3729,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       const centreShift = (pill.x + pill.width / 2) - (box.left + box.width / 2);
       islandPanel.style.width = `${pill.width.toFixed(1)}px`;
       islandPanel.style.height = `${pill.height.toFixed(1)}px`;
-      islandPanel.style.borderRadius = 'var(--island-resting-radius)';
+      islandPanel.style.borderRadius = `${pill.height / 2}px`;
+      islandPanel.style.cornerShape = 'round';
       islandPanel.style.setProperty('--morph-x', `${centreShift.toFixed(2)}px`);
       islandPanel.style.setProperty('--morph-y', `${(pill.y - box.top).toFixed(2)}px`);
     });
@@ -3746,6 +3747,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     islandPanel.style.width = '';
     islandPanel.style.height = '';
     islandPanel.style.borderRadius = '';
+    islandPanel.style.cornerShape = '';
     islandPanel.style.removeProperty('--morph-x');
     islandPanel.style.removeProperty('--morph-y');
     islandPanel.style.removeProperty('--morph-content');
@@ -4147,8 +4149,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     if (mode === 'panel' || mode === 'palette') renderList();
   }
 
-  // Island size (#1292): the panel grows out of, and back into, the resting
-  // pill's corner (--island-resting-radius), which differs by size.
+  // Mirror the strip's Island size (#1292) in the overlay.
   const applyIslandSize = (size) => {
     const next = size || 'default';
     if (document.documentElement.dataset.islandSize !== next) document.documentElement.dataset.islandSize = next;

@@ -201,3 +201,15 @@ test('only the plan call exists, and the bundle touches no host', async () => {
   assert.deepEqual(await plan(files, 'sync.start'), {failed: 'forbidden'});
   assert.ok(!/__host|require\(|fetch\(|XMLHttpRequest|import\(/.test(bundle));
 });
+
+test('both old Island indicator choices import without setting a style preference', async () => {
+  for (const islandTabIcons of [false, true]) {
+    const {files} = sourceFiles();
+    files['settings.json'] = JSON.stringify({...JSON.parse(files['settings.json']), islandTabIcons, islandSize: 'large'});
+    const result = await plan(files);
+    assert.equal(result.ok, true);
+    assert.equal(result.settingsPrefs.prefs['blanc.island.size'], 'large');
+    assert.equal(Object.hasOwn(result.settingsPrefs.prefs, 'blanc.island.tab_icons'), false);
+    assert.ok(result.settingsPrefs.notCarried.includes('islandTabIcons'));
+  }
+});

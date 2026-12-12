@@ -170,3 +170,29 @@ test('the panel opens only once the host view has grown', async () => {
   // A view that never grows is waited on for six frames at most.
   assert.equal(await run({ heights: [500], height: 640, before: 500 }), 6);
 });
+
+test('the morph interpolates from the measured round end and retracts to it at all three sizes', () => {
+  const draw = section(overlaySource, '    const paint = (p) => {', '    clearTimeout(morphTimer);');
+  const retract = section(overlaySource, '  function retractPanelIntoPill()', '\n  }\n') + '\n  }';
+  for (const height of [44, 50, 56]) {
+    const style = {setProperty() {}};
+    const from = {width: 400, height, x: 0, y: 10};
+    const to = {width: 600, height: 500, left: 0, top: 10};
+    const ctx = vm.createContext({
+      from, to, lastPillRect: from, morphTimer: null, morphFrame: 0, morphGeneration: 0,
+      islandPanel: {style, classList: {add() {}}, getBoundingClientRect: () => to},
+      morphWidthProgress: p => p, morphContentOpacity: p => p, prefersReducedMotion: () => false,
+      clearTimeout() {}, cancelAnimationFrame() {}, requestAnimationFrame: fn => fn(),
+    });
+    vm.runInContext(draw + retract, ctx);
+    vm.runInContext('paint(0)', ctx);
+    assert.equal(style.cornerShape, 'superellipse(1.0000)');
+    assert.equal(style.borderRadius, `calc(${height / 2}.000px + var(--island-panel-radius) * 0.0000)`);
+    vm.runInContext('paint(1)', ctx);
+    assert.equal(style.cornerShape, 'superellipse(2.0000)');
+    assert.equal(style.borderRadius, 'calc(0.000px + var(--island-panel-radius) * 1.0000)');
+    assert.equal(ctx.retractPanelIntoPill(), true);
+    assert.equal(style.cornerShape, 'round');
+    assert.equal(style.borderRadius, height / 2 + 'px');
+  }
+});

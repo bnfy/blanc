@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 239> kStrings_en = {{
+inline constexpr std::array<String, 237> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -165,8 +165,6 @@ inline constexpr std::array<String, 239> kStrings_en = {{
     {"blancIslandSizeExtraLarge", u"Extra large"},
     {"blancIslandSiteColors", u"Match site colors"},
     {"blancIslandSiteColorsHint", u"Tint the Island bar with the color of the page you’re on. Off keeps it on your theme’s background."},
-    {"blancIslandTabIcons", u"Show site icons on the Island"},
-    {"blancIslandTabIconsHint", u"Show each tab’s site icon instead of a dot. Icons take more room, so fewer tabs fit."},
     {"blancReuseNewTab", u"Switch to an unused new tab"},
     {"blancReuseNewTabHint", u"New Tab goes to a new tab in this window that you haven't used yet, instead of opening another. New Private Tab does the same for private tabs."},
     {"blancProfiles", u"Profiles"},
@@ -255,7 +253,7 @@ inline constexpr std::array<String, 239> kStrings_en = {{
     {"blancPlayerSitesTitle", u"Sites that open in Blanc Player"},
     {"blancPlayerSitesRemove", u"Remove {site}"},
 }};
-inline constexpr std::array<String, 239> kStrings_de = {{
+inline constexpr std::array<String, 237> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -406,8 +404,6 @@ inline constexpr std::array<String, 239> kStrings_de = {{
     {"blancIslandSizeExtraLarge", u"Sehr groß"},
     {"blancIslandSiteColors", u"Website-Farben übernehmen"},
     {"blancIslandSiteColorsHint", u"Färbt die Island-Leiste in der Farbe der aktuellen Seite. Aus behält den Hintergrund deines Designs."},
-    {"blancIslandTabIcons", u"Website-Symbole in der Island zeigen"},
-    {"blancIslandTabIconsHint", u"Zeigt für jeden Tab das Symbol der Website statt eines Punkts. Symbole brauchen mehr Platz, deshalb passen weniger Tabs hinein."},
     {"blancReuseNewTab", u"Zu einem unbenutzten neuen Tab wechseln"},
     {"blancReuseNewTabHint", u"„Neuer Tab“ wechselt zu einem neuen Tab in diesem Fenster, den du noch nicht benutzt hast, statt einen weiteren zu öffnen. „Neuer privater Tab“ macht dasselbe für private Tabs."},
     {"blancProfiles", u"Profile"},
@@ -496,7 +492,7 @@ inline constexpr std::array<String, 239> kStrings_de = {{
     {"blancPlayerSitesTitle", u"Websites, die in Blanc Player öffnen"},
     {"blancPlayerSitesRemove", u"{site} entfernen"},
 }};
-inline constexpr std::array<String, 239> kStrings_es = {{
+inline constexpr std::array<String, 237> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -647,8 +643,6 @@ inline constexpr std::array<String, 239> kStrings_es = {{
     {"blancIslandSizeExtraLarge", u"Muy grande"},
     {"blancIslandSiteColors", u"Usar los colores del sitio"},
     {"blancIslandSiteColorsHint", u"Tiñe la barra de la Island con el color de la página en la que estás. Si está desactivado, mantiene el fondo de tu tema."},
-    {"blancIslandTabIcons", u"Mostrar iconos de sitios en la Island"},
-    {"blancIslandTabIconsHint", u"Muestra el icono del sitio de cada pestaña en lugar de un punto. Los iconos ocupan más espacio, así que caben menos pestañas."},
     {"blancReuseNewTab", u"Ir a una pestaña nueva sin usar"},
     {"blancReuseNewTabHint", u"Nueva pestaña va a una pestaña nueva de esta ventana que aún no has usado, en lugar de abrir otra. Nueva pestaña privada hace lo mismo con las pestañas privadas."},
     {"blancProfiles", u"Perfiles"},
@@ -737,7 +731,7 @@ inline constexpr std::array<String, 239> kStrings_es = {{
     {"blancPlayerSitesTitle", u"Sitios que se abren en Blanc Player"},
     {"blancPlayerSitesRemove", u"Quitar {site}"},
 }};
-inline constexpr std::array<String, 239> kStrings_fr = {{
+inline constexpr std::array<String, 237> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -888,8 +882,6 @@ inline constexpr std::array<String, 239> kStrings_fr = {{
     {"blancIslandSizeExtraLarge", u"Très grande"},
     {"blancIslandSiteColors", u"Reprendre les couleurs du site"},
     {"blancIslandSiteColorsHint", u"Teinte la barre de l’Island avec la couleur de la page affichée. Désactivé, elle garde le fond de votre thème."},
-    {"blancIslandTabIcons", u"Afficher les icônes des sites dans l’Island"},
-    {"blancIslandTabIconsHint", u"Affiche l’icône du site de chaque onglet au lieu d’un point. Les icônes prennent plus de place : moins d’onglets y tiennent."},
     {"blancReuseNewTab", u"Aller à un nouvel onglet inutilisé"},
     {"blancReuseNewTabHint", u"Nouvel onglet va à un nouvel onglet de cette fenêtre que vous n’avez pas encore utilisé, au lieu d’en ouvrir un autre. Nouvel onglet privé fait de même pour les onglets privés."},
     {"blancProfiles", u"Profils"},
@@ -978,7 +970,7 @@ inline constexpr std::array<String, 239> kStrings_fr = {{
     {"blancPlayerSitesTitle", u"Sites qui s'ouvrent dans Blanc Player"},
     {"blancPlayerSitesRemove", u"Retirer {site}"},
 }};
-inline constexpr std::array<String, 239> kStrings_it = {{
+inline constexpr std::array<String, 237> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -1129,8 +1121,6 @@ inline constexpr std::array<String, 239> kStrings_it = {{
     {"blancIslandSizeExtraLarge", u"Molto grande"},
     {"blancIslandSiteColors", u"Usa i colori del sito"},
     {"blancIslandSiteColorsHint", u"Colora la barra dell’Island con il colore della pagina in cui ti trovi. Se è disattivato, mantiene lo sfondo del tuo tema."},
-    {"blancIslandTabIcons", u"Mostra le icone dei siti nell’Island"},
-    {"blancIslandTabIconsHint", u"Mostra l’icona del sito di ogni scheda invece di un punto. Le icone occupano più spazio, quindi ci stanno meno schede."},
     {"blancReuseNewTab", u"Passa a una nuova scheda non usata"},
     {"blancReuseNewTabHint", u"Nuova scheda passa a una nuova scheda di questa finestra che non hai ancora usato, invece di aprirne un’altra. Nuova scheda privata fa lo stesso con le schede private."},
     {"blancProfiles", u"Profili"},
@@ -1219,7 +1209,7 @@ inline constexpr std::array<String, 239> kStrings_it = {{
     {"blancPlayerSitesTitle", u"Siti che si aprono in Blanc Player"},
     {"blancPlayerSitesRemove", u"Rimuovi {site}"},
 }};
-inline constexpr std::array<String, 239> kStrings_pt_BR = {{
+inline constexpr std::array<String, 237> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -1370,8 +1360,6 @@ inline constexpr std::array<String, 239> kStrings_pt_BR = {{
     {"blancIslandSizeExtraLarge", u"Muito grande"},
     {"blancIslandSiteColors", u"Usar as cores do site"},
     {"blancIslandSiteColorsHint", u"Tinge a barra da Island com a cor da página em que você está. Desativado, ela mantém o fundo do seu tema."},
-    {"blancIslandTabIcons", u"Mostrar ícones dos sites na Island"},
-    {"blancIslandTabIconsHint", u"Mostra o ícone do site de cada aba em vez de um ponto. Os ícones ocupam mais espaço, então cabem menos abas."},
     {"blancReuseNewTab", u"Ir para uma nova aba não usada"},
     {"blancReuseNewTabHint", u"Nova aba vai para uma nova aba desta janela que você ainda não usou, em vez de abrir outra. Nova aba privada faz o mesmo com as abas privadas."},
     {"blancProfiles", u"Perfis"},

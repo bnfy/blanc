@@ -13,13 +13,11 @@
   --type-card-title-size: 12px;
   --type-card-title-weight: 600;
 
-  /* Favicon peek and Glance keep their own shadows. */
-  --shadow-pill: inset 0 1px 0 rgba(255,255,255,0.65), inset 1px 0 0.5px -0.5px rgba(255,255,255,0.28), inset -1px 0 0.5px -0.5px rgba(255,255,255,0.28), inset 0 -5px 7px -6px rgba(14,14,14,0.16), inset 0 -1px 0 rgba(14,14,14,0.045), 0 2px 16px -3px rgba(14,14,14,0.10);
   /* The floating Glance card's window shadow, falling mostly downward; it
      fits the card's 12/20/28 px ring (glance-card.js CARD_RING). */
   --shadow-glance-card: 0 1px 3px rgba(14,14,14,.12), 0 8px 18px -6px rgba(14,14,14,.32);
   --island-resting-height: 44px;
-  --island-resting-radius: 20px;
+  --island-resting-radius: 999px;
   --island-panel-radius: 26px;
   --strip-h: 68px;
   --radius: 6px;
@@ -31,7 +29,7 @@
   /* The resting pill's proportional scale-up (see #islandPill). Lives here so
      counter-scaled children (#pillDomain's font, #pillFavicon's pixel-grid
      snap) stay coupled to the one factor. Fixed outer geometry below is also
-     counter-scaled so the rendered island remains exactly 44px × 17px. */
+     counter-scaled so the rendered island is exactly 44px tall by default. */
   --pill-zoom: 1.15;
 }
 
@@ -440,7 +438,7 @@ html { --stage-w: 100vw; }
 
 /* In vertical mode the rail is the persistent tab presentation. The Island
    keeps navigation, active-page context, search, and every expanded command
-   function without duplicating its resting dot switcher. */
+   function without duplicating the resting tab switcher. */
 :root[data-tab-layout="vertical"] #pillDots {
   display: none;
 }
@@ -657,11 +655,6 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 }
 /* A Quick Switcher group result: the caret takes the group's color. */
 .row-group-mark.group-colored-mark { color: var(--group-color); }
-/* The Island's dots for a colored group: the color, fuller when active. */
-.island-dot.dot-group-colored { background: color-mix(in srgb, var(--group-color) 45%, transparent); }
-.island-dot.dot-group-colored.active { background: var(--group-color); }
-.island-dot.dot-group-colored.private { background: transparent; border-color: var(--group-color); }
-.island-dot.dot-group-colored.private.active { background: color-mix(in srgb, var(--group-color) 45%, transparent); }
 
 /* Groups are tinted blocks, as in the island (.island-group-band), so runs of
    ungrouped tabs between them need no heading (owner, 2026-10-17). */
@@ -1095,7 +1088,6 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   /* The address grows with the Island: 1.3 / 1.15 (14.1px). */
   --island-text-scale: 1.1304;
   --island-resting-height: 50px;
-  --island-resting-radius: 23px;
   --strip-h: 76px;
 }
 :root[data-island-size="extra-large"] {
@@ -1103,7 +1095,6 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   /* 1.45 / 1.15 (15.8px). */
   --island-text-scale: 1.2609;
   --island-resting-height: 56px;
-  --island-resting-radius: 26px;
   --strip-h: 84px;
 }
 
@@ -1113,14 +1104,10 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   gap: 10px;
   margin-top: 10px;
   height: calc(var(--island-resting-height) / var(--pill-zoom));
-  padding: 0 14px;
-  /* Scale the whole resting pill — and every element inside it (buttons,
-     favicon, domain, dots, shield, the dot favicon-peek) — up proportionally
-     in one place. `zoom` reflows (so the pill genuinely grows and its box
-     drives layout) and re-rasterizes text crisp, unlike `transform: scale`.
-     Its fixed height and radius are counter-scaled below so zoom preserves
-     the canonical rendered geometry. Only the collapsed pill scales; the
-     expanded panel is a separate overlay surface. */
+  /* Keep the existing glyph zoom. The end controls and Direction D use
+     workbench pixels at Default, then grow in step with the address. */
+  --pill-content-scale: calc(var(--island-text-scale, 1) / var(--pill-zoom));
+  padding: 0 calc(10px * var(--pill-content-scale));
   zoom: var(--pill-zoom);
   position: relative;
   isolation: isolate;
@@ -1136,8 +1123,8 @@ body > .tab-drag-ghost[aria-hidden="true"] {
      ::after. The resting pill has no transform, which keeps the URL and
      glyphs as crisp as the website until the unified proximity response. */
   border: 1px solid transparent;
-  border-radius: calc(var(--island-resting-radius) / var(--pill-zoom));
-  corner-shape: squircle;
+  border-radius: var(--island-resting-radius);
+  corner-shape: round;
   white-space: nowrap;
   cursor: pointer;
 
@@ -1154,7 +1141,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
      every proximity value. The shadow itself never changes; the copied stack
      is the single authority for the island's material treatment.
 
-     The entire island grows together: face, URL, dots, shield, and trailing
+     The entire island grows together: face, URL, icons, shield, and trailing
      controls. Keep the resting transform at `none` so the idle layer stays
      pixel-sharp; renderer.js adds `.proximity-active` only while the cursor is
      near enough for the unified rise/grow response.
@@ -1191,35 +1178,86 @@ body > .tab-drag-ghost[aria-hidden="true"] {
     scale(calc(1 + 0.02 * var(--island-k, 0)));
 }
 
-/* Direct tab targets: globally reachable standalone pins, then the active
-   section, set apart by a small extra gap. Pinned tabs' dots are rounded
-   squares (.island-dot.pinned); every dot keeps the same one-dot/one-tab
-   interaction contract. */
-#pillDots {
-  display: flex;
-  gap: 10px;
+/* Direction D. The pin well and open tabs are separate flex items so an
+   absent section leaves neither an empty tray nor a gap. */
+#pillDots,
+.pin-dock-well,
+.loose-tabs {
+  display: inline-flex;
   align-items: center;
-  flex: 0 0 auto;
+  flex: none;
 }
-.island-dot.dot-section-start { margin-left: 4px; }
+#pillDots { zoom: var(--pill-content-scale); gap: 5px; }
+#pillDots:empty { display: none; }
+.pin-dock-well {
+  gap: 3px;
+  padding: 2px 3px;
+  border-radius: 8px;
+  corner-shape: squircle;
+  background: var(--subtle-fill);
+  border: 1px solid var(--hairline);
+}
+.loose-tabs { gap: 2px; }
+.island-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 5.5px;
+  background: transparent;
+  transition: opacity 140ms ease, background-color 140ms ease;
+}
+/* Extend the click target into the gap without overlapping a neighbor. */
+.island-dot::before { content: ''; position: absolute; inset: -3px -1px; }
+.mini-pin-tile { border: 1px solid transparent; }
+.mini-pin-tile:is(:hover, :focus-visible) { background: var(--surface); border-color: var(--hairline); }
+.mini-pin-tile.active {
+  background: var(--surface);
+  border-color: var(--raised-edge);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.10);
+}
+.loose-fav-btn { opacity: 0.64; }
+.loose-fav-btn:is(:hover, :focus-visible) { opacity: 1; background: var(--subtle-fill); }
+.loose-fav-btn.active { opacity: 1; }
+.loose-fav-btn.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -3px;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+/* Tint grouped targets over their normal fill, including raised pins.
+   Selection and privacy remain independent of the group's color. */
+.island-dot.dot-group-colored {
+  --group-tint: color-mix(in srgb, var(--group-color) 22%, transparent);
+  background-image: linear-gradient(var(--group-tint), var(--group-tint));
+}
+.island-dot.private { outline: 1px dashed var(--text-dim); outline-offset: -1px; }
+.island-dot.private.active { outline-color: var(--accent); }
+.island-dot.private:focus-visible { outline: 2px dashed var(--accent); outline-offset: 1px; }
 
 .pill-overflow {
   font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
   font-size: 11px;
+  font-weight: 600;
   color: var(--text-dim);
-  background: transparent;
-  border: none;
-  padding: 0 2px;
-  cursor: pointer;
-  flex: 0 0 auto;
+  padding: 0 3px;
+  flex: none;
 }
 .pill-overflow:hover { color: var(--accent); }
 
 .pill-btns { display: flex; align-items: center; gap: 1px; flex: 0 0 auto; }
 .pill-btn {
-  width: 22px;
-  height: 22px;
+  width: calc(26px * var(--pill-content-scale));
+  height: calc(26px * var(--pill-content-scale));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1309,52 +1347,6 @@ body > .tab-drag-ghost[aria-hidden="true"] {
 }
 .dl-under { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--on-accent); clip-path: inset(calc(100% - var(--dl-progress, 0) * 100% + 1.2px) 0 0 0); transition: clip-path 300ms cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }
 @keyframes dl-drift { to { transform: translateX(-16.6667%); } }
-
-.island-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  padding: 0;
-  background: var(--border);
-  transition: background 120ms ease;
-  flex: 0 0 auto;
-  position: relative; /* anchor for the hover/focus favicon peek */
-}
-/* Invisible hover/click halo: the 6px dot is a needle target, so extend each
-   dot's hit area to its full slot — the peek appears as the pointer nears the
-   dot instead of only dead-center (where the cursor would sit on top of the
-   favicon). Dot centers are 16px apart (6px dot + 10px gap), so ±5px tiles
-   the slots edge-to-edge without neighbours fighting over hover; vertically
-   there's no competition, so reach further. Clicks on the halo hit the dot's
-   own button, growing the switch target too. */
-.island-dot::before {
-  content: '';
-  position: absolute;
-  inset: -9px -5px;
-}
-.island-dot.active { background: var(--accent); }
-/* Pinned tabs (#1176): the same 6px footprint, squared off, so the budget,
-   spacing and hit area never change. Every other state (active, private,
-   loading, group color) applies to it unchanged. */
-.island-dot.pinned { border-radius: 1.5px; }
-.island-dot.loading { animation: island-pulse 0.9s ease-in-out infinite; }
-/* Quiet is NOT marked on the dots — it is carried by the row-level dim on the
-   panel row and rail. The dot is a switch target, not a status field, and
-   nothing legible fits at 6px. */
-/* Private tab dots are hollow. */
-.island-dot.private {
-  background: transparent;
-  border: 1px solid var(--text-dim);
-}
-.island-dot.private.active {
-  border-color: var(--accent);
-  background: var(--accent-dim);
-}
-
-@keyframes island-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
-}
 
 #pillDomain {
   font-weight: 500;
@@ -1916,120 +1908,22 @@ button.insecure-badge {
   display: none;
 }
 
-/* Hover/focus peek: an otherwise-anonymous tab dot blooms into a disc showing
-   its tab's favicon, so you can tell which site you're about to switch to
-   before clicking. Absolutely centered on the 6px dot so the row never
-   reflows, and z-raised over its neighbours. It also carries the `favicon`
-   class, so the `.favicon.has-icon` / `.internal` / `.loading` rules above
-   paint the icon exactly as the pill favicon does — these `.dot-peek` rules
-   sit after them and only override size, shape, the resting (no-icon) fill,
-   and the reveal transition. */
-.dot-peek {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background-color: var(--surface-raised);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-pill);
-  opacity: 0;
-  transform: translate(-50%, -50%) scale(0.25);
-  transition: opacity 120ms ease, transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1.3);
-  pointer-events: none; /* the dot itself owns the click */
-  z-index: 6;
-}
-.island-dot:hover .dot-peek,
-.island-dot:focus-visible .dot-peek {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
-}
-/* Two-class overrides (outranking .favicon.has-icon / .favicon.internal):
-   site icons sit inset within the disc rather than bleeding to its edge, and
-   internal pages draw the Blanc mark on a pseudo-element instead of masking
-   the element — .favicon.internal's whole-element mask would cut the disc's
-   own fill and border into the mark's shape. */
-.dot-peek.has-icon {
-  background-color: var(--surface-raised);
-  background-size: 12px 12px;
-}
-.dot-peek.fallback {
-  background-color: var(--surface-raised);
-  color: var(--text-dim);
-  font-size: 9px;
-}
-.dot-peek.internal {
-  background: var(--surface-raised);
-  -webkit-mask: none;
-  mask: none;
-}
-.dot-peek.internal::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  background: var(--text);
-  -webkit-mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
-  mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
-}
-/* Keep internal tabs anonymous when their dot blooms inside the Island too. */
-#islandPill .dot-peek.internal::after {
-  display: none;
-}
-/* A loading tab's peek carries `loading` too (setFavicon adds it), and
-   `.favicon.loading` (0,2,0) would otherwise win — turning the disc into a
-   transparent spinner whose `favicon-spin` animation also hijacks `transform`,
-   knocking the peek off-centre. Restore the plain centred disc: the peek just
-   says "this tab" while it loads; the favicon fills in on the next render. */
-.dot-peek.loading {
-  background: var(--surface-raised);
-  border: var(--panel-edge);
-  animation: none;
-}
+/* The active tab already supplies its favicon. Keep the single domain
+   icon for splits and the vertical rail, where the switcher is hidden. */
+:root:not([data-tab-layout="vertical"]) #strip:not(.split-open) #pillDots:not(:empty) + #pillFavicon { display: none; }
 
-/* Site icons instead of dots (#1175, Settings > Show site icons on the
-   Island). Each direct tab is an 18px tile holding its 14px favicon, drawn
-   with the same setFavicon rendering as the pill, so loading, internal and
-   fallback icons look as they do there. Tiles are wider than dots, so the fit
-   (fitIslandDots) shows fewer before the rest move into +N. The states keep
-   their meaning without heavy outlines: the active tab has a small dot under
-   its icon (as in the Dock), a pinned tab sits on a tile, a colored group
-   tints its tiles, and a private tab is outlined in a dashed hairline. The
-   icon is always showing, so there is no peek, and the active tab's icon is
-   always among them, so the pill's own favicon steps aside while the row is
-   drawn (it stays for vertical tabs and splits, which hide the row). */
-#pillDots.icons { gap: 6px; }
-#pillDots.icons .island-dot {
-  width: 18px;
-  height: 18px;
-  border: none;
-  border-radius: 5px;
-  background: transparent;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Peek in place. The strip has no room for another bubble above the pill.
+   Scale the existing icon independently of the loading spinner's rotation. */
+.dot-icon.favicon {
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+  transition: scale 140ms ease;
 }
-#pillDots.icons .island-dot::before { inset: -6px -3px; }
-#pillDots.icons .island-dot.loading { animation: none; }
-#pillDots.icons .island-dot.dot-group-colored { background: color-mix(in srgb, var(--group-color) 22%, transparent); }
-#pillDots.icons .island-dot.pinned { background: var(--border); }
-#pillDots.icons .island-dot.active::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -5px;
-  width: 3px;
-  height: 3px;
-  margin-left: -1.5px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-:root:not([data-tab-layout="vertical"]) #strip:not(.split-open) #islandPill:has(> #pillDots.icons) > #pillFavicon { display: none; }
-#pillDots.icons .island-dot.private { outline: 1px dashed var(--text-dim); outline-offset: -1px; }
-#pillDots.icons .island-dot.private.active { outline-color: var(--accent); }
-/* Internal pages stay anonymous in the Island (as the pill's own favicon
-   does): a quiet placeholder instead of the Blanc mark. */
-#pillDots.icons .dot-icon.internal {
+.dot-icon:not(.loading) { border-radius: 3.5px; }
+.island-dot:is(:hover, :focus-visible) .dot-peek { scale: 1.2; }
+/* Internal tabs keep their anonymous placeholder. */
+.dot-icon.internal {
   width: 10px;
   height: 10px;
   border-radius: 3px;
@@ -2171,10 +2065,8 @@ body[data-mode="palette"] #backdrop {
    SIZE, not transform scale. Scaling warps the corners — a round corner under
    a non-uniform scale renders as an ellipse, and pre-compensating the radius
    can only ever approximate it, because the radius interpolates linearly and
-   the scale doesn't. The panel's corner (18px) and the pill's (~19px) are
-   nearly the same, so the corner should barely move; with real width and
-   height it doesn't. It also means the contents are revealed as the box grows
-   rather than squashed and rubbering back out. */
+   the scale doesn't. Interpolate from half the pill's measured height
+   to the panel radius as the contents are revealed. */
 #islandPanel,
 .display-share-picker,
 .glance-picker,
@@ -2206,6 +2098,7 @@ body[data-mode="palette"] #backdrop {
     width 200ms cubic-bezier(0.4, 0, 1, 1),
     height 200ms cubic-bezier(0.4, 0, 1, 1),
     border-radius 200ms cubic-bezier(0.4, 0, 1, 1),
+    corner-shape 200ms cubic-bezier(0.4, 0, 1, 1),
     transform 200ms cubic-bezier(0.4, 0, 1, 1),
     opacity 200ms ease 60ms;
 }
@@ -3855,14 +3748,12 @@ body.fill-status-surface { background: transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   .island-dot,
-  .island-dot.loading { transition: none; animation: none; }
+  .dot-icon.favicon { transition: none; }
   .favicon.loading { animation: none; }
   /* Quiet rows still un-dim on hover/focus, just without the fade. */
   .island-row.quiet,
   .vertical-tab-row.quiet { transition: none; }
   .footer-new.devices .devices-caret { transition: none; }
-  /* Peek still appears on hover/focus, just without the fade + pop. */
-  .dot-peek { transition: none; }
   .island-ghead svg.caret { transition: none; }
   .vertical-tabs-group-caret { transition: none; }
   .vertical-tab-title.scrolling .vertical-tab-title-text {

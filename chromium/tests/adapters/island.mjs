@@ -165,11 +165,19 @@ export const island={
  islandHoverRect:async w=>(await islandReport(w))?.hoverRect??null,
  async islandDotsState(w){await painted(w);return strip(w).evaluate(()=>{
   const overflow=document.querySelector('.pill-overflow');const dots=[...document.querySelectorAll('.island-dot')];
-  return {directCount:dots.length,directIds:dots.map(d=>d.dataset.tabId),directTitles:dots.map(d=>d.title),
+  const active=dots.find(d=>d.classList.contains('active'));
+  const after=active&&getComputedStyle(active,'::after');
+  // F3-33 uses the default size. Undo the proximity swell for measured boxes.
+  const scale=document.getElementById('islandPill').getBoundingClientRect().height/44;
+  const size=el=>{const r=el.getBoundingClientRect();return [r.width,r.height].map(n=>Math.round(n/scale));};
+  const well=document.querySelector('#pillDots > .pin-dock-well');
+  return {directCount:dots.length,directIds:dots.map(d=>d.dataset.tabId),directTitles:dots.map(d=>d.dataset.tooltip),
    overflowText:overflow?.textContent??'',overflowLabel:overflow?.getAttribute('aria-label')??'',
-   iconsMode:document.getElementById('pillDots')?.classList.contains('icons')===true,
-   iconCount:document.querySelectorAll('#pillDots .island-dot > .dot-icon').length,
-   peekCount:document.querySelectorAll('#pillDots .island-dot > .dot-peek').length};
+   pinIds:[...document.querySelectorAll('.pin-dock-well > .mini-pin-tile')].map(d=>d.dataset.tabId),
+   wellHeight:well&&size(well)[1],openCount:document.querySelectorAll('.loose-tabs > .loose-fav-btn').length,
+   sizes:dots.map(size),iconCount:dots.filter(d=>d.querySelector('.dot-icon')?.getBoundingClientRect().width>0).length,
+   activeId:active?.dataset.tabId,raised:active&&getComputedStyle(active).boxShadow!=='none',
+   underline:after&&after.content!=='none'?[after.width,after.height]:null};
  });},
  pillPlaceholderState:w=>strip(w).evaluate(()=>{
   const label=document.getElementById('pillDomain');const chip=document.getElementById('pillSlash');if(!label)return null;
@@ -286,10 +294,7 @@ export const island={
   if(await w.native('previewPageCommand',[slot])!==true)throw Error('Island slot command was refused: '+slot);
  },
  // ---- settings (fork Settings page) ----
- // Settings → Appearance's switch (S1.7), as a person turns it.
- setIslandTabIcons:(w,on)=>inSettings(w,'appearance',async(a,d)=>{const el=d.find('#blancIslandTabIcons');
-  if(!el)return {missing:'#blancIslandTabIcons'};if(el.checked!==a)el.click();await new Promise(r=>setTimeout(r,300));
-  return {value:el.checked};},!!on),
+ hasIslandTabIconsSwitch:w=>inSettings(w,'appearance',(_,d)=>({value:!!d.find('#blancIslandTabIcons')})),
  // Settings → Appearance's Island size dropdown (F3-35), as a person picks it.
  setIslandSize:(w,size)=>inSettings(w,'appearance',async(a,d)=>{const menu=d.find('#blancIslandSize');
   const select=menu?.shadowRoot?.querySelector('select');if(!select)return {missing:'#blancIslandSize'};

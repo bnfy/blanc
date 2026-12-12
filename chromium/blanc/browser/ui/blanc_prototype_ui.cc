@@ -510,7 +510,7 @@ uint32_t ActiveSandboxFlags(content::RenderFrameHost* frame) {
 
 // Shipping's islandHoverOpen (F1): off by default.
 constexpr char kIslandHoverOpenPref[] = "blanc.island.hover_open";
-// Shipping's islandSiteColors, islandTabIcons and searchPriorityResults, and
+// Shipping's islandSiteColors and searchPriorityResults, and
 // its surfaceStyle for Blanc's own pages (S1.7; registered by patch 0023).
 constexpr char kIslandSiteColorsPref[] = "blanc.island.site_colors";
 // Match site colors from the page's styles rather than its pixels. Copying
@@ -687,7 +687,6 @@ constexpr char16_t kIslandTintProbe[] = uR"BLANC((() => {
   for (const [color, n] of votes) if (n > count) { best = color; count = n; }
   return count >= 3 ? best : '';
 })())BLANC";
-constexpr char kIslandTabIconsPref[] = "blanc.island.tab_icons";
 constexpr char kSearchPriorityResultsPref[] = "blanc.island.search_priority_results";
 constexpr char kSurfaceStylePref[] = "blanc.appearance.surface_style";
 constexpr char kDefaultFontSizePref[] = "webkit.webprefs.default_font_size";
@@ -5056,10 +5055,11 @@ base::DictValue Snapshot(BrowserWindowInterface* browser, Owner* owner) {
       // Hover-open (F1) asks for both: the setting, and whether this window
       // is the one in front, as shipping's islandHoverEligible does.
       .Set("islandHoverOpen", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(kIslandHoverOpenPref))
-      // Site icons instead of dots, and search priority results (S1.7).
       .Set("appIcon", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetString(kAppIconPref))
       .Set("islandSize", owner->strip_height == 84 ? "extra-large" : owner->strip_height == 76 ? "large" : "default")
-      .Set("islandTabIcons", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(kIslandTabIconsPref))
+      // The shared TabsSnapshot contract still requires this field. Both
+      // values of the retired profile preference now use site icons.
+      .Set("islandTabIcons", true)
       .Set("searchPriorityResults", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(kSearchPriorityResultsPref))
       .Set("surfaceStyle", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetString(kSurfaceStylePref) == "neutral" ? "neutral" : "sunrise")
       .Set("miniWindow", IsMiniWindow(browser))
@@ -6862,7 +6862,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
                       base::BindRepeating(&Handler::OnIslandAutoHideChanged, base::Unretained(this)));
     island_prefs_.Add(std::string(blanc::island_autohide::kStylePref),
                       base::BindRepeating(&Handler::OnIslandAutoHideStyleChanged, base::Unretained(this)));
-    for (const char* pref : {kVerticalTabsTextSizePref, kIslandTabIconsPref, kSearchPriorityResultsPref, kAppIconPref})
+    for (const char* pref : {kVerticalTabsTextSizePref, kSearchPriorityResultsPref, kAppIconPref})
       island_prefs_.Add(pref, base::BindRepeating(&Handler::OnIslandSettingChanged, base::Unretained(this)));
     island_prefs_.Add(kIslandSiteColorsPref,
                       base::BindRepeating(&Handler::OnSiteColorsChanged, base::Unretained(this)));

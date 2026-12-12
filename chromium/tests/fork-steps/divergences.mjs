@@ -15,7 +15,37 @@ async function historySheetShown(world) {
   await world.waitFor(() => world.call('utilitySurface'), (s) => s?.kind === 'sheet' && s.visible && s.ready, 'history sheet to open', 5000);
 }
 
+// V36 (owner, 2026-12-11, rebrand decision 2). F3-33 still exercises both
+// states, now by switching from an open tab to a pin in the same Island.
+async function directionD(world, pinned) {
+  const pin = world.shippingContext.standalonePinnedTabId;
+  const active = (await world.state()).activeTabId;
+  const row = await world.waitFor(() => world.call('islandDotsState'), r => r.activeId === active, 'the active site icon');
+  assert.deepEqual(row.pinIds, [pin]);
+  assert.equal(row.wellHeight, 26);
+  assert.equal(row.openCount, 2);
+  assert.equal(row.iconCount, 3);
+  assert.deepEqual(row.sizes, [[20, 20], [20, 20], [20, 20]]);
+  assert.equal(active === pin, pinned);
+  assert.equal(row.raised, pinned);
+  assert.deepEqual(row.underline, pinned ? null : ['10px', '2px']);
+}
+
 export const DIVERGENCES = new Map([
+  ['I turn on site icons on the Island', {divergence: 'V36', async run() {
+    assert.equal(await this.call('hasIslandTabIconsSwitch'), false, 'Appearance no longer offers a style switch');
+  }}],
+  ['every direct tab shows its site icon', {divergence: 'V36', async run() {
+    await directionD(this, false);
+  }}],
+  ['I turn off site icons on the Island', {divergence: 'V36', async run() {
+    const pin = this.shippingContext.standalonePinnedTabId;
+    assert.equal(await this.call('clickIslandDot', pin), true);
+    await this.waitForState(state => state.activeTabId === pin);
+  }}],
+  ['the direct tabs are dots again', {divergence: 'V36', async run() {
+    await directionD(this, true);
+  }}],
   // V29 (owner, 2026-11-05 S2.5; 2026-11-17): the fork has no Patron
   // activation yet, so an active supporter unlock can't be made. F17-2's point,
   // that a retired icon is never applied, is tested without it: the next steps
@@ -439,6 +469,8 @@ export const DIVERGENCES = new Map([
     // The default Allo row is 13.5px. Large and Extra large keep their sizes.
     if (size === 12.5) size = 13.5;
     const strip = this.frame('strip');
+    assert.equal(await strip.evaluate(() => document.getElementById('pillDots').getClientRects().length), 0,
+      'the rail replaces the closed tab indicators');
     const rowTitles = `#verticalTabsRail .vertical-tab-title:not([data-tiles] > .vertical-tab-row .vertical-tab-title)`;
     try {
       await strip.waitForFunction(([expected, selector]) => {
