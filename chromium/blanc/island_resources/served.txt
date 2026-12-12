@@ -29,6 +29,8 @@ pages/appearance.css
 pages/bangs-catalog.js
 pages/bangs.js
 pages/billboard-clock-adapter.js
+pages/blanc-wordmark-stacked-dark.svg
+pages/blanc-wordmark-stacked-light.svg
 pages/blancmail-lettering-dark.svg
 pages/blancmail-lettering-light.svg
 pages/blancmail-wordmark-dark.svg
@@ -163,8 +165,8 @@ pages/newtab.js
 pages/onboarding-guard.js
 pages/onboarding-island-dark.png
 pages/onboarding-island-light.png
+pages/onboarding.css
 pages/onboarding.js
-pages/pages-neutral.css
 pages/pages.css
 pages/roboto-flex-clock.woff2
 pages/row-icon.js

@@ -1,0 +1,90 @@
+/* Desktop first run and tour. The wallpaper can override the Start Page's
+   text and surface aliases, but the stationery card uses the palette. */
+.ob-dialog {
+  --surface: var(--surface-raised);
+  --text: var(--ink);
+  --text-dim: var(--secondary);
+  color: var(--ink);
+  background: var(--surface);
+  border: var(--panel-edge);
+  border-radius: 22px;
+  corner-shape: squircle;
+  box-shadow: var(--shadow-popover);
+}
+.ob-head, .ob-foot { gap: 12px; }
+.ob-step-label, .ob-status, .ob-error, .ob-theme-caption {
+  font-size: 12px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ob-skip, .ob-privacy-details a {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.ob-content h1 {
+  font-size: var(--type-page-title-size);
+  font-weight: 900;
+  font-variation-settings: "ROND" 10, "opsz" 14;
+  letter-spacing: -0.02em;
+  line-height: 1.14;
+}
+.ob-content p { margin-top: 6px; line-height: 1.48; }
+
+/* Replace only the welcome picture, keeping its accessible name. The
+   smaller app icon still identifies the destination on the import step. */
+.ob-vignette-apps .ob-tile { display: none; }
+.ob-vignette-apps .ob-app-icon {
+  width: 132px;
+  height: auto;
+  aspect-ratio: 394.5 / 228;
+  margin: 0;
+}
+.ob-vignette-apps img { content: url("blanc-wordmark-stacked-light.svg"); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .ob-vignette-apps img { content: url("blanc-wordmark-stacked-dark.svg"); }
+}
+:root:is([data-theme="dark"], [data-theme="private"]) .ob-vignette-apps img {
+  content: url("blanc-wordmark-stacked-dark.svg");
+}
+
+.ob-control-row, .ob-srclist, .ob-tile, .ob-theme-card {
+  background: var(--muted-surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  corner-shape: squircle;
+}
+.ob-control-row, .ob-src-row {
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.38;
+}
+.ob-control-row span small { font-size: 12px; font-weight: 400; }
+.ob-src-row + .ob-src-row, .ob-foot { border-top-color: var(--hairline); }
+.ob-src-row.selected .ob-radio, .ob-theme-card.selected { border-color: var(--accent); }
+.ob-theme-card.selected .ob-theme-caption { color: var(--accent); }
+.ob-dots { flex: none; }
+.ob-dots span:not(.on) { background: var(--raised-edge); }
+.ob-btn-primary, .ob-btn-secondary, .ob-btn-default {
+  border-radius: var(--radius-full);
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ob-btn-secondary, .ob-btn-default:disabled {
+  background: transparent;
+  border-color: var(--hairline);
+}
+.ob-btn-secondary:hover { background: var(--subtle-fill); }
+.ob-btn-default:enabled { color: var(--on-accent); }
+.ob-dialog :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ob-dialog .ob-src-row:focus-visible { outline-offset: -2px; }
+@media (prefers-contrast: more) {
+  .ob-dialog, .ob-control-row, .ob-srclist, .ob-theme-card, .ob-btn-secondary {
+    border: 1.5px solid var(--ink);
+  }
+  .ob-dialog :focus-visible { outline-color: var(--ink); }
+}

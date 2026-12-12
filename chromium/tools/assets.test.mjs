@@ -77,5 +77,5 @@ test('the served WebUI entry points share the generated palettes and the store o
  assert.match(read('styles.css'),/\.vertical-tabs-rail \{[^}]*background: var\(--canvas\);/);
  assert.match(read('extensions.css'),/#extensionsPanel \{[^}]*border: var\(--panel-edge\);[^}]*background: var\(--surface\);/);
  assert.match(read('pages/mahjong.css'),/--mj-bg: var\(--canvas\);/);
- assert.doesNotMatch(read('pages/pages-neutral.css'),/--[\w-]+:/);
+ assert.equal(files.has('pages/pages-neutral.css'),false);
 });

@@ -36,6 +36,8 @@
     "pages/bangs-catalog.js": "8129954e3909f0c0bc6a738d5f9b3164965c2822c7aeb344dcf87814f16e756e",
     "pages/bangs.js": "72c301416757bd8d587203865c1c13e33e1dfaa6776fc00bf7123bfbb1d2ebc0",
     "pages/billboard-clock-adapter.js": "b9660858aa66a2bd05df4cce185777e98d8466e80fe904d99d45a80f48192bdf",
+    "pages/blanc-wordmark-stacked-dark.svg": "2793f2eeada6affed7ec6456a826d3391c972f59547d2d97eddeeeb653581abd",
+    "pages/blanc-wordmark-stacked-light.svg": "4d7d0f17c67713db04f223fa0e283455c7202c0f22e55e8a210e7f6361d3d75a",
     "pages/blancmail-lettering-dark.svg": "db31079bab16a2595152877a21fd7084dd398689d98eec44db7a82bbd6146c01",
     "pages/blancmail-lettering-light.svg": "d691b51f85032dc101688bf8c2ea4514b258d51aaaf23c2a65364db4ae7bd08f",
     "pages/blancmail-wordmark-dark.svg": "47b61054a60b48de32199c7b2176a2a898477dadd5b50ac314db40376f097da3",
@@ -170,8 +172,8 @@
     "pages/onboarding-guard.js": "1fc049bbf420dff38fa0f8bf87a08f76c123a120b6076ecce9fbbbb85bd3a3b9",
     "pages/onboarding-island-dark.png": "915a6cb4a6549079af2a966aadb7c980ac6199d247a44f5b21d24dff008ad602",
     "pages/onboarding-island-light.png": "e217da66c43a9d05a345f9146190684f385a2c7b89f93569da6a906002dc2e27",
+    "pages/onboarding.css": "362c84c9d42b9dd7d217c07405c9d186b76f0e6093d45ba5e174c8edd97cc954",
     "pages/onboarding.js": "123971c112191a8375a2a0af2d3435f2139748e152f7078077a0c1d48b7f0eb5",
-    "pages/pages-neutral.css": "eabfeb33d2fe5e9492d0187eae9510cd8c6d0a96f5c2ab14229c965d70ac1ad5",
     "pages/pages.css": "70df9d658415e4a2b877aaf36c32d26ff35aa63b2c1b99363bf2ab2f6329c164",
     "pages/roboto-flex-clock.woff2": "f327fc1ef274fbe54d9ba50784ad1968e90597de4633820d2f1508731f1b90e8",
     "pages/row-icon.js": "7ebae5a062e9a266a5b0afda6316d4f4b1010ff752185669229a7d8d1f340350",
@@ -231,6 +233,8 @@
     "workspace-ui.js": "95bc572f16deb927bd1dae210ba2451f00091d578b30e28f18855f58e3bbffa3"
   },
   "brandFiles": {
+    "pages/blanc-wordmark-stacked-dark.svg": "docs/design-system/wordmark/blanc-wordmark-stacked-dark.svg",
+    "pages/blanc-wordmark-stacked-light.svg": "docs/design-system/wordmark/blanc-wordmark-stacked-light.svg",
     "pages/icon-sunrise-amber-dark.png": "src/renderer/pages/icon-sunrise-amber-dark.png",
     "pages/icon-sunrise-amber.png": "src/renderer/pages/icon-sunrise-amber.png",
     "pages/icon-sunrise-dark.png": "src/renderer/pages/icon-sunrise-dark.png",

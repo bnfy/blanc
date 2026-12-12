@@ -19,6 +19,14 @@ const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 // Windows-1252, which Chromium uses for a stylesheet served with no charset.
 const CP1252='\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178';
 const cp1252=text=>Buffer.from([...text].map(c=>{const i=CP1252.indexOf(c);const code=i>=0?0x80+i:c.codePointAt(0);if(code>0xff)throw Error('not cp1252');return code;}));
+// The desktop server joins the shared page rules and the desktop tour.
+// Check each part against its own manifest digest at the default zoom.
+function matchesAsset(file, bytes) {
+ if(file!=='pages/pages.css')return sha(bytes)===manifest[file];
+ const length=fs.statSync(path.join(root,'blanc/island',file)).size;
+ return bytes[length]===10 && sha(bytes.subarray(0,length))===manifest[file] &&
+   sha(bytes.subarray(length+1))===manifest['pages/onboarding.css'];
+}
 async function compare(cdp,label){
  await cdp.send('Page.enable');
  const frames=[];const walk=t=>{frames.push(t);for(const c of t.childFrames||[])walk(c);};
@@ -32,7 +40,7 @@ async function compare(cdp,label){
   // DevTools returns text decoded by the page's charset; a stylesheet with no
   // @charset can come back as Windows-1252. Re-encode the way it was decoded.
   const decoders=base64Encoded?{base64:c=>Buffer.from(c,'base64')}:{utf8:c=>Buffer.from(c,'utf8'),cp1252};
-  const match=Object.keys(decoders).find(e=>{try{return sha(decoders[e](content))===manifest[m[1]];}catch{return false;}});
+  const match=Object.keys(decoders).find(e=>{try{return matchesAsset(m[1],decoders[e](content));}catch{return false;}});
   assert(match,`${label}: ${m[1]} differs from the canonical file`);
   if(match==='cp1252')(result.decodedAsWindows1252??=new Set()).add(m[1]);
   result.checked[m[1]]=manifest[m[1]];
