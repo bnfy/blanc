@@ -5,6 +5,27 @@ import {mahjong} from '../tests/adapters/mahjong.mjs';
 
 const shipping=fs.readFileSync(new URL('../../src/main/test-hook.js',import.meta.url),'utf8');
 const url='chrome://blanc-prototype/pages/mahjong.html?deal=peaks-91005';
+// Decision #7 (December 11, 2026): the fork's Island and its pages are their
+// own source, and the 2.0 rebrand (96dae31b3) swapped readMahjongDom's font
+// audit for an Allo one. Shipping still checks Instrument Sans and Inter, so
+// the fork's body is shipping's with exactly that audit replaced; every other
+// field, delay and mutation must still match shipping's hook.
+const SHIPPING_FONT_AUDIT=/            instrument: \[[\s\S]*?\n(?=            \/\/ Tile faces are the shipped art)/g;
+const FORK_FONT_AUDIT=`            alloLoaded: [...document.fonts].some(face => face.family === 'Allo' && face.status === 'loaded'),
+            retiredText: [...document.querySelectorAll('body, body *')]
+              .filter((element) => !element.closest('.mj-face')
+                && /(^|,)\\s*"?(?:Inter|Instrument Sans|Caveat)"?\\s*(,|$)/.test(getComputedStyle(element).fontFamily))
+              .slice(0, 20)
+              .map((element) => element.id || element.className || element.tagName),
+`;
+const forkBody={
+ readMahjongDom(body){
+  const audits=body.match(SHIPPING_FONT_AUDIT)||[];
+  assert.equal(audits.length,1,'shipping readMahjongDom keeps one font audit before tileFaces');
+  assert.match(audits[0],/instrument:[\s\S]*interText:/,'shipping audit still checks Instrument Sans and Inter');
+  return body.replace(SHIPPING_FONT_AUDIT,FORK_FONT_AUDIT);
+ },
+};
 function fixture(result={}){
  const expressions=[],calls=[];
  const page={targetId:'mahjong-active',evalExpression:async expression=>{
@@ -21,17 +42,24 @@ function fixture(result={}){
  }};
 }
 for(const name of ['readMahjongDom','readMahjongDealState','copyMahjongDealFromBoards','readMahjongCompletionGeometry','readMahjongRecordsGeometry','rapidUndoMahjongMatch','auditMahjongCorrectness']){
- test(`${name} evaluates shipping's exact renderer body in the active duplicate-URL target`,async()=>{
+ const label=forkBody[name]?"shipping's renderer body with the fork's Allo audit":"shipping's exact renderer body";
+ test(`${name} evaluates ${label} in the active duplicate-URL target`,async()=>{
   const f=fixture({url});
   const start=shipping.indexOf(`async ${name}()`);
   const raw=shipping.slice(start).match(/executeJavaScript\(`([\s\S]*?)`(?:, true)?\)/)[1];
   // The page runs the template's cooked text (shipping's \\s reaches the page
   // as \s), so compare that. These bodies escape only \\, \` and \$.
   assert.ok(!raw.replace(/\\[\\`$]/g,'').includes('\\'),`${name}: an escape this test does not cook`);
-  const body=raw.replace(/\\([\\`$])/g,'$1');
+  const shipped=raw.replace(/\\([\\`$])/g,'$1');
+  const body=forkBody[name]?forkBody[name](shipped):shipped;
   const result=await mahjong[name](f.world);
   assert.ok(f.expressions.includes(body));
-  if(name==='readMahjongDom')assert.equal(result.url,'blanc://mahjong/?deal=peaks-91005');
+  if(name==='readMahjongDom'){
+   assert.equal(result.url,'blanc://mahjong/?deal=peaks-91005');
+   // The fields fork-steps/typography.mjs reads, never shipping's.
+   assert.ok(body.includes('alloLoaded:')&&body.includes('retiredText:'));
+   assert.ok(!/\b(?:instrument|interText):/.test(body));
+  }
  });
 }
 test('copy bridges actual clipboard contents and restores permission even on read failure',async()=>{

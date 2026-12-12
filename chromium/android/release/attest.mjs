@@ -95,6 +95,28 @@ export function reviewTemplate(record, run = spawnSync) {
     additions.push({name: a.name, dir: `blanc/android/pages/${file}`, type: a.type || 'file', version: a.version || null, license: a.license, url: a.homepage,
       artifactFile: `blanc/android/pages/${file}`, artifactSha256: sha256(bytes), licenseFiles: [licence(a.licenseFile)]});
   }
+  // The Start Page is copied unchanged from the desktop fork's Island pages,
+  // and some of its fonts are the fork's own builds rather than the Electron
+  // app's reviewed files: since December 11, 2026 the fork's Allo is the
+  // full-range subset from scripts/build-allo-fonts.py, not compliance/
+  // policy.json's narrower one. The fork reviews those in sbom-extra.json's
+  // inline blancAssets entries, with island-assets.json pinning their bytes,
+  // so an Android copy carries that provenance only when it is those very bytes.
+  const extra = load('chromium/release/sbom-extra.json'), island = load('chromium/blanc/island-assets.json').manifest;
+  check(pages.start?.from === 'blanc/island/pages', 'Android Start Page no longer comes from the Island pages');
+  for (const entry of extra.blancAssets.filter(e => !e.asset && !e.embedded && e.licenseFile)) for (const islandFile of entry.files || []) {
+    const name = islandFile.replace(/^pages\//, '');
+    if (name === islandFile || !pages.start.files.includes(name)) continue;
+    const bytes = source(`chromium/blanc/android/pages/start/${name}`), digest = sha256(bytes);
+    check(digest === island[islandFile] && digest === sha256(source(`chromium/blanc/island/${islandFile}`)),
+      `Android Start Page file differs from the Island's reviewed ${entry.name}: ${name}`);
+    additions.push({name: entry.name, dir: `blanc/android/pages/start/${name}`, type: 'file', version: entry.version || null, license: entry.license, url: entry.homepage,
+      artifactFile: `blanc/android/pages/start/${name}`, artifactSha256: digest, licenseFiles: [licence(entry.licenseFile)]});
+  }
+  // A font is third-party work whatever page carries it: refuse one whose
+  // provenance nothing above recorded, rather than leave it out of the SBOM.
+  for (const file of shippedPages.filter(f => /\.(woff2?|ttf|otf)$/i.test(f)))
+    check(additions.some(c => c.artifactFile === `blanc/android/pages/${file}`), `Android font has no reviewed provenance: blanc/android/pages/${file}`);
   return {sourceCommit: record.commit, upstream: pin.upstream, chromiumVersion: pin.version, complete: false, reason: '', additions, reviewedSkips: {}};
 }
 function validateKnown(record, input, run) {
