@@ -12,6 +12,8 @@ protocol RuleListStoring {
         encodedContentRuleList: String,
         completed: @escaping (Bool) -> Void
     )
+    func availableRuleListIdentifiers(_ completion: @escaping ([String]) -> Void)
+    func removeRuleList(forIdentifier identifier: String)
 }
 
 protocol RuleListAttaching: AnyObject {
@@ -72,6 +74,21 @@ final class WKRuleListStoreAdapter: RuleListStoring {
             }
         }
     }
+
+    func availableRuleListIdentifiers(_ completion: @escaping ([String]) -> Void) {
+        guard let store else { return completion([]) }
+        store.getAvailableContentRuleListIdentifiers { identifiers in
+            MainActor.assumeIsolated {
+                completion(identifiers ?? [])
+            }
+        }
+    }
+
+    func removeRuleList(forIdentifier identifier: String) {
+        store?.removeContentRuleList(forIdentifier: identifier) { error in
+            if let error { print("ContentBlocker remove error for \(identifier): \(error)") }
+        }
+    }
 }
 
 @Observable
@@ -116,12 +133,27 @@ final class ContentBlocker {
         return (version, { try? String(contentsOf: jsonURL, encoding: .utf8) })
     }
 
+    /// Compiled Blanc blocklists other than `current`. Each one is a full compiled
+    /// copy of an older blocklist (about 50 MB) that no launch looks up again.
+    /// Blanc names compiled lists by their blocklist version, the first eight
+    /// lowercase hex digits of the rules' SHA-256 (`adblock/build.mjs`); anything
+    /// else in the store, such as WebKit's own
+    /// `com.apple.WebPrivacy.ResourceMonitorURLsRuleList`, is left alone.
+    static func staleRuleListIdentifiers(in identifiers: [String], current: String) -> [String] {
+        identifiers.filter { identifier in
+            identifier != current
+                && identifier.count == 8
+                && identifier.allSatisfy { ("0"..."9").contains($0) || ("a"..."f").contains($0) }
+        }
+    }
+
     func prepare(version: String, jsonProvider: @escaping () -> String?) {
         store.lookupRuleList(forIdentifier: version) { [weak self] found in
             guard let self else { return }
             if found {
                 self.isReady = true
                 self.drainPending()
+                self.removeStaleRuleLists(keeping: version)
             } else if let jsonString = jsonProvider() {
                 self.compile(version: version, jsonString: jsonString)
             }
@@ -169,6 +201,17 @@ final class ContentBlocker {
             }
             self.isReady = true
             self.drainPending()
+            self.removeStaleRuleLists(keeping: version)
+        }
+    }
+
+    /// Called only after `version` is ready, so nothing is removed when the new
+    /// list fails to compile.
+    private func removeStaleRuleLists(keeping version: String) {
+        store.availableRuleListIdentifiers { [store] identifiers in
+            for identifier in ContentBlocker.staleRuleListIdentifiers(in: identifiers, current: version) {
+                store.removeRuleList(forIdentifier: identifier)
+            }
         }
     }
 
