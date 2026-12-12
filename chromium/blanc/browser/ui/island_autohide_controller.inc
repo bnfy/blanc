@@ -252,7 +252,7 @@ void AutoHidePageMove(Owner* owner, const blink::WebInputEvent& event) {
   if (!contents) return;
   const auto& mouse = static_cast<const blink::WebMouseEvent&>(event);
   gfx::Point origin;
-  views::View::ConvertPointToTarget(contents, view, &origin);
+  ConvertPointToIsland(contents, view, &origin);
   const gfx::PointF point(origin.x() + mouse.PositionInWidget().x(), origin.y() + mouse.PositionInWidget().y());
   owner->last_pointer = point;
   if (owner->autohide_revealed || point.y() > autohide::kRevealEdgePx || !WindowActive(owner)) return;
@@ -346,7 +346,7 @@ base::DictValue AutoHideState(Owner* owner) {
   if (auto* contents = view ? view->GetActiveContentsWebView() : nullptr) {
     gfx::Rect rect = contents->ConvertRectToWidget(contents->GetLocalBounds());
     gfx::Point origin;
-    views::View::ConvertPointToTarget(contents, view, &origin);
+    ConvertPointToIsland(contents, view, &origin);
     bounds = base::Value(base::DictValue().Set("x", origin.x()).Set("y", origin.y())
         .Set("width", rect.width()).Set("height", rect.height()));
   }

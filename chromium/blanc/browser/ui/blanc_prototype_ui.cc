@@ -376,6 +376,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "content/public/browser/render_widget_host_observer.h"
 #include "third_party/blink/public/common/input/web_input_event.h"
 #include "ui/views/widget/widget.h"
+#include "ui/views/widget/widget_observer.h"
 #if defined(USE_AURA)
 #include "ui/aura/window.h"
 #endif
@@ -436,6 +437,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "blanc/browser/ui/blanc_shortcuts.h"
 #endif
 #if BUILDFLAG(IS_MAC)
+#include "base/mac/mac_util.h"
+#include "ui/gfx/geometry/rect_conversions.h"
 #include "blanc/browser/ui/app_menus_mac.h"
 #include "blanc/browser/ui/island_glass_mac.h"
 #include "blanc/browser/ui/window_buttons_mac.h"
@@ -473,6 +476,9 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 namespace blanc_prototype {
 // The Island's own header height, before auto-hide moves the page over it.
 int BaseHeaderHeight(views::View* parent);
+// The window's Island view: in the browser view, or (native Liquid Glass on
+// macOS) in its own see-through window over it. Never search for it by id.
+views::View* IslandViewIn(const views::View* parent);
 // The Island band continues a Start Page's wallpaper (owner, 2026-11-13):
 // the band's height and the vertical-tab rail's width the page lays its
 // wallpaper out under (both 0 when the band does not continue it), and the
@@ -1673,6 +1679,8 @@ class Owner : public base::SupportsUserData::Data,
 #endif
 #if BUILDFLAG(IS_MAC)
   std::unique_ptr<blanc::IslandGlassMac> glass;
+  base::RepeatingCallback<void(bool)> glass_changed;
+  gfx::Rect glass_buttons;
 #endif
   std::unique_ptr<AppMenuModel> main_menu_model;
   std::unique_ptr<AppMenu> main_menu;
@@ -2499,14 +2507,36 @@ void DispatchMouseGesture(base::WeakPtr<content::WebContents> page,
   }
 }
 
+// The page and the Island, which (native glass on macOS) can be in different
+// windows: views converts within one widget only.
+void ConvertPointToIsland(const views::View* source, const views::View* island, gfx::Point* point) {
+  if (source->GetWidget() == island->GetWidget()) {
+    views::View::ConvertPointToTarget(source, island, point);
+    return;
+  }
+  views::View::ConvertPointToScreen(source, point);
+  views::View::ConvertPointFromScreen(island, point);
+}
 #include "blanc/browser/ui/island_autohide_controller.inc"
 #include "blanc/browser/ui/island_proximity_controller.inc"
 
 // The transparent area beside the rail must remain owned by the web page.
+#if BUILDFLAG(IS_MAC)
+// Phase 4 spike: native Liquid Glass for the Island's own window (below).
+void CreateIslandGlass(Owner* owner);
+void SendGlassButtons(Owner* owner);
+#endif
 class IslandView : public views::WebView, public views::ViewTargeterDelegate {
  public:
   explicit IslandView(Profile* profile) : views::WebView(profile) {
     SetEventTargeter(std::make_unique<views::ViewTargeter>(this));
+  }
+  // The browser view the Island lays out against. With native glass the
+  // Island's own window is its parent, so never assume parent() is it.
+  views::View* Host() const {
+    auto* owner = GetOwner(const_cast<IslandView*>(this)->GetWebContents());
+    auto* browser_view = owner ? BrowserView::GetBrowserViewForBrowser(owner->browser.get()) : nullptr;
+    return browser_view ? static_cast<views::View*>(browser_view) : const_cast<views::View*>(parent());
   }
 #if BUILDFLAG(IS_LINUX)
   // The page can be fullscreen with the Island hidden. These two shortcuts
@@ -2526,11 +2556,11 @@ class IslandView : public views::WebView, public views::ViewTargeterDelegate {
     if (owner->vertical && owner->hover_card_bounds.Intersects(rect)) return true;
     if (!owner->split_geometry.empty()) {
       const int band = owner->glance_main >= 0
-          ? HeaderHeight(const_cast<views::View*>(parent())) : owner->strip_height;
+          ? HeaderHeight(Host()) : owner->strip_height;
       if (gfx::Rect(0, 0, width(), band).Intersects(rect)) return true;
       for (const auto& region : owner->split_hit_regions)
         if (region.Intersects(rect)) return true;
-      return (owner->vertical && gfx::Rect(0, owner->strip_height, RailWidth(const_cast<views::View*>(parent())), height()).Intersects(rect)) ||
+      return (owner->vertical && gfx::Rect(0, owner->strip_height, RailWidth(Host()), height()).Intersects(rect)) ||
           (owner->height > owner->strip_height && owner->interactive_bounds.Intersects(rect));
     }
     // Below the strip the Island owns only what it draws there (the rail and
@@ -2539,8 +2569,8 @@ class IslandView : public views::WebView, public views::ViewTargeterDelegate {
     // popover stays clickable, as with shipping's separate overlay view. A
     // hidden or floating strip claims no band (HeaderHeight is 0); the rail
     // keeps its whole column.
-    return gfx::Rect(0, 0, width(), HeaderHeight(const_cast<views::View*>(parent()))).Intersects(rect) ||
-        (owner->vertical && gfx::Rect(0, 0, RailWidth(const_cast<views::View*>(parent())), height()).Intersects(rect)) ||
+    return gfx::Rect(0, 0, width(), HeaderHeight(Host())).Intersects(rect) ||
+        (owner->vertical && gfx::Rect(0, 0, RailWidth(Host()), height()).Intersects(rect)) ||
         (owner->height > owner->strip_height && owner->interactive_bounds.Intersects(rect));
   }
   // Chromium anchors several bubbles (the crash-restore prompt among them) to
@@ -2775,7 +2805,10 @@ class IslandDelegate : public content::WebContentsDelegate {
                            const input::NativeWebKeyboardEvent& event) override {
     auto* owner = GetOwner(source);
     if (!owner || !owner->view) return false;
-    return handler_.HandleKeyboardEvent(event, owner->view->GetFocusManager());
+    // The browser window's shortcuts, also when the Island has its own window.
+    auto* browser_view = BrowserViewFor(owner);
+    return handler_.HandleKeyboardEvent(
+        event, browser_view ? browser_view->GetFocusManager() : owner->view->GetFocusManager());
   }
 
  private:
@@ -2858,12 +2891,12 @@ base::Value OverlayGlanceArea(Owner* owner) {
   if (!owner || owner->overlay_glance < 0) return base::Value();
   auto* browser_view = BrowserViewFor(owner);
   auto* view = browser_view ? browser_view->multi_contents_view() : nullptr;
-  auto* island = browser_view ? browser_view->GetViewByID(kIslandViewId) : nullptr;
+  auto* island = browser_view ? IslandViewIn(browser_view) : nullptr;
   if (!view || !island) return base::Value();
   gfx::Point origin;
   views::View::ConvertPointToTarget(view, browser_view, &origin);
   const int island_relative_origin_y = origin.y() - island->y();
-  const int band = BaseHeaderHeight(island->parent()) - island->y();
+  const int band = BaseHeaderHeight(browser_view) - island->y();
   return base::Value(base::DictValue().Set("x", origin.x()).Set("y", band).Set("width", view->width())
       .Set("height", island_relative_origin_y + view->height() - band).Set("islandY", island->y()));
 }
@@ -2874,7 +2907,7 @@ base::Value OverlayGlanceStack(Owner* owner) {
   auto* overlay = OverlayGlanceView(owner);
   auto* browser_view = BrowserViewFor(owner);
   if (!overlay || !owner->view || !browser_view) return base::Value();
-  auto* parent = owner->view->parent();
+  auto* parent = BrowserViewFor(owner);
   auto index_in_parent = [&](views::View* view) {
     while (view && view->parent() != parent) view = view->parent();
     return view ? static_cast<int>(parent->GetIndexOf(view).value_or(-1)) : -1;
@@ -2921,10 +2954,11 @@ bool OpenOverlayGlance(Owner* owner, content::WebContents* tab) {
       !model->GetSplitForTab(active) || tab->IsCrashed() || !owner->view) return false;
   auto* view = OverlayGlanceView(owner);
   if (!view) {
-    auto* parent = owner->view->parent();
+    auto* parent = BrowserViewFor(owner);
     auto created = std::make_unique<views::WebView>(owner->browser->GetProfile());
     // Under the Island, which draws the card's frame around the page.
-    view = parent->AddChildViewAt(std::move(created), parent->GetIndexOf(owner->view).value_or(0));
+    view = parent->AddChildViewAt(std::move(created),
+        parent->GetIndexOf(owner->view).value_or(parent->children().size()));
     owner->overlay_view.SetView(view);
   }
   if (owner->overlay_glance < 0) {
@@ -3638,7 +3672,8 @@ class SettingsSheetDelegate : public content::WebContentsDelegate {
       CloseSettingsSheet(owner);
       return true;
     }
-    return owner->view && handler_.HandleKeyboardEvent(event, owner->view->GetFocusManager());
+    auto* browser_view = owner->view ? BrowserViewFor(owner) : nullptr;
+    return browser_view && handler_.HandleKeyboardEvent(event, browser_view->GetFocusManager());
   }
   content::WebContents* OpenURLFromTab(
       content::WebContents* source, const content::OpenURLParams& params,
@@ -3682,7 +3717,7 @@ void NotifyStartSheet(Owner* owner, bool visible) {
       visible ? u"window.blancUtilitySheetVisibility?.(true)" : u"window.blancUtilitySheetVisibility?.(false)", base::NullCallback());
 }
 void ShowSettingsSheet(Owner* owner, const GURL& url, const gfx::Rect& in_island) {
-  auto* parent = owner && owner->view ? owner->view->parent() : nullptr;
+  auto* parent = owner && owner->view ? BrowserViewFor(owner) : nullptr;
   if (!parent) return;
   auto* view = SettingsSheetView(owner);
   if (!view) {
@@ -4828,7 +4863,7 @@ base::Value CertificateState(content::WebContents* contents) {
 // reports its cards; none for a tab the window isn't showing.
 base::Value IslandRelativeBounds(BrowserWindowInterface* browser, content::WebContents* contents) {
   auto* view = BrowserView::GetBrowserViewForBrowser(browser);
-  auto* island = view ? view->GetViewByID(kIslandViewId) : nullptr;
+  auto* island = view ? IslandViewIn(view) : nullptr;
   if (!island || contents->GetVisibility() != content::Visibility::VISIBLE) return base::Value();
   gfx::Rect bounds = contents->GetContainerBounds();
   bounds.Offset(-island->GetBoundsInScreen().OffsetFromOrigin());
@@ -5089,7 +5124,7 @@ base::DictValue Snapshot(BrowserWindowInterface* browser, Owner* owner) {
           .Set("windowHeight", BrowserViewFor(owner) ? BrowserViewFor(owner)->height() : 0)
           .Set("stripHidden", StripHiddenFor(owner))
           .Set("introducing", owner->autohide_intro.IsRunning()))
-      .Set("verticalTabsWidth", owner->vertical && owner->view->parent() ? RailWidth(owner->view->parent()) : owner->rail_width)
+      .Set("verticalTabsWidth", owner->vertical && BrowserViewFor(owner) ? RailWidth(BrowserViewFor(owner)) : owner->rail_width)
       .Set("verticalTabsPreferredWidth", owner->rail_width)
       .Set("verticalTabsMinWidth", 200).Set("verticalTabsMaxWidth", 360)
       .Set("verticalTabsDefaultWidth", 248)
@@ -6912,7 +6947,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const bool resting = owner->height <= owner->strip_height;
       owner->strip_height = IslandStripHeight(Profile::FromWebUI(web_ui()));
       if (resting || owner->height < owner->strip_height) owner->height = owner->strip_height;
-      if (owner->view && owner->view->parent()) owner->view->parent()->InvalidateLayout();
+      if (owner->view && BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
     }
     OnIslandSettingChanged();
   }
@@ -6968,9 +7003,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         web_ui()->GetRenderFrameHost() != contents->GetPrimaryMainFrame())
       return;
     auto* owner = GetOwner(contents);
-    owner->glass = blanc::IslandGlassMac::Create(contents->GetNativeView(),
-        base::BindRepeating(&Handler::SendGlassState, weak_factory_.GetWeakPtr()));
-    if (owner->glass) owner->glass->Layout(IsPageFullscreen(owner->browser.get()));
+    owner->glass_changed =
+        base::BindRepeating(&Handler::SendGlassState, weak_factory_.GetWeakPtr());
+    CreateIslandGlass(owner);
   }
   void SendGlassState(bool enabled) {
     if (!IsJavascriptAllowed() || !IsIslandHost()) return;
@@ -8174,14 +8209,14 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // independently confirm where the menu actually opened.
     if (quiet_method == "linuxFrameGeometry" && quiet_args.empty()) {
       auto* owner = GetOwner(web_ui()->GetWebContents());
-      if (!owner->view || !owner->view->parent()) { reject("Island unavailable"); return; }
+      if (!owner->view || !BrowserViewFor(owner)) { reject("Island unavailable"); return; }
       const auto rect = [](const views::View* view) {
         const auto b = view->GetBoundsInScreen();
         return base::DictValue().Set("x", b.x()).Set("y", b.y())
             .Set("width", b.width()).Set("height", b.height());
       };
       auto geometry = base::DictValue().Set("strip", rect(owner->view))
-          .Set("client", rect(owner->view->parent()));
+          .Set("client", rect(BrowserViewFor(owner)));
       if (owner->main_menu && owner->main_menu->IsShowing()) {
         auto* submenu = owner->main_menu->root_menu_item()->GetSubmenu();
         if (submenu && submenu->IsDrawn()) geometry.Set("menu", rect(submenu));
@@ -8956,7 +8991,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         message[2].GetList()[0].is_int()) {
       auto* owner = GetOwner(web_ui()->GetWebContents());
       auto* bv = owner ? BrowserViewFor(owner) : nullptr;
-      views::View* parent = owner && owner->view ? owner->view->parent() : nullptr;
+      views::View* parent = owner && owner->view ? BrowserViewFor(owner) : nullptr;
       views::View* page = bv ? bv->multi_contents_view() : nullptr;
       if (!parent || !page) { reject("Window view tree unavailable."); return; }
       auto* model = owner->browser->GetTabStripModel();
@@ -8976,7 +9011,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (message[1].GetString() == "islandAbovePages" && message[2].GetList().empty()) {
       auto* owner = GetOwner(web_ui()->GetWebContents());
       auto* browser_view = owner ? BrowserViewFor(owner) : nullptr;
-      views::View* parent = owner && owner->view ? owner->view->parent() : nullptr;
+      views::View* parent = owner && owner->view ? BrowserViewFor(owner) : nullptr;
       views::View* page = browser_view ? browser_view->multi_contents_view() : nullptr;
       if (!parent || !page) { reject("Window view tree unavailable."); return; }
       while (page->parent() && page->parent() != parent) page = page->parent();
@@ -8990,7 +9025,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (message[1].GetString() == "hitTarget" && message[2].GetList().size() == 2 &&
         message[2].GetList()[0].is_int() && message[2].GetList()[1].is_int()) {
       auto* owner = GetOwner(web_ui()->GetWebContents());
-      views::View* parent = owner && owner->view ? owner->view->parent() : nullptr;
+      views::View* parent = owner && owner->view ? BrowserViewFor(owner) : nullptr;
       if (!parent) { reject("The Island view has no parent."); return; }
       const gfx::Point point(owner->view->x() + message[2].GetList()[0].GetInt(),
                              owner->view->y() + message[2].GetList()[1].GetInt());
@@ -11142,7 +11177,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // so the button stays marked open meanwhile.
     if (method == "openMainMenu" && args.size() == 2 && args[0].is_int() && args[1].is_int()) {
       auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
-      auto* island = browser_view ? browser_view->GetViewByID(kIslandViewId) : nullptr;
+      auto* island = browser_view ? IslandViewIn(browser_view) : nullptr;
       auto* toolbar = browser_view ? browser_view->toolbar() : nullptr;
       if (!island || !toolbar) { reply(true, base::Value(false)); return; }
       if (owner->main_menu && owner->main_menu->IsShowing()) {
@@ -12626,7 +12661,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         web_ui()->GetRenderFrameHost() == contents->GetPrimaryMainFrame()) {
       const double zoom = blink::ZoomLevelToZoomFactor(
           content::HostZoomMap::GetZoomLevel(contents));
-      owner->glass->SetSurfaces(args[0].GetList(), args[1].GetInt(), zoom);
+      gfx::Point origin;
+      views::View::ConvertPointToWidget(owner->view, &origin);
+      owner->glass->SetSurfaces(args[0].GetList(), args[1].GetInt(), zoom,
+                                origin.OffsetFromOrigin());
       reply(true, base::Value());
       return;
     }
@@ -12655,7 +12693,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           std::max(0, args[2].GetInt()), std::max(0, args[3].GetInt()));
       owner->interactive_bounds = gfx::Rect(args[4].GetInt(), args[5].GetInt(),
           std::max(0, args[6].GetInt()), std::max(0, args[7].GetInt()));
-      if (owner->view->parent()) owner->view->parent()->InvalidateLayout();
+      if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
       reply(true, base::Value());
       return;
     }
@@ -12724,7 +12762,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           ? gfx::Rect(args[1].GetInt(), args[2].GetInt(), std::max(0, args[3].GetInt()), std::max(0, args[4].GetInt()))
           : gfx::Rect();
       owner->float_bounds = args[0].GetBool() ? owner->float_frame : gfx::Rect();
-      if (owner->view->parent()) owner->view->parent()->InvalidateLayout();
+      if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
       reply(true, base::Value());
       return;
     }
@@ -12786,7 +12824,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (method == "rail" && args.size() == 2 && args[0].is_bool() && args[1].is_int()) {
       owner->vertical = args[0].GetBool();
       owner->rail_width = std::clamp(args[1].GetInt(), 200, 360);
-      if (owner->view->parent()) owner->view->parent()->InvalidateLayout();
+      if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
       reply(true, base::Value(owner->rail_width)); return;
     }
     // The permission prompt frame's Allow or Block (host.js, F13).
@@ -12801,7 +12839,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       // A surface takes focus; room for a tip under the strip (false) does not.
       const bool surface = args.size() == 1 || args[1].GetBool();
       owner->height = std::clamp(args[0].GetInt(), owner->strip_height, 10000);
-      if (owner->view->parent()) owner->view->parent()->InvalidateLayout();
+      if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
       if (owner->height > owner->strip_height && surface) AutoHideSurfaceOpened(owner);
       if (owner->height > owner->strip_height && surface) {
         owner->view->RequestFocus();
@@ -14639,7 +14677,7 @@ bool RunBlancShortcut(gfx::NativeWindow window, std::string_view id, bool repeat
     CycleCluster(model, id.front() == 'n' ? 1 : -1);
   } else if (id == "copy-link" || id == "copy-clean-link" || id == "show-shortcuts") {
     // The Island's own copy (with its "Link copied" notice) and shortcuts sheet.
-    auto* island = static_cast<views::WebView*>(view->GetViewByID(kIslandViewId));
+    auto* island = static_cast<views::WebView*>(IslandViewIn(view));
     auto* host = island ? island->GetWebContents() : nullptr;
     if (!host || host->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
         !host->GetPrimaryMainFrame()->IsRenderFrameLive()) return true;
@@ -15175,7 +15213,7 @@ ToolbarButtonProvider* ToolbarProvider(BrowserWindowInterface* browser,
   if (!delegate || !IsIslandWindow(browser)) return delegate;
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
   auto* view = parent ? static_cast<views::WebView*>(
-      parent->GetViewByID(kIslandViewId)) : nullptr;
+      IslandViewIn(parent)) : nullptr;
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   if (!owner) return delegate;
   if (!owner->toolbar_provider)
@@ -15279,7 +15317,7 @@ std::unique_ptr<views::WebView> CreateIsland(
 bool OpenExtensions(BrowserWindowInterface* browser) {
   if (!IsIslandWindow(browser)) return false;
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
-  auto* view = parent ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  auto* view = parent ? static_cast<views::WebView*>(IslandViewIn(parent)) : nullptr;
   if (!view) return false;
   auto* contents = view->GetWebContents();
   if (contents->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
@@ -15429,7 +15467,7 @@ bool OpenUtilitySheet(BrowserWindowInterface* browser, std::string_view page, st
   // Settings, like Chromium's, is the regular profile's in either window.
   if (!IsIslandWindow(browser) || (page != "settings" && browser->GetProfile()->IsOffTheRecord())) return false;
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
-  auto* view = parent ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  auto* view = parent ? static_cast<views::WebView*>(IslandViewIn(parent)) : nullptr;
   if (!view) return false;
   auto* contents = view->GetWebContents();
   if (contents->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
@@ -15469,7 +15507,7 @@ bool ToggleFavoriteFromIsland(BrowserWindowInterface* browser) {
   const auto result = ToggleFavorite(model, url, active->GetTitle());
   // Repaint the heart now instead of on the next 300ms snapshot poll.
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
-  auto* view = parent ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  auto* view = parent ? static_cast<views::WebView*>(IslandViewIn(parent)) : nullptr;
   auto* contents = view ? view->GetWebContents() : nullptr;
   if (contents && contents->GetLastCommittedURL() == GURL("chrome://blanc-prototype/host.html") &&
       contents->GetPrimaryMainFrame()->IsRenderFrameLive()) {
@@ -15483,7 +15521,7 @@ bool ToggleFavoriteFromIsland(BrowserWindowInterface* browser) {
 
 bool OpenFindIsland(BrowserWindowInterface* browser, int direction) {
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
-  auto* view = parent ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  auto* view = parent ? static_cast<views::WebView*>(IslandViewIn(parent)) : nullptr;
   if (!view) return false;
   auto* host = view->GetWebContents();
   if (host->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
@@ -15498,7 +15536,7 @@ bool OpenFindIsland(BrowserWindowInterface* browser, int direction) {
 bool ToggleTabLayout(BrowserWindowInterface* browser) {
   if (!IsIslandWindow(browser)) return false;
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
-  auto* view = parent ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  auto* view = parent ? static_cast<views::WebView*>(IslandViewIn(parent)) : nullptr;
   if (!view) return false;
   auto* contents = view->GetWebContents();
   if (contents->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
@@ -15512,7 +15550,7 @@ bool OpenIsland(BrowserWindowInterface* browser, bool new_tab,
                 const std::string& initial_text) {
   auto* parent = BrowserView::GetBrowserViewForBrowser(browser);
   if (!parent) return false;
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   if (!view) return false;
   auto* contents = view->GetWebContents();
   if (contents->GetLastCommittedURL() !=
@@ -15694,13 +15732,13 @@ bool MakePrivateWindow(BrowserWindowInterface* browser) {
 }
 
 bool HasIsland(views::View* parent) {
-  if (!parent || !parent->GetViewByID(kIslandViewId)) return false;
+  if (!parent || !IslandViewIn(parent)) return false;
   return !IsPageFullscreen(static_cast<BrowserView*>(parent)->browser());
 }
 
 int BaseHeaderHeight(views::View* parent) {
   if (!HasIsland(parent)) return 68;
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   auto* owner = GetOwner(view->GetWebContents());
   const int strip = owner ? owner->strip_height : 68;
   auto* model = static_cast<BrowserView*>(parent)->browser()->GetTabStripModel();
@@ -15711,14 +15749,14 @@ int BaseHeaderHeight(views::View* parent) {
 // Where the page starts: below the Island, or (auto-hide) under it.
 int HeaderHeight(views::View* parent) {
   const int base = BaseHeaderHeight(parent);
-  auto* view = HasIsland(parent) ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  auto* view = HasIsland(parent) ? static_cast<views::WebView*>(IslandViewIn(parent)) : nullptr;
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   return owner ? AutoHidePageTop(owner, base) : base;
 }
 
 int RailWidth(views::View* parent) {
   if (!HasIsland(parent)) return 0;
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   auto* owner = GetOwner(view->GetWebContents());
   return owner && owner->vertical ? std::min(owner->rail_width, std::max(0, parent->width() - 392)) : 0;
 }
@@ -15729,7 +15767,7 @@ void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int*
   auto* browser = GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(tab);
   auto* parent = browser ? BrowserView::GetBrowserViewForBrowser(browser) : nullptr;
   if (!parent || !HasIsland(parent)) return;
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   auto* owner = GetOwner(view->GetWebContents());
   if (!owner) return;
   auto* model = browser->GetTabStripModel();
@@ -15767,7 +15805,7 @@ void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int*
 
 #if BUILDFLAG(IS_LINUX)
 void LinuxWindowButtonsChanged(views::View* parent) {
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   if (owner && owner->window_buttons_changed) owner->window_buttons_changed.Run();
 }
@@ -15778,7 +15816,7 @@ int LinuxWindowButtonAt(views::View* parent, int x, int y) {
 #endif
 
 bool IsCaption(views::View* parent, int x, int y) {
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   if (!view || !view->GetVisible()) return false;
   auto* owner = GetOwner(view->GetWebContents());
 #if BUILDFLAG(IS_LINUX)
@@ -15817,7 +15855,7 @@ bool IsCaption(views::View* parent, int x, int y) {
 // event. Without this a hidden Island swallowed every click and hover along
 // the top of the page.
 bool IslandPassesThrough(views::View* parent, aura::Window* child, const gfx::Point& location) {
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   auto* contents = view && view->GetVisible() ? view->GetWebContents() : nullptr;
   aura::Window* native = contents ? contents->GetNativeView() : nullptr;
   if (!native || !child || !(child == native || child->Contains(native) || native->Contains(child)))
@@ -15836,7 +15874,7 @@ std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar) {
   const auto* widget = infobar ? infobar->GetWidget() : nullptr;
   auto* browser_view = widget ? BrowserView::GetBrowserViewForNativeWindow(widget->GetNativeWindow()) : nullptr;
   if (!browser_view || !HasIsland(browser_view)) return std::nullopt;
-  auto* view = static_cast<views::WebView*>(browser_view->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(browser_view));
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   if (!owner || !owner->band_color) return std::nullopt;
   const SkColor background = *owner->band_color;
@@ -15861,7 +15899,7 @@ ui::ImageModel InfoBarMark() {
 }
 
 void RestoreExtensions(views::View* parent) {
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   if (!view) return;
   // The window is going away: nothing of the Island's may still point at it.
   if (auto* owner = GetOwner(view->GetWebContents())) owner->DropMainMenu();
@@ -15914,9 +15952,9 @@ void AdjustSplitLayout(const MultiContentsView* view, views::ProposedLayout* lay
     // splitGeometry.islandY is, so the test harness's window-space
     // conversion (adding islandY back) lands on the same fixed area on
     // every sample regardless of where Auto-hide currently has the Island.
-    auto* island = browser_view->GetViewByID(kIslandViewId);
+    auto* island = IslandViewIn(browser_view);
     const int island_relative_origin_y = island ? origin.y() - island->y() : origin.y();
-    const int band = island ? BaseHeaderHeight(island->parent()) - island->y() : island_relative_origin_y;
+    const int band = island ? BaseHeaderHeight(browser_view) - island->y() : island_relative_origin_y;
     owner->split_geometry = base::DictValue().Set("mode", "glance").Set("islandY", island ? island->y() : 0).Set("pageArea", base::DictValue()
         .Set("x", origin.x()).Set("y", band).Set("width", width).Set("height", island_relative_origin_y + height - band));
     return;
@@ -15953,7 +15991,7 @@ void AdjustSplitLayout(const MultiContentsView* view, views::ProposedLayout* lay
   }
   gfx::Point origin;
   views::View::ConvertPointToTarget(view, browser_view, &origin);
-  if (auto* island = browser_view->GetViewByID(kIslandViewId)) origin.Offset(-island->x(), -island->y());
+  if (auto* island = IslandViewIn(browser_view)) origin.Offset(-island->x(), -island->y());
   auto encode = [](const gfx::Rect& r) { return base::DictValue().Set("x", r.x()).Set("y", r.y()).Set("width", r.width()).Set("height", r.height()); };
   base::ListValue headers, frames;
   std::vector<gfx::Rect> hit_regions;
@@ -16043,10 +16081,145 @@ void SlideExtensionsWithPill(Owner* owner, views::View* extensions) {
       base::BindRepeating(&StepExtensionsPillSlide, base::Unretained(owner)));
 }
 
+#if BUILDFLAG(IS_MAC)
+namespace {
+
+// Phase 4 spike (kBlancMacLiquidGlass, off by default). Chromium draws a
+// window's pages and Views in one layer beneath every native view, so glass
+// anywhere in the browser window covers the Island (found 2026-12-12). With
+// the switch on, the Island moves into its own see-through child window laid
+// exactly over the browser view, in the same coordinates, and the glass sits
+// beneath that window's drawing. The window lets the mouse through to the
+// browser window except over what the Island draws (IslandGlassMac).
+class IslandWindow : public views::WidgetObserver {
+ public:
+  IslandWindow(views::Widget* browser, views::View* browser_view)
+      : browser_view_(browser_view) {
+    views::Widget::InitParams params(views::Widget::InitParams::CLIENT_OWNS_WIDGET,
+                                     views::Widget::InitParams::TYPE_POPUP);
+    params.parent = browser->GetNativeView();
+    params.opacity = views::Widget::InitParams::WindowOpacity::kTranslucent;
+    params.activatable = views::Widget::InitParams::Activatable::kYes;
+    params.shadow_type = views::Widget::InitParams::ShadowType::kNone;
+    // Until the glass's pointer watch runs, the page keeps every click.
+    params.accept_events = false;
+    params.name = "BlancIslandWindow";
+    widget_ = std::make_unique<views::Widget>();
+    widget_->Init(std::move(params));
+    widget_->SetContentsView(std::make_unique<views::View>());
+    observation_.Observe(browser);
+  }
+  views::Widget* widget() { return widget_.get(); }
+  void OnWidgetDestroying(views::Widget* browser) override;
+  // The Island moves only once its window is on screen (LayoutIsland): during
+  // the first layouts the browser isn't fully built for its hit tests.
+  void OnWidgetVisibilityChanged(views::Widget*, bool visible) override {
+    if (visible) browser_view_->InvalidateLayout();
+  }
+
+ private:
+  raw_ptr<views::View> browser_view_;
+  std::unique_ptr<views::Widget> widget_;
+  base::ScopedObservation<views::Widget, views::WidgetObserver> observation_{this};
+};
+
+std::map<views::Widget*, std::unique_ptr<IslandWindow>>& IslandWindows() {
+  static base::NoDestructor<std::map<views::Widget*, std::unique_ptr<IslandWindow>>> windows;
+  return *windows;
+}
+
+// The Island (and its page) closes with its browser window, as it did as a
+// child of the browser view. Deletes `this`.
+void IslandWindow::OnWidgetDestroying(views::Widget* browser) {
+  observation_.Reset();
+  auto node = IslandWindows().extract(browser);
+}
+
+bool UsesIslandWindow() {
+  return base::FeatureList::IsEnabled(kBlancMacLiquidGlass) &&
+         base::mac::MacOSMajorVersion() >= 26;
+}
+
+bool IslandOwnsScreenPoint(views::View* view, const gfx::Point& screen) {
+  if (!view->IsDrawn()) return false;
+  gfx::Point point = screen;
+  views::View::ConvertPointFromScreen(view, &point);
+  return view->HitTestPoint(point);
+}
+
+void SendGlassButtons(Owner* owner) {
+  if (!owner->glass || !owner->view) return;
+  auto* contents = owner->view->GetWebContents();
+  if (!contents->GetPrimaryMainFrame()->IsRenderFrameLive()) return;
+  gfx::Point origin;
+  views::View::ConvertPointToWidget(owner->view, &origin);
+  gfx::Rect buttons = owner->glass->WindowButtons();
+  if (!buttons.IsEmpty()) {
+    const double zoom = blink::ZoomLevelToZoomFactor(content::HostZoomMap::GetZoomLevel(contents));
+    buttons.Offset(-origin.x(), -origin.y());
+    buttons = gfx::ToEnclosingRect(gfx::ScaleRect(gfx::RectF(buttons), 1 / zoom));
+  }
+  if (buttons == owner->glass_buttons) return;
+  owner->glass_buttons = buttons;
+  const std::string payload = buttons.IsEmpty() ? "null" : base::StringPrintf(
+      "{x:%d,y:%d,width:%d,height:%d}", buttons.x(), buttons.y(), buttons.width(), buttons.height());
+  contents->GetPrimaryMainFrame()->ExecuteJavaScript(
+      base::UTF8ToUTF16("window.blancPrototypeEvent?.('glassWindowButtons'," + payload + ")"),
+      base::NullCallback());
+}
+
+// Glass needs both the page's handler (glass_changed) and the Island's own
+// window; whichever arrives second creates it.
+void CreateIslandGlass(Owner* owner) {
+  views::View* view = owner->view;
+  auto* widget = view ? view->GetWidget() : nullptr;
+  if (owner->glass || !owner->glass_changed || !widget) return;
+  if (!std::ranges::any_of(IslandWindows(), [widget](const auto& entry) {
+        return entry.second->widget() == widget;
+      }))
+    return;
+  owner->glass = blanc::IslandGlassMac::Create(
+      widget->GetNativeWindow(), owner->glass_changed,
+      base::BindRepeating(&IslandOwnsScreenPoint, base::Unretained(view)));
+  if (!owner->glass) return;
+  owner->glass->Layout(IsPageFullscreen(owner->browser.get()));
+  owner->glass_buttons = gfx::Rect();
+  SendGlassButtons(owner);
+}
+
+}  // namespace
+#endif
+
+views::View* IslandViewIn(const views::View* parent) {
+  if (!parent) return nullptr;
+  if (auto* view = parent->GetViewByID(kIslandViewId)) return const_cast<views::View*>(view);
+#if BUILDFLAG(IS_MAC)
+  auto& windows = IslandWindows();
+  auto it = windows.find(const_cast<views::Widget*>(parent->GetWidget()));
+  if (it != windows.end()) return it->second->widget()->GetContentsView()->GetViewByID(kIslandViewId);
+#endif
+  return nullptr;
+}
+
 void LayoutIsland(views::View* parent, int top) {
-  auto* view = static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId));
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   if (!view) return;
   auto* owner = GetOwner(view->GetWebContents());
+#if BUILDFLAG(IS_MAC)
+  if (owner && UsesIslandWindow() && parent->GetWidget()) {
+    auto& entry = IslandWindows()[parent->GetWidget()];
+    if (!entry) entry = std::make_unique<IslandWindow>(parent->GetWidget(), parent);
+    auto* root = entry->widget()->GetContentsView();
+    if (view->parent() != root && parent->GetWidget()->IsVisible()) {
+      root->AddChildView(view->parent()->RemoveChildViewT(view));
+      CreateIslandGlass(owner);
+    }
+    if (view->parent() == root) {
+      entry->widget()->SetBounds(parent->GetBoundsInScreen());
+      if (!entry->widget()->IsVisible()) entry->widget()->ShowInactive();
+    }
+  }
+#endif
   // An attach/reorder can raise the native page ancestor above the Island.
   // Repair only that relationship, preserving settings and extension layers.
   auto* bv = static_cast<BrowserView*>(parent);
@@ -16084,7 +16257,10 @@ void LayoutIsland(views::View* parent, int top) {
   const bool page_fullscreen = IsPageFullscreen(browser_view->browser());
   view->SetVisible(!page_fullscreen);
 #if BUILDFLAG(IS_MAC)
-  if (owner->glass) owner->glass->Layout(page_fullscreen);
+  if (owner->glass) {
+    owner->glass->Layout(page_fullscreen);
+    SendGlassButtons(owner);
+  }
 #endif
   if (!extensions) return;
   if (page_fullscreen) {
@@ -16093,8 +16269,9 @@ void LayoutIsland(views::View* parent, int top) {
   }
   // Keep Chromium's real action views, menu, active-tab grants and popup
   // anchors. Only their parent and geometry change; no extension state changes.
-  if (extensions->parent() != parent) {
-    parent->AddChildView(extensions->parent()->RemoveChildViewT(extensions));
+  // Over the Island, in its window (native glass on macOS) or the browser view.
+  if (extensions->parent() != view->parent()) {
+    view->parent()->AddChildView(extensions->parent()->RemoveChildViewT(extensions));
   }
   auto bounds = owner->extension_bounds;
   bounds.Offset(0, top);

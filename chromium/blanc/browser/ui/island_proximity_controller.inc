@@ -38,7 +38,7 @@ void IslandProximityPageMove(Owner* owner, const blink::WebInputEvent& event) {
   if (!contents || !owner->view || !owner->view->GetVisible()) return;
   const auto& mouse = static_cast<const blink::WebMouseEvent&>(event);
   gfx::Point origin;
-  views::View::ConvertPointToTarget(contents, owner->view, &origin);
+  ConvertPointToIsland(contents, owner->view, &origin);
   const gfx::Point point(origin.x() + static_cast<int>(std::lround(mouse.PositionInWidget().x())),
                          origin.y() + static_cast<int>(std::lround(mouse.PositionInWidget().y())));
   const gfx::Rect& box = owner->interactive_bounds;

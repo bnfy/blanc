@@ -3680,6 +3680,11 @@
   // Only the native Island can opt in. The strip also contains the docked
   // rail, so opt its pill in individually. Never fan this out with the palette.
   let stopGlass;
+  // In the Island's own window (macOS native glass) the band would cover the
+  // browser window's close, minimize and zoom buttons beneath it: native
+  // sends their rectangle in Island pixels, and the band leaves it open.
+  let glassButtons = null;
+  let refreshGlass = null;
   function setNativeGlass(enabled) {
     stopGlass?.();
     const frames = [strip, floatPill, overlay];
@@ -3732,7 +3737,9 @@
       }
       darkScheme.addEventListener('change', schedule);
       schedule();
+      refreshGlass = () => { last = ''; schedule(); };
       stopWatching = () => {
+        refreshGlass = null;
         cancelAnimationFrame(raf);
         sizes.disconnect();
         changes.disconnect();
@@ -3774,7 +3781,7 @@
 
         const surface = getComputedStyle(hostRoot).getPropertyValue('--surface').trim();
         const tint = /^#[0-9a-f]{6}$/i.test(surface) ? parseInt(surface.slice(1), 16) : -1;
-        const next = JSON.stringify([surfaces, tint, innerWidth, stripH(), devicePixelRatio]);
+        const next = JSON.stringify([surfaces, tint, innerWidth, stripH(), devicePixelRatio, glassButtons]);
         if (last === next) return;
         last = next;
         header.style.setProperty('--glass-band', glassBandClip(surfaces));
@@ -3795,6 +3802,10 @@
   function glassBandClip(surfaces) {
     const h = stripH();
     let path = `M0 0H${innerWidth}V${h}H0Z`;
+    if (glassButtons) {
+      const { x, y, width, height } = glassButtons;
+      path += `M${x} ${y}H${x + width}V${y + height}H${x}Z`;
+    }
     for (const { x, y, width, height, radius: r } of surfaces) {
       if (y >= h || y + height <= 0) continue;
       const right = x + width, bottom = y + height;
@@ -3807,6 +3818,11 @@
 
   window.blancPrototypeEvent = (kind, payload) => {
     if (kind === 'nativeGlass' && hostPlatform === 'darwin') setNativeGlass(payload === true);
+    if (kind === 'glassWindowButtons' && hostPlatform === 'darwin') {
+      glassButtons = payload && ['x', 'y', 'width', 'height'].every(k => Number.isFinite(payload[k]))
+        ? { x: payload.x, y: payload.y, width: payload.width, height: payload.height } : null;
+      refreshGlass?.();
+    }
     if (hostPlatform === 'linux' && (kind === 'update-ready' || kind === 'update-refused') &&
         typeof payload === 'string' &&
         payload !== updateVersion) {

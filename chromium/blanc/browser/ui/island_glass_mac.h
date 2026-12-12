@@ -6,24 +6,40 @@
 
 #include "base/functional/callback.h"
 #include "base/values.h"
+#include "ui/gfx/geometry/point.h"
+#include "ui/gfx/geometry/rect.h"
+#include "ui/gfx/geometry/vector2d.h"
 #include "ui/gfx/native_ui_types.h"
 
 namespace blanc {
 
-// Owned by the Island's WebContents. The native view is a weak reference.
-// Unsupported systems return nullptr and never signal the renderer.
+// Native Liquid Glass for the Island's own see-through child window. Chromium
+// draws a window's pages and Views in one layer beneath every native view, so
+// glass can only sit behind that layer, in a window of its own: the Island's.
+// Unsupported systems return nullptr.
 class IslandGlassMac {
  public:
+  // `window` is the Island's window. `owns` says whether a screen point (DIP,
+  // top-left) is something the Island draws; elsewhere the window lets the
+  // mouse through to the browser window beneath it.
   static std::unique_ptr<IslandGlassMac> Create(
-      gfx::NativeView island,
-      base::RepeatingCallback<void(bool)> changed);
+      gfx::NativeWindow window,
+      base::RepeatingCallback<void(bool)> changed,
+      base::RepeatingCallback<bool(const gfx::Point&)> owns);
   virtual ~IslandGlassMac() = default;
 
   virtual void Layout(bool page_fullscreen) = 0;
-  // Fractional Island CSS pixels, RGB (-1 for no tint), CSS-to-DIP scale.
+  // Fractional Island CSS pixels, RGB (-1 for no tint), CSS-to-DIP scale, and
+  // the Island view's origin in its window (DIP).
   virtual void SetSurfaces(const base::ListValue& surfaces,
                            int tint,
-                           double zoom) = 0;
+                           double zoom,
+                           const gfx::Vector2d& origin) = 0;
+  // Rechecks which window takes the mouse at the pointer's current place.
+  virtual void UpdateMouse() = 0;
+  // The browser window's close, minimize and zoom buttons in the Island
+  // window (DIP, top-left), empty while they're hidden.
+  virtual gfx::Rect WindowButtons() = 0;
 };
 
 }  // namespace blanc

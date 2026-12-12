@@ -16,10 +16,13 @@ const hostCss = read('island/host.css');
 test('only an opted-in Mac Island main frame creates or updates glass', () => {
   assert.match(ui, /#if BUILDFLAG\(IS_MAC\)\s+BASE_FEATURE\(kBlancMacLiquidGlass, base::FEATURE_DISABLED_BY_DEFAULT\);\s+#endif/);
   const mac = [...ui.matchAll(/^#if BUILDFLAG\(IS_MAC\)\n([^]*?)^#endif/gm)].map(m => m[1]).join('\n');
-  assert.match(mac, /!base::FeatureList::IsEnabled\(kBlancMacLiquidGlass\) \|\| !IsIslandHost\(\) \|\|\s+web_ui\(\)->GetRenderFrameHost\(\) != contents->GetPrimaryMainFrame\(\)\)\s+return;[^]*?IslandGlassMac::Create\(contents->GetNativeView\(\)/);
+  assert.match(mac, /!base::FeatureList::IsEnabled\(kBlancMacLiquidGlass\) \|\| !IsIslandHost\(\) \|\|\s+web_ui\(\)->GetRenderFrameHost\(\) != contents->GetPrimaryMainFrame\(\)\)\s+return;[^]*?owner->glass_changed =[^]*?CreateIslandGlass\(owner\)/);
+  // Glass only in the Island's own window, on macOS 26 with the switch on.
+  assert.match(mac, /base::FeatureList::IsEnabled\(kBlancMacLiquidGlass\) &&\s+base::mac::MacOSMajorVersion\(\) >= 26/);
+  assert.match(mac, /IslandGlassMac::Create\(\s+widget->GetNativeWindow\(\)/);
   assert.match(mac, /"glassSurfaces" && owner->glass[^]*?GetPrimaryMainFrame\(\)[^]*?SetSurfaces/);
   assert.match(mac, /owner->glass->Layout\(page_fullscreen\)/);
-  assert.match(mac, /owner->glass\.reset\(\)/);
+  assert.match(ui, /owner->glass\.reset\(\)/);
   const gn = read('ui.gni');
   for (const ext of ['h', 'mm']) {
     const name = 'island_glass_mac.' + ext;
@@ -29,37 +32,57 @@ test('only an opted-in Mac Island main frame creates or updates glass', () => {
   assert.doesNotMatch(read('browser/ui/island_glass_mac.h'), /@interface|AppKit|NSView/);
 });
 
-test('every glass declaration or use is availability guarded and both views pass events through', () => {
+// Chromium draws a window's pages and Views in one layer beneath every native
+// view, so glass in the browser window covered the Island (2026-12-12). The
+// Island gets its own see-through window, with glass beneath its drawing.
+test('the Island has its own window, with glass beneath its drawing', () => {
+  assert.match(ui, /class IslandWindow : public views::WidgetObserver/);
+  assert.match(ui, /params\.opacity = views::Widget::InitParams::WindowOpacity::kTranslucent/);
+  assert.match(ui, /params\.parent = browser->GetNativeView\(\)/);
+  // The page keeps every click until the pointer watch runs.
+  assert.match(ui, /params\.accept_events = false/);
+  // Moved only once the browser window shows: earlier, its hit tests reach
+  // browser state that isn't built yet.
+  assert.match(ui, /view->parent\(\) != root && parent->GetWidget\(\)->IsVisible\(\)/);
+  assert.match(ui, /entry->widget\(\)->SetBounds\(parent->GetBoundsInScreen\(\)\)/);
   const unguarded = native
     .replace(/API_AVAILABLE\(macos\(26\.0\)\)\n@interface \w+ : NSGlassEffect\w+\n@end/g, '')
     .replace(/^( *)[^\n]*if \(@available\(macOS 26, \*\)\) \{\n[^]*?^\1\}/gm, '');
-  assert.doesNotMatch(unguarded, /NSGlassEffect|\[BlancIslandGlass(?:Container|Surface) alloc\]/);
-  for (const name of ['Container', 'Surface']) {
-    assert.ok(native.includes(`@implementation BlancIslandGlass${name}
+  assert.doesNotMatch(unguarded.replace(/\/\/.*$/gm, ''), /NSGlassEffect|\[BlancIslandGlassSurface alloc\]/);
+  assert.ok(native.includes(`@implementation BlancIslandGlassSurface
 - (NSView*)hitTest:(NSPoint)point {
   return nil;
 }`));
-  }
-  assert.doesNotMatch(native, /addTrackingArea|NSTrackingArea/);
-  assert.match(native, /NSClassFromString\(@"NSGlassEffectView"\)/);
+  assert.match(native, /\[content addSubview:effect positioned:NSWindowBelow relativeTo:nil\]/);
   assert.match(native, /effect\.style = NSGlassEffectViewStyleRegular/);
-  assert.match(native, /glass\.contentView = canvas_/);
-  assert.match(native, /- \(BOOL\)isFlipped \{\s+return YES;/);
-  // Inside the Island's own view, beneath its content: Remote Cocoa's
-  // SubviewSorter lifts an unknown top-level view over the Island and sinks an
-  // NSGlassEffectView under the page (found on the build Mac, 2026-12-12).
-  assert.match(native, /\[island addSubview:container_ positioned:NSWindowBelow relativeTo:nil\]/);
-  assert.match(native, /island\.subviews\.firstObject != container_/);
-  assert.doesNotMatch(native, /\.superview|convertRect/);
+  assert.doesNotMatch(native, /addTrackingArea|NSTrackingArea|NSGlassEffectContainerView/);
   assert.match(native, /!NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency/);
-  for (const name of ['NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification',
-    'NSViewFrameDidChangeNotification', 'NSWindowDidUpdateNotification']) {
-    assert.ok(native.includes('addObserverForName:' + name));
-  }
-  for (const name of ['display', 'frame', 'update']) assert.ok(native.includes('removeObserver:' + name + '_observer_'));
-  assert.match(native, /~IslandGlass\(\) override \{[^}]*\[container_ removeFromSuperview\]/);
-  assert.match(native, /if \(!show\) \{[^}]*\[container_ removeFromSuperview\]/);
+  assert.ok(native.includes('removeObserver:display_observer_'));
   assert.match(native, /changed_\.Run\(show\)/);
+});
+
+test('the Island window takes the mouse only over what the Island draws', () => {
+  assert.match(native, /addLocalMonitorForEventsMatchingMask:[^]*?NSEventMaskMouseMoved/);
+  assert.match(native, /\[NSEvent removeMonitor:monitor_\]/);
+  // A press, its drag and its release stay with one window.
+  assert.match(native, /NSEvent\.pressedMouseButtons != 0\) return;/);
+  assert.match(native, /!InWindowButtons\(at\) &&\s+owns_\.Run/);
+  assert.match(native, /window\.ignoresMouseEvents = !take/);
+  assert.match(ui, /bool IslandOwnsScreenPoint\(views::View\* view, const gfx::Point& screen\) \{[^}]*HitTestPoint/);
+  // The band leaves the browser window's buttons uncovered.
+  assert.match(host, /kind === 'glassWindowButtons' && hostPlatform === 'darwin'/);
+  assert.match(host, /if \(glassButtons\) \{\n[^]*?path \+= `M\$\{x\}/);
+});
+
+test('nothing assumes the Island sits in the browser view', () => {
+  const lookups = [...ui.matchAll(/GetViewByID\(kIslandViewId\)/g)].length;
+  assert.equal(lookups, 2);  // IslandViewIn's two searches.
+  assert.doesNotMatch(ui, /owner->view->parent\(\)|island->parent\(\)|const_cast<views::View\*>\(parent\(\)\)\)/);
+  for (const file of ['island_autohide_controller.inc', 'island_proximity_controller.inc'])
+    assert.doesNotMatch(read('browser/ui/' + file), /ConvertPointToTarget\(contents/);
+  // The Island's unhandled shortcuts belong to the browser window.
+  assert.doesNotMatch(ui, /HandleKeyboardEvent\(event, owner->view->GetFocusManager\(\)\)\)/);
+  assert.match(ui, /browser_view \? browser_view->GetFocusManager\(\) : owner->view->GetFocusManager\(\)/);
 });
 
 test('only floating faces lose fill and blur, with opaque surfaces for Reduce Transparency', () => {
