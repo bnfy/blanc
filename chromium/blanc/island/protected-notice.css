@@ -21,7 +21,7 @@ body.protected-notice-surface { background: transparent; }
   padding: 12px 12px 10px 14px;
   color: var(--text);
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   border-radius: 12px;
   box-shadow: var(--shadow-popover);
 }
@@ -42,10 +42,10 @@ body.protected-notice-surface { background: transparent; }
   max-width: 100%;
   white-space: nowrap;
 }
-.protected-notice-actions button:hover { background: var(--surface); }
+.protected-notice-actions button:hover { background: var(--row-hover); }
 .protected-notice-actions button:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 0; }
 .protected-notice-actions .protected-notice-primary {
-  color: var(--bg);
+  color: var(--on-accent);
   background: var(--accent);
   border-color: transparent;
 }

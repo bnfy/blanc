@@ -25,6 +25,7 @@ island-proximity.js
 overlay.html
 overlay.js
 pages/allo-variable-latin.woff2
+pages/appearance.css
 pages/bangs-catalog.js
 pages/bangs.js
 pages/billboard-clock-adapter.js
@@ -193,6 +194,7 @@ pages/tab-import-open-tabs.js
 pages/tab-import.html
 pages/type-to-open.js
 pages/typography.css
+pages/visual-themes.css
 panel-left.svg
 permission.html
 permission.js

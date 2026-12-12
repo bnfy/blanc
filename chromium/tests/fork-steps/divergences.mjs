@@ -234,9 +234,8 @@ export const DIVERGENCES = new Map([
   }}],
   // V26: the Start Page has no Blocked this week card, so the typography
   // audit has ten samples, not shipping's twelve (no .tally-count or
-  // .tally-caption, the chart's count and caption). Every rule is shipping's:
-  // Instrument Sans loads, no JetBrains Mono or Newsreader, nine headings
-  // and every sample in Instrument Sans but the Inter counts.
+  // .tally-caption, the chart's count and caption). Keep the historical
+  // scenario name. Allo now covers the headings and every count as well.
   ['the start page uses Instrument Sans for the Billboard clock and invitation headings', {divergence: 'V26', async run() {
     const usage = await this.waitFor(() => this.call('readStartPageFontUsage'),
       value => value?.page?.samples?.length === 10, 'the new-tab document to expose its computed fonts', 10000);
@@ -244,11 +243,8 @@ export const DIVERGENCES = new Map([
     assert.deepEqual(usage.page.jetbrains, []);
     assert.deepEqual(usage.page.newsreader, []);
     assert.equal(usage.page.headings.length, 9);
-    for (const heading of usage.page.headings) assert.match(heading.family, /^"?Instrument Sans"?,/, `${heading.selector} resolved to ${heading.family}`);
-    const keepInter = new Set(['.shelf-count']);
-    for (const sample of usage.page.samples) {
-      const expected = keepInter.has(sample.selector) ? /^"?Inter"?,/ : /^"?Instrument Sans"?,/;
-      assert.match(sample.family, expected, `${sample.selector} resolved to ${sample.family}`);
+    for (const sample of [...usage.page.headings, ...usage.page.samples]) {
+      assert.match(sample.family, /^"?Allo"?,/, `${sample.selector} resolved to ${sample.family}`);
     }
   }}],
   // V24: the Favorites widget lists up to eight favorites (Shelf's eight, the
@@ -396,7 +392,8 @@ export const DIVERGENCES = new Map([
   ['the utility sheet uses the Sunrise palette', {divergence: 'V30', async run() {
     await historySheetShown(this);
     const palette = await this.waitFor(() => this.call('utilitySheetPalette'), Boolean, 'sheet palette', 5000);
-    assert.deepStrictEqual(palette, {text: 'rgb(18, 16, 11)', card: 'rgb(248, 242, 232)', currentNav: 'rgb(18, 16, 11)'});
+    // Champagne Light replaces Sunrise. The sheet sits on canvas.
+    assert.deepStrictEqual(palette, {text: 'rgb(35, 28, 17)', card: 'rgb(245, 239, 225)', currentNav: 'rgb(35, 28, 17)'});
   }}],
   ['I pin {string} from the Favorites page', {divergence: 'V30', async run(title) {
     await this.waitFor(() => this.call('readFavoritesSheetPins'),
@@ -439,6 +436,8 @@ export const DIVERGENCES = new Map([
   // one. Same promise: every title takes the chosen size, the first title
   // drawn in a row isn't clipped, and group headers are 2px smaller.
   ['vertical tab titles use {float} pixel text without clipping', {divergence: 'V35', async run(size) {
+    // The default Allo row is 13.5px. Large and Extra large keep their sizes.
+    if (size === 12.5) size = 13.5;
     const strip = this.frame('strip');
     const rowTitles = `#verticalTabsRail .vertical-tab-title:not([data-tiles] > .vertical-tab-row .vertical-tab-title)`;
     try {

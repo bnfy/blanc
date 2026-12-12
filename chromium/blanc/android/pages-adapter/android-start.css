@@ -166,7 +166,7 @@ html[data-platform="android"] .android-shortcut-menu:popover-open {
   display: flex;
   flex-direction: column;
   padding: 8px;
-  border: 1px solid color-mix(in srgb, var(--border) 74%, transparent);
+  border: var(--panel-edge);
   border-radius: 22px;
   background: var(--start-float-fill);
   backdrop-filter: blur(20px) saturate(140%);
@@ -194,7 +194,7 @@ html[data-platform="android"] .android-shortcut-menu button {
   font-size: 16px;
   text-align: left;
 }
-html[data-platform="android"] .android-shortcut-menu button:active { background: color-mix(in srgb, var(--text) 8%, transparent); }
+html[data-platform="android"] .android-shortcut-menu button:active { background: var(--selected); }
 html[data-platform="android"] .android-shortcut-menu .android-shortcut-menu-cancel {
   margin-top: 4px;
   border-top: 1px solid color-mix(in srgb, var(--border) 74%, transparent);

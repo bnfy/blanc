@@ -393,7 +393,7 @@ export const pages={
      steps.push({step,text:title.textContent,font:style.fontFamily,size:style.fontSize,weight:style.fontWeight,lineHeight:style.lineHeight,tracking:style.letterSpacing,opticalSizing:style.fontOpticalSizing,
       insideContent:titleRect.left>=contentRect.left-1&&titleRect.right<=contentRect.right+1,horizontalOverflow:section.scrollWidth>section.clientWidth+1,focusOutline:focus.outlineStyle!=='none'&&parseFloat(focus.outlineWidth)>=1});
      if(index<order.length-1)document.getElementById(${forward?"'obNext'":"'obBack'"}).click();}
-    return {theme:dark?'dark':'light',fontLoaded:document.fonts.check('22px "Instrument Sans"'),dialogOverflow:dialog.scrollWidth>dialog.clientWidth+1,pageOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,steps};})()`);
+    return {theme:dark?'dark':'light',fontLoaded:(await document.fonts.load('900 26px "Allo"')).some(face=>face.status==='loaded'),dialogOverflow:dialog.scrollWidth>dialog.clientWidth+1,pageOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,steps};})()`);
   };
   // Playwright emulates focus for shipping's audit; without it a background
   // test window never matches :focus-visible.

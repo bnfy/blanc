@@ -1533,6 +1533,9 @@ function watchClockScale() {
 }
 watchClockScale();
 reducedTransparency.addEventListener('change', scheduleClockArt);
+new MutationObserver(scheduleClockArt).observe(document.documentElement, {
+  attributes: true, attributeFilter: ['data-visual-theme', 'data-theme'],
+});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', scheduleClockArt);
 // The rule main uses (clock-ink.js), so the clock follows the tone thumb.
 function previewClockTone(tone) {
@@ -2538,6 +2541,15 @@ function renderWallpaperControls() {
   // pages.css keys the forced Light/Dark colors and the Spotlight shape off this.
   if (custom || storeTheme) document.body.dataset.wallpaperStyle = style;
   else delete document.body.dataset.wallpaperStyle;
+  // Keep the selected palette when a wallpaper forces light or dark ink.
+  if (!isPrivate) {
+    const root = document.documentElement;
+    if (paint && ['solid', 'gradient'].includes(paint.fill)) {
+      root.dataset.theme = paint.ink === '#ffffff' ? 'dark' : 'light';
+    } else if ((custom || storeTheme) && ['light', 'dark'].includes(style)) {
+      root.dataset.theme = style;
+    } else delete root.dataset.theme;
+  }
   // A status broadcast must not yank the thumb out from under a drag.
   if (!washDragging && Number.isInteger(wallpaperState.wash)) {
     customWallpaperWash.value = String(wallpaperState.wash);

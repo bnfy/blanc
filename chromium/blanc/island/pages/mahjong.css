@@ -1,18 +1,16 @@
-/* Mahjong uses Blanc's Sunrise surfaces and authentic Sunrise artwork. The
-   shared pages.css contributes the palette, bundled fonts and [hidden]. */
-
+/* Keep the tile artwork, cues and scoring colors independent of the UI. */
 .mahjong-body {
-  --mj-bg: var(--sunrise-bg);
-  --mj-text: var(--sunrise-text);
-  --mj-text-muted: var(--sunrise-text-dim);
-  --mj-pill: rgba(255, 255, 255, 0.88);
-  --mj-pill-text: var(--sunrise-text-dim);
-  --mj-pill-line: var(--sunrise-border);
-  --mj-pill-shadow: rgba(72, 54, 30, 0.1);
-  --mj-surface: rgba(255, 255, 255, 0.96);
-  --mj-surface-line: var(--sunrise-border);
-  --mj-accent: var(--sunrise-accent);
-  --mj-accent-soft: var(--sunrise-accent-dim);
+  --mj-bg: var(--canvas);
+  --mj-text: var(--ink);
+  --mj-text-muted: var(--secondary);
+  --mj-pill: color-mix(in srgb, var(--surface) 88%, transparent);
+  --mj-pill-text: var(--secondary);
+  --mj-pill-line: var(--raised-edge);
+  --mj-pill-shadow: light-dark(rgb(0 0 0 / .1), rgb(0 0 0 / .25));
+  --mj-surface: color-mix(in srgb, var(--surface) 96%, transparent);
+  --mj-surface-line: var(--separator);
+  --mj-accent: var(--accent);
+  --mj-accent-soft: var(--subtle-fill);
   --mj-tile-top: #ffffff;
   --mj-tile-bottom: #f8f2e8;
   --mj-tile-edge: #d9c39d;
@@ -22,14 +20,11 @@
   --mj-blue: #2c65b0;
   --mj-flower: #b4345f;
   --mj-season: #895b16;
-  --mj-edge: rgba(128, 93, 40, 0.28);
-  --mj-fill: rgba(128, 93, 40, 0.08);
-  --mj-accent-ink: #805d28;
-  --mj-on-accent: #ffffff;
+  --mj-edge: var(--raised-edge);
+  --mj-fill: var(--subtle-fill);
+  --mj-accent-ink: var(--accent);
+  --mj-on-accent: var(--on-accent);
   --mj-tile-ink: #12100b;
-  --mj-cue: #29636b;
-  --mj-scrim: rgba(18, 16, 11, 0.48);
-
 
   position: relative;
   isolation: isolate;
@@ -40,57 +35,11 @@
   overflow: auto;
   color: var(--mj-text);
   background:
-    radial-gradient(circle at 50% 108%, rgba(212, 173, 102, 0.2), transparent 34%),
+    radial-gradient(circle at 50% 108%, var(--subtle-fill), transparent 34%),
     var(--mj-bg);
   font-family: var(--font-text);
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  .mahjong-body {
-    --mj-bg: var(--sunrise-bg);
-    --mj-text: var(--sunrise-text);
-    --mj-text-muted: var(--sunrise-text-dim);
-    --mj-pill: rgba(255, 255, 255, 0.1);
-    --mj-pill-text: #eadfce;
-    --mj-pill-line: rgba(255, 255, 255, 0.14);
-    --mj-pill-shadow: rgba(0, 0, 0, 0.25);
-    --mj-surface: rgba(34, 29, 23, 0.96);
-    --mj-surface-line: var(--sunrise-border);
-    --mj-accent: var(--sunrise-accent);
-    --mj-accent-soft: var(--sunrise-accent-dim);
-    --mj-edge: rgba(255, 255, 255, 0.22);
-    --mj-fill: rgba(255, 255, 255, 0.07);
-    --mj-accent-ink: #d4ad66;
-    /* The dark accent is a light gold, so labels on it need dark ink. */
-    --mj-on-accent: #12100b;
-    --mj-cue: #8fb8bd;
-    --mj-scrim: rgba(10, 8, 6, 0.68);
-    --mj-tile-top: #f7f0e5;
-    --mj-tile-bottom: #ece2d2;
-    --mj-tile-edge: #b9875f;
-    --mj-tile-shadow: rgba(0, 0, 0, 0.35);
-    color-scheme: dark;
-  }
-}
-
-:root[data-theme="private"] .mahjong-body {
-  --mj-bg: #100d0b;
-  --mj-text: #f8f0e4;
-  --mj-text-muted: #b5a38f;
-  --mj-pill: rgba(26, 21, 17, 0.9);
-  --mj-pill-text: #b5a38f;
-  --mj-pill-line: #594a39;
-  --mj-surface: rgba(26, 21, 17, 0.97);
-  --mj-surface-line: #594a39;
-  --mj-accent: #d4ad66;
-  --mj-accent-soft: rgba(212, 173, 102, 0.2);
-  --mj-accent-ink: #d4ad66;
-  --mj-on-accent: #12100b;
-  --mj-edge: rgba(212, 173, 102, 0.38);
-  --mj-fill: rgba(212, 173, 102, 0.08);
-  --mj-scrim: rgba(5, 4, 3, 0.74);
-  color-scheme: dark;
+  --mj-cue: light-dark(#29636b, #8fb8bd);
+  --mj-scrim: light-dark(rgb(0 0 0 / .48), rgb(0 0 0 / .68));
 }
 
 /* Three selected tile collections rotate every three consecutive clears. The
@@ -226,8 +175,8 @@
 :root[data-theme="private"] .mj-private-chip {
   display: inline-flex;
   color: var(--mj-text);
-  border-color: var(--mj-accent);
-  background: color-mix(in srgb, var(--mj-accent) 16%, transparent);
+  border: var(--private-edge);
+  background: var(--subtle-fill);
 }
 .mj-daily-badge { display: inline-flex; border-style: solid; }
 .mj-daily-badge {
@@ -397,27 +346,13 @@
   position: relative;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid var(--mj-surface-line);
+  border: var(--panel-edge);
   border-radius: clamp(17px, 2.2vw, 28px);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(248, 242, 232, 0.82)),
+    linear-gradient(180deg, color-mix(in srgb, var(--surface) 68%, transparent),
+      color-mix(in srgb, var(--canvas) 84%, transparent)),
     url("start-page-sunrise.png") center 68% / cover no-repeat;
   box-shadow: 0 18px 48px var(--mj-pill-shadow);
-}
-
-@media (prefers-color-scheme: dark) {
-  .mj-board-frame {
-    background:
-      linear-gradient(180deg, rgba(23, 19, 15, 0.7), rgba(45, 37, 29, 0.84)),
-      url("start-page-sunrise.png") center 68% / cover no-repeat;
-  }
-}
-
-:root[data-theme="private"] .mj-board-frame {
-  border-style: dashed;
-  background:
-    linear-gradient(180deg, rgba(16, 13, 11, 0.72), rgba(37, 29, 23, 0.88)),
-    url("start-page-sunrise.png") center 68% / cover no-repeat;
 }
 
 .mj-board-frame::before {
@@ -955,7 +890,7 @@
   width: min(720px, 100%);
   max-height: min(760px, calc(100vh - 28px));
   overflow: auto;
-  border: 1px solid var(--mj-surface-line);
+  border: var(--panel-edge);
   border-radius: 26px;
   color: var(--mj-text);
   background: var(--mj-surface);
@@ -1349,24 +1284,7 @@
 .mj-rescue-actions { display: grid; gap: 12px; margin-top: 30px; }
 .mj-rescue-actions .mj-button { min-height: 52px; }
 
-/* The card keeps its own warm light colors only in light mode; in dark mode
-   and private tabs it takes the page's dark surfaces. */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="private"]) .mj-win {
-    --mj-text: #15120d;
-    --mj-text-muted: #70665a;
-    --mj-surface: rgba(255, 253, 248, 0.985);
-    --mj-surface-line: rgba(148, 104, 43, 0.28);
-    --mj-win-border: rgba(148, 104, 43, 0.34);
-    --mj-edge: rgba(148, 104, 43, 0.42);
-    --mj-fill: rgba(255, 251, 243, 0.86);
-    --mj-accent: #956822;
-    --mj-accent-soft: rgba(149, 104, 34, 0.22);
-    --mj-accent-ink: #7a531b;
-    --mj-win-shadow: rgba(72, 54, 30, 0.24);
-    --mj-win-landscape: 0.32;
-  }
-}
+
 .mj-win {
   position: fixed;
   z-index: 40;
@@ -1382,7 +1300,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   padding: 30px 34px 28px;
-  border: 1px solid var(--mj-win-border, var(--mj-surface-line));
+  border: var(--panel-edge);
   border-radius: 28px;
   color: var(--mj-text);
   background: var(--mj-surface);
@@ -1621,7 +1539,7 @@
   place-content: center;
   gap: 7px;
   padding: 8px;
-  background: rgba(255, 253, 248, 0.42);
+  background: var(--muted-surface);
 }
 .mj-win-stats span + span { border-left: 1px solid var(--mj-surface-line); }
 .mj-win-stats span[hidden] { display: none; }

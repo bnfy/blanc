@@ -1,0 +1,32 @@
+/* Keep the generated palette below explicit Chrome Web Store overrides.
+   The latter set the legacy names inline on the document root. */
+@import "visual-themes.css" layer(palette);
+
+:root {
+  color-scheme: light dark;
+  --danger: light-dark(#ff3b30, #ff453a);
+  --on-danger: light-dark(#fff, var(--canvas));
+  --panel-edge: var(--private-edge, 1px solid var(--raised-edge));
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"], :root[data-theme="private"], [data-private="true"] { color-scheme: dark; }
+
+/* Both copies of installed-theme.js provide the same inline colors. Keep
+   secondary controls and selection legible when a store theme owns them. */
+:root[data-store-theme] {
+  --canvas: var(--bg);
+  --paper: var(--surface);
+  --muted-surface: color-mix(in srgb, var(--text) 5%, var(--surface));
+  --ink: var(--text);
+  --secondary: var(--text-dim);
+  --glyph: var(--text);
+  --on-accent: var(--surface);
+  --toggle-on: var(--accent);
+  --selected: color-mix(in srgb, var(--text) 15%, var(--surface));
+  --row-hover: var(--accent-dim);
+  --separator: var(--border);
+  --hairline: var(--border);
+  --card-border: var(--border);
+  --raised-edge: var(--border);
+  --subtle-fill: var(--accent-dim);
+}

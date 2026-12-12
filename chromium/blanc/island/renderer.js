@@ -908,18 +908,19 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
     // A theme handoff invalidates the previous website sample. Ignore any
     // stale tabs:updated payload still in flight until main clears/resamples it.
     const tint = (!themeHandoffPending && (tab?.private ? tab.pageBg : (tab?.pageBg || tab?.themeColor))) || null;
+    // Preview the requested mode in the active palette until the media
+    // query catches up. A Private tab always keeps its own planes.
+    const root = document.documentElement;
+    if (!tab?.private) {
+      if (pendingThemeAppearance) root.dataset.theme = pendingThemeAppearance;
+      else if (root.dataset.theme !== 'private') delete root.dataset.theme;
+    }
     if (!tint) {
-      // Private keeps its dedicated token scope. For ordinary tabs, paint the
-      // newly selected theme immediately instead of waiting for Electron to
-      // propagate prefers-color-scheme into this renderer.
-      const optimisticBg = tab?.private
-        ? 'var(--bg)'
-        : ({ light: '#ffffff', dark: '#0e0e0e' }[pendingThemeAppearance] ?? 'var(--bg)');
       // The normal strip transition is for site-to-site faux-header changes.
       // A theme preview should land in this interaction frame, not animate
       // for another transition after the command has already completed.
       stripEl.classList.toggle('theme-optimistic', !tab?.private && themeHandoffPending);
-      stripEl.style.setProperty('--page-bg', optimisticBg);
+      stripEl.style.setProperty('--page-bg', 'var(--bg)');
       // On Windows/Linux the window controls use the current theme tokens.
       // Keep their dark-background treatment in step with the early strip
       // paint while those tokens are still catching up.

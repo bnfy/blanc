@@ -59,3 +59,23 @@ test('the Island, host and pages share the full-axis workbench font and text rul
      if(features!=='inherit') assert.match(features,/"clig" 0, "calt" 0/,file);
  }
 });
+
+test('the served WebUI entry points share the generated palettes and the store overlay', () => {
+ const {files}=islandFiles();
+ const read=name=>files.get(name).toString();
+ assert.deepEqual(files.get('pages/visual-themes.css'),
+   fs.readFileSync(new URL('../../tokens/generated/visual-themes.css',import.meta.url)));
+ for (const sheet of ['styles.css','host.css','pages/pages.css']) {
+   assert.match(read(sheet),/^@import "(?:pages\/)?appearance\.css";/m);
+   assert.doesNotMatch(read(sheet),/--(?:bg|ink|surface|accent|text):\s*#[0-9a-f]/i);
+ }
+ const css=read('pages/appearance.css');
+ assert.match(css,/@import "visual-themes\.css" layer\(palette\);/);
+ assert.match(css,/--panel-edge: var\(--private-edge, 1px solid var\(--raised-edge\)\);/);
+ assert.match(css,/:root\[data-store-theme\] \{[^}]*--canvas: var\(--bg\);[^}]*--ink: var\(--text\);/);
+ assert.match(read('styles.css'),/#islandPanel \{[^}]*background: var\(--surface-raised\);\s*border: var\(--panel-edge\);/);
+ assert.match(read('styles.css'),/\.vertical-tabs-rail \{[^}]*background: var\(--canvas\);/);
+ assert.match(read('extensions.css'),/#extensionsPanel \{[^}]*border: var\(--panel-edge\);[^}]*background: var\(--surface\);/);
+ assert.match(read('pages/mahjong.css'),/--mj-bg: var\(--canvas\);/);
+ assert.doesNotMatch(read('pages/pages-neutral.css'),/--[\w-]+:/);
+});

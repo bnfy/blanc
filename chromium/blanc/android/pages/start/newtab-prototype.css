@@ -23,7 +23,7 @@ html[data-store-theme] .start-wallpaper-layer { display:none !important; }
 .preview-notice-button { border:0; padding:5px 0; background:none; color:inherit; font:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .preview-notice-button:focus-visible { outline:2px solid var(--accent,#8a6530); outline-offset:3px; border-radius:4px; }
 #previewStatusLink { display:block; width:100%; margin-top:10px; padding:9px 0 0; border-top:1px solid var(--border,#7775); font-size:12px; }
-.preview-notice { box-sizing:border-box; width:min(600px,calc(100vw / var(--blanc-page-zoom, 1) - 32px)); max-height:calc(100dvh / var(--blanc-page-zoom, 1) - 32px); margin:auto; padding:24px; overflow:auto; border:1px solid var(--border,#7775); border-radius:14px; background:var(--surface-raised,#fffdf8); background:rgb(from var(--surface,#fffdf8) r g b / 1); color:var(--text,#24211d); box-shadow:0 14px 60px #0005; font-family:var(--font-text); font-size:14px; line-height:1.5; }
+.preview-notice { box-sizing:border-box; width:min(600px,calc(100vw / var(--blanc-page-zoom, 1) - 32px)); max-height:calc(100dvh / var(--blanc-page-zoom, 1) - 32px); margin:auto; padding:24px; overflow:auto; border:var(--panel-edge); border-radius:14px; background:var(--surface-raised); color:var(--text,#24211d); box-shadow:0 14px 60px #0005; font-family:var(--font-text); font-size:14px; line-height:1.5; }
 .preview-notice::backdrop { background:#0008; }
 .preview-notice-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
 .preview-notice-heading h2 { margin:0; font-size:24px; line-height:1.2; }
@@ -44,7 +44,7 @@ html[data-store-theme] .start-wallpaper-layer { display:none !important; }
 .preview-notice-button { border:0; padding:5px 0; background:none; color:inherit; font:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .preview-notice-button:focus-visible { outline:2px solid var(--accent,#8a6530); outline-offset:3px; border-radius:4px; }
 #previewStatusLink { display:block; width:100%; margin-top:10px; padding:9px 0 0; border-top:1px solid var(--border,#7775); font-size:12px; }
-.preview-notice { box-sizing:border-box; width:min(600px,calc(100vw / var(--blanc-page-zoom, 1) - 32px)); max-height:calc(100dvh / var(--blanc-page-zoom, 1) - 32px); margin:auto; padding:24px; overflow:auto; border:1px solid var(--border,#7775); border-radius:14px; background:var(--surface-raised,#fffdf8); background:rgb(from var(--surface,#fffdf8) r g b / 1); color:var(--text,#24211d); box-shadow:0 14px 60px #0005; font-family:var(--font-text); font-size:14px; line-height:1.5; }
+.preview-notice { box-sizing:border-box; width:min(600px,calc(100vw / var(--blanc-page-zoom, 1) - 32px)); max-height:calc(100dvh / var(--blanc-page-zoom, 1) - 32px); margin:auto; padding:24px; overflow:auto; border:var(--panel-edge); border-radius:14px; background:var(--surface-raised); color:var(--text,#24211d); box-shadow:0 14px 60px #0005; font-family:var(--font-text); font-size:14px; line-height:1.5; }
 .preview-notice::backdrop { background:#0008; }
 .preview-notice-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
 .preview-notice-heading h2 { margin:0; font-size:24px; line-height:1.2; }
@@ -390,43 +390,11 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
    follows the page's light or dark ink.
    ------------------------------------------------------------------------- */
 .ledger-body {
-  --start-tray: rgba(255, 255, 255, 0.72);
-  --start-tray-edge: rgba(255, 255, 255, 0.6);
-  --start-tray-rule: rgba(18, 16, 11, 0.1);
-  --start-tray-ink: #12100b;
-  --start-tray-ink-dim: #4d463d;
-  --start-tray-accent: #533a12;
-  --start-footer-fade: 250 247 242;
-}
-@media (prefers-color-scheme: dark) {
-  .ledger-body {
-    --start-tray: rgba(24, 20, 16, 0.78);
-    --start-tray-edge: rgba(255, 255, 255, 0.1);
-    --start-tray-rule: rgba(247, 240, 229, 0.12);
-    --start-tray-ink: #f7f0e5;
-    --start-tray-ink-dim: #cdbfae;
-    --start-tray-accent: #e0bd7a;
-    --start-footer-fade: 24 20 16;
-  }
-}
-.ledger-body[data-wallpaper-style="light"] {
-  --start-tray: rgba(255, 255, 255, 0.72);
-  --start-tray-edge: rgba(255, 255, 255, 0.6);
-  --start-tray-rule: rgba(18, 16, 11, 0.1);
-  --start-tray-ink: #12100b;
-  --start-tray-ink-dim: #4d463d;
-  --start-tray-accent: #533a12;
-  --start-footer-fade: 250 247 242;
-}
-.ledger-body[data-wallpaper-style="dark"],
-:root[data-theme="private"] .ledger-body {
-  --start-tray: rgba(24, 20, 16, 0.78);
-  --start-tray-edge: rgba(255, 255, 255, 0.1);
-  --start-tray-rule: rgba(247, 240, 229, 0.12);
-  --start-tray-ink: #f7f0e5;
-  --start-tray-ink-dim: #cdbfae;
-  --start-tray-accent: #e0bd7a;
-  --start-footer-fade: 24 20 16;
+  --start-tray: color-mix(in srgb, var(--surface-raised) 90%, transparent);
+  --start-tray-ink: var(--ink);
+  --start-tray-ink-dim: color-mix(in srgb, var(--secondary) 70%, var(--ink));
+  --start-tray-accent: var(--accent);
+  --start-footer-fade: var(--paper);
 }
 
 /* Each widget card is glass in the Island's material family (its panel
@@ -437,11 +405,11 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
   --accent: var(--start-tray-accent);
   color: var(--start-tray-ink);
   background: var(--start-tray);
-  border: 0;
+  border: var(--private-edge, 1px solid var(--card-border));
   border-radius: 18px;
   -webkit-backdrop-filter: blur(28px) saturate(1.5);
   backdrop-filter: blur(28px) saturate(1.5);
-  box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.4);
+  box-shadow: var(--card-shadow);
 }
 
 /* Small text over an image: no backing and no wash. newtab-adapter.js reads
@@ -476,9 +444,9 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
   content: ""; position: absolute; inset: auto 0 0 0; z-index: -1; pointer-events: none;
   height: calc(var(--start-footer-h, 64px) + 96px);
   background: linear-gradient(to top,
-    rgb(var(--start-footer-fade) / 0.9) 0,
-    rgb(var(--start-footer-fade) / 0.82) var(--start-footer-h, 64px),
-    rgb(var(--start-footer-fade) / 0) 100%);
+    rgb(from var(--start-footer-fade) r g b / 0.9) 0,
+    rgb(from var(--start-footer-fade) r g b / 0.82) var(--start-footer-h, 64px),
+    rgb(from var(--start-footer-fade) r g b / 0) 100%);
 }
 
 /* V25 (owner, 2026-11-13): Patron leaves the Start Page (Settings offers it),

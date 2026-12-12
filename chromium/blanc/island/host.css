@@ -1,4 +1,5 @@
 @import "pages/typography.css";
+@import "pages/appearance.css";
 
 html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
 iframe { position: absolute; inset: 0; width: 100%; border: 0; }
@@ -25,8 +26,7 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 }
 
 /* Only the strip (68px at the default Island size) is opaque. Expanded panels still float over the page. */
-:root { --header-fallback: #ffffff; }
-@media (prefers-color-scheme: dark) { :root { --header-fallback: #0e0e0e; } }
+:root { --header-fallback: var(--canvas); }
 #headerBackdrop {
   position: absolute; inset: 0 0 auto; height: var(--strip-h, 68px);
   background: var(--page-bg, var(--header-fallback));
@@ -56,9 +56,8 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 @keyframes band-sunrise-out { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
 
 #prototypeTooltip { position:fixed; z-index:1000; max-width:240px; padding:4px 8px;
-  border-radius:6px; background:#24211d; color:#faf7f0; font-size: 12px; line-height: 16px;
+  border-radius:6px; background:var(--ink); color:var(--paper); font-size: 12px; line-height: 16px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
-#prototypeTooltip[data-private="true"] { background:#e8e8e8; color:#111; }
 /* Auto-hide's how-to tip (shipping's .island-tip.intro): it wraps. */
 #prototypeTooltip.intro { max-width:300px; white-space:normal; }
 
@@ -66,9 +65,7 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 #overlay[data-mode="find"] { top: var(--strip-h, 68px); height: 160px; }
 
 /* Shipping 1.42.1 card/corner-tab contract. One outline, no header bars. */
-#splitHeaders { z-index:1; position:absolute; inset:0; height:100%; pointer-events:none; --split-bg:#fff; --split-line:#dedede; --split-ink:#6b6b6b; }
-@media (prefers-color-scheme:dark) { #splitHeaders { --split-bg:#0e0e0e; --split-line:#2e2e2e; --split-ink:#9c9c9c; } }
-#splitHeaders[data-private="true"] { --split-bg:#0a0a0a; --split-line:#333; --split-ink:#9c9c9c; }
+#splitHeaders { z-index:1; position:absolute; inset:0; height:100%; pointer-events:none; --split-bg:var(--canvas); --split-line:var(--separator); --split-ink:var(--secondary); }
 .split-card-surround { position:absolute; box-sizing:border-box; border:8px solid var(--split-bg); pointer-events:none; }
 .split-card-gap { position:absolute; background:var(--split-bg); pointer-events:none; }
 .split-pane-frame, .split-pane-header { position:absolute; box-sizing:border-box; --split-edge:var(--split-line); }
@@ -94,10 +91,9 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 #splitDivider span { width:4px; height:32px; border-radius:999px; background:var(--text-dim,#6b6b6b); opacity:0; transition:opacity 120ms ease; }
 #splitDivider:hover span, #splitDivider:active span, #splitDivider:focus-visible span { opacity:1; }
 #splitDivider:focus-visible { outline:2px solid var(--accent,#ad8241); outline-offset:-2px; border-radius:4px; }
-#splitPaneMenu { position:absolute; top:98px; width:240px; z-index:20; background:#faf7f0; color:#24211d; border:1px solid #8885; border-radius:8px; padding:4px; box-shadow:0 4px 14px #0003; }
-#splitPaneMenu[data-private="true"] { background:#161616; color:white; }
+#splitPaneMenu { position:absolute; top:98px; width:240px; z-index:20; background:var(--surface); color:var(--ink); border:var(--private-edge, 1px solid var(--raised-edge)); border-radius:8px; padding:4px; box-shadow:var(--shadow-popover); }
 #splitPaneMenu button { display:block; width:100%; border:0; background:transparent; color:inherit; text-align:left; padding:9px; border-radius:4px; font-size: 13.5px; }
-#splitPaneMenu button:hover, #splitPaneMenu button:focus { background:#ad824130; outline:2px solid #ad8241; outline-offset:-2px; }
+#splitPaneMenu button:hover, #splitPaneMenu button:focus { background:var(--row-hover); outline:2px solid var(--accent); outline-offset:-2px; }
 
 :root[data-store-theme] #extensionsPanel { background:var(--surface); color:var(--text); --extension-muted:var(--text-dim); --extension-border:var(--border); }
 :root[data-store-theme] .extension-row[aria-selected="true"] { background:var(--accent-dim); }
@@ -115,7 +111,7 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
   justify-content: center;
   padding: 24px;
   box-sizing: border-box;
-  background: rgba(18, 16, 11, 0.18);
+  background: light-dark(rgb(0 0 0 / .18), rgb(0 0 0 / .35));
 }
 #settingsSheet[hidden] { display: none; }
 .settings-sheet-card {
@@ -126,14 +122,14 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
   height: 100%;
   overflow: hidden;
   border-radius: 20px;
-  border: 1px solid rgba(18, 16, 11, 0.12);
-  background: #fff;
+  border: var(--panel-edge);
+  background: var(--canvas);
   box-shadow: 0 30px 90px rgba(18, 16, 11, 0.22), 0 2px 10px rgba(18, 16, 11, 0.08);
 }
 .settings-sheet-card {
-  --sheet-ink: #12100b; --sheet-dim: #6b6257; --sheet-line: #e1d7c9;
-  --sheet-segment: rgba(18, 16, 11, 0.05); --sheet-raised: #fff;
-  --sheet-hover: rgba(18, 16, 11, 0.06); --sheet-press: rgba(18, 16, 11, 0.12);
+  --sheet-ink: var(--ink); --sheet-dim: var(--secondary); --sheet-line: var(--separator);
+  --sheet-segment: var(--muted-surface); --sheet-raised: var(--surface);
+  --sheet-hover: var(--row-hover); --sheet-press: var(--selected);
 }
 /* Shipping's sheet header: the four pages, then Close, over a hairline. */
 .settings-sheet-head {
@@ -169,40 +165,22 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 #settingsSheetClose:hover { background: var(--sheet-press); color: var(--sheet-ink); }
 #settingsSheetClose:active { background: var(--sheet-press); }
 #settingsSheetBody { flex: 1 1 auto; min-height: 0; }
-/* The card wears shipping's sheet canvas under Surface style, as the
-   restyled chrome://settings inside it does (S1.7). */
-#settingsSheet[data-surface="sunrise"] .settings-sheet-card { background: #f8f2e8; border-color: #e1d7c9; }
-#settingsSheet[data-surface="neutral"] .settings-sheet-card { background: #fbfaf6; border-color: #e5e2da; --sheet-ink: #14130f; --sheet-dim: #6a665e; --sheet-line: #e5e2da; }
 @media (max-width: 700px), (max-height: 560px) { #settingsSheet { padding: 10px; } }
-@media (prefers-color-scheme: dark) {
-  #settingsSheet { background: rgba(0, 0, 0, 0.35); }
-  .settings-sheet-card { background: #202124; border-color: rgba(255, 255, 255, 0.1); }
-  .settings-sheet-card { --sheet-ink: #f7f0e5; --sheet-dim: #b8aa98; --sheet-line: #4a3e31; --sheet-segment: rgba(255, 255, 255, 0.07); --sheet-raised: rgba(255, 255, 255, 0.14); --sheet-hover: rgba(255, 255, 255, 0.08); --sheet-press: rgba(255, 255, 255, 0.16); }
-  #settingsSheet[data-surface="sunrise"] .settings-sheet-card { background: #17130f; border-color: #4a3e31; }
-  #settingsSheet[data-surface="neutral"] .settings-sheet-card { background: #1b1b1b; border-color: #3a3a38; --sheet-ink: #f3f1ec; --sheet-dim: #a9a69e; --sheet-line: #3a3a38; }
-}
 
 /* Rail hover previews (fork; docs/superpowers/specs/2026-11-14-rail-hover-previews-design.md):
    cards beside the vertical tab rail, in the Island panel's colors. The
    picture card never takes the pointer; the list card does (hoverCardBounds). */
-#railHoverCards {
-  --card-bg: #ffffff; --card-line: #dedede; --card-ink: #0e0e0e; --card-dim: #6b6b6b; --card-well: #f7f7f7;
-  --card-shadow: 0 10px 44px -4px rgba(14,14,14,.16), 0 1px 3px rgba(14,14,14,.08);
-}
-@media (prefers-color-scheme: dark) {
-  #railHoverCards { --card-bg: #1f1f1f; --card-line: #2e2e2e; --card-ink: #f5f5f5; --card-dim: #9c9c9c; --card-well: #171717;
-    --card-shadow: 0 10px 44px -4px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.3); }
-}
 .rail-card {
+  --card-bg: var(--surface); --card-line: var(--raised-edge);
+  --card-ink: var(--ink); --card-dim: var(--secondary); --card-well: var(--muted-surface);
   position: fixed; z-index: 6; box-sizing: border-box; padding: 10px;
-  background: var(--card-bg); color: var(--card-ink); border: 1px solid var(--card-line);
-  border-radius: 18px; box-shadow: var(--card-shadow);
+  background: var(--card-bg); color: var(--card-ink); border: var(--private-edge, 1px solid var(--card-line));
+  border-radius: 18px; box-shadow: var(--shadow-popover);
   font-size: 13px; font-weight: 400; line-height: 18px;
   opacity: 0; transition: opacity 120ms ease-out;
 }
 .rail-card.shown { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .rail-card { transition: none; } }
-.rail-card[data-private="true"] { --card-bg: #191919; --card-line: #333333; --card-ink: #f5f5f5; --card-dim: #9c9c9c; --card-well: #131313; }
 .rail-card-picture { width: 280px; pointer-events: none; }
 .rail-card-list { width: 220px; padding: 6px; }
 .rail-card-title { font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
@@ -220,7 +198,7 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 .rail-card-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--group-color); }
 .rail-card-rows { max-height: calc(12 * 30px); overflow-y: auto; }
 .rail-card-row { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 10px; cursor: default; }
-.rail-card-row:hover { background: color-mix(in srgb, var(--card-ink) 8%, transparent); }
+.rail-card-row:hover { background: var(--row-hover); }
 .rail-card-row-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rail-card-favicon, .rail-card-favicon > img { width: 16px; height: 16px; flex: none; border-radius: 3px; }
 

@@ -1,38 +1,9 @@
 @import "pages/typography.css";
+@import "pages/appearance.css";
 
 :root {
-  --bg: #ffffff;
-  --surface: #f7f7f7;
-  --surface-raised: #ffffff;
-  --island-resting-surface: rgba(255,255,255,.94);
-  --island-resting-edge: rgba(14,14,14,.10);
-  --border: #dedede;
-  --text: #0e0e0e;
-  --text-dim: #6b6b6b;
-  --accent: #111111;
-  --row-selected: #728ca6;
-  --accent-dim: rgba(17, 17, 17, 0.08);
-  --sunrise-bg: #f8f2e8;
-  --sunrise-surface: #f2eade;
-  --sunrise-surface-raised: #ffffff;
-  --sunrise-border: #e1d7c9;
-  --sunrise-text: #12100b;
-  --sunrise-text-dim: #6b6257;
-  --sunrise-accent: #805d28;
-  --sunrise-accent-dim: rgba(128, 93, 40, 0.16);
-  --danger: #ff3b30;
-  --on-danger: #ffffff;
-  /* Blanc Spaces preset colors (stored values; space-identity.js derives the
-     drawn ink per theme). Mirrors tokens.json space-*. */
-  --space-sage: #426c4c;
-  --space-sky: #376694;
-  --space-iris: #6757a3;
-  --space-rose: #9b4761;
-  --space-clay: #974f2a;
-  --space-sand: #815c02;
-  --space-slate: #576471;
-  --space-graphite: #3a3a3a;
-
+  --island-resting-surface: color-mix(in srgb, var(--surface) 92%, transparent);
+  --island-resting-edge: var(--raised-edge);
   --type-body-size: 13px;
   --type-page-title-size: 26px;
   --type-page-title-weight: 900;
@@ -42,15 +13,8 @@
   --type-card-title-size: 12px;
   --type-card-title-weight: 600;
 
-  /* The full popover shadow is reserved for overlay states. The resting
-     island copies the website nav's shorter material shadow exactly and fits
-     it inside the 68px strip; --shadow-pill remains the favicon-peek shadow. */
-  --shadow-popover: inset 0 1px 0 rgba(255,255,255,0.55), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);
+  /* Favicon peek and Glance keep their own shadows. */
   --shadow-pill: inset 0 1px 0 rgba(255,255,255,0.65), inset 1px 0 0.5px -0.5px rgba(255,255,255,0.28), inset -1px 0 0.5px -0.5px rgba(255,255,255,0.28), inset 0 -5px 7px -6px rgba(14,14,14,0.16), inset 0 -1px 0 rgba(14,14,14,0.045), 0 2px 16px -3px rgba(14,14,14,0.10);
-  --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24);
-  /* The floating Island (auto-hide, float style) sits over any page, so it
-     needs a real shadow; small enough to fit its tight view. */
-  --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28);
   /* The floating Glance card's window shadow, falling mostly downward; it
      fits the card's 12/20/28 px ring (glance-card.js CARD_RING). */
   --shadow-glance-card: 0 1px 3px rgba(14,14,14,.12), 0 8px 18px -6px rgba(14,14,14,.32);
@@ -72,66 +36,10 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --row-selected: #536f8b;
-    --bg: #0e0e0e;
-    --surface: #171717;
-    --surface-raised: #1f1f1f;
-    --island-resting-surface: rgba(31,31,31,.94);
-    --island-resting-edge: rgba(245,245,245,.10);
-    --shadow-popover: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);
-    --border: #2e2e2e;
-    --text: #f5f5f5;
-    --text-dim: #9c9c9c;
-    --accent: #f5f5f5;
-    --accent-dim: rgba(245, 245, 245, 0.12);
-    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5);
-    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 6px 20px -6px rgba(0,0,0,.5);
-    --shadow-glance-card: 0 1px 3px rgba(0,0,0,.3), 0 8px 18px -6px rgba(0,0,0,.42);
-    --sunrise-bg: #17130f;
-    --sunrise-surface: #2d251d;
-    --sunrise-surface-raised: #221d17;
-    --sunrise-border: #4a3e31;
-    --sunrise-text: #f7f0e5;
-    --sunrise-text-dim: #b8aa98;
-    --sunrise-accent: #d4ad66;
-    --sunrise-accent-dim: rgba(212, 173, 102, 0.2);
-    --danger: #ff453a;
-    --on-danger: #0e0e0e;
-  }
+  :root:not([data-theme]) { --shadow-glance-card: 0 1px 3px rgba(0,0,0,.3), 0 8px 18px -6px rgba(0,0,0,.42); }
 }
-
-/* Private mode — same neutral ink, deeper than dark mode; told apart by
-   that depth and an explicit "private" chip rather than a color cast.
-   Applied while the active tab is private (keep in sync with pages.css). */
-:root[data-theme="private"] {
-  --row-selected: #596c83;
-  --bg: #0a0a0a;
-  --surface: #131313;
-  --surface-raised: #191919;
-  --island-resting-surface: rgba(25,25,25,.94);
-  --island-resting-edge: rgba(245,245,245,.10);
-  --shadow-popover: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);
-  --border: #333333;
-  --text: #f5f5f5;
-  --text-dim: #9c9c9c;
-  --accent: #f5f5f5;
-  --accent-dim: rgba(245, 245, 245, 0.12);
-  /* The Island's top catch-light, toned down to a hairline on the deeper
-     private ink, where the light themes' bright edge reads as a glare. */
-  --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24);
-  --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28);
+:root:is([data-theme="dark"], [data-theme="private"]) {
   --shadow-glance-card: 0 1px 3px rgba(0,0,0,.3), 0 8px 18px -6px rgba(0,0,0,.42);
-  --sunrise-bg: #100d0b;
-  --sunrise-surface: #251d17;
-  --sunrise-surface-raised: #1a1511;
-  --sunrise-border: #594a39;
-  --sunrise-text: #f8f0e4;
-  --sunrise-text-dim: #b5a38f;
-  --sunrise-accent: #d4ad66;
-  --sunrise-accent-dim: rgba(212, 173, 102, 0.2);
-  --danger: #ff453a;
-  --on-danger: #0a0a0a;
 }
 
 * { box-sizing: border-box; }
@@ -273,7 +181,7 @@ html { --stage-w: 100vw; }
   gap: 12px;
   background: var(--surface-raised);
   border-left: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--hairline);
   color: var(--text-dim);
   container-type: inline-size;
 }
@@ -395,7 +303,7 @@ html { --stage-w: 100vw; }
 .glance-header button:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
-  background: var(--surface);
+  background: var(--row-hover);
   color: var(--text);
 }
 #glanceChange { position: relative; }
@@ -547,7 +455,7 @@ html { --stage-w: 100vw; }
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: var(--bg);
+  background: var(--canvas);
   border-right: none;
   color: var(--text);
   font-family: var(--font-text);
@@ -560,26 +468,15 @@ html { --stage-w: 100vw; }
   display: none;
 }
 
-/* A restrained inset shadow separates trusted chrome from the website pane
-   without consuming page width. It stays inside the rail because the guest
-   WebContentsView begins at the rail boundary and owns native hit-testing on
-   the other side. */
+/* The divider stays inside the rail and takes no width from the page. */
 .vertical-tabs-rail::after {
   content: "";
   position: absolute;
   z-index: 4;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 20px;
+  inset: 0 0 0 auto;
+  width: 1px;
   pointer-events: none;
-  background: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.012) 38%,
-    rgba(0, 0, 0, 0.035) 72%,
-    rgba(0, 0, 0, 0.058) 100%
-  );
+  background: var(--hairline);
 }
 
 .vertical-tabs-resize-handle {
@@ -601,28 +498,6 @@ html { --stage-w: 100vw; }
 :root[data-vertical-tabs-resizing="true"],
 :root[data-vertical-tabs-resizing="true"] * {
   cursor: col-resize !important;
-}
-
-@media (prefers-color-scheme: dark) {
-  .vertical-tabs-rail::after {
-    background: linear-gradient(
-      to right,
-      rgba(0, 0, 0, 0) 0%,
-      rgba(0, 0, 0, 0.055) 38%,
-      rgba(0, 0, 0, 0.14) 72%,
-      rgba(0, 0, 0, 0.22) 100%
-    );
-  }
-}
-
-:root[data-theme="private"] .vertical-tabs-rail::after {
-  background: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.07) 38%,
-    rgba(0, 0, 0, 0.18) 72%,
-    rgba(0, 0, 0, 0.28) 100%
-  );
 }
 
 .vertical-tabs-toolbar {
@@ -694,7 +569,7 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 }
 .vertical-tabs-toolbar #mainMenuButton:hover,
 .vertical-tabs-toolbar #mainMenuButton[aria-expanded="true"] {
-  background: var(--surface);
+  background: var(--row-hover);
   color: var(--text);
 }
 
@@ -706,11 +581,11 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
   align-items: center;
   padding: 0;
   border-radius: var(--radius);
-  color: var(--text-dim);
+  color: var(--glyph);
 }
 
 .vertical-tabs-layout-button:hover {
-  background: var(--surface);
+  background: var(--row-hover);
   color: var(--text);
 }
 
@@ -791,28 +666,17 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 /* Groups are tinted blocks, as in the island (.island-group-band), so runs of
    ungrouped tabs between them need no heading (owner, 2026-10-17). */
 .vertical-tabs-group {
-  background: var(--surface);
+  background: var(--muted-surface);
   border-radius: 10px;
   padding: 2px 0 4px;
 }
-/* Inside the block the header and rows darken the tint instead of repeating
-   it, and rows lose their own corners, as in the island. */
+/* Keep the group tint visible around its square rows. */
 .vertical-tabs-group .vertical-tabs-group-header:hover,
 .vertical-tabs-group .vertical-tabs-group-header.contains-active {
   background: transparent;
 }
 .vertical-tabs-group .vertical-tab-row { border-radius: 0; }
-.vertical-tabs-group .vertical-tab-row:hover,
-.vertical-tabs-group .vertical-tab-row:focus-within {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--text) 5.5%, transparent) 12%,
-    color-mix(in srgb, var(--text) 5.5%, transparent) 88%,
-    transparent 100%
-  );
-}
-.vertical-tabs-group .vertical-tab-row.active { background: var(--accent-dim); }
+.vertical-tabs-group .vertical-tab-row.active { background: var(--selected); }
 
 .vertical-tabs-group-header {
   width: 100%;
@@ -830,7 +694,7 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 
 .vertical-tabs-group-header:hover,
 .vertical-tabs-group-header.contains-active {
-  background: var(--surface);
+  background: var(--row-hover);
   color: var(--text);
 }
 
@@ -889,20 +753,12 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 }
 
 .vertical-tab-row:hover {
-  background: var(--surface);
+  background: var(--row-hover);
 }
-.vertical-tab-row:focus-within { background: var(--surface); }
+.vertical-tab-row:focus-within { background: var(--row-hover); }
 
 .vertical-tab-row.active {
-  background: var(--accent-dim);
-}
-
-.vertical-tab-row.private {
-  border-color: var(--border);
-}
-
-.vertical-tab-row.private.active {
-  border-color: var(--text-dim);
+  background: var(--selected);
 }
 
 .vertical-tab-primary {
@@ -977,6 +833,12 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 .vertical-tab-row.loading .vertical-tab-title {
   color: var(--text-dim);
 }
+
+#pillPrivateChip, .row-private, .vertical-tab-private {
+  outline: 1px dashed var(--raised-edge);
+  outline-offset: -1px;
+}
+:root[data-theme="private"] #islandPill::after { border-style: dashed; }
 
 /* The rail's private marker: the same filled capsule as the ⌘L row tag.
    (Quiet is dim-only — 2026-08-18 spec.) */
@@ -1084,7 +946,7 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 }
 
 /* The lifted copy is a clone of a row, so it carries row classes such as
-   .island-row.active (transparent background). The attribute + element
+   .island-row.active. The attribute + element
    qualifiers keep this rule above any two-class row rule. */
 body > .tab-drag-ghost[aria-hidden="true"] {
   position: fixed;
@@ -1095,7 +957,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   margin: 0;
   pointer-events: none;
   opacity: 0.92;
-  background: var(--bg);
+  background: var(--surface);
   border-radius: 8px;
   box-shadow: var(--shadow-popover);
 }
@@ -1129,7 +991,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
 
 .vertical-tabs-footer {
   padding: 8px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--hairline);
   flex: 0 0 auto;
   display: flex;
   gap: 4px;
@@ -1148,7 +1010,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   color: var(--text-dim);
 }
 .vertical-tabs-new-group:not([aria-disabled="true"]):hover {
-  background: var(--surface);
+  background: var(--row-hover);
   color: var(--text);
 }
 .vertical-tabs-new-group[aria-disabled="true"] {
@@ -1180,7 +1042,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
 }
 
 .vertical-tabs-new:hover {
-  background: var(--surface);
+  background: var(--row-hover);
   color: var(--text);
 }
 
@@ -1365,7 +1227,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--text-dim);
+  color: var(--glyph);
   cursor: pointer;
   position: relative;
 }
@@ -1384,7 +1246,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
 .pill-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .pill-btn.on { color: var(--accent); }
 .pill-btn.on svg { fill: var(--accent); stroke: var(--accent); }
-.pill-sep { width: 1px; height: 15px; background: var(--border); flex: 0 0 auto; margin: 0 2px; }
+.pill-sep { width: 1px; height: 15px; background: var(--hairline); flex: 0 0 auto; margin: 0 2px; }
 /* Optical balance: one line weight in every glyph box, each glyph sized to
    read alike beside Reload and the heart (owner, December 10, 2026). */
 #islandPill svg[data-hl] * { vector-effect: non-scaling-stroke; }
@@ -1429,7 +1291,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   position: absolute; inset: 4.5px; border-radius: 50%;
   background: var(--accent);
   display: none; align-items: center; justify-content: center;
-  color: var(--surface-raised);
+  color: var(--on-accent);
   pointer-events: none;
   animation: dl-pop 240ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
 }
@@ -1445,7 +1307,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   0% { transform: scale(0.6); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
 }
-.dl-under { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--surface-raised); clip-path: inset(calc(100% - var(--dl-progress, 0) * 100% + 1.2px) 0 0 0); transition: clip-path 300ms cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }
+.dl-under { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--on-accent); clip-path: inset(calc(100% - var(--dl-progress, 0) * 100% + 1.2px) 0 0 0); transition: clip-path 300ms cubic-bezier(0.4, 0, 0.2, 1); pointer-events: none; }
 @keyframes dl-drift { to { transform: translateX(-16.6667%); } }
 
 .island-dot {
@@ -1687,8 +1549,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   padding: 0 4px 0 7px;
   flex: 0 0 auto;
 }
-/* A quiet label at rest: dim text, no capsule, so it marks the mode without
-   drawing a second frame inside the Island. Its ✕ keeps its space but stays
+/* The dashed label marks Private at rest. Its ✕ keeps its space but stays
    invisible until hover or keyboard focus, when the capsule fills in around
    both — the chip is the way out of private mode, and reads as pressable
    only when it's being reached for. Reserving the ✕'s width keeps the pill
@@ -1798,7 +1659,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   height: 10px;
   border-radius: 999px;
   background: var(--accent);
-  color: var(--surface-raised);
+  color: var(--on-accent);
   font-family: var(--font-ui);
   font-variant-numeric: tabular-nums;
   font-size: 7.5px;
@@ -1952,7 +1813,7 @@ button.insecure-badge {
 .site-info-card {
   margin: 6px 8px 2px;
   padding: 16px;
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   border-radius: var(--radius);
   background: var(--surface-raised);
 }
@@ -1993,7 +1854,7 @@ button.insecure-badge {
   gap: 10px;
   margin-top: 14px;
   padding-top: 10px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--hairline);
 }
 .site-info-protection { align-self: center; color: var(--text-dim); font-size: 11px; }
 .site-info-settings { color: var(--accent); background: transparent; border: none; font-size: 11px; }
@@ -2122,7 +1983,7 @@ button.insecure-badge {
    says "this tab" while it loads; the favicon fills in on the next render. */
 .dot-peek.loading {
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   animation: none;
 }
 
@@ -2203,7 +2064,7 @@ body.overlay-body { background: transparent; }
   max-height: 100%;
   overflow: hidden;
   padding: 24px;
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   border-radius: var(--island-panel-radius);
   background: var(--surface-raised);
   box-shadow: var(--shadow-popover);
@@ -2227,7 +2088,7 @@ body.overlay-body { background: transparent; }
   padding: 10px 16px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--surface);
+  background: var(--muted-surface);
   color: var(--text);
   cursor: pointer;
 }
@@ -2240,7 +2101,7 @@ body.overlay-body { background: transparent; }
 .display-share-picker .display-share-audio { display: flex; align-items: center; gap: 8px; margin-top: 20px; font-size: 13px; }
 .display-share-picker .display-share-audio[hidden] { display: none; }
 .display-share-picker footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 24px; }
-.display-share-picker .display-share-allow { background: var(--accent); color: var(--bg); }
+.display-share-picker .display-share-allow { background: var(--accent); color: var(--on-accent); }
 .display-share-picker .display-share-allow:hover { opacity: .85; background: var(--accent); }
 @media (max-width: 560px) {
   #displayShareBackdrop { padding: 12px; }
@@ -2297,7 +2158,7 @@ body[data-mode="palette"] #backdrop {
   display: flex;
   flex-direction: column;
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   border-radius: var(--island-panel-radius);
   box-shadow: var(--shadow-popover);
   padding: 10px 12px 8px;
@@ -2367,7 +2228,7 @@ body[data-mode=""] #backdrop, #backdrop[hidden] { animation: none; }
   flex-direction: column;
   padding: 16px;
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   border-radius: var(--island-panel-radius);
   box-shadow: var(--shadow-popover);
   /* The Spaces menu's enter and exit, growing out of the top centre; the
@@ -2418,7 +2279,7 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
   border-radius: var(--radius);
   color: var(--text-dim);
 }
-.glance-picker-close:hover { background: var(--surface); color: var(--text); }
+.glance-picker-close:hover { background: var(--row-hover); color: var(--text); }
 .glance-picker-input {
   width: 100%;
   height: 38px;
@@ -2427,7 +2288,7 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
   font-family: var(--font-text);
   font-size: 13.5px;
   color: var(--text);
-  background: var(--surface);
+  background: var(--muted-surface);
   border: 1px solid var(--border);
   border-radius: 999px;
 }
@@ -2462,18 +2323,7 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
   width: 20px;
   height: 20px;
 }
-/* The ⌘L panel's row vocabulary: the highlighted row takes the panel's
-   edge-faded wash and weight, never a second fill. mousemove moves the
-   highlight (renderer), so no :hover fill: a row is lit once. */
-.glance-picker-option[aria-selected="true"] {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--text) 4%, transparent) 14%,
-    color-mix(in srgb, var(--text) 4%, transparent) 86%,
-    transparent 100%
-  );
-}
+.glance-picker-option[aria-selected="true"] { background: var(--selected); }
 .glance-picker-option[aria-selected="true"] .glance-picker-option-title { font-weight: 600; }
 .glance-picker-option.quiet { opacity: .5; transition: opacity 120ms ease; }
 .glance-picker-option.quiet:hover,
@@ -2519,7 +2369,7 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
   gap: 12px;
   margin-top: 9px;
   padding-top: 8px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--hairline);
   font-family: var(--font-text);
   font-size: 11px;
   color: var(--text-dim);
@@ -2544,7 +2394,7 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
   font-family: var(--font-text);
   font-size: 14px;
   font-weight: 500;
-  background: var(--surface);
+  background: var(--muted-surface);
   border: 1px solid var(--border);
   border-radius: 14px;
   color: var(--text);
@@ -2569,10 +2419,10 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-dim);
+  color: var(--glyph);
   padding: 0;
 }
-.act-btn:hover:not(:disabled) { background: var(--surface); color: var(--text); }
+.act-btn:hover:not(:disabled) { background: var(--row-hover); color: var(--text); }
 .act-btn:disabled { color: var(--border); cursor: default; }
 
 #heartBtn.favorited { color: var(--accent); }
@@ -2637,20 +2487,8 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
   border-radius: var(--radius);
   cursor: pointer;
 }
-/* Soft edge-faded wash — reads as light, not a hard gray slab. */
-.island-row:hover,
-.island-row.active:hover {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--text) 4%, transparent) 14%,
-    color-mix(in srgb, var(--text) 4%, transparent) 86%,
-    transparent 100%
-  );
-}
-/* Active/highlighted: weight, not a second gray fill (reads muddy on tinted
-   group bands). */
-.island-row.active { background: transparent; }
+.island-row:hover { background: var(--row-hover); }
+.island-row.active { background: var(--selected); }
 .island-row.active .row-title,
 .island-row.active .row-cmd { font-weight: 600; }
 
@@ -2789,26 +2627,13 @@ body[data-glance-purpose="change"] .glance-picker[hidden] { transform: scale(.92
 }
 
 .island-group-band {
-  background: var(--surface);
+  background: var(--muted-surface);
   border-radius: 10px;
   padding: 2px 0 4px;
   margin: 4px 0;
 }
 .island-group-band .island-ghead { padding-top: 6px; padding-left: 10px; padding-right: 10px; }
-/* Square row corners inside the band so hover reads as darkening the tint,
-   not a second rounded pill floating on it. */
 .island-group-band .island-row { border-radius: 0; }
-/* Slightly stronger wash on the already-tinted band, still edge-faded. */
-.island-group-band .island-row:hover,
-.island-group-band .island-row.active:hover {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--text) 5.5%, transparent) 12%,
-    color-mix(in srgb, var(--text) 5.5%, transparent) 88%,
-    transparent 100%
-  );
-}
 .island-furniture {
   margin-top: 6px;
 }
@@ -3046,7 +2871,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   height: 10px;
   border-radius: 50%;
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3266,7 +3091,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   height: 22px;
   padding: 0 8px;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--muted-surface);
   border: 1px solid var(--border);
   color: var(--text);
   font-family: var(--font-text);
@@ -3295,7 +3120,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   gap: 4px;
   margin-top: 6px;
   padding-top: 8px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--hairline);
 }
 .footer-launchers, .footer-tools { display: flex; align-items: center; gap: 4px; }
 /* At narrow/zoomed widths, wrap the longer ctrl shortcut labels without
@@ -3318,7 +3143,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   border-radius: var(--radius-full);
   border: 1px solid transparent;
   background: var(--accent);
-  color: var(--surface-raised);
+  color: var(--on-accent);
   font-family: var(--font-text);
   font-size: 12.5px;
   font-weight: 550;
@@ -3413,11 +3238,11 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-dim);
+  color: var(--glyph);
   padding: 0;
   flex: 0 0 auto;
 }
-.footer-act:hover { background: var(--surface); color: var(--text); }
+.footer-act:hover { background: var(--row-hover); color: var(--text); }
 .footer-act[aria-pressed="true"] {
   background: var(--accent-dim);
   color: var(--text);
@@ -3439,7 +3264,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
    (island footer policy; global button:focus-visible outline is suppressed). */
 .footer-act:focus-visible {
   outline: none;
-  background: var(--surface);
+  background: var(--row-hover);
   color: var(--text);
 }
 .footer-new:focus-visible {
@@ -3455,7 +3280,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
    the space's own tile (workspace-ui.js) stands in for the planet there: the
    resting Island carries no Space mark, so this says which space it is. */
 .footer-act.ws.bound {
-  background: var(--surface);
+  background: var(--muted-surface);
   color: var(--text);
 }
 #footerWorkspace .ws-trigger-tile { width: 18px; height: 18px; border-radius: 5px; }
@@ -3544,7 +3369,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   gap: 4px;
   padding: 6px 8px;
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   border-radius: 999px;
   box-shadow: var(--shadow-popover);
 }
@@ -3556,7 +3381,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   height: 28px;
   padding: 0 12px;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--muted-surface);
   border: 1px solid var(--border);
   color: var(--text);
   font-family: var(--font-text);
@@ -3588,8 +3413,8 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   width: 8px;
   height: 8px;
   transform: translateX(-50%) rotate(45deg);
-  border-top: 1px solid var(--border);
-  border-left: 1px solid var(--border);
+  border-top: 1px solid var(--raised-edge);
+  border-left: 1px solid var(--raised-edge);
   background: var(--surface-raised);
   z-index: 1;
   pointer-events: none;
@@ -3597,15 +3422,12 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 #shieldPopPointer[hidden] { display: none; }
 
 #shieldPop {
-  /* The chooser follows the Island's neutral paper/graphite palette.
-     Only the authentic Sunrise mark carries gold. */
-  color-scheme: light dark;
   position: absolute;
   top: 10px;
   left: 12px;
   right: 12px;
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   border-radius: var(--island-panel-radius);
   /* Keep the shadow inside this native view's 10px top / 12px side
      gutters. The shared 44px popover blur clips to a visible rectangle. */
@@ -3650,14 +3472,14 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 .shield-pop-note { color: var(--text-dim); font-size: 12px; margin-top: 5px; }
 #shieldPopToggle, #shieldPopDarkToggle, #shieldPopRouteToggle {
   appearance: none; width: 34px; height: 20px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface);
+  border: 1px solid var(--border); background: var(--muted-surface);
   position: relative; flex: 0 0 auto; cursor: pointer; padding: 0;
 }
 #shieldPopToggle .knob, #shieldPopDarkToggle .knob, #shieldPopRouteToggle .knob {
   position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
   border-radius: 50%; background: var(--text-dim); transition: left 120ms ease, background 120ms ease;
 }
-#shieldPopToggle.on, #shieldPopDarkToggle.on, #shieldPopRouteToggle.on { background: var(--accent); border-color: var(--accent); }
+#shieldPopToggle.on, #shieldPopDarkToggle.on, #shieldPopRouteToggle.on { background: var(--toggle-on); border-color: var(--toggle-on); }
 #shieldPopToggle.on .knob, #shieldPopDarkToggle.on .knob, #shieldPopRouteToggle.on .knob { left: 16px; background: var(--bg); }
 .shield-pop-dark { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
 #shieldPopDarkOnOff { font-weight: 600; }
@@ -3756,8 +3578,8 @@ body.permission-surface { background: transparent; }
   align-items: center;
   gap: 8px;
   padding: 4px 5px 4px 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  border: var(--panel-edge);
   border-radius: 9px;
   max-height: 64px;
 }
@@ -3779,7 +3601,7 @@ body.permission-surface { background: transparent; }
   left: 12px;
   right: 12px;
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   border-radius: 10px;
   box-shadow: var(--shadow-popover);
   padding: 10px 12px;
@@ -3945,9 +3767,9 @@ body.permission-surface { background: transparent; }
   font-size: 12px;
   flex: 0 0 auto;
 }
-#permAllowBtn { background: var(--accent); color: var(--bg); }
+#permAllowBtn { background: var(--accent); color: var(--on-accent); }
 #permBlockBtn { border: 1px solid var(--border); color: var(--text-dim); }
-#permBlockBtn:hover { color: var(--text); background: var(--surface); }
+#permBlockBtn:hover { color: var(--text); background: var(--row-hover); }
 
 /* --- 1Password fill capsule (fill-status.html, fourth chrome document) ---
    Same bottom-center bar family as #permissionBar: the view is transparent
@@ -3970,8 +3792,8 @@ body.fill-status-surface { background: transparent; }
   align-items: center;
   gap: 10px;
   padding: 4px 5px 4px 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  border: var(--panel-edge);
   border-radius: 9px;
 }
 .fill-capsule[hidden] { display: none; }
@@ -4005,9 +3827,9 @@ body.fill-status-surface { background: transparent; }
   white-space: nowrap;
   flex: 0 0 auto;
 }
-#fillPrimaryBtn { background: var(--accent); color: var(--bg); }
+#fillPrimaryBtn { background: var(--accent); color: var(--on-accent); }
 #fillCancelBtn { border: 1px solid var(--border); color: var(--text-dim); }
-#fillCancelBtn:hover { color: var(--text); background: var(--surface); }
+#fillCancelBtn:hover { color: var(--text); background: var(--row-hover); }
 /* Cancel is auto-focused on every decision, so the app-wide 2px focus ring
    would sit heavy on the capsule at every open (owner preference: no thick
    focus rings). A hairline ring keeps keyboard focus visible without the
@@ -4089,7 +3911,7 @@ body.fill-status-surface { background: transparent; }
   font-family: var(--font-text);
   color: var(--text);
   background: var(--surface-raised);
-  border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
+  border: var(--panel-edge);
   border-radius: var(--island-panel-radius);
   box-shadow: var(--shadow-popover);
   pointer-events: auto;
@@ -4166,7 +3988,8 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
   text-align: left;
   cursor: pointer;
 }
-.ws-row:hover .ws-row-main, .ws-row-main:focus-visible, .ws-row-main.on { background: var(--surface); outline: none; }
+.ws-row-main.on { background: var(--selected); }
+.ws-row:hover .ws-row-main:not(.on), .ws-row-main:focus-visible { background: var(--row-hover); outline: none; }
 .ws-row-main:active { transform: scale(.985); transition: transform 100ms ease-out; }
 /* Clipped for the ellipsis, so the line must be taller than the font, or the
    bottoms of g, p and y are cut (the row's own line-height is 1). */
@@ -4210,20 +4033,20 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
   text-align: left;
   cursor: pointer;
 }
-.ws-cmd .ws-glyph { color: var(--text-dim); }
-.ws-cmd:hover, .ws-cmd:focus-visible { background: var(--surface); outline: none; }
+.ws-cmd .ws-glyph { color: var(--glyph); }
+.ws-cmd:hover, .ws-cmd:focus-visible { background: var(--row-hover); outline: none; }
 .ws-cmd.quiet { color: var(--text-dim); font-size: 12px; }
 .ws-empty { margin: 8px 10px 4px; color: var(--text-dim); font-size: 12.5px; font-weight: 400; line-height: 1.45; }
 /* Spaces across profiles: the profile names over each group of rows, in the
    menu's quiet label style; never a button, so the arrow keys pass over it. */
 .ws-profile-heading { margin: 12px 10px 6px; color: var(--text-dim); font-size: 11.5px; font-weight: 550; line-height: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ws-profile-heading:first-child { margin-top: 4px; }
-.ws-undo { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 11px; background: var(--surface); font-size: 12.5px; font-weight: 400; line-height: 1.3; }
+.ws-undo { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 11px; background: var(--muted-surface); font-size: 12.5px; font-weight: 400; line-height: 1.3; }
 .ws-undo-text { flex: 1; min-width: 0; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.ws-pill { height: 30px; padding: 0 14px; border: 0; border-radius: var(--radius-full); background: var(--surface); color: var(--text); font-size: 12.5px; font-weight: 550; line-height: 1; cursor: pointer; }
+.ws-pill { height: 30px; padding: 0 14px; border: 0; border-radius: var(--radius-full); background: var(--muted-surface); color: var(--text); font-size: 12.5px; font-weight: 550; line-height: 1; cursor: pointer; }
 .ws-pill:hover { background: color-mix(in srgb, var(--text) 9%, var(--surface-raised)); }
-.ws-pill.primary { background: var(--accent); color: var(--surface-raised); }
+.ws-pill.primary { background: var(--accent); color: var(--on-accent); }
 .ws-pill.danger-text { background: transparent; color: var(--danger); font-weight: 500; }
 .ws-pill.quiet { background: transparent; color: var(--text-dim); font-weight: 500; }
 .ws-pill:disabled { opacity: .45; cursor: default; }
@@ -4232,16 +4055,16 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 .ws-editor, .ws-decision, .ws-recovery { display: flex; flex-direction: column; padding: 8px 8px 6px; }
 .ws-editor-head { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
 .ws-editor-title { margin: 0; font-size: 13px; font-weight: 600; line-height: 1.2; color: var(--text); }
-.ws-icon-button { width: 24px; height: 24px; display: grid; place-items: center; margin-left: -4px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-dim); cursor: pointer; }
-.ws-icon-button:hover, .ws-icon-button:focus-visible { background: var(--surface); color: var(--text); outline: none; }
+.ws-icon-button { width: 24px; height: 24px; display: grid; place-items: center; margin-left: -4px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--glyph); cursor: pointer; }
+.ws-icon-button:hover, .ws-icon-button:focus-visible { background: var(--row-hover); color: var(--text); outline: none; }
 .ws-editor-ident { display: flex; align-items: center; gap: 10px; }
 .ws-tile.ws-editor-tile { width: 40px; height: 40px; border-radius: 12px; }
 .ws-editor-tile .ws-symbol { width: 20px; height: 20px; stroke-width: 1.7; }
-.ws-name { flex: 1; min-width: 0; height: 36px; padding: 0 11px; border: 1px solid transparent; border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-size: 14px; font-weight: 400; line-height: 1; }
+.ws-name { flex: 1; min-width: 0; height: 36px; padding: 0 11px; border: 1px solid transparent; border-radius: var(--radius-md); background: var(--muted-surface); color: var(--text); font-size: 14px; font-weight: 400; line-height: 1; }
 .ws-name::placeholder { color: var(--text-dim); }
 .ws-name:focus { outline: none; background: var(--surface-raised); border-color: var(--border); }
 /* The New Space editor's Profile choice (two or more profiles), drawn like the name field. */
-.ws-select { width: 100%; height: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-md); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 400; line-height: 1; }
+.ws-select { width: 100%; height: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-md); background: var(--muted-surface); color: var(--text); font-size: 13px; font-weight: 400; line-height: 1; }
 .ws-select:focus { outline: none; background: var(--surface-raised); border-color: var(--border); }
 .ws-name[aria-invalid="true"] { border-color: var(--danger); }
 .ws-editor-status { display: flex; align-items: center; gap: 8px; min-height: 16px; margin: 4px 2px 0 50px; }
@@ -4257,9 +4080,9 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 .ws-swatch[aria-checked="true"]::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--swatch, var(--text-dim)); }
 .ws-symbols { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
 .ws-symbol-button { aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-dim); cursor: pointer; }
-.ws-symbol-button:hover, .ws-symbol-button:focus-visible { background: var(--surface); color: var(--text); outline: none; }
+.ws-symbol-button:hover, .ws-symbol-button:focus-visible { background: var(--row-hover); color: var(--text); outline: none; }
 .ws-symbol-button[aria-checked="true"] { color: var(--space-on); background: var(--space-fill); }
-.ws-segmented { display: grid; grid-template-columns: 1fr 1fr; padding: 2px; border-radius: var(--radius-md); background: var(--surface); }
+.ws-segmented { display: grid; grid-template-columns: 1fr 1fr; padding: 2px; border-radius: var(--radius-md); background: var(--muted-surface); }
 .ws-segment { height: 28px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-dim); font-size: 12.5px; font-weight: 400; line-height: 1; cursor: pointer; }
 .ws-segment[aria-checked="true"] { background: var(--surface-raised); color: var(--text); font-weight: 550; box-shadow: 0 1px 2px color-mix(in srgb, var(--text) 10%, transparent); }
 .ws-editor .ws-help, .ws-recovery .ws-help { margin: 10px 2px 0; color: var(--text-dim); font-size: 11.5px; font-weight: 400; line-height: 1.45; }
@@ -4274,7 +4097,7 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 .space-picker-hue::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; background: transparent; box-shadow: 0 0 0 1px rgb(0 0 0 / .25), 0 1px 3px rgb(0 0 0 / .3); }
 .space-picker-hex-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .space-picker-hex-label { color: var(--text-dim); font-size: 11.5px; font-weight: 550; line-height: 1; }
-.space-picker-hex { width: 96px; height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: 13px; text-transform: uppercase; }
+.space-picker-hex { width: 96px; height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--radius-sm); background: var(--muted-surface); color: var(--text); font-size: 13px; text-transform: uppercase; }
 .space-picker-hex:focus { outline: none; border-color: var(--border); background: var(--surface-raised); }
 .space-picker-hex[aria-invalid="true"] { border-color: var(--danger); }
 
@@ -4284,7 +4107,7 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 .ws-decision .ws-switcher-confirm-msg { margin: 0; color: var(--text-dim); font-size: 12.5px; font-weight: 400; line-height: 1.45; overflow-wrap: anywhere; }
 .ws-decision-actions { display: flex; flex-direction: column; gap: 6px; }
 .ws-blocking { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.ws-blocking-row { display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 10px; border-radius: 11px; background: var(--surface); }
+.ws-blocking-row { display: flex; align-items: center; gap: 10px; padding: 7px 7px 7px 10px; border-radius: 11px; background: var(--muted-surface); }
 .ws-blocking-text { flex: 1; min-width: 0; color: var(--text); font-size: 12.5px; font-weight: 400; line-height: 1.4; overflow-wrap: anywhere; }
 .ws-blocking-row .ws-pill { flex: none; height: 26px; padding: 0 10px; background: var(--surface-raised); }
 .ws-blocking-more { padding: 0 10px; color: var(--text-dim); font-size: 12px; font-weight: 400; line-height: 1.4; }
@@ -4420,7 +4243,7 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
   font-family: var(--font-text);
   color: var(--text);
   background: var(--surface-raised);
-  border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
+  border: var(--panel-edge);
   border-radius: var(--island-panel-radius);
   box-shadow: var(--shadow-popover);
   pointer-events: auto;
@@ -4431,7 +4254,7 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
   padding: 0 10px;
   border: 1px solid transparent;
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background: var(--muted-surface);
   color: var(--text);
   font-size: 13.5px; font-weight: 400; line-height: 1;
 }
@@ -4439,7 +4262,7 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 .group-menu-notice { padding: 0 2px; color: var(--text-dim); font-size: 11.5px; font-weight: 400; line-height: 1.4; }
 .group-menu-notice[hidden] { display: none; }
 .group-menu-colors { display: flex; justify-content: space-between; padding: 2px 4px; }
-.ws-swatch.none { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
+.ws-swatch.none { background: var(--muted-surface); box-shadow: inset 0 0 0 1px var(--border); }
 .ws-swatch.none::before {
   content: '';
   position: absolute;
@@ -4668,7 +4491,7 @@ html[data-surface="glance"] .glance-header {
   box-sizing: border-box;
   padding: 12px 12px 10px;
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   border-radius: 14px;
   box-shadow: var(--shadow-popover);
   color: var(--text);
@@ -4705,7 +4528,7 @@ html[data-surface="glance"] .glance-header {
 .switcher-tile .favicon.fallback { font-size: 12px; }
 .switcher-tile[aria-selected="true"] {
   transform: translateY(-2px);
-  background: var(--surface);
+  background: var(--muted-surface);
   outline: 2px solid var(--accent);
   outline-offset: 0;
 }

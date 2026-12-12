@@ -99,8 +99,8 @@ const visualThemes = Object.keys(spec.visualThemes).map(id => [
   id, spec.themes.map(mode => [mode, palette(id, mode)]),
 ]);
 
-// Phase 2 can consume this stylesheet alone. data-theme is the resolved
-// appearance. Keep the legacy names used by the Android Start Page.
+// Explicit appearance wins. The fork normally sets only Private, leaving
+// Light and Dark to the system, including live appearance changes.
 function genVisualCss() {
   const aliases = {
     bg: 'canvas', 'surface-raised': 'surface', border: 'separator',
@@ -117,10 +117,11 @@ function genVisualCss() {
   out += '}\n';
   const shadows = spec.tokens.filter(t => ['shadow-island-resting', 'shadow-island-float', 'shadow-popover'].includes(t.name));
   const suffix = mode => mode === 'light' ? '' : `[data-theme="${mode}"]`;
+  let systemDark = '';
   for (const mode of spec.themes) {
-    out += `\n:root${suffix(mode)} {\n`;
-    for (const t of shadows) out += `  --${t.name}: ${t.values[mode]};\n`;
-    out += '}\n';
+    const declarations = shadows.map(t => `  --${t.name}: ${t.values[mode]};\n`).join('');
+    out += `\n:root${suffix(mode)} {\n${declarations}}\n`;
+    if (mode === 'dark') systemDark += `:root:not([data-theme]) {\n${declarations}}\n`;
   }
   for (const [id, modes] of visualThemes) {
     const selectors = [`:root[data-visual-theme="${id}"]`];
@@ -129,14 +130,16 @@ function genVisualCss() {
       if (target === id) selectors.unshift(`:root[data-visual-theme="${alias}"]`);
     }
     for (const [mode, colors] of modes) {
-      out += '\n' + selectors.map(s => s + suffix(mode)).join(',\n') + ' {\n';
-      for (const [key, value] of Object.entries(colors)) {
-        out += `  --${kebab(key)}: ${value ?? 'initial'};\n`;
-      }
-      out += '}\n';
+      const declarations = Object.entries(colors).map(([key, value]) =>
+        `  --${kebab(key)}: ${value ?? 'initial'};\n`).join('');
+      const block = ending => '\n' + selectors.map(s => s + ending).join(',\n') + ' {\n' + declarations + '}\n';
+      // A private tab's hover card can appear over an ordinary active tab.
+      if (mode === 'private') out += '\n' + selectors.map(s => s + ' [data-private="true"]').join(',\n') + ',';
+      out += block(suffix(mode));
+      if (mode === 'dark') systemDark += block(':not([data-theme])');
     }
   }
-  return out;
+  return out + '\n@media (prefers-color-scheme: dark) {\n' + systemDark.replace(/^(?=.)/gm, '  ') + '}\n';
 }
 
 // Keep the original BlancTokens API intact. Index the additional palettes
@@ -224,6 +227,7 @@ function genKotlin() {
 }
 
 const ARTIFACTS = { 'Tokens.swift': genSwift(), 'Tokens.kt': genKotlin(), 'tokens.css': genCss(), 'visual-themes.css': genVisualCss() };
+const islandThemes = path.join(ROOT, 'chromium/blanc/island/pages/visual-themes.css');
 
 // ---- modes ----
 function build() {
@@ -232,6 +236,7 @@ function build() {
     fs.writeFileSync(path.join(OUT, name), content);
     console.log(`wrote tokens/generated/${name}`);
   }
+  fs.writeFileSync(islandThemes, ARTIFACTS['visual-themes.css']);
 }
 
 function check() {
@@ -261,6 +266,10 @@ function check() {
     }
   }
 
+  if (!fs.existsSync(islandThemes) || fs.readFileSync(islandThemes, 'utf8') !== ARTIFACTS['visual-themes.css']) {
+    failed = true;
+    console.error('STALE: Island visual-themes.css — run node tokens/build.mjs');
+  }
   if (failed) { console.error('\ntokens:check failed.'); process.exit(1); }
   console.log('tokens:check OK — desktop CSS matches the source, generated files current.');
 }

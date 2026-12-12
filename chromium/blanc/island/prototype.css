@@ -26,10 +26,10 @@
    800px wide, is gone: both together cost the tab list its room (F27-12). */
 
 .prototype-tab-menu {position:fixed; z-index:2000; min-width:180px; padding:5px;
- background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 32px #0003;}
+ background:var(--surface); color:var(--ink); border:var(--panel-edge); border-radius:10px; box-shadow:var(--shadow-popover);}
 .prototype-tab-menu button {display:block; width:100%; border:0; border-radius:5px; padding:7px 10px;
  background:transparent; color:inherit; text-align:left; font-size:12px;}
-.prototype-tab-menu button:enabled:hover,.prototype-tab-menu button:focus-visible {background:var(--accent-dim); outline:none;}
+.prototype-tab-menu button:enabled:hover,.prototype-tab-menu button:focus-visible {background:var(--row-hover); outline:none;}
 /* An item that can't act here reads as unavailable, as a native menu's does. */
 .prototype-tab-menu button:disabled {opacity:.45; cursor:default;}
 
@@ -53,9 +53,11 @@ html, body { background: transparent; }
 /* Image-based Store themes paint their toolbar artwork on the resting Island. */
 :root[data-store-toolbar] #islandPill {
   --text: var(--theme-toolbar-text);
+  --glyph: var(--theme-toolbar-text);
   --text-dim: var(--theme-toolbar-text);
   --accent: var(--theme-toolbar-text);
   --border: color-mix(in srgb, var(--theme-toolbar-text) 35%, transparent);
+  --hairline: var(--border);
   color: var(--theme-toolbar-text);
 }
 :root[data-store-toolbar] #islandPill::after {
@@ -150,12 +152,12 @@ html, body { background: transparent; }
   padding: 0;
   display: flex;
   justify-content: center;
-  background: var(--surface);
+  background: var(--muted-surface);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
 }
 [data-tiles] > .vertical-tab-row:hover,
-[data-tiles] > .island-row.tab-row:hover { background: var(--accent-dim); }
+[data-tiles] > .island-row.tab-row:hover { background: var(--row-hover); }
 [data-tiles] > .vertical-tab-row.active,
 [data-tiles] > .island-row.tab-row.active {
   background: var(--surface-raised);
@@ -169,9 +171,7 @@ html, body { background: transparent; }
 [data-tiles] > .island-row.tab-row.selected,
 [data-tiles] > .island-row.tab-row.selected:hover { background: var(--row-selected); color: var(--text); }
 [data-tiles] > .vertical-tab-row.private,
-[data-tiles] > .island-row.tab-row:has(.row-private) { border-color: var(--border); }
-[data-tiles] > .vertical-tab-row.private.active,
-[data-tiles] > .island-row.tab-row.active:has(.row-private) { border-color: var(--text-dim); }
+[data-tiles] > .island-row.tab-row:has(.row-private) { border: 1px dashed var(--raised-edge); }
 
 [data-tiles] > .vertical-tab-row .vertical-tab-primary,
 [data-tiles] > .island-row.tab-row .row-primary,

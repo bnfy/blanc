@@ -1,4 +1,5 @@
 @import "typography.css";
+@import "appearance.css";
 
 @font-face {
   font-family: "JetBrains Mono";
@@ -8,28 +9,7 @@
   font-display: swap;
 }
 :root {
-  --bg: #ffffff;
-  --surface: #f7f7f7;
-  --surface-raised: #ffffff;
-  --border: #dedede;
-  --text: #0e0e0e;
-  --text-dim: #6b6b6b;
-  --accent: #111111;
-  --row-selected: #728ca6;
-  --accent-dim: rgba(17, 17, 17, 0.08);
-  --danger: #ff3b30;
-  --on-danger: #ffffff;
-  /* Patron's own gold. Blanc's warm surfaces use the --sunrise-* palette. */
   --patron-gold: #d4ad66;
-  --sunrise-bg: #f8f2e8;
-  --sunrise-surface: #f2eade;
-  --sunrise-surface-raised: #ffffff;
-  --sunrise-border: #e1d7c9;
-  --sunrise-text: #12100b;
-  --sunrise-text-dim: #6b6257;
-  --sunrise-accent: #805d28;
-  --sunrise-accent-dim: rgba(128, 93, 40, 0.16);
-
   --type-body-size: 13px;
   --type-page-title-size: 26px;
   --type-page-title-weight: 900;
@@ -52,53 +32,9 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --row-selected: #536f8b;
-    --bg: #0e0e0e;
-    --surface: #171717;
-    --surface-raised: #1f1f1f;
-    --border: #2e2e2e;
-    --text: #f5f5f5;
-    --text-dim: #9c9c9c;
-    --accent: #f5f5f5;
-    --accent-dim: rgba(245, 245, 245, 0.12);
-    --danger: #ff453a;
-    --on-danger: #0e0e0e;
-    --sunrise-bg: #17130f;
-    --sunrise-surface: #2d251d;
-    --sunrise-surface-raised: #221d17;
-    --sunrise-border: #4a3e31;
-    --sunrise-text: #f7f0e5;
-    --sunrise-text-dim: #b8aa98;
-    --sunrise-accent: #d4ad66;
-    --sunrise-accent-dim: rgba(212, 173, 102, 0.2);
-    --select-caret: url("select-caret-dark.svg");
-  }
+  :root:not([data-theme]) { --select-caret: url("select-caret-dark.svg"); }
 }
-
-/* Private mode — same neutral ink, deeper than dark mode; told apart by
-   that depth and a "private" chip, not a color cast. Applied by pages
-   loaded in a private tab (keep in sync with styles.css). */
-:root[data-theme="private"] {
-  --row-selected: #596c83;
-  --bg: #0a0a0a;
-  --surface: #131313;
-  --surface-raised: #191919;
-  --border: #333333;
-  --text: #f5f5f5;
-  --text-dim: #9c9c9c;
-  --accent: #f5f5f5;
-  --accent-dim: rgba(245, 245, 245, 0.12);
-  --danger: #ff453a;
-  --on-danger: #0a0a0a;
-  --sunrise-bg: #100d0b;
-  --sunrise-surface: #251d17;
-  --sunrise-surface-raised: #1a1511;
-  --sunrise-border: #594a39;
-  --sunrise-text: #f8f0e4;
-  --sunrise-text-dim: #b5a38f;
-  --sunrise-accent: #d4ad66;
-  --sunrise-accent-dim: rgba(212, 173, 102, 0.2);
+:root:is([data-theme="dark"], [data-theme="private"]) {
   --select-caret: url("select-caret-dark.svg");
 }
 
@@ -443,8 +379,7 @@ body .link-route-menu[role="menu"] > button.danger { color: var(--danger); }
   padding: 9px 10px;
   border-radius: var(--radius);
 }
-.row:hover { background: var(--surface); }
-.row:focus-within { background: var(--surface); }
+.row:hover, .row:focus-within { background: var(--row-hover); }
 
 .row .main {
   flex: 1 1 auto;
@@ -566,7 +501,7 @@ body.sheet .row:has(.row-icon) .actions {
   background: none;
 }
 body.sheet .row:has(.row-icon):is(:hover, :focus-within) .actions {
-  background: linear-gradient(90deg, transparent, var(--surface) 16px);
+  background: linear-gradient(90deg, transparent, var(--row-hover) 16px);
 }
 body.sheet .row:has(.row-icon):is(:hover, :focus-within) .meta { visibility: hidden; }
 body.sheet .day-heading {
@@ -879,7 +814,7 @@ body.sheet .toggle .track::after {
   background: var(--text-dim);
   box-shadow: 0 1px 2px rgba(18, 16, 11, 0.2);
 }
-body.sheet .toggle input:checked + .track { background: var(--accent); border-color: var(--accent); }
+body.sheet .toggle input:checked + .track { background: var(--toggle-on); border-color: var(--toggle-on); }
 body.sheet .toggle input:checked + .track::after { background: var(--surface-raised); }
 
 .section-title {
@@ -936,7 +871,7 @@ body.sheet .settings-nav a {
   letter-spacing: 0;
   text-transform: none;
 }
-body.sheet .settings-nav a.current { color: var(--text); background: var(--accent-dim); }
+body.sheet .settings-nav a.current { color: var(--text); background: var(--selected); }
 
 .settings-content { flex: 1 1 auto; min-width: 0; }
 
@@ -1060,11 +995,11 @@ body.sheet .settings-nav a.current { color: var(--text); background: var(--accen
 .settings-select-option.is-active,
 .settings-select-option:focus {
   background: var(--accent);
-  color: var(--surface-raised);
+  color: var(--on-accent);
 }
 .settings-select-option.is-active.is-selected::before,
 .settings-select-option:focus.is-selected::before {
-  color: var(--surface-raised);
+  color: var(--on-accent);
 }
 
 .settings-group + .settings-group { margin-top: 40px; }
@@ -1097,14 +1032,14 @@ body.sheet .shortcut-section .section-title { margin-top: 26px; }
 
 .settings-card {
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: var(--private-edge, 1px solid var(--card-border));
   border-radius: var(--radius);
   padding: 12px 20px;
 }
 body.sheet .settings-card {
   padding: 6px 20px;
   border-radius: var(--radius-lg);
-  box-shadow: 0 1px 2px rgba(18, 16, 11, 0.04);
+  box-shadow: var(--card-shadow);
 }
 /* Setting rows supply their own vertical padding. Prose, forms, and actions
    need a separate rhythm inside the same card shape. */
@@ -1714,7 +1649,7 @@ a.ledger-label:hover { color: var(--accent); }
   text-decoration: none;
   font-size: 12px;
 }
-.newtab-links a:first-child { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.newtab-links a:first-child { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .newtab-links a:hover { border-color: var(--text-dim); background: var(--surface); }
 .newtab-links a:first-child:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
 .newtab-links .advanced-toggle {
@@ -2519,6 +2454,13 @@ body.fav-page .fav-edit-save:disabled { opacity: 0.5; }
 
 /* End shipping's Favorites manager rules. */
 
+body.fav-page .fav-edit-save, body.fav-page .import-go { color: var(--on-accent); }
+body.fav-page :is(.fav-tree-row, .fav-row):hover { background: var(--row-hover); }
+body.fav-page .fav-tree-row.current,
+body.fav-page .fav-row.selected,
+body.fav-page .fav-row.selected:hover { background: var(--selected); }
+body.fav-page .fav-edit-dialog { border: var(--panel-edge); color-scheme: inherit; }
+
 /* Keep the pinned manager block intact when updating its page. */
 body.fav-page .fav-top h1 { font-size: 26px; font-weight: 900; }
 body.fav-page .import-dialog h2, .fav-edit-title { font-size: 18px; font-weight: 700; }
@@ -2683,18 +2625,9 @@ body.fav-page .import-dialog h2, .fav-edit-title { font-size: 18px; font-weight:
    stay usable at the 640×480 window minimum. */
 html:has(body.sheet) { background: transparent; }
 body.sheet {
-  /* Sunrise pages, ink frame (spec 2026-09-26 §5.1): the sheet remaps the
-     semantic tokens to the shared Sunrise palette — the Start Page's
-     .ledger-body technique — so component rules stay theme-agnostic. The
-     page is the ivory canvas; grouped cards sit raised on it. */
-  --bg: var(--sunrise-bg);
-  --surface: var(--sunrise-surface);
-  --surface-raised: var(--sunrise-surface-raised);
-  --border: var(--sunrise-border);
-  --text: var(--sunrise-text);
-  --text-dim: var(--sunrise-text-dim);
-  --accent: var(--sunrise-accent);
-  --accent-dim: var(--sunrise-accent-dim);
+  /* Older sheet rules use surface for inset controls. Raised cards
+     inherit the root's surface through --surface-raised. */
+  --surface: var(--muted-surface);
   --radius: var(--radius-md);
   background: rgba(18, 16, 11, 0.18);
   height: 100vh;
@@ -2721,8 +2654,8 @@ body.sheet .page {
      own intentional horizontal scrollport inside `.icon-grid`. */
   overflow-x: hidden;
   overflow-y: auto;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: var(--canvas);
+  border: var(--panel-edge);
   border-radius: var(--radius-xl);
   box-shadow: 0 30px 90px rgba(18, 16, 11, 0.22), 0 2px 10px rgba(18, 16, 11, 0.08);
 }
@@ -3109,7 +3042,7 @@ body.sheet .tab-import-panel h2:focus { outline: none; }
   color: var(--text);
   cursor: pointer;
 }
-.tab-import-folder-row:hover { background: var(--surface); }
+.tab-import-folder-row:hover { background: var(--row-hover); }
 .tab-import-folder-row.selected {
   background: var(--surface);
   font-weight: 600;
@@ -3241,7 +3174,7 @@ body.sheet .tab-import-review-group .row { border-radius: 0; }
 .tab-import-window .row + .row,
 .tab-import-review-group .row + .row { border-top: 1px solid var(--border); }
 body.sheet .tab-import-window .tab-import-preview-row { padding: 11px 14px; }
-.tab-import-window .tab-import-preview-row:hover { background: var(--surface); }
+.tab-import-window .tab-import-preview-row:hover { background: var(--row-hover); }
 /* Every tab starts selected, so selection is the plain state and a tab left
    behind is the one that recedes, rather than tinting the whole list. */
 .tab-import-window .tab-import-preview-row:has(.tab-import-row-check:not(:checked)) .main { opacity: 0.5; }
@@ -3582,10 +3515,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
   transform: scale(0.88);
   transition: opacity 120ms ease, transform 120ms ease, border-color 120ms ease;
 }
-/* Both glyphs are drawn inline in the text color, so they read in light, dark
-   and private alike. The start page follows prefers-color-scheme and never
-   sets data-theme="dark", which left an inverted <img> × black on a dark
-   badge. */
+/* Both glyphs follow the text color in light, dark and private. */
 .bb-site-dismiss { color: var(--text); }
 /* The pin mirrors the × on the tile's other corner. Pinned, it stays on show
    and fills, so the row says which sites hold their place. */
@@ -3802,15 +3732,8 @@ body:not([data-layout="ledger"]) .ledger-footer {
    The four information layouts share one calm landscape, one compact brand
    header, and one footer rail. Content and behavior stay layout-specific. */
 .ledger-body {
-  --bg: #f8f2e8;
-  --surface: rgba(242, 234, 222, 0.78);
-  --surface-raised: rgba(255, 255, 255, 0.88);
-  --onboarding-surface: #ffffff;
-  --border: #e1d7c9;
-  --text: #12100b;
-  --text-dim: #6b6257;
-  --accent: #805d28;
-  --accent-dim: rgba(128, 93, 40, 0.16);
+  --surface: var(--muted-surface);
+  --onboarding-surface: var(--surface-raised);
   /* Footer tints: each wallpaper's bottom fog under this theme's overlay,
      moved only as far as the footer ink needs to reach 5:1. */
   --start-footer-tint-sunrise: #f8ede2;
@@ -3843,15 +3766,6 @@ body:not([data-layout="ledger"]) .ledger-footer {
 
 @media (prefers-color-scheme: dark) {
   .ledger-body {
-    --bg: #17130f;
-    --surface: rgba(45, 37, 29, 0.78);
-    --surface-raised: rgba(34, 29, 23, 0.9);
-    --onboarding-surface: #221d17;
-    --border: #4a3e31;
-    --text: #f7f0e5;
-    --text-dim: #b8aa98;
-    --accent: #d4ad66;
-    --accent-dim: rgba(212, 173, 102, 0.2);
     --start-footer-tint-sunrise: #4f4944;
     --start-footer-tint-day: #4d4a46;
     --start-footer-tint-dusk: #3a2c31;
@@ -3867,15 +3781,6 @@ body:not([data-layout="ledger"]) .ledger-footer {
 }
 
 :root[data-theme="private"] .ledger-body {
-  --bg: #100d0b;
-  --surface: rgba(37, 29, 23, 0.82);
-  --surface-raised: rgba(26, 21, 17, 0.94);
-  --onboarding-surface: #1a1511;
-  --border: #594a39;
-  --text: #f8f0e4;
-  --text-dim: #b5a38f;
-  --accent: #d4ad66;
-  --accent-dim: rgba(212, 173, 102, 0.2);
   --start-footer-tint-sunrise: #3e3a37;
   --start-footer-tint-day: #3d3b3a;
   --start-footer-tint-dusk: #261c20;
@@ -4271,8 +4176,8 @@ body:not([data-layout="ledger"]) .ledger-footer {
   --start-edge: clamp(24px, 4vw, 58px);
   --start-ease: cubic-bezier(0.2, 0, 0, 1);
   --start-shadow-icon: 0 7px 22px -17px rgba(18, 16, 11, 0.65);
-  --start-shadow-card: 0 14px 36px -30px rgba(18, 16, 11, 0.68);
-  --start-shadow-float: 0 24px 60px -32px rgba(18, 16, 11, 0.7);
+  --start-shadow-card: var(--card-shadow);
+  --start-shadow-float: var(--shadow-popover);
   --start-card-fill: color-mix(in srgb, var(--surface-raised) 80%, transparent);
   --start-float-fill: color-mix(in srgb, var(--surface-raised) 94%, transparent);
   --start-card-highlight: inset 0 1px 0 rgb(255 255 255 / 0.55);
@@ -4461,7 +4366,7 @@ body[data-layout="tally"] #layoutTally { display: grid; }
   width: max-content;
   max-width: calc(100vw - 32px);
   padding: 14px 14px 12px;
-  border: 1px solid color-mix(in srgb, var(--border) 74%, transparent);
+  border: var(--panel-edge);
   border-radius: 14px;
   background: var(--start-float-fill);
   backdrop-filter: blur(20px) saturate(140%);
@@ -4824,7 +4729,7 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
   overflow-y: auto;
   /* Start-page cards are translucent; a modal must fully cover the page. */
   background: var(--onboarding-surface, var(--surface-raised));
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   border-radius: 18px;
   box-shadow: var(--shadow-popover);
   z-index: 41;
@@ -4903,13 +4808,13 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
   border-radius: 6px;
   cursor: pointer;
 }
-.ob-btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--surface-raised); }
+.ob-btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
 .ob-btn-secondary { border: 1px solid var(--border); background: var(--surface-raised); color: var(--text); }
 /* pages.css's generic `button:hover` (element+pseudo) outranks these single
    classes on hover and paints --text over the accent fill — unreadable. Pin
    every hover: primaries keep their inverse text (the prototype gives them
    no hover change); secondaries brighten the border only. */
-.ob-btn-primary:hover { color: var(--surface-raised); border-color: var(--accent); }
+.ob-btn-primary:hover { color: var(--on-accent); border-color: var(--accent); }
 .ob-btn-secondary:hover { color: var(--text); border-color: var(--text-dim); }
 /* The set-default CTA flips primary -> confirmed-secondary via variables. */
 .ob-btn-default {
@@ -4960,7 +4865,8 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
   margin-bottom: 6px;
 }
 .ob-src-unavailable-hint { display: block; }
-.ob-src-row:hover, .ob-src-row.selected { background: var(--accent-dim); }
+.ob-src-row:hover { background: var(--row-hover); }
+.ob-src-row.selected { background: var(--selected); }
 .ob-radio {
   width: 14px;
   height: 14px;
@@ -5012,7 +4918,7 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
   transition: background 140ms ease;
   flex: 0 0 auto;
 }
-.ob-toggle[aria-checked="true"] { background: var(--accent); }
+.ob-toggle[aria-checked="true"] { background: var(--toggle-on); }
 .ob-knob {
   position: absolute;
   top: 2px;
@@ -5672,15 +5578,6 @@ body.sheet .sync-panel button.quiet:hover { color: var(--text); background-color
 .ledger-body[data-wallpaper-fill="solid"][data-wallpaper-ink="dark"],
 .ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink="dark"] {
   color-scheme: light;
-  --bg: #f8f2e8;
-  --surface: rgba(242, 234, 222, 0.78);
-  --surface-raised: rgba(255, 255, 255, 0.88);
-  --onboarding-surface: #ffffff;
-  --border: #e1d7c9;
-  --text: #12100b;
-  --text-dim: #6b6257;
-  --accent: #805d28;
-  --accent-dim: rgba(128, 93, 40, 0.16);
   --start-footer-tint-day: #f4f1ee;
   --start-footer-ink-day: #6b6257;
   --start-card-highlight: inset 0 1px 0 rgb(255 255 255 / 0.55);
@@ -5690,15 +5587,6 @@ body.sheet .sync-panel button.quiet:hover { color: var(--text); background-color
 .ledger-body[data-wallpaper-fill="solid"][data-wallpaper-ink="light"],
 .ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink="light"] {
   color-scheme: dark;
-  --bg: #17130f;
-  --surface: rgba(45, 37, 29, 0.78);
-  --surface-raised: rgba(34, 29, 23, 0.9);
-  --onboarding-surface: #221d17;
-  --border: #4a3e31;
-  --text: #f7f0e5;
-  --text-dim: #b8aa98;
-  --accent: #d4ad66;
-  --accent-dim: rgba(212, 173, 102, 0.2);
   --start-footer-tint-day: #4d4a46;
   --start-footer-ink-day: #cfc2b0;
   --start-card-highlight: inset 0 0 0 transparent;
@@ -5924,7 +5812,7 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
   width: 380px;
   max-width: calc(100vw - 32px);
   padding: 18px var(--clock-sheet-pad) var(--clock-sheet-pad);
-  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border: var(--panel-edge);
   border-radius: 28px;
   background: var(--start-float-fill);
   backdrop-filter: blur(24px) saturate(160%);
@@ -6136,15 +6024,15 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
    (the fork's follows its Mahjong pill there), the Sunrise before the
    Blancmail lettering, which opens it again (it can't
    be closed, owner 2026-12-04); newtab.js publishes the card's height as
-   --start-promo-h so the left widget column ends above it. Dark mode uses the dark wordmark on warm graphite. */
+   --start-promo-h so the left widget column ends above it. */
 .blancmail-promo {
-  --bm-paper: #fbf8f2;
-  --bm-ink-0: #24211f;
-  --bm-ink-1: #645c51;
-  --bm-rule: #e3dcd1;
-  --bm-button: #24211f;
-  --bm-button-hover: #3a3530;
-  --bm-button-ink: #fbf8f2;
+  --bm-paper: var(--paper);
+  --bm-ink-0: var(--ink);
+  --bm-ink-1: var(--secondary);
+  --bm-rule: var(--separator);
+  --bm-button: var(--ink);
+  --bm-button-hover: var(--glyph);
+  --bm-button-ink: var(--paper);
   position: fixed;
   z-index: 13;
   left: var(--start-edge);
@@ -6156,7 +6044,7 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
   padding: 18px 20px 20px;
   color: var(--bm-ink-0);
   background: var(--bm-paper);
-  border: 1px solid var(--bm-rule);
+  border: var(--private-edge, 1px solid var(--bm-rule));
   border-radius: 22px;
   box-shadow: 0 24px 56px -28px rgb(36 33 31 / 0.42), 0 2px 8px -4px rgb(36 33 31 / 0.14);
   font-family: "Allo", var(--font-text);
@@ -6169,18 +6057,11 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
     transform 380ms var(--start-ease),
     filter 380ms var(--start-ease);
 }
-@media (prefers-color-scheme: dark) {
-  .blancmail-promo {
-    --bm-paper: #24211f;
-    --bm-ink-0: #f4efe6;
-    --bm-ink-1: #c9bfb2;
-    --bm-rule: rgb(244 239 230 / 0.12);
-    --bm-button: #fbf8f2;
-    --bm-button-hover: #ffffff;
-    --bm-button-ink: #24211f;
-    box-shadow: 0 24px 56px -24px rgb(0 0 0 / 0.7), 0 2px 8px -4px rgb(0 0 0 / 0.4);
-  }
-}
+/* Explicit wallpaper contrast can differ from the system picture source. */
+:root[data-theme="light"] .blancmail-promo-wordmark img { content: url("blancmail-wordmark-light.svg"); }
+:root[data-theme="light"] .blancmail-promo-pill-mark img { content: url("blancmail-lettering-light.svg"); }
+:root[data-theme="dark"] .blancmail-promo-wordmark img { content: url("blancmail-wordmark-dark.svg"); }
+:root[data-theme="dark"] .blancmail-promo-pill-mark img { content: url("blancmail-lettering-dark.svg"); }
 .blancmail-promo[hidden] { display: none; }
 @starting-style {
   .blancmail-promo { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(6px); }

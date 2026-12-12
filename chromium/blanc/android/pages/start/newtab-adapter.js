@@ -857,7 +857,7 @@
           observer.observe(layer, { attributes: true, attributeFilter: ['class', 'style', 'data-wallpaper-phase'] });
       };
       observer.observe(document.body, { attributes: true });
-      observer.observe(root, { attributes: true, attributeFilter: ['data-store-theme', 'data-theme', 'data-store-wallpaper'] });
+      observer.observe(root, { attributes: true, attributeFilter: ['data-store-theme', 'data-theme', 'data-visual-theme', 'data-store-wallpaper'] });
       new MutationObserver(() => { watchLayers(); schedule(); }).observe(document.body, { childList: true });
       watchLayers();
       window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => schedule());

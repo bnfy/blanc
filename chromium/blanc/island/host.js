@@ -243,20 +243,42 @@
   }
   darkScheme.addEventListener('change', syncDockIcon);
   darkScheme.addEventListener('change', () => syncBandColor());
+  // CSS custom properties stop at the frame boundary. Include frames loaded
+  // after the first snapshot, without changing a tab's own Private state.
+  const hostRoot = document.documentElement;
+  function syncFramePalette(frame) {
+    const root = frame.contentDocument?.documentElement;
+    if (!root) return;
+    const visual = hostRoot.dataset.visualTheme;
+    if (visual) root.dataset.visualTheme = visual;
+    else delete root.dataset.visualTheme;
+    if (frame.id === 'permission' || frame.id === 'protectedNotice') {
+      if (hostRoot.dataset.theme === 'private') root.dataset.theme = 'private';
+      else delete root.dataset.theme;
+    }
+  }
+  document.addEventListener('load', event => {
+    if (event.target instanceof HTMLIFrameElement) syncFramePalette(event.target);
+  }, true);
+  new MutationObserver(() => {
+    document.querySelectorAll('iframe').forEach(syncFramePalette);
+    syncBandColor();
+  }).observe(hostRoot, {attributes: true, attributeFilter: ['data-visual-theme', 'data-theme']});
+
   function paintHeader() {
     syncDockIcon();
     const active = snapshot?.tabs.find(tab => tab.id === snapshot.activeTabId);
+    if (active?.private) {
+      if (hostRoot.dataset.theme !== 'private') hostRoot.dataset.theme = 'private';
+    } else if (hostRoot.dataset.theme === 'private') delete hostRoot.dataset.theme;
     const theme = active?.private ? null : snapshot?.installedTheme;
     for (const doc of [document, strip.contentDocument, floatPill.contentDocument, overlay.contentDocument])
       window.BlancInstalledTheme.apply(doc, theme);
-    const color = active?.private ? '#0a0a0a'
+    const color = active?.private ? ''
       : theme?.frame ? theme.frame
       : /^#[0-9a-f]{6}$/i.test(active?.pageBg) ? active.pageBg : '';
     document.documentElement.style.setProperty('--page-bg', color);
     document.documentElement.style.setProperty('--strip-h', `${stripH()}px`);
-    // The settings sheet's card follows Surface style (S1.7).
-    document.getElementById('settingsSheet')?.setAttribute('data-surface',
-      snapshot?.surfaceStyle === 'neutral' ? 'neutral' : 'sunrise');
     paintBackdrop();
   }
 
@@ -388,7 +410,8 @@
       ? bandLayers.find(element => !element.hidden && element.style.backgroundColor) : null;
     const rgb = layer?.style.backgroundColor.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
     const fromLayer = rgb ? '#' + rgb.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('') : '';
-    const next = fromLayer || hex(color) || (darkScheme.matches ? '#0e0e0e' : '#ffffff');
+    const next = fromLayer || hex(color) || hex(getComputedStyle(hostRoot).getPropertyValue('--canvas').trim())
+      || (darkScheme.matches ? '#0e0e0e' : '#ffffff');
     if (next === bandColorSent) return;
     bandColorSent = next;
     request('bandColor', [next]).catch(() => {});

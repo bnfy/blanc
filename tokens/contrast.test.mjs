@@ -90,3 +90,16 @@ for (const id of ids) {
     });
   }
 }
+
+test('system dark follows each explicit dark palette and leaves Private intact', () => {
+  const system = css.split('@media (prefers-color-scheme: dark) {')[1];
+  assert.ok(system);
+  for (const id of ids) {
+    const selector = `:root[data-visual-theme="${id}"]`;
+    const declarations = (source, key) => source.split(key + ' {')[1].split('}')[0].trim().split(/\n\s*/);
+    assert.deepEqual(declarations(system, selector + ':not([data-theme])'),
+      declarations(css, selector + '[data-theme="dark"]'), id);
+    assert.ok(css.includes(selector + ' [data-private="true"],'), id);
+  }
+  assert.match(system, /:root:not\(\[data-visual-theme\]\):not\(\[data-theme\]\),\s*:root\[data-visual-theme="champagne"\]:not\(\[data-theme\]\)/);
+});
