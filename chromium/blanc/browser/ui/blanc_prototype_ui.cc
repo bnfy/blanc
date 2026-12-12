@@ -2525,7 +2525,6 @@ void ConvertPointToIsland(const views::View* source, const views::View* island, 
 #include "blanc/browser/ui/island_autohide_controller.inc"
 #include "blanc/browser/ui/island_proximity_controller.inc"
 
-// The transparent area beside the rail must remain owned by the web page.
 #if BUILDFLAG(IS_MAC)
 // Phase 4 spike: native Liquid Glass for the Island's own window (below).
 void CreateIslandGlass(Owner* owner);
@@ -2537,6 +2536,7 @@ void ActivateBrowserWindow(Owner* owner);
 void ActivateIslandWindow(Owner*) {}
 void ActivateBrowserWindow(Owner*) {}
 #endif
+// The transparent area beside the rail must remain owned by the web page.
 class IslandView : public views::WebView, public views::ViewTargeterDelegate {
  public:
   explicit IslandView(Profile* profile) : views::WebView(profile) {
