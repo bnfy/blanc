@@ -12,7 +12,8 @@ footer is one shared component (`components/Footer.astro`, `.website-footer`),
 a white band like the masthead since November 23, 2026, except on the
 homepage, which passes BaseLayout `footer="dark"` to keep the dark footer after
 its dark closing section (the `--footer-*` variables in `revamp.css` hold both
-looks). It has the Display Blanc lockup, tagline and newsletter, three link
+looks). It has the Display Blanc lockup and the newsletter (the tagline “A
+little less browser.” was retired on December 12, 2026, owner), three link
 columns, then a legal and social row; a page can put numbered notes above the
 columns through BaseLayout's `footnotes` slot, as the homepage does). Its top
 edge is the horizon rule — a gold hairline with a soft glow rising into the page
@@ -36,19 +37,23 @@ away while the bar stays put; Header.astro leaves it off the Mail, legal and
 What's New pages (`test/site/mail-reserve-banner.test.mjs`). Site-wide styles are `src/styles/site.css`
 plus `revamp.css`, both imported by `BaseLayout.astro`; pages add their own
 (`home.css`, `features-bento.css`, `mail.css` …)
-(bundled + hashed). **Every page's headings are Blubird Display** since October 15, 2026
-(owner direction: the fonts roll out across the whole site, not only the
-redesigned homepage), at regular weight and 0
-tracking (`--site-font-display` and `--site-font-patron`), except Blancmail,
-which never uses Blubird (owner, December 4, 2026): `/mail`, its subpages and the
-homepage's Mail band are set in Allo (*Mail page* below); a small Display title, 24px
-and under, may open up to +0.03em (owner, October 22, 2026), never
-negative, and headlines stay at 0. **Text is Instrument Sans** (owner
-direction, November 15, 2026: Blubird's Text cuts read heavy in eyebrows and
-paragraphs, so Blubird is for headings only): the `html, body` stack and the
-site's own labels and controls, through `--font-brand-text`, which points at
-`--font-app`. The site loads no Blubird Text cut. See *Blubird and the lockup*
-below. Mockups of the app's own UI (the Island
+(bundled + hashed). **Every page's headings are Allo Display, and its text
+is Allo Text** (Blanc 2.0 website rebrand, December 2026; Blubird Display and
+Instrument Sans before it): two Modified Versions of Allo Variable 1.2.3 (SIL
+OFL 1.1), committed in `public/fonts/allo/` and rebuilt byte for byte from the
+pinned release by `scripts/build-site-fonts.py` (`--zip` takes a local copy
+of the release, `--check` fails on a stale file). Allo Display is Black at
+roundness 10 with the single-storey a and round dots built in, and has that
+one weight, so heading rules ask for `font-weight: 900`; headlines sit at 0
+tracking (`--site-font-display` and `--site-font-patron`), and a small Display
+title, 24px and under, may open up to +0.03em (owner, October 22, 2026), never
+negative. Allo Text (weights 400–700, roundness 50, no contextual alternates)
+is the `html, body` stack and the site's own labels and controls, through
+`--font-brand-text`. Both fall back to Arial matched to Allo's metrics
+(`Allo Fallback` in `site.css`), and `BaseLayout.astro` preloads them.
+Blancmail never used Blubird (owner, December 4, 2026): `/mail`, its subpages
+and the homepage's Mail band keep their own Allo file (*Mail page* below).
+Mockups of the app's own UI (the Island
 figures, demo UI, coded illustrations) use the app's face, Instrument Sans at
 width 98 and +0.01em, never Blubird (owner direction, October 17, 2026); its
 `@font-face` comes from the app's own file,
@@ -59,7 +64,7 @@ in a mockup stay Inter, as in the app. The shared `.demo-island` replica in
 `site.css` draws in it through `--font-app`, so the Island figures on the
 feature pages and the share cards rendered from them follow; Inter stays
 self-hosted via fontsource with a metric-matched `Inter Fallback` (also what
-Blubird falls back to). The `/features` bento tiles' mini UI (`.ui`,
+the site's own stacks no longer use). The `/features` bento tiles' mini UI (`.ui`,
 `.demo-pill` in `features-bento.css`) still draws in Inter.
 **A replica draws only what the released app's code draws** (owner direction,
 October 17, 2026): copy each element, string and icon from
@@ -76,11 +81,10 @@ so a narrow figure shows the same 620px drawing scaled down (container steps on
 `.island-figure` in `site.css`), never a reflowed, icon-only or chrome-shedding
 "phone" version, and the page behind a figure is always a desktop capture.
 The display-headings rule at the end of `site.css` is what makes every
-heading display; `test/site/blubird-reach.test.mjs` and
-`test/unit/site-font-fallback.test.js` enforce the faces and the 0 tracking.
-Newsreader is no longer loaded by any page; its condensed build
-(`scripts/build-condensed-newsreader.py`, `src/fonts/`) is unused and can be
-removed. These files are NOT under the root `tokens/` substrate guard.
+heading display; `test/site/site-type.test.mjs` and
+`test/unit/site-font-fallback.test.js` enforce the faces, the weight and the
+0 tracking. Newsreader and its condensed build were removed in December 2026.
+These files are NOT under the root `tokens/` substrate guard.
 `src/scripts/site.js` (release-link resolution + region-dependent website measurement with an opt-out, all pages
 except legal) is Astro-processed. The Privacy choices panel never opens by itself (owner, November 19, 2026):
 it opens only from a footer or note button, so where a choice is required, or the location is unknown,
@@ -89,21 +93,24 @@ measurement stays off until the visitor turns it on there. Anything needing a **
 `shots/**` (the Island figures' page captures) — lives in `public/`; never hash or
 rename these.
 
-**Blanc 2.0 website rebrand (owner decisions, December 11, 2026; PR #1934; readiness plan G9 Phase 5):** The Blubird Display + Instrument Sans + Blubird Construction C rules below continue to govern the currently deployed `blanc.day` and its guards (`test/site/blubird-reach.test.mjs`, `npm run site:fonts`) until Phase 5 lands for Blanc 2.0. At Phase 5, every `blanc.day` page, share card (`render-og-cards.mjs`, `render-press-card.mjs`), press lockup and email unifies onto **Allo Variable 1.2.3** (OFL, no git-ignored commercial font install needed), **Champagne** surfaces and the custom sculpted `B-l-a-n-c` wordmark masters (**H3** horizontal, **S2** stacked, **H4** lettering-only, with `T2a` tagline for Blanc and **no tagline** for Blancmail; `docs/design-system/`), retiring `blubird.css`, `public/fonts/blubird/`, Instrument Sans and unused Newsreader (`src/fonts/`).
+**Blanc 2.0 website rebrand (owner decisions, December 11–12, 2026; PR #1934; readiness plan G9 Phase 5):** every `blanc.day` page, share card (`render-og-cards.mjs`, `render-press-card.mjs`) and media-kit logo is on **Allo**, **Champagne** surfaces (`--site-*` in `site.css`, repeated in `revamp.css` and `home.css`; `test/unit/site-cream.test.js`) and the custom sculpted `B-l-a-n-c` wordmark masters in `docs/design-system/wordmark/` (**H3** horizontal, **S2** stacked, **H4** lettering-only). There is **no tagline** for Blanc or Blancmail: “A little less browser.” was retired on December 12, 2026 (`docs/website-tagline-retirement-2026-12-12.json`). Product replicas keep the released app's faces and look until Blanc 2.0 ships. Blanc's emails (`cloudflare/newsletter-worker/src/email.js`) use Allo, Champagne and the H3 lockup's 480px PNG; Blancmail's emails, in bnfy/blanc-mail, still show the earlier `blanc-mail-lockup-*-480.png`, which `render-press-lockup.mjs` leaves alone.
 
-**Blubird and the lockup:** the homepage, header and footer use Blubird by
-Rajesh Rajput (`src/styles/blubird.css`: `--font-brand-display` for headlines,
-set at 0 letter-spacing; copy is Instrument Sans through `--font-brand-text`),
-falling back to Inter. Its licence forbids redistributing the font files and this repository
-is public, so they are never committed: they live in the git-ignored
-`public/fonts/blubird/` on the deploying machine (`npm run site:fonts --
-/path/to/Blubird.zip`), CI and contributors see Inter, and `npm run site:deploy`
-refuses to deploy a build without them (`scripts/blubird-fonts.mjs check
---dist`). The lockup's word is committed as outlines (`assets/wordmark/`), and
-`scripts/build-lockup-assets.mjs` copies it beside WebP exports of the Sunrise,
-rendered from the textured master `assets/sunrise-mark-4096.png` (2048px for the homepage,
-256px for lockups), into `public/lockup/`; `site:build` runs its `--check`. Construction and
-licence: *Blanc lockup* in `docs/brand-usage.md`.
+**The lockup:** `components/BlancLockup.astro` draws the wordmark inline at
+the masters' exact geometry: `horizontal` (H3; the 52px masthead's small size
+and the footer's larger one), `stacked` (S2) and `lettering` (H4; the homepage
+hero, under its own animated Sunrise). The lettering takes the text color
+(`--site-wordmark-ink` #24211F, `--site-wordmark-white` #F8F2E8 on dark), so
+one drawing serves light and dark. `scripts/build-lockup-assets.mjs` copies the
+H4 masters into `public/lockup/blanc-lettering-{ink,white}.svg` (checked
+against `wordmarks.lock.json`) beside WebP exports of the Sunrise, rendered
+from the textured master `assets/sunrise-mark-4096.png` (2048px for the
+homepage, 256px for lockups); `site:build` runs its `--check`.
+`scripts/render-press-lockup.mjs` renders the media kit's Blanc and Blancmail
+logos (and the emails' 480px PNG) from the H3 masters and the Blancmail
+wordmark in `public/mail/wordmark/`. Blubird's files still sit, git-ignored,
+in `public/fonts/blubird/` on the owner's Mac for the iPhone App Store
+screenshot tools (`npm run site:fonts`), but no website page or card uses them,
+and `site:deploy` no longer checks for them.
 
 **Homepage:** the cinematic redesign of October 15, 2026 (`pages/index.astro`,
 `styles/home.css`, `scripts/home.js`). The opening sunrise plays once on
@@ -149,7 +156,8 @@ unminified dev server still showed it (October 2026);
 `test/site/scroll-motion.test.mjs` checks the built site.
 
 Commands (root proxies): `npm run site:dev`, `npm run site:build`,
-`npm run site:fonts -- /path/to/Blubird.zip` (installs the licensed fonts), and
+`npm run site:fonts -- /path/to/Blubird.zip` (installs the licensed fonts the
+iPhone App Store screenshot tools use; the website needs none), and
 `npm run site:deploy` (build + `npx wrangler pages deploy site/dist
 --project-name=blancbrowser --branch=main` to the Cloudflare Pages project `blancbrowser`,
 BNFY account, canonical domain `blanc.day` since October 13, 2026, read from
@@ -273,7 +281,7 @@ used with Blancmail** (owner, December 4, 2026): every `/mail/*` page's `<main>`
 carries `.mail-type`, so its headings are Allo Black (the reserve page keeps its
 dark gold stage, with an Allo title), and the homepage's Mail band sets its
 headline and address in Allo (`home.css`, which loads `mail-brand.css`);
-`test/site/blubird-reach.test.mjs` fails on Blubird anywhere on a Mail surface. Every sentence is in
+`test/site/site-type.test.mjs` fails on Blubird anywhere on a Mail surface. Every sentence is in
 `docs/website-mail-redesign-2026-12-04.md`, and
 `test/unit/site-mail-brand.test.js` fails on a sentence the ledgers don't hold.
 `MailShot` gives each group of captures one "Preview builds" caption; a capture
@@ -508,8 +516,8 @@ app's own small-size rule. Never hand-edit those outputs. `og-image.png` and
 `sunrise-hero-mark.png`, each page's own headline and eyebrow, and real
 product: a public native capture or the page's own Island figure (see
 *Share cards* in `docs/brand-usage.md`). The card renderers set type in
-Blubird through `scripts/blubird-card-fonts.mjs`, so they need the licensed
-fonts installed (`npm run site:fonts`) and stop without them; `press/blanc-press-card.png` reads
+the website's own Allo files through `scripts/allo-card-fonts.mjs`, and
+`og-image.png` shows the stacked (S2) lockup master; `press/blanc-press-card.png` reads
 `favicon.svg` via `render-press-card.mjs` (from the media kit's native
 expanded-island capture). The demo island shows no
 favicon on its blank tab because the app hides that slot on internal pages. Utility scripts in `site/scripts/`: `verify-parity.mjs` +

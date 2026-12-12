@@ -1,5 +1,6 @@
 ---
 import SiteSearch from "./SiteSearch.astro";
+import BlancLockup from "./BlancLockup.astro";
 import MailReserveBanner from "./MailReserveBanner.astro";
 import { browserMenu, directLinks, pagePath } from "../data/navigation.mjs";
 // variant "minimal" (the What's New pages) keeps only the lockup: the page
@@ -35,22 +36,7 @@ const hrefFor = (href) =>
   <nav class="site-nav revamp-nav" aria-label="Primary navigation">
     <div class="site-brand-group">
       <a class="site-brand" href="/" aria-label="Blanc Browser home">
-        <span class="site-lockup site-lockup--small" aria-hidden="true">
-          <img
-            class="site-lockup-mark"
-            src="/lockup/sunrise-mark-256.webp"
-            width="256"
-            height="256"
-            alt=""
-          />
-          <img
-            class="site-lockup-word"
-            src="/lockup/blanc-word-small-ink.svg"
-            width="2466"
-            height="762"
-            alt=""
-          />
-        </span>
+        <BlancLockup class="site-lockup site-lockup--small" />
       </a>
       {!minimal && (
         <>

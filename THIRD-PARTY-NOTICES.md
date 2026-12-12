@@ -103,21 +103,21 @@ The website serves a byte-identical copy of the Instrument Sans file at
 for Blanc's emails, beside its full licence text in
 [site/public/fonts/instrument-sans/OFL.txt](site/public/fonts/instrument-sans/OFL.txt).
 
-## Newsreader website source — SIL OFL 1.1
+## Allo website faces — SIL OFL 1.1
 
-The website uses Newsreader (variable, optical-size axis, regular weight) for
-its display typography, self-hosted through
-`@fontsource-variable/newsreader` 5.3.0. Its headings use a Modified Version,
-"Newsreader Condensed" (`site/src/fonts/newsreader-condensed-*.woff2`), which
-`site/scripts/build-condensed-newsreader.py` derives from those pinned files by
-scaling every horizontal measurement to 92% and adding 0.02em of tracking; Newsreader declares no Reserved
-Font Name, and the Modified Version remains under the same licence. The desktop
-application bundles the same Newsreader Condensed Latin upright file for its
-narrowly scoped invitation headings, as listed above. The font remains under the SIL Open Font License,
-Version 1.1; Blanc's MIT grant does not supersede it. The full website copyright
-notice and licence ship at
-[site/public/fonts/newsreader-OFL.txt](site/public/fonts/newsreader-OFL.txt).
-Upstream: <https://github.com/productiontype/Newsreader>.
+Since Blanc 2.0's website rebrand, the website sets its own text and headings
+in two Modified Versions of Allo Variable 1.2.3 (Copyright 2026 Josh Puckett
+and Copyright (c) 2016 The Inter Project Authors), built from the pinned
+release by `site/scripts/build-site-fonts.py`: Latin only, without contextual
+alternates or contextual ligatures.
+`site/public/fonts/allo/allo-text-latin.woff2` keeps weights 400–700 at a fixed
+roundness of 50; `site/public/fonts/allo/allo-display-latin.woff2` is the Black
+weight at a roundness of 10 with its single-storey a and round dots made the
+default. Allo declares no Reserved Font Name, and the Modified Versions remain
+under the same licence; Blanc's MIT grant does not supersede it. The full
+licence text ships at
+[site/public/fonts/allo/OFL.txt](site/public/fonts/allo/OFL.txt).
+Upstream: <https://github.com/joshpuckett/allo>.
 
 ## Lucide desktop icons — ISC
 

@@ -124,7 +124,7 @@
   max-width: 11ch;
   margin: 0 auto;
   font-family: var(--site-font-display);
-  font-weight: 400;
+  font-weight: 900;
   font-size: clamp(2.8rem, 7vw, 5.4rem);
   line-height: 1.02;
   letter-spacing: 0;
@@ -144,7 +144,7 @@
 .wn-highlight h2 {
   margin: 0 0 18px;
   font-family: var(--site-font-display);
-  font-weight: 400;
+  font-weight: 900;
   font-size: clamp(2rem, 3.6vw, 3rem);
   line-height: 1.08;
   letter-spacing: 0;

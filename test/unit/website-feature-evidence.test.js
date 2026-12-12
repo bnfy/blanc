@@ -41,7 +41,12 @@ const v152TrustLedger = JSON.parse(read('docs/website-trust-v1.52-claims.json'))
 // The Features page was brought up to public v1.52.0 the same way
 // (docs/website-features-bento-claims-v1.52.json).
 const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.52.json'));
-const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
+// The tagline “A little less browser.” was retired on December 12, 2026
+// (docs/website-tagline-retirement-2026-12-12.json): it leaves these checks
+// for each file it left, and the headings that replace it are labels.
+const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
+const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
+const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
 const live = claims => claims.filter(claim => !retiredWording.has(claim.exactWording) && !retiredInFile.has(`${claim.source}\n${claim.exactWording}`));
 
 test('the public-release claim ledger resolves to verified v1.27.0, including blocking providers', () => {
@@ -360,7 +365,7 @@ test('the cinematic homepage copy resolves to public v1.34.0 evidence and dated 
     const source = read(claim.source);
     return !(normalize(source).includes(claim.exactWording) || source.replace(/\s+/g, ' ').includes(claim.exactWording));
   };
-  for (const claim of cinemaLedger.claims) {
+  for (const claim of live(cinemaLedger.claims)) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
     assert.ok(!drifted(claim), `${claim.id}: exact wording drifted`);
     assert.ok(claim.evidenceGroups.length, `${claim.id}: no release evidence`);
@@ -387,7 +392,7 @@ test('every sentence on the homepage is recorded in a claims ledger or named as 
     .flatMap(item => [...item.claims, ...(item.externalClaims || [])])
     .filter(claim => claim.source === file)
     .map(claim => claim.exactWording)
-    .concat(cinemaLedger.labels);
+    .concat(cinemaLedger.labels, taglineLabels(file));
   const markup = source.slice(source.indexOf('<BaseLayout'));
   const units = [...markup.matchAll(/<(h[1-6]|p|li|figcaption|caption|strong)\b[^>]*>([\s\S]*?)<\/\1>/g)]
     .map(match => normalize(match[2])).filter(text => text && !text.includes('{'));
@@ -518,7 +523,7 @@ test('Features bento copy resolves to verified public v1.30.1 evidence, and ever
   // Every text element above the unchanged Patron and download sections is a
   // recorded claim in this ledger, the reorder ledger, or the v1.27 ledger.
   const v135Ledger = JSON.parse(read('docs/website-v1.35-claims.json'));
-  const recorded = [...bento.claims, ...reorder.claims, ...ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...v134Ledger.claims, ...v135Ledger.claims, ...JSON.parse(read('docs/website-v1.36-claims.json')).claims, ...JSON.parse(read('docs/website-v1.38-claims.json')).claims, ...v140Ledger.claims, ...v151StartLedger.claims, ...v152BentoLedger.claims].filter(claim => claim.source === file).map(claim => claim.exactWording);
+  const recorded = [...bento.claims, ...reorder.claims, ...ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...v134Ledger.claims, ...v135Ledger.claims, ...JSON.parse(read('docs/website-v1.36-claims.json')).claims, ...JSON.parse(read('docs/website-v1.38-claims.json')).claims, ...v140Ledger.claims, ...v151StartLedger.claims, ...v152BentoLedger.claims].filter(claim => claim.source === file).map(claim => claim.exactWording).concat(taglineLabels(file));
   const scope = page.slice(page.indexOf('<main'), page.indexOf('class="bento-patron"'));
   for (const [, , text] of scope.matchAll(/<(h[1-6]|p|figcaption|li|button)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
     const wording = normalize(text);

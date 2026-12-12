@@ -54,7 +54,8 @@ test('footer groups, legal links and conditional privacy choices render on every
       assert.deepEqual(await footer.locator('nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => a.getAttribute('href'))), social, path);
       assert.equal(await footer.locator('a[href="https://bnfy.me"]').textContent(), 'Bananify', path);
       assert.equal(await footer.locator('a[aria-label="Blanc home"]').getAttribute('href'), '/#opening', path);
-      assert.equal((await footer.locator('.website-footer-identity p').textContent()).trim(), 'A little less browser.', path);
+      // The tagline was retired on December 12, 2026 (owner).
+      assert.equal(await footer.locator('.website-footer-identity p').count(), 0, `${path}: no tagline`);
       assert.equal(await footer.getByRole('button', { name: 'Privacy choices' }).count(), privacy ? 1 : 0, `${path}: privacy choices`);
       if (privacy) {
         await footer.getByRole('button', { name: 'Privacy choices' }).click();
@@ -124,7 +125,7 @@ test('a gold horizon rule marks the footer seam on every page profile without ov
         assert.match(seam.glow, /radial-gradient/, `${message}: glow`);
         assert.equal(seam.glowEndsAtSeam, true, `${message}: the glow rises above the seam`);
         assert.ok(seam.glowHeight >= 96, `${message}: glow height ${seam.glowHeight}`);
-        assert.match(seam.line, /linear-gradient\(90deg, .*rgb\(212, 173, 102\) 30%/, `${message}: gold line`);
+        assert.match(seam.line, /linear-gradient\(90deg, .*rgb\(229, 197, 123\) 30%/, `${message}: gold line`);
         assert.equal(seam.lineHeight, '1px', `${message}: the line is a hairline`);
         assert.equal(seam.overflow, false, `${message}: no sideways scroll`);
       }
@@ -139,9 +140,11 @@ test('footer text meets AA contrast on its band, white everywhere but the dark h
   const page = await openPage();
   try {
     for (const [path, band, word] of [
-      ['/', 'rgb(17, 17, 17)', '/lockup/blanc-word-display-white.svg'],
-      ['/features/island', 'rgb(255, 255, 255)', '/lockup/blanc-word-display-ink.svg'],
-      ['/privacy', 'rgb(255, 255, 255)', '/lockup/blanc-word-display-ink.svg'],
+      // Blanc's footers draw the H3 lockup inline (BlancLockup.astro); its
+      // lettering takes the wordmark ink, or its white on the dark homepage.
+      ['/', 'rgb(18, 14, 8)', 'blanc-lockup rgb(248, 242, 232)'],
+      ['/features/island', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
+      ['/privacy', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
       // The Mail pages' own footer carries the Blancmail lettering (December 9, 2026).
       ['/mail', 'rgb(255, 255, 255)', '/mail/wordmark/blancmail-lettering-light.svg'],
     ]) {
@@ -171,7 +174,11 @@ test('footer text meets AA contrast on its band, white everywhere but the dark h
             return { text: (el.textContent || el.className).trim().slice(0, 40), ratio };
           })
           .filter(item => item.ratio < 4.5);
-        const lockupWord = footer.querySelector('.site-lockup-word, .mail-footer-wordmark').getAttribute('src').replace(/\?.*$/, '');
+        const mailWord = footer.querySelector('.mail-footer-wordmark');
+        const lockup = footer.querySelector('svg.blanc-lockup');
+        const lockupWord = mailWord
+          ? mailWord.getAttribute('src').replace(/\?.*$/, '')
+          : lockup && `blanc-lockup ${getComputedStyle(lockup).color}`;
         return { background, low, lockupWord };
       });
       assert.equal(result.background, band, `${path}: footer band`);

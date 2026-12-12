@@ -330,7 +330,7 @@ test('a long pasted search never scrolls the page sideways, and long codes are n
   } finally { await context.close(); }
 });
 
-test('every bang is set in the app\'s Instrument Sans with its chip, and the page around it in Blubird', async () => {
+test('every bang is set in the app\'s Instrument Sans with its chip, and the page around it in Allo Text', async () => {
   const { context, page } = await open();
   try {
     await search(page, 'youtube');
@@ -346,7 +346,7 @@ test('every bang is set in the app\'s Instrument Sans with its chip, and the pag
       assert.doesNotMatch(style.background, /rgba\(0, 0, 0, 0\)|transparent/, `${selector} has no chip`);
     }
     for (const [selector, value] of Object.entries(await family(['#bangs-search', '#bangs-rows li em', '#bangs-count', '.bangs-card-name']))) {
-      assert.match(value, /^"Instrument Sans"/, `${selector} is ${value}`);
+      assert.match(value, /^"Allo Text"/, `${selector} is ${value}`);
     }
   } finally { await context.close(); }
 });

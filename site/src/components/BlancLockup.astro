@@ -1,0 +1,63 @@
+---
+// The Blanc 2.0 lockups (docs/design-system/DESIGN-SYSTEM.md §5): the gold
+// Sunrise with Blanc's custom lettering, at the approved masters' exact
+// geometry. H3 (horizontal) is the masthead, footer and email lockup; S2
+// (stacked) is for heroes and the media kit; H4 (lettering) is the word alone,
+// as in the homepage hero, which draws its own Sunrise. The lettering is the approved H4
+// master, copied unchanged into public/lockup/ by build-lockup-assets.mjs, and
+// takes the text color, so one drawing serves light and dark. The Sunrise is
+// the site's pinned export, on the same canvas as the masters' own picture.
+import lettering from '../../public/lockup/blanc-lettering-ink.svg?raw';
+
+interface Props {
+  layout?: 'horizontal' | 'stacked' | 'lettering';
+  class?: string;
+  /** The accessible name; without one the lockup is decorative. */
+  label?: string;
+  /** The 2048px Sunrise, for a lockup drawn larger than about 120px. */
+  large?: boolean;
+}
+const { layout = 'horizontal', class: className, label, large = false } = Astro.props;
+
+// The H4 master's letters, each a path with its own offset, minus the fill.
+const letters = [...lettering.matchAll(/<path [^>]*\/>/g)]
+  .map(([path]) => path.replace(/\s*fill="[^"]*"/, ''))
+  .join('');
+if (!letters.includes('translate(289.50 0)')) throw new Error('BlancLockup: unexpected lettering master');
+
+// From blanc-wordmark-{horizontal,stacked,lettering}-light.svg: their viewBox,
+// the Sunrise picture's box and where the lettering starts.
+const GEOMETRY = {
+  horizontal: { width: 531.34, height: 138, sunrise: [-3.954, -1.906, 144.753], word: [154.84, 22] },
+  stacked: { width: 394.5, height: 228, sunrise: [137.418, -6.258, 115.266], word: [14, 116] },
+  lettering: { width: 374.5, height: 110, sunrise: null, word: [4, 4] },
+};
+const g = GEOMETRY[layout];
+const sunrise = large ? '/lockup/sunrise-mark-2048.webp' : '/lockup/sunrise-mark-256.webp';
+---
+<svg
+  class:list={['blanc-lockup', `blanc-lockup--${layout}`, className]}
+  viewBox={`0 0 ${g.width} ${g.height}`}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  focusable="false"
+
+  >{g.sunrise && <image class="blanc-lockup-mark" href={sunrise} x={g.sunrise[0]} y={g.sunrise[1]} width={g.sunrise[2]} height={g.sunrise[2]} />}<g
+    class="blanc-lockup-word"
+    fill="currentColor"
+    transform={`translate(${g.word[0]} ${g.word[1]})`}
+    set:html={letters}
+  /></svg>
+<style>
+  .blanc-lockup {
+    display: block;
+    overflow: visible;
+    aspect-ratio: var(--blanc-lockup-ratio);
+    height: var(--blanc-lockup-height, 22px);
+    width: auto;
+  }
+  .blanc-lockup--horizontal { --blanc-lockup-ratio: 531.34 / 138; }
+  .blanc-lockup--stacked { --blanc-lockup-ratio: 394.5 / 228; }
+  .blanc-lockup--lettering { --blanc-lockup-ratio: 374.5 / 110; }
+</style>
