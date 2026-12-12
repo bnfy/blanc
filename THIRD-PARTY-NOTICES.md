@@ -45,8 +45,8 @@ Pinned sources, redistributed verbatim:
 
 | List | Upstream | Pinned | SHA-256 | Path |
 |------|----------|--------|---------|------|
-| EasyList | <https://easylist.to/easylist/easylist.txt> | 2026-07-09 | `ceac7bd34d538ad448f05a7237b600485f2185a620d8ce32f77ae7365e1e662b` | `adblock/sources/easylist.txt` |
-| EasyPrivacy | <https://easylist.to/easylist/easyprivacy.txt> | 2026-07-09 | `5b69cbb6958485b5688e76bf2a43a548acaa5cc57380aed7d3dc800da7e0bf6b` | `adblock/sources/easyprivacy.txt` |
+| EasyList | <https://easylist.to/easylist/easylist.txt> | 2026-12-12 | `afd74b3814de6b600d8ceeaac2de630ea923dfe796c7a2341a29b06833fe8aaa` | `adblock/sources/easylist.txt` |
+| EasyPrivacy | <https://easylist.to/easylist/easyprivacy.txt> | 2026-12-12 | `6a66c6b678f13cd24b9e3718c3b757ebf1461bc220b183b666587fb29bbb3826` | `adblock/sources/easyprivacy.txt` |
 
 **Transformed versions.** The files under `adblock/generated/` and the blocking
 engine Blanc compiles at runtime are adaptations of the pinned sources above,

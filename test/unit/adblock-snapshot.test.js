@@ -29,10 +29,10 @@ test('Git preserves byte-verified blocker inputs as LF on Windows', () => {
 test('release-pinned desktop lists match their manifest', () => {
   const snapshot = loadVerifiedAdblockSnapshot(SOURCES);
   assert.equal(snapshot.digest.length, 64);
-  assert.equal(snapshot.sourceDate, '2026-07-09');
+  assert.equal(snapshot.sourceDate, '2026-12-12');
   assert.equal(
     adblockCacheName(snapshot.digest, snapshot.resourceDigest),
-    'adblock-engine.v4.9607234b5baf9cdf.bin'
+    'adblock-engine.v4.af7654aadb90fe35.bin'
   );
   assert.equal(snapshot.resourceDigest.length, 64);
 });
