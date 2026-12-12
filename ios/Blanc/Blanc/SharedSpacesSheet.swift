@@ -34,7 +34,7 @@ struct SharedSpacesSheet: View {
                                 load()
                             }
                         } label: {
-                            Label(SyncCopy.text("sharedSpaces.saveThisIPhone"), systemImage: ThisDevice.symbol)
+                            Label(SyncCopy.text("sharedSpaces.saveThisIPhone"), icon: ThisDevice.symbol)
                                 .frame(minHeight: 44)
                         }
                         .accessibilityIdentifier("sharedSpaces.saveIPhone")
@@ -85,7 +85,7 @@ struct SharedSpacesSheet: View {
                     if row.shared {
                         Text(SyncCopy.text("sharedSpaces.shared")).font(.footnote).foregroundStyle(.secondary)
                     } else {
-                        Image(systemName: mode != nil ? "checkmark.circle.fill" : "circle")
+                        Image(icon: mode != nil ? "checkmark.circle.fill" : "circle")
                             .font(.system(size: 20)).foregroundStyle(blocked ? Color.secondary.opacity(0.4) : Color.accentColor)
                     }
                 }

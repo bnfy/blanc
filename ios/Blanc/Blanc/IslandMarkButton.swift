@@ -103,7 +103,7 @@ struct IslandMarkButton: UIViewRepresentable {
         case .favicon(let image):
             return draw(image, side: 16, radius: 4)
         case .globe:
-            return UIImage(systemName: "globe", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold))?
+            return UIImage.icon("globe", configuration: UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold))?
                 .withRenderingMode(.alwaysTemplate)
         }
     }

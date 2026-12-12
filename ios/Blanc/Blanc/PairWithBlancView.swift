@@ -34,7 +34,7 @@ struct PairWithBlancSections: View {
                     Button(action: startPairing) {
                         // Settings tints with the text color, so the label takes the
                         // page's background color to stay readable on that fill.
-                        Label(SettingsCopy.text("pairWithBlanc"), systemImage: "qrcode.viewfinder")
+                        Label(SettingsCopy.text("pairWithBlanc"), icon: "qrcode.viewfinder")
                             .foregroundStyle(BrowserStyle(scheme: colorScheme).background)
                             .frame(maxWidth: .infinity)
                     }

@@ -179,7 +179,7 @@ struct WalkthroughSheet: View {
 
     private var defaultBrowserCard: some View {
         card {
-            Image(systemName: defaultBrowser.isDefault == true ? "checkmark.circle" : "safari")
+            Image(icon: defaultBrowser.isDefault == true ? "checkmark.circle" : "safari")
                 .font(.system(size: 40, weight: .light)).accessibilityHidden(true)
             heading(SyncCopy.text(defaultBrowser.isDefault == true ? "ios.defaultBrowser.done" : "ios.defaultBrowser.title"),
                     line: defaultBrowser.isDefault == true ? nil : SyncCopy.text("ios.defaultBrowser.body"))
@@ -209,7 +209,7 @@ struct WalkthroughSheet: View {
 
     private var closeButton: some View {
         Button { close() } label: {
-            Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(style.secondary)
+            Image(icon: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(style.secondary)
                 .frame(width: 28, height: 28).background(style.raised, in: Circle())
                 .frame(width: 44, height: 44)
         }
@@ -281,7 +281,7 @@ struct WalkthroughArrived: View {
                     row(SyncCopy.text("ios.welcome.tabsOn", ["device": device.name])) { count(device.tabs.count) }
                 }
                 row(SyncCopy.text("pagesNav.bookmarks")) { count(engine.favorites.count) }
-                row(SyncCopy.text("ios.welcome.settings")) { Image(systemName: "checkmark").accessibilityHidden(true) }
+                row(SyncCopy.text("ios.welcome.settings")) { Image(icon: "checkmark").accessibilityHidden(true) }
                 if engine.libraryCount > 0 {
                     row(SyncCopy.text("ios.welcome.spaces")) { count(engine.libraryCount) }
                 } else {

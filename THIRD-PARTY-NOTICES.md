@@ -131,6 +131,15 @@ License; the full notice ships in
 [compliance/THIRD_PARTY_NOTICES.txt](compliance/THIRD_PARTY_NOTICES.txt). Upstream:
 <https://github.com/lucide-icons/lucide>.
 
+## Hairline Icons on iPhone and iPad — MIT
+
+Blanc for iPhone and iPad draws Hairline Icons in place of SF Symbols, and for
+its Space symbols, as the browser forks do. The drawings are vendored in
+`ios/Blanc/hairline/icons.json` and converted into the custom SF Symbols in
+`ios/Blanc/Blanc/HairlineIcons.xcassets`. Copyright (c) 2026 Hairline UI, under
+the MIT License, whose full text is `ios/Blanc/hairline/LICENSE` and ships in the
+app as `hairline-icons-LICENSE.txt`. Upstream: <https://hairlineui.com/icons>.
+
 ## Dark Reader — MIT
 
 Dark websites embeds the unmodified npm API build of Dark Reader 4.9.133
