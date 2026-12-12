@@ -326,6 +326,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "net/base/load_flags.h"
 #include "services/network/public/mojom/url_response_head.mojom.h"
 #include "chrome/browser/ui/chrome_pages.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/read_anything/read_anything_entry_point_controller.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
@@ -385,6 +386,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "services/network/public/mojom/content_security_policy.mojom.h"
 #include "ui/base/page_transition_types.h"
 #include "ui/base/webui/web_ui_util.h"
+#include "ui/color/color_id.h"
+#include "ui/color/color_provider.h"
 #include "ui/gfx/image/image.h"
 #include "ui/gfx/image/image_skia_operations.h"
 #include "ui/gfx/color_utils.h"
@@ -15797,13 +15800,13 @@ std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar) {
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   if (!owner || !owner->band_color) return std::nullopt;
   const SkColor background = *owner->band_color;
-  const bool dark = color_utils::IsDark(background);
-  // Sunrise's ink and accent (styles.css --sunrise-text, --sunrise-accent),
-  // the accent nudged where a site's color would swallow it.
-  const SkColor foreground = dark ? SkColorSetRGB(0xf7, 0xf0, 0xe5) : SkColorSetRGB(0x12, 0x10, 0x0b);
-  const SkColor accent = dark ? SkColorSetRGB(0xd4, 0xad, 0x66) : SkColorSetRGB(0x80, 0x5d, 0x28);
-  return InfoBarStyle{background, foreground,
-      color_utils::BlendForMinContrast(accent, background).color};
+  const auto* colors = infobar->GetColorProvider();
+  // The Island band may be site-tinted, unlike a standard info bar.
+  const auto readable = [colors, background](ui::ColorId id) {
+    return color_utils::BlendForMinContrast(colors->GetColor(id), background).color;
+  };
+  return InfoBarStyle{background, readable(kColorInfoBarForeground),
+                      readable(ui::kColorLinkForeground)};
 }
 
 ui::ImageModel InfoBarMark() {

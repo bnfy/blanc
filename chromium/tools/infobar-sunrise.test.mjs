@@ -1,8 +1,8 @@
 // Owner, 2026-11-21 ("rebrand it"): the "Pin Blanc to your taskbar" bar kept
 // Chromium's logo in dark mode and a blue button. Patch 0085's Island bar
 // styling now swaps every Chromium product icon the bars use for the Sunrise,
-// including dark mode's omnibox::kChromeProductIcon, and gives a bar's
-// prominent button the Sunrise accent; patch 0098 names the Windows channel in
+// including dark mode's omnibox::kChromeProductIcon, and adapts the
+// selected theme to the current band; patch 0098 names the Windows channel in
 // the pin bar ("Pin Blanc Beta to your taskbar …").
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,20 +25,20 @@ test('Island bars swap every Chromium product icon for the Sunrise, dark mode\'s
     assert.ok(view.includes(`"${icon}"`), icon);
 });
 
-test('a bar\'s prominent button takes the Sunrise accent in light and dark', () => {
+test('Island bars adapt the provider colors to a site-tinted band', () => {
   const view = added('0085-blanc-infobar-band.patch', 'chrome/browser/ui/views/infobars/infobar_view.cc');
-  const start = view.indexOf('views::AsViewClass<views::MdTextButton>');
-  assert.ok(start >= 0, 'the prominent-button branch');
-  const branch = view.slice(start, view.indexOf('continue;', start) + 'continue;'.length);
-  assert.match(branch, /ui::ButtonStyle::kProminent/);
-  // A dark bar takes the light gold, a light bar the deep brown.
-  assert.match(branch, /dark \? SkColorSetRGB\(0xd4, 0xad, 0x66\)\s*:\s*SkColorSetRGB\(0x80, 0x5d, 0x28\)/);
-  // Kept visible against the bar's own color (a site's color can be gold too).
-  assert.match(branch, /color_utils::BlendForMinContrast\([\s\S]*style->background[\s\S]*3\.0f\)/);
-  // The label follows the fill: white on a dark fill, ink on a light one.
-  assert.match(branch, /color_utils::IsDark\(fill\) \? SK_ColorWHITE : SkColorSetRGB\(0x17, 0x13, 0x0f\)/);
-  // The walk stops at the button, so the bar's ink never reaches its label.
-  assert.ok(branch.endsWith('continue;'), 'the branch ends the walk at the button');
+  const ui = fs.readFileSync(file('blanc/browser/ui/blanc_prototype_ui.cc'), 'utf8');
+  const style = ui.slice(ui.indexOf('std::optional<InfoBarStyle> InfoBarStyleFor('), ui.indexOf('ui::ImageModel InfoBarMark()'));
+  assert.doesNotMatch(style + view, /SkColorSetRGB|gfx::kGoogle|0x[0-9a-f]+/i);
+  assert.match(style, /background = \*owner->band_color/);
+  assert.match(style, /BlendForMinContrast\(colors->GetColor\(id\), background\)/);
+  assert.match(style, /readable\(kColorInfoBarForeground\)/);
+  assert.match(style, /readable\(ui::kColorLinkForeground\)/);
+  const branch = view.split('ui::ButtonStyle::kProminent')[1].split('continue;')[0];
+  assert.match(branch, /BlendForMinContrast\(\s*colors->GetColor\(ui::kColorButtonBackgroundProminent\),\s*style->background, std::nullopt, 3\.0f\)/);
+  assert.match(branch, /SetBgColorOverride\(fill\)/);
+  assert.match(branch, /SetEnabledTextColors\(color_utils::BlendForMinContrast\(\s*colors->GetColor\(ui::kColorButtonForegroundProminent\), fill\)/);
+  assert.doesNotMatch(branch, /AsViewClass<views::Label>/, 'stop the walk before the button label');
 });
 
 test('the Windows pin bar names the channel', () => {

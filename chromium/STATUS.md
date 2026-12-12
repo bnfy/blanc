@@ -21,6 +21,28 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-11 — Desktop native Views colors (Blanc 2.0 Phase 3, patch 0135).**
+  ThemeService observes the profile Theme choice. Eight permanent suppliers
+  separate cached providers by theme. The system mixer sets the palette and
+  the supplier finishes Views colors after Chrome's platform mixers. Run
+  `node chromium/tools/theme-colors.mjs --check` for all 24 token palettes.
+  Private uses the four deeper planes on off-the-record keys. A private tab
+  in an ordinary window can still share that window's Views colors.
+  Custom and managed themes, high contrast and forced colors keep Chromium's
+  handling. Patch 0085 keeps the Island band, contrast adjustment and Sunrise
+  mark, using provider colors. The Restore button now uses the common
+  prominent style. On a checkout carrying retired patch 0110, check
+  `chrome/browser/ui/views/session_crashed_bubble_view.cc` against the pin
+  and reverse just 0110 before building. `apply.py` leaves dropped upstream
+  paths alone.
+
+  Patch 0135 adds 4 paths and 8 hunks. Patch 0085 loses one hunk and retiring
+  0110 removes one path and two hunks. The 130 incremental desktop patches
+  cover 414 distinct paths and 1069 hunks (447 paths and 1258 hunks with the
+  foundation baseline). Regenerate GN for the desktop build. Patch and Node
+  checks only. The guarded build, live theme changes and native surface checks
+  in light, dark and private are pending.
+
 - **2026-12-11 — Desktop Theme choice and Settings › Appearance (Blanc 2.0, patch 0139).**
   The eight profile themes default to Champagne. Neutral migrates to
   Monochrome, including on first import. Settings and desktop Sync keep the

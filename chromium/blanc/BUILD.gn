@@ -31,6 +31,30 @@ if (!is_android) {
   group("ui") {
     deps = [ "//chrome/browser/ui/views/frame:blanc_ui" ]
   }
+
+  source_set("color_mixer_headers") {
+    sources = [ "browser/ui/color/blanc_color_mixer.h" ]
+    public_deps = [
+      "//base",
+      "//ui/color:color_provider_key",
+    ]
+  }
+
+  source_set("color_mixer") {
+    sources = [
+      "browser/ui/color/blanc_color_mixer.cc",
+      "browser/ui/color/blanc_theme_colors.inc",
+    ]
+    public_deps = [ ":color_mixer_headers" ]
+    deps = [
+      "//base",
+      "//chrome/browser/ui/color:color_headers",
+      "//components/prefs",
+      "//skia",
+      "//ui/color",
+      "//ui/color:mixers",
+    ]
+  }
 }
 
 # Header ownership stays available in preview; executable identity code is beta-only.

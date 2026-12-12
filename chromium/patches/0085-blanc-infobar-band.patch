@@ -1,29 +1,24 @@
 diff --git a/chrome/browser/ui/views/infobars/infobar_view.cc b/chrome/browser/ui/views/infobars/infobar_view.cc
-index fcda7ac..3eb84b1 100644
+index fcda7ac..acf46fb 100644
 --- a/chrome/browser/ui/views/infobars/infobar_view.cc
 +++ b/chrome/browser/ui/views/infobars/infobar_view.cc
-@@ -36,6 +36,7 @@
- #include "ui/views/accessibility/view_accessibility.h"
- #include "ui/views/background.h"
- #include "ui/views/controls/button/image_button.h"
-+#include "ui/views/controls/button/md_text_button.h"
- #include "ui/views/controls/button/image_button_factory.h"
- #include "ui/views/controls/highlight_path_generator.h"
- #include "ui/views/controls/image_view.h"
-@@ -47,6 +48,12 @@
+@@ -47,6 +47,15 @@
  #include "ui/views/view_class_properties.h"
  #include "ui/views/widget/widget.h"
  
 +#if __has_include("blanc/browser/ui/blanc_prototype_ui.h")
 +#include "base/strings/string_util.h"
 +#include "blanc/browser/ui/blanc_prototype_ui.h"
++#include "ui/color/color_id.h"
++#include "ui/color/color_provider.h"
++#include "ui/views/controls/button/md_text_button.h"
 +#include "ui/views/view_utils.h"
 +#endif
 +
  template <typename T>
  void InfoBarView::AssignLabelDetails(T* view) const {
    view->SizeToPreferredSize();
-@@ -295,6 +302,61 @@ void InfoBarView::OnThemeChanged() {
+@@ -295,6 +304,61 @@ void InfoBarView::OnThemeChanged() {
    if (icon_) {
      icon_->SetImage(delegate()->GetIcon());
    }
@@ -40,17 +35,17 @@ index fcda7ac..3eb84b1 100644
 +    while (!pending.empty()) {
 +      views::View* view = pending.back();
 +      pending.pop_back();
-+      // Blanc (owner, 2026-11-21): a bar's prominent button takes the Sunrise
-+      // accent, not Chromium's blue; its label keeps the button's own color.
++      // The band can take a site's color. Only adjust the theme pair
++      // as far as needed to keep the button and its label legible.
 +      if (auto* button = views::AsViewClass<views::MdTextButton>(view);
 +          button && button->GetStyle() == ui::ButtonStyle::kProminent) {
-+        const bool dark = color_utils::IsDark(style->background);
++        const auto* colors = GetColorProvider();
 +        const SkColor fill = color_utils::BlendForMinContrast(
-+            dark ? SkColorSetRGB(0xd4, 0xad, 0x66) : SkColorSetRGB(0x80, 0x5d, 0x28),
++            colors->GetColor(ui::kColorButtonBackgroundProminent),
 +            style->background, std::nullopt, 3.0f).color;
 +        button->SetBgColorOverride(fill);
-+        button->SetEnabledTextColors(
-+            color_utils::IsDark(fill) ? SK_ColorWHITE : SkColorSetRGB(0x17, 0x13, 0x0f));
++        button->SetEnabledTextColors(color_utils::BlendForMinContrast(
++            colors->GetColor(ui::kColorButtonForegroundProminent), fill).color);
 +        continue;
 +      }
 +      if (auto* link = views::AsViewClass<views::Link>(view)) {
