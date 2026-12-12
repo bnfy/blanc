@@ -351,7 +351,7 @@
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--surface) 68%, transparent),
       color-mix(in srgb, var(--canvas) 84%, transparent)),
-    url("start-page-sunrise.png") center 68% / cover no-repeat;
+    url("start-page-sunrise.jpg") center 68% / cover no-repeat;
   box-shadow: 0 18px 48px var(--mj-pill-shadow);
 }
 

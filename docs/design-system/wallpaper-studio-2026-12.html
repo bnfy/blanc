@@ -1578,7 +1578,7 @@ html[data-appearance="private"] .badge-pass {
       <h3>Drop-In Compatibility (Phase 2)</h3>
       <ul>
         <li><strong>Zero new Chromium patches:</strong> replaces the 4 files in <code>chromium/blanc/island/pages/start-page-{sunrise,day,dusk,night}.png</code> and updates <code>--start-footer-tint-*</code> tokens in <code>pages.css</code>.</li>
-        <li><strong>Retina production export:</strong> the approved masters are <code>1344×756</code> (<code>16:9</code>) AI images; Phase 2 generates each phase again at full size (<code>2560×1600</code>, <code>16:10</code>) from the same composition for Desktop, Android (<code>chromium/blanc/android/pages.json</code>), and Mahjong (<code>start-page-sunrise.png</code>).</li>
+        <li><strong>Retina production export:</strong> the approved masters are <code>1344×756</code> (<code>16:9</code>) AI images; Phase 2 generates each phase again at full size (<code>2560×1600</code>, <code>16:10</code>) from the same composition for Desktop, Android (<code>chromium/blanc/android/pages.json</code>), and Mahjong (<code>start-page-sunrise.jpg</code>).</li>
       </ul>
     </div>
   </section>
@@ -1609,10 +1609,10 @@ const SETS = {
     desc: "Shipping Blanc 1.x / Beta dynamic wallpaper (1586×992, 4.8 MB) loaded directly from chromium/blanc/island/pages/ for side-by-side comparison.",
     lock: "Baseline (1.x)",
     phases: {
-      dawn:  { img: "../../chromium/blanc/island/pages/start-page-sunrise.png", top: "#faf6f0", mid: "#fbf3e9", bot: "#f8ede2", footerLight: "#f8ede2", footerDark: "#2b241d" },
-      day:   { img: "../../chromium/blanc/island/pages/start-page-day.png",     top: "#acd2fa", mid: "#d7eafc", bot: "#f4f1ee", footerLight: "#f4f1ee", footerDark: "#232528" },
-      dusk:  { img: "../../chromium/blanc/island/pages/start-page-dusk.png",    top: "#9c7c93", mid: "#d18781", bot: "#9c7d8d", footerLight: "#bca6ae", footerDark: "#2c1e24" },
-      night: { img: "../../chromium/blanc/island/pages/start-page-night.png",   top: "#172c54", mid: "#213c6b", bot: "#4a5c7a", footerLight: "#9fabc3", footerDark: "#1a2030" },
+      dawn:  { img: "../../chromium/blanc/island/pages/start-page-sunrise.jpg", top: "#faf6f0", mid: "#fbf3e9", bot: "#f8ede2", footerLight: "#f8ede2", footerDark: "#2b241d" },
+      day:   { img: "../../chromium/blanc/island/pages/start-page-day.jpg",     top: "#acd2fa", mid: "#d7eafc", bot: "#f4f1ee", footerLight: "#f4f1ee", footerDark: "#232528" },
+      dusk:  { img: "../../chromium/blanc/island/pages/start-page-dusk.jpg",    top: "#9c7c93", mid: "#d18781", bot: "#9c7d8d", footerLight: "#bca6ae", footerDark: "#2c1e24" },
+      night: { img: "../../chromium/blanc/island/pages/start-page-night.jpg",   top: "#172c54", mid: "#213c6b", bot: "#4a5c7a", footerLight: "#9fabc3", footerDark: "#1a2030" },
     }
   }
 };

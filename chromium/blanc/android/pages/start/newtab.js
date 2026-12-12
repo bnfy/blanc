@@ -2519,6 +2519,27 @@ function renderColorControls(color) {
   }
   customWallpaperCover.dataset.fill = paint.fill;
 }
+// A time-of-day frame arrives after its image loads, including on a clock
+// tick with no preference change. Use the page's existing palette override
+// so controls, artwork and the automatic clock follow the visible sky.
+function applyWallpaperTheme() {
+  if (isPrivate) return;
+  const { source, color, style } = wallpaperState;
+  const root = document.documentElement;
+  const phase = document.body.dataset.wallpaperPhase;
+  if (source === 'time-of-day' && (phase === 'dusk' || phase === 'night')) {
+    root.dataset.theme = 'dark';
+  } else if (source === 'color' && ['solid', 'gradient'].includes(color?.paint?.fill)) {
+    root.dataset.theme = color.paint.ink === '#ffffff' ? 'dark' : 'light';
+  } else if ((source === 'custom' || source === 'web-store') && ['light', 'dark'].includes(style)) {
+    root.dataset.theme = style;
+  } else delete root.dataset.theme;
+}
+new MutationObserver(() => {
+  applyWallpaperTheme();
+  scheduleClockArt();
+}).observe(document.body, { attributes: true, attributeFilter: ['data-wallpaper-phase'] });
+
 function renderWallpaperControls() {
   const storeTheme = wallpaperState.source === 'web-store';
   const custom = wallpaperState.source === 'custom';
@@ -2554,15 +2575,7 @@ function renderWallpaperControls() {
   // pages.css keys the forced Light/Dark colors and the Spotlight shape off this.
   if (custom || storeTheme) document.body.dataset.wallpaperStyle = style;
   else delete document.body.dataset.wallpaperStyle;
-  // Keep the selected palette when a wallpaper forces light or dark ink.
-  if (!isPrivate) {
-    const root = document.documentElement;
-    if (paint && ['solid', 'gradient'].includes(paint.fill)) {
-      root.dataset.theme = paint.ink === '#ffffff' ? 'dark' : 'light';
-    } else if ((custom || storeTheme) && ['light', 'dark'].includes(style)) {
-      root.dataset.theme = style;
-    } else delete root.dataset.theme;
-  }
+  applyWallpaperTheme();
   // A status broadcast must not yank the thumb out from under a drag.
   if (!washDragging && Number.isInteger(wallpaperState.wash)) {
     customWallpaperWash.value = String(wallpaperState.wash);
