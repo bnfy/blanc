@@ -252,7 +252,7 @@
     const visual = hostRoot.dataset.visualTheme;
     if (visual) root.dataset.visualTheme = visual;
     else delete root.dataset.visualTheme;
-    if (frame.id === 'permission' || frame.id === 'protectedNotice') {
+    if (frame.id === 'sheet' || frame.id === 'permission' || frame.id === 'protectedNotice') {
       if (hostRoot.dataset.theme === 'private') root.dataset.theme = 'private';
       else delete root.dataset.theme;
     }

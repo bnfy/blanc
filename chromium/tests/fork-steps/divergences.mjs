@@ -422,8 +422,11 @@ export const DIVERGENCES = new Map([
   ['the utility sheet uses the Sunrise palette', {divergence: 'V30', async run() {
     await historySheetShown(this);
     const palette = await this.waitFor(() => this.call('utilitySheetPalette'), Boolean, 'sheet palette', 5000);
-    // Champagne Light replaces Sunrise. The sheet sits on canvas.
-    assert.deepStrictEqual(palette, {text: 'rgb(35, 28, 17)', card: 'rgb(245, 239, 225)', currentNav: 'rgb(35, 28, 17)'});
+    // Champagne Light, with the History list on a raised surface inside the canvas.
+    assert.deepStrictEqual(palette, {
+      text: 'rgb(35, 28, 17)', canvas: 'rgb(245, 239, 225)', currentNav: 'rgb(35, 28, 17)',
+      card: 'rgb(255, 255, 255)', radius: '18px', titleSize: '30px', titleWeight: '900',
+    });
   }}],
   ['I pin {string} from the Favorites page', {divergence: 'V30', async run(title) {
     await this.waitFor(() => this.call('readFavoritesSheetPins'),

@@ -25,6 +25,9 @@ export const EDITS = {
   // window.bowserPages comes from the browser (favorites-adapter.js), and
   // the launch's interface language is pinned before strings.js reads it.
   'bookmarks.html': [
+    // Desktop cards follow the shared page rules, including the pinned manager.
+    ['  <link rel="stylesheet" href="pages.css" />\n',
+     '  <link rel="stylesheet" href="pages.css" />\n  <link rel="stylesheet" href="utility-sheets.css" />\n'],
     ['  <script src="strings.js"></script>\n',
      '  <script src="favorites-adapter.js"></script>\n  <script src="../ui-language.js"></script>\n  <script src="strings.js"></script>\n'],
     // The bookmarks-file picker the adapter's import uses.

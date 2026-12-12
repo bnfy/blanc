@@ -194,6 +194,7 @@ pages/tab-import-open-tabs.js
 pages/tab-import.html
 pages/type-to-open.js
 pages/typography.css
+pages/utility-sheets.css
 pages/visual-themes.css
 panel-left.svg
 permission.html

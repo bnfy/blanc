@@ -63,7 +63,8 @@ test('a host theme change and a late frame load use the same visual theme', () =
   const frame = id => ({id, contentDocument: {documentElement: {dataset: {}}}});
   const strip = frame('strip'), overlay = frame('overlay'), permission = frame('permission');
   const root = {dataset: {visualTheme: 'sage', theme: 'private'}};
-  const frames = [strip, overlay, permission, {contentDocument: null}];
+  const sheet = frame('sheet');
+  const frames = [strip, overlay, permission, sheet, {contentDocument: null}];
   const data = target => target.contentDocument.documentElement.dataset;
   data(overlay).theme = 'private';
   let change, load;
@@ -84,6 +85,7 @@ test('a host theme change and a late frame load use the same visual theme', () =
   change();
   assert.equal(data(strip).visualTheme, 'sage');
   assert.equal(data(permission).theme, 'private');
+  assert.deepEqual(data(sheet), {visualTheme: 'sage', theme: 'private'});
   const late = frame('protectedNotice');
   load({target: late});
   assert.deepEqual(data(late), {visualTheme: 'sage', theme: 'private'});
@@ -92,5 +94,18 @@ test('a host theme change and a late frame load use the same visual theme', () =
   change();
   assert.deepEqual(data(strip), {});
   assert.deepEqual(data(permission), {});
+  assert.deepEqual(data(sheet), {});
   assert.deepEqual(data(overlay), {theme: 'private'}, 'the overlay owns its Private state');
+});
+
+test('all six desktop utilities layer the same cards over the shared page rules', () => {
+  const read = file => fs.readFileSync(path.join(island, 'pages', file), 'utf8');
+  for (const name of ['bookmarks', 'history', 'downloads', 'shortcuts', 'tab-import', 'tab-handoff']) {
+    assert.match(read(name + '.html'), /href="pages\.css"[\s\S]*href="utility-sheets\.css"/, name);
+  }
+  const css = read('utility-sheets.css');
+  assert.match(css, /--radius-card: 15px;\s*--radius-list-card: 18px;/);
+  assert.match(css, /\.tab-import-final-summary \{\s*background: var\(--surface-raised\);\s*border: var\(--panel-edge\);/);
+  assert.match(css, /\.fav-top h1 \{\s*font-size: var\(--type-sheet-title-size\);/);
+  assert.match(css, /\.row \.meta,[^{}]*\.fav-selection-count,[^{}]*\.tab-handoff-summary,[^{}]*\{\s*font-variant-numeric: tabular-nums;/);
 });
