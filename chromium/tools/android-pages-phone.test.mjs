@@ -28,12 +28,12 @@ test('the error and Mahjong pages have no phone stylesheet to check', () => {
   assert.deepEqual(pageProblems('mahjong', 'de', {...good, url: 'chrome://blanc/mahjong.html', platform: null}), []);
 });
 
-test('a fresh install\'s clock is the iPhone\'s first-run clock, solid as on every Android', () => {
-  const iphone = {clock: {font: 'flex', style: 'solid', height: 300, weight: 450}, glassDrawn: false};
-  assert.deepEqual(clockProblems(iphone), []);
-  assert.deepEqual(clockProblems({...iphone, clock: {...iphone.clock, font: 'instrument', style: 'glass'}}),
-    ['font is "instrument", not "flex"', 'style is "glass", not "solid"']);
-  assert.deepEqual(clockProblems({...iphone, glassDrawn: true}), ['the glass is drawn']);
+test('a fresh install\'s clock is the default Allo clock, solid as on every Android', () => {
+  const firstRun = {clock: {font: 'allo', style: 'solid', height: 100, weight: 500}, glassDrawn: false};
+  assert.deepEqual(clockProblems(firstRun), []);
+  assert.deepEqual(clockProblems({...firstRun, clock: {...firstRun.clock, font: 'instrument', style: 'glass'}}),
+    ['font is "instrument", not "allo"', 'style is "glass", not "solid"']);
+  assert.deepEqual(clockProblems({...firstRun, glassDrawn: true}), ['the glass is drawn']);
   assert.deepEqual(clockProblems(null), ['no clock data']);
 });
 
@@ -54,7 +54,7 @@ test('the Start Page is the fork\'s, in Android\'s phone layout', () => {
 });
 
 test('every choice must survive the relaunch, and the clock stays solid', () => {
-  const kept = {widgets: {favorites: true, devices: true, shortcutCount: 4}, clock: {font: 'inter', weight: 600, style: 'solid'},
+  const kept = {widgets: {favorites: true, devices: true, shortcutCount: 4}, clock: {font: 'flex', weight: 600, style: 'solid'},
     wallpaper: {source: 'color', color: {preset: 'sky'}}};
   assert.deepEqual(relaunchProblems(kept), []);
   assert.deepEqual(relaunchProblems(null), ['no Start Page data after the relaunch']);

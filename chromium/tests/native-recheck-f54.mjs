@@ -1,7 +1,5 @@
 // C2a / F54: the fork's Clock > Font & color on its single Start Page.
-// Shipping pin 8a4e57e78: src/main/start-clock-style.js:21-34 (exact fonts
-// and defaults); src/renderer/pages/newtab.html:316-320 (names/order);
-// src/renderer/pages/pages.css:62-67,5245-5261 (families/width axes/ink);
+// The fork supplies Allo and Roboto Flex. Sky and tone retain shipping values.
 // src/renderer/space-identity.js:14 (Sky #376694) and
 // src/renderer/pages/clock-ink.js:8,21-24 (tone 50 is the preset exactly).
 import fs from 'node:fs';
@@ -18,8 +16,8 @@ assertNodeRuntime();assert.equal(fs.existsSync(out),false,'expected a new output
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,checks:[]};
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-recheck-f54-'));
 const visible=()=>assertRendering(e=>f.host.eval(e));
-const FONTS=[{id:'instrument',name:'Instrument Sans'},{id:'condensed',name:'Instrument Sans Condensed'},{id:'inter',name:'Inter'},{id:'flex',name:'Roboto Flex'}];
-const FACES={instrument:{family:'Instrument Sans',width:98},condensed:{family:'Instrument Sans',width:75},inter:{family:'Inter',width:98},flex:{family:'Blanc Clock Flex',width:100}};
+const FONTS=[{id:'allo',name:'Allo'},{id:'flex',name:'Roboto Flex'}];
+const FACES={allo:{family:'Allo',variation:'"ROND" 50'},flex:{family:'Blanc Clock Flex',variation:'"wdth" 100'}};
 const newStartPage=async()=>{const before=new Set((await f.targets()).map(t=>t.id));await w.call('newTab');
  const t=await w.waitFor(async()=>(await f.targets()).find(t=>t.type==='page'&&/newtab/.test(t.url)&&!before.has(t.id)),Boolean,'F54 expected a new Start Page target',10000).catch(e=>assert.fail(e.message));
  const cdp=await f.connectTarget(t);await w.waitFor(()=>cdp.eval(`document.body.classList.contains('layout-ready')`),Boolean,'F54 expected the Start Page drawn',10000).catch(e=>assert.fail(e.message));return cdp;};
@@ -39,24 +37,24 @@ try{
    available:[...document.querySelectorAll('[data-clock-font-pick]')].map(b=>({id:b.dataset.clockFontPick,enabled:!b.disabled,shown:getComputedStyle(b).display!=='none'&&getComputedStyle(b).visibility==='visible'&&b.getBoundingClientRect().height>0}))};})()`);
  assert.equal(controls.customizeOpen,true,`F54 expected Customize open before choosing Font & color; found ${JSON.stringify(controls)}`);
  assert.equal(controls.clockOpen,true,`F54 expected Font & color to open its clock popover; found ${JSON.stringify(controls)}`);
- assert.deepEqual(controls.fonts,FONTS,`F54 expected exactly shipping's fonts ${JSON.stringify(FONTS)}; found ${JSON.stringify(controls.fonts)}`);
+ assert.deepEqual(controls.fonts,FONTS,`F54 expected exactly the fork's fonts ${JSON.stringify(FONTS)}; found ${JSON.stringify(controls.fonts)}`);
  assert.ok(controls.available.every(b=>b.enabled&&b.shown),`F54 expected every offered font visible and enabled; found ${JSON.stringify(controls.available)}`);
- result.checks.push('Clock Font & color offers exactly Instrument Sans, Instrument Sans Condensed, Inter and Roboto Flex');
+ result.checks.push('Clock Font & color offers exactly Allo and Roboto Flex');
 
  let before=await read(page);
  const defaults={font:before.font,color:before.color,tone:before.tone,style:before.style};
- assert.deepEqual(defaults,{font:'instrument',color:'auto',tone:50,style:'solid'},`F54 expected the shipping Instrument Sans/Automatic/tone 50/Solid defaults; found ${JSON.stringify(defaults)}`);
- // Start with a different face so even Instrument Sans must change the CSS;
+ assert.deepEqual(defaults,{font:'allo',color:'auto',tone:50,style:'solid'},`F54 expected the Allo/Automatic/tone 50/Solid defaults; found ${JSON.stringify(defaults)}`);
+ // Start with a different face so even Allo must change the CSS;
  // finish on non-default Flex so a lost font write cannot pass persistence.
- for(const font of ['condensed','instrument','inter','flex']){
+ for(const font of ['flex','allo','flex']){
   await page.eval(`document.querySelector('[data-clock-font-pick='+${jsLiteral(font)}+']').click(),1`);
   const d=await w.waitFor(()=>read(page),d=>d.font===font&&d.appliedFont===font&&d.selectedFonts.length===1&&d.selectedFonts[0]===font,'F54 expected '+font+' saved, applied and selected',8000).catch(e=>assert.fail(e.message));
-  const face=FACES[font],family=d.family.split(',')[0].trim().replaceAll('"',''),variation='"wdth" '+face.width;
+  const face=FACES[font],family=d.family.split(',')[0].trim().replaceAll('"',''),variation=face.variation;
   assert.equal(family,face.family,`F54 ${font}: expected computed first font-family ${face.family}; found ${d.family}`);
   assert.equal(d.variation,variation,`F54 ${font}: expected computed font-variation-settings ${variation}; found ${d.variation}`);
   assert.ok(d.family!==before.family||d.variation!==before.variation,`F54 ${font}: expected font-family or font-variation-settings to change from ${JSON.stringify({family:before.family,variation:before.variation})}; found ${JSON.stringify({family:d.family,variation:d.variation})}`);
   assert.equal(d.shown,true,`F54 ${font}: expected the styled clock visible; found ${JSON.stringify(d)}`);
-  result.checks.push('choosing '+FONTS.find(f=>f.id===font).name+' changes the clock\'s computed family or width variation');before=d;
+  result.checks.push('choosing '+FONTS.find(f=>f.id===font).name+' changes the clock\'s computed family or variation');before=d;
  }
 
  const colorControl=await page.eval(`(()=>{const b=document.querySelector('[data-clock-color-pick="sky"]');return {present:!!b,enabled:!!b&&!b.disabled};})()`);

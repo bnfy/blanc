@@ -277,6 +277,4 @@ html[data-platform="android"] .clock-styles { display: none; }
 
 /* Display-sized numerals need room, as on the iPhone. */
 html[data-platform="android"] .bb-clock { letter-spacing: .005em; font-kerning: none; }
-html[data-platform="android"] .bb-clock[data-font="inter"] { letter-spacing: 0; }
-html[data-platform="android"] .bb-clock[data-font="condensed"],
 html[data-platform="android"] .bb-clock[data-font="flex"] { letter-spacing: .01em; }

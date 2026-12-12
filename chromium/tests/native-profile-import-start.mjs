@@ -49,7 +49,7 @@ try{
  assert.deepEqual(r.startPage,{layout:true,clock:6,wallpaper:true,image:true});
  const prefs=(await w.native('profileImportPrefs',[['blanc.prototype.start_layout','blanc.prototype.billboard_clock']])).prefs;
  assert.equal(prefs['blanc.prototype.start_layout'],'ledger');
- assert.equal(prefs['blanc.prototype.billboard_clock'].newtabClockFont,'inter');assert.equal(prefs['blanc.prototype.billboard_clock'].newtabClockWeight,700);
+ assert.equal(prefs['blanc.prototype.billboard_clock'].newtabClockFont,'allo');assert.equal(prefs['blanc.prototype.billboard_clock'].newtabClockWeight,700);
  const waiting=await w.waitFor(pending,Boolean,'the wallpaper left for the Start Page',10000);
  assert.deepEqual(waiting,{directory:'Default',image:true,wallpaper:{dynamic:true,color:false,custom:true,preset:'rose',fill:'solid',wash:40,style:'dark'}});
  assert.equal(digestTree(source.userData),before,'expected the released app\'s folder unchanged');
@@ -58,7 +58,7 @@ try{
  // 3. The next Start Page stores them: the person's image, its wash and style, and the widgets Ledger showed.
  await reload(page);s=await shown(page);
  assert.deepEqual(s,{source:'custom',hasImage:true,style:'dark',wash:40,preset:'rose',fill:'solid',dynamic:true,
-  widgets:{favorites:true,devices:true,shortcuts:false},clock:{font:'inter',weight:700}});
+  widgets:{favorites:true,devices:true,shortcuts:false},clock:{font:'allo',weight:700}});
  const blob=await page.eval(`(async()=>{const key=JSON.parse(localStorage.getItem('blanc.prototype.start.preferences.v1')).wallpaper.imageKey;
   const db=await new Promise((ok,no)=>{const o=indexedDB.open('blanc.prototype.wallpaper.v1',1);o.onsuccess=()=>ok(o.result);o.onerror=()=>no(o.error);});
   const b=await new Promise((ok,no)=>{const q=db.transaction('images').objectStore('images').get(key);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error);});db.close();

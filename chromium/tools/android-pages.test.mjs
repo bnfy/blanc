@@ -98,3 +98,15 @@ test('labelled divs and spans in Android-owned pages carry a role', () => {
   }
   assert.deepEqual(problems, []);
 });
+
+test('phone pages share the Start Page Allo file and accept both clock choices', () => {
+  const {files, start, local} = pinned();
+  assert.ok(local.includes('pages.css'));
+  assert.match(fs.readFileSync(path.join(PAGES_DIR, 'pages.css'), 'utf8'), /@import "start\/typography\.css";/);
+  assert.deepEqual([...files, ...start.files].filter(f => f.endsWith('.woff2')).sort(), [
+    'allo-variable-latin.woff2', 'jetbrains-mono-latin.woff2', 'jetbrains-mono-latin.woff2', 'roboto-flex-clock.woff2',
+  ]);
+  const source = fs.readFileSync(path.join(PAGES_DIR, '../browser/blanc_pages_ui.cc'), 'utf8');
+  assert.match(source, /pick\("newtabClockFont", \{"allo", "flex"\}\)/);
+  assert.doesNotMatch(source, /\.Set\("newtabClockFont", "flex"\)/);
+});

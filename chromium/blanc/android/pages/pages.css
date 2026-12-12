@@ -1,40 +1,13 @@
-/* Token roles mirror styles.css: neutral monochrome — pure paper/ink with
-   graphite grays, no hue (matches the website redesign). Theme
-   follows nativeTheme via prefers-color-scheme. */
-@font-face {
-  font-family: "Inter";
-  src: url("inter-latin.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-}
-/* UI text: Instrument Sans (SIL OFL 1.1, instrument-sans-OFL.txt), the
-   fontsource 5.3.0 Latin variable file with weight and width axes. */
-@font-face {
-  font-family: "Instrument Sans";
-  src: url("instrument-sans-latin-wdth-normal.woff2") format("woff2");
-  font-weight: 400 700;
-  font-stretch: 75% 100%;
-  font-style: normal;
-  font-display: swap;
-}
+/* Phone layout based on v1.47.1. Share Allo with the fork Start Page. */
+@import "start/typography.css";
+
 @font-face {
   font-family: "JetBrains Mono";
   src: url("jetbrains-mono-latin.woff2") format("woff2");
   font-style: normal;
-  /* The subset carries the full wght 400–800 axis; declaring less would
-     silently clamp heavier requests (the Mahjong tile numerals use 800). */
   font-weight: 400 800;
   font-display: swap;
 }
-@font-face {
-  font-family: "Caveat";
-  src: url("caveat-latin.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
 :root {
   --bg: #ffffff;
   --surface: #f7f7f7;
@@ -58,19 +31,12 @@
   --sunrise-accent: #805d28;
   --sunrise-accent-dim: rgba(128, 93, 40, 0.16);
 
-  --font-ui: "Inter", -apple-system, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --font-text: "Instrument Sans", "Inter", -apple-system, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  /* UI text runs slightly narrow (width 98) with a touch of tracking. Inter
-     rules (figures, keys) and Mahjong opt out. */
-  --text-word-spacing: normal;
-  --text-tracking: 0.01em;
-  --text-width: 98;
   --type-body-size: 13px;
-  --type-page-title-size: 24px;
-  --type-page-title-weight: 650;
-  --type-page-title-tracking: -0.015em;
-  --type-section-title-size: 15px;
-  --type-section-title-weight: 650;
+  --type-page-title-size: 26px;
+  --type-page-title-weight: 900;
+  --type-page-title-tracking: -0.02em;
+  --type-section-title-size: 18px;
+  --type-section-title-weight: 700;
   --type-card-title-size: 12px;
   --type-card-title-weight: 600;
   --type-sheet-title-size: 30px;
@@ -138,11 +104,6 @@
 }
 
 * { box-sizing: border-box; }
-/* Instrument Sans at one width. Form controls do not inherit
-   font-variation-settings and every `font:` shorthand resets it, so it is
-   pinned here. Inter and the Display file have no wdth axis, so this changes
-   nothing else. */
-*, *::before, *::after { font-variation-settings: "wdth" var(--text-width) !important; }
 /* A plain class selector with display:flex/grid outranks the UA [hidden]
    rule, so any hidden flex/grid child would otherwise still render as a
    box (found via #defaultBrowserState and .toolbar-row both needing this).
@@ -159,14 +120,7 @@ html, body {
   letter-spacing: var(--text-tracking);
   font-size: 13px;
 }
-/* Chromium's own stylesheet resets letter- and word-spacing on form controls;
-   without this, button text (rows, sheet buttons) never gets the page spacing. */
-button, input, select, textarea {
-  letter-spacing: inherit;
-  word-spacing: inherit;
-}
-/* Inter rules keep Inter's own spacing. */
-.settings-content #patronKey,
+/* Tabular figures for counts, timestamps and shortcut keys. */
 .migration-progress-ring,
 .folder-count,
 .shelf-count,
@@ -177,6 +131,7 @@ body.sheet .row .url,
 body.sheet kbd,
 .shortcut-row kbd,
 .ob-kbd {
+  font-variant-numeric: tabular-nums;
   letter-spacing: normal;
   word-spacing: normal;
 }
@@ -252,7 +207,6 @@ body.sheet .page-nav a.current {
 
 h1 {
   font-size: 20px;
-  font-weight: 600;
   margin: 0 0 20px;
 }
 
@@ -272,7 +226,7 @@ body.sheet .history-views > button[type="button"] {
   border-radius: 999px;
   background: transparent;
   color: var(--text-dim);
-  font: 500 11.5px/1.2 var(--font-text);
+  font-size: 11.5px; font-weight: 500; line-height: 1.2;
 }
 body.sheet .history-views > button[type="button"]:hover { color: var(--text); }
 body.sheet .history-views > button[aria-pressed="true"] {
@@ -514,7 +468,7 @@ body .link-route-menu[role="menu"] > button.danger { color: var(--danger); }
 .row-icon.fallback {
   background: var(--surface);
   color: var(--text-dim);
-  font: 600 9px/1 var(--font-text);
+  font-size: 9px; font-weight: 600; line-height: 1;
 }
 /* Lists whose columns line up across rows. Rows join the list's grid through
    subgrid, so the widest meta and action cells set each column and a row with
@@ -990,7 +944,6 @@ body.sheet .settings-nav a.current { color: var(--text); background: var(--accen
 
 .settings-content { flex: 1 1 auto; min-width: 0; }
 
-/* Settings fields use the same Inter face as the rest of Blanc. */
 .settings-content input[type="text"],
 .settings-content input[type="url"],
 .settings-content input[type="password"],
@@ -1603,7 +1556,7 @@ a.ledger-label:hover { color: var(--accent); }
   border: 4px solid var(--border);
   border-radius: 50%;
   color: var(--text);
-  font: 600 12px/1 var(--font-ui);
+  font-size: 12px; font-weight: 600; line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .migration-checklist-tasks {
@@ -1696,7 +1649,6 @@ a.ledger-label:hover { color: var(--accent); }
   user-select: none;
 }
 .ledger-version { opacity: 0.6; font-size: 11px; }
-/* The footer shortcut uses the product's Inter face. */
 #goAnywhere { font-family: var(--font-text); }
 
 @media (max-width: 720px) {
@@ -2021,10 +1973,7 @@ body.sheet .page {
 }
 body.sheet .page h1 {
   font-family: var(--font-text);
-  letter-spacing: 0;
   font-size: var(--type-sheet-title-size);
-  font-weight: 500;
-  line-height: 1.1;
 }
 body.sheet .page-nav {
   /* Preserves the original 32px breathing room while making the nav's opaque
@@ -2586,7 +2535,7 @@ body.sheet .tab-import-review-group .row-list:not(:empty) {
 .tab-import-group-name {
   min-width: 0;
   flex: 1 1 180px;
-  font: 600 var(--type-card-title-size)/1.25 var(--font-text);
+  font-size: var(--type-card-title-size); font-weight: 600; line-height: 1.25;
   color: var(--text);
   background: transparent;
   border: 1px solid transparent;
@@ -3383,7 +3332,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
 .tally-days { font-family: var(--font-text); }
 .tally-caption { font-family: var(--font-ui); }
 
-/* Migration checklist: an Instrument Sans title over the same controls. The
+/* Migration checklist: an Allo title over the same controls. The
    former handwritten underline is intentionally gone. */
 .migration-checklist-heading { gap: 14px; }
 .migration-checklist-heading h2 {
@@ -3493,7 +3442,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
   border-radius: 999px;
   background: transparent;
   color: var(--text-dim);
-  font: 500 11px/1.2 var(--font-text);
+  font-size: 11px; font-weight: 500; line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -3533,7 +3482,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
   border: 0;
   background: transparent;
   color: var(--text);
-  font: 500 12px/1.25 var(--font-text);
+  font-size: 12px; font-weight: 500; line-height: 1.25;
   cursor: pointer;
 }
 .wallpaper-caption-quiet { color: var(--text-dim); }
@@ -3555,7 +3504,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
   flex: none;
   width: 36px;
   color: var(--text-dim);
-  font: 500 11px/1.2 var(--font-text);
+  font-size: 11px; font-weight: 500; line-height: 1.2;
 }
 .wallpaper-seg-fill { flex: 1; }
 .wallpaper-fade {
@@ -3567,7 +3516,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
 .wallpaper-fade-value {
   min-width: 30px;
   color: var(--text-dim);
-  font: 500 11px/1 var(--font-text);
+  font-size: 11px; font-weight: 500; line-height: 1;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -3799,7 +3748,7 @@ body[data-layout="tally"] #layoutTally { display: grid; }
 .start-empty-hint {
   margin: 0;
   color: var(--text-dim);
-  font: 400 12px/1.45 var(--font-text);
+  font-size: 12px; font-weight: 400; line-height: 1.45;
   letter-spacing: 0.005em;
 }
 .shelf-grid > .start-empty-hint { grid-column: 1 / -1; }
@@ -3848,7 +3797,7 @@ body[data-layout="tally"] #layoutTally { display: grid; }
 .customize-label {
   margin: 0 0 8px;
   color: var(--text-dim);
-  font: 600 12px/1.3 var(--font-text);
+  font-size: 12px; font-weight: 600; line-height: 1.3;
   letter-spacing: 0.005em;
 }
 .layout-switcher { display: flex; gap: 6px; }
@@ -3863,7 +3812,7 @@ body[data-layout="tally"] #layoutTally { display: grid; }
   border-radius: 10px;
   background: transparent;
   color: var(--text-dim);
-  font: 500 11px/1.3 var(--font-text);
+  font-size: 11px; font-weight: 500; line-height: 1.3;
   letter-spacing: 0.005em;
   cursor: pointer;
 }
@@ -3911,12 +3860,12 @@ body[data-layout="tally"] #layoutTally { display: grid; }
 .ledger-label,
 .shelf-label {
   color: var(--text-dim);
-  font: 600 12px/1.3 var(--font-text);
+  font-size: 12px; font-weight: 600; line-height: 1.3;
   letter-spacing: 0.005em;
   text-transform: none;
 }
 .start-brand-date {
-  font: 500 12px/1.3 var(--font-text);
+  font-size: 12px; font-weight: 500; line-height: 1.3;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -4223,10 +4172,7 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
 .ob-content h1 {
   margin: 8px 0 0;
   font-family: var(--font-text);
-  letter-spacing: 0;
-  font-size: 22px;
-  font-weight: 400;
-  line-height: 1.15;
+  font-size: 26px;
   text-wrap: balance;
 }
 .ob-content h1:focus-visible { outline-offset: 4px; }
@@ -4610,7 +4556,7 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
 .sync-icon-word {
   fill: currentColor;
   stroke: none;
-  font-family: "Caveat", cursive;
+  font-family: var(--font-text);
   font-size: 13px;
 }
 .sync-field,
@@ -4934,7 +4880,7 @@ body.sheet .sync-device-list input.sync-device-name:focus { border-color: var(--
   from { opacity: 0; transform: translateY(8px) scale(0.97); }
 }
 .sync-pairing { display: grid; gap: 14px; }
-.sync-sheet .sync-pairing-code { padding: 16px 0; border: 0; background: var(--surface); font-size: 36px; }
+.sync-sheet .sync-pairing-code { padding: 16px 0; border: 0; background: var(--surface); font-size: 16px; }
 .sync-sheet-title { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
 /* The same sheet once the device arrives (§6.4): content changes in place. */
 .sync-pairing-joined { animation: sync-pairing-swap 200ms ease; }
@@ -4969,10 +4915,8 @@ body.sheet .sync-device-list input.sync-device-name:focus { border-color: var(--
 }
 @keyframes sync-sheet-fade { from { opacity: 0; } }
 .sync-code-input {
-  font-family: "Inter", var(--font-text);
-  font-variant-numeric: tabular-nums;
-  font-size: 18px;
-  letter-spacing: 0.12em;
+  font-family: var(--font-text);
+  font-size: 16px;
   text-transform: none;
 }
 @media (max-width: 600px) {
@@ -4998,11 +4942,8 @@ body.sheet .sync-device-list input.sync-device-name:focus { border-color: var(--
 .sync-panel-notice { margin: 0; color: var(--text-dim); font-size: 12px; }
 .sync-panel-notice:empty { display: none; }
 .sync-pairing-code {
-  font-family: "Inter", var(--font-text);
-  font-variant-numeric: tabular-nums;
-  font-size: 34px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-family: var(--font-text);
+  font-size: 16px;
   text-align: center;
   padding: 12px 0;
   border: 1px solid var(--border);
@@ -5203,7 +5144,7 @@ body.ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink] {
 .wallpaper-follow-hint {
   margin: 2px 0 0 28px;
   color: var(--text-dim);
-  font: 400 11px/1.35 var(--font-text);
+  font-size: 11px; font-weight: 400; line-height: 1.35;
 }
 
 .about-build-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 0 0 20px; }
@@ -5240,20 +5181,10 @@ body.ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink] {
 .bb-clock-row { position: relative; anchor-name: --bb-clock; }
 .bb-clock[data-font] {
   font-weight: var(--clock-weight, 500);
-  /* The face's width: the interface's own for Instrument Sans, set wider or
-     narrower by the clock's Height (newtab.js). The universal wdth pin is
-     !important, so this must be too. */
-  --clock-wdth: var(--text-width);
-  font-variation-settings: "wdth" var(--clock-wdth) !important;
 }
-.bb-clock[data-font="condensed"] { --clock-wdth: 75; }
-.clock-font[data-clock-font-pick="condensed"] > span { font-variation-settings: "wdth" 75 !important; }
-.bb-clock[data-font="inter"],
-.clock-font[data-clock-font-pick="inter"] > span { font-family: "Inter", var(--font-text); letter-spacing: -0.035em; }
 .bb-clock[data-font="flex"],
 .clock-font[data-clock-font-pick="flex"] > span { font-family: "Blanc Clock Flex", var(--font-text); letter-spacing: -0.01em; }
-.bb-clock[data-font="flex"] { --clock-wdth: 100; }
-.clock-font[data-clock-font-pick="flex"] > span { font-variation-settings: "wdth" 100 !important; }
+.bb-clock[data-font="flex"] { font-variation-settings: "wdth" var(--clock-wdth, 100); }
 .bb-clock[data-ink] { color: var(--clock-ink); }
 /* Glass: the typeset clock keeps its size and voice for the drawing to
    measure and for screen readers, out of sight. */
@@ -5323,9 +5254,7 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
   line-height: 1;
   letter-spacing: -0.02em;
 }
-.customize-clock-sample[data-font="condensed"] > span { font-variation-settings: "wdth" 75 !important; }
-.customize-clock-sample[data-font="inter"] > span { font-family: "Inter", var(--font-text); }
-.customize-clock-sample[data-font="flex"] > span { font-family: "Blanc Clock Flex", var(--font-text); font-variation-settings: "wdth" 100 !important; }
+.customize-clock-sample[data-font="flex"] > span { font-family: "Blanc Clock Flex", var(--font-text); }
 /* Glass, in miniature: a lit, translucent figure. */
 .customize-clock-sample[data-style="glass"] > span {
   color: transparent;
@@ -5338,11 +5267,11 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
   -webkit-text-stroke: 0.5px color-mix(in oklab, var(--clock-ink, var(--text)) 40%, transparent);
 }
 .customize-clock-text { display: grid; gap: 2px; min-width: 0; }
-.customize-clock-title { font: 600 13px/1.25 var(--font-text); }
+.customize-clock-title { font-size: 13px; font-weight: 600; line-height: 1.25; }
 .customize-clock-summary {
   overflow: hidden;
   color: var(--text-dim);
-  font: 500 11.5px/1.3 var(--font-text);
+  font-size: 11.5px; font-weight: 500; line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -5385,8 +5314,7 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 .clock-popover-title {
   margin: 0;
   color: var(--text);
-  font: 600 15px/1.3 var(--font-text);
-  letter-spacing: -0.005em;
+  font-size: 18px;
   text-align: center;
 }
 .clock-popover-back {
@@ -5407,7 +5335,7 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 .clock-popover-back:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 2px; }
 .clock-fonts {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
 /* A sample is chosen by a thin outline alone, as on the Lock Screen. */
@@ -5527,7 +5455,7 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 }
 .clock-swatches + .clock-slider-row { margin-top: 14px; }
 .clock-styles { margin-top: 16px; padding: 3px; }
-.clock-styles > button { min-height: 34px; font: 500 13px/1.2 var(--font-text); }
+.clock-styles > button { min-height: 34px; font-size: 13px; font-weight: 500; line-height: 1.2; }
 
 /* Press feedback on pointer-down; release eases back. */
 .clock-font,

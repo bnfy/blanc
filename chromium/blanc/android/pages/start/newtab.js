@@ -1294,8 +1294,7 @@ const clockStyleOpen = document.getElementById('clockStyleOpen');
 const clockStyleSample = document.getElementById('clockStyleSample');
 const clockStyleSummary = document.getElementById('clockStyleSummary');
 const CLOCK_FONT_NAMES = {
-  instrument: 'newtab.clock.font.instrument', condensed: 'newtab.clock.font.condensed',
-  inter: 'newtab.clock.font.inter', flex: 'newtab.clock.font.flex',
+  allo: 'newtab.clock.font.allo', flex: 'newtab.clock.font.flex',
 };
 const clockPercent = new Intl.NumberFormat(blancI18n.formatLocale(), { style: 'percent' });
 const clockFontPicks = [...document.querySelectorAll('[data-clock-font-pick]')];
@@ -1343,12 +1342,7 @@ function paintClockInk(ink) {
 // loaded as a canvas face of its own, because canvas fonts can't take
 // font-variation-settings.
 const CLOCK_FACES = {
-  instrument: {
-    url: 'instrument-sans-latin-wdth-normal.woff2', stretch: 98,
-    stretches: [75, 86.5, 98], weights: [400, 550, 700],
-  },
-  condensed: { url: 'instrument-sans-latin-wdth-normal.woff2', stretch: 75 },
-  inter: { url: 'inter-latin.woff2', stretch: 100 },
+  allo: { url: 'allo-variable-latin.woff2', stretch: 100 },
   flex: {
     url: 'roboto-flex-clock.woff2', stretch: 100,
     stretches: [25, 37.5, 50, 62.5, 75, 87.5, 100], weights: [100, 250, 400, 550, 700, 850, 1000],
@@ -1400,7 +1394,7 @@ async function drawClockArt() {
   }
   const art = globalThis.blancClockArt;
   const generation = ++clockDrawGeneration;
-  const face = CLOCK_FACES[clockState.font] ?? CLOCK_FACES.instrument;
+  const face = CLOCK_FACES[clockState.font] ?? CLOCK_FACES.allo;
   const weight = clockWeightPreview ?? clockState.weight;
 
   // Height: the type size the stylesheet gives, times the factor, at the
@@ -1584,7 +1578,7 @@ function applyClock(clock) {
   clockStyleSample.dataset.font = clock.font;
   clockStyleSample.dataset.style = clock.style;
   const styleName = clock.style === 'glass' ? t('newtab.clock.glass') : t('newtab.clock.solid');
-  const summary = [t(CLOCK_FONT_NAMES[clock.font] ?? CLOCK_FONT_NAMES.instrument)];
+  const summary = [t(CLOCK_FONT_NAMES[clock.font] ?? CLOCK_FONT_NAMES.allo)];
   if ((clock.height ?? 100) > 100) summary.push(clockPercent.format(clock.height / 100));
   summary.push(styleName);
   clockStyleSummary.textContent = summary.join(' · ');
@@ -1606,8 +1600,8 @@ function applyClock(clock) {
   scheduleClockArt();
   // A status broadcast must not yank a thumb out from under a drag.
   if (clockDragging) return;
-  clockWeight.min = String(clock.range?.min ?? 400);
-  clockWeight.max = String(clock.range?.max ?? 700);
+  clockWeight.min = String(clock.range?.min ?? 100);
+  clockWeight.max = String(clock.range?.max ?? 900);
   clockWeight.value = String(clock.weight);
   clockTone.value = String(clock.tone);
   clockHeight.max = String(tallest);

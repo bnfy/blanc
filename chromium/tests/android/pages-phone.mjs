@@ -6,8 +6,8 @@
 //   - be in that language (<html lang>);
 //   - not scroll sideways (scrollWidth ≤ innerWidth);
 //   - throw no uncaught script errors.
-// A fresh install's Start Page must also show the iPhone's first-run clock
-// (tall Roboto Flex), solid as every Android clock is, its figures at the
+// A fresh install's Start Page must also show the default Allo clock
+// at 100%, solid as every Android clock is, its figures at the
 // middle of the screen. The Start Page is the desktop fork's (A5b): its
 // widgets, shortcut count, clock and wallpaper must survive a relaunch, and a
 // Glass clock asked for is never saved. Screenshots go to the evidence folder.
@@ -46,12 +46,11 @@ export function pageProblems(page, locale, report) {
   return problems;
 }
 
-// The iPhone's first-run Billboard clock (#1331), which a fresh install must show: Roboto Flex at its
-// tallest, weight 450. Android's clock is solid only, so the page's glass is never drawn.
+// The shared Billboard defaults apply on a fresh install. Android always draws Solid.
 export function clockProblems(report) {
   if (!report || !report.clock) return ['no clock data'];
   const {clock, glassDrawn} = report;
-  const want = {font: 'flex', style: 'solid', height: 300, weight: 450};
+  const want = {font: 'allo', style: 'solid', height: 100, weight: 500};
   const problems = Object.entries(want).filter(([key, value]) => clock[key] !== value)
     .map(([key, value]) => `${key} is ${JSON.stringify(clock[key])}, not ${JSON.stringify(value)}`);
   if (glassDrawn) problems.push('the glass is drawn');
@@ -59,10 +58,10 @@ export function clockProblems(report) {
 }
 
 // What the Start Page chose before a relaunch, which it must still show after it: two widgets, four
-// shortcuts, Inter at weight 600, the Color wallpaper in sky. Glass was asked for too, and the clock
+// shortcuts, Roboto Flex at weight 600, the Color wallpaper in sky. Glass was asked for too, and the clock
 // still reads solid.
 export const CHOICES = {widgets: {favorites: true, devices: true, shortcutCount: 4},
-  clock: {font: 'inter', weight: 600, style: 'solid'}, wallpaper: {source: 'color', preset: 'sky'}};
+  clock: {font: 'flex', weight: 600, style: 'solid'}, wallpaper: {source: 'color', preset: 'sky'}};
 export function relaunchProblems(report) {
   if (!report) return ['no Start Page data after the relaunch'];
   const problems = [];
@@ -156,7 +155,7 @@ async function main(argv) {
           clock: data.clock, glassDrawn: !document.getElementById('bbClockArt').hidden }))`});
       fs.writeFileSync(path.join(evidence, 'clock.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], {maxBuffer: 64 * 1024 * 1024}));
       const report = result?.result?.value ?? null;
-      results.push({case: 'the first-run clock is the iPhone\'s', report, problems: clockProblems(report)});
+      results.push({case: 'the first-run clock uses Allo', report, problems: clockProblems(report)});
       const measured = await Promise.race([
         tools.send('Runtime.evaluate', {returnByValue: true, expression: MEASURE_FIGURES}),
         new Promise(resolve => setTimeout(() => resolve({timedOut: true}), 20000)),
@@ -169,7 +168,7 @@ async function main(argv) {
         await start.setWidget('favorites', true);
         await start.setWidget('devices', true);
         await start.setShortcutCount(4);
-        await start.setClock({font: 'inter', weight: 600, style: 'glass'});
+        await start.setClock({font: 'flex', weight: 600, style: 'glass'});
         await start.setWallpaper('color');
         await start.setWallpaperColor('sky');
         return 'chosen';

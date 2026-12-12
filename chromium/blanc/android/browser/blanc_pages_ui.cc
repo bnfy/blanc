@@ -392,15 +392,10 @@ class PagesHandler : public content::WebUIMessageHandler {
         /*navigation_handle_callback=*/{});
   }
 
-  // The clock Android draws: what was saved, over the iPhone's first-run clock (StartAppearanceStore
-  // defaults, #1331: Roboto Flex at its tallest, weight 450), which is never saved, so a later
-  // default reaches everyone who never changed it. Always solid (#1504).
+  // Let the shared clock model supply Allo and its defaults. A phone that
+  // explicitly chose Flex keeps its tall clock. Always solid (#1504).
   base::DictValue StartClock() {
-    base::DictValue clock = base::DictValue()
-                                .Set("newtabClockFont", "flex")
-                                .Set("newtabClockHeight", 300)
-                                .Set("newtabClockWeight", 450);
-    for (auto [key, value] : StartPrefs()->GetDict(kStartClock)) clock.Set(key, value.Clone());
+    base::DictValue clock = StartPrefs()->GetDict(kStartClock).Clone();
     clock.Set("newtabClockStyle", "solid");
     return clock;
   }
@@ -413,7 +408,7 @@ class PagesHandler : public content::WebUIMessageHandler {
       const std::string* value = input.FindString(key);
       if (value && std::ranges::find(allowed, *value) != allowed.end()) out.Set(key, *value);
     };
-    pick("newtabClockFont", {"instrument", "condensed", "inter", "flex"});
+    pick("newtabClockFont", {"allo", "flex"});
     pick("newtabClockColor", {"auto", "sage", "sky", "iris", "rose", "clay", "sand", "slate", "graphite"});
     const auto integer = [&](const char* key, int min, int max) {
       const std::optional<int> value = input.FindInt(key);

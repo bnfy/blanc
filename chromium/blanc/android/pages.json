@@ -1,8 +1,7 @@
 {
-  "note": "Shipping page files Blanc for Android serves unchanged at chrome://blanc/, copied by tools/android-pages.mjs from this commit (v1.47.1). The adapter in pages-adapter/ marks them for the phone, as the iPhone does. The Start Page is the desktop fork's own (start: copied unchanged from that folder into pages/start/, A5b), with Android's phone files from pages-adapter/.",
+  "note": "Shipping page files Blanc for Android serves unchanged at chrome://blanc/, copied by tools/android-pages.mjs from this commit (v1.47.1). The adapter in pages-adapter/ marks them for the phone, as the iPhone does. The Start Page is the desktop fork's own (start: copied unchanged from that folder into pages/start/, A5b), with Android's phone files from pages-adapter/. The other pages keep their phone layout in a local pages.css and import the Start Page's typography.",
   "commit": "cfd3daa03ad50e6d0d77c402599d94e771d937be",
   "files": [
-    "caveat-latin.woff2",
     "error.html",
     "error.js",
     "history-groups.js",
@@ -11,11 +10,8 @@
     "i18n.js",
     "icon-sunrise-dark.png",
     "icon-sunrise.png",
-    "instrument-sans-latin-wdth-normal.woff2",
-    "inter-latin.woff2",
     "ios-pages.css",
     "jetbrains-mono-latin.woff2",
-    "pages.css",
     "row-icon.js",
     "select-caret-dark.svg",
     "select-caret.svg",
@@ -45,7 +41,8 @@
     "notices/ASSET-LICENSE.txt",
     "notices/CHROMIUM-FORK-NOTICES.txt",
     "notices/LICENSE.txt",
-    "notices/THIRD-PARTY-NOTICES.txt"
+    "notices/THIRD-PARTY-NOTICES.txt",
+    "pages.css"
   ],
   "start": {
     "from": "blanc/island/pages",
@@ -57,15 +54,12 @@
       "blancmail-wordmark-dark.svg",
       "blancmail-wordmark-light.svg",
       "bookmark-file.js",
-      "caveat-latin.woff2",
       "clock-art.js",
       "clock-ink.js",
       "i18n.js",
       "icon-sunrise-dark.png",
       "icon-sunrise.png",
       "installed-theme.js",
-      "instrument-sans-latin-wdth-normal.woff2",
-      "inter-latin.woff2",
       "jetbrains-mono-latin.woff2",
       "newtab-adapter.js",
       "newtab-prototype.css",
@@ -92,7 +86,8 @@
       "start-site-name.js",
       "strings.js",
       "sunrise-mark.png",
-      "type-to-open.js"
+      "type-to-open.js",
+      "typography.css"
     ],
     "alongside": [
       {

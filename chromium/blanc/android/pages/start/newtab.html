@@ -342,7 +342,7 @@
         </div>
       </div>
       <!-- The Billboard clock's Font & Color, after the iOS Lock Screen's:
-           four bundled faces with weight and height sliders, then the page's
+           two bundled faces with weight and height sliders, then the page's
            own ink or a Spaces color with a tone slider, then Glass or Solid. -->
       <div id="clockPopover" class="clock-popover" popover role="dialog" aria-labelledby="clockPopoverTitle" tabindex="-1">
         <!-- Back to Customize, where the sheet was opened from: the chevron
@@ -355,9 +355,7 @@
           <span aria-hidden="true"></span>
         </div>
         <div id="clockFonts" class="clock-fonts" role="group" aria-label="Font" data-i18n-aria-label="newtab.clock.font">
-          <button type="button" class="clock-font" data-clock-font-pick="instrument" aria-pressed="true" aria-label="Instrument Sans" title="Instrument Sans" data-i18n-aria-label="newtab.clock.font.instrument" data-i18n-title="newtab.clock.font.instrument"><span aria-hidden="true">12</span></button>
-          <button type="button" class="clock-font" data-clock-font-pick="condensed" aria-pressed="false" aria-label="Instrument Sans Condensed" title="Instrument Sans Condensed" data-i18n-aria-label="newtab.clock.font.condensed" data-i18n-title="newtab.clock.font.condensed"><span aria-hidden="true">12</span></button>
-          <button type="button" class="clock-font" data-clock-font-pick="inter" aria-pressed="false" aria-label="Inter" title="Inter" data-i18n-aria-label="newtab.clock.font.inter" data-i18n-title="newtab.clock.font.inter"><span aria-hidden="true">12</span></button>
+          <button type="button" class="clock-font" data-clock-font-pick="allo" aria-pressed="true" aria-label="Allo" title="Allo" data-i18n-aria-label="newtab.clock.font.allo" data-i18n-title="newtab.clock.font.allo"><span aria-hidden="true">12</span></button>
           <button type="button" class="clock-font" data-clock-font-pick="flex" aria-pressed="false" aria-label="Roboto Flex" title="Roboto Flex" data-i18n-aria-label="newtab.clock.font.flex" data-i18n-title="newtab.clock.font.flex"><span aria-hidden="true">12</span></button>
         </div>
         <!-- Unlabelled sliders, as on the Lock Screen: each changes the clock
@@ -367,9 +365,9 @@
           <label class="page-sr-only" for="clockWeight" data-i18n="newtab.clock.weight">Weight</label>
           <!-- Weight's rail tapers from thin to thick, as on the Lock Screen. -->
           <span id="clockWeightRail" class="clock-rail" aria-hidden="true"></span>
-          <input id="clockWeight" class="clock-slider clock-slider-tapered" title="Weight" data-i18n-title="newtab.clock.weight" type="range" min="400" max="700" step="10" value="500" />
+          <input id="clockWeight" class="clock-slider clock-slider-tapered" title="Weight" data-i18n-title="newtab.clock.weight" type="range" min="100" max="900" step="10" value="500" />
         </div>
-        <div id="clockHeightLine" class="clock-slider-row">
+        <div id="clockHeightLine" class="clock-slider-row" hidden>
           <label class="page-sr-only" for="clockHeight" data-i18n="newtab.clock.height">Height</label>
           <input id="clockHeight" class="clock-slider" title="Height" data-i18n-title="newtab.clock.height" type="range" min="100" max="300" step="5" value="100" />
         </div>
