@@ -105,7 +105,8 @@ function catalogFiles() {
     for (const entry of fs.readdirSync(dir, {withFileTypes: true}).sort((a, b) => (a.name < b.name ? -1 : 1))) {
       const file = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(file);
-      else out[path.relative(CATALOG, file)] = sha(fs.readFileSync(file));
+      // The lock names files with `/` on every system, Windows included.
+      else out[path.relative(CATALOG, file).split(path.sep).join('/')] = sha(fs.readFileSync(file));
     }
   };
   readOr(CATALOG, null, walk);
