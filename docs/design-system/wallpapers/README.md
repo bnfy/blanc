@@ -34,7 +34,6 @@ Re-encoding drops the C2PA metadata, so this table is their provenance record.
 JPEG was chosen over WebP because WebP at a similar size smoothed away the
 water's fine texture.
 
-Still to do: list the shipped files in the asset licence statement
-(`ASSET-LICENSE.md` and its fork copy `chromium/blanc/notices/ASSET-LICENSE.md`)
-as AI-generated, with the date. That file is packaged into the shipping app
-too, so the entry waits for the owner's approval of its wording.
+The shipped files are listed as AI-generated in the asset licence statement
+(`ASSET-LICENSE.md` and its fork copy `chromium/blanc/notices/ASSET-LICENSE.md`),
+added with the owner's approval on December 11, 2026.
