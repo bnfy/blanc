@@ -461,7 +461,7 @@ From the desktop `DEFAULTS`:
   on a light tile (Arc's graded gray for Spectrum, cream for Amber) that darkens in Dark. Older ids, including the monogram `gold`, are
   retired; any stale or hand-set retired id falls back to `sunrise`.
 - iPhone Settings → Appearance → App icon offers those five plus
-  `sunrise-amber-glass` (Sunrise Amber Glass, the iOS default in 1.1.1 only),
+  `sunrise-amber-glass` (Sunrise Amber Glass),
   `sunrise-bronze` (Sunrise Bronze) and `sunrise-dawn` (Sunrise Dawn). All eight are
   Icon Composer packages, and iOS itself remembers the choice (D33).
 - Patron is optional support and unlocks nothing: Blanc Spaces (F41) is free
