@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.0.0",
-    "astro": "^7.3.5",
+    "astro": "^7.4.14",
     "three": "0.186.1"
   },
   "devDependencies": {
