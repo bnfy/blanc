@@ -71,7 +71,30 @@ test('the Island window takes the mouse only over what the Island draws', () => 
   assert.match(ui, /bool IslandOwnsScreenPoint\(views::View\* view, const gfx::Point& screen\) \{[^}]*HitTestPoint/);
   // The band leaves the browser window's buttons uncovered.
   assert.match(host, /kind === 'glassWindowButtons' && hostPlatform === 'darwin'/);
-  assert.match(host, /if \(glassButtons\) \{\n[^]*?path \+= `M\$\{x\}/);
+  // One circle per light, so the band reaches right up to each button.
+  assert.match(host, /for \(const \{ x, y, width, height \} of glassButtons\) \{[^}]*Math\.min\(width, height\) \/ 2/);
+  assert.match(native, /std::vector<gfx::RectF> WindowButtons\(\) override/);
+  // Under those circles the browser window paints the band's color.
+  assert.match(ui, /band->SetBackground\(views::CreateSolidBackground\(\*owner->band_color\)\)/);
+  assert.match(ui, /band->SetVisible\(owner->band_color\.has_value\(\) && !StripHiddenFor\(owner\) && !IslandFloating\(owner\)\)/);
+});
+
+test('the band drags the browser window, and focus moves the key window', () => {
+  // Caption points pass through, so the browser window drags itself.
+  assert.match(ui, /bool IslandOwnsScreenPoint[^]*?if \(!view->HitTestPoint\(point\)\) return false;[^]*?return !IsCaption\(host, in_host\.x\(\), in_host\.y\(\)\);/);
+  // Keyboard focus in the Island makes its window key; the page takes it back.
+  assert.match(ui, /method == "focusIsland" && args\.empty\(\)\) \{\n\s+ActivateIslandWindow\(owner\);/);
+  assert.match(ui, /ActivateBrowserWindow\(owner\);\n\s+if \(auto\* active = model->GetActiveWebContents\(\)\) active->Focus\(\);/);
+  // Only from the active browser window: the Island never brings Blanc forward.
+  assert.match(ui, /!window->widget\(\)->IsActive\(\) && window->browser\(\)->IsActive\(\)/);
+  // The browser window keeps looking active, and nothing closes the Island's.
+  assert.match(ui, /paint_as_active_ = active \? browser_->LockPaintAsActive\(\) : nullptr;/);
+  assert.match(ui, /bool OnCloseRequested\(views::Widget::ClosedReason\) override \{ return false; \}/);
+  // Its page takes the mouse while its window isn't key (patch 0140).
+  const lane = JSON.parse(read('../lanes/desktop.json'));
+  assert.ok(lane.patches.includes('patches/0140-blanc-island-window-mouse.patch'));
+  const patch = read('../patches/0140-blanc-island-window-mouse.patch');
+  assert.equal([...patch.matchAll(/\+.*GURL\("chrome:\/\/blanc-prototype\/host\.html"\)/g)].length, 3);
 });
 
 test('nothing assumes the Island sits in the browser view', () => {

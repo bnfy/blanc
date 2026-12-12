@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <initializer_list>
+#include <vector>
 #include <optional>
 #include <utility>
 
@@ -149,31 +150,41 @@ class IslandGlass final : public IslandGlassMac {
     if (window.ignoresMouseEvents == take) window.ignoresMouseEvents = !take;
   }
 
-  gfx::Rect WindowButtons() override {
+  std::vector<gfx::RectF> WindowButtons() override {
     NSWindow* window = window_;
     NSView* content = window.contentView;
-    const NSRect screen = WindowButtonsInScreen();
-    if (!content || NSIsEmptyRect(screen)) return gfx::Rect();
-    NSRect local = [content convertRect:[window convertRectFromScreen:screen]
-                               fromView:nil];
-    if (!content.isFlipped)
-      local.origin.y = NSHeight(content.bounds) - NSMaxY(local);
-    return gfx::ToEnclosingRect(gfx::RectF(local.origin.x, local.origin.y,
-                                           local.size.width, local.size.height));
+    std::vector<gfx::RectF> buttons;
+    if (!content) return buttons;
+    for (const NSRect screen : ButtonFramesInScreen()) {
+      NSRect local = [content convertRect:[window convertRectFromScreen:screen]
+                                 fromView:nil];
+      if (!content.isFlipped)
+        local.origin.y = NSHeight(content.bounds) - NSMaxY(local);
+      buttons.emplace_back(local.origin.x, local.origin.y, local.size.width,
+                           local.size.height);
+    }
+    return buttons;
   }
 
  private:
-  NSRect WindowButtonsInScreen() {
+  std::vector<NSRect> ButtonFramesInScreen() {
     NSWindow* parent = window_.parentWindow;
-    NSRect all = NSZeroRect;
+    std::vector<NSRect> frames;
     for (NSWindowButton kind :
          {NSWindowCloseButton, NSWindowMiniaturizeButton, NSWindowZoomButton}) {
       NSButton* button = [parent standardWindowButton:kind];
       if (!button || button.hiddenOrHasHiddenAncestor) continue;
-      const NSRect frame = [parent
-          convertRectToScreen:[button convertRect:button.bounds toView:nil]];
-      all = NSIsEmptyRect(all) ? frame : NSUnionRect(all, frame);
+      frames.push_back([parent
+          convertRectToScreen:[button convertRect:button.bounds toView:nil]]);
     }
+    return frames;
+  }
+
+  // The pointer over this area hovers and clicks the buttons themselves.
+  NSRect WindowButtonsInScreen() {
+    NSRect all = NSZeroRect;
+    for (const NSRect frame : ButtonFramesInScreen())
+      all = NSIsEmptyRect(all) ? frame : NSUnionRect(all, frame);
     return NSIsEmptyRect(all) ? all : NSInsetRect(all, -6, -6);
   }
 

@@ -5,7 +5,7 @@
   "upstream": "5a8465c2f0d8a642643ed08b19b7070c354b5cad",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 447,
+  "fileCount": 448,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -137,6 +137,7 @@
     "patches/0136-blanc-error-and-interstitial-style.patch",
     "patches/0137-blanc-pdf-viewer-theme.patch",
     "patches/0138-blanc-interstitial-wording.patch",
-    "patches/0139-blanc-visual-theme.patch"
+    "patches/0139-blanc-visual-theme.patch",
+    "patches/0140-blanc-island-window-mouse.patch"
   ]
 }

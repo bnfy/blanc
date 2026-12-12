@@ -3,11 +3,13 @@
 #define BLANC_BROWSER_UI_ISLAND_GLASS_MAC_H_
 
 #include <memory>
+#include <vector>
 
 #include "base/functional/callback.h"
 #include "base/values.h"
 #include "ui/gfx/geometry/point.h"
 #include "ui/gfx/geometry/rect.h"
+#include "ui/gfx/geometry/rect_f.h"
 #include "ui/gfx/geometry/vector2d.h"
 #include "ui/gfx/native_ui_types.h"
 
@@ -38,8 +40,8 @@ class IslandGlassMac {
   // Rechecks which window takes the mouse at the pointer's current place.
   virtual void UpdateMouse() = 0;
   // The browser window's close, minimize and zoom buttons in the Island
-  // window (DIP, top-left), empty while they're hidden.
-  virtual gfx::Rect WindowButtons() = 0;
+  // window (DIP, top-left), one rect each; none while they're hidden.
+  virtual std::vector<gfx::RectF> WindowButtons() = 0;
 };
 
 }  // namespace blanc

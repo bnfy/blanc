@@ -3683,7 +3683,7 @@
   // In the Island's own window (macOS native glass) the band would cover the
   // browser window's close, minimize and zoom buttons beneath it: native
   // sends their rectangle in Island pixels, and the band leaves it open.
-  let glassButtons = null;
+  let glassButtons = [];
   let refreshGlass = null;
   function setNativeGlass(enabled) {
     stopGlass?.();
@@ -3802,9 +3802,11 @@
   function glassBandClip(surfaces) {
     const h = stripH();
     let path = `M0 0H${innerWidth}V${h}H0Z`;
-    if (glassButtons) {
-      const { x, y, width, height } = glassButtons;
-      path += `M${x} ${y}H${x + width}V${y + height}H${x}Z`;
+    // One circle under each window button, the size of its light, so the
+    // band (a page color or the Start Page's wallpaper) runs right up to it.
+    for (const { x, y, width, height } of glassButtons) {
+      const r = Math.min(width, height) / 2, cx = x + width / 2, cy = y + height / 2;
+      path += `M${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}Z`;
     }
     for (const { x, y, width, height, radius: r } of surfaces) {
       if (y >= h || y + height <= 0) continue;
@@ -3819,8 +3821,9 @@
   window.blancPrototypeEvent = (kind, payload) => {
     if (kind === 'nativeGlass' && hostPlatform === 'darwin') setNativeGlass(payload === true);
     if (kind === 'glassWindowButtons' && hostPlatform === 'darwin') {
-      glassButtons = payload && ['x', 'y', 'width', 'height'].every(k => Number.isFinite(payload[k]))
-        ? { x: payload.x, y: payload.y, width: payload.width, height: payload.height } : null;
+      glassButtons = Array.isArray(payload) ? payload.slice(0, 3)
+        .filter(b => b && ['x', 'y', 'width', 'height'].every(k => Number.isFinite(b[k])))
+        .map(({ x, y, width, height }) => ({ x, y, width, height })) : [];
       refreshGlass?.();
     }
     if (hostPlatform === 'linux' && (kind === 'update-ready' || kind === 'update-refused') &&

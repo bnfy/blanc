@@ -89,6 +89,7 @@
     "chrome/browser/profiles/profile_manager.cc": "e7e5671f703010f15ae9726a13b2f87a55f71df77ba818d3403a77eb88a6060f",
     "chrome/browser/renderer_context_menu/render_view_context_menu.cc": "de2998446f3abe06bfae61af8b4495d179c2da11c66c7325a7a877aa6426a53d",
     "chrome/browser/renderer_context_menu/render_view_context_menu.h": "8415fc179fc4774b22ec22a52e59fe92a26f0aea4e4d84f7e1a510923980be1d",
+    "chrome/browser/renderer_host/chrome_render_widget_host_view_mac_delegate.mm": "3be4b83fe9c0127809a064e05ad071da41ddbd3240929f76651feef458e7fc88",
     "chrome/browser/renderer_preferences_util.cc": "d78b1fdbcfc24272eabdc1fc9d9128c18b7d93b604741adc5136eb253d6f0329",
     "chrome/browser/resource_coordinator/tab_lifecycle_unit.cc": "65182973a20d1aba0e842c8c8e494599d5edfb9248953b42570f59266f5ae20e",
     "chrome/browser/resources/default_browser/default_browser_modal/app.css": "9c45553bfabeeb1797a0c1cb5be62ac69f236f1314bf690fdcfbc5431fe1826e",

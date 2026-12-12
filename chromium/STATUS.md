@@ -62,6 +62,28 @@ hardware stays pending.
   checks only. The guarded build, live theme changes and native surface checks
   in light, dark and private are pending.
 
+- **2026-12-12 — macOS Island in its own window for Liquid Glass (Phase 4 spike, patch 0140; unpushed).**
+  Behind `kBlancMacLiquidGlass` on macOS 26, the Island moves into a
+  see-through child window above the browser window, so native glass can
+  sit under it (inside the browser window Chromium draws the page and the
+  Island in one layer, and any glass view covers the Island). The child
+  window takes the mouse only over what the Island draws. The band's empty
+  stretches (`IsCaption`) and the window buttons pass through to the browser
+  window, so it drags itself and its buttons work. Keyboard focus in the
+  Island makes the child window key, the page takes it back, and the browser
+  window keeps looking active. Nothing closes the child window. The band has a
+  circle cut under each window button, and the browser window paints the
+  band's color beneath. Patch 0140 lets the Island page take the mouse
+  while its window isn't key, as Top Chrome WebUI does: 1 path in 4 hunks.
+  The desktop lane has 131 incremental patches covering 415 distinct paths
+  and 1073 hunks (448 paths and 1262 hunks with the foundation baseline).
+  Guarded Prototype builds on the Mac Studio. Checked by capture and DevTools:
+  glass refracts the page under the ⌘L panel, ⌘L moves the keyboard into
+  the Island and Escape gives it back to the page, and the corner behind the
+  window buttons matches the band. The owner dragged the window by the band
+  with a real mouse and it moved. Clicks and hover by real input, full
+  screen and Spaces are unchecked.
+
 - **2026-12-11 — Desktop Theme choice and Settings › Appearance (Blanc 2.0, patch 0139).**
   The eight profile themes default to Champagne. Neutral migrates to
   Monochrome, including on first import. Settings and desktop Sync keep the

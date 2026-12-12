@@ -222,6 +222,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/timer/timer.h"
 #include "base/power_monitor/power_monitor.h"
 #include "base/power_monitor/power_observer.h"
+#include "base/scoped_multi_source_observation.h"
 #include "base/scoped_observation.h"
 #include "ui/views/view_observer.h"
 #include "base/strings/stringprintf.h"
@@ -439,6 +440,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #if BUILDFLAG(IS_MAC)
 #include "base/mac/mac_util.h"
 #include "ui/gfx/geometry/rect_conversions.h"
+#include "ui/views/background.h"
+#include "ui/views/widget/widget_delegate.h"
 #include "blanc/browser/ui/app_menus_mac.h"
 #include "blanc/browser/ui/island_glass_mac.h"
 #include "blanc/browser/ui/window_buttons_mac.h"
@@ -1680,7 +1683,9 @@ class Owner : public base::SupportsUserData::Data,
 #if BUILDFLAG(IS_MAC)
   std::unique_ptr<blanc::IslandGlassMac> glass;
   base::RepeatingCallback<void(bool)> glass_changed;
-  gfx::Rect glass_buttons;
+  std::vector<gfx::RectF> glass_buttons;
+  views::ViewTracker band_under;
+  std::optional<SkColor> band_under_color;
 #endif
   std::unique_ptr<AppMenuModel> main_menu_model;
   std::unique_ptr<AppMenu> main_menu;
@@ -2525,6 +2530,12 @@ void ConvertPointToIsland(const views::View* source, const views::View* island, 
 // Phase 4 spike: native Liquid Glass for the Island's own window (below).
 void CreateIslandGlass(Owner* owner);
 void SendGlassButtons(Owner* owner);
+// The key window follows focus between the Island's window and the browser's.
+void ActivateIslandWindow(Owner* owner);
+void ActivateBrowserWindow(Owner* owner);
+#else
+void ActivateIslandWindow(Owner*) {}
+void ActivateBrowserWindow(Owner*) {}
 #endif
 class IslandView : public views::WebView, public views::ViewTargeterDelegate {
  public:
@@ -2940,7 +2951,10 @@ void EndOverlayGlance(Owner* owner, bool focus_active) {
     view->parent()->RemoveChildViewT(view);
   }
   auto* active = owner->browser->GetTabStripModel()->GetActiveWebContents();
-  if (focus_active && active) active->Focus();
+  if (focus_active && active) {
+    ActivateBrowserWindow(owner);
+    active->Focus();
+  }
   if (auto* browser_view = BrowserViewFor(owner)) browser_view->multi_contents_view()->InvalidateLayout();
   RefreshHostSoon(owner);
 }
@@ -3740,6 +3754,7 @@ void ShowSettingsSheet(Owner* owner, const GURL& url, const gfx::Rect& in_island
   }
   view->SetVisible(true);
   PlaceSettingsSheet(owner, in_island);
+  ActivateBrowserWindow(owner);
   view->RequestFocus();
   view->GetWebContents()->Focus();
   NotifyStartSheet(owner, true);
@@ -12084,6 +12099,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     }
     // Keyboard focus moves between the two pages without ending the Glance.
     if (method == "focusGlancePane" && args.size() == 1 && args[0].is_int()) {
+      ActivateBrowserWindow(owner);
       if (owner->overlay_glance >= 0) {
         auto* target = TabById(model, args[0].GetInt());
         if (target && args[0].GetInt() == owner->overlay_glance) { target->Focus(); reply(true, base::Value(true)); return; }
@@ -12642,6 +12658,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const SkColor color = SkColorSetA(rgb, SK_AlphaOPAQUE);
       const bool changed = owner->band_color != color;
       owner->band_color = color;
+#if BUILDFLAG(IS_MAC)
+      if (changed && owner->band_under.view() && BrowserViewFor(owner))
+        BrowserViewFor(owner)->InvalidateLayout();
+#endif
       // Restyle the infobars showing now; new ones read the color as they theme.
       // Each bar directly: on Windows the color arrives after the bars theme,
       // and Widget::ThemeChanged() didn't reach them again (2026-11-21).
@@ -12799,6 +12819,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       return;
     }
     if (method == "focusIsland" && args.empty()) {
+      ActivateIslandWindow(owner);
       owner->view->GetWebContents()->Focus();
       reply(true, base::Value()); return;
     }
@@ -12817,6 +12838,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (method == "focusPage" && args.empty()) {
       // Escape and outside clicks hand focus back to the page, as Electron's
       // hideOverlay does, instead of parking it in the hidden overlay.
+      ActivateBrowserWindow(owner);
       if (auto* active = model->GetActiveWebContents()) active->Focus();
       reply(true, base::Value());
       return;
@@ -12842,6 +12864,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
       if (owner->height > owner->strip_height && surface) AutoHideSurfaceOpened(owner);
       if (owner->height > owner->strip_height && surface) {
+        ActivateIslandWindow(owner);
         owner->view->RequestFocus();
         contents->Focus();
       }
@@ -15322,6 +15345,7 @@ bool OpenExtensions(BrowserWindowInterface* browser) {
   auto* contents = view->GetWebContents();
   if (contents->GetLastCommittedURL() != GURL("chrome://blanc-prototype/host.html") ||
       !contents->GetPrimaryMainFrame()->IsRenderFrameLive()) return false;
+  ActivateIslandWindow(GetOwner(contents));
   view->RequestFocus();
   contents->Focus();
   contents->GetPrimaryMainFrame()->ExecuteJavaScript(
@@ -15563,6 +15587,7 @@ bool OpenIsland(BrowserWindowInterface* browser, bool new_tab,
       active->ExitFullscreen(true);
     view->SetVisible(true);
   }
+  ActivateIslandWindow(GetOwner(contents));
   view->RequestFocus();
   contents->Focus();
   contents->GetPrimaryMainFrame()->ExecuteJavaScript(
@@ -16091,13 +16116,20 @@ namespace {
 // exactly over the browser view, in the same coordinates, and the glass sits
 // beneath that window's drawing. The window lets the mouse through to the
 // browser window except over what the Island draws (IslandGlassMac).
+// ⌘W and the like close tabs, never the Island's window.
+class IslandWindowDelegate : public views::WidgetDelegate {
+ public:
+  bool OnCloseRequested(views::Widget::ClosedReason) override { return false; }
+};
+
 class IslandWindow : public views::WidgetObserver {
  public:
   IslandWindow(views::Widget* browser, views::View* browser_view)
-      : browser_view_(browser_view) {
+      : browser_(browser), browser_view_(browser_view) {
     views::Widget::InitParams params(views::Widget::InitParams::CLIENT_OWNS_WIDGET,
                                      views::Widget::InitParams::TYPE_POPUP);
     params.parent = browser->GetNativeView();
+    params.delegate = &delegate_;
     params.opacity = views::Widget::InitParams::WindowOpacity::kTranslucent;
     params.activatable = views::Widget::InitParams::Activatable::kYes;
     params.shadow_type = views::Widget::InitParams::ShadowType::kNone;
@@ -16107,20 +16139,31 @@ class IslandWindow : public views::WidgetObserver {
     widget_ = std::make_unique<views::Widget>();
     widget_->Init(std::move(params));
     widget_->SetContentsView(std::make_unique<views::View>());
-    observation_.Observe(browser);
+    observations_.AddObservation(browser);
+    observations_.AddObservation(widget_.get());
   }
   views::Widget* widget() { return widget_.get(); }
-  void OnWidgetDestroying(views::Widget* browser) override;
+  views::Widget* browser() { return browser_; }
+
+  void OnWidgetDestroying(views::Widget* widget) override;
   // The Island moves only once its window is on screen (LayoutIsland): during
   // the first layouts the browser isn't fully built for its hit tests.
-  void OnWidgetVisibilityChanged(views::Widget*, bool visible) override {
-    if (visible) browser_view_->InvalidateLayout();
+  void OnWidgetVisibilityChanged(views::Widget* widget, bool visible) override {
+    if (widget == browser_ && visible) browser_view_->InvalidateLayout();
+  }
+  // While the Island has the keyboard the browser window still looks active,
+  // as it does under Chromium's own bubbles.
+  void OnWidgetActivationChanged(views::Widget* widget, bool active) override {
+    if (widget == widget_.get()) paint_as_active_ = active ? browser_->LockPaintAsActive() : nullptr;
   }
 
  private:
+  raw_ptr<views::Widget> browser_;
   raw_ptr<views::View> browser_view_;
+  IslandWindowDelegate delegate_;
   std::unique_ptr<views::Widget> widget_;
-  base::ScopedObservation<views::Widget, views::WidgetObserver> observation_{this};
+  std::unique_ptr<views::Widget::PaintAsActiveLock> paint_as_active_;
+  base::ScopedMultiSourceObservation<views::Widget, views::WidgetObserver> observations_{this};
 };
 
 std::map<views::Widget*, std::unique_ptr<IslandWindow>>& IslandWindows() {
@@ -16130,9 +16173,11 @@ std::map<views::Widget*, std::unique_ptr<IslandWindow>>& IslandWindows() {
 
 // The Island (and its page) closes with its browser window, as it did as a
 // child of the browser view. Deletes `this`.
-void IslandWindow::OnWidgetDestroying(views::Widget* browser) {
-  observation_.Reset();
-  auto node = IslandWindows().extract(browser);
+void IslandWindow::OnWidgetDestroying(views::Widget* widget) {
+  if (widget != browser_) return;
+  observations_.RemoveAllObservations();
+  paint_as_active_.reset();
+  auto node = IslandWindows().extract(widget);
 }
 
 bool UsesIslandWindow() {
@@ -16144,7 +16189,32 @@ bool IslandOwnsScreenPoint(views::View* view, const gfx::Point& screen) {
   if (!view->IsDrawn()) return false;
   gfx::Point point = screen;
   views::View::ConvertPointFromScreen(view, &point);
-  return view->HitTestPoint(point);
+  if (!view->HitTestPoint(point)) return false;
+  // The band's empty stretches drag the window: the browser window takes
+  // those presses and drags itself, as when the Island lived in it.
+  views::View* host = static_cast<IslandView*>(view)->Host();
+  gfx::Point in_host = screen;
+  views::View::ConvertPointFromScreen(host, &in_host);
+  return !IsCaption(host, in_host.x(), in_host.y());
+}
+
+IslandWindow* IslandWindowFor(Owner* owner) {
+  auto* widget = owner && owner->view ? owner->view->GetWidget() : nullptr;
+  for (auto& [browser, window] : IslandWindows())
+    if (window->widget() == widget) return window.get();
+  return nullptr;
+}
+
+void ActivateIslandWindow(Owner* owner) {
+  auto* window = IslandWindowFor(owner);
+  // Only from the active browser window: never bring Blanc forward.
+  if (window && !window->widget()->IsActive() && window->browser()->IsActive())
+    window->widget()->Activate();
+}
+
+void ActivateBrowserWindow(Owner* owner) {
+  auto* window = IslandWindowFor(owner);
+  if (window && window->widget()->IsActive()) window->browser()->Activate();
 }
 
 void SendGlassButtons(Owner* owner) {
@@ -16153,16 +16223,20 @@ void SendGlassButtons(Owner* owner) {
   if (!contents->GetPrimaryMainFrame()->IsRenderFrameLive()) return;
   gfx::Point origin;
   views::View::ConvertPointToWidget(owner->view, &origin);
-  gfx::Rect buttons = owner->glass->WindowButtons();
-  if (!buttons.IsEmpty()) {
-    const double zoom = blink::ZoomLevelToZoomFactor(content::HostZoomMap::GetZoomLevel(contents));
-    buttons.Offset(-origin.x(), -origin.y());
-    buttons = gfx::ToEnclosingRect(gfx::ScaleRect(gfx::RectF(buttons), 1 / zoom));
+  // Island CSS px, for the band's cutouts (host.js glassBandClip).
+  const double zoom = blink::ZoomLevelToZoomFactor(content::HostZoomMap::GetZoomLevel(contents));
+  std::vector<gfx::RectF> buttons = owner->glass->WindowButtons();
+  for (gfx::RectF& button : buttons) {
+    button.Offset(-origin.x(), -origin.y());
+    button.Scale(1 / zoom);
   }
   if (buttons == owner->glass_buttons) return;
   owner->glass_buttons = buttons;
-  const std::string payload = buttons.IsEmpty() ? "null" : base::StringPrintf(
-      "{x:%d,y:%d,width:%d,height:%d}", buttons.x(), buttons.y(), buttons.width(), buttons.height());
+  std::string payload = "[";
+  for (const gfx::RectF& b : buttons)
+    payload += base::StringPrintf("%s{x:%.2f,y:%.2f,width:%.2f,height:%.2f}", payload.size() > 1 ? "," : "",
+                                  b.x(), b.y(), b.width(), b.height());
+  payload += "]";
   contents->GetPrimaryMainFrame()->ExecuteJavaScript(
       base::UTF8ToUTF16("window.blancPrototypeEvent?.('glassWindowButtons'," + payload + ")"),
       base::NullCallback());
@@ -16183,7 +16257,7 @@ void CreateIslandGlass(Owner* owner) {
       base::BindRepeating(&IslandOwnsScreenPoint, base::Unretained(view)));
   if (!owner->glass) return;
   owner->glass->Layout(IsPageFullscreen(owner->browser.get()));
-  owner->glass_buttons = gfx::Rect();
+  owner->glass_buttons.clear();
   SendGlassButtons(owner);
 }
 
@@ -16249,6 +16323,24 @@ void LayoutIsland(views::View* parent, int top) {
 #if BUILDFLAG(IS_LINUX)
   blanc::RegisterTabSwitchAccelerators(*view);
   LinuxWindowButtonsChanged(parent);
+#endif
+#if BUILDFLAG(IS_MAC)
+  // The Island in its own window leaves the window buttons' corner of the
+  // band open (they belong to the browser window). The browser window paints
+  // the band's color under the band, so that corner matches the band.
+  if (owner && view->parent() != parent) {
+    auto* band = owner->band_under.view();
+    if (!band) {
+      band = parent->AddChildView(std::make_unique<views::View>());
+      owner->band_under.SetView(band);
+    }
+    band->SetBounds(0, view->y(), parent->width(), owner->strip_height);
+    band->SetVisible(owner->band_color.has_value() && !StripHiddenFor(owner) && !IslandFloating(owner));
+    if (owner->band_color && owner->band_under_color != owner->band_color) {
+      owner->band_under_color = owner->band_color;
+      band->SetBackground(views::CreateSolidBackground(*owner->band_color));
+    }
+  }
 #endif
   if (!owner) return;
   auto* browser_view = static_cast<BrowserView*>(parent);
