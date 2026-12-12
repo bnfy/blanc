@@ -1214,7 +1214,7 @@
       }
     }
 
-    function loadDataUrl(dataUrl, { mode, coloringId = null, recordUndo = true } = {}) {
+    function loadDataUrl(dataUrl, { mode, coloringId = null, recordUndo = true, shouldApply = null } = {}) {
       return new Promise((resolve) => {
         if (mode && T.CANVAS_MODES[mode] && mode !== currentModeId) {
           setMode(mode, { fit: true });
@@ -1224,6 +1224,9 @@
         const img = new Image();
         img.onload = () => {
           URL.revokeObjectURL(blobUrl);
+          // The caller may withdraw a load that finished too late (startup's
+          // draft restore once the person has started drawing).
+          if (shouldApply && !shouldApply()) { resolve(false); return; }
           commitSelection();
           const cfg = modeConfig();
           const before = recordUndo ? docCtx.getImageData(0, 0, cfg.width, cfg.height) : null;

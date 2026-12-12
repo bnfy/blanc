@@ -48,8 +48,9 @@
       for (const s of raw.customStamps.slice(0, MAX_STAMPS)) {
         const pixels = sanitizeStampPixels(s?.pixels, 16);
         if (!pixels) continue;
+        // No id from the file: saving gives each imported stamp a new one, so
+        // a project can never replace a stamp the person already has.
         customStamps.push({
-          id: typeof s.id === 'string' && s.id.length <= 64 ? s.id : makeId(),
           name: typeof s.name === 'string' ? s.name.trim().slice(0, 40) : 'Stamp',
           gridSize: 16,
           pixels,
@@ -181,7 +182,7 @@
       },
       async saveDraft(mode, draft) {
         if (!VALID_MODES.has(mode)) return false;
-        drafts.set(mode, { mode, ...draft, updatedAt: Date.now() });
+        drafts.set(mode, { ...draft, mode, updatedAt: Date.now() });
         return true;
       },
       async loadDraft(mode) {
@@ -267,6 +268,8 @@
           const result = work(store);
           tx.oncomplete = () => resolve(result?._value !== undefined ? result._value : result);
           tx.onerror = () => reject(tx.error);
+          // A commit that fails (a full disk, the quota) fires only abort.
+          tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
         } catch (err) {
           reject(err);
         }
@@ -282,10 +285,19 @@
           const req = tx.objectStore(storeName).getAll();
           req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
           req.onerror = () => resolve(null);
+          tx.onabort = () => resolve(null);
         } catch {
           resolve(null);
         }
       });
+    }
+
+    // Keep the newest `max` records, as the memory store does.
+    async function trim(storeName, max) {
+      const rows = await getAll(storeName);
+      if (!rows || rows.length <= max) return;
+      const extra = rows.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(max);
+      await runTx(storeName, 'readwrite', (store) => { for (const row of extra) store.delete(row.id); return true; });
     }
 
     return {
@@ -307,12 +319,7 @@
         };
         const saved = await runTx('artworks', 'readwrite', (store) => { store.put(record); return record; });
         if (!saved) return fallback.saveArtwork(record);
-        const all = await this.listArtworks();
-        if (all.length > MAX_ARTWORKS) {
-          for (const extra of all.slice(MAX_ARTWORKS)) {
-            await runTx('artworks', 'readwrite', (store) => store.delete(extra.id));
-          }
-        }
+        await trim('artworks', MAX_ARTWORKS);
         broadcast('artworks');
         return record;
       },
@@ -340,6 +347,7 @@
         };
         const saved = await runTx('stamps', 'readwrite', (store) => { store.put(record); return record; });
         if (!saved) return fallback.saveCustomStamp(record);
+        await trim('stamps', MAX_STAMPS);
         broadcast('stamps');
         return record;
       },
@@ -367,6 +375,7 @@
         };
         const saved = await runTx('songs', 'readwrite', (store) => { store.put(record); return record; });
         if (!saved) return fallback.saveSong(record);
+        await trim('songs', MAX_SONGS);
         broadcast('songs');
         return record;
       },
@@ -378,7 +387,7 @@
       },
       async saveDraft(mode, draft) {
         if (!VALID_MODES.has(mode)) return false;
-        const record = { mode, ...draft, updatedAt: Date.now() };
+        const record = { ...draft, mode, updatedAt: Date.now() };
         const ok = await runTx('drafts', 'readwrite', (store) => { store.put(record); return true; });
         return ok ? true : fallback.saveDraft(mode, draft);
       },
@@ -391,6 +400,7 @@
             const req = tx.objectStore('drafts').get(mode);
             req.onsuccess = () => resolve(req.result || null);
             req.onerror = () => resolve(null);
+            tx.onabort = () => resolve(null);
           } catch {
             resolve(null);
           }

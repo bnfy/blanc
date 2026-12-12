@@ -216,17 +216,36 @@
     writePrefs({ fingerDraws: state.fingerDraws, handed: state.handed });
   }
 
+  // Set once the person changes the picture, so the saved draft restored at
+  // startup never paints over work begun while it was still loading.
+  let pictureChanged = false;
+
+  function saveDraftNow() {
+    autosaveTimer = null;
+    store.saveDraft(canvas.getMode(), {
+      dataUrl: canvas.exportRawDataUrl(),
+      coloringId: canvas.getColoringPageId(),
+    }).catch(() => {});
+  }
+
   function scheduleAutosave() {
+    pictureChanged = true;
     if (isPrivate) return;
     clearTimeout(autosaveTimer);
-    autosaveTimer = setTimeout(() => {
-      const mode = canvas.getMode();
-      store.saveDraft(mode, {
-        dataUrl: canvas.exportRawDataUrl(),
-        coloringId: canvas.getColoringPageId(),
-      }).catch(() => {});
-    }, 1400);
+    autosaveTimer = setTimeout(saveDraftNow, 1400);
   }
+
+  // Closing or hiding the tab writes a pending draft at once instead of
+  // dropping the last strokes with the timer.
+  function flushAutosave() {
+    if (!autosaveTimer) return;
+    clearTimeout(autosaveTimer);
+    saveDraftNow();
+  }
+  window.addEventListener('pagehide', flushAutosave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushAutosave();
+  });
 
   function syncContextualOptions() {
     const groups = [
@@ -662,6 +681,7 @@
       drawDataUrlOnCanvas(thumb, item.thumbUrl || item.dataUrl);
       thumb.addEventListener('click', async () => {
         await canvas.loadDataUrl(item.dataUrl, { mode: item.mode, coloringId: item.coloringId, recordUndo: true });
+        scheduleAutosave();
         galleryModal.hidden = true;
         Sound.play('modeSwitch');
       });
@@ -678,6 +698,7 @@
       openBtn.textContent = t('paint.gallery.open');
       openBtn.addEventListener('click', async () => {
         await canvas.loadDataUrl(item.dataUrl, { mode: item.mode, coloringId: item.coloringId, recordUndo: true });
+        scheduleAutosave();
         galleryModal.hidden = true;
         Sound.play('modeSwitch');
       });
@@ -878,6 +899,7 @@
         coloringId: project.coloringId,
         recordUndo: true,
       });
+      scheduleAutosave();
       galleryModal.hidden = true;
       Sound.play('saveDone');
     } catch {}
@@ -1686,10 +1708,15 @@
   });
 
   // --- Keyboard Shortcuts --------------------------------------------------
+  const FOCUSED_CONTROL = 'button, a[href], summary, [role="button"], [role="tab"], [role="checkbox"], ' +
+    '[role="switch"], [role="radio"], [role="menuitem"], [role="option"], [contenteditable]:not([contenteditable="false"])';
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Shift') canvas.setShiftHeld(true);
     const tag = event.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    // Space presses a focused control; it is a studio shortcut only elsewhere.
+    if (event.code === 'Space' && event.target instanceof Element &&
+        event.target.closest(FOCUSED_CONTROL)) return;
 
     const mod = event.metaKey || event.ctrlKey;
     const key = event.key.toLowerCase();
@@ -1813,12 +1840,19 @@
     swatBest = await store.getSwatRecord();
     updateBestChip();
     if (!isPrivate) {
-      const draft = await store.loadDraft('smooth');
-      if (draft?.dataUrl) {
+      // Each mode keeps its own draft. Restore both, the older first, so the
+      // mode last drawn in is the one showing; stop if the person has already
+      // started drawing.
+      const drafts = (await Promise.all([store.loadDraft('smooth'), store.loadDraft('pixel')]))
+        .filter((draft) => typeof draft?.dataUrl === 'string')
+        .sort((a, b) => (a.updatedAt || 0) - (b.updatedAt || 0));
+      for (const draft of drafts) {
+        if (pictureChanged) break;
         await canvas.loadDataUrl(draft.dataUrl, {
-          mode: 'smooth',
+          mode: draft.mode,
           coloringId: draft.coloringId,
           recordUndo: false,
+          shouldApply: () => !pictureChanged,
         });
       }
     }

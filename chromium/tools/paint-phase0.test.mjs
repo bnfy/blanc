@@ -631,3 +631,163 @@ test('paint-swat Phase 3: 10 interactive title toys, multi-touch swatting, combo
   assert.equal(eng.getState().lives, 0);
   assert.equal(eng.getState().status, 'gameover');
 });
+
+// --- Review fixes (bnfy/blanc#1939) -----------------------------------------
+const HOST = fs.readFileSync(path.join(ROOT, 'blanc/island/host.js'), 'utf8');
+
+function braceBlock(source, start) {
+  assert.ok(start >= 0, 'block start found');
+  let depth = 0;
+  for (let i = source.indexOf('{', start); i < source.length; i += 1) {
+    if (source[i] === '{') depth += 1;
+    else if (source[i] === '}' && --depth === 0) return source.slice(start, i + 1);
+  }
+  throw new Error('unbalanced block');
+}
+
+test('every native request the Island host sends is one the browser handles', () => {
+  const native = fs.readFileSync(path.join(ROOT, 'blanc/browser/ui/blanc_prototype_ui.cc'), 'utf8');
+  const codec = fs.readFileSync(path.join(ROOT, 'blanc/island/browser-api-codec.js'), 'utf8');
+  const requests = new Set([...HOST.matchAll(/\brequest\('([A-Za-z0-9]+)'/g)].map((m) => m[1]));
+  const typed = new Set([...HOST.matchAll(/\btyped\('([A-Za-z0-9]+)'/g)].map((m) => m[1]));
+  assert.ok(requests.has('switchTab') && typed.has('navigate'));
+  assert.deepEqual([...requests].filter((name) => !native.includes(`"${name}"`)), []);
+  assert.deepEqual([...typed].filter((name) => !codec.includes(`"${name}"`) && !codec.includes(`'${name}'`)), []);
+});
+
+function paintHost(snapshot) {
+  const helpers = ['const PAINT_PAGE', 'function paintPageUrl', 'function tabById']
+    .map((head) => HOST.split('\n').find((line) => line.trim().startsWith(head)));
+  assert.ok(helpers.every(Boolean), 'Paint helpers are in host.js');
+  const open = braceBlock(HOST, HOST.indexOf("if (name === 'paint') {"));
+  const typedStart = HOST.indexOf('if (/^blanc:\\/\\/paint');
+  const navigate = braceBlock(HOST, typedStart);
+  const calls = [];
+  const context = {
+    snapshot,
+    calls,
+    // JSON copies: arrays made inside the vm realm fail deepStrictEqual.
+    request: async (method, args) => { calls.push(JSON.parse(JSON.stringify([method, args]))); },
+    typed: async (method, args) => { calls.push(JSON.parse(JSON.stringify([method, args]))); return { status: 'ok' }; },
+    refresh: async () => {},
+    nativeId: (id) => Number(id),
+  };
+  vm.runInNewContext(`${helpers.join('\n')}
+    globalThis.openPaint = async (name) => { ${open} };
+    globalThis.typePaint = async (id, value) => { ${navigate} return null; };`, context);
+  return context;
+}
+
+test('/paint opens Paint in the active tab’s profile, or switches to the open Paint tab', async () => {
+  const fresh = paintHost({ activeTabId: 7, tabs: [{ id: 7, private: true, url: 'https://example.com/' }] });
+  await fresh.openPaint('paint');
+  assert.deepEqual(fresh.calls, [['createTab', ['chrome://blanc-prototype/pages/paint.html?private=1', true]]]);
+
+  const open = paintHost({ activeTabId: 3, tabs: [
+    { id: 3, private: false, url: 'https://example.com/' },
+    { id: 9, private: true, url: 'chrome://blanc-prototype/pages/paint.html?private=1' },
+    { id: 11, private: false, url: 'chrome://blanc-prototype/pages/paint.html' },
+  ] });
+  await open.openPaint('paint');
+  assert.deepEqual(open.calls, [['switchTab', [11]]]);
+});
+
+test('a typed blanc://paint/ takes its private flag from the tab, never the address', async () => {
+  const host = paintHost({ activeTabId: 1, tabs: [{ id: 1, private: false }, { id: 2, private: true }] });
+  await host.typePaint('1', 'blanc://paint/?private=1');
+  await host.typePaint('2', 'BLANC://paint');
+  assert.deepEqual(host.calls, [
+    ['navigate', ['1', 'chrome://blanc-prototype/pages/paint.html']],
+    ['navigate', ['2', 'chrome://blanc-prototype/pages/paint.html?private=1']],
+  ]);
+});
+
+// A small IndexedDB: writes commit (or abort) after the current task.
+function fakeIndexedDB({ abortWrites = false } = {}) {
+  const stores = new Map();
+  const keyPaths = new Map();
+  const later = (fn) => setTimeout(fn, 0);
+  const db = {
+    objectStoreNames: { contains: (name) => stores.has(name) },
+    createObjectStore(name, { keyPath }) { stores.set(name, new Map()); keyPaths.set(name, keyPath); },
+    transaction(name, mode) {
+      const data = stores.get(name);
+      const pending = [];
+      const tx = { error: null };
+      const request = (read) => { const req = {}; later(() => { req.result = read(); req.onsuccess?.(); }); return req; };
+      tx.objectStore = () => ({
+        put(record) { pending.push(() => data.set(record[keyPaths.get(name)], structuredClone(record))); return {}; },
+        delete(key) { pending.push(() => data.delete(key)); return {}; },
+        getAll: () => request(() => [...data.values()].map((r) => structuredClone(r))),
+        get: (key) => request(() => (data.has(key) ? structuredClone(data.get(key)) : undefined)),
+      });
+      later(() => {
+        if (mode === 'readwrite' && abortWrites) {
+          tx.error = new Error('QuotaExceededError');
+          tx.onabort?.();
+          return;
+        }
+        for (const op of pending) op();
+        tx.oncomplete?.();
+      });
+      return tx;
+    },
+  };
+  return {
+    stores,
+    open() { const req = {}; later(() => { req.result = db; req.onupgradeneeded?.(); req.onsuccess?.(); }); return req; },
+  };
+}
+const quietChannel = class { postMessage() {} };
+
+test('the saved studio keeps at most 64 stamps and 32 songs, as in a private tab', async () => {
+  const idb = fakeIndexedDB();
+  const store = State.createPaintState({ indexedDBApi: idb, BroadcastChannelClass: quietChannel });
+  const pixels = Array.from({ length: 256 }, (_, i) => (i % 2 ? '#112233' : null));
+  for (let i = 0; i < 70; i += 1) await store.saveCustomStamp({ name: `Stamp ${i}`, pixels });
+  for (let i = 0; i < 40; i += 1) await store.saveSong({ title: `Tune ${i}`, notes: [] });
+  assert.equal(idb.stores.get('stamps').size, 64);
+  assert.equal(idb.stores.get('songs').size, 32);
+});
+
+test('a save the database aborts settles instead of hanging', async () => {
+  const store = State.createPaintState({ indexedDBApi: fakeIndexedDB({ abortWrites: true }), BroadcastChannelClass: quietChannel });
+  const outcome = await Promise.race([
+    store.saveArtwork({ title: 'Big', mode: 'smooth', dataUrl: 'data:image/png;base64,AAAA' }).then(() => 'settled'),
+    new Promise((resolve) => setTimeout(() => resolve('hung'), 1000)),
+  ]);
+  assert.equal(outcome, 'settled');
+});
+
+test('drafts keep their own mode, and imported stamps never reuse the file’s ids', async () => {
+  const idb = fakeIndexedDB();
+  const store = State.createPaintState({ indexedDBApi: idb, BroadcastChannelClass: quietChannel });
+  await store.saveDraft('pixel', { mode: 'smooth', dataUrl: 'data:image/png;base64,AAAA' });
+  assert.equal((await store.loadDraft('pixel')).mode, 'pixel');
+
+  const pixels = Array.from({ length: 256 }, () => '#abcdef');
+  const mine = await store.saveCustomStamp({ id: 'mine', name: 'Mine', pixels });
+  const check = State.validateProjectPayload({
+    format: 'blanc-paint', version: State.PROJECT_VERSION, mode: 'smooth',
+    image: 'data:image/png;base64,AAAA', customStamps: [{ id: mine.id, name: 'Theirs', pixels }],
+  });
+  assert.equal(check.ok, true);
+  assert.equal(check.project.customStamps[0].id, undefined);
+  await store.saveCustomStamp(check.project.customStamps[0]);
+  const names = (await store.listCustomStamps()).map((s) => s.name).sort();
+  assert.deepEqual(names, ['Mine', 'Theirs']);
+});
+
+test('Paint restores the newer of its two drafts, writes a pending draft on leaving, and leaves Space to focused controls', () => {
+  const page = fs.readFileSync(path.join(PAGES, 'paint.js'), 'utf8');
+  const canvasSource = fs.readFileSync(path.join(PAGES, 'paint-canvas.js'), 'utf8');
+  assert.match(page, /store\.loadDraft\('smooth'\), store\.loadDraft\('pixel'\)/);
+  assert.match(page, /\.sort\(\(a, b\) => \(a\.updatedAt \|\| 0\) - \(b\.updatedAt \|\| 0\)\)/);
+  assert.match(page, /shouldApply: \(\) => !pictureChanged/);
+  assert.match(canvasSource, /if \(shouldApply && !shouldApply\(\)\) \{ resolve\(false\); return; \}/);
+  assert.match(page, /window\.addEventListener\('pagehide', flushAutosave\)/);
+  assert.match(page, /document\.visibilityState === 'hidden'\) flushAutosave\(\)/);
+  assert.equal((page.match(/recordUndo: true \}\);\n\s+scheduleAutosave\(\);/g) || []).length, 2, 'both Gallery opens autosave');
+  assert.match(page, /recordUndo: true,\n\s+\}\);\n\s+scheduleAutosave\(\);/, 'an imported project autosaves');
+  assert.match(page, /event\.code === 'Space' && event\.target instanceof Element &&\n\s+event\.target\.closest\(FOCUSED_CONTROL\)\) return;/);
+});
