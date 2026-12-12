@@ -136,6 +136,7 @@
     "patches/0134-blanc-hairline-native-icons.patch",
     "patches/0136-blanc-error-and-interstitial-style.patch",
     "patches/0137-blanc-pdf-viewer-theme.patch",
-    "patches/0138-blanc-interstitial-wording.patch"
+    "patches/0138-blanc-interstitial-wording.patch",
+    "patches/0139-blanc-visual-theme.patch"
   ]
 }

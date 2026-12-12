@@ -1,0 +1,788 @@
+diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+--- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
++++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+@@ -8,6 +8,7 @@
+ 
+ #include "ash/constants/ash_pref_names.h"
+ #include "ash/constants/ash_switches.h"
++#include "blanc/common/visual_theme.h"
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
+ #include "build/chromeos_buildflags.h"
+@@ -232,6 +233,8 @@
+   (*s_allowlist)["blanc.island.site_colors"] = settings_api::PrefType::kBoolean;
+   (*s_allowlist)["blanc.island.search_priority_results"] =
+       settings_api::PrefType::kBoolean;
++  (*s_allowlist)["blanc.appearance.visual_theme"] =
++      settings_api::PrefType::kString;
+   (*s_allowlist)["blanc.appearance.surface_style"] =
+       settings_api::PrefType::kString;
+   (*s_allowlist)["blanc.webrtc.audio_buffer"] = settings_api::PrefType::kString;
+@@ -1665,7 +1668,11 @@
+         }
+       }
+ 
+-      pref_service->SetString(pref_name, string_value);
++      if (pref_name == blanc::kVisualThemePref) {
++        blanc::SetVisualTheme(pref_service, blanc::ParseVisualTheme(string_value));
++      } else {
++        pref_service->SetString(pref_name, string_value);
++      }
+       break;
+     }
+     default:
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -2252,7 +2252,8 @@
+   // results (S1.7), with shipping's defaults.
+   registry->RegisterBooleanPref("blanc.island.site_colors", true);
+   registry->RegisterBooleanPref("blanc.island.search_priority_results", false);
+-  // Blanc's own pages: Sunrise or Neutral (S1.7).
++  registry->RegisterStringPref("blanc.appearance.visual_theme", "champagne");
++  // Compatibility with pre-2.0 profiles and builds.
+   registry->RegisterStringPref("blanc.appearance.surface_style", "sunrise");
+   // Shipping's appIcon (F17): the Dock icon, on macOS.
+   registry->RegisterStringPref("blanc.app_icon", "sunrise");
+diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+--- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
++++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+@@ -29,7 +29,7 @@
+   uiLanguage: string;
+   uiLanguages: BlancLanguage[];
+   launchUiLanguage: string|null;
+-  surfaceStyle: string;
++  visualTheme: string;
+   theme: string;
+   pageZoom: number;
+   usagePing: boolean;
+@@ -136,71 +136,118 @@
+   return 'en';
+ }
+ 
+-// Shipping's Settings sheet look (S1.7, owner): Sunrise, or Neutral when
+-// Surface style says so, in light or dark, mapped onto Chromium's own color
+-// and type tokens. Set on the document element, so every shadow tree
+-// inherits them; Chromium's layout stays its own.
+-interface BlancPalette {
+-  bg: string;
+-  surface: string;
+-  raised: string;
+-  border: string;
+-  text: string;
+-  dim: string;
+-  accent: string;
+-  accentDim: string;
+-  onAccent: string;
+-}
+-const PALETTES: Record<string, {light: BlancPalette, dark: BlancPalette}> = {
+-  sunrise: {
+-    light: {
+-      bg: '#f8f2e8',
+-      surface: '#f2eade',
+-      raised: '#ffffff',
+-      border: '#e1d7c9',
+-      text: '#12100b',
+-      dim: '#6b6257',
+-      accent: '#805d28',
+-      accentDim: 'rgba(128, 93, 40, 0.16)',
+-      onAccent: '#ffffff',
+-    },
+-    dark: {
+-      bg: '#17130f',
+-      surface: '#2d251d',
+-      raised: '#221d17',
+-      border: '#4a3e31',
+-      text: '#f7f0e5',
+-      dim: '#b8aa98',
+-      accent: '#d4ad66',
+-      accentDim: 'rgba(212, 173, 102, 0.2)',
+-      onAccent: '#17130f',
+-    },
+-  },
+-  neutral: {
+-    light: {
+-      bg: '#fbfaf6',
+-      surface: '#f3f1eb',
+-      raised: '#ffffff',
+-      border: '#e5e2da',
+-      text: '#14130f',
+-      dim: '#6a665e',
+-      accent: '#1f1e1b',
+-      accentDim: 'rgba(20, 19, 15, 0.08)',
+-      onAccent: '#ffffff',
+-    },
+-    dark: {
+-      bg: '#1b1b1b',
+-      surface: '#262625',
+-      raised: '#202020',
+-      border: '#3a3a38',
+-      text: '#f3f1ec',
+-      dim: '#a9a69e',
+-      accent: '#f3f1ec',
+-      accentDim: 'rgba(243, 241, 236, 0.14)',
+-      onAccent: '#1b1b1b',
+-    },
+-  },
+-};
++// Shared by the Settings page and its live previews, in token order.
++export const blancThemes = [
++  {
++    id: 'champagne', label: 'blancThemeChampagne',
++    light: {
++      tray: '#EAE2D0', bg: '#F5EFE1', raised: '#FFFFFF', surface: '#F8F4E9',
++      text: '#231C11', dim: '#645740', border: '#EAE3D3',
++      accent: '#825E16', onAccent: '#FFFFFF', accentDim: '#F6EFE0',
++    },
++    dark: {
++      tray: '#322A1D', bg: '#120E08', raised: '#221C11', surface: '#2C2416',
++      text: '#F8F3E8', dim: '#C1B49C', border: '#3A2F1C',
++      accent: '#E5C57B', onAccent: '#181208', accentDim: '#2A2215',
++    },
++  },
++  {
++    id: 'golden', label: 'blancThemeGolden',
++    light: {
++      tray: '#E5DED5', bg: '#F2ECE5', raised: '#FFFFFF', surface: '#F7F3EE',
++      text: '#211B14', dim: '#665A4C', border: '#E4E4E4',
++      accent: '#805415', onAccent: '#FFFFFF', accentDim: '#F4EEE4',
++    },
++    dark: {
++      tray: '#302D29', bg: '#141210', raised: '#1E1E1E', surface: '#262626',
++      text: '#F5F5F5', dim: '#B5B5B5', border: '#343434',
++      accent: '#EFEFEF', onAccent: '#121212', accentDim: '#272522',
++    },
++  },
++  {
++    id: 'monochrome', label: 'blancThemeMonochrome',
++    light: {
++      tray: '#E3E3E5', bg: '#F1F1F2', raised: '#FFFFFF', surface: '#F5F5F5',
++      text: '#1B1B1B', dim: '#5D5D5D', border: '#E4E4E4',
++      accent: '#252525', onAccent: '#FFFFFF', accentDim: '#EFEFEF',
++    },
++    dark: {
++      tray: '#2E2E2E', bg: '#121212', raised: '#1E1E1E', surface: '#262626',
++      text: '#F5F5F5', dim: '#B5B5B5', border: '#343434',
++      accent: '#EFEFEF', onAccent: '#121212', accentDim: '#272727',
++    },
++  },
++  {
++    id: 'midnight', label: 'blancThemeMidnight',
++    light: {
++      tray: '#DCE4F0', bg: '#EAEFF6', raised: '#FFFFFF', surface: '#F3F6FA',
++      text: '#141E2E', dim: '#4B586B', border: '#DCE3EE',
++      accent: '#1F3A60', onAccent: '#FFFFFF', accentDim: '#EBF0F7',
++    },
++    dark: {
++      tray: '#233046', bg: '#0B111B', raised: '#141D2C', surface: '#1B2639',
++      text: '#EFF3FA', dim: '#9BAAC0', border: '#26354B',
++      accent: '#9BB8E8', onAccent: '#0B121E', accentDim: '#1B2639',
++    },
++  },
++  {
++    id: 'sage', label: 'blancThemeSage',
++    light: {
++      tray: '#DEE4DB', bg: '#ECEFE9', raised: '#FFFFFF', surface: '#F4F6F2',
++      text: '#1B241B', dim: '#505D4F', border: '#DFE5DC',
++      accent: '#3C5B40', onAccent: '#FFFFFF', accentDim: '#EEF2EC',
++    },
++    dark: {
++      tray: '#263226', bg: '#0E140E', raised: '#171F17', surface: '#1F291F',
++      text: '#F1F5F0', dim: '#A2B3A0', border: '#2C382B',
++      accent: '#9EC29B', onAccent: '#0E160E', accentDim: '#1E281E',
++    },
++  },
++  {
++    id: 'terracotta', label: 'blancThemeTerracotta',
++    light: {
++      tray: '#E8DDD5', bg: '#F4ECE6', raised: '#FFFFFF', surface: '#F8F2EE',
++      text: '#261813', dim: '#665048', border: '#EAE0D9',
++      accent: '#9A4930', onAccent: '#FFFFFF', accentDim: '#F5EDE7',
++    },
++    dark: {
++      tray: '#352620', bg: '#140E0B', raised: '#241915', surface: '#2E211C',
++      text: '#F7F1EE', dim: '#BEACA4', border: '#3B2922',
++      accent: '#E6A388', onAccent: '#1B0F0B', accentDim: '#2C1F1A',
++    },
++  },
++  {
++    id: 'obsidian', label: 'blancThemeObsidian',
++    light: {
++      tray: '#E2E0DC', bg: '#EEEDEB', raised: '#FFFFFF', surface: '#F5F4F2',
++      text: '#151412', dim: '#595651', border: '#E4E2DE',
++      accent: '#1E1C19', onAccent: '#FFFFFF', accentDim: '#F0EFED',
++    },
++    dark: {
++      tray: '#262522', bg: '#080807', raised: '#161514', surface: '#201F1D',
++      text: '#F6F4F0', dim: '#B2AEA7', border: '#2B2926',
++      accent: '#E0BD74', onAccent: '#110F0B', accentDim: '#21201E',
++    },
++  },
++  {
++    id: 'muted-blues', label: 'blancThemeMutedBlues',
++    light: {
++      tray: '#DAE2EE', bg: '#E8EDF4', raised: '#FFFFFF', surface: '#F3F6FA',
++      text: '#1E252E', dim: '#676C71', border: '#DDE3EC',
++      accent: '#2B55EC', onAccent: '#F9FBFE', accentDim: '#EEF0F3',
++    },
++    dark: {
++      tray: '#25313D', bg: '#0B1117', raised: '#1B242B', surface: '#141C23',
++      text: '#EEF2F7', dim: '#A3ADB6', border: '#2A3644',
++      accent: '#8BA4FF', onAccent: '#08101B', accentDim: '#252741',
++    },
++  },
++];
++type BlancPalette = typeof blancThemes[number]['light'];
++
++export function blancPalette(id: string|undefined) {
++  return blancThemes.find(theme => theme.id === id) ?? blancThemes[0];
++}
+ 
+ function blancTokens(p: BlancPalette): Record<string, string> {
+   return {
+@@ -229,9 +276,9 @@
+     '--color-sys-tonal-outline': p.border,
+     '--cr-separator-line': `1px solid ${p.border}`,
+     '--blanc-separator-color': p.border,
+-    // Shipping's sheet cards: a hairline border, 14px corners, a faint lift.
++    // A single hairline around each card.
+     '--cr-card-shadow': `0 0 0 1px ${p.border}, 0 1px 2px rgba(18, 16, 11, 0.04)`,
+-    '--cr-card-border-radius': '14px',
++    '--cr-card-border-radius': '15px',
+     // Dialogs are Blanc's cards too, not Chromium's cool gray in Dark.
+     '--cr-dialog-background-color': p.raised,
+     '--cr-dialog-border-radius': '14px',
+@@ -264,6 +311,7 @@
+     '--cr-centered-card-width-percentage': '1',
+     '--cr-centered-card-min-width': '0',
+     '--color-radio-button-foreground-checked': p.accent,
++    '--blanc-canvas': p.bg,
+     '--blanc-raised': p.raised,
+     '--blanc-accent-ring': p.accentDim,
+     '--blanc-select-chevron':
+@@ -276,26 +324,26 @@
+   };
+ }
+ 
+-let blancSurface = 'sunrise';
++let visualTheme = 'champagne';
+ let blancTheme = 'system';
+ const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+ 
+ function applyBlancTheme() {
+-  const palettes = PALETTES[blancSurface] ?? PALETTES['sunrise'];
++  const palettes = blancPalette(visualTheme);
+   const dark = blancTheme === 'dark' || (blancTheme === 'system' && darkQuery.matches);
+   const palette = dark ? palettes.dark : palettes.light;
+   const root = document.documentElement;
++  root.dataset['visualTheme'] = palettes.id;
+   root.dataset['blancAppearance'] = dark ? 'dark' : 'light';
+   root.style.colorScheme = dark ? 'dark' : 'light';
+   for (const [name, value] of Object.entries(blancTokens(palette))) {
+     root.style.setProperty(name, value);
+   }
+   root.style.backgroundColor = palette.bg;
+-  // Shipping's UI type: Instrument Sans at width 98, +0.01em.
+-  root.style.fontFamily =
+-      '"Instrument Sans", "Inter", -apple-system, system-ui, sans-serif';
+-  root.style.setProperty('font-variation-settings', '"wdth" 98');
+-  root.style.letterSpacing = '0.01em';
++  root.style.fontFamily = '"Allo", -apple-system, "Segoe UI Variable", system-ui, sans-serif';
++  root.style.fontVariationSettings = '"ROND" 50';
++  root.style.fontFeatureSettings = '"clig" 0, "calt" 0, "tnum" 1, "zero" 1';
++  root.style.letterSpacing = 'normal';
+   // Chromium sets its own system-ui stack on body, which every shadow tree
+   // inherits, so the face and the body size go there too.
+   document.body.style.fontFamily = root.style.fontFamily;
+@@ -309,7 +357,7 @@
+     return;
+   }
+   const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+-  const face = new FontFace('Instrument Sans', bytes.buffer, {weight: '400 700'});
++  const face = new FontFace('Allo', bytes.buffer, {weight: '100 900'});
+   document.fonts.add(await face.load());
+ }
+ 
+@@ -321,15 +369,15 @@
+ }
+ 
+ blancSettings.get().then(state => {
+-  blancSurface = state.surfaceStyle;
++  visualTheme = state.visualTheme;
+   blancTheme = state.theme;
+   applyBlancTheme();
+   applyBlancZoom(state.pageZoom);
+ });
+ blancSettings.listen(state => {
+   applyBlancZoom(state.pageZoom);
+-  if (state.surfaceStyle !== blancSurface || state.theme !== blancTheme) {
+-    blancSurface = state.surfaceStyle;
++  if (state.visualTheme !== visualTheme || state.theme !== blancTheme) {
++    visualTheme = state.visualTheme;
+     blancTheme = state.theme;
+     applyBlancTheme();
+   }
+diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+--- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
++++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+@@ -4,6 +4,7 @@
+ 
+ import {html} from '//resources/lit/v3_0/lit.rollup.js';
+ 
++import {blancPalette, blancThemes} from '../blanc_settings_proxy.js';
+ import {loadTimeData} from '../i18n_setup.js';
+ import type {SettingsAppearancePageElement} from './appearance_page.js';
+ 
+@@ -11,6 +12,57 @@
+   return html`<!--_html_template_start_-->
+ <settings-section page-title="$i18n{appearancePageTitle}">
+   <div route-path="default">
++    <section id="blancAppearance" aria-labelledby="blancThemeLabel"
++        @keydown="${this.onBlancRadioKeydown_}">
++      <div class="blanc-theme-header">
++        <h3 id="blancThemeLabel">$i18n{blancTheme}</h3>
++        <div id="colorSchemeModeRow" ?hidden="${!this.showColorSchemeMode_()}">
++          <div id="colorSchemeModeSelect" role="radiogroup" aria-label="$i18n{colorSchemeMode}"
++              @change="${this.onColorSchemeModeChange_}">
++            ${this.colorSchemeModeOptions_.map(item => html`
++              <label>
++                <input type="radio" name="blancMode" value="${item.value}"
++                    .checked="${this.isSelectedColorSchemeMode_(item.value)}">
++                <span>${item.name}</span>
++              </label>
++            `)}
++          </div>
++        </div>
++      </div>
++      <div id="blancThemes" role="radiogroup" aria-labelledby="blancThemeLabel"
++          data-preview="${this.blancPreview_()}">
++        ${blancThemes.map(theme => html`
++          <label class="blanc-theme">
++            <span class="blanc-tray" aria-hidden="true">
++              ${(['light', 'dark'] as const).map(mode => html`
++                <span class="blanc-layer ${mode}" style="
++                    --tray:${theme[mode].tray}; --canvas:${theme[mode].bg}; --surface:${theme[mode].raised};
++                    --muted:${theme[mode].surface}; --ink:${theme[mode].text};
++                    --accent:${theme[mode].accent}; --separator:${theme[mode].border}">
++                  <span class="blanc-window">
++                    <span class="blanc-side">
++                      <span class="blanc-lights"><i></i><i></i><i></i></span>
++                      <i></i><i></i><i></i><i></i>
++                    </span>
++                    <span class="blanc-pane">
++                      <i></i><i></i><i></i><i></i><i></i>
++                    </span>
++                  </span>
++                </span>
++              `)}
++            </span>
++            <span class="blanc-caption">
++              <input type="radio" name="blancVisualTheme" value="${theme.id}"
++                  ?disabled="${!this.blancVisualThemePref_ ||
++                      this.blancVisualThemePref_.enforcement === chrome.settingsPrivate.Enforcement.ENFORCED}"
++                  .checked="${theme === blancPalette(this.blancVisualThemePref_?.value)}"
++                  @change="${this.onBlancThemeChange_}">
++              <span>${loadTimeData.getString(theme.label)}</span>
++            </span>
++          </label>
++        `)}
++      </div>
++    </section>
+     <div class="settings-row first" id="themeRow"
+         ?hidden="${!this.pageVisibility_.setTheme}">
+       <cr-link-row id="openTheme" class="first"
+@@ -97,23 +149,6 @@
+         </cr-button>
+       ` : ''}
+     </div>
+-    <div id="colorSchemeModeRow" class="cr-row"
+-        ?hidden="${!this.showColorSchemeMode_()}">
+-      <div id="colorSchemeModeLabel" class="flex cr-padded-text"
+-          aria-hidden="true">
+-        $i18n{colorSchemeMode}
+-      </div>
+-      <select id="colorSchemeModeSelect" class="md-select"
+-          @change="${this.onColorSchemeModeChange_}"
+-          aria-labelledby="colorSchemeModeLabel">
+-        ${this.colorSchemeModeOptions_.map(item => html`
+-          <option value="${item.value}"
+-              ?selected="${this.isSelectedColorSchemeMode_(item.value)}">
+-            ${item.name}
+-          </option>
+-        `)}
+-      </select>
+-    </div>
+     <div class="cr-row">
+       <div class="flex cr-padded-text" aria-hidden="true">
+         <div>$i18n{blancVerticalTabsTextSize}</div>
+@@ -209,18 +244,6 @@
+         </settings-dropdown-menu>
+       </div>
+     ` : ''}
+-    <!-- Blanc's own pages: Sunrise or Neutral (S1.7). -->
+-    <div id="blancSurfaceStyleRow" class="cr-row">
+-      <div class="flex cr-padded-text" aria-hidden="true">
+-        <div>$i18n{blancSurfaceStyle}</div>
+-        <div class="secondary">$i18n{blancSurfaceStyleHint}</div>
+-      </div>
+-      <settings-dropdown-menu id="blancSurfaceStyle" no-label-float
+-          pref-key="blanc.appearance.surface_style"
+-          label="$i18n{blancSurfaceStyle}"
+-          .menuOptions="${this.blancSurfaceStyleOptions_}">
+-      </settings-dropdown-menu>
+-    </div>
+ <if expr="is_macosx">
+     <!-- Blanc's app icon (F17): shipping's macOS catalog. -->
+     <div id="blancAppIconRow" class="cr-row">
+diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
+--- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
++++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
+@@ -27,13 +27,13 @@
+ import {assertNotReachedCase} from 'chrome://resources/js/assert.js';
+ // </if>
+ // clang-format on
+-import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
++import {CrLitElement, css} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ 
+ import type {DropdownMenuOptionList, SettingsDropdownMenuElement} from '../controls/settings_dropdown_menu.js';
+ import type {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js';
+ import {isMac} from 'chrome://resources/js/platform.js';
+-import {blancSettings} from '../blanc_settings_proxy.js';
++import {blancSettings, blancThemes} from '../blanc_settings_proxy.js';
+ 
+ import {loadTimeData} from '../i18n_setup.js';
+ import type {MetricsBrowserProxy} from '../metrics_browser_proxy.js';
+@@ -81,7 +81,6 @@
+ export interface SettingsAppearancePageElement {
+   $: {
+     colorSchemeModeRow: HTMLElement,
+-    colorSchemeModeSelect: HTMLSelectElement,
+     defaultFontSize: SettingsDropdownMenuElement,
+     zoomLevel: HTMLSelectElement,
+   };
+@@ -137,7 +136,221 @@
+   }
+ 
+   static override get styles() {
+-    return getCss();
++    return [getCss(), css`
++      #blancAppearance {
++        container-type: inline-size;
++        /* Settings Refresh makes shared cards transparent. These previews
++           and the selected segment always sit on the palette's surface. */
++        --cr-card-background-color: var(--blanc-raised);
++        --cr-card-shadow: 0 0 0 1px var(--blanc-separator-color), 0 2px 8px #0001;
++        background: var(--blanc-canvas);
++        color: var(--cr-primary-text-color);
++        padding: 12px 16px 20px;
++      }
++      .blanc-theme-header {
++        display: flex;
++        flex-wrap: wrap;
++        align-items: center;
++        justify-content: space-between;
++        gap: 10px;
++        margin-bottom: 12px;
++      }
++      #blancThemeLabel {
++        color: var(--cr-secondary-text-color);
++        font-size: 13px;
++        font-weight: 600;
++        margin: 0;
++      }
++      #colorSchemeModeSelect {
++        display: flex;
++        flex-wrap: wrap;
++        padding: 3px;
++        border: 1px solid var(--blanc-separator-color);
++        border-radius: 999px;
++        background: var(--color-sys-base-container);
++      }
++      #colorSchemeModeSelect label {
++        position: relative;
++        flex: 1;
++        text-align: center;
++      }
++      #colorSchemeModeSelect input {
++        position: absolute;
++        inset: 0;
++        margin: 0;
++        width: 100%;
++        height: 100%;
++        opacity: 0;
++        cursor: pointer;
++      }
++      #colorSchemeModeSelect span {
++        display: block;
++        padding: 4px 12px;
++        border-radius: 999px;
++        color: var(--cr-secondary-text-color);
++        font-size: 13px;
++        font-weight: 500;
++        transition: background-color 120ms ease-out;
++      }
++      #colorSchemeModeSelect input:checked + span {
++        color: var(--cr-primary-text-color);
++        background: var(--cr-card-background-color);
++        box-shadow: var(--cr-card-shadow);
++        font-weight: 600;
++      }
++      #blancThemes {
++        display: grid;
++        grid-template-columns: repeat(4, minmax(0, 1fr));
++        gap: 18px 14px;
++        padding: 18px;
++        border-radius: 15px;
++        background: var(--cr-card-background-color);
++        box-shadow: var(--cr-card-shadow);
++      }
++      @container (width < 540px) {
++        #blancThemes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
++      }
++      @container (width < 295px) {
++        #blancThemes { grid-template-columns: minmax(0, 1fr); }
++        #colorSchemeModeSelect span { padding-inline: 7px; }
++      }
++      .blanc-theme {
++        cursor: pointer;
++        display: flex;
++        flex-direction: column;
++        align-items: center;
++        gap: 9px;
++        color: var(--cr-primary-text-color);
++        font-size: 12.5px;
++        font-weight: 500;
++        text-align: center;
++        overflow-wrap: anywhere;
++      }
++      .blanc-caption {
++        display: inline-flex;
++        align-items: center;
++        justify-content: center;
++        gap: 6px;
++        max-width: 100%;
++        border-radius: 4px;
++      }
++      .blanc-caption input {
++        appearance: none;
++        flex: none;
++        width: 14px;
++        height: 14px;
++        margin: 0;
++        border: 1.5px solid var(--cr-secondary-text-color);
++        border-radius: 50%;
++        cursor: inherit;
++        transition: background-color 120ms ease-out;
++      }
++      .blanc-caption input:checked {
++        border-color: var(--cr-checked-color);
++        background: var(--cr-checked-color);
++        box-shadow: inset 0 0 0 2px var(--cr-card-background-color);
++      }
++      #blancAppearance input:focus { outline: none; }
++      .blanc-caption:has(input:focus-visible),
++      #colorSchemeModeSelect input:focus-visible + span {
++        outline: 1px solid var(--cr-focus-outline-color);
++        outline-offset: 3px;
++      }
++      .blanc-tray {
++        position: relative;
++        overflow: hidden;
++        width: 100%;
++        aspect-ratio: 16 / 10.6;
++        border-radius: 13px;
++        transition: transform 120ms ease-out;
++      }
++      .blanc-theme:hover .blanc-tray { transform: translateY(-1px); }
++      .blanc-theme:has(input:checked) .blanc-tray {
++        outline: 2px solid var(--cr-checked-color);
++        outline-offset: 3px;
++      }
++      .blanc-layer {
++        position: absolute;
++        inset: 0;
++        display: flex;
++        padding: 6%;
++        background: var(--tray);
++      }
++      [data-preview="system"] .blanc-layer.dark {
++        clip-path: polygon(58% 0, 100% 0, 100% 100%, 40% 100%);
++      }
++      [data-preview="light"] .blanc-layer.dark,
++      [data-preview="dark"] .blanc-layer.light { display: none; }
++      .blanc-window {
++        flex: 1;
++        display: grid;
++        grid-template-columns: 30% 1fr;
++        overflow: hidden;
++        border-radius: 7px;
++        background: var(--surface);
++        box-shadow: 0 2px 7px #0002, 0 0 0 0.5px var(--separator);
++      }
++      .blanc-side, .blanc-pane {
++        display: flex;
++        flex-direction: column;
++        gap: 7%;
++        padding: 5px;
++      }
++      .blanc-side {
++        background: var(--canvas);
++        border-inline-end: 0.5px solid var(--separator);
++      }
++      .blanc-lights { display: flex; gap: 2px; margin-bottom: 3px; }
++      .blanc-lights i, .blanc-side > i::before {
++        width: 4px;
++        height: 4px;
++        border-radius: 50%;
++        background: #FF5F57;
++      }
++      .blanc-lights i:nth-child(2) { background: #FEBC2E; }
++      .blanc-lights i:nth-child(3) { background: #28C840; }
++      .blanc-side > i, .blanc-pane > i:first-child {
++        display: flex;
++        align-items: center;
++        gap: 3px;
++      }
++      .blanc-side > i::before { content: ""; border-radius: 1px; background: #D06A4C; }
++      .blanc-side > i:nth-child(3)::before { background: #DDA03A; }
++      .blanc-side > i:nth-child(4)::before { background: #4A86C8; }
++      .blanc-side > i:nth-child(5)::before { background: #C2628E; }
++      .blanc-side > i::after, .blanc-pane > i:first-child::after {
++        content: "";
++        flex: 1;
++        height: 3px;
++        background: var(--ink);
++        border-radius: 3px;
++        opacity: 0.24;
++      }
++      .blanc-pane > i { height: 16%; width: 65%; border-radius: 4px; }
++      .blanc-pane > i:first-child::before {
++        content: "";
++        height: 100%;
++        aspect-ratio: 1;
++        border-radius: 50%;
++        background: var(--accent);
++      }
++      .blanc-pane > i:nth-child(2) { background: var(--accent); width: 46%; align-self: flex-end; }
++      .blanc-pane > i:nth-child(3) { background: var(--muted); }
++      .blanc-pane > i:nth-child(4) { background: var(--muted); width: 44%; }
++      .blanc-pane > i:last-child { width: auto; border: 0.5px solid var(--separator); margin-top: auto; }
++      @media (prefers-reduced-motion: reduce) {
++        #colorSchemeModeSelect span, .blanc-caption input, .blanc-tray { transition: none; }
++        .blanc-theme:hover .blanc-tray { transform: none; }
++      }
++      @media (prefers-contrast: more) {
++        #blancThemes, #colorSchemeModeSelect, #colorSchemeModeSelect input:checked + span,
++        .blanc-caption input { border: 1.5px solid var(--cr-primary-text-color); }
++      }
++      @media (forced-colors: active) {
++        .blanc-caption input { appearance: auto; }
++        #colorSchemeModeSelect input:checked + span { border: 1px solid Highlight; }
++      }
++    `];
+   }
+ 
+   override render() {
+@@ -175,7 +388,7 @@
+       // <if expr="is_macosx">
+       blancAppIconOptions_: {type: Array},
+       // </if>
+-      blancSurfaceStyleOptions_: {type: Array},
++      blancVisualThemePref_: {type: Object},
+       sidePanelAlignmentOverridesPref_: {type: Object},
+       sidePanelIsRightAlignedPref_: {type: Object},
+       themeIdPref_: {type: Object},
+@@ -339,10 +552,7 @@
+     {value: 'sunrise-amber', name: 'Sunrise Amber'},
+   ];
+   // </if>
+-  protected accessor blancSurfaceStyleOptions_: DropdownMenuOptionList = [
+-    {value: 'sunrise', name: loadTimeData.getString('blancSurfaceStyleSunrise')},
+-    {value: 'neutral', name: loadTimeData.getString('blancSurfaceStyleNeutral')},
+-  ];
++  protected accessor blancVisualThemePref_: PrefObject<string>|undefined = undefined;
+   private accessor sidePanelAlignmentOverridesPref_:
+       PrefObject<Record<string, boolean>>|undefined = undefined;
+   private accessor sidePanelIsRightAlignedPref_: PrefObject<boolean>|undefined =
+@@ -365,22 +575,18 @@
+ 
+   protected accessor colorSchemeModeOptions_:
+       Array<{value: ColorSchemeMode, name: string}> = [
+-        {
+-          value: ColorSchemeMode.kLight,
+-          name: loadTimeData.getString('lightMode'),
+-        },
+-        {
+-          value: ColorSchemeMode.kDark,
+-          name: loadTimeData.getString('darkMode'),
+-        },
+-        {
+-          value: ColorSchemeMode.kSystem,
+-          name: loadTimeData.getString('systemMode'),
+-        },
++        {value: ColorSchemeMode.kLight, name: loadTimeData.getString('blancLight')},
++        {value: ColorSchemeMode.kSystem, name: loadTimeData.getString('blancSystem')},
++        {value: ColorSchemeMode.kDark, name: loadTimeData.getString('blancDark')},
+       ];
+ 
+-  private accessor selectedColorSchemeMode_: ColorSchemeMode|undefined =
+-      undefined;
++  private accessor selectedColorSchemeMode_: ColorSchemeMode = ColorSchemeMode.kSystem;
++
++  protected blancPreview_(): string {
++    if (this.selectedColorSchemeMode_ === ColorSchemeMode.kLight) return 'light';
++    if (this.selectedColorSchemeMode_ === ColorSchemeMode.kDark) return 'dark';
++    return 'system';
++  }
+ 
+   /**
+    * List of options for the font size drop-down menu.
+@@ -482,6 +688,7 @@
+       'browser.pin_split_tab_button': 'pinSplitTabButtonPref_',
+       'browser.show_forward_button': 'showForwardButtonPref_',
+       'browser.show_home_button': 'showHomeButtonPref_',
++      'blanc.appearance.visual_theme': 'blancVisualThemePref_',
+       'blanc.island.auto_hide': 'blancIslandAutoHidePref_',
+       'extensions.theme.id': 'themeIdPref_',
+       // <if expr="is_linux">
+@@ -508,7 +715,7 @@
+               this.selectedColorSchemeMode_ =
+                   this.colorSchemeModeOptions_
+                       .find(mode => colorSchemeMode === mode.value)
+-                      ?.value;
++                      ?.value ?? ColorSchemeMode.kSystem;
+             });
+     this.colorSchemeModeBrowserProxy_.handler.initializeColorSchemeMode();
+   }
+@@ -768,9 +975,27 @@
+     return colorSchemeMode === this.selectedColorSchemeMode_;
+   }
+ 
+-  protected onColorSchemeModeChange_(): void {
+-    this.colorSchemeModeBrowserProxy_.handler.setColorSchemeMode(
+-        parseInt(this.$.colorSchemeModeSelect.value, 10) as ColorSchemeMode);
++  protected onColorSchemeModeChange_(event: Event) {
++    const value = (event.target as HTMLInputElement).value;
++    const mode = this.colorSchemeModeOptions_.find(item => String(item.value) === value);
++    if (mode) this.colorSchemeModeBrowserProxy_.handler.setColorSchemeMode(mode.value);
++  }
++
++  protected onBlancThemeChange_(event: Event) {
++    const input = event.currentTarget as HTMLInputElement;
++    if (input.checked && blancThemes.some(theme => theme.id === input.value)) {
++      PrefService.getInstance().setPrefValue('blanc.appearance.visual_theme', input.value);
++    }
++  }
++
++  // Named native radios provide one tab stop, arrows and Space. Add Enter.
++  protected onBlancRadioKeydown_(event: KeyboardEvent) {
++    const input = event.target;
++    if (event.key === 'Enter' && input instanceof HTMLInputElement &&
++        input.type === 'radio') {
++      event.preventDefault();
++      input.click();
++    }
+   }
+ 
+   protected onZoomLevelChange_() {

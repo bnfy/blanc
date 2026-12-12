@@ -405,6 +405,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "content/public/common/url_constants.h"
 #include "blanc/common/menu_strings.h"
 #include "blanc/common/settings_strings.h"
+#include "blanc/common/visual_theme.h"
 #include "blanc/browser/sync/desktop_sync_service.h"
 #include "blanc/browser/sync/desktop_sync_settings.h"
 #include "content/public/browser/context_menu_params.h"
@@ -510,8 +511,7 @@ uint32_t ActiveSandboxFlags(content::RenderFrameHost* frame) {
 
 // Shipping's islandHoverOpen (F1): off by default.
 constexpr char kIslandHoverOpenPref[] = "blanc.island.hover_open";
-// Shipping's islandSiteColors and searchPriorityResults, and
-// its surfaceStyle for Blanc's own pages (S1.7; registered by patch 0023).
+// Shipping's islandSiteColors and searchPriorityResults (patch 0023).
 constexpr char kIslandSiteColorsPref[] = "blanc.island.site_colors";
 // Match site colors from the page's styles rather than its pixels. Copying
 // the page's surface makes Viz on Windows draw that frame without
@@ -688,7 +688,6 @@ constexpr char16_t kIslandTintProbe[] = uR"BLANC((() => {
   return count >= 3 ? best : '';
 })())BLANC";
 constexpr char kSearchPriorityResultsPref[] = "blanc.island.search_priority_results";
-constexpr char kSurfaceStylePref[] = "blanc.appearance.surface_style";
 constexpr char kDefaultFontSizePref[] = "webkit.webprefs.default_font_size";
 // Appearance > Font size also scales Blanc's own pages (owner, 2026-11-09), so
 // the change shows at once. Medium (16) is 100%; the ends are eased and held
@@ -5027,6 +5026,7 @@ base::DictValue Snapshot(BrowserWindowInterface* browser, Owner* owner) {
   auto* extensions = browser_view && browser_view->toolbar()
       ? browser_view->toolbar()->extensions_container_for_testing() : nullptr;
   const int extension_width = extensions ? 26 : 0;
+  const auto visual_theme = blanc::GetVisualTheme(browser->GetProfile()->GetOriginalProfile()->GetPrefs());
   return base::DictValue()
       .Set("blockerHealth", blanc::BlockerHealth())
       .Set("installedTheme", InstalledTheme(browser->GetProfile()))
@@ -5063,7 +5063,8 @@ base::DictValue Snapshot(BrowserWindowInterface* browser, Owner* owner) {
       // values of the retired profile preference now use site icons.
       .Set("islandTabIcons", true)
       .Set("searchPriorityResults", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(kSearchPriorityResultsPref))
-      .Set("surfaceStyle", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetString(kSurfaceStylePref) == "neutral" ? "neutral" : "sunrise")
+      .Set("visualTheme", std::string(blanc::VisualThemeId(visual_theme)))
+      .Set("surfaceStyle", blanc::LegacySurfaceStyle(visual_theme))
       .Set("miniWindow", IsMiniWindow(browser))
       .Set("nativeWindowId", browser->GetSessionID().id())
       .Set("windowBounds", [&] {const auto b=browser->GetWindow()->GetBounds();return base::DictValue().Set("x",b.x()).Set("y",b.y()).Set("width",b.width()).Set("height",b.height());}())
@@ -6889,7 +6890,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
                       base::BindRepeating(&Handler::OnSiteColorsChanged, base::Unretained(this)));
     island_prefs_.Add(kIslandSizePref,
                       base::BindRepeating(&Handler::OnIslandSizeChanged, base::Unretained(this)));
-    island_prefs_.Add(kSurfaceStylePref,
+    island_prefs_.Add(blanc::kVisualThemePref,
                       base::BindRepeating(&Handler::OnSurfaceStyleChanged, base::Unretained(this)));
     // Font size restyles open Blanc pages the same way.
     island_prefs_.Add(kDefaultFontSizePref,
@@ -6909,24 +6910,27 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (auto* owner = GetOwner(web_ui()->GetWebContents())) owner->SiteColorsChanged();
     OnIslandSettingChanged();
   }
-  // Shipping restyles every open Blanc page in place when Surface style
-  // changes (pages.js RESTYLE_SCRIPT), so a game or a search survives; the
-  // Start Page then repaints its wallpaper for the new palette.
+  // Restyle in place so a game or a search survives. The Start Page also
+  // repaints its wallpaper when the replacement stylesheet loads.
   void OnSurfaceStyleChanged() {
     // Each window's Island handler restyles its host and its tabs once;
     // every other Blanc page's handler leaves it to them.
     auto* owner = GetOwner(web_ui()->GetWebContents());
     if (!owner) return;
-    auto restyle = [](content::WebContents* contents) {
+    auto* prefs = Profile::FromWebUI(web_ui())->GetOriginalProfile()->GetPrefs();
+    const auto visual = base::UTF8ToUTF16(blanc::VisualThemeId(blanc::GetVisualTheme(prefs)));
+    auto restyle = [&visual](content::WebContents* contents) {
       if (!contents) return;
-      contents->GetPrimaryMainFrame()->ForEachRenderFrameHost([](content::RenderFrameHost* frame) {
+      contents->GetPrimaryMainFrame()->ForEachRenderFrameHost([&visual](content::RenderFrameHost* frame) {
         const GURL& url = frame->GetLastCommittedURL();
         if (!frame->IsRenderFrameLive() || !url.SchemeIs(content::kChromeUIScheme) ||
             url.host() != "blanc-prototype" ||
             !content::ChildProcessSecurityPolicy::GetInstance()->HasWebUIBindings(
                 frame->GetProcess()->GetID())) return;
         frame->ExecuteJavaScript(
-            u"(()=>{const links=[...document.querySelectorAll('link[rel=\"stylesheet\"][href^=\"pages.css\"]')];"
+            u"(()=>{const root=document.documentElement;if(!root)return;"
+            u"if(root.dataset.visualTheme!=='" + visual + u"')root.dataset.visualTheme='" + visual + u"';"
+            u"const links=[...document.querySelectorAll('link[rel=\"stylesheet\"][href^=\"pages.css\"]')];"
             u"if(!links.length)return;const next=links[0].cloneNode();next.href='pages.css?restyle='+Date.now();"
             u"next.addEventListener('load',()=>{for(const link of links)link.remove();window.dispatchEvent(new Event('blanc-surface-changed'));},{once:true});"
             u"links[links.length-1].after(next);})()",
@@ -15032,19 +15036,23 @@ UI::UI(content::WebUI* web_ui) : ui::MojoWebUIController(web_ui, /*enable_chrome
               std::move(callback).Run(bytes);
               return;
             }
-            // Blanc's documents load this before strings.js: the launch's
-            // pinned language, or null to follow the browser's languages.
+            // Synchronous bootstrap before the first paint, including pages
+            // opened as tabs. Only canonical IDs can enter the script.
             if (path == "ui-language.js") {
               const auto& pin = LaunchUiLanguage();
+              const auto theme = blanc::GetVisualTheme(
+                  profile ? profile->GetOriginalProfile()->GetPrefs() : nullptr);
               const std::string script = "window.__blancUiLanguage=" +
-                  (pin ? "\"" + *pin + "\"" : std::string("null")) + ";\n";
+                  (pin ? "\"" + *pin + "\"" : std::string("null")) + ";\n" +
+                  "document.documentElement.dataset.visualTheme='" +
+                  std::string(blanc::VisualThemeId(theme)) + "';\n";
               std::move(callback).Run(base::MakeRefCounted<base::RefCountedString>(script));
               return;
             }
-            // A change to Surface style or zoom requests a fresh stylesheet.
+            // A change to theme or zoom requests a fresh stylesheet.
             if (path == "pages/pages.css" || path.starts_with("pages/pages.css?restyle=")) {
               const bool neutral = profile &&
-                  profile->GetOriginalProfile()->GetPrefs()->GetString(kSurfaceStylePref) == "neutral";
+                  blanc::GetVisualTheme(profile->GetOriginalProfile()->GetPrefs()) == blanc::VisualTheme::kMonochrome;
               const double zoom = profile ? BlancPagesZoom(*profile->GetOriginalProfile()->GetPrefs()) : 1.0;
 #if BUILDFLAG(ENABLE_BLANC_DISK_ASSETS)
               if (!root.empty()) {
@@ -15206,6 +15214,7 @@ std::unique_ptr<views::WebView> CreateIsland(
   blanc::WatchShortcutKeys(base::BindRepeating(&RunBlancShortcut));
 #endif
   blanc::browser_api::EnsureBlancDefaultSearch(browser->GetProfile()->GetOriginalProfile());
+  blanc::MigrateVisualTheme(browser->GetProfile()->GetOriginalProfile()->GetPrefs());
   // Start persisted desktop Sync with the first eligible window, even if
   // Settings is never opened. ForProfile is idempotent and rejects OTR,
   // guest and secondary profiles; never substitute GetOriginalProfile().

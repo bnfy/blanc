@@ -1,6 +1,7 @@
 // Check the fork's Island files against their SHA-256 manifest, the served
 // paths and the shared Browser artwork in this checkout.
 //   node chromium/tools/assets.mjs --check          verify, write nothing
+//   node chromium/tools/assets.mjs --update=host.js refresh named existing files (repeatable)
 //   node chromium/tools/assets.mjs --out=/durable    assemble a served folder
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,10 +28,18 @@ export function islandFiles(spec=JSON.parse(fs.readFileSync(path.join(root,'blan
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const out=process.argv.find(a=>a.startsWith('--out='))?.slice(6);
- if(!out&&!process.argv.includes('--check'))throw Error('Usage: assets.mjs --check | --out=DIR');
- const spec=JSON.parse(fs.readFileSync(path.join(root,'blanc/island-assets.json')));
+ const updates=process.argv.filter(a=>a.startsWith('--update=')).map(a=>a.slice(9));
+ if(Number(!!out)+Number(!!updates.length)+Number(process.argv.includes('--check'))!==1)
+  throw Error('Usage: assets.mjs --check | --out=DIR | --update=FILE ...');
+ const manifest=path.join(root,'blanc/island-assets.json');
+ const spec=JSON.parse(fs.readFileSync(manifest));
+ for(const name of updates){
+  if(!Object.hasOwn(spec.manifest,name))throw Error('Unknown Island asset '+name);
+  spec.manifest[name]=sha(fs.readFileSync(path.join(root,'blanc/island',name)));
+ }
  const {files,problems}=islandFiles(spec);
  if(problems.length)throw Error('Island assets differ from the manifest:\n'+problems.join('\n'));
+ if(updates.length)fs.writeFileSync(manifest,JSON.stringify(spec,null,2)+'\n');
  if(out){
   if(fs.existsSync(out))throw Error('Refusing to overwrite '+out);
   // Brand artwork follows the shared files in this checkout.

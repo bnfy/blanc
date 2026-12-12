@@ -36,6 +36,8 @@ bool ValidTemplate(const std::string& value) {
 }  // namespace
 
 bool SupportedDesktopSyncSetting(std::string_view key, const base::Value& value) {
+  if (key == "visualTheme")
+    return value.is_string() && VisualThemeId(ParseVisualTheme(value.GetString())) == value.GetString();
   if (key == "theme") return value.is_string() &&
       (value.GetString() == "system" || value.GetString() == "light" || value.GetString() == "dark");
   if (key == "adblockEnabled" || key == "bangsEnabled") return value.is_bool();
@@ -76,8 +78,12 @@ bool SupportedDesktopSyncSetting(std::string_view key, const base::Value& value)
 base::DictValue ReadDesktopSyncSettings(Profile* profile) {
   base::DictValue out;
   auto* prefs = profile->GetPrefs();
-  for (const auto& mapping : sync_merge::kSettings) {
+  for (const auto& mapping : kDesktopSettings) {
     if (mapping.pref.empty() || mapping.key == "theme" || !Editable(prefs, mapping.pref)) continue;
+    if (mapping.key == "visualTheme") {
+      out.Set(mapping.key, std::string(VisualThemeId(GetVisualTheme(prefs))));
+      continue;
+    }
     const auto* value = prefs->GetUserPrefValue(mapping.pref);
     if (!value) value = prefs->GetDefaultPrefValue(mapping.pref);
     if (value && SupportedDesktopSyncSetting(mapping.key, *value))
@@ -108,7 +114,7 @@ base::DictValue ReadDesktopSyncSettings(Profile* profile) {
 
 void ApplyDesktopSyncSettings(Profile* profile, const base::DictValue& patch) {
   auto* prefs = profile->GetPrefs();
-  for (const auto& mapping : sync_merge::kSettings) {
+  for (const auto& mapping : kDesktopSettings) {
     const auto* value = patch.Find(mapping.key);
     if (!value || mapping.pref.empty() || !Editable(prefs, mapping.pref) ||
         !SupportedDesktopSyncSetting(mapping.key, *value)) continue;
@@ -117,6 +123,8 @@ void ApplyDesktopSyncSettings(Profile* profile, const base::DictValue& patch) {
         const auto& text = value->GetString();
         theme->SetBrowserColorScheme(text == "light" ? Scheme::kLight : text == "dark" ? Scheme::kDark : Scheme::kSystem);
       }
+    } else if (mapping.key == "visualTheme") {
+      SetVisualTheme(prefs, ParseVisualTheme(value->GetString()));
     } else {
       prefs->Set(mapping.pref, *value);
     }

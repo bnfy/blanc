@@ -1381,6 +1381,8 @@
     try {
       const previousActiveTabId = snapshot?.activeTabId ?? null;
       snapshot = await request('snapshot');
+      if (snapshot.visualTheme && hostRoot.dataset.visualTheme !== snapshot.visualTheme)
+        hostRoot.dataset.visualTheme = snapshot.visualTheme;
       // Back in front after a Space came forward elsewhere: closing the
       // Island hands focus to this window's page again.
       if (lastWindowActive === false && snapshot.windowActive === true) focusLeftWindow = false;

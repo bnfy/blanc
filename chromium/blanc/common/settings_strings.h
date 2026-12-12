@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 237> kStrings_en = {{
+inline constexpr std::array<String, 249> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -252,8 +252,20 @@ inline constexpr std::array<String, 237> kStrings_en = {{
     {"blancMiniLinksHint", u"Links that match a rule still go where the rule says."},
     {"blancPlayerSitesTitle", u"Sites that open in Blanc Player"},
     {"blancPlayerSitesRemove", u"Remove {site}"},
+    {"blancTheme", u"Theme"},
+    {"blancLight", u"Light"},
+    {"blancSystem", u"System"},
+    {"blancDark", u"Dark"},
+    {"blancThemeChampagne", u"Champagne"},
+    {"blancThemeGolden", u"Golden"},
+    {"blancThemeMonochrome", u"Monochrome"},
+    {"blancThemeMidnight", u"Midnight"},
+    {"blancThemeSage", u"Sage"},
+    {"blancThemeTerracotta", u"Terracotta"},
+    {"blancThemeObsidian", u"Obsidian"},
+    {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 237> kStrings_de = {{
+inline constexpr std::array<String, 249> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -491,8 +503,20 @@ inline constexpr std::array<String, 237> kStrings_de = {{
     {"blancMiniLinksHint", u"Links, die zu einer Regel passen, gehen weiterhin dorthin, wo die Regel sie hinschickt."},
     {"blancPlayerSitesTitle", u"Websites, die in Blanc Player öffnen"},
     {"blancPlayerSitesRemove", u"{site} entfernen"},
+    {"blancTheme", u"Design"},
+    {"blancLight", u"Hell"},
+    {"blancSystem", u"System"},
+    {"blancDark", u"Dunkel"},
+    {"blancThemeChampagne", u"Champagne"},
+    {"blancThemeGolden", u"Golden"},
+    {"blancThemeMonochrome", u"Monochrome"},
+    {"blancThemeMidnight", u"Midnight"},
+    {"blancThemeSage", u"Sage"},
+    {"blancThemeTerracotta", u"Terracotta"},
+    {"blancThemeObsidian", u"Obsidian"},
+    {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 237> kStrings_es = {{
+inline constexpr std::array<String, 249> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -730,8 +754,20 @@ inline constexpr std::array<String, 237> kStrings_es = {{
     {"blancMiniLinksHint", u"Los enlaces que coinciden con una regla siguen yendo a donde dice la regla."},
     {"blancPlayerSitesTitle", u"Sitios que se abren en Blanc Player"},
     {"blancPlayerSitesRemove", u"Quitar {site}"},
+    {"blancTheme", u"Tema"},
+    {"blancLight", u"Claro"},
+    {"blancSystem", u"Sistema"},
+    {"blancDark", u"Oscuro"},
+    {"blancThemeChampagne", u"Champagne"},
+    {"blancThemeGolden", u"Golden"},
+    {"blancThemeMonochrome", u"Monochrome"},
+    {"blancThemeMidnight", u"Midnight"},
+    {"blancThemeSage", u"Sage"},
+    {"blancThemeTerracotta", u"Terracotta"},
+    {"blancThemeObsidian", u"Obsidian"},
+    {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 237> kStrings_fr = {{
+inline constexpr std::array<String, 249> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -969,8 +1005,20 @@ inline constexpr std::array<String, 237> kStrings_fr = {{
     {"blancMiniLinksHint", u"Les liens qui correspondent à une règle vont toujours là où la règle les envoie."},
     {"blancPlayerSitesTitle", u"Sites qui s'ouvrent dans Blanc Player"},
     {"blancPlayerSitesRemove", u"Retirer {site}"},
+    {"blancTheme", u"Thème"},
+    {"blancLight", u"Clair"},
+    {"blancSystem", u"Système"},
+    {"blancDark", u"Sombre"},
+    {"blancThemeChampagne", u"Champagne"},
+    {"blancThemeGolden", u"Golden"},
+    {"blancThemeMonochrome", u"Monochrome"},
+    {"blancThemeMidnight", u"Midnight"},
+    {"blancThemeSage", u"Sage"},
+    {"blancThemeTerracotta", u"Terracotta"},
+    {"blancThemeObsidian", u"Obsidian"},
+    {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 237> kStrings_it = {{
+inline constexpr std::array<String, 249> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -1208,8 +1256,20 @@ inline constexpr std::array<String, 237> kStrings_it = {{
     {"blancMiniLinksHint", u"I link che corrispondono a una regola vanno comunque dove dice la regola."},
     {"blancPlayerSitesTitle", u"Siti che si aprono in Blanc Player"},
     {"blancPlayerSitesRemove", u"Rimuovi {site}"},
+    {"blancTheme", u"Tema"},
+    {"blancLight", u"Chiaro"},
+    {"blancSystem", u"Sistema"},
+    {"blancDark", u"Scuro"},
+    {"blancThemeChampagne", u"Champagne"},
+    {"blancThemeGolden", u"Golden"},
+    {"blancThemeMonochrome", u"Monochrome"},
+    {"blancThemeMidnight", u"Midnight"},
+    {"blancThemeSage", u"Sage"},
+    {"blancThemeTerracotta", u"Terracotta"},
+    {"blancThemeObsidian", u"Obsidian"},
+    {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 237> kStrings_pt_BR = {{
+inline constexpr std::array<String, 249> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -1447,6 +1507,18 @@ inline constexpr std::array<String, 237> kStrings_pt_BR = {{
     {"blancMiniLinksHint", u"Links que correspondem a uma regra continuam indo para onde a regra manda."},
     {"blancPlayerSitesTitle", u"Sites que abrem no Blanc Player"},
     {"blancPlayerSitesRemove", u"Remover {site}"},
+    {"blancTheme", u"Tema"},
+    {"blancLight", u"Claro"},
+    {"blancSystem", u"Sistema"},
+    {"blancDark", u"Escuro"},
+    {"blancThemeChampagne", u"Champagne"},
+    {"blancThemeGolden", u"Golden"},
+    {"blancThemeMonochrome", u"Monochrome"},
+    {"blancThemeMidnight", u"Midnight"},
+    {"blancThemeSage", u"Sage"},
+    {"blancThemeTerracotta", u"Terracotta"},
+    {"blancThemeObsidian", u"Obsidian"},
+    {"blancThemeMutedBlues", u"Muted Blues"},
 }};
 
 // Chromium's application locale chooses, as for the settings page around

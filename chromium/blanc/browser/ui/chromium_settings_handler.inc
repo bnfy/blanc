@@ -400,9 +400,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     // Shipping's Blocking status line: the switch and Blanc Blocker's health.
     state.Set("blockingEnabled", blanc::BlockingEnabled(profile_));
     state.Set("blockingHealth", blanc::BlockerHealth());
-    // Shipping's sheet look follows Surface style (S1.7).
-    state.Set("surfaceStyle",
-              prefs->GetString("blanc.appearance.surface_style") == "neutral" ? "neutral" : "sunrise");
+    state.Set("visualTheme", std::string(blanc::VisualThemeId(blanc::GetVisualTheme(prefs))));
     state.Set("theme", blanc::browser_api::ThemeOf(profile_));
     state.Set("pageZoom", BlancPagesZoom(*prefs));
 #if BUILDFLAG(IS_WIN)
@@ -544,9 +542,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     Resolve(args, base::DictValue().Set("result", "set"));
   }
   // Blanc's UI face for chrome://settings, loaded with the FontFace API
-  // from Blanc's bundled pages. Since the 2.0 rebrand (December 11, 2026)
-  // that is Allo; 0025 still registers it under its old family name until
-  // Phase 3 restyles Settings.
+  // from Blanc's bundled pages.
   void HandleFont(const base::ListValue& args) {
     if (!Begin(args, 0)) return;
     const auto bytes = blanc::island_resources::Find("pages/allo-variable-latin.woff2");
@@ -680,7 +676,7 @@ void ChromiumSettingsHandler::OnJavascriptAllowed() {
   if (sync_) sync_->AddObserver(this);
   prefs_.Init(profile_->GetPrefs());
   for (const char* pref : {blanc::browser_api::bangs::kCustomPref, "blanc.blocking.enabled",
-                           "blanc.blocking.exceptions", "blanc.appearance.surface_style",
+                           "blanc.blocking.exceptions", blanc::kVisualThemePref,
                            kDefaultFontSizePref, prefs::kBrowserColorScheme})
     prefs_.Add(pref, base::BindRepeating(&ChromiumSettingsHandler::Changed, base::Unretained(this)));
   local_.Init(g_browser_process->local_state());
@@ -700,7 +696,9 @@ void ChromiumSettingsHandler::OnJavascriptDisallowed() {
 }
 
 ChromiumSettingsHandler::ChromiumSettingsHandler(Profile* profile)
-    : profile_(profile->GetOriginalProfile()) {}
+    : profile_(profile->GetOriginalProfile()) {
+  blanc::MigrateVisualTheme(profile_->GetPrefs());
+}
 ChromiumSettingsHandler::~ChromiumSettingsHandler() { StopSyncObservation(); }
 void ChromiumSettingsHandler::OnSyncEvent(const std::string& event, const std::string& json) {
     if (!IsJavascriptAllowed() || !sync_ ||

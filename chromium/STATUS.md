@@ -21,6 +21,18 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-11 — Desktop Theme choice and Settings › Appearance (Blanc 2.0, patch 0139).**
+  The eight profile themes default to Champagne. Neutral migrates to
+  Monochrome, including on first import. Settings and desktop Sync keep the
+  legacy Surface style pref in step. The Island, sheets, Start Page and
+  Settings follow the choice live. The miniature grid uses the existing
+  Chromium color scheme and shows both halves in System. Patch 0139 touches
+  5 paths in 24 hunks. The desktop lane has 130 incremental patches covering
+  411 distinct paths and 1064 hunks (444 paths and 1253 hunks with the
+  foundation baseline). No GN changes. Patch reconstruction and Node checks
+  only. The guarded Mac build, live Sync, keyboard and full-width and narrow
+  light, dark and System checks are pending.
+
 - **2026-12-11 — Desktop PDF viewer (Blanc 2.0, patch 0137).**
   The regular viewer keeps dark chrome in both system appearances. The toolbar
   uses Obsidian, with Champagne panels, page gutters, gold accents and 1px

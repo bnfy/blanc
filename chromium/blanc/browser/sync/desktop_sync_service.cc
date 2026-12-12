@@ -269,8 +269,9 @@ DesktopSyncService::DesktopSyncService(Profile* profile)
     bookmark_observation_.Observe(bookmarks_);
     if (bookmarks_->loaded()) { std::set<std::string> blocked; last_local_ = LocalFavorites(&blocked); }
   }
+  MigrateVisualTheme(profile->GetPrefs());
   pref_changes_.Init(profile->GetPrefs());
-  for (const auto& mapping : sync_merge::kSettings) {
+  for (const auto& mapping : kDesktopSettings) {
     if (!mapping.pref.empty() && profile->GetPrefs()->FindPreference(mapping.pref))
       pref_changes_.Add(mapping.pref, base::BindRepeating(&DesktopSyncService::Reconcile, weak_factory_.GetWeakPtr()));
   }
@@ -816,10 +817,17 @@ void DesktopSyncService::PlanSettings(bool ok, const std::string& json) {
   base::DictValue apply, publish, disk;
   auto* seen = next.FindDict("settingsSeen");
   auto* incoming = next.FindDict("settingsIncoming");
-  for (const auto& mapping : sync_merge::kSettings) {
+  for (const auto& mapping : kDesktopSettings) {
     const std::string key(mapping.key);
     const auto* mine = local.Find(key);
     const auto* theirs = remote->Find(key);
+    // The shipping runner has no visualTheme default. An absent key must
+    // never overwrite a migrated Neutral profile or stamp a fresh default.
+    if (key == "visualTheme" && mine && !theirs &&
+        mine->GetString() != VisualThemeId(VisualTheme::kChampagne)) {
+      publish.Set(key, mine->Clone());
+      continue;
+    }
     if (!mine || !theirs || !SupportedDesktopSyncSetting(key, *theirs)) continue;
     auto direction = sync_merge::SettingDirection(Json(*mine), Json(*theirs),
         seen->Find(key) ? std::optional<std::string>(Json(*seen->Find(key))) : std::nullopt, true);
