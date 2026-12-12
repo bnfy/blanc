@@ -747,8 +747,12 @@ body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; j
 }
 .vertical-tab-row:focus-within { background: var(--row-hover); }
 
+/* The rail stands on --canvas, and every theme's --selected is drawn for
+   rows on --surface: on the canvas the two differ by a step or two, so an
+   active row would show only by its bold title. Raise it onto --surface,
+   as the active pinned tile above it is, still a fill and never a border. */
 .vertical-tab-row.active {
-  background: var(--selected);
+  background: var(--surface);
 }
 
 .vertical-tab-primary {

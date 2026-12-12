@@ -107,7 +107,7 @@ test('the docked rail keeps its solid ground, spaced rows and raised 48px pins',
   assert.match(styles, /\.vertical-tabs-rail::after \{[^}]*inset: 0 0 0 auto;\s*width: 1px;[^}]*background: var\(--hairline\);/);
   assert.match(styles, /\.vertical-tabs-section \{[^}]*gap: 4px;/);
   assert.doesNotMatch(styles, /\.vertical-tab-row(?:\.active)? \{[^}]*\b(?:border|box-shadow):/);
-  assert.match(styles, /\.vertical-tab-row\.active \{\s*background: var\(--selected\);/);
+  assert.match(styles, /\.vertical-tab-row\.active \{\s*background: var\(--surface\);/);
   const tiles = read('prototype.css');
   assert.match(styles, /--radius-md: 10px;/);
   assert.match(tiles, /\[data-tiles\] > \.vertical-tab-row,[^}]*height: 48px;[^}]*border-radius: var\(--radius-md\);/);
