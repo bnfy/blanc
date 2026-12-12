@@ -1,5 +1,5 @@
-// Blanc Paint v1 local-only IndexedDB gallery, autosave, custom stamps store,
-// .blancpaint.json project validation, and strict Private-tab RAM-only guard.
+// Blanc Canvas v1 local-only IndexedDB gallery, autosave, custom stamps store,
+// .blanccanvas.json project validation, and strict Private-tab RAM-only guard.
 // Pure helpers (`validateProjectPayload`, `createMemoryStore`) run in Node tests.
 (() => {
   'use strict';
@@ -18,7 +18,7 @@
   // A write the open database refused. Callers tell the person it wasn't saved.
   class PaintSaveError extends Error {
     constructor(cause) {
-      super('Blanc Paint could not save', { cause });
+      super('Blanc Canvas could not save', { cause });
       this.name = 'PaintSaveError';
     }
   }
@@ -34,12 +34,12 @@
     return pixels.map((v) => (typeof v === 'string' && HEX_RE.test(v) ? v.toLowerCase() : null));
   }
 
-  /** Validate and sanitize a .blancpaint.json project payload before loading. */
+  /** Validate and sanitize a .blanccanvas.json project payload before loading. */
   function validateProjectPayload(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
       return { ok: false, error: 'invalid-object' };
     }
-    if (raw.format !== 'blanc-paint' || raw.version !== PROJECT_VERSION) {
+    if (raw.format !== 'blanc-canvas' || raw.version !== PROJECT_VERSION) {
       return { ok: false, error: 'unsupported-version' };
     }
     const mode = VALID_MODES.has(raw.mode) ? raw.mode : null;
@@ -67,13 +67,13 @@
     }
     return {
       ok: true,
-      project: { format: 'blanc-paint', version: PROJECT_VERSION, title, mode, coloringId, image: raw.image, customStamps },
+      project: { format: 'blanc-canvas', version: PROJECT_VERSION, title, mode, coloringId, image: raw.image, customStamps },
     };
   }
 
   function buildProjectPayload({ title = '', mode = 'smooth', coloringId = null, image, customStamps = [] }) {
     return {
-      format: 'blanc-paint',
+      format: 'blanc-canvas',
       version: PROJECT_VERSION,
       exportedAt: new Date().toISOString(),
       title: String(title || '').trim().slice(0, 80),

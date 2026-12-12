@@ -1,4 +1,4 @@
-// Blanc 2.0 (Chromium fork) — Blanc Paint v2 studio controller.
+// Blanc 2.0 (Chromium fork) — Blanc Canvas v2 studio controller.
 // Wires Paint Studio (11 tools, 48 patterns, 84 stamps, Stamp Maker, 8 Coloring
 // Book pages, 9 Clear Wipes, Gallery), 15-Voice Music Composer (scrolling staff,
 // WAV export), and Flipbook Animation & Motion-Path Theater (GIF/WebM export).
@@ -660,7 +660,7 @@
     }
   }
 
-  // --- IndexedDB Studio Gallery & .blancpaint.json -------------------------
+  // --- IndexedDB Studio Gallery & .blanccanvas.json -------------------------
   function drawDataUrlOnCanvas(targetCanvas, dataUrl) {
     const prefix = 'data:image/png;base64,';
     if (typeof dataUrl !== 'string' || !dataUrl.startsWith(prefix)) return;
@@ -886,14 +886,14 @@
     const blob = await canvas.exportPngBlob();
     if (!blob) return;
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    downloadBlob(blob, `blanc-paint-${canvas.getMode()}-${stamp}.png`);
+    downloadBlob(blob, `blanc-canvas-${canvas.getMode()}-${stamp}.png`);
     Sound.play('exportDone');
     announce(t('paint.status.exported'));
   });
 
   exportProjectBtn.addEventListener('click', () => {
     const payload = StateMod.buildProjectPayload({
-      title: 'Blanc Paint',
+      title: 'Blanc Canvas',
       mode: canvas.getMode(),
       coloringId: canvas.getColoringPageId(),
       image: canvas.exportRawDataUrl(),
@@ -901,7 +901,7 @@
     });
     const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    downloadBlob(blob, `blanc-paint-${stamp}.blancpaint.json`);
+    downloadBlob(blob, `blanc-canvas-${stamp}.blanccanvas.json`);
     Sound.play('exportDone');
   });
 
@@ -1313,7 +1313,7 @@
     const { blob } = await MusicMod.renderSongToWav(songCtrl.getSong());
     if (!blob) return;
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    downloadBlob(blob, `blanc-paint-song-${stamp}.wav`);
+    downloadBlob(blob, `blanc-canvas-song-${stamp}.wav`);
     Sound.play('exportDone');
     announce(t('paint.status.wavExported'));
   });
@@ -1513,7 +1513,7 @@
     const blob = animWs.exportGifBlob();
     if (!blob) return;
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    downloadBlob(blob, `blanc-paint-flipbook-${stamp}.gif`);
+    downloadBlob(blob, `blanc-canvas-flipbook-${stamp}.gif`);
     Sound.play('exportDone');
     announce(t('paint.status.gifExported'));
   });
@@ -1522,7 +1522,7 @@
     const blob = await animWs.exportWebmBlob();
     if (!blob) return;
     const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    downloadBlob(blob, `blanc-paint-theater-${stamp}.webm`);
+    downloadBlob(blob, `blanc-canvas-theater-${stamp}.webm`);
     Sound.play('exportDone');
     announce(t('paint.status.webmExported'));
   });
@@ -1634,6 +1634,9 @@
               setTimeout(() => musicWs.previewVoice(stepIdx % 2 === 0 ? 'marimba' : 'musicbox'), stepIdx * 85);
             });
           }
+        } else if (item.toy === 'ink') {
+          btn.dataset.toyAnim = 'bounce';
+          spawnToyParticles(btn, ['●', '•', '◍', '•'], 120);
         } else if (item.toy === 'dog') {
           btn.dataset.toyAnim = 'bounce';
           spawnToyParticles(btn, ['🐾', '✦'], 60);

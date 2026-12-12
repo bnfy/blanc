@@ -1,4 +1,4 @@
-// Blanc Paint v1 — 84 original procedural studio stamps across 8 categories,
+// Blanc Canvas v1 — 84 original procedural studio stamps across 8 categories,
 // 16x16 Custom Stamp Maker pure grid engine (with Mirror H/V symmetry), and
 // 8 crisp closed-region Coloring Book line-art templates.
 // 100% original MIT artwork; zero copyrighted assets; pure logic testable in Node.

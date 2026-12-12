@@ -1772,7 +1772,7 @@ document.getElementById('mahjongLink').addEventListener('auxclick', (event) => {
 });
 const paintLink = document.getElementById('paintLink');
 if (paintLink) {
-  paintLink.href = isPrivate ? 'blanc://paint/?private=1' : 'blanc://paint/';
+  paintLink.href = isPrivate ? 'blanc://canvas/?private=1' : 'blanc://canvas/';
   paintLink.addEventListener('click', (event) => {
     event.preventDefault();
     window.bowserPages.start.openPaint?.(event.metaKey || event.ctrlKey)?.catch?.(() => {});

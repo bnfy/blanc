@@ -1,4 +1,4 @@
-// Pure Blanc Paint raster, 48-pattern procedural engine, scanline flood fill,
+// Pure Blanc Canvas raster, 48-pattern procedural engine, scanline flood fill,
 // spray stipple, geometric shapes, selection pixel transforms, viewport math,
 // and memory-bounded dirty-rect Undo/Redo stack. Zero DOM dependencies so
 // Node unit tests can exercise every algorithm deterministically.

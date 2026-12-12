@@ -1,4 +1,4 @@
-// Blanc Paint v1 — The 9 Full-Screen Clear Wipes (reversible via Undo Dog).
+// Blanc Canvas v1 — The 9 Full-Screen Clear Wipes (reversible via Undo Dog).
 // Pure wipe metadata and reduced-motion resolution are exported for Node tests.
 (() => {
   'use strict';

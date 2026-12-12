@@ -1,4 +1,4 @@
-// Blanc Paint v2 — 4/6/9/12-Frame Flipbook Animation Studio, Onion-Skinning,
+// Blanc Canvas v2 — 4/6/9/12-Frame Flipbook Animation Studio, Onion-Skinning,
 // Motion-Path Stage Theater, Pure-JS GIF89a LZW Encoder, and Synced WebM Export.
 // Zero external dependencies; pure math & GIF encoder run deterministically in Node tests.
 (() => {

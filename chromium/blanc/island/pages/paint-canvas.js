@@ -1,4 +1,4 @@
-// Blanc Paint v1 tri-modal (pen / touch / mouse) pointer router, low-latency
+// Blanc Canvas v1 tri-modal (pen / touch / mouse) pointer router, low-latency
 // dual-canvas ink engine, protected Coloring Book line-art overlay, pattern-aware
 // scanline flood-fill, spray, shapes, stamps, marquee selection transforms,
 // text stamping, 9 full-screen clear wipes, and wheel swipe shield.

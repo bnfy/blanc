@@ -3763,7 +3763,7 @@ scoped_refptr<base::RefCountedMemory> SurfaceStylesheet(
   }
   if (zoom != 1.0) {
     text = UnzoomViewportUnits(text);
-    // Mahjong and Blanc Paint manage their own stage/canvas scaling.
+    // Mahjong and Blanc Canvas manage their own stage/canvas scaling.
     text += base::StringPrintf(
         "\n:root{zoom:%.3f;--blanc-page-zoom:%.3f}\n"
         ":root:has(body.mahjong-body),:root:has(body.paint-body){zoom:1;--blanc-page-zoom:1}\n", zoom, zoom);
@@ -12778,7 +12778,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           url != GURL("chrome://downloads/") &&
           url != GURL("chrome://bookmarks/") &&
           url != GURL("chrome://history/") &&
-          // Mahjong and Blanc Paint are ordinary tabs, with or without query params.
+          // Mahjong and Blanc Canvas are ordinary tabs, with or without query params.
           !(url.SchemeIs("chrome") && url.host() == "blanc-prototype" &&
             (url.path() == "/pages/mahjong.html" || url.path() == "/pages/paint.html"))) {
         reply(false, base::Value("Unsupported prototype destination."));
@@ -13855,7 +13855,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       return;
     } else if (method == "navigate" && args.size() == 2 && args[1].is_string()) {
       const GURL url(args[1].GetString());
-      // Mahjong deals and Blanc Paint open their bundled fork pages directly.
+      // Mahjong deals and Blanc Canvas open their bundled fork pages directly.
       const bool internal_studio = url.SchemeIs("chrome") && url.host() == "blanc-prototype" &&
           (url.path() == "/pages/mahjong.html" || url.path() == "/pages/paint.html");
       if (!url.SchemeIsHTTPOrHTTPS() && !internal_studio) {

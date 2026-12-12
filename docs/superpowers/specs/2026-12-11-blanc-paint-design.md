@@ -1,7 +1,8 @@
-# Blanc Paint — Desktop-First Creative Studio (`blanc://paint/`)
+# Blanc Canvas — Desktop-First Creative Studio (`blanc://canvas/`)
 
 **Date:** 2026-12-11
 **Status:** Design & mockups approved by owner 2026-12-11; Phases 0, 1 (v1), 2 (v2), and 3 (v3) implemented and unit-verified in the Blanc 2.0 Chromium fork (`chromium/`)
+**Name (owner decision 2026-12-11):** renamed from Blanc Paint to **Blanc Canvas** after implementation: the name, the `/canvas` command, the `blanc://canvas/` address and saved files (`blanc-canvas-*`, `.blanccanvas.json`, format `blanc-canvas`) say Canvas. File, key and function names keep `paint` (`paint.html`, `paint.*` strings, `openPage('paint')`), as Favorites keeps `bookmarks`. The drawing studio inside it is still called Paint.
 **Target Runtime (owner decision 2026-12-11):** **Blanc 2.0 Chromium fork only (`chromium/`).** No new features are added to the retiring Electron build (`src/`).
 **Approved Mockups:** `docs/superpowers/specs/assets/2026-12-11-blanc-paint/` (`mockup-1-studio-light.jpg`, `mockup-2-pixel-dark-stamps.jpg`, `mockup-3-undo-dog-and-wipes.jpg`, `mockup-4-v2-music-composer.jpg`)
 **Prior art in-tree:** `chromium/blanc/island/pages/mahjong.*`, `chromium/blanc/browser/ui/blanc_prototype_ui.cc`, `chromium/blanc/island/host.js`, `chromium/blanc/island/overlay.js`, `chromium/tools/island-renderer.mjs`, `chromium/tools/interface-strings.mjs`, `chromium/blanc/fork-strings.json`, `chromium/blanc/island-assets.json`, `chromium/blanc/island_resources/served.txt`.
@@ -14,18 +15,18 @@ Blanc already ships **Blanc Mahjong** (`blanc://mahjong/`) as a calm, locally bu
 
 At the same time, modern **touch-enabled desktop systems** — Windows 2-in-1s and touch laptops (Surface Pro, Surface Laptop Studio, Lenovo Yoga, Dell XPS Touch), desktop touch monitors, Wacom/pen displays, Linux Wayland/X11 touch laptops, and macOS setups with mouse/trackpad + iPad Sidecar — are chronically underserved by web drawing apps, which tend to be either hover-dependent mouse UIs or phone-shrunk apps that waste desktop space.
 
-**Goal:** Bundle **Blanc Paint** (`blanc://paint/`, served natively at `chrome://blanc-prototype/pages/paint.html`) inside **Blanc 2.0 (Chromium fork)** as a **desktop-first creative studio engineered from the ground up for touch-enabled desktop systems** (simultaneous pen, direct touch, mouse/trackpad, and keyboard), built as zero-build, strictly offline, MIT-licensed fork-native WebUI assets with **zero upstream Chromium patch hunks** and **zero changes to the retiring Electron build**.
+**Goal:** Bundle **Blanc Canvas** (`blanc://canvas/`, served natively at `chrome://blanc-prototype/pages/paint.html`) inside **Blanc 2.0 (Chromium fork)** as a **desktop-first creative studio engineered from the ground up for touch-enabled desktop systems** (simultaneous pen, direct touch, mouse/trackpad, and keyboard), built as zero-build, strictly offline, MIT-licensed fork-native WebUI assets with **zero upstream Chromium patch hunks** and **zero changes to the retiring Electron build**.
 
 ---
 
 ## 2. Locked Owner Decisions (2026-12-11)
 
-1. **Name & URL:** **Blanc Paint**, served at `blanc://paint/` (and `chrome://blanc-prototype/pages/paint.html` in the Chromium fork).
-2. **Discovery & Placement:** Always-visible quiet link beside **Play Blanc Mahjong** in the Start Page footer (`src/renderer/pages/newtab.html`), plus an Island slash command **`/paint`** (and direct `blanc://paint/` navigation). No new Settings opt-in key required in v1.
+1. **Name & URL:** **Blanc Canvas**, served at `blanc://canvas/` (and `chrome://blanc-prototype/pages/paint.html` in the Chromium fork).
+2. **Discovery & Placement:** Always-visible quiet link beside **Play Blanc Mahjong** in the Start Page footer (`src/renderer/pages/newtab.html`), plus an Island slash command **`/canvas`** (and direct `blanc://canvas/` navigation). No new Settings opt-in key required in v1.
 3. **Default Canvas Mode:** Opens in **Studio Smooth** (HiDPI archival paper, pressure- and tilt-responsive) with a prominent **1-tap toggle to Pixel Crisp** (retro integer-scaled grid for authentic 16-bit pixel art & dithering).
 4. **Aesthetic Dial ("Crafted Tactile Studio"):** Built on Blanc's **Sunrise** surfaces (plus **Neutral** and **Private** modes), tactile ceramic/woodcraft/stationery tool illustrations, rich studio pigments, subtle Web Audio tool cues, and a charming **origami/porcelain Undo Dog** companion — warm, joyful, and grown-up, never flat kids' clip-art or candy colors.
 5. **Phased Shipping Scope:**
-   - **v1 (Phase 1 — this spec's primary build target):** Full Paint Studio (Studio Smooth + Pixel Crisp), 24 pigments + 48 procedural patterns, Coloring Book (8 line-art templates), 80+ built-in stamps + 16×16 Custom Stamp Maker, origami/porcelain Undo Dog + 50-step Undo/Redo, 9 full-screen Clear Wipes, tactile Web Audio SFX, IndexedDB local Gallery (RAM-only in Private), and PNG / `.blancpaint.json` export.
+   - **v1 (Phase 1 — this spec's primary build target):** Full Paint Studio (Studio Smooth + Pixel Crisp), 24 pigments + 48 procedural patterns, Coloring Book (8 line-art templates), 80+ built-in stamps + 16×16 Custom Stamp Maker, origami/porcelain Undo Dog + 50-step Undo/Redo, 9 full-screen Clear Wipes, tactile Web Audio SFX, IndexedDB local Gallery (RAM-only in Private), and PNG / `.blanccanvas.json` export.
    - **v2 (Phase 2):** 15-voice synthesized Music Composer (4/4 & 3/4, diatonic default + chromatic toggle, WAV export) + 4/6/9/12-frame Flipbook Animation Studio with onion-skinning, backdrop motion-path recording, Clean-Screen Theater Mode, and synced GIF/WebM export.
    - **v3 (Phase 3):** Interactive Welcome Title toybox + **Studio Swat** (multi-touch desktop arcade minigame, 3 waves + boss) + full Chromium fork parity if not already landed in v1/v2.
 
@@ -39,7 +40,7 @@ At the same time, modern **touch-enabled desktop systems** — Windows 2-in-1s a
 - Any Nintendo IP, sprites, melodies, trademarks, or third-party licensed media (`LICENSE` / `ASSET-LICENSE.md` compliance).
 - Inclusion in **Blanc Player** (`src/main/player-surface.js` stays deny-by-default for `paint`).
 - Mobile iOS/Android layout work in v1 (desktop-first; responsive down to desktop Split View `640px`).
-- Supporter/Patron gating — Blanc Paint is free and bundled for every user.
+- Supporter/Patron gating — Blanc Canvas is free and bundled for every user.
 
 ### Anti-Goals (would count as failure even if functional)
 - **Childish clip-art aesthetic:** Flat cartoon stickers, chunky comic fonts, neon candy chrome, or cluttered toolbars that clash with Blanc's Sunrise language.
@@ -67,7 +68,7 @@ At the same time, modern **touch-enabled desktop systems** — Windows 2-in-1s a
 
 ## 5. Desktop-First Input & Touch Ergonomics Architecture
 
-Blanc Paint targets **touch-enabled desktop displays** (Windows 2-in-1s, desktop touch monitors, pen displays, Linux touch laptops) while remaining first-class with mouse, trackpad, and keyboard.
+Blanc Canvas targets **touch-enabled desktop displays** (Windows 2-in-1s, desktop touch monitors, pen displays, Linux touch laptops) while remaining first-class with mouse, trackpad, and keyboard.
 
 ### 5.1 Tri-Modal Zero-Toggle `PointerEvent` Router
 
@@ -106,7 +107,7 @@ Every event inspects `event.pointerType` dynamically — users never manually to
 
 ### 5.3 Blanc Chrome, Swipe-Navigation & Split View Safeguards
 
-- **Swipe-Navigation Shield (`#1638`):** Electron's [swipe-navigation-preload.js](file:///Users/anthonyjloria/Projects/Blanc%20Browser/src/main/swipe-navigation-preload.js) listens for horizontal `wheel` events on `blanc:` pages and cancels Back/Forward navigation when `event.defaultPrevented` is true. Blanc Paint MUST attach a `{ passive: false }` `wheel` handler over the studio stage that calls `event.preventDefault()` (routing wheel/trackpad gestures to pan/zoom), paired with CSS `touch-action: none; overscroll-behavior: none; user-select: none;` on the stage so neither trackpad swipes nor touch edge-swipes ever navigate away from an active drawing.
+- **Swipe-Navigation Shield (`#1638`):** Electron's [swipe-navigation-preload.js](file:///Users/anthonyjloria/Projects/Blanc%20Browser/src/main/swipe-navigation-preload.js) listens for horizontal `wheel` events on `blanc:` pages and cancels Back/Forward navigation when `event.defaultPrevented` is true. Blanc Canvas MUST attach a `{ passive: false }` `wheel` handler over the studio stage that calls `event.preventDefault()` (routing wheel/trackpad gestures to pan/zoom), paired with CSS `touch-action: none; overscroll-behavior: none; user-select: none;` on the stage so neither trackpad swipes nor touch edge-swipes ever navigate away from an active drawing.
 - **Island Chrome & Split View:** Keeps the top studio bar compact and clear of Blanc's 68 px floating Island strip (`strip-h: 68px`), registers `'paint'` in `SUNRISE_PAGES` (`page-tint-policy.js`) so the Island tints to the studio paper, adapts rail widths cleanly down to **640 px Split View**, and provides **Clean-Screen Zen Mode (`F`)** collapsing all chrome to a translucent corner pull-tab.
 
 ---
@@ -153,13 +154,13 @@ Every full-screen wipe pushes the pre-clear canvas onto the **Undo stack**, so t
 ### 6.5 Local Persistence, Private Mode & Export
 - **IndexedDB Studio Gallery (`blanc-paint-v1`):** Stores local paintings (canvas PNG blob + thumbnail + mode metadata + timestamp), custom stamps, and (in v2) songs & flipbooks. Autosaves active canvas debounced ~1.5 s after stroke completion, with `BroadcastChannel('blanc-paint-v1-live')` tab coordination matching Mahjong's multi-tab pattern.
 - **Private Tab Safety (`?private=1`):** Strictly RAM-only; skips all IndexedDB and `localStorage` reads/writes; displays the `private` chip and a subtle note in the Gallery drawer that creations exist only until the tab closes.
-- **Exports:** 1-click **Save PNG** and **Save Project (`.blancpaint.json`)** via ephemeral `blob:` URL + `<a download>` (revoked after handoff), flowing directly through Blanc's `will-download` handler ([downloads.js](file:///Users/anthonyjloria/Projects/Blanc%20Browser/src/main/downloads.js#L208)) into the user's configured Downloads folder.
+- **Exports:** 1-click **Save PNG** and **Save Project (`.blanccanvas.json`)** via ephemeral `blob:` URL + `<a download>` (revoked after handoff), flowing directly through Blanc's `will-download` handler ([downloads.js](file:///Users/anthonyjloria/Projects/Blanc%20Browser/src/main/downloads.js#L208)) into the user's configured Downloads folder.
 
 ---
 
 ## 7. v2 & v3 Roadmap Architecture (Designed Upfront, Built Incrementally)
 
-Designing the shell and storage schema now ensures v2 and v3 slot into the same `blanc://paint/` tab without breaking saved projects:
+Designing the shell and storage schema now ensures v2 and v3 slot into the same `blanc://canvas/` tab without breaking saved projects:
 
 - **v2 — Music Composer (`paint-music.js`) & Flipbook Animation (`paint-anim.js`):**
   - *Music Composer:* 4/4 & 3/4 scrolling staff (96 measures), C-major diatonic default + chromatic `#`/`♭` toggle, 8-voice polyphony, touch drag-to-pitch preview, 2-finger horizontal measure scroll, hopping Undo Dog playhead, 15 original synthesized voices (Marimba, Rhodes, Chiptune Square, Brass, Pluck Guitar, Bass, Music Box, Organ, Drum Kit, Timpani/Woodblock, Bark, Meow, Bird Chirp, Boing, Bubble Pop), offline WAV export.
@@ -172,7 +173,7 @@ Designing the shell and storage schema now ensures v2 and v3 slot into the same 
 
 ## 8. Blanc 2.0 Chromium Fork Integration Map
 
-> **Owner direction (2026-12-11):** Electron is retiring when Blanc 2.0 launches and receives no new features. Blanc Paint lives exclusively in the Chromium fork (`chromium/blanc/`).
+> **Owner direction (2026-12-11):** Electron is retiring when Blanc 2.0 launches and receives no new features. Blanc Canvas lives exclusively in the Chromium fork (`chromium/blanc/`).
 
 ### 8.1 Fork-Native Asset Layout (`chromium/blanc/island/pages/`)
 
@@ -197,10 +198,10 @@ All page assets live in `chromium/blanc/island/pages/` as zero-build vanilla HTM
    - `NewTabHandler`: allow `openPaint` in private browsing and handle `method == "openPaint"` (carrying `?private=1` in OTR tabs, opening in the same browser/profile).
    - WebUI request filter: alias `pages/paint.html?*` → `pages/paint.html`.
 2. **Start Page Discovery (`chromium/blanc/island/pages/newtab.html`, `newtab.js`, `newtab-adapter.js`, `newtab-prototype.css`)**:
-   - Add `#paintPill` / `#paintLink` (`Open Blanc Paint`) beside `#mahjongPill` using the shared gold-outline pill craft, wired to `window.bowserPages.start.openPaint(background)` (preserving `?private=1`).
-3. **Island `/paint` Slash Command & `blanc://paint/` Navigation (`chromium/tools/island-renderer.mjs`, `chromium/blanc/island/overlay.js`, `chromium/blanc/island/host.js`)**:
-   - Add `/paint` to `EDITS['overlay.js']` in `island-renderer.mjs` (`window.browserAPI.openPage('paint')`).
-   - In `host.js`, map typed `blanc://paint/` → `chrome://blanc-prototype/pages/paint.html` and handle `openPage('paint')` (focusing an existing Blanc Paint tab in the active privacy mode without reloading it, or creating a fresh tab).
+   - Add `#paintPill` / `#paintLink` (`Open Blanc Canvas`) beside `#mahjongPill` using the shared gold-outline pill craft, wired to `window.bowserPages.start.openPaint(background)` (preserving `?private=1`).
+3. **Island `/canvas` Slash Command & `blanc://canvas/` Navigation (`chromium/tools/island-renderer.mjs`, `chromium/blanc/island/overlay.js`, `chromium/blanc/island/host.js`)**:
+   - Add `/canvas` to `EDITS['overlay.js']` in `island-renderer.mjs` (`window.browserAPI.openPage('paint')`).
+   - In `host.js`, map typed `blanc://canvas/` → `chrome://blanc-prototype/pages/paint.html` and handle `openPage('paint')` (focusing an existing Blanc Canvas tab in the active privacy mode without reloading it, or creating a fresh tab).
 4. **6-Language Fork Localization (`chromium/blanc/fork-strings.json`, `chromium/tools/interface-strings.mjs`)**:
    - Add all `paint.*`, `start.paint.open`, and `slash.paint.hint` keys in `en`, `de`, `es`, `fr`, `it`, `pt-BR` to `fork-strings.json`, merged into both `blanc/island/strings.js` and `blanc/island/pages/strings.js`.
 5. **Manifests & Test Shims**:
@@ -212,8 +213,8 @@ All page assets live in `chromium/blanc/island/pages/` as zero-build vanilla HTM
 ## 9. Invariants
 
 1. **Zero network & zero remote assets:** `paint.html` enforces `connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'` and works identically offline.
-2. **Private tab amnesia:** When `?private=1` is present, Blanc Paint never reads or writes `indexedDB` or `localStorage`, and never invokes `pages:paint:opened`.
-3. **Never lose work to chrome transitions:** Changing Blanc's Surface style (Sunrise ↔ Neutral) restyles `blanc://paint/` in place without reloading, and horizontal trackpad/touch gestures over the canvas never trigger `#1638` Back/Forward swipe navigation.
+2. **Private tab amnesia:** When `?private=1` is present, Blanc Canvas never reads or writes `indexedDB` or `localStorage`, and never invokes `pages:paint:opened`.
+3. **Never lose work to chrome transitions:** Changing Blanc's Surface style (Sunrise ↔ Neutral) restyles `blanc://canvas/` in place without reloading, and horizontal trackpad/touch gestures over the canvas never trigger `#1638` Back/Forward swipe navigation.
 4. **Destructive wipes are reversible:** Every one of the 9 full-screen clear wipes pushes the pre-clear buffer onto the Undo stack before animating.
 5. **Zero-hover accessibility:** Every v1 tool, brush size, pigment, pattern, stamp, coloring template, clear wipe, and export action is reachable via touch tap, pen tap, mouse click, and keyboard focus without requiring pointer hover.
 6. **MIT & IP cleanliness:** 100% original code, vector/procedural stamps, coloring line-art, and Web Audio synthesis — no Nintendo IP and no new third-party runtime dependencies.
@@ -225,19 +226,19 @@ All page assets live in `chromium/blanc/island/pages/` as zero-build vanilla HTM
 ### Automated Unit & Contract Tests (`test/unit/`)
 - **New pure-logic suites:**
   - `test/unit/paint-tools.test.js` — Bresenham lines, quadratic spline interpolation, pattern-aware scanline flood-fill (including boundary/edge cases), 48 pattern generators, dirty-rect Undo/Redo ring buffer & memory cap.
-  - `test/unit/paint-state.test.js` — IndexedDB gallery serialization, `.blancpaint.json` validation, Private-tab storage lockout invariant, multi-tab `BroadcastChannel` coordination.
+  - `test/unit/paint-state.test.js` — IndexedDB gallery serialization, `.blanccanvas.json` validation, Private-tab storage lockout invariant, multi-tab `BroadcastChannel` coordination.
   - `test/unit/paint-sound.test.js` — Lazy `AudioContext`, mute teardown, all tool & wipe cue synthesis with mocked `AudioContext`.
   - `test/unit/paint-stamps.test.js` — Built-in stamp catalog integrity, 16×16 stamp grid flips/symmetry/serialization.
   - `test/unit/paint-page.test.js` — CSP assertion, script load order, i18n coverage, reduced-motion CSS guard, SVG icon sprite completeness, wheel swipe-shield listener check.
 - **Updated repo guardrail suites:**
   - `test/unit/utility-pages.test.js` (`'paint'` in `KNOWN_PAGES`, not in `UTILITY_PAGES`)
   - `test/unit/page-tint-policy.test.js` (`'paint'` in `SUNRISE_PAGES`)
-  - `test/unit/player-surface.test.js` (`blanc://paint/` denied in Blanc Player)
+  - `test/unit/player-surface.test.js` (`blanc://canvas/` denied in Blanc Player)
   - `test/unit/brand-assets.test.js` & `test/unit/ios-pages-bridge.test.js` (register `'paint'` host)
   - `test/unit/page-focus-ring.test.js` & `npm run copy:check` (slash command & i18n parity)
 - **Chromium fork checks:** `node chromium/tools/assets.mjs --check`, `python3 chromium/tools/check-patches.py`.
 
 ### Manual Hardware Hand-Checks (Required Before Public Release)
 - **Windows 2-in-1 / Touch Laptop (e.g., Surface / touch laptop):** Low-latency `desynchronized` ink with finger and MPP/Windows Ink stylus; pressure/tilt response; pen tail-eraser; palm rejection + `pointercancel` cleanliness; 2-finger pinch-zoom/pan; 2-finger tap Undo / 3-finger tap Redo; left/right rail flip; zero accidental Back-swipes.
-- **macOS (Trackpad + Mouse + optional iPad Sidecar):** Trackpad pinch-zoom and two-finger pan without triggering `#1638` swipe Back; right-click eyedropper; PNG & `.blancpaint.json` download into configured Downloads folder; live Sunrise ↔ Neutral restyle without losing canvas strokes; Split View at 640 px width.
+- **macOS (Trackpad + Mouse + optional iPad Sidecar):** Trackpad pinch-zoom and two-finger pan without triggering `#1638` swipe Back; right-click eyedropper; PNG & `.blanccanvas.json` download into configured Downloads folder; live Sunrise ↔ Neutral restyle without losing canvas strokes; Split View at 640 px width.
 - **Linux (Wayland / X11):** Touch/pointer drawing, downloads, and private-tab isolation.

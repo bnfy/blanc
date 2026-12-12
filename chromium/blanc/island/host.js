@@ -2430,7 +2430,7 @@
     return null;
   }
 
-  // Blanc Paint's page; it reads ?private=1 to keep nothing on disk.
+  // Blanc Canvas's page; it reads ?private=1 to keep nothing on disk.
   const PAINT_PAGE = 'chrome://blanc-prototype/pages/paint.html';
   function paintPageUrl(isPrivate) { return isPrivate ? `${PAINT_PAGE}?private=1` : PAINT_PAGE; }
   function tabById(id) { return snapshot?.tabs?.find(tab => String(tab.id) === String(id)) ?? null; }
@@ -2585,10 +2585,10 @@
         await refresh();
         return result;
       }
-      // Blanc Paint (blanc://paint/) opens the bundled creative studio. The
+      // Blanc Canvas (blanc://canvas/) opens the bundled creative studio. The
       // page keeps nothing on disk in a private tab, so the private flag
       // follows the tab, never what was typed.
-      if (/^blanc:\/\/paint\/?(\?[^#\s]*)?$/i.test(String(value).trim())) {
+      if (/^blanc:\/\/canvas\/?(\?[^#\s]*)?$/i.test(String(value).trim())) {
         const result = await typed('navigate', [String(nativeId(id)), paintPageUrl(tabById(id)?.private === true)]);
         await refresh();
         return result;

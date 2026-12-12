@@ -312,28 +312,28 @@
     "pt-BR": "Remover {site}"
   },
   "start.paint.open": {
-    "en": "Open Blanc Paint",
-    "de": "Blanc Paint öffnen",
-    "es": "Abrir Blanc Paint",
-    "fr": "Ouvrir Blanc Paint",
-    "it": "Apri Blanc Paint",
-    "pt-BR": "Abrir Blanc Paint"
+    "en": "Open Blanc Canvas",
+    "de": "Blanc Canvas öffnen",
+    "es": "Abrir Blanc Canvas",
+    "fr": "Ouvrir Blanc Canvas",
+    "it": "Apri Blanc Canvas",
+    "pt-BR": "Abrir Blanc Canvas"
   },
   "slash.paint.hint": {
-    "en": "Open Blanc Paint",
-    "de": "Blanc Paint öffnen",
-    "es": "Abrir Blanc Paint",
-    "fr": "Ouvrir Blanc Paint",
-    "it": "Apri Blanc Paint",
-    "pt-BR": "Abrir Blanc Paint"
+    "en": "Open Blanc Canvas",
+    "de": "Blanc Canvas öffnen",
+    "es": "Abrir Blanc Canvas",
+    "fr": "Ouvrir Blanc Canvas",
+    "it": "Apri Blanc Canvas",
+    "pt-BR": "Abrir Blanc Canvas"
   },
   "paint.title": {
-    "en": "Blanc Paint",
-    "de": "Blanc Paint",
-    "es": "Blanc Paint",
-    "fr": "Blanc Paint",
-    "it": "Blanc Paint",
-    "pt-BR": "Blanc Paint"
+    "en": "Blanc Canvas",
+    "de": "Blanc Canvas",
+    "es": "Blanc Canvas",
+    "fr": "Blanc Canvas",
+    "it": "Blanc Canvas",
+    "pt-BR": "Blanc Canvas"
   },
   "paint.skip": {
     "en": "Skip to canvas",
@@ -440,12 +440,12 @@
     "pt-BR": "Sair do modo tela limpa"
   },
   "paint.workspace": {
-    "en": "Blanc Paint workspace",
-    "de": "Blanc Paint Arbeitsbereich",
-    "es": "Espacio de Blanc Paint",
-    "fr": "Espace Blanc Paint",
-    "it": "Spazio di Blanc Paint",
-    "pt-BR": "Área do Blanc Paint"
+    "en": "Blanc Canvas workspace",
+    "de": "Blanc Canvas Arbeitsbereich",
+    "es": "Espacio de Blanc Canvas",
+    "fr": "Espace Blanc Canvas",
+    "it": "Spazio di Blanc Canvas",
+    "pt-BR": "Área do Blanc Canvas"
   },
   "paint.rail.tools": {
     "en": "Drawing tools",
@@ -1640,12 +1640,12 @@
     "pt-BR": "Área de jogo Studio Swat"
   },
   "paint.swat.titleLetters": {
-    "en": "Interactive Blanc Paint title letters",
-    "de": "Interaktive Blanc-Paint-Titelbuchstaben",
-    "es": "Letras interactivas de Blanc Paint",
-    "fr": "Lettres interactives Blanc Paint",
-    "it": "Lettere interattive di Blanc Paint",
-    "pt-BR": "Letras interativas do Blanc Paint"
+    "en": "Interactive Blanc Canvas title letters",
+    "de": "Interaktive Blanc-Canvas-Titelbuchstaben",
+    "es": "Letras interactivas de Blanc Canvas",
+    "fr": "Lettres interactives Blanc Canvas",
+    "it": "Lettere interattive di Blanc Canvas",
+    "pt-BR": "Letras interativas do Blanc Canvas"
   },
   "paint.swat.subtitle": {
     "en": "Tap the letters for playful studio toys, or start swatting paper bugs with mouse, pen, or multi-touch!",

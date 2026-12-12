@@ -1,4 +1,4 @@
-// Locally synthesized Blanc Paint v1 tactile cues & 9 full-screen clear wipe
+// Locally synthesized Blanc Canvas v1 tactile cues & 9 full-screen clear wipe
 // signatures. AudioContext is created lazily on the first user-triggered cue;
 // zero audio assets, zero network requests, RAM-only in Private tabs.
 (() => {

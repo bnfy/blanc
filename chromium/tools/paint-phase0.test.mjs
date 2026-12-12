@@ -1,4 +1,4 @@
-// Blanc Paint Phase 0, Phase 1 (v1), Phase 2 (v2), and Phase 3 (v3) unit + Chromium-fork wiring tests.
+// Blanc Canvas Phase 0, Phase 1 (v1), Phase 2 (v2), and Phase 3 (v3) unit + Chromium-fork wiring tests.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -232,12 +232,12 @@ test('paint.html enforces offline CSP, inline SVG symbols, script order, touch g
   assert.match(uiCc, /path\.starts_with\("pages\/paint\.html\?"\) \? "pages\/paint\.html"/);
   assert.match(uiCc, /:root:has\(body\.mahjong-body\),:root:has\(body\.paint-body\)\{zoom:1;--blanc-page-zoom:1\}/);
   assert.match(hostJs, /if \(name === 'paint'\)/);
-  assert.match(overlayJs, /cmd:\s*'\/paint'/);
+  assert.match(overlayJs, /cmd:\s*'\/canvas'/);
   assert.match(newtabHtml, /id="paintLink"/);
 
   // URL shims.
-  assert.equal(shippingPageUrl('chrome://blanc-prototype/pages/paint.html?private=1'), 'blanc://paint/?private=1');
-  assert.equal(forkUrl('blanc://paint/?private=1'), 'chrome://blanc-prototype/pages/paint.html?private=1');
+  assert.equal(shippingPageUrl('chrome://blanc-prototype/pages/paint.html?private=1'), 'blanc://canvas/?private=1');
+  assert.equal(forkUrl('blanc://canvas/?private=1'), 'chrome://blanc-prototype/pages/paint.html?private=1');
 
   // Every data-i18n* key in paint.html, static t() key in paint.js, and all 9 wipe keys
   // must resolve non-empty in blanc/island/pages/strings.js across all 6 languages.
@@ -580,8 +580,8 @@ test('paint-anim Phase 2: motion-path sampling, compaction, and pure-JS GIF89a L
 });
 
 test('paint-swat Phase 3: 10 interactive title toys, multi-touch swatting, combos, Queen boss defeat, and game over', () => {
-  assert.equal(Swat.TITLE_TOYS.length, 10);
-  assert.equal(Swat.TITLE_TOYS.map((t) => t.letter).join(''), 'BLANCPAINT');
+  assert.equal(Swat.TITLE_TOYS.length, 11);
+  assert.equal(Swat.TITLE_TOYS.map((t) => t.letter).join(''), 'BLANCCANVAS');
   for (const toy of Swat.TITLE_TOYS) {
     assert.ok(CUES[toy.cue], `missing sound cue ${toy.cue} for title letter ${toy.letter}`);
   }
@@ -661,7 +661,7 @@ function paintHost(snapshot) {
     .map((head) => HOST.split('\n').find((line) => line.trim().startsWith(head)));
   assert.ok(helpers.every(Boolean), 'Paint helpers are in host.js');
   const open = braceBlock(HOST, HOST.indexOf("if (name === 'paint') {"));
-  const typedStart = HOST.indexOf('if (/^blanc:\\/\\/paint');
+  const typedStart = HOST.indexOf('if (/^blanc:\\/\\/canvas');
   const navigate = braceBlock(HOST, typedStart);
   const calls = [];
   const context = {
@@ -679,7 +679,7 @@ function paintHost(snapshot) {
   return context;
 }
 
-test('/paint opens Paint in the active tab’s profile, or switches to the open Paint tab', async () => {
+test('/canvas opens Blanc Canvas in the active tab’s profile, or switches to its open tab', async () => {
   const fresh = paintHost({ activeTabId: 7, tabs: [{ id: 7, private: true, url: 'https://example.com/' }] });
   await fresh.openPaint('paint');
   assert.deepEqual(fresh.calls, [['createTab', ['chrome://blanc-prototype/pages/paint.html?private=1', true]]]);
@@ -693,10 +693,10 @@ test('/paint opens Paint in the active tab’s profile, or switches to the open 
   assert.deepEqual(open.calls, [['switchTab', [11]]]);
 });
 
-test('a typed blanc://paint/ takes its private flag from the tab, never the address', async () => {
+test('a typed blanc://canvas/ takes its private flag from the tab, never the address', async () => {
   const host = paintHost({ activeTabId: 1, tabs: [{ id: 1, private: false }, { id: 2, private: true }] });
-  await host.typePaint('1', 'blanc://paint/?private=1');
-  await host.typePaint('2', 'BLANC://paint');
+  await host.typePaint('1', 'blanc://canvas/?private=1');
+  await host.typePaint('2', 'BLANC://canvas');
   assert.deepEqual(host.calls, [
     ['navigate', ['1', 'chrome://blanc-prototype/pages/paint.html']],
     ['navigate', ['2', 'chrome://blanc-prototype/pages/paint.html?private=1']],
@@ -791,7 +791,7 @@ test('drafts keep their own mode, and imported stamps never reuse the file’s i
   const pixels = Array.from({ length: 256 }, () => '#abcdef');
   const mine = await store.saveCustomStamp({ id: 'mine', name: 'Mine', pixels });
   const check = State.validateProjectPayload({
-    format: 'blanc-paint', version: State.PROJECT_VERSION, mode: 'smooth',
+    format: 'blanc-canvas', version: State.PROJECT_VERSION, mode: 'smooth',
     image: 'data:image/png;base64,AAAA', customStamps: [{ id: mine.id, name: 'Theirs', pixels }],
   });
   assert.equal(check.ok, true);

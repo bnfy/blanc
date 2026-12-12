@@ -1,5 +1,5 @@
-// Blanc Paint v3 — "Studio Swat" Multi-Touch Desktop Arcade Minigame
-// & Interactive "BLANC PAINT" Title Letter Toybox.
+// Blanc Canvas v3 — "Studio Swat" Multi-Touch Desktop Arcade Minigame
+// & Interactive "BLANC CANVAS" Title Letter Toybox.
 // Pure deterministic game engine (`createSwatEngine`, `TITLE_TOYS`) runs in Node tests;
 // Canvas renderer supports simultaneous multi-touch swatting, pen, and mouse play.
 (() => {
@@ -24,18 +24,19 @@
     { wave: 3, name: 'Queen Ink-Beetle', targetKills: 1, maxActive: 6, spawnMs: 1250, pool: ['gnat', 'dart'], boss: true },
   ]);
 
-  // 10 Interactive Welcome Title Letter Micro-Toys (homage to Mario Paint's clickable letters)
+  // 11 interactive title letters, one small toy each, spelling BLANC CANVAS.
   const TITLE_TOYS = Object.freeze([
     { index: 0, letter: 'B', toy: 'bounce', cue: 'boing', color: '#e04f33' },
     { index: 1, letter: 'L', toy: 'glow', cue: 'swatchPick', color: '#df9b30' },
     { index: 2, letter: 'A', toy: 'origami', cue: 'wipeOrigami', color: '#84a37b' },
     { index: 3, letter: 'N', toy: 'stars', cue: 'modeSwitch', color: '#2f6b97' },
     { index: 4, letter: 'C', toy: 'palette', cue: 'patternPick', color: '#bf517b' },
-    { index: 5, letter: 'P', toy: 'plane', cue: 'wipeRocket', color: '#c6812c' },
+    { index: 5, letter: 'C', toy: 'plane', cue: 'wipeRocket', color: '#c6812c' },
     { index: 6, letter: 'A', toy: 'petals', cue: 'wipeConfetti', color: '#3f7d58' },
-    { index: 7, letter: 'I', toy: 'bubble', cue: 'bucket', color: '#2f8187' },
-    { index: 8, letter: 'N', toy: 'melody', cue: 'saveDone', color: '#45356b' },
-    { index: 9, letter: 'T', toy: 'dog', cue: 'undoDog', color: '#805d28' },
+    { index: 7, letter: 'N', toy: 'bubble', cue: 'bucket', color: '#2f8187' },
+    { index: 8, letter: 'V', toy: 'melody', cue: 'saveDone', color: '#45356b' },
+    { index: 9, letter: 'A', toy: 'ink', cue: 'spray', color: '#d2603a' },
+    { index: 10, letter: 'S', toy: 'dog', cue: 'undoDog', color: '#805d28' },
   ]);
 
   function waveConfigFor(waveNum) {

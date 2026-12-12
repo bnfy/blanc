@@ -42,7 +42,7 @@ async function created(w,reply){
 // the utility pages are chrome:// pages (the sheet takes the utility ones).
 export const forkUrl=url=>{
  if(String(url).startsWith('blanc://mahjong/'))return 'chrome://blanc-prototype/pages/mahjong.html'+String(url).slice('blanc://mahjong/'.length);
- if(String(url).startsWith('blanc://paint/'))return 'chrome://blanc-prototype/pages/paint.html'+String(url).slice('blanc://paint/'.length);
+ if(String(url).startsWith('blanc://canvas/'))return 'chrome://blanc-prototype/pages/paint.html'+String(url).slice('blanc://canvas/'.length);
  const m=/^blanc:\/\/(newtab|settings|downloads|bookmarks|history)\/?(?:[?#].*)?$/i.exec(String(url));
  return m?`chrome://${m[1].toLowerCase()}/`:String(url);};
 export const core={

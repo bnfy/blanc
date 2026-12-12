@@ -1,4 +1,4 @@
-// Blanc Paint v2 — 15-Voice Synthesized Music Composer, Scrolling Touch Staff,
+// Blanc Canvas v2 — 15-Voice Synthesized Music Composer, Scrolling Touch Staff,
 // Hopping Origami Undo Dog Playhead, and Pure-JS Offline WAV Exporter.
 // Zero audio files, zero external dependencies, strictly offline (media-src 'none').
 (() => {
@@ -822,7 +822,7 @@
     return new Uint8Array(buffer);
   }
 
-  /** Render a full Blanc Paint song into an offline 16-bit WAV Uint8Array + Blob. */
+  /** Render a full Blanc Canvas song into an offline 16-bit WAV Uint8Array + Blob. */
   async function renderSongToWav(songInput, { OfflineAudioContextClass, sampleRate = 44100 } = {}) {
     const song = sanitizeSong(songInput);
     const spm = stepsPerMeasure(song.timeSig);
