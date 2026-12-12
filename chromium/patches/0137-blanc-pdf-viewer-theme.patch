@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/pdf/BUILD.gn b/chrome/browser/resources/pdf/BUILD.gn
-index 3ae461a..3a672de 100644
+index 3ae461a..4a7a028 100644
 --- a/chrome/browser/resources/pdf/BUILD.gn
 +++ b/chrome/browser/resources/pdf/BUILD.gn
 @@ -232,8 +232,14 @@ build_webui("build") {
@@ -19,13 +19,17 @@ index 3ae461a..3a672de 100644
    grd_resource_path_prefix = "pdf"
  
    eslint_enable_web_component_missing_deps = true
-@@ -261,6 +267,15 @@ build_webui("build") {
+@@ -261,6 +267,19 @@ build_webui("build") {
  
  # Extra grdp build targets
  
-+# Share the self-contained Allo subset with the error pages in both builds.
++# Share the self-contained Allo subset and the theme colors with the error
++# pages in both builds.
 +generate_grd("build_allo_grdp") {
-+  input_files = [ "allo-error-pages.css" ]
++  input_files = [
++    "allo-error-pages.css",
++    "visual-themes.css",
++  ]
 +  input_files_base_dir = rebase_path("//blanc/error_pages", "//")
 +  grd_prefix = "pdf"
 +  resource_path_prefix = "pdf"
@@ -194,10 +198,10 @@ index 6a1abde..5384fea 100644
 +  background-color: var(--viewer-ink);
 +}
 diff --git a/chrome/browser/resources/pdf/elements/shared_vars.css b/chrome/browser/resources/pdf/elements/shared_vars.css
-index d986b41..f10e769 100644
+index d986b41..c81d9e8 100644
 --- a/chrome/browser/resources/pdf/elements/shared_vars.css
 +++ b/chrome/browser/resources/pdf/elements/shared_vars.css
-@@ -10,22 +10,35 @@
+@@ -10,22 +10,36 @@
  html {
    --iron-icon-height: 20px;
    --iron-icon-width: 20px;
@@ -209,16 +213,17 @@ index d986b41..f10e769 100644
 +
 +html:not([is-print-preview]) {
 +  /* The regular viewer stays dark in both system appearances. Obsidian
-+   * toolbar, Champagne panels and controls. */
++   * toolbar; panels and controls in the profile's theme, from
++   * blanc/error_pages/visual-themes.css (index.html forces its dark side). */
 +  --viewer-pdf-toolbar-background-color: #161514;
-+  --viewer-side-background-color: #221C11;
-+  --viewer-field: #2C2416;
-+  --viewer-ink: #F8F3E8;
-+  --viewer-secondary: #C1B49C;
-+  --viewer-glyph: #D7CDB9;
-+  --viewer-accent: #E5C57B;
-+  --viewer-on-accent: #181208;
-+  --viewer-border-color: #3A2F1C;
++  --viewer-side-background-color: var(--blanc-surface);
++  --viewer-field: var(--blanc-muted-surface);
++  --viewer-ink: var(--blanc-ink);
++  --viewer-secondary: var(--blanc-secondary);
++  --viewer-glyph: var(--blanc-glyph);
++  --viewer-accent: var(--blanc-accent);
++  --viewer-on-accent: var(--blanc-on-accent);
++  --viewer-border-color: var(--blanc-separator);
 +  --viewer-hover-on-subtle-background-color: var(--viewer-field);
 +  --viewer-icon-focus-outline-color: var(--viewer-accent);
 +  --viewer-text-input-selection-color: var(--viewer-accent);
@@ -233,8 +238,8 @@ index d986b41..f10e769 100644
 +  --viewer-icon-ink-fill-color: var(--viewer-glyph);
 +  --viewer-icon-ink-selected-fill-color: var(--viewer-accent);
 +  --viewer-icon-ink-selected-background-color: var(--viewer-border-color);
-+  /* Annotation handles sit on the page, so use Champagne's light accent. */
-+  --viewer-text-annotation-active-color: #825E16;
++  /* Annotation handles sit on the page, so use the theme's light accent. */
++  --viewer-text-annotation-active-color: var(--blanc-page-accent);
  
    /* Text annotation sizing and padding variables, shared between ink-text-box
     * and ink-text-annotations.
@@ -244,7 +249,7 @@ index d986b41..f10e769 100644
    --viewer-text-annotation-handle-size: 10px;
    --viewer-text-annotation-total-padding-inline: 10px;
    --viewer-text-annotation-total-padding-vert: 8px;
-@@ -54,7 +67,4 @@ html {
+@@ -54,7 +68,4 @@ html {
    --viewer-text-annotation-padding-y-rotated:
        calc(2 * var(--viewer-text-annotation-offset-y-rotated));
  </if>
@@ -604,18 +609,24 @@ index 2396727..57b62d1 100644
    border: none;
    font-weight: 400;
 diff --git a/chrome/browser/resources/pdf/index.html b/chrome/browser/resources/pdf/index.html
-index 5618801..d4c7a55 100644
+index 5618801..ec4cda2 100644
 --- a/chrome/browser/resources/pdf/index.html
 +++ b/chrome/browser/resources/pdf/index.html
-@@ -5,13 +5,22 @@
+@@ -1,17 +1,27 @@
+ <!doctype html>
+-<html dir="$i18n{textdirection}" lang="$i18n{language}" $i18n{webuiRoundedIconsAttribute}>
++<html dir="$i18n{textdirection}" lang="$i18n{language}" data-blanc-scheme="dark" $i18n{webuiRoundedIconsAttribute}>
+ <head>
+   <meta charset="utf-8">
  
    <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
    <link rel="stylesheet" href="index.css">
 +  <link rel="stylesheet" href="allo-error-pages.css">
++  <link rel="stylesheet" href="visual-themes.css">
    <style>
 +    html {
 +      /* Also read as opaque ARGB by PdfViewerElement.getBackgroundColor(). */
-+      --viewer-canvas: #120E08;
++      --viewer-canvas: var(--blanc-canvas);
 +    }
 +
      html,
@@ -714,7 +725,7 @@ index d3936e9..016ef46 100644
  
  <if expr="enable_pdf_ink2">
 diff --git a/chrome/browser/resources/pdf/pdf_viewer.ts b/chrome/browser/resources/pdf/pdf_viewer.ts
-index 8a34131..2756286 100644
+index 8a34131..1641fee 100644
 --- a/chrome/browser/resources/pdf/pdf_viewer.ts
 +++ b/chrome/browser/resources/pdf/pdf_viewer.ts
 @@ -528,7 +528,14 @@ export class PdfViewerElement extends PdfViewerBaseElement {
@@ -733,3 +744,20 @@ index 8a34131..2756286 100644
    }
  
    setPluginSrc(plugin: HTMLEmbedElement) {
+@@ -1073,6 +1080,16 @@ export class PdfViewerElement extends PdfViewerBaseElement {
+   override handleStrings(strings: LoadTimeDataRaw) {
+     super.handleStrings(strings);
+ 
++    // Blanc: draw in the profile's visual theme (patch 0143), Private planes
++    // in a private window, and repaint the gutters between pages to match.
++    if (loadTimeData.valueExists('blancVisualTheme')) {
++      const root = document.documentElement;
++      root.dataset['visualTheme'] = loadTimeData.getString('blancVisualTheme');
++      root.dataset['blancPrivate'] =
++          String(loadTimeData.getBoolean('blancPrivate'));
++      this.pluginController_.setBackgroundColor(this.getBackgroundColor());
++    }
++
+     this.pdfGetSaveDataInBlocks_ =
+         loadTimeData.getBoolean('pdfGetSaveDataInBlocks');
+     // <if expr="enable_pdf_ink2">

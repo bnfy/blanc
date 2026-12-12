@@ -549,25 +549,27 @@ index dbdbeac..66d81fb 100644
    }
  }
 diff --git a/components/neterror/resources/neterror.html b/components/neterror/resources/neterror.html
-index ead5b8a..1ca7b2d 100644
+index ead5b8a..fb8f8a8 100644
 --- a/components/neterror/resources/neterror.html
 +++ b/components/neterror/resources/neterror.html
-@@ -3,10 +3,13 @@
+@@ -1,12 +1,14 @@
+ <!doctype html>
+-<html dir="$i18n{textdirection}" lang="$i18n{language}">
++<html dir="$i18n{textdirection}" lang="$i18n{language}" data-visual-theme="$i18n{blancVisualTheme}" data-blanc-private="$i18n{blancPrivate}">
  <head>
    <meta charset="utf-8">
    <meta name="color-scheme" content="light dark">
 -  <meta name="theme-color" content="#fff">
-+  <meta name="theme-color" content="#F5EFE1" media="(prefers-color-scheme: light)">
-+  <meta name="theme-color" content="#120E08" media="(prefers-color-scheme: dark)">
    <meta name="viewport" content="width=device-width, initial-scale=1.0,
                                   maximum-scale=1.0, user-scalable=no">
    <title>$i18n{title}</title>
 +  <link rel="stylesheet" href="../../../blanc/error_pages/allo-error-pages.css">
++  <link rel="stylesheet" href="../../../blanc/error_pages/visual-themes.css">
 +  <link rel="stylesheet" href="../../../blanc/error_pages/hairline.css">
    <link rel="stylesheet" href="../../../components/security_interstitials/core/common/resources/interstitial_core.css">
    <link rel="stylesheet" href="../../../components/security_interstitials/core/common/resources/interstitial_common.css">
    <link rel="stylesheet" href="neterror.css">
-@@ -17,16 +20,7 @@
+@@ -17,16 +19,7 @@
    <script src="%ROOT_GEN_DIR%/components/neterror/resources/minified/neterror.rollup.js"></script>
  </if>
  </head>
@@ -701,21 +703,24 @@ index c638ccd..f0a255c 100644
  
  document.addEventListener('DOMContentLoaded', onDocumentLoad);
 diff --git a/components/security_interstitials/core/browser/resources/interstitial_large.html b/components/security_interstitials/core/browser/resources/interstitial_large.html
-index c46649f..04e6d6d 100644
+index c46649f..ecd2973 100644
 --- a/components/security_interstitials/core/browser/resources/interstitial_large.html
 +++ b/components/security_interstitials/core/browser/resources/interstitial_large.html
-@@ -3,22 +3,17 @@
+@@ -1,24 +1,19 @@
+ <!doctype html>
+-<html dir="$i18n{textdirection}" lang="$i18n{language}">
++<html dir="$i18n{textdirection}" lang="$i18n{language}" data-visual-theme="$i18n{blancVisualTheme}" data-blanc-private="$i18n{blancPrivate}">
  <head>
    <meta charset="utf-8">
    <meta name="color-scheme" content="light dark">
 -  <meta name="theme-color" content="#fff">
-+  <meta name="theme-color" content="#F5EFE1">
    <meta name="viewport"
        content="initial-scale=1, minimum-scale=1, width=device-width">
    <meta http-equiv="Content-Security-Policy"
        content="require-trusted-types-for 'script'; trusted-types;">
    <title>$i18n{tabTitle}</title>
 +  <link rel="stylesheet" href="../../../../../blanc/error_pages/allo-error-pages.css">
++  <link rel="stylesheet" href="../../../../../blanc/error_pages/visual-themes.css">
 +  <link rel="stylesheet" href="../../../../../blanc/error_pages/hairline.css">
    <link rel="stylesheet" href="../../common/resources/interstitial_core.css">
    <link rel="stylesheet" href="../../common/resources/interstitial_common.css">
@@ -732,21 +737,24 @@ index c46649f..04e6d6d 100644
    <link rel="stylesheet" href="interstitial_enterprisewarn.css">
    <link rel="stylesheet" href="interstitial_superviseduserverify.css">
 diff --git a/components/security_interstitials/core/browser/resources/interstitial_large_without_promo.html b/components/security_interstitials/core/browser/resources/interstitial_large_without_promo.html
-index d959254..745016f 100644
+index d959254..ffa5a47 100644
 --- a/components/security_interstitials/core/browser/resources/interstitial_large_without_promo.html
 +++ b/components/security_interstitials/core/browser/resources/interstitial_large_without_promo.html
-@@ -3,22 +3,17 @@
+@@ -1,24 +1,19 @@
+ <!doctype html>
+-<html dir="$i18n{textdirection}" lang="$i18n{language}">
++<html dir="$i18n{textdirection}" lang="$i18n{language}" data-visual-theme="$i18n{blancVisualTheme}" data-blanc-private="$i18n{blancPrivate}">
  <head>
    <meta charset="utf-8">
    <meta name="color-scheme" content="light dark">
 -  <meta name="theme-color" content="#fff">
-+  <meta name="theme-color" content="#F5EFE1">
    <meta name="viewport"
        content="initial-scale=1, minimum-scale=1, width=device-width">
    <meta http-equiv="Content-Security-Policy"
        content="require-trusted-types-for 'script'; trusted-types;">
    <title>$i18n{tabTitle}</title>
 +  <link rel="stylesheet" href="../../../../../blanc/error_pages/allo-error-pages.css">
++  <link rel="stylesheet" href="../../../../../blanc/error_pages/visual-themes.css">
 +  <link rel="stylesheet" href="../../../../../blanc/error_pages/hairline.css">
    <link rel="stylesheet" href="../../common/resources/interstitial_core.css">
    <link rel="stylesheet" href="../../common/resources/interstitial_common.css">
@@ -996,10 +1004,10 @@ index 416f2d4..05dd236 100644
  
  @media (max-width: 239px) and (orientation: portrait) {
 diff --git a/components/security_interstitials/core/common/resources/interstitial_core.css b/components/security_interstitials/core/common/resources/interstitial_core.css
-index 29af336..5692268 100644
+index 29af336..5ecc8fc 100644
 --- a/components/security_interstitials/core/common/resources/interstitial_core.css
 +++ b/components/security_interstitials/core/common/resources/interstitial_core.css
-@@ -7,39 +7,38 @@ a {
+@@ -7,39 +7,39 @@ a {
  }
  
  body {
@@ -1031,15 +1039,16 @@ index 29af336..5692268 100644
 -  --secondary-button-text-color: var(--google-gray-700);
 -  --small-link-color: var(--google-gray-700);
 -  --text-color: var(--google-gray-700);
-+  /* Blanc Champagne, plus the shared danger token for warning icons. */
-+  --background-color: #F5EFE1;
-+  --surface: #FFFFFF;
-+  --muted-surface: #F8F4E9;
-+  --heading-color: #231C11;
-+  --text-color: #645740;
-+  --glyph: #463C2A;
-+  --link-color: #825E16;
-+  --primary-button-text-color: #FFFFFF;
++  /* The profile's Blanc theme (blanc/error_pages/visual-themes.css, named
++   * on <html> by the browser), plus the shared danger color for icons. */
++  --background-color: var(--blanc-canvas);
++  --surface: var(--blanc-surface);
++  --muted-surface: var(--blanc-muted-surface);
++  --heading-color: var(--blanc-ink);
++  --text-color: var(--blanc-secondary);
++  --glyph: var(--blanc-glyph);
++  --link-color: var(--blanc-accent);
++  --primary-button-text-color: var(--blanc-on-accent);
 +  --danger: #ff3b30;
 +  --error-code-color: var(--text-color);
 +  --primary-button-fill-color: var(--link-color);
@@ -1066,7 +1075,7 @@ index 29af336..5692268 100644
  .nav-wrapper .secondary-button {
    background: var(--secondary-button-fill-color);
    border: 1px solid var(--secondary-button-border-color);
-@@ -65,19 +64,14 @@ html {
+@@ -65,19 +65,6 @@ html {
  
  @media (prefers-color-scheme: dark) {
    body {
@@ -1084,14 +1093,6 @@ index 29af336..5692268 100644
 -    --secondary-button-text-color: var(--google-blue-300);
 -    --small-link-color: var(--google-blue-300);
 -    --text-color: var(--google-gray-500);
-+    --background-color: #120E08;
-+    --surface: #221C11;
-+    --muted-surface: #2C2416;
-+    --heading-color: #F8F3E8;
-+    --text-color: #C1B49C;
-+    --glyph: #D7CDB9;
-+    --link-color: #E5C57B;
-+    --primary-button-text-color: #181208;
 +    --danger: #ff453a;
    }
  }

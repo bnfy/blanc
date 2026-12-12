@@ -1,31 +1,42 @@
 diff --git a/chrome/browser/resources/pdf/pdf_viewer_print.ts b/chrome/browser/resources/pdf/pdf_viewer_print.ts
-index 9fa9688..c016a10 100644
+index 9fa9688..1078cd4 100644
 --- a/chrome/browser/resources/pdf/pdf_viewer_print.ts
 +++ b/chrome/browser/resources/pdf/pdf_viewer_print.ts
-@@ -355,16 +355,17 @@ export class PdfViewerPrintElement extends PdfViewerBaseElement {
- }
+@@ -55,7 +55,21 @@ export class PdfViewerPrintElement extends PdfViewerBaseElement {
+   private toolbarManager_: ToolbarManager|null = null;
  
- /**
-- * The background color used for print preview (--google-grey-300). Keep
-- * in sync with `ChromePdfStreamDelegate::MapToOriginalUrl()`.
-+ * The background color used for print preview. Blanc: Champagne's canvas
-+ * (#F5EFE1), as the regular viewer (patch 0137) and Print Preview's own
-+ * preview area in Champagne; the viewer can't read the profile's theme.
-  */
--const PRINT_PREVIEW_BACKGROUND_COLOR: number = 0xffdadce0;
-+const PRINT_PREVIEW_BACKGROUND_COLOR: number = 0xfff5efe1;
+   getBackgroundColor() {
+-    return PRINT_PREVIEW_BACKGROUND_COLOR;
++    return this.themeCanvas_() ?? PRINT_PREVIEW_BACKGROUND_COLOR;
++  }
++
++  /**
++   * Blanc: the canvas of the profile's theme in the current appearance, from
++   * visual-themes.css (index_print.html names the theme, patch 0143), as
++   * Print Preview's own preview area. Null when the sheet isn't there.
++   */
++  private themeCanvas_(): number|null {
++    const canvas = getComputedStyle(document.documentElement)
++                       .getPropertyValue('--blanc-canvas')
++                       .trim();
++    return /^#[0-9a-f]{6}$/i.test(canvas) ?
++        Number.parseInt('ff' + canvas.slice(1), 16) :
++        null;
+   }
  
- /**
-- * The background color used for print preview when dark mode is enabled
-- * (--google-grey-700).
-+ * The background color used for print preview when dark mode is enabled.
-+ * Blanc: Champagne's dark canvas (#120E08).
-  */
--const PRINT_PREVIEW_DARK_BACKGROUND_COLOR: number = 0xff5f6368;
-+const PRINT_PREVIEW_DARK_BACKGROUND_COLOR: number = 0xff120e08;
+   private getStreamUrl_(): TrustedScriptURL {
+@@ -146,8 +160,9 @@ export class PdfViewerPrintElement extends PdfViewerBaseElement {
  
- declare global {
-   interface HTMLElementTagNameMap {
+   private setBackgroundColorForPrintPreview_() {
+     this.pluginController_.setBackgroundColor(
+-        this.dark_ ? PRINT_PREVIEW_DARK_BACKGROUND_COLOR :
+-                     PRINT_PREVIEW_BACKGROUND_COLOR);
++        this.themeCanvas_() ??
++        (this.dark_ ? PRINT_PREVIEW_DARK_BACKGROUND_COLOR :
++                      PRINT_PREVIEW_BACKGROUND_COLOR));
+   }
+ 
+   updateUiForViewportChange() {
 diff --git a/chrome/browser/resources/print_preview/print_preview.html b/chrome/browser/resources/print_preview/print_preview.html
 index a2418f6..e700c73 100644
 --- a/chrome/browser/resources/print_preview/print_preview.html
@@ -204,3 +215,21 @@ index 0863ad0..a6306c3 100644
  #container {
    color: var(--cr-primary-text-color);
    flex: 1;
+diff --git a/chrome/browser/resources/pdf/index_print.html b/chrome/browser/resources/pdf/index_print.html
+index 19e32fb..fc68d36 100644
+--- a/chrome/browser/resources/pdf/index_print.html
++++ b/chrome/browser/resources/pdf/index_print.html
+@@ -1,11 +1,12 @@
+ <!doctype html>
+-<html is-print-preview dir="$i18n{textdirection}" lang="$i18n{language}" $i18n{webuiRoundedIconsAttribute}>
++<html is-print-preview data-visual-theme="$i18n{blancVisualTheme}" dir="$i18n{textdirection}" lang="$i18n{language}" $i18n{webuiRoundedIconsAttribute}>
+ <head>
+   <meta charset="utf-8">
+   <meta name="color-scheme" content="light dark">
+ 
+   <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+   <link rel="stylesheet" href="index.css">
++  <link rel="stylesheet" href="visual-themes.css">
+ 
+   <style>
+     html,

@@ -5,7 +5,7 @@
   "upstream": "5a8465c2f0d8a642643ed08b19b7070c354b5cad",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 456,
+  "fileCount": 467,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -140,6 +140,7 @@
     "patches/0139-blanc-visual-theme.patch",
     "patches/0140-blanc-island-window-mouse.patch",
     "patches/0141-blanc-print-preview-theme.patch",
-    "patches/0142-blanc-about-wordmark.patch"
+    "patches/0142-blanc-about-wordmark.patch",
+    "patches/0143-blanc-page-visual-theme.patch"
   ]
 }

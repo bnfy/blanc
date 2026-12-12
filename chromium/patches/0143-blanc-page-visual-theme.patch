@@ -1,0 +1,255 @@
+diff --git a/chrome/common/renderer_configuration.mojom b/chrome/common/renderer_configuration.mojom
+index b5631d2..e8f710e 100644
+--- a/chrome/common/renderer_configuration.mojom
++++ b/chrome/common/renderer_configuration.mojom
+@@ -34,6 +34,10 @@ struct DynamicParams {
+   int32 youtube_restrict = 0;
+   string allowed_domains_for_apps;
+ 
++  // Blanc: the profile's visual theme id, for network error pages, which
++  // can't read preferences. Empty means Champagne.
++  string blanc_visual_theme;
++
+   // Request headers produced by the Platform Runtime library. Empty until the
+   // browser has a value.
+   //
+diff --git a/chrome/browser/profiles/renderer_updater.h b/chrome/browser/profiles/renderer_updater.h
+index 3f48f57..2a8c264 100644
+--- a/chrome/browser/profiles/renderer_updater.h
++++ b/chrome/browser/profiles/renderer_updater.h
+@@ -118,6 +118,8 @@ class RendererUpdater : public KeyedService
+   BooleanPrefMember force_google_safesearch_;
+   IntegerPrefMember force_youtube_restrict_;
+   StringPrefMember allowed_domains_for_apps_;
++  // Blanc: unset when the profile has no theme preference registered.
++  StringPrefMember blanc_visual_theme_;
+ 
+ #if BUILDFLAG(ENABLE_REQUEST_HEADER_INTEGRITY) && !BUILDFLAG(IS_ANDROID)
+   // The Platform Runtime header block is global rather than per-profile, so
+diff --git a/chrome/browser/profiles/renderer_updater.cc b/chrome/browser/profiles/renderer_updater.cc
+index 6d86030..6801bcb 100644
+--- a/chrome/browser/profiles/renderer_updater.cc
++++ b/chrome/browser/profiles/renderer_updater.cc
+@@ -9,6 +9,7 @@
+ 
+ #include "base/functional/bind.h"
+ #include "base/functional/callback.h"
++#include "blanc/common/visual_theme.h"
+ #include "build/chromeos_buildflags.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/content_settings/content_settings_manager_delegate.h"
+@@ -82,6 +83,13 @@ RendererUpdater::RendererUpdater(Profile* profile)
+   force_youtube_restrict_.Init(policy::policy_prefs::kForceYouTubeRestrict,
+                                pref_service);
+   allowed_domains_for_apps_.Init(prefs::kAllowedDomainsForApps, pref_service);
++  // Blanc: send the visual theme to this profile's renderers when it changes.
++  if (pref_service->FindPreference(blanc::kVisualThemePref)) {
++    blanc_visual_theme_.Init(
++        blanc::kVisualThemePref, pref_service,
++        base::BindRepeating(&RendererUpdater::UpdateAllRenderers,
++                            base::Unretained(this)));
++  }
+ 
+   pref_change_registrar_.Init(pref_service);
+   pref_change_registrar_.Add(
+@@ -251,7 +259,8 @@ chrome::mojom::DynamicParamsPtr RendererUpdater::CreateRendererDynamicParams()
+       GetBoundSessionThrottlerParams(),
+ #endif
+       force_google_safesearch_.GetValue(), force_youtube_restrict_.GetValue(),
+-      allowed_domains_for_apps_.GetValue()
++      allowed_domains_for_apps_.GetValue(),
++      std::string(blanc::PageVisualThemeId(blanc_visual_theme_.prefs()))
+ #if BUILDFLAG(ENABLE_REQUEST_HEADER_INTEGRITY) && !BUILDFLAG(IS_ANDROID)
+           ,
+       GetPlatformRuntimeHeaders()
+diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
+index 690f142..3b32983 100644
+--- a/chrome/browser/chrome_content_browser_client.cc
++++ b/chrome/browser/chrome_content_browser_client.cc
+@@ -6362,7 +6362,9 @@ std::unique_ptr<blink::URLLoaderThrottle> CreateGoogleURLLoaderThrottle(
+               policy::policy_prefs::kForceGoogleSafeSearch),
+           profile->GetPrefs()->GetInteger(
+               policy::policy_prefs::kForceYouTubeRestrict),
+-          profile->GetPrefs()->GetString(prefs::kAllowedDomainsForApps)
++          profile->GetPrefs()->GetString(prefs::kAllowedDomainsForApps),
++          // Blanc: only renderers draw error pages.
++          std::string()
+ #if BUILDFLAG(ENABLE_REQUEST_HEADER_INTEGRITY) && !BUILDFLAG(IS_ANDROID)
+               ,
+           // Only the copy pushed to renderers carries this; the throttle
+diff --git a/chrome/renderer/net/net_error_helper.cc b/chrome/renderer/net/net_error_helper.cc
+index 247c4b3..fdae1dd 100644
+--- a/chrome/renderer/net/net_error_helper.cc
++++ b/chrome/renderer/net/net_error_helper.cc
+@@ -226,6 +226,13 @@ LocalizedError::PageState NetErrorHelper::GenerateLocalizedErrorPage(
+         IsExtensionExtendedErrorCode(error.extended_reason()),
+         &error_page_params_);
+   }
++  // Blanc: the page draws in the profile's visual theme (patch 0136 reads
++  // these two keys), Private planes in a private window.
++  const std::string& theme = process_state::BlancVisualTheme();
++  page_state.strings.Set("blancVisualTheme",
++                         theme.empty() ? std::string("champagne") : theme);
++  page_state.strings.Set("blancPrivate",
++                         process_state::IsIncognitoProcess() ? "true" : "false");
+   std::string template_html =
+       ui::ResourceBundle::GetSharedInstance().LoadDataResourceString(
+           resource_id);
+diff --git a/components/security_interstitials/content/security_interstitial_page.cc b/components/security_interstitials/content/security_interstitial_page.cc
+index b9dc350..b9a0d13 100644
+--- a/components/security_interstitials/content/security_interstitial_page.cc
++++ b/components/security_interstitials/content/security_interstitial_page.cc
+@@ -8,12 +8,14 @@
+ 
+ #include "base/i18n/rtl.h"
+ #include "base/values.h"
++#include "blanc/common/visual_theme.h"
+ #include "components/grit/components_resources.h"
+ #include "components/prefs/pref_service.h"
+ #include "components/safe_browsing/core/common/safe_browsing_prefs.h"
+ #include "components/security_interstitials/content/security_interstitial_controller_client.h"
+ #include "components/security_interstitials/core/common_string_util.h"
+ #include "components/security_interstitials/core/metrics_helper.h"
++#include "content/public/browser/browser_context.h"
+ #include "content/public/browser/page_navigator.h"
+ #include "content/public/browser/web_contents.h"
+ #include "ui/base/resource/resource_bundle.h"
+@@ -74,6 +76,13 @@ SecurityInterstitialPage::TypeID SecurityInterstitialPage::GetTypeForTesting() {
+ std::string SecurityInterstitialPage::GetHTMLContents() {
+   base::DictValue load_time_data;
+   PopulateInterstitialStrings(load_time_data);
++  // Blanc: the page draws in the profile's visual theme (patch 0136 reads
++  // these two keys), Private planes in a private window.
++  load_time_data.Set("blancVisualTheme",
++                     blanc::PageVisualThemeId(controller()->GetPrefService()));
++  load_time_data.Set(
++      "blancPrivate",
++      web_contents()->GetBrowserContext()->IsOffTheRecord() ? "true" : "false");
+   webui::SetLoadTimeDataDefaults(controller()->GetApplicationLocale(),
+                                  &load_time_data);
+   std::string html =
+diff --git a/chrome/browser/pdf/pdf_extension_util.cc b/chrome/browser/pdf/pdf_extension_util.cc
+index 0d61a6b..b77340a 100644
+--- a/chrome/browser/pdf/pdf_extension_util.cc
++++ b/chrome/browser/pdf/pdf_extension_util.cc
+@@ -13,6 +13,7 @@
+ #include "base/notreached.h"
+ #include "base/strings/string_util.h"
+ #include "base/values.h"
++#include "blanc/common/visual_theme.h"
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/browser_process.h"
+@@ -395,6 +396,9 @@ base::DictValue GetAdditionalData(content::WebContents* web_contents) {
+            base::FeatureList::IsEnabled(
+                chrome_pdf::features::kPdfUseShowSaveFilePicker));
+   dict.Set("printingEnabled", IsPrintingEnabled(context));
++  // Blanc: the viewer draws in the profile's visual theme (patch 0137).
++  dict.Set("blancVisualTheme", blanc::PageVisualThemeId(profile->GetPrefs()));
++  dict.Set("blancPrivate", context->IsOffTheRecord());
+ 
+ #if BUILDFLAG(ENABLE_PDF_INK2)
+   const bool use_ink2 = IsPdfInk2AnnotationsEnabled(context);
+diff --git a/chrome/browser/ui/webui/print_preview/print_preview_ui.cc b/chrome/browser/ui/webui/print_preview/print_preview_ui.cc
+index 9416a9e..a08ef51 100644
+--- a/chrome/browser/ui/webui/print_preview/print_preview_ui.cc
++++ b/chrome/browser/ui/webui/print_preview/print_preview_ui.cc
+@@ -25,6 +25,7 @@
+ #include "base/time/time.h"
+ #include "base/unguessable_token.h"
+ #include "base/values.h"
++#include "blanc/common/visual_theme.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/browser_process.h"
+ #include "chrome/browser/enterprise/browser_management/management_service_factory.h"
+@@ -383,6 +384,9 @@ void CreateAndAddPrintPreviewUISource(Profile* profile) {
+       pdf_extension_util::PdfViewerContext::kPrintPreview));
+   SetupPrintPreviewPlugin(source);
+   AddPrintPreviewFlags(source, profile);
++  // Blanc: index_print.html names the profile's visual theme (patch 0141).
++  source->AddString("blancVisualTheme",
++                    blanc::PageVisualThemeId(profile->GetPrefs()));
+ }
+ 
+ PrintPreviewHandler* CreatePrintPreviewHandlers(content::WebUI* web_ui) {
+diff --git a/chrome/renderer/process_state.h b/chrome/renderer/process_state.h
+index 44ad925..8fb87c6 100644
+--- a/chrome/renderer/process_state.h
++++ b/chrome/renderer/process_state.h
+@@ -5,6 +5,8 @@
+ #ifndef CHROME_RENDERER_PROCESS_STATE_H_
+ #define CHROME_RENDERER_PROCESS_STATE_H_
+ 
++#include <string>
++
+ #include "build/build_config.h"
+ 
+ namespace process_state {
+@@ -28,6 +30,11 @@ bool IsInstantProcess();
+ // cmdline switches.
+ void SetIsInstantProcess(bool is_instant_process);
+ 
++// Blanc: the profile's visual theme id, as the browser last sent it in
++// DynamicParams, for network error pages. Empty until it does.
++const std::string& BlancVisualTheme();
++void SetBlancVisualTheme(std::string theme);
++
+ }  // namespace process_state
+ 
+ #endif  // CHROME_RENDERER_PROCESS_STATE_H_
+diff --git a/chrome/renderer/process_state.cc b/chrome/renderer/process_state.cc
+index 6bf05f5..28c6bf2 100644
+--- a/chrome/renderer/process_state.cc
++++ b/chrome/renderer/process_state.cc
+@@ -5,8 +5,11 @@
+ #include "chrome/renderer/process_state.h"
+ 
+ #include <optional>
++#include <string>
++#include <utility>
+ 
+ #include "base/command_line.h"
++#include "base/no_destructor.h"
+ #include "chrome/common/chrome_features.h"
+ #include "chrome/common/chrome_switches.h"
+ 
+@@ -14,6 +17,11 @@ namespace {
+ 
+ bool g_is_incognito_process = false;
+ 
++std::string& GetBlancVisualThemeMutable() {
++  static base::NoDestructor<std::string> theme;
++  return *theme;
++}
++
+ std::optional<bool>& GetIsInstantProcessMutable() {
+   static std::optional<bool> is_instant_process;
+   return is_instant_process;
+@@ -31,6 +39,14 @@ void SetIsIncognitoProcess(bool is_incognito_process) {
+   g_is_incognito_process = is_incognito_process;
+ }
+ 
++const std::string& BlancVisualTheme() {
++  return GetBlancVisualThemeMutable();
++}
++
++void SetBlancVisualTheme(std::string theme) {
++  GetBlancVisualThemeMutable() = std::move(theme);
++}
++
+ void SetIsInstantProcess(bool is_instant_process) {
+   CHECK(base::FeatureList::IsEnabled(features::kInstantUsesSpareRenderer));
+   GetIsInstantProcessMutable() = is_instant_process;
+diff --git a/chrome/renderer/chrome_render_thread_observer.cc b/chrome/renderer/chrome_render_thread_observer.cc
+index e8a78b8..139e8ff 100644
+--- a/chrome/renderer/chrome_render_thread_observer.cc
++++ b/chrome/renderer/chrome_render_thread_observer.cc
+@@ -221,6 +221,8 @@ void ChromeRenderThreadObserver::SetConfiguration(
+   request_header_integrity::PlatformRuntimeHeaders::GetInstance().Set(
+       params->request_integrity_headers);
+ #endif
++  // Blanc: network error pages draw in the profile's theme (patch 0136).
++  process_state::SetBlancVisualTheme(params->blanc_visual_theme);
+   base::AutoLock lock(dynamic_params_lock_);
+   dynamic_params_ = std::move(params);
+ }

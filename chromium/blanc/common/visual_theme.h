@@ -70,6 +70,18 @@ inline VisualTheme GetVisualTheme(PrefService* prefs) {
   return ParseVisualTheme(prefs->GetString(kVisualThemePref));
 }
 
+// The theme id for pages Chromium draws outside WebUI, which name it in
+// data-visual-theme (patch 0143). Champagne when `prefs` is missing or has
+// no theme preference registered, as in some test profiles.
+inline std::string_view PageVisualThemeId(const PrefService* prefs) {
+  const PrefService::Preference* pref =
+      prefs ? prefs->FindPreference(kVisualThemePref) : nullptr;
+  const base::Value* value = pref ? pref->GetValue() : nullptr;
+  return VisualThemeId(ParseVisualTheme(
+      value && value->is_string() ? std::string_view(value->GetString())
+                                  : std::string_view()));
+}
+
 inline void SetVisualTheme(PrefService* prefs, VisualTheme theme) {
   prefs->SetString(kVisualThemePref, std::string(VisualThemeId(theme)));
   prefs->SetString(kSurfaceStylePref, LegacySurfaceStyle(theme));

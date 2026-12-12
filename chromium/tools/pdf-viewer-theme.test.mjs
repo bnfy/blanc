@@ -11,7 +11,8 @@ const root = path.resolve(import.meta.dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const patch = 'patches/0137-blanc-pdf-viewer-theme.patch';
 const pdf = 'chrome/browser/resources/pdf/';
-const {champagne, obsidian} = JSON.parse(read('../tokens/tokens.json')).visualThemes;
+const {visualThemes} = JSON.parse(read('../tokens/tokens.json'));
+const {obsidian} = visualThemes;
 
 function applyPatch() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-pdf-'));
@@ -40,8 +41,20 @@ const shared = element('pdf_shared');
 const toolbar = element('viewer_toolbar');
 const css = Object.entries(patched).filter(([name]) => name.endsWith('.css'))
     .map(([, source]) => source).join('\n');
-const colors = Object.fromEntries([...(html + css).matchAll(/--viewer-([\w-]+): (#[\da-f]+);/gi)]
+// The viewer's colors: fixed ones, and the theme roles it takes from
+// blanc/error_pages/visual-themes.css (patch 0143 names the theme).
+const roles = Object.fromEntries([...(html + css).matchAll(/--viewer-([\w-]+): (#[\da-f]+|var\(--blanc-[\w-]+\));/gi)]
     .map(([, name, value]) => [name, value]));
+const camel = name => name.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+function themeColors(id, mode) {
+  const theme = visualThemes[id];
+  const palette = mode === 'private' ? {...theme.dark, ...theme.privatePlanes} : theme.dark;
+  return Object.fromEntries(Object.entries(roles).map(([name, value]) => {
+    const role = value.match(/^var\(--blanc-([\w-]+)\)$/)?.[1];
+    return [name, !role ? value : role === 'page-accent' ? theme.light.accent : palette[camel(role)]];
+  }));
+}
+const colors = themeColors('champagne', 'dark');
 
 test('the regular viewer packages the existing Allo sheet with or without optimization', () => {
   const gn = patched['BUILD.gn'];
@@ -50,12 +63,12 @@ test('the regular viewer packages the existing Allo sheet with or without optimi
   assert.match(build, /extra_grdp_files = \[[^\]]*"\$target_gen_dir\/allo_resources\.grdp"/);
   const font = gn.match(/generate_grd\("build_allo_grdp"\) \{([^}]+)\}/)[1];
   assert.match(font, /input_files_base_dir = rebase_path\("\/\/blanc\/error_pages", "\/\/"\)/);
-  assert.match(font, /input_files = \[ "allo-error-pages\.css" \]/);
+  assert.match(font, /input_files = \[\s*"allo-error-pages\.css",\s*"visual-themes\.css",\s*\]/);
   assert.match(font, /resource_path_prefix = "pdf"/);
   assert.match(font, /out_grd = "\$target_gen_dir\/allo_resources\.grdp"/);
   assert.match(read('blanc/error_pages/allo-error-pages.css'), /@font-face\s*\{\s*font-family: "Allo";\s*src: url\("data:font\/woff2;base64,/);
   assert.doesNotMatch(read(patch), /data:font/);
-  assert.match(html, /<link rel="stylesheet" href="allo-error-pages\.css">/);
+  assert.match(html, /<link rel="stylesheet" href="allo-error-pages\.css">\n  <link rel="stylesheet" href="visual-themes\.css">/);
   assert.match(html, /body \{[^}]*font-family: "Allo", system-ui, sans-serif;/);
   assert.match(html, /font-feature-settings: "clig" 0, "calt" 0, "tnum" 1;/);
   for (const sheet of [toolbar, shared]) {
@@ -65,19 +78,30 @@ test('the regular viewer packages the existing Allo sheet with or without optimi
   }
 });
 
-test('the dark viewer palette uses only Obsidian and Champagne in both appearances', () => {
-  const t = champagne.dark;
-  assert.deepEqual(colors, {
-    canvas: t.canvas, 'pdf-toolbar-background-color': obsidian.dark.surface,
-    'side-background-color': t.surface, field: t.mutedSurface, ink: t.ink,
-    secondary: t.secondary, glyph: t.glyph, accent: t.accent, 'on-accent': t.onAccent,
-    'border-color': t.separator, 'text-annotation-active-color': champagne.light.accent,
-  });
+test('the dark viewer palette is Obsidian and the profile\'s theme in both appearances', () => {
+  for (const id of Object.keys(visualThemes)) {
+    const t = visualThemes[id].dark;
+    assert.deepEqual(themeColors(id, 'dark'), {
+      canvas: t.canvas, 'pdf-toolbar-background-color': obsidian.dark.surface,
+      'side-background-color': t.surface, field: t.mutedSurface, ink: t.ink,
+      secondary: t.secondary, glyph: t.glyph, accent: t.accent, 'on-accent': t.onAccent,
+      'border-color': t.separator, 'text-annotation-active-color': visualThemes[id].light.accent,
+    });
+  }
+  // The viewer is always dark, and names the theme once the browser's data arrives.
+  assert.match(html, /<html [^>]*data-blanc-scheme="dark"/);
+  const handler = patched['pdf_viewer.ts'].match(/override handleStrings\(strings: LoadTimeDataRaw\) \{([\s\S]+?)\n  \}/)[1];
+  assert.match(handler, /root\.dataset\['visualTheme'\] = loadTimeData\.getString\('blancVisualTheme'\);/);
+  assert.match(handler, /root\.dataset\['blancPrivate'\] =\s*String\(loadTimeData\.getBoolean\('blancPrivate'\)\);/);
+  assert.match(handler, /this\.pluginController_\.setBackgroundColor\(this\.getBackgroundColor\(\)\);/);
+  const browser = read('patches/0143-blanc-page-visual-theme.patch');
+  assert.match(browser, /\+  dict\.Set\("blancVisualTheme", blanc::PageVisualThemeId\(profile->GetPrefs\(\)\)\);/);
+  assert.match(browser, /\+  dict\.Set\("blancPrivate", context->IsOffTheRecord\(\)\);/);
   assert.match(element('shared_vars'), /html:not\(\[is-print-preview\]\)/);
   assert.doesNotMatch(css, /#1a73e8|google-blue|var\(--cr-fallback-color-(?:inverse-)?primary|Roboto|prefers-color-scheme/i);
   assert.match(viewer, /--cr-fallback-color-primary: var\(--viewer-accent\);/);
   const changes = read(patch).split('\n').filter(line => line.startsWith('+')).join('\n');
-  assert.doesNotMatch(changes.replace(/--viewer-[\w-]+: #[\da-f]+;|rgb\(0 0 0 \/ 22%\)/gi, ''),
+  assert.doesNotMatch(changes.replace(/--viewer-pdf-toolbar-background-color: #[\da-f]+;|rgb\(0 0 0 \/ 22%\)/gi, ''),
       /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|color)\(|\bblue\b/i);
   assert.match(toolbar, /background-color: var\(--viewer-pdf-toolbar-background-color\)/);
   assert.match(toolbar, /--cr-progress-active-color: var\(--viewer-accent\)/);
@@ -127,12 +151,17 @@ function contrast(a, b) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-test('text, glyphs, selection, progress and focus meet the contrast thresholds', () => {
-  for (const bg of ['canvas', 'pdf-toolbar-background-color', 'side-background-color', 'field', 'border-color']) {
-    for (const fg of ['ink', 'secondary', 'accent', 'glyph']) {
-      assert.ok(contrast(colors[fg], colors[bg]) >= (fg === 'glyph' ? 3 : 4.5), `${fg} on ${bg}`);
+test('text, glyphs, selection, progress and focus meet the contrast thresholds in every theme', () => {
+  for (const id of Object.keys(visualThemes)) {
+    for (const mode of ['dark', 'private']) {
+      const c = themeColors(id, mode);
+      for (const bg of ['canvas', 'pdf-toolbar-background-color', 'side-background-color', 'field', 'border-color']) {
+        for (const fg of ['ink', 'secondary', 'accent', 'glyph']) {
+          assert.ok(contrast(c[fg], c[bg]) >= (fg === 'glyph' ? 3 : 4.5), `${id} ${mode}: ${fg} on ${bg}`);
+        }
+      }
+      assert.ok(contrast(c['on-accent'], c.accent) >= 4.5, `${id} ${mode}`);
+      assert.ok(contrast(c['text-annotation-active-color'], visualThemes[id].light.surface) >= 3, id);
     }
   }
-  assert.ok(contrast(colors['on-accent'], colors.accent) >= 4.5);
-  assert.ok(contrast(colors['text-annotation-active-color'], champagne.light.surface) >= 3);
 });

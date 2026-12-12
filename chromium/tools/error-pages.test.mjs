@@ -39,6 +39,8 @@ const shared = patched[`${common}/interstitial_common.css`];
 const network = patched[`${net}/neterror.css`];
 const warnings = read(`${pages}/warnings.css`);
 const icons = read(`${pages}/hairline.css`);
+const themes = read(`${pages}/visual-themes.css`);
+const THEME_ATTRIBUTES = / data-visual-theme="\$i18n\{blancVisualTheme\}" data-blanc-private="\$i18n\{blancPrivate\}"/;
 
 test('Allo is reproducible, self-contained and carries its copyright and OFL', () => {
   execFileSync(process.execPath, [path.join(root, 'tools/error-page-font.mjs'), '--check']);
@@ -63,16 +65,22 @@ test('all three flattened pages resolve local styles and preserve security choic
     const styles = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)]
       .map(m => path.posix.join(path.posix.dirname(file), m[1]));
     for (const sheet of [`${pages}/allo-error-pages.css`, `${pages}/hairline.css`,
-      `${common}/interstitial_core.css`, `${common}/interstitial_common.css`]) {
+      `${pages}/visual-themes.css`, `${common}/interstitial_core.css`, `${common}/interstitial_common.css`]) {
       assert.ok(styles.includes(sheet), `${file} must include ${sheet}`);
     }
+    // The browser names the profile's theme (patch 0143) and nothing else
+    // sets a page color the Island could mistake for the site's.
+    assert.ok(styles.indexOf(`${pages}/visual-themes.css`) < styles.indexOf(`${common}/interstitial_core.css`));
+    assert.match(html, THEME_ATTRIBUTES);
+    assert.doesNotMatch(html, /theme-color/);
     if (file.startsWith(net)) {
       assert.ok(styles.includes(`${net}/neterror.css`));
       assert.doesNotMatch(html, /font-family:/);
     } else {
       assert.ok(styles.includes(`${pages}/warnings.css`));
       assert.doesNotMatch(html, /interstitial_(?:safebrowsing|httpsonly|ssl|lookalikeurl|insecureform|badclock|captiveportal)/);
-      const stripStyles = s => s.replace(/^  <(?:link rel="stylesheet"|meta name="theme-color").*\n/gm, '');
+      const stripStyles = s => s.replace(/^  <(?:link rel="stylesheet"|meta name="theme-color").*\n/gm, '')
+        .replace(THEME_ATTRIBUTES, '');
       assert.equal(stripStyles(html), stripStyles(read('upstream/' + file)));
     }
   }
@@ -93,32 +101,39 @@ function contrast(a, b) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-test('only Champagne and danger supply colors, with legible text, icons and thin focus', () => {
+test('only the profile\'s theme and danger supply colors, legible in every theme, with thin focus', () => {
   const {visualThemes, tokens} = JSON.parse(read('../tokens/tokens.json'));
   const danger = tokens.find(t => t.name === 'danger').values;
   const modes = palette.split('@media (prefers-color-scheme: dark)');
+  const roles = {
+    'background-color': 'canvas', surface: 'surface', 'muted-surface': 'muted-surface',
+    'heading-color': 'ink', 'text-color': 'secondary', glyph: 'glyph', 'link-color': 'accent',
+    'primary-button-text-color': 'on-accent',
+  };
+  assert.deepEqual(Object.fromEntries([...modes[0].matchAll(/--([\w-]+): var\(--blanc-([\w-]+)\);/g)]
+    .map(m => [m[1], m[2]])), roles);
   for (const [index, mode] of ['light', 'dark'].entries()) {
-    const t = visualThemes.champagne[mode];
-    const colors = Object.fromEntries([...modes[index].matchAll(/--([\w-]+): (#[\da-f]+);/gi)].map(m => [m[1], m[2]]));
-    assert.deepEqual(colors, {
-      'background-color': t.canvas, surface: t.surface, 'muted-surface': t.mutedSurface,
-      'heading-color': t.ink, 'text-color': t.secondary, glyph: t.glyph, 'link-color': t.accent,
-      'primary-button-text-color': t.onAccent, danger: danger[mode],
-    });
-    for (const bg of [t.canvas, t.surface, t.mutedSurface]) {
-      for (const fg of [t.ink, t.secondary, t.accent]) assert.ok(contrast(fg, bg) >= 4.5, `${fg} on ${bg}`);
+    assert.deepEqual([...modes[index].matchAll(/--([\w-]+): (#[\da-f]+);/gi)].map(m => [m[1], m[2]]),
+      [['danger', danger[mode]]]);
+  }
+  for (const [id, theme] of Object.entries(visualThemes)) {
+    for (const mode of ['light', 'dark', 'private']) {
+      const t = mode === 'private' ? {...theme.dark, ...theme.privatePlanes} : theme[mode];
+      for (const bg of [t.canvas, t.surface, t.mutedSurface]) {
+        for (const fg of [t.ink, t.secondary, t.accent]) assert.ok(contrast(fg, bg) >= 4.5, `${id} ${mode}: ${fg} on ${bg}`);
+      }
+      assert.ok(contrast(t.onAccent, t.accent) >= 4.5, `${id} ${mode}`);
+      assert.ok(contrast(danger[mode === 'light' ? 'light' : 'dark'], t.canvas) >= 3, `${id} ${mode}`);
     }
-    assert.ok(contrast(t.onAccent, t.accent) >= 4.5);
-    assert.ok(contrast(danger[mode], t.canvas) >= 3);
   }
   const css = [shared, network, warnings, patched[`${browser}/interstitial_superviseduserverify.css`],
-    palette.replace(/--[\w-]+: #[\da-f]+;/gi, '')].join('\n');
+    palette.replace(/--danger: #[\da-f]+;/gi, '')].join('\n');
   assert.doesNotMatch(css, /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|color)\(|google-blue|\bblue\b|Roboto/i);
   // Reject named colors too. CanvasText is the user's forced-colors foreground.
   for (const [, value] of css.matchAll(/^\s*(?:color|background(?:-color)?|border-color|--[\w-]*color|--danger|--glyph): ([^;]+);/gm)) {
     assert.match(value, /^(?:var\(--[\w-]+\)|currentColor|transparent|CanvasText)$/);
   }
-  const definitions = new Set([...(css + palette + icons).matchAll(/(--[\w-]+):/g)].map(m => m[1]));
+  const definitions = new Set([...(css + palette + icons + themes).matchAll(/(--[\w-]+):/g)].map(m => m[1]));
   for (const [, name] of css.matchAll(/var\((--[\w-]+)\)/g)) assert.ok(definitions.has(name), name);
   assert.match(palette, /--primary-button-fill-color: var\(--link-color\);/);
   assert.match(shared, /border-radius: 999px;/);
