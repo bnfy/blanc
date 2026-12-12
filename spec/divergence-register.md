@@ -905,12 +905,13 @@ themselves.
 
 - **Desktop (macOS):** five icons, `sunrise` standard, chosen in Settings →
   General → App icon and stored as the device-local `appIcon` setting.
-- **iOS:** Sunrise (`sunrise`) is the default again from the release after
-  1.1.1, which shipped Sunrise Amber Glass as the default (owner, 2026-12-12).
+- **iOS:** Sunrise (`sunrise`) is the default (owner, 2026-12-12). Sunrise
+  Amber Glass was the default only in the first 1.1.1 build, which reached
+  TestFlight testers and was withdrawn from App Review.
   The seven alternates are the Mac's other four icons, Sunrise Amber Glass,
   Sunrise Bronze and Sunrise Dawn. Installations using the primary icon adopt
-  the new artwork on update. iOS keeps other alternate selections; 1.1.1's
-  `Sunrise` alternate name reads as the primary Sunrise.
+  the new artwork on update. iOS keeps other alternate selections; that tester
+  build's `Sunrise` alternate name reads as the primary Sunrise.
   Users choose an icon in Settings → Appearance → App icon. The picker calls
   `setAlternateIconName` to apply it. iOS remembers the choice,
   so there's no `appIcon` value in iPhone settings. The iPhone's Sunrise Gold
