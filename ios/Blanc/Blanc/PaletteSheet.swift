@@ -191,13 +191,13 @@ struct PaletteSheet: View {
                 .accessibilityIdentifier("island.address")
             if !input.isEmpty {
                 Button { input = "" } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(style.secondary)
+                    Image(icon: "xmark.circle.fill").foregroundStyle(style.secondary)
                         .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(SyncCopy.text("ios.palette.clear"))
             }
             Button { close() } label: {
-                Image(systemName: islandAtTop ? "chevron.up" : "chevron.down")
+                Image(icon: islandAtTop ? "chevron.up" : "chevron.down")
                     .font(.system(size: 14, weight: .medium))
                     .frame(width: 44, height: 44)
             }
@@ -242,7 +242,7 @@ struct PaletteSheet: View {
                     .pointerHighlight(cornerRadius: 15)
             }
             .contextMenu {
-                Button(SyncCopy.text("tabMenu.copyLink"), systemImage: "doc.on.doc") {
+                Button(SyncCopy.text("tabMenu.copyLink"), icon: "doc.on.doc") {
                     manager.copyLink(tab)
                     close()
                 }
@@ -275,7 +275,7 @@ struct PaletteSheet: View {
                 tab?.goBack()
                 close()
             } label: {
-                Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                Image(icon: "chevron.left").frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .disabled(tab?.canGoBack != true)
@@ -285,7 +285,7 @@ struct PaletteSheet: View {
                 manager.createTab()
                 close()
             } label: {
-                Image(systemName: "plus").frame(width: 44, height: 44)
+                Image(icon: "plus").frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("tab.new"))
@@ -293,7 +293,7 @@ struct PaletteSheet: View {
             SpacesButton(manager: manager, style: style)
             if manager.activeTab?.readerAvailable == true || manager.activeTab?.reader != nil {
                 Button { close(); manager.toggleReaderMode() } label: {
-                    Image(systemName: "doc.text").frame(width: 44, height: 44)
+                    Image(icon: "doc.text").frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(ReaderCopy.text(manager.activeTab?.reader != nil ? "reader.exit" : "reader.enter"))
                 .accessibilityIdentifier("palette.reader")
@@ -314,7 +314,7 @@ struct PaletteSheet: View {
             manager.createTab(url: URL(string: "blanc://\(page)/")!)
             close()
         } label: {
-            Image(systemName: icon).font(.system(size: 16)).frame(width: 44, height: 44)
+            Image(icon: icon).font(.system(size: 16)).frame(width: 44, height: 44)
                 .contentShape(Rectangle())
                 .pointerHighlight()
         }
@@ -349,7 +349,7 @@ struct PaletteSheet: View {
         .contextMenu {
             TabMoveMenu(manager: manager, tab: tab, newGroup: { newGroupTab = NewGroupTab(id: tab.id) }, newSpace: { newSpaceTab = tab.id }, close: close)
             Divider()
-            Button(SyncCopy.text("menu.closeTab"), systemImage: "xmark", role: .destructive) { manager.closeTab(tab.id) }
+            Button(SyncCopy.text("menu.closeTab"), icon: "xmark", role: .destructive) { manager.closeTab(tab.id) }
         }
         .tabDrag(tab)
         .listRowSeparator(.hidden)
@@ -401,7 +401,7 @@ struct PaletteSheet: View {
     /// Selected), not a trailing dot, which said the same thing twice.
     private func row(icon: String, title: String, subtitle: String) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: icon).font(.system(size: 16, weight: .regular))
+            Image(icon: icon).font(.system(size: 16, weight: .regular))
                 .foregroundStyle(style.secondary).frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(BrowserStyle.font(15)).lineLimit(1)
@@ -452,7 +452,7 @@ struct PaletteSheet: View {
                                 Text(group.name).font(BrowserStyle.font(13, semibold: true)).lineLimit(1)
                                 Text("\(section.tabs.count)").font(.system(size: 12)).foregroundStyle(style.secondary)
                                 Spacer()
-                                Image(systemName: group.collapsed ? "chevron.right" : "chevron.down")
+                                Image(icon: group.collapsed ? "chevron.right" : "chevron.down")
                                     .font(.system(size: 11, weight: .semibold)).foregroundStyle(style.secondary)
                                     .frame(width: 44)
                             }
@@ -524,7 +524,7 @@ struct PaletteSheet: View {
                         } label: {
                             // A cloud marks a device's tabs as synced, not open here.
                             HStack(spacing: 10) {
-                                Image(systemName: "cloud").font(.system(size: 16, weight: .regular))
+                                Image(icon: "cloud").font(.system(size: 16, weight: .regular))
                                     .foregroundStyle(style.secondary).frame(width: 24)
                                     .accessibilityHidden(true)
                                 Text("\(device.name) (\(device.tabs.count))")

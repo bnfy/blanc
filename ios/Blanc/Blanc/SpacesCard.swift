@@ -49,7 +49,7 @@ struct SpacesCard: View {
     private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
             row(id: TabSets.iphoneId, name: TabSets.deviceSetName, identifier: "spaces.iphone") {
-                Image(systemName: ThisDevice.symbol)
+                Image(icon: ThisDevice.symbol)
                     .font(.system(size: 15))
                     .frame(width: 30, height: 30)
                     .background(style.surface, in: RoundedRectangle(cornerRadius: 9))
@@ -84,7 +84,7 @@ struct SpacesCard: View {
                             SpaceTile(color: remote.color, symbol: remote.symbol, size: 30)
                             Text(remote.name).font(BrowserStyle.font(16, semibold: true)).lineLimit(1)
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
+                            Image(icon: "chevron.right").font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(style.secondary)
                         }
                         .frame(minHeight: 52)
@@ -121,7 +121,7 @@ struct SpacesCard: View {
             Button {
                 editorTarget = .new()
             } label: {
-                Label(SyncCopy.text("ws.new"), systemImage: "plus")
+                Label(SyncCopy.text("ws.new"), icon: "plus")
                     .font(BrowserStyle.font(15, semibold: true))
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
@@ -190,7 +190,7 @@ struct SpacesCard: View {
                     }
                     Spacer(minLength: 0)
                     if shown && !editing {
-                        Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold))
+                        Image(icon: "checkmark").font(.system(size: 14, weight: .semibold))
                     }
                 }
                 .frame(minHeight: 52)
@@ -199,7 +199,7 @@ struct SpacesCard: View {
             .accessibilityAddTraits(shown ? .isSelected : [])
             .accessibilityIdentifier(identifier)
             if let sync {
-                Image(systemName: "arrow.triangle.2.circlepath")
+                Image(icon: "arrow.triangle.2.circlepath")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(style.secondary)
                     .frame(width: 24, height: 44)
@@ -216,17 +216,17 @@ struct SpacesCard: View {
     private func editControls(_ id: String) -> some View {
         HStack(spacing: 0) {
             Button { withAnimation { manager.moveSpace(id, by: -1) } } label: {
-                Image(systemName: "arrow.up").frame(width: 40, height: 44).contentShape(Rectangle())
+                Image(icon: "arrow.up").frame(width: 40, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("settings.linkRoutes.moveUp"))
             .disabled(manager.spaces.first?.id == id)
             Button { withAnimation { manager.moveSpace(id, by: 1) } } label: {
-                Image(systemName: "arrow.down").frame(width: 40, height: 44).contentShape(Rectangle())
+                Image(icon: "arrow.down").frame(width: 40, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("settings.linkRoutes.moveDown"))
             .disabled(manager.spaces.last?.id == id)
             Button { editorTarget = .edit(id) } label: {
-                Image(systemName: "pencil").frame(width: 40, height: 44).contentShape(Rectangle())
+                Image(icon: "pencil").frame(width: 40, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("ws.row.edit", ["name": manager.spaces.first { $0.id == id }?.name ?? ""]))
             .accessibilityIdentifier("spaces.editRow")
@@ -253,9 +253,9 @@ struct SpacesButton: View {
                     if let space = manager.shownSpace {
                         SpaceTile(color: space.color, symbol: space.symbol, size: 24)
                     } else {
-                        SpacesGlyph()
-                            .stroke(style.secondary, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-                            .frame(width: 18, height: 18)
+                        Image(HairlineIcons.spacesGlyph)
+                            .font(.system(size: 16))
+                            .foregroundStyle(style.secondary)
                     }
                 }
                 .frame(width: 44, height: 44)

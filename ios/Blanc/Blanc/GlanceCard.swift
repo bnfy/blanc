@@ -77,7 +77,7 @@ struct GlanceCard: View {
                 withAnimation(.snappy) { manager.keepGlanceAsSplit() }
             }
             Button { manager.closeGlance() } label: {
-                Image(systemName: "xmark").font(.system(size: 13, weight: .semibold))
+                Image(icon: "xmark").font(.system(size: 13, weight: .semibold))
                     .frame(width: 36, height: GlanceGeometry.headerHeight).contentShape(Rectangle())
                     .pointerHighlight()
             }
@@ -107,8 +107,8 @@ struct GlanceCard: View {
                               action: @escaping () -> Void) -> some View {
         Button(action: action) {
             ViewThatFits(in: .horizontal) {
-                Label(SyncCopy.text(key), systemImage: symbol).labelStyle(.titleAndIcon)
-                Image(systemName: symbol)
+                Label(SyncCopy.text(key), icon: symbol).labelStyle(.titleAndIcon)
+                Image(icon: symbol)
             }
             .font(BrowserStyle.font(13))
             .padding(.horizontal, 8)
@@ -122,7 +122,7 @@ struct GlanceCard: View {
 
     /// The corner grip that resizes the card.
     private func grip(base: CGRect, area: CGSize) -> some View {
-        Image(systemName: "arrow.down.right")
+        Image(icon: "arrow.down.right")
             .font(.system(size: 10, weight: .bold))
             .foregroundStyle(style.secondary)
             .frame(width: 32, height: 32)

@@ -161,7 +161,7 @@ struct SettingsSheet: View {
                 // Customize, on the Start Page itself, as on Android.
                 Button { manager.customizeStartPage() } label: {
                     LabeledContent(SettingsCopy.text("startPage")) {
-                        Image(systemName: "slider.horizontal.3").foregroundStyle(.secondary)
+                        Image(icon: "slider.horizontal.3").foregroundStyle(.secondary)
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("settings.startPage")
             }
@@ -264,7 +264,7 @@ struct PrivacySettingsView: View {
                         Text(host)
                         Spacer()
                         Button(role: .destructive) { manager.setAdblockExceptions(manager.settingsStore.adblockExceptions.filter { $0 != host }) } label: {
-                            Image(systemName: "minus.circle")
+                            Image(icon: "minus.circle")
                         }.frame(minWidth: 44, minHeight: 44).buttonStyle(.borderless)
                             .accessibilityLabel(SettingsCopy.text("removeSite") + ": " + host)
                     }

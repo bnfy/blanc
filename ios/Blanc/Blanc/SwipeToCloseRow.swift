@@ -88,7 +88,7 @@ struct SwipeToCloseRow<Content: View>: View {
 
     private var trash: some View {
         Button(action: closeTab) {
-            Image(systemName: "trash")
+            Image(icon: "trash")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: Self.actionWidth - 12, height: 40)

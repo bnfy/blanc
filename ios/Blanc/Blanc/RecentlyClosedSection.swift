@@ -24,7 +24,7 @@ struct RecentlyClosedSection: View {
                             onOpen()
                         } label: {
                             HStack(spacing: 10) {
-                                Image(systemName: "clock.arrow.circlepath").font(.system(size: 16))
+                                Image(icon: "clock.arrow.circlepath").font(.system(size: 16))
                                     .foregroundStyle(style.secondary).frame(width: 24)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(row.title.isEmpty ? row.url : row.title).font(BrowserStyle.font(15)).lineLimit(1)
@@ -57,7 +57,7 @@ struct RecentlyClosedSection: View {
                         HStack(spacing: 6) {
                             Text(SyncCopy.text("closed.header")).font(BrowserStyle.font(11, semibold: true))
                             Text("\(rows.count + windows.count)").font(.system(size: 11))
-                            Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .semibold))
+                            Image(icon: open ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .semibold))
                             Spacer(minLength: 0)
                         }
                         .frame(maxWidth: .infinity, minHeight: 32)
@@ -100,7 +100,7 @@ struct RecentlyClosedSection: View {
             onOpen()
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: "macwindow").font(.system(size: 16))
+                Image(icon: "macwindow").font(.system(size: 16))
                     .foregroundStyle(style.secondary).frame(width: 24)
                 Text(title).font(BrowserStyle.font(15)).lineLimit(1)
                 Spacer(minLength: 4)
