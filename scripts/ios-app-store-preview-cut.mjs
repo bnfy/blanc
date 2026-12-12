@@ -4,8 +4,8 @@
 // `end` mark, sped up evenly only if it runs past 29 seconds, scaled and
 // cropped to Apple's 6.9" preview size (886 x 1920), 30 fps H.264 with a
 // silent stereo AAC track, and each step's caption from
-// docs/ios/app-store/preview/captions.json set over its stretch in Blubird
-// (rendered here; the licensed fonts come from `npm run site:fonts`).
+// docs/ios/app-store/preview/captions.json set over its stretch in Allo Display, the website's own
+// committed file (site/public/fonts/allo/).
 //
 //   node scripts/ios-app-store-preview-cut.mjs <raw.mov> <marks> <out-dir>
 import fs from 'node:fs';
@@ -16,9 +16,9 @@ import { chromium } from 'playwright';
 
 const [raw, marksFile, out] = process.argv.slice(2);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const fonts = path.join(root, 'site/public/fonts/blubird');
-for (const face of ['Blubird-RegularDisplay.woff2']) {
-  if (!fs.existsSync(path.join(fonts, face))) throw new Error(`${face} is missing (npm run site:fonts -- /path/to/Blubird.zip)`);
+const fonts = path.join(root, 'site/public/fonts/allo');
+for (const face of ['allo-display-latin.woff2']) {
+  if (!fs.existsSync(path.join(fonts, face))) throw new Error(`${face} is missing`);
 }
 const captions = JSON.parse(fs.readFileSync(path.join(root, 'docs/ios/app-store/preview/captions.json'), 'utf8'));
 const marks = fs.readFileSync(marksFile, 'utf8').trim().split('\n').map((line) => {
@@ -44,18 +44,18 @@ for (const [i, m] of steps.entries()) {
   const file = path.join(work, `caption-${i}.png`);
   const html = path.join(work, `caption-${i}.html`);
   fs.writeFileSync(html, `<!doctype html><meta charset=utf-8><style>
-    @font-face{font-family:BD;src:url(${pathToFileURL(path.join(fonts, 'Blubird-RegularDisplay.woff2')).href})}
+    @font-face{font-family:BD;src:url(${pathToFileURL(path.join(fonts, 'allo-display-latin.woff2')).href});font-weight:900}
     html,body{margin:0;background:transparent}
     div{position:absolute;left:50%;top:40px;transform:translateX(-50%);max-width:760px;width:max-content;box-sizing:border-box;
       padding:22px 34px 24px;border-radius:30px;background:rgba(30,21,12,.86);color:#F8F2E8;
-      font:400 44px/1.12 BD;letter-spacing:0;text-align:center;-webkit-font-smoothing:antialiased;
+      font:900 44px/1.12 BD;letter-spacing:0;text-align:center;-webkit-font-smoothing:antialiased;
       box-shadow:0 18px 50px rgba(30,21,12,.28)}
   </style><div>${text}</div>`);
   // A file page, so it may load the font from disk.
   await page.goto(pathToFileURL(html).href);
   await page.evaluate(async () => {
     await document.fonts.ready;
-    if (!document.fonts.check('44px BD')) throw new Error('Blubird did not load');
+    if (!document.fonts.check('900 44px BD')) throw new Error('Allo Display did not load');
   });
   await page.screenshot({ path: file, omitBackground: true });
   const from = m.t / speed;

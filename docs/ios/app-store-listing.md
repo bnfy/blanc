@@ -128,7 +128,7 @@ comparison with another browser.
 Six screenshots, designed on the Claude Design canvas **Blanc for iPhone App
 Store Screenshots** (<https://claude.ai/artifact/Axk4cZzuRm1ywRbrnxUbhk>,
 private) in direction C, "dawn to day", which the owner chose on November 2,
-2026: each shot is a step later in one sunrise, headlines in Blubird Display,
+2026: each shot is a step later in one sunrise, headlines in Allo Display (Blubird until December 12, 2026),
 the real app in a plain dark frame. The canvas's files are copied in
 `docs/ios/app-store/design/` (see its README for changing them).
 
@@ -163,7 +163,7 @@ skip an on-the-hour status bar time, which `simctl status_bar` refuses.
 
 | # | Headline | Subtitle | The capture |
 |---|---|---|---|
-| 1 | A little less browser. | Blanc for iPhone keeps your address and tabs in one bar at the bottom of the screen: the Island. | The Start Page (the time over a sunrise) with the Island |
+| 1 | Everything in one bar | Blanc for iPhone keeps your address and tabs in one bar at the bottom of the screen: the Island. | The Start Page (the time over a sunrise) with the Island |
 | 2 | Your computer’s tabs, on your iPhone | Pair with Blanc on your Mac or PC to open its tabs here and get the pages it sends you. | The palette: two pages a MacBook Pro sent, and the MacBook Pro's open tabs |
 | 3 | A Space for each part of your day | Keep Work and Trip tabs apart, and share a Space to keep it the same on your computer. | The Spaces menu over a Van Gogh: This iPhone, Work, and Trip shared |
 | 4 | Slash commands in the Island | Type / for commands like /private and /history, or type anything to search your tabs, Favorites and History. | The palette listing slash commands |
@@ -184,7 +184,7 @@ default browser, website passkeys, or Blanc for iPhone being on the App Store.
 
 | Claim | Evidence | Qualification that travels | Verdict |
 |---|---|---|---|
-| “A little less browser.” | The approved tagline (`docs/marketing-claims.md`) | none | verified |
+| “Everything in one bar” (replaced the retired tagline, owner, December 12, 2026) | The Island holds the address and tabs, below | none | verified |
 | The Island holds the address and tabs, at the bottom | `ContentView.swift` Island (`pill.palette`, `pill.tabs`), `IslandSwipe.swift` | none | verified |
 | Pair with Blanc on a Mac or PC; open its tabs; get the pages it sends | Table above: pairing, other devices' tabs, Send a tab | The computer needs Blanc 1.45+ for the QR code and its tab sharing on | qualified |
 | Keep Work and Trip apart; share a Space so it stays the same on the computer | Spaces (M17), Shared Spaces (#1247, desktop v1.45.0) | Shared Spaces is off until turned on; Blanc 1.45+ on the computer | qualified |
@@ -202,7 +202,7 @@ by `npm run ios:app-store-preview`: `AppStorePreviewUITests` plays a tour of
 the real app on the same simulator while `simctl` records it, and
 `scripts/ios-app-store-preview-cut.mjs` cuts it, speeding it up evenly only
 if it runs past 29 s, and sets the captions in
-`docs/ios/app-store/preview/captions.json` over it in Blubird. The tour: the
+`docs/ios/app-store/preview/captions.json` over it in Allo Display. The tour: the
 Island on a Van Gogh, swiping it between tabs, pull to refresh, the tab
 grid, switching to the Trip Space, the MacBook Pro's tabs and sent pages, and
 the Start Page. Its poster frame is `blanc-preview-poster.png`. Re-recorded
@@ -241,7 +241,7 @@ supports iPad no later version can drop it. The owner chose the layout on
 November 12, 2026 (layout C of three mockups: landscape, the caption
 centered above a large iPad) and asked for the Start Page clock in solid
 color rather than Liquid Glass, which the App Store seed now sets. Same
-direction as the iPhone set: dawn to day across the seven, Blubird captions,
+direction as the iPhone set: dawn to day across the seven, Allo captions,
 the real app in a plain dark frame.
 
 `npm run ios:app-store-screenshots -- --ipad` captures every screen from the
@@ -256,7 +256,7 @@ captures are in `docs/ios/app-store/captures/ipad-13/`.
 
 | # | Headline | Subtitle | The capture |
 |---|---|---|---|
-| 1 | A little less browser. | Blanc for iPad keeps your address and tabs in one bar at the bottom of the screen: the Island. | The Start Page (the time in solid color over a sunrise) with the Island |
+| 1 | Everything in one bar | Blanc for iPad keeps your address and tabs in one bar at the bottom of the screen: the Island. | The Start Page (the time in solid color over a sunrise) with the Island |
 | 2 | Two tabs, side by side | Split View shows two pages at once and keeps them together as one. | Split View: Wheat Field with Cypresses beside Under the Wave off Kanagawa |
 | 3 | Look without leaving the page | Glance opens another tab in a card over the one you’re on. | Sunflowers in a Glance card over Wheat Field with Cypresses |
 | 4 | Your computer’s tabs, on your iPad | Pair with Blanc on your Mac or PC to open its tabs here and get the pages it sends you. | The palette panel: this iPad's tabs and the MacBook Pro's open tabs |
@@ -298,7 +298,7 @@ only the left and right page insets, which are zero on iPad. Not uploaded to App
 
 Three custom product pages, each for a place that sends people to the App
 Store, so the first screenshots they see answer what brought them. Each page
-keeps the default page's design (dawn to day, Blubird captions, the real app
+keeps the default page's design (dawn to day, Allo captions, the real app
 in a plain dark frame) and the same captures, in a different order with
 captions for that audience. They're on the screenshots canvas, one canvas
 page each ("Custom page · …"), and render into
@@ -326,10 +326,10 @@ which works only once the page is approved and 1.0 is released.
 | # | Blanc on your computer | Spaces and groups | Private browsing |
 |---|---|---|---|
 | 1 | Pair with Blanc on your computer (desktop Connect your iPhone + your computer's tabs) | A Space for each part of your day (Spaces) | Private tabs keep no history (private tab) |
-| 2 | Share a Space with your computer (Spaces) | Tabs that belong together, in a group (tab grid) | A little less browser. (Start Page) |
-| 3 | A little less browser. (Start Page) | Your computer’s tabs, on your iPhone | A private tab is a /private away (slash commands) |
+| 2 | Share a Space with your computer (Spaces) | Tabs that belong together, in a group (tab grid) | Everything in one bar (Start Page) |
+| 3 | Everything in one bar (Start Page) | Your computer’s tabs, on your iPhone | A private tab is a /private away (slash commands) |
 | 4 | Slash commands in the Island | Slash commands in the Island | Every tab at a glance, in named groups |
-| 5 | Every tab at a glance, in named groups | A little less browser. | A Space for each part of your day |
+| 5 | Every tab at a glance, in named groups | Everything in one bar | A Space for each part of your day |
 | 6 | Private tabs keep no history | Private tabs keep no history | Sync that Blanc can’t read (your computer's tabs) |
 
 The first shot of "Blanc on your computer" sets the desktop's own capture of
