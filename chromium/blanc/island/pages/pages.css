@@ -3734,14 +3734,10 @@ body:not([data-layout="ledger"]) .ledger-footer {
 .ledger-body {
   --surface: var(--muted-surface);
   --onboarding-surface: var(--surface-raised);
-  /* Footer tints: each wallpaper's bottom fog under this theme's overlay,
-     moved only as far as the footer ink needs to reach 5:1. */
-  --start-footer-tint-sunrise: #f8ede2;
-  --start-footer-tint-day: #f4f1ee;
-  --start-footer-tint-dusk: #bca6ae;
-  --start-footer-tint-night: #9fabc3;
-  --start-footer-ink-day: #6b6257;
-  --start-footer-ink-evening: #3f3830;
+  /* The static Sunrise and a person's photo keep their original fades. */
+  --start-static-tint: #f8ede2;
+  --start-photo-tint: #f4f1ee;
+  --start-base-footer-ink: #6b6257;
   isolation: isolate;
   position: relative;
   min-height: 100vh;
@@ -3749,7 +3745,6 @@ body:not([data-layout="ledger"]) .ledger-footer {
   padding: 0 0 var(--start-footer-h, 72px);
   overflow-x: hidden;
   background-color: var(--bg);
-  --start-wallpaper-evening-overlay: linear-gradient(180deg, rgba(247, 240, 229, 0.94) 0%, rgba(247, 240, 229, 0.84) 60%, rgba(247, 240, 229, 0.35) 100%);
   --start-wallpaper-overlay: linear-gradient(180deg, rgba(247, 240, 229, 0.76) 0%, rgba(247, 240, 229, 0.28) 49%, rgba(247, 240, 229, 0.04) 100%);
   /* A photo has no calm band behind the text, so it gets an even wash,
      scaled by the Fade slider (--start-wallpaper-wash, 0–1, set by newtab.js). */
@@ -3766,13 +3761,9 @@ body:not([data-layout="ledger"]) .ledger-footer {
 
 @media (prefers-color-scheme: dark) {
   .ledger-body {
-    --start-footer-tint-sunrise: #4f4944;
-    --start-footer-tint-day: #4d4a46;
-    --start-footer-tint-dusk: #3a2c31;
-    --start-footer-tint-night: #262d3d;
-    --start-footer-ink-day: #cfc2b0;
-    --start-footer-ink-evening: #cfc2b0;
-    --start-wallpaper-evening-overlay: linear-gradient(180deg, rgba(18, 15, 12, 0.84) 0%, rgba(24, 19, 15, 0.72) 50%, rgba(18, 15, 12, 0.66) 100%);
+    --start-static-tint: #4f4944;
+    --start-photo-tint: #4d4a46;
+    --start-base-footer-ink: #cfc2b0;
     --start-wallpaper-overlay: linear-gradient(180deg, rgba(18, 15, 12, 0.84) 0%, rgba(24, 19, 15, 0.72) 50%, rgba(18, 15, 12, 0.66) 100%);
     --start-wallpaper-custom-overlay: linear-gradient(180deg, rgba(18, 15, 12, calc(0.84 * var(--start-wallpaper-wash, 1))) 0%, rgba(24, 19, 15, calc(0.72 * var(--start-wallpaper-wash, 1))) 50%, rgba(18, 15, 12, calc(0.66 * var(--start-wallpaper-wash, 1))) 100%);
     --start-wallpaper-spotlight-overlay: radial-gradient(ellipse 62% 52% at 50% 46%, rgba(18, 15, 12, calc(0.86 * var(--start-wallpaper-wash, 1))) 0%, rgba(18, 15, 12, calc(0.66 * var(--start-wallpaper-wash, 1))) 45%, rgba(18, 15, 12, 0) 100%), linear-gradient(180deg, rgba(18, 15, 12, calc(0.74 * var(--start-wallpaper-wash, 1))) 0, rgba(18, 15, 12, 0) 180px);
@@ -3781,21 +3772,15 @@ body:not([data-layout="ledger"]) .ledger-footer {
 }
 
 :root[data-theme="private"] .ledger-body {
-  --start-footer-tint-sunrise: #3e3a37;
-  --start-footer-tint-day: #3d3b3a;
-  --start-footer-tint-dusk: #261c20;
-  --start-footer-tint-night: #191d28;
-  --start-footer-ink-day: #ccbba6;
-  --start-footer-ink-evening: #ccbba6;
-  --start-wallpaper-evening-overlay: linear-gradient(180deg, rgba(12, 10, 8, 0.9) 0%, rgba(19, 15, 12, 0.8) 52%, rgba(10, 8, 7, 0.78) 100%);
+  --start-static-tint: #3e3a37;
+  --start-photo-tint: #3d3b3a;
+  --start-base-footer-ink: #ccbba6;
   --start-wallpaper-overlay: linear-gradient(180deg, rgba(12, 10, 8, 0.9) 0%, rgba(19, 15, 12, 0.8) 52%, rgba(10, 8, 7, 0.78) 100%);
   --start-wallpaper-custom-overlay: linear-gradient(180deg, rgba(12, 10, 8, calc(0.9 * var(--start-wallpaper-wash, 1))) 0%, rgba(19, 15, 12, calc(0.8 * var(--start-wallpaper-wash, 1))) 52%, rgba(10, 8, 7, calc(0.78 * var(--start-wallpaper-wash, 1))) 100%);
   background-image: var(--start-wallpaper-scrim-image), var(--start-wallpaper-overlay), url("start-page-sunrise.jpg");
 }
 
-/* The footer sits on the wallpaper itself: each paint shades its own bottom
-   with that artwork's tint, so the scrim crossfades with the artwork. The
-   footer's own tint and ink follow the phase over the same 2 s. */
+/* Each layer shades its own bottom so the scrim crossfades with the artwork. */
 @property --start-footer-tint {
   syntax: '<color>';
   inherits: true;
@@ -3807,9 +3792,9 @@ body:not([data-layout="ledger"]) .ledger-footer {
   initial-value: #6b6257;
 }
 .ledger-body {
-  --start-wallpaper-scrim: var(--start-footer-tint-sunrise);
-  --start-footer-tint: var(--start-footer-tint-sunrise);
-  --start-footer-ink: var(--start-footer-ink-day);
+  --start-wallpaper-scrim: var(--start-static-tint);
+  --start-footer-tint: var(--start-static-tint);
+  --start-footer-ink: var(--start-base-footer-ink);
   transition: --start-footer-tint 2s ease, --start-footer-ink 2s ease;
 }
 .ledger-body,
@@ -3819,22 +3804,39 @@ body:not([data-layout="ledger"]) .ledger-footer {
     var(--start-wallpaper-scrim) calc(var(--start-footer-h, 72px) * 0.5),
     transparent calc(var(--start-footer-h, 72px) + 120px));
 }
-.ledger-body[data-wallpaper-phase="day"] {
-  --start-footer-tint: var(--start-footer-tint-day);
-  --start-footer-ink: var(--start-footer-ink-day);
+/* Pure Open Sea (wallpaper-studio-2026-12.html). Resolve the tints in the
+   page's effective scheme, including dark glass at Dusk and Night. */
+.ledger-body {
+  --start-footer-tint-sunrise: light-dark(#efe4d4, #241d15);
+  --start-footer-tint-day: light-dark(#e3e4e0, #1c2126);
+  --start-footer-tint-dusk: light-dark(#c8b2a4, #271b17);
+  --start-footer-tint-night: light-dark(#9aa5b6, #131922);
 }
-.ledger-body[data-wallpaper-phase="dusk"] {
-  --start-footer-tint: var(--start-footer-tint-dusk);
-  --start-footer-ink: var(--start-footer-ink-evening);
-}
-.ledger-body[data-wallpaper-phase="night"] {
-  --start-footer-tint: var(--start-footer-tint-night);
-  --start-footer-ink: var(--start-footer-ink-evening);
+.ledger-body[data-wallpaper-phase="dawn"] { --start-footer-tint: var(--start-footer-tint-sunrise); }
+.ledger-body[data-wallpaper-phase="day"] { --start-footer-tint: var(--start-footer-tint-day); }
+.ledger-body[data-wallpaper-phase="dusk"] { --start-footer-tint: var(--start-footer-tint-dusk); }
+.ledger-body[data-wallpaper-phase="night"] { --start-footer-tint: var(--start-footer-tint-night); }
+
+/* Only the built-in timed frames. A photo or store image can still be
+   loading when its own controls and wash have already taken over. */
+.ledger-body[data-wallpaper-phase]:not([data-wallpaper-phase="custom"], [data-wallpaper-style]) {
+  --text: light-dark(#1a1713, #f8f2e8);
+  /* Over open sky the dim white needs full opacity for 4.6:1 at Dusk.
+     Inside the frosted cards it can use the studio's quieter 76%. */
+  --text-dim: light-dark(rgba(26, 23, 19, 0.66), var(--text));
+  --start-tray-ink: var(--text);
+  --start-tray-ink-dim: light-dark(var(--text-dim), rgba(248, 242, 232, 0.76));
+  --start-tray: light-dark(rgba(255, 253, 248, 0.70), rgba(24, 20, 16, 0.54));
+  --card-border: light-dark(rgba(45, 36, 20, 0.11), rgba(248, 238, 220, 0.16));
+  /* Slightly deeper than the studio's brown for 5:1 on light Night too. */
+  --start-footer-ink: light-dark(#383129, #ede4d6);
+  /* Never interpolate through gray when the ink changes polarity. */
+  transition: none;
+  & .bb-blocked { font-size: 13px; }
 }
 /* A photo has no tint of its own, so its footer takes the neutral day fog. */
 .ledger-body[data-wallpaper-phase="custom"] {
-  --start-footer-tint: var(--start-footer-tint-day);
-  --start-footer-ink: var(--start-footer-ink-day);
+  --start-footer-tint: var(--start-photo-tint);
 }
 @media (prefers-reduced-motion: reduce) {
   .ledger-body { transition: none; }
@@ -5533,6 +5535,7 @@ body.sheet .sync-panel button.quiet:hover { color: var(--text); background-color
 /* Local artwork shares the existing theme/private overlay, footer scrim and
    crop. */
 .start-wallpaper-layer {
+  --start-wash-color: var(--canvas);
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -5549,21 +5552,69 @@ body.sheet .sync-panel button.quiet:hover { color: var(--text); background-color
   .start-wallpaper-layer.is-fading { transition: none; }
 }
 
-.start-wallpaper-layer[data-wallpaper-phase="dusk"],
-.start-wallpaper-layer[data-wallpaper-phase="night"] {
-  --start-wallpaper-overlay: var(--start-wallpaper-evening-overlay);
+/* Keep each wash on its own image through the crossfade. The Island
+   continues these same computed background images above the page. */
+.start-wallpaper-layer[data-wallpaper-phase]:not([data-wallpaper-phase="custom"]) {
+  /* Keep the tint solid behind both lines of a wrapped footer and lift
+     the fade with the footer when Android's Island is below it. */
+  --start-rail-top: calc(var(--start-footer-h, 72px) + var(--android-island-below, 0px) + env(safe-area-inset-bottom, 0px));
+  --start-wallpaper-scrim-image: linear-gradient(to top,
+    var(--start-wallpaper-scrim) var(--start-rail-top),
+    transparent calc(var(--start-rail-top) + 80px));
+}
+.start-wallpaper-layer[data-wallpaper-phase="dawn"] {
+  --start-wallpaper-scrim: var(--start-footer-tint-sunrise);
+  --start-veil: 0.72;
 }
 .start-wallpaper-layer[data-wallpaper-phase="day"] {
   --start-wallpaper-scrim: var(--start-footer-tint-day);
+  --start-veil: 0.80;
+}
+.start-wallpaper-layer:is([data-wallpaper-phase="dawn"], [data-wallpaper-phase="day"]) {
+  --start-wallpaper-overlay: linear-gradient(180deg,
+    rgb(from var(--start-wash-color) r g b / var(--start-veil)) 0%,
+    rgb(from var(--start-wash-color) r g b / calc(var(--start-veil) * 0.82)) 54%,
+    rgb(from var(--start-wash-color) r g b / calc(var(--start-veil) * 0.64)) 100%);
 }
 .start-wallpaper-layer[data-wallpaper-phase="dusk"] {
   --start-wallpaper-scrim: var(--start-footer-tint-dusk);
+  --start-wallpaper-overlay: linear-gradient(180deg,
+    rgba(28, 20, 22, 0.50) 0%, rgba(28, 20, 22, 0.38) 52%,
+    rgba(28, 20, 22, 0.04) 82%, transparent 100%);
 }
 .start-wallpaper-layer[data-wallpaper-phase="night"] {
   --start-wallpaper-scrim: var(--start-footer-tint-night);
+  --start-veil: 0.16;
+  --start-wallpaper-overlay: linear-gradient(180deg,
+    rgb(from var(--start-wash-color) r g b / var(--start-veil)) 0%,
+    rgb(from var(--start-wash-color) r g b / calc(var(--start-veil) * 0.5)) 60%,
+    rgba(0, 0, 0, 0.08) 100%);
+}
+:root[data-theme="private"] .start-wallpaper-layer { --start-wash-color: #0e0b08; }
+:root[data-theme="private"] .start-wallpaper-layer[data-wallpaper-phase="dawn"] { --start-veil: 0.80; }
+:root[data-theme="private"] .start-wallpaper-layer[data-wallpaper-phase="night"] { --start-veil: 0.36; }
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="private"]) .start-wallpaper-layer[data-wallpaper-phase="dawn"] {
+    --start-wallpaper-overlay: linear-gradient(180deg,
+      rgb(from var(--canvas) r g b / 0.28) 0%,
+      rgb(from var(--canvas) r g b / 0.10) 50%,
+      rgb(from var(--canvas) r g b / 0.02) 100%);
+  }
+  :root:not([data-theme="private"]) .start-wallpaper-layer[data-wallpaper-phase="day"] {
+    --start-wallpaper-overlay: linear-gradient(180deg,
+      rgb(from var(--canvas) r g b / 0.34) 0%,
+      rgb(from var(--canvas) r g b / 0.14) 50%,
+      rgb(from var(--canvas) r g b / 0.02) 100%);
+  }
+  :root:not([data-theme="private"]) .start-wallpaper-layer[data-wallpaper-phase="night"] {
+    --start-wallpaper-overlay: linear-gradient(180deg,
+      rgba(12, 18, 30, 0.14) 0%, rgba(12, 18, 30, 0.08) 52%,
+      rgba(12, 18, 30, 0.04) 82%, transparent 100%);
+  }
 }
 .start-wallpaper-layer[data-wallpaper-phase="custom"] {
-  --start-wallpaper-scrim: var(--start-footer-tint-day);
+  --start-wallpaper-scrim: var(--start-photo-tint);
   --start-wallpaper-overlay: var(--start-wallpaper-custom-overlay);
   background-position: center;
 }
@@ -5578,8 +5629,8 @@ body.sheet .sync-panel button.quiet:hover { color: var(--text); background-color
 .ledger-body[data-wallpaper-fill="solid"][data-wallpaper-ink="dark"],
 .ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink="dark"] {
   color-scheme: light;
-  --start-footer-tint-day: #f4f1ee;
-  --start-footer-ink-day: #6b6257;
+  --start-photo-tint: #f4f1ee;
+  --start-base-footer-ink: #6b6257;
   --start-card-highlight: inset 0 1px 0 rgb(255 255 255 / 0.55);
   --start-wallpaper-custom-overlay: linear-gradient(180deg, rgba(247, 240, 229, calc(0.78 * var(--start-wallpaper-wash, 1))) 0%, rgba(247, 240, 229, calc(0.66 * var(--start-wallpaper-wash, 1))) 55%, rgba(247, 240, 229, calc(0.5 * var(--start-wallpaper-wash, 1))) 100%);
 }
@@ -5587,8 +5638,8 @@ body.sheet .sync-panel button.quiet:hover { color: var(--text); background-color
 .ledger-body[data-wallpaper-fill="solid"][data-wallpaper-ink="light"],
 .ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink="light"] {
   color-scheme: dark;
-  --start-footer-tint-day: #4d4a46;
-  --start-footer-ink-day: #cfc2b0;
+  --start-photo-tint: #4d4a46;
+  --start-base-footer-ink: #cfc2b0;
   --start-card-highlight: inset 0 0 0 transparent;
   --start-wallpaper-custom-overlay: linear-gradient(180deg, rgba(18, 15, 12, calc(0.84 * var(--start-wallpaper-wash, 1))) 0%, rgba(24, 19, 15, calc(0.72 * var(--start-wallpaper-wash, 1))) 50%, rgba(18, 15, 12, calc(0.66 * var(--start-wallpaper-wash, 1))) 100%);
 }
@@ -5604,7 +5655,7 @@ body.ledger-body[data-wallpaper-fill="solid"][data-wallpaper-ink],
 body.ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink] {
   --text: var(--start-color-ink);
   --text-dim: var(--start-color-dim);
-  --start-footer-ink-day: var(--start-color-dim);
+  --start-base-footer-ink: var(--start-color-dim);
   background-color: var(--start-color-base);
 }
 .ledger-body[data-wallpaper-fill="gradient"],
