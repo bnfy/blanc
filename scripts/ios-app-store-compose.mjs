@@ -4,8 +4,8 @@
 // docs/ios/app-store/design/project/ exactly as the canvas holds them (see
 // docs/ios/app-store/design/README.md). Each artboard names its pictures and
 // fonts by the canvas's /_blob/<id> urls; design/assets.json maps
-// every id to a file in this repository, and Blubird to the licensed fonts
-// that `npm run site:fonts` installs (never committed). Writes Apple's 6.9"
+// every id to a file in this repository, the captions' Allo faces included
+// (the website's own files in site/public/fonts/allo/). Writes Apple's 6.9"
 // set (1320 x 2868), 6.3" set (1206 x 2622), the iPhone Duo's folded
 // (1398 x 2034) and unfolded (2853 x 2007) sets and the 13" iPad set
 // (2752 x 2064) as opaque PNGs. Artboards on
@@ -31,8 +31,7 @@ const files = {};
 for (const [id, rel] of Object.entries(assets)) {
   const file = path.join(root, rel);
   if (!fs.existsSync(file)) {
-    const hint = rel.includes('fonts/blubird') ? ' (install the licensed fonts: npm run site:fonts -- /path/to/Blubird.zip)' : '';
-    throw new Error(`${rel} is missing${hint}`);
+    throw new Error(`${rel} is missing`);
   }
   files[id] = pathToFileURL(file).href;
 }
