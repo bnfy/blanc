@@ -543,11 +543,13 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     }
     Resolve(args, base::DictValue().Set("result", "set"));
   }
-  // Instrument Sans, shipping's UI face, for chrome://settings: its bytes
-  // come from Blanc's bundled pages, loaded with the FontFace API.
+  // Blanc's UI face for chrome://settings, loaded with the FontFace API
+  // from Blanc's bundled pages. Since the 2.0 rebrand (December 11, 2026)
+  // that is Allo; 0025 still registers it under its old family name until
+  // Phase 3 restyles Settings.
   void HandleFont(const base::ListValue& args) {
     if (!Begin(args, 0)) return;
-    const auto bytes = blanc::island_resources::Find("pages/instrument-sans-latin-wdth-normal.woff2");
+    const auto bytes = blanc::island_resources::Find("pages/allo-variable-latin.woff2");
     ResolveJavascriptCallback(args[0], bytes ? base::Value(base::Base64Encode(*bytes)) : base::Value());
   }
   // Chromium's profile picker (V18): add, open and delete profiles there.

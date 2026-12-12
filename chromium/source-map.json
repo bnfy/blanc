@@ -603,7 +603,7 @@
     "blanc/browser/ui/browser_api/theme_choice.h": "828a86ba9adf378a023ac92d90ebad6b65c4c5ee9ef3d35538344454db080ab5",
     "blanc/browser/ui/browser_api/typed_https_fallback.cc": "496df89e9978f66a5c380d8368472235f9335967a2ad3f0da893df2088b2ceb5",
     "blanc/browser/ui/browser_api/typed_https_fallback.h": "a4595fbd7164fcdb94adf0675b4d8d6543d7ec5f8f0fb2a36856131962490e25",
-    "blanc/browser/ui/chromium_settings_handler.inc": "c1cef4f0c57408b5eec9c1dc0e444dd3dd297470781f25646534cf08571e5618",
+    "blanc/browser/ui/chromium_settings_handler.inc": "cc8a48480cd64f508cbc281cd553b391a2c9e03f6c6e261d46df0597a28ab9d7",
     "blanc/browser/ui/desktop_shared_spaces.inc": "a6ebe77db6f16d00168a000e40bbb9c7cbe977f898cb112dae0149f1c88f25d4",
     "blanc/browser/ui/favorites_page.inc": "c1eb98a0a8ed16c96ff50d73736b79de96764acfb4b57fd6901e921fa8345f74",
     "blanc/browser/ui/first_run.inc": "8970dc59d60e47a02e6809fe1f403f97d8bdfa866ae721f91d5f39003aa8987e",
