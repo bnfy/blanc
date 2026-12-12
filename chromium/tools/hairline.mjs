@@ -9,7 +9,6 @@
 // the icons the map uses, as Hairline's registry draws them (MIT, Copyright
 // (c) 2026 Hairline UI; blanc/hairline/LICENSE).
 //   node chromium/tools/hairline.mjs --vendor <icons.json from hairlineui.com/r/icons.json>
-//   node chromium/tools/hairline.mjs --files     write island-assets.json's hairlineFiles
 //   node chromium/tools/hairline.mjs --apply     swap the icons in the map's forkFiles
 //   node chromium/tools/hairline.mjs --webui     write patch 0133, Chromium's WebUI iconsets
 //   node chromium/tools/hairline.mjs --native    write patch 0134, Chromium's vector icons
@@ -182,9 +181,8 @@ function cropBox(inner, boxW, boxH, pad) {
   return [b.x + b.w / 2 - w / 2, b.y + b.h / 2 - h / 2, w, h].map(n => Math.round(n * 100) / 100).join(' ');
 }
 
-// A shipping file the fork serves with Hairline's drawings: the copy is
-// derived from the pinned shipping source, so tools/assets.mjs can still prove
-// where it came from (island-assets.json hairlineFiles).
+// Redraw icons in supplied source text. Favorites uses this to compare its
+// pinned start-pins.js with the fork's shared script.
 export function deriveFile(served, shipped, {map = loadMap(), icons = loadIcons()} = {}) {
   let spec = map.files?.[served];
   if (!spec) throw Error(`hairline-map.json files has no entry for ${served}`);
@@ -645,15 +643,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (args[0] === '--vendor' && args[1]) {
     fs.writeFileSync(iconsPath, JSON.stringify(vendor(args[1]), null, 2) + '\n');
     console.log(`Vendored ${mapIconNames().length} Hairline icons`);
-  } else if (args[0] === '--files') {
-    // Writes every derived copy from the shipping source island-assets.json pins.
-    const spec = JSON.parse(fs.readFileSync(path.join(root, 'blanc/island-assets.json'), 'utf8'));
-    for (const [served, source] of Object.entries(spec.hairlineFiles)) {
-      const {execFileSync} = await import('node:child_process');
-      const shipped = execFileSync('git', ['show', `${spec.shipping}:${source}`], {cwd: root, maxBuffer: 64 * 1024 * 1024});
-      fs.writeFileSync(path.join(root, 'blanc/island', served), deriveFile(served, shipped));
-    }
-    console.log(`Wrote ${Object.keys(spec.hairlineFiles).length} Hairline copies of shipping files`);
   } else if (args[0] === '--apply') {
     const problems = applyForkFiles({write: true});
     if (problems.length) throw Error(problems.join('\n'));
@@ -677,6 +666,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (problems.length) throw Error(problems.join('\n'));
     console.log(`Hairline: ${check()} icons vendored, every one the map uses; fork files swapped`);
   } else {
-    throw Error('Usage: hairline.mjs --vendor <registry icons.json> | --files | --apply | --webui | --native | --check');
+    throw Error('Usage: hairline.mjs --vendor <registry icons.json> | --apply | --webui | --native | --check');
   }
 }

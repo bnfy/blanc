@@ -27,6 +27,7 @@ hardware stays pending.
   Menu and interface catalogs keep their own v1.49.1 pin in
   `blanc/interface-strings.json`. The Spaces messages, Favorites page and
   Settings strings keep their separate pins.
+- **December 11, 2026** — The fork now owns the 116 Island files copied from Electron v1.49.1 and the 12 redrawn with Hairline. Their SHA-256 checks and the shared artwork checks remain in place.
 
 - **V35 — pinned tiles show no title, so F28-18 measures a row's (2026-12-10, owner, #1915 direction A; fork only):**
   the rail's standalone Pinned section is a grid of site tiles (`a1bf67f85`),

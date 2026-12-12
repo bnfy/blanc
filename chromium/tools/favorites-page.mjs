@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {deriveFile, swapIcons} from './hairline.mjs';
+import {deriveFile, loadMap, swapIcons} from './hairline.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pages = path.join(root, 'blanc/island/pages');
@@ -18,8 +18,7 @@ export const RECORD = path.join(root, 'blanc/favorites-page.json');
 
 // The page's own files, written here.
 export const PAGE_FILES = ['bookmarks.html', 'bookmarks.js', 'favorites-manager.js', 'favorites-manager-model.js'];
-// Files the page loads that other pages share and other pins write; at the
-// pinned commit they must still be byte for byte what the fork serves.
+// Shared scripts must match the Favorites pin after any Hairline redraw.
 export const SHARED_FILES = ['row-icon.js', 'start-pins.js', 'i18n.js'];
 
 export const EDITS = {
@@ -103,12 +102,13 @@ export function withManagerRules(forkCss, ref) {
   return forkCss.replace(CSS_AFTER, () => CSS_AFTER + '\n' + block);
 }
 
-// A shared file the fork serves with Hairline's icons (island-assets.json
-// hairlineFiles) is compared as that derivation of the pinned file.
-const hairlineFiles = () => JSON.parse(fs.readFileSync(path.join(root, 'blanc/island-assets.json'), 'utf8')).hairlineFiles ?? {};
 export function sharedProblems(ref) {
-  const derived = hairlineFiles();
-  const expected = file => (`pages/${file}` in derived ? deriveFile(`pages/${file}`, show(ref, file)) : show(ref, file));
+  const map = loadMap();
+  const expected = file => {
+    const source = show(ref, file);
+    const served = `pages/${file}`;
+    return map.files[served] ? deriveFile(served, source, {map}) : source;
+  };
   return SHARED_FILES.filter(file => fs.readFileSync(path.join(pages, file), 'utf8') !== expected(file))
     .map(file => `pages/${file} at ${ref} differs from the fork's copy`);
 }

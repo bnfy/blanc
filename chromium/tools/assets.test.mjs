@@ -11,16 +11,26 @@ test('canonical island assets reproduce the recorded manifest exactly',()=>{
  const {files,problems}=islandFiles(spec);
  assert.deepEqual(problems,[]);assert.equal(files.size,Object.keys(spec.manifest).length);
 });
-test('a changed fork or shipping file is reported, never served silently',()=>{
- const p=Object.keys(spec.manifest)[0];
- assert.match(islandFiles({...spec,manifest:{...spec.manifest,[p]:'0'.repeat(64)}}).problems.join(),new RegExp('changed '+p));
- assert.match(islandFiles({...spec,manifest:{...spec.manifest,'extra.js':'0'.repeat(64)}}).problems.join(),/missing extra\.js/);
+test('the manifest catches changed, missing and unlisted Island files',()=>{
+ const manifest={...spec.manifest,'extra.js':'0'.repeat(64)};
+ for(const file of ['host.js','pages/bangs.js','icons/search.svg'])manifest[file]='0'.repeat(64);
+ delete manifest['pages/mahjong-icons.svg'];
+ const {problems}=islandFiles({...spec,manifest});
+ assert.deepEqual(problems.sort(),[
+  'changed host.js','changed pages/bangs.js','changed icons/search.svg','missing extra.js',
+  'unlisted pages/mahjong-icons.svg','served but unlisted pages/mahjong-icons.svg',
+ ].sort());
 });
 
-test('--out assembles the served folder from the checked files',()=>{
+test('shared artwork must match its source even with the correct manifest hash',()=>{
+ const brandFiles={...spec.brandFiles,'pages/icon-sunrise.png':spec.brandFiles['pages/icon-sunrise-dark.png']};
+ assert.deepEqual(islandFiles({...spec,brandFiles}).problems,['brand copy differs pages/icon-sunrise.png']);
+});
+
+test('--out assembles the checked files without Git',()=>{
  const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-assets-out-')),out=path.join(parent,'assets');
  try{
-  execFileSync(process.execPath,[fileURLToPath(new URL('./assets.mjs',import.meta.url)),'--out='+out],{encoding:'utf8'});
+  execFileSync(process.execPath,[fileURLToPath(new URL('./assets.mjs',import.meta.url)),'--out='+out],{env:{...process.env,PATH:parent}});
   const {files}=islandFiles();
   assert.equal(fs.readFileSync(path.join(out,'host.js')).equals(files.get('host.js')),true);
   assert.equal(fs.readdirSync(out,{recursive:true}).filter(p=>fs.statSync(path.join(out,p)).isFile()).length,files.size);

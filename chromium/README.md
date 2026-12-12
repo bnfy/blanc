@@ -42,4 +42,6 @@ Preview test code is guarded by ENABLE_BLANC_TEST_HOOKS, disabled for release or
 
 ## Island assets
 
-The Island, overlay, Start Page and settings assets the candidate serves with `--blanc-prototype-assets` are canonical here: fork files in `blanc/island/`, shipping files listed by path at the pinned shipping commit in `blanc/island-assets.json`, whose `manifest` is the SHA-256 of every served file. `node chromium/tools/assets.mjs --check` proves the tree reproduces it; `--out=/durable/dir` assembles a served folder. Change assets here, update the manifest in the same commit, and serve the assembled folder; never edit an artifacts folder in place. Compiling them into the resource pak (F0.6) builds on this.
+Edit the Island, overlay, Start Page and settings assets in `blanc/island/`. In the same commit, update each changed file's SHA-256 under `manifest` in `blanc/island-assets.json`. The `brandFiles` entries must also match the shared Browser artwork in this checkout. The Favorites page, Spaces messages, Settings strings, menu catalog and interface catalog keep their own pins.
+
+Run `node chromium/tools/assets.mjs --check` to verify the tree. Use `--out=/durable/dir` to assemble a folder for `--blanc-prototype-assets`. Never edit an artifacts folder in place.

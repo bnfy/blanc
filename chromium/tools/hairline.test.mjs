@@ -44,6 +44,39 @@ test('the download, capture and Spaces controls draw the vendored shapes', () =>
   for (const source of [menu, overlay, renderer]) assert.ok(source.includes("svg.setAttribute('data-hl', '16')"));
 });
 
+test('the standalone SVGs and Mahjong sprite draw the mapped icons at the right weight', () => {
+  const {files, weight} = loadMap(), icons = loadIcons();
+  for (const [file, {icon, sprite, grid}] of Object.entries(files)) {
+    if (!icon && !sprite) continue;
+    const svg = island(file);
+    if (icon) {
+      assert.ok(svg.includes(`stroke-width="${weight[grid]}"`), file);
+      assert.equal(normalize(svg.match(/<svg\b[^>]*>([\s\S]*?)<\/svg>/)[1]), drawing(icon, {grid, icons}), file);
+    }
+    for (const [id, name] of Object.entries(sprite ?? {})) {
+      const symbol = svg.split(`<symbol id="${id}"`)[1]?.split('</symbol>')[0];
+      assert.ok(symbol?.includes(`stroke-width="${weight[grid]}"`), id);
+      const expected = drawing(name, {grid, icons}).replaceAll(`hl-${name}-`, `hl-${id}-`);
+      assert.equal(normalize(symbol.match(/<g\b[^>]*>([\s\S]*)<\/g>/)[1]), expected, id);
+    }
+  }
+});
+
+test('both Space identity scripts draw the mapped symbols and Spaces glyph', () => {
+  const {symbols, spacesGlyph, grid} = loadMap().files['space-identity.js'];
+  const icons = loadIcons();
+  const expected = name => shapesLiteral(shapes(name, {grid, icons}));
+  for (const file of ['space-identity.js', 'pages/space-identity.js']) {
+    const context = {};
+    vm.runInNewContext(island(file), context);
+    const {SYMBOLS, SPACES_GLYPH} = context.SpaceIdentity;
+    assert.deepEqual(Object.keys(SYMBOLS), Object.keys(symbols), file);
+    for (const [id, name] of Object.entries(symbols))
+      assert.equal(shapesLiteral(SYMBOLS[id]), expected(name), `${file}: ${id}`);
+    assert.equal(shapesLiteral(SPACES_GLYPH), expected(spacesGlyph), file);
+  }
+});
+
 test('the vendored icons are exactly the ones the map uses', () => {
   assert.ok(check() > 0);
   assert.deepEqual(Object.keys(loadIcons().icons).sort(), mapIconNames());

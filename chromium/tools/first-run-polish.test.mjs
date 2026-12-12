@@ -4,6 +4,7 @@
 // window buttons, prototype.css.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -50,13 +51,13 @@ test('the walkthrough labels are capitalized, and so is the Island', () => {
   }
 });
 
-test('the walkthrough picture shows blanc.day, not the old domain, at its own size', () => {
+test('the walkthrough uses the refreshed Island picture at its own size', () => {
   const html = fs.readFileSync(path.join(island, 'pages/newtab.html'), 'utf8');
   const png = fs.readFileSync(path.join(island, 'pages/onboarding-island-light.png'));
   const width = png.readUInt32BE(16);
   const height = png.readUInt32BE(20);
   assert.match(html, new RegExp(`class="ob-quiet-island" src="onboarding-island-light.png" width="${width}" height="${height}"`));
-  const spec = JSON.parse(fs.readFileSync(path.join(root, 'blanc/island-assets.json'), 'utf8'));
-  const record = spec.shippingFiles['pages/onboarding-island-light.png'];
-  assert.equal(record, undefined, 'the refreshed picture is the fork\'s own file, not the older shipping copy');
+  // Reject the old-domain picture from 0a0c55c93 without pinning its replacement.
+  const oldPicture = '467e249215c2f31359b1185864d5635de68d2d37cf0c5e49c5d446540eb74cac';
+  assert.notEqual(createHash('sha256').update(png).digest('hex'), oldPicture);
 });
