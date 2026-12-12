@@ -273,8 +273,9 @@ html, body { background: transparent; }
 }
 #islandPill[data-native-glass="on"][data-glass-covered] { opacity: 0; }
 
-/* Regular glass supplies the material. Strengthen secondary ink over it,
-   retaining the original edges, shadows and the panel's animated radius. */
+/* Regular glass supplies the material, its edge and its shadow: nothing of
+   the Island's own fill, border or shadow sits on top. Strengthen secondary
+   ink over it, keeping the panel's animated radius. */
 :root[data-native-glass="on"], :root:has(#islandPill[data-native-glass="on"]) {
   --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));
 }
@@ -285,7 +286,9 @@ html, body { background: transparent; }
 }
 #islandPill[data-native-glass="on"]::after,
 :root[data-native-glass="on"] :is(#islandPanel, #shieldPop, #shieldPopPointer, #workspaceSwitcher, #switcherCard) {
-  background: color-mix(in srgb, var(--surface) 22%, transparent) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }

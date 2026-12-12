@@ -216,7 +216,9 @@ svg[data-hl] { stroke-linecap: round; stroke-linejoin: round; }
   --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));
 }
 :root[data-native-glass="on"] #extensionsPanel {
-  background: color-mix(in srgb, var(--surface) 22%, transparent);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
   --secondary: var(--glass-secondary);
   --text-dim: var(--glass-secondary);
 }

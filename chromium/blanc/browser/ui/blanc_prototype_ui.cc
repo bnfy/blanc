@@ -7105,8 +7105,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (auto* owner = GetOwner(web_ui()->GetWebContents())) {
 #if BUILDFLAG(IS_MAC)
       if (owner->glass && web_ui()->GetRenderFrameHost() ==
-                              web_ui()->GetWebContents()->GetPrimaryMainFrame())
+                              web_ui()->GetWebContents()->GetPrimaryMainFrame()) {
         owner->glass.reset();
+      }
 #endif
       owner->hover_card_bounds = gfx::Rect();
       owner->thumbnail_watch.reset();

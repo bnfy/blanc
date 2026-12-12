@@ -82,7 +82,11 @@ hardware stays pending.
   the Island and Escape gives it back to the page, and the corner behind the
   window buttons matches the band. The owner dragged the window by the band
   with a real mouse and it moved. Clicks and hover by real input, full
-  screen and Spaces are unchecked.
+  screen and Spaces are unchecked. The glass is now bare: no tint, and no
+  fill, border or shadow from the Island over it. On a mid-gray light sample
+  the Champagne and Muted Blues accents fall to 2.8:1 (open). Floating the
+  Island over the page so the glass bends it was tried and dropped: it
+  covered the top of every site.
 
 - **2026-12-11 — Desktop Theme choice and Settings › Appearance (Blanc 2.0, patch 0139).**
   The eight profile themes default to Champagne. Neutral migrates to

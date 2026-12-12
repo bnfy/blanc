@@ -86,15 +86,11 @@ class IslandGlass final : public IslandGlassMac {
 
     if (@available(macOS 26, *)) {
       const bool recolor = tint != tint_;
+      // Untinted: a wash of the theme color made the glass milky, and
+      // macOS adapts clear glass to what's beneath on its own.
       if (recolor) {
         tint_ = tint;
-        const double red = ((tint >> 16) & 255) / 255.0;
-        const double green = ((tint >> 8) & 255) / 255.0;
-        const double blue = (tint & 255) / 255.0;
-        color_ = tint == -1 ? nil : [NSColor colorWithSRGBRed:red
-                                                       green:green
-                                                        blue:blue
-                                                       alpha:0.12];
+        color_ = nil;
       }
       NSUInteger index = 0;
       for (const auto& value : surfaces) {
