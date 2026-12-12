@@ -178,7 +178,18 @@ async function exercise(locale) {
     await click('Switch');
     await shot('Studios');
     await key('Escape');
-    await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+    // Profile colors must not tint the workspace or change the drawing.
+    const surfaces = (theme, visualTheme) => page.evaluate(({ theme, visualTheme }) => {
+      Object.assign(document.documentElement.dataset, { theme, visualTheme });
+      return ['body', '.pt-head', '.pt-rail-btn.selected'].map(selector =>
+        getComputedStyle(document.querySelector(selector)).backgroundColor);
+    }, { theme, visualTheme });
+    const light = await surfaces('light', 'sage');
+    assert.deepEqual(await surfaces('light', 'terracotta'), light);
+    const dark = await surfaces('dark', 'terracotta');
+    assert.notDeepEqual(dark, light);
+    assert.deepEqual(await surfaces('dark', 'sage'), dark);
+    assert.equal(await picture(), drawing);
     await studio('Music');
     await shot('DarkMusic');
     await item('MusicCanvas').tap({ position: { x: 145, y: 80 } });

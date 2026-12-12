@@ -457,17 +457,18 @@
     let running = false;
     let hoverPos = null;
     let activeSwatVisualMs = 0;
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
 
     function render() {
       const st = engine.getState();
-      const isDark = document.documentElement.dataset.theme === 'dark' || document.documentElement.dataset.theme === 'private';
+      const theme = document.documentElement.dataset.theme;
+      const isDark = theme === 'dark' || theme === 'private' || (!theme && systemDark.matches);
 
-      // Archival drafting mat background
-      ctx.fillStyle = isDark ? '#24201b' : '#fffdf9';
-      ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+      // Let the studio surface show through the grid.
+      ctx.clearRect(0, 0, STAGE_W, STAGE_H);
 
       // Subtle architectural drafting grid
-      ctx.strokeStyle = isDark ? 'rgba(212, 173, 102, 0.08)' : 'rgba(128, 93, 40, 0.08)';
+      ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
       ctx.lineWidth = 1;
       for (let x = 40; x < STAGE_W; x += 40) {
         ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, STAGE_H); ctx.stroke();
@@ -524,17 +525,17 @@
         ctx.restore();
       }
 
-      // Mouse / pen brass swatter hover cursor
+      // Mouse / pen swatter hover cursor
       if (hoverPos && st.status === 'playing') {
         ctx.save();
         ctx.translate(hoverPos.x, hoverPos.y);
         const sc = activeSwatVisualMs > 0 ? 0.84 : 1;
         ctx.scale(sc, sc);
-        ctx.strokeStyle = '#805d28';
-        ctx.fillStyle = 'rgba(212, 173, 102, 0.14)';
+        ctx.strokeStyle = isDark ? '#e8e9eb' : '#34363a';
+        ctx.fillStyle = 'rgba(130,130,130,0.14)';
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.roundRect(-22, -22, 44, 44, 10); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = 'rgba(128, 93, 40, 0.35)';
+        ctx.strokeStyle = isDark ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.35)';
         ctx.lineWidth = 1;
         for (const d of [-10, 0, 10]) {
           ctx.beginPath(); ctx.moveTo(-20, d); ctx.lineTo(20, d); ctx.moveTo(d, -20); ctx.lineTo(d, 20); ctx.stroke();

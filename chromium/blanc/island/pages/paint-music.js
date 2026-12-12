@@ -976,7 +976,7 @@
       c.save();
       c.translate(x, topY + 62 * slotHeight / 16);
       c.scale(slotHeight / 16, slotHeight / 16);
-      c.strokeStyle = effectiveDark() ? '#d4ad66' : '#5c4628';
+      c.strokeStyle = effectiveDark() ? '#e8e9eb' : '#34363a';
       c.fillStyle = c.strokeStyle;
       c.lineWidth = 3.2;
       c.lineCap = 'round';
@@ -1007,7 +1007,7 @@
       c.restore();
     }
 
-    // Dark exactly when paint.css is: a private tab, or the system in dark.
+    // Keep the staff legible in explicit, private and system appearance.
     const darkQuery = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
     function effectiveDark() {
       const theme = document.documentElement.dataset.theme;
@@ -1024,24 +1024,11 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      // Soft warm sunrise mountain horizon along the bottom of the staff card (Mockup 4!)
-      ctx.save();
-      ctx.fillStyle = isDark ? 'rgba(212, 173, 102, 0.06)' : 'rgba(182, 152, 114, 0.12)';
-      ctx.beginPath();
-      ctx.moveTo(0, h);
-      ctx.lineTo(0, h - 42);
-      ctx.quadraticCurveTo(w * 0.16, h - 72, w * 0.34, h - 48);
-      ctx.quadraticCurveTo(w * 0.52, h - 28, w * 0.72, h - 64);
-      ctx.quadraticCurveTo(w * 0.88, h - 86, w, h - 50);
-      ctx.lineTo(w, h);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      const staffLineColor = isDark ? 'rgba(244, 232, 212, 0.28)' : 'rgba(92, 70, 40, 0.45)';
-      const beatGuideColor = isDark ? 'rgba(212, 173, 102, 0.12)' : 'rgba(128, 93, 40, 0.13)';
-      const barlineColor = isDark ? 'rgba(212, 173, 102, 0.48)' : 'rgba(186, 142, 72, 0.65)';
-      const labelColor = isDark ? 'rgba(244, 232, 212, 0.65)' : 'rgba(92, 70, 40, 0.72)';
+      const ink = isDark ? '255, 255, 255' : '0, 0, 0';
+      const staffLineColor = `rgba(${ink}, 0.32)`;
+      const beatGuideColor = `rgba(${ink}, 0.09)`;
+      const barlineColor = `rgba(${ink}, 0.45)`;
+      const labelColor = `rgba(${ink}, 0.65)`;
 
       // 5 horizontal staff lines (slots 1, 3, 5, 7, 9)
       ctx.strokeStyle = staffLineColor;
@@ -1054,7 +1041,7 @@
         ctx.stroke();
       }
 
-      // Vertical beat guides & gold measure barlines
+      // Vertical beat guides and measure barlines
       ctx.save();
       ctx.beginPath();
       ctx.rect(LEFT_GUTTER - 6, 0, w - LEFT_GUTTER + 6, h);
@@ -1090,15 +1077,15 @@
         ctx.stroke();
       }
 
-      // Active playhead golden beam + Hopping Origami Undo Dog (Mockup 4!)
+      // Playhead and hopping Undo Dog
       if (playheadStep >= 0) {
         const px = stepToX(playheadStep);
         if (px >= LEFT_GUTTER - 24 && px <= w + 24) {
           const grad = ctx.createLinearGradient(0, topPad - 34, 0, slotToY(12) + 28);
-          grad.addColorStop(0, 'rgba(208, 152, 62, 0)');
-          grad.addColorStop(0.25, 'rgba(208, 152, 62, 0.85)');
-          grad.addColorStop(0.75, 'rgba(208, 152, 62, 0.85)');
-          grad.addColorStop(1, 'rgba(208, 152, 62, 0)');
+          grad.addColorStop(0, `rgba(${ink}, 0)`);
+          grad.addColorStop(0.25, `rgba(${ink}, 0.85)`);
+          grad.addColorStop(0.75, `rgba(${ink}, 0.85)`);
+          grad.addColorStop(1, `rgba(${ink}, 0)`);
           ctx.strokeStyle = grad;
           ctx.lineWidth = 3;
           ctx.beginPath();
@@ -1136,9 +1123,9 @@
           ctx.save();
           ctx.beginPath();
           ctx.arc(nx, ny, 19, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(223, 155, 48, 0.24)';
+          ctx.fillStyle = `rgba(${ink}, 0.12)`;
           ctx.fill();
-          ctx.strokeStyle = 'rgba(208, 152, 62, 0.8)';
+          ctx.strokeStyle = `rgba(${ink}, 0.8)`;
           ctx.lineWidth = 1.8;
           ctx.stroke();
           ctx.restore();
@@ -1152,13 +1139,13 @@
         ctx.restore();
 
         if (note.accidental !== 0) {
-          ctx.fillStyle = isDark ? '#f2da6d' : '#805d28';
+          ctx.fillStyle = isDark ? '#f2f2f3' : '#242528';
           ctx.font = '700 13px "Allo", sans-serif';
           ctx.fillText(note.accidental > 0 ? '♯' : '♭', nx - 21, ny + 4);
         }
       }
 
-      // Drag-to-pitch golden halo ring (Mockup 4!)
+      // Drag-to-pitch preview
       if (dragPreview) {
         const inst = INSTRUMENT_BY_ID[dragPreview.voice];
         const nx = stepToX(dragPreview.step);
@@ -1166,9 +1153,9 @@
         ctx.save();
         ctx.beginPath();
         ctx.arc(nx, ny, 24, 0, Math.PI * 2);
-        ctx.fillStyle = isDark ? 'rgba(212, 173, 102, 0.22)' : 'rgba(255, 253, 249, 0.92)';
+        ctx.fillStyle = isDark ? '#44464c' : '#fff';
         ctx.fill();
-        ctx.strokeStyle = '#d4a14c';
+        ctx.strokeStyle = labelColor;
         ctx.lineWidth = 2.4;
         ctx.stroke();
         ctx.translate(nx, ny);
@@ -1176,7 +1163,7 @@
         inst?.drawIcon(ctx);
         ctx.restore();
 
-        ctx.fillStyle = isDark ? '#f2da6d' : '#805d28';
+        ctx.fillStyle = isDark ? '#f2f2f3' : '#242528';
         ctx.font = '600 11px "Allo", sans-serif';
         const pitchLabel = STAFF_PITCHES[dragPreview.slot].note + (dragPreview.accidental > 0 ? '♯' : dragPreview.accidental < 0 ? '♭' : '');
         ctx.fillText(pitchLabel, nx - 12, ny - 30);
@@ -1186,8 +1173,7 @@
 
       // Fixed left margin mask + Treble Clef + Time Signature
       ctx.save();
-      ctx.fillStyle = isDark ? '#24201b' : '#fffdf9';
-      ctx.fillRect(0, 0, LEFT_GUTTER - 6, h - 55);
+      ctx.clearRect(0, 0, LEFT_GUTTER - 6, h);
       // Redraw left segment of 5 staff lines cleanly over gutter
       ctx.strokeStyle = staffLineColor;
       ctx.lineWidth = 1.25;
@@ -1196,7 +1182,7 @@
         ctx.beginPath(); ctx.moveTo(22, y); ctx.lineTo(LEFT_GUTTER - 6, y); ctx.stroke();
       }
       drawTrebleClef(ctx, 48, topPad + 14);
-      ctx.fillStyle = isDark ? '#e9dcc6' : '#3a2d1d';
+      ctx.fillStyle = isDark ? '#e8e9eb' : '#34363a';
       ctx.font = '700 28px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.fillText(song.timeSig === '3/4' ? '3' : '4', 88, slotToY(4) + 12);
