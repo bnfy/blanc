@@ -352,12 +352,12 @@
     "pt-BR": "Voltar para a nova aba do Blanc"
   },
   "paint.head.brand": {
-    "en": "paint",
-    "de": "paint",
-    "es": "paint",
-    "fr": "paint",
-    "it": "paint",
-    "pt-BR": "paint"
+    "en": "canvas",
+    "de": "canvas",
+    "es": "canvas",
+    "fr": "canvas",
+    "it": "canvas",
+    "pt-BR": "canvas"
   },
   "paint.head.private": {
     "en": "private",
