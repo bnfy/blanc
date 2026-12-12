@@ -178,11 +178,11 @@ pages/shipping-clock-style.js
 pages/shortcuts.html
 pages/shortcuts.js
 pages/space-identity.js
-pages/start-page-day.png
-pages/start-page-dusk.png
-pages/start-page-night.png
+pages/start-page-day.jpg
+pages/start-page-dusk.jpg
+pages/start-page-night.jpg
 pages/start-page-paint.js
-pages/start-page-sunrise.png
+pages/start-page-sunrise.jpg
 pages/start-pins.js
 pages/start-site-name.js
 pages/strings.js
