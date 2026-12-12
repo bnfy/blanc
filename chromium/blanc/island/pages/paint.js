@@ -789,7 +789,10 @@
     announce(t('paint.status.redone'));
   }
 
-  const canvas = CanvasMod.createPaintCanvas({
+  // Assigned below. createPaintCanvas reports history before it returns, so
+  // setup callbacks must cope with it being null.
+  let canvas = null;
+  canvas = CanvasMod.createPaintCanvas({
     stage: stageEl,
     frame: frameEl,
     docCanvas,
@@ -804,7 +807,7 @@
       announce(t('paint.status.colorPicked'));
     },
     onHistoryChanged: ({ canUndo, canRedo }) => {
-      undoBtn.disabled = !canUndo && !canvas.hasSelection();
+      undoBtn.disabled = !canUndo && !canvas?.hasSelection();
       redoBtn.disabled = !canRedo;
       if (canUndo && undoBtn.dataset.dogState === 'rest') undoBtn.dataset.dogState = 'idle';
       scheduleDogRest();

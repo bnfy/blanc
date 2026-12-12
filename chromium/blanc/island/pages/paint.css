@@ -42,7 +42,7 @@
   height: min(26vh, 210px);
   pointer-events: none;
   z-index: 0;
-  background: url("start-page-sunrise.png") center bottom / cover no-repeat;
+  background: url("start-page-sunrise.jpg") center bottom / cover no-repeat;
   opacity: 0.11;
   mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
   -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
