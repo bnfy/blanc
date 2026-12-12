@@ -77,11 +77,13 @@
 }
 .ob-btn-secondary:hover { background: var(--subtle-fill); }
 .ob-btn-default:enabled { color: var(--on-accent); }
+/* The dialog opens with Continue focused, so its ring is on screen from the
+   first frame: keep it a hairline, as the app's other quiet surfaces do. */
 .ob-dialog :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: 1px solid var(--text-dim);
+  outline-offset: 0;
 }
-.ob-dialog .ob-src-row:focus-visible { outline-offset: -2px; }
+.ob-dialog .ob-src-row:focus-visible { outline-offset: -1px; }
 @media (prefers-contrast: more) {
   .ob-dialog, .ob-control-row, .ob-srclist, .ob-theme-card, .ob-btn-secondary {
     border: 1.5px solid var(--ink);
