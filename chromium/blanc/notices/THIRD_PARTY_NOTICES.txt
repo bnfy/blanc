@@ -15,7 +15,7 @@ INTERFACE FONTS, DATA AND ICONS
   Source: https://github.com/googlefonts/roboto-flex
   Licence text 2 below
 - Allo Latin variable webfont 1.2.3 — OFL-1.1
-  Attribution: Josh Puckett and The Inter Project Authors. Modified Version of Allo Variable 1.2.3 for Blanc WebUI (Latin, Latin Extended-A and shortcut symbols, weight 100-900, roundness 0-100)
+  Attribution: Josh Puckett and The Inter Project Authors. Modified Versions of Allo Variable 1.2.3 for Blanc WebUI (Latin, Latin Extended-A and shortcut symbols, weight 100-900, roundness 0-100) and desktop error pages (error_pages/allo-error-pages.css, Latin subset, weight 400-700, roundness 50, optical size 14)
   Source: https://github.com/joshpuckett/allo
   Licence text 3 below
 - Inter Latin webfont — OFL-1.1

@@ -6,7 +6,7 @@
     {"asset": "roboto-flex-clock-font", "files": ["pages/roboto-flex-clock.woff2"]},
     {"name": "Allo Latin variable webfont", "version": "1.2.3", "license": "OFL-1.1",
      "licenseFile": "chromium/blanc/island/pages/allo-OFL.txt", "homepage": "https://github.com/joshpuckett/allo",
-     "attribution": "Josh Puckett and The Inter Project Authors. Modified Version of Allo Variable 1.2.3 for Blanc WebUI (Latin, Latin Extended-A and shortcut symbols, weight 100-900, roundness 0-100)",
+     "attribution": "Josh Puckett and The Inter Project Authors. Modified Versions of Allo Variable 1.2.3 for Blanc WebUI (Latin, Latin Extended-A and shortcut symbols, weight 100-900, roundness 0-100) and desktop error pages (error_pages/allo-error-pages.css, Latin subset, weight 400-700, roundness 50, optical size 14)",
      "files": ["pages/allo-variable-latin.woff2"]},
     {"asset": "inter-font", "embedded": "browser/ui/blanc_extensions_branding.h", "attribution": "Embedded only in chrome://extensions"},
     {"asset": "instrument-sans-font", "embedded": "browser/ui/blanc_extensions_branding.h", "attribution": "Embedded only in chrome://extensions"},

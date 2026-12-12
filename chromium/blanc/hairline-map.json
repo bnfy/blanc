@@ -4,6 +4,18 @@
     "16": 1.4,
     "20": 1.75
   },
+  "errorPages": [
+    "wifi-off",
+    "cloud-alert",
+    "info",
+    "alert",
+    "shield-ban",
+    "unlock",
+    "clock",
+    "router",
+    "lightbulb",
+    "download"
+  ],
   "fixes": {
     "about": "Corrections to Hairline's own drawings, applied as tools/hairline.mjs --vendor copies them; each `from` must occur exactly once in that drawing. Report each upstream.",
     "circle-stop": {

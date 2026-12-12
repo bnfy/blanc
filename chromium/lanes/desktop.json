@@ -5,7 +5,7 @@
   "upstream": "5a8465c2f0d8a642643ed08b19b7070c354b5cad",
   "upstreamDir": "upstream",
   "sourceMap": "source-map.json",
-  "fileCount": 410,
+  "fileCount": 418,
   "patches": [
     "patches/baseline/0001-foundation-baseline.patch",
     "patches/0002-canonical-layout.patch",
@@ -133,6 +133,7 @@
     "patches/0126-blanc-player-sites-settings.patch",
     "patches/0127-blanc-first-launch-import.patch",
     "patches/0133-blanc-hairline-webui-icons.patch",
-    "patches/0134-blanc-hairline-native-icons.patch"
+    "patches/0134-blanc-hairline-native-icons.patch",
+    "patches/0136-blanc-error-and-interstitial-style.patch"
   ]
 }

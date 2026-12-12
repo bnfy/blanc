@@ -1,0 +1,44 @@
+/* Desktop security interstitials. Chromium still supplies the warning type,
+   text, actions, layout and disclosure behavior in both large templates. */
+:is(.ssl, .safe-browsing, .safe-browsing-billing, .lookalike-url,
+    .insecure-form, .https-only, .bad-clock, .captive-portal) #icon {
+  background-color: var(--danger);
+  mask: var(--hl-alert) center / contain no-repeat;
+}
+
+.safe-browsing #icon {
+  mask-image: var(--hl-shield-ban);
+}
+
+.safe-browsing .error-code {
+  display: none;
+}
+
+.https-only #icon,
+.insecure-form #icon {
+  mask-image: var(--hl-unlock);
+}
+
+.https-only ul {
+  padding-inline-start: 1.4rem;
+}
+
+.bad-clock #icon {
+  background-color: var(--glyph);
+  mask-image: var(--hl-clock);
+}
+
+.captive-portal #icon {
+  background-color: var(--glyph);
+  mask-image: var(--hl-router);
+}
+
+#enhanced-protection-message {
+  background-color: var(--surface);
+  color: var(--heading-color);
+}
+
+#enhanced-protection-message .icon {
+  background-color: var(--glyph);
+  mask: var(--hl-lightbulb) center / contain no-repeat;
+}

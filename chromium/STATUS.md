@@ -21,6 +21,16 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-11 — Desktop error pages and security warnings (Blanc 2.0, patch 0136).**
+  Network errors and both large warning templates use Champagne in light and dark.
+  Grit inlines a 48,880-byte Allo subset (`tools/error-page-font.mjs`, ROND 50,
+  opsz 14, weight 400–700) and Hairline masks (`tools/hairline.mjs --error-pages`).
+  SSL and Safe Browsing keep red warning icons and Chromium's choices. Offline
+  shows Wi-Fi off. The page no longer imports the game or replaces its heading
+  with play instructions. Patch 0136 touches 8 paths in 39 hunks. The desktop
+  lane has 127 incremental patches covering 385 paths and 984 hunks (418 paths
+  and 1173 hunks with the foundation baseline). Reconstruction and Node checks
+  only. The guarded Phase 3 build and light and dark captures are pending.
 - **Island renderer pin retired (December 11, 2026, rebrand Decision #7).**
   Edit the renderer directly in `blanc/island/`, including the Spaces scripts.
   The old generated headers are historical. Port Electron Island fixes by hand.

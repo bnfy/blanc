@@ -1,0 +1,1097 @@
+diff --git a/components/neterror/resources/neterror.css b/components/neterror/resources/neterror.css
+index dbdbeac..66d81fb 100644
+--- a/components/neterror/resources/neterror.css
++++ b/components/neterror/resources/neterror.css
+@@ -17,53 +17,19 @@ h1 {
+   word-wrap: break-word;
+ }
+ 
+-h1 span {
+-  font-weight: 500;
+-}
+-
+-a {
+-  text-decoration: none;
+-}
+-
+ .icon {
+   -webkit-user-select: none;
++  background-color: var(--glyph);
+   display: inline-block;
+-}
+-
+-.icon-generic {
+-  /* Can't access chrome://theme/IDR_ERROR_NETWORK_GENERIC from an untrusted
+-   * renderer process, so embed the resource manually. */
+-  content: image-set(
+-      url(../../resources/default_100_percent/neterror/error_network_generic.png) 1x,
+-      url(../../resources/default_200_percent/neterror/error_network_generic.png) 2x);
++  mask: var(--hl-cloud-alert) center / contain no-repeat;
+ }
+ 
+ .icon-info {
+-  content: image-set(
+-      url(../../security_interstitials/core/browser/resources/images/1x/info.png) 1x,
+-      url(../../security_interstitials/core/browser/resources/images/2x/info.png) 2x);
++  mask-image: var(--hl-info);
+ }
+ 
+ .icon-offline {
+-  content: image-set(
+-      url(images/default_100_percent/offline/100-error-offline.png) 1x,
+-      url(images/default_200_percent/offline/200-error-offline.png) 2x);
+-  position: relative;
+-}
+-
+-.icon-disabled {
+-  content: image-set(
+-      url(images/default_100_percent/offline/100-disabled.png) 1x,
+-      url(images/default_200_percent/offline/200-disabled.png) 2x);
+-  width: 112px;
+-}
+-
+-.hidden {
+-  display: none;
+-}
+-
+-#suggestions-list a {
+-  color: var(--google-blue-600);
++  mask-image: var(--hl-wifi-off);
+ }
+ 
+ #suggestions-list p {
+@@ -80,7 +46,7 @@ a {
+ }
+ 
+ .link-button {
+-  color: rgb(66, 133, 244);
++  color: var(--link-color);
+   display: inline-block;
+   font-weight: bold;
+   text-transform: uppercase;
+@@ -90,25 +56,19 @@ a {
+ <if expr="is_ios">
+   font-size: 8pt;
+ </if>
+-  color: #8F8F8F;
+-<if expr="not is_android and not is_ios">
+-  /* Not done on mobile for performance reasons. */
+-  text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+-</if>
++  color: var(--text-color);
+ }
+ 
+ .secondary-button {
+-  background: #d9d9d9;
+-  color: #696969;
+   margin-inline-end: 16px;
+ }
+ 
+ .snackbar {
+-  background: #323232;
++  background: var(--heading-color);
+   border-radius: 2px;
+   bottom: 24px;
+   box-sizing: border-box;
+-  color: #fff;
++  color: var(--background-color);
+   font-size: .87em;
+   left: 24px;
+   max-width: 568px;
+@@ -150,12 +110,13 @@ a {
+ }
+ 
+ .suggestion-header {
++  color: var(--heading-color);
+   font-weight: bold;
+   margin-bottom: 4px;
+ }
+ 
+ .suggestion-body {
+-  color: #777;
++  color: var(--text-color);
+ }
+ 
+ /* Decrease padding at low sizes. */
+@@ -172,34 +133,31 @@ a {
+ }
+ 
+ #cancel-save-page-button {
+-  background-image: url(images/animated_offline_pin.svg);
+-  background-position: right 27px center;
+-  background-repeat: no-repeat;
+-  border: 1px solid var(--google-gray-300);
++  border: 1px solid var(--secondary-button-border-color);
+   border-radius: 5px;
+-  color: var(--google-gray-700);
++  color: var(--text-color);
+   margin-bottom: 26px;
+   padding-bottom: 16px;
+-  padding-inline-end: 88px;
++  padding-inline-end: 16px;
+   padding-inline-start: 16px;
+   padding-top: 16px;
+   text-align: start;
+ }
+ 
+-html[dir='rtl'] #cancel-save-page-button {
+-  background-position: left 27px center;
+-}
+-
+ #save-page-for-later-button {
+   display: flex;
+   justify-content: start;
+ }
+ 
+ #save-page-for-later-button a::before {
+-  content: url(images/download-blue.svg);
++  background-color: currentColor;
++  content: '';
+   display: inline-block;
++  height: 1em;
++  mask: var(--hl-download) center / contain no-repeat;
+   margin-inline-end: 4px;
+   vertical-align: -webkit-baseline-middle;
++  width: 1em;
+ }
+ 
+ .hidden#save-page-for-later-button {
+@@ -215,7 +173,7 @@ html[subframe] body {
+   -webkit-align-items: center;
+   -webkit-flex-flow: column;
+   -webkit-justify-content: center;
+-  background-color: #DDD;
++  background-color: var(--background-color);
+   display: -webkit-flex;
+   height: 100%;
+   left: 0;
+@@ -227,10 +185,10 @@ html[subframe] body {
+ }
+ 
+ #sub-frame-error:hover {
+-  background-color: #EEE;
++  background-color: var(--muted-surface);
+ }
+ 
+-#sub-frame-error .icon-generic {
++#sub-frame-error .icon {
+   margin: 0 0 16px;
+ }
+ 
+@@ -255,8 +213,8 @@ html[subframe] body {
+ 
+ /* Adjust icon for small embedded frames in apps. */
+ @media (max-height: 100px) {
+-  #sub-frame-error .icon-generic {
+-    height: auto;
++  #sub-frame-error .icon {
++    height: 25px;
+     margin: 0;
+     padding-top: 0;
+     width: 25px;
+@@ -297,10 +255,8 @@ html[subframe] body {
+ }
+ 
+ #download-button::before {
+-  background: image-set(
+-      url(../../resources/default_100_percent/neterror/download.png) 1x,
+-      url(../../resources/default_200_percent/neterror/download.png) 2x)
+-    no-repeat;
++  background-color: currentColor;
++  mask: var(--hl-download) center / contain no-repeat;
+   content: '';
+   display: inline-block;
+   height: 24px;
+@@ -311,8 +267,8 @@ html[subframe] body {
+ }
+ 
+ #download-button:disabled {
+-  background: rgb(180, 206, 249);
+-  color: rgb(255, 255, 255);
++  background: var(--muted-surface);
++  color: var(--text-color);
+ }
+ 
+ #buttons::after {
+@@ -322,209 +278,6 @@ html[subframe] body {
+   width: 100%;
+ }
+ 
+-/* Offline page */
+-html[dir='rtl'] .runner-container,
+-html[dir='rtl'].offline .icon-offline {
+-  transform: scaleX(-1);
+-}
+-
+-.offline {
+-  transition: filter 1.5s cubic-bezier(0.65, 0.05, 0.36, 1),
+-              background-color 1.5s cubic-bezier(0.65, 0.05, 0.36, 1);
+-<if expr="not is_ios">
+-  will-change: filter, background-color;
+-</if>
+-}
+-
+-.offline body {
+-  transition: background-color 1.5s cubic-bezier(0.65, 0.05, 0.36, 1);
+-}
+-
+-.offline #main-message > p {
+-  display: none;
+-}
+-
+-.offline.inverted {
+-  background-color: #fff;
+-  filter: invert(1);
+-}
+-
+-.offline.inverted body {
+-  background-color: #fff;
+-}
+-
+-.offline .interstitial-wrapper {
+-  color: var(--text-color);
+-  font-size: 1em;
+-  line-height: 1.55;
+-  margin: 0 auto;
+-  max-width: 600px;
+-  padding-top: 100px;
+-  position: relative;
+-  width: 100%;
+-}
+-
+-.offline .runner-container {
+-  direction: ltr;
+-  height: 150px;
+-  max-width: 600px;
+-  overflow: hidden;
+-  position: absolute;
+-  top: 35px;
+-  width: 44px;
+-}
+-
+-.offline .runner-container:focus {
+-  outline: none;
+-}
+-
+-.offline .runner-container:focus-visible {
+-  outline: 3px solid var(--google-blue-300);
+-}
+-
+-.offline .runner-canvas {
+-  height: 150px;
+-  max-width: 600px;
+-  opacity: 1;
+-  overflow: hidden;
+-  position: absolute;
+-  top: 0;
+-  z-index: 10;
+-}
+-
+-.offline .controller {
+-  height: 100vh;
+-  left: 0;
+-  position: absolute;
+-  top: 0;
+-  width: 100vw;
+-  z-index: 9;
+-}
+-
+-#offline-resources {
+-  display: none;
+-}
+-
+-#offline-instruction {
+-  image-rendering: pixelated;
+-  left: 0;
+-  margin: auto;
+-  position: absolute;
+-  right: 0;
+-  top: 60px;
+-  width: fit-content;
+-}
+-
+-.offline-runner-live-region {
+-  bottom: 0;
+-  clip-path: polygon(0 0, 0 0, 0 0);
+-  color: var(--background-color);
+-  display: block;
+-  font-size: xx-small;
+-  overflow: hidden;
+-  position: absolute;
+-  text-align: center;
+-  transition: color 1.5s cubic-bezier(0.65, 0.05, 0.36, 1);
+-  user-select: none;
+-}
+-
+-/* Custom toggle */
+-.slow-speed-option {
+-  align-items: center;
+-  background: var(--google-gray-50);
+-  border-radius: 24px/50%;
+-  bottom: 0;
+-  color: var(--error-code-color);
+-  display: inline-flex;
+-  font-size: 1em;
+-  left: 0;
+-  line-height: 1.1em;
+-  margin: 5px auto;
+-  padding: 2px 12px 3px 20px;
+-  position: absolute;
+-  right: 0;
+-  width: max-content;
+-  z-index: 999;
+-}
+-
+-.slow-speed-option.hidden {
+-  display: none;
+-}
+-
+-.slow-speed-option [type=checkbox] {
+-  opacity: 0;
+-  pointer-events: none;
+-  position: absolute;
+-}
+-
+-.slow-speed-option .slow-speed-toggle {
+-  cursor: pointer;
+-  margin-inline-start: 8px;
+-  padding: 8px 4px;
+-  position: relative;
+-}
+-
+-.slow-speed-option [type=checkbox]:disabled ~ .slow-speed-toggle {
+-  cursor: default;
+-}
+-
+-.slow-speed-option-label [type=checkbox] {
+-  opacity: 0;
+-  pointer-events: none;
+-  position: absolute;
+-}
+-
+-.slow-speed-option .slow-speed-toggle::before,
+-.slow-speed-option .slow-speed-toggle::after {
+-  content: '';
+-  display: block;
+-  margin: 0 3px;
+-  transition: all 100ms cubic-bezier(0.4, 0, 1, 1);
+-}
+-
+-.slow-speed-option .slow-speed-toggle::before {
+-  background: rgb(189,193,198);
+-  border-radius: 0.65em;
+-  height: 0.9em;
+-  width: 2em;
+-}
+-
+-.slow-speed-option .slow-speed-toggle::after {
+-  background: #fff;
+-  border-radius: 50%;
+-  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 40%);
+-  height: 1.2em;
+-  position: absolute;
+-  top: 51%;
+-  transform: translate(-20%, -50%);
+-  width: 1.1em;
+-}
+-
+-.slow-speed-option [type=checkbox]:focus + .slow-speed-toggle {
+-  box-shadow: 0 0 8px rgb(94, 158, 214);
+-  outline: 1px solid rgb(93, 157, 213);
+-}
+-
+-.slow-speed-option [type=checkbox]:checked + .slow-speed-toggle::before {
+-  background: var(--google-blue-600);
+-  opacity: 0.5;
+-}
+-
+-.slow-speed-option [type=checkbox]:checked + .slow-speed-toggle::after {
+-  background: var(--google-blue-600);
+-  transform: translate(calc(2em - 90%), -50%);
+-}
+-
+-.slow-speed-option [type=checkbox]:checked:disabled +
+-  .slow-speed-toggle::before {
+-  background: rgb(189,193,198);
+-}
+-
+-.slow-speed-option [type=checkbox]:checked:disabled +
+-  .slow-speed-toggle::after {
+-  background: var(--google-gray-50);
+-}
+-
+ @media (max-width: 420px) {
+   #download-button {
+     padding-bottom: 12px;
+@@ -570,36 +323,6 @@ html[dir='rtl'].offline .icon-offline {
+   }
+ }
+ 
+-@media (max-width: 360px) and (max-height: 480px) {
+-  .offline .interstitial-wrapper {
+-    padding-top: 60px;
+-  }
+-
+-  .offline .runner-container {
+-    top: 8px;
+-  }
+-}
+-
+-@media (min-height: 240px) and (orientation: landscape) {
+-  .offline .interstitial-wrapper {
+-    margin-bottom: 90px;
+-  }
+-
+-  .icon-offline {
+-    margin-bottom: 20px;
+-  }
+-}
+-
+-@media (max-height: 320px) and (orientation: landscape) {
+-  .icon-offline {
+-    margin-bottom: 0;
+-  }
+-
+-  .offline .runner-container {
+-    top: 10px;
+-  }
+-}
+-
+ @media (max-width: 240px) {
+   button {
+     padding-inline-end: 12px;
+@@ -618,86 +341,13 @@ html[dir='rtl'].offline .icon-offline {
+   }
+ }
+ 
+-.arcade-mode,
+-.arcade-mode .runner-container,
+-.arcade-mode .runner-canvas {
+-  image-rendering: pixelated;
+-  max-width: 100%;
+-  overflow: hidden;
+-}
+-
+-.arcade-mode #buttons,
+-.arcade-mode #main-content {
+-  opacity: 0;
+-  overflow: hidden;
+-}
+-
+-.arcade-mode .interstitial-wrapper {
+-  height: 100vh;
+-  max-width: 100%;
+-  overflow: hidden;
+-}
+-
+-.arcade-mode .runner-container {
+-  left: 0;
+-  margin: auto;
+-  right: 0;
+-  transform-origin: top center;
+-  transition: transform 250ms cubic-bezier(0.4, 0, 1, 1) 400ms;
+-  z-index: 2;
+-}
+-
+-@media (prefers-color-scheme: dark) {
+-  .icon {
+-    filter: invert(1);
+-  }
+-
+-  .offline .runner-canvas {
+-    filter: invert(1);
+-  }
+-
+-  .offline.inverted {
+-    background-color: var(--background-color);
+-    filter: invert(0);
+-  }
+-
+-  .offline.inverted body {
+-    background-color: #fff;
+-  }
+-
+-  .offline.inverted .offline-runner-live-region {
+-    color: #fff;
+-  }
+-
+-  #suggestions-list a {
+-    color: var(--link-color);
+-  }
+-
+-  .slow-speed-option {
+-    background: var(--google-gray-800);
+-    color: var(--google-gray-100);
+-  }
+-
+-  .slow-speed-option .slow-speed-toggle::before,
+-  .slow-speed-option [type=checkbox]:checked:disabled +
+-    .slow-speed-toggle::before {
+-     background: rgb(189,193,198);
+-  }
+-
+-  .slow-speed-option [type=checkbox]:checked + .slow-speed-toggle::after,
+-  .slow-speed-option [type=checkbox]:checked + .slow-speed-toggle::before {
+-    background: var(--google-blue-300);
+-  }
+-}
+-
+ #main-frame-error:not(.showing-details) #details {
+   display: none;
+ }
+ 
+ @media (min-width: 240px) and (max-width: 420px) and (min-height: 401px),
+        (min-height: 240px) and (max-height: 560px) and (min-width: 421px) {
+-  #main-frame-error.showing-details #main-content,
+-  #main-frame-error.showing-details .runner-container {
++  #main-frame-error.showing-details #main-content {
+     display: none;
+   }
+ }
+diff --git a/components/neterror/resources/neterror.html b/components/neterror/resources/neterror.html
+index ead5b8a..1ca7b2d 100644
+--- a/components/neterror/resources/neterror.html
++++ b/components/neterror/resources/neterror.html
+@@ -3,10 +3,13 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="color-scheme" content="light dark">
+-  <meta name="theme-color" content="#fff">
++  <meta name="theme-color" content="#F5EFE1" media="(prefers-color-scheme: light)">
++  <meta name="theme-color" content="#120E08" media="(prefers-color-scheme: dark)">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0,
+                                  maximum-scale=1.0, user-scalable=no">
+   <title>$i18n{title}</title>
++  <link rel="stylesheet" href="../../../blanc/error_pages/allo-error-pages.css">
++  <link rel="stylesheet" href="../../../blanc/error_pages/hairline.css">
+   <link rel="stylesheet" href="../../../components/security_interstitials/core/common/resources/interstitial_core.css">
+   <link rel="stylesheet" href="../../../components/security_interstitials/core/common/resources/interstitial_common.css">
+   <link rel="stylesheet" href="neterror.css">
+@@ -17,16 +20,7 @@
+   <script src="%ROOT_GEN_DIR%/components/neterror/resources/minified/neterror.rollup.js"></script>
+ </if>
+ </head>
+-<body class="neterror" style="font-family: $i18n{fontfamily}; font-size: $i18n{fontsize}">
++<body class="neterror" style="font-size: $i18n{fontsize}">
+   <div id="content"></div>
+-  <div id="offline-resources">
+-    <img id="offline-resources-1x" src="images/default_100_percent/offline/100-offline-sprite.png">
+-    <img id="offline-resources-2x" src="images/default_200_percent/offline/200-offline-sprite.png">
+-    <template id="audio-resources">
+-      <audio id="offline-sound-press" src="sounds/button-press.mp3"></audio>
+-      <audio id="offline-sound-hit" src="sounds/hit.mp3"></audio>
+-      <audio id="offline-sound-reached" src="sounds/score-reached.mp3"></audio>
+-    </template>
+-  </div>
+ </body>
+ </html>
+diff --git a/components/neterror/resources/neterror.ts b/components/neterror/resources/neterror.ts
+index c638ccd..f0a255c 100644
+--- a/components/neterror/resources/neterror.ts
++++ b/components/neterror/resources/neterror.ts
+@@ -3,13 +3,11 @@
+ // found in the LICENSE file.
+ 
+ import {assert} from 'chrome://resources/js/assert.js';
+-import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
+ import type {LoadTimeDataRaw} from 'chrome://resources/js/load_time_data.js';
+ import {getRequiredElement} from 'chrome://resources/js/util.js';
+ import {html, render} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ 
+ import {HIDDEN_CLASS} from './constants.js';
+-import {Runner} from './dino_game/offline.js';
+ 
+ declare global {
+   interface Window {
+@@ -69,23 +67,10 @@ interface TemplateData {
+     savePageMsg: string,
+     cancelMsg: string,
+   };
+-  isOfflineError?: boolean;
+-  dinoGameA11yAriaLabel: string;
+-  dinoGameInstructionsTouch: string;
+-  dinoGameInstructionsKeyboard: string;
+-  dinoGameInstructionsHybrid: string;
+-  dinoGameA11yAriaLabelTouch: string;
+-  dinoGameA11yAriaLabelKeyboard: string;
+-  dinoGameA11yAriaLabelHybrid: string;
+ }
+ 
+ let showingDetails: boolean = false;
+ let lastData: TemplateData|null = null;
+-// Flag to ensure that the Dino game's global singletons (like loadTimeData.data
+-// and the Runner instance) are only initialized once. This prevents assertion
+-// errors that occur if these are set/initialized multiple times, which can
+-// happen in cases such as during testing
+-let dinoGameInitialized: boolean = false;
+ 
+ function toggleHelpBox() {
+   showingDetails = !showingDetails;
+@@ -117,7 +102,6 @@ if (window.top!.location !== window.location) {
+ // Re-renders the error page using |data| as the dictionary of values.
+ // Used by NetErrorTabHelper to update DNS error pages with probe results.
+ function updateForDnsProbe(newData: TemplateData) {
+-  updateInitialInstruction(newData);
+   onTemplateDataReceived(newData);
+ }
+ 
+@@ -239,53 +223,13 @@ function getButtonsCssClass(): string {
+   return primaryControlOnLeft ? 'suggested-left' : 'suggested-right';
+ }
+ 
+-// Use device capabilities to guess the most appropriate initial instruction.
+-function updateInitialInstruction(data: TemplateData) {
+-  // This method can be called for various error types. Only errors that
+-  // represent an offline state (as determined by LocalizedError::IsOfflineError
+-  // in C++, such as net::ERR_INTERNET_DISCONNECTED) result in the dino game
+-  // being shown. Other errors (e.g., 404, connection reset) do not have the
+-  // dino game or the localized strings for it, so we skip this logic.
+-  if (!data.isOfflineError) {
+-    return;
+-  }
+-
+-  if (navigator.maxTouchPoints === 0) {
+-    // No touch support, so it must be a keyboard/mouse device.
+-    data.heading.msg = data.dinoGameInstructionsKeyboard;
+-    data.dinoGameA11yAriaLabel = data.dinoGameA11yAriaLabelKeyboard;
+-  } else if (window.matchMedia('(hover: hover)').matches) {
+-    // Touch is supported, but so is hovering (e.g. mouse/trackpad).
+-    // This implies a hybrid device or a tablet with a keyboard/trackpad.
+-    data.heading.msg = data.dinoGameInstructionsHybrid;
+-    data.dinoGameA11yAriaLabel = data.dinoGameA11yAriaLabelHybrid;
+-  } else {
+-    // Touch is supported and hovering is not (e.g. mobile/tablet).
+-    data.heading.msg = data.dinoGameInstructionsTouch;
+-    data.dinoGameA11yAriaLabel = data.dinoGameA11yAriaLabelTouch;
+-  }
+-}
+-
+ function onDocumentLoad() {
+-  const data = window.loadTimeDataRaw as TemplateData;
+-  updateInitialInstruction(data);
+-  onTemplateDataReceived(data);
++  onTemplateDataReceived(window.loadTimeDataRaw as TemplateData);
+ }
+ 
+ function onTemplateDataReceived(newData: TemplateData) {
+   lastData = newData;
+   render(getHtml(lastData, showingDetails), getRequiredElement('content'));
+-
+-  if (!isSubFrame && newData.iconClass === 'icon-offline') {
+-    document.documentElement.classList.add('offline');
+-
+-    // Set loadTimeData.data because it is used by the dino code.
+-    if (!dinoGameInitialized) {
+-      loadTimeData.data = newData;
+-      Runner.initializeInstance('.interstitial-wrapper');
+-      dinoGameInitialized = true;
+-    }
+-  }
+ }
+ 
+ function getHtml(data: TemplateData, showingDetails: boolean) {
+@@ -390,7 +334,8 @@ Object.assign(window, {
+   portalSignin,
+   toggleHelpBox,
+   updateForDnsProbe,
+-  updateInitialInstruction,
++  // Native code can still deliver a saved score after the page loads.
++  initializeEasterEggHighScore: () => undefined,
+ });
+ 
+ document.addEventListener('DOMContentLoaded', onDocumentLoad);
+diff --git a/components/security_interstitials/core/browser/resources/interstitial_large.html b/components/security_interstitials/core/browser/resources/interstitial_large.html
+index c46649f..04e6d6d 100644
+--- a/components/security_interstitials/core/browser/resources/interstitial_large.html
++++ b/components/security_interstitials/core/browser/resources/interstitial_large.html
+@@ -3,22 +3,17 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="color-scheme" content="light dark">
+-  <meta name="theme-color" content="#fff">
++  <meta name="theme-color" content="#F5EFE1">
+   <meta name="viewport"
+       content="initial-scale=1, minimum-scale=1, width=device-width">
+   <meta http-equiv="Content-Security-Policy"
+       content="require-trusted-types-for 'script'; trusted-types;">
+   <title>$i18n{tabTitle}</title>
++  <link rel="stylesheet" href="../../../../../blanc/error_pages/allo-error-pages.css">
++  <link rel="stylesheet" href="../../../../../blanc/error_pages/hairline.css">
+   <link rel="stylesheet" href="../../common/resources/interstitial_core.css">
+   <link rel="stylesheet" href="../../common/resources/interstitial_common.css">
+-  <link rel="stylesheet" href="interstitial_badclock.css">
+-  <link rel="stylesheet" href="interstitial_captiveportal.css">
+-  <link rel="stylesheet" href="interstitial_httpsonly.css">
+-  <link rel="stylesheet" href="interstitial_insecureform.css">
+-  <link rel="stylesheet" href="interstitial_lookalikeurl.css">
+-  <link rel="stylesheet" href="interstitial_safebrowsing.css">
+-  <link rel="stylesheet" href="interstitial_safebrowsing_shared.css">
+-  <link rel="stylesheet" href="interstitial_ssl.css">
++  <link rel="stylesheet" href="../../../../../blanc/error_pages/warnings.css">
+   <link rel="stylesheet" href="interstitial_enterpriseblock.css">
+   <link rel="stylesheet" href="interstitial_enterprisewarn.css">
+   <link rel="stylesheet" href="interstitial_superviseduserverify.css">
+diff --git a/components/security_interstitials/core/browser/resources/interstitial_large_without_promo.html b/components/security_interstitials/core/browser/resources/interstitial_large_without_promo.html
+index d959254..745016f 100644
+--- a/components/security_interstitials/core/browser/resources/interstitial_large_without_promo.html
++++ b/components/security_interstitials/core/browser/resources/interstitial_large_without_promo.html
+@@ -3,22 +3,17 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="color-scheme" content="light dark">
+-  <meta name="theme-color" content="#fff">
++  <meta name="theme-color" content="#F5EFE1">
+   <meta name="viewport"
+       content="initial-scale=1, minimum-scale=1, width=device-width">
+   <meta http-equiv="Content-Security-Policy"
+       content="require-trusted-types-for 'script'; trusted-types;">
+   <title>$i18n{tabTitle}</title>
++  <link rel="stylesheet" href="../../../../../blanc/error_pages/allo-error-pages.css">
++  <link rel="stylesheet" href="../../../../../blanc/error_pages/hairline.css">
+   <link rel="stylesheet" href="../../common/resources/interstitial_core.css">
+   <link rel="stylesheet" href="../../common/resources/interstitial_common.css">
+-  <link rel="stylesheet" href="interstitial_badclock.css">
+-  <link rel="stylesheet" href="interstitial_captiveportal.css">
+-  <link rel="stylesheet" href="interstitial_httpsonly.css">
+-  <link rel="stylesheet" href="interstitial_insecureform.css">
+-  <link rel="stylesheet" href="interstitial_lookalikeurl.css">
+-  <link rel="stylesheet" href="interstitial_safebrowsing.css">
+-  <link rel="stylesheet" href="interstitial_safebrowsing_shared.css">
+-  <link rel="stylesheet" href="interstitial_ssl.css">
++  <link rel="stylesheet" href="../../../../../blanc/error_pages/warnings.css">
+   <link rel="stylesheet" href="interstitial_enterpriseblock.css">
+   <link rel="stylesheet" href="interstitial_enterprisewarn.css">
+ <if expr="not optimize_webui">
+diff --git a/components/security_interstitials/core/browser/resources/interstitial_superviseduserverify.css b/components/security_interstitials/core/browser/resources/interstitial_superviseduserverify.css
+index bbb472b..270e3d0 100644
+--- a/components/security_interstitials/core/browser/resources/interstitial_superviseduserverify.css
++++ b/components/security_interstitials/core/browser/resources/interstitial_superviseduserverify.css
+@@ -4,15 +4,15 @@
+  */
+ 
+ body.showing-blocked-site-message {
+-  --header-color: var(--google-gray-900);
+-  --paragraph-color: var(--google-gray-700);
+-  --callout-text-color: var(--google-gray-900);
+-  --callout-bg-color: var(--google-gray-100);
++  --header-color: var(--heading-color);
++  --paragraph-color: var(--text-color);
++  --callout-text-color: var(--heading-color);
++  --callout-bg-color: var(--surface);
+ }
+ 
+ .supervised-user-verify  {
+   #main-content a {
+-    color: var(--google-blue-700);
++    color: var(--link-color);
+     text-decoration: none;
+   }
+ 
+@@ -50,27 +50,14 @@ body.showing-blocked-site-message {
+   .supervised-user-verify .icon {
+     background-image: url(images/error_page_illustration_dark_theme.svg);
+   }
+-
+-  body.showing-blocked-site-message {
+-    --callout-bg-color: var(--google-gray-800);
+-    --callout-text-color: var(--google-gray-200);
+-    --header-color: #e9eaed;
+-    --paragraph-color: var(--google-gray-500);
+-  }
+ }
+ 
+ body.supervised-user-verify-subframe {
+-  --border-color: var(--google-gray-300);
+-  --background-color: #f8fafd;
++  --border-color: var(--text-color);
+   margin: 0;
+   overflow: auto;
+   box-shadow: 0 0 1px 1px var(--border-color) inset;
+   background-color: var(--background-color);
+-
+-  @media (prefers-color-scheme: dark) {
+-    --border-color: var(--google-gray-700);
+-    --background-color: var(--google-gray-900);
+-  }
+ }
+ 
+ .supervised-user-verify-subframe {
+diff --git a/components/security_interstitials/core/common/resources/interstitial_common.css b/components/security_interstitials/core/common/resources/interstitial_common.css
+index 416f2d4..05dd236 100644
+--- a/components/security_interstitials/core/common/resources/interstitial_common.css
++++ b/components/security_interstitials/core/common/resources/interstitial_common.css
+@@ -4,15 +4,19 @@
+ 
+ button {
+   border: 0;
+-  border-radius: 20px;
++  border-radius: 999px;
+   box-sizing: border-box;
+   color: var(--primary-button-text-color);
+   cursor: pointer;
+   float: right;
++  font-family: inherit;
++  font-feature-settings: inherit;
+   font-size: .875em;
++  font-weight: 600;
+   margin: 0;
++  max-width: 100%;
++  overflow-wrap: anywhere;
+   padding: 8px 16px;
+-  transition: box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1);
+   user-select: none;
+ }
+ 
+@@ -32,6 +36,7 @@ button {
+ .enterprise-block button,
+ .enterprise-warn button,
+ .managed-profile-required button,
++.safe-browsing button,
+ .safe-browsing-billing button,
+ .supervised-user-verify button,
+ .supervised-user-verify-subframe button {
+@@ -40,7 +45,6 @@ button {
+ 
+ button:active {
+   background: var(--primary-button-fill-color-active);
+-  outline: 0;
+ }
+ 
+ #debugging {
+@@ -73,13 +77,7 @@ button:active {
+   margin-top: 20px;
+ }
+ 
+-.secondary-button:active {
+-  border-color: white;
+-  box-shadow: 0 1px 2px 0 rgba(60, 64, 67, .3),
+-      0 2px 6px 2px rgba(60, 64, 67, .15);
+-}
+-
+-.secondary-button:hover {
++.nav-wrapper .secondary-button:hover {
+   background: var(--secondary-button-hover-fill-color);
+   border-color: var(--secondary-button-hover-border-color);
+   text-decoration: none;
+@@ -88,6 +86,7 @@ button:active {
+ .error-code {
+   color: var(--error-code-color);
+   font-size: .8em;
++  font-variant-numeric: tabular-nums slashed-zero;
+   margin-top: 12px;
+   text-transform: uppercase;
+ }
+@@ -98,9 +97,10 @@ button:active {
+ 
+ h1 {
+   color: var(--heading-color);
+-  font-size: 1.6em;
+-  font-weight: normal;
+-  line-height: 1.25em;
++  font-size: 1.5em;
++  font-weight: 700;
++  letter-spacing: -.015em;
++  line-height: 1.22;
+   margin-bottom: 16px;
+ }
+ 
+@@ -115,18 +115,30 @@ h2 {
+   width: 72px;
+ }
+ 
++/* A masked icon needs an opaque fill even in forced colors. */
++@media (forced-colors: active) {
++  .icon {
++    --danger: CanvasText;
++    --glyph: CanvasText;
++    forced-color-adjust: none;
++  }
++}
++
+ input[type=checkbox] {
+   opacity: 0;
+ }
+ 
+-input[type=checkbox]:focus ~ .checkbox::after {
+-  outline: -webkit-focus-ring-color auto 5px;
++a:focus-visible,
++button:focus-visible,
++input[type=checkbox]:focus-visible ~ .checkbox::after {
++  outline: 1px solid var(--heading-color);
++  outline-offset: 3px;
+ }
+ 
+ .interstitial-wrapper {
+   box-sizing: border-box;
+   font-size: 1em;
+-  line-height: 1.6em;
++  line-height: 1.48;
+   margin: 14vh auto 0;
+   max-width: 600px;
+   width: 100%;
+@@ -148,14 +160,15 @@ input[type=checkbox]:focus ~ .checkbox::after {
+ }
+ 
+ #enhanced-protection-message {
+-  border-radius: 20px;
++  border-radius: 15px;
++  corner-shape: squircle;
+   font-size: 1em;
+   margin-top: 32px;
+   padding: 10px 5px;
+ }
+ 
+ #enhanced-protection-message a {
+-  color: var(--google-red-10);
++  color: var(--link-color);
+ }
+ 
+ #enhanced-protection-message label {
+@@ -208,7 +221,7 @@ input[type=checkbox]:focus ~ .checkbox::after {
+ }
+ 
+ .checkbox::after {
+-  border: 1px solid white;
++  border: 1px solid var(--glyph);
+   border-radius: 2px;
+   content: '';
+   height: 1em;
+@@ -220,7 +233,7 @@ input[type=checkbox]:focus ~ .checkbox::after {
+ 
+ .checkbox::before {
+   background: transparent;
+-  border: 2px solid white;
++  border: 2px solid var(--glyph);
+   border-inline-end-width: 0;
+   border-top-width: 0;
+   content: '';
+@@ -342,10 +355,6 @@ input[type=checkbox]:checked ~ .checkbox::before {
+   #details {
+     padding-top: 5.5vh;
+   }
+-
+-  button.small-link {
+-    color: var(--google-blue-600);
+-  }
+ }
+ 
+ @media (max-width: 420px) and (orientation: portrait),
+@@ -358,7 +367,6 @@ input[type=checkbox]:checked ~ .checkbox::before {
+   [dir='rtl'] button,
+   button.small-link,
+   .nav-wrapper .secondary-button {
+-    font-family: Roboto-Regular,Helvetica;
+     font-size: .933em;
+     margin: 6px 0;
+     transform: translatez(0);
+@@ -496,10 +504,6 @@ input[type=checkbox]:checked ~ .checkbox::before {
+   .nav-wrapper .secondary-button {
+     padding: 16px 24px;
+   }
+-
+-  button.small-link {
+-    color: var(--google-blue-600);
+-  }
+ }
+ 
+ @media (max-width: 239px) and (orientation: portrait) {
+diff --git a/components/security_interstitials/core/common/resources/interstitial_core.css b/components/security_interstitials/core/common/resources/interstitial_core.css
+index 29af336..5692268 100644
+--- a/components/security_interstitials/core/common/resources/interstitial_core.css
++++ b/components/security_interstitials/core/common/resources/interstitial_core.css
+@@ -7,39 +7,38 @@ a {
+ }
+ 
+ body {
+-  --background-color: #fff;
+-  --error-code-color: var(--google-gray-700);
+-  --google-blue-50: rgb(232, 240, 254);
+-  --google-blue-100: rgb(210, 227, 252);
+-  --google-blue-300: rgb(138, 180, 248);
+-  --google-blue-600: rgb(26, 115, 232);
+-  --google-blue-700: rgb(25, 103, 210);
+-  --google-gray-100: rgb(241, 243, 244);
+-  --google-gray-300: rgb(218, 220, 224);
+-  --google-gray-500: rgb(154, 160, 166);
+-  --google-gray-50: rgb(248, 249, 250);
+-  --google-gray-600: rgb(128, 134, 139);
+-  --google-gray-700: rgb(95, 99, 104);
+-  --google-gray-800: rgb(60, 64, 67);
+-  --google-gray-900: rgb(32, 33, 36);
+-  --heading-color: var(--google-gray-900);
+-  --link-color: rgb(88, 88, 88);
+-  --primary-button-fill-color-active: var(--google-blue-700);
+-  --primary-button-fill-color: var(--google-blue-600);
+-  --primary-button-text-color: #fff;
+-  --quiet-background-color: rgb(247, 247, 247);
+-  --secondary-button-border-color: var(--google-gray-500);
+-  --secondary-button-fill-color: #fff;
+-  --secondary-button-hover-border-color: var(--google-gray-600);
+-  --secondary-button-hover-fill-color: var(--google-gray-50);
+-  --secondary-button-text-color: var(--google-gray-700);
+-  --small-link-color: var(--google-gray-700);
+-  --text-color: var(--google-gray-700);
++  /* Blanc Champagne, plus the shared danger token for warning icons. */
++  --background-color: #F5EFE1;
++  --surface: #FFFFFF;
++  --muted-surface: #F8F4E9;
++  --heading-color: #231C11;
++  --text-color: #645740;
++  --glyph: #463C2A;
++  --link-color: #825E16;
++  --primary-button-text-color: #FFFFFF;
++  --danger: #ff3b30;
++  --error-code-color: var(--text-color);
++  --primary-button-fill-color: var(--link-color);
++  --primary-button-fill-color-active: var(--heading-color);
++  --quiet-background-color: var(--background-color);
++  --secondary-button-border-color: var(--text-color);
++  --secondary-button-fill-color: var(--surface);
++  --secondary-button-hover-border-color: var(--heading-color);
++  --secondary-button-hover-fill-color: var(--muted-surface);
++  --secondary-button-text-color: var(--heading-color);
++  --small-link-color: var(--text-color);
+   background: var(--background-color);
+   color: var(--text-color);
+   word-wrap: break-word;
+ }
+ 
++/* Take precedence over localized body defaults on the flattened pages. */
++body.neterror,
++body#body {
++  font-family: "Allo", system-ui, sans-serif;
++  font-feature-settings: "clig" 0, "calt" 0;
++}
++
+ .nav-wrapper .secondary-button {
+   background: var(--secondary-button-fill-color);
+   border: 1px solid var(--secondary-button-border-color);
+@@ -65,19 +64,14 @@ html {
+ 
+ @media (prefers-color-scheme: dark) {
+   body {
+-    --background-color: var(--google-gray-900);
+-    --error-code-color: var(--google-gray-500);
+-    --heading-color: var(--google-gray-500);
+-    --link-color: var(--google-blue-300);
+-    --primary-button-fill-color-active: rgb(129, 162, 208);
+-    --primary-button-fill-color: var(--google-blue-300);
+-    --primary-button-text-color: var(--google-gray-900);
+-    --quiet-background-color: var(--background-color);
+-    --secondary-button-border-color: var(--google-gray-700);
+-    --secondary-button-fill-color: var(--google-gray-900);
+-    --secondary-button-hover-fill-color: rgb(48, 51, 57);
+-    --secondary-button-text-color: var(--google-blue-300);
+-    --small-link-color: var(--google-blue-300);
+-    --text-color: var(--google-gray-500);
++    --background-color: #120E08;
++    --surface: #221C11;
++    --muted-surface: #2C2416;
++    --heading-color: #F8F3E8;
++    --text-color: #C1B49C;
++    --glyph: #D7CDB9;
++    --link-color: #E5C57B;
++    --primary-button-text-color: #181208;
++    --danger: #ff453a;
+   }
+ }
