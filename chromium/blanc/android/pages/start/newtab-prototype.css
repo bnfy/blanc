@@ -470,6 +470,8 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .mahjong-pill:has(> a:active) { transform: translateY(1px); }
 .mahjong-pill-mark { flex: 0 0 auto; fill: none; stroke: var(--patron-gold); stroke-width: 1.3; }
 .mahjong-pill-mark rect:last-child { fill: color-mix(in srgb, var(--patron-gold) 18%, transparent); }
+.paint-pill-mark { stroke-linecap: round; stroke-linejoin: round; }
+.paint-pill-mark path:last-child { fill: color-mix(in srgb, var(--patron-gold) 18%, transparent); }
 @media (prefers-reduced-motion: reduce) { .mahjong-pill, .mahjong-pill:has(> a:active) { transition: none; transform: none; } }
 
 /* The clock centred on its ink (newtab.js sets --clock-optical). */

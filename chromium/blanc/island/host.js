@@ -2580,6 +2580,13 @@
         await refresh();
         return result;
       }
+      // Blanc Paint (blanc://paint/) opens the bundled creative studio.
+      const paint = /^blanc:\/\/paint\/?(\?[^#\s]*)?$/i.exec(String(value).trim());
+      if (paint) {
+        const result = await typed('navigate', [String(nativeId(id)), `chrome://blanc-prototype/pages/paint.html${paint[1] ?? ''}`]);
+        await refresh();
+        return result;
+      }
       const meaning = window.BlancAddressInput.interpret(value);
       // A hand-off goes to the browser as typed; it classifies the text again
       // and opens the app itself (V9). Nothing loads in the tab.
@@ -2605,6 +2612,23 @@
       // Electron names Favorites `bookmarks` internally; it opens in its
       // own tab. Utility pages open in the sheet; Extensions is Chromium's.
       if (name === 'bookmarks') return openFavorites();
+      if (name === 'paint') {
+        const wantPrivate = activeTab()?.private === true;
+        const target = wantPrivate
+          ? 'chrome://blanc-prototype/pages/paint.html?private=1'
+          : 'chrome://blanc-prototype/pages/paint.html';
+        const existing = snapshot?.tabs?.find(tab =>
+          tab.private === wantPrivate &&
+          typeof tab.url === 'string' &&
+          tab.url.startsWith('chrome://blanc-prototype/pages/paint.html'));
+        if (existing) {
+          await request('activateTab', [nativeId(existing.id)]);
+        } else {
+          await request('createTab', [target, wantPrivate]);
+        }
+        await refresh();
+        return;
+      }
       if (SHEET_PAGES.includes(name)) return showSheet(name, section);
       if (name !== 'extensions') throw new Error('Use Chromium’s native controls for this page in the prototype.');
       await request('createTab', ['chrome://extensions/']);

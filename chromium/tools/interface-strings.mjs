@@ -111,7 +111,7 @@ export function generatePages(tag = ref, previous = fs.readFileSync(pagesOutput,
     `const system=typeof root.navigator?.language==='string'&&root.navigator.language.length<=128?root.navigator.language:'';const region=/^[A-Za-z]{2,3}(?:[-_][A-Za-z]{4})?[-_]([A-Za-z]{2}|\\d{3})(?![A-Za-z0-9])/.exec(system)?.[1];const candidate=region?chosen.split('-')[0]+'-'+region.toUpperCase():chosen;let formatLocale;try{formatLocale=Intl.getCanonicalLocales(candidate)[0]||chosen}catch{formatLocale=chosen}\n`+
     `const status=${statusMessages(previous)};\n`+
     `root.blancStrings={...catalog[chosen],formatLocale,messages:{...catalog[chosen].messages,...status[chosen]}};\n`+
-    `})(typeof self!=='undefined'?self:this,${JSON.stringify(withPinnedMessages(catalogs(tag), pin, menu))});\n`;
+    `})(typeof self!=='undefined'?self:this,${JSON.stringify(withForkStrings(withPinnedMessages(catalogs(tag), pin, menu)))});\n`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -310,5 +310,1397 @@
     "fr": "Retirer {site}",
     "it": "Rimuovi {site}",
     "pt-BR": "Remover {site}"
+  },
+  "start.paint.open": {
+    "en": "Open Blanc Paint",
+    "de": "Blanc Paint öffnen",
+    "es": "Abrir Blanc Paint",
+    "fr": "Ouvrir Blanc Paint",
+    "it": "Apri Blanc Paint",
+    "pt-BR": "Abrir Blanc Paint"
+  },
+  "slash.paint.hint": {
+    "en": "Open Blanc Paint",
+    "de": "Blanc Paint öffnen",
+    "es": "Abrir Blanc Paint",
+    "fr": "Ouvrir Blanc Paint",
+    "it": "Apri Blanc Paint",
+    "pt-BR": "Abrir Blanc Paint"
+  },
+  "paint.title": {
+    "en": "Blanc Paint",
+    "de": "Blanc Paint",
+    "es": "Blanc Paint",
+    "fr": "Blanc Paint",
+    "it": "Blanc Paint",
+    "pt-BR": "Blanc Paint"
+  },
+  "paint.skip": {
+    "en": "Skip to canvas",
+    "de": "Zur Zeichenfläche springen",
+    "es": "Ir al lienzo",
+    "fr": "Aller à la toile",
+    "it": "Vai alla tela",
+    "pt-BR": "Ir para a tela"
+  },
+  "paint.head.back": {
+    "en": "Back to Blanc new tab",
+    "de": "Zurück zum neuen Tab in Blanc",
+    "es": "Volver a la nueva pestaña de Blanc",
+    "fr": "Retour au nouvel onglet Blanc",
+    "it": "Torna alla nuova scheda di Blanc",
+    "pt-BR": "Voltar para a nova aba do Blanc"
+  },
+  "paint.head.brand": {
+    "en": "paint",
+    "de": "paint",
+    "es": "paint",
+    "fr": "paint",
+    "it": "paint",
+    "pt-BR": "paint"
+  },
+  "paint.head.private": {
+    "en": "private",
+    "de": "privat",
+    "es": "privada",
+    "fr": "privé",
+    "it": "privata",
+    "pt-BR": "privada"
+  },
+  "paint.head.modeGroup": {
+    "en": "Canvas mode and zoom",
+    "de": "Leinwandmodus und Zoom",
+    "es": "Modo de lienzo y zoom",
+    "fr": "Mode de toile et zoom",
+    "it": "Modalità tela e zoom",
+    "pt-BR": "Modo de tela e zoom"
+  },
+  "paint.mode.smooth": {
+    "en": "Studio Smooth",
+    "de": "Studio Glatt",
+    "es": "Estudio Suave",
+    "fr": "Studio Lisse",
+    "it": "Studio Morbido",
+    "pt-BR": "Estúdio Suave"
+  },
+  "paint.mode.pixel": {
+    "en": "Pixel Crisp",
+    "de": "Pixel Klar",
+    "es": "Píxel Nítido",
+    "fr": "Pixel Net",
+    "it": "Pixel Nitido",
+    "pt-BR": "Pixel Nítido"
+  },
+  "paint.head.resetZoom": {
+    "en": "Reset zoom to fit canvas",
+    "de": "Zoom an Leinwand anpassen",
+    "es": "Restablecer zoom al lienzo",
+    "fr": "Réinitialiser le zoom sur la toile",
+    "it": "Adatta zoom alla tela",
+    "pt-BR": "Ajustar zoom à tela"
+  },
+  "paint.head.actions": {
+    "en": "Studio actions",
+    "de": "Studioaktionen",
+    "es": "Acciones del estudio",
+    "fr": "Actions du studio",
+    "it": "Azioni dello studio",
+    "pt-BR": "Ações do estúdio"
+  },
+  "paint.head.exportLabel": {
+    "en": "Export PNG",
+    "de": "PNG exportieren",
+    "es": "Exportar PNG",
+    "fr": "Exporter en PNG",
+    "it": "Esporta PNG",
+    "pt-BR": "Exportar PNG"
+  },
+  "paint.head.export": {
+    "en": "Export",
+    "de": "Exportieren",
+    "es": "Exportar",
+    "fr": "Exporter",
+    "it": "Esporta",
+    "pt-BR": "Exportar"
+  },
+  "paint.head.zen": {
+    "en": "Clean-screen Zen mode",
+    "de": "Ablenkungsfreier Modus",
+    "es": "Modo pantalla limpia",
+    "fr": "Mode écran épuré",
+    "it": "Modalità schermo pulito",
+    "pt-BR": "Modo tela limpa"
+  },
+  "paint.head.zenExit": {
+    "en": "Exit clean-screen Zen mode",
+    "de": "Ablenkungsfreien Modus beenden",
+    "es": "Salir del modo pantalla limpia",
+    "fr": "Quitter le mode écran épuré",
+    "it": "Esci dalla modalità schermo pulito",
+    "pt-BR": "Sair do modo tela limpa"
+  },
+  "paint.workspace": {
+    "en": "Blanc Paint workspace",
+    "de": "Blanc Paint Arbeitsbereich",
+    "es": "Espacio de Blanc Paint",
+    "fr": "Espace Blanc Paint",
+    "it": "Spazio di Blanc Paint",
+    "pt-BR": "Área do Blanc Paint"
+  },
+  "paint.rail.tools": {
+    "en": "Drawing tools",
+    "de": "Zeichenwerkzeuge",
+    "es": "Herramientas de dibujo",
+    "fr": "Outils de dessin",
+    "it": "Strumenti di disegno",
+    "pt-BR": "Ferramentas de desenho"
+  },
+  "paint.tool.pen": {
+    "en": "Pen",
+    "de": "Stift",
+    "es": "Pluma",
+    "fr": "Stylo",
+    "it": "Penna",
+    "pt-BR": "Caneta"
+  },
+  "paint.tool.brush": {
+    "en": "Brush",
+    "de": "Pinsel",
+    "es": "Pincel",
+    "fr": "Pinceau",
+    "it": "Pennello",
+    "pt-BR": "Pincel"
+  },
+  "paint.tool.eyedropper": {
+    "en": "Eyedropper",
+    "de": "Pipette",
+    "es": "Cuentagotas",
+    "fr": "Pipette",
+    "it": "Contagocce",
+    "pt-BR": "Conta-gotas"
+  },
+  "paint.tool.eraser": {
+    "en": "Eraser",
+    "de": "Radierer",
+    "es": "Borrador",
+    "fr": "Gomme",
+    "it": "Gomma",
+    "pt-BR": "Borracha"
+  },
+  "paint.action.undo": {
+    "en": "Undo",
+    "de": "Rückgängig",
+    "es": "Deshacer",
+    "fr": "Annuler",
+    "it": "Annulla",
+    "pt-BR": "Desfazer"
+  },
+  "paint.action.redo": {
+    "en": "Redo",
+    "de": "Wiederholen",
+    "es": "Rehacer",
+    "fr": "Rétablir",
+    "it": "Ripeti",
+    "pt-BR": "Refazer"
+  },
+  "paint.action.clear": {
+    "en": "Clear canvas",
+    "de": "Leinwand leeren",
+    "es": "Limpiar lienzo",
+    "fr": "Effacer la toile",
+    "it": "Pulisci tela",
+    "pt-BR": "Limpar tela"
+  },
+  "paint.canvas.label": {
+    "en": "Drawing canvas",
+    "de": "Zeichenfläche",
+    "es": "Lienzo de dibujo",
+    "fr": "Toile de dessin",
+    "it": "Tela di disegno",
+    "pt-BR": "Tela de desenho"
+  },
+  "paint.tray.label": {
+    "en": "Pigments and studio controls",
+    "de": "Farben und Studiosteuerung",
+    "es": "Pigmentos y controles del estudio",
+    "fr": "Pigments et commandes du studio",
+    "it": "Pigmenti e controlli dello studio",
+    "pt-BR": "Pigmentos e controles do estúdio"
+  },
+  "paint.tray.palette": {
+    "en": "Palette",
+    "de": "Palette",
+    "es": "Paleta",
+    "fr": "Palette",
+    "it": "Tavolozza",
+    "pt-BR": "Paleta"
+  },
+  "paint.tray.swatches": {
+    "en": "Studio pigments",
+    "de": "Studiofarben",
+    "es": "Pigmentos del estudio",
+    "fr": "Pigments du studio",
+    "it": "Pigmenti dello studio",
+    "pt-BR": "Pigmentos do estúdio"
+  },
+  "paint.tray.swatchIndex": {
+    "en": "Color {index}",
+    "de": "Farbe {index}",
+    "es": "Color {index}",
+    "fr": "Couleur {index}",
+    "it": "Colore {index}",
+    "pt-BR": "Cor {index}"
+  },
+  "paint.tray.size": {
+    "en": "Brush Size",
+    "de": "Pinselgröße",
+    "es": "Tamaño del pincel",
+    "fr": "Taille du pinceau",
+    "it": "Dimensione pennello",
+    "pt-BR": "Tamanho do pincel"
+  },
+  "paint.tray.opacity": {
+    "en": "Opacity",
+    "de": "Deckkraft",
+    "es": "Opacidad",
+    "fr": "Opacité",
+    "it": "Opacità",
+    "pt-BR": "Opacidade"
+  },
+  "paint.tray.controls": {
+    "en": "Touch and sound controls",
+    "de": "Touch- und Tonsteuerung",
+    "es": "Controles táctiles y de sonido",
+    "fr": "Commandes tactiles et sonores",
+    "it": "Controlli tocco e audio",
+    "pt-BR": "Controles de toque e som"
+  },
+  "paint.tray.finger": {
+    "en": "Finger",
+    "de": "Finger",
+    "es": "Dedo",
+    "fr": "Doigt",
+    "it": "Dito",
+    "pt-BR": "Dedo"
+  },
+  "paint.tray.penOnly": {
+    "en": "Pen only",
+    "de": "Nur Stift",
+    "es": "Solo lápiz",
+    "fr": "Stylet seul",
+    "it": "Solo penna",
+    "pt-BR": "Só caneta"
+  },
+  "paint.tray.fingerOnLabel": {
+    "en": "Finger draws enabled",
+    "de": "Zeichnen mit Finger aktiviert",
+    "es": "Dibujo con dedo activado",
+    "fr": "Dessin au doigt activé",
+    "it": "Disegno col dito attivo",
+    "pt-BR": "Desenho com dedo ativado"
+  },
+  "paint.tray.penOnlyLabel": {
+    "en": "Pen only mode enabled",
+    "de": "Nur-Stift-Modus aktiviert",
+    "es": "Modo solo lápiz activado",
+    "fr": "Mode stylet seul activé",
+    "it": "Modalità solo penna attiva",
+    "pt-BR": "Modo só caneta ativado"
+  },
+  "paint.tray.flip": {
+    "en": "Flip Rails",
+    "de": "Leisten tauschen",
+    "es": "Invertir barras",
+    "fr": "Inverser",
+    "it": "Inverti barre",
+    "pt-BR": "Inverter barras"
+  },
+  "paint.tray.flipLabel": {
+    "en": "Flip tool and palette rails",
+    "de": "Werkzeug- und Palettenleiste tauschen",
+    "es": "Invertir barras de herramientas y paleta",
+    "fr": "Inverser les barres d’outils et de palette",
+    "it": "Inverti barre strumenti e tavolozza",
+    "pt-BR": "Inverter barras de ferramentas e paleta"
+  },
+  "paint.tray.sound": {
+    "en": "Sound",
+    "de": "Ton",
+    "es": "Sonido",
+    "fr": "Son",
+    "it": "Audio",
+    "pt-BR": "Som"
+  },
+  "paint.sound.onLabel": {
+    "en": "Sound effects on",
+    "de": "Soundeffekte ein",
+    "es": "Efectos de sonido activados",
+    "fr": "Effets sonores activés",
+    "it": "Effetti sonori attivi",
+    "pt-BR": "Efeitos sonoros ativados"
+  },
+  "paint.sound.offLabel": {
+    "en": "Sound effects off",
+    "de": "Soundeffekte aus",
+    "es": "Efectos de sonido desactivados",
+    "fr": "Effets sonores désactivés",
+    "it": "Effetti sonori disattivati",
+    "pt-BR": "Efeitos sonoros desativados"
+  },
+  "paint.status.undone": {
+    "en": "Undone",
+    "de": "Rückgängig gemacht",
+    "es": "Deshecho",
+    "fr": "Annulé",
+    "it": "Annullato",
+    "pt-BR": "Desfeito"
+  },
+  "paint.status.redone": {
+    "en": "Redone",
+    "de": "Wiederholt",
+    "es": "Rehecho",
+    "fr": "Rétabli",
+    "it": "Ripetuto",
+    "pt-BR": "Refeito"
+  },
+  "paint.status.cleared": {
+    "en": "Canvas cleared",
+    "de": "Leinwand geleert",
+    "es": "Lienzo limpio",
+    "fr": "Toile effacée",
+    "it": "Tela pulita",
+    "pt-BR": "Tela limpa"
+  },
+  "paint.status.colorPicked": {
+    "en": "Color picked",
+    "de": "Farbe aufgenommen",
+    "es": "Color seleccionado",
+    "fr": "Couleur prélevée",
+    "it": "Colore campionato",
+    "pt-BR": "Cor capturada"
+  },
+  "paint.status.exported": {
+    "en": "PNG exported",
+    "de": "PNG exportiert",
+    "es": "PNG exportado",
+    "fr": "PNG exporté",
+    "it": "PNG esportato",
+    "pt-BR": "PNG exportado"
+  },
+  "paint.head.gallery": {
+    "en": "Gallery",
+    "de": "Galerie",
+    "es": "Galería",
+    "fr": "Galerie",
+    "it": "Galleria",
+    "pt-BR": "Galeria"
+  },
+  "paint.tool.spray": {
+    "en": "Spray",
+    "de": "Sprühdose",
+    "es": "Aerosol",
+    "fr": "Aérographe",
+    "it": "Spray",
+    "pt-BR": "Spray"
+  },
+  "paint.tool.bucket": {
+    "en": "Paint Bucket",
+    "de": "Farbeimer",
+    "es": "Bote de pintura",
+    "fr": "Pot de peinture",
+    "it": "Secchiello",
+    "pt-BR": "Balde de tinta"
+  },
+  "paint.tool.shape": {
+    "en": "Shapes",
+    "de": "Formen",
+    "es": "Formas",
+    "fr": "Formes",
+    "it": "Forme",
+    "pt-BR": "Formas"
+  },
+  "paint.tool.stamp": {
+    "en": "Stamps",
+    "de": "Stempel",
+    "es": "Sellos",
+    "fr": "Tampons",
+    "it": "Timbri",
+    "pt-BR": "Carimbos"
+  },
+  "paint.tool.coloring": {
+    "en": "Coloring Book",
+    "de": "Malbuch",
+    "es": "Libro para colorear",
+    "fr": "Cahier de coloriage",
+    "it": "Libro da colorare",
+    "pt-BR": "Livro de colorir"
+  },
+  "paint.tool.select": {
+    "en": "Selection",
+    "de": "Auswahl",
+    "es": "Selección",
+    "fr": "Sélection",
+    "it": "Selezione",
+    "pt-BR": "Seleção"
+  },
+  "paint.tool.text": {
+    "en": "Text",
+    "de": "Text",
+    "es": "Texto",
+    "fr": "Texte",
+    "it": "Testo",
+    "pt-BR": "Texto"
+  },
+  "paint.text.placeholder": {
+    "en": "Type text…",
+    "de": "Text eingeben…",
+    "es": "Escribe texto…",
+    "fr": "Saisissez du texte…",
+    "it": "Scrivi testo…",
+    "pt-BR": "Digite o texto…"
+  },
+  "paint.text.font": {
+    "en": "Font",
+    "de": "Schriftart",
+    "es": "Fuente",
+    "fr": "Police",
+    "it": "Carattere",
+    "pt-BR": "Fonte"
+  },
+  "paint.text.place": {
+    "en": "Place",
+    "de": "Platzieren",
+    "es": "Colocar",
+    "fr": "Placer",
+    "it": "Posiziona",
+    "pt-BR": "Aplicar"
+  },
+  "paint.common.close": {
+    "en": "Close",
+    "de": "Schließen",
+    "es": "Cerrar",
+    "fr": "Fermer",
+    "it": "Chiudi",
+    "pt-BR": "Fechar"
+  },
+  "paint.tray.customColor": {
+    "en": "Custom color",
+    "de": "Eigene Farbe",
+    "es": "Color personalizado",
+    "fr": "Couleur personnalisée",
+    "it": "Colore personalizzato",
+    "pt-BR": "Cor personalizada"
+  },
+  "paint.tray.patterns": {
+    "en": "Patterns",
+    "de": "Muster",
+    "es": "Patrones",
+    "fr": "Motifs",
+    "it": "Motivi",
+    "pt-BR": "Padrões"
+  },
+  "paint.pattern.solid": {
+    "en": "Solid",
+    "de": "Vollton",
+    "es": "Sólido",
+    "fr": "Uni",
+    "it": "Tinta unita",
+    "pt-BR": "Sólido"
+  },
+  "paint.pattern.all": {
+    "en": "All 48",
+    "de": "Alle 48",
+    "es": "Los 48",
+    "fr": "Les 48",
+    "it": "Tutti e 48",
+    "pt-BR": "Todos os 48"
+  },
+  "paint.spray.density": {
+    "en": "Spray Density",
+    "de": "Sprühdichte",
+    "es": "Densidad del aerosol",
+    "fr": "Densité du jet",
+    "it": "Densità spray",
+    "pt-BR": "Densidade do spray"
+  },
+  "paint.spray.fine": {
+    "en": "Fine",
+    "de": "Fein",
+    "es": "Fino",
+    "fr": "Fin",
+    "it": "Fine",
+    "pt-BR": "Fino"
+  },
+  "paint.spray.medium": {
+    "en": "Medium",
+    "de": "Mittel",
+    "es": "Medio",
+    "fr": "Moyen",
+    "it": "Medio",
+    "pt-BR": "Médio"
+  },
+  "paint.spray.bold": {
+    "en": "Bold",
+    "de": "Kräftig",
+    "es": "Intenso",
+    "fr": "Dense",
+    "it": "Intenso",
+    "pt-BR": "Forte"
+  },
+  "paint.shape.line": {
+    "en": "Line",
+    "de": "Linie",
+    "es": "Línea",
+    "fr": "Ligne",
+    "it": "Linea",
+    "pt-BR": "Linha"
+  },
+  "paint.shape.rect": {
+    "en": "Rect",
+    "de": "Rechteck",
+    "es": "Rect.",
+    "fr": "Rect.",
+    "it": "Rett.",
+    "pt-BR": "Retâng."
+  },
+  "paint.shape.ellipse": {
+    "en": "Oval",
+    "de": "Oval",
+    "es": "Óvalo",
+    "fr": "Ovale",
+    "it": "Ovale",
+    "pt-BR": "Oval"
+  },
+  "paint.shape.outline": {
+    "en": "Outline",
+    "de": "Kontur",
+    "es": "Contorno",
+    "fr": "Contour",
+    "it": "Contorno",
+    "pt-BR": "Contorno"
+  },
+  "paint.shape.fill": {
+    "en": "Fill",
+    "de": "Füllung",
+    "es": "Relleno",
+    "fr": "Remplir",
+    "it": "Riempi",
+    "pt-BR": "Preencher"
+  },
+  "paint.shape.pattern": {
+    "en": "Pattern",
+    "de": "Muster",
+    "es": "Patrón",
+    "fr": "Motif",
+    "it": "Motivo",
+    "pt-BR": "Padrão"
+  },
+  "paint.stamp.browse": {
+    "en": "Browse",
+    "de": "Stöbern",
+    "es": "Explorar",
+    "fr": "Parcourir",
+    "it": "Sfoglia",
+    "pt-BR": "Explorar"
+  },
+  "paint.stamp.size": {
+    "en": "Stamp Size",
+    "de": "Stempelgröße",
+    "es": "Tamaño del sello",
+    "fr": "Taille du tampon",
+    "it": "Dimensione timbro",
+    "pt-BR": "Tamanho do carimbo"
+  },
+  "paint.stamp.rotate": {
+    "en": "Angle",
+    "de": "Winkel",
+    "es": "Ángulo",
+    "fr": "Angle",
+    "it": "Angolo",
+    "pt-BR": "Ângulo"
+  },
+  "paint.stamp.dialog": {
+    "en": "Stamps and Stamp Maker",
+    "de": "Stempel und Stempel-Studio",
+    "es": "Sellos y creador de sellos",
+    "fr": "Tampons et créateur de tampons",
+    "it": "Timbri e creatore di timbri",
+    "pt-BR": "Carimbos e criador de carimbos"
+  },
+  "paint.stamp.maker": {
+    "en": "Stamp Maker (16×16)",
+    "de": "Stempel-Studio (16×16)",
+    "es": "Creador de sellos (16×16)",
+    "fr": "Créateur de tampons (16×16)",
+    "it": "Crea timbro (16×16)",
+    "pt-BR": "Criar carimbo (16×16)"
+  },
+  "paint.stamp.mirrorH": {
+    "en": "Mirror H",
+    "de": "Spiegeln H",
+    "es": "Espejo H",
+    "fr": "Miroir H",
+    "it": "Specchio O",
+    "pt-BR": "Espelhar H"
+  },
+  "paint.stamp.mirrorV": {
+    "en": "Mirror V",
+    "de": "Spiegeln V",
+    "es": "Espejo V",
+    "fr": "Miroir V",
+    "it": "Specchio V",
+    "pt-BR": "Espelhar V"
+  },
+  "paint.stamp.clearGrid": {
+    "en": "Clear",
+    "de": "Leeren",
+    "es": "Limpiar",
+    "fr": "Effacer",
+    "it": "Pulisci",
+    "pt-BR": "Limpar"
+  },
+  "paint.stamp.save": {
+    "en": "Save Stamp",
+    "de": "Stempel speichern",
+    "es": "Guardar sello",
+    "fr": "Enregistrer le tampon",
+    "it": "Salva timbro",
+    "pt-BR": "Salvar carimbo"
+  },
+  "paint.stamp.customCat": {
+    "en": "Custom",
+    "de": "Eigene",
+    "es": "Propios",
+    "fr": "Perso",
+    "it": "Personalizzati",
+    "pt-BR": "Meus"
+  },
+  "paint.stamp.customName": {
+    "en": "Custom {index}",
+    "de": "Eigener {index}",
+    "es": "Propio {index}",
+    "fr": "Perso {index}",
+    "it": "Personalizzato {index}",
+    "pt-BR": "Meu carimbo {index}"
+  },
+  "paint.select.flipH": {
+    "en": "Flip H",
+    "de": "Spiegeln H",
+    "es": "Voltear H",
+    "fr": "Miroir H",
+    "it": "Capovolgi O",
+    "pt-BR": "Inverter H"
+  },
+  "paint.select.flipV": {
+    "en": "Flip V",
+    "de": "Spiegeln V",
+    "es": "Voltear V",
+    "fr": "Miroir V",
+    "it": "Capovolgi V",
+    "pt-BR": "Inverter V"
+  },
+  "paint.select.rotate": {
+    "en": "Rotate 90°",
+    "de": "90° drehen",
+    "es": "Girar 90°",
+    "fr": "Pivoter 90°",
+    "it": "Ruota 90°",
+    "pt-BR": "Girar 90°"
+  },
+  "paint.select.duplicate": {
+    "en": "Duplicate",
+    "de": "Duplizieren",
+    "es": "Duplicar",
+    "fr": "Dupliquer",
+    "it": "Duplica",
+    "pt-BR": "Duplicar"
+  },
+  "paint.select.toStamp": {
+    "en": "To Stamp",
+    "de": "Als Stempel",
+    "es": "A sello",
+    "fr": "En tampon",
+    "it": "In timbro",
+    "pt-BR": "Virar carimbo"
+  },
+  "paint.select.delete": {
+    "en": "Delete",
+    "de": "Löschen",
+    "es": "Eliminar",
+    "fr": "Supprimer",
+    "it": "Elimina",
+    "pt-BR": "Excluir"
+  },
+  "paint.coloring.none": {
+    "en": "Blank Paper",
+    "de": "Leeres Papier",
+    "es": "Papel en blanco",
+    "fr": "Papier vierge",
+    "it": "Foglio bianco",
+    "pt-BR": "Papel em branco"
+  },
+  "paint.wipe.rocket": {
+    "en": "Rocket",
+    "de": "Rakete",
+    "es": "Cohete",
+    "fr": "Fusée",
+    "it": "Razzo",
+    "pt-BR": "Foguete"
+  },
+  "paint.wipe.confetti": {
+    "en": "Confetti Pop",
+    "de": "Konfetti",
+    "es": "Confeti",
+    "fr": "Confettis",
+    "it": "Coriandoli",
+    "pt-BR": "Confete"
+  },
+  "paint.wipe.origami": {
+    "en": "Origami Fold",
+    "de": "Origami-Faltung",
+    "es": "Pliegue origami",
+    "fr": "Pliage origami",
+    "it": "Piega origami",
+    "pt-BR": "Dobra origami"
+  },
+  "paint.wipe.drain": {
+    "en": "Paint Drain",
+    "de": "Farbstrudel",
+    "es": "Remolino",
+    "fr": "Tourbillon",
+    "it": "Vortice",
+    "pt-BR": "Redemoinho"
+  },
+  "paint.wipe.checker": {
+    "en": "Checker Punch",
+    "de": "Schachbrett",
+    "es": "Tablero",
+    "fr": "Damier",
+    "it": "Scacchiera",
+    "pt-BR": "Xadrez"
+  },
+  "paint.wipe.rain": {
+    "en": "Line Rain",
+    "de": "Linienregen",
+    "es": "Lluvia de líneas",
+    "fr": "Pluie de lignes",
+    "it": "Pioggia di linee",
+    "pt-BR": "Chuva de linhas"
+  },
+  "paint.wipe.wind": {
+    "en": "Wind Gust",
+    "de": "Windböe",
+    "es": "Ráfaga de viento",
+    "fr": "Coup de vent",
+    "it": "Raffica di vento",
+    "pt-BR": "Rajada de vento"
+  },
+  "paint.wipe.shutter": {
+    "en": "Shutter Slats",
+    "de": "Jalousie",
+    "es": "Persiana",
+    "fr": "Volet",
+    "it": "Tapparella",
+    "pt-BR": "Persiana"
+  },
+  "paint.wipe.sweep": {
+    "en": "Clean Sweep",
+    "de": "Sauber wischen",
+    "es": "Barrido limpio",
+    "fr": "Balayage net",
+    "it": "Passata pulita",
+    "pt-BR": "Varredura limpa"
+  },
+  "paint.gallery.save": {
+    "en": "Save Current",
+    "de": "Aktuelles speichern",
+    "es": "Guardar actual",
+    "fr": "Enregistrer l’actuel",
+    "it": "Salva corrente",
+    "pt-BR": "Salvar atual"
+  },
+  "paint.gallery.saveProject": {
+    "en": "Save Project",
+    "de": "Projekt speichern",
+    "es": "Guardar proyecto",
+    "fr": "Enregistrer le projet",
+    "it": "Salva progetto",
+    "pt-BR": "Salvar projeto"
+  },
+  "paint.gallery.openProject": {
+    "en": "Open Project",
+    "de": "Projekt öffnen",
+    "es": "Abrir proyecto",
+    "fr": "Ouvrir un projet",
+    "it": "Apri progetto",
+    "pt-BR": "Abrir projeto"
+  },
+  "paint.gallery.open": {
+    "en": "Open",
+    "de": "Öffnen",
+    "es": "Abrir",
+    "fr": "Ouvrir",
+    "it": "Apri",
+    "pt-BR": "Abrir"
+  },
+  "paint.gallery.privateNote": {
+    "en": "Private tab: paintings stay in memory until you close this tab.",
+    "de": "Privater Tab: Bilder bleiben im Arbeitsspeicher, bis du diesen Tab schließt.",
+    "es": "Pestaña privada: los dibujos permanecen en memoria hasta que cierres esta pestaña.",
+    "fr": "Onglet privé : les dessins restent en mémoire jusqu’à la fermeture de cet onglet.",
+    "it": "Scheda privata: i disegni restano in memoria finché non chiudi questa scheda.",
+    "pt-BR": "Aba privada: os desenhos ficam na memória até você fechar esta aba."
+  },
+  "paint.gallery.empty": {
+    "en": "No saved paintings yet. Tap Save Current to keep your canvas here.",
+    "de": "Noch keine gespeicherten Bilder. Tippe auf „Aktuelles speichern“, um deine Leinwand hier abzulegen.",
+    "es": "Aún no hay dibujos guardados. Pulsa Guardar actual para conservar tu lienzo aquí.",
+    "fr": "Aucun dessin enregistré pour l’instant. Touchez Enregistrer l’actuel pour garder votre toile ici.",
+    "it": "Nessun disegno salvato. Tocca Salva corrente per conservare qui la tua tela.",
+    "pt-BR": "Nenhum desenho salvo ainda. Toque em Salvar atual para guardar sua tela aqui."
+  },
+  "paint.status.stampSaved": {
+    "en": "Custom stamp saved",
+    "de": "Eigener Stempel gespeichert",
+    "es": "Sello propio guardado",
+    "fr": "Tampon personnalisé enregistré",
+    "it": "Timbro personalizzato salvato",
+    "pt-BR": "Carimbo salvo"
+  },
+  "paint.status.coloringLoaded": {
+    "en": "Coloring page loaded",
+    "de": "Malvorlage geladen",
+    "es": "Lámina cargada",
+    "fr": "Coloriage chargé",
+    "it": "Pagina da colorare caricata",
+    "pt-BR": "Desenho para colorir carregado"
+  },
+  "paint.status.savedGallery": {
+    "en": "Saved to Gallery",
+    "de": "In der Galerie gespeichert",
+    "es": "Guardado en la galería",
+    "fr": "Enregistré dans la galerie",
+    "it": "Salvato in galleria",
+    "pt-BR": "Salvo na galeria"
+  },
+  "paint.status.textPlaced": {
+    "en": "Text placed",
+    "de": "Text platziert",
+    "es": "Texto colocado",
+    "fr": "Texte placé",
+    "it": "Testo posizionato",
+    "pt-BR": "Texto aplicado"
+  },
+  "paint.studio.group": {
+    "en": "Creative studios",
+    "de": "Kreativstudios",
+    "es": "Estudios creativos",
+    "fr": "Studios créatifs",
+    "it": "Studi creativi",
+    "pt-BR": "Estúdios criativos"
+  },
+  "paint.studio.paint": {
+    "en": "Paint",
+    "de": "Malen",
+    "es": "Pintar",
+    "fr": "Peindre",
+    "it": "Dipingi",
+    "pt-BR": "Pintar"
+  },
+  "paint.studio.flipbook": {
+    "en": "Flipbook",
+    "de": "Daumenkino",
+    "es": "Animación",
+    "fr": "Flipbook",
+    "it": "Flipbook",
+    "pt-BR": "Flipbook"
+  },
+  "paint.studio.music": {
+    "en": "Music",
+    "de": "Musik",
+    "es": "Música",
+    "fr": "Musique",
+    "it": "Musica",
+    "pt-BR": "Música"
+  },
+  "paint.music.workspace": {
+    "en": "Music Composer Studio",
+    "de": "Musik-Studio",
+    "es": "Estudio de música",
+    "fr": "Studio de composition musicale",
+    "it": "Studio musicale",
+    "pt-BR": "Estúdio de música"
+  },
+  "paint.music.actions": {
+    "en": "Music actions",
+    "de": "Musikaktionen",
+    "es": "Acciones de música",
+    "fr": "Actions musicales",
+    "it": "Azioni musicali",
+    "pt-BR": "Ações de música"
+  },
+  "paint.music.songs": {
+    "en": "Songs",
+    "de": "Songs",
+    "es": "Canciones",
+    "fr": "Morceaux",
+    "it": "Brani",
+    "pt-BR": "Músicas"
+  },
+  "paint.music.saveSong": {
+    "en": "Save Tune",
+    "de": "Song speichern",
+    "es": "Guardar canción",
+    "fr": "Enregistrer le morceau",
+    "it": "Salva brano",
+    "pt-BR": "Salvar música"
+  },
+  "paint.music.exportWav": {
+    "en": "Export WAV",
+    "de": "WAV exportieren",
+    "es": "Exportar WAV",
+    "fr": "Exporter en WAV",
+    "it": "Esporta WAV",
+    "pt-BR": "Exportar WAV"
+  },
+  "paint.music.voices": {
+    "en": "15 musical voices",
+    "de": "15 Musikstimmen",
+    "es": "15 voces musicales",
+    "fr": "15 voix musicales",
+    "it": "15 voci musicali",
+    "pt-BR": "15 vozes musicais"
+  },
+  "paint.music.staffLabel": {
+    "en": "Musical staff",
+    "de": "Notenzeile",
+    "es": "Pentagrama musical",
+    "fr": "Portée musicale",
+    "it": "Pentagramma musicale",
+    "pt-BR": "Partitura musical"
+  },
+  "paint.music.transport": {
+    "en": "Playback transport",
+    "de": "Wiedergabesteuerung",
+    "es": "Controles de reproducción",
+    "fr": "Commandes de lecture",
+    "it": "Controlli di riproduzione",
+    "pt-BR": "Controles de reprodução"
+  },
+  "paint.music.play": {
+    "en": "Play song",
+    "de": "Song abspielen",
+    "es": "Reproducir canción",
+    "fr": "Lire le morceau",
+    "it": "Riproduci brano",
+    "pt-BR": "Tocar música"
+  },
+  "paint.music.stop": {
+    "en": "Stop song",
+    "de": "Song stoppen",
+    "es": "Detener canción",
+    "fr": "Arrêter le morceau",
+    "it": "Ferma brano",
+    "pt-BR": "Parar música"
+  },
+  "paint.music.loop": {
+    "en": "Loop song",
+    "de": "Endlosschleife",
+    "es": "Repetir canción",
+    "fr": "Lire en boucle",
+    "it": "Ripeti brano",
+    "pt-BR": "Repetir música"
+  },
+  "paint.music.timeSig": {
+    "en": "Time signature",
+    "de": "Taktart",
+    "es": "Compás",
+    "fr": "Signature rythmique",
+    "it": "Tempo musicale",
+    "pt-BR": "Compasso"
+  },
+  "paint.music.accidental": {
+    "en": "Chromatic accidental",
+    "de": "Vorzeichen",
+    "es": "Alteración cromática",
+    "fr": "Altération chromatique",
+    "it": "Alterazione cromatica",
+    "pt-BR": "Acidente cromático"
+  },
+  "paint.music.tempo": {
+    "en": "Tempo BPM",
+    "de": "Tempo BPM",
+    "es": "Tempo BPM",
+    "fr": "Tempo BPM",
+    "it": "Tempo BPM",
+    "pt-BR": "Andamento BPM"
+  },
+  "paint.music.clearStaff": {
+    "en": "Clear Staff",
+    "de": "Noten leeren",
+    "es": "Limpiar pentagrama",
+    "fr": "Effacer la portée",
+    "it": "Pulisci pentagramma",
+    "pt-BR": "Limpar partitura"
+  },
+  "paint.anim.workspace": {
+    "en": "Flipbook Animation Studio",
+    "de": "Daumenkino-Animationsstudio",
+    "es": "Estudio de animación Flipbook",
+    "fr": "Studio d’animation Flipbook",
+    "it": "Studio di animazione Flipbook",
+    "pt-BR": "Estúdio de animação Flipbook"
+  },
+  "paint.anim.actions": {
+    "en": "Flipbook actions",
+    "de": "Daumenkino-Aktionen",
+    "es": "Acciones de animación",
+    "fr": "Actions Flipbook",
+    "it": "Azioni Flipbook",
+    "pt-BR": "Ações do Flipbook"
+  },
+  "paint.anim.view": {
+    "en": "Flipbook view",
+    "de": "Daumenkino-Ansicht",
+    "es": "Vista de animación",
+    "fr": "Vue Flipbook",
+    "it": "Vista Flipbook",
+    "pt-BR": "Visualização do Flipbook"
+  },
+  "paint.anim.frames": {
+    "en": "Frames",
+    "de": "Bilder",
+    "es": "Fotogramas",
+    "fr": "Images",
+    "it": "Fotogrammi",
+    "pt-BR": "Quadros"
+  },
+  "paint.anim.frameCount": {
+    "en": "Frame count",
+    "de": "Anzahl der Bilder",
+    "es": "Número de fotogramas",
+    "fr": "Nombre d’images",
+    "it": "Numero di fotogrammi",
+    "pt-BR": "Número de quadros"
+  },
+  "paint.anim.frameIndex": {
+    "en": "Frame {index}",
+    "de": "Bild {index}",
+    "es": "Fotograma {index}",
+    "fr": "Image {index}",
+    "it": "Fotogramma {index}",
+    "pt-BR": "Quadro {index}"
+  },
+  "paint.anim.theater": {
+    "en": "Motion Theater",
+    "de": "Bewegungsbühne",
+    "es": "Teatro de movimiento",
+    "fr": "Théâtre animé",
+    "it": "Teatro animato",
+    "pt-BR": "Teatro animado"
+  },
+  "paint.anim.onion": {
+    "en": "Onion Skin",
+    "de": "Zwiebelschale",
+    "es": "Papel cebolla",
+    "fr": "Pelure d’oignon",
+    "it": "Carta cipolla",
+    "pt-BR": "Papel vegetal"
+  },
+  "paint.anim.fromPaint": {
+    "en": "From Paint",
+    "de": "Aus Malen",
+    "es": "Desde Pintar",
+    "fr": "Depuis Peindre",
+    "it": "Da Dipingi",
+    "pt-BR": "Do Pintar"
+  },
+  "paint.anim.useBackdrop": {
+    "en": "Use Paint Backdrop",
+    "de": "Mal-Hintergrund nutzen",
+    "es": "Usar fondo de Pintar",
+    "fr": "Fond depuis Peindre",
+    "it": "Usa sfondo Dipingi",
+    "pt-BR": "Usar fundo do Pintar"
+  },
+  "paint.anim.syncMusic": {
+    "en": "Sync Music",
+    "de": "Mit Musik",
+    "es": "Sincronizar música",
+    "fr": "Synchroniser musique",
+    "it": "Sincronizza musica",
+    "pt-BR": "Sincronizar música"
+  },
+  "paint.anim.clearPath": {
+    "en": "Clear Path",
+    "de": "Pfad löschen",
+    "es": "Borrar ruta",
+    "fr": "Effacer le trajet",
+    "it": "Cancella percorso",
+    "pt-BR": "Limpar caminho"
+  },
+  "paint.anim.scale": {
+    "en": "Scale",
+    "de": "Größe",
+    "es": "Escala",
+    "fr": "Échelle",
+    "it": "Scala",
+    "pt-BR": "Escala"
+  },
+  "paint.anim.play": {
+    "en": "Play animation",
+    "de": "Animation abspielen",
+    "es": "Reproducir animación",
+    "fr": "Lire l’animation",
+    "it": "Riproduci animazione",
+    "pt-BR": "Reproduzir animação"
+  },
+  "paint.anim.fps": {
+    "en": "Frames per second",
+    "de": "Bilder pro Sekunde",
+    "es": "Fotogramas por segundo",
+    "fr": "Images par seconde",
+    "it": "Fotogrammi al secondo",
+    "pt-BR": "Quadros por segundo"
+  },
+  "paint.anim.editorLabel": {
+    "en": "Flipbook frame canvas",
+    "de": "Daumenkino-Zeichenfläche",
+    "es": "Lienzo de fotograma",
+    "fr": "Toile d’image Flipbook",
+    "it": "Tela del fotogramma",
+    "pt-BR": "Tela do quadro"
+  },
+  "paint.anim.theaterLabel": {
+    "en": "Motion-path theater stage",
+    "de": "Bewegungsbühne",
+    "es": "Escenario de movimiento",
+    "fr": "Scène du théâtre animé",
+    "it": "Palco del teatro animato",
+    "pt-BR": "Palco do teatro animado"
+  },
+  "paint.anim.theaterHint": {
+    "en": "Drag on stage with finger, pen, or mouse to record a motion path.",
+    "de": "Ziehe mit Finger, Stift oder Maus über die Bühne, um einen Bewegungspfad aufzunehmen.",
+    "es": "Arrastra en el escenario con dedo, lápiz o ratón para grabar una ruta de movimiento.",
+    "fr": "Glissez sur la scène au doigt, au stylet ou à la souris pour enregistrer un trajet.",
+    "it": "Trascina sul palco con dito, penna o mouse per registrare un percorso di movimento.",
+    "pt-BR": "Arraste no palco com dedo, caneta ou mouse para gravar um caminho de movimento."
+  },
+  "paint.anim.exportGif": {
+    "en": "Export GIF",
+    "de": "GIF exportieren",
+    "es": "Exportar GIF",
+    "fr": "Exporter en GIF",
+    "it": "Esporta GIF",
+    "pt-BR": "Exportar GIF"
+  },
+  "paint.anim.exportWebm": {
+    "en": "Export WebM",
+    "de": "WebM exportieren",
+    "es": "Exportar WebM",
+    "fr": "Exporter en WebM",
+    "it": "Esporta WebM",
+    "pt-BR": "Exportar WebM"
+  },
+  "paint.status.songLoaded": {
+    "en": "Song loaded",
+    "de": "Song geladen",
+    "es": "Canción cargada",
+    "fr": "Morceau chargé",
+    "it": "Brano caricato",
+    "pt-BR": "Música carregada"
+  },
+  "paint.status.songSaved": {
+    "en": "Tune saved",
+    "de": "Song gespeichert",
+    "es": "Canción guardada",
+    "fr": "Morceau enregistré",
+    "it": "Brano salvato",
+    "pt-BR": "Música salva"
+  },
+  "paint.status.staffCleared": {
+    "en": "Staff cleared",
+    "de": "Notenzeile geleert",
+    "es": "Pentagrama limpio",
+    "fr": "Portée effacée",
+    "it": "Pentagramma pulito",
+    "pt-BR": "Partitura limpa"
+  },
+  "paint.status.wavExported": {
+    "en": "WAV audio exported",
+    "de": "WAV-Audio exportiert",
+    "es": "Audio WAV exportado",
+    "fr": "Audio WAV exporté",
+    "it": "Audio WAV esportato",
+    "pt-BR": "Áudio WAV exportado"
+  },
+  "paint.status.importedFrame": {
+    "en": "Imported from Paint",
+    "de": "Aus Malen übernommen",
+    "es": "Importado desde Pintar",
+    "fr": "Importé depuis Peindre",
+    "it": "Importato da Dipingi",
+    "pt-BR": "Importado do Pintar"
+  },
+  "paint.status.backdropSet": {
+    "en": "Backdrop updated",
+    "de": "Hintergrund aktualisiert",
+    "es": "Fondo actualizado",
+    "fr": "Fond mis à jour",
+    "it": "Sfondo aggiornato",
+    "pt-BR": "Fundo atualizado"
+  },
+  "paint.status.gifExported": {
+    "en": "Animated GIF exported",
+    "de": "Animiertes GIF exportiert",
+    "es": "GIF animado exportado",
+    "fr": "GIF animé exporté",
+    "it": "GIF animata esportata",
+    "pt-BR": "GIF animado exportado"
+  },
+  "paint.status.webmExported": {
+    "en": "WebM video exported",
+    "de": "WebM-Video exportiert",
+    "es": "Vídeo WebM exportado",
+    "fr": "Vidéo WebM exportée",
+    "it": "Video WebM esportato",
+    "pt-BR": "Vídeo WebM exportado"
+  },
+  "paint.studio.swat": {
+    "en": "Swat",
+    "de": "Swat",
+    "es": "Swat",
+    "fr": "Swat",
+    "it": "Swat",
+    "pt-BR": "Swat"
+  },
+  "paint.swat.workspace": {
+    "en": "Studio Swat and Title Toybox",
+    "de": "Studio Swat und Titel-Spielkiste",
+    "es": "Studio Swat y letras interactivas",
+    "fr": "Studio Swat et boîte à lettres",
+    "it": "Studio Swat e lettere interattive",
+    "pt-BR": "Studio Swat e letras interativas"
+  },
+  "paint.swat.actions": {
+    "en": "Studio Swat actions",
+    "de": "Studio-Swat-Aktionen",
+    "es": "Acciones de Studio Swat",
+    "fr": "Actions Studio Swat",
+    "it": "Azioni Studio Swat",
+    "pt-BR": "Ações do Studio Swat"
+  },
+  "paint.swat.best": {
+    "en": "Best {score}",
+    "de": "Rekord {score}",
+    "es": "Récord {score}",
+    "fr": "Record {score}",
+    "it": "Record {score}",
+    "pt-BR": "Recorde {score}"
+  },
+  "paint.swat.toybox": {
+    "en": "Toybox",
+    "de": "Spielkiste",
+    "es": "Juguetes",
+    "fr": "Boîte à jouets",
+    "it": "Giocattoli",
+    "pt-BR": "Brinquedos"
+  },
+  "paint.swat.wave": {
+    "en": "Wave",
+    "de": "Welle",
+    "es": "Oleada",
+    "fr": "Vague",
+    "it": "Ondata",
+    "pt-BR": "Onda"
+  },
+  "paint.swat.score": {
+    "en": "Score",
+    "de": "Punkte",
+    "es": "Puntos",
+    "fr": "Score",
+    "it": "Punti",
+    "pt-BR": "Pontos"
+  },
+  "paint.swat.lives": {
+    "en": "Lives",
+    "de": "Leben",
+    "es": "Vidas",
+    "fr": "Vies",
+    "it": "Vite",
+    "pt-BR": "Vidas"
+  },
+  "paint.swat.playfield": {
+    "en": "Studio Swat playfield",
+    "de": "Studio-Swat-Spielfeld",
+    "es": "Campo de juego de Studio Swat",
+    "fr": "Terrain de jeu Studio Swat",
+    "it": "Campo di gioco Studio Swat",
+    "pt-BR": "Área de jogo Studio Swat"
+  },
+  "paint.swat.titleLetters": {
+    "en": "Interactive Blanc Paint title letters",
+    "de": "Interaktive Blanc-Paint-Titelbuchstaben",
+    "es": "Letras interactivas de Blanc Paint",
+    "fr": "Lettres interactives Blanc Paint",
+    "it": "Lettere interattive di Blanc Paint",
+    "pt-BR": "Letras interativas do Blanc Paint"
+  },
+  "paint.swat.subtitle": {
+    "en": "Tap the letters for playful studio toys, or start swatting paper bugs with mouse, pen, or multi-touch!",
+    "de": "Tippe auf die Buchstaben für kleine Studio-Spielzeuge oder klatsche Papierkäfer mit Maus, Stift oder Multi-Touch!",
+    "es": "Pulsa las letras para activar juguetes del estudio o aplasta bichos de papel con ratón, lápiz o multitáctil.",
+    "fr": "Touchez les lettres pour découvrir des jouets du studio, ou chassez les insectes de papier à la souris, au stylet ou en multi-touch !",
+    "it": "Tocca le lettere per giocare con lo studio o schiaccia gli insetti di carta con mouse, penna o multi-touch!",
+    "pt-BR": "Toque nas letras para brincar com o estúdio ou acerte os insetos de papel com mouse, caneta ou multitoque!"
+  },
+  "paint.swat.start": {
+    "en": "Start Studio Swat",
+    "de": "Studio Swat starten",
+    "es": "Iniciar Studio Swat",
+    "fr": "Lancer Studio Swat",
+    "it": "Avvia Studio Swat",
+    "pt-BR": "Iniciar Studio Swat"
+  },
+  "paint.swat.victory": {
+    "en": "Queen Defeated!",
+    "de": "Königin besiegt!",
+    "es": "¡Reina derrotada!",
+    "fr": "Reine vaincue !",
+    "it": "Regina sconfitta!",
+    "pt-BR": "Rainha derrotada!"
+  },
+  "paint.swat.gameover": {
+    "en": "Studio Overrun!",
+    "de": "Studio überrannt!",
+    "es": "¡Estudio invadido!",
+    "fr": "Studio envahi !",
+    "it": "Studio invaso!",
+    "pt-BR": "Estúdio invadido!"
+  },
+  "paint.swat.finalScore": {
+    "en": "Score {score} · Wave {wave}",
+    "de": "Punkte {score} · Welle {wave}",
+    "es": "Puntos {score} · Oleada {wave}",
+    "fr": "Score {score} · Vague {wave}",
+    "it": "Punti {score} · Ondata {wave}",
+    "pt-BR": "Pontos {score} · Onda {wave}"
+  },
+  "paint.swat.encore": {
+    "en": "Encore Wave",
+    "de": "Zugabe-Welle",
+    "es": "Oleada extra",
+    "fr": "Vague bonus",
+    "it": "Ondata bis",
+    "pt-BR": "Onda extra"
+  },
+  "paint.swat.playAgain": {
+    "en": "Play Again",
+    "de": "Nochmal spielen",
+    "es": "Jugar de nuevo",
+    "fr": "Rejouer",
+    "it": "Gioca ancora",
+    "pt-BR": "Jogar de novo"
   }
 }

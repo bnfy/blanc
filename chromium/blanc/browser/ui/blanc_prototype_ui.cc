@@ -1042,7 +1042,8 @@ bool ValidPinnedHome(const GURL& url) {
   if (url.SchemeIsHTTPOrHTTPS()) return true;
   if (url == GURL("chrome://newtab/") ||
       url == GURL("chrome://blanc-prototype/pages/newtab.html") ||
-      url == GURL("chrome://blanc-prototype/pages/mahjong.html")) return true;
+      url == GURL("chrome://blanc-prototype/pages/mahjong.html") ||
+      url == GURL("chrome://blanc-prototype/pages/paint.html")) return true;
   // A local HTML document a tab was granted (N15); never a return target.
   return blanc::SupportedLocalHtmlUrl(url);
 }
@@ -3758,10 +3759,10 @@ scoped_refptr<base::RefCountedMemory> SurfaceStylesheet(
   std::string text(reinterpret_cast<const char*>(css->front()), css->size());
   if (zoom != 1.0) {
     text = UnzoomViewportUnits(text);
-    // Mahjong's board is sized to the window and keeps its own scale.
+    // Mahjong and Blanc Paint manage their own stage/canvas scaling.
     text += base::StringPrintf(
         "\n:root{zoom:%.3f;--blanc-page-zoom:%.3f}\n"
-        ":root:has(body.mahjong-body){zoom:1;--blanc-page-zoom:1}\n", zoom, zoom);
+        ":root:has(body.mahjong-body),:root:has(body.paint-body){zoom:1;--blanc-page-zoom:1}\n", zoom, zoom);
   }
   if (neutral) {
     text += "\n";
@@ -5815,7 +5816,7 @@ class NewTabHandler : public content::WebUIMessageHandler,
       }
       // Shipping shares only the explicit clock appearance setting; no
       // private visit or wallpaper data is written to the regular profile.
-      if (method != "openIsland" && method != "openMahjong" && method != "clockRead" && method != "clockWrite") {
+      if (method != "openIsland" && method != "openMahjong" && method != "openPaint" && method != "clockRead" && method != "clockWrite") {
         Reply(id, false, base::Value("Unavailable in private browsing")); return;
       }
     }
@@ -5929,6 +5930,25 @@ class NewTabHandler : public content::WebUIMessageHandler,
       const GURL url(source_profile->IsOffTheRecord()
           ? "chrome://blanc-prototype/pages/mahjong.html?private=1"
           : "chrome://blanc-prototype/pages/mahjong.html");
+      NavigateParams params(source_profile, url, ui::PAGE_TRANSITION_LINK);
+      params.browser = browser;
+      params.disposition = args[0].GetBool() ? WindowOpenDisposition::kNewBackgroundTab
+                                            : WindowOpenDisposition::kNewForegroundTab;
+      Navigate(&params);
+      const bool opened = params.navigated_or_inserted_contents != nullptr;
+      Reply(id, opened, base::Value(opened));
+      return;
+    }
+    if (method == "openPaint" && args.size() == 1 && args[0].is_bool()) {
+      auto* browser = GlobalBrowserCollection::GetInstance()->FindBrowserWithTab(contents);
+      if (!browser || browser->GetTabStripModel()->GetActiveWebContents() != contents) {
+        Reply(id, false, base::Value("Start page is not active"));
+        return;
+      }
+      auto* source_profile = Profile::FromWebUI(web_ui());
+      const GURL url(source_profile->IsOffTheRecord()
+          ? "chrome://blanc-prototype/pages/paint.html?private=1"
+          : "chrome://blanc-prototype/pages/paint.html");
       NavigateParams params(source_profile, url, ui::PAGE_TRANSITION_LINK);
       params.browser = browser;
       params.disposition = args[0].GetBool() ? WindowOpenDisposition::kNewBackgroundTab
@@ -7351,7 +7371,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const GURL url = tab ? tab->GetLastCommittedURL() : GURL();
       const bool allowed = url.SchemeIs("chrome") &&
           ((url.host() == "blanc-prototype" &&
-            (url.path() == "/pages/newtab.html" || url.path() == "/pages/mahjong.html")) ||
+            (url.path() == "/pages/newtab.html" || url.path() == "/pages/mahjong.html" ||
+             url.path() == "/pages/paint.html")) ||
            url.host() == "newtab" || url.host() == "new-tab-page");
       if (!allowed) { Reply(id, true, base::Value()); return; }
       if (set) {
@@ -12756,8 +12777,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           url != GURL("chrome://downloads/") &&
           url != GURL("chrome://bookmarks/") &&
           url != GURL("chrome://history/") &&
-          // Mahjong is an ordinary tab, with or without a deal in its query.
-          !(url.SchemeIs("chrome") && url.host() == "blanc-prototype" && url.path() == "/pages/mahjong.html")) {
+          // Mahjong and Blanc Paint are ordinary tabs, with or without query params.
+          !(url.SchemeIs("chrome") && url.host() == "blanc-prototype" &&
+            (url.path() == "/pages/mahjong.html" || url.path() == "/pages/paint.html"))) {
         reply(false, base::Value("Unsupported prototype destination."));
         return;
       }
@@ -13832,11 +13854,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       return;
     } else if (method == "navigate" && args.size() == 2 && args[1].is_string()) {
       const GURL url(args[1].GetString());
-      // A shared Mahjong deal is typed as blanc://mahjong/?deal=...; the host
-      // sends this page's address for it.
-      const bool mahjong = url.SchemeIs("chrome") && url.host() == "blanc-prototype" &&
-          url.path() == "/pages/mahjong.html";
-      if (!url.SchemeIsHTTPOrHTTPS() && !mahjong) {
+      // Mahjong deals and Blanc Paint open their bundled fork pages directly.
+      const bool internal_studio = url.SchemeIs("chrome") && url.host() == "blanc-prototype" &&
+          (url.path() == "/pages/mahjong.html" || url.path() == "/pages/paint.html");
+      if (!url.SchemeIsHTTPOrHTTPS() && !internal_studio) {
         reply(false, base::Value("Navigation requires an HTTP or HTTPS URL."));
         return;
       }
@@ -15079,6 +15100,7 @@ UI::UI(content::WebUI* web_ui) : ui::MojoWebUIController(web_ui, /*enable_chrome
                 path == "pages/newtab.html?preview=1" ? "pages/newtab.html"
                 : path == "pages/history.html?view=archived" ? "pages/history.html"
                 : path.starts_with("pages/mahjong.html?") ? "pages/mahjong.html"
+                : path.starts_with("pages/paint.html?") ? "pages/paint.html"
                 : path == "index.html?surface=float" || path == "index.html?surface=glance" ? "index.html" : path;
 #if BUILDFLAG(ENABLE_BLANC_DISK_ASSETS)
             // Build outputs such as the compiled bindings exist only embedded.
