@@ -508,6 +508,69 @@
     return { x0, y0, x1: x0 + Math.sign(dx || 1) * side, y1: y0 + Math.sign(dy || 1) * side };
   }
 
+  /**
+   * Pixel Crisp shapes as whole pixels, like the brush: the canvas's own
+   * strokes anti-alias, which leaves half-tinted pixels on the pixel grid.
+   * Returns rectangles [x, y, w, h] in document pixels: `fill` covers the
+   * shape's area (rect and ellipse), `outline` its edge, drawn on top.
+   */
+  function pixelShape(kind, x0, y0, x1, y1, lineWidth) {
+    const lw = Math.max(1, Math.round(lineWidth));
+    const ax = Math.round(x0), ay = Math.round(y0), bx = Math.round(x1), by = Math.round(y1);
+    if (kind === 'line') {
+      const off = Math.floor((lw - 1) / 2);
+      const outline = [];
+      bresenhamLine(ax, ay, bx, by, (x, y) => outline.push([x - off, y - off, lw, lw]));
+      return { fill: [], outline };
+    }
+    const left = Math.min(ax, bx), right = Math.max(ax, bx);
+    const top = Math.min(ay, by), bottom = Math.max(ay, by);
+    const w = right - left + 1, h = bottom - top + 1;
+    if (kind === 'rect') {
+      if (w <= lw * 2 || h <= lw * 2) return { fill: [[left, top, w, h]], outline: [[left, top, w, h]] };
+      return {
+        fill: [[left, top, w, h]],
+        outline: [
+          [left, top, w, lw], [left, bottom - lw + 1, w, lw],
+          [left, top + lw, lw, h - lw * 2], [right - lw + 1, top + lw, lw, h - lw * 2],
+        ],
+      };
+    }
+    // Ellipse: a pixel belongs when its centre is inside, so each row is one
+    // run [s, e]. An edge pixel is one within lw steps (up/down/across) of
+    // the outside; a row's interior is what every row within lw keeps, each
+    // trimmed by the steps left, so a 1px ring has no gaps and no doubling.
+    const cx = left + w / 2, cy = top + h / 2, rx = w / 2, ry = h / 2;
+    const span = y => {
+      if (y < top || y > bottom) return null;
+      const d = (y + 0.5 - cy) / ry;
+      if (Math.abs(d) > 1) return null;
+      const half = rx * Math.sqrt(1 - d * d);
+      const s = Math.ceil(cx - half - 0.5 - 1e-9), e = Math.floor(cx + half - 0.5 + 1e-9);
+      return s <= e ? [s, e] : null;
+    };
+    const fill = [], outline = [];
+    for (let y = top; y <= bottom; y += 1) {
+      const row = span(y);
+      if (!row) continue;
+      fill.push([row[0], y, row[1] - row[0] + 1, 1]);
+      let lo = row[0], hi = row[1], edge = false;
+      for (let dy = -lw; dy <= lw && !edge; dy += 1) {
+        const r = lw - Math.abs(dy);
+        const other = span(y + dy);
+        if (!other) { edge = true; break; }
+        lo = Math.max(lo, other[0] + r);
+        hi = Math.min(hi, other[1] - r);
+        edge = lo > hi;
+      }
+      if (edge) { outline.push([row[0], y, row[1] - row[0] + 1, 1]); continue; }
+      if (lo > row[0]) outline.push([row[0], y, lo - row[0], 1]);
+      if (hi < row[1]) outline.push([hi + 1, y, row[1] - hi, 1]);
+    }
+    if (!outline.length) return { fill: [[left, top, w, h]], outline: [[left, top, w, h]] };
+    return { fill, outline };
+  }
+
   /** Flip a raw RGBA buffer horizontally. */
   function flipRgbaH(data, width, height) {
     const out = new Uint8ClampedArray(data.length);
@@ -805,6 +868,7 @@
     rotateRgba90CW,
     captureBufferAsStamp,
     bresenhamLine,
+    pixelShape,
     pressureWidth,
     tiltScale,
     midpointSegments,

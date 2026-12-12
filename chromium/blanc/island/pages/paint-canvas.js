@@ -675,7 +675,13 @@
         ? getFillStyle(liveCtx, color, patternId && patternId !== 'solid' ? patternId : T.PATTERNS[0].id)
         : color;
 
-      if (shapeKind === 'line') {
+      if (cfg.pixelated) {
+        // Whole pixels, like the brush; the canvas's own strokes anti-alias.
+        const px = T.pixelShape(shapeKind, box.x0, box.y0, box.x1, box.y1, liveCtx.lineWidth);
+        if (shapeFill !== 'outline') for (const [rx, ry, rw, rh] of px.fill) liveCtx.fillRect(rx, ry, rw, rh);
+        liveCtx.fillStyle = color;
+        for (const [rx, ry, rw, rh] of px.outline) liveCtx.fillRect(rx, ry, rw, rh);
+      } else if (shapeKind === 'line') {
         liveCtx.beginPath();
         liveCtx.moveTo(box.x0, box.y0);
         liveCtx.lineTo(box.x1, box.y1);
