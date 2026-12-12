@@ -31,6 +31,15 @@ const CATALOG = at('ios/Blanc/Blanc/HairlineIcons.xcassets');
 const CONVERTER = at('ios/scripts/hairline-icons/convert.swift');
 
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+// Reads a file, or gives `fallback` when it doesn't exist; never checks first, then reads.
+function readOr(file, fallback, read = f => fs.readFileSync(f, 'utf8')) {
+  try {
+    return read(file);
+  } catch (error) {
+    if (error.code === 'ENOENT') return fallback;
+    throw error;
+  }
+}
 const sha = data => crypto.createHash('sha256').update(data).digest('hex');
 const bare = entry => entry.replace(/\.fill$/, '');
 
@@ -91,16 +100,15 @@ function inputsDigest({table}, list) {
 }
 
 function catalogFiles() {
-  if (!fs.existsSync(CATALOG)) return {};
   const out = {};
   const walk = dir => {
-    for (const name of fs.readdirSync(dir).sort()) {
-      const file = path.join(dir, name);
-      if (fs.statSync(file).isDirectory()) walk(file);
+    for (const entry of fs.readdirSync(dir, {withFileTypes: true}).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(file);
       else out[path.relative(CATALOG, file)] = sha(fs.readFileSync(file));
     }
   };
-  walk(CATALOG);
+  readOr(CATALOG, null, walk);
   return out;
 }
 
@@ -131,7 +139,7 @@ function check(data = load()) {
   for (const [name, adjust] of Object.entries(table.optical ?? {}))
     if (!(adjust.scale > 0) || typeof (adjust.dy ?? 0) !== 'number' || !adjust.why || !entries(data).map(bare).includes(name))
       problems.push(`hairline-icons.json optical.${name} needs a scale above 0, a numeric dy, why, and an icon the app uses`);
-  const icons = fs.existsSync(ICONS) ? json(ICONS).icons : {};
+  const icons = readOr(ICONS, null, json)?.icons ?? {};
   const wanted = [...new Set(entries(data).map(bare))].sort();
   const have = Object.keys(icons).sort();
   const missing = wanted.filter(name => !have.includes(name));
@@ -145,13 +153,13 @@ function check(data = load()) {
       if (key !== 'why') for (const [from, to] of edits)
         if (icons[name][key].includes(from) || !icons[name][key].includes(to)) problems.push(`${name} ${key}: the forks' fix isn't vendored; run --vendor`);
   }
-  if (!fs.existsSync(SWIFT) || fs.readFileSync(SWIFT, 'utf8') !== swiftSource(data)) problems.push('HairlineIcons.generated.swift is stale; run npm run ios:hairline:build');
+  if (readOr(SWIFT, null) !== swiftSource(data)) problems.push('HairlineIcons.generated.swift is stale; run npm run ios:hairline:build');
   const list = listText(data);
-  const lock = fs.existsSync(LOCK) ? json(LOCK) : {};
+  const lock = readOr(LOCK, {}, json);
   if (!missing.length && lock.inputs !== inputsDigest(data, list)) problems.push('HairlineIcons.xcassets is stale; run npm run ios:hairline:build on a Mac');
   if (JSON.stringify(lock.files) !== JSON.stringify(catalogFiles())) problems.push('HairlineIcons.xcassets differs from catalog.lock.json; run npm run ios:hairline:build on a Mac');
   for (const entry of entries(data))
-    if (!fs.existsSync(path.join(CATALOG, `${asset(entry)}.symbolset`, `${asset(entry)}.svg`))) problems.push(`HairlineIcons.xcassets lacks ${asset(entry)}`);
+    if (readOr(path.join(CATALOG, `${asset(entry)}.symbolset`, `${asset(entry)}.svg`), null) === null) problems.push(`HairlineIcons.xcassets lacks ${asset(entry)}`);
   return problems;
 }
 
