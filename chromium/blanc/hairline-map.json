@@ -1,5 +1,5 @@
 {
-  "about": "Hairline Icons in the fork (owner, December 10, 2026): every icon the fork draws becomes its Hairline equivalent where one fits. Each entry names a drawing as the fork's sources have it (its inner markup) and the Hairline icon that replaces it; tools/hairline.mjs vendors the icons and tools/island-renderer.mjs swaps them. Line weight matches the Island's Blanc Blocker shield (1.4 on the 16 grid, 1.75 on the 20), heavier than Blancmail's Mac and iPhone weight, which looked too thin beside it (owner, December 10, 2026).",
+  "about": "Hairline Icons in the fork (owner, December 10, 2026): every icon the fork draws becomes its Hairline equivalent where one fits. Each entry names a drawing as the fork's sources have it (its inner markup) and the Hairline icon that replaces it. tools/hairline.mjs vendors the icons. Edit the Island icons directly in blanc/island/. Line weight matches the Island's Blanc Blocker shield (1.4 on the 16 grid, 1.75 on the 20), heavier than Blancmail's Mac and iPhone weight, which looked too thin beside it (owner, December 10, 2026).",
   "weight": {
     "16": 1.4,
     "20": 1.75
@@ -508,42 +508,42 @@
     {
       "what": "Download finished",
       "icon": "check",
-      "where": "renderer.js, the downloads button's check (tools/island-renderer.mjs iconEdits)"
+      "where": "renderer.js, the downloads button's check"
     },
     {
       "what": "Downloads (the Island's button)",
       "icon": "download",
-      "where": "renderer.js, PILL_ICONS.download and the cistern's glyph, from DOWNLOAD_D (tools/island-renderer.mjs iconEdits)"
+      "where": "renderer.js, PILL_ICONS.download and the cistern's glyph, from DOWNLOAD_D"
     },
     {
       "what": "Spaces menu: back",
       "icon": "chevron-left",
-      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+      "where": "workspace-ui.js GLYPHS"
     },
     {
       "what": "Spaces menu: more",
       "icon": "more",
-      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+      "where": "workspace-ui.js GLYPHS"
     },
     {
       "what": "Spaces menu: plus",
       "icon": "plus",
-      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+      "where": "workspace-ui.js GLYPHS"
     },
     {
       "what": "Spaces menu: recover",
       "icon": "refresh-ccw",
-      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+      "where": "workspace-ui.js GLYPHS"
     },
     {
       "what": "Spaces menu: import",
       "icon": "download",
-      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+      "where": "workspace-ui.js GLYPHS"
     },
     {
       "what": "Spaces menu: trash",
       "icon": "trash",
-      "where": "workspace-ui.js GLYPHS (tools/island-renderer.mjs WORKSPACE_GLYPHS)"
+      "where": "workspace-ui.js GLYPHS"
     },
     {
       "what": "The Island's Space mark",

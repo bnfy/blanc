@@ -5,7 +5,7 @@
 //
 // blanc/hairline-map.json names each drawing as the fork's sources have it and
 // the Hairline icon that replaces it (`markup`), and the icons scripts build
-// with createElementNS, which their generators swap (`scripted`). blanc/hairline/icons.json holds exactly
+// with createElementNS (`scripted`). blanc/hairline/icons.json holds exactly
 // the icons the map uses, as Hairline's registry draws them (MIT, Copyright
 // (c) 2026 Hairline UI; blanc/hairline/LICENSE).
 //   node chromium/tools/hairline.mjs --vendor <icons.json from hairlineui.com/r/icons.json>

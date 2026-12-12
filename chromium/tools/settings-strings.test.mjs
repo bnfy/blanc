@@ -13,14 +13,10 @@ test('the committed header is the generated one', () => {
   assert.equal(fs.readFileSync(path.join(root, 'blanc/common/settings_strings.h'), 'utf8'), generate());
 });
 
-// The Settings strings have their own shipping pin (blanc/settings-strings.json)
-// so a string can arrive before a renderer sync; it never trails the
-// renderer's pin, which would take strings away from the Island's controls.
-test('the strings pin is the renderer pin or a later commit', () => {
-  const read = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
-  const strings = read('blanc/settings-strings.json'), renderer = read('blanc/island-renderer.json');
-  assert.match(strings.commit, /^[0-9a-f]{40}$/);
-  execFileSync('git', ['merge-base', '--is-ancestor', renderer.commit, strings.commit], {cwd: root});
+test('the Settings catalog ref resolves to its recorded commit', () => {
+  const {ref, commit} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
+  assert.match(commit, /^[0-9a-f]{40}$/);
+  assert.equal(execFileSync('git', ['rev-parse', `${ref}^{commit}`], {cwd: root, encoding: 'utf8'}).trim(), commit);
 });
 
 test('every name the settings patch reads is generated', () => {

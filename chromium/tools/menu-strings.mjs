@@ -4,7 +4,7 @@
 // input's menu (F19), generated from shipping's published catalogs for each
 // selectable language.
 //   node chromium/tools/menu-strings.mjs --write | --check
-// The release is the one blanc/island-renderer.json records.
+// The release is the one blanc/interface-strings.json records.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -13,7 +13,7 @@ import {fileURLToPath} from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const header = path.join(root, 'blanc/common/menu_strings.h');
-const {ref, commit} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/island-renderer.json'), 'utf8'));
+const {ref, commit} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/interface-strings.json'), 'utf8'));
 // Struct field, shipping message key.
 export const LABELS = [['new_mini_window', 'menu.newMiniWindow'], ['new_private_tab', 'menu.newPrivateTab'], ['new_private_window', 'menu.newPrivateWindow'],
   // The app menu's update check and the Dock menu's current-tab row (N18).

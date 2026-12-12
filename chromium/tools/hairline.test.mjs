@@ -5,7 +5,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {check, drawing, loadIcons, loadMap, mapIconNames, normalize, swapIcons, weightCss} from './hairline.mjs';
+import vm from 'node:vm';
+import {check, drawing, loadIcons, loadMap, mapIconNames, normalize, pathData, shapes, shapesLiteral, swapIcons, weightCss} from './hairline.mjs';
+
+const island = file => fs.readFileSync(new URL(`../blanc/island/${file}`, import.meta.url), 'utf8');
+
+test('the Island uses mapped Hairline drawings and grid weights, including in the Trusted Types lists', () => {
+  const map = loadMap(), icons = loadIcons();
+  const drawings = new Set(map.markup.map(({icon, grid = 16, variant}) =>
+    `${grid}:${drawing(icon, {grid, variant, icons})}`));
+  // The pill combines the two download paths into one.
+  drawings.add(`16:<path d="${pathData('download').join(' ')}"/>`);
+  for (const file of ['index.html', 'overlay.html', 'permission.html', 'renderer.js', 'overlay.js', 'vertical-tabs.js']) {
+    const source = island(file).replaceAll('\\"', '"');
+    const svgs = [...source.matchAll(/<svg\b([^>]*)>([\s\S]*?)<\/svg>/g)];
+    assert.ok(svgs.length, file);
+    for (const [, attrs, inner] of svgs) {
+      const grid = attrs.match(/\bdata-hl="(\d+)"/)?.[1];
+      assert.ok(drawings.has(`${grid}:${normalize(inner)}`), `${file}: ${attrs} ${inner}`);
+    }
+  }
+  assert.ok(island('styles.css').includes(weightCss(map)));
+});
+
+test('the download, capture and Spaces controls draw the vendored shapes', () => {
+  const renderer = island('renderer.js');
+  assert.ok(renderer.includes(`const DOWNLOAD_D = '${pathData('download').join(' ')}';`));
+  assert.ok(renderer.includes("underGlyph.append(svgEl('path', { d: DOWNLOAD_D }))"));
+  assert.ok(renderer.includes(`checkGlyph.append(svgEl('path', { d: '${pathData('check').join(' ')}' }))`));
+  const overlay = island('overlay.js');
+  for (const [key, icon] of [['MIC_SHAPES', 'mic'], ['CAM_SHAPES', 'video']]) {
+    const literal = overlay.split(`const ${key} = `)[1].split(';')[0];
+    assert.deepEqual(structuredClone(vm.runInNewContext(literal)), shapes(icon), key);
+  }
+  const menu = island('workspace-ui.js');
+  for (const [key, icon] of Object.entries({back: 'chevron-left', more: 'more', plus: 'plus', recover: 'refresh-ccw', import: 'download', trash: 'trash'}))
+    assert.ok(menu.includes(`${key}: ${shapesLiteral(shapes(icon))}`), key);
+  for (const source of [menu, overlay, renderer]) assert.ok(source.includes("svg.setAttribute('data-hl', '16')"));
+});
 
 test('the vendored icons are exactly the ones the map uses', () => {
   assert.ok(check() > 0);

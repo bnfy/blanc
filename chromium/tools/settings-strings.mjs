@@ -4,10 +4,8 @@
 // loadTimeData.getString(), generated from shipping's published catalogs
 // for each selectable language, as menu-strings.mjs does for the menus.
 //   node chromium/tools/settings-strings.mjs --write | --check
-// Their shipping commit is blanc/settings-strings.json's, pinned apart from
-// the Island renderer's (blanc/island-renderer.json) so a Settings string
-// can arrive without a renderer sync (owner, 2026-11-15, #1505). Move it
-// to a commit on main and run --write.
+// Settings has its own catalog pin in blanc/settings-strings.json (owner,
+// 2026-11-15, #1505). Move it to a commit on main and run --write.
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';

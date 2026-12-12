@@ -1,7 +1,5 @@
-// The closed Island's quiet edge (shipping #1822, owner 2026-11-30) and the
-// Island's continuous corners (owner 2026-12-04) reach the fork ahead of its
-// renderer pin; an installed Chrome theme recolors that edge as it recolors
-// --border.
+// The closed Island's quiet edge (#1822) and continuous corners. An installed
+// Chrome theme recolors that edge as it recolors --border.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

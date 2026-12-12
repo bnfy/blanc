@@ -30,12 +30,10 @@ test('the committed page files are shipping\'s at the pin with the declared edit
   for (const [file, edits] of Object.entries(EDITS)) assert.ok(PAGE_FILES.includes(file) && edits.length > 0, file);
 });
 
-test('the pin has the Favorites page in a tab (#1614) and never trails the renderer pin', () => {
-  const renderer = JSON.parse(read('blanc/island-renderer.json')).commit;
+test('the pin has the Favorites page in a tab (#1614)', () => {
   try { execFileSync('git', ['-C', root, 'cat-file', '-e', `${commit}^{commit}`], {stdio: 'ignore'}); }
   catch { assert.fail(`${commit} is missing: fetch main`); }
   assert.ok(ancestor('3f9a3aff0a74d0cc2c304d0def03116a1aeb0275', commit), 'bnfy/blanc#1614 is in the pin');
-  assert.ok(ancestor(renderer, commit), 'the renderer release is in the pin');
 });
 
 test('the page loads the adapter first and gets every script it loads served', () => {

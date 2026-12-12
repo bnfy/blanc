@@ -1,122 +1,148 @@
-// The Island's shipping renderer files must be exactly what island-renderer.mjs
-// generates from the recorded release: shipping's own code, Trusted Types
-// for its HTML sinks, and only the fork's declared, anchored edits.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
-import {execFileSync} from 'node:child_process';
-import {generate, FILES, EDITS, MAIN_FILES} from './island-renderer.mjs';
+import {checkMarkup} from './trusted-markup.mjs';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const record = JSON.parse(fs.readFileSync(path.join(root, 'blanc/island-renderer.json'), 'utf8'));
+const island = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../blanc/island');
+const read = file => fs.readFileSync(path.join(island, file), 'utf8');
+const plain = value => JSON.parse(JSON.stringify(value));
 
-test('committed Island files are the generated ones', () => {
-  const files = generate(record.ref);
-  assert.deepEqual(record.files, FILES);
-  assert.deepEqual(record.mainFiles, Object.keys(MAIN_FILES));
-  for (const [file, text] of Object.entries(files))
-    assert.equal(fs.readFileSync(path.join(root, 'blanc/island', file), 'utf8'), text, file);
+function load(file) {
+  const window = {};
+  vm.runInNewContext(read(file), {window, URL}, {filename: file});
+  return window;
+}
+
+test('the host loads its frozen helpers before host.js', () => {
+  const html = read('host.html');
+  const start = html.indexOf('<script src="host.js" defer>');
+  assert.ok(start > 0);
+  const beforeHost = html.slice(0, start);
+  for (const [file, name] of Object.entries({
+    'island-hover-open': 'IslandHoverOpen', 'island-proximity': 'IslandProximity',
+    'island-autohide': 'IslandAutoHide', 'glance-card': 'GlanceCard', 'whats-new': 'WhatsNew',
+    'clean-link': 'CleanLink', 'invite-friend': 'InviteFriend', 'site-security': 'SiteSecurity',
+    'tab-switcher': 'TabSwitcher',
+  })) {
+    assert.ok(beforeHost.includes(`<script src="${file}.js" defer>`), file);
+    const helper = load(file + '.js')['Blanc' + name];
+    assert.ok(helper && Object.isFrozen(helper), name);
+  }
+});
+
+test('the Island and its sheets load their bridge and language before the catalog', () => {
+  const scripts = file => [...read(file).matchAll(/<script src="([^"]+)"/g)].map(m => m[1]);
+  for (const page of ['index', 'overlay', 'permission'])
+    assert.deepEqual(scripts(page + '.html').slice(0, 3), ['adapter.js', 'ui-language.js', 'strings.js'], page);
+  for (const page of ['history', 'downloads', 'tab-import', 'tab-handoff', 'shortcuts'])
+    assert.deepEqual(scripts(`pages/${page}.html`).slice(0, 3), ['sheet-adapter.js', '../ui-language.js', 'strings.js'], page);
 });
 
 test('hardened scripts accept only their packaged static markup', () => {
-  const files = generate(record.ref);
   for (const file of ['overlay.js', 'renderer.js', 'vertical-tabs.js']) {
+    const source = read(file);
+    const allowed = checkMarkup(source);
     let rule;
     const stop = Error('captured');
-    assert.throws(() => vm.runInNewContext(files[file], {trustedTypes: {createPolicy(name, rules) { rule = rules.createHTML; throw stop; }}}), e => e === stop);
+    assert.throws(() => vm.runInNewContext(source, {trustedTypes: {createPolicy(name, rules) {
+      assert.equal(name, 'blanc-static-' + file.slice(0, -3));
+      rule = rules.createHTML;
+      throw stop;
+    }}}), e => e === stop);
+    for (const markup of allowed) assert.equal(rule(markup), markup, file);
     for (const bad of ['<img src=x onerror=alert(1)>', '<svg onload=alert(1)></svg>', 'page title'])
-      assert.throws(() => rule(bad), file);
+      assert.throws(() => rule(bad), /Unapproved static markup/, file);
   }
 });
 
-test('every declared edit says why and changes its file', () => {
-  for (const [file, edits] of Object.entries(EDITS)) {
-    assert.ok(FILES.includes(file), file);
-    for (const [find, replace] of edits) assert.notEqual(find, replace, file);
-  }
-});
-
-// The wrapped module must be shipping's: every state the hover machine can be
-// in, given every event, steps exactly as shipping's module does.
-test('the host runs shipping\'s hover-open state machine unchanged', () => {
-  const window = {};
-  vm.runInNewContext(generate(record.ref)['island-hover-open.js'], {window});
-  const module = {exports: {}};
-  vm.runInNewContext(execFileSync('git', ['show', `${record.ref}:src/main/island-hover-open.js`], {cwd: root, encoding: 'utf8'}), {module});
-  const shipping = module.exports, host = window.BlancIslandHoverOpen;
-  // Each runs in its own realm, so values are compared as plain data.
-  const plain = value => JSON.parse(JSON.stringify(value));
-  assert.deepEqual(plain(Object.keys(host)), plain(Object.keys(shipping)));
-  assert.equal(host.HOVER_OPEN_DWELL_MS, shipping.HOVER_OPEN_DWELL_MS);
-  assert.deepEqual(plain(host.initialHoverState()), plain(shipping.initialHoverState()));
+test('hover opens only after a deliberate entry and dwell, then rearms on exit', () => {
+  const hover = load('island-hover-open.js').BlancIslandHoverOpen;
+  assert.equal(hover.HOVER_OPEN_DWELL_MS, 300);
+  assert.deepEqual(plain(hover.initialHoverState()), {inside: false, armed: true, dwelling: false});
   const bools = [false, true];
-  const events = [{type: 'ineligible'}, {type: 'fired'}, {type: 'other'}];
-  for (const inside of bools) for (const eligible of bools) for (const buttonsDown of bools) for (const sampled of bools)
-    events.push({type: 'move', inside, eligible, buttonsDown, sampled});
-  for (const inside of bools) for (const armed of bools) for (const dwelling of bools)
-    for (const event of events) {
-      const state = {inside, armed, dwelling};
-      assert.deepEqual(plain(host.hoverStep(state, event)), plain(shipping.hoverStep(state, event)), JSON.stringify({state, event}));
+  for (const inside of bools) for (const armed of bools) for (const dwelling of bools) {
+    const state = {inside, armed, dwelling};
+    const check = (event, next, effect = null) =>
+      assert.deepEqual(plain(hover.hoverStep(state, event)), {state: next, effect}, JSON.stringify({state, event}));
+    const cancel = dwelling ? 'cancel' : null;
+    check({type: 'other'}, state);
+    check({type: 'ineligible'}, {inside, armed: false, dwelling: false}, cancel);
+    const open = inside && dwelling;
+    check({type: 'fired'}, {inside, armed: armed && !open, dwelling: false}, open ? 'open' : null);
+    for (const eligible of bools) for (const buttonsDown of bools) for (const sampled of bools) {
+      const move = {type: 'move', eligible, buttonsDown, sampled};
+      check({...move, inside: false}, {inside: false, armed: true, dwelling: false}, cancel);
+      const over = {...move, inside: true};
+      const blocked = !eligible || buttonsDown;
+      const disarmed = {inside: true, armed: false, dwelling: false};
+      if (!inside && armed && !blocked && !sampled)
+        check(over, {inside: true, armed: true, dwelling: true}, 'start');
+      else if (!inside) check(over, disarmed);
+      else if (blocked && dwelling) check(over, disarmed, 'cancel');
+      else check(over, state);
     }
-  for (const [point, rect] of [[{x: 5, y: 5}, {x: 0, y: 0, width: 10, height: 10}], [{x: 11, y: 5}, {x: 0, y: 0, width: 10, height: 10}],
-    [null, {x: 0, y: 0, width: 10, height: 10}], [{x: 0, y: 0}, {x: 0, y: 0, width: 0, height: 10}], [{x: 10, y: 10}, {x: 0, y: 0, width: 10, height: 10}]])
-    assert.equal(host.pointInRect(point, rect), shipping.pointInRect(point, rect));
-});
-
-// The floating pill's placement and visibility come from shipping's own
-// auto-hide module, wrapped for the host: the same exports, answering alike.
-test('the host places the floating pill with shipping\'s auto-hide module', () => {
-  const window = {};
-  vm.runInNewContext(generate(record.ref)['island-autohide.js'], {window});
-  const module = {exports: {}};
-  vm.runInNewContext(execFileSync('git', ['show', `${record.ref}:src/main/island-autohide.js`], {cwd: root, encoding: 'utf8'}), {module});
-  const shipping = module.exports, host = window.BlancIslandAutoHide;
-  const plain = value => JSON.parse(JSON.stringify(value ?? null));
-  assert.deepEqual(plain(Object.keys(host)), plain(Object.keys(shipping)));
-  for (const key of ['FLOAT_SIDE_PX', 'FLOAT_BOTTOM_PX', 'SLIDE_OUT_MS']) assert.equal(host[key], shipping[key], key);
-  for (const autoHide of [false, true]) for (const style of ['float', 'push', undefined]) for (const platform of ['darwin', 'linux', 'win32']) {
-    assert.deepEqual(plain(host.floatViewsWanted({autoHide, style, platform})), plain(shipping.floatViewsWanted({autoHide, style, platform})));
-    for (const islandVisible of [false, true])
-      assert.deepEqual(plain(host.floatViewsShown({floating: autoHide, islandVisible, platform})),
-        plain(shipping.floatViewsShown({floating: autoHide, islandVisible, platform})));
   }
-  for (const rect of [null, {x: 400, y: 12, width: 420, height: 44}, {x: -10, y: 12, width: 2000, height: 44}, {x: 400, y: 12, width: 0, height: 44}, {x: NaN, y: 0, width: 1, height: 1}])
-    for (const [windowWidth, windowHeight] of [[1200, 800], [300, 40]])
-      assert.deepEqual(plain(host.floatViewBounds(rect, {windowWidth, windowHeight, side: 20, bottom: 24})),
-        plain(shipping.floatViewBounds(rect, {windowWidth, windowHeight, side: 20, bottom: 24})), JSON.stringify({rect, windowWidth}));
+  const rect = {x: 0, y: 0, width: 10, height: 10};
+  for (const [point, expected] of [[{x: 5, y: 5}, true], [{x: 11, y: 5}, false], [null, false], [{x: 10, y: 10}, true]])
+    assert.equal(hover.pointInRect(point, rect), expected);
+  assert.equal(hover.pointInRect({x: 0, y: 0}, {...rect, width: 0}), false);
 });
 
-// /copy clean and /invite run shipping's own rules in the host.
-test('the host cleans links and writes invites with shipping\'s modules', () => {
-  const load = file => {
-    const window = {};
-    vm.runInNewContext(generate(record.ref)[file], {window, URL});
-    const module = {exports: {}};
-    vm.runInNewContext(execFileSync('git', ['show', `${record.ref}:src/main/${file}`], {cwd: root, encoding: 'utf8'}), {module, URL});
-    return [Object.values(window)[0], module.exports];
-  };
-  const plain = value => JSON.parse(JSON.stringify(value ?? null));
-  const [clean, shippingClean] = load('clean-link.js');
-  assert.deepEqual(plain(Object.keys(clean)), plain(Object.keys(shippingClean)));
-  for (const url of ['https://example.com/a?utm_source=x&id=1#top', 'https://example.com/?%75tm_medium=y&fbclid=z', 'http://example.com/p?keep=1&gclid=2',
-    'https://example.com/#?utm_source=fragment', 'file:///Users/me/page.html', 'chrome://settings/', 'not a url', 'https://example.com/plain'])
-    assert.equal(clean.cleanLinkForCopy(url), shippingClean.cleanLinkForCopy(url), url);
-  const [invite, shippingInvite] = load('invite-friend.js');
-  assert.deepEqual(plain(Object.keys(invite)), plain(Object.keys(shippingInvite)));
+test('floating controls follow the pill off macOS and bounds clip to the window', () => {
+  const hide = load('island-autohide.js').BlancIslandAutoHide;
+  assert.deepEqual([hide.FLOAT_SIDE_PX, hide.FLOAT_BOTTOM_PX, hide.SLIDE_OUT_MS], [20, 24, 200]);
+  for (const platform of ['darwin', 'linux', 'win32']) for (const autoHide of [false, true]) {
+    const views = pill => ({pill, controls: pill && platform !== 'darwin', menu: pill && platform !== 'darwin'});
+    for (const style of ['float', 'push', undefined])
+      assert.deepEqual(plain(hide.floatViewsWanted({autoHide, style, platform})), views(autoHide && style === 'float'));
+    for (const islandVisible of [false, true])
+      assert.deepEqual(plain(hide.floatViewsShown({floating: autoHide, islandVisible, platform})), views(autoHide && islandVisible));
+  }
+  const pill = {x: 400, y: 12, width: 420, height: 44};
+  const wide = {...pill, x: -10, width: 2000};
+  for (const [windowWidth, windowHeight] of [[1200, 800], [300, 40]]) {
+    const bounds = rect => plain(hide.floatViewBounds(rect, {windowWidth, windowHeight, side: 20, bottom: 24}));
+    assert.deepEqual(bounds(pill), windowWidth === 300 ? null : {x: 380, y: 0, width: 460, height: 80});
+    assert.deepEqual(bounds(wide), {x: 0, y: 0, width: windowWidth, height: Math.min(windowHeight, 80)});
+    for (const invalid of [null, {...pill, width: 0}, {x: NaN, y: 0, width: 1, height: 1}])
+      assert.equal(bounds(invalid), null);
+  }
+});
+
+test('/copy clean removes trackers but preserves other parameters, fragments and non-web addresses', () => {
+  const clean = load('clean-link.js').BlancCleanLink;
+  assert.deepEqual(Object.keys(clean).sort(), ['cleanLink', 'cleanLinkForCopy']);
+  for (const [url, expected] of [
+    ['https://example.com/a?utm_source=x&id=1#top', 'https://example.com/a?id=1#top'],
+    ['https://example.com/?%75tm_medium=y&fbclid=z', 'https://example.com/'],
+    ['http://example.com/p?keep=1&gclid=2', 'http://example.com/p?keep=1'],
+    ['https://example.com/#?utm_source=fragment'], ['file:///Users/me/page.html'],
+    ['chrome://settings/'], ['not a url'], ['https://example.com/plain'],
+  ]) assert.equal(clean.cleanLinkForCopy(url), expected ?? url, url);
+});
+
+test('/invite translates the message and encodes a recipient-free mailto with CRLF', () => {
+  const invite = load('invite-friend.js').BlancInviteFriend;
+  assert.deepEqual(Object.keys(invite).sort(), ['INVITE_URL', 'inviteFriend', 'inviteMailto', 'inviteMessage']);
+  assert.equal(invite.INVITE_URL, 'https://blanc.day/?ref=invite');
   const t = (key, values) => `${key}${values ? JSON.stringify(values) : ''}\n&?é`;
-  assert.deepEqual(plain(invite.inviteMessage(t)), plain(shippingInvite.inviteMessage(t)));
-  assert.equal(invite.inviteMailto(invite.inviteMessage(t)), shippingInvite.inviteMailto(shippingInvite.inviteMessage(t)));
-  assert.equal(invite.INVITE_URL, shippingInvite.INVITE_URL);
+  const message = invite.inviteMessage(t);
+  assert.deepEqual(plain(message), {
+    subject: t('invite.email.subject'),
+    body: [t('invite.email.greeting'), t('invite.email.pitch'), t('invite.email.link', {url: invite.INVITE_URL})].join('\n\n'),
+  });
+  const encode = value => encodeURIComponent(value).replaceAll('%0A', '%0D%0A');
+  assert.equal(invite.inviteMailto(message), `mailto:?subject=${encode(message.subject)}&body=${encode(message.body)}`);
 });
 
 // Rail hover previews (fork): while the host shows hover cards, rail rows
 // leave their tooltip to the card, so the system tooltip and the card never
 // show together. The host sets data-rail-previews="on" on the strip's root.
 test('rail rows drop their tooltip while hover previews are on', () => {
-  const rail = fs.readFileSync(path.join(root, 'blanc/island/vertical-tabs.js'), 'utf8');
+  const rail = read('vertical-tabs.js');
   const guard = "document.documentElement.dataset.railPreviews !== 'on'";
   assert.ok(rail.includes(`if (${guard}) primary.title = tab.pageTitle || title;`));
   assert.ok(rail.includes(`if (primary && !primary.hasAttribute('title') && ${guard}) {`));

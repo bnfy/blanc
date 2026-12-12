@@ -1,11 +1,9 @@
 #!/usr/bin/env node
-// The Favorites page (F63), a page in a tab of its own (owner, November 18,
-// 2026), pinned apart from the Island renderer: shipping's page files at the
-// commit blanc/favorites-page.json records, each with the fork's declared
-// edits anchored to text that must occur exactly once, and shipping's
-// Favorites manager rules from pages.css between two markers in the fork's
-// pages/pages.css. The page's strings come from the same commit through
-// interface-strings.mjs.
+// The Favorites page (F63) has its own pin (owner, November 18, 2026).
+// Read the page files at the commit in blanc/favorites-page.json, apply
+// the fork's edits at unique anchors and insert the Favorites manager
+// rules between two markers in the fork's pages/pages.css. The page's
+// strings come from the same commit through interface-strings.mjs.
 //   node chromium/tools/favorites-page.mjs --write [--ref <commit>]
 //   node chromium/tools/favorites-page.mjs --check
 import fs from 'node:fs';
@@ -133,7 +131,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const record = readIfPresent(RECORD);
     const previous = record === null ? {} : JSON.parse(record);
     fs.writeFileSync(RECORD, JSON.stringify({
-      note: previous.note ?? 'The Favorites page (F63), pinned apart from the Island renderer (owner, 2026-11-18). tools/favorites-page.mjs writes and checks it; it never trails blanc/island-renderer.json.',
+      note: previous.note ?? 'The Favorites page (F63) has its own pin (owner, 2026-11-18). tools/favorites-page.mjs writes and checks it.',
       commit, files: PAGE_FILES, shared: SHARED_FILES}, null, 2) + '\n');
     console.log(`Wrote the Favorites page from ${commit}`);
   } else if (args.includes('--check')) {

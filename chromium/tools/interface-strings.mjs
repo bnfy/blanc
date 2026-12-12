@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The Island's interface catalogs (blanc/island/strings.js): shipping's six
-// published catalogs at the release blanc/island-renderer.json records, in the
+// published catalogs at the release blanc/interface-strings.json records, in the
 // fork's language chooser, over the prototype's frozen English baseline for
 // keys no release carries.
 //   node chromium/tools/interface-strings.mjs --write | --check
@@ -8,11 +8,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {spacesMenuPin} from './island-renderer.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, 'blanc/island/strings.js');
-const {ref} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/island-renderer.json'), 'utf8'));
+const {ref} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/interface-strings.json'), 'utf8'));
 export const LANGUAGES = ['en', 'de', 'es', 'fr', 'it', 'pt-BR'];
 
 function decode(script) {
@@ -68,11 +67,9 @@ export function generate(tag = ref, previous = fs.readFileSync(output, 'utf8'), 
 // follow Settings' interface language too, with the fork's own page status
 // messages (kept from the committed file) over each language's messages.
 export const pagesOutput = path.join(root, 'blanc/island/pages/strings.js');
-// Surfaces pinned ahead of the renderer's release bring their messages from
-// their own commits, into both catalogs: the Favorites page
-// (tools/favorites-page.mjs) its favorites.* keys, and the Spaces menu across
-// profiles (#1642, blanc/spaces-menu.json, tools/island-renderer.mjs) the keys
-// its record lists, each required in every language.
+// Favorites and Spaces supply their own messages to both catalogs. The
+// Spaces scripts live in blanc/island/ and are edited there directly.
+const spacesMenuPin = () => JSON.parse(fs.readFileSync(path.join(root, 'blanc/spaces-menu.json'), 'utf8'));
 const favoritesRecord = path.join(root, 'blanc/favorites-page.json');
 export const favoritesPin = () => fs.existsSync(favoritesRecord)
   ? JSON.parse(fs.readFileSync(favoritesRecord, 'utf8')).commit : null;

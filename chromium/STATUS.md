@@ -21,6 +21,13 @@ hardware stays pending.
 
 ## Current work
 
+- **Island renderer pin retired (December 11, 2026, rebrand Decision #7).**
+  Edit the renderer directly in `blanc/island/`, including the Spaces scripts.
+  The old generated headers are historical. Port Electron Island fixes by hand.
+  Menu and interface catalogs keep their own v1.49.1 pin in
+  `blanc/interface-strings.json`. The Spaces messages, Favorites page and
+  Settings strings keep their separate pins.
+
 - **V35 — pinned tiles show no title, so F28-18 measures a row's (2026-12-10, owner, #1915 direction A; fork only):**
   the rail's standalone Pinned section is a grid of site tiles (`a1bf67f85`),
   and a tile hides its title, naming its tab in a tooltip and to screen
