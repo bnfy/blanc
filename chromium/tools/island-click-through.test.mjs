@@ -40,7 +40,7 @@ test('the Windows and Linux hook lets an unclaimed point through to the page', (
 
 test('only the Island\'s own native window is skipped, and only where views would not target it', () => {
   const fn = slice(ui, 'bool IslandPassesThrough(', '\n}\n');
-  assert.match(fn, /GetViewByID\(kIslandViewId\)/);
+  assert.match(fn, /IslandViewIn\(parent\)/);
   assert.match(fn, /child == native \|\| child->Contains\(native\) \|\| native->Contains\(child\)/);
   assert.match(fn, /return false;/, 'any other native window (the page, Glance, the settings sheet) is left alone');
   assert.match(fn, /root->GetEventHandlerForPoint\(location\)/);
