@@ -1,0 +1,291 @@
+// Phase 4 source contracts and a renderer simulation. No AppKit, compiler
+// or browser here. The four visual and input gates still require a Mac.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const read = name => fs.readFileSync(new URL('../blanc/' + name, import.meta.url), 'utf8');
+const ui = read('browser/ui/blanc_prototype_ui.cc');
+const native = read('browser/ui/island_glass_mac.mm');
+const host = read('island/host.js');
+const overlay = read('island/overlay.js');
+const css = read('island/prototype.css');
+const hostCss = read('island/host.css');
+
+test('only an opted-in Mac Island main frame creates or updates glass', () => {
+  assert.match(ui, /#if BUILDFLAG\(IS_MAC\)\s+BASE_FEATURE\(kBlancMacLiquidGlass, base::FEATURE_DISABLED_BY_DEFAULT\);\s+#endif/);
+  const mac = [...ui.matchAll(/^#if BUILDFLAG\(IS_MAC\)\n([^]*?)^#endif/gm)].map(m => m[1]).join('\n');
+  assert.match(mac, /!base::FeatureList::IsEnabled\(kBlancMacLiquidGlass\) \|\| !IsIslandHost\(\) \|\|\s+web_ui\(\)->GetRenderFrameHost\(\) != contents->GetPrimaryMainFrame\(\)\)\s+return;[^]*?IslandGlassMac::Create\(contents->GetNativeView\(\)/);
+  assert.match(mac, /"glassSurfaces" && owner->glass[^]*?GetPrimaryMainFrame\(\)[^]*?SetSurfaces/);
+  assert.match(mac, /owner->glass->Layout\(page_fullscreen\)/);
+  assert.match(mac, /owner->glass\.reset\(\)/);
+  const gn = read('ui.gni');
+  for (const ext of ['h', 'mm']) {
+    const name = 'island_glass_mac.' + ext;
+    assert.equal(gn.split(name).length, 2);
+    assert.ok(gn.match(/if \(is_mac\) \{[^}]*\}/g).some(block => block.includes(name)));
+  }
+  assert.doesNotMatch(read('browser/ui/island_glass_mac.h'), /@interface|AppKit|NSView/);
+});
+
+test('every glass declaration or use is availability guarded and both views pass events through', () => {
+  const unguarded = native
+    .replace(/API_AVAILABLE\(macos\(26\.0\)\)\n@interface \w+ : NSGlassEffect\w+\n@end/g, '')
+    .replace(/^( *)[^\n]*if \(@available\(macOS 26, \*\)\) \{\n[^]*?^\1\}/gm, '');
+  assert.doesNotMatch(unguarded, /NSGlassEffect|\[BlancIslandGlass(?:Container|Surface) alloc\]/);
+  for (const name of ['Container', 'Surface']) {
+    assert.ok(native.includes(`@implementation BlancIslandGlass${name}
+- (NSView*)hitTest:(NSPoint)point {
+  return nil;
+}`));
+  }
+  assert.doesNotMatch(native, /addTrackingArea|NSTrackingArea/);
+  assert.match(native, /NSClassFromString\(@"NSGlassEffectView"\)/);
+  assert.match(native, /effect\.style = NSGlassEffectViewStyleRegular/);
+  assert.match(native, /glass\.contentView = canvas_/);
+  assert.match(native, /- \(BOOL\)isFlipped \{\s+return YES;/);
+  // Inside the Island's own view, beneath its content: Remote Cocoa's
+  // SubviewSorter lifts an unknown top-level view over the Island and sinks an
+  // NSGlassEffectView under the page (found on the build Mac, 2026-12-12).
+  assert.match(native, /\[island addSubview:container_ positioned:NSWindowBelow relativeTo:nil\]/);
+  assert.match(native, /island\.subviews\.firstObject != container_/);
+  assert.doesNotMatch(native, /\.superview|convertRect/);
+  assert.match(native, /!NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency/);
+  for (const name of ['NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification',
+    'NSViewFrameDidChangeNotification', 'NSWindowDidUpdateNotification']) {
+    assert.ok(native.includes('addObserverForName:' + name));
+  }
+  for (const name of ['display', 'frame', 'update']) assert.ok(native.includes('removeObserver:' + name + '_observer_'));
+  assert.match(native, /~IslandGlass\(\) override \{[^}]*\[container_ removeFromSuperview\]/);
+  assert.match(native, /if \(!show\) \{[^}]*\[container_ removeFromSuperview\]/);
+  assert.match(native, /changed_\.Run\(show\)/);
+});
+
+test('only floating faces lose fill and blur, with opaque surfaces for Reduce Transparency', () => {
+  for (const [source, start] of [[css, '#strip:has('], [hostCss, ':root[data-native-glass']]) {
+    const rules = source.slice(source.indexOf(start)).replace(/\/\*[^]*?\*\//g, '');
+    assert.doesNotMatch(rules, /vertical|rail|settings|sheet|newtab|glance|findBar|capturePop/i);
+    const paints = [...rules.matchAll(/([^{}]+)\{([^{}]*background:[^{}]*)\}/g)];
+    assert.ok(paints.length >= 2);
+    for (const [, selector, body] of paints) {
+      if (/background: var\(--surface\)/.test(body)) {
+        assert.ok(selector.includes('[data-glass-solid]'));
+      } else {
+        for (const line of selector.trim().split('\n')) assert.ok(line.includes('[data-native-glass="on"]'), line);
+        assert.match(body, /transparent/);
+      }
+    }
+    assert.match(rules, /prefers-contrast: more/);
+    assert.doesNotMatch(rules, /blur\(/);
+  }
+  assert.match(css, /#islandPill\[data-native-glass="on"\]::after,[^{]+\{[^}]*backdrop-filter: none/);
+  assert.match(overlay, /panel: islandPanel, popovers: Object.freeze\(\[shieldPop, workspaceSwitcher, switcherCard\]\)/);
+  assert.match(host, /kind === 'nativeGlass' && hostPlatform === 'darwin'/);
+});
+
+// Run the actual host controller. A display turn runs parent rAF, then any
+// child script writes, then the single layout delivery for observed boxes.
+function harness() {
+  const callbacks = new Map(), messages = [];
+  let id = 0, sizes, changes, color = '#221C11';
+  const node = (x = 0, y = 0, width = 400, height = 44, radius = 999) => ({
+    x, y, width, height, radius, dataset: {}, attributes: new Set(), events: new Map(), visible: true,
+    style: {setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; }},
+    addEventListener(k, v) { this.events.set(k, v); },
+    removeEventListener(k) { this.events.delete(k); },
+    toggleAttribute(k, v) { if (v) this.attributes.add(k); else this.attributes.delete(k); },
+    removeAttribute(k) { this.attributes.delete(k); },
+    hasAttribute(k) { return this.attributes.has(k); },
+    checkVisibility() { return this.visible && !this.hasAttribute('data-glass-covered'); },
+    getBoundingClientRect() { return {...this, bottom: this.y + this.height, right: this.x + this.width}; },
+    getAnimations() { return this.moving ? [{playState: 'running'}] : []; },
+    ownerDocument: {defaultView: {getComputedStyle: el =>
+      ({transform: el.transform ?? 'none', borderTopLeftRadius: el.radius + 'px'})}},
+  });
+  const frame = (x, y, nodes) => Object.assign(node(x, y, 800, 600), {
+    contentDocument: {documentElement: node(), getElementById: key => nodes[key]}, contentWindow: {},
+  });
+  const hostRoot = node(), headerBackdrop = node(), extensionsPanel = node(50, 10, 620, 420, 18);
+  const pill = node(50.5, 12), floating = node(8, -25), chrome = node();
+  const strip = frame(2, 1, {islandPill: pill}), floatPill = frame(102, 0, {islandPill: floating, chrome});
+  const overlay = frame(25, 9, {}), panel = node(50, 3, 400, 44, 22);
+  const shield = node(12, 10, 360, 260, 26), spaces = node(44, 16, 276, 230, 26);
+  const switcher = node(24, 24, 540, 126, 14);
+  overlay.contentWindow.blancGlassSurfaces = {panel, popovers: [shield, spaces, switcher]};
+  for (const n of [panel, shield, spaces, switcher, extensionsPanel, floatPill]) n.visible = false;
+  const excluded = {verticalTabsRail: node(), settingsSheet: node(), sheet: node(), newtab: node()};
+  const context = {
+    hostRoot, strip, floatPill, overlay, darkScheme: node(), devicePixelRatio: 2, innerWidth: 1000,
+    document: {getElementById: key => ({headerBackdrop, extensionsPanel, ...excluded})[key]},
+    stripH: () => 68, getComputedStyle: () => ({getPropertyValue: () => color}),
+    DOMMatrixReadOnly: class { constructor(scale) { this.a = +scale; } },
+    requestAnimationFrame(fn) { callbacks.set(++id, fn); return id; },
+    cancelAnimationFrame(key) { callbacks.delete(key); },
+    ResizeObserver: class {
+      constructor(fn) { sizes = this; this.fn = fn; }
+      observe() { this.pending = true; }
+      unobserve() { this.pending = false; }
+      disconnect() { this.pending = false; }
+    },
+    MutationObserver: class {
+      constructor(fn) { changes = fn; }
+      observe() {}
+      disconnect() { changes = null; }
+    },
+    async request(name, args) {
+      assert.equal(name, 'glassSurfaces');
+      messages.push(JSON.parse(JSON.stringify(args)));
+    },
+  };
+  vm.runInNewContext(host.slice(host.indexOf('  let stopGlass;'), host.indexOf('  window.blancPrototypeEvent =')), context);
+  function turn(write) {
+    const jobs = [...callbacks.values()];
+    callbacks.clear();
+    for (const fn of jobs) fn();
+    write?.();
+    if (sizes?.pending) sizes.fn();
+  }
+  const dirty = () => changes?.([{attributeName: 'style'}]);
+  return {...context, panel, pill, shield, spaces, switcher, chrome, floating, extensionsPanel,
+    headerBackdrop, excluded, callbacks, messages, turn, dirty, tint: v => { color = v; dirty(); },
+    last: () => messages.at(-1)[0]};
+}
+
+test('off stays silent, late frames inherit the opt-in and a live disable cancels pending frames', () => {
+  const h = harness();
+  h.turn();
+  assert.equal(h.messages.length, 0);
+  h.setNativeGlass(true);
+  h.overlay.events.get('load')();
+  h.turn();
+  assert.deepEqual(h.last(), [{x: 52.5, y: 13, width: 400, height: 44, radius: 22}]);
+  assert.equal(h.messages[0][1], 0x221c11);
+  assert.match(h.headerBackdrop.style['--glass-band'], /M74.5 13H430.5A22 22/);
+  for (const n of [h.hostRoot, h.overlay.contentDocument.documentElement, h.pill, h.floating])
+    assert.equal(n.dataset.nativeGlass, 'on');
+  for (const n of [h.strip.contentDocument.documentElement, ...Object.values(h.excluded)])
+    assert.equal(n.dataset.nativeGlass, undefined);
+  h.dirty(); h.turn();
+  assert.equal(h.messages.length, 1, 'no repeat for equal frames');
+  h.tint('#FFFFFF'); h.turn();
+  assert.equal(h.messages.at(-1)[1], 0xffffff);
+  h.chrome.moving = true;
+  h.dirty(); h.turn();
+  assert.equal(h.callbacks.size, 1);
+  delete h.hostRoot.dataset.nativeGlass;
+  h.pill.width++;
+  h.turn();
+  assert.equal(h.messages.length, 2, 'attribute itself gates a pending report');
+  h.setNativeGlass(true);
+  h.setNativeGlass(false);
+  h.turn();
+  assert.equal(h.callbacks.size, 0);
+  assert.equal(h.messages.length, 2);
+  assert.equal(h.headerBackdrop.style['--glass-band'], undefined);
+  assert.ok(h.pill.hasAttribute('data-glass-solid'));
+  assert.equal(h.overlay.contentDocument.documentElement.dataset.nativeGlass, undefined);
+  h.setNativeGlass(true);
+  h.turn();
+  assert.equal(h.messages.length, 3);
+  assert.ok(!h.pill.hasAttribute('data-glass-solid'));
+});
+
+test('open, retract, attached cards and float transformations use current-frame boxes', () => {
+  const h = harness();
+  h.setNativeGlass(true);
+  h.panel.visible = true;
+  h.panel.moving = true;
+  for (const [i, radius] of [22, 24.5, 26, 24.5, 22].entries()) {
+    h.turn(() => {
+      h.panel.width = 400 + 55 * (radius - 22);
+      h.dirty();
+      h.panel.height = 44 + 100 * (radius - 22);
+      h.panel.radius = radius;
+      h.dirty();
+    });
+    assert.equal(h.messages.length, i + 1);
+    assert.deepEqual(h.last(), [{x: 75, y: 12, width: h.panel.width, height: h.panel.height, radius}]);
+    assert.equal(h.callbacks.size, 1);
+  }
+  h.panel.moving = h.panel.visible = false;
+  h.shield.visible = true;
+  h.turn();
+  assert.equal(h.callbacks.size, 0, 'no idle sampling');
+  assert.equal(h.last().length, 2);
+  assert.deepEqual(h.last()[1], {x: 37, y: 19, width: 360, height: 260, radius: 26});
+  h.shield.visible = false;
+  h.spaces.visible = true;
+  h.spaces.transform = '0.92';
+  h.dirty(); h.turn();
+  assert.equal(h.last()[1].radius, 26 * .92);
+  h.spaces.visible = false;
+  h.switcher.visible = true;
+  h.dirty(); h.turn();
+  assert.equal(h.last()[1].radius, 14);
+  h.overlay.visible = false;
+  h.extensionsPanel.visible = true;
+  h.dirty(); h.turn();
+  assert.deepEqual(h.last(), [{x: 50, y: 10, width: 620, height: 420, radius: 18}]);
+  h.extensionsPanel.visible = false;
+  h.hostRoot.toggleAttribute('data-strip-covered', true);
+  h.floatPill.visible = h.chrome.moving = true;
+  h.dirty(); h.turn();
+  assert.deepEqual(h.last(), [{x: 110, y: -25, width: 400, height: 44, radius: 22}]);
+  h.floating.y = 10; h.turn();
+  assert.equal(h.last()[0].y, 10);
+  h.floating.y = -55; h.chrome.moving = false; h.turn();
+  assert.deepEqual(h.last(), []);
+  assert.equal(h.callbacks.size, 0);
+});
+
+test('starting with Reduce Transparency needs no geometry, and motionless changes need no animation loop', () => {
+  const h = harness();
+  h.setNativeGlass(false);
+  h.overlay.events.get('load')();
+  h.turn();
+  assert.equal(h.messages.length, 0);
+  assert.ok(h.overlay.contentDocument.documentElement.hasAttribute('data-glass-solid'));
+  h.setNativeGlass(true);
+  h.panel.visible = true;
+  h.panel.width = 620;
+  h.panel.height = 410;
+  h.panel.radius = 26;
+  h.dirty(); h.dirty(); h.dirty();
+  assert.equal(h.callbacks.size, 1);
+  h.turn();
+  assert.deepEqual(h.last(), [{x: 75, y: 12, width: 620, height: 410, radius: 26}]);
+  assert.equal(h.callbacks.size, 0);
+  h.panel.visible = false;
+  h.dirty(); h.turn();
+  assert.equal(h.last()[0].radius, 22);
+  assert.equal(h.callbacks.size, 0);
+});
+
+test('theme ink meets contrast targets on representative light and dark material samples', () => {
+  // Deliberately synthetic. AppKit determines the real backgrounds at runtime.
+  const {visualThemes} = JSON.parse(read('../../tokens/tokens.json'));
+  const rgb = hex => hex.slice(1).match(/../g).map(v => parseInt(v, 16));
+  const mix = (a, b, weight) => a.map((v, i) => weight * v + (1 - weight) * b[i]);
+  const luminance = c => c.map(v => v / 255).reduce((sum, n, i) =>
+    sum + [.2126, .7152, .0722][i] * (n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4), 0);
+  function ratio(a, b) {
+    const l = luminance(a), r = luminance(b);
+    return (Math.max(l, r) + .05) / (Math.min(l, r) + .05);
+  }
+  for (const source of [css, hostCss]) {
+    assert.ok(source.includes('color-mix(in srgb, var(--surface) 22%, transparent)'));
+    assert.ok(source.includes('color-mix(in srgb, var(--ink) 55%, var(--secondary))'));
+  }
+  assert.equal(Object.keys(visualThemes).length, 8);
+  for (const [name, {light, dark, privatePlanes}] of Object.entries(visualThemes)) {
+    for (const p of [light, dark, {...dark, ...privatePlanes}]) {
+      const material = p === light ? [180, 180, 180] : [86, 86, 86];
+      const background = mix(rgb(p.surface), material, .22);
+      assert.ok(ratio(rgb(p.ink), background) >= 4.5, name + ' primary');
+      assert.ok(ratio(mix(rgb(p.ink), rgb(p.secondary), .55), background) >= 4.5, name + ' secondary');
+      assert.ok(ratio(rgb(p.glyph), background) >= 3, name + ' icons');
+      assert.ok(ratio(rgb(p.accent), background) >= 3, name + ' controls');
+    }
+  }
+});

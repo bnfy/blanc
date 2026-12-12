@@ -21,6 +21,25 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-12 — Blanc 2.0 Phase 4 spike, native Island glass on macOS (off by default).**
+  Regenerate GN for `blanc/ui.gni`. No upstream patch or served path changed.
+  On macOS 26+ use `--enable-features=BlancMacLiquidGlass`. One AppKit
+  container follows the transparent Island above the page, with Regular
+  effects for the pill, floating pill, open panel, Site Protection, Extensions,
+  Spaces and Quick Switcher. Browser fullscreen keeps the visible Island.
+  Page fullscreen hides both. Reduce Transparency restores opaque theme
+  surfaces. The rail, Start Page, Settings and sheets keep their own paint.
+
+  Patch reconstruction and Node checks only. Keep the switch off pending a
+  guarded Mac build and all four Mac Studio checks. Look for live refraction
+  and edge highlights at 60 fps or better over scrolling images and video,
+  unchanged input through and around the Island, a single steady edge through
+  ⌘L, Auto-hide, resizing and view reordering, and immediate solid and glass
+  transitions on toggling Reduce Transparency. Verify contrast over the
+  actual material in light, dark and private across all eight themes.
+  The resting band normally reserves space above the page. Check refraction
+  over the page with Float and the expanded panel.
+
 - **2026-12-11 — Desktop native Views colors (Blanc 2.0 Phase 3, patch 0135).**
   ThemeService observes the profile Theme choice. Eight permanent suppliers
   separate cached providers by theme. The system mixer sets the palette and

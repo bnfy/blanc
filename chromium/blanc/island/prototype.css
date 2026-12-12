@@ -51,7 +51,7 @@ html, body { background: transparent; }
 .vertical-split-row .vertical-tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Image-based Store themes paint their toolbar artwork on the resting Island. */
-:root[data-store-toolbar] #islandPill {
+:root[data-store-toolbar] #islandPill:not([data-native-glass="on"], [data-glass-solid]) {
   --text: var(--theme-toolbar-text);
   --glyph: var(--theme-toolbar-text);
   --text-dim: var(--theme-toolbar-text);
@@ -60,14 +60,14 @@ html, body { background: transparent; }
   --hairline: var(--border);
   color: var(--theme-toolbar-text);
 }
-:root[data-store-toolbar] #islandPill::after {
+:root[data-store-toolbar] #islandPill:not([data-native-glass="on"], [data-glass-solid])::after {
   background-image: var(--theme-toolbar-image);
   background-position: center;
   background-size: cover;
 }
 
 :root[data-extensions-page] #pillFavicon.has-icon { filter: var(--theme-icon-filter, brightness(0)); }
-:root[data-store-toolbar][data-extensions-page] #pillFavicon.has-icon { filter: var(--theme-toolbar-icon-filter); }
+:root[data-store-toolbar][data-extensions-page] #islandPill:not([data-native-glass="on"], [data-glass-solid]) #pillFavicon.has-icon { filter: var(--theme-toolbar-icon-filter); }
 
 /* While the band shows the Start Page's wallpaper (host.js paintBackdrop),
    the strip lets the host's band through instead of painting its tint. */
@@ -264,3 +264,44 @@ html, body { background: transparent; }
 
 /* Dropping among the tiles: a short upright line between two tiles. */
 .tab-drag-line.tab-drag-vline { height: var(--drag-height); }
+
+/* The rail shares index.html with the pill. Keep its document and palette
+   untouched. The host paints the band, with an opening over the effect. */
+#strip:has(#islandPill[data-native-glass="on"]) {
+  background: transparent !important;
+  transition: none;
+}
+#islandPill[data-native-glass="on"][data-glass-covered] { opacity: 0; }
+
+/* Regular glass supplies the material. Strengthen secondary ink over it,
+   retaining the original edges, shadows and the panel's animated radius. */
+:root[data-native-glass="on"], :root:has(#islandPill[data-native-glass="on"]) {
+  --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));
+}
+#islandPill[data-native-glass="on"],
+:root[data-native-glass="on"] :is(#islandPanel, #shieldPop, #workspaceSwitcher, #switcherCard) {
+  --secondary: var(--glass-secondary);
+  --text-dim: var(--glass-secondary);
+}
+#islandPill[data-native-glass="on"]::after,
+:root[data-native-glass="on"] :is(#islandPanel, #shieldPop, #shieldPopPointer, #workspaceSwitcher, #switcherCard) {
+  background: color-mix(in srgb, var(--surface) 22%, transparent) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Native opt-in with Reduce Transparency. The ordinary unflagged Island
+   keeps its existing material, including on older Macs. */
+#islandPill[data-glass-solid]::after,
+:root[data-glass-solid] :is(#islandPanel, #shieldPop, #shieldPopPointer, #workspaceSwitcher, #switcherCard) {
+  background: var(--surface) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--raised-edge);
+}
+@media (prefers-contrast: more) {
+  #islandPill:is([data-native-glass="on"], [data-glass-solid])::after,
+  :root:is([data-native-glass="on"], [data-glass-solid]) :is(#islandPanel, #shieldPop, #workspaceSwitcher, #switcherCard) {
+    border: 1.5px solid var(--ink);
+  }
+}

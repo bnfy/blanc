@@ -209,3 +209,23 @@ svg[data-hl="16"], svg[data-hl="16"] * { stroke-width: 1.4 !important; }
 svg[data-hl="20"], svg[data-hl="20"] * { stroke-width: 1.75 !important; }
 svg[data-hl] { stroke-linecap: round; stroke-linejoin: round; }
 /* End Hairline weight. */
+
+/* Only these parts of the host document sit in front of Island glass. */
+:root[data-native-glass="on"] #headerBackdrop { clip-path: var(--glass-band, none); }
+:root[data-native-glass="on"] {
+  --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));
+}
+:root[data-native-glass="on"] #extensionsPanel {
+  background: color-mix(in srgb, var(--surface) 22%, transparent);
+  --secondary: var(--glass-secondary);
+  --text-dim: var(--glass-secondary);
+}
+:root[data-glass-solid] #extensionsPanel {
+  background: var(--surface);
+  border-color: var(--raised-edge);
+}
+@media (prefers-contrast: more) {
+  :root:is([data-native-glass="on"], [data-glass-solid]) #extensionsPanel {
+    border: 1.5px solid var(--ink);
+  }
+}

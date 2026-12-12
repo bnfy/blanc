@@ -437,6 +437,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #endif
 #if BUILDFLAG(IS_MAC)
 #include "blanc/browser/ui/app_menus_mac.h"
+#include "blanc/browser/ui/island_glass_mac.h"
 #include "blanc/browser/ui/window_buttons_mac.h"
 #endif
 #if BUILDFLAG(IS_LINUX)
@@ -516,6 +517,9 @@ uint32_t ActiveSandboxFlags(content::RenderFrameHost* frame) {
 constexpr char kIslandHoverOpenPref[] = "blanc.island.hover_open";
 // Shipping's islandSiteColors and searchPriorityResults (patch 0023).
 constexpr char kIslandSiteColorsPref[] = "blanc.island.site_colors";
+#if BUILDFLAG(IS_MAC)
+BASE_FEATURE(kBlancMacLiquidGlass, base::FEATURE_DISABLED_BY_DEFAULT);
+#endif
 // Match site colors from the page's styles rather than its pixels. Copying
 // the page's surface makes Viz on Windows draw that frame without
 // DirectComposition overlays, and Intel graphics flash white on it (#1842;
@@ -1666,6 +1670,9 @@ class Owner : public base::SupportsUserData::Data,
   // points into its model, so the model is declared first and outlives it.
 #if BUILDFLAG(IS_LINUX)
   base::RepeatingClosure window_buttons_changed;
+#endif
+#if BUILDFLAG(IS_MAC)
+  std::unique_ptr<blanc::IslandGlassMac> glass;
 #endif
   std::unique_ptr<AppMenuModel> main_menu_model;
   std::unique_ptr<AppMenu> main_menu;
@@ -6954,6 +6961,23 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (auto* owner = GetOwner(web_ui()->GetWebContents())) ApplyAutoHide(owner);
     OnIslandSettingChanged();
   }
+#if BUILDFLAG(IS_MAC)
+  void OnJavascriptAllowed() override {
+    auto* contents = web_ui()->GetWebContents();
+    if (!base::FeatureList::IsEnabled(kBlancMacLiquidGlass) || !IsIslandHost() ||
+        web_ui()->GetRenderFrameHost() != contents->GetPrimaryMainFrame())
+      return;
+    auto* owner = GetOwner(contents);
+    owner->glass = blanc::IslandGlassMac::Create(contents->GetNativeView(),
+        base::BindRepeating(&Handler::SendGlassState, weak_factory_.GetWeakPtr()));
+    if (owner->glass) owner->glass->Layout(IsPageFullscreen(owner->browser.get()));
+  }
+  void SendGlassState(bool enabled) {
+    if (!IsJavascriptAllowed() || !IsIslandHost()) return;
+    web_ui()->CallJavascriptFunctionUnsafe("blancPrototypeEvent",
+        base::Value("nativeGlass"), base::Value(enabled));
+  }
+#endif
 #if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
   // Only the main Island document publishes the recommendation to its pills.
   bool IsUpdateHost() {
@@ -7029,6 +7053,11 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     thumbnail_requests_.clear();
     thumbnail_warms_.clear();
     if (auto* owner = GetOwner(web_ui()->GetWebContents())) {
+#if BUILDFLAG(IS_MAC)
+      if (owner->glass && web_ui()->GetRenderFrameHost() ==
+                              web_ui()->GetWebContents()->GetPrimaryMainFrame())
+        owner->glass.reset();
+#endif
       owner->hover_card_bounds = gfx::Rect();
       owner->thumbnail_watch.reset();
       owner->thumbnail_watch_tab = -1;
@@ -12591,6 +12620,17 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       reply(true, base::Value(true));
       return;
     }
+#if BUILDFLAG(IS_MAC)
+    if (method == "glassSurfaces" && owner->glass && args.size() == 2 &&
+        args[0].is_list() && args[1].is_int() &&
+        web_ui()->GetRenderFrameHost() == contents->GetPrimaryMainFrame()) {
+      const double zoom = blink::ZoomLevelToZoomFactor(
+          content::HostZoomMap::GetZoomLevel(contents));
+      owner->glass->SetSurfaces(args[0].GetList(), args[1].GetInt(), zoom);
+      reply(true, base::Value());
+      return;
+    }
+#endif
     if (method == "pillBounds" && args.size() == 4 &&
         std::ranges::all_of(args, [](const auto& v) { return v.is_int(); })) {
       owner->pill_bounds = gfx::Rect(args[0].GetInt(), args[1].GetInt(),
@@ -16043,6 +16083,9 @@ void LayoutIsland(views::View* parent, int top) {
   auto* extensions = browser_view->toolbar()->extensions_container_for_testing();
   const bool page_fullscreen = IsPageFullscreen(browser_view->browser());
   view->SetVisible(!page_fullscreen);
+#if BUILDFLAG(IS_MAC)
+  if (owner->glass) owner->glass->Layout(page_fullscreen);
+#endif
   if (!extensions) return;
   if (page_fullscreen) {
     extensions->SetVisible(false);

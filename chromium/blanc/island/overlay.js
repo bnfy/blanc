@@ -113,6 +113,12 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
   const glancePickerClose = document.getElementById('glancePickerClose');
   const glancePickerLive = document.getElementById('glancePickerLive');
 
+  // Keep the glass allowlist with the overlay's modes. The host measures
+  // these elements through the last painted frame, even after mode clears.
+  if (isMac) window.blancGlassSurfaces = Object.freeze({
+    panel: islandPanel, popovers: Object.freeze([shieldPop, workspaceSwitcher, switcherCard]),
+  });
+
   let state = { tabs: [], activeTabId: null, glanceTabId: null, groups: [], closed: [] };
   /** @type {null | 'panel' | 'palette' | 'glance' | 'find' | 'shield' | 'capture' | 'spaces' | 'group-menu'} */
   let mode = null;
