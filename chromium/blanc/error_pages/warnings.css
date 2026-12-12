@@ -33,12 +33,9 @@
   mask-image: var(--hl-router);
 }
 
+/* Blanc never promotes Google's enhanced Safe Browsing (owner, December 11,
+   2026). Chromium offers it whenever enhanced protection is off, and its
+   script only clears `hidden`, so hide the box outright. */
 #enhanced-protection-message {
-  background-color: var(--surface);
-  color: var(--heading-color);
-}
-
-#enhanced-protection-message .icon {
-  background-color: var(--glyph);
-  mask: var(--hl-lightbulb) center / contain no-repeat;
+  display: none !important;
 }

@@ -136,3 +136,15 @@ test('offline errors keep the localized heading and show Hairline Wi-Fi off with
   const data = icons.match(/--hl-wifi-off: url\("data:image\/svg\+xml;base64,([^"]+)/)[1];
   assert.ok(Buffer.from(data, 'base64').toString().includes(drawing('wifi-off', {grid: 20})));
 });
+
+// Owner, December 11, 2026: Blanc never promotes Google's enhanced Safe
+// Browsing on its warnings. Chromium shows the box whenever enhanced protection
+// is off (Safe Browsing need not be on), and its script only clears `hidden`,
+// so the warnings' stylesheet hides it outright.
+test('the warnings hide the enhanced protection box', () => {
+  const css = read(`${pages}/warnings.css`);
+  const rule = css.match(/#enhanced-protection-message\s*\{([^}]*)\}/);
+  assert.ok(rule, 'warnings.css has a rule for #enhanced-protection-message');
+  assert.match(rule[1], /display:\s*none\s*!important/);
+  assert.doesNotMatch(css, /#enhanced-protection-message\s+\.icon/, 'no styling left for a hidden box');
+});
