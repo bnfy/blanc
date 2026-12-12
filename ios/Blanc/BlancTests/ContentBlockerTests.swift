@@ -9,6 +9,9 @@ final class ContentBlockerTests: XCTestCase {
     final class FakeRuleListStore: RuleListStoring {
         var lookupResult: Bool = false
         var compileResult: Bool = true
+        /// Identifiers the store reports as compiled, as WebKit's store would list them.
+        var availableIdentifiers: [String] = []
+        private(set) var removedIdentifiers: [String] = []
         private var lookupCallback: ((Bool) -> Void)?
         private var compileCallback: ((Bool) -> Void)?
 
@@ -33,6 +36,14 @@ final class ContentBlockerTests: XCTestCase {
             } else {
                 compileCallback = completed
             }
+        }
+
+        func availableRuleListIdentifiers(_ completion: @escaping ([String]) -> Void) {
+            completion(availableIdentifiers)
+        }
+
+        func removeRuleList(forIdentifier identifier: String) {
+            removedIdentifiers.append(identifier)
         }
 
         func flushCompile() {
@@ -312,6 +323,64 @@ final class ContentBlockerTests: XCTestCase {
         blocker.setEnabled(true)
         blocker.attach(to: target)
         XCTAssertEqual(target.attachCount, 1, "re-enable after a disabled-launch prepare attaches")
+    }
+
+    // MARK: - Stale rule list cleanup
+
+    func testStaleIdentifiersAreOtherBlancVersionsOnly() {
+        // WebKit keeps its own lists in the same store (seen in the simulator);
+        // only Blanc's eight-hex-digit blocklist versions are ours to remove.
+        let stale = ContentBlocker.staleRuleListIdentifiers(
+            in: [
+                "3db734c6",
+                "3e550f81",
+                "com.apple.WebPrivacy.ResourceMonitorURLsRuleList",
+                "integration-3e550f81",
+                "DEADBEEF",
+                "0a1b2c3d",
+            ],
+            current: "3e550f81"
+        )
+
+        XCTAssertEqual(stale, ["3db734c6", "0a1b2c3d"])
+    }
+
+    func testCacheHitRemovesStaleRuleLists() {
+        let store = FakeRuleListStore()
+        store.lookupResult = true
+        store.availableIdentifiers = ["3db734c6", "3e550f81"]
+        let blocker = ContentBlocker(store: store)
+        blocker.prepare(version: "3e550f81", jsonProvider: { "[]" })
+
+        XCTAssertEqual(store.removedIdentifiers, ["3db734c6"])
+    }
+
+    func testCompileSuccessRemovesStaleRuleLists() {
+        let store = FakeRuleListStore()
+        store.lookupResult = false
+        store.compileResult = false
+        store.availableIdentifiers = ["3db734c6", "3e550f81"]
+        let blocker = ContentBlocker(store: store)
+        blocker.prepare(version: "3e550f81", jsonProvider: { "[]" })
+        store.flushLookup(found: false)
+
+        XCTAssertEqual(store.removedIdentifiers, [], "nothing is removed before the new list is ready")
+
+        store.flushCompile()
+        XCTAssertEqual(store.removedIdentifiers, ["3db734c6"])
+    }
+
+    func testCompileFailureRemovesNothing() {
+        let store = FakeRuleListStore()
+        store.lookupResult = false
+        store.compileResult = false
+        store.availableIdentifiers = ["3db734c6"]
+        let blocker = ContentBlocker(store: store)
+        blocker.prepare(version: "3e550f81", jsonProvider: { "[]" })
+        store.flushLookup(found: false)
+        store.failCompile()
+
+        XCTAssertEqual(store.removedIdentifiers, [])
     }
 
     // MARK: - Integration Test
