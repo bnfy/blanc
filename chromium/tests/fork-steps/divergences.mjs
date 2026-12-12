@@ -488,8 +488,19 @@ export const DIVERGENCES = new Map([
     const metrics = await strip.locator(rowTitles).first().evaluate((title) => {
       const row = title.closest('.vertical-tab-primary').getBoundingClientRect();
       const rect = title.getBoundingClientRect();
-      return {top: rect.top - row.top, bottom: row.bottom - rect.bottom, height: rect.height, lineHeight: parseFloat(getComputedStyle(title).lineHeight)};
+      const style = getComputedStyle(title);
+      return {top: rect.top - row.top, bottom: row.bottom - rect.bottom, height: rect.height,
+        lineHeight: parseFloat(style.lineHeight), font: style.fontFamily,
+        border: getComputedStyle(title.closest('.vertical-tab-row')).borderTopWidth};
     });
+    assert.match(metrics.font, /^"?Allo"?/);
+    assert.equal(metrics.border, '0px');
+    const tile = await strip.locator('#verticalTabsRail [data-tiles] > .vertical-tab-row').first().evaluate((pin) => {
+      const style = getComputedStyle(pin);
+      const icon = getComputedStyle(pin.querySelector('.vertical-tab-favicon'));
+      return [style.height, style.borderRadius, icon.width, icon.height];
+    });
+    assert.deepEqual(tile, ['48px', '10px', '20px', '20px']);
     assert.ok(metrics.top >= 0 && metrics.bottom >= 0 && metrics.height >= metrics.lineHeight - 1, JSON.stringify(metrics));
     // One pass, as shipping reads them: the rail re-renders on each tab update.
     const headerSizes = await strip.evaluate(() => [...document.querySelectorAll('.vertical-tabs-group-header')]

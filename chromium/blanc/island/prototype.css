@@ -131,7 +131,11 @@ html, body { background: transparent; }
   gap: 6px;
   padding: 2px 0 6px;
 }
-.vertical-tabs-section[data-tiles] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.vertical-tabs-section[data-tiles] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
 .island-drag-section[data-tiles] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 [data-tiles] > .vertical-tabs-section-heading,
 [data-tiles] > .island-ghead {
@@ -156,9 +160,19 @@ html, body { background: transparent; }
   border: 1px solid transparent;
   border-radius: var(--radius-md);
 }
+/* Only the docked rail sits directly on canvas. */
+[data-tiles] > .vertical-tab-row {
+  background: light-dark(
+    color-mix(in srgb, var(--surface) 64%, var(--muted-surface)),
+    color-mix(in srgb, var(--surface) 78%, var(--muted-surface)));
+}
 [data-tiles] > .vertical-tab-row:hover,
 [data-tiles] > .island-row.tab-row:hover { background: var(--row-hover); }
-[data-tiles] > .vertical-tab-row.active,
+[data-tiles] > .vertical-tab-row.active {
+  background: var(--surface);
+  border-color: var(--raised-edge);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
 [data-tiles] > .island-row.tab-row.active {
   background: var(--surface-raised);
   border-color: var(--border);
@@ -216,6 +230,11 @@ html, body { background: transparent; }
   box-shadow: 0 0 0 1px var(--border);
   opacity: 1;
 }
+[data-tiles] > .vertical-tab-row .vertical-tab-audio {
+  color: var(--glyph);
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+[data-tiles] > .vertical-tab-row .vertical-tab-audio.muted { color: var(--secondary); }
 [data-tiles] > .vertical-tab-row .vertical-tab-audio svg,
 [data-tiles] > .island-row.tab-row .row-mute svg { width: 11px; height: 11px; }
 [data-tiles] > .island-row.tab-row .row-mute:not(.on) svg { display: none; }
