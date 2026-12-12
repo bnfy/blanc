@@ -40,14 +40,25 @@ test('the Settings picture names Blanc Beta, not Google Chrome', () => {
   assert.doesNotMatch(svg, /Google|Chrome/);
 });
 
-test('the header art and the button take the Sunrise palette', () => {
-  for (const name of ['header_background.svg', 'header_background_dark.svg']) {
+test('the header art is Champagne and the dialog follows the theme in Allo', () => {
+  const art = {'header_background.svg': ['#F5EFE1', '#EAE3D3', '#E5C57B'],
+               'header_background_dark.svg': ['#2C2416', '#3A2F1C', '#825E16']};
+  for (const [name, colors] of Object.entries(art)) {
     const svg = added(`chrome/browser/resources/default_browser/default_browser_modal/${name}`);
     assert.doesNotMatch(svg, /#(D3E3FD|7CACF8|6DD58C|0842A0|1B6EF3|198639)/i, name);
+    for (const color of colors) assert.ok(svg.includes(color), name + ' ' + color);
   }
   const css = added('chrome/browser/resources/default_browser/default_browser_modal/app.css');
-  for (const value of ['#805d28', '#f2eade', '#d4ad66', '#2d251d']) assert.ok(css.includes(value), value);
-  assert.match(css, /--color-button-background-prominent/);
+  // The profile's theme from the color mixer (0135), never fixed colors.
+  assert.match(css, /--color-button-background-prominent: var\(--color-sys-primary\)/);
+  assert.match(css, /--blanc-illustration-background: var\(--color-sys-base-tonal-container\)/);
+  assert.doesNotMatch(css, /#[0-9a-f]{6}/i);
+  assert.match(css, /font-family: 'Allo'/);
+  // Allo is the error pages' copy, declared on the document.
+  const page = added('chrome/browser/resources/default_browser/default_browser_modal/default_browser_modal.css');
+  // Chromium's stylelint wants single quotes; the face is otherwise the same.
+  const face = text => text.match(/@font-face \{[^}]*\}/)[0].replaceAll("'", '"');
+  assert.equal(face(page), face(fs.readFileSync(new URL('../blanc/error_pages/allo-error-pages.css', import.meta.url), 'utf8')));
 });
 
 test('the dialog\'s text is true for Blanc: no sync claim', () => {

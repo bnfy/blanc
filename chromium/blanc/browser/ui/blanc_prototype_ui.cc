@@ -1655,6 +1655,20 @@ class OverlayFocusListener final : public views::FocusChangeListener {
   raw_ptr<Owner> owner_;
 };
 
+
+// The Extensions page's branding with Allo filled in from Blanc's bundled
+// pages, as Settings loads it (no network request, no CSP change).
+const std::u16string& ExtensionsBrandingScript() {
+  static const base::NoDestructor<std::u16string> script([] {
+    std::u16string text(kBlancExtensionsBranding);
+    const auto bytes = blanc::island_resources::Find("pages/allo-variable-latin.woff2");
+    base::ReplaceFirstSubstringAfterOffset(&text, 0, u"__BLANC_ALLO__",
+                                           bytes ? base::ASCIIToUTF16(base::Base64Encode(*bytes)) : std::u16string());
+    return text;
+  }());
+  return *script;
+}
+
 class Owner : public base::SupportsUserData::Data,
               public content::WebContentsObserver,
               public content::RenderWidgetHost::InputEventObserver,
@@ -2409,7 +2423,7 @@ class Owner : public base::SupportsUserData::Data,
     auto* frame = web_contents()->GetPrimaryMainFrame();
     const GURL& url = frame->GetLastCommittedURL();
     if (frame->IsRenderFrameLive() && url.scheme() == "chrome" && url.host() == "extensions") {
-      frame->ExecuteJavaScript(kBlancExtensionsBranding, base::NullCallback());
+      frame->ExecuteJavaScript(ExtensionsBrandingScript(), base::NullCallback());
       return;
     }
     if (!frame->IsRenderFrameLive() || url.scheme() != "https" ||

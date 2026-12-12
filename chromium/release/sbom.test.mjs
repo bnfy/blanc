@@ -29,8 +29,7 @@ function world({notice} = {}) {
     ...fs.readdirSync(path.join(ROOT, 'chromium/blanc/third_party/blocker/licenses')).map(f => `chromium/blanc/third_party/blocker/licenses/${f}`),
     'chromium/blanc/notices/LICENSE', 'chromium/blanc/notices/ASSET-LICENSE.md', 'chromium/blanc/notices/THIRD-PARTY-NOTICES.md'].forEach(copy);
   for (const entry of extra.blancAssets) {
-    if (entry.embedded) copy(`chromium/blanc/${entry.embedded}`);
-    else entry.files.forEach(file => copy(`chromium/blanc/island/${file}`));
+    entry.files.forEach(file => copy(`chromium/blanc/island/${file}`));
     const asset = entry.asset ? policy.assets.find(a => a.id === entry.asset) : entry;
     copy(asset.licenseFile); if (entry.asset) copy(asset.file);
   }
@@ -188,12 +187,12 @@ test('the beta notice is generated, current, and names only what the beta ships'
   const notice = fs.readFileSync(path.join(ROOT, NOTICE), 'utf8');
   assert.equal(notice, make(), 'run node chromium/release/fork-notice.mjs');
   for (const name of ['Electron', '@1password', 'uBlock Origin', 'Dark Reader', 'electron-updater', 'Lucide']) assert.ok(!notice.includes(name), name);
-  for (const name of ['@ghostery/adblocker 2.18.2', 'EasyList', 'EasyPrivacy', 'Allo Latin variable webfont', 'Embedded only in chrome://extensions', 'Kagi bangs', 'Hairline Icons', 'Mozilla Public License'])
+  for (const name of ['@ghostery/adblocker 2.18.2', 'EasyList', 'EasyPrivacy', 'Allo Latin variable webfont', 'Kagi bangs', 'Hairline Icons', 'Mozilla Public License'])
     assert.ok(notice.includes(name), name);
-  assert.doesNotMatch(notice, /Caveat/);
+  // chrome://extensions loads Allo from the Island; it embeds no font of its own.
+  assert.doesNotMatch(notice, /Caveat|Inter Latin webfont|Instrument Sans/);
+  assert.doesNotMatch(fs.readFileSync(path.join(ROOT, 'chromium/blanc/browser/ui/blanc_extensions_branding.h'), 'utf8'), /font\/woff2|d09GMg/);
   const w = world();
-  fs.writeFileSync(path.join(w.root, 'chromium/blanc/browser/ui/blanc_extensions_branding.h'), '');
-  assert.throws(() => gather(release, w.scan, w.src, w.options), /missing embedded/);
   blockerBundle(w.root);
   fs.appendFileSync(path.join(w.root, 'chromium/blanc/third_party/blocker/licenses/tldts-experimental-LICENSE'), 'x');
   assert.throws(() => blockerBundle(w.root), /licence text changed/);

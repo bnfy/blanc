@@ -15,25 +15,17 @@ INTERFACE FONTS, DATA AND ICONS
   Source: https://github.com/googlefonts/roboto-flex
   Licence text 2 below
 - Allo Latin variable webfont 1.2.3 — OFL-1.1
-  Attribution: Josh Puckett and The Inter Project Authors. Modified Versions of Allo Variable 1.2.3 for Blanc WebUI (Latin, Latin Extended-A and shortcut symbols, weight 100-900, roundness 0-100) and desktop error pages (error_pages/allo-error-pages.css, Latin subset, weight 400-700, roundness 50, optical size 14)
+  Attribution: Josh Puckett and The Inter Project Authors. Modified Versions of Allo Variable 1.2.3 for Blanc WebUI (Latin, Latin Extended-A and shortcut symbols, weight 100-900, roundness 0-100) and desktop error pages (error_pages/allo-error-pages.css, Latin subset, weight 400-700, roundness 50, optical size 14), whose subset the default-browser dialog and Print Preview also carry (patches 0109 and 0141); chrome://extensions loads the full font from the Island's pages
   Source: https://github.com/joshpuckett/allo
   Licence text 3 below
-- Inter Latin webfont — OFL-1.1
-  Attribution: Embedded only in chrome://extensions
-  Source: https://github.com/rsms/inter
-  Licence text 4 below
-- Instrument Sans Latin variable webfont 5.3.0 — OFL-1.1
-  Attribution: Embedded only in chrome://extensions
-  Source: https://github.com/Instrument/instrument-sans
-  Licence text 5 below
 - Kagi bangs 449cf7a18c66 — MIT
   Attribution: Kagi Search and contributors; compiled into the Island's pages/bangs-catalog.js by bangs/build.mjs
   Source: https://github.com/kagisearch/bangs
-  Licence text 6 below
+  Licence text 4 below
 - Hairline Icons — MIT
   Attribution: Hairline UI (hairlineui.com); the Island's, Start Page's and Settings' icons and Chromium's WebUI and vector icons the beta shows, drawn at Blancmail's line weight by chromium/tools/hairline.mjs from chromium/blanc/hairline/icons.json (patches 0133 and 0134)
   Source: https://github.com/Hairline-UI/hairline-icons
-  Licence text 7 below
+  Licence text 5 below
 
 CHROMIUM COMPONENTS ITS CREDITS PAGE LEAVES OUT
 
@@ -41,7 +33,7 @@ Chromium ships these, but Chromium-credits.html does not list them.
 
 - @vscode/web-custom-data 0.5.2 — MIT
   Source: https://github.com/microsoft/vscode-custom-data
-  Licence text 8 below
+  Licence text 6 below
 
 CONTENT BLOCKER
 
@@ -51,37 +43,37 @@ The blocker engine is built from unmodified npm releases of the Ghostery adblock
 
 - @ghostery/adblocker-extended-selectors 2.18.2 — MPL-2.0
   Source: https://www.npmjs.com/package/@ghostery/adblocker-extended-selectors/v/2.18.2
-  Licence text 9 below
+  Licence text 7 below
 - @ghostery/adblocker 2.18.2 — MPL-2.0
   Source: https://www.npmjs.com/package/@ghostery/adblocker/v/2.18.2
-  Licence text 9 below
+  Licence text 7 below
 - @ghostery/url-parser 1.3.1 — MPL-2.0
   Source: https://www.npmjs.com/package/@ghostery/url-parser/v/1.3.1
-  Licence text 10 below
+  Licence text 8 below
 - @remusao/guess-url-type 2.1.0 — MPL-2.0
   Source: https://www.npmjs.com/package/@remusao/guess-url-type/v/2.1.0
-  Licence text 11 below
+  Licence text 9 below
 - @remusao/small 2.1.0 — MPL-2.0
   Source: https://www.npmjs.com/package/@remusao/small/v/2.1.0
-  Licence text 11 below
+  Licence text 9 below
 - @remusao/smaz-compress 2.2.0 — MPL-2.0
   Source: https://www.npmjs.com/package/@remusao/smaz-compress/v/2.2.0
-  Licence text 11 below
+  Licence text 9 below
 - @remusao/smaz-decompress 2.2.0 — MPL-2.0
   Source: https://www.npmjs.com/package/@remusao/smaz-decompress/v/2.2.0
-  Licence text 11 below
+  Licence text 9 below
 - @remusao/smaz 2.2.0 — MPL-2.0
   Source: https://www.npmjs.com/package/@remusao/smaz/v/2.2.0
-  Licence text 11 below
+  Licence text 9 below
 - @remusao/trie 2.1.0 — MPL-2.0
   Source: https://www.npmjs.com/package/@remusao/trie/v/2.1.0
-  Licence text 11 below
+  Licence text 9 below
 - tldts-experimental 7.4.10 — MIT
   Source: https://www.npmjs.com/package/tldts-experimental/v/7.4.10
-  Licence text 12 below
+  Licence text 10 below
 - Ghostery extended-selectors procedural renderer (adapted) 2.18.2 — MPL-2.0
   Source: https://github.com/ghostery/adblocker
-  Licence text 9 below
+  Licence text 7 below
 - Ghostery adblocker resources 2.18.2 — MPL-2.0
   Source: https://github.com/ghostery/adblocker/tree/c4c20aa63e3a72113f66777cf35a3f58877a36ee
   SHA-256: e14b498f693c4166d27971f7fdfe49b167c139a8e659cc59bedc9ab29a2348f5
@@ -398,198 +390,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ==== Licence text 4 ====
 
-Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-https://scripts.sil.org/OFL
-
-
------------------------------------------------------------
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide
-development of collaborative font projects, to support the font creation
-efforts of academic and linguistic communities, and to provide a free and
-open framework in which fonts may be shared and improved in partnership
-with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and
-redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded,
-redistributed and/or sold with any software provided that any reserved
-names are not used by derivative works. The fonts and derivatives,
-however, cannot be released under any other type of license. The
-requirement for fonts to remain under this license does not apply
-to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright
-Holder(s) under this license and clearly marked as such. This may
-include source files, build scripts and documentation.
-
-"Reserved Font Name" refers to any names specified as such after the
-copyright statement(s).
-
-"Original Version" refers to the collection of Font Software components as
-distributed by the Copyright Holder(s).
-
-"Modified Version" refers to any derivative made by adding to, deleting,
-or substituting -- in part or in whole -- any of the components of the
-Original Version, by changing formats or by porting the Font Software to a
-new environment.
-
-"Author" refers to any designer, engineer, programmer, technical
-writer or other person who contributed to the Font Software.
-
-PERMISSION & CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Font Software, to use, study, copy, merge, embed, modify,
-redistribute, and sell modified and unmodified copies of the Font
-Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components,
-in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled,
-redistributed and/or sold with any software, provided that each copy
-contains the above copyright notice and this license. These can be
-included either as stand-alone text files, human-readable headers or
-in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.
-
-==== Licence text 5 ====
-
-Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans) InstrumentSans-Italic[wdth,wght].ttf: Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
-
-
------------------------------------------------------------
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide
-development of collaborative font projects, to support the font creation
-efforts of academic and linguistic communities, and to provide a free and
-open framework in which fonts may be shared and improved in partnership
-with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and
-redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded,
-redistributed and/or sold with any software provided that any reserved
-names are not used by derivative works. The fonts and derivatives,
-however, cannot be released under any other type of license. The
-requirement for fonts to remain under this license does not apply
-to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright
-Holder(s) under this license and clearly marked as such. This may
-include source files, build scripts and documentation.
-
-"Reserved Font Name" refers to any names specified as such after the
-copyright statement(s).
-
-"Original Version" refers to the collection of Font Software components as
-distributed by the Copyright Holder(s).
-
-"Modified Version" refers to any derivative made by adding to, deleting,
-or substituting -- in part or in whole -- any of the components of the
-Original Version, by changing formats or by porting the Font Software to a
-new environment.
-
-"Author" refers to any designer, engineer, programmer, technical
-writer or other person who contributed to the Font Software.
-
-PERMISSION & CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Font Software, to use, study, copy, merge, embed, modify,
-redistribute, and sell modified and unmodified copies of the Font
-Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components,
-in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled,
-redistributed and/or sold with any software, provided that each copy
-contains the above copyright notice and this license. These can be
-included either as stand-alone text files, human-readable headers or
-in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.
-
-==== Licence text 6 ====
-
 MIT License
 
 Copyright (c) 2024 Kagi Search
@@ -612,7 +412,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-==== Licence text 7 ====
+==== Licence text 5 ====
 
 MIT License
 
@@ -624,7 +424,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-==== Licence text 8 ====
+==== Licence text 6 ====
 
     MIT License
 
@@ -648,7 +448,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
 
-==== Licence text 9 ====
+==== Licence text 7 ====
 
 Copyright (c) 2017-present Ghostery GmbH. All rights reserved.
 
@@ -1026,7 +826,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.
 
-==== Licence text 10 ====
+==== Licence text 8 ====
 
 Copyright (c) 2017-2025 Ghostery GmbH. All rights reserved.
 
@@ -1404,7 +1204,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.
 
-==== Licence text 11 ====
+==== Licence text 9 ====
 
 Mozilla Public License Version 2.0
 ==================================
@@ -1780,7 +1580,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.
 
-==== Licence text 12 ====
+==== Licence text 10 ====
 
 Copyright (c) 2017 Thomas Parisot, 2018 Rémi Berson
 

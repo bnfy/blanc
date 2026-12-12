@@ -113,9 +113,7 @@ export function gather(r, scan, src, {root = ROOT, extra = JSON.parse(fs.readFil
   const blanc = extra.blancAssets.map(entry => {
     const base = entry.asset ? policy.assets.find(a => a.id === entry.asset) : entry;
     check(base, `unknown compliance asset: ${entry.asset}`);
-    // chrome://extensions embeds two fonts independently of the Island.
-    // Keep their licences until those bytes are removed from the header.
-    const files = entry.embedded ? [] : entry.files.map(file => {
+    const files = entry.files.map(file => {
       const digest = sha256(fs.readFileSync(inside(path.join(root, 'chromium/blanc/island'), file)));
       equal(digest, island[file], `Island file differs from the pinned asset manifest: ${file}`);
       // A copied asset must be the very file compliance reviewed; a built one
@@ -123,12 +121,6 @@ export function gather(r, scan, src, {root = ROOT, extra = JSON.parse(fs.readFil
       if (entry.asset && !entry.derived) equal(digest, sha256(fs.readFileSync(inside(root, base.file))), `Island file is not the reviewed ${entry.asset} file`);
       return {path: `island/${file}`, sha256: digest};
     });
-    if (entry.embedded) {
-      const bytes = fs.readFileSync(inside(root, base.file));
-      const header = fs.readFileSync(inside(path.join(root, 'chromium/blanc'), entry.embedded), 'utf8');
-      check(header.includes(`"${bytes.toString('base64')}"`), `missing embedded ${entry.asset}`);
-      files.push({path: entry.embedded, sha256: sha256(bytes)});
-    }
     return {ref: `blanc-asset:${entry.asset || entry.name}`, name: base.name, version: base.version || null, license: base.license,
       url: base.homepage, attribution: entry.attribution || base.attribution || null, noticeMatch: entry.noticeMatch || base.name,
       licenseText: keep(text(inside(root, base.licenseFile))), files};

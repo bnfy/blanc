@@ -62,7 +62,28 @@ hardware stays pending.
   checks only. The guarded build, live theme changes and native surface checks
   in light, dark and private are pending.
 
-- **2026-12-12 — macOS Island in its own window for Liquid Glass (Phase 4 spike, patch 0140; unpushed).**
+- **2026-12-12 — Extensions, default-browser dialog and Print Preview follow the theme (Blanc 2.0 Phase 3, patches 0109 and 0141).**
+  chrome://extensions takes the profile's theme from Chromium's own color
+  variables (patch 0135's mixer) instead of a fixed Sunrise palette, and Allo
+  from the Island's pages, filled in by `ExtensionsBrandingScript()` in
+  `blanc_prototype_ui.cc`, so its header embeds no font: the SBOM and the
+  beta notice no longer list Inter or Instrument Sans, and `sbom.mjs` loses
+  its embedded-font path. The search field's focus ring is a 1px line. Patch
+  0109 gives the default-browser dialog the theme's colors and the error
+  pages' Allo subset, and draws its header art in Champagne. New patch 0141
+  does the same for Print Preview, and its PDF viewer's background takes
+  Champagne's canvas (#F5EFE1, dark #120E08), because that viewer can't read
+  the profile's theme. 0109 grows by 1 path and 1 hunk, and 0141 adds 6 paths
+  and 10 hunks. The 132 incremental desktop patches cover 422 distinct paths
+  and 1084 hunks (455 paths and 1273 hunks with the foundation baseline).
+  Guarded Prototype build on the Mac Studio. Checked by DevTools captures in
+  Champagne light and dark: the Extensions page, the dialog and Print Preview
+  use the theme and Allo, and a page's alert is a Champagne dark Views
+  dialog. Private windows, the other seven themes and Windows and Linux are
+  unchecked. Chromium's 2px Views focus ring (the alert's OK button) is
+  unchanged.
+
+- **2026-12-12 — macOS Island in its own window for Liquid Glass (Phase 4 spike, patch 0140; pushed 74e0ba895).**
   Behind `kBlancMacLiquidGlass` on macOS 26, the Island moves into a
   see-through child window above the browser window, so native glass can
   sit under it (inside the browser window Chromium draws the page and the
