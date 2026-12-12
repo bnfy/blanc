@@ -9,16 +9,16 @@
  * tab-groups cards were a small pill stranded on an otherwise empty field.
  *
  * Every card is a Sunrise composition (docs/brand-usage.md): the original gold
- * Sunrise artwork with clear space and nothing behind it, a Blanc White or dark
- * Sunrise surface, a gold label naming the feature, the page's own
- * Blubird Display headline, and the website's address. A soft gold horizon may glow
+ * Sunrise artwork with clear space and nothing behind it, a Champagne light or
+ * dark surface, a gold label naming the feature, the page's own Allo Display
+ * headline, and the website's address. A soft gold horizon may glow
  * near the bottom edge, always away from the mark. The product is always real:
  * a released native capture framed as a window, or the feature page's OWN
  * Island figure, so a change to the Island reaches the share cards by
  * re-running this. Three compositions share that system:
  *
- *   horizon  og-image.png. Centered copy over the dawn Start Page, whose sun
- *            sits on the card's own gold horizon line.
+ *   horizon  og-image.png. The stacked Blanc lockup and a line over the dawn
+ *            Start Page, whose sun sits on the card's own gold horizon line.
  *   window   Copy on the left, a native capture on the right.
  *   figure   An open panel beside the copy, or a resting pill standing on the
  *            horizon below it.
@@ -31,7 +31,7 @@ import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { blubirdFontFaces } from './blubird-card-fonts.mjs';
+import { alloFontFaces } from './allo-card-fonts.mjs';
 
 const SITE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST_ROOT = path.join(SITE_ROOT, 'dist');
@@ -42,13 +42,13 @@ const HEIGHT = 630;
 /* Headlines are each page's own h1, so a shared link previews the sentence the
  * visitor is about to land on, and the label is the page's own eyebrow (the
  * Spaces page's names the feature, Blanc Spaces). og-image.png is the
- * site-wide default and takes the homepage hero's line and description. */
+ * site-wide default: the homepage hero's wordmark, as the stacked lockup, and
+ * a line about Blanc. */
 const CARDS = [
   {
     out: 'og-image.png',
     layout: 'horizon',
     capture: 'home-wallpaper-dawn-v1.35.0.png',
-    headline: 'A little less browser.',
     sub: 'A minimal desktop browser, with ad and tracker blocking built in.',
   },
   {
@@ -196,20 +196,23 @@ const browser = await chromium.launch({ channel: 'chrome', headless: true });
 
 // The original gold artwork, never a tint of the monochrome favicon.svg.
 const sunrise = dataUrl(path.join(PUBLIC_ROOT, 'sunrise-hero-mark.png'), 'image/png');
-// The website's faces: titles in Blubird Display, everything else in Blubird Text.
-const blubird = blubirdFontFaces();
+// The stacked (S2) lockup master, unchanged, for the site-wide card.
+const stackedLockup = dataUrl(path.join(SITE_ROOT, '../docs/design-system/wordmark/blanc-wordmark-stacked-light.svg'), 'image/svg+xml');
+// The website's faces: titles in Allo Display, everything else in Allo Text.
+const allo = alloFontFaces();
 
-// The website's Sunrise tokens (site.css) and the dark surface the dusk
+// Champagne, Blanc 2.0's default theme (docs/design-system/DESIGN-SYSTEM.md),
+// as the website uses it: the warm canvas and the dark canvas the dusk
 // captures sit on. Gold on dark is the website's --site-gold-on-dark.
 const THEMES = {
   light: {
-    bg: '#F7F0E5', wash: 'none', ink: '#14110D', muted: '#6B6257', gold: '#805D28',
-    glow: 'rgba(212, 173, 102, 0.30)', line: 'rgba(184, 140, 72, 0.55)', shadow: 'rgba(96, 64, 24, 0.24)',
+    bg: '#F5EFE1', wash: 'none', ink: '#231C11', muted: '#645740', gold: '#825E16',
+    glow: 'rgba(229, 197, 123, 0.34)', line: 'rgba(130, 94, 22, 0.42)', shadow: 'rgba(70, 60, 42, 0.24)',
   },
   dark: {
-    bg: '#221C19', wash: 'linear-gradient(180deg, #1E1916 0%, #251E1B 55%, #2E231E 100%)',
-    ink: '#F7F0E5', muted: '#B9AE9F', gold: '#D4AD66',
-    glow: 'rgba(212, 173, 102, 0.24)', line: 'rgba(212, 173, 102, 0.45)', shadow: 'rgba(0, 0, 0, 0.55)',
+    bg: '#120E08', wash: 'linear-gradient(180deg, #120E08 0%, #1A150D 55%, #221C11 100%)',
+    ink: '#F8F3E8', muted: '#C1B49C', gold: '#E5C57B',
+    glow: 'rgba(229, 197, 123, 0.22)', line: 'rgba(229, 197, 123, 0.42)', shadow: 'rgba(0, 0, 0, 0.55)',
   },
 };
 
@@ -362,15 +365,15 @@ function placeFigure(art, { cx, cy, width, height }) {
 function compose(card, art) {
   const t = THEMES[card.theme || 'light'];
   const head = `
-    ${blubird}
+    ${allo}
     * { box-sizing: border-box; margin: 0; }
     html, body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; }
     body { position: relative; background: ${t.bg}; background-image: ${t.wash};
-           color: ${t.ink}; font-family: 'Blubird Text', sans-serif; -webkit-font-smoothing: antialiased; }
+           color: ${t.ink}; font-family: 'Allo Text', sans-serif; -webkit-font-smoothing: antialiased; }
     /* The Sunrise artwork at its own geometry: no badge, tint or glow. */
     .mark { display: block; width: 56px; height: 56px; }
-    .kicker { color: ${t.gold}; font: 500 15px/1 'Blubird Text', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
-    h1 { font-family: 'Blubird Display', sans-serif; font-size: 64px; font-weight: 400; letter-spacing: 0; line-height: 1.04;
+    .kicker { color: ${t.gold}; font: 600 15px/1 'Allo Text', sans-serif; letter-spacing: 0.12em; text-transform: uppercase; }
+    h1 { font-family: 'Allo Display', sans-serif; font-size: 64px; font-weight: 900; letter-spacing: 0; line-height: 1.04;
          text-wrap: balance; color: ${t.ink}; }
     .sub { color: ${t.muted}; font-size: 22px; line-height: 1.45; }
     .domain { position: absolute; left: 72px; bottom: 48px; color: ${t.gold}; font-size: 18px; font-weight: 500; letter-spacing: 0.01em; }
@@ -395,12 +398,13 @@ function compose(card, art) {
     // The window's sun sits 83% of the way down the dawn capture. The card's
     // horizon line runs through it, so the product rises on Blanc's horizon.
     const top = 262, width = 640, height = width * 10 / 16;
+    // The lockup's own box (its master's viewBox is 394.5 × 228).
+    const LOCKUP_H = 150;
     body = `
       <div class="glow" style="left: 0; right: 0; bottom: 0; height: 420px; background: radial-gradient(50% 70% at 50% 100%, ${t.glow}, transparent 75%);"></div>
       <div class="horizon" style="top: ${Math.round(top + height * 0.83)}px;"></div>
-      <img class="mark" src="${sunrise}" alt="" style="position: absolute; left: ${WIDTH / 2 - 28}px; top: 36px;" />
-      <h1 style="position: absolute; left: 0; right: 0; top: 104px; font-size: 78px; text-align: center;">${card.headline}</h1>
-      <p class="sub" style="position: absolute; left: 0; right: 0; top: 206px; text-align: center;">${card.sub}</p>
+      <img src="${stackedLockup}" alt="" style="position: absolute; left: ${(WIDTH - LOCKUP_H * 394.5 / 228) / 2}px; top: 30px; height: ${LOCKUP_H}px;" />
+      <p class="sub" style="position: absolute; left: 0; right: 0; top: 196px; text-align: center;">${card.sub}</p>
       <div class="window" style="left: ${(WIDTH - width) / 2}px; top: ${top}px; width: ${width}px;"><img src="${art.src}" alt="" /></div>`;
     fit = null;
   } else if (card.capture) {

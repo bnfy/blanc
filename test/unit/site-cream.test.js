@@ -8,14 +8,15 @@ const test = require('node:test');
 const root = path.join(__dirname, '../..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-// The website's own lighter cream (owner, November 23, 2026;
-// docs/superpowers/plans/2026-11-23-lighter-site-cream.md). Blanc White,
-// #F8F2E8, stays the brand and app color; only the website moved.
+// The website is Champagne, Blanc 2.0's default theme
+// (docs/design-system/DESIGN-SYSTEM.md): its lightest paper for the page, its
+// muted surface for bands, its separator for lines. Blanc White, #F8F2E8,
+// stays the brand and app color.
 const SITE = {
-  'site-bg': '#fbf7f0',
-  'site-bg-rgb': '251, 247, 240',
-  'site-surface': '#f5efe5',
-  'site-border': '#e6ddd0',
+  'site-bg': '#fdfcf9',
+  'site-bg-rgb': '253, 252, 249',
+  'site-surface': '#f8f4e9',
+  'site-border': '#eae3d3',
 };
 
 function token(css, name) {
@@ -41,7 +42,7 @@ function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-test('site cream tokens are the lighter website palette', () => {
+test('site tokens are the Champagne website palette', () => {
   const site = read('site/src/styles/site.css');
   for (const [name, value] of Object.entries(SITE)) {
     assert.equal(token(site, name), value, `--${name} in site.css`);

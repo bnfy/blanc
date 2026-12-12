@@ -27,7 +27,7 @@ blocker count close at hand, then expands when you need more.
 
 ## Watch Blanc in action
 
-[![Watch Blanc Browser — A little less browser. (v1.16.2)](docs/superpowers/plans/assets/island-demo.gif)](docs/superpowers/plans/assets/island-demo.mp4)
+[![Watch Blanc Browser (v1.16.2)](docs/superpowers/plans/assets/island-demo.gif)](docs/superpowers/plans/assets/island-demo.mp4)
 
 [Watch the 22-second v1.16.2 tour.](docs/superpowers/plans/assets/island-demo.mp4)
 

@@ -54,7 +54,8 @@ test('footer groups, legal links and conditional privacy choices render on every
       assert.deepEqual(await footer.locator('nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => a.getAttribute('href'))), social, path);
       assert.equal(await footer.locator('a[href="https://bnfy.me"]').textContent(), 'Bananify', path);
       assert.equal(await footer.locator('a[aria-label="Blanc home"]').getAttribute('href'), '/#opening', path);
-      assert.equal((await footer.locator('.website-footer-identity p').textContent()).trim(), 'A little less browser.', path);
+      // The tagline was retired on December 12, 2026 (owner).
+      assert.equal(await footer.locator('.website-footer-identity p').count(), 0, `${path}: no tagline`);
       assert.equal(await footer.getByRole('button', { name: 'Privacy choices' }).count(), privacy ? 1 : 0, `${path}: privacy choices`);
       if (privacy) {
         await footer.getByRole('button', { name: 'Privacy choices' }).click();

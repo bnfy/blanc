@@ -1,0 +1,41 @@
+{
+  "scope": "The tagline “A little less browser.” is retired (owner, December 12, 2026, during the Blanc 2.0 website rebrand, readiness plan G9 Phase 5). It leaves every blanc.day page: the homepage hero, whose heading becomes the Blanc wordmark under the animated Sunrise (the stacked lockup), the homepage and Compare closings, the Features page's Blanc popover and the footer. The design system's T2a tagline goes with it. retired lists the wording each file no longer carries; labels lists the headings that replace it, which name Blanc and make no claim of their own.",
+  "decided": "2026-12-12",
+  "retired": [
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "A little less browser.",
+      "reason": "The hero's heading is now the Blanc wordmark."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Try a little less browser.",
+      "reason": "The closing heading now reads “Try Blanc.”"
+    },
+    {
+      "source": "site/src/pages/features.astro",
+      "exactWording": "A little less browser.",
+      "reason": "The Blanc popover's heading now reads “About Blanc”."
+    },
+    {
+      "source": "site/src/pages/compare.astro",
+      "exactWording": "A little less browser.",
+      "reason": "The closing heading now reads “Try Blanc.” (recorded in docs/website-compare-claims-v1.56.0.json)."
+    },
+    {
+      "source": "site/src/components/Footer.astro",
+      "exactWording": "A little less browser.",
+      "reason": "The footer shows the lockup and the newsletter form alone."
+    }
+  ],
+  "labels": [
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Try Blanc."
+    },
+    {
+      "source": "site/src/pages/features.astro",
+      "exactWording": "About Blanc"
+    }
+  ]
+}

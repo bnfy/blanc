@@ -451,7 +451,7 @@
     {
       "id": "compare-1451-020",
       "source": "site/src/pages/compare.astro",
-      "exactWording": "A little less browser.",
+      "exactWording": "Try Blanc.",
       "subject": "label",
       "evidenceGroups": [
         "page"

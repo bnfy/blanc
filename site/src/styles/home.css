@@ -1,26 +1,25 @@
 /* Homepage (index.astro): the cinematic redesign of October 15, 2026.
-   Headlines are Blubird Display and copy Instrument Sans (src/styles/blubird.css;
-   Inter where the licensed files are absent). Light sections sit on the
-   website cream, dark ones on warm ink. The opening sunrise plays once on load; the
+   Headlines are Allo Display and copy Allo Text (site.css). Light sections
+   sit on Champagne paper, dark ones on Champagne's dark canvas. The opening sunrise plays once on load; the
    rest of the motion is scroll-driven CSS that needs animation-timeline
    support. All of it needs no reduced-motion preference, and without it the
    page shows its finished, static state. */
 .home-cinema {
-  --paper: #fbf7f0;
-  --surface: #f5efe5;
+  --paper: #fdfcf9;
+  --surface: #f8f4e9;
   --raised: #fff;
-  --line: #e6ddd0;
-  --ink: #0e0e0e;
-  --text: #4a453e;
-  --dim: #6b6257;
-  --gold: #805d28;
-  --night: #1b1a18;
-  --night-deep: #0e0e0e;
-  --night-card: #26231f;
-  --night-text: #f2f2f0;
-  --night-dim: #a8a39b;
-  --night-faint: #8f8a82;
-  --gold-night: #d4ad66;
+  --line: #eae3d3;
+  --ink: #231c11;
+  --text: #463c2a;
+  --dim: #645740;
+  --gold: #825e16;
+  --night: #15110a;
+  --night-deep: #120e08;
+  --night-card: #221c11;
+  --night-text: #f8f3e8;
+  --night-dim: #c1b49c;
+  --night-faint: #a39578;
+  --gold-night: #e5c57b;
   overflow-x: clip;
   background: var(--paper);
   color: var(--ink);
@@ -35,7 +34,7 @@
 .home-cinema .default-title,
 .home-cinema .faq summary h3 {
   font-family: var(--font-brand-display);
-  font-weight: 400;
+  font-weight: 900;
   letter-spacing: 0;
 }
 .home-cinema .wrap {
@@ -209,6 +208,13 @@
   margin: 0;
   font-size: clamp(44px, 6.6vw, 96px);
   line-height: 0.96;
+}
+/* The hero's heading is the wordmark itself: the animated Sunrise above it
+   and the lettering below make the stacked (S2) lockup. */
+.sunrise .opening-wordmark .blanc-lockup {
+  --blanc-lockup-height: clamp(52px, 7vw, 96px);
+  margin-inline: auto;
+  color: var(--ink);
 }
 /* The window: its top half on the first screen, the rest after a scroll. */
 .opening-window {
@@ -967,7 +973,7 @@
   margin: 12px 0;
   font-family: var(--font-brand-display);
   font-size: clamp(44px, 4.6vw, 64px);
-  font-weight: 400;
+  font-weight: 900;
   line-height: 1;
   letter-spacing: 0;
   white-space: nowrap;
@@ -1391,7 +1397,7 @@
   padding: 0 12px 20px;
   font-family: var(--font-brand-display);
   font-size: 30px;
-  font-weight: 400;
+  font-weight: 900;
 }
 .compare-table thead th:first-child {
   padding-left: 0;
@@ -2104,7 +2110,7 @@ details[open] .faq-sign::after {
       animation-range: entry 0% cover 45%;
     }
     .home-cinema .sweep {
-      background: linear-gradient(100deg, #f2f2f0 0%, #f2f2f0 34%, #d4ad66 50%, #3a3731 66%, #3a3731 100%);
+      background: linear-gradient(100deg, #f8f3e8 0%, #f8f3e8 34%, #e5c57b 50%, #3a2f1c 66%, #3a2f1c 100%);
       background-size: 300% 100%;
       -webkit-background-clip: text;
       background-clip: text;

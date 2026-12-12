@@ -2,16 +2,36 @@
    does not reflow the page (a 46px hero shift was measured on 2026-10-05).
    size-adjust is Inter's width relative to Arial; the overrides are Inter's
    own vertical metrics divided by that scale. Re-measure if Inter changes.
-   Blubird stacks fall back to Inter (src/styles/blubird.css). */
+   Inter is now only the product replicas' face (counts and key caps). */
 @font-face { font-family: "Inter Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 400; size-adjust: 106.69%; ascent-override: 90.8%; descent-override: 22.61%; line-gap-override: 0%; }
 @font-face { font-family: "Inter Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 700; size-adjust: 106.69%; ascent-override: 90.8%; descent-override: 22.61%; line-gap-override: 0%; }
+
+/* Blanc 2.0's two Allo voices (docs/design-system/DESIGN-SYSTEM.md section 2),
+   each baked into its own file by scripts/build-site-fonts.py so a page only
+   names the family: Allo Text (roundness 50, no contextual alternates) for
+   copy, labels and controls, and Allo Display (Black, roundness 10, the
+   single-storey a and round dots) for every heading. Allo Display has one
+   weight, so a heading rule asking for 400 still draws Black. The fallbacks
+   are Arial matched to Allo's width and vertical metrics (measured on
+   2026-12-12 at opsz 16), so the swap does not reflow the page. */
+@font-face { font-family: "Allo Text"; src: url("/fonts/allo/allo-text-latin.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Allo Display"; src: url("/fonts/allo/allo-display-latin.woff2") format("woff2"); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Allo Fallback"; src: local("Arial"), local("ArialMT"); font-weight: 400; size-adjust: 101.91%; ascent-override: 95.06%; descent-override: 23.67%; line-gap-override: 0%; }
+@font-face { font-family: "Allo Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 700; size-adjust: 101.91%; ascent-override: 95.06%; descent-override: 23.67%; line-gap-override: 0%; }
+@font-face { font-family: "Allo Display Fallback"; src: local("Arial Black"), local("Arial-Black"), local("Arial Bold"), local("Arial-BoldMT"); font-weight: 900; size-adjust: 101.91%; ascent-override: 95.06%; descent-override: 23.67%; line-gap-override: 0%; }
 
 /* Default website palette. The homepage has an explicit appearance override.
    Product replicas use the separate, release-backed neutral palette below. */
 :root {
   color-scheme: light;
   --font-ui: "Inter Variable", "Inter", "Inter Fallback", -apple-system, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --font-mono: var(--font-ui);
+  /* The website's own type is Allo; --font-ui stays Inter for the replicas'
+     counts and key caps. */
+  --font-site-text: "Allo Text", "Allo Fallback", -apple-system, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-site-display: "Allo Display", "Allo Display Fallback", -apple-system, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-brand-text: var(--font-site-text);
+  --font-brand-display: var(--font-site-display);
+  --font-mono: var(--font-site-text);
   /* Drawings of the app's own UI use its face: Instrument Sans at width 98
      and +0.01em, declared by BaseLayout from the app's file. Counts and key
      caps stay Inter, as in the app. */
@@ -31,32 +51,35 @@
   --accent-dim: rgba(17, 17, 17, 0.08);
   --island-panel-radius: 18px;
 
-  /* Website presentation only. --site-bg is the website's own lighter cream
-     (owner, November 23, 2026); Blanc White (#F8F2E8) stays the brand and app
-     color. revamp.css repeats the page, surface, raised, border, muted and gold
+  /* Website presentation only: Champagne, Blanc 2.0's default theme
+     (DESIGN-SYSTEM.md section 5), as the Mail pages already use it. The page
+     is Champagne's lightest paper, bands its muted surface, cards white.
+     revamp.css repeats the page, surface, raised, border, muted and gold
      values, and home.css the page, surface and border; keep them equal
      (test/unit/site-cream.test.js). */
-  /* Headings on every page are Blubird Display at 0 tracking (October 15,
-     2026; src/styles/blubird.css). Text is Instrument Sans (November 15, 2026),
-     through --font-brand-text. Product replicas (Island figures, demo UI)
-     keep their own faces. */
+  /* Headings on every page are Allo Display at 0 tracking; text is Allo
+     Text, through --font-brand-text. Product replicas (Island figures, demo
+     UI) keep the released app's own faces. */
   --site-font-patron: var(--font-brand-display);
   --site-font-display: var(--font-brand-display);
-  --site-bg: #FBF7F0;
-  --site-bg-rgb: 251, 247, 240;
-  --site-surface: #F5EFE5;
+  --site-bg: #FDFCF9;
+  --site-bg-rgb: 253, 252, 249;
+  --site-surface: #F8F4E9;
   --site-surface-raised: #FFFFFF;
-  --site-surface-raised-rgb: 255, 252, 247;
-  --site-border: #E6DDD0;
-  --site-text: #0e0e0e;
-  --site-text-dim: #6B6257;
-  --site-accent: #111111;
-  --site-accent-dim: rgba(17, 17, 17, 0.08);
-  --site-gold: #805D28;
-  --site-gold-on-dark: #D4AD66;
-  --site-selection: #F6EBD5;
-  /* Warm ink for the Patron offer only: the shared --site-accent stays neutral. */
-  --site-ink-warm: #12100B;
+  --site-surface-raised-rgb: 255, 255, 255;
+  --site-border: #EAE3D3;
+  --site-text: #231C11;
+  --site-text-dim: #645740;
+  --site-accent: #231C11;
+  --site-accent-dim: rgba(35, 28, 17, 0.08);
+  --site-gold: #825E16;
+  --site-gold-on-dark: #E5C57B;
+  --site-selection: #F6EFE0;
+  /* Warm ink for the Patron offer only. */
+  --site-ink-warm: #120E08;
+  /* The wordmark's own inks (DESIGN-SYSTEM.md section 5). */
+  --site-wordmark-ink: #24211F;
+  --site-wordmark-white: #F8F2E8;
 
 }
 * { box-sizing: border-box; }
@@ -119,7 +142,7 @@ a { color: inherit; }
 
 /* ---------- hero: stable product description, then a distinct live demo ---------- */
 .hero { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 72px 24px 64px; }
-.hero h1 { margin: 0 auto; font-family: var(--site-font-display); font-size: clamp(44px, 4.2vw, 62px); font-weight: 400; letter-spacing: 0; line-height: 1.06; text-wrap: balance; font-variant-numeric: lining-nums; }
+.hero h1 { margin: 0 auto; font-family: var(--site-font-display); font-size: clamp(44px, 4.2vw, 62px); font-weight: 900; letter-spacing: 0; line-height: 1.06; text-wrap: balance; font-variant-numeric: lining-nums; }
 .hero .hero-copy { max-width: 650px; margin: 16px auto 0; color: var(--site-text-dim); font-size: clamp(16px, 1.25vw, 18px); line-height: 1.45; text-wrap: balance; }
 /* Primary button, shared by the hero, Patron, and feature-close CTAs. */
 .cta { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 26px; border-radius: var(--radius); background: var(--site-accent); color: var(--site-bg); text-decoration: none; font-family: var(--font-mono); font-size: 14px; white-space: nowrap; transition: opacity 0.15s ease; }
@@ -352,7 +375,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
 @media (prefers-reduced-motion: reduce) { .design-fan-caption.is-shown { animation: none; } }
 .section-kicker { margin: 0 0 14px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.17em; text-transform: uppercase; color: var(--site-gold); }
 .download-section-head h2 { margin: 0; font-size: clamp(31px, 4.1vw, 52px); font-weight: 500; letter-spacing: -0.035em; line-height: 1.06; text-wrap: balance; }
-.download-hero h1 { margin: 0; font-family: var(--site-font-display); font-size: clamp(34px, 4.4vw, 56px); font-weight: 400; letter-spacing: 0; line-height: 1.06; text-wrap: balance; font-variant-numeric: lining-nums; }
+.download-hero h1 { margin: 0; font-family: var(--site-font-display); font-size: clamp(34px, 4.4vw, 56px); font-weight: 900; letter-spacing: 0; line-height: 1.06; text-wrap: balance; font-variant-numeric: lining-nums; }
 .text-link { display: inline-flex; gap: 8px; margin-top: 22px; color: var(--site-text); text-decoration: none; border-bottom: 1px solid var(--site-border); padding-bottom: 3px; font-family: var(--font-mono); font-size: 12.5px; transition: border-color 0.15s ease, color 0.15s ease; }
 .text-link > span[aria-hidden="true"] { color: var(--site-gold); }
 .text-link:is(:hover, :focus-visible) { border-color: var(--site-gold); color: var(--site-gold); }
@@ -380,7 +403,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
   margin: 0;
   font-family: var(--site-font-display);
   font-size: clamp(48px, 7.2vw, 86px);
-  font-weight: 400;
+  font-weight: 900;
   letter-spacing: 0;
   line-height: 1;
   text-wrap: balance;
@@ -415,7 +438,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
   margin: 0;
   font-family: var(--site-font-display);
   font-size: clamp(36px, 5.5vw, 56px);
-  font-weight: 400;
+  font-weight: 900;
   letter-spacing: 0;
   line-height: 1.05;
   text-wrap: balance;
@@ -557,7 +580,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
 .changelog-page { --changelog-tools-h: 92px; max-width: 920px; margin: 0 auto; padding: 112px 24px 96px; }
 .changelog-hero { display: grid; grid-template-columns: minmax(0, 1fr) 348px; align-items: end; gap: 40px; margin: 0 0 48px; padding-bottom: 44px; border-bottom: 1px solid var(--site-border); }
 .changelog-eyebrow { margin: 0 0 16px; color: var(--site-gold); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
-.changelog-hero h1 { margin: 0; font-family: var(--site-font-display); font-size: clamp(40px, 5.4vw, 66px); font-weight: 400; letter-spacing: 0; line-height: 1.02; text-wrap: balance; }
+.changelog-hero h1 { margin: 0; font-family: var(--site-font-display); font-size: clamp(40px, 5.4vw, 66px); font-weight: 900; letter-spacing: 0; line-height: 1.02; text-wrap: balance; }
 .changelog-hero-copy > p:last-child { max-width: 46ch; margin: 20px 0 0; color: var(--site-text-dim); font-size: 16px; line-height: 1.65; text-wrap: pretty; }
 /* The newest release of each product, one card each, linking to its entry. */
 .changelog-latest { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -650,7 +673,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
 /* ---------- about / independence ---------- */
 .about-page { max-width: 1040px; margin: 0 auto; padding: 64px 24px 96px; }
 .about-hero { max-width: 790px; margin: 0 auto 96px; text-align: center; }
-.about-hero h1 { margin: 0; font-family: var(--site-font-display); font-size: clamp(37px, 5.1vw, 64px); font-weight: 400; letter-spacing: 0; line-height: 1.04; text-wrap: balance; }
+.about-hero h1 { margin: 0; font-family: var(--site-font-display); font-size: clamp(37px, 5.1vw, 64px); font-weight: 900; letter-spacing: 0; line-height: 1.04; text-wrap: balance; }
 .about-hero > p:last-child { max-width: 58ch; margin: 22px auto 0; color: var(--site-text-dim); font-size: 16px; line-height: 1.68; text-wrap: balance; }
 .about-proof-list { border-top: 1px solid var(--site-border); }
 .about-proof-row { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 42px; padding: 46px 0 50px; border-bottom: 1px solid var(--site-border); }
@@ -706,7 +729,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
 .breadcrumb a { align-items: center; }
 .feature-hero { max-width: 780px; margin: 0 auto; text-align: center; }
 .feature-hero--detail { padding: 84px 0 62px; }
-.feature-hero h1 { margin: 0; font-family: var(--site-font-display); font-size: clamp(40px, 5.3vw, 68px); font-weight: 400; letter-spacing: 0; line-height: 1.02; text-wrap: balance; }
+.feature-hero h1 { margin: 0; font-family: var(--site-font-display); font-size: clamp(40px, 5.3vw, 68px); font-weight: 900; letter-spacing: 0; line-height: 1.02; text-wrap: balance; }
 .feature-hero > p:last-child { max-width: 54ch; margin: 22px auto 0; color: var(--site-text-dim); font-size: 16px; line-height: 1.65; text-wrap: balance; }
 .feature-close { margin: 96px 0 0; padding: 76px 24px; border: 1px solid var(--site-border); border-radius: 14px; background: var(--site-surface); text-align: center; }
 .feature-close h2 { max-width: 15ch; margin: 0 auto; font-size: clamp(30px, 4vw, 49px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; text-wrap: balance; }
@@ -724,7 +747,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
 .gesture-default--left { grid-area: 2 / 1; justify-self: end; }
 .gesture-default--right { grid-area: 2 / 3; justify-self: start; }
 .gesture-default--down { grid-area: 3 / 2; }
-.gesture-arrow { flex: 0 0 auto; color: var(--site-gold-on-dark); font-family: var(--site-font-display); font-size: 32px; font-weight: 400; line-height: 0.8; }
+.gesture-arrow { flex: 0 0 auto; color: var(--site-gold-on-dark); font-family: var(--site-font-display); font-size: 32px; font-weight: 900; line-height: 0.8; }
 .gesture-default > span:last-child { display: grid; gap: 3px; min-width: 0; }
 .gesture-default strong { color: var(--site-bg); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .gesture-default small { color: #bdb5a7; font-family: var(--font-mono); font-size: 9px; white-space: nowrap; }
@@ -768,7 +791,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
 .security-baseline-proof:hover { border-color: var(--site-gold); transform: translateY(-2px); }
 .security-baseline-proof:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 4px; }
 .security-baseline-proof img { display: block; width: 213px; max-width: 100%; height: auto; margin-bottom: auto; }
-.security-baseline-score { display: block; margin-top: 30px; font-family: var(--site-font-display); font-size: clamp(42px, 5vw, 64px); font-weight: 400; letter-spacing: 0; line-height: 0.9; }
+.security-baseline-score { display: block; margin-top: 30px; font-family: var(--site-font-display); font-size: clamp(42px, 5vw, 64px); font-weight: 900; letter-spacing: 0; line-height: 0.9; }
 .security-baseline-label { display: block; margin-top: 12px; color: var(--site-text-dim); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.02em; }
 .feature-command-directory { border-bottom: 1px solid var(--site-border); }
 .feature-command-directory summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0; color: var(--site-text); font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; cursor: pointer; list-style: none; }
@@ -793,7 +816,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
 .ambassador-page { max-width: 1120px; margin: 0 auto; padding: 0 24px 104px; }
 .ambassador-hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(340px, 0.92fr); align-items: end; gap: clamp(28px, 4vw, 60px); margin: 0 auto; padding: 96px 0 72px; }
 .ambassador-hero-copy { position: relative; z-index: 1; padding-bottom: 22px; }
-.ambassador-hero h1 { max-width: 12ch; margin: 0; font-family: var(--site-font-display); font-size: clamp(48px, 6.1vw, 78px); font-weight: 400; letter-spacing: 0; line-height: 1.0; text-wrap: balance; }
+.ambassador-hero h1 { max-width: 12ch; margin: 0; font-family: var(--site-font-display); font-size: clamp(48px, 6.1vw, 78px); font-weight: 900; letter-spacing: 0; line-height: 1.0; text-wrap: balance; }
 .ambassador-lead { max-width: 58ch; margin: 26px 0 0; color: var(--site-text-dim); font-size: clamp(16px, 1.55vw, 19px); line-height: 1.6; text-wrap: balance; }
 .ambassador-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 18px 28px; margin-top: 32px; }
 .ambassador-text-link { display: inline-flex; align-items: center; gap: 12px; padding: 11px 0 8px; border-bottom: 1px solid var(--site-border); color: var(--site-text); font-family: var(--font-mono); font-size: 12.5px; text-decoration: none; transition: color 0.15s ease, border-color 0.15s ease; }
@@ -1159,15 +1182,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
 }
 
 /* ---------- display headings ---------- */
-/* Every heading on the website is Blubird Display at regular weight and 0
-   tracking (October 15, 2026; it replaced Newsreader). Small Display titles,
-   24px and under, may open up to +0.03em, where the face's own spacing reads
-   tight (owner, October 22, 2026); never negative, and headlines stay at 0.
-   This rule sits last so it wins over the per-section size rules above; those
-   keep their sizes and line heights. Text is Instrument Sans; product replicas
-   keep Inter. */
+/* Every heading on the website is Allo Display (Black, its one weight) at 0
+   tracking (Blanc 2.0, December 2026; Blubird Display before it). Small
+   Display titles, 24px and under, may open up to +0.03em (owner, October 22,
+   2026); never negative, and headlines stay at 0. This rule sits last so it
+   wins over the per-section size rules above; those keep their sizes and line
+   heights. Text is Allo Text; product replicas keep the app's own faces. */
 .download-section-head h2, .release-body h2, .about-proof-row h2, .about-close h2, .feature-close h2, .feature-copy-grid h2, .truth-note h2, .ambassador-section-heading h2, .ambassador-promise h2, .ambassador-apply-intro h2, .memchart-heading h2 {
-  font-family: var(--site-font-display); font-weight: 400; letter-spacing: 0; font-optical-sizing: auto;
+  font-family: var(--site-font-display); font-weight: 900; letter-spacing: 0; font-optical-sizing: auto;
 }
 .release-body h2 { font-size: 25px; }
 
@@ -1181,7 +1203,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
 @media (prefers-reduced-motion: reduce) { .consent:not([hidden]) { animation: none; } }
 .feature-hero .feature-availability { font-size: 14px; line-height: 1.65; }
 #onepassword-setup { scroll-margin-top: 90px; }
-.release-verification h2 { font-family: var(--site-font-patron); font-weight: 400; font-size: clamp(26px, 3vw, 36px); line-height: 1.15; letter-spacing: 0; }
+.release-verification h2 { font-family: var(--site-font-patron); font-weight: 900; font-size: clamp(26px, 3vw, 36px); line-height: 1.15; letter-spacing: 0; }
 .release-verification p { color: var(--site-text-dim); font-size: 15px; line-height: 1.65; }
 .demo-island .dots > span { position: relative; }
 .release-verification { max-width: 1060px; margin: 56px auto; }
@@ -1201,7 +1223,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
 .dl { max-width: 1080px; margin: 0 auto; padding: 56px 24px 96px; }
 .dl-hero { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .dl-icon { width: 132px; height: 132px; filter: drop-shadow(0 18px 30px rgb(120 80 20 / 0.18)); }
-.dl-hero h1 { margin: 22px 0 0; font-family: var(--site-font-display); font-size: clamp(44px, 6.4vw, 80px); font-weight: 400; letter-spacing: 0; line-height: 1; }
+.dl-hero h1 { margin: 22px 0 0; font-family: var(--site-font-display); font-size: clamp(44px, 6.4vw, 80px); font-weight: 900; letter-spacing: 0; line-height: 1; }
 .dl-lede { margin: 16px 0 0; color: var(--site-text-dim); font-size: 18px; line-height: 1.5; text-wrap: balance; }
 
 /* Segmented control: four radios, one sliding pill. */
@@ -1288,7 +1310,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--site-accent); o
    the row). */
 .dl-more { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 88px; }
 .dl-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; min-height: 340px; padding: 30px 28px 28px; overflow: hidden; border: 1px solid var(--site-border); border-radius: 24px; background: var(--site-surface); }
-.dl-tile h2 { margin: 0; font-family: var(--site-font-display); font-size: 30px; font-weight: 400; letter-spacing: 0; line-height: 1.1; }
+.dl-tile h2 { margin: 0; font-family: var(--site-font-display); font-size: 30px; font-weight: 900; letter-spacing: 0; line-height: 1.1; }
 .dl-tile > p:not([class]) { margin: 12px 0 0; color: var(--site-text-dim); font-size: 15px; line-height: 1.5; }
 .dl-tile-label { margin: 0 0 12px; color: var(--site-text-dim); font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; }
 .dl-tile-meta { margin: 10px 0 24px; color: var(--site-text-dim); font-family: var(--font-mono); font-size: 12px; text-wrap: balance; }

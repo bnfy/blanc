@@ -71,28 +71,29 @@ Platform-packaged forms of the same mark:
 - `assets/wordmark/blanc-word-{display,small}-{ink,white}.svg` — the outlined
   “Blanc” word of the Blanc lockup, drawn from Blubird by Rajesh Rajput (the
   font files themselves are not in this repository)
-- `site/public/lockup/` — the lockup's word outlines and the Sunrise exports
-  (`sunrise-mark-{256,2048}.webp`, rendered from `assets/sunrise-mark.svg`) the
-  website pairs them with
+- `docs/design-system/wordmark/` — the Blanc 2.0 wordmark masters: Blanc's
+  custom lettering with the gold Sunrise, horizontal (H3), stacked (S2) and
+  lettering alone (H4), in light and dark
+- `site/public/lockup/` — the lockup's word outlines, the Blanc 2.0 lettering
+  (`blanc-lettering-{ink,white}.svg`, copied unchanged from the H4 masters) and
+  the Sunrise exports (`sunrise-mark-{256,2048}.webp`, rendered from
+  `assets/sunrise-mark.svg`) the website pairs them with
 - `site/public/press/blanc-lockup-{ink,white}{.svg,.png,-480.png,-600.webp,-1200.webp}` —
-  the Blanc lockup as media-kit downloads, previews and the email header, rendered from the two
-  sources above by `site/scripts/render-press-lockup.mjs`
+  the Blanc lockup as media-kit downloads, previews and the email header, rendered from the
+  horizontal (H3) masters by `site/scripts/render-press-lockup.mjs`
 
 Blanc Mail app icon (the Sunrise in a gold envelope; its Icon Composer source
 lives with the Blanc Mail app, outside this repository):
 
 - `site/public/blanc-mail-icon.webp` — website rendering
-- `site/public/press/blanc-mail-icon{,-dark}-1024.png` — media-kit downloads,
-  light and dark appearances
-- `site/public/press/blanc-mail-icon{,-dark}-1024{,-600}.webp` — media-kit
-  previews
 - `assets/wordmark/blanc-mail-word-{display,small}-{ink,white}.svg` — the
   outlined “Blanc Mail” word of the Blanc Mail lockup, drawn from Blubird by
   Rajesh Rajput (its source and build live with the Blanc Mail app, in
   `docs/brand/wordmark/`); copied unchanged into `site/public/lockup/`
-- `site/public/press/blanc-mail-lockup-{ink,white}{.svg,.png,-600.webp,-1200.webp}` —
-  the Blanc Mail lockup as media-kit downloads and previews, built with the
-  Blanc Mail app's `docs/brand/wordmark/source/build.py`
+- `site/public/press/blanc-mail-lockup-{ink,white}{.svg,.png,-480.png,-600.webp,-1200.webp}` —
+  the Blancmail wordmark as media-kit downloads and previews, rendered from
+  `site/public/mail/wordmark/blancmail-wordmark-{light,dark}.svg` by
+  `site/scripts/render-press-lockup.mjs`
 - `site/public/mail/wordmark/blancmail-{wordmark-light,wordmark-dark,lettering-light}.svg` —
   the Blancmail wordmark (the Sunrise above the upright Blancmail lettering),
   approved December 3, 2026 and built by `site/scripts/build-mail-brand.py`;

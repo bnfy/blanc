@@ -3,7 +3,7 @@
    for what Blanc chose; the chart as one raised surface, grouped by topic,
    with a frosted header row and Blanc's column as a gold-edged lane. */
 .compare-page {
-  --compare-dusk: #12100B;
+  --compare-dusk: #120E08;
   --compare-dusk-2: #231C12;
   --compare-dawn: #F6EEDF;
   --compare-raised: #FFFDF8;
@@ -13,20 +13,20 @@
   --compare-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 18px 40px rgba(35, 28, 18, 0.1), 0 2px 8px rgba(35, 28, 18, 0.06);
   overflow-x: clip;
 }
-/* Every heading on the site is Blubird Display, regular weight, 0 tracking. */
-.compare-page :is(h1, h2, h3) { margin: 0; font-family: var(--site-font-display); font-weight: 400; letter-spacing: 0; text-wrap: balance; }
+/* Every heading on the site is Allo Display (Black) at 0 tracking. */
+.compare-page :is(h1, h2, h3) { margin: 0; font-family: var(--site-font-display); font-weight: 900; letter-spacing: 0; text-wrap: balance; }
 
 /* Hero: dusk, with the sun just below the horizon. */
 .compare-hero {
   position: relative; padding: 28px 24px 132px; text-align: center; color: var(--compare-dawn);
   background:
-    radial-gradient(80% 70% at 50% 118%, rgba(212, 173, 102, 0.55), rgba(128, 93, 40, 0.18) 45%, transparent 70%),
+    radial-gradient(80% 70% at 50% 118%, rgba(229, 197, 123, 0.55), rgba(130, 94, 22, 0.18) 45%, transparent 70%),
     linear-gradient(180deg, var(--compare-dusk), var(--compare-dusk-2));
 }
 .compare-hero::after {
   content: ""; position: absolute; left: -10%; right: -10%; bottom: -1px; height: 64px;
   background: var(--site-bg); border-radius: 50% 50% 0 0 / 100% 100% 0 0;
-  box-shadow: 0 -1px 0 rgba(212, 173, 102, 0.6), 0 -18px 40px rgba(212, 173, 102, 0.25);
+  box-shadow: 0 -1px 0 rgba(229, 197, 123, 0.6), 0 -18px 40px rgba(229, 197, 123, 0.25);
 }
 .compare-hero-inner { max-width: 1100px; margin: 0 auto; }
 .compare-breadcrumb { justify-content: center; padding-top: 0; color: rgba(246, 238, 223, 0.7); }
@@ -89,8 +89,8 @@
 .compare-group th { padding-block: 26px 8px; border-bottom: 0; color: var(--site-gold); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
 .compare-table tbody:last-child tr:last-child > * { border-bottom: 0; }
 /* Blanc's lane: a sand wash with a gold thread down each edge. */
-.compare-lane { background: var(--compare-sand); box-shadow: inset 1px 0 0 rgba(128, 93, 40, 0.28), inset -1px 0 0 rgba(128, 93, 40, 0.28); font-weight: 500; }
-.compare-table thead .compare-lane { background: rgba(243, 228, 198, 0.8); box-shadow: inset 1px 0 0 rgba(128, 93, 40, 0.28), inset -1px 0 0 rgba(128, 93, 40, 0.28), inset 0 3px 0 var(--site-gold); }
+.compare-lane { background: var(--compare-sand); box-shadow: inset 1px 0 0 rgba(130, 94, 22, 0.28), inset -1px 0 0 rgba(130, 94, 22, 0.28); font-weight: 500; }
+.compare-table thead .compare-lane { background: rgba(243, 228, 198, 0.8); box-shadow: inset 1px 0 0 rgba(130, 94, 22, 0.28), inset -1px 0 0 rgba(130, 94, 22, 0.28), inset 0 3px 0 var(--site-gold); }
 .compare-absent { color: var(--site-text-dim); font-style: italic; font-weight: 400; }
 .compare-table tbody tr:not(.compare-group):hover td { background-color: rgba(243, 228, 198, 0.24); }
 .compare-table tbody tr:not(.compare-group):hover td.compare-lane { background-color: rgba(243, 228, 198, 0.6); }
@@ -128,7 +128,7 @@
 .compare-close {
   margin-top: 88px; padding: 56px 24px; border-radius: 28px; text-align: center; color: var(--compare-dawn);
   background:
-    radial-gradient(70% 90% at 50% 120%, rgba(212, 173, 102, 0.5), transparent 70%),
+    radial-gradient(70% 90% at 50% 120%, rgba(229, 197, 123, 0.5), transparent 70%),
     linear-gradient(180deg, var(--compare-dusk-2), var(--compare-dusk));
 }
 .compare-close h2 { font-size: clamp(32px, 4.6vw, 54px); }

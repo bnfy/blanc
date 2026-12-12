@@ -1,5 +1,6 @@
 ---
 import NewsletterForm from "./NewsletterForm.astro";
+import BlancLockup from "./BlancLockup.astro";
 // notes: the page passes numbered notes (its footnotes slot) to show above the links.
 // tone: a white band everywhere; the homepage passes "dark" to follow its dark
 // closing section.
@@ -24,22 +25,8 @@ import { social } from "../data/blanc-social.mjs";
     <div class="website-footer-grid">
       <div class="website-footer-identity">
         <a class="website-footer-brand" href="/#opening" aria-label="Blanc home"
-          ><span class="site-lockup site-lockup--display" aria-hidden="true"
-            ><img
-              class="site-lockup-mark"
-              src="/lockup/sunrise-mark-256.webp"
-              width="256"
-              height="256"
-              alt=""
-            /><img
-              class="site-lockup-word"
-              src={dark ? "/lockup/blanc-word-display-white.svg" : "/lockup/blanc-word-display-ink.svg"}
-              width="2217"
-              height="742"
-              alt=""
-            /></span
-          ></a
-        ><p>A little less browser.</p><NewsletterForm />
+          ><BlancLockup class="site-lockup site-lockup--display" /></a
+        ><NewsletterForm />
       </div>
       <nav aria-label="Explore Blanc">
         <h2>Explore</h2><a href="/features">Feature guides</a><a href="/download"

@@ -231,34 +231,32 @@ test('the launch cards carry the square Sunrise mark at the old placements', asy
   assert.ok(v3.width >= 33, `v3 mark is near-square, got ${v3.width}px wide`);
 });
 
-test('the site lockups keep the Sunrise square and place it by the lockup construction', () => {
+test('the site lockups draw the Blanc 2.0 masters at their own geometry', () => {
   const css = source('site/src/styles/revamp.css') + source('site/src/styles/media.css');
   assert.match(css, /\.media-index-mark \{ display: block; width: 18px; height: 18px;/);
   for (const [, body] of css.matchAll(/\.media-index-mark \{([^}]*)\}/g)) {
     assert.equal(body.match(/width: (\d+)px/)?.[1], body.match(/height: (\d+)px/)?.[1], `.media-index-mark is square, got ${body.trim()}`);
   }
-  // Construction C (docs/brand-usage.md): the mark is 1.15x the l, centred on
-  // the B, 0.3x the B height away. The mark file keeps its 1024 canvas, so its
-  // box overhangs the lockup by the same share at every size.
-  const placements = {
-    small: ['90px', '22px', ['-5.579%', '-17.320%', '33.105%'], ['30.117%', '3.623%', '69.883%']],
-    display: ['155px', '40px', ['-5.884%', '-17.316%', '34.910%'], ['31.932%', '4.735%', '68.068%']],
-  };
-  for (const [size, [width, height, mark, word]] of Object.entries(placements)) {
-    assert.match(css, new RegExp(`\\.site-lockup--${size} \\{\\s*width: ${width};\\s*height: ${height};`), `${size} lockup box`);
-    assert.match(css, new RegExp(`\\.site-lockup--${size} \\.site-lockup-mark \\{\\s*left: ${mark[0]};\\s*top: ${mark[1]};\\s*width: ${mark[2]};`), `${size} mark`);
-    assert.match(css, new RegExp(`\\.site-lockup--${size} \\.site-lockup-word \\{\\s*left: ${word[0]};\\s*top: ${word[1]};\\s*width: ${word[2]};`), `${size} word`);
+  // BlancLockup.astro places the Sunrise and the H4 lettering exactly as the
+  // horizontal (H3) and stacked (S2) masters do (docs/design-system/wordmark/).
+  const lockup = source('site/src/components/BlancLockup.astro');
+  for (const [layout, file] of [['horizontal', 'horizontal'], ['stacked', 'stacked']]) {
+    const master = source(`docs/design-system/wordmark/blanc-wordmark-${file}-light.svg`);
+    const [, w, h] = master.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    const image = master.match(/<image x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)"/);
+    const word = master.match(/<g[^>]*transform="translate\(([\d.]+) ([\d.]+)\)"/);
+    const row = lockup.match(new RegExp(`${layout}: \\{ width: ([\\d.]+), height: ([\\d.]+), sunrise: \\[([-\\d., ]+)\\], word: \\[([\\d., ]+)\\] \\}`));
+    assert.ok(row, `${layout} geometry`);
+    assert.equal(Number(row[1]), Number(w), `${layout} width`);
+    assert.equal(Number(row[2]), Number(h), `${layout} height`);
+    assert.deepEqual(row[3].split(',').map(Number), [Number(image[1]), Number(image[2]), Number(image[3])], `${layout} Sunrise`);
+    assert.deepEqual(row[4].split(',').map(Number), [Number(word[1]), Number(word[2])], `${layout} lettering`);
   }
-  // The header uses the Text-cut word (about 32px tall and under) and the
-  // footer the Display cut, each beside the square 256px mark. The footer is
-  // a white band with the ink word since November 23, 2026, except on the
-  // homepage, whose dark footer keeps the white word.
-  const header = source('site/src/components/Header.astro');
-  const footer = source('site/src/components/Footer.astro');
-  for (const markup of [header, footer]) assert.match(markup, /src="\/lockup\/sunrise-mark-256\.webp"\s+width="256"\s+height="256"/);
-  assert.match(header, /site-lockup--small[\s\S]*src="\/lockup\/blanc-word-small-ink\.svg"/);
-  assert.match(footer, /site-lockup--display[\s\S]*"\/lockup\/blanc-word-display-white\.svg"/);
-  assert.match(footer, /site-lockup--display[\s\S]*"\/lockup\/blanc-word-display-ink\.svg"/);
+  // The masthead's small lockup and the footer's larger one; the footer's
+  // ink turns Blanc White on the homepage's dark footer.
+  assert.match(source('site/src/components/Header.astro'), /<BlancLockup class="site-lockup site-lockup--small" \/>/);
+  assert.match(source('site/src/components/Footer.astro'), /<BlancLockup class="site-lockup site-lockup--display" \/>/);
+  assert.match(css, /\.website-footer--dark \.site-lockup \{\s*color: var\(--site-wordmark-white\);\s*\}/);
 });
 
 test('the demo island hides the favicon slot on internal pages like the shipped app', () => {

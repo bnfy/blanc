@@ -10,7 +10,8 @@ Blanc. Name the feature, explain what it does and state the concrete benefit.
 Use this throughout the website and all other communications: social, email,
 release notes, support, demos and product copy. Avoid flowery or ambiguous
 headings that rely on screenshots, branded names or prior knowledge to make
-sense. Keep the approved tagline “A little less browser.” See the examples and
+sense. Blanc has no tagline: “A little less browser.” was retired on December
+12, 2026 (owner), so don't use it in new copy. See the examples and
 claim requirements in [Marketing claims](marketing-claims.md#explicit-feature-and-benefit-message-gate).
 
 **Homepage detail level, October 4 owner correction:** Lead with the product
@@ -312,9 +313,9 @@ regenerated.
 - **S2 (stacked):** visible Sunrise `0.86×` cap height centered above `Blanc` with a `0.22×` cap gap (optical center `0.494`).
 - **H3 (horizontal):** visible Sunrise `1.08×` cap height beside `Blanc` with a `0.28×` cap gap, baseline-horizon aligned (reflection tips on baseline, horizon across the `a-n-c` midline).
 - **H4 (lettering-only):** `Blanc` lettering alone for compact product-bar placements.
-- **Tagline (`T2a` Exact-Width Tapered Rules):** `— A LITTLE LESS BROWSER —` (`11.5px` uppercase Allo 600, `ROND 0`, `+0.22em`, warm gold `#825E16` light / `#E5C57B` dark, tapered gradient hairlines matching the width of `Blanc`). **Blancmail uses no tagline** (wordmark alone).
+- **No tagline.** The `T2a` tagline (`— A LITTLE LESS BROWSER —`), approved on December 11, 2026, was retired with the line itself on December 12, 2026 (owner), before it shipped. Neither Blanc nor Blancmail carries a tagline: the wordmark stands alone.
 
-Until Phase 5 ships on `blanc.day`, the currently deployed website, media kit and emails keep the Blubird Construction C lockup documented below:
+The website, its share cards and the media kit moved to these masters in Phase 5 (December 2026; `site/src/components/BlancLockup.astro`, `site/scripts/render-press-lockup.mjs`). The emails keep the Blubird Construction C lockup documented below, as the record of the earlier brand, until the newsletter Worker changes:
 
 The Blanc lockup is the Sunrise mark beside the word “Blanc” set in
 **Blubird** by Rajesh Rajput (owner choice, October 15, 2026: Regular Display,
@@ -407,7 +408,7 @@ carries the full lockup. `renderEmail()` in
 lockup (`site/public/press/blanc-lockup-ink-480.png`, drawn 160 × 46px and
 linked to blanc.day) on Blanc White `#F8F2E8`, one white card with a
 `#E1D7C9` border, ink `#111111` buttons with Blanc White labels, and a footer
-with the tagline “A little less browser.” in gold `#805D28` above muted
+with the tagline “A little less browser.” (retired December 12, 2026; it leaves the emails when they move to the 2.0 brand) in gold `#805D28` above muted
 `#6B6257` fine print. All text is Instrument Sans at the app's width 98 and
 +0.01em (headings at weight 500 and -0.01em), loaded from
 `site/public/fonts/instrument-sans/` on blanc.day, never from a font CDN,
@@ -440,12 +441,12 @@ it follows the page's dark closing section (owner, the same day): warm ink
 near-white on hover, and gold-on-dark focus rings. Both looks come from the
 footer's `--footer-*` variables in `site/src/styles/revamp.css`; a page asks
 for the dark one with BaseLayout's `footer="dark"`. It opens with the Display
-lockup (155×40px, the ink word) as the home link, the tagline “A little less
-browser.” in Instrument Sans, and the newsletter field (a white field with a
+lockup (155×40px, the ink word) as the home link and the newsletter field
+(a white field with a
 `--site-border` outline and an ink Subscribe pill), then three link columns
 (Explore, Resources, Blanc) and a fine `--site-border` rule above the compact
 legal row and the social icons (Simple Icons glyphs, named for screen readers,
-each with a 36 × 44px target; owner, November 23, 2026). Headings and the tagline are ink; links rest in
+each with a 36 × 44px target; owner, November 23, 2026). Headings are ink; links rest in
 `--site-text-dim` and turn ink on hover; focus rings are gold on light
 (`--site-gold`). With a mouse or trackpad the column links sit closer together;
 touch screens keep the taller rows. A page may put numbered method notes above

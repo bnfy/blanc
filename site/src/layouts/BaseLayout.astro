@@ -2,7 +2,6 @@
 import '@fontsource-variable/inter';
 import '../styles/site.css';
 import '../styles/revamp.css';
-import '../styles/blubird.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import MailFooter from '../components/MailFooter.astro';
@@ -28,7 +27,7 @@ const {
   ogTitle = title,
   ogDescription = description,
   ogImage = path?.startsWith('/mail') ? '/mail-og.png' : '/og-image.png',
-  ogImageAlt = path?.startsWith('/mail') ? 'The gold Sunrise mark for Blancmail.' : 'Blanc’s Start Page at dawn in a desktop window, under the line “A little less browser.”',
+  ogImageAlt = path?.startsWith('/mail') ? 'The gold Sunrise mark for Blancmail.' : 'The Blanc wordmark above Blanc’s Start Page at dawn in a desktop window.',
 } = Astro.props;
 // The discreet newsletter invitation runs where measurement may run (never on
 // legal or utility pages), and not on pages that already ask for an address
@@ -49,10 +48,12 @@ const ogImageUrl = SITE + ogImage;
 <title>{title}</title>
 <meta name="description" content={description}>
 <meta name="robots" content={robots}>
-<meta name="theme-color" content="#1b1a18">
+<meta name="theme-color" content="#15110a">
 {social !== 'none' && <meta name="application-name" content={appName}>}
 {social === 'rich' && <meta name="apple-mobile-web-app-title" content="Blanc">}
 <link rel="canonical" href={canonical}>
+<link rel="preload" href="/fonts/allo/allo-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/allo/allo-display-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style is:inline set:html={`@font-face {font-family:"Instrument Sans";src:url('${appTextFont}') format('woff2');font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;}`} />
 {social !== 'none' && (
   <>

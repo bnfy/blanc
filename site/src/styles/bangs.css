@@ -1,5 +1,5 @@
 /* /bangs: a search, the app's popular bangs as icon cards, the full list and
-   How bangs work. The page is the website's Blubird; every bang is the app's
+   How bangs work. The page is the website's Allo; every bang is the app's
    chip (.bang-chip in site.css, and the list's codes below). Without
    JavaScript everything shows; with it, main[data-view] is "cards" (the
    list folded away) or "list" (a search, or Browse all). */

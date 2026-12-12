@@ -1,17 +1,17 @@
 :root {
-  --site-bg: #fbf7f0;
-  --site-bg-rgb: 251, 247, 240;
-  --site-surface: #f5efe5;
+  --site-bg: #fdfcf9;
+  --site-bg-rgb: 253, 252, 249;
+  --site-surface: #f8f4e9;
   --site-surface-raised: #fff;
-  --site-border: #e6ddd0;
-  --site-text-dim: #6b6257;
-  --site-gold: #805d28;
+  --site-border: #eae3d3;
+  --site-text-dim: #645740;
+  --site-gold: #825e16;
   --line: var(--site-border);
   --dim: var(--site-text-dim);
   --ink: var(--site-text);
   --gold: var(--site-gold);
   --paper: var(--site-bg);
-  --font-mono: var(--font-ui);
+  --font-mono: var(--font-site-text);
   --site-header-h: 52px;
 }
 html {
@@ -60,7 +60,7 @@ main .section-kicker {
   )
   h1 {
   font-family: var(--site-font-display);
-  font-weight: 400;
+  font-weight: 900;
   letter-spacing: 0;
   line-height: 1.04;
   text-wrap: balance;
@@ -81,7 +81,7 @@ main .section-kicker {
 .legal-doc h1 {
   font-family: var(--site-font-display);
   font-size: clamp(38px, 4vw, 56px);
-  font-weight: 400;
+  font-weight: 900;
   letter-spacing: 0;
 }
 /* ---------- Site header (components/Header.astro) ----------
@@ -97,8 +97,8 @@ main .section-kicker {
   z-index: 120;
   padding: 10px 16px;
   border-radius: 999px;
-  background: #f2f2f0;
-  color: #1b1a18;
+  background: #f8f3e8;
+  color: #15110a;
   font: 400 14px/1.4 var(--font-brand-text);
   text-decoration: none;
   transform: translateY(-160%);
@@ -132,7 +132,7 @@ main .section-kicker {
   }
 }
 @media (min-width: 921px) {
-  .site-header[data-overlay-tone="dark"] :is(.revamp-nav-link, .site-search-trigger, .site-nav-cta, .site-lockup-word) {
+  .site-header[data-overlay-tone="dark"] :is(.revamp-nav-link, .site-search-trigger, .site-nav-cta, .site-lockup) {
     transition: color 240ms ease, background-color 240ms ease, filter 240ms ease;
   }
   .site-header.revamp-header[data-overlay-tone="dark"][data-overlay]:not([data-scrolled]) {
@@ -147,12 +147,12 @@ main .section-kicker {
   .site-header[data-overlay-tone="dark"][data-overlay]:not([data-scrolled]) .site-search-trigger:hover {
     color: var(--overlay-ink);
   }
-  .site-header[data-overlay-tone="dark"][data-overlay]:not([data-scrolled]) .site-lockup-word {
-    filter: brightness(0) invert(1);
+  .site-header[data-overlay-tone="dark"][data-overlay]:not([data-scrolled]) .site-lockup {
+    color: var(--site-wordmark-white);
   }
   .site-header[data-overlay-tone="dark"][data-overlay]:not([data-scrolled]) .site-nav-cta {
     background: var(--overlay-ink);
-    color: #1b1a18;
+    color: #15110a;
   }
   .site-header[data-overlay-tone="dark"][data-overlay]:not([data-scrolled]) .site-nav-cta:hover {
     background: #fff;
@@ -264,7 +264,9 @@ main .section-kicker {
   opacity: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .site-brand-group:has(.site-pronunciation[data-playing]) .site-lockup-mark {
+  .site-brand-group:has(.site-pronunciation[data-playing]) .blanc-lockup-mark {
+    transform-box: fill-box;
+    transform-origin: center;
     animation: pronunciation-hop 480ms ease-out;
   }
   .site-pronunciation[data-playing] .site-pronunciation-wave i {
@@ -294,8 +296,7 @@ main .section-kicker {
 }
 @media (max-width: 359px) {
   .site-header .site-brand-group .site-lockup--small {
-    width: 80px;
-    height: 19.5px;
+    --blanc-lockup-height: 20px;
   }
   .site-brand-group .site-pronunciation {
     width: 34px;
@@ -305,47 +306,20 @@ main .section-kicker {
     padding-inline: 12px;
   }
 }
-/* The lockup: the Sunrise mark and the outlined Blubird "Blanc", placed by the
-   construction in docs/brand-usage.md (mark 1.15x the l, centred on the B). The
-   mark file keeps its 1024 canvas, so its box overhangs the lockup's. */
+/* The lockup: Blanc 2.0's H3 (BlancLockup.astro, at the approved master's
+   geometry), its lettering in the wordmark's warm ink, or Blanc White on dark. */
 .site-lockup {
-  position: relative;
-  display: block;
   flex: none;
-}
-.site-lockup img {
-  position: absolute;
-  display: block;
-  height: auto;
-  max-width: none;
+  color: var(--site-wordmark-ink);
 }
 .site-lockup--small {
-  width: 90px;
-  height: 22px;
-}
-.site-lockup--small .site-lockup-mark {
-  left: -5.579%;
-  top: -17.320%;
-  width: 33.105%;
-}
-.site-lockup--small .site-lockup-word {
-  left: 30.117%;
-  top: 3.623%;
-  width: 69.883%;
+  --blanc-lockup-height: 22px;
 }
 .site-lockup--display {
-  width: 155px;
-  height: 40px;
+  --blanc-lockup-height: 40px;
 }
-.site-lockup--display .site-lockup-mark {
-  left: -5.884%;
-  top: -17.316%;
-  width: 34.910%;
-}
-.site-lockup--display .site-lockup-word {
-  left: 31.932%;
-  top: 4.735%;
-  width: 68.068%;
+.website-footer--dark .site-lockup {
+  color: var(--site-wordmark-white);
 }
 .site-nav-links {
   display: flex;
@@ -452,7 +426,7 @@ main .section-kicker {
   align-items: center;
   gap: 8px;
   min-height: 34px;
-  color: #1b1a18;
+  color: #15110a;
   font-size: 15px;
   text-decoration: none;
   white-space: nowrap;
@@ -553,7 +527,7 @@ main .section-kicker {
   padding: 0 4px;
   border: 0;
   background: none;
-  color: #1b1a18;
+  color: #15110a;
   font-size: 14px;
   cursor: pointer;
 }
@@ -610,7 +584,7 @@ main .section-kicker {
   .site-header[data-menu="open"] .revamp-nav-link {
     padding: 4px 0;
     border-bottom: 1px solid rgb(14 14 14 / 0.08);
-    color: #1b1a18;
+    color: #15110a;
     font-size: 17px;
   }
   /* Inside the phone menu the Browser panel opens in place, one column. */
@@ -644,7 +618,6 @@ main .section-kicker {
   --footer-text: var(--site-text-dim);
   --footer-link: var(--site-text-dim);
   --footer-strong: var(--site-text);
-  --footer-tagline: var(--site-text);
   --footer-rule: var(--site-border);
   --footer-focus: var(--site-gold);
   --footer-social: var(--site-gold);
@@ -658,17 +631,16 @@ main .section-kicker {
   font-family: var(--font-brand-text);
 }
 .website-footer--dark {
-  --footer-bg: #111;
-  --footer-text: #8f8a82;
-  --footer-link: #c0bcb5;
-  --footer-strong: #f2f2f0;
-  --footer-tagline: #c0bcb5;
-  --footer-rule: rgb(242 242 240 / 0.1);
+  --footer-bg: #120e08;
+  --footer-text: #a39578;
+  --footer-link: #c1b49c;
+  --footer-strong: #f8f3e8;
+  --footer-rule: rgb(248 243 232 / 0.1);
   --footer-focus: var(--site-gold-on-dark);
   --footer-social: var(--site-gold-on-dark);
-  --footer-field-border: rgb(242 242 240 / 0.22);
-  --footer-field-bg: rgb(242 242 240 / 0.06);
-  --footer-button-ink: #1b1a18;
+  --footer-field-border: rgb(248 243 232 / 0.22);
+  --footer-field-bg: rgb(248 243 232 / 0.06);
+  --footer-button-ink: #15110a;
   --footer-button-hover: #fff;
 }
 .website-footer::before {
@@ -747,11 +719,6 @@ main .section-kicker {
 }
 .website-footer-brand {
   display: inline-block;
-}
-.website-footer-identity > p {
-  margin: 18px 0 0;
-  color: var(--footer-tagline);
-  font-size: 15px;
 }
 .website-footer-grid nav {
   display: flex;
