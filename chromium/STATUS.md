@@ -21,6 +21,16 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-11 — Desktop PDF viewer (Blanc 2.0, patch 0137).**
+  The regular viewer keeps dark chrome in both system appearances. The toolbar
+  uses Obsidian, with Champagne panels, page gutters, gold accents and 1px
+  focus rings. The extension packages the existing Allo subset from patch 0136
+  through a PDF grit resource list. Hairline icons and print preview are unchanged.
+  Patch 0137 touches 22 paths in 41 hunks. The desktop lane has 128 incremental
+  patches covering 407 paths and 1025 hunks (440 paths and 1214 hunks with the
+  foundation baseline). Reconstruction and Node checks only. Regenerate GN for
+  the guarded Phase 3 build and check the font, page and zoom fields, menus,
+  sidebar, focus and print preview in light and dark.
 - **2026-12-11 — Desktop error pages and security warnings (Blanc 2.0, patch 0136).**
   Network errors and both large warning templates use Champagne in light and dark.
   Grit inlines a 48,880-byte Allo subset (`tools/error-page-font.mjs`, ROND 50,

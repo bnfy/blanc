@@ -1,0 +1,735 @@
+diff --git a/chrome/browser/resources/pdf/BUILD.gn b/chrome/browser/resources/pdf/BUILD.gn
+index 3ae461a..3a672de 100644
+--- a/chrome/browser/resources/pdf/BUILD.gn
++++ b/chrome/browser/resources/pdf/BUILD.gn
+@@ -232,8 +232,14 @@ build_webui("build") {
+ 
+   # grd file generation parameters
+   grd_prefix = "pdf"
+-  extra_grdp_deps = [ ":build_internal_plugin_grdp" ]
+-  extra_grdp_files = [ "$target_gen_dir/internal_plugin_resources.grdp" ]
++  extra_grdp_deps = [
++    ":build_allo_grdp",
++    ":build_internal_plugin_grdp",
++  ]
++  extra_grdp_files = [
++    "$target_gen_dir/allo_resources.grdp",
++    "$target_gen_dir/internal_plugin_resources.grdp",
++  ]
+   grd_resource_path_prefix = "pdf"
+ 
+   eslint_enable_web_component_missing_deps = true
+@@ -261,6 +267,15 @@ build_webui("build") {
+ 
+ # Extra grdp build targets
+ 
++# Share the self-contained Allo subset with the error pages in both builds.
++generate_grd("build_allo_grdp") {
++  input_files = [ "allo-error-pages.css" ]
++  input_files_base_dir = rebase_path("//blanc/error_pages", "//")
++  grd_prefix = "pdf"
++  resource_path_prefix = "pdf"
++  out_grd = "$target_gen_dir/allo_resources.grdp"
++}
++
+ tsc_folder = "tsc"
+ 
+ # This script is injected by `pdf::PluginResponseWriter`, and must stand alone.
+diff --git a/chrome/browser/resources/pdf/elements/circular_progress_ring.css b/chrome/browser/resources/pdf/elements/circular_progress_ring.css
+index 8e3bc5b..b50d510 100644
+--- a/chrome/browser/resources/pdf/elements/circular_progress_ring.css
++++ b/chrome/browser/resources/pdf/elements/circular_progress_ring.css
+@@ -32,23 +32,11 @@
+ /* stylelint-enable declaration-property-value-no-unknown */
+ 
+ #progressTrack {
+-  /* Force dark mode colors even in light mode. */
+-  stroke: rgb(117, 117, 117);
+-
+-  @media (prefers-color-scheme: dark) {
+-    stroke: var(--cr-fallback-color-neutral-outline);
+-  }
++  stroke: var(--viewer-border-color);
+ }
+ 
+ #innerProgress {
+   stroke-linecap: round;
+   stroke-dasharray: 565.48px;
+-
+-  /* The following is to force using the same dark mode color even
+-   * in light mode. */
+-  stroke: var(--cr-fallback-color-inverse-primary);
+-
+-  @media (prefers-color-scheme: dark) {
+-    stroke: var(--cr-fallback-color-primary);
+-  }
++  stroke: var(--viewer-accent);
+ }
+diff --git a/chrome/browser/resources/pdf/elements/ink_color_selector.css b/chrome/browser/resources/pdf/elements/ink_color_selector.css
+index a6e4a62..bda3ef4 100644
+--- a/chrome/browser/resources/pdf/elements/ink_color_selector.css
++++ b/chrome/browser/resources/pdf/elements/ink_color_selector.css
+@@ -45,6 +45,6 @@ cr-grid {
+ }
+ 
+ .color-chip:focus-visible:focus {
+-  outline: var(--viewer-icon-focus-outline-color) solid 2px;
++  outline: 1px solid var(--viewer-icon-focus-outline-color);
+   outline-offset: 2px;
+ }
+diff --git a/chrome/browser/resources/pdf/elements/pdf_shared.css b/chrome/browser/resources/pdf/elements/pdf_shared.css
+index 11970f6..9ecaa48 100644
+--- a/chrome/browser/resources/pdf/elements/pdf_shared.css
++++ b/chrome/browser/resources/pdf/elements/pdf_shared.css
+@@ -8,6 +8,14 @@
+  * #import=./shared_vars.css.js
+  * #css_wrapper_metadata_end */
+ 
++button,
++cr-button,
++select {
++  font-family: inherit;
++  font-feature-settings: inherit;
++  font-variation-settings: inherit;
++}
++
+ cr-icon-button {
+   --cr-icon-button-fill-color: var(--pdf-toolbar-text-color);
+   --cr-icon-button-focus-outline-color: var(--viewer-icon-focus-outline-color);
+@@ -15,38 +23,58 @@ cr-icon-button {
+ }
+ 
+ cr-icon-button:hover {
+-  background: rgba(255, 255, 255, 0.08);
++  background: var(--viewer-hover-on-subtle-background-color);
+   border-radius: 50%;
+ }
+ 
+-/* Dark mode styles copied from
+-   ui/webui/resources/cr_elements/shared_vars_css.html. Unfortunately there
+-   seems to be no great way to share styles with the
+-   "prefers-color-scheme: dark" @media query selector.
+-   TODO(crbug.com/40779507): Remove these overrides when the PDF viewer
+-   supports light and dark modes. */
++cr-icon-button[disabled] {
++  --cr-icon-button-fill-color: var(--viewer-secondary);
++  opacity: 1;
++}
++
++cr-button {
++  border-radius: 999px;
++}
++
++cr-icon-button:focus-visible,
++cr-button:focus-visible,
++.dropdown-item:focus-visible,
++.md-select:focus,
++a:focus-visible {
++  outline: 1px solid var(--viewer-icon-focus-outline-color);
++  outline-offset: -1px;
++}
++
++cr-button.action-button:focus-visible {
++  outline-offset: 2px;
++}
++
+ cr-action-menu,
+ viewer-bookmark {
+-  --cr-menu-background-color: var(--google-grey-900);
+-  --cr-menu-shadow: rgba(0, 0, 0, .3) 0 1px 2px 0,
+-                    rgba(0, 0, 0, .15) 0 3px 6px 2px;
+-  --cr-primary-text-color: var(--google-grey-200);
+-  --cr-menu-background-focus-color: var(--google-grey-700);
+-  --cr-separator-line: var(--cr-separator-height) solid
+-      rgba(255, 255, 255, .1);
+-  --cr-action-menu-disabled-item-color: var(--cr-primary-text-color);
+-  --cr-action-menu-disabled-item-opacity: var(--cr-disabled-opacity);
++  --cr-menu-background-color: var(--viewer-side-background-color);
++  --cr-menu-shadow: 0 4px 12px rgb(0 0 0 / 22%);
++  --cr-menu-background-focus-color: var(--viewer-field);
++  --cr-separator-line: 1px solid var(--viewer-border-color);
++  --cr-action-menu-disabled-item-color: var(--viewer-secondary);
++  --cr-action-menu-disabled-item-opacity: 1;
++}
++
++.dropdown-item:not([disabled]) {
++  color: var(--viewer-ink);
++}
++
++.dropdown-item[aria-checked='true'] cr-icon {
++  color: var(--viewer-accent);
+ }
+ 
+ .md-select {
+-  --cr-fallback-color-neutral-outline: rgb(117, 117, 117);
+-  --cr-focus-outline-color: var(--viewer-icon-focus-outline-color);
+-  --md-select-option-bg-color: var(--google-grey-900-white-4-percent);
+-  /* cr-fallback-color-on-surface for dark mode */
+-  --md-select-text-color: rgb(227, 227, 227);
++  --md-select-bg-color: var(--viewer-field);
++  --md-select-option-bg-color: var(--viewer-side-background-color);
++  --md-select-text-color: var(--viewer-ink);
+   background-image: url(chrome://resources/images/dark/arrow_down.svg);
++  color-scheme: dark;
+ }
+ 
+ .md-select:hover {
+-  background-color: var(--viewer-hover-on-subtle-background-color);
++  background-color: var(--viewer-border-color);
+ }
+diff --git a/chrome/browser/resources/pdf/elements/scrollbar.css b/chrome/browser/resources/pdf/elements/scrollbar.css
+index 6a1abde..5384fea 100644
+--- a/chrome/browser/resources/pdf/elements/scrollbar.css
++++ b/chrome/browser/resources/pdf/elements/scrollbar.css
+@@ -30,3 +30,11 @@
+   background: transparent;
+ }
+ /* LINT.ThenChange(//components/pdf/browser/plugin_response_writer.cc:CPPScrollbarCSS, //chrome/browser/resources/pdf/pdf_viewer_base.ts:ScrollbarWidth) */
++
++:host ::-webkit-scrollbar-thumb {
++  background-color: var(--viewer-secondary);
++}
++
++:host ::-webkit-scrollbar-thumb:hover {
++  background-color: var(--viewer-ink);
++}
+diff --git a/chrome/browser/resources/pdf/elements/shared_vars.css b/chrome/browser/resources/pdf/elements/shared_vars.css
+index d986b41..f10e769 100644
+--- a/chrome/browser/resources/pdf/elements/shared_vars.css
++++ b/chrome/browser/resources/pdf/elements/shared_vars.css
+@@ -10,22 +10,35 @@
+ html {
+   --iron-icon-height: 20px;
+   --iron-icon-width: 20px;
+-  --viewer-border-color: rgb(94, 94, 94);
+-  /* --cr-fallback-color-state-hover-on-subtle_ in dark mode */
+-  --viewer-hover-on-subtle-background-color: rgba(253, 252, 251, 0.1);
+-  --viewer-icon-focus-outline-color: var(--google-grey-500);
++}
++
++html:not([is-print-preview]) {
++  /* The regular viewer stays dark in both system appearances. Obsidian
++   * toolbar, Champagne panels and controls. */
++  --viewer-pdf-toolbar-background-color: #161514;
++  --viewer-side-background-color: #221C11;
++  --viewer-field: #2C2416;
++  --viewer-ink: #F8F3E8;
++  --viewer-secondary: #C1B49C;
++  --viewer-glyph: #D7CDB9;
++  --viewer-accent: #E5C57B;
++  --viewer-on-accent: #181208;
++  --viewer-border-color: #3A2F1C;
++  --viewer-hover-on-subtle-background-color: var(--viewer-field);
++  --viewer-icon-focus-outline-color: var(--viewer-accent);
++  --viewer-text-input-selection-color: var(--viewer-accent);
+ <if expr="enable_pdf_ink2">
+-  --viewer-icon-ink-background-color: rgb(143, 143, 143);
+-  --viewer-icon-ink-fill-color: rgb(199, 199, 199);
+-  --viewer-icon-ink-selected-fill-color: rgb(168, 199, 250);
+-  --viewer-icon-ink-selected-background-color: rgba(76, 141, 246, 0.32);
+-  /* Always use light mode version of cr-fallback-color-primary. */
+-  --viewer-text-annotation-active-color: rgb(11, 87, 208);
++  --viewer-icon-ink-background-color: var(--viewer-secondary);
++  --viewer-icon-ink-fill-color: var(--viewer-glyph);
++  --viewer-icon-ink-selected-fill-color: var(--viewer-accent);
++  --viewer-icon-ink-selected-background-color: var(--viewer-border-color);
++  /* Annotation handles sit on the page, so use Champagne's light accent. */
++  --viewer-text-annotation-active-color: #825E16;
+ 
+   /* Text annotation sizing and padding variables, shared between ink-text-box
+    * and ink-text-annotations.
+    * UX specified 10px/8px total padding from text to border. */
+-  --viewer-text-annotation-border-width: 2px;
++  --viewer-text-annotation-border-width: 1px;
+   --viewer-text-annotation-handle-size: 10px;
+   --viewer-text-annotation-total-padding-inline: 10px;
+   --viewer-text-annotation-total-padding-vert: 8px;
+@@ -54,7 +67,4 @@ html {
+   --viewer-text-annotation-padding-y-rotated:
+       calc(2 * var(--viewer-text-annotation-offset-y-rotated));
+ </if>
+-  --viewer-pdf-toolbar-background-color: rgb(60, 60, 60);
+-  --viewer-side-background-color: rgb(40, 41, 42);
+-  --viewer-text-input-selection-color: rgba(255, 255, 255, 0.3);
+ }
+diff --git a/chrome/browser/resources/pdf/elements/side_panel_shared.css b/chrome/browser/resources/pdf/elements/side_panel_shared.css
+index 76fc173..85d5f87 100644
+--- a/chrome/browser/resources/pdf/elements/side_panel_shared.css
++++ b/chrome/browser/resources/pdf/elements/side_panel_shared.css
+@@ -10,7 +10,7 @@
+ 
+ :host {
+   background-color: var(--viewer-side-background-color);
+-  color: var(--google-grey-100);
++  color: var(--viewer-ink);
+   display: block;
+   height: 100%;
+   overflow-y: auto;
+diff --git a/chrome/browser/resources/pdf/elements/signature_selector.css b/chrome/browser/resources/pdf/elements/signature_selector.css
+index a5cf8ae..2be57c5 100644
+--- a/chrome/browser/resources/pdf/elements/signature_selector.css
++++ b/chrome/browser/resources/pdf/elements/signature_selector.css
+@@ -4,6 +4,8 @@
+ 
+ /* #css_wrapper_metadata_start
+  * #type=style-lit
++ * #import=./pdf_shared.css.js
++ * #include=pdf-shared
+  * #css_wrapper_metadata_end */
+ 
+ :host {
+@@ -12,6 +14,5 @@
+ 
+ #new-signature {
+   --cr-button-border: none;
+-  /* --cr-fallback-color-primary in dark mode */
+-  --cr-button-text-color: rgb(168, 199, 250);
++  --cr-button-text-color: var(--viewer-accent);
+ }
+diff --git a/chrome/browser/resources/pdf/elements/text_styles_selector.css b/chrome/browser/resources/pdf/elements/text_styles_selector.css
+index c910840..e0b6874 100644
+--- a/chrome/browser/resources/pdf/elements/text_styles_selector.css
++++ b/chrome/browser/resources/pdf/elements/text_styles_selector.css
+@@ -5,6 +5,8 @@
+ /* #css_wrapper_metadata_start
+  * #type=style-lit
+  * #import=./shared_vars.css.js
++ * #import=./pdf_shared.css.js
++ * #include=pdf-shared
+  * #css_wrapper_metadata_end */
+ 
+ :host {
+diff --git a/chrome/browser/resources/pdf/elements/viewer_attachment.css b/chrome/browser/resources/pdf/elements/viewer_attachment.css
+index 52e5249..ee490f5 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_attachment.css
++++ b/chrome/browser/resources/pdf/elements/viewer_attachment.css
+@@ -18,7 +18,7 @@
+ }
+ 
+ #item:hover {
+-  background-color: rgba(255, 255, 255, 0.25);
++  background-color: var(--viewer-hover-on-subtle-background-color);
+ }
+ 
+ #title {
+@@ -28,11 +28,11 @@
+ }
+ 
+ :host(:not([save-allowed_])) #title {
+-  opacity: var(--cr-disabled-opacity);
++  color: var(--viewer-secondary);
+ }
+ 
+ #download {
+-  --cr-icon-button-fill-color: var(--primary-text-color);
++  --cr-icon-button-fill-color: var(--viewer-glyph);
+   --cr-icon-button-icon-size: 16px;
+   --cr-icon-button-size: 28px;
+   margin: 0;
+@@ -43,5 +43,6 @@
+ }
+ 
+ #download:focus-visible {
+-  outline: auto -webkit-focus-ring-color;
++  outline: 1px solid var(--viewer-icon-focus-outline-color);
++  outline-offset: -1px;
+ }
+diff --git a/chrome/browser/resources/pdf/elements/viewer_bookmark.css b/chrome/browser/resources/pdf/elements/viewer_bookmark.css
+index e4c80c1..a09ccb4 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_bookmark.css
++++ b/chrome/browser/resources/pdf/elements/viewer_bookmark.css
+@@ -24,7 +24,7 @@
+ }
+ 
+ #item:active {
+-  background-color: rgba(255, 255, 255, 0.25);
++  background-color: var(--viewer-border-color);
+ }
+ 
+ #title {
+@@ -34,7 +34,8 @@
+ }
+ 
+ #title:focus-visible {
+-  outline: auto -webkit-focus-ring-color;
++  outline: 1px solid var(--viewer-icon-focus-outline-color);
++  outline-offset: -1px;
+ }
+ 
+ #expand-container {
+diff --git a/chrome/browser/resources/pdf/elements/viewer_bottom_toolbar.css b/chrome/browser/resources/pdf/elements/viewer_bottom_toolbar.css
+index 38328c3..5620ed7 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_bottom_toolbar.css
++++ b/chrome/browser/resources/pdf/elements/viewer_bottom_toolbar.css
+@@ -10,7 +10,7 @@
+  * #css_wrapper_metadata_end */
+ 
+ #vertical-separator {
+-  background: rgba(255, 255, 255, 0.3);
++  background: var(--viewer-border-color);
+   height: 20px;
+   margin-inline: var(--toolbar-item-gap);
+   width: 1px;
+diff --git a/chrome/browser/resources/pdf/elements/viewer_bottom_toolbar_dropdown.css b/chrome/browser/resources/pdf/elements/viewer_bottom_toolbar_dropdown.css
+index 1ecf822..7bbe57a 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_bottom_toolbar_dropdown.css
++++ b/chrome/browser/resources/pdf/elements/viewer_bottom_toolbar_dropdown.css
+@@ -5,6 +5,8 @@
+ /* #css_wrapper_metadata_start
+  * #type=style-lit
+  * #import=./shared_vars.css.js
++ * #import=./pdf_shared.css.js
++ * #include=pdf-shared
+  * #css_wrapper_metadata_end */
+ 
+ :host {
+diff --git a/chrome/browser/resources/pdf/elements/viewer_page_selector.css b/chrome/browser/resources/pdf/elements/viewer_page_selector.css
+index ca2acc7..8916f7c 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_page_selector.css
++++ b/chrome/browser/resources/pdf/elements/viewer_page_selector.css
+@@ -11,7 +11,7 @@
+  * affected and be reversed. */
+ #content {
+   align-items: center;
+-  color: #fff;
++  color: var(--viewer-ink);
+   direction: ltr;
+   display: flex;
+   font-size: 0.81rem;
+@@ -22,6 +22,7 @@
+ 
+ #pageSelector::selection {
+   background-color: var(--viewer-text-input-selection-color);
++  color: var(--viewer-on-accent);
+ }
+ 
+ input,
+@@ -33,14 +34,7 @@ input,
+ }
+ 
+ input {
+-  background: rgba(0, 0, 0, 0.5);
+-  border: none;
+-  color: white;
+-  font-family: inherit;
+-  line-height: inherit;
+-  outline: none;
+   padding: 0 var(--page-selector-spacing);
+-  text-align: center;
+ }
+ 
+ #divider {
+diff --git a/chrome/browser/resources/pdf/elements/viewer_pdf_sidenav.css b/chrome/browser/resources/pdf/elements/viewer_pdf_sidenav.css
+index 4dfee8f..10b60d4 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_pdf_sidenav.css
++++ b/chrome/browser/resources/pdf/elements/viewer_pdf_sidenav.css
+@@ -14,7 +14,7 @@
+  * #css_wrapper_metadata_end */
+ 
+ :host {
+-  --sidenav-selected-tab-color: var(--google-blue-300);
++  --sidenav-selected-tab-color: var(--viewer-accent);
+   background-color: var(--viewer-side-background-color);
+   display: flex;
+   height: 100%;
+@@ -31,7 +31,7 @@
+ 
+ /* These are dummy styles currently - replace with real content. */
+ #content {
+-  color: white;
++  color: var(--viewer-ink);
+   flex: 1;
+   overflow-x: hidden;
+ }
+diff --git a/chrome/browser/resources/pdf/elements/viewer_save_controls_shared.css b/chrome/browser/resources/pdf/elements/viewer_save_controls_shared.css
+index 4bd7df9..479feba 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_save_controls_shared.css
++++ b/chrome/browser/resources/pdf/elements/viewer_save_controls_shared.css
+@@ -16,6 +16,7 @@ cr-action-menu::part(dialog) {
+ }
+ 
+ :host([menu-open_]) #save {
++  --cr-icon-button-fill-color: var(--viewer-accent);
+   background-color: var(--active-button-bg);
+   border-radius: 50%;
+ }
+diff --git a/chrome/browser/resources/pdf/elements/viewer_save_to_drive_controls.css b/chrome/browser/resources/pdf/elements/viewer_save_to_drive_controls.css
+index eeb738c..9bb9946 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_save_to_drive_controls.css
++++ b/chrome/browser/resources/pdf/elements/viewer_save_to_drive_controls.css
+@@ -16,13 +16,6 @@
+ }
+ 
+ :host([state='uploading']) #save {
++  --pdf-toolbar-text-color: var(--viewer-accent);
+   z-index: 1;
+-
+-  /* The following is to force using the same dark mode color even
+-   * in light mode. */
+-  --pdf-toolbar-text-color: var(--cr-fallback-color-inverse-primary);
+-
+-  @media (prefers-color-scheme: dark) {
+-    --pdf-toolbar-text-color: var(--cr-fallback-color-primary);
+-  }
+ }
+diff --git a/chrome/browser/resources/pdf/elements/viewer_thumbnail.css b/chrome/browser/resources/pdf/elements/viewer_thumbnail.css
+index 34a313e..382b804 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_thumbnail.css
++++ b/chrome/browser/resources/pdf/elements/viewer_thumbnail.css
+@@ -8,7 +8,6 @@
+  * #css_wrapper_metadata_end */
+ 
+ :host {
+-  --focus-border-color: var(--google-blue-300);
+   display: block;
+ }
+ 
+@@ -30,15 +29,18 @@
+ }
+ 
+ :host([is-active]) #thumbnail {
+-  box-shadow: 0 0 0 6px var(--focus-border-color);
++  box-shadow: 0 0 0 1px var(--viewer-accent);
+ }
+ 
+-:host(:focus-visible) #thumbnail {
+-  box-shadow: 0 0 0 2px var(--focus-border-color);
++:host([is-active]) #pageNumber {
++  color: var(--viewer-accent);
++  font-weight: 600;
+ }
+ 
+-:host([is-active]:focus-visible) #thumbnail {
+-  box-shadow: 0 0 0 8px var(--focus-border-color);
++/* Leave a gap so keyboard focus remains distinct on the current page. */
++:host(:focus-visible) #thumbnail {
++  outline: 1px solid var(--viewer-icon-focus-outline-color);
++  outline-offset: 4px;
+ }
+ 
+ canvas {
+diff --git a/chrome/browser/resources/pdf/elements/viewer_toolbar.css b/chrome/browser/resources/pdf/elements/viewer_toolbar.css
+index 2396727..57b62d1 100644
+--- a/chrome/browser/resources/pdf/elements/viewer_toolbar.css
++++ b/chrome/browser/resources/pdf/elements/viewer_toolbar.css
+@@ -16,6 +16,7 @@
+ }
+ 
+ :host([more-menu-open_]) #more {
++  --cr-icon-button-fill-color: var(--viewer-accent);
+   background-color: var(--active-button-bg);
+   border-radius: 50%;
+ }
+@@ -23,7 +24,7 @@
+ #toolbar {
+   align-items: center;
+   background-color: var(--viewer-pdf-toolbar-background-color);
+-  color: white;
++  color: var(--viewer-ink);
+   display: flex;
+   height: var(--viewer-pdf-toolbar-height);
+   padding: 0 16px;
+@@ -65,7 +66,7 @@
+ }
+ 
+ .vertical-separator {
+-  background: rgba(255, 255, 255, 0.3);
++  background: var(--viewer-border-color);
+   height: 20px;
+   width: 1px;
+ }
+@@ -78,6 +79,7 @@
+ 
+ #zoom-controls input::selection {
+   background-color: var(--viewer-text-input-selection-color);
++  color: var(--viewer-on-accent);
+ }
+ 
+ @media(max-width: 600px) {
+@@ -113,29 +115,37 @@ viewer-page-selector {
+ 
+ viewer-page-selector::part(input),
+ input {
+-  max-height: var(--viewer-pdf-toolbar-height);
+-}
+-
+-input {
+-  background: rgba(0, 0, 0, 0.5);
++  background: var(--viewer-field);
+   border: none;
++  border-radius: 8px;
+   caret-color: currentColor;
+   color: inherit;
+   font-family: inherit;
++  font-feature-settings: inherit;
++  font-variation-settings: inherit;
+   line-height: inherit;
++  max-height: var(--viewer-pdf-toolbar-height);
++  text-align: center;
++}
++
++input {
+   margin: 0 4px;
+-  outline: none;
+   padding: 0 4px;
+-  text-align: center;
+   width: 5ch;
+ }
+ 
++viewer-page-selector::part(input):focus,
++input:focus {
++  outline: 1px solid var(--viewer-icon-focus-outline-color);
++  outline-offset: 1px;
++}
++
+ #fit {
+   margin-inline-start: 12px;
+ }
+ 
+ cr-progress {
+-  --cr-progress-active-color: var(--google-blue-300);
++  --cr-progress-active-color: var(--viewer-accent);
+   --cr-progress-container-color: transparent;
+   --cr-progress-height: 3px;
+   bottom: 0;
+@@ -178,8 +188,8 @@ cr-progress,
+ }
+ 
+ #glic-summarize-button {
+-  --cr-button-text-color: #e3e3e3;
+-  --cr-focus-outline-color:var(--viewer-icon-focus-outline-color);
++  --cr-button-text-color: var(--viewer-ink);
++  --cr-focus-outline-color: var(--viewer-icon-focus-outline-color);
+   --cr-hover-background-color: var(--viewer-hover-on-subtle-background-color);
+   border: none;
+   font-weight: 400;
+diff --git a/chrome/browser/resources/pdf/index.html b/chrome/browser/resources/pdf/index.html
+index 5618801..d4c7a55 100644
+--- a/chrome/browser/resources/pdf/index.html
++++ b/chrome/browser/resources/pdf/index.html
+@@ -5,13 +5,22 @@
+ 
+   <link rel="stylesheet" href="chrome://resources/css/text_defaults_md.css">
+   <link rel="stylesheet" href="index.css">
++  <link rel="stylesheet" href="allo-error-pages.css">
+   <style>
++    html {
++      /* Also read as opaque ARGB by PdfViewerElement.getBackgroundColor(). */
++      --viewer-canvas: #120E08;
++    }
++
+     html,
+     body {
+       height: 100%;
+     }
+ 
+     body {
++      background-color: var(--viewer-canvas);
++      font-family: "Allo", system-ui, sans-serif;
++      font-feature-settings: "clig" 0, "calt" 0, "tnum" 1;
+       width: 100%;
+     }
+   </style>
+diff --git a/chrome/browser/resources/pdf/pdf_viewer.css b/chrome/browser/resources/pdf/pdf_viewer.css
+index d3936e9..016ef46 100644
+--- a/chrome/browser/resources/pdf/pdf_viewer.css
++++ b/chrome/browser/resources/pdf/pdf_viewer.css
+@@ -15,17 +15,30 @@
+ 
+ :host {
+   --viewer-pdf-sidenav-width: 300px;
++  --pdf-toolbar-text-color: var(--viewer-glyph);
++  --active-button-bg: var(--viewer-border-color);
++  --cr-focus-outline-color: var(--viewer-accent);
++  --cr-icon-button-focus-outline-color: var(--viewer-accent);
++  --cr-checked-color: var(--viewer-accent);
++  --cr-link-color: var(--viewer-accent);
++  --cr-primary-text-color: var(--viewer-ink);
++  --cr-secondary-text-color: var(--viewer-secondary);
++  --cr-dialog-background-color: var(--viewer-side-background-color);
++  --cr-fallback-color-primary: var(--viewer-accent);
++  --cr-fallback-color-on-primary: var(--viewer-on-accent);
++  --cr-fallback-color-surface: var(--viewer-side-background-color);
++  --cr-fallback-color-on-surface: var(--viewer-ink);
++  --cr-fallback-color-on-surface-subtle: var(--viewer-secondary);
++  --cr-fallback-color-neutral-container: var(--viewer-field);
++  --cr-fallback-color-neutral-outline: var(--viewer-border-color);
++  accent-color: var(--viewer-accent);
++  color: var(--viewer-ink);
+   display: flex;
+   flex-direction: column;
+   height: 100%;
+   width: 100%;
+ }
+ 
+-viewer-pdf-sidenav,
+-viewer-toolbar {
+-  --pdf-toolbar-text-color: rgb(241, 241, 241);
+-}
+-
+ <if expr="enable_pdf_ink2">
+ #side-panel {
+   border-inline-start: 1px solid var(--viewer-border-color);
+@@ -33,7 +46,6 @@ viewer-toolbar {
+ </if>
+ 
+ viewer-toolbar {
+-  --active-button-bg: rgba(255, 255, 255, 0.24);
+   z-index: 1;
+ }
+ 
+@@ -84,7 +96,7 @@ viewer-toolbar {
+ }
+ 
+ #content-focus-rectangle {
+-  border: 2px solid var(--google-grey-500);
++  border: 1px solid var(--viewer-accent);
+   border-radius: 2px;
+   box-sizing: border-box;
+   height: 100%;
+@@ -149,22 +161,15 @@ viewer-toolbar {
+ }
+ 
+ .spinner {
++  background-color: var(--viewer-accent);
+   mask-image: url(chrome://resources/images/throbber_small.svg);
+   margin-inline-end: 8px;
+   --cr-spinner-size: 16px;
+ }
+ 
+-/* Dark mode styles copied from
+-   ui/webui/resources/cr_elements/shared_vars_css.html. Unfortunately there
+-   seems to be no great way to share styles with the
+-   "prefers-color-scheme: dark" @media query selector.
+-   TODO(crbug.com/40779507): Remove these overrides when the PDF viewer
+-   supports light and dark modes. */
+ #searchifyProgress {
+-  /* color-inverse-surface */
+-  --cr-toast-background: rgb(227, 227, 227);
+-  /* color-surface */
+-  --cr-toast-text-color: rgb(31, 31, 31);
++  --cr-toast-background: var(--viewer-side-background-color);
++  --cr-toast-text-color: var(--viewer-ink);
+ }
+ 
+ <if expr="enable_pdf_ink2">
+diff --git a/chrome/browser/resources/pdf/pdf_viewer.ts b/chrome/browser/resources/pdf/pdf_viewer.ts
+index 8a34131..2756286 100644
+--- a/chrome/browser/resources/pdf/pdf_viewer.ts
++++ b/chrome/browser/resources/pdf/pdf_viewer.ts
+@@ -528,7 +528,14 @@ export class PdfViewerElement extends PdfViewerBaseElement {
+   }
+ 
+   getBackgroundColor(): number {
+-    return BACKGROUND_COLOR;
++    // The plugin paints the gutters between pages. Keep the native default
++    // for hosts without the regular viewer's index.html.
++    const canvas = getComputedStyle(document.documentElement)
++                       .getPropertyValue('--viewer-canvas')
++                       .trim();
++    return /^#[0-9a-f]{6}$/i.test(canvas) ?
++        Number.parseInt('ff' + canvas.slice(1), 16) :
++        BACKGROUND_COLOR;
+   }
+ 
+   setPluginSrc(plugin: HTMLEmbedElement) {
