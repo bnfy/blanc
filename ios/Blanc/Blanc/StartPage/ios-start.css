@@ -236,8 +236,6 @@ html[data-platform="ios"] .clock-styles button { min-height: 44px; }
 
 /* Display-sized numerals need room, as on the iPhone. */
 html[data-platform="ios"] .bb-clock { letter-spacing: .005em; font-kerning: none; }
-html[data-platform="ios"] .bb-clock[data-font="inter"] { letter-spacing: 0; }
-html[data-platform="ios"] .bb-clock[data-font="condensed"],
 html[data-platform="ios"] .bb-clock[data-font="flex"] { letter-spacing: .01em; }
 
 /* iPhone: the page runs under the status bar and the Island floats over it, as the iPhone's

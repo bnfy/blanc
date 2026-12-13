@@ -4,7 +4,7 @@
     python3 -m pip install fonttools==4.62.1 brotli==1.2.0
     python3 scripts/build-allo-fonts.py --check [--zip Allo-1.2.3.zip]
 
-Omit --check to write the three files. The build does not read the committed fonts.
+Omit --check to write the four files. The build does not read the committed fonts.
 """
 
 import argparse
@@ -50,7 +50,7 @@ def read_release(local_zip):
     return source
 
 
-def build_font(source, output):
+def build_font(source, output, flavor="woff2"):
     options = subset.Options()
     options.layout_features = ["*"]
     with TTFont(BytesIO(source), recalcTimestamp=False) as font:
@@ -58,7 +58,7 @@ def build_font(source, output):
         subsetter.populate(unicodes=WORKBENCH & font.getBestCmap().keys())
         subsetter.subset(font)
         font["head"].created = font["head"].modified = FONT_TIMESTAMP
-        font.flavor = "woff2"
+        font.flavor = flavor
         font.save(output, reorderTables=True)
 
 
@@ -84,6 +84,17 @@ def main():
             else:
                 target.write_bytes(data)
             print(f"{target.relative_to(ROOT)}  rebuilt SHA-256 {hashlib.sha256(data).hexdigest()}")
+        # The iPhone registers the same subset as a TrueType file with Core Text.
+        ttf = Path(folder) / "AlloVariable.ttf"
+        build_font(source, ttf, flavor=None)
+        data = ttf.read_bytes()
+        target = ROOT / "ios/Blanc/Blanc/Fonts/AlloVariable.ttf"
+        if args.check:
+            if not target.is_file() or target.read_bytes() != data:
+                stale.append(str(target.relative_to(ROOT)))
+        else:
+            target.write_bytes(data)
+        print(f"{target.relative_to(ROOT)}  rebuilt SHA-256 {hashlib.sha256(data).hexdigest()}")
         if stale:
             raise SystemExit("Missing or different Allo fonts: " + ", ".join(stale))
 
