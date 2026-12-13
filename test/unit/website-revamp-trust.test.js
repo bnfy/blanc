@@ -122,7 +122,7 @@ test("home keeps product limits and links to detailed ownership, licensing and a
     "optional Google Analytics mirror",
     "Built by Bananify, an independent software studio.",
     "MIT for Blanc’s own code",
-    "Patron unlocks nothing.",
+    "Blanc Patron is optional support at US$30 a year or US$4 a month, plus tax, and unlocks nothing.",
     // 1Password fill on Windows and Linux announced October 16, 2026; the
     // Windows on Arm limit travels with it.
     "Off by default. Needs the 1Password app and account. Not on Windows on Arm.",

@@ -61,13 +61,10 @@ test('revamp.css and the homepage repeat the same values', () => {
   assert.equal(token(home, 'line'), token(site, 'site-border'), '--line on .home-cinema');
 });
 
-test('the homepage sunrise ends on the page color', () => {
-  const home = read('site/src/styles/home.css');
-  const keyframes = home.match(/@keyframes sun-sky \{(.*)\}\s*$/m);
-  assert.ok(keyframes, '@keyframes sun-sky exists');
-  const end = keyframes[1].slice(keyframes[1].indexOf('100%'));
-  assert.match(end, /background-color:\s*var\(--paper\)/);
-  assert.doesNotMatch(end, /#[0-9a-f]{3,8}\b/i);
+test('the family showcase uses the page and section backgrounds', () => {
+  const css = read('site/src/styles/family-home.css');
+  assert.match(block(css, '.family-home'), /background: var\(--site-bg\)/);
+  assert.match(block(css, '.showcase'), /linear-gradient\(var\(--site-bg\) 40%, var\(--site-surface\) 100%\)/);
 });
 
 test('muted text and gold meet 4.5:1 on the page and sections', () => {

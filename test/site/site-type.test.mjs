@@ -32,27 +32,23 @@ const display = /^"?Allo Display"?, "?Allo Display Fallback/;
 const allo = /^"?Allo"?,/;
 const text = /^"?Allo Text"?, "?Allo Fallback/;
 
-test('the homepage opens on the wordmark, its headings are Allo Display, and other pages share its stacks', async () => {
+test('the homepage names both apps and uses the site’s Allo Display and Text stacks', async () => {
   const { page, context } = await openPage('/');
   try {
     const type = await page.evaluate(() => {
       const font = selector => getComputedStyle(document.querySelector(selector));
       const h1 = document.querySelector('main h1');
       return {
-        wordmark: h1.querySelector('svg[role="img"]')?.getAttribute('aria-label'), h1Text: h1.textContent.trim(),
+        h1Text: h1.textContent.trim(),
         h2s: [...document.querySelectorAll('main h2')].map(h2 => [getComputedStyle(h2).fontFamily, getComputedStyle(h2).fontWeight, h2.textContent.trim()]),
         lead: font('main .lead').fontFamily,
         nav: font('.revamp-nav-link').fontFamily,
         tagline: document.querySelectorAll('#site-footer .website-footer-identity p').length,
       };
     });
-    // The hero's heading is the Blanc lettering (the tagline was retired on
-    // December 12, 2026), named for screen readers.
-    assert.equal(type.wordmark, 'Blanc', 'homepage h1 is the wordmark');
-    assert.equal(type.h1Text, '', 'homepage h1 has no tagline');
+    assert.equal(type.h1Text, 'Blanc Browser and Blancmail');
     for (const [family, weight, title] of type.h2s) {
-      if (title === 'Built by Bananify, an independent software studio.') { assert.match(family, text, title); continue; }
-      if (title === 'Reserve your Blancmail address.') { assert.match(family, allo, title); continue; }
+      if (title === 'Your inbox, organized into Spaces.') { assert.match(family, allo, title); continue; }
       assert.match(family, display, title);
       assert.equal(weight, '900', title);
     }
@@ -114,7 +110,7 @@ test('every page headline and section heading is Allo Display at 0 tracking, tex
 });
 
 // Blancmail never uses Blubird (owner, December 4, 2026): its pages and the
-// homepage's Mail band set their headings in Allo, the Mail apps' typeface.
+// homepage's Mail tab set their headings in Allo, the Mail apps' typeface.
 test('no Blancmail surface uses Blubird, and its headings are Allo', { timeout: 120000 }, async () => {
   const { page, context } = await openPage('/');
   try {
@@ -126,12 +122,12 @@ test('no Blancmail surface uses Blubird, and its headings are Allo', { timeout: 
         const root = document.querySelector(scope);
         if (!root) return null;
         return {
-          headings: [...root.querySelectorAll('h1, h2, h3, .mail-promo-address')].map(el => [el.textContent.trim().slice(0, 40), getComputedStyle(el).fontFamily]),
+          headings: [...root.querySelectorAll('h1, h2, h3')].map(el => [el.textContent.trim().slice(0, 40), getComputedStyle(el).fontFamily]),
           blubird: [...root.querySelectorAll('*'), ...document.querySelectorAll('.mail-bar *')]
             .filter(el => /Blubird/.test(getComputedStyle(el).fontFamily)).map(el => el.textContent.trim().slice(0, 40)),
         };
       }, scope);
-      if (!type) { assert.equal(route, '/', `${route} has a ${scope}`); continue; } // the homepage band shows only while reservations are open
+      assert.ok(type, `${route} has a ${scope}`);
       assert.ok(type.headings.length > 0, route);
       for (const [title, family] of type.headings) assert.match(family, allo, `${route}: ${title}`);
       assert.deepEqual(type.blubird, [], `${route} uses no Blubird`);

@@ -133,16 +133,14 @@ test('a gold horizon rule marks the footer seam on every page profile without ov
   } finally { await page.close(); }
 });
 
-// docs/brand-usage.md → Editorial website footer: a white band since
-// November 23, 2026, except the homepage, whose footer stays dark after its
-// dark closing section. Every piece of footer text must stay readable on it.
-test('footer text meets AA contrast on its band, white everywhere but the dark homepage', async () => {
+// The homepage now ends with the studio credit and the shared light footer.
+test('footer text meets AA contrast on its band, including the light homepage', async () => {
   const page = await openPage();
   try {
     for (const [path, band, word] of [
       // Blanc's footers draw the H3 lockup inline (BlancLockup.astro); its
-      // lettering takes the wordmark ink, or its white on the dark homepage.
-      ['/', 'rgb(18, 14, 8)', 'blanc-lockup rgb(248, 242, 232)'],
+      // lettering takes the wordmark ink, including the homepage.
+      ['/', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
       ['/features/island', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
       ['/privacy', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
       // The Mail pages' own footer carries the Blancmail lettering (December 9, 2026).

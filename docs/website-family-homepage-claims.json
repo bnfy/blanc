@@ -1,0 +1,162 @@
+{
+  "scope": "Family homepage, December 13, 2026. The opening pairs the Browser device tour with the Blancmail iPhone preview. The first-launch cards, memory comparison, reservation panel and separate Patron pitch left this page. The header still carries the iPhone beta announcement.",
+  "publicRelease": "v1.56.0",
+  "sourceSha": "c28ba86ee403cb34b6574712983ad55ecbec1063",
+  "evidenceGroups": {
+    "browser": {
+      "qualification": "The desktop Island opens tabs, search and commands. Blocking starts enabled. The comparison and FAQ retain limitations and the optional Patron terms.",
+      "evidence": [
+        "docs/release-incidents/2026-12-07-v1.56.0.md",
+        "docs/website-v1.40-claims.json",
+        "docs/website-v1.33-claims.json",
+        "LICENSE"
+      ]
+    },
+    "platforms": {
+      "qualification": "The platform list describes availability only. The desktop download and mobile store links have separate destinations.",
+      "evidence": [
+        "site/src/data/ios-availability.json",
+        "docs/website-android-1.0-2026-12-10-claims.json",
+        "docs/release-incidents/2026-12-07-v1.56.0.md"
+      ]
+    },
+    "mail": {
+      "qualification": "Blancmail on iPhone is a free TestFlight beta. The minimum OS and link come from the Mail page’s data. Spaces separate groups of mail and Stories present newsletters. The preview builds use sample mail.",
+      "evidence": [
+        "docs/website-mail-redesign-2026-12-04.md",
+        "site/src/data/mail-iphone-beta.json",
+        "site/src/pages/mail.astro",
+        "site/public/mail/screens/iphone-spaces-light.webp",
+        "site/public/mail/stories/shelf.webp",
+        "site/public/mail/screens/iphone-mailboxes-dark.webp"
+      ]
+    }
+  },
+  "claims": [
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Tabs, search and commands in one place.",
+      "group": "browser"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "The Island puts your tabs and tools in one compact bar. Blanc Browser is free, with ad and tracker blocking on by default.",
+      "group": "browser"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "For macOS, Windows, Linux, iPhone, iPad and Android",
+      "group": "platforms"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Your inbox, organized into Spaces.",
+      "group": "mail"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Keep work and personal mail in separate Spaces. Get your own private email address and read newsletters as Stories in Blancmail.",
+      "group": "mail"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Free in beta on TestFlight for iPhone with {iphoneBeta.minimumOS} or later",
+      "group": "mail"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "MIT for Blanc’s own code",
+      "group": "browser"
+    }
+  ],
+  "labels": [
+    "Blanc Browser and Blancmail",
+    "More about Blanc Browser",
+    "Start Page, Quiet Tabs, 1Password and Bangs",
+    "Switching to Blanc",
+    "Frequently asked questions",
+    "Technology, licensing and downloads"
+  ],
+  "retired": [
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "US$30 / year or US$4 / month, plus applicable tax."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Ad and tracker blocking, on by default."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "What you get from the first launch."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "⌘L"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "One shortcut for everything."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Switch tabs, search or run a command from the Island. Ctrl+L on Windows and Linux."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Blanc Blocker reduces known ads and tracking; no blocker catches everything. Prefer uBlock Origin? Choose it on supported builds."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "And open source, on macOS, Windows and Linux."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "MIT for Blanc’s own code. The Blanc name and logo stay reserved."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "macOS 13 or later · Windows 10 or later · 64-bit Linux"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Every feature is free. Blanc Patron is optional support and unlocks nothing."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Blanc Patron is how you support Blanc’s development. Every feature, including Blanc Spaces, is free for everyone; Patron is an optional subscription."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Patron unlocks nothing. Ending a subscription changes nothing in the browser."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Under a third of Chrome’s 4.9 GB, with six ad-heavy sites open."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Brave, which also blocks by default, used a little more: 1.7 GB. With its blocker off, Blanc used 5.2 GB, about the same as Chrome."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Measured October 19, 2026 on one Apple Silicon Mac with 24 GB of memory, with Blanc 1.38.0 and Chrome 155.0.8059.80: six ad-heavy sites in each browser (five news sites and Speedtest), fresh profiles, no extensions, median of three runs. The figure is physical memory footprint summed across every process the browser starts. Method and raw data are in the Blanc repository."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "1.5 GB"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Tabs, search and commands in one compact Island that can hide out of sight. Free, with ad and tracker blocking on from the first launch."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Reserve your Blancmail address."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Free to reserve. We’ll hold your name on every ending until Blancmail addresses open."
+    }
+  ]
+}
