@@ -192,6 +192,9 @@ final class TabsManager {
     private var contentBlocker: ContentBlocker { services.contentBlocker }
     private var sessionStore: SessionStore { services.sessionStore }
     @ObservationIgnored private var isRestoringSession = false
+    /// The theme every tab's pages were last given (`applyVisualTheme`); new
+    /// tabs are made with the store's.
+    @ObservationIgnored private var pagesVisualTheme: BlancVisualTheme?
 
     static let newTabURL = URL(string: "blanc://newtab/")!
     static let privateNewTabURL = URL(string: "blanc://newtab/?private=1")!
@@ -503,7 +506,8 @@ final class TabsManager {
         let config = WebViewConfiguration.make(
             schemeHandler: schemeHandler, bridge: bridge,
             dataStore: isPrivate ? privateDataStore : siteDataStore,
-            startPageHold: startPageHold, startPageBridge: startPageBridge)
+            startPageHold: startPageHold, startPageBridge: startPageBridge,
+            visualTheme: settingsStore.visualTheme)
         if contentBlocker.enabled, !AdblockExceptions.isExcepted(url, in: settingsStore.adblockExceptions),
            let ruleList = contentBlocker.compiledRuleList {
             config.userContentController.add(ruleList)
@@ -2429,8 +2433,23 @@ final class TabsManager {
 
     /// The theme, search engine or blocking changed: this window's pages hear.
     func settingsDidChange() {
+        applyVisualTheme()
         bridge.emitSettingsChanges()
         bridge.emit("start.onStatus", payload: .object([("mobileAdblockEnabled", .bool(settingsStore.adblockEnabled))]), host: "newtab")
+    }
+
+    /// The theme each tab's next page starts in, and its open Blanc page
+    /// repainted in place (the pages follow `data-visual-theme`).
+    private func applyVisualTheme() {
+        let theme = settingsStore.visualTheme
+        guard theme != pagesVisualTheme else { return }
+        pagesVisualTheme = theme
+        for tab in tabs {
+            WebViewConfiguration.setVisualTheme(theme, on: tab.userContentController)
+            guard tab.currentURL.scheme == "blanc", let host = tab.currentURL.host,
+                  let webView = tab.existingWebView else { continue }
+            webView.evaluateJavaScript(PagesBridge.guardedScript(PagesBridge.visualThemeScript(theme), host: host))
+        }
     }
 
     // MARK: Blanc Blocker, per site
