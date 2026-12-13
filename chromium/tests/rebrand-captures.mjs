@@ -4,7 +4,10 @@
 // <assets-dir> is an Island folder from `chromium/tools/assets.mjs --out=…`
 // (a published beta's for "before", chromium/next's for "after"), served to
 // the same Prototype build, so only the Island's own files differ. Each scene
-// is one composited window picture (window-snapshot.mjs), 1440 × 900.
+// is one window picture, 1440 × 900: composited from its layers on the Mac
+// (window-snapshot.mjs), the screen itself on Windows and Linux
+// (lib/screen-capture.mjs, which keeps the native frame). Hosted runners run
+// all four sets through native-rebrand-captures.mjs.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -14,6 +17,9 @@ import {waitFor, pause} from './lib/cdp.mjs';
 import {installDriver, nativeCall} from './lib/test-driver.mjs';
 import {createWorld} from './world.mjs';
 import {snapshotWindow} from './window-snapshot.mjs';
+import {screenCapture} from './lib/screen-capture.mjs';
+
+const shoot = process.platform === 'darwin' ? snapshotWindow : screenCapture;
 
 const [configFile, assets, appearance, out, ...asked] = process.argv.slice(2);
 assert.ok(configFile && assets && /^(light|dark)$/.test(appearance ?? '') && out,
@@ -63,7 +69,7 @@ for (const name of scenes) assert.ok(SCENES[name] || name === 'onboarding', `unk
 
 fs.mkdirSync(out, {recursive: true});
 const f = new NativeFixture(), w = createWorld(f);
-f.extraArgs = ['-AppleLanguages', '(en)'];
+if (process.platform === 'darwin') f.extraArgs = ['-AppleLanguages', '(en)'];
 const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-captures-'));
 try {
   await f.launch(config, path.join(parent, 'case'), {testHooks: true, diskAssets: true});
@@ -74,7 +80,7 @@ try {
     r.writeHead(200, {'content-type': 'text/html; charset=utf-8'}); r.end(ARTICLE(title));
   });
   // Light or Dark through Chromium's own setting (Settings → Appearance),
-  // whatever the Mac's appearance is.
+  // whatever the system's appearance is.
   await w.call('setAppearance', appearance);
   await pause(1500);
   const dark = await f.host.eval(`matchMedia('(prefers-color-scheme: dark)').matches`);
@@ -103,13 +109,13 @@ try {
         await start.eval('location.reload()').catch(() => {});
         start.close();
         await pause(3000);
-        await snapshotWindow(f, file);
+        await shoot(f, file);
         continue;
       }
       const s = SCENES[name];
       if (s.tab) { await f.host.eval(s.tab); await pause(2500); }
       if (s.open) { await f.host.eval(s.open); await pause(s.wait ?? 900); }
-      await snapshotWindow(f, file);
+      await shoot(f, file);
       if (s.open) { await f.host.eval(s.close ?? `${API}.closeOverlay('test')`).catch(() => {}); await pause(500); }
       if (s.tab) { await w.call('activateTab', home).catch(() => {}); await pause(800); }
       console.log(file);
