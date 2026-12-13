@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/media.css';
-import BrandMark from '../components/BrandMark.astro';
 import MemoryChart from '../components/MemoryChart.astro';
 import releaseData from '../data/releases.json';
 import { version } from '../../../package.json';
@@ -113,7 +112,7 @@ const ANNOUNCEMENT_URL = 'https://github.com/bnfy/blanc/blob/main/docs/press/pre
   <nav class="media-index" aria-label="On this page" data-media-index>
     <div class="media-index-pill">
       <a class="media-index-top" href="#main-content" aria-label="Back to the top">
-        <BrandMark class="media-index-mark" />
+        <img class="media-index-mark" src="/lockup/sunrise-mark-256.webp" width="256" height="256" alt="" />
       </a>
       <ol class="media-index-dots">
         {sections.map((section) => (

@@ -200,13 +200,24 @@ async function regionBounds(relativePath, region, predicate) {
 
 const isInk = (r, g, b, a) => a > 24 && ((r + g + b) / 3) < 128;
 
-test('the website brand component paints the Sunrise silhouette in currentColor', () => {
-  const component = source('site/src/components/BrandMark.astro');
-  assert.match(component, /data:image\/png;base64,/, 'embeds the raster silhouette');
-  assert.match(component, /mask/, 'paints through the alpha as a mask');
-  assert.match(component, /currentColor/, 'takes the page ink');
-  assert.doesNotMatch(component, new RegExp(NEW_GEOMETRY.replace('.', '\\.')), 'drops the retired B');
-  assert.doesNotMatch(component, /blanc-cutout/);
+test('no website page paints the retired ink Sunrise', () => {
+  // December 13, 2026: every Sunrise on the site is the gold artwork. The
+  // last ink one, the Media page's floating bar, uses the gold lockup mark.
+  assert.equal(fs.existsSync(path.join(ROOT, 'site/src/components/BrandMark.astro')), false, 'the ink BrandMark component is gone');
+  const media = source('site/src/pages/media.astro');
+  assert.match(media, /<img class="media-index-mark" src="\/lockup\/sunrise-mark-256\.webp"/);
+  const files = [];
+  (function walk(dir) {
+    for (const name of fs.readdirSync(dir)) {
+      const full = path.join(dir, name);
+      if (fs.statSync(full).isDirectory()) walk(full);
+      else if (/\.(astro|css|js|mjs)$/.test(name)) files.push(full);
+    }
+  })(path.join(ROOT, 'site/src'));
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /BrandMark|blanc-mark--small/, path.relative(ROOT, file));
+  }
 });
 
 test('the website favicon is the gold Sunrise with no tile, downsampled from the artwork', async () => {
