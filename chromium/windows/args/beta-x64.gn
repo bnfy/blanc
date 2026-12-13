@@ -22,4 +22,4 @@ chrome_pgo_phase = 0
 symbol_level = 0
 blanc_beta_version = "2.0.0-beta.904"
 blanc_beta_build = 904
-blanc_blocker_bundle = "/home/blanc/blanc-assets/blocker"
+blanc_blocker_bundle = "/home/blanc/blanc-assets/blocker-20261212"

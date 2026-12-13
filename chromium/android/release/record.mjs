@@ -92,7 +92,7 @@ export function applyToCheckout({ clone, previous, exported, attempt, src, home,
   const tools = path.join(exported, 'chromium/tools');
   run('python3', [path.join(tools, 'apply.py'), '--lane', 'android', '--src', src, '--previous-map', previousMap, '--apply', '--backup', path.join(attempt, 'backup')], { stdio: 'inherit' });
   fs.writeFileSync(appliedFile(home), commit + '\n');
-  for (const [asset, destination] of [['zxing/core-3.5.3.jar', 'blanc/android/zxing/core-3.5.3.jar'], ['blocker/engine.js', 'blanc/android/blocker_assets/engine.js']]) {
+  for (const [asset, destination] of [['zxing/core-3.5.3.jar', 'blanc/android/zxing/core-3.5.3.jar'], ['blocker-20261212/engine.js', 'blanc/android/blocker_assets/engine.js']]) {
     const target = path.join(src, destination);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(path.join(home, 'blanc-assets', asset), target);

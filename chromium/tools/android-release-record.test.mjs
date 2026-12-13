@@ -107,7 +107,7 @@ fs.mkdirSync(path.join(out, 'apks'), {recursive:true}); fs.writeFileSync(path.jo
     write(path.join(temp, 'depot_tools/gn'), '#!/bin/sh\necho "$@" >> "$HOME/gn-calls"\n', true);
     assert.equal(spawnSync('tar', ['-cf', path.join(temp, 'source.tar'), '-C', source, '.']).status, 0);
     write(path.join(temp, 'blanc-assets/zxing/core-3.5.3.jar'), 'fixture jar');
-    write(path.join(temp, 'blanc-assets/blocker/engine.js'), 'fixture blocker');
+    write(path.join(temp, 'blanc-assets/blocker-20261212/engine.js'), 'fixture blocker');
     for (const out of ['AndroidRelease', 'AndroidReleaseX64']) {
       write(path.join(temp, 'chromium-android/src/out', out, 'build.ninja'), 'fixture');
       write(path.join(temp, 'chromium-android/src/out', out, '.blanc-build-environment.json'), '{}');
