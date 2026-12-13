@@ -104,10 +104,8 @@ from the textured master `assets/sunrise-mark-4096.png` (2048px and
 256px, with the smaller file used in the homepage studio credit). `site:build` runs its `--check`.
 `scripts/render-press-lockup.mjs` renders the media kit's Blanc and Blancmail
 logos (and the emails' 480px PNG) from the H3 masters and the Blancmail
-wordmark in `public/mail/wordmark/`. Blubird's files still sit, git-ignored,
-in `public/fonts/blubird/` on the owner's Mac for the iPhone App Store
-screenshot tools (`npm run site:fonts`), but no website page or card uses them,
-and `site:deploy` no longer checks for them.
+wordmark in `public/mail/wordmark/`. Blanc no longer uses Blubird: no website
+page, card or screenshot tool loads it, and its installer (`site:fonts`) is gone.
 
 **Homepage** (December 13, 2026, `pages/index.astro`, `styles/family-home.css`,
 `styles/home.css` and `scripts/home.js`). Blanc Browser and Blancmail share the
@@ -161,8 +159,6 @@ unminified dev server still showed it (October 2026);
 `test/site/scroll-motion.test.mjs` checks the built site.
 
 Commands (root proxies): `npm run site:dev`, `npm run site:build`,
-`npm run site:fonts -- /path/to/Blubird.zip` (installs the licensed fonts the
-iPhone App Store screenshot tools use; the website needs none), and
 `npm run site:deploy` (build + `npx wrangler pages deploy site/dist
 --project-name=blancbrowser --branch=main` to the Cloudflare Pages project `blancbrowser`,
 BNFY account, canonical domain `blanc.day` since October 13, 2026, read from

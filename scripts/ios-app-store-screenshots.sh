@@ -10,8 +10,7 @@
 #    so the two clocks agree. Writes docs/ios/app-store/captures/.
 # 2. Compose: scripts/ios-app-store-compose.mjs frames each capture with its
 #    caption, from the design in docs/ios/app-store/design/ (the Claude Design
-#    canvas), into docs/ios/app-store/6.9/ and 6.3/. Needs the licensed
-#    Blubird fonts (npm run site:fonts), which are never committed.
+#    canvas), into docs/ios/app-store/6.9/ and 6.3/.
 #
 # Mac only; touches no signing, TestFlight or App Store Connect.
 #
