@@ -4,8 +4,9 @@ const test = require('node:test');
 // build.mjs is ESM and self-executes when run directly; the entry guard lets a
 // CommonJS test import its pure helpers without triggering a build.
 let patternToRegex;
+let parseFilter;
 test.before(async () => {
-  ({ patternToRegex } = await import('../../adblock/build.mjs'));
+  ({ patternToRegex, parseFilter } = await import('../../adblock/build.mjs'));
 });
 
 // WebKit's `url-filter` is a restricted regex. An unescaped metacharacter that
@@ -40,4 +41,30 @@ test('preserves ABP anchors and wildcard semantics', () => {
   assert.ok(patternToRegex('/ads/*').includes('.*'), 'wildcard * should map to .*');
   // A trailing `|` is an end-anchor, not a literal — it becomes `$` at the tail.
   assert.ok(patternToRegex('/banner.gif|').endsWith('$'), 'trailing | should anchor with $');
+});
+
+// A filter carrying an option the converter can't express is dropped whole.
+// For an `@@` exception that over-blocks: EasyPrivacy's
+// `@@||adobedtm.com^*/launch-$script,xmlhttprequest` was lost, so the broad
+// `||adobedtm.com^$third-party` block stopped Wegmans' Adobe Launch script and
+// wegmans.com never drew its main content on iPhone. WebKit has resource types
+// for XHR/fetch, pings, WebSockets and other loads, so those options convert.
+test('converts xmlhttprequest, ping, websocket and other to WebKit resource types', () => {
+  const exception = parseFilter('@@||adobedtm.com^*/launch-$script,xmlhttprequest');
+  assert.ok(exception, 'the launch- exception must not be dropped');
+  assert.equal(exception.rule.action.type, 'ignore-previous-rules');
+  assert.deepEqual(exception.rule.trigger['resource-type'], ['script', 'fetch']);
+  assert.deepEqual(parseFilter('||example.com^$ping').rule.trigger['resource-type'], ['ping']);
+  assert.deepEqual(parseFilter('||example.com^$websocket').rule.trigger['resource-type'], ['websocket']);
+  assert.deepEqual(parseFilter('||example.com^$other').rule.trigger['resource-type'], ['other']);
+});
+
+test('the bundled list exempts Adobe Launch scripts as EasyPrivacy does', () => {
+  // Exceptions come after every block rule, so one matching script exception wins.
+  const rules = require('../../adblock/generated/blocklist.json');
+  const url = 'https://assets.adobedtm.com/95b512f96ee4/757451ead687/launch-d837be47852b.min.js';
+  const exempt = rules.some(({ trigger, action }) => action.type === 'ignore-previous-rules'
+    && !trigger['if-domain'] && trigger['resource-type']?.includes('script')
+    && new RegExp(trigger['url-filter'], 'i').test(url));
+  assert.ok(exempt, 'Adobe Launch must load on sites like wegmans.com');
 });

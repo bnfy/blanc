@@ -761,6 +761,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/_fd\\?subid1=",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/a-ads\\.",
       "load-type": [
         "third-party"
@@ -1023,6 +1034,17 @@
       "url-filter": "/ad_bottom\\.js",
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/ad_counter\\.aspx",
+      "resource-type": [
+        "ping"
       ]
     },
     "action": {
@@ -2479,6 +2501,42 @@
   },
   {
     "trigger": {
+      "url-filter": "/ajax/banner/vpn$",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/ajax/banners\\?page=",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/ajax/embed-4/banners$",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/ajs\\.php\\?",
       "resource-type": [
         "script"
@@ -2634,6 +2692,17 @@
       "url-filter": "/api/direct/.*\\?s1=",
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/api/ipv4check\\?",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -4457,6 +4526,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/openrtb2/auction[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/p\\?zoneId="
     },
     "action": {
@@ -5419,6 +5499,20 @@
   },
   {
     "trigger": {
+      "url-filter": "/script/java\\.php\\?",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/script/jeSus\\.js",
       "load-type": [
         "third-party"
@@ -5532,6 +5626,17 @@
       "url-filter": "/script/uBlock\\.js",
       "load-type": [
         "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/script/wait\\.php\\?.*=",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -6191,6 +6296,17 @@
       "url-filter": "/v2/a/skm/.*",
       "load-type": [
         "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/vast\\.php\\?idzone=",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -6961,6 +7077,20 @@
   },
   {
     "trigger": {
+      "url-filter": "://uads\\.",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "\\?advertiser_id=",
       "unless-domain": [
         "*ads.pinterest.com"
@@ -7011,6 +7141,20 @@
   {
     "trigger": {
       "url-filter": "\\?wpstealthadsjs="
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "\\?z=.*&rb=",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -7193,12 +7337,41 @@
   },
   {
     "trigger": {
+      "url-filter": "://0\\.www\\..*/player/.*/a/",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "://0\\.www\\..*/player/.*/m/",
       "load-type": [
         "third-party"
       ],
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "://0\\.www\\..*/players/.*/-1/",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "script",
+        "fetch"
       ]
     },
     "action": {
@@ -7227,6 +7400,20 @@
       ],
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "://www\\..*/player/.*/a/",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -7541,6 +7728,20 @@
   },
   {
     "trigger": {
+      "url-filter": "/\\?l=.*&s=.*&mprtr=",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/push-skin/skin\\.min\\.js",
       "resource-type": [
         "script"
@@ -7750,6 +7951,17 @@
       "url-filter": "/detroitchicago/denver\\.js",
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/detroitchicago/ezconfig",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -8484,6 +8696,20 @@
       "url-filter": "/webservices/jsparselinks\\.aspx\\?",
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/chronos\\?dune=.*&token=",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -435859,7 +436085,29 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?aoneroom\\.com/wefeed-h5-bff/ad/",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?aoneroom\\.com/wefeed-h5api-bff/ad/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api-player\\.globalsun\\.io/api/publishers/player/content\\?category_id=.*&adserver_id=",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -438730,6 +438978,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ooproxy\\.azurewebsites\\.net[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*imasdk.googleapis.com"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?opti-digital\\.com/js/presync\\.html"
     },
     "action": {
@@ -440804,6 +441066,20 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?wixlabs-adsense-v3\\.uc\\.r\\.appspot\\.com[^a-zA-Z0-9_.%-]"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?workers\\.dev/init$",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -460276,6 +460552,28 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?presearch\\.com/affiliates$",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?presearch\\.com/coupons$",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?presearch\\.com/tiles[^a-zA-Z0-9_.%-]"
     },
     "action": {
@@ -461286,6 +461584,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?sync\\.amperwave\\.net/api/get/magnite/auid=",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?szm\\.com/reklama"
     },
     "action": {
@@ -461632,6 +461941,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?truepeoplesearch\\.com/search/widgets\\?",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?trumparea\\.com/_adz/"
     },
     "action": {
@@ -461899,6 +462219,20 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?webstick\\.blog/images/images-ads/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?weedmaps\\.com/seg/evs/",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -462861,6 +463195,20 @@
   {
     "trigger": {
       "url-filter": "testpages\\.eyeo\\.com.*js/test-script\\.js"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ads\\.google\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*ynet.co.il"
+      ]
     },
     "action": {
       "type": "block"
@@ -466644,6 +466992,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?mediax\\.dscgirls\\.live/p/live/vast",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*indiansexstories2.net"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?megatube\\.xxx/atrm/"
     },
     "action": {
@@ -466752,6 +467114,18 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?mylust\\.com/assets/script\\.js"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?myreadingmanga\\.info/wp-admin/.*\\.php",
+      "resource-type": [
+        "script",
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -468074,6 +468448,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?taxidrivermovie\\.com[^a-zA-Z0-9_.%-]",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?tbib\\.org/tbib\\."
     },
     "action": {
@@ -469252,6 +469640,23 @@
   },
   {
     "trigger": {
+      "url-filter": "&http_referer=",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "unless-domain": [
+        "*biletomat.pl",
+        "*facebook.com",
+        "*jobscore.com"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "&refer=http",
       "resource-type": [
         "script"
@@ -469424,6 +469829,17 @@
   {
     "trigger": {
       "url-filter": "\\.com/g\\.gif\\?"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "\\.com/hit",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -470119,6 +470535,28 @@
   {
     "trigger": {
       "url-filter": "/_assets/oply/public/.*"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/_blazor/.*",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/_events/api/setEvent",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -470869,6 +471307,17 @@
   {
     "trigger": {
       "url-filter": "/ajax/stat/.*"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/ajax/whereami",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -471738,6 +472187,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/analytics4\\.php",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/analytics\\?http_referer"
     },
     "action": {
@@ -471978,6 +472438,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/api/ad-track",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/api/adplogger/.*"
     },
     "action": {
@@ -471987,6 +472458,17 @@
   {
     "trigger": {
       "url-filter": "/api/ads-bff-client/.*"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/api/adtracking",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -472026,6 +472508,18 @@
   },
   {
     "trigger": {
+      "url-filter": "/api/collect$",
+      "resource-type": [
+        "ping",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/api/datafast/.*"
     },
     "action": {
@@ -472051,6 +472545,17 @@
   {
     "trigger": {
       "url-filter": "/api/event/collect$"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/api/front/v2/observability",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -472090,6 +472595,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/api/notify-track",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/api/otlp/trace"
     },
     "action": {
@@ -472099,6 +472615,17 @@
   {
     "trigger": {
       "url-filter": "/api/pageactivity"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/api/pageview/.*",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -472138,7 +472665,29 @@
   },
   {
     "trigger": {
+      "url-filter": "/api/sentry/tunnel",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/api/stat\\?"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/api/stn/audience$",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -472274,7 +472823,29 @@
   },
   {
     "trigger": {
+      "url-filter": "/api/video/stats/.*",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/api/viewcontent\\.php\\?"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/api/web/v1/tracker",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -473153,6 +473724,28 @@
   {
     "trigger": {
       "url-filter": "/bf\\.gif\\?ac="
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/bi/dev/.*",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/bi/doop/.*",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -474832,6 +475425,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/complianz/v1/track",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/comscore-min\\.js"
     },
     "action": {
@@ -476492,6 +477096,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/event\\?s=",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/event_log/.*"
     },
     "action": {
@@ -476876,6 +477491,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/FacebookEvent/PageView",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/facebookpixel\\.js"
     },
     "action": {
@@ -477016,6 +477642,17 @@
   {
     "trigger": {
       "url-filter": "/fe_logger\\?"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/feature/metrics",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -478648,6 +479285,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/graphql/track-pageview",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/grumi-ip\\.js"
     },
     "action": {
@@ -478980,6 +479628,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/hit\\?aff_id=",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/hit\\?time="
     },
     "action": {
@@ -479164,6 +479823,28 @@
   },
   {
     "trigger": {
+      "url-filter": "/home-insight/ad_placements",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/home-insight/initial_analytics",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/homeCounter\\.php"
     },
     "action": {
@@ -479245,6 +479926,20 @@
   {
     "trigger": {
       "url-filter": "/i\\.png\\?id="
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/i/api/kn/afterclick/.*",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -479624,6 +480319,17 @@
   {
     "trigger": {
       "url-filter": "/increment_page_counter\\.jsp"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/index\\.php/analytics/cookieAnalytics$",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -481175,6 +481881,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/log_js_error",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/log_stats\\.php\\?"
     },
     "action": {
@@ -482221,6 +482938,17 @@
   {
     "trigger": {
       "url-filter": "/monitor_web/settings/browser-settings\\?"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/monitoring\\?o=",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -483524,6 +484252,17 @@
   {
     "trigger": {
       "url-filter": "/partnermetrics\\.js"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/pay/collect$",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -487211,6 +487950,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/sLT_bEhAvIoR_aNaLySiS/.*",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/sluurpy_track\\.js"
     },
     "action": {
@@ -487320,6 +488070,17 @@
   {
     "trigger": {
       "url-filter": "/snowman\\.gif\\?p="
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/snowplow-collector-prod\\.",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -487825,6 +488586,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/statistiche/stat\\.php",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/statistics\\.js\\?",
       "load-type": [
         "third-party"
@@ -488062,6 +488834,20 @@
   },
   {
     "trigger": {
+      "url-filter": "/stats/events",
+      "resource-type": [
+        "fetch"
+      ],
+      "unless-domain": [
+        "*wbsc.org"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/stats/footer\\.js"
     },
     "action": {
@@ -488215,6 +489001,17 @@
   {
     "trigger": {
       "url-filter": "/stats/visitors"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/stats/web_vitals/.*",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -488759,6 +489556,17 @@
   {
     "trigger": {
       "url-filter": "/tag/tag\\.jsp\\?"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/tag\\?name=PageView",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -490458,6 +491266,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/TrackView/.*",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/TrackViews/.*"
     },
     "action": {
@@ -490974,6 +491793,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/userfingerprinttoken/.*",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/userfly\\.js"
     },
     "action": {
@@ -491159,6 +491989,17 @@
   {
     "trigger": {
       "url-filter": "/v1/external/visitor$"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/v1/log/web-vitals",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -491681,6 +492522,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/visitors/collect_data$",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/visitors/screencount\\?"
     },
     "action": {
@@ -491858,6 +492710,17 @@
   {
     "trigger": {
       "url-filter": "/wa_tracker\\.js"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/watchdog/hits/collect",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -492077,6 +492940,17 @@
   {
     "trigger": {
       "url-filter": "/webmr\\.js"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/webruntime/log/metrics",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -492980,6 +493854,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/~shared/do/api/plausible/\\?id=",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/~shared/do/~/click/\\?",
       "resource-type": [
         "image"
@@ -493417,7 +494302,29 @@
   },
   {
     "trigger": {
+      "url-filter": "://sp\\..*/sp/h$",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "://ssgtm\\."
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "://stat\\..*/pageview/",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -493912,6 +494819,17 @@
   },
   {
     "trigger": {
+      "url-filter": "/munin/a/ls\\?t=",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/munin/a/tr/browserjs\\?domain="
     },
     "action": {
@@ -494302,6 +495220,48 @@
   },
   {
     "trigger": {
+      "url-filter": "/client_204\\?",
+      "resource-type": [
+        "image",
+        "other",
+        "ping",
+        "script"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/csi_204\\?",
+      "resource-type": [
+        "image",
+        "other",
+        "ping",
+        "script"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/gen_204\\?",
+      "resource-type": [
+        "image",
+        "other",
+        "ping",
+        "script"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "/generate_204\\?",
       "resource-type": [
         "image"
@@ -494518,6 +495478,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?google\\..*/url\\?",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?google\\.com/gen_204\\?"
     },
     "action": {
@@ -494577,6 +495548,17 @@
       "url-filter": "/wp-admin/admin-ajax\\.php\\?action=adblockvisitor",
       "load-type": [
         "first-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/ws_client\\?zone=gen",
+      "resource-type": [
+        "websocket"
       ]
     },
     "action": {
@@ -507006,6 +507988,21 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?chtbl\\.com[^a-zA-Z0-9_.%-]",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "script",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?cintnetworks\\.com[^a-zA-Z0-9_.%-]",
       "load-type": [
         "third-party"
@@ -512594,6 +513591,21 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?goodmeasure\\.io[^a-zA-Z0-9_.%-]",
       "load-type": [
         "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?google-analytics\\.com[^a-zA-Z0-9_.%-]",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "script",
+        "fetch"
       ]
     },
     "action": {
@@ -530988,6 +532000,20 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?dontbeevils\\.de[^a-zA-Z0-9_.%-]",
       "load-type": [
         "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?duckdns\\.org[^a-zA-Z0-9_.%-]",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "websocket"
       ]
     },
     "action": {
@@ -556294,6 +557320,20 @@
   },
   {
     "trigger": {
+      "url-filter": ".*",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?addthis\\.com[^a-zA-Z0-9_.%-]",
       "load-type": [
         "third-party"
@@ -556698,6 +557738,20 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?anormal-tracker\\.de[^a-zA-Z0-9_.%-]",
       "load-type": [
         "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api-v4\\.trbo\\.com.*plvid=",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -569701,6 +570755,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?apm-engine\\.meteor\\.com[^a-zA-Z0-9_.%-]",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?app\\.abralytics\\.com/assets/tracker/index\\.js"
     },
     "action": {
@@ -576851,6 +577919,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?firecrux\\.com/track/",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?fitanalytics\\.com/metrics/"
     },
     "action": {
@@ -577226,6 +578305,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?future-price\\.co\\.uk[^a-zA-Z0-9_.%-]"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?futurecdn\\.net/bordeaux\\.js",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -577876,6 +578966,18 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?go\\.com/capmon/GetDE/\\?"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?go\\.techtarget\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "image",
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -580009,6 +581111,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?l\\.typesquare\\.com[^a-zA-Z0-9_.%-]"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?lambda-url\\.eu-west-1\\.on\\.aws[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -582957,6 +584070,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?onetrust\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?onrender\\.com/health"
     },
     "action": {
@@ -584601,6 +585725,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?primer\\.typekit\\.net[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?prism\\.app-us1\\.com[^a-zA-Z0-9_.%-]",
       "load-type": [
         "third-party"
@@ -585209,6 +586344,19 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?r\\.skimresources\\.com[^a-zA-Z0-9_.%-]"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?r\\.stripe\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping",
+        "script",
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -593111,6 +594259,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?widget\\.civey\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?widget\\.educationdynamics\\.com[^a-zA-Z0-9_.%-]"
     },
     "action": {
@@ -593599,6 +594758,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?zapcdn\\.space/zapret\\.js"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?zendesk\\.com/frontendevents/",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -595204,6 +596374,19 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?frog\\.wix\\.com/pre\\?"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?frog\\.wix\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "image",
+        "ping",
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -597560,6 +598743,17 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?wieistmeineip\\.de/ip-address/",
       "load-type": [
         "third-party"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?wo-cloud\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
       ]
     },
     "action": {
@@ -606214,6 +607408,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?1win\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?40svintageporn\\.com/hit"
     },
     "action": {
@@ -607883,6 +609088,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.oaistatsig\\.com/v1/sdk_exception[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*chatgpt.com"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.samsungfind\\.com/log-collector"
     },
     "action": {
@@ -607892,6 +609111,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.streamelements\\.com/science/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.takealot\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -607948,6 +609178,32 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?apigw\\.scmp\\.com/pwa-v2-unleash-proxy/proxy/client/metrics"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?aplus\\.aliexpress\\.",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "image",
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?aplus\\.aliexpress\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -609252,6 +610508,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?capital\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?capitalone\\.com/collector/"
     },
     "action": {
@@ -609486,6 +610753,53 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?chatfuel\\.com/cf-analytics/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?chatgpt\\.com/awe/api/v2/rum[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?chatgpt\\.com/backend-api/codex/app-download-signal[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?chatgpt\\.com/ces/v1/telemetry/intake[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?chatgpt\\.com/unauth-mweb/events/",
+      "resource-type": [
+        "ping",
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -613261,6 +614575,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?gettyimages\\..*/pulse",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?gg\\.asuracomic\\.net/api/views/collect"
     },
     "action": {
@@ -613989,6 +615314,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?hepsiburada\\.com/api/",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?hilton\\.com/zJbufaUX/"
     },
     "action": {
@@ -614278,6 +615614,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?idmsa\\.apple\\.com/appleauth/jslog"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ifunny\\.co/api/",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -615473,7 +616820,29 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?linkedin\\.com/apfc/collect",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?linkedin\\.com/collect/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?linkedin\\.com/li/track",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -616220,6 +617589,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?medal\\.tv[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?media\\.audubon\\.org/js/aud_tracker\\.min\\.js"
     },
     "action": {
@@ -616832,6 +618212,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?mps\\.nbcuni\\.com/request/page/json/params/.*&adunits=",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?mr\\.homedepot\\.ca[^a-zA-Z0-9_.%-]"
     },
     "action": {
@@ -616908,6 +618299,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?musescore\\.com/components/data\\?"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?musescore\\.com/components/log/",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -617068,6 +618470,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?nekoweb\\.org/\\.nekoweb-api/count-view"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?neowin\\.net/ws/",
+      "resource-type": [
+        "websocket"
+      ]
     },
     "action": {
       "type": "block"
@@ -618524,6 +619937,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?pog\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?poki\\.com/observer/"
     },
     "action": {
@@ -618589,6 +620013,28 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?poshmark\\.com/trck/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?posthog\\.com/.*/\\?ip=",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?posthog\\.com/.*/logs\\?",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -619939,6 +621385,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?scholar\\.google\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?sciencechannel\\.com/events/"
     },
     "action": {
@@ -620321,6 +621778,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?shopee\\..*/__t__",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?shopifysvc\\.com/v1/metrics"
     },
     "action": {
@@ -620648,6 +622116,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?sortlist\\.cloud/log"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?soundcloud\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -621030,6 +622509,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?starfiles\\.co/analytics\\.php"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?startpage\\.com/sp/",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -621889,6 +623379,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?swarm\\.video/stats/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?swasc\\.homedepot\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -622863,6 +624364,20 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?thewindowsclub\\.com/wp-content/themes/genesis/lib/js/skip-links\\.min\\.js"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?think\\.ing\\.com/ajax/ajax_cookie_consent",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -624469,6 +625984,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?video\\.mobile\\.yahoo\\.com/log$",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?vidsrc\\.icu/js/script-custom\\.js"
     },
     "action": {
@@ -625455,6 +626981,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?xhamster\\.com/api/",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?xhamster\\.com/api/v1/player/metrics"
     },
     "action": {
@@ -626243,6 +627780,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?hubspot\\.com/collected-forms/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*confection.io"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?s3\\.amazonaws\\.com/downloads\\.mailchimp\\.com/",
       "resource-type": [
         "script"
@@ -626307,6 +627858,30 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?bing\\.com[^a-zA-Z0-9_.%-].*/glinkping\\.aspx",
+      "resource-type": [
+        "ping",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?bing\\.com[^a-zA-Z0-9_.%-].*/GLinkPingPost\\.aspx",
+      "resource-type": [
+        "ping",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?aliyuncs\\.com/r\\.png"
     },
     "action": {
@@ -626332,6 +627907,48 @@
   {
     "trigger": {
       "url-filter": "/rest/high/api/cogitoergosum"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/api/events$",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/api/statsd$",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "/api/v1/activity$",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -627074,6 +628691,21 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?q777\\.sfchronicle\\.com[^a-zA-Z0-9_.%-]"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?rail\\.bankofamerica\\.com[^a-zA-Z0-9_.%-]",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "script",
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -913943,6 +915575,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?autoscout24\\.de[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?aw\\.perlesandco\\.com[^a-zA-Z0-9_.%-]"
     },
     "action": {
@@ -914136,6 +915779,18 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?computerbase\\.de/analytics"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?computerbase\\.de/api2/",
+      "resource-type": [
+        "ping",
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -914418,6 +916073,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?glomex\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?gmx\\.net/monitoring/"
     },
     "action": {
@@ -914490,7 +916156,62 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?heise\\.de/hlt/statistics/",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?heise\\.de/ivw-bin/ivw/cp/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?heise\\.de/positions$",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?heise\\.de/pw/metrics/",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?heise\\.de/recommendation/m/impression",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?heise\\.de/recommendation/m/view",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -914802,6 +916523,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?otto\\.de[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?oxifwsabgd\\.nzz\\.ch[^a-zA-Z0-9_.%-]"
     },
     "action": {
@@ -914883,6 +916615,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?r\\.wz\\.de[^a-zA-Z0-9_.%-]"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?redaktionstest\\.net/cdn/",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -915250,6 +916993,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?tarnkappe\\.info[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?taz\\.de/count/"
     },
     "action": {
@@ -915275,6 +917029,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?teltarif\\.de/scripts/ttt\\.v2\\.js"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?teltarif\\.de[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -915802,6 +917567,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?walbusch\\.de[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?weltbild\\.de/tracking/"
     },
     "action": {
@@ -915842,6 +917618,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?witt-weiden\\.de[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?wlw\\.de/unified_search_backend/api/v1/tracking/"
     },
     "action": {
@@ -915851,6 +917638,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?wnoz\\.de/nieyohh8\\.js"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?xing\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -922126,6 +923924,18 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?qq\\.com/report/",
+      "resource-type": [
+        "image",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?qq\\.com/report$"
     },
     "action": {
@@ -923143,6 +924953,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?seznam\\.cz[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?stat\\.super\\.cz[^a-zA-Z0-9_.%-]"
     },
     "action": {
@@ -924030,6 +925851,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?0404\\.co\\.il[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?bhol\\.co\\.il/system/js/analytics\\.js"
     },
     "action": {
@@ -924062,7 +925894,29 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ext\\.bhol\\.co\\.il[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?inn\\.co\\.il/Controls/HPJS\\.ashx\\?act=log"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?services\\.haaretz\\.co\\.il[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -924191,6 +926045,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?beam\\.telex\\.hu[^a-zA-Z0-9_.%-]"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?checkout\\.arukereso\\.hu[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -925256,6 +927121,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?volkswagen-italia\\.it[^a-zA-Z0-9_.%-].*/tracking/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?vvvvid\\.it[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
     },
     "action": {
       "type": "block"
@@ -928145,6 +930021,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?standvirtual\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?stats\\.uniplaces\\.com[^a-zA-Z0-9_.%-]"
     },
     "action": {
@@ -928658,6 +930545,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?dzeninfra\\.ru/ping\\?"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?fastpic\\.org/viewed\\.php\\?url=/.*\\.html&ref=",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "block"
@@ -929405,6 +931303,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?xapi\\.ozon\\.ru[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?xray\\.mail\\.ru[^a-zA-Z0-9_.%-]"
     },
     "action": {
@@ -930101,6 +932010,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?fotbollskanalen\\.se[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "ping"
+      ]
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?fusion\\.bonniertidskrifter\\.se[^a-zA-Z0-9_.%-]"
     },
     "action": {
@@ -930618,6 +932538,21 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?youtube\\.com/get_video_info\\?",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*music.youtube.com",
+        "*tv.youtube.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?thegay\\.com/assets//jwplayer-.*/jwplayer\\.core\\.controls\\.html5\\.js$",
       "if-domain": [
         "*thegay.com"
@@ -930735,6 +932670,36 @@
       "if-domain": [
         "*earthtv.com",
         "*zdnet.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?4cdn\\.org/adv/",
+      "resource-type": [
+        "image",
+        "fetch"
+      ],
+      "if-domain": [
+        "*4channel.org"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?4channel\\.org/adv/",
+      "resource-type": [
+        "image",
+        "fetch"
+      ],
+      "if-domain": [
+        "*4channel.org"
       ]
     },
     "action": {
@@ -930994,6 +932959,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ads\\.roblox\\.com/v1/sponsored-pages",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*roblox.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ads\\.rubiconproject\\.com/prebid/",
       "resource-type": [
         "script"
@@ -931182,6 +933161,23 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?aniview\\.com/api/",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*gamingbible.co.uk",
+        "*ladbible.com",
+        "*stirr.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?aone-soft\\.com/style/images/ad2\\.jpg"
     },
     "action": {
@@ -931308,6 +933304,36 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?archive\\.org/BookReader/",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "image",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?archive\\.org/services/",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "image",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?assets\\.ctfassets\\.net[^a-zA-Z0-9_.%-]",
       "resource-type": [
         "media"
@@ -931336,6 +933362,22 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?at\\.adtech\\.redventures\\.io/lib/api/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*gamespot.com",
+        "*giantbomb.com",
+        "*metacritic.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?at\\.adtech\\.redventures\\.io/lib/dist/",
       "resource-type": [
         "script"
@@ -931344,6 +933386,20 @@
         "*gamespot.com",
         "*giantbomb.com",
         "*metacritic.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?atlas\\.playpilot\\.com/api/v1/ads/browse/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*playpilot.com"
       ]
     },
     "action": {
@@ -931369,6 +933425,20 @@
       ],
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?bankofamerica\\.com[^a-zA-Z0-9_.%-].*\\?adx=",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -931569,6 +933639,22 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?capitolbroadcasting\\.blueconic\\.net[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "image",
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*wral.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?carandclassic\\.co\\.uk/images/free_advert/",
       "load-type": [
         "first-party"
@@ -931685,6 +933771,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?commons\\.wikimedia\\.org/w/api\\.php\\?",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?config\\.aps\\.amazon-adsystem\\.com[^a-zA-Z0-9_.%-]",
       "resource-type": [
         "script"
@@ -931756,6 +933856,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?d\\.socdm\\.com/adsv/.*/tver_splive",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*imasdk.googleapis.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?dcdirtylaundry\\.com/cdn-cgi/challenge-platform/",
       "load-type": [
         "first-party"
@@ -931801,6 +933915,21 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?docs\\.woopt\\.com/wgact/",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "image",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?dodo\\.ac/np/images/",
       "resource-type": [
         "image"
@@ -931832,12 +933961,54 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?doubleclick\\.net/$",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*tvnz.co.nz"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?edmodo\\.com/ads",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?einthusan\\.tv/prebid\\.js",
       "load-type": [
         "first-party"
       ],
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?embed\\.ex\\.co[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*espncricinfo.com"
       ]
     },
     "action": {
@@ -931910,6 +934081,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?facebook\\.com/ads/profile/",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?faculty\\.uml\\.edu/klevasseur/ads/"
     },
     "action": {
@@ -931972,6 +934157,34 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?forum\\.miuiturkiye\\.net/konu/reklam\\.",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?forums\\.opera\\.com/api/topic/",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?franklymedia\\.com/.*/300x150_WBNQ_TEXT\\.png",
       "resource-type": [
         "image"
@@ -932001,6 +934214,27 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?g\\.doubleclick\\.net/gampad/ads",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*bloomberg.com",
+        "*chromatographyonline.com",
+        "*formularywatch.com",
+        "*journaldequebec.com",
+        "*managedhealthcareexecutive.com",
+        "*medicaleconomics.com",
+        "*physicianspractice.com",
+        "*samsclub.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?g\\.doubleclick\\.net/gampad/ads.*%20Web%20Player",
       "if-domain": [
         "*imasdk.googleapis.com"
@@ -932012,7 +934246,119 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?g\\.doubleclick\\.net/gampad/ads\\?.*%2Ftver\\.",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*imasdk.googleapis.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?g\\.doubleclick\\.net/gampad/ads\\?.*&iu=%2F18190176%2C22509719621%2FAdThrive_Video_Collapse_Autoplay_",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*imasdk.googleapis.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?g\\.doubleclick\\.net/gampad/ads\\?.*&iu=%2F18190176%2C22509719621%2FAdThrive_Video_In-Post_ClicktoPlay_",
+      "if-domain": [
+        "*imasdk.googleapis.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?g\\.doubleclick\\.net/gampad/ads\\?.*&prev_scp=kw%3Diqdspiegel%2Cdigtransform%2Ciqadtile4%2",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*spiegel.de"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?g\\.doubleclick\\.net/gampad/ads\\?.*\\.crunchyroll\\.com",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*imasdk.googleapis.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?g\\.doubleclick\\.net/gampad/ads\\?.*RakutenShowtime",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*imasdk.googleapis.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?g\\.doubleclick\\.net/gampad/ads\\?env=",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*wunderground.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?g\\.doubleclick\\.net/gampad/live/ads\\?.*tver\\.",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*imasdk.googleapis.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?g\\.doubleclick\\.net/pagead/ads\\?.*&description_url=https%3A%2F%2Fgames\\.wkb\\.jp",
+      "resource-type": [
+        "fetch"
+      ],
       "if-domain": [
         "*imasdk.googleapis.com"
       ]
@@ -932121,6 +934467,17 @@
       ],
       "if-domain": [
         "*open.video"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?go\\.xlirdr\\.com/api/models/vast",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -932364,6 +934721,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?instagram\\.com/api/v1/ads/",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ipinfo\\.io/static/images/use-cases/adtech\\.jpg",
       "load-type": [
         "first-party"
@@ -932379,6 +934750,17 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?island\\.lk/userfiles/image/danweem/island\\.gif"
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?itv\\.com/itv/hserver/.*/site=itv/",
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "ignore-previous-rules"
@@ -932458,6 +934840,20 @@
         "*screencrush.com",
         "*the-independent.com",
         "*vg247.com",
+        "*xxlmag.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?live\\.primis\\.tech[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
         "*xxlmag.com"
       ]
     },
@@ -932590,6 +934986,25 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?micro\\.rubiconproject\\.com/prebid/dynamic/",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*gamingbible.co.uk",
+        "*la7.it",
+        "*ladbible.com",
+        "*sportbible.com",
+        "*viki.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?moatads\\.com[^a-zA-Z0-9_.%-]",
       "resource-type": [
         "script"
@@ -932666,12 +935081,40 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?nextcloud\\.com/remote\\.php/",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?nflcdn\\.com/static/site/",
       "resource-type": [
         "script"
       ],
       "if-domain": [
         "*nfl.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?npr\\.org/sponsorship/targeting/",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -932802,6 +935245,18 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?pbs\\.twimg\\.com/ad_img/",
+      "resource-type": [
+        "image",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?pepperjamnetwork\\.com/banners/",
       "resource-type": [
         "image"
@@ -932886,6 +935341,20 @@
         "*theautopian.com",
         "*usatoday.com",
         "*ydr.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?player\\.odycdn\\.com/api/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*odysee.com"
       ]
     },
     "action": {
@@ -932986,9 +935455,37 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?prebid\\.adnxs\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*go.cnn.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?preromanbritain\\.com/maxymiser/",
       "load-type": [
         "first-party"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?promo\\.zendesk\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*promo.com"
       ]
     },
     "action": {
@@ -933272,6 +935769,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?startrek\\.website/pictrs/image/",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?stat-rock\\.com/player/",
       "if-domain": [
         "*4shared.com",
@@ -933519,6 +936027,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?v\\.fwmrm\\.net/\\?",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?v\\.fwmrm\\.net/ad/g/.*Nelonen",
       "resource-type": [
         "script"
@@ -933534,6 +936053,28 @@
       "if-domain": [
         "*uktv.co.uk",
         "*vevo.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?v\\.fwmrm\\.net/ad/g/1\\?.*mtv_desktop",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?v\\.fwmrm\\.net/ad/g/1\\?csid=vcbs_cbsnews_desktop_",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -933562,6 +936103,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?v\\.fwmrm\\.net/crossdomain\\.xml",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?videosvc\\.ezoic\\.com/play\\?videoID=",
       "if-domain": [
         "*open.video"
@@ -933576,6 +936128,20 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?vms-players\\.minutemediaservices\\.com[^a-zA-Z0-9_.%-]",
       "resource-type": [
         "script"
+      ],
+      "if-domain": [
+        "*si.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?vms-videos\\.minutemediaservices\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
       ],
       "if-domain": [
         "*si.com"
@@ -933656,6 +936222,83 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?wrestlinginc\\.com/wp-content/themes/unified/js/prebid\\.js",
       "load-type": [
         "first-party"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?www\\.google\\..*/search\\?",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*google.ae",
+        "*google.at",
+        "*google.be",
+        "*google.bg",
+        "*google.by",
+        "*google.ca",
+        "*google.ch",
+        "*google.cl",
+        "*google.co.id",
+        "*google.co.il",
+        "*google.co.in",
+        "*google.co.jp",
+        "*google.co.ke",
+        "*google.co.kr",
+        "*google.co.nz",
+        "*google.co.th",
+        "*google.co.uk",
+        "*google.co.ve",
+        "*google.co.za",
+        "*google.com",
+        "*google.com.ar",
+        "*google.com.au",
+        "*google.com.br",
+        "*google.com.co",
+        "*google.com.ec",
+        "*google.com.eg",
+        "*google.com.hk",
+        "*google.com.mx",
+        "*google.com.my",
+        "*google.com.pe",
+        "*google.com.ph",
+        "*google.com.pk",
+        "*google.com.py",
+        "*google.com.sa",
+        "*google.com.sg",
+        "*google.com.tr",
+        "*google.com.tw",
+        "*google.com.ua",
+        "*google.com.uy",
+        "*google.com.vn",
+        "*google.cz",
+        "*google.de",
+        "*google.dk",
+        "*google.dz",
+        "*google.ee",
+        "*google.es",
+        "*google.fi",
+        "*google.fr",
+        "*google.gr",
+        "*google.hr",
+        "*google.hu",
+        "*google.ie",
+        "*google.it",
+        "*google.lt",
+        "*google.lv",
+        "*google.nl",
+        "*google.no",
+        "*google.pl",
+        "*google.pt",
+        "*google.ro",
+        "*google.rs",
+        "*google.ru",
+        "*google.se",
+        "*google.sk"
       ]
     },
     "action": {
@@ -933776,6 +936419,17 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?recaptcha\\.net/recaptcha/",
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?search\\.brave\\.com/search",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -934126,6 +936780,48 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?adsninja\\.ca[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "style-sheet",
+        "fetch"
+      ],
+      "if-domain": [
+        "*androidpolice.com",
+        "*babygaga.com",
+        "*backyardboss.net",
+        "*carbuzz.com",
+        "*cbr.com",
+        "*collider.com",
+        "*dualshockers.com",
+        "*footballfancast.com",
+        "*footballleagueworld.co.uk",
+        "*gamerant.com",
+        "*givemesport.com",
+        "*hardcoregamer.com",
+        "*hotcars.com",
+        "*howtogeek.com",
+        "*makeuseof.com",
+        "*moms.com",
+        "*movieweb.com",
+        "*pocket-lint.com",
+        "*pocketnow.com",
+        "*screenrant.com",
+        "*simpleflying.com",
+        "*thegamer.com",
+        "*therichest.com",
+        "*thesportster.com",
+        "*thethings.com",
+        "*thetravel.com",
+        "*topspeed.com",
+        "*xda-developers.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?imasdk\\.googleapis\\.com/js/sdkloader/ima3\\.js",
       "if-domain": [
         "*247sports.com",
@@ -934356,6 +937052,57 @@
       ],
       "if-domain": [
         "*wunderground.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?g\\.doubleclick\\.net/tag/js/gpt\\.js",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*accuweather.com",
+        "*adamtheautomator.com",
+        "*bestiefy.com",
+        "*blastingnews.com",
+        "*blog.nicovideo.jp",
+        "*bloomberg.com",
+        "*chromatographyonline.com",
+        "*cornwalllive.com",
+        "*devclass.com",
+        "*digitaltrends.com",
+        "*edy.rakuten.co.jp",
+        "*epaper.timesgroup.com",
+        "*euronews.com",
+        "*filmweb.pl",
+        "*formularywatch.com",
+        "*games.coolgames.com",
+        "*gearpatrol.com",
+        "*hoyme.jp",
+        "*journaldequebec.com",
+        "*kino.de",
+        "*laurelberninteriors.com",
+        "*managedhealthcareexecutive.com",
+        "*medicaleconomics.com",
+        "*metropcs.mobi",
+        "*newsweek.com",
+        "*nycgo.com",
+        "*olx.pl",
+        "*physicianspractice.com",
+        "*repretel.com",
+        "*samsclub.com",
+        "*spiegel.de",
+        "*standard.co.uk",
+        "*telsu.fi",
+        "*thestreet.com",
+        "*theta.tv",
+        "*weather.com",
+        "*wralsportsfan.com"
       ]
     },
     "action": {
@@ -934611,6 +937358,22 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?about\\.smartnews\\.com/ja/wp-content/assets/img/advertisers/ad_",
       "load-type": [
         "first-party"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ad-api-v01\\.uliza\\.jp[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*golfnetwork.co.jp",
+        "*tv-asahi.co.jp"
       ]
     },
     "action": {
@@ -935061,6 +937824,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ganma\\.jp/view/magazine/viewer/pages/advertisement/googleAdSense\\.html$",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?getjad\\.io/library/",
       "resource-type": [
         "script"
@@ -935341,6 +938118,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?mail\\.bg/mail/index/getads/",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?microapp\\.bytedance\\.com/docs/page-data/",
       "load-type": [
         "first-party"
@@ -935608,6 +938396,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?search\\.spotxchange\\.com/vmap/.*&content_page_url=www\\.bsfuji\\.tv",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*imasdk.googleapis.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?sf\\.nm-ovp\\.nelonenmedia\\.fi/player/assets/ad/admanager\\.js",
       "resource-type": [
         "script"
@@ -935808,6 +938610,20 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?videosvc\\.ezoic\\.com/play\\?videoID=",
       "if-domain": [
         "*humix.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?widget\\.playoncenter\\.com/webservice/geo",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*hipertextual.com"
       ]
     },
     "action": {
@@ -937185,12 +940001,55 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?bam\\.nr-data\\.net[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*abema.tv"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?js-agent\\.newrelic\\.com[^a-zA-Z0-9_.%-]",
       "resource-type": [
         "script"
       ],
       "if-domain": [
         "*abema.tv"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?1\\.1\\.1\\.1/cdn-cgi/trace",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*myair.resmed.com",
+        "*one.one.one.one"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?1001trackstats\\.com/api/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*songstats.com"
       ]
     },
     "action": {
@@ -937333,6 +940192,45 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?adobedc\\.demdex\\.net/ee/v1/identity/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*cibc.com",
+        "*westjet.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?adobedtm\\.com/launch-",
+      "resource-type": [
+        "script",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?adobedtm\\.com[^a-zA-Z0-9_.%-].*/launch-",
+      "resource-type": [
+        "script",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?adobedtm\\.com[^a-zA-Z0-9_.%-].*/s-code-",
       "resource-type": [
         "script"
@@ -937408,6 +940306,20 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?akamaihd\\.net/nbad/player/.*/visitorapi\\.js",
       "if-domain": [
         "*watch.nba.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?alphaapi\\.brandify\\.com/rest/clicktrack",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*traderjoes.com"
       ]
     },
     "action": {
@@ -937602,9 +940514,51 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api-mg2\\.db-ip\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*journal-news.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api-public\\.roland\\.com/geoip",
       "if-domain": [
         "*bosstoneexchange.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.aliagents\\.ai/api/v1/activity",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.amplitude\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*insiderintelligence.com"
       ]
     },
     "action": {
@@ -937624,6 +940578,34 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.ipgeolocation\\.io/getip",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*surveyapp.ambivista.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.ipinfodb\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*management30.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.lab\\.amplitude\\.com/v1/vardata\\?",
       "if-domain": [
         "*gaiagps.com"
@@ -937635,9 +940617,64 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.perfops\\.net[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*cdnperf.com",
+        "*dnsperf.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.sprig\\.com/sdk/1/environments/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*developer.salesforce.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.touchnote\\.io[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*app.touchnote.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.twitter\\.com/1\\.1/onboarding/referrer\\.json",
       "load-type": [
         "first-party"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.useinsider\\.com/api/web/",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -937674,6 +940711,20 @@
       ],
       "if-domain": [
         "*telecharge.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?asb\\.co\\.nz\\.ssl\\.d2\\.sc\\.omtrdc\\.net[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*asb.co.nz"
       ]
     },
     "action": {
@@ -937766,6 +940817,17 @@
       ],
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?autocomplete\\.clearbit\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -937888,9 +940950,52 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?bookmate\\.com[^a-zA-Z0-9_.%-].*/impressions\\?",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?bostonglobe\\.com/login/js/lib/AppMeasurement\\.js",
       "load-type": [
         "first-party"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?browser-intake-datadoghq\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*grubhub.com",
+        "*mightyape.co.nz"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?browser-intake-datadoghq\\.eu[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*sncf-connect.com"
       ]
     },
     "action": {
@@ -938540,6 +941645,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?community\\.brave\\.app/t/",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?connatix\\.com/min/connatix\\.renderer\\.infeed\\.min\\.js",
       "if-domain": [
         "*accuweather.com",
@@ -938598,6 +941714,28 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?coxbusiness\\.com/R136/assets/newrelic/newrelic\\.js",
       "load-type": [
         "first-party"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?cpt-static\\.gannettdigital\\.com/universal-web-client/master/latest/elements/vendor/adobe/app-measurement\\.html",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?cpt-static\\.gannettdigital\\.com/universal-web-client/master/latest/elements/vendor/adobe/visitor-api\\.html",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -938791,6 +941929,20 @@
       ],
       "if-domain": [
         "*monster.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?dc\\.services\\.visualstudio\\.com/v2/track",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*aiskillsnavigator.microsoft.com"
       ]
     },
     "action": {
@@ -939053,9 +942205,37 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?events\\.raceresult\\.com[^a-zA-Z0-9_.%-]",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?evergage\\.com/api2/event/",
       "if-domain": [
         "*mbusa.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?evil-inc\\.com/comic/advertising-age/",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -939078,6 +942258,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ezodn\\.com/cmp/gvl\\.json",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?fast\\.fonts\\.net/jsapi/core/mt\\.js",
       "resource-type": [
         "script"
@@ -939091,6 +942282,20 @@
         "*kinsfarmmarket.com",
         "*senate.gov",
         "*toyotagazooracing.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?fastly-analytics\\.com/debug_resolver",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*fastly-debug.com"
       ]
     },
     "action": {
@@ -939269,6 +942474,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?getpublica\\.com/playlist\\.m3u8",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?github\\.com/gorhill/uBlock/.*/src/web_accessible_resources/fingerprint2\\.js",
       "load-type": [
         "first-party"
@@ -939308,6 +942524,20 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?glookup\\.info/api/json/",
       "if-domain": [
         "*grabify.link"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?gnar\\.grammarly\\.com/events",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*account.grammarly.com"
       ]
     },
     "action": {
@@ -939401,6 +942631,23 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?heimdall\\.hearstapps\\.com/voltron",
+      "load-type": [
+        "third-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*caranddriver.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?hello\\.myfonts\\.net/count/",
       "resource-type": [
         "style-sheet"
@@ -939433,12 +942680,37 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?hotstarext\\.com/web-messages/core/error/v52\\.json",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*hotstar.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?hyundaicanada\\.com/scripts/analytics/analytics\\.js",
       "load-type": [
         "first-party"
       ],
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?identity\\.mparticle\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -939698,6 +942970,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?lab\\.eu\\.amplitude\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*bluelightcard.co.uk"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?lacoste\\.com[^a-zA-Z0-9_.%-].*/click-analytics\\.js",
       "load-type": [
         "first-party"
@@ -939734,6 +943020,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?leadpages\\.io/analytics/v1/observations/capture\\?",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?leanplum\\.com[^a-zA-Z0-9_.%-]",
       "if-domain": [
         "*arkadium.com"
@@ -939762,6 +943059,21 @@
       ],
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?lenovo\\.com/fea/js/adobeAnalytics/",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "script",
+        "fetch"
       ]
     },
     "action": {
@@ -939831,9 +943143,37 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?liveapi\\.cleverpush\\.com/websocket",
+      "resource-type": [
+        "websocket"
+      ],
+      "if-domain": [
+        "*heise.de"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?loader-cdn\\.azureedge\\.net/prod/smi/loader\\.min\\.js",
       "if-domain": [
         "*pressdemocrat.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?log\\.go\\.com/log",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*disneyvacationclub.disney.go.com"
       ]
     },
     "action": {
@@ -939957,6 +943297,20 @@
       ],
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?maxmind\\.com/geoip/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*ibanez.com"
       ]
     },
     "action": {
@@ -940481,6 +943835,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ots\\.webtrends-optimize\\.com/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*tvlicensing.co.uk"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?outbrain\\.com/outbrain\\.js",
       "if-domain": [
         "*cnn.com"
@@ -940704,6 +944072,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?plex\\.tv/api/v2/geoip",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?plugin\\.intuitcdn\\.net/vep-collab-smlk-ui/assets/vendor/glance/cobrowse/"
     },
     "action": {
@@ -940799,6 +944178,17 @@
       "if-domain": [
         "*adblockplus.org",
         "*getadblock.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?px-cdn\\.net/api/v2/collector/ocaptcha",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -940914,9 +944304,38 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?researchintel\\.com[^a-zA-Z0-9_.%-].*/feedback\\.asp",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*intel.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?rest\\.edit\\.site/geoip-service/geoip",
       "if-domain": [
         "*systemshouse.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?retailmenot\\.com/__wsm\\.gif",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "ping",
+        "fetch"
       ]
     },
     "action": {
@@ -941027,6 +944446,20 @@
       "if-domain": [
         "*logme.in",
         "*logmein.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?securegames\\.iwin\\.com/data/gtm\\.json",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -941259,6 +944692,20 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?sohotheatre\\.com[^a-zA-Z0-9_.%-].*/PageView\\.js",
       "load-type": [
         "first-party"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?solr\\.sas\\.com/query/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*jmp.com"
       ]
     },
     "action": {
@@ -942240,6 +945687,21 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?zs\\.com/scripts/analytics/pageview\\.js",
       "load-type": [
         "first-party"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?browser\\.events\\.data\\.microsoft\\.com/onecollector/",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*microsoft.com"
       ]
     },
     "action": {
@@ -943647,6 +947109,24 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ingest\\.sentry\\.io/api/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*core.app",
+        "*orionprotocol.io",
+        "*play.tv3.lv",
+        "*tesco.com",
+        "*tesco.hu"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ci-mpsnare\\.iovation\\.com/snare\\.js",
       "if-domain": [
         "*equifax.ca"
@@ -943714,6 +947194,23 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?omtrdc\\.net[^a-zA-Z0-9_.%-].*/mbox/json\\?",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*absa.co.za",
+        "*att.com",
+        "*pnc.com",
+        "*vodafone.it"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?tags\\.tiqcdn\\.com/utag/.*/utag\\.sync\\.js",
       "if-domain": [
         "*10.com.au",
@@ -943767,6 +947264,20 @@
       ],
       "resource-type": [
         "image"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?api\\.babbel\\.io/gamma/v1/",
+      "resource-type": [
+        "ping"
+      ],
+      "if-domain": [
+        "*babbel.com"
       ]
     },
     "action": {
@@ -943844,6 +947355,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?adobe\\.com\\.ssl\\.d1\\.sc\\.omtrdc\\.net[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*www.adobe.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?app\\.clarity\\.so[^a-zA-Z0-9_.%-]",
       "load-type": [
         "first-party"
@@ -943888,6 +947413,21 @@
       ],
       "if-domain": [
         "*curiositystream.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?datadome\\.garena\\.com\\.first-party-js\\.datadome\\.co[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*auth.garena.com"
       ]
     },
     "action": {
@@ -943949,6 +947489,21 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?dd\\.qa\\.moneygram\\.com\\.first-party-js\\.datadome\\.co[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*moneygram.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?dd\\.qwant\\.com\\.first-party-js\\.datadome\\.co[^a-zA-Z0-9_.%-]",
       "if-domain": [
         "*qwant.com"
@@ -943974,6 +947529,36 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?dd\\.wizzair\\.com\\.first-party-js\\.datadome\\.co[^a-zA-Z0-9_.%-]",
       "if-domain": [
         "*wizzair.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ddbm2\\.paypal\\.com\\.first-party-js\\.datadome\\.co[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*id.venmo.com"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?dwt\\.soundcloud\\.com\\.first-party-js\\.datadome\\.co[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*soundcloud.com"
       ]
     },
     "action": {
@@ -944129,6 +947714,17 @@
         "*ba.com",
         "*britishairways.com",
         "*halifax-online.co.uk"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?omtrdc\\.net/rest/",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -944510,6 +948106,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?sams\\.11freunde\\.de/ee/.*/interact\\?",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*11freunde.de"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?sams\\.spiegel\\.de/ee/irl1/v1/interact\\?",
       "if-domain": [
         "*spiegel.de"
@@ -944619,6 +948229,22 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?technical-service\\.net[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*n-tv.de",
+        "*rtl.de",
+        "*vip.de"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?tipico\\.de/js/modules/fingerprintjs2/fingerprint2\\.min\\.js",
       "load-type": [
         "first-party"
@@ -944683,6 +948309,20 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?yieldlove\\.com/v2/yieldlove-stroeer\\.js",
       "if-domain": [
         "*kino.de"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?extreme-ip-lookup\\.com/json/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*skaitv.gr"
       ]
     },
     "action": {
@@ -944802,6 +948442,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?icu\\.newsroom\\.bi/ingest\\.php",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*autoplus.fr"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?logic-immo\\.com/lib/xiti/xiti\\.js",
       "load-type": [
         "first-party"
@@ -944822,6 +948476,21 @@
       ],
       "if-domain": [
         "*mabanque.fortuneo.fr"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?pmdstatic\\.net/advertising-",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*programme-tv.net"
       ]
     },
     "action": {
@@ -944934,6 +948603,34 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?secure\\.moneygram\\.com/embed/.*/webAnalytics/pageMapping\\.json\\?",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?secure\\.moneygram\\.com/embed/.*/webAnalytics/pageMappingOverrides\\.json\\?",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?static\\.leaddyno\\.com/js",
       "resource-type": [
         "script"
@@ -945037,6 +948734,17 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?iwrite\\.unipus\\.cn/js/main/GPT\\.js",
       "load-type": [
         "first-party"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?mail\\.163\\.com/fetrack/api/27/envelope/\\?sentry_key=",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -945303,6 +949011,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?josiad\\.ns\\.nl/DG/DEFAULT/",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?marketingautomation\\.services[^a-zA-Z0-9_.%-]",
       "resource-type": [
         "script"
@@ -945342,9 +949061,73 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?nelonenmedia\\.fi/logger/logger-ini\\.json",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*embed.sanoma-sndp.fi",
+        "*supla.fi"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?amazonaws\\.com/static\\.madlan\\.co\\.il/.*/heatmap\\.json\\?",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?haaretz\\.co\\.il/logger/p\\.gif\\?",
+      "resource-type": [
+        "image",
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?mixpanel\\.com/track/\\?data=",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*eloan.co.il"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?mxpnl\\.com/libs/mixpanel-.*\\.min\\.js",
       "if-domain": [
         "*eloan.co.il"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?themarker\\.com/logger/p\\.gif\\?",
+      "resource-type": [
+        "image",
+        "fetch"
       ]
     },
     "action": {
@@ -945439,6 +949222,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?analytics\\.edgekey\\.net/config/beacon-",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*raiplay.it"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?app\\.hype\\.it/assets/packages/mixpanel_flutter/assets/mixpanel\\.js",
       "load-type": [
         "first-party"
@@ -945509,6 +949306,21 @@
       "if-domain": [
         "*3bmeteo.com",
         "*quotidiano.net"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?dd\\.subito\\.it\\.first-party-js\\.datadome\\.co[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*areariservata.subito.it"
       ]
     },
     "action": {
@@ -945814,6 +949626,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?carsensor\\.net/usedcar/modules/clicklog_top_lp_revo\\.php",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?cdn\\.kaizenplatform\\.net[^a-zA-Z0-9_.%-]",
       "resource-type": [
         "script"
@@ -945914,6 +949737,20 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?deteql\\.net/recommend/provision\\?",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*t-fashion.jp"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?directg\\.jp/js/fingerprint2\\.js",
       "load-type": [
         "first-party"
@@ -945978,6 +949815,20 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ekitan\\.com/transit/js/ticket-analytics\\.js",
       "load-type": [
         "first-party"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?ev\\.tpocdm\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*wowma.jp"
       ]
     },
     "action": {
@@ -946247,6 +950098,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?linksynergy\\.com/minified_logic\\.js",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?log000\\.goo\\.ne\\.jp/gcgw\\.js",
       "if-domain": [
         "*nttxstore.jp"
@@ -946363,6 +950225,21 @@
       ],
       "if-domain": [
         "*paypaymall.yahoo.co.jp"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?query\\.petametrics\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "image",
+        "fetch"
+      ],
+      "if-domain": [
+        "*mechacomic.jp"
       ]
     },
     "action": {
@@ -946493,6 +950370,17 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?sanspo\\.com/parts/chartbeat/",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?suumo\\.jp/sp/js/beacon\\.js",
       "load-type": [
         "first-party"
@@ -946579,6 +950467,20 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?useinsider\\.com/ins\\.js",
       "if-domain": [
         "*pizzahut.jp"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?user\\.userguiding\\.com/sdk/identify",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*xaris.ai"
       ]
     },
     "action": {
@@ -947059,6 +950961,45 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?sentry\\.ftshp\\.xyz/api/3/envelope/\\?sentry_key=",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*footshop.ro"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?stream\\.adunity\\.com[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*b1tv.ro"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?afisha\\.ru/proxy/videonetworkproxy\\.ashx\\?",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?chat\\.dbo-dengi\\.online/.*/track\\?event=",
       "resource-type": [
         "script"
@@ -947084,9 +951025,37 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?dict\\.rambler\\.ru/fcgi-bin/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*rambler.ru"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?docs\\.rucml\\.ru/e\\.gif\\?",
       "load-type": [
         "first-party"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?fplay\\.online/log_event",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -947112,6 +951081,17 @@
       ],
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?labrc\\.pw/advstats/",
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -947207,12 +951187,37 @@
   },
   {
     "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?pladform\\.ru/dive/",
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?planetazdorovo\\.ru/pics/transparent_pixel\\.png",
       "load-type": [
         "first-party"
       ],
       "resource-type": [
         "image"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?playep\\.pro/log_event",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -947233,6 +951238,34 @@
   {
     "trigger": {
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?player\\.vgtrk\\.com/js/stat\\.js\\?"
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?playy\\.online/log_event",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?plplayer\\.online/log_event",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
+      ]
     },
     "action": {
       "type": "ignore-previous-rules"
@@ -947265,6 +951298,20 @@
       "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?swa\\.mail\\.ru/cgi-bin/counters\\?",
       "resource-type": [
         "script"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?toplay\\.biz/log_event",
+      "load-type": [
+        "first-party"
+      ],
+      "resource-type": [
+        "fetch"
       ]
     },
     "action": {
@@ -947317,6 +951364,34 @@
         "*samozapis-spb.ru",
         "*tv.yandex.ru",
         "*tvrain.ru"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?yandex\\.ru/watch/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*anoncer.net"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?yandex\\.ru/webvisor/",
+      "resource-type": [
+        "fetch"
+      ],
+      "if-domain": [
+        "*anoncer.net"
       ]
     },
     "action": {
@@ -947414,6 +951489,33 @@
       ],
       "if-domain": [
         "*registro.pse.com.co"
+      ]
+    },
+    "action": {
+      "type": "ignore-previous-rules"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^[^:]+:(//)?([^/?#]*\\.)?spxl\\.socy\\.es[^a-zA-Z0-9_.%-]",
+      "resource-type": [
+        "script",
+        "fetch"
+      ],
+      "if-domain": [
+        "*3djuegosguias.com",
+        "*3djuegospc.com",
+        "*applesfera.com",
+        "*compradiccion.com",
+        "*directoalpaladar.com",
+        "*espinof.com",
+        "*genbeta.com",
+        "*poprosa.com",
+        "*trendencias.com",
+        "*trendenciashombre.com",
+        "*vidaextra.com",
+        "*vitonica.com",
+        "*xatakamovil.com"
       ]
     },
     "action": {
