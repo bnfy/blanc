@@ -83,6 +83,7 @@ public struct BlancSettingsDefaults {
     public static let bangsEnabled: Bool = true
     public static let homePage: String = ""
     public static let theme: BlancThemePreference = .system
+    public static let visualTheme: BlancVisualTheme = .champagne
     public static let newtabDynamicWallpaper: Bool = false
     public static let newtabLayout: BlancNewtabLayout = .billboard
     public static let webrtcPolicy: BlancWebrtcPolicy = .standard

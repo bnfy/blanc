@@ -29,6 +29,41 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(store.adblockEnabled, false)
     }
 
+    func testVisualThemeDefaultsToChampagne() {
+        XCTAssertEqual(SettingsStore(directory: tmpDir()).visualTheme, .champagne)
+        XCTAssertEqual(BlancSettingsDefaults.visualTheme, .champagne)
+    }
+
+    func testVisualThemeSurvivesRelaunch() throws {
+        let dir = tmpDir()
+        let store = SettingsStore(directory: dir)
+        store.update(visualTheme: .sage)
+        store.flush()
+        XCTAssertEqual(SettingsStore(directory: dir).visualTheme, .sage)
+        let data = try Data(contentsOf: store.testFileURL)
+        let dict = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(dict["visualTheme"] as? String, "sage")
+    }
+
+    /// A theme this build doesn't know (a newer app wrote it) stays on disk
+    /// and isn't applied, until the person picks one here.
+    func testUnknownStoredVisualThemeIsKeptNotApplied() throws {
+        let dir = tmpDir()
+        writeJSON(["visualTheme": "aurora"], to: dir)
+        let store = SettingsStore(directory: dir)
+        XCTAssertEqual(store.visualTheme, .champagne)
+        store.update(adblockEnabled: false)
+        store.flush()
+        let data = try Data(contentsOf: store.testFileURL)
+        let dict = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(dict["visualTheme"] as? String, "aurora")
+        store.update(visualTheme: .midnight)
+        store.flush()
+        let data2 = try Data(contentsOf: store.testFileURL)
+        let dict2 = try XCTUnwrap(JSONSerialization.jsonObject(with: data2) as? [String: Any])
+        XCTAssertEqual(dict2["visualTheme"] as? String, "midnight")
+    }
+
     func testRoundTrip() {
         let dir = tmpDir()
         let store = SettingsStore(directory: dir)

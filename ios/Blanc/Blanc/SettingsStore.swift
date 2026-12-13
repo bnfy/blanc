@@ -16,6 +16,12 @@ func resolvedTheme(preference: BlancThemePreference, systemScheme: ColorScheme, 
 @Observable
 final class SettingsStore {
     private(set) var theme: BlancThemePreference = BlancSettingsDefaults.theme
+    /// The Blanc 2.0 palette (Champagne, Golden, …), synced as `visualTheme`.
+    /// Separate from `theme`, which is Light, Dark or System.
+    private(set) var visualTheme: BlancVisualTheme = BlancSettingsDefaults.visualTheme
+    /// A stored theme id this build doesn't know (a newer app wrote it): kept
+    /// as written until the person picks one here, and never applied.
+    private var unrecognizedVisualTheme: String?
     private(set) var searchEngine: BlancSearchEngine = BlancSettingsDefaults.searchEngine
     private(set) var adblockEnabled: Bool = BlancSettingsDefaults.adblockEnabled
     /// Sites where Blanc Blocker is off (desktop's `adblockExceptions`).
@@ -84,6 +90,7 @@ final class SettingsStore {
     /// without persisting it. Properties stay `private(set)` so SwiftUI can
     /// still observe reads.
     func update(theme: BlancThemePreference? = nil,
+                visualTheme: BlancVisualTheme? = nil,
                 searchEngine: BlancSearchEngine? = nil,
                 adblockEnabled: Bool? = nil,
                 adblockExceptions: [String]? = nil,
@@ -95,6 +102,7 @@ final class SettingsStore {
                 islandPosition: IslandPosition? = nil,
                 searchSuggestions: Bool? = nil) {
         if let theme { self.theme = theme }
+        if let visualTheme { self.visualTheme = visualTheme; unrecognizedVisualTheme = nil }
         if let searchEngine { self.searchEngine = searchEngine }
         if let adblockEnabled { self.adblockEnabled = adblockEnabled }
         if let adblockExceptions {
@@ -128,6 +136,9 @@ final class SettingsStore {
         if let raw = dict["theme"] as? String, let v = BlancThemePreference(rawValue: raw) {
             theme = v
         }
+        if let raw = dict["visualTheme"] as? String {
+            if let v = BlancVisualTheme(syncValue: raw) { visualTheme = v } else { unrecognizedVisualTheme = raw }
+        }
         if let raw = dict["searchEngine"] as? String, let v = BlancSearchEngine(rawValue: raw) {
             searchEngine = v
         }
@@ -154,7 +165,7 @@ final class SettingsStore {
         // `islandHistoryButtons` (off by default) is retired for
         // `islandBackForward` (on by default), so a phone that never touched the
         // old switch gets the arrows; listing it here drops it at the next save.
-        let knownKeys: Set<String> = ["theme", "searchEngine", "adblockEnabled", "adblockExceptions", "newtabLayout",
+        let knownKeys: Set<String> = ["theme", "visualTheme", "searchEngine", "adblockEnabled", "adblockExceptions", "newtabLayout",
                                       "usagePing", "walkthroughCompletedVersion", "islandTucksOnScroll", "islandPosition",
                                       "searchSuggestions", "islandBackForward", "islandHistoryButtons", "mobileSites"]
         for (key, value) in dict where !knownKeys.contains(key) {
@@ -191,6 +202,7 @@ final class SettingsStore {
         var dict: [String: Any] = unknownKeys
         dict["newtabLayout"] = newtabLayout.rawValue
         dict["theme"] = theme.rawValue
+        dict["visualTheme"] = unrecognizedVisualTheme ?? visualTheme.rawValue
         dict["searchEngine"] = searchEngine.rawValue
         dict["adblockEnabled"] = adblockEnabled
         dict["adblockExceptions"] = adblockExceptions

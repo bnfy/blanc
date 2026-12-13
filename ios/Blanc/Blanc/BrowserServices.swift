@@ -320,6 +320,7 @@ final class BrowserServices {
     /// are ignored.
     func applySettingsPatch(_ patch: [String: Any]) {
         let themeUpdate = (patch["theme"] as? String).flatMap(BlancThemePreference.init(rawValue:))
+        let visualThemeUpdate = (patch["visualTheme"] as? String).flatMap(BlancVisualTheme.init(syncValue:))
         let engineUpdate = (patch["searchEngine"] as? String).flatMap(BlancSearchEngine.init(rawValue:))
         let adblockUpdate = patch["adblockEnabled"] as? Bool
         if let engineUpdate { for window in windows { window.normalizer.searchEngine = engineUpdate } }
@@ -331,14 +332,17 @@ final class BrowserServices {
         }
         // One validated mutation that also schedules the debounced save.
         let oldTheme = settingsStore.theme
+        let oldVisualTheme = settingsStore.visualTheme
         let oldEngine = settingsStore.searchEngine
         let oldBlocking = settingsStore.adblockEnabled
-        settingsStore.update(theme: themeUpdate, searchEngine: engineUpdate, adblockEnabled: adblockUpdate)
-        if oldTheme != settingsStore.theme || oldEngine != settingsStore.searchEngine || oldBlocking != settingsStore.adblockEnabled {
+        settingsStore.update(theme: themeUpdate, visualTheme: visualThemeUpdate, searchEngine: engineUpdate, adblockEnabled: adblockUpdate)
+        if oldTheme != settingsStore.theme || oldVisualTheme != settingsStore.visualTheme || oldEngine != settingsStore.searchEngine || oldBlocking != settingsStore.adblockEnabled {
             for window in windows { window.settingsDidChange() }
         }
         if !applyingRemoteSettings {
             if let themeUpdate, themeUpdate != oldTheme { syncEngine.localSettingChanged(key: "theme", value: .string(themeUpdate.rawValue)) }
+            // Only the canonical id goes out: the desktop fork rejects an alias.
+            if let visualThemeUpdate, visualThemeUpdate != oldVisualTheme { syncEngine.localSettingChanged(key: "visualTheme", value: .string(visualThemeUpdate.rawValue)) }
             if let engineUpdate, engineUpdate != oldEngine { syncEngine.localSettingChanged(key: "searchEngine", value: .string(engineUpdate.rawValue)) }
             if let adblockUpdate, adblockUpdate != oldBlocking { syncEngine.localSettingChanged(key: "adblockEnabled", value: .bool(adblockUpdate)) }
         }
@@ -393,6 +397,7 @@ final class BrowserServices {
                 let values = settings.payload()["values"]
                 var patch: [String: Any] = [:]
                 if let theme = values?["theme"]?.text { patch["theme"] = theme }
+                if let visualTheme = values?["visualTheme"]?.text { patch["visualTheme"] = visualTheme }
                 if let search = values?["searchEngine"]?.text { patch["searchEngine"] = search }
                 if let enabled = values?["adblockEnabled"]?.boolean { patch["adblockEnabled"] = enabled }
                 self.applySettingsPatch(patch)
