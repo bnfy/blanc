@@ -54,7 +54,12 @@ final class NativeClockOverlay {
         return true
     }
 
-    static func glyphPath(text: String, fontID: String, size: Double, weight: Double, stretch: Double, spacing: Double) -> CGPath? {
+    /// The clock's face as the fork's page sets it. Allo: ROND 50, proportional
+    /// figures, no ligatures or contextual alternates (clock-art.js `makeFace`),
+    /// optical size following the type size as CSS does, and no width axis, so
+    /// Height never changes it (newtab.js draws Allo at factor 1). Roboto Flex
+    /// takes the width the page sends.
+    static func clockFont(fontID: String, size: Double, weight: Double, stretch: Double) -> CTFont? {
         let file: String
         switch fontID {
         case "allo": file = "AlloVariable"
@@ -64,9 +69,25 @@ final class NativeClockOverlay {
         guard let url = Bundle.main.url(forResource: file, withExtension: "ttf", subdirectory: "Fonts") ?? Bundle.main.url(forResource: file, withExtension: "ttf"),
               let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
               let descriptor = descriptors.first else { return nil }
-        let axes: [NSNumber: NSNumber] = [0x77676874: NSNumber(value: weight), 0x77647468: NSNumber(value: stretch)]
-        let final = CTFontDescriptorCreateCopyWithAttributes(descriptor, [kCTFontVariationAttribute: axes] as CFDictionary)
-        let font = CTFontCreateWithFontDescriptor(final, CGFloat(size), nil)
+        var axes: [NSNumber: NSNumber] = [0x77676874: NSNumber(value: weight)]  // wght
+        var attributes: [CFString: Any] = [:]
+        if fontID == "allo" {
+            axes[0x524F4E44] = 50                                           // ROND
+            axes[0x6F70737A] = NSNumber(value: min(32, max(9, size)))       // opsz
+            func feature(_ tag: String, _ value: Int) -> [CFString: Any] {
+                [kCTFontOpenTypeFeatureTag: tag, kCTFontOpenTypeFeatureValue: value]
+            }
+            attributes[kCTFontFeatureSettingsAttribute] = [feature("pnum", 1), feature("clig", 0), feature("calt", 0)]
+        } else {
+            axes[0x77647468] = NSNumber(value: stretch)                     // wdth
+        }
+        attributes[kCTFontVariationAttribute] = axes
+        let final = CTFontDescriptorCreateCopyWithAttributes(descriptor, attributes as CFDictionary)
+        return CTFontCreateWithFontDescriptor(final, CGFloat(size), nil)
+    }
+
+    static func glyphPath(text: String, fontID: String, size: Double, weight: Double, stretch: Double, spacing: Double) -> CGPath? {
+        guard let font = clockFont(fontID: fontID, size: size, weight: weight, stretch: stretch) else { return nil }
         let string = NSAttributedString(string: text, attributes: [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
             NSAttributedString.Key(kCTKernAttributeName as String): spacing,

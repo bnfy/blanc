@@ -30,8 +30,12 @@ final class StartAppearanceStore {
             self.saved = saved
             // A clock face saved before the fork's page (Instrument Sans, Inter) reads as Allo.
             if let font = saved["newtabClockFont"] as? String,
-               let kept = Self.sanitizeClock(["newtabClockFont": font])["newtabClockFont"] {
-                self.saved["newtabClockFont"] = kept
+               !font.isEmpty {
+                // An unknown face (a stored "caveat") must not outlive its choices, or it
+                // would hide the Allo default and leave the native clock with nothing to draw.
+                self.saved["newtabClockFont"] = Self.sanitizeClock(["newtabClockFont": font])["newtabClockFont"]
+            } else if saved["newtabClockFont"] != nil {
+                self.saved["newtabClockFont"] = nil
             }
         }
     }
