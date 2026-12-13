@@ -150,9 +150,16 @@ struct SettingsSheet: View {
                     .accessibilityIdentifier("settings.islandHistoryButtons")
             } header: { Text(SettingsCopy.text("island")) } footer: { Text(SettingsCopy.text("islandHistoryButtonsHelp")) }
             Section(SettingsCopy.text("appearance")) {
-                Picker(SettingsCopy.text("theme"), selection: Binding(get: { manager.settingsStore.theme }, set: { manager.applySettingsPatch(["theme": $0.rawValue]) })) {
+                Picker(SettingsCopy.text("appearance"), selection: Binding(get: { manager.settingsStore.theme }, set: { manager.applySettingsPatch(["theme": $0.rawValue]) })) {
                     ForEach(BlancThemePreference.allCases, id: \.self) { Text(SettingsCopy.text($0.rawValue)).tag($0) }
-                }.accessibilityIdentifier("settings.theme")
+                }
+                .pickerStyle(.segmented)
+                .accessibilityLabel(SettingsCopy.text("appearance"))
+                .accessibilityIdentifier("settings.appearanceMode")
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(SettingsCopy.text("theme")).accessibilityAddTraits(.isHeader)
+                    ThemeGrid(selected: manager.settingsStore.visualTheme) { manager.applySettingsPatch(["visualTheme": $0.rawValue]) }
+                }
                 NavigationLink { AppIconSettingsView(model: appIcons) } label: {
                     summary("appIcon", value: appIcons.current.label)
                 }.accessibilityIdentifier("settings.appIcon")
@@ -172,6 +179,12 @@ struct SettingsSheet: View {
                 }.accessibilityIdentifier("settings.sync")
             }
             Section(SettingsCopy.text("about")) {
+                // The horizontal wordmark heads About; it is the app's name, not decoration.
+                Image("WordmarkHorizontal")
+                    .resizable().scaledToFit().frame(height: 28)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityLabel("Blanc")
+                    .accessibilityAddTraits(.isHeader)
                 LabeledContent(SettingsCopy.text("version"), value: version)
                 Link(SettingsCopy.text("website"), destination: URL(string: "https://blanc.day")!)
                 Link(SettingsCopy.text("privacyPolicy"), destination: URL(string: "https://blanc.day/privacy")!)

@@ -204,6 +204,15 @@ struct ContentView: View {
 
     var body: some View {
         browser
+        #if DEBUG
+        // UI tests read the chosen theme here; release builds carry no probe.
+        .overlay(alignment: .topLeading) {
+            Color.clear.frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityIdentifier("debug.visualTheme")
+                .accessibilityValue(manager.settingsStore.visualTheme.rawValue)
+        }
+        #endif
         .sheet(item: Binding(get: { manager.spaceEditor }, set: { manager.spaceEditor = $0 })) { target in
             SpaceEditor(manager: manager, target: target)
         }

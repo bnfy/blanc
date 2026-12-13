@@ -97,9 +97,8 @@ struct WalkthroughSheet: View {
 
     private var welcome: some View {
         card {
-            Image("AppIconPreview-AppIcon").resizable().frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                .accessibilityHidden(true)
+            Image("WordmarkStacked").resizable().scaledToFit().frame(height: 96)
+                .accessibilityLabel("Blanc")
             heading(SyncCopy.text("ios.welcome.title"), line: SyncCopy.text("ios.welcome.body"))
         } actions: {
             primary(SettingsCopy.text("pairWithBlanc"), id: "welcome.pair") { manager.walkthrough.pairWithBlanc() }
