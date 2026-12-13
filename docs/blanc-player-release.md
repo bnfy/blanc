@@ -50,7 +50,15 @@ the next Blanc version as Player.
   `cosign verify-blob` with the pinned identity, and on the Mac Gatekeeper and
   strict `codesign` on the app inside the DMG.
 - Record the release in `docs/release-incidents/<date>-player-v<version>.md`.
-- Website: set `site/src/data/blanc-player.json` to the published release,
-  get the owner's approval of `/player`'s copy and its claims ledger, and
-  deploy. Only then flip `kBlancPlayerPublic` on `chromium/next`; the next beta
-  carries the handoff.
+- Website, in one website-only PR: copy `preview` in
+  `site/src/data/blanc-player.json` into `release` with the release's
+  `publishedAt`; in `docs/website-blanc-player-<version>-claims.json` turn
+  every `releaseBacked` claim to `verified` with the release's evidence (run
+  ids, the incident record) and set `approvedOn` to the day the owner approves
+  the copy. `test/unit/site-blanc-player.test.js` refuses a named release
+  before that. Preview it first with `BLANC_SITE_PLAYER_PREVIEW=1 npm run
+  site:build`. Merge, deploy, and check `https://blanc.day/player`.
+- Only then flip `kBlancPlayerPublic` on `chromium/next`; the next beta carries
+  the handoff. Once that beta is published, set `handoff` to `true` and verify
+  the two handoff claims in another website PR, so the page explains why the
+  beta sent people there and how Linux users let it find the AppImage.
