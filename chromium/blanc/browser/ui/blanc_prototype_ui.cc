@@ -72,6 +72,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "services/network/public/mojom/web_sandbox_flags.mojom.h"
 #include "blanc/browser/ui/blanc_tab_name_rules.h"
 #include "blanc/browser/ui/player_handoff.h"
+#include "blanc/browser/ui/player_install_platform.h"
 #include "blanc/browser/ui/player_handoff_rules.h"
 #include "blanc/browser/ui/spaces_across_profiles.h"
 #include "blanc/browser/ui/blanc_quiet_probe.h"
@@ -2634,7 +2635,7 @@ std::u16string& TestClipboard() {
   return *text;
 }
 bool UsesTestClipboard() {
-  return base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test");
+  return blanc::BlancTestLaunch();
 }
 // /invite under --blanc-test: no mail app is ever opened. A stand-in says
 // whether one would answer, and the emails it would have opened are kept.
@@ -7297,7 +7298,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       web_ui()->CallJavascriptFunctionUnsafe("blancTestReply", base::Value(external_id),
           base::Value(false), base::Value(error));
     };
-    if (!base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test")) {
+    if (!blanc::BlancTestLaunch()) {
       reject("Preview test hooks require --blanc-test."); return;
     }
     std::string request;
@@ -8037,6 +8038,23 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       if (command) for (const auto& arg : *command) list.Append(arg);
       Reply(id, true, command ? base::Value(std::move(list)) : base::Value()); return;
     }
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_MAC)
+    if (quiet_method == "checkPlayerAppSignature" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      auto check = &blanc::player::CheckPlayerAppSignature;
+#else
+    if (quiet_method == "checkPlayerInstallerSignature" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      auto check = &blanc::player::CheckPlayerInstallerSignature;
+#endif
+      base::ThreadPool::PostTaskAndReplyWithResult(
+          FROM_HERE, {base::MayBlock()},
+          base::BindOnce(check, base::FilePath::FromUTF8Unsafe(quiet_args[0].GetString())),
+          base::BindOnce([](base::WeakPtr<Handler> self, std::string id, bool valid) {
+            if (self) self->Reply(id, true, base::Value(valid));
+          }, weak_factory_.GetWeakPtr(), id));
+      return;
+    }
+#endif
     if (quiet_method == "blancPlayerLocation" && quiet_args.empty()) {
       auto location = blanc::player::BlancPlayerLocationForTest();
       Reply(id, true, location ? base::Value(*location) : base::Value()); return;
@@ -12770,7 +12788,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         return;
       }
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
-      if (base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test")) {
+      if (blanc::BlancTestLaunch()) {
         if (InviteMailAppForTest()) {
           InviteHandoffsForTest().Append(args[0].GetString());
           reply(true, base::Value("mail"));
