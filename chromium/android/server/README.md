@@ -32,7 +32,7 @@ from the tree's.
 
 ZXing core 3.5.3 (`blanc/android/zxing/core-3.5.3.jar`, sha256 in `blanc/android/BUILD.gn`) isn't in git either: keep it in `~/blanc-assets/zxing/` and copy it into the checkout after `apply.py`.
 
-`blanc/android/blocker_assets/engine.js` isn't in git. Keep the bundle in `~/blanc-assets/blocker/`
+`blanc/android/blocker_assets/engine.js` isn't in git. Keep the bundle in `~/blanc-assets/blocker-20261212/` (the December 12, 2026 lists; the July bundle stays in `~/blanc-assets/blocker/` for trees older than that)
 and copy it into the checkout after `apply.py` (`mkdir -p blanc/android/blocker_assets`); a missing
 file fails the build. It comes from
 `experiments/chromium-extension-spike/native/blocker/bundle.mjs`, and Blanc refuses any bytes but

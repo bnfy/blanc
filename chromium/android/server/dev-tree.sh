@@ -59,7 +59,7 @@ if stray:
     sys.exit("dev-tree.sh: Chromium has changes Blanc doesn't apply: " + ', '.join(stray[:5]))
 PY
     echo "${commit}" > "${APPLIED}"
-    for asset in zxing/core-3.5.3.jar:blanc/android/zxing/core-3.5.3.jar blocker/engine.js:blanc/android/blocker_assets/engine.js; do
+    for asset in zxing/core-3.5.3.jar:blanc/android/zxing/core-3.5.3.jar blocker-20261212/engine.js:blanc/android/blocker_assets/engine.js; do
       mkdir -p "$(dirname "${SRC}/${asset#*:}")"
       cp "${HOME}/blanc-assets/${asset%%:*}" "${SRC}/${asset#*:}"
     done

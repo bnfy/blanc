@@ -63,6 +63,9 @@ function initProductTabs(document, view) {
   const tabs = [...list.querySelectorAll("a")];
   list.setAttribute("role", "tablist");
 
+  // Everything below the opening is about the browser, so it shows only with
+  // the Browser tab; the studio credit and the footer stay for both.
+  const browserOnly = document.querySelector(".home-cinema");
   const select = (active) => {
     for (const tab of tabs) {
       const selected = tab === active;
@@ -71,17 +74,24 @@ function initProductTabs(document, view) {
       tab.tabIndex = selected ? 0 : -1;
       panel.hidden = !selected;
     }
+    if (browserOnly) browserOnly.hidden = active !== tabs[0];
   };
   const followFragment = (hash) => {
     const active = tabs.find(tab => tab.hash === hash);
-    if (active || !hash || hash === "#download" || !list.querySelector("[aria-selected]")) {
+    const target = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+    // A link into the browser's sections (#privacy, #faq, the Browser menu)
+    // brings the Browser tab back, or its target would be hidden.
+    const inBrowser = Boolean(target && browserOnly?.contains(target));
+    const wasHidden = Boolean(browserOnly?.hidden);
+    if (active || inBrowser || !hash || hash === "#download" || !list.querySelector("[aria-selected]")) {
       select(active || tabs[0]);
     }
     // Public links from the Browser menu and older guides still open the
     // relevant disclosure, including the Arc shortcut and #switching alias.
-    const target = document.getElementById(hash.slice(1));
     const guide = target?.closest(".browser-guides > details");
     if (guide) guide.open = true;
+    // The browser couldn't scroll to a target that was hidden when it looked.
+    if (inBrowser && wasHidden) target.scrollIntoView();
   };
 
   for (const [index, tab] of tabs.entries()) {

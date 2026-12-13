@@ -57,7 +57,7 @@ test('windows beta args are the Mac beta\'s reviewed values for Windows x64', ()
   assert.deepEqual({...beta, blanc_beta_version: undefined, blanc_beta_build: undefined}, {
     target_os: 'win', target_cpu: 'x64', is_official_build: true, is_debug: false, is_component_build: false,
     is_chrome_branded: false, blanc_channel: 'beta', enable_widevine: false, bundle_widevine_cdm: false,
-    enable_updater: true, proprietary_codecs: true, ffmpeg_branding: 'Chrome', chrome_pgo_phase: 0, symbol_level: 0, blanc_blocker_bundle: '/home/blanc/blanc-assets/blocker',
+    enable_updater: true, proprietary_codecs: true, ffmpeg_branding: 'Chrome', chrome_pgo_phase: 0, symbol_level: 0, blanc_blocker_bundle: '/home/blanc/blanc-assets/blocker-20261212',
     blanc_beta_version: undefined, blanc_beta_build: undefined,
   });
   assert.match(beta.blanc_beta_version, /^2\.0\.0-beta\.[1-9]\d*$/);

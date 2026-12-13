@@ -23,7 +23,8 @@ const handoff = player.handoff === true;
 const download = (platform) => release.downloads.find((entry) => entry.platform === platform);
 const mac = download('mac');
 const windows = download('windows');
-const linux = download('linux');
+const deb = download('linux-deb');
+const rpm = download('linux-rpm');
 ---
 <BaseLayout title="Download Blanc Player for Blanc" description="Blanc Player is a small companion app for Blanc that plays protected streaming video, one window per site." path="/player" robots="noindex,follow">
   <main id="main-content" class="reference-page player-page">
@@ -48,11 +49,17 @@ const linux = download('linux');
         </li>
         <li>
           <a class="cta" href={windows.url}>Windows</a>
-          <span>x64. Run the installer; it installs Blanc Player for your Windows account.</span>
+          <span>x64. Run the installer to install Blanc Player for your Windows account.</span>
         </li>
         <li>
-          <a class="cta" href={linux.url}>Linux</a>
-          <span>x64 AppImage. Make it executable and open it.{handoff && ' So that Blanc Beta can find it, add it to your apps with an AppImage manager such as Gear Lever or AppImageLauncher.'}</span>
+          <div class="linux-packages">
+            <a class="cta" href={deb.url}>Linux .deb</a>
+            <a class="cta" href={rpm.url}>Linux .rpm</a>
+          </div>
+          <span>
+            x64 .deb or .rpm. Installing it adds Blanc's package repository, which brings Blanc Player's updates.
+            With Blanc Beta installed, run <code>sudo apt install blanc-player</code> or <code>sudo dnf install blanc-player</code>.
+          </span>
         </li>
       </ul>
       <p class="player-note">Intel Macs aren’t supported.</p>
@@ -62,7 +69,7 @@ const linux = download('linux');
       <h2 id="player-what">What Blanc Player does</h2>
       <ul class="player-points">
         <li>Each site opens in its own window, with Back, Forward and Reload.</li>
-        <li>Your browsing stays in Blanc: Blanc Player has no address bar, tabs or Spaces, and a link to another site opens in Blanc.</li>
+        <li>Blanc Player has no address bar, tabs or Spaces. Links to other sites open in Blanc.</li>
         <li>The Blanc button brings Blanc to the front.</li>
         <li>Opened on its own, Blanc Player shows the sites you opened in it recently.</li>
         <li>Blanc Player keeps its own sign-ins, apart from Blanc’s. Sign in to each video site once in Blanc Player.</li>
@@ -73,7 +80,19 @@ const linux = download('linux');
 
     <section class="player-section" aria-labelledby="player-verify">
       <h2 id="player-verify">Updates and verification</h2>
-      <p>Blanc Player checks its own GitHub releases for updates. Each release lists its files’ SHA-256 checksums, signed with Sigstore, on <a href={release.releaseUrl}>its release page</a>.</p>
+      <p>On Mac and Windows, Blanc Player checks its own GitHub releases for updates. Each release lists its files’ SHA-256 checksums, signed with Sigstore, on <a href={release.releaseUrl}>its release page</a>.</p>
     </section>
   </main>
 </BaseLayout>
+
+<style>
+  .linux-packages {
+    display: grid;
+    gap: 8px;
+  }
+  @media (max-width: 640px) {
+    .linux-packages {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

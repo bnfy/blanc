@@ -22,14 +22,18 @@ const { flavorOf } = require('../../src/main/flavor.js');
 const { waitFor } = require('./ecs-drm-playback-smoke.cjs');
 
 const VMP_LAB = 'https://castlabs.github.io/wv-vmp-lab/';
-const executable = process.env.BLANC_PACKAGED_EXECUTABLE;
+const launcher = process.env.BLANC_PLAYER_LAUNCHER;
+if (launcher) {
+  assert.equal(process.platform, 'linux');
+  assert.equal(launcher, '/opt/Blanc Player/blanc-ecs-launcher');
+}
+const executable = launcher || process.env.BLANC_PACKAGED_EXECUTABLE;
 assert(executable, 'BLANC_PACKAGED_EXECUTABLE names the packaged Blanc Player executable');
 assert.equal(process.env.BLANC_UPDATE_CHANNEL, 'ecs-qualification-disabled');
 
 // Refuse to report a pass for Blanc: this check is only meaningful on Player.
-// An AppImage carries its package inside; BLANC_ECS_PACKAGE_ROOT then names the
-// unpacked folder it was built from, as for Blanc's ECS smokes.
-const packageRoot = process.env.BLANC_ECS_PACKAGE_ROOT;
+// An installed launcher must be checked against its own archive.
+const packageRoot = launcher ? path.dirname(launcher) : process.env.BLANC_ECS_PACKAGE_ROOT;
 const resources = packageRoot
   ? path.join(packageRoot, process.platform === 'darwin' ? 'Contents/Resources' : 'resources')
   : process.platform === 'darwin'
@@ -62,6 +66,11 @@ function observeNetwork(context) {
 
 let app;
 try {
+  if (launcher) {
+    report.launcher = launcher;
+    report.restrictUnprivilegedUserns = (await fs.readFile('/proc/sys/kernel/apparmor_restrict_unprivileged_userns', 'utf8')).trim();
+    assert.equal(report.restrictUnprivilegedUserns, '1');
+  }
   report.stage = 'component-installation';
   app = await launch();
   report.installedVersion = await waitFor(async () => {

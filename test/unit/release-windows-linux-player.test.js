@@ -127,14 +127,48 @@ test('Player\'s Windows job signs through the ECS builder and EVS, then checks t
   assert.ok(at('Verify Player never registers as a browser beside an installed Blanc') > at('Verify Authenticode signature'));
 });
 
-test('Player\'s Linux job builds the ECS AppImage and checks it is not a browser', () => {
+test("Player's Linux job builds both packages and checks the installed sandbox before playback", () => {
   const job = jobs['player-linux'];
-  assert.equal(job.environment, undefined, 'Linux needs no signing environment');
-  assert.match(stepNamed(job, 'Build Player').run, /BLANC_ECS_RELEASE_PIPELINE=1 node scripts\/build-ecs-production\.cjs --release --flavor player --linux --x64/);
+  assert.equal(job.environment, undefined);
+  assert.equal(job['runs-on'], 'ubuntu-24.04');
+  const at = name => names(job).indexOf(name);
+  const build = stepNamed(job, 'Build Player').run;
+  const before = job.steps.slice(0, at('Build Player')).map(step => step.run).join('\n');
+  assert.match(before, /apt-get install -y .*rpm/);
+  assert.match(build, /BLANC_ECS_RELEASE_PIPELINE=1 node scripts\/build-ecs-production\.cjs --release --flavor player --linux --x64/);
+  assert.match(build, /blanc-player_\$\{VERSION\}_amd64\.deb/);
+  assert.match(build, /blanc-player-\$VERSION\.x86_64\.rpm/);
+  assert.match(build, /if .*dist\/\*\.AppImage.*exit 1/);
+  assert.match(build, /verify-linux-desktop-entry\.js --player-package/);
   assert.match(stepNamed(job, 'Verify ECS release identity and archive pin').run, /verify-ecs-production-package\.cjs --release dist\/linux-unpacked/);
-  const entry = stepNamed(job, 'Verify the AppImage desktop entry is not a browser');
-  assert.match(entry.run, /Blanc-Player-\$VERSION\.AppImage/);
-  assert.match(entry.run, /verify-linux-desktop-entry\.js"? --player/);
+  assert.doesNotMatch(JSON.stringify(job), /ci-enable-linux-sandbox|--no-sandbox|sysctl -w/);
+  const install = 'Install Player with Ubuntu sandbox restrictions enabled';
+  assert.ok(at(install) > at('Build Player') && at(install) < at('Verify protected playback after a handoff'));
+  const checks = stepNamed(job, install).run;
+  assert.match(checks, /cat \/proc\/sys\/kernel\/apparmor_restrict_unprivileged_userns\)" = 1/);
+  assert.ok(checks.includes('sudo apt-get install -y ./dist/blanc-player_*_amd64.deb'));
+  assert.ok(checks.includes('sudo aa-status | grep -q blanc-player'));
+  assert.ok(checks.includes('readlink -f /usr/bin/blanc-player'));
+  const smoke = fs.readFileSync(path.join(root, 'test/desktop/player-drm-smoke.mjs'), 'utf8');
+  assert.match(smoke, /process\.env\.BLANC_PLAYER_LAUNCHER/);
+  assert.match(smoke, /apparmor_restrict_unprivileged_userns/);
+  assert.ok(!job.env.BLANC_ECS_PACKAGE_ROOT, 'verify the installed app.asar');
+});
+
+test('Debian and Fedora check fresh install, coexistence, opt-out, repair and removal', () => {
+  const job = jobs['player-linux'];
+  const step = stepNamed(job, 'Check package sources and removal on Debian and Fedora');
+  assert.ok(job.steps.indexOf(step) > names(job).indexOf('Verify protected playback after a handoff'));
+  for (const expected of ['debian:12', 'fedora:45', 'docker run', 'apt-get install -y', 'dnf install -y --nogpgcheck',
+    'blanc-beta.list', 'blanc-beta.repo', 'repo_add=false', '/etc/cron.daily/blanc-player',
+    'dpkg --purge blanc-player', 'rpm -e blanc-player', 'cmp ', 'readlink -f /usr/bin/blanc-player']) {
+    assert.ok(step.run.includes(expected), expected);
+  }
+  for (const name of ['Upload private Player validation artifact', 'Keep the Player release files for publication']) {
+    const upload = stepNamed(job, name);
+    assert.ok(job.steps.indexOf(upload) > job.steps.indexOf(step));
+    assert.deepEqual(upload.with.path.trim().split('\n'), ['dist/blanc-player_*_amd64.deb', 'dist/blanc-player-*.x86_64.rpm']);
+  }
 });
 
 test('Player\'s candidates are three-day Actions artifacts named for Player', () => {
@@ -143,7 +177,7 @@ test('Player\'s candidates are three-day Actions artifacts named for Player', ()
   }
   for (const [name, files] of [
     ['player-windows', ['dist/Blanc-Player-Setup-*.exe', 'dist/windows-signature.json']],
-    ['player-linux', ['dist/Blanc-Player-*.AppImage']],
+    ['player-linux', ['dist/blanc-player_*_amd64.deb', 'dist/blanc-player-*.x86_64.rpm']],
   ]) {
     const upload = stepNamed(jobs[name], 'Upload private Player validation artifact');
     assert.match(upload.uses, /^actions\/upload-artifact@[0-9a-f]{40}$/);
@@ -215,8 +249,8 @@ test('a Player release keeps its signed files and updater metadata for release-p
       ['dist/Blanc-Player-Setup-*.exe', 'dist/Blanc-Player-Setup-*.exe.blockmap', 'dist/windows-signature.json', 'dist/latest.yml'],
       /for f in "dist\/Blanc-Player-Setup-\$VERSION\.exe\.blockmap" dist\/latest\.yml/],
     ['player-linux', 'Keep the Player release files for publication',
-      ['dist/Blanc-Player-*.AppImage', 'dist/latest-linux.yml'],
-      /\[ -f dist\/latest-linux\.yml \]/],
+      ['dist/blanc-player_*_amd64.deb', 'dist/blanc-player-*.x86_64.rpm'],
+      /blanc-player-\$VERSION\.x86_64\.rpm/],
   ]) {
     const job = jobs[name];
     const keep = stepNamed(job, step);
@@ -226,9 +260,9 @@ test('a Player release keeps its signed files and updater metadata for release-p
     assert.equal(keep.with['retention-days'], 7);
     assert.equal(keep.with['if-no-files-found'], 'error');
     assert.deepEqual(keep.with.path.trim().split('\n'), files, name);
-    // The build step refuses a release whose updater metadata wasn't written.
+    // Windows also requires updater metadata.
     const build = stepNamed(job, 'Build Player');
-    assert.equal(build.env.RELEASE_MODE, '${{ inputs.mode }}', name);
+    if (name === 'player-windows') assert.equal(build.env.RELEASE_MODE, '${{ inputs.mode }}', name);
     assert.match(build.run, built, name);
     // Kept only after every check, the playback smoke included.
     assert.ok(names(job).indexOf(step) > names(job).indexOf('Verify protected playback after a handoff'), name);
@@ -268,7 +302,7 @@ test('both Player jobs check protected playback after a handoff with the workflo
     assert.ok(names(job).indexOf('Load the Player playback smoke from the workflow commit') < names(job).indexOf('Verify protected playback after a handoff'));
     assert.equal(smoke.if, undefined, `${name}: every run, validation and release`);
     assert.match(smoke.run, /node test\/desktop\/player-drm-smoke\.mjs/);
-    assert.match(smoke.run, platform === 'windows' ? /dist\/win-unpacked\/Blanc Player\.exe/ : /Blanc-Player-\$VERSION\.AppImage/);
+    assert.match(smoke.run, platform === 'windows' ? /dist\/win-unpacked\/Blanc Player\.exe/ : /BLANC_PLAYER_LAUNCHER='\/opt\/Blanc Player\/blanc-ecs-launcher'/);
     assert.equal(job.env.BLANC_UPDATE_CHANNEL, 'ecs-qualification-disabled');
     const evidence = stepNamed(job, 'Preserve Player playback evidence');
     assert.equal(evidence.if, '${{ always() }}');
