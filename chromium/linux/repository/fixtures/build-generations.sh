@@ -43,6 +43,7 @@ done
 
 player="$work/deb-player"
 cp -R "$work/deb-amd64" "$player"
+chmod 0755 "$player/DEBIAN"  # cp -R under umask 077 leaves it 0700, which dpkg-deb refuses
 sed -i 's/blanc-beta/blanc-player/g; s/^Version:.*/Version: 1.56.0/' "$player/DEBIAN/control"
 metainfo="$player/usr/share/metainfo"
 sed 's/blanc-beta/blanc-player/g; s/Blanc Beta/Blanc Player/g' "$metainfo/blanc-beta.metainfo.xml" > "$metainfo/blanc-player.metainfo.xml"
