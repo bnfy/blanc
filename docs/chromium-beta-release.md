@@ -1503,6 +1503,12 @@ as before (build-check, sign, staging, update-proof, hand-check, …). The night
 already ran `beta-install` on all four tarballs, so build-check should pass;
 it runs its own anyway.
 
+After Player ships, Beta's sign stage needs the previous production release
+folder on the Mac. It downloads Player's two packages, checks their hashes
+against the signed production inventory and includes them in the approval.
+The staging proofs include both packages in the tree digest. Keep the signed
+tree and the approval directory named in `signing-receipt.json` after release.
+
 **Hold commands.** Windows (`chromium/windows/draft-hold.mjs`, from the
 MacBook Pro; each takes `--draft fork-windows-candidate-rehearsal` for a
 rehearsal): `status` shows who holds the draft and since when;
@@ -1548,3 +1554,48 @@ drafts, the Windows `LAST-PASS` and `build-reservations.json` matched their
 snapshots from before it (the Linux draft's only changes were the 921 release's
 own), and `linux-beta-prep.mjs` in rehearsal mode on the MacBook Pro wrote a
 valid 924 work folder (previous build 921) and claimed nothing.
+
+### Publishing Blanc Player for Linux
+
+Use the registered owner's Mac with a clean checkout of `chromium/next`.
+Read the [repository setup and record requirements](../chromium/linux/repository.md#blanc-player).
+Keep Beta and Player publications separate while they use the same private
+draft. The Player release process calls the following before making its checksums.
+The output must be a new path.
+
+```sh
+chromium/linux/owner/player-sign-rpm.command "$UNSIGNED_RPM" "$SIGNED_RPM"
+```
+
+Wait for the public Player release on `bnfy/blanc-player`. Run the following
+once per stage, replacing the example version with the released version.
+The first command advances one stage. The second prints the next stage.
+
+```sh
+version=1.56.0
+chromium/linux/owner/player-repository.command "$version"
+node chromium/release/player-linux-release.mjs status "$HOME/Projects/Blanc/records/player-linux-release/$version"
+```
+
+1. `preflight` downloads both public packages and the checksum files without
+   credentials. It checks the pinned Sigstore identity, checksums and RPM
+   signature, records the production pointer and verifies the signed inventory.
+2. `claim` reserves the next desktop number for Linux with purpose `repository`.
+   This writes a reservation to `chromium/next`. Keep that number for retries.
+3. `approve` combines the verified Player files with the two approved Beta
+   builds. The owner signs a new approval. No package is signed again.
+4. `metadata` transfers the files to the private candidate draft, runs
+   `repo-metadata` and downloads the indexes. `sign` checks and signs the tree.
+5. `staging` publishes the signed tree to `pkg-staging.blanc.day`. `proof`
+   runs `player-proof` on Ubuntu 24.04, Debian 12 and Fedora 45. Each system
+   installs Player with PackageKit alongside Beta and separately with apt or
+   dnf using the manual source. Both paths check one source and the launcher.
+6. Review all six reports before confirming `publish`. The uploader checks
+   the saved production pointer under its lock. `verify-public` repeats the
+   installs against `pkg.blanc.day`.
+
+If a stage stops, inspect `journal.json` and rerun the same command. An
+interrupted production write may resume only at the original predecessor
+or the exact new pointer including its history. If a different publication
+won the race, preserve the work folder under a different name and start
+again from preflight. Never edit the journal to skip a failed check.

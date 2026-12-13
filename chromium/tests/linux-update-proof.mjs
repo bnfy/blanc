@@ -109,6 +109,18 @@ export async function stageMetadata(spec, approval, dir, read = readStaging) {
       files.push({path: (kind === 'rpm' ? rpmBase : pool) + '/' + name, sha256: matches[0].sha256});
     }
   }
+  if (approval.schema === 2) {
+    const {version, packages} = approval.player;
+    assert.equal(packages.length, 2, 'Expected both Player packages');
+    for (const [base, file] of [
+      ['deb/pool/main/b/blanc-player', 'blanc-player_' + version + '_amd64.deb'],
+      ['rpm/stable/x86_64', 'blanc-player-' + version + '.x86_64.rpm'],
+    ]) {
+      const row = packages.find(p => p.file === file);
+      assert.ok(row, 'Missing approved Player package ' + file);
+      files.push({path: base + '/' + file, sha256: row.sha256});
+    }
+  }
   files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   planUpload({schema: 1, digest: pointer.digest, files}, {target: 'staging', generation: spec.to, previous: pointer.previous});
   return pointer;

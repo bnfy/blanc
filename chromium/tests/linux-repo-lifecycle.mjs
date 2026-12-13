@@ -133,8 +133,9 @@ export function checkCatalog(names, arch, readCatalog) {
   const found = names.filter(name => name === prefix || /^\.(?:gz|xz|lz4|zst)$/.test(name.slice(prefix.length)) && name.startsWith(prefix));
   assert.equal(found.length, 1, 'apt did not fetch Blanc\'s DEP-11 catalog for ' + arch + ': ' + names.join(' '));
   const text = readCatalog(found[0]);
-  assert.match(text, /^ID: blanc-beta\.desktop$/m, 'catalog component');
-  assert.match(text, /^Package: blanc-beta$/m, 'catalog names the package');
+  const beta = text.split(/^---$/m).filter(doc => /^ID: blanc-beta\.desktop$/m.test(doc));
+  assert.equal(beta.length, 1, 'catalog component');
+  assert.match(beta[0], /^Package: blanc-beta$/m, 'catalog names the package');
   return found[0];
 }
 
