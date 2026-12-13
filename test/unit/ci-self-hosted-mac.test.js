@@ -2,7 +2,7 @@
 // The optional self-hosted Mac (docs/ci-self-hosted-macos-runner.md) runs pull
 // request code from this repository on a machine the owner controls, so every
 // job that can land on it must refuse fork pull requests, and the GitHub-hosted
-// Intel, iOS and release jobs must never move to it.
+// Intel and release jobs must never move to it.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -22,7 +22,7 @@ test('every runs-on that can pick the self-hosted Mac also refuses forks', () =>
       assert.ok(line.includes("vars.MAC_RUNNER_LABELS != ''"), `${name}: falls back to the hosted runner when unset`);
     }
   }
-  assert.equal(uses, 3, 'two parity-guards desktop jobs and the uBO desktop job');
+  assert.equal(uses, 6, 'two parity-guards desktop jobs, the uBO desktop job, the two iOS jobs and unit (macos-15)');
 });
 
 test('the browser-shortcuts macOS leg stays GitHub-hosted', () => {
@@ -35,24 +35,35 @@ test('the browser-shortcuts macOS leg stays GitHub-hosted', () => {
   assert.ok(!job.includes('MAC_RUNNER_LABELS'));
 });
 
-test('Intel, iOS, the unit suite and the release workflows stay on GitHub-hosted runners', () => {
-  // unit (macos-15) waited a median 24 minutes for the Mac's two VM slots
-  // (October 26, 2026); hosted macOS takes it at once.
-  for (const name of ['unit-tests.yml', 'ios.yml', 'release-windows-linux.yml', 'prerelease-smoke.yml', 'nightly-desktop.yml']) {
+test('Intel and the release workflows stay on GitHub-hosted runners; only Apple Silicon legs move', () => {
+  for (const name of ['release-windows-linux.yml', 'prerelease-smoke.yml', 'nightly-desktop.yml']) {
     assert.ok(!read(name).includes('MAC_RUNNER_LABELS'), name);
   }
   const ublock = read('ublock-origin.yml');
   // Only the Apple Silicon leg is ever redirected.
   assert.match(ublock, /runs-on: \$\{\{ \(matrix\.os == 'macos-15' && vars\.MAC_RUNNER_LABELS/);
   assert.doesNotMatch(ublock, /matrix\.os == 'macos-15-intel' && vars\.MAC_RUNNER_LABELS/);
+  // The unit suite's Windows leg stays hosted; its macOS leg moves to the
+  // Mac Studio's direct runners, which have none of the VM slots' queue.
+  assert.match(read('unit-tests.yml'), /runs-on: \$\{\{ \(matrix\.os == 'macos-15' && vars\.MAC_RUNNER_LABELS/);
+  // Both iOS jobs: each self-hosted runner then uses its own Simulator.
+  const ios = read('ios.yml');
+  assert.equal(ios.split('\n').filter((line) => /^\s*runs-on:.*MAC_RUNNER_LABELS/.test(line)).length, 2);
+  assert.equal((ios.match(/scripts\/ci-own-simulator\.py/g) || []).length, 2);
+  assert.doesNotMatch(ios, /^\s*sudo xcode-select/m);
 });
 
 test('the VM runners keep the direct runner\'s labels and keep the host credential out of the VMs', () => {
   const scripts = path.join(__dirname, '..', '..', 'scripts');
   const vm = fs.readFileSync(path.join(scripts, 'ci-mac-vm-runners.sh'), 'utf8');
   const direct = fs.readFileSync(path.join(scripts, 'ci-mac-runner-setup.sh'), 'utf8');
+  const studio = fs.readFileSync(path.join(scripts, 'ci-studio-runners.sh'), 'utf8');
   const labels = (source) => source.match(/^LABELS_JSON='(.+)'$/m)?.[1];
   assert.equal(labels(vm), labels(direct), 'switching install paths must not change MAC_RUNNER_LABELS');
+  assert.equal(labels(studio), labels(direct), 'the Mac Studio runners take the same jobs');
+  // The Studio runs pull request code under its own standard account, never the admin's.
+  assert.match(studio, /^CI_USER=blanc-ci$/m);
+  assert.match(studio, /sudo -u "\$CI_USER"/);
   assert.deepEqual(JSON.parse(labels(vm)), vm.match(/^LABELS=\((.+)\)$/m)[1].split(' '));
   // Each VM gets only its own single-use runner config, through a read-only share.
   assert.match(vm, /generate-jitconfig/);

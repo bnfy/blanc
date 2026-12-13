@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Print the UDID of this runner's own iOS Simulator, making it on first use.
+
+The owner's Mac Studio runs several GitHub Actions runners at once
+(docs/ci-self-hosted-macos-runner.md). If they picked a Simulator the way the
+hosted jobs do, two iOS jobs could boot the same device. So each runner keeps
+its own device, named for the runner and the model family:
+
+    python3 scripts/ci-own-simulator.py "iPhone"
+    python3 scripts/ci-own-simulator.py "iPad Pro 11"
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+
+def simctl(*args):
+    return subprocess.run(["xcrun", "simctl", *args], check=True, capture_output=True, text=True).stdout
+
+
+def numbers(text):
+    # A memory variant ("(16GB)") is not a newer model.
+    return [int(n) for n in re.findall(r"\d+", re.sub(r"\s*\(\d+GB\)", "", text))]
+
+
+def main():
+    family = sys.argv[1]
+    name = f"Blanc CI {os.environ.get('RUNNER_NAME', 'local')} {family}"
+
+    for devices in json.loads(simctl("list", "devices", "available", "--json"))["devices"].values():
+        for device in devices:
+            if device["name"] == name:
+                print(device["udid"])
+                return
+
+    best = None
+    for runtime in json.loads(simctl("list", "runtimes", "available", "--json"))["runtimes"]:
+        version = re.search(r"\.iOS-(\d+)-(\d+)$", runtime["identifier"])
+        models = [t for t in runtime.get("supportedDeviceTypes", []) if t["name"].startswith(family)]
+        if version and models:
+            key = (int(version.group(1)), int(version.group(2)))
+            if best is None or key > best[0]:
+                # The newest model: highest numbers in its name, then the plainest.
+                model = max(models, key=lambda t: (numbers(t["name"]), -len(t["name"])))
+                best = (key, runtime["identifier"], model["identifier"])
+    if best is None:
+        sys.exit(f"No iOS runtime with a {family} Simulator on this runner")
+    print(simctl("create", name, best[2], best[1]).strip())
+
+
+if __name__ == "__main__":
+    main()
