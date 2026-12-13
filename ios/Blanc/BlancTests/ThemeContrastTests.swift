@@ -41,6 +41,8 @@ final class ThemeContrastTests: XCTestCase {
                 check(p.ink, p.surface, 4.5, "\(id) ink on surface")
                 check(p.ink, p.canvas, 4.5, "\(id) ink on canvas")
                 check(p.onAccent, p.accent, 4.5, "\(id) onAccent on accent")
+                // The swipe-to-close trash: background ink on a secondary capsule.
+                check(p.canvas, p.secondary, 3.0, "\(id) trash: canvas on secondary")
                 check(p.toggleOn, p.surface, 3.0, "\(id) toggleOn on surface")
                 // Glass frosts a mid-gray page toward light (Light) or dark (Dark, Private):
                 // modeled as the material's half tint over #808080. This approximates

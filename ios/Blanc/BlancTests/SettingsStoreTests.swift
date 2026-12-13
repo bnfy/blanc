@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 @testable import Blanc
 
 final class SettingsStoreTests: XCTestCase {
@@ -173,5 +174,32 @@ final class SettingsStoreTests: XCTestCase {
         let store = SettingsStore(directory: dir)
         XCTAssertEqual(store.theme, BlancSettingsDefaults.theme)
         XCTAssertEqual(store.searchEngine, BlancSettingsDefaults.searchEngine)
+    }
+}
+
+final class LaunchPlaceholderTests: XCTestCase {
+    func testChosenDarkOnALightSystemIsDark() {
+        let style = launchPlaceholderStyle(preference: .dark, visualTheme: .sage, systemScheme: .light)
+        XCTAssertEqual(style.scheme, .dark)
+        XCTAssertEqual(style.background, BrowserStyle(scheme: .dark, visualTheme: .sage).background)
+    }
+
+    func testChosenLightOnADarkSystemIsLight() {
+        XCTAssertEqual(launchPlaceholderStyle(preference: .light, visualTheme: .champagne, systemScheme: .dark).scheme, .light)
+    }
+
+    func testSystemFollowsTheSystem() {
+        XCTAssertEqual(launchPlaceholderStyle(preference: .system, visualTheme: .champagne, systemScheme: .dark).scheme, .dark)
+        XCTAssertEqual(launchPlaceholderStyle(preference: .system, visualTheme: .champagne, systemScheme: .light).scheme, .light)
+    }
+
+    func testSavedAppearanceReadsTheFileWithoutAStore() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Launch-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data(#"{"theme":"dark","visualTheme":"sage"}"#.utf8).write(to: dir.appendingPathComponent("settings.json"))
+        let saved = SettingsStore.savedAppearance(directory: dir)
+        XCTAssertEqual(saved.theme, .dark)
+        XCTAssertEqual(saved.visualTheme, .sage)
+        XCTAssertEqual(SettingsStore.savedAppearance(directory: dir.appendingPathComponent("none")).theme, BlancSettingsDefaults.theme)
     }
 }

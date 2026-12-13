@@ -66,6 +66,16 @@ final class SettingsStore {
     @ObservationIgnored private var saveWork: DispatchWorkItem?
     @ObservationIgnored private var backgroundObserver: Any?
 
+    /// The saved appearance, read without making a store (a store saves on
+    /// backgrounding), for the launch frame before the window's manager exists.
+    static func savedAppearance(directory: URL? = nil) -> (theme: BlancThemePreference, visualTheme: BlancVisualTheme) {
+        let dir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let dict = (try? Data(contentsOf: dir.appendingPathComponent("settings.json")))
+            .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
+        return ((dict["theme"] as? String).flatMap(BlancThemePreference.init(rawValue:)) ?? BlancSettingsDefaults.theme,
+                (dict["visualTheme"] as? String).flatMap(BlancVisualTheme.init(syncValue:)) ?? BlancSettingsDefaults.visualTheme)
+    }
+
     init(directory: URL? = nil) {
         let dir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)

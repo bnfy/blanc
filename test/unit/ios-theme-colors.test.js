@@ -11,12 +11,29 @@ const root = path.join(__dirname, '..', '..');
 const files = execFileSync('git', ['ls-files', 'ios/Blanc/Blanc'], { cwd: root, encoding: 'utf8' })
   .split('\n').filter((f) => f.endsWith('.swift'));
 
-const BANNED = /(?<![A-Za-z])Color\.(black|gray|primary|secondary|accentColor)\b|\.systemBackground\b|Color\(\.systemGray/;
+const BANNED = new RegExp([
+  '(?<![A-Za-z])Color\\.(black|white|gray|red|primary|secondary|accentColor)\\b',
+  '\\.systemBackground\\b',
+  'Color\\(\\.systemGray',
+  'Color\\(uiColor: \\.label\\)',
+  'UIColor\\.label\\b',
+  '\\.foregroundStyle\\(\\.(secondary|primary)\\)',
+].join('|'));
+
+// Whole files where Apple draws the list or form, so its colors are the system's.
+const APPLE_SHEETS = {
+  'SettingsSheet.swift': 'Form-based Settings sheet',
+  'SyncSettingsView.swift': 'Form rows in Settings, Sync',
+  'PairWithBlancView.swift': 'Form-based pairing sheet',
+  'PairScanner.swift': 'pairing sheet: Form rows and the camera preview',
+  'SharedSpacesSheet.swift': 'List sheet: its rows and check circles are Apple\'s list controls',
+};
 
 test('Blanc chrome uses theme roles, not fixed system colors', () => {
   assert.ok(files.length > 20, 'the Swift file list came back empty');
   const hits = [];
   for (const file of files) {
+    if (APPLE_SHEETS[path.basename(file)]) continue;
     fs.readFileSync(path.join(root, file), 'utf8').split('\n').forEach((line, i) => {
       if (BANNED.test(line) && !/\/\/ system-drawn: \S/.test(line)) hits.push(`${file}:${i + 1}: ${line.trim()}`);
     });
