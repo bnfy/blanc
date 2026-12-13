@@ -40,8 +40,17 @@ struct WindowRoot: View {
     @Environment(\.openWindow) private var openWindow
 
     /// The person's saved appearance, for the frame shown before the manager exists.
-    @State private var launchAppearance = SettingsStore.savedAppearance(
-        directory: UITestSeed.settings ? UITestSeed.settingsDirectory : nil)
+    @State private var launchAppearance = SettingsStore.savedAppearance(directory: WindowRoot.launchSettingsDirectory)
+
+    /// Settings UI tests keep their settings in their own folder; UITestSeed is
+    /// Debug-only, so a Release build reads the app's own.
+    private static var launchSettingsDirectory: URL? {
+        #if DEBUG
+        UITestSeed.settings ? UITestSeed.settingsDirectory : nil
+        #else
+        nil
+        #endif
+    }
 
     var body: some View {
         Group {
