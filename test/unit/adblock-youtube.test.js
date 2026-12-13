@@ -35,7 +35,6 @@ test('pinned filter lists match YouTube ad endpoints', async (t) => {
     'https://www.youtube.com/pagead/lvz?foo=1',
     'https://www.youtube.com/youtubei/v1/player/ad_break?key=AIza',
     'https://www.youtube.com/api/stats/ads?ver=2&docid=xyz',
-    'https://www.youtube.com/get_midroll_info?v=abc',
   ];
 
   for (const url of adUrls) {
@@ -94,26 +93,23 @@ test('WebKit blocklist contains YouTube ad-blocking rules', () => {
   );
 });
 
-test('WebKit blocklist carries the domain-scoped get_midroll rule', () => {
-  // get_midroll_ is a $domain=youtube.com rule in EasyList. The desktop engine
-  // blocks it (asserted above), so the WebKit backend must too — via an
-  // if-domain trigger, since build.mjs can't express $domain= any other way.
+test('WebKit blocklist carries a youtube.com-scoped rule via if-domain', () => {
+  // EasyList scopes some YouTube rules with $domain=youtube.com (the December
+  // 2026 snapshot dropped the old get_midroll_ rules; the googlesyndication
+  // rule remains). build.mjs can only express $domain= as an if-domain
+  // trigger, so the WebKit backend must carry at least one such rule.
   const rules = JSON.parse(
     fs.readFileSync(path.join(GENERATED, 'blocklist.json'), 'utf8')
   );
 
-  const midroll = rules.filter(
+  const scoped = rules.filter(
     (r) =>
       r.action.type === 'block' &&
-      /youtube\\\.com\/get_midroll_/.test(r.trigger['url-filter'])
+      r.trigger['if-domain']?.includes('*youtube.com')
   );
 
   assert.ok(
-    midroll.length > 0,
-    'blocklist should contain a get_midroll rule for youtube.com'
-  );
-  assert.ok(
-    midroll.every((r) => r.trigger['if-domain']?.includes('*youtube.com')),
-    'get_midroll rules should be scoped to youtube.com via if-domain'
+    scoped.length > 0,
+    'blocklist should contain a block rule scoped to youtube.com via if-domain'
   );
 });

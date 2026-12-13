@@ -1,5 +1,5 @@
-// The branded layout every Blanc email uses: the lockup on Blanc White, one
-// white card, and a fine-print footer with the tagline. docs/brand-usage.md
+// The branded layout every Blanc email uses: the Blanc 2.0 lockup on
+// Champagne, one white card, and a fine-print footer. docs/brand-usage.md
 // (*Email*) describes the treatment; the Resend win-back templates are
 // rendered from this same function, and bnfy/blanc-mail's
 // services/mail-worker/src/email.js mirrors it for the Blanc Mail licence
@@ -7,25 +7,27 @@
 //
 // Many email clients drop <style> blocks, SVG and often WebP, so the layout is
 // inline-styled tables and the lockup is the media kit's 480px PNG. The one
-// <style> block only declares Instrument Sans, the app's face, served from
-// blanc.day: Apple Mail, Outlook for Mac and Thunderbird load it, while Gmail
-// and Outlook for Windows ignore it and use the system sans.
+// <style> block only declares the website's two Allo faces, served from
+// blanc.day: Apple Mail, Outlook for Mac and Thunderbird load them, while
+// Gmail and Outlook for Windows ignore them and use the system sans.
 
 export const LOCKUP_URL = 'https://blanc.day/press/blanc-lockup-ink-480.png';
-export const FONT_URL = 'https://blanc.day/fonts/instrument-sans/instrument-sans-latin-wdth-normal.woff2';
+// Allo Text for copy, Allo Display (Black, its one weight) for the heading.
+export const FONT_URL = 'https://blanc.day/fonts/allo/allo-text-latin.woff2';
+export const DISPLAY_FONT_URL = 'https://blanc.day/fonts/allo/allo-display-latin.woff2';
 
+// Champagne, Blanc 2.0's default theme (docs/design-system/DESIGN-SYSTEM.md).
 const COLORS = {
-  page: '#F8F2E8', // Blanc White
+  page: '#F5EFE1',
   card: '#FFFFFF',
-  border: '#E1D7C9',
-  ink: '#111111',
-  muted: '#6B6257',
-  gold: '#805D28',
+  border: '#EAE3D3',
+  ink: '#231C11',
+  muted: '#645740',
 };
-const SANS = "'Instrument Sans', -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
-// The app sets Instrument Sans at width 98 and +0.01em.
-const FACE = `font-family:${SANS};font-stretch:98%;letter-spacing:0.01em;`;
-const FONT_FACE = `<style>@font-face{font-family:'Instrument Sans';src:url(${FONT_URL}) format('woff2');font-weight:400 700;font-stretch:75% 100%;font-style:normal;}</style>`;
+const SYSTEM = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
+const FACE = `font-family:'Allo Text', ${SYSTEM};`;
+const DISPLAY = `font-family:'Allo Display', ${SYSTEM};font-weight:900;`;
+const FONT_FACE = `<style>@font-face{font-family:'Allo Text';src:url(${FONT_URL}) format('woff2');font-weight:400 700;font-style:normal;}@font-face{font-family:'Allo Display';src:url(${DISPLAY_FONT_URL}) format('woff2');font-weight:900;font-style:normal;}</style>`;
 
 export const escapeHtml = (value) => String(value)
   .replaceAll('&', '&amp;')
@@ -65,10 +67,10 @@ export function renderEmail({ preheader, heading, paragraphs = [], action, after
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${COLORS.page}" style="background-color:${COLORS.page};">
 <tr><td align="center" style="padding-top:36px;padding-bottom:36px;padding-left:16px;padding-right:16px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
-<tr><td style="padding-bottom:24px;padding-left:4px;"><a href="https://blanc.day" style="text-decoration:none;"><img src="${LOCKUP_URL}" width="160" height="46" alt="Blanc" border="0" style="display:block;width:160px;height:46px;border:0;outline:none;"></a></td></tr>
+<tr><td style="padding-bottom:24px;padding-left:4px;"><a href="https://blanc.day" style="text-decoration:none;"><img src="${LOCKUP_URL}" width="160" height="47" alt="Blanc" border="0" style="display:block;width:160px;height:47px;border:0;outline:none;"></a></td></tr>
 <tr><td bgcolor="${COLORS.card}" style="background-color:${COLORS.card};border:1px solid ${COLORS.border};border-radius:12px;padding-top:36px;padding-bottom:20px;padding-left:32px;padding-right:32px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td style="padding-bottom:20px;${FACE}letter-spacing:-0.01em;font-size:28px;line-height:34px;font-weight:500;color:${COLORS.ink};">${escapeHtml(heading)}</td></tr>
+<tr><td style="padding-bottom:20px;${DISPLAY}letter-spacing:0;font-size:28px;line-height:34px;color:${COLORS.ink};">${escapeHtml(heading)}</td></tr>
 ${paragraphs.map(paragraph).join('\n')}
 ${action ? button(action) : ''}
 ${after.map(paragraph).join('\n')}
@@ -76,7 +78,6 @@ ${signature ? `<tr><td style="padding-bottom:16px;${text(16, 24, COLORS.ink)}">$
 </table></td></tr>
 <tr><td style="padding-top:24px;padding-left:4px;padding-right:4px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td style="padding-bottom:12px;${text(15, 22, COLORS.gold)}font-weight:500;">A little less browser.</td></tr>
 ${finePrint.map((line) => `<tr><td style="padding-bottom:8px;${text(12, 18, COLORS.muted)}">${line}</td></tr>`).join('\n')}
 </table></td></tr>
 </table></td></tr></table></body></html>`;

@@ -507,7 +507,7 @@ struct ContentView: View {
                 Text(site).font(BrowserStyle.font(12)).lineLimit(1).frame(maxWidth: 160, alignment: .leading)
             }
             Button { withAnimation(.snappy) { manager.closeTab(tab.id) } } label: {
-                Image(systemName: "xmark").font(.system(size: 11, weight: .semibold))
+                Image(icon: "xmark").font(.system(size: 11, weight: .semibold))
                     .frame(width: 28, height: 28).contentShape(Rectangle())
                     .pointerHighlight(cornerRadius: 14)
             }
@@ -906,13 +906,13 @@ struct ContentView: View {
             ZStack {
                 if buttons.trailing == .stop {
                     Button { tab?.stop() } label: {
-                        Image(systemName: "xmark").frame(width: 44, height: Self.islandHeight).pointerHighlight()
+                        Image(icon: "stop.circle").frame(width: 44, height: Self.islandHeight).pointerHighlight()
                     }
                     .accessibilityLabel(SyncCopy.text("ios.island.stop"))
                     .transition(.opacity)
                 } else {
                     Button { manager.createTab() } label: {
-                        Image(systemName: "plus").frame(width: 44, height: Self.islandHeight).pointerHighlight()
+                        Image(icon: "plus").frame(width: 44, height: Self.islandHeight).pointerHighlight()
                     }
                     .accessibilityLabel(SyncCopy.text("tab.new"))
                     .transition(.opacity)
@@ -944,7 +944,7 @@ struct ContentView: View {
 
     private var reloadButton: some View {
         Button { manager.activeTab?.reload() } label: {
-            Image(systemName: "arrow.clockwise")
+            Image(icon: "arrow.clockwise")
                 .frame(width: 44, height: Self.islandHeight)
                 .pointerHighlight()
         }
@@ -954,7 +954,7 @@ struct ContentView: View {
     private var backButton: some View {
         let tab = manager.activeTab
         return Button { tab?.goBack() } label: {
-            Image(systemName: "chevron.left").frame(width: 44, height: Self.islandHeight)
+            Image(icon: "chevron.left").frame(width: 44, height: Self.islandHeight)
                 .opacity(tab?.canGoBack == true ? 1 : 0.35)
                 .pointerHighlight()
         }
@@ -966,7 +966,7 @@ struct ContentView: View {
     /// Shown only while there's somewhere to go (`IslandLayout.buttons`).
     private var forwardButton: some View {
         Button { manager.activeTab?.goForward() } label: {
-            Image(systemName: "chevron.right").frame(width: 44, height: Self.islandHeight)
+            Image(icon: "chevron.right").frame(width: 44, height: Self.islandHeight)
                 .pointerHighlight()
         }
         .accessibilityLabel(SyncCopy.text("pill.forward"))
@@ -993,7 +993,7 @@ struct ContentView: View {
     private func islandMenuElements() -> [UIMenuElement] {
         let tab = manager.activeTab
         func action(_ key: String, _ symbol: String, state: UIMenuElement.State = .off, _ run: @escaping () -> Void) -> UIAction {
-            UIAction(title: SyncCopy.text(key), image: UIImage(systemName: symbol), state: state) { _ in run() }
+            UIAction(title: SyncCopy.text(key), image: UIImage.icon(symbol), state: state) { _ in run() }
         }
         return IslandMenu.items(for: tab, manager: manager).compactMap { item -> UIMenuElement? in
             switch item {
@@ -1016,7 +1016,7 @@ struct ContentView: View {
                 }
             case .send:
                 guard let tab else { return nil }
-                return UIMenu(title: SyncCopy.text("tabMenu.sendToDevice"), image: UIImage(systemName: "paperplane"),
+                return UIMenu(title: SyncCopy.text("tabMenu.sendToDevice"), image: UIImage.icon("paperplane"),
                               children: manager.syncEngine.sendTargets.map { target in
                                   UIAction(title: target.name) { _ in manager.send(tab, to: target) }
                               })
@@ -1030,7 +1030,7 @@ struct ContentView: View {
                 // Stop while the page loads, as the Island's own button does.
                 guard let tab else { return nil }
                 return tab.isLoading
-                    ? action("ios.island.stop", "xmark") { tab.stop() }
+                    ? action("ios.island.stop", "stop.circle") { tab.stop() }
                     : action("menu.reload", "arrow.clockwise") { tab.reload() }
             case .find:
                 return action("menu.findInPage", "magnifyingglass") { manager.presentFind() }
@@ -1041,10 +1041,10 @@ struct ContentView: View {
             case .pageZoom:
                 // The menu stays open, so a size can be stepped to.
                 func zoom(_ key: String, _ symbol: String, _ step: Int) -> UIAction {
-                    UIAction(title: SyncCopy.text(key), image: UIImage(systemName: symbol),
+                    UIAction(title: SyncCopy.text(key), image: UIImage.icon(symbol),
                              attributes: .keepsMenuPresented) { _ in manager.zoomActive(step: step) }
                 }
-                return UIMenu(title: SyncCopy.text("ios.island.pageZoom"), image: UIImage(systemName: "textformat.size"),
+                return UIMenu(title: SyncCopy.text("ios.island.pageZoom"), image: UIImage.icon("textformat.size"),
                               children: [zoom("menu.zoomIn", "plus.magnifyingglass", 1),
                                          zoom("menu.zoomOut", "minus.magnifyingglass", -1),
                                          zoom("menu.actualSize", "1.magnifyingglass", 0)])
@@ -1054,7 +1054,7 @@ struct ContentView: View {
                     tab.setDesktopSite(!on)
                 }
             case .glance:
-                return UIMenu(title: SyncCopy.text("tabMenu.glance"), image: UIImage(systemName: "rectangle.on.rectangle"),
+                return UIMenu(title: SyncCopy.text("tabMenu.glance"), image: UIImage.icon("rectangle.on.rectangle"),
                               children: manager.glanceCandidates.map { other in
                                   UIAction(title: TabTitle.display(other)) { _ in manager.showInGlance(other.id) }
                               })

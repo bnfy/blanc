@@ -77,7 +77,7 @@
   color: var(--site-gold-on-dark);
 }
 .support-hero h1 {
-  font: 400 clamp(46px, 6.2vw, 80px) / 1.02 var(--site-font-display);
+  font: 900 clamp(46px, 6.2vw, 80px) / 1.02 var(--site-font-display);
   letter-spacing: 0;
   margin: 18px 0 22px;
   color: #f6f2ea;
@@ -302,7 +302,7 @@
   grid-column: 1;
   grid-row: 1 / span 40;
   margin: 18px 0 0;
-  font: 400 28px/1.15 var(--site-font-display);
+  font: 900 28px/1.15 var(--site-font-display);
   letter-spacing: 0;
 }
 .support-group > .answer-topic {
@@ -329,7 +329,7 @@
   background: var(--site-surface);
 }
 .support-contact h2 {
-  font: 400 38px/1.1 var(--site-font-display);
+  font: 900 38px/1.1 var(--site-font-display);
   letter-spacing: 0;
   margin: 0 0 14px;
 }

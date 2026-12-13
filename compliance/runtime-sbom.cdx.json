@@ -62,7 +62,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b2873ed6ff04941eadfa5617ec309d7579d5889a8a3de681634e9deaebb07f9c"
+          "content": "b79d2d1b2048f8a496aa6a4dc3a574891c4a0ab479560133e973ebefbb5c7066"
         }
       ],
       "licenses": [
@@ -76,7 +76,7 @@
           "value": "src/main/assets/adblock-engine-seed.bin"
         }
       ],
-      "version": "b2873ed6ff04941e"
+      "version": "b79d2d1b2048f8a4"
     },
     {
       "type": "file",
@@ -161,7 +161,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ceac7bd34d538ad448f05a7237b600485f2185a620d8ce32f77ae7365e1e662b"
+          "content": "afd74b3814de6b600d8ceeaac2de630ea923dfe796c7a2341a29b06833fe8aaa"
         }
       ],
       "licenses": [
@@ -185,7 +185,7 @@
           "value": "https://easylist.to/pages/licence.html"
         }
       ],
-      "version": "202607091627",
+      "version": "202612120348",
       "externalReferences": [
         {
           "type": "website",
@@ -201,7 +201,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5b69cbb6958485b5688e76bf2a43a548acaa5cc57380aed7d3dc800da7e0bf6b"
+          "content": "6a66c6b678f13cd24b9e3718c3b757ebf1461bc220b183b666587fb29bbb3826"
         }
       ],
       "licenses": [
@@ -225,7 +225,7 @@
           "value": "https://easylist.to/pages/licence.html"
         }
       ],
-      "version": "202607091627",
+      "version": "202612120348",
       "externalReferences": [
         {
           "type": "website",

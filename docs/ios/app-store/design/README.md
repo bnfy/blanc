@@ -7,16 +7,17 @@ canvas, **Blanc for iPhone App Store Screenshots**
 holds them: `canvas.json` (the artboards' order and titles) and one
 `.dc.html` per screenshot. Direction C, "dawn to day", chosen by the owner on
 November 2, 2026: each shot is a step later in one sunrise, from dawn behind
-the gold Sunrise on the first to Blanc White on the last; headlines in Blubird
-Display, subtitles in Blubird Text, and the real app in a plain dark frame.
+the gold Sunrise on the first to Blanc White on the last; headlines in Allo
+Display, subtitles in Allo Text (Blubird until December 12, 2026, when the
+owner moved the captions to the Blanc 2.0 type), and the real app in a plain dark frame.
 
 `assets.json` maps each `/_blob/<id>` the artboards name to a file in this
 repository: the captures in `../captures/`, the desktop's Connect your
 iPhone capture in `site/public/feature-captures/`, the Sunrise export in
-`site/public/lockup/`, and Blubird in `site/public/fonts/blubird/`, which
-`npm run site:fonts` installs and git ignores (the license forbids
-redistribution; the owner allowed the canvas's private asset store to hold a
-copy).
+`site/public/lockup/`, and Allo in `site/public/fonts/allo/` (the website's
+own committed files, with ids that are the MD5 of each path, like the iPad
+captures'). The Claude Design canvas still shows the earlier Blubird captions
+until it is brought up to date.
 
 ## Changing the screenshots
 

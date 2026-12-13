@@ -19,7 +19,7 @@ struct AppIconSettingsView: View {
                             Text(choice.label)
                             Spacer()
                             if selected {
-                                Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold))
+                                Image(icon: "checkmark").font(.system(size: 14, weight: .semibold))
                             }
                         }
                         .contentShape(Rectangle())

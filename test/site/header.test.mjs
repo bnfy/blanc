@@ -12,7 +12,8 @@ import { chromium, webkit } from 'playwright';
 
 const baseURL = process.env.BLANC_SITE_URL || 'http://127.0.0.1:4322';
 const links = ['Browser', 'Privacy & Security', 'Support', 'Mail'];
-const linksAt = width => width <= 920 ? [] : links;
+const linksAt = (path, width = 1440) => width <= 920 ? [] :
+  path === '/' ? ['Browser', 'Blancmail', 'Privacy & Security', 'Support'] : links;
 let browser;
 before(async () => { browser = await (process.env.BLANC_SITE_BROWSER === 'webkit' ? webkit : chromium).launch(); });
 after(async () => { await browser?.close(); });
@@ -37,7 +38,7 @@ const header = page => page.evaluate(() => {
     top: style.top,
     shown: [...bar.querySelectorAll('.revamp-nav-link')].filter(a => a.getClientRects().length).map(a => a.textContent.trim()),
     current: [...bar.querySelectorAll('[aria-current="page"]')].map(a => a.textContent.trim()),
-    cta: cta.getAttribute('href'),
+    cta: cta?.getAttribute('href') ?? null,
     home: bar.querySelector('.site-brand').getAttribute('href'),
     inBounds: [...bar.querySelectorAll('a, button')].filter(el => el.getClientRects().length)
       .every(el => { const r = el.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }),
@@ -76,7 +77,7 @@ test('the header stays at the top, marks the current section and points Download
   const { page, context } = await openPage();
   try {
     for (const [path, current, cta] of [
-      ['/', [], '/download'], ['/features', ['Browser'], '/download'], ['/features/island', ['Browser'], '/download'],
+      ['/', [], null], ['/features', ['Browser'], '/download'], ['/features/island', ['Browser'], '/download'],
       ['/trust', ['Privacy & Security'], '/download'], ['/patron', [], '/download'], ['/support', ['Support'], '/download'],
       ['/download', [], '#download-options'],
     ]) {
@@ -84,7 +85,7 @@ test('the header stays at the top, marks the current section and points Download
       const bar = await header(page);
       assert.equal(bar.position, 'sticky', path);
       assert.equal(bar.top, '0px', path);
-      assert.deepEqual(bar.shown, links, `${path}: all four links on desktop`);
+      assert.deepEqual(bar.shown, linksAt(path), `${path}: all four links on desktop`);
       assert.deepEqual(bar.current, current, `${path}: current section`);
       assert.equal(bar.cta, cta, `${path}: Download target`);
       assert.equal(bar.home, '/', path);
@@ -99,9 +100,9 @@ test('narrow windows fold the links behind Menu, and nothing overflows at any wi
       for (const path of ['/', '/features', '/download']) {
         await page.goto(`${baseURL}${path}`);
         const bar = await header(page);
-        assert.deepEqual(bar.shown, linksAt(width), `${width}px ${path}: visible links`);
+        assert.deepEqual(bar.shown, linksAt(path, width), `${width}px ${path}: visible links`);
         assert.equal(await page.locator('.site-menu-toggle').isVisible(), width <= 920, `${width}px ${path}: Menu button`);
-        assert.equal(await page.locator('.site-nav-cta').isVisible(), true, `${width}px ${path}: Download stays in the bar`);
+        assert.equal(await page.locator('.site-nav-cta').isVisible(), path !== '/', `${width}px ${path}: homepage has its own product actions`);
         assert.equal(bar.inBounds, true, `${width}px ${path}: every control inside the viewport`);
         assert.equal(bar.overflow, false, `${width}px ${path}: no horizontal overflow`);
       }

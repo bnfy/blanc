@@ -4,6 +4,43 @@ import WebKit
 
 @MainActor
 final class MobileStartPageTests: XCTestCase {
+    func testOldClockFacesBecomeAllo() throws {
+        for old in ["instrument", "condensed", "inter", "allo"] {
+            XCTAssertEqual(StartAppearanceStore.sanitizeClock(["newtabClockFont": old])["newtabClockFont"] as? String, "allo")
+        }
+        XCTAssertEqual(StartAppearanceStore.sanitizeClock(["newtabClockFont": "flex"])["newtabClockFont"] as? String, "flex")
+        XCTAssertNil(StartAppearanceStore.sanitizeClock(["newtabClockFont": "caveat"])["newtabClockFont"])
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: ["newtabClockFont": "instrument"])
+            .write(to: directory.appendingPathComponent("start-appearance.json"))
+        XCTAssertEqual(StartAppearanceStore(directory: directory).values["newtabClockFont"] as? String, "allo")
+    }
+
+    func testUnknownSavedClockFontFallsBackToAlloAndStillDraws() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: ["newtabClockFont": "caveat"])
+            .write(to: directory.appendingPathComponent("start-appearance.json"))
+        let font = try XCTUnwrap(StartAppearanceStore(directory: directory).values["newtabClockFont"] as? String)
+        XCTAssertEqual(font, "allo")
+        XCTAssertNotNil(NativeClockOverlay.glyphPath(text: "12:34", fontID: font, size: 90, weight: 450, stretch: 100, spacing: 0))
+    }
+
+    func testDefaultClockIsAllo() {
+        XCTAssertEqual(StartAppearanceStore.defaults["newtabClockFont"] as? String, "allo")
+        XCTAssertEqual(StartAppearanceStore.defaults["newtabClockHeight"] as? Int, 100)
+    }
+
+    func testAppStoreWallpaperIsBundled() {
+        XCTAssertNotNil(Bundle.main.url(forResource: "start-page-sunrise", withExtension: "jpg", subdirectory: "start"))
+    }
+
+    func testAlloIsRegisteredUnderItsPostScriptName() {
+        _ = BrowserStyle.font(14)
+        XCTAssertNotNil(UIFont(name: BrowserStyle.alloPostScriptName, size: 14))
+    }
+
     /// Older builds read `newtabLayout`; the fork's page shows Billboard whatever it says.
     func testBillboardDefaultAndSavedLayouts() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

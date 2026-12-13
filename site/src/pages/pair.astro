@@ -10,12 +10,12 @@
 import '@fontsource-variable/inter';
 import '../styles/site.css';
 import '../styles/revamp.css';
-import '../styles/blubird.css';
 import { SITE_ORIGIN } from '../lib/site-origin.mjs';
 import ios from '../data/ios-availability.json';
 
 const title = 'Pair your iPhone or iPad with Blanc';
 const description = 'Open Blanc on your iPhone or iPad and choose Pair with your Blanc in Settings → Sync to scan the pairing code on your computer.';
+import BlancLockup from "../components/BlancLockup.astro";
 ---
 <html lang="en">
 <head>
@@ -25,7 +25,7 @@ const description = 'Open Blanc on your iPhone or iPad and choose Pair with your
 <meta name="description" content={description}>
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#1b1a18">
+<meta name="theme-color" content="#15110a">
 <link rel="canonical" href={`${SITE_ORIGIN}/pair`}>
 <link rel="icon" href="/favicon.ico?v=sunrise-refined" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunrise-refined">
@@ -35,10 +35,7 @@ const description = 'Open Blanc on your iPhone or iPad and choose Pair with your
 <header class="site-header revamp-header">
   <nav class="site-nav revamp-nav" aria-label="Primary navigation">
     <a class="site-brand" href="/" aria-label="Blanc Browser home"
-      ><span class="site-lockup site-lockup--small" aria-hidden="true"
-        ><img class="site-lockup-mark" src="/lockup/sunrise-mark-256.webp" width="256" height="256" alt=""
-        /><img class="site-lockup-word" src="/lockup/blanc-word-small-ink.svg" width="2466" height="762" alt=""
-      /></span></a>
+      ><BlancLockup class="site-lockup site-lockup--small" /></a>
   </nav>
 </header>
 <main id="main-content" class="tab-handoff-landing">

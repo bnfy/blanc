@@ -124,8 +124,8 @@ All rounded chrome containers (Open Island panel, attached popovers, pinned dock
   - **Stacked Lockup (`S2` — Balanced Short-Word Crest, approved):** Visible Sunrise `0.86×` cap height, `0.22×` cap gap, optically centered (`0.494×` word width) above custom "Blanc" (`wordmark/blanc-wordmark-stacked-{light,dark}.svg`). Used for heroes, splash screens, onboarding, and media kit.
   - **Horizontal Lockup (`H3` — Baseline-Horizon Signature, approved):** Visible Sunrise `1.08×` cap height, `0.28×` cap gap, water-reflection tips resting on baseline (`y = 102`) with Sunrise horizon aligned across `a-n-c` midline (`wordmark/blanc-wordmark-horizontal-{light,dark}.svg`). Used for `52px` site masthead, footer, and branded emails.
   - **Lettering-Only Mark (`H4`):** Standalone custom "Blanc" lettering (`wordmark/blanc-wordmark-lettering-{light,dark}.svg`) for tight sub-bars where Sunrise already anchors the stage.
-- **Taglines (Owner Decision, December 11, 2026):**
-  - **Blanc Browser (`T2a · Exact-Width Tapered Rules`, approved):** `—  A LITTLE LESS BROWSER  —` set in `11.5px` uppercase Allo 600 (`ROND 0`, `+0.22em` tracking, warm gold `#825E16` light / `#E5C57B` dark, no trailing period) with tapered `1px` gradient hairline rules (`transparent → 65% currentColor`) spanning to match the `Blanc` wordmark width.
+- **Taglines (Owner Decisions, December 11–12, 2026):**
+  - **Blanc Browser: no tagline.** The `T2a · Exact-Width Tapered Rules` tagline (`—  A LITTLE LESS BROWSER  —`), approved on December 11, 2026, was retired with the line itself on December 12, 2026, before it shipped. The wordmark stands alone; the homepage hero sets the lettering under its animated Sunrise.
   - **Blancmail:** **No tagline** — stands on its custom wordmark + gold Sunrise alone.
 - **Website (`blanc.day`):** Unified Champagne (`#F5EFE1` / `#FDFCF9` / `#FFFFFF` / `#825E16` light; `#120E08` / `#221C11` / `#E5C57B` dark) + Allo 1.2.3 across every page, share card, and email.
 

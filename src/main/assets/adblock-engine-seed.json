@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
-  "seedId": "b2873ed6ff04941e",
-  "byteLength": 5404713,
-  "sha256": "b2873ed6ff04941eadfa5617ec309d7579d5889a8a3de681634e9deaebb07f9c",
+  "seedId": "b79d2d1b2048f8a4",
+  "byteLength": 5609321,
+  "sha256": "b79d2d1b2048f8a496aa6a4dc3a574891c4a0ab479560133e973ebefbb5c7066",
   "engine": {
     "package": "@ghostery/adblocker-electron",
     "packageVersion": "2.20.3",
     "formatVersion": 899
   },
   "filters": {
-    "sourceDate": "2026-07-09",
-    "combinedSha256": "35cfb31efe041f8203e047f9339a59995083b7c33f19ee59e562739739240d7e",
+    "sourceDate": "2026-12-12",
+    "combinedSha256": "365143d0f3604b6d46d445eb28320d2e424679c6ee47983367355247585cd21f",
     "files": [
       {
         "file": "easylist.txt",
-        "sha256": "ceac7bd34d538ad448f05a7237b600485f2185a620d8ce32f77ae7365e1e662b"
+        "sha256": "afd74b3814de6b600d8ceeaac2de630ea923dfe796c7a2341a29b06833fe8aaa"
       },
       {
         "file": "easyprivacy.txt",
-        "sha256": "5b69cbb6958485b5688e76bf2a43a548acaa5cc57380aed7d3dc800da7e0bf6b"
+        "sha256": "6a66c6b678f13cd24b9e3718c3b757ebf1461bc220b183b666587fb29bbb3826"
       }
     ]
   },

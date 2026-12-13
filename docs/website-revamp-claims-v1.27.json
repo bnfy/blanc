@@ -13132,6 +13132,16 @@
             "after": "<p class=\"pop-note\">Off by default. Embedded frames keep their colors.</p>\n<h2 id=\"pop-protected-video-title\">Play video and music that sites protect.</h2>\n<p>Blanc plays video and music protected with Widevine on Mac, Windows and Linux. It downloads the Widevine component from Google in the background the first time.</p>\n<p class=\"pop-note\">Whether a particular site plays still depends on that site.</p>"
           }
         ]
+      },
+      {
+        "source": "site/src/pages/features.astro",
+        "reason": "December 12, 2026, the owner retired the tagline “A little less browser.”; the About Blanc pop-up's heading now reads About Blanc (docs/website-tagline-retirement-2026-12-12.json).",
+        "replacements": [
+          {
+            "before": "<h2 id=\"pop-blanc-title\">A little less browser.</h2>",
+            "after": "<h2 id=\"pop-blanc-title\">About Blanc</h2>"
+          }
+        ]
       }
     ]
   },

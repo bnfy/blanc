@@ -1,0 +1,159 @@
+'use strict';
+
+// scripts/release-player.sh (spec
+// docs/superpowers/specs/2026-12-13-blanc-player-first-release-design.md):
+// releases Blanc Player from a published Blanc tag to bnfy/blanc-player. These
+// checks read the script; the refusals that come before any network or
+// credential use are also run.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const root = path.join(__dirname, '../..');
+const scriptPath = path.join(root, 'scripts/release-player.sh');
+const script = fs.readFileSync(scriptPath, 'utf8');
+const at = (text) => {
+  const index = script.indexOf(text);
+  assert.ok(index >= 0, `release-player.sh must contain: ${text}`);
+  return index;
+};
+
+test('the script parses, is executable and is the release:player command', () => {
+  assert.equal(spawnSync('bash', ['-n', scriptPath]).status, 0);
+  if (process.platform !== 'win32') assert.notEqual(fs.statSync(scriptPath).mode & 0o111, 0);
+  assert.equal(require('../../package.json').scripts['release:player'], 'scripts/release-player.sh');
+});
+
+const runScript = (env) => spawnSync('bash', [scriptPath], {
+  cwd: root, encoding: 'utf8', input: '',
+  env: { PATH: process.env.PATH, HOME: process.env.HOME, ...env },
+});
+
+test('it refuses a source that is not a stable Blanc tag before doing anything', { skip: process.platform === 'win32' }, () => {
+  for (const tag of ['', '1.56.0', 'player-v1.56.0', 'v1.56.0-rc.1', 'v1.56']) {
+    const result = runScript({ BLANC_PLAYER_SOURCE_TAG: tag });
+    assert.equal(result.status, 1, tag);
+    assert.match(result.stderr, /BLANC_PLAYER_SOURCE_TAG must name a published stable Blanc release/, tag);
+  }
+});
+
+test('it refuses a non-interactive operator', { skip: process.platform === 'win32' }, () => {
+  // Off the Mac it stops at the platform check, on the Mac at the operator check.
+  for (const operator of ['terminal', 'agent', 'robot']) {
+    const result = runScript({ BLANC_PLAYER_SOURCE_TAG: 'v1.56.0', BLANC_RELEASE_OPERATOR: operator });
+    assert.equal(result.status, 1, operator);
+    assert.match(result.stderr, /owner's Mac|interactive Terminal\.app|interactive PTY|terminal or agent/, operator);
+  }
+});
+
+test('Player keeps its own tags, repository and Apple Silicon build', () => {
+  assert.match(script, /PLAYER_REPO="bnfy\/blanc-player"/);
+  assert.match(script, /PLAYER_SOURCE_TAG="player-v\$VERSION"/);
+  assert.match(script, /PUBLISH_TAG="v\$VERSION"/);
+  assert.match(script, /\[ "\$\(uname -m\)" = "arm64" \]/);
+  assert.match(script, /build-ecs-production\.cjs --release --flavor player --mac --arm64/);
+  assert.doesNotMatch(script, /--x64/);
+  // Every release, draft or upload goes to bnfy/blanc-player; bnfy/blanc only
+  // gets the immutable source tag and the workflow dispatch.
+  for (const match of script.matchAll(/gh release (create|edit|upload|delete)[^\n]*(?:\n[^\n]*\\$)*\n[^\n]*/g)) {
+    assert.match(match[0] + script.slice(match.index, match.index + 400), /--repo "\$PLAYER_REPO"/, match[0]);
+  }
+  assert.doesNotMatch(script, /gh release (create|edit|upload|delete)[^\n]*\$SOURCE_REPO/);
+  assert.match(script, /-f flavor=player/);
+  assert.match(script, /-f runtime=ecs/);
+  assert.match(script, /-f tag="\$PLAYER_SOURCE_TAG"/);
+  assert.match(script, /-f source_sha="\$SOURCE_SHA"/);
+});
+
+test('the source must be a published Blanc release whose record names its commit and press gate', () => {
+  assert.match(script, /gh release view "\$SOURCE_TAG" --repo "\$SOURCE_REPO" --json isDraft,isPrerelease/);
+  assert.match(script, /\[ "\$SOURCE_RELEASE" = "false false" \]/);
+  assert.match(script, /\[ "\$SOURCE_SHA" = "\$REMOTE_SOURCE_SHA" \]/);
+  assert.match(script, /git cat-file -e "\$SOURCE_SHA:build\/player\.config\.cjs"/);
+  assert.match(script, /grep -l "\$SOURCE_SHA" docs\/release-incidents\/\*-v"\$VERSION"\.md/);
+  assert.match(script, /\^Press gate evidence:/);
+  // The tooling is the reviewed main, and it never builds: the build is a
+  // clean worktree of the source commit.
+  assert.match(script, /HEAD is not origin\/main/);
+  assert.match(script, /git worktree add --detach "\$BUILD_DIR" "\$SOURCE_SHA"/);
+  assert.ok(at('HEAD is not origin/main') < at('git worktree add'));
+});
+
+test('immutability and preconditions are checked before any credential, build or tag', () => {
+  const firstCredential = at('op signin');
+  for (const check of [
+    'already has $PUBLISH_TAG. Released versions are immutable.',
+    'already exists in $SOURCE_REPO. A Player release is never redone',
+    'must exist, be public and not archived',
+    'needs one commit (a README)',
+    'The side-by-side check needs an installed Blanc',
+    'already exists. Move it aside',
+    'Checked-in release notes are required',
+  ]) {
+    assert.ok(at(check) < firstCredential, check);
+  }
+  assert.ok(firstCredential < at('op run --env-file=.env.1password'));
+});
+
+test('every Mac check passes before the source tag is pushed, and everything is verified before publishing', () => {
+  const tagPush = at('git push origin "refs/tags/$PLAYER_SOURCE_TAG"');
+  for (const check of [
+    'verify-ecs-production-package.cjs --release "$MAC_APP"',
+    'verify-player-candidate.mjs --mac "$MAC_APP"',
+    'verify-packaged-compliance.js "$MAC_APP/Contents/Resources"',
+    'player-side-by-side-smoke.mjs --blanc',
+    'node test/desktop/player-drm-smoke.mjs',
+  ]) {
+    assert.ok(at(check) < tagPush, check);
+  }
+  assert.ok(tagPush < at('gh workflow run release-windows-linux.yml'));
+  // The run's own conclusion decides, not gh run watch's exit status.
+  assert.match(script, /\[ "\$CONCLUSION" = success \]/);
+  assert.match(script, /gh attestation verify "\$file" --repo "\$SOURCE_REPO"/);
+  assert.match(script, /--signer-workflow "\$SOURCE_REPO\/\.github\/workflows\/release-windows-linux\.yml"/);
+
+  const draft = at('gh release create "$PUBLISH_TAG"');
+  const publish = at('--draft=false --prerelease=false --latest');
+  for (const check of ['verify-release-manifest.mjs --flavor player', 'verify-player-update-metadata.mjs', 'cosign sign-blob', 'cosign verify-blob']) {
+    assert.ok(at(check) < draft, check);
+  }
+  assert.match(script.slice(draft, publish), /--draft\n/);
+  // Read back from the draft and verified again before it is published.
+  const readBack = script.slice(at('gh release download "$PUBLISH_TAG"'), publish);
+  for (const check of ['verify-release-manifest.mjs --flavor player', 'verify-player-update-metadata.mjs', 'shasum -a 256 -c SHA256SUMS', 'cmp "$STAGE_DIR/SHA256SUMS"', 'cosign verify-blob']) {
+    assert.ok(readBack.includes(check), `read-back: ${check}`);
+  }
+  assert.ok(draft < at('gh release download "$PUBLISH_TAG"'));
+});
+
+test('checks the tag predates come from the tooling commit, and the source never changes', () => {
+  const files = script.match(/TOOLING_FILES=\(\n([\s\S]*?)\n\)/)[1].trim().split(/\s+/);
+  assert.deepEqual(files, [
+    'scripts/verify-release-manifest.mjs',
+    'scripts/verify-player-update-metadata.mjs',
+    'test/desktop/player-drm-smoke.mjs',
+  ]);
+  for (const file of files) assert.ok(fs.existsSync(path.join(root, file)), file);
+  assert.ok(at('for file in "${TOOLING_FILES[@]}"') < at('npm ci'));
+  assert.doesNotMatch(script, /git (commit|merge|rebase|reset|checkout) /);
+});
+
+test('the Sigstore manifest is signed with the pinned identity through Safari', () => {
+  assert.ok(script.includes('${BLANC_COSIGN_REDIRECT_PORT:-49197}'));
+  assert.ok(script.includes('http://127.0.0.1:$COSIGN_REDIRECT_PORT/auth/callback'));
+  assert.match(script, /PATH="\$TOOLING_ROOT\/scripts\/release-bin:\$PATH" cosign sign-blob/);
+  assert.match(script, /--certificate-identity "\$BLANC_COSIGN_IDENTITY" --certificate-oidc-issuer "\$BLANC_COSIGN_OIDC_ISSUER"/);
+  assert.match(script, /runtime-sbom\.cdx\.json" "\$STAGE_DIR\/Blanc-Player-\$VERSION\.cdx\.json"/);
+});
+
+test('the release notes and runbook exist for the first release', () => {
+  const notes = fs.readFileSync(path.join(root, 'docs/press/release-notes/player-v1.56.0.md'), 'utf8');
+  assert.match(notes, /^# Blanc Player 1\.56\.0/);
+  assert.match(notes, /player-v1\.56\.0/);
+  assert.match(notes, /Blanc-Player-1\.56\.0-arm64\.dmg/);
+  const runbook = fs.readFileSync(path.join(root, 'docs/blanc-player-release.md'), 'utf8');
+  assert.match(runbook, /BLANC_PLAYER_SOURCE_TAG=v1\.56\.0/);
+  assert.match(runbook, /npm run release:player/);
+});

@@ -114,6 +114,10 @@
   ! Cross-Origin-Resource-Policy
   Access-Control-Allow-Origin: *
 
+/fonts/allo/*
+  ! Cross-Origin-Resource-Policy
+  Access-Control-Allow-Origin: *
+
 # Blanc Beta's Sparkle update feed (docs/chromium-beta-release.md §8): RSS,
 # revalidated within five minutes so a promoted feed reaches installed betas.
 /updates/chromium-beta/*

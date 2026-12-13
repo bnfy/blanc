@@ -55,7 +55,7 @@ final class BrowserServices {
         if UITestSeed.appStore {
             settingsStore.update(islandBackForward: false)
             _ = try? appearance.writeClock(["newtabClockStyle": "solid"])
-            if let sunrise = Bundle.main.url(forResource: "start-page-sunrise", withExtension: "png", subdirectory: "start"),
+            if let sunrise = Bundle.main.url(forResource: "start-page-sunrise", withExtension: "jpg", subdirectory: "start"),
                let data = try? Data(contentsOf: sunrise) {
                 try? appearance.seedAppStorePhoto(data)
             }

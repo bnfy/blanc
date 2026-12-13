@@ -211,8 +211,8 @@ test('a click or tap that focuses the window doesn’t hold the Island open', as
   assert.equal(h.root.dataset.state, 'hidden');
 });
 
-test('a click in the window doesn’t cut the sunrise copy’s entrance short', () => {
-  const css = read('site/src/styles/home.css');
-  assert.doesNotMatch(css, /\.sun-copy:focus-within \{ animation: none; \}/);
-  assert.match(css, /\.sun-copy:has\(:focus-visible\) \{ animation: none; \}/);
+test('tabs have visible keyboard focus and the Sunrise moves only with motion allowed', () => {
+  const css = read('site/src/styles/family-home.css');
+  assert.match(css, /\.family-home :is\(a, button\):focus-visible\s*\{\s*outline: 2px solid/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*@supports \(animation-timeline: view\(\)\) \{\s*\.sun-mark/);
 });

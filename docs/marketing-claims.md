@@ -60,8 +60,9 @@ Prefer “Choose what your Start Page shows” to “Start with a view that suit
 “View two tabs with Glance” to “Keep a reference beside your page,” and
 “Navigate with mouse gestures” to “Let a small movement take you somewhere.”
 Warmth and personality are welcome when the meaning remains clear. Do not
-replace a feature explanation with an evocative slogan. The approved brand
-tagline remains “A little less browser.”
+replace a feature explanation with an evocative slogan. Blanc has no brand
+tagline: “A little less browser.” was retired on December 12, 2026 (owner).
+Don't use it in new copy; posts already published and dated records keep it.
 
 Do not open with a feature inventory and leave the reader to infer the value.
 Do not make internal state vocabulary carry the message: words such as

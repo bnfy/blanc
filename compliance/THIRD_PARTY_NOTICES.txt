@@ -73,17 +73,17 @@ BUNDLED ASSETS AND DATA
 - Roboto Flex clock subset (variable webfont) 5.3.0 — OFL-1.1
   Source: https://github.com/googlefonts/roboto-flex
   Full text: ThirdPartyLicenses/roboto-flex-OFL.txt
-- EasyList 202607091627 — CC-BY-SA-3.0-or-later
+- EasyList 202612120348 — CC-BY-SA-3.0-or-later
   Attribution: The EasyList authors (https://easylist.to/)
   Source: https://easylist.to/
   License: https://easylist.to/pages/licence.html
-- EasyPrivacy 202607091627 — CC-BY-SA-3.0-or-later
+- EasyPrivacy 202612120348 — CC-BY-SA-3.0-or-later
   Attribution: The EasyList authors (https://easylist.to/)
   Source: https://easylist.to/
   License: https://easylist.to/pages/licence.html
 - Ghostery adblocker resources 6f0610bf5eec1f31c4975ce0e707cdf47023e5b5 — MPL-2.0
   Source: https://github.com/ghostery/adblocker
-- Blanc compiled blocker seed b2873ed6ff04941e — MPL-2.0 AND CC-BY-SA-3.0-or-later
+- Blanc compiled blocker seed b79d2d1b2048f8a4 — MPL-2.0 AND CC-BY-SA-3.0-or-later
 - Lucide uBO popup icons 0.468.0 — ISC
   Attribution: Lucide Contributors 2022; portions by Cole Bemis 2013–2022 (Feather, MIT)
   Source: https://github.com/lucide-icons/lucide/tree/0.468.0

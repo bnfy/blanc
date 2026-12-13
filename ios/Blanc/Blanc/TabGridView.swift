@@ -61,7 +61,7 @@ struct TabGridView: View {
                 manager.createTab()
                 close()
             } label: {
-                Label(SyncCopy.text("tab.new"), systemImage: "plus")
+                Label(SyncCopy.text("tab.new"), icon: "plus")
                     .font(BrowserStyle.font(16, semibold: true))
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(style.raised, in: RoundedRectangle(cornerRadius: 16))
@@ -140,7 +140,7 @@ struct TabGridView: View {
                         Image(uiImage: image).resizable().scaledToFill()
                     } else {
                         VStack(spacing: 12) {
-                            Image(systemName: tab.currentURL.scheme == "blanc" ? "sun.horizon" : "globe")
+                            Image(icon: tab.currentURL.scheme == "blanc" ? "sun.horizon" : "globe")
                                 .font(.system(size: 30, weight: .light))
                             Text(title(tab)).font(BrowserStyle.font(14)).lineLimit(2)
                         }
@@ -180,7 +180,7 @@ struct TabGridView: View {
             }
             .overlay(alignment: .topTrailing) {
                 Button { manager.closeTab(tab.id) } label: {
-                    Image(systemName: "xmark")
+                    Image(icon: "xmark")
                         .font(.system(size: 12, weight: .semibold))
                         .frame(width: 28, height: 28)
                         .background(style.raised, in: Circle())

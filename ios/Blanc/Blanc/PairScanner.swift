@@ -106,7 +106,7 @@ struct PairScannerSheet: View {
                         .animation(.easeOut(duration: 0.2), value: hint)
                 } else {
                     Spacer()
-                    Image(systemName: "camera.fill").font(.system(size: 40)).foregroundStyle(.secondary).accessibilityHidden(true)
+                    Image(icon: "camera.fill").font(.system(size: 40)).foregroundStyle(.secondary).accessibilityHidden(true)
                     Text(SyncCopy.text("ios.pair.cameraOff")).font(.headline).multilineTextAlignment(.center)
                     Button(SyncCopy.text("ios.pair.openSettings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
