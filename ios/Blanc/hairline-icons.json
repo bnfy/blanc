@@ -10,6 +10,11 @@
       "scale": 1.12,
       "dy": 0.92,
       "why": "Hairline's bookmark is 10.9 of 16 tall and sits 0.8 above center, so beside the panel's round History and Settings it read short, as on Android (owner, December 10 and 12, 2026); scaled about the grid's center and moved down, it spans 2 to 14, centered, like Android's blanc_palette_bookmark."
+    },
+    "book-open": {
+      "scale": 1.12,
+      "dy": -0.37,
+      "why": "Hairline's book-open is 12.5 wide and 10.7 of 16 tall, so beside the panel's bookmark (12 tall once adjusted), round History and Settings the Reader button read small (owner, December 13, 2026); scaled about the grid's center and moved up, it spans 1 to 15 across and 2 to 14 down, centered, like the bookmark."
     }
   },
   "symbols": {
