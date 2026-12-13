@@ -209,11 +209,27 @@ test('the website brand component paints the Sunrise silhouette in currentColor'
   assert.doesNotMatch(component, /blanc-cutout/);
 });
 
-test('the website favicon carries the Sunrise silhouette on the white tile', () => {
+test('the website favicon is the gold Sunrise with no tile, downsampled from the artwork', async () => {
+  // Owner's pick, December 13, 2026: the full gold mark sits like other sites'
+  // icons in tabs and in the Island's pinned tiles, in light and dark.
   const favicon = source('site/public/favicon.svg');
-  assert.match(favicon, /<rect width="256" height="256" rx="48" fill="#fff"\/>/, 'keeps the rounded white tile');
-  assert.match(favicon, /<image [^>]*href="data:image\/png;base64,/, 'embeds the raster silhouette');
+  assert.doesNotMatch(favicon, /<rect/, 'no tile behind the mark');
+  const embedded = favicon.match(/<image [^>]*href="data:image\/png;base64,([^"]+)"/);
+  assert.ok(embedded, 'embeds the raster artwork');
+  assert.ok(Buffer.from(embedded[1], 'base64').equals(fs.readFileSync(path.join(ROOT, 'site/public/sunrise-hero-mark.png'))),
+    'embeds the same gold mark as sunrise-hero-mark.png');
   assert.doesNotMatch(favicon, new RegExp(NEW_GEOMETRY.replace('.', '\\.')), 'drops the retired B');
+
+  const ico = fs.readFileSync(path.join(ROOT, 'site/public/favicon.ico'));
+  const sizes = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico[6 + i * 16] || 256);
+  assert.deepEqual(sizes, [16, 20, 24, 32, 40, 48, 64], 'carries a frame for each tab and tile size');
+  for (const file of ['favicon-16x16.png', 'favicon-32x32.png']) {
+    const { data, info } = await sharp(path.join(ROOT, 'site/public', file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.equal(data[3], 0, `${file} has a transparent corner, not a tile`);
+    let gold = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && data[i] > data[i + 2] + 40) gold += 1;
+    assert.ok(gold > info.width, `${file} draws the gold mark`);
+  }
 });
 
 test('logo.png keeps the press-kit geometry with the square Sunrise mark', async () => {

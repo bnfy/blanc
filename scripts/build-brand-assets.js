@@ -600,21 +600,26 @@ async function buildSiteAssets(sunrise) {
     .resize(520, 520).webp({ quality: 95, alphaQuality: 100, effort: 6 }).toBuffer();
   await emit('site/public/arc/sunrise-spectrum-icon.webp', spectrumTile);
 
-  // Favicons carry the rays-only crop (the app's own ≤16px rule); the 180px
-  // touch icon has room for the full mark.
-  const favicon = tileSvg(pngDataUri(await silhouettePng(sunrise.inkFaviconMotif, 256, ink)));
-  await emit('site/public/favicon.svg', favicon);
-  const favicon16 = await raster(favicon, 16);
-  const favicon32 = await raster(favicon, 32);
-  const favicon48 = await raster(favicon, 48);
-  await emit('site/public/favicon-16x16.png', favicon16);
-  await emit('site/public/favicon-32x32.png', favicon32);
+  // Favicons (owner's pick, December 13, 2026): the full gold Sunrise with no
+  // tile, so it sits like other sites' icons in tabs and in the Island's pinned
+  // tiles in light and dark. Every size is downsampled from the artwork, never
+  // redrawn. The 180px touch icon keeps its white tile, since iOS fills a
+  // transparent one with black.
+  const faviconAt = (size) => sharp(heroMotif)
+    .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 })
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toBuffer();
+  await emit('site/public/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <image href="${pngDataUri(heroMark)}" width="256" height="256"/>
+</svg>
+`);
+  const faviconSizes = [16, 20, 24, 32, 40, 48, 64];
+  const faviconFrames = await Promise.all(faviconSizes.map(async (size) => ({ size, png: await faviconAt(size) })));
+  const frame = (size) => faviconFrames.find((item) => item.size === size).png;
+  await emit('site/public/favicon-16x16.png', frame(16));
+  await emit('site/public/favicon-32x32.png', frame(32));
   await emit('site/public/apple-touch-icon.png', await raster(tileSvg(marks.full), 180));
-  await emit('site/public/favicon.ico', createIco([
-    { size: 16, png: favicon16 },
-    { size: 32, png: favicon32 },
-    { size: 48, png: favicon48 },
-  ]));
+  await emit('site/public/favicon.ico', createIco(faviconFrames));
 
   // Press-kit mark: white 1024 square, mark at 80% height (unchanged geometry).
   const logoMark = await silhouettePng(sunrise.inkMotif, 824, ink);
