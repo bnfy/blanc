@@ -23,8 +23,8 @@
 #include "base/location.h"
 #include "base/process/launch.h"
 #include "base/process/process.h"
-#include "base/task/task_traits.h"
-#include "base/task/thread_pool.h"
+#include "base/memory/scoped_refptr.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "blanc/browser/ui/player_handoff.h"
 
@@ -125,8 +125,8 @@ bool CheckPlayerAppSignature(const base::FilePath& app) {
 
 void InstallDownloadedPlayer(const base::FilePath& package, base::OnceCallback<void(bool)> done,
                              std::shared_ptr<std::atomic_bool> cancelled) {
-  base::ThreadPool::PostTaskAndReplyWithResult(
-      FROM_HERE, {base::MayBlock(), base::WithBaseSyncPrimitives(), base::TaskShutdownBehavior::BLOCK_SHUTDOWN},
+  PlayerInstallTaskRunner()->PostTaskAndReplyWithResult(
+      FROM_HERE,
       base::BindOnce(&InstallBlocking, package, std::move(cancelled)),
       base::BindOnce([](base::OnceCallback<void(bool)> done, bool ok) {
         if (ok) RefreshBlancPlayer();

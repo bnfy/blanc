@@ -8,9 +8,19 @@
 
 #include "base/files/file_path.h"
 #include "base/functional/callback.h"
+#include "base/memory/scoped_refptr.h"
+#include "base/task/sequenced_task_runner.h"
 #include "build/build_config.h"
 
 namespace blanc::player {
+
+scoped_refptr<base::SequencedTaskRunner> PlayerInstallTaskRunner();
+
+#if BUILDFLAG(IS_LINUX)
+bool PackageKitPresent();
+void InstallPlayerPackage(base::RepeatingCallback<void(int)> progress, base::OnceCallback<void(bool)> done);
+void CancelPlayerPackageInstall();
+#endif
 
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
 // Called on the UI thread. The directory must outlive the worker. Cancellation

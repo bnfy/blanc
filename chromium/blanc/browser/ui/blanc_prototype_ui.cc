@@ -72,6 +72,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "services/network/public/mojom/web_sandbox_flags.mojom.h"
 #include "blanc/browser/ui/blanc_tab_name_rules.h"
 #include "blanc/browser/ui/player_handoff.h"
+#include "blanc/browser/ui/player_install.h"
 #include "blanc/browser/ui/player_install_platform.h"
 #include "blanc/browser/ui/player_handoff_rules.h"
 #include "blanc/browser/ui/spaces_across_profiles.h"
@@ -1684,6 +1685,7 @@ class Owner : public base::SupportsUserData::Data,
     ForgetMiniWindow(browser);
     AbandonPendingSpaceOpen(session_id);
     Live().erase(this);
+    if (Live().empty()) blanc::player::CancelPlayerInstall();
 #if !BUILDFLAG(IS_MAC)
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(&CloseHoldsIfNoOrdinaryWindow));
@@ -7990,6 +7992,32 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // Blanc would have handed off, and a clean slate between checks.
     if (quiet_method == "setProtectedMediaBlancInstalled" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
       TestElectronBlancInstalled() = quiet_args[0].GetBool(); Reply(id, true, base::Value(true)); return;
+    }
+    if (quiet_method == "setPlayerInstallTest" && quiet_args.size() == 1 && quiet_args[0].is_dict()) {
+      const bool set = blanc::player::SetPlayerInstallTest(quiet_args[0].GetDict(), base::BindRepeating([] {
+        TestBlancPlayerInstalled() = true;
+      }));
+      RefreshAllOwners();
+      Reply(id, true, base::Value(set));
+      return;
+    }
+    if (quiet_method == "playerInstallStatus" && quiet_args.empty()) {
+      auto status = blanc::player::PlayerInstallStatusForTest();
+      status.Set("installed", BlancPlayerAvailable());
+      status.Set("supported", blanc::player::PlayerInstallSupported());
+      Reply(id, true, base::Value(std::move(status)));
+      return;
+    }
+    if (quiet_method == "startPlayerInstall" && quiet_args.empty()) {
+      const bool supported = blanc::player::PlayerInstallSupported();
+      if (supported) blanc::player::StartPlayerInstall(base::BindOnce([](bool) { RefreshAllOwners(); }));
+      Reply(id, true, base::Value(supported));
+      return;
+    }
+    if (quiet_method == "cancelPlayerInstall" && quiet_args.empty()) {
+      blanc::player::CancelPlayerInstall();
+      Reply(id, true, base::Value(true));
+      return;
     }
     if (quiet_method == "setProtectedMediaPlayerInstalled" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
       TestBlancPlayerInstalled() = quiet_args[0].GetBool(); RefreshAllOwners(); Reply(id, true, base::Value(true)); return;

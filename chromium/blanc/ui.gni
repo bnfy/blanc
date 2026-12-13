@@ -10,6 +10,7 @@ template("blanc_ui") {
 source_set(target_name) {
   forward_variables_from(invoker, "*")
   sources = [ "//blanc/browser/ui/blanc_prototype_ui.cc", "//blanc/browser/ui/blanc_tab_name_rules.h",
+              "//blanc/browser/ui/player_install.cc", "//blanc/browser/ui/player_install.h",
               "//blanc/browser/ui/player_install_rules.cc", "//blanc/browser/ui/player_install_rules.h",
               "//blanc/browser/ui/player_install_file.cc", "//blanc/browser/ui/player_install_file.h",
               "//blanc/browser/ui/player_install_key.h", "//blanc/browser/ui/player_install_platform.h",
@@ -93,6 +94,12 @@ source_set(target_name) {
     "//chrome/app/theme:chrome_unscaled_resources",
     "//chrome/app/theme:theme_resources",
     "//chrome/browser:browser_process",
+    "//chrome/browser/lifetime:termination_notification",
+    "//chrome/browser/net",
+    "//net",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+    "//url",
     "//chrome/browser:primitives",
     "//chrome/browser:shell_integration",
     "//chrome/browser/actor/ui:actor_overlay_web_view",
