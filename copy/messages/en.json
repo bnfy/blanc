@@ -10016,12 +10016,8 @@
     "note": "Native iOS Settings → Sync: shown while iOS has Background App Refresh off for Blanc (M18 §6)."
   },
   "ios.welcome.title": {
-    "message": "Your Blanc, in your pocket.",
-    "note": "iOS first-minute walkthrough (M18 §3): the Welcome card's heading."
-  },
-  "ios.welcome.title.ipad": {
-    "message": "Your Blanc, on your iPad.",
-    "note": "iOS first-minute walkthrough on an iPad: the Welcome card's heading. ios.welcome.title's counterpart; the phone's says “in your pocket.”"
+    "message": "Sync your devices",
+    "note": "iOS first-minute walkthrough (M18 §3): the Welcome card's heading, under the stacked wordmark and above the line about bringing tabs, Spaces and Favorites from Blanc on a computer. Replaced “Your Blanc, in your pocket.” (owner, December 13, 2026); it names no device, so it has no iPad wording."
   },
   "ios.welcome.body": {
     "message": "Bring the tabs, Spaces and Favorites from Blanc on your computer.",

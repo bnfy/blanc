@@ -2768,8 +2768,7 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="ios_pages_sync_unavailable">La synchronisation n’est pas encore disponible dans cette version.</string>
     <string name="ios_pages_supporter_unavailable">L’activation Supporter n’est pas encore disponible dans cette version.</string>
     <string name="ios_settings_background_refresh_off">L’actualisation en arrière-plan est désactivée pour Blanc : les modifications des autres appareils arrivent quand vous l’ouvrez. Activez-la dans Réglages iOS → Apps → Blanc.</string>
-    <string name="ios_welcome_title">Votre Blanc, dans votre poche.</string>
-    <string name="ios_welcome_title_ipad">Votre Blanc, sur votre iPad.</string>
+    <string name="ios_welcome_title">Synchronisez vos appareils</string>
     <string name="ios_welcome_body">Récupérez les onglets, les Spaces et les favoris de Blanc sur votre ordinateur.</string>
     <string name="ios_welcome_browse">Naviguer sans associer</string>
     <string name="ios_welcome_connected">Connecté à « %1$s »</string>

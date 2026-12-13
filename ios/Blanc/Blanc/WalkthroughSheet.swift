@@ -78,7 +78,9 @@ struct WalkthroughSheet: View {
         case .shareBack: .height(490)
         case .privacy: .height(480)
         case .defaultBrowser: .height(340)
-        case .welcome, nil: .height(360)
+        // 40 pt over the old 360 for the stacked wordmark, 96 pt where the 56 pt app icon was;
+        // from xLarge text the title wraps and the line takes three, so the card grows with them.
+        case .welcome, nil: dynamicTypeSize >= .xLarge ? .height(500) : .height(400)
         }
     }
 
@@ -98,7 +100,7 @@ struct WalkthroughSheet: View {
     private var welcome: some View {
         card {
             Image("WordmarkStacked").resizable().scaledToFit().frame(height: 96)
-                .accessibilityLabel("Blanc")
+                .accessibilityLabel(SyncCopy.text("app.title"))
             heading(SyncCopy.text("ios.welcome.title"), line: SyncCopy.text("ios.welcome.body"))
         } actions: {
             primary(SettingsCopy.text("pairWithBlanc"), id: "welcome.pair") { manager.walkthrough.pairWithBlanc() }
@@ -241,7 +243,8 @@ struct WalkthroughSheet: View {
     private func heading(_ title: String, line: String?, leading: Bool = false) -> some View {
         VStack(alignment: leading ? .leading : .center, spacing: 8) {
             Text(title).blancFont(24, semibold: true)
-            if let line { Text(line).blancFont(15).foregroundStyle(style.secondary) }
+            // Wraps rather than truncates: a fixed-height card cut the welcome line to "…from Blanc on".
+            if let line { Text(line).blancFont(15).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true) }
         }
         .multilineTextAlignment(leading ? .leading : .center)
         .frame(maxWidth: .infinity, alignment: leading ? .leading : .center)

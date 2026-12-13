@@ -183,7 +183,7 @@ struct SettingsSheet: View {
                 Image("WordmarkHorizontal")
                     .resizable().scaledToFit().frame(height: 28)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityLabel("Blanc")
+                    .accessibilityLabel(SyncCopy.text("app.title"))
                     .accessibilityAddTraits(.isHeader)
                 LabeledContent(SettingsCopy.text("version"), value: version)
                 Link(SettingsCopy.text("website"), destination: URL(string: "https://blanc.day")!)

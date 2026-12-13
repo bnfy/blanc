@@ -9714,12 +9714,8 @@
     "source": "sha256:e841bda25782ede1ff5a1d1388cd791f8beabc9e2b266433bd9f7972f2f36b3c"
   },
   "ios.welcome.title": {
-    "message": "Seu Blanc, no seu bolso.",
-    "source": "sha256:9b3d61d7c90b5e7efb6caab1e5abe9561db5d8701d0cfc23ad3291cc847fb9d1"
-  },
-  "ios.welcome.title.ipad": {
-    "message": "Seu Blanc, no seu iPad.",
-    "source": "sha256:0a588438f990307df5acdd5232d9bc88f4745ecd8afef73071aa233ecccc2c08"
+    "message": "Sincronize seus dispositivos",
+    "source": "sha256:309ee084e032765c14caf2bb8442880279f8ae265fb9ff2e042916f9b7032018"
   },
   "ios.welcome.body": {
     "message": "Traga as abas, os Spaces e os Favoritos do Blanc no seu computador.",

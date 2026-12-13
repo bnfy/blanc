@@ -5,7 +5,7 @@ final class WalkthroughUITests: XCTestCase {
   override func setUp() { continueAfterFailure = false }
 
   private var welcomeTitle: String {
-    UIDevice.current.userInterfaceIdiom == .pad ? "Your Blanc, on your iPad." : "Your Blanc, in your pocket."
+    "Sync your devices"
   }
 
   private func launch() -> XCUIApplication {
