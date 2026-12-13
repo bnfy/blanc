@@ -90,9 +90,10 @@ struct SettingsSheet: View {
     let destination: SettingsDestination
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     @State private var path: [SettingsDestination] = []
     @StateObject private var appIcons = AppIconModel()
-    private var style: BrowserStyle { BrowserStyle(scheme: scheme) }
+    private var style: BrowserStyle { BrowserStyle(scheme: scheme, visualTheme: visualTheme) }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -111,7 +112,7 @@ struct SettingsSheet: View {
         .font(BrowserStyle.font(17))
         .tracking(0.17)
         .foregroundStyle(style.text)
-        .tint(BrowserStyle.adaptiveText)
+        .tint(BrowserStyle.adaptiveText(visualTheme))
         .toggleStyle(BrowserSwitchStyle())
         .presentationDetents([.large])
         // A wide window's tall card, which a long list needs; a phone's sheet is unchanged.
@@ -203,10 +204,11 @@ extension EnvironmentValues {
 
 private struct SettingsFormStyle: ViewModifier {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     @Environment(\.dismissSettings) private var dismissSettings
     func body(content: Content) -> some View {
         content.scrollContentBackground(.hidden)
-            .background(BrowserStyle(scheme: scheme).surface)
+            .background(BrowserStyle(scheme: scheme, visualTheme: visualTheme).surface)
             .scrollDismissesKeyboard(.interactively)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

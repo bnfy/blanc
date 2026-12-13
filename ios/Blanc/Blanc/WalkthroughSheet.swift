@@ -9,6 +9,7 @@ struct WalkthroughSheet: View {
     /// here, and a join moves the card to What arrived.
     @Binding var pairLink: PairLinkRequest?
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -19,7 +20,7 @@ struct WalkthroughSheet: View {
     @State private var defaultBrowser = DefaultBrowserStatus()
     @State private var detent: PresentationDetent = .height(360)
 
-    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme) }
+    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
     private var engine: SyncEngine { manager.syncEngine }
     private var step: WalkthroughStep? { manager.walkthrough.current }
 

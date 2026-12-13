@@ -12,6 +12,7 @@ struct PairWithBlancSections: View {
     var onSwitch: () -> Void = {}
     var onCancelSwitch: () -> Void = {}
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     @State private var showOtherWays = false
     @State private var typeCodeHint = false
     @State private var scanSheet: ScanSheet?
@@ -35,7 +36,7 @@ struct PairWithBlancSections: View {
                         // Settings tints with the text color, so the label takes the
                         // page's background color to stay readable on that fill.
                         Label(SettingsCopy.text("pairWithBlanc"), icon: "qrcode.viewfinder")
-                            .foregroundStyle(BrowserStyle(scheme: colorScheme).background)
+                            .foregroundStyle(BrowserStyle(scheme: colorScheme, visualTheme: visualTheme).background)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)

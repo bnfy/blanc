@@ -37,6 +37,8 @@ extension EnvironmentValues {
 }
 
 extension BrowserStyle {
-    /// The private Island's glass tint: the dark raised surface, nearly opaque.
-    static let privateGlassTint = BrowserStyle(scheme: .dark).raised.opacity(0.85)
+    /// The private Island's glass tint: the private raised surface, nearly opaque.
+    static func privateGlassTint(_ visualTheme: BlancVisualTheme) -> Color {
+        BrowserStyle(scheme: .dark, visualTheme: visualTheme, isPrivate: true).raised.opacity(0.85)
+    }
 }

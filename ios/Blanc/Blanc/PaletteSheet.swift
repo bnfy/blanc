@@ -17,7 +17,8 @@ struct PaletteSheet: View {
     /// The panel puts its search and actions on the Island's side.
     var islandAtTop = false
     @Environment(\.colorScheme) private var colorScheme
-    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme) }
+    @Environment(\.blancVisualTheme) private var visualTheme
+    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
     /// Kept by the manager, so the sheet and the panel share it (Duo-1).
     private var input: String {
         get { manager.paletteDraft }

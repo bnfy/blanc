@@ -1,39 +1,79 @@
 import SwiftUI
 import CoreText
 
+/// The Blanc 2.0 palette the person chose, read by every view that draws chrome.
+/// `WindowRoot` sets it from `SettingsStore.visualTheme`.
+extension EnvironmentValues {
+    @Entry var blancVisualTheme: BlancVisualTheme = .champagne
+}
+
 /// The native switch in `BrowserStyle.controlFill`, for a sheet whose `.tint` is
 /// the text color. Set once on the sheet; pushed pages inherit it.
 struct BrowserSwitchStyle: ToggleStyle {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var visualTheme
 
     func makeBody(configuration: Configuration) -> some View {
-        Toggle(configuration).toggleStyle(.switch).tint(BrowserStyle(scheme: scheme).controlFill)
+        Toggle(configuration).toggleStyle(.switch)
+            .tint(BrowserStyle(scheme: scheme, visualTheme: visualTheme).controlFill)
     }
 }
 
-/// Native chrome mirrors the desktop's neutral Island palette. Keep separate
-/// from the older generated tokens until the shared token source is migrated.
+/// Native chrome draws the chosen theme's palette (`BlancTokens.palette`). A
+/// private tab is always the theme's private plane, whatever the app scheme.
 struct BrowserStyle {
+    /// `.dark` for a private tab, so every `scheme == .dark` check follows it.
     let scheme: ColorScheme
-    var background: Color { color("ffffff", "0e0e0e") }
-    var surface: Color { color("f7f7f7", "171717") }
-    var raised: Color { color("ffffff", "1f1f1f") }
-    var border: Color { color("dedede", "2e2e2e") }
-    var text: Color { color("0e0e0e", "f5f5f5") }
-    var secondary: Color { color("6b6b6b", "9c9c9c") }
-    var selection: Color { text.opacity(scheme == .dark ? 0.12 : 0.06) }
+    let visualTheme: BlancVisualTheme
+    let isPrivate: Bool
+    let palette: BlancPalette
+    private let plane: BlancTheme
+
+    init(scheme: ColorScheme, visualTheme: BlancVisualTheme, isPrivate: Bool = false) {
+        self.scheme = isPrivate ? .dark : scheme
+        self.visualTheme = visualTheme
+        self.isPrivate = isPrivate
+        plane = isPrivate ? .privateBrowsing : (scheme == .dark ? .dark : .light)
+        palette = BlancTokens.palette(visualTheme, plane)
+    }
+
+    var background: Color { hex(palette.canvas) }
+    var surface: Color { hex(palette.surface) }
+    var raised: Color { hex(palette.paper) }
+    var border: Color { hex(palette.separator) }
+    var text: Color { hex(palette.ink) }
+    var secondary: Color { hex(palette.secondary) }
+    var selection: Color { hex(palette.selected) }
+    /// The filled part of a switch or slider. Their knobs are always white, so
+    /// `text` can't fill them.
+    var controlFill: Color { hex(palette.toggleOn) }
+    var accent: Color { hex(palette.accent) }
+    var onAccent: Color { hex(palette.onAccent) }
+    /// The accent for glass, where it sits over any page: the desktop's glass
+    /// accent, half accent and half ink in Light; the accent itself otherwise.
+    var glassAccent: Color { hex(Self.glassAccentHex(palette, plane: plane)) }
+
+    /// `#rrggbb` of the glass accent, mixed in sRGB. The tests read this same value.
+    static func glassAccentHex(_ palette: BlancPalette, plane: BlancTheme) -> String {
+        guard plane == .light else { return palette.accent }
+        func rgb(_ hex: String) -> [Int] {
+            let v = Int(hex.trimmingCharacters(in: CharacterSet(charactersIn: "#")), radix: 16) ?? 0
+            return [(v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF]
+        }
+        let mixed = zip(rgb(palette.accent), rgb(palette.ink)).map { Int((Double($0 + $1) / 2).rounded()) }
+        return String(format: "#%02X%02X%02X", mixed[0], mixed[1], mixed[2])
+    }
+
     /// `text` that resolves itself. A menu picker keeps the tint it was first
     /// drawn with, so a fixed color goes unreadable when the theme changes.
-    static let adaptiveText = Color(uiColor: UIColor { traits in
-        UIColor(BrowserStyle(scheme: traits.userInterfaceStyle == .dark ? .dark : .light).text)
-    })
-    /// The filled part of a switch or slider. Their knobs are always white, so
-    /// `text` can't fill them in dark mode; dark uses the desktop's `--row-selected`.
-    var controlFill: Color { color("0e0e0e", "536f8b") }
-
-    private func color(_ light: String, _ dark: String) -> Color {
-        Color(blancHex: scheme == .dark ? dark : light)!
+    static func adaptiveText(_ visualTheme: BlancVisualTheme) -> Color {
+        Color(uiColor: UIColor { traits in
+            UIColor(BrowserStyle(scheme: traits.userInterfaceStyle == .dark ? .dark : .light,
+                                 visualTheme: visualTheme).text)
+        })
     }
+
+    private func hex(_ value: String) -> Color { Color(blancHex: value) ?? .gray }
 
     static func font(_ size: CGFloat, semibold: Bool = false,
                      relativeTo style: Font.TextStyle = .body) -> Font {

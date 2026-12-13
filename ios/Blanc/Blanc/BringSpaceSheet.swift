@@ -9,10 +9,11 @@ struct BringSpaceSheet: View {
     let remote: TabsManager.RemoteSpace
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     @State private var blob: JSONValue?
     @State private var loading = true
     @State private var error: String?
-    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme) }
+    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
     private var set: SavedSet { SharedSpacesAdapter.project(blob) }
 
     var body: some View {

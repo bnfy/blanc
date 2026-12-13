@@ -54,6 +54,7 @@ struct WindowRoot: View {
             }
         }
         .preferredColorScheme(preferredScheme)
+        .environment(\.blancVisualTheme, manager?.settingsStore.visualTheme ?? .champagne)
         .background(SceneReader { scene = $0 })
         .onChange(of: scene, initial: true) { start() }
         .onOpenURL { url in

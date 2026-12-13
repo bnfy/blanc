@@ -8,8 +8,9 @@ struct TabGridView: View {
     let onCardFrame: (UUID, CGRect) -> Void
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme) }
+    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
     /// The group being renamed, or the tab a new group is being made for.
     @State private var naming: Naming?
     @State private var newSpaceTab: UUID?
