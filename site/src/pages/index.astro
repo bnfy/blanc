@@ -142,11 +142,14 @@ const comparison = [
 ];
 const markLabel = { yes: "Yes", no: "No", part: "Partly" };
 const faqs = [
-  ["Does Blanc run on Windows and Linux?", "Yes. Blanc runs on macOS 13 or later (Apple Silicon or Intel), Windows 10 or later (64-bit) and 64-bit Linux as an AppImage."],
-  ["Will my Chrome extensions work?", "Blanc doesn’t install extensions from the Chrome Web Store. Ad and tracker blocking is built in, and on supported builds you can choose the full uBlock Origin instead."],
   ["Will my websites work?", "Blanc runs on Chromium, the open-source engine Chrome is built on. Since Blanc 1.43 it can also play Widevine-protected streaming video and music; on Windows that needs an x64 PC."],
   ["Is Blanc really free?", "Yes. Every feature, including Blanc Spaces, is free. Blanc Patron is optional support at US$30 a year or US$4 a month, plus tax, and unlocks nothing."],
-  ["What does Blanc send?", "Nothing optional until you save your setup choices. Usage measurement (no addresses, searches or page contents) and search suggestions are preselected; turn either off before saving or later in Settings."],
+  ["What does Blanc send?", [
+    "Optional connections start only after you save your setup choices.",
+    "Usage measurement, preselected: pseudonymous launch and fixed feature-use events to Blanc’s collector, with an optional Google Analytics mirror. No URLs, searches or page contents.",
+    "Search suggestions, preselected: an eligible prefix you type in the Island goes to your selected search provider.",
+    "Turn either off before saving, or later in Settings.",
+  ]],
   ["Can I sync with my phone?", "On an iPhone or iPad, yes: Blanc for iPhone and iPad is on the App Store. Since Blanc 1.45 you pair it by scanning a code in Settings → Sync, and your Favorites and your other devices’ tabs come with you. Optional sync keeps Favorites, settings and open tabs in step across your computers, end-to-end encrypted. History and passwords never sync."],
   ["Does Blanc support passkeys?", "On a Mac with Touch ID, Blanc creates passkeys that stay on that Mac, in Apple’s Secure Enclave. It can’t use passkeys saved in other password managers."],
   ["Can Blanc translate web pages?", "No. Blanc’s own menus and settings are available in English, German, Spanish, French, Italian and Portuguese (Brazil)."],
@@ -156,7 +159,7 @@ const faqs = [
 ---
 
 <BaseLayout
-  title="Blanc Browser and Blancmail — Web browser and email"
+  title="Blanc — Minimal ad-blocking browser and private email"
   description="Discover Blanc Browser with built-in ad and tracker blocking, and Blancmail with private email and newsletters as Stories. Download the browser or join the iPhone beta."
   path="/"
   page="home"
@@ -183,8 +186,8 @@ const faqs = [
         <div class="product-panels">
           <section class="product-panel" id="browser" aria-labelledby="browser-tab">
             <div class="product-copy">
-              <h2>Tabs, search and commands in one place.</h2>
-              <p class="lead">The Island puts your tabs and tools in one compact bar. Blanc Browser is free, with ad and tracker blocking on by default.</p>
+              <h2>A minimal browser, built around one bar.</h2>
+              <p class="lead">Blanc Browser trades the tab strip and toolbar for the Island, a compact bar that can hide until you need it. Ad and tracker blocking is built in.</p>
               <div class="product-actions" id="download">
                 <a class="planned-action" href={ios.storeUrl} rel="noopener" data-ios-store hidden>Get it on the App Store</a>
                 <a class="planned-action" href={androidStoreUrl} rel="noopener" data-android-store hidden>Get it on Google Play</a>
@@ -249,8 +252,8 @@ const faqs = [
           </section>
           <section class="product-panel" id="blanc-mail" aria-labelledby="mail-tab">
             <div class="product-copy">
-              <h2>Your inbox, organized into Spaces.</h2>
-              <p class="lead">Keep work and personal mail in separate Spaces. Get your own private email address and read newsletters as Stories in Blancmail.</p>
+              <h2>Private email that keeps work and personal apart.</h2>
+              <p class="lead">In Blancmail, each side gets its own Space. Get an address of your own, and read newsletters as Stories.</p>
               <div class="product-actions">
                 <a class="planned-action" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the iPhone beta <span aria-hidden="true">↗</span></a>
                 <a class="explore" href="/mail" data-track="feature_cta_click" data-feature="blanc-mail" data-cta-position="home-mail-detail">Explore Blancmail <span aria-hidden="true">→</span></a>
@@ -262,20 +265,6 @@ const faqs = [
         </div>
       </div>
 
-      <div class="product-guides">
-        <section aria-labelledby="browser-features">
-          <h2 id="browser-features">Blanc Browser</h2>
-          <a href="#island">The Island <span aria-hidden="true">→</span></a>
-          <a href="#spaces">Blanc Spaces <span aria-hidden="true">→</span></a>
-          <a href="#privacy">Ad and tracker blocking <span aria-hidden="true">→</span></a>
-        </section>
-        <section aria-labelledby="mail-features">
-          <h2 id="mail-features">Blancmail</h2>
-          <a href="/mail#features">Newsletters as Stories <span aria-hidden="true">→</span></a>
-          <a href="/mail#everything">Spaces and Collections <span aria-hidden="true">→</span></a>
-          <a href="/mail#address">Private email <span aria-hidden="true">→</span></a>
-        </section>
-      </div>
     </div>
 
     <div class="home-cinema">
@@ -323,7 +312,7 @@ const faqs = [
         <div class="wrap spaces-layout">
           <div class="spaces-copy drift">
             <h2 id="spaces-title">Organize tabs your way.</h2>
-            <p class="lead">Save a window’s tabs and groups as a space. Give each one a colour and a symbol, then switch between them from the Island.</p>
+            <p class="lead">Save a window’s tabs and groups as a space. Give each one a color and a symbol, then switch between them from the Island.</p>
             <p class="lead">Group related tabs and give each group a name. Drag tabs and groups to put them in order. You decide what goes together.</p>
             <p class="spaces-note">Tab groups and Blanc Spaces are free. Coming from Arc? <a href="#switch" data-switch-source="arc">Bring your Spaces with you.</a></p>
             <div class="actions">
@@ -356,26 +345,12 @@ const faqs = [
               <h3>Private tabs</h3>
               <p>Open a private tab when you choose. Its cookies, storage and history disappear when Blanc quits.</p>
             </div>
-            <div>
-              <h3>Your choices first</h3>
-              <p>Optional connections start only after you save your setup choices.</p>
-            </div>
           </div>
           <p class="privacy-note">Private tabs use Blanc Blocker. Changing blockers requires a restart. Site settings stay separate. Blocking reduces known ads and tracking; coverage is not universal.</p>
-          <div class="data-sends-card">
-            <h3 class="data-sends-title">What Blanc sends</h3>
-            <ul class="data-sends">
-              <li>Usage measurement, preselected: pseudonymous launch and fixed feature-use events to Blanc’s collector, with an optional Google Analytics mirror. No URLs, searches or page contents.</li>
-              <li>Search suggestions, preselected: an eligible prefix you type in the Island goes to your selected search provider.</li>
-              <li>Turn either off before saving, or later in Settings.</li>
-            </ul>
-          </div>
           <p class="privacy-links">
             <a href="/features/ad-blocking">How blocking works <span aria-hidden="true">›</span></a>
-            <a href="/features/private-tabs">Private tabs <span aria-hidden="true">›</span></a>
             <a href="/trust#ad-blocking">Blocking details <span aria-hidden="true">›</span></a>
-            <a href="/trust#connections">Connections, defaults and security evidence <span aria-hidden="true">›</span></a>
-            <a href="/ublock-origin-after-chrome">Using uBlock Origin after Chrome <span aria-hidden="true">›</span></a>
+            <a href="/trust#connections">What Blanc sends <span aria-hidden="true">›</span></a>
           </p>
         </div>
       </section>
@@ -485,7 +460,7 @@ const faqs = [
           <summary>Blanc vs. Chrome</summary>
           <section class="compare" aria-labelledby="compare-title">
             <div class="wrap compare-wrap">
-              <h2 id="compare-title" class="grow">Blanc vs. Chrome</h2>
+              <h2 id="compare-title" class="sr-only">Blanc vs. Chrome</h2>
               <p class="lead centered">What Blanc does, and what it doesn’t.</p>
               <div class="compare-scroll">
                 <table class="compare-table">
@@ -521,7 +496,7 @@ const faqs = [
           <section class="switch" aria-labelledby="switch-title">
             <span id="switching" class="anchor-alias" aria-hidden="true"></span>
             <div class="wrap">
-              <h2 id="switch-title" class="grow">Switching to Blanc is easy.</h2>
+              <h2 id="switch-title" class="sr-only">Switching to Blanc</h2>
               <p class="lead centered">Bring your tabs and Favorites, then make Blanc your default.</p>
               <div class="segmented-row">
                 <div class="segmented" role="group" aria-label="Choose the browser you’re coming from" data-switch-sources hidden>
@@ -578,14 +553,20 @@ const faqs = [
           <section class="faq" aria-labelledby="faq-title">
             <div class="wrap faq-wrap">
               <div class="faq-head">
-                <h2 id="faq-title">Questions? Answers.</h2>
+                <h2 id="faq-title" class="sr-only">Frequently asked questions</h2>
                 <button type="button" class="text-button" data-faq-toggle hidden>Expand all</button>
               </div>
               <div class="faq-list">
                 {faqs.map(([question, answer]) => (
                   <details>
                     <summary><h3>{question}</h3><span class="faq-sign" aria-hidden="true"></span></summary>
-                    <p>{answer}</p>
+                    {Array.isArray(answer) ? (
+                      <>
+                        <p>{answer[0]}</p>
+                        <ul>{answer.slice(1, -1).map((item) => <li>{item}</li>)}</ul>
+                        <p>{answer.at(-1)}</p>
+                      </>
+                    ) : <p>{answer}</p>}
                   </details>
                 ))}
               </div>

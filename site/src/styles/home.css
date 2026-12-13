@@ -227,25 +227,10 @@
   /* Only below 320px; from there up the tabs fit, the pause button wrapping
      under them on the narrowest phones. */
   overflow-x: auto;
-  border-radius: 999px;
-  background: var(--site-surface);
-  box-shadow: inset 0 0 0 1px var(--site-border);
   scrollbar-width: none;
 }
-/* The chosen tab's plate slides to it (its place comes from the script). */
-.tour-tabs::before {
-  content: "";
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 0;
-  width: var(--tab-w, 0);
-  border-radius: 999px;
-  background: var(--site-surface-raised);
-  box-shadow: 0 1px 3px rgba(14, 14, 14, 0.08), 0 0 0 1px var(--site-border);
-  transform: translateX(var(--tab-x, 0));
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
+/* The device tabs are a quiet row of text under the slide, so they never read
+   as a second set of product tabs: just the ink and the progress bar. */
 .tour-tabs [role="tab"] {
   position: relative;
   flex: none;
@@ -255,7 +240,7 @@
   border-radius: 999px;
   background: none;
   color: var(--site-text-dim);
-  font: 500 15px/1 var(--font-brand-text);
+  font: 500 14px/1 var(--font-brand-text);
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.2s ease;
@@ -298,8 +283,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--site-surface);
-  box-shadow: inset 0 0 0 1px var(--site-border);
+  background: none;
   color: var(--site-text-dim);
   cursor: pointer;
   transition: color 0.2s ease;
@@ -344,8 +328,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .tour-panel,
-  .tour-panel[data-state="off"],
-  .tour-tabs::before {
+  .tour-panel[data-state="off"] {
     transition: none;
   }
   .tour-panel[data-state="off"] {
@@ -476,22 +459,16 @@
   width: min(100%, 440px);
   margin: 48px auto 0;
 }
-/* Four items that always divide evenly: four across where each gets about
-   220 px, two by two below that, one column on phones. */
+/* Three items: three across from a tablet up, one column on phones. */
 .privacy-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 44px;
   max-width: 1040px;
   margin: 56px auto 0;
   text-align: left;
 }
-@media (min-width: 1080px) {
-  .privacy-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .privacy-grid {
     grid-template-columns: 1fr;
   }
@@ -525,28 +502,6 @@
   font-size: 14px;
   text-align: left;
 }
-.data-sends-card {
-  max-width: 1040px;
-  box-sizing: border-box;
-  margin: 28px auto 0;
-  padding: 28px 32px;
-  border: 1px solid rgb(242 242 240 / 0.12);
-  border-radius: 22px;
-  text-align: left;
-}
-.home-cinema .data-sends-title {
-  margin: 0 0 12px;
-  font-size: 16px;
-  font-weight: 600;
-}
-.data-sends {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding-left: 18px;
-  color: var(--night-dim);
-  font-size: 15px;
-}
 .privacy-links {
   display: flex;
   flex-wrap: wrap;
@@ -571,7 +526,8 @@
 /* ---------- Everyday tools ---------- */
 .tools h2 {
   max-width: 13ch;
-  margin: 0 0 56px;
+  margin: 0 auto 56px;
+  text-align: center;
   font-size: clamp(44px, 6vw, 80px);
   line-height: 1;
 }
@@ -1522,12 +1478,25 @@
 .faq-sign::after {
   transform: rotate(90deg);
 }
-details[open] .faq-sign::after {
+/* Only the question's own state: the whole list sits inside the FAQ guide's
+   disclosure, which is open whenever the questions show. */
+.faq-list details[open] > summary .faq-sign::after {
   display: none;
 }
 .faq-list details p {
   max-width: 42em;
   margin: 0 0 26px;
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1.55;
+}
+/* An answer with a list keeps its paragraphs' spacing between them. */
+.faq-list details ul {
+  display: grid;
+  gap: 8px;
+  max-width: 42em;
+  margin: -12px 0 18px;
+  padding-left: 22px;
   color: var(--text);
   font-size: 18px;
   line-height: 1.55;

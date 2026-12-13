@@ -15,8 +15,9 @@ export function fitFloatIsland(stage, view) {
 
 // The peek, in milliseconds: the Island hidden while the drawn pointer rests in
 // the page, the pointer's trip to the top edge, the Island shown, the pointer's
-// trip back, and how long a visitor's own pointer or focus holds the loop.
-export const TIMING = Object.freeze({ rest: 1600, approach: 1000, shown: 2600, leave: 500, resumeAfterVisitor: 2400 });
+// trip back, how long a visitor's own pointer or focus holds the loop, and how
+// long the Island stays the first time the window comes into view.
+export const TIMING = Object.freeze({ rest: 1600, approach: 1000, shown: 2600, leave: 500, resumeAfterVisitor: 2400, opening: 4000 });
 // The share of the window's height that counts as its top edge for a visitor's pointer.
 export const TOP_BAND = 0.07;
 // Where the drawn pointer goes, in percent of the window: resting in the page,
@@ -28,7 +29,7 @@ export function initFloatingIslandHero(root, { view = window } = {}) {
   if (!root) return { stop() {} };
   const pointer = root.querySelector('.float-window-pointer');
   const motion = view.matchMedia('(prefers-reduced-motion: reduce)');
-  let timer = null, onScreen = !view.IntersectionObserver, focused = false, visitor = false, stopped = false;
+  let timer = null, onScreen = !view.IntersectionObserver, focused = false, visitor = false, stopped = false, opened = false;
 
   const setState = state => { root.dataset.state = state; };
   const movePointer = ({ x, y }) => {
@@ -42,14 +43,17 @@ export function initFloatingIslandHero(root, { view = window } = {}) {
   // One step at a time; each schedules the next, so every pause clears the one timer.
   const rest = () => { setState('hidden'); movePointer(IN_PAGE); root.dataset.loop = ''; after(TIMING.rest, approach); };
   const approach = () => { movePointer(AT_EDGE); after(TIMING.approach, show); };
-  const show = () => { setState('shown'); after(TIMING.shown, leave); };
+  const show = (ms = TIMING.shown) => { setState('shown'); after(ms, leave); };
   const leave = () => { movePointer(IN_PAGE); after(TIMING.leave, rest); };
+  // The first time the window comes into view it shows the Island, so the
+  // opening frame shows the product, then hides it; later restarts begin at rest.
+  const open = () => { opened = true; movePointer(AT_EDGE); root.dataset.loop = ''; show(TIMING.opening); };
 
   const pause = () => { clear(); delete root.dataset.loop; };
   const start = () => {
     pause();
     if (motion.matches) { setState('shown'); return; }
-    if (canLoop() && !focused) rest();
+    if (canLoop() && !focused) (opened ? rest : open)();
   };
   // The visitor (pointer or keyboard) has the Island; the loop picks up again later.
   const takeOver = state => {

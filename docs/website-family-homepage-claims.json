@@ -1,5 +1,5 @@
 {
-  "scope": "Family homepage, December 13, 2026. The opening pairs the Browser device tour with the Blancmail iPhone preview. The first-launch cards, memory comparison, reservation panel and separate Patron pitch left this page. The header still carries the iPhone beta announcement.",
+  "scope": "Family homepage, December 13, 2026. The opening pairs the Browser device tour with the Blancmail iPhone preview. The first-launch cards, memory comparison, reservation panel and separate Patron pitch left this page. The header still carries the iPhone beta announcement. Revised the same day after a design review: the opening and the Island section no longer share a headline; the Island can hide only with Auto-hide on, which the device tour's caption qualifies. What Blanc sends moved from the blocking section into the FAQ answer with unchanged wording. The two opening headlines and the page title then took the words people search for (minimal browser, ad blocking, private email), and the leads under them stopped repeating those words.",
   "publicRelease": "v1.56.0",
   "sourceSha": "c28ba86ee403cb34b6574712983ad55ecbec1063",
   "evidenceGroups": {
@@ -35,12 +35,12 @@
   "claims": [
     {
       "source": "site/src/pages/index.astro",
-      "exactWording": "Tabs, search and commands in one place.",
+      "exactWording": "A minimal browser, built around one bar.",
       "group": "browser"
     },
     {
       "source": "site/src/pages/index.astro",
-      "exactWording": "The Island puts your tabs and tools in one compact bar. Blanc Browser is free, with ad and tracker blocking on by default.",
+      "exactWording": "Blanc Browser trades the tab strip and toolbar for the Island, a compact bar that can hide until you need it. Ad and tracker blocking is built in.",
       "group": "browser"
     },
     {
@@ -50,12 +50,12 @@
     },
     {
       "source": "site/src/pages/index.astro",
-      "exactWording": "Your inbox, organized into Spaces.",
+      "exactWording": "Private email that keeps work and personal apart.",
       "group": "mail"
     },
     {
       "source": "site/src/pages/index.astro",
-      "exactWording": "Keep work and personal mail in separate Spaces. Get your own private email address and read newsletters as Stories in Blancmail.",
+      "exactWording": "In Blancmail, each side gets its own Space. Get an address of your own, and read newsletters as Stories.",
       "group": "mail"
     },
     {
@@ -67,6 +67,16 @@
       "source": "site/src/pages/index.astro",
       "exactWording": "MIT for Blanc’s own code",
       "group": "browser"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Save a window’s tabs and groups as a space. Give each one a color and a symbol, then switch between them from the Island.",
+      "group": "browser"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Bring your tabs and Favorites, then make Blanc your default.",
+      "group": "browser"
     }
   ],
   "labels": [
@@ -75,7 +85,8 @@
     "Start Page, Quiet Tabs, 1Password and Bangs",
     "Switching to Blanc",
     "Frequently asked questions",
-    "Technology, licensing and downloads"
+    "Technology, licensing and downloads",
+    "How blocking works › Blocking details › What Blanc sends ›"
   ],
   "retired": [
     {
@@ -157,6 +168,54 @@
     {
       "source": "site/src/pages/index.astro",
       "exactWording": "Free to reserve. We’ll hold your name on every ending until Blancmail addresses open."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Tabs, search and commands in one place."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "The Island puts your tabs and tools in one compact bar. Blanc Browser is free, with ad and tracker blocking on by default."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Your inbox, organized into Spaces."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Keep work and personal mail in separate Spaces. Get your own private email address and read newsletters as Stories in Blancmail."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Save a window’s tabs and groups as a space. Give each one a colour and a symbol, then switch between them from the Island."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Your choices first Optional connections start only after you save your setup choices."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Switching to Blanc is easy. Bring your tabs and Favorites, then make Blanc your default."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Does Blanc run on Windows and Linux?"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Yes. Blanc runs on macOS 13 or later (Apple Silicon or Intel), Windows 10 or later (64-bit) and 64-bit Linux as an AppImage."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Will my Chrome extensions work?"
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Blanc doesn’t install extensions from the Chrome Web Store. Ad and tracker blocking is built in, and on supported builds you can choose the full uBlock Origin instead."
+    },
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "Nothing optional until you save your setup choices. Usage measurement (no addresses, searches or page contents) and search suggestions are preselected; turn either off before saving or later in Settings."
     }
   ]
 }
