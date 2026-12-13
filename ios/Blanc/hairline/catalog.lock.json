@@ -1,6 +1,6 @@
 {
   "about": "What HairlineIcons.xcassets was built from (inputs) and holds (files), so --check can tell a stale catalog without swift.",
-  "inputs": "74cf629b4b7dae44720399df637479d8f7f2097f85ac6dcf188d3263370d208b",
+  "inputs": "d3444d229e9b4b571e3ec4905763d1f10942a80a4b87cd714e48eb2e1da12f90",
   "files": {
     "Contents.json": "81c54324c918dd55789178a4a2d951210270d905af16c1428f6192d454f76c8f",
     "hairline.app-window.symbolset/Contents.json": "683b07a82393cd09d35520577665307184a83a6c53ca0fc4de3b612f1cdbf9e2",
@@ -12,7 +12,7 @@
     "hairline.arrow-up.symbolset/Contents.json": "fab5d28e817e2f037289ecd35aba47614ab64c92d1810fcee56ab25ad0c7d518",
     "hairline.arrow-up.symbolset/hairline.arrow-up.svg": "fcca063775489ca3dbad9acddf13fbae94a9333c7bf39d4bb38e39eb93d937d4",
     "hairline.book-open.symbolset/Contents.json": "70fc804cd27424214a3bf5c4a02fcbdb51f7244979417dc51c032ea56c49b950",
-    "hairline.book-open.symbolset/hairline.book-open.svg": "63266f86e72543599a2ac43f74bd74b8f5dcdff03fedf1ece9c2b6c85424ee83",
+    "hairline.book-open.symbolset/hairline.book-open.svg": "34b22c2b3e5bc1c3271283d34c01a0aa7017dd2e2d3fbcce433ab33fb5a0dd1a",
     "hairline.book.symbolset/Contents.json": "41311032f4f3f02bb55220dcdc3bcd421f6c894c17aff549db3ad6c355601bef",
     "hairline.book.symbolset/hairline.book.svg": "9b9a32f94b12ada9d7c81a69401d55c43df4d28b11e47e588952b659f44f57c9",
     "hairline.bookmark.symbolset/Contents.json": "f525b5863c68683b7d638a51bc48182898fca6cc91cd56c21c5ba2b83d597ff5",
