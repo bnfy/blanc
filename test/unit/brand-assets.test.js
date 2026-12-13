@@ -284,6 +284,20 @@ test('the demo island hides the favicon slot on internal pages like the shipped 
   assert.match(source('src/renderer/styles.css'), /#islandPill #pillFavicon\.internal \{\s*display: none;/);
 });
 
+test('the touch icon is the light Dock icon, full bleed: the gold mark on its cream field', async () => {
+  const { data, info } = await sharp(path.join(ROOT, 'site/public/apple-touch-icon.png')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.equal(info.width, 180);
+  const at = (x, y) => data.subarray((y * info.width + x) * 4, (y * info.width + x) * 4 + 4);
+  for (const [x, y] of [[0, 0], [179, 0], [0, 179], [179, 179]]) {
+    const [r, g, b, a] = at(x, y);
+    assert.equal(a, 255, 'opaque corner: iOS fills a transparent icon with black');
+    assert.ok(r > 230 && g > 220 && b > 205 && r - b < 30, `cream corner at ${x},${y}: ${r},${g},${b}`);
+  }
+  let gold = 0;
+  for (let i = 0; i < data.length; i += 4) if (data[i] - data[i + 2] > 70) gold += 1;
+  assert.ok(gold > 2000, 'draws the gold mark');
+});
+
 test('the site icon links carry a version query so cached favicons refetch after a mark change', () => {
   const layout = source('site/src/layouts/BaseLayout.astro');
   for (const file of ['favicon.ico', 'favicon.svg', 'favicon-32x32.png', 'favicon-16x16.png', 'apple-touch-icon.png']) {

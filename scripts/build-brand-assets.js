@@ -158,17 +158,6 @@ const { class: className, ariaLabel, small = false } = Astro.props;
 `;
 }
 
-function tileSvg(dataUri) {
-  // The 256 favicon tile keeps the B-era geometry: white, rx 48, mark at 66%.
-  const markSize = 169.32;
-  const offset = ((256 - markSize) / 2).toFixed(2);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <rect width="256" height="256" rx="48" fill="#fff"/>
-  <image href="${dataUri}" x="${offset}" y="${offset}" width="${markSize}" height="${markSize}"/>
-</svg>
-`;
-}
-
 async function emit(relativePath, contents) {
   const target = path.join(ROOT, relativePath);
   const next = Buffer.isBuffer(contents) ? contents : Buffer.from(contents);
@@ -603,8 +592,10 @@ async function buildSiteAssets(sunrise) {
   // Favicons (owner's pick, December 13, 2026): the full gold Sunrise with no
   // tile, so it sits like other sites' icons in tabs and in the Island's pinned
   // tiles in light and dark. Every size is downsampled from the artwork, never
-  // redrawn. The 180px touch icon keeps its white tile, since iOS fills a
-  // transparent one with black.
+  // redrawn. The 180px touch icon is the light Dock icon's composition, full
+  // bleed: the gold mark at 80% of the width on its cream field (sampled from
+  // src/renderer/pages/icon-sunrise.png), since iOS fills a transparent icon
+  // with black and rounds the corners itself.
   const faviconAt = (size) => sharp(heroMotif)
     .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 })
     .png({ compressionLevel: 9, adaptiveFiltering: true })
@@ -618,7 +609,19 @@ async function buildSiteAssets(sunrise) {
   const frame = (size) => faviconFrames.find((item) => item.size === size).png;
   await emit('site/public/favicon-16x16.png', frame(16));
   await emit('site/public/favicon-32x32.png', frame(32));
-  await emit('site/public/apple-touch-icon.png', await raster(tileSvg(marks.full), 180));
+  const touchMark = await sharp(heroMotif)
+    .resize(144, 144, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 })
+    .png()
+    .toBuffer();
+  const touchField = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180">
+  <defs><linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FEF9F0"/><stop offset="1" stop-color="#EEE5D6"/></linearGradient></defs>
+  <rect width="180" height="180" fill="url(#field)"/>
+</svg>`);
+  await emit('site/public/apple-touch-icon.png', await sharp(touchField)
+    .composite([{ input: touchMark, left: 18, top: 18 }])
+    .flatten({ background: '#F7F0E5' })
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toBuffer());
   await emit('site/public/favicon.ico', createIco(faviconFrames));
 
   // Press-kit mark: white 1024 square, mark at 80% height (unchanged geometry).
