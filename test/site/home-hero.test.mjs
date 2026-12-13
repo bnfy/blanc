@@ -27,9 +27,17 @@ async function openHome({ width = 1440, height = 900, reducedMotion = 'reduce', 
   return { page, close: () => context.close() };
 }
 
-for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1280, 720], [1440, 900]]) {
-  test('both apps fit the opening and switch in place at ' + width, async () => {
-    const { page, close } = await openHome({ width, height });
+// Desktop windows can be narrow too. Specify the OS so the expected
+// installer route is independent of the machine running Playwright.
+for (const [width, height, userAgent, download] of [
+  [320, 640, 'Windows', '/dl/win'],
+  [390, 844, 'Linux', '/dl/linux'],
+  [768, 1024, 'Macintosh', '/download'],
+  [1280, 720, 'Linux', '/dl/linux'],
+  [1440, 900, 'Windows', '/dl/win'],
+]) {
+  test('both apps fit the opening and switch in place at ' + width + ' on ' + userAgent, async () => {
+    const { page, close } = await openHome({ width, height, userAgent });
     try {
       const tabs = page.getByRole('tablist', { name: 'Blanc apps' });
       assert.deepEqual(await tabs.getByRole('tab').allInnerTexts(), ['Blanc Browser', 'Blancmail']);
@@ -37,7 +45,7 @@ for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [1280, 720],
       const next = page.locator('.product-tabs');
       const top = (await next.boundingBox()).y;
       for (const [app, action, detail, images] of [
-        ['Blanc Browser', '/download', '/features', 1],
+        ['Blanc Browser', download, '/features', 1],
         ['Blancmail', beta.joinUrl, '/mail', 3],
       ]) {
         const tab = tabs.getByRole('tab', { name: app });
