@@ -133,31 +133,6 @@ function standaloneMarkSvg(artwork) {
 `;
 }
 
-function siteBrandComponent(marks) {
-  // The site's in-page mark. Sunrise is raster (see buildSunriseAssets), so the
-  // component paints currentColor through the silhouette's alpha — the same
-  // construction the app chrome uses for blanc:// favicons — with both masks
-  // embedded so nothing is fetched at runtime. `small` swaps in the rays-only
-  // crop for ≤16px placements, where the water lines collapse into noise.
-  return `---
-const { class: className, ariaLabel, small = false } = Astro.props;
----
-<span class:list={['blanc-mark', { 'blanc-mark--small': small }, className]} role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel} aria-hidden={ariaLabel ? undefined : 'true'}></span>
-<style>
-  .blanc-mark {
-    display: block;
-    background: currentColor;
-    -webkit-mask: url("${marks.full}") center / contain no-repeat;
-    mask: url("${marks.full}") center / contain no-repeat;
-  }
-  .blanc-mark--small {
-    -webkit-mask-image: url("${marks.small}");
-    mask-image: url("${marks.small}");
-  }
-</style>
-`;
-}
-
 async function emit(relativePath, contents) {
   const target = path.join(ROOT, relativePath);
   const next = Buffer.isBuffer(contents) ? contents : Buffer.from(contents);
@@ -323,7 +298,6 @@ async function buildSunriseAssets(master) {
     .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toBuffer();
   const inkMotif = await flatMotif(inked, SUNRISE_CROP);
-  const inkFaviconMotif = await flatMotif(inked, SUNRISE_FAVICON_CROP);
   const faviconMotif = await sharp(cleaned, sourceOptions)
     .extract(SUNRISE_FAVICON_CROP)
     .resize(SUNRISE_FLAT_SIZE, SUNRISE_FLAT_SIZE, {
@@ -359,7 +333,6 @@ async function buildSunriseAssets(master) {
     faviconMotif,
     motif,
     inkMotif,
-    inkFaviconMotif,
     nativeLayer,
     inkNativeLayer,
     goldMaster,
@@ -542,14 +515,9 @@ async function patchStaticBrandMark(relativePath, motif, placement) {
 
 async function buildSiteAssets(sunrise) {
   const ink = [14, 14, 14];
-  const marks = {
-    full: pngDataUri(await silhouettePng(sunrise.inkMotif, 256, ink)),
-    small: pngDataUri(await silhouettePng(sunrise.inkFaviconMotif, 128, ink)),
-  };
-  await emit('site/src/components/BrandMark.astro', siteBrandComponent(marks));
 
-  // The homepage's one-shot gold-to-ink reveal uses the same crop and alpha
-  // as BrandMark, so its artwork never shifts while the gold fades away.
+  // The gold mark, trimmed to its artwork: the favicons, the touch icon and
+  // every gold placement below are cut from it.
   const heroMotif = await sharp(sunrise.motif).trim({ threshold: 8 }).png().toBuffer();
   const heroMark = await sharp(heroMotif)
     .resize(256, 256, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 })
