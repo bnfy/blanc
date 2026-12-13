@@ -5,7 +5,6 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import {carriedRows, productionRecord} from './carry.mjs';
-import {downloadFile, fileInfo} from './files.mjs';
 import {sha256} from './plan-upload.mjs';
 
 const player = ['deb/pool/main/b/blanc-player/blanc-player_1.56.0_amd64.deb',
@@ -42,29 +41,6 @@ test('a Beta record requires the approval directory from its signing receipt', t
   const directory = 'approval-fixture/packages';
   fs.writeFileSync(receipt, JSON.stringify({directory}));
   assert.deepEqual(productionRecord(pointer, root), {work, signedTree, approved: path.join(work, directory)});
-});
-
-test('staging downloads use HTTPS curl, check the transfer size and refuse to overwrite files', t => {
-  const dir = temporary(t);
-  const output = path.join(dir, 'package');
-  fs.writeFileSync(path.join(dir, 'curl'), [
-    '#!/bin/bash', 'set -eu',
-    '[[ "${*:4:10}" == "--fail --silent --show-error --proto =https --max-redirs 0 --max-time 300 -o" ]]',
-    'shift 13',
-    '[[ "$2" == https://pkg-staging.blanc.day/* ]]',
-    'file=${2#https://pkg-staging.blanc.day/}',
-    'printf %s "$file" > "$1"',
-    'if [[ "$file" == truncated ]]; then echo 99; else printf %s "${#file}"; fi', ''
-  ].join('\n'), {mode: 0o700});
-  const original = process.env.PATH;
-  process.env.PATH = dir + path.delimiter + original;
-  const download = file => downloadFile('https://pkg-staging.blanc.day/' + file, output);
-  try {
-    assert.throws(() => download('truncated'), /size/);
-    download(player[0]);
-    assert.throws(() => download(player[1]), {code: 'EEXIST'});
-    assert.deepEqual(fileInfo(output), {size: player[0].length, sha256: sha256(player[0])});
-  } finally { process.env.PATH = original; }
 });
 
 test('carriedRows copies approved Player files exclusively and rejects missing or altered bytes and invalid records', async t => {

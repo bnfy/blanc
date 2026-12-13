@@ -1508,7 +1508,7 @@ production release folder on the Mac. It checks each copy against the signed
 production inventory and includes both in the approval. Keep the signed tree
 and the approval directory named in Beta's `signing-receipt.json` or Player's
 `approved/` folder. The staging proofs include both packages in the tree
-digest and require the [staging Worker's fixed index names](../chromium/linux/repository.md#repository-clients).
+digest.
 
 **Hold commands.** Windows (`chromium/windows/draft-hold.mjs`, from the
 MacBook Pro; each takes `--draft fork-windows-candidate-rehearsal` for a

@@ -8,7 +8,6 @@ import {fileURLToPath} from 'node:url';
 import YAML from 'yaml';
 import {packageNames} from '../linux/candidate.mjs';
 import {sha256} from '../linux/repository/plan-upload.mjs';
-import worker from '../linux/repository/worker/index.mjs';
 import {assertProduction, fixtureHandler, proofInputs, stageMetadata, verifyApproval, checkRefusal, proveUpdate} from './linux-update-proof.mjs';
 import {checkCatalog, prepareLifecycleTree} from './linux-repo-lifecycle.mjs';
 import {CHROME_VERSION as PINNED_CHROME} from '../release/policy.mjs';
@@ -129,52 +128,15 @@ function stagingFixture({dep11 = false, player = false} = {}) {
   const files = [...objects.keys()].sort().map(path => ({path, sha256: sha256(objects.get(path))}));
   const digest = sha256(files.map(row => row.sha256 + '  ' + row.path + '\n').join(''));
   const pointer = {generation: 908, digest, previous: []};
-  const bucket = {
-    async get(key) {
-      if (key === 'current.json') return Response.json(pointer);
-      if (key === 'generations/908/signed-tree.json') return Response.json({schema: 1, digest, files});
-      assert.ok(key.startsWith('generations/908/'), key);
-      const bytes = objects.get(key.slice('generations/908/'.length));
-      return bytes && Object.assign(new Response(bytes), {size: bytes.length});
-    }
+  const read = async key => {
+    if (key === 'current.json') return Buffer.from(JSON.stringify(pointer));
+    assert.ok(key.startsWith('generations/908/'), key);
+    const bytes = objects.get(key.slice('generations/908/'.length));
+    assert.ok(bytes, key);
+    return bytes;
   };
-  const read = async (key, output) => {
-    assert.doesNotMatch(key, /[a-f0-9]{64}|by-hash|signed-tree/);
-    const response = await worker.fetch(new Request('https://pkg-staging.blanc.day/' + key), {PACKAGES: bucket});
-    assert.ok(response.ok, key);
-    const bytes = Buffer.from(await response.arrayBuffer());
-    if (key === 'current.json') return bytes;
-    fs.writeFileSync(output, bytes, {flag: 'wx'});
-    return fs.readFileSync(output);
-  };
-  return {approval, pointer, read, objects, bucket};
+  return {approval, pointer, read, objects};
 }
-
-test('fixed proof aliases are staging-only, pinned to a retained generation and limited to indexes', async () => {
-  const {bucket} = stagingFixture();
-  const proof = 'generations/908/proof/';
-  const index = 'rpm/stable/x86_64/repodata/primary.xml.gz';
-  const request = (key, host = 'pkg-staging.blanc.day') => worker.fetch(new Request('https://' + host + '/' + key), {PACKAGES: bucket});
-  assert.equal(await (await request(proof + index)).text(), 'primary');
-  assert.equal((await request(proof + index, 'pkg.blanc.day')).status, 404);
-  for (const key of ['proof/' + index, 'generations/907/proof/' + index, proof + 'signed-tree.json',
-    'generations/908/signed-tree.json', proof + 'rpm/stable/x86_64/repodata/unknown.xml.gz']) {
-    assert.equal((await request(key)).status, 404);
-  }
-});
-
-test('staging compares RPM locations and apt by-hash bytes without requesting parsed paths', async t => {
-  const {objects, approval, read} = stagingFixture();
-  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-index-'));
-  t.after(() => fs.rmSync(scratch, {recursive: true, force: true}));
-  const capture = () => stageMetadata(inputs(), approval, fs.mkdtempSync(path.join(scratch, 'tree-')), read);
-  const xml = 'rpm/stable/x86_64/repodata/repomd.xml';
-  objects.set(xml, Buffer.from(objects.get(xml).toString().replace(sha256('primary'), 'f'.repeat(64))));
-  await assert.rejects(capture, /repomd.xml locations/);
-  const index = 'deb/dists/stable/main/binary-amd64/';
-  objects.set(index + 'by-hash/SHA256/' + sha256(index + 'Packages'), Buffer.from('wrong bytes'));
-  await assert.rejects(capture, /by-hash copy differs/);
-});
 
 test('the fixture serves only exact paths to regular files present at startup', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-files-'));

@@ -10,7 +10,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
 import {ASSET_NAME, packageNames} from '../linux/candidate.mjs';
-import {downloadFile, fileInfo} from '../linux/repository/files.mjs';
+import {fileInfo} from '../linux/repository/files.mjs';
 import {planUpload, sha256} from '../linux/repository/plan-upload.mjs';
 import {CHROME_VERSION} from '../release/policy.mjs';
 import {assertEnrolledKey, hashFile, launchAppImage, seedInstallHome, seedSnapshot, sessionEnvironment} from './lib/linux-seed.mjs';
@@ -53,12 +53,10 @@ export function proofInputs(system, arch, fromVersion, toVersion, repository) {
     report: 'update-proof-' + system + '-' + arch + '.json'};
 }
 
-function readStaging(key, output) {
-  const url = staging + '/' + key;
-  if (!output) return command('curl', ['-q', '--fail', '--silent', '--show-error', '--proto', '=https',
-    '--max-redirs', '0', '--max-time', '30', url]);
-  downloadFile(url, output);
-  return fs.readFileSync(output);
+async function readStaging(key) {
+  const response = await fetch(staging + '/' + key, {redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(30000)});
+  assert.ok(response.ok, 'Staging ' + key + ' returned ' + response.status);
+  return Buffer.from(await response.arrayBuffer());
 }
 
 export async function stageMetadata(spec, approval, dir, read = readStaging) {
@@ -66,61 +64,46 @@ export async function stageMetadata(spec, approval, dir, read = readStaging) {
   assert.equal(pointer.generation, spec.to, 'Unexpected staging generation');
   assert.ok(Array.isArray(pointer.previous), 'Missing staging generation history');
   assert.equal(approval.releaseVersion, spec.toVersion);
-  const generation = 'generations/' + spec.to + '/';
-  const files = [], captured = new Set();
-  async function capture(name, byHash = false) {
-    // Only fixed names reach curl. Reconstruct content-addressed filenames
-    // locally from the bytes served by the generation's proof aliases.
-    const output = path.join(dir, byHash ? name + '.proof' : name);
-    mkdir(path.dirname(output));
-    const bytes = await read(generation + (byHash ? 'proof/' : '') + name, output);
-    const digest = sha256(bytes);
-    let file = name;
-    if (byHash) {
-      file = path.posix.dirname(name) + '/' + (name.startsWith('deb/')
-        ? 'by-hash/SHA256/' + digest : digest + '-' + path.posix.basename(name));
-      // Identical DEP-11 catalogs share one by-hash entry.
-      if (!captured.has(file)) {
-        const target = path.join(dir, file);
-        mkdir(path.dirname(target));
-        fs.linkSync(output, target);
-      }
-      fs.unlinkSync(output);
-    }
-    if (!captured.has(file)) files.push({path: file, sha256: digest});
-    captured.add(file);
-    return {bytes, file, digest};
-  }
-  async function captureApt(name) {
-    const index = await capture(name);
-    const copy = await capture(name, true);
-    assert.equal(copy.digest, index.digest, 'Staging by-hash copy differs for ' + name);
+  const files = [], captured = new Map();
+  async function capture(file) {
+    // Content-addressed copies can be shared (both architectures' identical
+    // DEP-11 catalogs have one by-hash file); the tree lists each path once.
+    if (captured.has(file)) return captured.get(file);
+    const bytes = await read('generations/' + pointer.generation + '/' + file);
+    captured.set(file, bytes);
+    files.push({path: file, sha256: sha256(bytes)});
+    mkdir(path.dirname(path.join(dir, file)));
+    fs.writeFileSync(path.join(dir, file), bytes, {flag: 'wx'});
+    return bytes;
   }
   await capture('blanc-repository.asc');
-  await capture(apt + '/InRelease');
-  const release = (await capture(apt + '/Release')).bytes.toString();
-  await capture(apt + '/Release.gpg');
+  let release;
+  for (const name of ['InRelease', 'Release', 'Release.gpg']) {
+    const bytes = await capture(apt + '/' + name);
+    if (name === 'Release') release = bytes.toString();
+  }
   // The App Center catalog is in a tree exactly when its signed Release lists it.
   const listed = new Set(release.split('\n').map(line => line.trim().split(/\s+/)[2]).filter(Boolean));
   for (const arch of ['x64', 'arm64']) {
     const debArch = arch === 'x64' ? 'amd64' : 'arm64';
     const rpmBase = 'rpm/stable/' + (arch === 'x64' ? 'x86_64' : 'aarch64');
     const index = apt + '/main/binary-' + debArch + '/';
-    for (const name of ['Packages', 'Packages.gz']) await captureApt(index + name);
+    for (const name of ['Packages', 'Packages.gz']) {
+      const bytes = await capture(index + name);
+      await capture(index + 'by-hash/SHA256/' + sha256(bytes));
+    }
     for (const name of ['.yml', '.yml.gz']) {
       const catalog = 'main/dep11/Components-' + debArch + name;
-      if (listed.has(catalog)) await captureApt(apt + '/' + catalog);
+      if (!listed.has(catalog)) continue;
+      const bytes = await capture(apt + '/' + catalog);
+      await capture(apt + '/main/dep11/by-hash/SHA256/' + sha256(bytes));
     }
-    const repodata = rpmBase + '/repodata/';
-    const xml = (await capture(repodata + 'repomd.xml')).bytes.toString();
-    await capture(repodata + 'repomd.xml.asc');
-    const hrefs = [...xml.matchAll(/\bhref="([^"]*)"/g)].map(match => match[1]);
-    const expected = [];
-    for (const kind of ['primary', 'filelists', 'other']) {
-      const {file} = await capture(repodata + kind + '.xml.gz', true);
-      expected.push('repodata/' + path.posix.basename(file));
-    }
-    assert.deepEqual(hrefs.sort(), expected.sort(), 'Unexpected repomd.xml locations');
+    const xml = await capture(rpmBase + '/repodata/repomd.xml');
+    await capture(rpmBase + '/repodata/repomd.xml.asc');
+    // Task 4 verifies createrepo_c's three content-addressed XML paths before signing.
+    const hrefs = [...xml.toString().matchAll(/\bhref="(repodata\/[a-f0-9]{64}-(?:primary|filelists|other)\.xml\.gz)"/g)];
+    assert.equal(hrefs.length, 3, 'Unexpected repomd.xml locations');
+    for (const [, href] of hrefs) await capture(rpmBase + '/' + href);
     for (const [kind, name] of Object.entries(packageNames(spec.toVersion, arch, 'beta'))) {
       const matches = approval.packages.filter(row => row.file === name);
       assert.equal(matches.length, 1, 'No unique owner approval for ' + name);
@@ -417,7 +400,7 @@ function nativeLeg(spec, input, results, scratch) {
       const pointer = await stageMetadata(spec, approval, tree);
       assert.equal(hashFile(path.join(tree, 'blanc-repository.asc')), hashFile(key));
       mkdir(path.dirname(newFile));
-      downloadFile(staging + '/' + newPath, newFile);
+      command('curl', ['-q', '--fail', '--silent', '--show-error', '--proto', '=https', '--output', newFile, staging + '/' + newPath]);
       verifyPackage(newFile, approval);
       assert.ok(!fs.existsSync(source) && !fs.existsSync(launcher), 'Expected a fresh machine');
       command('gnome-keyring-daemon', ['--unlock', '--components=secrets'], {input: 'disposable session only', timeout: 15000});

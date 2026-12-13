@@ -34,13 +34,6 @@ must carry the mirrorlist into the package configuration. [librepo signature dow
 Apt uses `InRelease` and `Acquire-By-Hash`. Its SHA-256 index URLs continue
 to work after a switch. Both hosts serve the public key at `/blanc-repository.asc`.
 
-Before running the update and lifecycle proofs, deploy the updated staging
-Worker. On staging, `generations/<n>/proof/` accepts fixed index names for
-retained generations. The Worker uses the private inventory to serve the
-corresponding apt by-hash object or RPM XML archive. The runner checks the
-bytes against the named apt index or the locations in `repomd.xml` and
-reconstructs the original tree digest.
-
 ## Owner and runner handoff
 
 Run the commands below from the repository root. The Mac needs GnuPG, RPM

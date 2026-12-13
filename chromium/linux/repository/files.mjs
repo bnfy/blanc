@@ -1,4 +1,3 @@
-import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,20 +9,6 @@ export function readIfPresent(read, fallback) {
     if (error.code !== 'ENOENT') throw error;
     return fallback;
   }
-}
-
-// Keep curl's output private until complete. Linking preserves exclusive creation.
-export function downloadFile(url, file) {
-  const dir = fs.mkdtempSync(path.join(path.dirname(file), '.download-'));
-  const output = path.join(dir, path.basename(file));
-  try {
-    const result = spawnSync('curl', ['-q', '--write-out', '%{size_download}', '--fail', '--silent', '--show-error',
-      '--proto', '=https', '--max-redirs', '0', '--max-time', '300', '-o', output, url], {encoding: 'utf8'});
-    check(result.status === 0, 'could not download ' + path.basename(file));
-    equal(fs.statSync(output).size, Number(result.stdout), 'download size differs for ' + path.basename(file));
-    fs.chmodSync(output, 0o600);
-    fs.linkSync(output, file);
-  } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 }
 
 // Hash large packages in bounded memory and measure the same open file.
