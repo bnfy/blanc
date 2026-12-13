@@ -43,21 +43,21 @@ struct LoadFailureView: View {
     var body: some View {
         VStack(spacing: 10) {
             Text(SyncCopy.text("error.title"))
-                .font(BrowserStyle.font(22, semibold: true, relativeTo: .title2))
+                .blancFont(22, semibold: true, relativeTo: .title2)
                 .accessibilityAddTraits(.isHeader)
             if let address = failure.url?.absoluteString {
                 Text(address)
-                    .font(BrowserStyle.font(13, relativeTo: .footnote))
+                    .blancFont(13, relativeTo: .footnote)
                     .foregroundStyle(style.secondary)
                     .lineLimit(2)
                     .truncationMode(.middle)
             }
             Text(failure.reason)
-                .font(BrowserStyle.font(15))
+                .blancFont(15)
                 .foregroundStyle(style.secondary)
             Button { tab.retryFailedLoad() } label: {
                 Text(SyncCopy.text("error.retry"))
-                    .font(BrowserStyle.font(15, semibold: true))
+                    .blancFont(15, semibold: true)
                     .padding(.horizontal, 20)
                     .frame(minHeight: 44)
                     .foregroundStyle(style.raised)

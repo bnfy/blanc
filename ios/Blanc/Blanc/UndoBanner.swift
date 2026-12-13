@@ -12,9 +12,10 @@ struct UndoBanner: View {
                 Text(manager.lastDeletedSpaceWasShared
                      ? SyncCopy.text("sharedSpaces.deletedEverywhere")
                      : SyncCopy.text("ws.undo.deleted", ["name": deleted.space.name]))
-                    .font(BrowserStyle.font(13)).lineLimit(1)
+                    .blancFont(13).lineLimit(1)
                 Button(SyncCopy.text("menu.undo")) { withAnimation { manager.undoDeleteSpace() } }
-                    .font(BrowserStyle.font(13, semibold: true))
+                    .blancFont(13, semibold: true)
+                    .foregroundStyle(style.islandAccent)
                     .frame(minHeight: 32)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("banner.undo")
@@ -25,9 +26,10 @@ struct UndoBanner: View {
             .transition(.opacity)
         } else if let closed = manager.lastClosed {
             HStack(spacing: 14) {
-                Text(SyncCopy.text(closed.groupClose ? "tabGroups.closedToast" : "tabs.closedToast")).font(BrowserStyle.font(13))
+                Text(SyncCopy.text(closed.groupClose ? "tabGroups.closedToast" : "tabs.closedToast")).blancFont(13)
                 Button(SyncCopy.text("menu.undo")) { withAnimation { manager.undoClose() } }
-                    .font(BrowserStyle.font(13, semibold: true))
+                    .blancFont(13, semibold: true)
+                    .foregroundStyle(style.islandAccent)
                     .frame(minHeight: 32)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("banner.undo")

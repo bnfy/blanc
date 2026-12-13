@@ -4,9 +4,43 @@
    bridge loads this file, after marking the document (PagesBridge.swift),
    and every rule is scoped to that mark, so none of it can reach desktop.
    There is no tab bar: the phone reaches each page on its own, and Downloads,
-   Tab Archive and the Settings page are not on it (1.0 design §6, F10/F16). */
+   Tab Archive and the Settings page are not on it (1.0 design §6, F10/F16).
 
+   Blanc 2.0: the pages draw the theme the person chose and are set in Allo.
+   The bridge marks the root with the theme (data-visual-theme) before any
+   page script; visual-themes.css is the generated file
+   (tokens/generated/visual-themes.css), served from the app bundle's root,
+   not from this folder, which the Electron app ships too. Its Light, Dark and
+   private palettes follow prefers-color-scheme and data-theme, as the fork's
+   pages do. Allo is the @font-face pages.css already declares. */
+@import "visual-themes.css";
+
+/* The generated aliases sit on a bare :root, which pages.css's own :root,
+   loaded later, overrides, so they are restated under the iOS mark (kept
+   equal by test/unit/ios-pages-bridge.test.js). The themes set --surface and
+   --accent themselves. Type follows the fork's typography.css: Allo at its
+   default rounding (ROND 50), ligatures and contextual forms off. */
 :root[data-platform="ios"] {
+  --bg: var(--canvas);
+  --surface-raised: var(--surface);
+  --border: var(--separator);
+  --text: var(--ink);
+  --text-dim: var(--secondary);
+  --accent-dim: var(--subtle-fill);
+  --row-selected: var(--selected);
+  --sunrise-bg: var(--canvas);
+  --sunrise-surface: var(--muted-surface);
+  --sunrise-surface-raised: var(--surface);
+  --sunrise-border: var(--separator);
+  --sunrise-text: var(--ink);
+  --sunrise-text-dim: var(--secondary);
+  --sunrise-accent: var(--accent);
+  --sunrise-accent-dim: var(--subtle-fill);
+  --font-text: "Allo", -apple-system, system-ui, sans-serif;
+  --font-ui: var(--font-text);
+  --text-tracking: 0;
+  --text-word-spacing: normal;
+  font-feature-settings: "clig" 0, "calt" 0;
   -webkit-text-size-adjust: 100%;
   /* Overscroll shows the page's own canvas, not the transparent sheet view. */
   background: var(--sunrise-bg);
@@ -34,6 +68,21 @@
 :root[data-platform="ios"] .history-views { display: none; }
 :root[data-platform="ios"] body.sheet .page h1 { margin-bottom: 16px; }
 :root[data-platform="ios"] body.sheet .page-head h1 { margin-bottom: 12px; }
+
+/* Controls don't inherit the root's feature settings on their own. */
+:root[data-platform="ios"] button,
+:root[data-platform="ios"] input,
+:root[data-platform="ios"] select,
+:root[data-platform="ios"] textarea { font-feature-settings: inherit; }
+/* Page titles take the rebrand's display role: Allo Black, less rounded.
+   pages.css pins every element's variation settings with !important. */
+:root[data-platform="ios"] body.sheet .page h1 {
+  font-weight: 900;
+  font-variation-settings: "ROND" 10 !important;
+  letter-spacing: -0.02em;
+}
+/* Counts and times line up in columns. */
+:root[data-platform="ios"] body.sheet .row .meta { font-variant-numeric: tabular-nums; }
 
 /* Under 16px, iOS zooms the page in when the field takes focus. */
 :root[data-platform="ios"] body.sheet input[type="text"] {

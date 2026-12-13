@@ -88,6 +88,8 @@ final class TabModel: Identifiable {
     /// The web view if this tab has made one. Lookups across every tab use
     /// this, so they never make one for a quiet tab.
     var existingWebView: WKWebView? { storage }
+    /// The scripts this tab's pages start with, before its web view exists (a quiet tab's) too.
+    var userContentController: WKUserContentController { configuration.userContentController }
     /// The tab's web view, made on first use (without loading anything).
     var webView: WKWebView {
         if let storage { return storage }

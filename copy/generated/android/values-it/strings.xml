@@ -2770,8 +2770,7 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="ios_pages_sync_unavailable">La sincronizzazione non è ancora disponibile in questa versione.</string>
     <string name="ios_pages_supporter_unavailable">L’attivazione Supporter non è ancora disponibile in questa versione.</string>
     <string name="ios_settings_background_refresh_off">L’aggiornamento in background è disattivato per Blanc, quindi le modifiche degli altri dispositivi arrivano quando lo apri. Attivalo in Impostazioni di iOS → App → Blanc.</string>
-    <string name="ios_welcome_title">Il tuo Blanc, in tasca.</string>
-    <string name="ios_welcome_title_ipad">Il tuo Blanc, sul tuo iPad.</string>
+    <string name="ios_welcome_title">Sincronizza i tuoi dispositivi</string>
     <string name="ios_welcome_body">Porta qui le schede, gli Spaces e i Preferiti di Blanc sul tuo computer.</string>
     <string name="ios_welcome_browse">Naviga senza abbinare</string>
     <string name="ios_welcome_connected">Connesso a “%1$s”</string>

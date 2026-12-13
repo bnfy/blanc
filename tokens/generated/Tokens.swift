@@ -765,3 +765,467 @@ public enum BlancTokens {
         ]
     ]
 }
+
+public enum BlancVisualTheme: String, CaseIterable {
+    case champagne
+    case golden
+    case monochrome
+    case midnight
+    case sage
+    case terracotta
+    case obsidian
+    case mutedBlues = "muted-blues"
+
+    public static let defaultTheme: BlancVisualTheme = .champagne
+
+    /// Canonical id or legacy alias, as stored in synced settings.
+    public init?(syncValue: String) {
+        let canonical = BlancTokens.visualThemeAliases[syncValue] ?? syncValue
+        self.init(rawValue: canonical)
+    }
+
+    /// Untranslated theme name.
+    public var name: String {
+        switch self {
+        case .champagne: return "Champagne"
+        case .golden: return "Golden"
+        case .monochrome: return "Monochrome"
+        case .midnight: return "Midnight"
+        case .sage: return "Sage"
+        case .terracotta: return "Terracotta"
+        case .obsidian: return "Obsidian"
+        case .mutedBlues: return "Muted Blues"
+        }
+    }
+}
+
+public struct BlancPalette {
+    public let accent: String
+    public let canvas: String
+    public let glyph: String
+    public let ink: String
+    public let mutedSurface: String
+    public let onAccent: String
+    public let paper: String
+    public let rowHover: String
+    public let secondary: String
+    public let selected: String
+    public let separator: String
+    public let surface: String
+    public let toggleOn: String
+}
+
+extension BlancTokens {
+    public static func palette(_ theme: BlancVisualTheme, _ plane: BlancTheme) -> BlancPalette {
+        switch theme {
+        case .champagne:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#825E16",
+                    canvas: "#F5EFE1",
+                    glyph: "#463C2A",
+                    ink: "#231C11",
+                    mutedSurface: "#F8F4E9",
+                    onAccent: "#FFFFFF",
+                    paper: "#FDFCF9",
+                    rowHover: "#FAF6EC",
+                    secondary: "#645740",
+                    selected: "#F6EFE0",
+                    separator: "#EAE3D3",
+                    surface: "#FFFFFF",
+                    toggleOn: "#825E16"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#E5C57B",
+                    canvas: "#120E08",
+                    glyph: "#D7CDB9",
+                    ink: "#F8F3E8",
+                    mutedSurface: "#2C2416",
+                    onAccent: "#181208",
+                    paper: "#15110A",
+                    rowHover: "#1C170E",
+                    secondary: "#C1B49C",
+                    selected: "#2A2215",
+                    separator: "#3A2F1C",
+                    surface: "#221C11",
+                    toggleOn: "#B69140"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#E5C57B",
+                    canvas: "#0B0804",
+                    glyph: "#D7CDB9",
+                    ink: "#F8F3E8",
+                    mutedSurface: "#211A0F",
+                    onAccent: "#181208",
+                    paper: "#0D0A06",
+                    rowHover: "#1C170E",
+                    secondary: "#C1B49C",
+                    selected: "#2A2215",
+                    separator: "#3A2F1C",
+                    surface: "#18130B",
+                    toggleOn: "#B69140"
+                )
+            }
+        case .golden:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#805415",
+                    canvas: "#F2ECE5",
+                    glyph: "#463D33",
+                    ink: "#211B14",
+                    mutedSurface: "#F7F3EE",
+                    onAccent: "#FFFFFF",
+                    paper: "#FCFCFC",
+                    rowHover: "#F8F5F0",
+                    secondary: "#665A4C",
+                    selected: "#F4EEE4",
+                    separator: "#E4E4E4",
+                    surface: "#FFFFFF",
+                    toggleOn: "#805415"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#E8B45A",
+                    canvas: "#141210",
+                    glyph: "#CACACA",
+                    ink: "#F5F5F5",
+                    mutedSurface: "#262626",
+                    onAccent: "#141210",
+                    paper: "#121212",
+                    rowHover: "#1C1B19",
+                    secondary: "#B5B5B5",
+                    selected: "#272522",
+                    separator: "#343434",
+                    surface: "#1E1E1E",
+                    toggleOn: "#B8862E"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#E8B45A",
+                    canvas: "#0B0A08",
+                    glyph: "#CACACA",
+                    ink: "#F5F5F5",
+                    mutedSurface: "#1E1C19",
+                    onAccent: "#141210",
+                    paper: "#0A0A0A",
+                    rowHover: "#1C1B19",
+                    secondary: "#B5B5B5",
+                    selected: "#272522",
+                    separator: "#343434",
+                    surface: "#151412",
+                    toggleOn: "#B8862E"
+                )
+            }
+        case .monochrome:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#252525",
+                    canvas: "#F1F1F2",
+                    glyph: "#3F3F3F",
+                    ink: "#1B1B1B",
+                    mutedSurface: "#F5F5F5",
+                    onAccent: "#FFFFFF",
+                    paper: "#FCFCFC",
+                    rowHover: "#F6F6F6",
+                    secondary: "#5D5D5D",
+                    selected: "#EFEFEF",
+                    separator: "#E4E4E4",
+                    surface: "#FFFFFF",
+                    toggleOn: "#545454"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#EFEFEF",
+                    canvas: "#121212",
+                    glyph: "#CACACA",
+                    ink: "#F5F5F5",
+                    mutedSurface: "#262626",
+                    onAccent: "#121212",
+                    paper: "#121212",
+                    rowHover: "#1C1C1C",
+                    secondary: "#B5B5B5",
+                    selected: "#272727",
+                    separator: "#343434",
+                    surface: "#1E1E1E",
+                    toggleOn: "#696969"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#EFEFEF",
+                    canvas: "#0A0A0A",
+                    glyph: "#CACACA",
+                    ink: "#F5F5F5",
+                    mutedSurface: "#1D1D1D",
+                    onAccent: "#121212",
+                    paper: "#0A0A0A",
+                    rowHover: "#1C1C1C",
+                    secondary: "#B5B5B5",
+                    selected: "#272727",
+                    separator: "#343434",
+                    surface: "#141414",
+                    toggleOn: "#696969"
+                )
+            }
+        case .midnight:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#1F3A60",
+                    canvas: "#EAEFF6",
+                    glyph: "#2E3C52",
+                    ink: "#141E2E",
+                    mutedSurface: "#F3F6FA",
+                    onAccent: "#FFFFFF",
+                    paper: "#FAFCFE",
+                    rowHover: "#F3F6FB",
+                    secondary: "#4B586B",
+                    selected: "#EBF0F7",
+                    separator: "#DCE3EE",
+                    surface: "#FFFFFF",
+                    toggleOn: "#1F3A60"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#9BB8E8",
+                    canvas: "#0B111B",
+                    glyph: "#BFCBE0",
+                    ink: "#EFF3FA",
+                    mutedSurface: "#1B2639",
+                    onAccent: "#0B121E",
+                    paper: "#0D131E",
+                    rowHover: "#121A28",
+                    secondary: "#9BAAC0",
+                    selected: "#1B2639",
+                    separator: "#26354B",
+                    surface: "#141D2C",
+                    toggleOn: "#5980BC"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#9BB8E8",
+                    canvas: "#060A11",
+                    glyph: "#BFCBE0",
+                    ink: "#EFF3FA",
+                    mutedSurface: "#151E2F",
+                    onAccent: "#0B121E",
+                    paper: "#080D16",
+                    rowHover: "#121A28",
+                    secondary: "#9BAAC0",
+                    selected: "#1B2639",
+                    separator: "#26354B",
+                    surface: "#0E1522",
+                    toggleOn: "#5980BC"
+                )
+            }
+        case .sage:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#3C5B40",
+                    canvas: "#ECEFE9",
+                    glyph: "#354234",
+                    ink: "#1B241B",
+                    mutedSurface: "#F4F6F2",
+                    onAccent: "#FFFFFF",
+                    paper: "#FBFCFA",
+                    rowHover: "#F5F8F4",
+                    secondary: "#505D4F",
+                    selected: "#EEF2EC",
+                    separator: "#DFE5DC",
+                    surface: "#FFFFFF",
+                    toggleOn: "#3C5B40"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#9EC29B",
+                    canvas: "#0E140E",
+                    glyph: "#C1D0BF",
+                    ink: "#F1F5F0",
+                    mutedSurface: "#1F291F",
+                    onAccent: "#0E160E",
+                    paper: "#101610",
+                    rowHover: "#151D15",
+                    secondary: "#A2B3A0",
+                    selected: "#1E281E",
+                    separator: "#2C382B",
+                    surface: "#171F17",
+                    toggleOn: "#588759"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#9EC29B",
+                    canvas: "#080C08",
+                    glyph: "#C1D0BF",
+                    ink: "#F1F5F0",
+                    mutedSurface: "#182118",
+                    onAccent: "#0E160E",
+                    paper: "#0A0E0A",
+                    rowHover: "#151D15",
+                    secondary: "#A2B3A0",
+                    selected: "#1E281E",
+                    separator: "#2C382B",
+                    surface: "#111811",
+                    toggleOn: "#588759"
+                )
+            }
+        case .terracotta:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#9A4930",
+                    canvas: "#F4ECE6",
+                    glyph: "#47352F",
+                    ink: "#261813",
+                    mutedSurface: "#F8F2EE",
+                    onAccent: "#FFFFFF",
+                    paper: "#FDFBFA",
+                    rowHover: "#FAF5F1",
+                    secondary: "#665048",
+                    selected: "#F5EDE7",
+                    separator: "#EAE0D9",
+                    surface: "#FFFFFF",
+                    toggleOn: "#9A4930"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#E6A388",
+                    canvas: "#140E0B",
+                    glyph: "#D5C6BF",
+                    ink: "#F7F1EE",
+                    mutedSurface: "#2E211C",
+                    onAccent: "#1B0F0B",
+                    paper: "#17100D",
+                    rowHover: "#1F1612",
+                    secondary: "#BEACA4",
+                    selected: "#2C1F1A",
+                    separator: "#3B2922",
+                    surface: "#241915",
+                    toggleOn: "#C46C4F"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#E6A388",
+                    canvas: "#0C0806",
+                    glyph: "#D5C6BF",
+                    ink: "#F7F1EE",
+                    mutedSurface: "#241914",
+                    onAccent: "#1B0F0B",
+                    paper: "#0F0A08",
+                    rowHover: "#1F1612",
+                    secondary: "#BEACA4",
+                    selected: "#2C1F1A",
+                    separator: "#3B2922",
+                    surface: "#1A120E",
+                    toggleOn: "#C46C4F"
+                )
+            }
+        case .obsidian:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#1E1C19",
+                    canvas: "#EEEDEB",
+                    glyph: "#3A3834",
+                    ink: "#151412",
+                    mutedSurface: "#F5F4F2",
+                    onAccent: "#FFFFFF",
+                    paper: "#FCFCFB",
+                    rowHover: "#F6F5F3",
+                    secondary: "#595651",
+                    selected: "#F0EFED",
+                    separator: "#E4E2DE",
+                    surface: "#FFFFFF",
+                    toggleOn: "#8A6722"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#E0BD74",
+                    canvas: "#080807",
+                    glyph: "#CDCAC3",
+                    ink: "#F6F4F0",
+                    mutedSurface: "#201F1D",
+                    onAccent: "#110F0B",
+                    paper: "#0A0A09",
+                    rowHover: "#121210",
+                    secondary: "#B2AEA7",
+                    selected: "#21201E",
+                    separator: "#2B2926",
+                    surface: "#161514",
+                    toggleOn: "#B99446"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#E0BD74",
+                    canvas: "#050504",
+                    glyph: "#CDCAC3",
+                    ink: "#F6F4F0",
+                    mutedSurface: "#181715",
+                    onAccent: "#110F0B",
+                    paper: "#060605",
+                    rowHover: "#121210",
+                    secondary: "#B2AEA7",
+                    selected: "#21201E",
+                    separator: "#2B2926",
+                    surface: "#100F0E",
+                    toggleOn: "#B99446"
+                )
+            }
+        case .mutedBlues:
+            switch plane {
+            case .light:
+                return BlancPalette(
+                    accent: "#2B55EC",
+                    canvas: "#E8EDF4",
+                    glyph: "#3E4349",
+                    ink: "#1E252E",
+                    mutedSurface: "#F3F6FA",
+                    onAccent: "#F9FBFE",
+                    paper: "#F9FBFE",
+                    rowHover: "#FFFFFF",
+                    secondary: "#676C71",
+                    selected: "#EEF0F3",
+                    separator: "#DDE3EC",
+                    surface: "#FFFFFF",
+                    toggleOn: "#2B55EC"
+                )
+            case .dark:
+                return BlancPalette(
+                    accent: "#8BA4FF",
+                    canvas: "#0B1117",
+                    glyph: "#C2CCD4",
+                    ink: "#EEF2F7",
+                    mutedSurface: "#141C23",
+                    onAccent: "#08101B",
+                    paper: "#11181E",
+                    rowHover: "#1B242B",
+                    secondary: "#A3ADB6",
+                    selected: "#252741",
+                    separator: "#2A3644",
+                    surface: "#1B242B",
+                    toggleOn: "#4A6BE0"
+                )
+            case .privateBrowsing:
+                return BlancPalette(
+                    accent: "#8BA4FF",
+                    canvas: "#060B0F",
+                    glyph: "#C2CCD4",
+                    ink: "#EEF2F7",
+                    mutedSurface: "#0E1419",
+                    onAccent: "#08101B",
+                    paper: "#091016",
+                    rowHover: "#121A21",
+                    secondary: "#A3ADB6",
+                    selected: "#252741",
+                    separator: "#2A3644",
+                    surface: "#121A21",
+                    toggleOn: "#4A6BE0"
+                )
+            }
+        }
+    }
+}

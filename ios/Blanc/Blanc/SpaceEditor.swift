@@ -22,11 +22,12 @@ struct SpaceEditor: View {
     let target: SpaceEditorTarget
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     @State private var name = ""
     @State private var color = SpaceIdentity.presets[0].hex
     @State private var symbol = SpaceIdentity.symbolIds[0]
     @State private var error: String?
-    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme) }
+    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
     private var editing: SpaceRecord? {
         if case .edit(let id) = target { return manager.spaces.first { $0.id == id } }
         return nil
@@ -39,7 +40,7 @@ struct SpaceEditor: View {
                     TextField(SyncCopy.text("ws.editor.name"), text: $name)
                         .accessibilityIdentifier("space.name")
                     if let error {
-                        Text(error).font(BrowserStyle.font(13)).foregroundStyle(.red)
+                        Text(error).blancFont(13).foregroundStyle(.red)
                     }
                 }
                 Section(SyncCopy.text("ws.editor.color")) {

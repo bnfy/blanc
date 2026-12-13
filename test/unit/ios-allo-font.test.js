@@ -31,3 +31,15 @@ test('build-allo-fonts --check keeps every committed target current', { timeout:
   if (run.error || /No module named/.test(run.stderr || '')) return t.skip('fontTools is not installed');
   assert.equal(run.status, 0, run.stderr || run.stdout);
 });
+
+test('Instrument Sans is gone from the iPhone app', () => {
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (
+    e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  const app = path.join(root, 'ios/Blanc/Blanc');
+  assert.deepEqual(walk(app).filter((f) => /InstrumentSans/i.test(f)), [], 'no Instrument Sans file');
+  assert.ok(!fs.existsSync(path.join(fonts, 'OFL.txt')), "Instrument's OFL.txt is deleted; allo-OFL.txt stays");
+  const style = fs.readFileSync(path.join(app, 'BrowserStyle.swift'), 'utf8');
+  assert.doesNotMatch(style, /InstrumentSans/);
+  const project = fs.readFileSync(path.join(root, 'ios/Blanc/Blanc.xcodeproj/project.pbxproj'), 'utf8');
+  assert.doesNotMatch(project, /InstrumentSans|OFL\.txt/);
+});

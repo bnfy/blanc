@@ -62,10 +62,10 @@ struct GlanceCard: View {
         let title = TabTitle.display(tab)
         return HStack(spacing: 4) {
             Text(SyncCopy.text("glance.eyebrow"))
-                .font(BrowserStyle.font(11, semibold: true))
+                .blancFont(11, semibold: true)
                 .tracking(0.6)
                 .foregroundStyle(style.secondary)
-            Text(title).font(BrowserStyle.font(14)).lineLimit(1).truncationMode(.middle)
+            Text(title).blancFont(14).lineLimit(1).truncationMode(.middle)
                 .padding(.leading, 6)
             Spacer(minLength: 8)
             headerButton("glance.openAsTab", symbol: "arrow.up.left.and.arrow.down.right",
@@ -110,7 +110,7 @@ struct GlanceCard: View {
                 Label(SyncCopy.text(key), icon: symbol).labelStyle(.titleAndIcon)
                 Image(icon: symbol)
             }
-            .font(BrowserStyle.font(13))
+            .blancFont(13)
             .padding(.horizontal, 8)
             .frame(minWidth: 36, minHeight: GlanceGeometry.headerHeight)
             .contentShape(Rectangle())

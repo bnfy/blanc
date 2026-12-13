@@ -32,7 +32,7 @@ const phoneKeys = Object.keys(en).filter((key) => !key.endsWith('.ipad')
   && NAMES_THE_PHONE.test(en[key].message));
 
 test('there are messages that name the phone to check', () => {
-  assert.ok(phoneKeys.includes('ios.welcome.title'));
+  assert.ok(phoneKeys.includes('ios.welcome.shareTitle'));
 });
 
 test('every message that names the phone has an iPad wording', () => {

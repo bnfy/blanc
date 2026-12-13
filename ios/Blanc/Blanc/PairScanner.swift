@@ -98,7 +98,7 @@ struct PairScannerSheet: View {
                         .clipShape(RoundedRectangle(cornerRadius: 16))
                         .overlay(alignment: .bottom) {
                             if let text = connecting ? SyncCopy.text("ios.pair.connecting") : hint {
-                                Text(text).font(.callout.weight(.medium)).padding(.horizontal, 14).padding(.vertical, 8)
+                                Text(text).blancFont(16, semibold: true, relativeTo: .callout).padding(.horizontal, 14).padding(.vertical, 8)
                                     .background(.regularMaterial, in: Capsule()).padding(.bottom, 16)
                                     .transition(.opacity).accessibilityIdentifier("pair.status")
                             }
@@ -107,7 +107,7 @@ struct PairScannerSheet: View {
                 } else {
                     Spacer()
                     Image(icon: "camera.fill").font(.system(size: 40)).foregroundStyle(.secondary).accessibilityHidden(true)
-                    Text(SyncCopy.text("ios.pair.cameraOff")).font(.headline).multilineTextAlignment(.center)
+                    Text(SyncCopy.text("ios.pair.cameraOff")).blancFont(17, semibold: true, relativeTo: .headline).multilineTextAlignment(.center)
                     Button(SyncCopy.text("ios.pair.openSettings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     }.buttonStyle(.bordered).accessibilityIdentifier("pair.openSettings")

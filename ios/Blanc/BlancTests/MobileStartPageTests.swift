@@ -37,7 +37,7 @@ final class MobileStartPageTests: XCTestCase {
     }
 
     func testAlloIsRegisteredUnderItsPostScriptName() {
-        _ = BrowserStyle.font(14)
+        _ = BrowserStyle.uiFont(14, traits: UITraitCollection(preferredContentSizeCategory: .large))
         XCTAssertNotNil(UIFont(name: BrowserStyle.alloPostScriptName, size: 14))
     }
 
@@ -344,6 +344,78 @@ final class MobileStartPageTests: XCTestCase {
             try await Task.sleep(nanoseconds: 100_000_000)
         }
         XCTAssertEqual(webView.url?.host, "bookmarks")
+    }
+
+    /// Review Focus 3: a theme change repaints Blanc's open pages in every
+    /// window, the Start Page and History alike, without reloading them.
+    func testThemeChangeRepaintsOpenPages() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let services = BrowserServices(settingsDirectory: directory, sessionDirectory: directory)
+        let first = TabsManager(services: services, windowId: "first")
+        let second = TabsManager(services: services, windowId: "second")
+        let start = try XCTUnwrap(first.activeTab?.webView)
+        let history = try XCTUnwrap(second.activeTab?.webView)
+        history.load(URLRequest(url: URL(string: "blanc://history/")!))
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        var windows: [UIWindow] = []
+        for webView in [start, history] {
+            let window = UIWindow(windowScene: scene)
+            window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+            let controller = UIViewController()
+            controller.view = webView
+            window.rootViewController = controller
+            window.isHidden = false
+            webView.frame = window.bounds
+            windows.append(window)
+        }
+        defer { windows.forEach { $0.isHidden = true } }
+
+        // The theme, and the accent the page draws with: both pages' stylesheets
+        // (the fork's own copy, ios-pages.css's import) must have arrived.
+        let probe = """
+            document.readyState === 'complete' && getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()
+              ? [document.documentElement.dataset.visualTheme, getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()].join()
+              : null
+            """
+        func read(_ webView: WKWebView, until expected: (String) -> Bool) async throws -> String? {
+            var value: String?
+            for _ in 0..<100 {
+                value = try? await webView.evaluateJavaScript(probe) as? String
+                if let value, expected(value) { break }
+                try await Task.sleep(nanoseconds: 100_000_000)
+            }
+            return value
+        }
+        let champagne = ["champagne,#825E16", "champagne,#E5C57B"]
+        for (webView, host) in [(start, "newtab"), (history, "history")] {
+            let value = try await read(webView) { champagne.contains($0) }
+            XCTAssertTrue(champagne.contains(value ?? ""), "\(host) opens in the chosen theme: \(value ?? "nil")")
+            XCTAssertEqual(webView.url?.host, host)
+            _ = try await webView.evaluateJavaScript("window.__sameDocument = true; true")
+        }
+
+        services.applySettingsPatch(["visualTheme": "golden"])
+        let golden = ["golden,#805415", "golden,#E8B45A"]
+        for (webView, host) in [(start, "newtab"), (history, "history")] {
+            let value = try await read(webView) { golden.contains($0) }
+            XCTAssertTrue(golden.contains(value ?? ""), "\(host) repaints in Golden: \(value ?? "nil")")
+            let sameDocument = try await webView.evaluateJavaScript("window.__sameDocument === true") as? Bool
+            XCTAssertEqual(sameDocument, true, "\(host) is repainted, not reloaded")
+        }
+        // The pages' own text is Allo, not the shipping app's Instrument Sans.
+        let font = try await history.evaluateJavaScript("getComputedStyle(document.body).fontFamily") as? String
+        XCTAssertEqual(font?.hasPrefix("Allo"), true, font ?? "nil")
+
+        // A page opened after the change starts in it.
+        history.reload()
+        var reloaded: String?
+        for _ in 0..<100 {
+            reloaded = try? await history.evaluateJavaScript("window.__sameDocument === true ? null : (\(probe))") as? String
+            if reloaded != nil { break }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        XCTAssertTrue(golden.contains(reloaded ?? ""), "A new History page starts in Golden: \(reloaded ?? "nil")")
     }
 }
 

@@ -17,6 +17,7 @@ on:
       - src/renderer/pages/**
       - settings-schema/generated/BlancSettings.swift
       - tokens/generated/Tokens.swift
+      - tokens/generated/visual-themes.css
       - adblock/generated/**
       - browser-api/bridges.json
       - chromium/blanc/android/pages/start/**
@@ -28,6 +29,7 @@ on:
       - src/renderer/pages/**
       - settings-schema/generated/BlancSettings.swift
       - tokens/generated/Tokens.swift
+      - tokens/generated/visual-themes.css
       - adblock/generated/**
       - browser-api/bridges.json
       - chromium/blanc/android/pages/start/**

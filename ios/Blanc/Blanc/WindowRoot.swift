@@ -36,7 +36,21 @@ struct WindowRoot: View {
     /// A tab dragged out of another window to make this one (W3).
     @State private var draggedTab: UUID?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openWindow) private var openWindow
+
+    /// The person's saved appearance, for the frame shown before the manager exists.
+    @State private var launchAppearance = SettingsStore.savedAppearance(directory: WindowRoot.launchSettingsDirectory)
+
+    /// Settings UI tests keep their settings in their own folder; UITestSeed is
+    /// Debug-only, so a Release build reads the app's own.
+    private static var launchSettingsDirectory: URL? {
+        #if DEBUG
+        UITestSeed.settings ? UITestSeed.settingsDirectory : nil
+        #else
+        nil
+        #endif
+    }
 
     var body: some View {
         Group {
@@ -50,10 +64,11 @@ struct WindowRoot: View {
                         Task { await app.launchPing.sendIfAllowed(saved: saved) }
                     }
             } else {
-                Color(uiColor: .systemBackground).ignoresSafeArea()
+                launchPlaceholderStyle(preference: launchAppearance.theme, visualTheme: launchAppearance.visualTheme, systemScheme: colorScheme).background.ignoresSafeArea()
             }
         }
         .preferredColorScheme(preferredScheme)
+        .environment(\.blancVisualTheme, manager?.settingsStore.visualTheme ?? launchAppearance.visualTheme)
         .background(SceneReader { scene = $0 })
         .onChange(of: scene, initial: true) { start() }
         .onOpenURL { url in
@@ -105,12 +120,24 @@ struct WindowRoot: View {
     }
 
     private var preferredScheme: ColorScheme? {
-        switch manager?.settingsStore.theme ?? .system {
+        switch manager?.settingsStore.theme ?? launchAppearance.theme {
         case .system: return nil
         case .light: return .light
         case .dark: return .dark
         }
     }
+}
+
+/// The style of the frame drawn before the window's manager exists: the person's
+/// chosen Light or Dark wins over the system's scheme; System follows it.
+func launchPlaceholderStyle(preference: BlancThemePreference, visualTheme: BlancVisualTheme, systemScheme: ColorScheme) -> BrowserStyle {
+    let scheme: ColorScheme
+    switch preference {
+    case .system: scheme = systemScheme
+    case .light: scheme = .light
+    case .dark: scheme = .dark
+    }
+    return BrowserStyle(scheme: scheme, visualTheme: visualTheme)
 }
 
 /// Reports the window scene a view is shown in, once it's in a window.

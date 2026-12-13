@@ -109820,85 +109820,43 @@
       }
     },
     "ios.welcome.title": {
-      "comment": "iOS first-minute walkthrough (M18 §3): the Welcome card's heading.",
+      "comment": "iOS first-minute walkthrough (M18 §3): the Welcome card's heading, under the stacked wordmark and above the line about bringing tabs, Spaces and Favorites from Blanc on a computer. Replaced “Your Blanc, in your pocket.” (owner, December 13, 2026); it names no device, so it has no iPad wording.",
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your Blanc, in your pocket."
+            "value": "Sync your devices"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Blanc, in deiner Tasche."
+            "value": "Synchronisiere deine Geräte"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu Blanc, en tu bolsillo."
+            "value": "Sincroniza tus dispositivos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre Blanc, dans votre poche."
+            "value": "Synchronisez vos appareils"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il tuo Blanc, in tasca."
+            "value": "Sincronizza i tuoi dispositivi"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu Blanc, no seu bolso."
-          }
-        }
-      }
-    },
-    "ios.welcome.title.ipad": {
-      "comment": "iOS first-minute walkthrough on an iPad: the Welcome card's heading. ios.welcome.title's counterpart; the phone's says “in your pocket.”",
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your Blanc, on your iPad."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Blanc, auf deinem iPad."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu Blanc, en tu iPad."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre Blanc, sur votre iPad."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il tuo Blanc, sul tuo iPad."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu Blanc, no seu iPad."
+            "value": "Sincronize seus dispositivos"
           }
         }
       }

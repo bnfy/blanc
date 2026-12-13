@@ -228,7 +228,55 @@ function genSwift() {
   }
   for (const t of common) out += `    public static let ${camel(t.name)} = ${JSON.stringify(t.values.common)}\n`;
   out += genVisualMaps(true, scopeCase);
+  out += genSwiftPalette();
   out += '}\n';
+  return out;
+}
+
+// Typed palette over visualThemes (Swift only; Kotlin and CSS ignore it). A
+// role that isn't #RRGGBB (Muted Blues' null rowHover, which CSS draws as
+// transparent) falls back to the plane's surface, so every field is hex.
+const PALETTE_ROLES = ['accent', 'canvas', 'glyph', 'ink', 'mutedSurface', 'onAccent', 'paper',
+  'rowHover', 'secondary', 'selected', 'separator', 'surface', 'toggleOn'];
+const HEX6 = /^#[0-9A-Fa-f]{6}$/;
+function genSwiftPalette() {
+  const ids = Object.keys(spec.visualThemes);
+  const swiftCase = id => id.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+  let out = '';
+  out += `}\n\npublic enum BlancVisualTheme: String, CaseIterable {\n`;
+  for (const id of ids) {
+    out += swiftCase(id) === id ? `    case ${id}\n` : `    case ${swiftCase(id)} = "${id}"\n`;
+  }
+  out += `\n    public static let defaultTheme: BlancVisualTheme = .${swiftCase(spec.defaultVisualTheme)}\n\n`;
+  out += `    /// Canonical id or legacy alias, as stored in synced settings.\n`;
+  out += `    public init?(syncValue: String) {\n`;
+  out += `        let canonical = BlancTokens.visualThemeAliases[syncValue] ?? syncValue\n`;
+  out += `        self.init(rawValue: canonical)\n    }\n\n`;
+  out += `    /// Untranslated theme name.\n    public var name: String {\n        switch self {\n`;
+  for (const id of ids) out += `        case .${swiftCase(id)}: return ${JSON.stringify(spec.visualThemes[id].name)}\n`;
+  out += `        }\n    }\n}\n\n`;
+  out += `public struct BlancPalette {\n`;
+  out += PALETTE_ROLES.map(r => `    public let ${r}: String\n`).join('');
+  out += `}\n\nextension BlancTokens {\n`;
+  out += `    public static func palette(_ theme: BlancVisualTheme, _ plane: BlancTheme) -> BlancPalette {\n`;
+  out += `        switch theme {\n`;
+  const planeCase = { light: 'light', dark: 'dark', private: 'privateBrowsing' };
+  for (const id of ids) {
+    const t = spec.visualThemes[id];
+    out += `        case .${swiftCase(id)}:\n            switch plane {\n`;
+    for (const mode of spec.themes) {
+      const colors = mode === 'private' ? { ...t.dark, ...t.privatePlanes } : t[mode];
+      const value = role => {
+        const v = colors[role] ?? colors.surface;
+        if (!HEX6.test(v) || !HEX6.test(colors.surface)) throw new Error(`palette: ${id} ${mode} ${role} is not #RRGGBB`);
+        return JSON.stringify(v);
+      };
+      out += `            case .${planeCase[mode]}:\n                return BlancPalette(\n`;
+      out += PALETTE_ROLES.map(r => `                    ${r}: ${value(r)}`).join(',\n') + '\n                )\n';
+    }
+    out += `            }\n`;
+  }
+  out += `        }\n    }\n`;
   return out;
 }
 

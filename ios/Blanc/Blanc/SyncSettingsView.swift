@@ -72,7 +72,7 @@ struct SyncSettingsView: View {
 
     var body: some View {
         @Bindable var form = model
-        Form {
+        SettingsForm {
             Section {
                 LabeledContent(SettingsCopy.text("status"), value: SettingsCopy.text(status.enabled ? "connected" : "notConnected"))
                 if status.enabled {
@@ -87,7 +87,7 @@ struct SyncSettingsView: View {
                             .accessibilityIdentifier("settings.backgroundRefreshOff")
                     }
                 }
-            } footer: { Text(SettingsCopy.text("syncHelp")) }
+            } footer: { SettingsFooter(SettingsCopy.text("syncHelp")) }
 
             PairWithBlancSections(engine: engine, model: model, switching: switching,
                                   onSwitch: { confirm = .switchAccount },
@@ -106,7 +106,7 @@ struct SyncSettingsView: View {
                             return engineReply()
                         } }
                     }.accessibilityIdentifier("settings.syncNow")
-                } footer: { Text(SettingsCopy.text("shareTabsHelp")) }
+                } footer: { SettingsFooter(SettingsCopy.text("shareTabsHelp")) }
                 if let manager { spacesSection(manager) }
                 Section {
                     Button(SettingsCopy.text("pairDevice")) { showPairing = true }
@@ -162,7 +162,7 @@ struct SyncSettingsView: View {
                 if value { showSpacesSheet = true } else { manager.turnOffSharedSpaces() }
             }))
             .accessibilityIdentifier("sync.spaces")
-            Text(SyncCopy.text("sharedSpaces.switch.line.iphone")).font(.footnote).foregroundStyle(.secondary)
+            Text(SyncCopy.text("sharedSpaces.switch.line.iphone")).blancFont(13, relativeTo: .footnote).foregroundStyle(.secondary)
             if on {
                 Button(SyncCopy.text("sharedSpaces.title")) { showSpacesSheet = true }
                     .accessibilityIdentifier("sync.spaces.choose")
@@ -180,7 +180,7 @@ struct SyncSettingsView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("sync.spaces.waiting")
             }
-        } footer: { Text(SyncCopy.text(on ? "sharedSpaces.accountLine" : "sharedSpaces.offLine")) }
+        } footer: { SettingsFooter(SyncCopy.text(on ? "sharedSpaces.accountLine" : "sharedSpaces.offLine")) }
     }
     private func engineReply() -> JSONValue {
         if let error = SettingsSyncStatus(engine.status).error {
@@ -199,7 +199,7 @@ private struct PairDeviceSettingsView: View {
     @State private var model = SyncSettingsModel()
     @State private var pairingTask: Task<Void, Never>?
     var body: some View {
-        Form {
+        SettingsForm {
             Section {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     if let pairing = engine.pairing, Double(pairing.expiresAt) / 1000 > context.date.timeIntervalSince1970 {
@@ -217,7 +217,7 @@ private struct PairDeviceSettingsView: View {
                 Button(SettingsCopy.text("newCode")) { begin() }.disabled(model.busy)
                 if model.busy { ProgressView() }
                 if let error = model.error { Text(error).foregroundStyle(.red) }
-            } footer: { Text(SettingsCopy.text("pairDeviceHelp")) }
+            } footer: { SettingsFooter(SettingsCopy.text("pairDeviceHelp")) }
         }.settingsFormStyle().settingsTitle(SettingsCopy.text("pairDevice"))
             .onAppear { begin() }
             .onDisappear {

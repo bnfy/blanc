@@ -8,9 +8,10 @@ struct ContentView: View {
     @Namespace private var islandSpace
     @State private var askingPair: PairLinkRequest?
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     private var isPrivate: Bool { manager.activeTab?.isPrivate ?? false }
     /// A private tab uses the private (dark) look whatever the appearance setting.
-    private var style: BrowserStyle { BrowserStyle(scheme: isPrivate ? .dark : colorScheme) }
+    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: isPrivate) }
     @State private var showTabGrid = false
     /// Which way the page is going; a finger's moves go straight to the stage.
     @State private var gridPage = TabGridMotion.Page.full
@@ -157,7 +158,7 @@ struct ContentView: View {
             // Glance (F34): a tab floating over the current page.
             ZStack {
                 if showsGlance, let glance = manager.glanceTab {
-                    GlanceCard(manager: manager, tab: glance, style: BrowserStyle(scheme: glance.isPrivate ? .dark : colorScheme))
+                    GlanceCard(manager: manager, tab: glance, style: BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: glance.isPrivate))
                         .id(glance.id)
                         // Clear of the floating Island, which stays put while it's open.
                         .padding(islandAtTop ? .top : .bottom, islandBand)
@@ -203,6 +204,15 @@ struct ContentView: View {
 
     var body: some View {
         browser
+        #if DEBUG
+        // UI tests read the chosen theme here; release builds carry no probe.
+        .overlay(alignment: .topLeading) {
+            Color.clear.frame(width: 1, height: 1)
+                .accessibilityElement()
+                .accessibilityIdentifier("debug.visualTheme")
+                .accessibilityValue(manager.settingsStore.visualTheme.rawValue)
+        }
+        #endif
         .sheet(item: Binding(get: { manager.spaceEditor }, set: { manager.spaceEditor = $0 })) { target in
             SpaceEditor(manager: manager, target: target)
         }
@@ -309,7 +319,7 @@ struct ContentView: View {
             .environment(\.colorScheme, islandScheme)
             // Dark glass alone reads mid-gray over a light page; a private
             // tab's Island is plainly dark.
-            .environment(\.islandGlassTint, isPrivate ? BrowserStyle.privateGlassTint : nil)
+            .environment(\.islandGlassTint, isPrivate ? BrowserStyle.privateGlassTint(visualTheme) : nil)
             .animation(.easeInOut(duration: 0.25), value: islandScheme)
     }
 
@@ -328,11 +338,11 @@ struct ContentView: View {
         reduceMotion ? .easeOut(duration: 0.2) : Self.swipeSpring
     }
 
-    private var islandStyle: BrowserStyle { BrowserStyle(scheme: islandScheme) }
+    private var islandStyle: BrowserStyle { BrowserStyle(scheme: islandScheme, visualTheme: visualTheme, isPrivate: isPrivate) }
 
     @ViewBuilder private var islandNotices: some View {
         if let sendNotice = manager.sendNotice {
-            Text(sendNotice).font(BrowserStyle.font(13))
+            Text(sendNotice).blancFont(13)
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .islandSurface(islandStyle, in: Capsule(), shadow: false)
                 .accessibilityAddTraits(.updatesFrequently)
@@ -384,7 +394,7 @@ struct ContentView: View {
     /// visible and usable beside it.
     private var spacesMenu: some View {
         ZStack(alignment: islandAtTop ? .top : .bottom) {
-            Color.black.opacity(0.001)
+            Color.clear.contentShape(Rectangle())
                 .ignoresSafeArea()
                 .onTapGesture { withAnimation(.snappy) { manager.isSpacesMenuPresented = false } }
                 .accessibilityHidden(true)
@@ -471,7 +481,7 @@ struct ContentView: View {
                     // say why no page came.
                     if let failure = tab.loadFailure {
                         LoadFailureView(tab: tab, failure: failure,
-                                        style: BrowserStyle(scheme: tab.isPrivate ? .dark : colorScheme))
+                                        style: BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: tab.isPrivate))
                     } else if !tab.hasCommitted {
                         style.background.allowsHitTesting(false)
                     }
@@ -504,7 +514,7 @@ struct ContentView: View {
         let site = TabTitle.display(tab)
         return HStack(spacing: 6) {
             if !focused {
-                Text(site).font(BrowserStyle.font(12)).lineLimit(1).frame(maxWidth: 160, alignment: .leading)
+                Text(site).blancFont(12).lineLimit(1).frame(maxWidth: 160, alignment: .leading)
             }
             Button { withAnimation(.snappy) { manager.closeTab(tab.id) } } label: {
                 Image(icon: "xmark").font(.system(size: 11, weight: .semibold))
@@ -567,12 +577,12 @@ struct ContentView: View {
     /// or its site's name on a plain card when it has none yet.
     private func neighborPage(_ tab: TabModel) -> some View {
         ZStack(alignment: .top) {
-            BrowserStyle(scheme: tab.isPrivate ? .dark : colorScheme).background
+            BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: tab.isPrivate).background
             if let picture = tab.thumbnail {
                 Image(uiImage: picture).resizable().aspectRatio(contentMode: .fit)
             } else {
                 Text(tab.currentURL.host() ?? tab.pageTitle)
-                    .font(BrowserStyle.font(17))
+                    .blancFont(17)
                     .frame(maxHeight: .infinity)
             }
         }
@@ -701,7 +711,7 @@ struct ContentView: View {
     /// A tab's last picture on a plain page, for a tab that isn't on the stage.
     private func stagePicture(_ tab: TabModel, size: CGSize) -> UIView {
         let view = UIView(frame: CGRect(origin: .zero, size: size))
-        view.backgroundColor = UIColor(BrowserStyle(scheme: tab.isPrivate ? .dark : colorScheme).background)
+        view.backgroundColor = UIColor(BrowserStyle(scheme: colorScheme, visualTheme: visualTheme, isPrivate: tab.isPrivate).background)
         if let image = tab.pagePicture ?? tab.thumbnail, image.size.width > 0 {
             let picture = UIImageView(image: image)
             let height = size.width * image.size.height / image.size.width
@@ -884,7 +894,7 @@ struct ContentView: View {
             // The site in SemiBold, as Safari draws its address, so it holds
             // up over busy pages; the placeholder stays regular.
             Text(onStartPage ? SyncCopy.text("pill.placeholder") : displayDomain)
-                .font(BrowserStyle.font(15, semibold: !onStartPage))
+                .blancFont(15, semibold: !onStartPage)
                 .tracking(0.15)
                 .lineLimit(1)
                 .truncationMode(onStartPage ? .tail : .middle)

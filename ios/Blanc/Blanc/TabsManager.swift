@@ -192,6 +192,9 @@ final class TabsManager {
     private var contentBlocker: ContentBlocker { services.contentBlocker }
     private var sessionStore: SessionStore { services.sessionStore }
     @ObservationIgnored private var isRestoringSession = false
+    /// The theme every tab's pages were last given (`applyVisualTheme`); new
+    /// tabs are made with the store's.
+    @ObservationIgnored private var pagesVisualTheme: BlancVisualTheme?
 
     static let newTabURL = URL(string: "blanc://newtab/")!
     static let privateNewTabURL = URL(string: "blanc://newtab/?private=1")!
@@ -317,40 +320,34 @@ final class TabsManager {
         var savedURLs = sessionStore.urls.compactMap { URL(string: $0) }
         var restoredState = sessionStore.state
         #if DEBUG
+        // The seeds' sync files were written when the services started
+        // (UITestSeed.seedSyncFiles), before anything could build the sync engine.
         if UITestSeed.sends || UITestSeed.twoTabs || UITestSeed.startPage || UITestSeed.favorites || UITestSeed.privateTab || UITestSeed.tapPage {
             restoredState = nil
         }
         if UITestSeed.groups {
-            UITestSeed.seedFavorites(into: syncDirectory)
             restoredState = UITestSeed.groupsState()
         }
         if UITestSeed.split { restoredState = UITestSeed.splitState() }
         if UITestSeed.sharedSeed {
-            UITestSeed.seedSharedSpaces(into: syncDirectory)
             restoredState = UITestSeed.sharedSpacesState()
         }
         if UITestSeed.appStore {
-            UITestSeed.seedAppStore(into: syncDirectory)
             restoredState = UITestSeed.appStoreState()
         }
         if UITestSeed.sends {
-            UITestSeed.seedSends(into: syncDirectory)
             savedURLs = [UITestSeed.pageURL]
         }
         if UITestSeed.twoTabs {
-            UITestSeed.seedFavorites(into: syncDirectory)
             savedURLs = [UITestSeed.pageURL, URL(string: "https://example.org/")!]
         }
         if UITestSeed.startPage {
-            UITestSeed.seedFavorites(into: syncDirectory)
             savedURLs = [TabsManager.newTabURL]
         }
         if UITestSeed.tapPage {
-            UITestSeed.seedFavorites(into: syncDirectory)
             savedURLs = [UITestSeed.tapPageURL]
         }
         if UITestSeed.favorites || UITestSeed.privateTab {
-            UITestSeed.seedFavorites(into: syncDirectory)
             savedURLs = [UITestSeed.pageURL]
         }
         defer { if UITestSeed.privateTab { createTab(url: UITestSeed.pageURL, isPrivate: true) } }
@@ -503,7 +500,8 @@ final class TabsManager {
         let config = WebViewConfiguration.make(
             schemeHandler: schemeHandler, bridge: bridge,
             dataStore: isPrivate ? privateDataStore : siteDataStore,
-            startPageHold: startPageHold, startPageBridge: startPageBridge)
+            startPageHold: startPageHold, startPageBridge: startPageBridge,
+            visualTheme: settingsStore.visualTheme)
         if contentBlocker.enabled, !AdblockExceptions.isExcepted(url, in: settingsStore.adblockExceptions),
            let ruleList = contentBlocker.compiledRuleList {
             config.userContentController.add(ruleList)
@@ -2429,8 +2427,23 @@ final class TabsManager {
 
     /// The theme, search engine or blocking changed: this window's pages hear.
     func settingsDidChange() {
+        applyVisualTheme()
         bridge.emitSettingsChanges()
         bridge.emit("start.onStatus", payload: .object([("mobileAdblockEnabled", .bool(settingsStore.adblockEnabled))]), host: "newtab")
+    }
+
+    /// The theme each tab's next page starts in, and its open Blanc page
+    /// repainted in place (the pages follow `data-visual-theme`).
+    private func applyVisualTheme() {
+        let theme = settingsStore.visualTheme
+        guard theme != pagesVisualTheme else { return }
+        pagesVisualTheme = theme
+        for tab in tabs {
+            WebViewConfiguration.setVisualTheme(theme, on: tab.userContentController)
+            guard tab.currentURL.scheme == "blanc", let host = tab.currentURL.host,
+                  let webView = tab.existingWebView else { continue }
+            webView.evaluateJavaScript(PagesBridge.guardedScript(PagesBridge.visualThemeScript(theme), host: host))
+        }
     }
 
     // MARK: Blanc Blocker, per site
