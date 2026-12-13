@@ -902,8 +902,7 @@ test('a live tempo change keeps the next beat on time', () => {
   const rebase = src.slice(src.indexOf('function rebaseTempo'), src.indexOf('function schedulerTick'));
   const run = new Function(`${rebase}; let playStartAudioTime = 10, nextStepIndex = 8, anchoredStepSec = 0.5;
     rebaseTempo(0.5); const due = playStartAudioTime + nextStepIndex * anchoredStepSec;
-    rebaseTempo(0.25); return { due, after: playStartAudioTime + nextStepIndex * 0.25, stepSec: anchoredStepSec };`
-    .replace('function rebaseTempo', 'function rebaseTempo'));
+    rebaseTempo(0.25); return { due, after: playStartAudioTime + nextStepIndex * 0.25, stepSec: anchoredStepSec };`);
   const { due, after, stepSec } = run();
   assert.equal(after, due);
   assert.equal(stepSec, 0.25);
