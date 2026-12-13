@@ -5,6 +5,33 @@ import WebKit
 @MainActor
 final class MobileStartPageTests: XCTestCase {
     /// Older builds read `newtabLayout`; the fork's page shows Billboard whatever it says.
+    func testOldClockFacesBecomeAllo() throws {
+        for old in ["instrument", "condensed", "inter", "allo"] {
+            XCTAssertEqual(StartAppearanceStore.sanitizeClock(["newtabClockFont": old])["newtabClockFont"] as? String, "allo")
+        }
+        XCTAssertEqual(StartAppearanceStore.sanitizeClock(["newtabClockFont": "flex"])["newtabClockFont"] as? String, "flex")
+        XCTAssertNil(StartAppearanceStore.sanitizeClock(["newtabClockFont": "caveat"])["newtabClockFont"])
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: ["newtabClockFont": "instrument"])
+            .write(to: directory.appendingPathComponent("start-appearance.json"))
+        XCTAssertEqual(StartAppearanceStore(directory: directory).values["newtabClockFont"] as? String, "allo")
+    }
+
+    func testDefaultClockIsAllo() {
+        XCTAssertEqual(StartAppearanceStore.defaults["newtabClockFont"] as? String, "allo")
+        XCTAssertEqual(StartAppearanceStore.defaults["newtabClockHeight"] as? Int, 100)
+    }
+
+    func testAppStoreWallpaperIsBundled() {
+        XCTAssertNotNil(Bundle.main.url(forResource: "start-page-sunrise", withExtension: "jpg", subdirectory: "start"))
+    }
+
+    func testAlloIsRegisteredUnderItsPostScriptName() {
+        _ = BrowserStyle.font(14)
+        XCTAssertNotNil(UIFont(name: BrowserStyle.alloPostScriptName, size: 14))
+    }
+
     func testBillboardDefaultAndSavedLayouts() throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -103,7 +130,7 @@ final class MobileStartPageTests: XCTestCase {
         try await Task.sleep(nanoseconds: 250_000_000)
         let clockOpen = try await webView.evaluateJavaScript("document.getElementById('clockPopover').matches(':popover-open')") as? Bool
         XCTAssertEqual(clockOpen, true)
-        for font in ["condensed", "inter", "flex", "instrument"] {
+        for font in ["allo", "flex"] {
             _ = try await webView.evaluateJavaScript("document.querySelector('[data-clock-font-pick=\(font)]').click()")
             try await Task.sleep(nanoseconds: 200_000_000)
             XCTAssertEqual(manager.startAppearance.values["newtabClockFont"] as? String, font)

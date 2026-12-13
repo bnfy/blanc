@@ -57,8 +57,7 @@ final class NativeClockOverlay {
     static func glyphPath(text: String, fontID: String, size: Double, weight: Double, stretch: Double, spacing: Double) -> CGPath? {
         let file: String
         switch fontID {
-        case "instrument", "condensed": file = "ClockInstrument"
-        case "inter": file = "ClockInter"
+        case "allo": file = "AlloVariable"
         case "flex": file = "ClockFlex"
         default: return nil
         }

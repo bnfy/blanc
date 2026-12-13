@@ -9,12 +9,10 @@ import Observation
 final class StartAppearanceStore {
     /// What the phone draws: the saved choices over `defaults`.
     var values: [String: Any] { Self.defaults.merging(saved) { $1 } }
-    /// The phone's own first-run clock, kept out of the file so a person who
-    /// never changed it follows any later default: Roboto Flex at its tallest,
-    /// in Liquid Glass, with a light stroke (stretching thins the figures, so
-    /// anything under about 300 draws as a hairline). Desktop keeps
-    /// settings-schema's defaults; this store never syncs.
-    static let defaults: [String: Any] = ["newtabClockFont": "flex", "newtabClockHeight": 300,
+    /// The first-run clock, as the fork's Start Page has it (Allo at its normal
+    /// height, in Liquid Glass), kept out of the file so a person who never
+    /// changed it follows any later default. This store never syncs.
+    static let defaults: [String: Any] = ["newtabClockFont": "allo", "newtabClockHeight": 100,
                                           "newtabClockStyle": "glass", "newtabClockWeight": 450]
     private var saved: [String: Any] = [:]
     /// The photo chosen before the fork's page, until it's carried over.
@@ -30,6 +28,11 @@ final class StartAppearanceStore {
         if let data = try? Data(contentsOf: fileURL),
            let saved = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             self.saved = saved
+            // A clock face saved before the fork's page (Instrument Sans, Inter) reads as Allo.
+            if let font = saved["newtabClockFont"] as? String,
+               let kept = Self.sanitizeClock(["newtabClockFont": font])["newtabClockFont"] {
+                self.saved["newtabClockFont"] = kept
+            }
         }
     }
 
@@ -42,8 +45,12 @@ final class StartAppearanceStore {
     /// the style: the iPhone draws Glass. Unknown keys and values are dropped.
     static func sanitizeClock(_ input: [String: Any]) -> [String: Any] {
         var out: [String: Any] = [:]
-        let choices = ["newtabClockFont": ["instrument", "condensed", "inter", "flex"],
-                       "newtabClockColor": ["auto"] + presets, "newtabClockStyle": ["solid", "glass"]]
+        // The fork's billboard_clock_settings.inc: the three older faces read as Allo.
+        if let font = input["newtabClockFont"] as? String {
+            if ["allo", "instrument", "condensed", "inter"].contains(font) { out["newtabClockFont"] = "allo" }
+            else if font == "flex" { out["newtabClockFont"] = "flex" }
+        }
+        let choices = ["newtabClockColor": ["auto"] + presets, "newtabClockStyle": ["solid", "glass"]]
         for (key, allowed) in choices {
             if let value = input[key] as? String, allowed.contains(value) { out[key] = value }
         }
