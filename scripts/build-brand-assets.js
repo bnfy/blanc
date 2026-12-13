@@ -623,16 +623,21 @@ async function buildSiteAssets(sunrise) {
     .toBuffer());
   await emit('site/public/favicon.ico', createIco(faviconFrames));
 
-  // Press-kit mark: white 1024 square, mark at 80% height (unchanged geometry).
-  const logoMark = await silhouettePng(sunrise.inkMotif, 824, ink);
-  const siteLogo = await sharp({ create: { width: 1024, height: 1024, channels: 3, background: '#ffffff' } })
-    .composite([{ input: logoMark, left: 100, top: 100 }])
+  // Press-kit mark: white 1024 square, mark in the centered 824px box
+  // (unchanged geometry). Gold since December 13, 2026, as on the favicon.
+  const logoOn = async (mark) => sharp({ create: { width: 1024, height: 1024, channels: 3, background: '#ffffff' } })
+    .composite([{ input: mark, left: 100, top: 100 }])
     .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toBuffer();
-  await emit('site/public/logo.png', siteLogo);
+  await emit('site/public/logo.png', await logoOn(await sharp(sunrise.goldMaster)
+    .resize(824, 824, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 })
+    .png()
+    .toBuffer()));
+  // The Product Hunt thumbnail records what that launch used: the ink mark.
   await emit(
     'docs/superpowers/plans/assets/product-hunt/thumbnail-240x240.png',
-    await sharp(siteLogo).resize(240, 240, { kernel: sharp.kernel.lanczos3 }).png({ compressionLevel: 9 }).toBuffer(),
+    await sharp(await logoOn(await silhouettePng(sunrise.inkMotif, 824, ink)))
+      .resize(240, 240, { kernel: sharp.kernel.lanczos3 }).png({ compressionLevel: 9 }).toBuffer(),
   );
 
   await patchStaticBrandMark('site/public/press/blanc-1.0-launch-card-v2.png', sunrise.inkMotif, {

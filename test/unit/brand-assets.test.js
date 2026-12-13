@@ -232,10 +232,21 @@ test('the website favicon is the gold Sunrise with no tile, downsampled from the
   }
 });
 
-test('logo.png keeps the press-kit geometry with the square Sunrise mark', async () => {
-  const mark = await boundsOf(path.join(ROOT, 'site/public/logo.png'), isInk);
+test('logo.png keeps the press-kit geometry with the gold Sunrise mark', async () => {
+  const file = path.join(ROOT, 'site/public/logo.png');
+  const mark = await boundsOf(file, (r, g, b, a) => a > 24 && Math.min(r, g, b) < 230);
   assert.ok(mark.height >= 756 && mark.height <= 764, `mark height is ${mark.height}px (approved aspect ratio at the 824px width)`);
   assert.ok(mark.width >= 780, `Sunrise is near-square; the B was ~697px wide, got ${mark.width}px`);
+  // Gold since December 13, 2026, as on the favicon: most of the mark is gold.
+  const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
+  let marked = 0;
+  let gold = 0;
+  for (let i = 0; i < data.length; i += info.channels) {
+    if (Math.min(data[i], data[i + 1], data[i + 2]) >= 230) continue;
+    marked += 1;
+    if (data[i] - data[i + 2] > 70) gold += 1;
+  }
+  assert.ok(gold > marked / 2, `logo.png draws the gold mark (${gold} of ${marked})`);
 });
 
 test('the launch cards carry the square Sunrise mark at the old placements', async () => {
