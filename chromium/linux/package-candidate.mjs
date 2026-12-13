@@ -67,7 +67,7 @@ async function packageCandidate(src, folder, outName, arch) {
     path.join(src, 'buildtools/linux64/gn'), ['desc', out, '//chrome:chrome', 'runtime_deps'],
     { cwd: src, encoding: 'utf8', maxBuffer: 64 << 20 }));
   const files = runtimeFiles(deps.split('\n'));
-  const engine = path.join(os.homedir(), 'blanc-assets/blocker/engine.js');
+  const engine = path.join(os.homedir(), 'blanc-assets/blocker-20261212/engine.js');
   const pinned = /kBlancBlockerBundleSha256\[\] = "([0-9a-f]{64})"/.exec(
     fs.readFileSync(path.join(tree, 'blanc/services/blocker/bundle_hash.h'), 'utf8'))?.[1];
 

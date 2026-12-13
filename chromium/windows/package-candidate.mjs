@@ -35,7 +35,7 @@ function main() {
   if (execFileSync('git', ['-C', src, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() !== lane.upstream) throw new Error('The checkout is not at the desktop lane\'s pin.');
   // The pinned blocker engine, the same bytes the browser itself insists on.
   const pinned = /kBlancBlockerBundleSha256\[\] = "([0-9a-f]{64})"/.exec(fs.readFileSync(path.join(tree, 'blanc/services/blocker/bundle_hash.h'), 'utf8'))?.[1];
-  const engine = path.join(os.homedir(), 'blanc-assets/blocker/engine.js');
+  const engine = path.join(os.homedir(), 'blanc-assets/blocker-20261212/engine.js');
   if (!pinned || sha256(engine) !== pinned) throw new Error(`${engine} is not the pinned blocker engine.`);
 
   // `gn desc` rewrites the output's gn_logs.txt, which the build treats as an
