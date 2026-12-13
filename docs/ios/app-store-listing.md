@@ -77,6 +77,14 @@ entitlement on 2026-11-04).
 
 **Marketing URL:** https://blanc.day
 
+**What's New in 1.2** (release notes; owner-approved 2026-12-13, "your
+iPhone" changed to "your device" because the same text shows on iPad):
+
+> Blanc has a new look: a new typeface, new icons, and eight themes to
+> choose from in Settings, from Champagne to Midnight, in Light, Dark or
+> matching your device. Settings is easier to read, and the page menu now
+> says Allow Ads or Block Ads for the site you're on.
+
 **What's New in 1.1.1** (release notes; owner-approved 2026-12-11):
 
 > • Ad and tracker blocking is updated with the latest EasyList and
