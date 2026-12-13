@@ -45,8 +45,8 @@ Pinned sources, redistributed verbatim:
 
 | List | Upstream | Pinned | SHA-256 | Path |
 |------|----------|--------|---------|------|
-| EasyList | <https://easylist.to/easylist/easylist.txt> | 2026-07-09 | `ceac7bd34d538ad448f05a7237b600485f2185a620d8ce32f77ae7365e1e662b` | `adblock/sources/easylist.txt` |
-| EasyPrivacy | <https://easylist.to/easylist/easyprivacy.txt> | 2026-07-09 | `5b69cbb6958485b5688e76bf2a43a548acaa5cc57380aed7d3dc800da7e0bf6b` | `adblock/sources/easyprivacy.txt` |
+| EasyList | <https://easylist.to/easylist/easylist.txt> | 2026-12-12 | `afd74b3814de6b600d8ceeaac2de630ea923dfe796c7a2341a29b06833fe8aaa` | `adblock/sources/easylist.txt` |
+| EasyPrivacy | <https://easylist.to/easylist/easyprivacy.txt> | 2026-12-12 | `6a66c6b678f13cd24b9e3718c3b757ebf1461bc220b183b666587fb29bbb3826` | `adblock/sources/easyprivacy.txt` |
 
 **Transformed versions.** The files under `adblock/generated/` and the blocking
 engine Blanc compiles at runtime are adaptations of the pinned sources above,
@@ -103,21 +103,21 @@ The website serves a byte-identical copy of the Instrument Sans file at
 for Blanc's emails, beside its full licence text in
 [site/public/fonts/instrument-sans/OFL.txt](site/public/fonts/instrument-sans/OFL.txt).
 
-## Newsreader website source — SIL OFL 1.1
+## Allo website faces — SIL OFL 1.1
 
-The website uses Newsreader (variable, optical-size axis, regular weight) for
-its display typography, self-hosted through
-`@fontsource-variable/newsreader` 5.3.0. Its headings use a Modified Version,
-"Newsreader Condensed" (`site/src/fonts/newsreader-condensed-*.woff2`), which
-`site/scripts/build-condensed-newsreader.py` derives from those pinned files by
-scaling every horizontal measurement to 92% and adding 0.02em of tracking; Newsreader declares no Reserved
-Font Name, and the Modified Version remains under the same licence. The desktop
-application bundles the same Newsreader Condensed Latin upright file for its
-narrowly scoped invitation headings, as listed above. The font remains under the SIL Open Font License,
-Version 1.1; Blanc's MIT grant does not supersede it. The full website copyright
-notice and licence ship at
-[site/public/fonts/newsreader-OFL.txt](site/public/fonts/newsreader-OFL.txt).
-Upstream: <https://github.com/productiontype/Newsreader>.
+Since Blanc 2.0's website rebrand, the website sets its own text and headings
+in two Modified Versions of Allo Variable 1.2.3 (Copyright 2026 Josh Puckett
+and Copyright (c) 2016 The Inter Project Authors), built from the pinned
+release by `site/scripts/build-site-fonts.py`: Latin only, without contextual
+alternates or contextual ligatures.
+`site/public/fonts/allo/allo-text-latin.woff2` keeps weights 400–700 at a fixed
+roundness of 50; `site/public/fonts/allo/allo-display-latin.woff2` is the Black
+weight at a roundness of 10 with its single-storey a and round dots made the
+default. Allo declares no Reserved Font Name, and the Modified Versions remain
+under the same licence; Blanc's MIT grant does not supersede it. The full
+licence text ships at
+[site/public/fonts/allo/OFL.txt](site/public/fonts/allo/OFL.txt).
+Upstream: <https://github.com/joshpuckett/allo>.
 
 ## Lucide desktop icons — ISC
 
@@ -130,6 +130,15 @@ Copyright (c) 2026 Lucide Icons and Contributors. It remains under Lucide's ISC
 License; the full notice ships in
 [compliance/THIRD_PARTY_NOTICES.txt](compliance/THIRD_PARTY_NOTICES.txt). Upstream:
 <https://github.com/lucide-icons/lucide>.
+
+## Hairline Icons on iPhone and iPad — MIT
+
+Blanc for iPhone and iPad draws Hairline Icons in place of SF Symbols, and for
+its Space symbols, as the browser forks do. The drawings are vendored in
+`ios/Blanc/hairline/icons.json` and converted into the custom SF Symbols in
+`ios/Blanc/Blanc/HairlineIcons.xcassets`. Copyright (c) 2026 Hairline UI, under
+the MIT License, whose full text is `ios/Blanc/hairline/LICENSE` and ships in the
+app as `hairline-icons-LICENSE.txt`. Upstream: <https://hairlineui.com/icons>.
 
 ## Dark Reader — MIT
 
