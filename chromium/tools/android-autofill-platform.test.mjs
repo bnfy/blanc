@@ -115,12 +115,13 @@ test('The one-time autofill migration is gone', () => {
   }
 });
 
-test('Browsing lists the autofill switch and password manager picker after Default browser', () => {
+test('Browsing lists the autofill switch, the password manager picker and their explanation after Default browser', () => {
   const layout = readFileSync(new URL('../blanc/android/java/src/org/chromium/blanc/settings/SettingsLayout.java', import.meta.url), 'utf8');
   const rows = layout.match(/new Section\("blanc_browsing_section",\s*List\.of\(([^)]*)\)\)/)?.[1];
   assert.ok(rows, 'Browsing section is present');
   assert.deepEqual([...rows.matchAll(/"([^"]+)"/g)].map(match => match[1]), [
     'blanc_search_engine', 'blanc_default_browser', 'blanc_platform_autofill', 'blanc_choose_password_manager',
+    'blanc_autofill_footer',
   ]);
 });
 
@@ -140,7 +141,9 @@ test('Policy disables both autofill rows and shows the managed note on each', ()
   assert.match(screen, /autofill\.setEnabled\(allowed\);/);
   assert.match(screen, /autofill\.setChecked\(allowed && host\.platformAutofillRequested\(\)\);/);
   assert.match(screen, /if \(!host\.platformAutofillAllowed\(\)\) return false;\s*host\.setPlatformAutofillRequested\(/);
-  assert.match(screen, /autofill\.setSummary\(allowed \? R\.string\.blanc_android_settings_autofill_summary\s*: R\.string\.blanc_android_settings_autofill_managed\);/);
+  // What it does is the group's footer; the switch row says only that policy holds it.
+  assert.match(screen, /autofill\.setSummary\(allowed \? null : context\.getString\(R\.string\.blanc_android_settings_autofill_managed\)\);/);
+  assert.match(screen, /case "blanc_autofill_footer":\s*row\.setSummary\(R\.string\.blanc_android_settings_autofill_summary\);/);
   const picker = screen.match(/case "blanc_choose_password_manager":([\s\S]*?)break;/)[1];
   assert.match(picker, /boolean pickerAllowed = host\.platformAutofillAllowed\(\);/);
   assert.match(picker, /row\.setEnabled\(pickerAllowed\);/);

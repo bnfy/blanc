@@ -792,6 +792,12 @@
         "size": 18,
         "color": "#FF000000"
       },
+      "blanc_settings_open_elsewhere": {
+        "what": "Settings: a row that opens a browser tab or Mail (Website, Privacy policy, Support), as Chromium's open_in_new widget; tinted by its row",
+        "icon": "external-link",
+        "size": 20,
+        "color": "#FF000000"
+      },
       "blanc_spaces_arrow_down": {
         "what": "Spaces card: move a Space down; tinted by the card",
         "icon": "arrow-down",
