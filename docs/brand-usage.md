@@ -352,11 +352,10 @@ website and other surfaces the owner approves.
 
 **Licence.** The owner holds Blubird's Regular Licence (web and print, for an
 individual). It forbids redistributing the font files, and this repository is
-public, so the `.woff2` files are never committed: they sit in the git-ignored
-`site/public/fonts/blubird/` on the deploying machine (`npm run site:fonts --
-/path/to/Blubird.zip`), and `npm run site:deploy` refuses to deploy without
-them. App, product or corporate use beyond that licence needs Rajesh Rajput's
-written permission first.
+public, so the `.woff2` files are never committed. Blanc no longer uses Blubird
+(December 2026): the website, the screenshot tools and `npm run site:deploy`
+need none of its files, and the `site:fonts` installer is gone. App, product or
+corporate use beyond that licence needs Rajesh Rajput's written permission first.
 
 ### Blanc Mail lockup
 
