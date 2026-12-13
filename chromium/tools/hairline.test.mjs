@@ -6,14 +6,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {check, drawing, loadIcons, loadMap, mapIconNames, normalize, pathData, shapes, shapesLiteral, swapIcons, weightCss} from './hairline.mjs';
+import {check, drawing, loadIcons, loadMap, mapIconNames, normalize, optical, pathData, shapes, shapesLiteral, swapIcons, weightCss} from './hairline.mjs';
 
 const island = file => fs.readFileSync(new URL(`../blanc/island/${file}`, import.meta.url), 'utf8');
 
 test('the Island uses mapped Hairline drawings and grid weights, including in the Trusted Types lists', () => {
   const map = loadMap(), icons = loadIcons();
-  const drawings = new Set(map.markup.map(({icon, grid = 16, variant}) =>
-    `${grid}:${drawing(icon, {grid, variant, icons})}`));
+  const drawn = ({icon, grid = 16, variant, optical: adjust}) => {
+    const inner = drawing(icon, {grid, variant, icons});
+    return adjust ? inner.replace(/\bd="([^"]*)"/g, (_, d) => `d="${optical(d, adjust, grid)}"`) : inner;
+  };
+  const drawings = new Set(map.markup.map(entry => `${entry.grid ?? 16}:${drawn(entry)}`));
   // The pill combines the two download paths into one.
   drawings.add(`16:<path d="${pathData('download').join(' ')}"/>`);
   for (const file of ['index.html', 'overlay.html', 'permission.html', 'renderer.js', 'overlay.js', 'vertical-tabs.js']) {
@@ -193,4 +196,14 @@ test("Hairline's broken 16-grid circle-stop is vendored corrected, and extension
   assert.equal(map.webui.sets['extensions-icons']['chrome-extension'], 'blocks');
   assert.ok(icons.blocks);
   assert.ok(!JSON.stringify(map).includes('puzzle') && !icons['blanc-puzzle']);
+});
+
+test('a markup entry with optical redraws its icon scaled about the box, and applying twice changes nothing', () => {
+  const map = {...loadMap(), markup: [{what: 'Reader', icon: 'book-open', from: ['<path d="M8 3.5c-2-1-4-1-6 0v9c2-1 4-1 6 0m0-9c2-1 4-1 6 0v9c-2-1-4-1-6 0m0-9v9"/>'],
+    optical: {scale: 1.12, dy: -0.38, why: 'test'}}]};
+  const plain = swapIcons('<svg viewBox="0 0 16 16"><path d="M8 3.5c-2-1-4-1-6 0v9c2-1 4-1 6 0m0-9c2-1 4-1 6 0v9c-2-1-4-1-6 0m0-9v9"/></svg>', {map}).text;
+  assert.match(plain, /M6\.04 3\.21 L4\.64 2\.84/);
+  const unadjusted = `<svg data-hl="16" viewBox="0 0 16 16">${drawing('book-open')}</svg>`;
+  assert.equal(swapIcons(unadjusted, {map}).text, plain);
+  assert.equal(swapIcons(plain, {map}).text, plain);
 });

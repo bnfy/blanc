@@ -212,6 +212,11 @@
     {
       "what": "Reader",
       "icon": "book-open",
+      "optical": {
+        "scale": 1.12,
+        "dy": -0.38,
+        "why": "Hairline's book-open is 12.5 wide but only 9.9 of 16 tall and sits 0.3 below center (y 3.4 to 13.3), so beside the panel's round history (12.6 across) and settings (13.5 tall, centered) it read small (owner, December 13, 2026); scaled 1.12 about the center and moved up 0.38 it spans x 1.0 to 15.0 and y 2.5 to 13.5, centered, with the line's 0.7 half-width still inside the 16 box."
+      },
       "from": [
         "<path d=\"M8 3.5c-2-1-4-1-6 0v9c2-1 4-1 6 0m0-9c2-1 4-1 6 0v9c-2-1-4-1-6 0m0-9v9\"/>"
       ]
@@ -843,6 +848,7 @@
     }
   ],
   "forkFiles": [
+    "overlay.html",
     "pages/newtab.html",
     "host.html",
     "pages/pages.css",
