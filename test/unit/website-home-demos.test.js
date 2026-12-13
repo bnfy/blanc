@@ -156,8 +156,8 @@ test('homepage titles are phrases without a closing period; section headlines ke
   const pin = home.split('id="island"')[1].split('</section>')[0];
   for (const [, lead] of pin.matchAll(/<strong>([^<]+)<\/strong>/g)) assert.doesNotMatch(lead, /\.$/, lead);
   assert.match(css, /\.pin-media figcaption strong \{\s*display: block;/);
-  assert.match(home, /<h2>A browser that stays out of your way\.<\/h2>/);
-  assert.match(home, /<h2>Work and personal mail, kept apart\.<\/h2>/);
+  assert.match(home, /<h2>A minimal browser, built around one bar\.<\/h2>/);
+  assert.match(home, /<h2>Private email that keeps work and personal apart\.<\/h2>/);
   assert.match(home, /<h2 id="island-title">Tabs, search and commands\. One Island\.<\/h2>/);
   // Each headline says something new: the opening never repeats the Island's.
   const headlines = [...home.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map(([, text]) => text.trim());

@@ -1,5 +1,5 @@
 {
-  "scope": "Family homepage, December 13, 2026. The opening pairs the Browser device tour with the Blancmail iPhone preview. The first-launch cards, memory comparison, reservation panel and separate Patron pitch left this page. The header still carries the iPhone beta announcement. Revised the same day after a design review: the opening and the Island section no longer share a headline; the Island can hide only with Auto-hide on, which the device tour's caption qualifies. What Blanc sends moved from the blocking section into the FAQ answer with unchanged wording.",
+  "scope": "Family homepage, December 13, 2026. The opening pairs the Browser device tour with the Blancmail iPhone preview. The first-launch cards, memory comparison, reservation panel and separate Patron pitch left this page. The header still carries the iPhone beta announcement. Revised the same day after a design review: the opening and the Island section no longer share a headline; the Island can hide only with Auto-hide on, which the device tour's caption qualifies. What Blanc sends moved from the blocking section into the FAQ answer with unchanged wording. The two opening headlines and the page title then took the words people search for (minimal browser, ad blocking, private email), and the leads under them stopped repeating those words.",
   "publicRelease": "v1.56.0",
   "sourceSha": "c28ba86ee403cb34b6574712983ad55ecbec1063",
   "evidenceGroups": {
@@ -35,12 +35,12 @@
   "claims": [
     {
       "source": "site/src/pages/index.astro",
-      "exactWording": "A browser that stays out of your way.",
+      "exactWording": "A minimal browser, built around one bar.",
       "group": "browser"
     },
     {
       "source": "site/src/pages/index.astro",
-      "exactWording": "Blanc Browser is free, with ad and tracker blocking on by default. Your tabs and tools live in one compact bar that can hide until you need it.",
+      "exactWording": "Blanc Browser trades the tab strip and toolbar for the Island, a compact bar that can hide until you need it. Ad and tracker blocking is built in.",
       "group": "browser"
     },
     {
@@ -50,12 +50,12 @@
     },
     {
       "source": "site/src/pages/index.astro",
-      "exactWording": "Work and personal mail, kept apart.",
+      "exactWording": "Private email that keeps work and personal apart.",
       "group": "mail"
     },
     {
       "source": "site/src/pages/index.astro",
-      "exactWording": "Give each side of your mail its own Space in Blancmail. Get your own private email address, and read newsletters as Stories.",
+      "exactWording": "In Blancmail, each side gets its own Space. Get an address of your own, and read newsletters as Stories.",
       "group": "mail"
     },
     {

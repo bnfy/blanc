@@ -48,7 +48,7 @@ test('the homepage names both apps and uses the site’s Allo Display and Text s
     });
     assert.equal(type.h1Text, 'Blanc Browser and Blancmail');
     for (const [family, weight, title] of type.h2s) {
-      if (title === 'Work and personal mail, kept apart.') { assert.match(family, allo, title); continue; }
+      if (title === 'Private email that keeps work and personal apart.') { assert.match(family, allo, title); continue; }
       assert.match(family, display, title);
       assert.equal(weight, '900', title);
     }

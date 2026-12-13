@@ -245,7 +245,7 @@ test('provider copy resolves to the verified public release with bronze display 
   // The first-launch heading left the homepage. Still verify the release
   // hashes for it below, and check its replacement in the family introduction.
   const family = JSON.parse(read('docs/website-family-homepage-claims.json'));
-  assert.match(home, /Blanc Browser is free, with ad and tracker blocking on by default\./);
+  assert.match(home, /Ad and tracker blocking is built in\./);
   for (const claim of ledger.claims) {
     if (family.retired.some(item => item.source === (claim.source || ledger.source)
       && item.exactWording === claim.exactWording)) continue;
