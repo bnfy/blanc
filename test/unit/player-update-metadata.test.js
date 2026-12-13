@@ -11,10 +11,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { pathToFileURL } = require('node:url');
 const yaml = require('js-yaml');
 
 const script = path.join(__dirname, '../../scripts/verify-player-update-metadata.mjs');
-const load = () => import(script);
+// A file URL: on Windows, import() refuses a bare absolute path.
+const load = () => import(pathToFileURL(script).href);
 const version = '1.56.0';
 const sha512 = (bytes) => crypto.createHash('sha512').update(bytes).digest('base64');
 

@@ -21,7 +21,7 @@ const ledger = JSON.parse(read('docs/website-blanc-player-1.56.0-claims.json'));
 
 function siteFiles(dir) {
   return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
-    const rel = path.join(dir, entry.name);
+    const rel = `${dir}/${entry.name}`;
     if (entry.isDirectory()) return siteFiles(rel);
     return /\.(astro|js|mjs|json|md|html|ts)$/.test(entry.name) ? [rel] : [];
   });
