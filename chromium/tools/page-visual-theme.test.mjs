@@ -31,7 +31,7 @@ test('the page sheet is generated from the tokens and current', () => {
   const [light, rest] = sheet.split('@media (prefers-color-scheme: dark) {');
   for (const [id, theme] of Object.entries(visualThemes)) {
     const block = (text, selector) => text.match(new RegExp(
-      selector.replace(/[[\]]/g, '\\$&') + '[^{]*\\{([^}]+)\\}'))?.[1];
+      selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[^{]*\\{([^}]+)\\}'))?.[1];
     const forced = block(rest, `:root[data-blanc-scheme="dark"][data-visual-theme="${id}"]`);
     const privatePlanes = block(rest, `:root[data-blanc-private="true"][data-visual-theme="${id}"]`);
     assert.match(block(light, `:root[data-visual-theme="${id}"]`), new RegExp(`--blanc-canvas: ${theme.light.canvas};`));
