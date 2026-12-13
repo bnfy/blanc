@@ -10,7 +10,7 @@ const read = name => fs.readFileSync(path.join(dir, name), 'utf8');
 
 test('installation and daily repair share one scoped source and honor the opt-out', () => {
   const install = read('after-install.tpl');
-  assert.match(install, /^\/etc\/cron.daily\/blanc-player$/m);
+  assert.match(install, /^\/etc\/cron.daily\/blanc-player \|\| echo .*>&2$/m);
   const repo = read('blanc-player-repository');
   assert.match(repo, /repo_add=.*false/);
   assert.ok(repo.includes('/etc/default/blanc-player'));

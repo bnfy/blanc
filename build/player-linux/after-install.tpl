@@ -2,7 +2,8 @@
 set -e
 
 ln -sfnT '/opt/${sanitizedProductName}/blanc-ecs-launcher' '/usr/bin/${executable}'
-/etc/cron.daily/blanc-player
+# A repository problem must not fail the install; the daily job tries again.
+/etc/cron.daily/blanc-player || echo "Blanc Player couldn't add Blanc's package repository yet; it will try again daily." >&2
 
 # Check if user namespaces are supported by the kernel and working with a quick test:
 if ! { [[ -L /proc/self/ns/user ]] && unshare --user true; }; then
