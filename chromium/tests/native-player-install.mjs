@@ -78,6 +78,138 @@ const gone = async dir => {
   await w.waitFor(async () => !fs.existsSync(dir), Boolean, 'temporary directory removed', 10000);
 };
 
+async function noticeChecks() {
+  await w.reset();
+  const handoffs = () => w.native('protectedMediaHandoffs');
+  const read = host => host.eval(`(() => {
+    const frame = document.getElementById('protectedNotice'), d = frame.contentDocument;
+    if (frame.hidden || d?.readyState !== 'complete') return null;
+    const bar = d.querySelector('progress');
+    return {title:d.getElementById('protectedTitle')?.textContent,
+      buttons:[...d.querySelectorAll('button:not([hidden])')].map(b => b.textContent.trim()),
+      percent:bar?.value, text:d.getElementById('protectedBody')?.textContent};
+  })()`);
+  const shown = (buttons, host = f.host) => w.waitFor(() => read(host),
+    n => n && n.buttons.join('|') === buttons.join('|'), buttons.join(', '));
+  const press = (id, host = f.host) => host.eval(`(() => {
+    document.getElementById('protectedNotice').contentDocument.getElementById('${id}').click();
+    return true;
+  })()`);
+  const offer = ['Not now', 'Install Blanc Player'];
+  const working = async (host = f.host) => {
+    const n = await w.waitFor(() => read(host), n => n?.percent > 0 && n.percent < 100, 'visible progress');
+    assert.equal(n.title, 'Installing Blanc Player…');
+    assert.deepEqual(n.buttons, ['Cancel']);
+    assert.ok(n.text.includes(n.percent + '%'));
+  };
+  const site = f.base + '/protected?';
+  const before = releases;
+  await configure();
+  await w.native('setProtectedMediaChannel', ['beta']);
+  await w.native('setProtectedMediaBlancInstalled', [false]);
+  const tab = await w.call('openTab', site + 'first');
+  await shown(['Not now', 'Get released Blanc']);
+  assert.equal(await w.hostEval("BlancPrototypeHost.protectedNotice('install')"), false);
+  result.checks.push('the beta channel keeps the released Blanc notice before Player goes public');
+  await w.native('setProtectedMediaChannel', ['release']);
+  await shown(offer);
+  assert.equal(releases, before);
+  result.checks.push('the release notice offers Not now and Install Blanc Player without a download');
+
+  const privateTab = await w.call('openTab', site + 'private', {private: true});
+  await shown(['Not now']);
+  assert.equal(await w.hostEval("BlancPrototypeHost.protectedNotice('install')"), false);
+  assert.equal(releases, before);
+  await w.call('closeTab', privateTab);
+  await w.call('activateTab', tab);
+  await shown(offer);
+  result.checks.push('a private tab still offers only Not now');
+
+  await press('protectedOpen');
+  await halfway();
+  await working();
+  result.checks.push('while installing it shows Installing Blanc Player… and Cancel');
+  const plain = await w.call('openTab', f.base + '/plain');
+  await w.waitFor(() => read(f.host), n => n === null, 'no progress on a plain page');
+  await w.call('activateTab', tab);
+  await working();
+  assert.equal(releases, before + 1);
+  result.checks.push('returning to the tab shows the running install');
+  await press('protectedLater');
+  await shown(offer);
+  assert.deepEqual(await handoffs(), []);
+  result.checks.push('Cancel restores the offer without dismissing the site');
+
+  await configure('', 'fails');
+  await press('protectedOpen');
+  await halfway();
+  held();
+  const failed = await shown(['Not now', 'Try again', 'Get it from blanc.day']);
+  assert.equal(failed.title, "Blanc Player couldn't be installed.");
+  assert.equal((await status()).attempts, 1);
+  await press('protectedAlways');
+  await halfway();
+  held();
+  await shown(['Not now', 'Try again', 'Get it from blanc.day']);
+  assert.equal((await status()).attempts, 2);
+  await press('protectedOpen');
+  await w.waitForState(s => s.tabs.some(t => t.url.startsWith('https://blanc.day/player')));
+  await w.native('resetProtectedMedia');
+  result.checks.push('after a failure it shows Not now, Try again and Get it from blanc.day');
+
+  await configure();
+  await w.call('activateTab', tab);
+  await shown(offer);
+  await press('protectedOpen');
+  await halfway();
+  await w.call('activateTab', plain);
+  held();
+  await w.waitFor(handoffs, h => h.length === 1, 'the original tab handed off');
+  assert.deepEqual(await handoffs(), [{url: site + 'first', target: 'player', handedOff: true}]);
+  assert.ok((await w.snapshot()).tabs.some(t => String(t.id) === String(tab) && t.url === site + 'first'));
+  assert.deepEqual(await w.native('playerSites'), []);
+  await w.call('activateTab', tab);
+  await w.call('navigateTab', tab, site + 'return');
+  await shown(['Not now', 'Always for 127.0.0.1', 'Open in Blanc Player']);
+  result.checks.push("a finished install opens the starting tab's page in Player and keeps the tab");
+
+  await w.native('resetProtectedMedia');
+  await configure();
+  await shown(offer);
+  await press('protectedOpen');
+  await halfway();
+  const other = f.base.replace('127.0.0.1', 'localhost') + '/protected?other';
+  await w.call('navigateTab', tab, other);
+  await w.waitForState(s => s.tabs.some(t => t.url === other && !t.loading));
+  await working();
+  held();
+  await shown(['Not now', 'Always for localhost', 'Open in Blanc Player']);
+  assert.deepEqual(await handoffs(), []);
+  result.checks.push('a tab that left the site is not handed off');
+
+  await configure();
+  await shown(offer);
+  const original = new Set((await f.targets()).map(t => t.id));
+  const second = site + 'second';
+  const {targetId} = await f.browser.send('Target.createTarget', {url: second, newWindow: true});
+  const find = targets => targets.find(t => !original.has(t.id) && t.url.endsWith('/host.html'));
+  const host = await f.connectTarget(find(await w.waitFor(f.targets, find, 'second Island')));
+  await shown(offer, host);
+  const count = packages;
+  // Both windows sent the same action before seeing the other's refresh.
+  const click = "BlancPrototypeHost.protectedNotice('install')";
+  assert.deepEqual(await Promise.all([f.host.eval(click), host.eval(click)]), [true, true]);
+  await halfway();
+  await Promise.all([working(), working(host)]);
+  held();
+  await w.waitFor(handoffs, h => h.length === 2, 'one handoff for each window');
+  assert.deepEqual((await handoffs()).map(h => h.url).sort(), [other, second].sort());
+  assert.equal(packages, count + 1);
+  assert.equal((await status()).attempts, 1);
+  await f.browser.send('Target.closeTarget', {targetId});
+  result.checks.push('two windows share one install and each hands off its own page');
+}
+
 // Only a disposable hosted x64 runner may change the system package sources.
 // Exercise the fail-closed build too, without touching apt or polkit in it.
 async function linuxPackageKit() {
@@ -228,6 +360,7 @@ try {
   assert.equal(fresh.installed, false);
   assert.equal(fresh.directory, '');
   result.checks.push('a cancelled or shut-down install leaves no files');
+  await noticeChecks();
   if (process.platform === 'linux' && process.arch === 'x64' &&
       process.env.GITHUB_ACTIONS === 'true' && process.env.RUNNER_ENVIRONMENT === 'github-hosted') {
     await linuxPackageKit();

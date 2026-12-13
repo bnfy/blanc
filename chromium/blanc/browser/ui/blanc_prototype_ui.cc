@@ -1681,11 +1681,27 @@ class Owner : public base::SupportsUserData::Data,
     static base::NoDestructor<std::set<Owner*>> owners;
     return *owners;
   }
+  // The Mac can hide the last window for the Dock without destroying its
+  // owner. Hidden windows that hold Space tabs never keep an install alive.
+  static void CancelInstallIfLastWindow(BrowserWindowInterface* closing) {
+    if (blanc::player::PlayerInstallStatus().stage != blanc::player::InstallStage::kWorking) return;
+    for (auto* other : Live()) {
+      auto* window = other->browser.get();
+      if (!window || window == closing || window->IsDeleteScheduled() || !IsIslandWindow(window)) continue;
+#if BUILDFLAG(IS_MAC)
+      auto* view = BrowserView::GetBrowserViewForBrowser(window);
+      auto* widget = view ? view->GetWidget() : nullptr;
+      if (!widget || (!widget->IsVisible() && !widget->IsMinimized())) continue;
+#endif
+      return;
+    }
+    blanc::player::CancelPlayerInstall();
+  }
   ~Owner() override {
     ForgetMiniWindow(browser);
     AbandonPendingSpaceOpen(session_id);
     Live().erase(this);
-    if (Live().empty()) blanc::player::CancelPlayerInstall();
+    CancelInstallIfLastWindow(nullptr);
 #if !BUILDFLAG(IS_MAC)
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(&CloseHoldsIfNoOrdinaryWindow));
@@ -11427,6 +11443,12 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (method == "protectedMediaDismiss" && args.empty()) {
       DismissProtectedMedia(browser); reply(true, base::Value(true)); return;
     }
+    if (method == "protectedMediaInstall" && args.empty()) {
+      reply(true, base::Value(InstallProtectedMedia(browser))); return;
+    }
+    if (method == "protectedMediaCancelInstall" && args.empty()) {
+      reply(true, base::Value(CancelProtectedMediaInstall(browser))); return;
+    }
     if (method == "protectedMediaOpen" && args.empty()) {
       reply(true, base::Value(OpenProtectedMedia(browser, /*always=*/false))); return;
     }
@@ -15436,6 +15458,7 @@ bool HoldWindowOnClose(BrowserWindowInterface* browser) {
     auto* view = BrowserView::GetBrowserViewForBrowser(browser);
     if (!view || !view->GetWidget()) return false;
     view->GetWidget()->Hide();
+    Owner::CancelInstallIfLastWindow(browser);
     return true;
   }
 #endif

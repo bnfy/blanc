@@ -127,7 +127,7 @@ try{
  result.checks.push('Always for the site hands the page to Player, puts the notice away and stores the site');
  await w.native('setPlayerSites',[[]]);
 
- // 11. Player absent: Get Blanc Player opens its page, and the notice stays away for the site.
+ // 11. Without installation support, Get Blanc Player opens its page.
  await w.native('resetProtectedMedia');await w.native('setProtectedMediaPlayerInstalled',[false]);
  await w.call('navigateTab',second,other+'/protected?p=3');n=await shown('with Player absent');
  assert.deepEqual(n.buttons,['Not now','Get Blanc Player']);
@@ -137,6 +137,18 @@ try{
  await w.call('activateTab',second);await sleep(1500);
  assert.equal((await notice()).visible,false,'expected the notice to stay away for the site after Get Blanc Player');
  result.checks.push('with Player absent the notice offers Get Blanc Player, which opens blanc.day/player, and stays away for that site');
+
+ // Exercise the supported state with a loopback configuration and no click.
+ const {generateKeyPairSync}=await import('node:crypto');
+ const publicKey=generateKeyPairSync('ed25519').publicKey.export({format:'der',type:'spki'}).subarray(-32).toString('base64');
+ assert.equal(await w.native('setPlayerInstallTest',[{installFileUrl:f.base+'/player.json',
+  platformKey:'mac-arm64',publicKey,outcome:'fails'}]),true);
+ await w.native('resetProtectedMedia');
+ await w.call('navigateTab',second,other+'/protected?p=install');
+ n=await shown('with installation supported');
+ assert.deepEqual(n.buttons,['Not now','Install Blanc Player']);
+ assert.equal((await w.native('playerInstallStatus')).stage,'idle');
+ result.checks.push('when supported the Player notice offers Install Blanc Player');
 
  // 12. A private tab hands nothing to Player (reduced-role spec decision 8,
  // 2026-11-30): the notice says protected video doesn't play there and
@@ -250,12 +262,12 @@ try{
  const third=(await w.snapshot()).tabs.find(t=>t.url===other+'/protected?a=4').id;
  result.checks.push('a restored tab on an Always site stays in Blanc (Reopen Closed Tab; Spaces and synced tabs restore the same way)');
 
- // 20. Player removed: the Always site loads in Blanc with Get Blanc Player, and the rule stays.
+ // 20. Player removed: the Always site loads in Blanc with Install, and the rule stays.
  await w.native('setProtectedMediaPlayerInstalled',[false]);await w.native('resetProtectedMedia');
  await w.call('activateTab',third);await w.call('navigateTab',third,other+'/protected?a=5');n=await shown('with Player removed');
- assert.deepEqual(n.buttons,['Not now','Get Blanc Player']);assert.deepEqual(await w.native('playerSites'),['localhost']);
+ assert.deepEqual(n.buttons,['Not now','Install Blanc Player']);assert.deepEqual(await w.native('playerSites'),['localhost']);
  assert.deepEqual(await handoffs(),[]);
- result.checks.push('with Player removed an Always site loads in Blanc and offers Get Blanc Player; the rule stays');
+ result.checks.push('with Player removed an Always site loads in Blanc and offers Install Blanc Player; the rule stays');
 
  // 21. A launch that fails loads the page in Blanc, with the notice.
  await w.native('setProtectedMediaPlayerInstalled',[true]);await w.native('setProtectedMediaHandoffFails',[true]);

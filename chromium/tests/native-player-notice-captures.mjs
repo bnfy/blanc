@@ -8,6 +8,7 @@
 //   swiftc -O -o /tmp/window-id chromium/tests/lib/window-id.swift
 //   WINID=/tmp/window-id node chromium/tests/native-player-notice-captures.mjs CONFIG OUT
 import fs from 'node:fs';
+import {createHash,generateKeyPairSync,sign} from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -23,8 +24,26 @@ const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-player-notice-'));
 const WINID=process.env.WINID;assert.ok(WINID,'WINID names the window-id helper');
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
+// Hold the package halfway through each capture. The final platform step is
+// a stand-in that fails, so no real installer runs.
+const key=generateKeyPairSync('ed25519');
+const payload=Buffer.alloc(512*1024,1);
+const release=JSON.stringify({schemaVersion:1,version:'1.56.0',files:{'mac-arm64':{
+ url:'https://github.com/bnfy/blanc-player/releases/download/v1.56.0/Blanc-Player-1.56.0-arm64-mac.zip',
+ size:payload.length,sha256:createHash('sha256').update(payload).digest('hex')}}});
+const signature=sign(null,Buffer.from(release),key.privateKey).toString('base64');
+let finish;
 // A page that asks for Widevine, as a streaming site does.
-const serve=(q,r)=>{r.writeHead(200,{'content-type':'text/html'});
+const serve=(q,r)=>{
+ if(q.url==='/player.json'){r.end(release);return;}
+ if(q.url==='/player.json.sig'){r.end(signature);return;}
+ if(q.url==='/package'){
+  r.writeHead(200,{'content-length':payload.length});
+  r.write(payload.subarray(0,payload.length/2));
+  finish=()=>r.end(payload.subarray(payload.length/2));
+  return;
+ }
+ r.writeHead(200,{'content-type':'text/html'});
  r.end(`<title>Watch</title><body style="font:15px system-ui;padding:40px">A video page<video></video><script>navigator.requestMediaKeySystemAccess('com.widevine.alpha',[{initDataTypes:['cenc'],videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}]}]).catch(()=>0);</script>`);};
 const shown=()=>w.waitFor(()=>w.hostEval(`(()=>{const fr=document.getElementById('protectedNotice');return !fr.hidden&&fr.contentDocument?.readyState==='complete'&&!!fr.contentDocument.getElementById('protectedOpen');})()`),Boolean,'the notice',12000);
 const capture=async name=>{
@@ -46,6 +65,23 @@ try{
    await w.call('activateTab',tab);await w.call('navigateTab',tab,`${site}/watch?${theme}-${name}`);await shown();
    await capture(`${theme}-notice-${name}.png`);
   }
+ }
+ for(const theme of ['light','dark']){
+  await w.call('setAppearance',theme);
+  await w.native('setProtectedMediaPlayerInstalled',[false]);
+  assert.equal(await w.native('setPlayerInstallTest',[{installFileUrl:f.base+'/player.json',
+   publicKey:key.publicKey.export({format:'der',type:'spki'}).subarray(-32).toString('base64'),
+   platformKey:'mac-arm64',outcome:'fails'}]),true);
+  await w.call('navigateTab',tab,`${site}/watch?${theme}-install`);
+  const card=()=>w.hostEval(`document.getElementById('protectedNotice').contentDocument?.body?.innerText`);
+  await w.waitFor(card,t=>t?.includes('Install Blanc Player'),'install offer');
+  await capture(`${theme}-notice-install.png`);
+  assert.equal(await w.hostEval("BlancPrototypeHost.protectedNotice('install')"),true);
+  await w.waitFor(card,t=>t?.includes('Cancel')&&t.includes('%'),'progress');
+  await capture(`${theme}-notice-progress.png`);
+  finish();
+  await w.waitFor(card,t=>t?.includes('Try again'),'retry');
+  await capture(`${theme}-notice-failed.png`);
  }
  // Settings → Privacy with two sites.
  await w.call('setAppearance','light');
