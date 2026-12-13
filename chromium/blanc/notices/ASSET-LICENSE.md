@@ -133,3 +133,14 @@ system sources — is covered by the MIT License. Upstream-licensed components,
 adjacent licence files, and third-party material described above retain their
 own terms; inclusion in this repository is not a claim that Bananify Creative
 owns or can relicense them.
+
+### AI-generated imagery
+
+The Start Page wallpapers `chromium/blanc/island/pages/start-page-{sunrise,day,dusk,night}.jpg`,
+their Android copies in `chromium/blanc/android/pages/start/`, and the approved
+compositions in `docs/design-system/wallpapers/` were generated with Google's
+AI image tools in December 2026 (that folder's README records how and when).
+They are AI-generated images, not photographs, and are never described as
+photographs. To the extent any rights in them belong to Bananify Creative,
+they are covered by the MIT License like other Bananify Creative-owned
+material.

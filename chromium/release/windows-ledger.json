@@ -180,6 +180,21 @@
       "signingRun": 48575306879,
       "stagingGateRun": 48579249392,
       "note": "Twelfth Windows Blanc Beta and the first on Chromium 160.0.8195.19, from night 20261210-0400 (636 suite cases, none rerun), published 2026-12-10 16:03 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: H.264 and AAC play (197c54fd5), checked on the night's prototype by native-media-formats.mjs (run 48572678072) before release, and with Match site colors on the Island reads top borders and simple gradients too (898ebdd82), checked by the night's native checks (run 48549913021). Its staging gate's update proof updated the public 160.0.8195.940 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 48589317030."
+    },
+    {
+      "build": 942,
+      "version": "160.0.8195.942",
+      "tag": "chromium-beta-windows-160.0.8195.942",
+      "date": "2026-12-11",
+      "sourceCommit": "dbe3e8b9737192c9b115e63cf739948bff93fc4f",
+      "candidate": "windows-x64-0427b60a9a91f4aa",
+      "candidateZipSha256": "d24989853d5561d0d61cf21deb0d47d08915a3944c4299729ce762573a47c6de",
+      "setupSHA256": "d43ac0c911fc483c098ef54feb7f3520fdb047d1cd4ce4b3cd4a858b6b8db8e5",
+      "installerSHA256": "c29c4856a18a1fa3695a4f5fdde2d0236b12a8206e247b4fd51ccd1e8fc450d2",
+      "packageSHA256": "4df6f975c18841ec0b814254208b4d9cf460318cb570db3c8dde2687b33e0264",
+      "signingRun": 48843580239,
+      "stagingGateRun": 48846779565,
+      "note": "Thirteenth Windows Blanc Beta, from night 20261211-0400 (636 suite cases, one, quiet-tabs.feature:70, passing on the rerun), published 2026-12-11 18:32 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: pinned tabs as site tiles, Hairline icons, a smoother Island panel, more keyboard shortcuts, and Sync no longer reporting a false \"Could not check sync\" (008205b6f). Its staging gate's update proof updated the public 160.0.8195.941 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 48848462785."
     }
   ]
 }

@@ -1,41 +1,51 @@
-// Reviewed in the Chromium prototype (experiments/chromium-extension-spike/
-// trusted-markup.mjs) and carried here for the canonical Island (S1.2).
+// Audit the fork's Trusted Types policies against the markup in the same file.
+// Page titles, URLs, translations and counters must stay out of TrustedHTML.
+import assert from 'node:assert/strict';
 import {parse} from 'acorn';
 
-// Build-time allowlist: only packaged SVG literals and static row skeletons.
-// Page titles, URLs, translations and counters never enter TrustedHTML.
-export function hardenMarkup(input, name) {
-  let source = input.toString();
-  source = source.replace('row.innerHTML = `${CARET}<span class="ghead-name"></span><span class="ghead-n"></span><span class="ghead-kbd">${modKey}${clusterIndex + 1}</span>`;', 'row.innerHTML = `${CARET}<span class="ghead-name"></span><span class="ghead-n"></span><span class="ghead-kbd"></span>`;\n    row.querySelector(\'.ghead-kbd\').textContent = modKey + (clusterIndex + 1);');
-  // Resolve the one packaged SVG path interpolation at build time only.
-  const downloadPath = source.match(/const DOWNLOAD_D = '([MmLlHhVvCcSsQqTtAaZz0-9., -]+)';/);
-  // The fork's Hairline pass (tools/hairline.mjs) marks the icon data-hl="16".
-  if (downloadPath) source = source.replace(/`<svg( data-hl="16")? viewBox="0 0 16 16"><path d="\$\{DOWNLOAD_D\}"\/><\/svg>`/, (_, mark = '') => JSON.stringify('<svg' + mark + ' viewBox="0 0 16 16"><path d="' + downloadPath[1] + '"/></svg>'));
+export function checkMarkup(source) {
   const tree = parse(source, {ecmaVersion: 'latest', sourceType: 'script'});
-  const nodes=[];
-  function walk(node) { if (!node || typeof node !== 'object') return; if(node.type) nodes.push(node); for(const value of Object.values(node)) {if(Array.isArray(value)) value.forEach(walk);else if(value && typeof value==='object')walk(value);} }
-  walk(tree);
-  const allowed=new Set(), constants=new Map();
-  for(const n of nodes) {
-    if(n.type==='Literal' && typeof n.value==='string' && n.value.startsWith('<svg') && n.value.endsWith('</svg>')) {
-      if(/on\w+\s*=|javascript:|<\s*(script|foreignObject|iframe)/i.test(n.value))throw Error('Unsafe static SVG');
-      allowed.add(n.value);
+  const expected = new Set();
+  const sinks = [];
+  let allowed, caret;
+
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'VariableDeclarator' && node.id.name === '__blancAllowed') {
+      assert.equal(node.init.callee.name, 'Set');
+      allowed = node.init.arguments[0].elements.map(item => item.value);
+      return; // The allowlist itself is never evidence of a packaged literal.
     }
-    if(n.type==='VariableDeclarator' && n.id.type==='Identifier' && n.init?.type==='Literal')constants.set(n.id.name,n.init.value);
-  }
-  const edits=[];
-  for(const n of nodes) if(n.type==='AssignmentExpression' && n.left.type==='MemberExpression' && n.left.property.name==='innerHTML') {
-    if(n.operator!=='=')throw Error('Unsupported markup assignment');
-    const rhs=n.right;
-    if(rhs.type==='TemplateLiteral') {
-      let value=rhs.quasis[0].value.cooked;
-      rhs.expressions.forEach((v,i)=>{if(v.type!=='Identifier'||v.name!=='CARET'||!allowed.has(constants.get(v.name)))throw Error('Dynamic markup must use DOM text');value+=constants.get(v.name)+rhs.quasis[i+1].value.cooked;});
-      if(!/^<svg[\s\S]+<\/svg>(<span class="[a-z -]+"><\/span>)+$/.test(value))throw Error('Unexpected row skeleton');
-      allowed.add(value);
+    if (node.type === 'Literal' && typeof node.value === 'string' && /^<svg\b[^]*<\/svg>$/.test(node.value)) {
+      assert.doesNotMatch(node.value, /on\w+\s*=|javascript:|<\s*(script|foreignObject|iframe)/i);
+      expected.add(node.value);
     }
-    edits.push({start:rhs.start,end:rhs.end,value:`__blancMarkup.createHTML(${source.slice(rhs.start,rhs.end)})`});
+    if (node.type === 'VariableDeclarator' && node.id.name === 'CARET') caret = node.init.value;
+    if (node.type === 'AssignmentExpression' && node.left.type === 'MemberExpression' &&
+        (node.left.property.name ?? node.left.property.value) === 'innerHTML') {
+      assert.equal(node.operator, '=');
+      assert.equal(node.right.type, 'CallExpression');
+      const {callee} = node.right;
+      assert.equal(source.slice(callee.start, callee.end), '__blancMarkup.createHTML');
+      sinks.push(node.right.arguments[0]);
+    }
+    for (const value of Object.values(node)) {
+      if (Array.isArray(value)) value.forEach(visit);
+      else visit(value);
+    }
   }
-  for(const e of edits.sort((a,b)=>b.start-a.start))source=source.slice(0,e.start)+e.value+source.slice(e.end);
-  if(!edits.length)throw Error('Expected reviewed HTML sinks');
-  return `{\nconst __blancAllowed = new Set(${JSON.stringify([...allowed])});\nconst __blancMarkup = trustedTypes.createPolicy(${JSON.stringify('blanc-static-'+name)}, {createHTML(value) { if (!__blancAllowed.has(value)) throw new TypeError('Unapproved static markup'); return value; }});\n${source}\n}\n`;
+  visit(tree);
+  assert.ok(sinks.length, 'expected reviewed HTML sinks');
+  for (const rhs of sinks) {
+    if (rhs.type !== 'TemplateLiteral') continue;
+    // The only interpolation is the packaged caret before empty row spans.
+    assert.deepEqual(rhs.expressions.map(v => v.name), ['CARET']);
+    assert.ok(expected.has(caret));
+    const [before, after] = rhs.quasis.map(q => q.value.cooked);
+    assert.equal(before, '');
+    assert.match(after, /^(<span class="[a-z -]+"><\/span>)+$/);
+    expected.add(caret + after);
+  }
+  assert.deepEqual(new Set(allowed), expected);
+  return expected;
 }

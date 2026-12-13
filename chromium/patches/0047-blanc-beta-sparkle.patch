@@ -104,7 +104,7 @@ index fe5d144..e7c22c3 100644
    return html`<!--_html_template_start_-->
  <settings-section page-title="$i18n{aboutPageTitle}">
 +  ${this.betaBuild_ ? html`
-+    <div class="cr-row two-line">
++    <div class="cr-row two-line first">
 +      <div class="flex cr-padded-text">
 +        <div>Blanc Beta ${this.betaUpdateState_?.version || ''}</div>
 +        <div class="secondary">Check for beta updates. The update window lets you download an update and choose when to install and restart.</div>

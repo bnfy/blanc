@@ -157,7 +157,7 @@ try{
  // it (no backing, no wash), the footer sits in a
  // fade, and the clock is as it always was (its own shadow, no halo).
  const look=await e.eval(`(async()=>{document.body.dataset.wallpaperStyle='spotlight';
-  const src=new URL('start-page-night.png',location.href).href;
+  const src=new URL('start-page-night.jpg',location.href).href;
   for(const l of document.querySelectorAll('.start-wallpaper-layer')){l.dataset.wallpaperPhase='custom';l.dataset.wallpaperImage=src;l.style.setProperty('--wallpaper-image','url('+JSON.stringify(src)+')');l.classList.add('is-visible');}await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await window.blancStartInk.update();
   const cs=s=>{const el=document.querySelector(s);return el&&getComputedStyle(el).display!=='none'?getComputedStyle(el):null;};
   const clear=c=>c.backgroundColor==='rgba(0, 0, 0, 0)';

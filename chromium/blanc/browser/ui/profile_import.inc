@@ -620,7 +620,13 @@ base::DictValue ApplyImportedSettings(Profile* profile, const base::DictValue* s
         store->SetDouble(name, value.GetInt());
       } else if (pref->GetType() == value.type() &&
                  (value.is_bool() || value.is_int() || value.is_double() || value.is_string())) {
-        store->Set(name, value.Clone());
+        if (name == blanc::kSurfaceStylePref) {
+          // A later import must never replace an explicit 2.0 choice or
+          // change the compatibility value underneath it.
+          blanc::MigrateVisualTheme(store, value.GetString());
+        } else {
+          store->Set(name, value.Clone());
+        }
       } else {
         refused.Append(name);
         continue;

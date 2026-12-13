@@ -393,7 +393,7 @@ export const pages={
      steps.push({step,text:title.textContent,font:style.fontFamily,size:style.fontSize,weight:style.fontWeight,lineHeight:style.lineHeight,tracking:style.letterSpacing,opticalSizing:style.fontOpticalSizing,
       insideContent:titleRect.left>=contentRect.left-1&&titleRect.right<=contentRect.right+1,horizontalOverflow:section.scrollWidth>section.clientWidth+1,focusOutline:focus.outlineStyle!=='none'&&parseFloat(focus.outlineWidth)>=1});
      if(index<order.length-1)document.getElementById(${forward?"'obNext'":"'obBack'"}).click();}
-    return {theme:dark?'dark':'light',fontLoaded:document.fonts.check('22px "Instrument Sans"'),dialogOverflow:dialog.scrollWidth>dialog.clientWidth+1,pageOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,steps};})()`);
+    return {theme:dark?'dark':'light',fontLoaded:(await document.fonts.load('900 26px "Allo"')).some(face=>face.status==='loaded'),dialogOverflow:dialog.scrollWidth>dialog.clientWidth+1,pageOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,steps};})()`);
   };
   // Playwright emulates focus for shipping's audit; without it a background
   // test window never matches :focus-visible.
@@ -498,9 +498,14 @@ export const pages={
  },
  utilitySheetContentsId:async w=>(await sheetState(w)).contentsId,
  destroyUtilitySheetContents:w=>w.hostEval('window.BlancPrototypeHost.discardSheetContents()'),
- utilitySheetPalette:w=>onSheet(w,`({text:getComputedStyle(document.body).color,
-  card:getComputedStyle(document.querySelector('.page')).backgroundColor,
-  currentNav:getComputedStyle(document.querySelector('.page-nav a.current')).color})`),
+ utilitySheetPalette:w=>onSheet(w,`(()=>{const list=document.querySelector('.page > .row-list:not(:empty)');
+  if(!list)return null;
+  const title=getComputedStyle(document.querySelector('.page h1'));
+  return {text:getComputedStyle(document.body).color,
+   canvas:getComputedStyle(document.querySelector('.page')).backgroundColor,
+   card:getComputedStyle(list).backgroundColor,radius:getComputedStyle(list).borderRadius,
+   titleSize:title.fontSize,titleWeight:title.fontWeight,
+   currentNav:getComputedStyle(document.querySelector('.page-nav a.current')).color};})()`),
  // The Favorites page's pins (#1614): the manager's rows, and a pin changed
  // from a row's ⋮ menu as a person does.
  readFavoritesSheetPins:w=>onFavorites(w,`[...document.querySelectorAll('#list .row[data-url], #manager .fav-row[data-url]')].map(row=>({

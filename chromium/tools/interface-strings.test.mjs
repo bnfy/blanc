@@ -2,11 +2,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {generate} from './interface-strings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+test('the interface and menu catalog ref resolves to its recorded commit', () => {
+  const {ref, commit} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/interface-strings.json'), 'utf8'));
+  assert.equal(execFileSync('git', ['rev-parse', `${ref}^{commit}`], {cwd: root, encoding: 'utf8'}).trim(), commit);
+});
 
 test('the committed catalogs are the generated ones', () => {
   assert.equal(fs.readFileSync(path.join(root, 'blanc/island/strings.js'), 'utf8'), generate());

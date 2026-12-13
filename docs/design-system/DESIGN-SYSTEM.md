@@ -56,7 +56,7 @@ Exact hex parity with Blancmail’s `MailThemeTokens.swift` and `apps/inbox-day/
 | **Champagne** *(Default)* | Light | `#F5EFE1` | `#FDFCF9` | `#FFFFFF` | `#F8F4E9` | `#F6EFE0` | `#FAF6EC` | `#231C11` | `#645740` | `#463C2A` | `#825E16` | `#FFFFFF` | `#825E16` | `#EAE3D3` |
 | **Champagne** | Dark | `#120E08` | `#15110A` | `#221C11` | `#2C2416` | `#2A2215` | `#1C170E` | `#F8F3E8` | `#C1B49C` | `#D7CDB9` | `#E5C57B` | `#181208` | `#B69140` | `#3A2F1C` |
 | **Golden** | Light | `#F2ECE5` | `#FCFCFC` | `#FFFFFF` | `#F7F3EE` | `#F4EEE4` | `#F8F5F0` | `#211B14` | `#665A4C` | `#463D33` | `#805415` | `#FFFFFF` | `#805415` | `#E4E4E4` |
-| **Golden** | Dark | `#141210` | `#121212` | `#1E1E1E` | `#262626` | `#272522` | `#1C1B19` | `#F5F5F5` | `#B5B5B5` | `#CACACA` | `#EFEFEF` | `#121212` | `#367D58` | `#343434` |
+| **Golden** | Dark | `#141210` | `#121212` | `#1E1E1E` | `#262626` | `#272522` | `#1C1B19` | `#F5F5F5` | `#B5B5B5` | `#CACACA` | `#E8B45A` | `#141210` | `#B8862E` | `#343434` |
 | **Monochrome** | Light | `#F1F1F2` | `#FCFCFC` | `#FFFFFF` | `#F5F5F5` | `#EFEFEF` | `#F6F6F6` | `#1B1B1B` | `#5D5D5D` | `#3F3F3F` | `#252525` | `#FFFFFF` | `#545454` | `#E4E4E4` |
 | **Monochrome** | Dark | `#121212` | `#121212` | `#1E1E1E` | `#262626` | `#272727` | `#1C1C1C` | `#F5F5F5` | `#B5B5B5` | `#CACACA` | `#EFEFEF` | `#121212` | `#696969` | `#343434` |
 | **Midnight** | Light | `#EAEFF6` | `#FAFCFE` | `#FFFFFF` | `#F3F6FA` | `#EBF0F7` | `#F3F6FB` | `#141E2E` | `#4B586B` | `#2E3C52` | `#1F3A60` | `#FFFFFF` | `#1F3A60` | `#DCE3EE` |

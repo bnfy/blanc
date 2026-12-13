@@ -12,6 +12,7 @@ import {WORKSPACE_LIFECYCLE_STEPS} from './fork-steps/workspace-lifecycle.mjs';
 import {GLANCE_STEPS,GLANCE_WRAPPED} from './fork-steps/glance.mjs';
 import {CERTIFICATE_RECOVERY_STEPS} from './fork-steps/certificate-recovery.mjs';
 import {WINDOW_LAYOUT_STEPS} from './fork-steps/window-layout.mjs';
+import {TYPOGRAPHY_STEPS} from './fork-steps/typography.mjs';
 import {DIVERGENCES} from './fork-steps/divergences.mjs';
 const linuxArcSteps=process.platform==='linux'?(await import('./fork-steps/linux-arc.mjs')).linuxArcSteps:null;
 export const definitions=[];
@@ -39,6 +40,8 @@ function register(expression,run,source,sourceSha256=null){
  if(lifecycle){run=lifecycle;source=`chromium/tests/fork-steps/workspace-lifecycle.mjs (shipping ${source})`;}
  const pinned=PINNED_HOME_STEPS.get(String(expression));
  if(pinned){run=pinned;source=`chromium/tests/fork-steps/pinned-home.mjs (shipping ${source})`;}
+ const typography=TYPOGRAPHY_STEPS.get(String(expression));
+ if(typography){run=typography;source=`chromium/tests/fork-steps/typography.mjs (shipping ${source})`;}
  const divergent=DIVERGENCES.get(String(expression));
  if(divergent){run=divergent.run;source=`chromium/tests/fork-steps/divergences.mjs (${divergent.divergence}; shipping ${source})`;}
  const matcher=expression instanceof RegExp?new RegularExpression(expression,parameters):typeof expression==='string'?new CucumberExpression(expression,parameters):null;

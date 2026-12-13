@@ -15,7 +15,39 @@ async function historySheetShown(world) {
   await world.waitFor(() => world.call('utilitySurface'), (s) => s?.kind === 'sheet' && s.visible && s.ready, 'history sheet to open', 5000);
 }
 
+// V36 (owner, 2026-12-11, rebrand decision 2). F3-33 still exercises both
+// states, now by switching from an open tab to a pin in the same Island.
+async function directionD(world, pinned) {
+  const pin = world.shippingContext.standalonePinnedTabId;
+  const active = (await world.state()).activeTabId;
+  const row = await world.waitFor(() => world.call('islandDotsState'), r => r.activeId === active, 'the active site icon');
+  assert.deepEqual(row.pinIds, [pin]);
+  assert.equal(row.wellHeight, 26);
+  assert.equal(row.openCount, 2);
+  assert.equal(row.iconCount, 3);
+  assert.deepEqual(row.sizes, [[20, 20], [20, 20], [20, 20]]);
+  assert.equal(active === pin, pinned);
+  assert.equal(row.raised, pinned);
+  // The dots row undoes the pill's zoom (1.15 × 1/1.15), which lands a hair
+  // under 1, so layout measures the 10 × 2 px underline as 9.98 × 1.98.
+  assert.deepEqual(row.underline?.map(v => Math.round(parseFloat(v))) ?? null, pinned ? null : [10, 2]);
+}
+
 export const DIVERGENCES = new Map([
+  ['I turn on site icons on the Island', {divergence: 'V36', async run() {
+    assert.equal(await this.call('hasIslandTabIconsSwitch'), false, 'Appearance no longer offers a style switch');
+  }}],
+  ['every direct tab shows its site icon', {divergence: 'V36', async run() {
+    await directionD(this, false);
+  }}],
+  ['I turn off site icons on the Island', {divergence: 'V36', async run() {
+    const pin = this.shippingContext.standalonePinnedTabId;
+    assert.equal(await this.call('clickIslandDot', pin), true);
+    await this.waitForState(state => state.activeTabId === pin);
+  }}],
+  ['the direct tabs are dots again', {divergence: 'V36', async run() {
+    await directionD(this, true);
+  }}],
   // V29 (owner, 2026-11-05 S2.5; 2026-11-17): the fork has no Patron
   // activation yet, so an active supporter unlock can't be made. F17-2's point,
   // that a retired icon is never applied, is tested without it: the next steps
@@ -234,9 +266,8 @@ export const DIVERGENCES = new Map([
   }}],
   // V26: the Start Page has no Blocked this week card, so the typography
   // audit has ten samples, not shipping's twelve (no .tally-count or
-  // .tally-caption, the chart's count and caption). Every rule is shipping's:
-  // Instrument Sans loads, no JetBrains Mono or Newsreader, nine headings
-  // and every sample in Instrument Sans but the Inter counts.
+  // .tally-caption, the chart's count and caption). Keep the historical
+  // scenario name. Allo now covers the headings and every count as well.
   ['the start page uses Instrument Sans for the Billboard clock and invitation headings', {divergence: 'V26', async run() {
     const usage = await this.waitFor(() => this.call('readStartPageFontUsage'),
       value => value?.page?.samples?.length === 10, 'the new-tab document to expose its computed fonts', 10000);
@@ -244,11 +275,8 @@ export const DIVERGENCES = new Map([
     assert.deepEqual(usage.page.jetbrains, []);
     assert.deepEqual(usage.page.newsreader, []);
     assert.equal(usage.page.headings.length, 9);
-    for (const heading of usage.page.headings) assert.match(heading.family, /^"?Instrument Sans"?,/, `${heading.selector} resolved to ${heading.family}`);
-    const keepInter = new Set(['.shelf-count']);
-    for (const sample of usage.page.samples) {
-      const expected = keepInter.has(sample.selector) ? /^"?Inter"?,/ : /^"?Instrument Sans"?,/;
-      assert.match(sample.family, expected, `${sample.selector} resolved to ${sample.family}`);
+    for (const sample of [...usage.page.headings, ...usage.page.samples]) {
+      assert.match(sample.family, /^"?Allo"?,/, `${sample.selector} resolved to ${sample.family}`);
     }
   }}],
   // V24: the Favorites widget lists up to eight favorites (Shelf's eight, the
@@ -396,7 +424,11 @@ export const DIVERGENCES = new Map([
   ['the utility sheet uses the Sunrise palette', {divergence: 'V30', async run() {
     await historySheetShown(this);
     const palette = await this.waitFor(() => this.call('utilitySheetPalette'), Boolean, 'sheet palette', 5000);
-    assert.deepStrictEqual(palette, {text: 'rgb(18, 16, 11)', card: 'rgb(248, 242, 232)', currentNav: 'rgb(18, 16, 11)'});
+    // Champagne Light, with the History list on a raised surface inside the canvas.
+    assert.deepStrictEqual(palette, {
+      text: 'rgb(35, 28, 17)', canvas: 'rgb(245, 239, 225)', currentNav: 'rgb(35, 28, 17)',
+      card: 'rgb(255, 255, 255)', radius: '18px', titleSize: '30px', titleWeight: '900',
+    });
   }}],
   ['I pin {string} from the Favorites page', {divergence: 'V30', async run(title) {
     await this.waitFor(() => this.call('readFavoritesSheetPins'),
@@ -439,7 +471,11 @@ export const DIVERGENCES = new Map([
   // one. Same promise: every title takes the chosen size, the first title
   // drawn in a row isn't clipped, and group headers are 2px smaller.
   ['vertical tab titles use {float} pixel text without clipping', {divergence: 'V35', async run(size) {
+    // The default Allo row is 13.5px. Large and Extra large keep their sizes.
+    if (size === 12.5) size = 13.5;
     const strip = this.frame('strip');
+    assert.equal(await strip.evaluate(() => document.getElementById('pillDots').getClientRects().length), 0,
+      'the rail replaces the closed tab indicators');
     const rowTitles = `#verticalTabsRail .vertical-tab-title:not([data-tiles] > .vertical-tab-row .vertical-tab-title)`;
     try {
       await strip.waitForFunction(([expected, selector]) => {
@@ -457,8 +493,19 @@ export const DIVERGENCES = new Map([
     const metrics = await strip.locator(rowTitles).first().evaluate((title) => {
       const row = title.closest('.vertical-tab-primary').getBoundingClientRect();
       const rect = title.getBoundingClientRect();
-      return {top: rect.top - row.top, bottom: row.bottom - rect.bottom, height: rect.height, lineHeight: parseFloat(getComputedStyle(title).lineHeight)};
+      const style = getComputedStyle(title);
+      return {top: rect.top - row.top, bottom: row.bottom - rect.bottom, height: rect.height,
+        lineHeight: parseFloat(style.lineHeight), font: style.fontFamily,
+        border: getComputedStyle(title.closest('.vertical-tab-row')).borderTopWidth};
     });
+    assert.match(metrics.font, /^"?Allo"?/);
+    assert.equal(metrics.border, '0px');
+    const tile = await strip.locator('#verticalTabsRail [data-tiles] > .vertical-tab-row').first().evaluate((pin) => {
+      const style = getComputedStyle(pin);
+      const icon = getComputedStyle(pin.querySelector('.vertical-tab-favicon'));
+      return [style.height, style.borderRadius, icon.width, icon.height];
+    });
+    assert.deepEqual(tile, ['48px', '10px', '20px', '20px']);
     assert.ok(metrics.top >= 0 && metrics.bottom >= 0 && metrics.height >= metrics.lineHeight - 1, JSON.stringify(metrics));
     // One pass, as shipping reads them: the rail re-renders on each tab update.
     const headerSizes = await strip.evaluate(() => [...document.querySelectorAll('.vertical-tabs-group-header')]

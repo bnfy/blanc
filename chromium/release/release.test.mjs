@@ -236,7 +236,14 @@ test('local artifact marker and loopback feed cannot pass production metadata ve
 });
 test('beta notice source copies preserve the repository grants and complete third-party terms',()=>{
   const root=fileURLToPath(new URL('../../',import.meta.url));
-  for(const name of ['LICENSE','ASSET-LICENSE.md','THIRD-PARTY-NOTICES.md'])assert.deepEqual(fs.readFileSync(path.join(root,'chromium/blanc/notices',name)),fs.readFileSync(path.join(root,name)));
+  for(const name of ['LICENSE','ASSET-LICENSE.md'])assert.deepEqual(fs.readFileSync(path.join(root,'chromium/blanc/notices',name)),fs.readFileSync(path.join(root,name)));
+  // Only the font inventory differs from the shared repository terms.
+  const read = dir => fs.readFileSync(path.join(root, dir, 'THIRD-PARTY-NOTICES.md'), 'utf8');
+  const fork = read('chromium/blanc/notices');
+  assert.equal(fork.replace(/## Blanc WebUI fonts[\s\S]*?(?=## Lucide desktop icons)/, ''),
+    read('.').replace(/## Inter, Instrument Sans[\s\S]*?(?=## Lucide desktop icons)/, ''));
+  assert.ok(fork.includes(fs.readFileSync(path.join(root, 'chromium/blanc/island/pages/allo-OFL.txt'), 'utf8').trim()));
+  assert.doesNotMatch(fork, /Caveat|Instrument Sans|inter-latin/);
   // The beta's own notice (fork-notice.mjs), never the Electron app's.
   assert.notDeepEqual(fs.readFileSync(path.join(root,'chromium/blanc/notices/THIRD_PARTY_NOTICES.txt')),fs.readFileSync(path.join(root,'compliance/THIRD_PARTY_NOTICES.txt')));
 });

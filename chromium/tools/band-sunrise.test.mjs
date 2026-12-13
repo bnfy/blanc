@@ -44,3 +44,15 @@ test('native passes only a recent whole start through, without refusing the wall
   // It's read after the spec is made, so a bad start never drops the spec.
   assert.ok(handler.indexOf('spec = base::DictValue()') < handler.indexOf('"sunriseAt"'));
 });
+
+test('the band continues each timed layer with the wash and crop computed by the page', () => {
+  const css = read('pages/pages.css');
+  assert.match(css, /\.start-wallpaper-layer \{[^}]*background-image: var\(--start-wallpaper-scrim-image\), var\(--start-wallpaper-overlay\), var\(--wallpaper-image\);/);
+  const adapter = read('pages/newtab-adapter.js');
+  assert.match(adapter, /let image = style\.backgroundImage;/);
+  assert.match(adapter, /for \(const layer of document\.querySelectorAll\('\.start-wallpaper-layer'\)\) \{\s*const style = getComputedStyle\(layer\);[^}]*layers\.push\(painter\(style,/);
+  assert.match(adapter, /observer\.observe\(layer, [^;]*'data-wallpaper-phase'/);
+  const host = read('host.js');
+  assert.match(host, /element\.style\.backgroundImage = backdropImage\(layer\.image\);/);
+  assert.match(host, /element\.style\.backgroundPosition = typeof layer\.position === 'string' \? layer\.position/);
+});

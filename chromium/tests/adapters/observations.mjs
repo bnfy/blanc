@@ -1,5 +1,4 @@
-// DOM audits copied from the v1.46.0 test hook; the shipping assertions run
-// unchanged. The only translation is native tab identity to its CDP document.
+// DOM audits based on the v1.46.0 test hook. The fork's Start Page uses Allo.
 import {tabPage} from './core.mjs';
 import {PAGE_LAYOUT} from '../lib/start-widgets.mjs';
 const audit=expression=>async w=>{const s=await w.snapshot();const p=await tabPage(w,s.activeTabId);return {page:await p.evalExpression(expression)};};
@@ -8,9 +7,7 @@ export const observations={
  // scopes dispatch to this window, it does not create a per-tab preference.
  setQuietTabs:async(w,delay)=>w.native('quietDelay',[(await w.snapshot()).activeTabId,delay]),
  readStartPageFontUsage:audit(`(async () => {
-        await Promise.all([
-          document.fonts.load('22px "Instrument Sans"'),
-        ]).catch(() => []);
+        const faces = await document.fonts.load('500 14px "Allo"');
         const selectors = [
           '.start-brand-date', '.ledger-label', '.bb-clock',
           '.bb-blocked', '.shelf-label', '.shelf-count',
@@ -31,7 +28,7 @@ export const observations={
             selector: element.className || 'onboarding h1',
             family: getComputedStyle(element).fontFamily,
           })),
-          textFaceLoaded: document.fonts.check('22px "Instrument Sans"'),
+          textFaceLoaded: faces.some(face => face.status === 'loaded'),
           newsreader: everything
             .filter((element) => getComputedStyle(element).fontFamily.includes('Newsreader'))
             .slice(0, 20).map(label),

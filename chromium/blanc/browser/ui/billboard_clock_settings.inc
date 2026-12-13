@@ -1,11 +1,14 @@
 // The clock is a profile preference, never page-supplied authority. Input
-// bounds and independent field validation match shipping start-clock-style.js.
+// bounds and independent field validation match shipping-clock-style.js.
 constexpr char kBillboardClockPref[] = "blanc.prototype.billboard_clock";
 base::DictValue SanitizeClockUpdate(const base::DictValue& input) {
   base::DictValue out;
-  if (const auto* v = input.FindString("newtabClockFont"); v &&
-      (*v == "instrument" || *v == "condensed" || *v == "inter" || *v == "flex"))
-    out.Set("newtabClockFont", *v);
+  if (const auto* v = input.FindString("newtabClockFont")) {
+    if (*v == "allo" || *v == "instrument" || *v == "condensed" || *v == "inter")
+      out.Set("newtabClockFont", "allo");
+    else if (*v == "flex")
+      out.Set("newtabClockFont", *v);
+  }
   if (const auto* v = input.FindString("newtabClockStyle"); v &&
       (*v == "solid" || *v == "glass")) out.Set("newtabClockStyle", *v);
   if (const auto* v = input.FindString("newtabClockColor"); v &&

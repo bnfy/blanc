@@ -37,6 +37,7 @@ const SLASH_COMMANDS = [
   ['/patron', 'slash.patron.hint'],
   ['/space', 'slash.space.hint'],
   ['/glance <text>', 'slash.glance.doc'],
+  ['/canvas', 'slash.paint.hint'],
   ['/invite', 'slash.invite.hint'],
 ];
 

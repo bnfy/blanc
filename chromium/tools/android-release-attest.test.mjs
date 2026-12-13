@@ -152,11 +152,28 @@ test('Android preparation rejects incorrect additional artifact bytes', async t 
 test('Android SBOM rejects omitted known shipped provenance before signing', async t => {
   const mod = await api(), w = fixture(t, mod);
   const all = w.inputs.additions;
-  for (const name of ['ZXing core', '@ghostery/adblocker', 'Inter Latin webfont']) {
+  // Every font the Android Start Page ships must keep its provenance: the
+  // Electron app's reviewed file (JetBrains Mono, Roboto Flex) or the fork's
+  // own reviewed build (Allo, sbom-extra.json since December 11, 2026).
+  const fonts = ['JetBrains Mono Latin webfont', 'Roboto Flex clock subset (variable webfont)', 'Allo Latin variable webfont'];
+  for (const name of fonts) assert.ok(all.some(c => c.name === name && c.dir.startsWith('blanc/android/pages/start/')), `Android records ${name}`);
+  for (const name of ['ZXing core', '@ghostery/adblocker', ...fonts]) {
     w.inputs.additions = all.filter(c => c.name !== name); w.saveInputs();
     assert.throws(() => mod.attest(w.work, pins, w.run), /missing.*Android|inventory/);
   }
   assert.equal(w.calls.filter(c => c.command === 'cosign').length, 0);
+});
+test('Android review refuses a Start Page font whose bytes have no reviewed provenance', async t => {
+  const mod = await api(), w = fixture(t, mod);
+  const replace = (target, stdout) => (command, args, options) =>
+    command === 'git' && args.at(-1).endsWith(`:${target}`) ? {status: 0, stdout} : w.run(command, args, options);
+  // A copy that is no longer the Island's reviewed Allo, and a font that
+  // neither compliance/policy.json nor sbom-extra.json reviews.
+  assert.throws(() => mod.reviewTemplate(w.record, replace('chromium/blanc/android/pages/start/allo-variable-latin.woff2', Buffer.from('other allo'))), /differs from the Island's reviewed Allo/);
+  const pages = JSON.parse(fs.readFileSync(path.join(repo, 'chromium/blanc/android/pages.json')));
+  pages.start.files.push('unreviewed.woff2');
+  const withFont = (command, args, options) => command === 'git' && args.at(-1).endsWith(':chromium/blanc/android/pages/start/unreviewed.woff2') ? {status: 0, stdout: Buffer.from('font')} : replace('chromium/blanc/android/pages.json', JSON.stringify(pages))(command, args, options);
+  assert.throws(() => mod.reviewTemplate(w.record, withFont), /font has no reviewed provenance: blanc\/android\/pages\/start\/unreviewed\.woff2/);
 });
 test('Android attestation retries identical artifacts by verifying the existing signature', async t => {
   const mod = await api(), w = fixture(t, mod);

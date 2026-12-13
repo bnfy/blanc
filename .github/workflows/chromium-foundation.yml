@@ -42,6 +42,15 @@ jobs:
           python3 chromium/blanc/island_resources/embed_test.py
       - name: Check the typed Island interface matches browser-api/contract.json
         run: node chromium/tools/browser-api-mojom.mjs --check
+      # The Allo checks (error-pages.test.mjs) read the fonts with fontTools.
+      # Ubuntu's own Python refuses pip installs, so use a venv of the same
+      # hash-locked versions the site's font check installs, first on PATH.
+      - name: Install the pinned font tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fontenv"
+          "$RUNNER_TEMP/fontenv/bin/pip" install --disable-pip-version-check --require-hashes \
+            -r site/scripts/build-condensed-newsreader.requirements.txt
+          echo "$RUNNER_TEMP/fontenv/bin" >> "$GITHUB_PATH"
       - name: Run tool and runner unit tests
         run: node --test chromium/tools/*.test.mjs chromium/tests/*.test.mjs chromium/release/*.test.mjs
       - name: Check scenario inventory freshness
