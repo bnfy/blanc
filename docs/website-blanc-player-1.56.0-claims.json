@@ -6,7 +6,7 @@
     "Blanc Player may be released on its own from Blanc's current public source, v1.56.0, before Blanc 2.0 (owner, December 13, 2026).",
     "Nothing about Blanc Player is public until a release backs it (CLAUDE.md, Blanc Player)."
   ],
-  "publicBaseline": "None yet. Every claim is aspirational until Blanc Player 1.56.0 is published to bnfy/blanc-player by scripts/release-player.sh and its post-release checks pass (docs/blanc-player-release.md). Then set release in site/src/data/blanc-player.json, change each releaseBacked claim to verified with the release's evidence, record the owner's approval of the copy in approvedOn, and deploy. The two handoff claims stay aspirational until a published Blanc Beta offers Get Blanc Player.",
+  "publicBaseline": "The version in the preview is a placeholder. Every claim remains aspirational until a release from a stable Blanc tag with the new packages and key passes the checks in docs/blanc-player-release.md. Record the actual release, Linux repository evidence and owner approval before publication. The handoff claim also requires a published Blanc Beta with the notice.",
   "claims": [
     {
       "id": "bp-01",
@@ -36,7 +36,7 @@
     {
       "id": "bp-04",
       "source": "site/src/pages/[player].astro",
-      "exactWording": "x64. Run the installer; it installs Blanc Player for your Windows account.",
+      "exactWording": "x64. Run the installer to install Blanc Player for your Windows account.",
       "verdict": "aspirational",
       "releaseBacked": true,
       "evidence": "electron-builder's NSIS defaults (per-user, oneClick) with build/player-installer.nsh; Windows validation run 46345654640 installed Player into its own per-user folder beside Blanc (CLAUDE.md, Blanc Player). The release's player-windows job signs it through the fail-closed Azure/CSC path."
@@ -44,19 +44,18 @@
     {
       "id": "bp-05",
       "source": "site/src/pages/[player].astro",
-      "exactWording": "x64 AppImage. Make it executable and open it.",
+      "exactWording": "x64 .deb or .rpm. Installing it adds Blanc's package repository, which brings Blanc Player's updates.",
       "verdict": "aspirational",
       "releaseBacked": true,
-      "evidence": "package.json build.linux.target AppImage, built on the x64 runner by release-windows-linux.yml's player-linux job; validation run 49124082689 launched the AppImage and played protected video."
+      "evidence": "Verify both downloads, the shared source and system updates against the published packages. The player-linux job covers installation and source repair. Repository publication must also pass the staging update and production checks."
     },
     {
       "id": "bp-06",
       "source": "site/src/pages/[player].astro",
-      "exactWording": "So that Blanc Beta can find it, add it to your apps with an AppImage manager such as Gear Lever or AppImageLauncher.",
+      "exactWording": "With Blanc Beta installed, run sudo apt install blanc-player or sudo dnf install blanc-player.",
       "verdict": "aspirational",
-      "releaseBacked": false,
-      "evidence": "The handoff spec's Linux detection reads desktop entries under $XDG_DATA_HOME and $XDG_DATA_DIRS, where Gear Lever and AppImageLauncher write; an AppImage that was never integrated isn't found (recorded limit). Shown only with the handoff.",
-      "shownOnlyWhen": "handoff is true in site/src/data/blanc-player.json"
+      "releaseBacked": true,
+      "evidence": "Verify both commands with Blanc Beta's repository on clean x64 systems after Player reaches pkg.blanc.day. This requires repository publication even when the notice is off."
     },
     {
       "id": "bp-07",
@@ -77,7 +76,7 @@
     {
       "id": "bp-09",
       "source": "site/src/pages/[player].astro",
-      "exactWording": "Your browsing stays in Blanc: Blanc Player has no address bar, tabs or Spaces, and a link to another site opens in Blanc.",
+      "exactWording": "Blanc Player has no address bar, tabs or Spaces. Links to other sites open in Blanc.",
       "verdict": "aspirational",
       "releaseBacked": true,
       "evidence": "src/main/player-surface.js refuses every channel, command and page Player doesn't keep; src/main/player-sites.js sends a clicked link to another site to Blanc, keeping sign-in redirects and pop-ups (reduced-role spec decisions; F64)."
@@ -125,10 +124,10 @@
     {
       "id": "bp-15",
       "source": "site/src/pages/[player].astro",
-      "exactWording": "Blanc Player checks its own GitHub releases for updates.",
+      "exactWording": "On Mac and Windows, Blanc Player checks its own GitHub releases for updates.",
       "verdict": "aspirational",
       "releaseBacked": true,
-      "evidence": "build/player.config.cjs publish: github bnfy/blanc-player; src/main/update-flavor.js refuses any update that isn't Player's; release-player.sh checks the published latest*.yml with scripts/verify-player-update-metadata.mjs. Not yet shown: an update from one public Player release to the next, which needs a second release."
+      "evidence": "Verify the Mac and Windows metadata in the Player release with scripts/verify-player-update-metadata.mjs. The package marker disables self-updates on Linux in src/main/updater-policy.js."
     },
     {
       "id": "bp-16",
