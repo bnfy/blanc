@@ -15,6 +15,7 @@ struct UndoBanner: View {
                     .blancFont(13).lineLimit(1)
                 Button(SyncCopy.text("menu.undo")) { withAnimation { manager.undoDeleteSpace() } }
                     .blancFont(13, semibold: true)
+                    .foregroundStyle(style.islandAccent)
                     .frame(minHeight: 32)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("banner.undo")
@@ -28,6 +29,7 @@ struct UndoBanner: View {
                 Text(SyncCopy.text(closed.groupClose ? "tabGroups.closedToast" : "tabs.closedToast")).blancFont(13)
                 Button(SyncCopy.text("menu.undo")) { withAnimation { manager.undoClose() } }
                     .blancFont(13, semibold: true)
+                    .foregroundStyle(style.islandAccent)
                     .frame(minHeight: 32)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("banner.undo")

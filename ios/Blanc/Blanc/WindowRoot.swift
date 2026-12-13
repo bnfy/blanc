@@ -36,6 +36,7 @@ struct WindowRoot: View {
     /// A tab dragged out of another window to make this one (W3).
     @State private var draggedTab: UUID?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -50,7 +51,7 @@ struct WindowRoot: View {
                         Task { await app.launchPing.sendIfAllowed(saved: saved) }
                     }
             } else {
-                Color(uiColor: .systemBackground).ignoresSafeArea()
+                BrowserStyle(scheme: colorScheme, visualTheme: .champagne).background.ignoresSafeArea()
             }
         }
         .preferredColorScheme(preferredScheme)

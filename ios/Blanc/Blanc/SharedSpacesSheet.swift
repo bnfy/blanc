@@ -8,11 +8,14 @@ import SwiftUI
 struct SharedSpacesSheet: View {
     let manager: TabsManager
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     @State private var rows: [SharedSpacesSharing.Row] = []
     @State private var chosen: [String: SharedSpacesSharing.Mode] = [:]
     @State private var savedIPhone = false
     @State private var error: String?
 
+    private var style: BrowserStyle { BrowserStyle(scheme: scheme, visualTheme: visualTheme) }
     private var engine: SyncEngine { manager.syncEngine }
     private var copies: Int { chosen.values.filter { $0 == .copy }.count }
     private var roomCount: Int { engine.libraryCount + copies }
@@ -86,7 +89,7 @@ struct SharedSpacesSheet: View {
                         Text(SyncCopy.text("sharedSpaces.shared")).blancFont(13, relativeTo: .footnote).foregroundStyle(.secondary)
                     } else {
                         Image(icon: mode != nil ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 20)).foregroundStyle(blocked ? Color.secondary.opacity(0.4) : Color.accentColor)
+                            .font(.system(size: 20)).foregroundStyle(blocked ? style.secondary.opacity(0.4) : style.accent)
                     }
                 }
                 .frame(minHeight: 44)

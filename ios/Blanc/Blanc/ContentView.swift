@@ -385,7 +385,7 @@ struct ContentView: View {
     /// visible and usable beside it.
     private var spacesMenu: some View {
         ZStack(alignment: islandAtTop ? .top : .bottom) {
-            Color.black.opacity(0.001)
+            Color.clear.contentShape(Rectangle())
                 .ignoresSafeArea()
                 .onTapGesture { withAnimation(.snappy) { manager.isSpacesMenuPresented = false } }
                 .accessibilityHidden(true)

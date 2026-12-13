@@ -28,6 +28,16 @@ extension View {
     }
 }
 
+extension BrowserStyle {
+    /// The accent for text or marks on the Island's glass: the deeper glass
+    /// accent on iOS 26, where the Island is glass; the plain accent on the
+    /// raised surface before that.
+    var islandAccent: Color {
+        if #available(iOS 26, *) { return glassAccent }
+        return accent
+    }
+}
+
 extension EnvironmentValues {
     /// A color laid into the Island's glass (iOS 26). A private tab's Island
     /// is dark, but dark glass over a light page still shows the page through

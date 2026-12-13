@@ -853,7 +853,7 @@ private struct FadingAddress: View {
             .clipped()
             .mask {
                 HStack(spacing: 0) {
-                    Color.black
+                    Color.black // system-drawn: alpha mask for the fade, never painted
                     if fullWidth > shownWidth + 0.5 {
                         LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
                             .frame(width: 28)
