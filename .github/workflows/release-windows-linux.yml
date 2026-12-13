@@ -1684,6 +1684,20 @@ jobs:
 
       - name: Install Linux packaging tools
         run: |
+          # Inline like the release steps (#1449, #1452): this job can run on an older ref.
+          if [ -f /etc/apt/apt-mirrors.txt ]; then
+            printf '%s\n' http://mirrors.edge.kernel.org/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+          fi
+          for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            if [ -f "$file" ]; then
+              sudo sed -E -i 's#https?://azure\.archive\.ubuntu\.com/ubuntu/?#http://mirrors.edge.kernel.org/ubuntu/#g' "$file"
+            fi
+          done
+          if grep -rqs 'azure\.archive\.ubuntu\.com' /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d; then
+            echo "azure.archive.ubuntu.com is still configured" >&2
+            exit 1
+          fi
+          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
           sudo apt-get update
           sudo apt-get install -y rpm apparmor apparmor-utils
 
@@ -1714,6 +1728,19 @@ jobs:
 
       - name: Install Player with Ubuntu sandbox restrictions enabled
         run: |
+          # Inline like the release steps (#1449, #1452); the mirror test checks each apt step.
+          if [ -f /etc/apt/apt-mirrors.txt ]; then
+            printf '%s\n' http://mirrors.edge.kernel.org/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+          fi
+          for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            if [ -f "$file" ]; then
+              sudo sed -E -i 's#https?://azure\.archive\.ubuntu\.com/ubuntu/?#http://mirrors.edge.kernel.org/ubuntu/#g' "$file"
+            fi
+          done
+          if grep -rqs 'azure\.archive\.ubuntu\.com' /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d; then
+            echo "azure.archive.ubuntu.com is still configured" >&2
+            exit 1
+          fi
           test "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns)" = 1
           sudo apt-get install -y ./dist/blanc-player_*_amd64.deb
           test "$(cat '/opt/Blanc Player/resources/package-type')" = deb

@@ -21,7 +21,7 @@ for (const [arch, debArch, rpmArch] of [['x64', 'amd64', 'x86_64'], ['arm64', 'a
       target_os: 'linux', target_cpu: arch, is_official_build: true, is_debug: false,
       is_component_build: false, is_chrome_branded: false, blanc_channel: 'beta',
       enable_widevine: false, bundle_widevine_cdm: false, proprietary_codecs: true, ffmpeg_branding: 'Chrome', chrome_pgo_phase: 0, symbol_level: 0,
-      blanc_beta_build: 900, blanc_beta_version: '2.0.0-beta.900', blanc_blocker_bundle: '/home/blanc/blanc-assets/blocker',
+      blanc_beta_build: 900, blanc_beta_version: '2.0.0-beta.900', blanc_blocker_bundle: '/home/blanc/blanc-assets/blocker-20261212',
     });
   });
 

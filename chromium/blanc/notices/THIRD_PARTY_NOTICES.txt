@@ -39,7 +39,7 @@ CONTENT BLOCKER
 
 The blocker engine is built from unmodified npm releases of the Ghostery adblocker
 (2.18.2) over the pinned filter lists. Its bundle's SHA-256 is
-6f5947ad20511daf0defd7ee1d01981b01af200f709ccc746b48a7df6855d797.
+ecdcb870d90d3570b31ebdaa2d016c60eb6c1c853b0bb70653a6d0db6748e213.
 
 - @ghostery/adblocker-extended-selectors 2.18.2 — MPL-2.0
   Source: https://www.npmjs.com/package/@ghostery/adblocker-extended-selectors/v/2.18.2
@@ -74,20 +74,20 @@ The blocker engine is built from unmodified npm releases of the Ghostery adblock
 - Ghostery extended-selectors procedural renderer (adapted) 2.18.2 — MPL-2.0
   Source: https://github.com/ghostery/adblocker
   Licence text 7 below
-- Ghostery adblocker resources 2.18.2 — MPL-2.0
-  Source: https://github.com/ghostery/adblocker/tree/c4c20aa63e3a72113f66777cf35a3f58877a36ee
-  SHA-256: e14b498f693c4166d27971f7fdfe49b167c139a8e659cc59bedc9ab29a2348f5
+- Ghostery adblocker resources 2.20.3 — MPL-2.0
+  Source: https://github.com/ghostery/adblocker/tree/6f0610bf5eec1f31c4975ce0e707cdf47023e5b5
+  SHA-256: 5ce0ce483f0e5514308ccb0240960a9dd7bfeab417debeef96960dce2c95f690
   Licence text: as for @ghostery/adblocker above
-- EasyList 2026-07-09 — CC-BY-SA-3.0-or-later
+- EasyList 2026-12-12 — CC-BY-SA-3.0-or-later
   Attribution: The EasyList authors (https://easylist.to/)
   Source: https://easylist.to/
   Licence: https://easylist.to/pages/licence.html
-  SHA-256: ceac7bd34d538ad448f05a7237b600485f2185a620d8ce32f77ae7365e1e662b
-- EasyPrivacy 2026-07-09 — CC-BY-SA-3.0-or-later
+  SHA-256: afd74b3814de6b600d8ceeaac2de630ea923dfe796c7a2341a29b06833fe8aaa
+- EasyPrivacy 2026-12-12 — CC-BY-SA-3.0-or-later
   Attribution: The EasyList authors (https://easylist.to/)
   Source: https://easylist.to/
   Licence: https://easylist.to/pages/licence.html
-  SHA-256: 5b69cbb6958485b5688e76bf2a43a548acaa5cc57380aed7d3dc800da7e0bf6b
+  SHA-256: 6a66c6b678f13cd24b9e3718c3b757ebf1461bc220b183b666587fb29bbb3826
 
 The blocker's compiled rules are derived from EasyList and EasyPrivacy and keep their
 CC BY-SA terms; the engine code keeps MPL-2.0.
