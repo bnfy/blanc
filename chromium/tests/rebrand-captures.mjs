@@ -63,6 +63,9 @@ const SCENES = {
   favorites: {tab: `${API}.openPage('bookmarks')`},
   'start-page': {tab: `${API}.createTab()`},
   'settings-appearance': {open: `${API}.openPage('settings', 'appearance')`, wait: 2500, close: 'window.BlancPrototypeHost.closeSheet()'},
+  // About (Settings' help section) shows the wordmark; Blanc Canvas opens in a tab.
+  'settings-about': {open: `${API}.openPage('settings', 'help')`, wait: 2500, close: 'window.BlancPrototypeHost.closeSheet()'},
+  canvas: {tab: `${API}.openPage('paint')`, wait: 2500},
 };
 const scenes = asked.length ? asked : [...Object.keys(SCENES), 'onboarding'];
 for (const name of scenes) assert.ok(SCENES[name] || name === 'onboarding', `unknown scene ${name}`);
@@ -113,7 +116,7 @@ try {
         continue;
       }
       const s = SCENES[name];
-      if (s.tab) { await f.host.eval(s.tab); await pause(2500); }
+      if (s.tab) { await f.host.eval(s.tab); await pause(s.wait ?? 2500); }
       if (s.open) { await f.host.eval(s.open); await pause(s.wait ?? 900); }
       await shoot(f, file);
       if (s.open) { await f.host.eval(s.close ?? `${API}.closeOverlay('test')`).catch(() => {}); await pause(500); }
