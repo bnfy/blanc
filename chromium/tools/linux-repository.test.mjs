@@ -422,3 +422,16 @@ with tempfile.TemporaryDirectory() as tmp:
             raise AssertionError(changed)
 `);
 });
+
+test('planUpload accepts Player at a generation above its Beta build but refuses a newer Beta', async () => {
+  const {planUpload} = await plan();
+  const {packageInfo} = await import('../linux/repository/paths.mjs');
+  const player = ['deb/pool/main/b/blanc-player/blanc-player_1.56.0_amd64.deb',
+    'rpm/stable/x86_64/blanc-player-1.56.0.x86_64.rpm'];
+  assert.deepEqual(player.map(packageInfo), ['amd64', 'x86_64'].map(arch => ({name: 'blanc-player', version: '1.56.0', arch})));
+  const options = {target: 'staging', generation: 4};
+  assert.equal(planUpload(tree([pkg(3), ...player]), options).filter(op => op.phase === 'pool').length, 3);
+  for (const invalid of [[pkg(5), ...player], [pkg(2), pkg(3), ...player], player]) {
+    assert.throws(() => planUpload(tree(invalid), options), /generation.*build/i);
+  }
+});
