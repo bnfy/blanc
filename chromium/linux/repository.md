@@ -34,6 +34,13 @@ must carry the mirrorlist into the package configuration. [librepo signature dow
 Apt uses `InRelease` and `Acquire-By-Hash`. Its SHA-256 index URLs continue
 to work after a switch. Both hosts serve the public key at `/blanc-repository.asc`.
 
+Before running the update and lifecycle proofs, deploy the updated staging
+Worker. On staging, `generations/<n>/proof/` accepts fixed index names for
+retained generations. The Worker uses the private inventory to serve the
+corresponding apt by-hash object or RPM XML archive. The runner checks the
+bytes against the named apt index or the locations in `repomd.xml` and
+reconstructs the original tree digest.
+
 ## Owner and runner handoff
 
 Run the commands below from the repository root. The Mac needs GnuPG, RPM
@@ -131,13 +138,12 @@ then `blanc-player.desktop` under one header. The arm64 indexes stay Beta only.
 
 Keep the private release folders under `~/Projects/Blanc/records/linux-release/`
 and `~/Projects/Blanc/records/player-linux-release/`. Each publication looks up
-the production pointer's digest in `signed-tree/signed-tree.json`, verifies
-its detached signature with the committed key, and checks the downloaded
-pool bytes against the signed hashes. The Worker keeps its retention inventory
-private. The four B-1 packages come from the matching signed approval on the
-Mac. Keep the Beta `signing-receipt.json` and the folder it names, or the
-Player release's `approved/` folder, including all private packages and
-signatures. Restore missing records before continuing.
+the production pointer's digest in `signed-tree/signed-tree.json` and verifies
+its detached signature with the committed key. It copies the packages from
+the matching local approval and checks each copy against the signed SHA-256
+and size when recorded. Keep the Beta `signing-receipt.json` and the folder
+it names, or the Player release's `approved/` folder, including all signatures
+and the four private B-1 packages. Restore missing records before continuing.
 
 For a Beta release, `linux-release.command` adds the published Player pair
 to the approval and transfers all ten files to the private draft. Only Beta

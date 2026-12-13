@@ -24,6 +24,10 @@ function fixture(t) {
   const work = path.join(root, version);
   fs.mkdirSync(work, {mode: 0o700});
   const current = inventory(beta(905));
+  const approved = path.join(root, 'linux-release', '158.0.8127.905', 'approval-fixture', 'packages');
+  fs.mkdirSync(approved, {recursive: true});
+  const builds = [...beta(904), ...beta(905)];
+  for (const file of builds) fs.writeFileSync(path.join(approved, file), file);
   const before = {generation: 905, previous: [904], digest: current.digest};
   const pointers = {production: before, staging: null};
   const io = {
@@ -40,9 +44,8 @@ function fixture(t) {
     },
     carry(pointer, dir) {
       assert.deepEqual(pointer, before);
-      const files = [...beta(904), ...beta(905)];
-      for (const file of files) fs.writeFileSync(path.join(dir, file), file);
-      return files.map(row);
+      for (const file of builds) fs.copyFileSync(path.join(approved, file), path.join(dir, file), fs.constants.COPYFILE_EXCL);
+      return builds.map(row);
     },
     approve(dir, output) {
       fs.cpSync(dir, output, {recursive: true});
@@ -74,7 +77,7 @@ function fixture(t) {
   };
   const run = stage => runStage(stage, work, io);
   const until = async stage => { for (const s of STAGES.slice(0, STAGES.indexOf(stage))) await run(s); };
-  return {work, run, until, io, pointers};
+  return {work, run, until, io, pointers, approved};
 }
 
 test('each stage requires its predecessor and the journal binds the release and carried Beta rows', async t => {
@@ -118,6 +121,19 @@ test('claim journals its number before a race and retries only that number', asy
   await assert.rejects(f.run('claim'), /Beta claimed/);
   f.io.next = () => 909;
   await assert.rejects(f.run('claim'), /Beta claimed/);
+});
+
+test('approve requires both local Beta builds and detects altered copies before signing', async t => {
+  const f = fixture(t);
+  await f.until('approve');
+  f.io.download = () => assert.fail('unexpected download during approval');
+  f.io.approve = () => assert.fail('unexpected signing of changed packages');
+  const previous = path.join(f.approved, beta(904)[0]);
+  fs.unlinkSync(previous);
+  await assert.rejects(f.run('approve'), {code: 'ENOENT'});
+  fs.writeFileSync(previous, beta(904)[0]);
+  fs.appendFileSync(path.join(f.approved, beta(905)[0]), 'changed');
+  await assert.rejects(f.run('approve'), /package changed/);
 });
 
 test('approve and sign reject Beta rows older than production', async t => {

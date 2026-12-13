@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {check, equal} from '../../release/policy.mjs';
-import {downloadFile, fileInfo, readIfPresent} from './files.mjs';
+import {fileInfo, readIfPresent} from './files.mjs';
 import {packageInfo} from './paths.mjs';
 import {planUpload} from './plan-upload.mjs';
 
@@ -21,7 +21,12 @@ export function productionRecord(pointer, root = records) {
       const work = path.join(base, entry.name);
       const signedTree = path.join(work, 'signed-tree/signed-tree.json');
       const bytes = readIfPresent(() => fs.readFileSync(signedTree));
-      if (bytes && JSON.parse(bytes).digest === pointer.digest) return {work, signedTree};
+      if (!bytes || JSON.parse(bytes).digest !== pointer.digest) continue;
+      const directory = lane === 'player-linux-release' ? 'approved'
+        : JSON.parse(fs.readFileSync(path.join(work, 'signing-receipt.json'))).directory;
+      const approved = path.resolve(work, directory);
+      check(approved.startsWith(path.resolve(work) + path.sep), 'approval outside the release folder');
+      return {work, signedTree, approved};
     }
   }
   check(false, 'restore the signed release records for production generation ' + pointer.generation);
@@ -40,9 +45,7 @@ export function verifiedJson(file, key = publicKey) {
   } finally { fs.rmSync(home, {recursive: true, force: true}); }
 }
 
-const downloadPublic = (file, output) => downloadFile('https://pkg.blanc.day/' + file, output);
-
-export async function carriedRows({signedTree, pointer, packageName, dest, key, fetchPublic = downloadPublic}) {
+export async function carriedRows({signedTree, approved, pointer, packageName, dest, key}) {
   const inventory = verifiedJson(signedTree, key);
   equal(inventory.digest, pointer.digest, 'signed inventory differs from production pointer');
   planUpload(inventory, {...pointer, target: 'staging'});
@@ -59,7 +62,7 @@ export async function carriedRows({signedTree, pointer, packageName, dest, key, 
     for (const row of selected) {
       const file = path.basename(row.path);
       const output = path.join(dir, file);
-      await fetchPublic(row.path, output);
+      fs.copyFileSync(path.join(approved, file), output, fs.constants.COPYFILE_EXCL);
       const {size, sha256} = fileInfo(output);
       // Schema 1 inventories contain only paths and hashes.
       if (row.size !== undefined) equal(size, row.size, 'production package size differs for ' + file);

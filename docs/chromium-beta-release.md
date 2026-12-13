@@ -1503,11 +1503,12 @@ as before (build-check, sign, staging, update-proof, hand-check, …). The night
 already ran `beta-install` on all four tarballs, so build-check should pass;
 it runs its own anyway.
 
-After Player ships, Beta's sign stage needs the previous production release
-folder on the Mac. It downloads Player's two packages, checks their hashes
-against the signed production inventory and includes them in the approval.
-The staging proofs include both packages in the tree digest. Keep the signed
-tree and the approval directory named in `signing-receipt.json` after release.
+After Player ships, Beta's sign stage copies Player's two packages from the
+production release folder on the Mac. It checks each copy against the signed
+production inventory and includes both in the approval. Keep the signed tree
+and the approval directory named in Beta's `signing-receipt.json` or Player's
+`approved/` folder. The staging proofs include both packages in the tree
+digest and require the [staging Worker's fixed index names](../chromium/linux/repository.md#repository-clients).
 
 **Hold commands.** Windows (`chromium/windows/draft-hold.mjs`, from the
 MacBook Pro; each takes `--draft fork-windows-candidate-rehearsal` for a
@@ -1582,8 +1583,9 @@ node chromium/release/player-linux-release.mjs status "$HOME/Projects/Blanc/reco
    signature, records the production pointer and verifies the signed inventory.
 2. `claim` reserves the next desktop number for Linux with purpose `repository`.
    This writes a reservation to `chromium/next`. Keep that number for retries.
-3. `approve` combines the verified Player files with the two approved Beta
-   builds. The owner signs a new approval. No package is signed again.
+3. `approve` copies both Beta builds from the production release's local
+   approval folder and combines them with the verified Player files.
+   The owner signs a new approval. No package is signed again.
 4. `metadata` transfers the files to the private candidate draft, runs
    `repo-metadata` and downloads the indexes. `sign` checks and signs the tree.
 5. `staging` publishes the signed tree to `pkg-staging.blanc.day`. `proof`

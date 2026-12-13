@@ -44,6 +44,13 @@ const commitPattern = /^[a-f0-9]{40}$/;
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const format = data => JSON.stringify(data, null, 2) + '\n';
 const version = build => CHROME_VERSION.slice(0, CHROME_VERSION.lastIndexOf('.') + 1) + build;
+// The record can select a pinned release tag, never supply a GitHub API path.
+const releaseTags = Array.from({length: 10000}, (_, build) => 'chromium-beta-linux-' + version(build));
+function releaseTag({build, tag}) {
+  check(Number.isInteger(build) && build > 1 && build < releaseTags.length, 'invalid desktop build');
+  equal(tag, releaseTags[build], 'invalid Linux beta tag');
+  return releaseTags[build];
+}
 const packageNames = (v, arch) => {
   const [deb, rpm] = arches[arch];
   return ['blanc-beta_' + v + '-1_' + deb + '.deb', 'blanc-beta-' + v + '-1.' + rpm + '.rpm'];
@@ -59,9 +66,8 @@ function candidateMatrix(r) {
 
 function validateRecord(r) {
   check(r?.schema === 1, 'linux-release.json schema must be 1');
-  check(Number.isInteger(r.build) && r.build > 1 && r.build <= 9999, 'invalid desktop build');
+  releaseTag(r);
   equal(r.version, version(r.build), 'version must use the pinned Chromium and claimed build');
-  equal(r.tag, 'chromium-beta-linux-' + r.version, 'invalid Linux beta tag');
   check(r.prerelease === true && r.makeLatest === false, 'Linux release must be a pre-release with latest=false');
   check(typeof r.sourceCommit === 'string' && commitPattern.test(r.sourceCommit), 'full release source commit required');
   if (r.proofSourceCommit !== undefined) equal(r.proofSourceCommit, r.sourceCommit, 'both builds must name the same source commit');
@@ -523,7 +529,7 @@ export function realIO(commands = ownerIO()) {
       return { claims, ledger, fingerprint: expected };
     },
     async snapshot(ctx) {
-      const tag = ctx.r.tag;
+      const tag = releaseTag(ctx.r);
       const refs = commands.exec('/usr/bin/git', ['-C', ROOT, 'ls-remote', '--exit-code', '--refs', 'origin', 'refs/tags/' + tag]);
       check(refs.status === 0 || refs.status === 2, 'cannot establish remote tag state');
       const commit = refs.status === 2 ? null : refs.stdout.trim().split('\t')[0];
@@ -678,7 +684,7 @@ export function realIO(commands = ownerIO()) {
     async readDraft(ctx, hashes) {
       const dir = scratch(ctx.work, 'read-draft');
       try {
-        gh(['release', 'download', ctx.r.tag, '--dir', dir], 'could not read back the draft');
+        gh(['release', 'download', releaseTag(ctx.r), '--dir', dir], 'could not read back the draft');
         equal(fs.readdirSync(dir).sort(), Object.keys(hashes).sort(), 'draft has unexpected assets');
         for (const [name, hash] of Object.entries(hashes)) equal(fileHash(path.join(dir, name)), hash, 'draft download differs: ' + name);
       } finally { fs.rmSync(dir, { recursive: true, force: true }); }
@@ -693,17 +699,18 @@ export function realIO(commands = ownerIO()) {
       '--certificate-oidc-issuer', COSIGN_ISSUER, path.join(dir, 'SHA256SUMS')], 'Sigstore verification against the pinned GitHub identity failed'),
     async write(op, value, ctx) {
       const { r } = ctx;
-      if (op === 'tag') api(['--method', 'POST', 'repos/' + REPO + '/git/refs', '-f', 'ref=refs/tags/' + r.tag, '-f', 'sha=' + value], 'could not create release tag');
+      const tag = releaseTag(r);
+      if (op === 'tag') api(['--method', 'POST', 'repos/' + REPO + '/git/refs', '-f', 'ref=refs/tags/' + tag, '-f', 'sha=' + value], 'could not create release tag');
       else if (op === 'draft') {
         equal(fileHash(path.join(ctx.work, 'release-notes.md')), ctx.journal.notes, 'approved release notes changed');
-        gh(['release', 'create', r.tag, '--verify-tag', '--draft', '--prerelease', '--latest=false', '--title', 'Blanc Beta ' + r.version + ' for Linux',
+        gh(['release', 'create', tag, '--verify-tag', '--draft', '--prerelease', '--latest=false', '--title', 'Blanc Beta ' + r.version + ' for Linux',
           '--notes-file', path.join(ctx.work, 'release-notes.md')], 'could not create private pre-release');
       } else if (op.startsWith('asset:')) {
         const file = path.join(ctx.assets, op.slice(6));
         equal(fileHash(file), value, 'asset changed before upload');
-        gh(['release', 'upload', r.tag, file], 'could not upload ' + op.slice(6));
+        gh(['release', 'upload', tag, file], 'could not upload ' + op.slice(6));
       } else if (op === 'production') adapter.upload('production', ctx, value);
-      else if (op === 'publish') gh(['release', 'edit', r.tag, '--draft=false', '--prerelease', '--latest=false'], 'could not publish pre-release');
+      else if (op === 'publish') gh(['release', 'edit', tag, '--draft=false', '--prerelease', '--latest=false'], 'could not publish pre-release');
       else check(false, 'unknown release write');
     },
     async readProduction(ctx) {

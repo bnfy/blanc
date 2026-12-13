@@ -530,6 +530,12 @@ test('a remote edit to approved notes stops both interrupted draft adoption and 
   }
 });
 
+test('a release record cannot supply a different GitHub request path', async () => {
+  const {realIO} = await import('./linux-release.mjs');
+  const adapter = realIO({exec() { assert.fail('unexpected network command'); }});
+  await assert.rejects(adapter.snapshot({r: {...r, tag: r.tag + '/other'}}), /invalid Linux beta tag/);
+});
+
 test('both GitHub snapshot paths preserve the exact draft body', async () => {
   const {realIO} = await import('./linux-release.mjs');
   const body = '## Linux beta\n\nRelease notes.\n';

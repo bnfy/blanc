@@ -240,14 +240,10 @@ export function realIO(commands = ownerIO()) {
     next: floor => nextRepositoryBuild(floor),
     claim: request => claimExact(request),
     async carry(pointer, dest) {
-      const {work, signedTree} = productionRecord(pointer);
-      const published = await carriedRows({signedTree, pointer, dest, packageName: 'blanc-beta'});
+      const {signedTree, approved} = productionRecord(pointer);
+      const published = await carriedRows({signedTree, approved, pointer, dest, packageName: 'blanc-beta'});
       // Only B is public. B-1 stays in the original private, signed approval.
-      const receipt = path.join(work, 'signing-receipt.json');
-      const {directory} = readIfPresent(() => read(receipt), {directory: 'approved'});
-      const dir = path.join(work, directory);
-      const record = approval(dir);
-      const rows = record.packages;
+      const rows = approval(approved).packages;
       for (const {file, size, sha256} of published) {
         equal(rows.find(p => p.file === file), {file, size, sha256}, 'production differs from its private Beta approval');
       }
@@ -255,7 +251,7 @@ export function realIO(commands = ownerIO()) {
         check(path.basename(row.file) === row.file && /^blanc-beta[-_][\d._a-z-]+\.(rpm|deb)$/.test(row.file),
           'invalid private Beta package name');
         if (!published.some(p => p.file === row.file)) {
-          fs.copyFileSync(path.join(dir, row.file), path.join(dest, row.file), fs.constants.COPYFILE_EXCL);
+          fs.copyFileSync(path.join(approved, row.file), path.join(dest, row.file), fs.constants.COPYFILE_EXCL);
         }
       }
       return rows;

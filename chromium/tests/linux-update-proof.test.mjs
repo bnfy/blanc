@@ -8,7 +8,8 @@ import {fileURLToPath} from 'node:url';
 import YAML from 'yaml';
 import {packageNames} from '../linux/candidate.mjs';
 import {sha256} from '../linux/repository/plan-upload.mjs';
-import {assertProduction, proofInputs, stageMetadata, verifyApproval, checkRefusal, proveUpdate} from './linux-update-proof.mjs';
+import worker from '../linux/repository/worker/index.mjs';
+import {assertProduction, fixtureHandler, proofInputs, stageMetadata, verifyApproval, checkRefusal, proveUpdate} from './linux-update-proof.mjs';
 import {checkCatalog, prepareLifecycleTree} from './linux-repo-lifecycle.mjs';
 import {CHROME_VERSION as PINNED_CHROME} from '../release/policy.mjs';
 // The pinned Chromium's first three numbers; a build is the last.
@@ -125,18 +126,78 @@ function stagingFixture({dep11 = false, player = false} = {}) {
       return {file: path.basename(key), size: key.length, sha256: sha256(key)};
     })};
   }
-  const digest = sha256([...objects.keys()].sort().map(key => sha256(objects.get(key)) + '  ' + key + '\n').join(''));
+  const files = [...objects.keys()].sort().map(path => ({path, sha256: sha256(objects.get(path))}));
+  const digest = sha256(files.map(row => row.sha256 + '  ' + row.path + '\n').join(''));
   const pointer = {generation: 908, digest, previous: []};
+  const bucket = {
+    async get(key) {
+      if (key === 'current.json') return Response.json(pointer);
+      if (key === 'generations/908/signed-tree.json') return Response.json({schema: 1, digest, files});
+      assert.ok(key.startsWith('generations/908/'), key);
+      const bytes = objects.get(key.slice('generations/908/'.length));
+      return bytes && Object.assign(new Response(bytes), {size: bytes.length});
+    }
+  };
   const read = async (key, output) => {
-    if (key === 'current.json') return Buffer.from(JSON.stringify(pointer));
-    assert.ok(key.startsWith('generations/908/'), key);
-    const bytes = objects.get(key.slice('generations/908/'.length));
-    assert.ok(bytes, key);
+    assert.doesNotMatch(key, /[a-f0-9]{64}|by-hash|signed-tree/);
+    const response = await worker.fetch(new Request('https://pkg-staging.blanc.day/' + key), {PACKAGES: bucket});
+    assert.ok(response.ok, key);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (key === 'current.json') return bytes;
     fs.writeFileSync(output, bytes, {flag: 'wx'});
     return fs.readFileSync(output);
   };
-  return {approval, pointer, read, objects};
+  return {approval, pointer, read, objects, bucket};
 }
+
+test('fixed proof aliases are staging-only, pinned to a retained generation and limited to indexes', async () => {
+  const {bucket} = stagingFixture();
+  const proof = 'generations/908/proof/';
+  const index = 'rpm/stable/x86_64/repodata/primary.xml.gz';
+  const request = (key, host = 'pkg-staging.blanc.day') => worker.fetch(new Request('https://' + host + '/' + key), {PACKAGES: bucket});
+  assert.equal(await (await request(proof + index)).text(), 'primary');
+  assert.equal((await request(proof + index, 'pkg.blanc.day')).status, 404);
+  for (const key of ['proof/' + index, 'generations/907/proof/' + index, proof + 'signed-tree.json',
+    'generations/908/signed-tree.json', proof + 'rpm/stable/x86_64/repodata/unknown.xml.gz']) {
+    assert.equal((await request(key)).status, 404);
+  }
+});
+
+test('staging compares RPM locations and apt by-hash bytes without requesting parsed paths', async t => {
+  const {objects, approval, read} = stagingFixture();
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-index-'));
+  t.after(() => fs.rmSync(scratch, {recursive: true, force: true}));
+  const capture = () => stageMetadata(inputs(), approval, fs.mkdtempSync(path.join(scratch, 'tree-')), read);
+  const xml = 'rpm/stable/x86_64/repodata/repomd.xml';
+  objects.set(xml, Buffer.from(objects.get(xml).toString().replace(sha256('primary'), 'f'.repeat(64))));
+  await assert.rejects(capture, /repomd.xml locations/);
+  const index = 'deb/dists/stable/main/binary-amd64/';
+  objects.set(index + 'by-hash/SHA256/' + sha256(index + 'Packages'), Buffer.from('wrong bytes'));
+  await assert.rejects(capture, /by-hash copy differs/);
+});
+
+test('the fixture serves only exact paths to regular files present at startup', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-files-'));
+  t.after(() => fs.rmSync(root, {recursive: true, force: true}));
+  fs.mkdirSync(path.join(root, 'repodata'));
+  const file = path.join(root, 'repodata/repomd.xml');
+  fs.writeFileSync(file, 'index');
+  fs.symlinkSync(file, path.join(root, 'alias'));
+  const handle = fixtureHandler(root, new Set());
+  const head = url => {
+    let result;
+    handle({method: 'HEAD', url}, {writeHead(status) { result = status; return this; }, end() {}});
+    return result;
+  };
+  fs.writeFileSync(path.join(root, 'new'), 'later');
+  assert.equal(head('/repodata/repomd.xml'), 200);
+  for (const url of ['/repodata', '/repodata/../repodata/repomd.xml', '/repodata//repomd.xml',
+    '/repodata/repomd.xml?x=1', '/alias', '/new']) assert.equal(head(url), 404, url);
+  fs.unlinkSync(file);
+  assert.equal(head('/repodata/repomd.xml'), 404);
+  fs.symlinkSync(path.join(root, 'new'), file);
+  assert.equal(head('/repodata/repomd.xml'), 404);
+});
 
 test('captures the DEP-11 catalog exactly when the signed Release lists it', async t => {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'proof-dep11-'));

@@ -24,26 +24,41 @@ test('productionRecord skips missing lanes and inventories but propagates other 
   fs.mkdirSync(path.dirname(signedTree), {recursive: true});
   assert.throws(() => productionRecord(pointer, root), /restore/);
   fs.writeFileSync(signedTree, JSON.stringify(pointer));
-  assert.deepEqual(productionRecord(pointer, root), {work, signedTree});
+  assert.deepEqual(productionRecord(pointer, root), {work, signedTree, approved: path.join(work, 'approved')});
   fs.writeFileSync(path.join(root, 'linux-release'), 'not a directory');
   assert.throws(() => productionRecord(pointer, root), {code: 'ENOTDIR'});
 });
 
-test('repository downloads use HTTPS curl, check the transfer size and refuse to overwrite files', t => {
+test('a Beta record requires the approval directory from its signing receipt', t => {
+  const root = temporary(t), work = path.join(root, 'linux-release', '158.0.8127.905');
+  const signedTree = path.join(work, 'signed-tree/signed-tree.json');
+  const pointer = {generation: 905, digest: sha256('production')};
+  fs.mkdirSync(path.dirname(signedTree), {recursive: true});
+  fs.writeFileSync(signedTree, JSON.stringify(pointer));
+  const receipt = path.join(work, 'signing-receipt.json');
+  assert.throws(() => productionRecord(pointer, root), {code: 'ENOENT'});
+  fs.writeFileSync(receipt, JSON.stringify({directory: '../other'}));
+  assert.throws(() => productionRecord(pointer, root), /outside/);
+  const directory = 'approval-fixture/packages';
+  fs.writeFileSync(receipt, JSON.stringify({directory}));
+  assert.deepEqual(productionRecord(pointer, root), {work, signedTree, approved: path.join(work, directory)});
+});
+
+test('staging downloads use HTTPS curl, check the transfer size and refuse to overwrite files', t => {
   const dir = temporary(t);
   const output = path.join(dir, 'package');
   fs.writeFileSync(path.join(dir, 'curl'), [
     '#!/bin/bash', 'set -eu',
     '[[ "${*:4:10}" == "--fail --silent --show-error --proto =https --max-redirs 0 --max-time 300 -o" ]]',
     'shift 13',
-    '[[ "$2" == https://pkg.blanc.day/* ]]',
-    'file=${2#https://pkg.blanc.day/}',
+    '[[ "$2" == https://pkg-staging.blanc.day/* ]]',
+    'file=${2#https://pkg-staging.blanc.day/}',
     'printf %s "$file" > "$1"',
     'if [[ "$file" == truncated ]]; then echo 99; else printf %s "${#file}"; fi', ''
   ].join('\n'), {mode: 0o700});
   const original = process.env.PATH;
   process.env.PATH = dir + path.delimiter + original;
-  const download = file => downloadFile('https://pkg.blanc.day/' + file, output);
+  const download = file => downloadFile('https://pkg-staging.blanc.day/' + file, output);
   try {
     assert.throws(() => download('truncated'), /size/);
     download(player[0]);
@@ -52,7 +67,7 @@ test('repository downloads use HTTPS curl, check the transfer size and refuse to
   } finally { process.env.PATH = original; }
 });
 
-test('carriedRows verifies the published Player files and refuses a changed byte, wrong pointer or unsigned tree', async t => {
+test('carriedRows copies approved Player files exclusively and rejects missing or altered bytes and invalid records', async t => {
   const dir = temporary(t);
   const gpg = (...args) => execFileSync('gpg', ['--no-options', '--homedir', dir, '--batch', ...args], {stdio: 'pipe'});
   t.after(() => execFileSync('gpgconf', ['--homedir', dir, '--kill', 'all']));
@@ -65,24 +80,22 @@ test('carriedRows verifies the published Player files and refuses a changed byte
   const digest = sha256(files.map(f => f.sha256 + '  ' + f.path + '\n').join(''));
   fs.writeFileSync(signedTree, JSON.stringify({schema: 1, files, digest}));
   gpg('--armor', '--detach-sign', signedTree);
-  const args = {signedTree, key, pointer: {generation: 2, digest, previous: []}, packageName: 'blanc-player'};
+  const approved = path.join(dir, 'approved');
+  fs.mkdirSync(approved);
+  const args = {signedTree, approved, key, pointer: {generation: 2, digest, previous: []}, packageName: 'blanc-player'};
   const dest = path.join(dir, 'packages');
   const expected = player.map(p => ({path: p, file: path.basename(p), sha256: sha256(p), size: p.length}));
-  assert.deepEqual(await carriedRows({...args, dest, fetchPublic: (file, output) => fs.writeFileSync(output, file)}), expected);
+  await assert.rejects(carriedRows(args), {code: 'ENOENT'});
+  for (const file of player) fs.writeFileSync(path.join(approved, path.basename(file)), file);
+  assert.deepEqual(await carriedRows({...args, dest}), expected);
+  await assert.rejects(carriedRows({...args, dest}), {code: 'EEXIST'});
+  assert.deepEqual(await carriedRows(args), expected);
+  const source = path.join(approved, expected[0].file);
+  fs.writeFileSync(source, 'x' + player[0].slice(1));
+  await assert.rejects(carriedRows(args), /digest/);
+  fs.writeFileSync(source, 'short');
+  await assert.rejects(carriedRows(args), /size/);
   for (const file of player) assert.equal(fs.readFileSync(path.join(dest, path.basename(file)), 'utf8'), file);
-  let scratch;
-  const fetchPublic = (file, output) => {
-    scratch = path.dirname(output);
-    fs.copyFileSync(path.join(dest, path.basename(file)), output);
-  };
-  assert.deepEqual(await carriedRows({...args, fetchPublic}), expected);
-  assert.throws(() => fs.readdirSync(scratch), {code: 'ENOENT'});
-  await assert.rejects(carriedRows({...args, fetchPublic(file, output) {
-    fetchPublic(file, output);
-    fs.writeFileSync(output, 'x' + file.slice(1));
-  }}), /digest/);
-  assert.throws(() => fs.readdirSync(scratch), {code: 'ENOENT'});
-  await assert.rejects(carriedRows({...args, fetchPublic: (file, output) => fs.writeFileSync(output, 'short')}), /size/);
   await assert.rejects(carriedRows({...args, pointer: {...args.pointer, digest: sha256('other')}}), /pointer|generation/);
   fs.appendFileSync(signedTree, ' ');
   await assert.rejects(carriedRows(args), /signature/);

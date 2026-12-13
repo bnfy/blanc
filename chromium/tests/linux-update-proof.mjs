@@ -10,7 +10,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
 import {ASSET_NAME, packageNames} from '../linux/candidate.mjs';
-import {downloadFile, fileInfo, readIfPresent} from '../linux/repository/files.mjs';
+import {downloadFile, fileInfo} from '../linux/repository/files.mjs';
 import {planUpload, sha256} from '../linux/repository/plan-upload.mjs';
 import {CHROME_VERSION} from '../release/policy.mjs';
 import {assertEnrolledKey, hashFile, launchAppImage, seedInstallHome, seedSnapshot, sessionEnvironment} from './lib/linux-seed.mjs';
@@ -66,46 +66,61 @@ export async function stageMetadata(spec, approval, dir, read = readStaging) {
   assert.equal(pointer.generation, spec.to, 'Unexpected staging generation');
   assert.ok(Array.isArray(pointer.previous), 'Missing staging generation history');
   assert.equal(approval.releaseVersion, spec.toVersion);
-  const files = [], captured = new Map();
-  async function capture(file) {
-    // Content-addressed copies can be shared (both architectures' identical
-    // DEP-11 catalogs have one by-hash file); the tree lists each path once.
-    if (captured.has(file)) return captured.get(file);
-    const output = path.join(dir, file);
+  const generation = 'generations/' + spec.to + '/';
+  const files = [], captured = new Set();
+  async function capture(name, byHash = false) {
+    // Only fixed names reach curl. Reconstruct content-addressed filenames
+    // locally from the bytes served by the generation's proof aliases.
+    const output = path.join(dir, byHash ? name + '.proof' : name);
     mkdir(path.dirname(output));
-    const bytes = await read('generations/' + pointer.generation + '/' + file, output);
-    captured.set(file, bytes);
-    files.push({path: file, sha256: sha256(bytes)});
-    return bytes;
+    const bytes = await read(generation + (byHash ? 'proof/' : '') + name, output);
+    const digest = sha256(bytes);
+    let file = name;
+    if (byHash) {
+      file = path.posix.dirname(name) + '/' + (name.startsWith('deb/')
+        ? 'by-hash/SHA256/' + digest : digest + '-' + path.posix.basename(name));
+      // Identical DEP-11 catalogs share one by-hash entry.
+      if (!captured.has(file)) {
+        const target = path.join(dir, file);
+        mkdir(path.dirname(target));
+        fs.linkSync(output, target);
+      }
+      fs.unlinkSync(output);
+    }
+    if (!captured.has(file)) files.push({path: file, sha256: digest});
+    captured.add(file);
+    return {bytes, file, digest};
+  }
+  async function captureApt(name) {
+    const index = await capture(name);
+    const copy = await capture(name, true);
+    assert.equal(copy.digest, index.digest, 'Staging by-hash copy differs for ' + name);
   }
   await capture('blanc-repository.asc');
-  let release;
-  for (const name of ['InRelease', 'Release', 'Release.gpg']) {
-    const bytes = await capture(apt + '/' + name);
-    if (name === 'Release') release = bytes.toString();
-  }
+  await capture(apt + '/InRelease');
+  const release = (await capture(apt + '/Release')).bytes.toString();
+  await capture(apt + '/Release.gpg');
   // The App Center catalog is in a tree exactly when its signed Release lists it.
   const listed = new Set(release.split('\n').map(line => line.trim().split(/\s+/)[2]).filter(Boolean));
   for (const arch of ['x64', 'arm64']) {
     const debArch = arch === 'x64' ? 'amd64' : 'arm64';
     const rpmBase = 'rpm/stable/' + (arch === 'x64' ? 'x86_64' : 'aarch64');
     const index = apt + '/main/binary-' + debArch + '/';
-    for (const name of ['Packages', 'Packages.gz']) {
-      const bytes = await capture(index + name);
-      await capture(index + 'by-hash/SHA256/' + sha256(bytes));
-    }
+    for (const name of ['Packages', 'Packages.gz']) await captureApt(index + name);
     for (const name of ['.yml', '.yml.gz']) {
       const catalog = 'main/dep11/Components-' + debArch + name;
-      if (!listed.has(catalog)) continue;
-      const bytes = await capture(apt + '/' + catalog);
-      await capture(apt + '/main/dep11/by-hash/SHA256/' + sha256(bytes));
+      if (listed.has(catalog)) await captureApt(apt + '/' + catalog);
     }
-    const xml = await capture(rpmBase + '/repodata/repomd.xml');
-    await capture(rpmBase + '/repodata/repomd.xml.asc');
-    // Task 4 verifies createrepo_c's three content-addressed XML paths before signing.
-    const hrefs = [...xml.toString().matchAll(/\bhref="(repodata\/[a-f0-9]{64}-(?:primary|filelists|other)\.xml\.gz)"/g)];
-    assert.equal(hrefs.length, 3, 'Unexpected repomd.xml locations');
-    for (const [, href] of hrefs) await capture(rpmBase + '/' + href);
+    const repodata = rpmBase + '/repodata/';
+    const xml = (await capture(repodata + 'repomd.xml')).bytes.toString();
+    await capture(repodata + 'repomd.xml.asc');
+    const hrefs = [...xml.matchAll(/\bhref="([^"]*)"/g)].map(match => match[1]);
+    const expected = [];
+    for (const kind of ['primary', 'filelists', 'other']) {
+      const {file} = await capture(repodata + kind + '.xml.gz', true);
+      expected.push('repodata/' + path.posix.basename(file));
+    }
+    assert.deepEqual(hrefs.sort(), expected.sort(), 'Unexpected repomd.xml locations');
     for (const [kind, name] of Object.entries(packageNames(spec.toVersion, arch, 'beta'))) {
       const matches = approval.packages.filter(row => row.file === name);
       assert.equal(matches.length, 1, 'No unique owner approval for ' + name);
@@ -226,13 +241,22 @@ function changeOneByte(file) {
 
 // The package manager only sees this case's directory and a fresh URL. Record
 // successful GETs so a cached result or a failure fetching another file cannot pass.
-async function serveFixture(root, use) {
-  const requests = new Set();
-  const server = http.createServer((req, res) => {
-    const file = path.resolve(root, '.' + req.url);
-    if (!file.startsWith(root + '/')) return res.writeHead(404).end();
-    const fd = readIfPresent(() => fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK));
-    if (fd === undefined) return res.writeHead(404).end();
+export function fixtureHandler(root, requests) {
+  const files = new Map();
+  for (const entry of fs.readdirSync(root, {recursive: true, withFileTypes: true})) {
+    if (!entry.isFile()) continue;
+    const file = path.resolve(entry.parentPath, entry.name);
+    files.set('/' + path.relative(root, file).split(path.sep).join('/'), file);
+  }
+  return (req, res) => {
+    const file = files.get(req.url);
+    if (file === undefined) return res.writeHead(404).end();
+    let fd;
+    try { fd = fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK); }
+    catch (error) {
+      if (error.code === 'ENOENT' || error.code === 'ELOOP') return res.writeHead(404).end();
+      throw error;
+    }
     const stat = fs.fstatSync(fd);
     if (!stat.isFile()) {
       fs.closeSync(fd);
@@ -242,7 +266,12 @@ async function serveFixture(root, use) {
     res.writeHead(200, {'Content-Length': stat.size, 'Cache-Control': 'no-store'});
     if (req.method === 'HEAD') { fs.closeSync(fd); res.end(); }
     else fs.createReadStream(file, {fd}).on('error', e => res.destroy(e)).pipe(res);
-  });
+  };
+}
+
+async function serveFixture(root, use) {
+  const requests = new Set();
+  const server = http.createServer(fixtureHandler(root, requests));
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   try { return await use('http://127.0.0.1:' + server.address().port, requests); }

@@ -99,13 +99,13 @@ async function approvedPackages(approved, tree, work, format) {
 // The same Worker as production, backed by the signed local tree and a single pointer.
 // Keep the large browser packages on disk while apt or dnf downloads them.
 function repositoryServer(tree, generation, cert, tlsKey) {
-  const files = new Set(JSON.parse(read(path.join(tree, 'signed-tree.json'))).files.map(r => r.path));
+  const files = new Map(JSON.parse(read(path.join(tree, 'signed-tree.json'))).files.map(r => [r.path, path.join(tree, r.path)]));
   const bucket = {
     async get(object) {
       if (object === 'current.json') return {json: () => ({generation, previous: []})};
       const name = object.replace(new RegExp('^generations/' + generation + '/'), '');
-      if (!files.has(name)) return null;
-      const file = path.join(tree, name);
+      const file = files.get(name);
+      if (file === undefined) return null;
       return {size: fs.statSync(file).size, get body() { return Readable.toWeb(fs.createReadStream(file)); }};
     },
   };
