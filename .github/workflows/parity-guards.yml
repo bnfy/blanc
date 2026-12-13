@@ -298,8 +298,9 @@ jobs:
   shared-spaces:
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
-    # Two real clients and hard restarts, obeying the real 10-GET/60-second
-    # window: 16 minutes in one job, so its scenarios are split across three.
+    # The two-client scenario waits for scheduled sync across several real
+    # 10-GET/60-second windows. Run it alone while the other two jobs split
+    # the remaining scenarios, so adding tests never queues them behind it.
     strategy:
       fail-fast: false
       matrix:
@@ -314,16 +315,23 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Shared Spaces window and consent acceptance
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           bash scripts/ci-apt-mirror.sh
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gnome-keyring dbus-x11 libsecret-1-0
           bash scripts/ci-enable-linux-sandbox.sh
-          dbus-run-session -- bash -c '
+          dbus-run-session -- bash <<'BASH'
             set -euo pipefail
             printf "%s\n" "blanc-ci-fixture" | gnome-keyring-daemon --unlock --components=secrets
-            BLANC_TEST_SECURE_STORAGE=1 XDG_CURRENT_DESKTOP=GNOME xvfb-run -a npx cucumber-js -c test/desktop/cucumber.mjs -p runnable --tags @F57 --shard ${{ matrix.shard }}/3
-          '
+            if [[ "$SHARD" == 3 ]]; then
+              selection=(--tags "@F57 and @two-clients")
+            else
+              selection=(--tags "@F57 and not @two-clients" --shard "$SHARD/2")
+            fi
+            BLANC_TEST_SECURE_STORAGE=1 XDG_CURRENT_DESKTOP=GNOME xvfb-run -a npx cucumber-js -c test/desktop/cucumber.mjs -p runnable "${selection[@]}"
+          BASH
 
   favorites-import:
     needs: changes
