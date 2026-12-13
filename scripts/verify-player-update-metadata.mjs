@@ -2,7 +2,7 @@
 // Blanc Player's updater metadata, checked before anything is published to
 // bnfy/blanc-player (spec docs/superpowers/specs/2026-12-13-blanc-player-first-release-design.md).
 //
-// electron-updater reads latest-mac.yml, latest.yml and latest-linux.yml from
+// electron-updater reads latest-mac.yml and latest.yml from
 // the release it finds. For each file present this proves that:
 // - it names the version being released;
 // - every file it points at is one of Player's (Blanc-Player-*), so Player's
@@ -10,7 +10,7 @@
 //   the same rule the apps run);
 // - each named file is in the staged release with the size and SHA-512 the
 //   metadata promises, so an update never fails its own integrity check.
-//   node scripts/verify-player-update-metadata.mjs --dir <staged> --version 1.56.0 --platforms mac,windows,linux
+//   node scripts/verify-player-update-metadata.mjs --dir <staged> --version 1.56.0 --platforms mac,windows
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,7 +21,7 @@ const require = createRequire(import.meta.url);
 const yaml = require('js-yaml');
 const { updateBelongsTo } = require('../src/main/update-flavor.js');
 
-export const METADATA_FILES = { mac: 'latest-mac.yml', windows: 'latest.yml', linux: 'latest-linux.yml' };
+export const METADATA_FILES = { mac: 'latest-mac.yml', windows: 'latest.yml' };
 
 const sha512 = (bytes) => crypto.createHash('sha512').update(bytes).digest('base64');
 
@@ -71,7 +71,7 @@ export function checkDirectory({ dir, version, platforms }) {
     return fs.existsSync(file) ? fs.readFileSync(file) : null;
   };
   for (const platform of platforms) {
-    const name = METADATA_FILES[platform];
+    const name = Object.hasOwn(METADATA_FILES, platform) && METADATA_FILES[platform];
     if (!name) {
       problems.push(`unknown platform: ${platform}`);
       continue;
@@ -95,13 +95,13 @@ function main(argv) {
   const version = option('version');
   const platforms = (option('platforms') ?? '').split(',').filter(Boolean);
   if (!dir || !version || platforms.length === 0) {
-    console.error('usage: verify-player-update-metadata.mjs --dir <staged> --version <x.y.z> --platforms mac,windows,linux');
+    console.error('usage: verify-player-update-metadata.mjs --dir <staged> --version <x.y.z> --platforms mac,windows');
     return 2;
   }
   const problems = checkDirectory({ dir: path.resolve(dir), version, platforms });
   for (const problem of problems) console.error(problem);
   if (problems.length) return 1;
-  console.log(`Blanc Player update metadata OK — ${platforms.map((p) => METADATA_FILES[p]).join(', ')}`);
+  console.log(`Blanc Player update metadata OK for ${platforms.map((p) => METADATA_FILES[p]).join(', ')}`);
   return 0;
 }
 

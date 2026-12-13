@@ -1638,7 +1638,6 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       RELEASE_RUNTIME: ecs
-      BLANC_ECS_PACKAGE_ROOT: ${{ format('{0}/dist/linux-unpacked', github.workspace) }}
       BLANC_UPDATE_CHANNEL: ecs-qualification-disabled
     permissions:
       contents: read
@@ -1683,16 +1682,23 @@ jobs:
       - name: Verify packaged blocker inputs
         run: npm run adblock:check
 
+      - name: Install Linux packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm apparmor apparmor-utils
+
       - name: Build Player
-        env:
-          RELEASE_MODE: ${{ inputs.mode }}
+        shell: bash
         run: |
           BLANC_ECS_RELEASE_PIPELINE=1 node scripts/build-ecs-production.cjs --release --flavor player --linux --x64
           VERSION=$(node -p "require('./package.json').version")
-          [ -f "dist/Blanc-Player-$VERSION.AppImage" ] || { echo "Player AppImage missing" >&2; exit 1; }
-          if [ "$RELEASE_MODE" = release ]; then
-            [ -f dist/latest-linux.yml ] || { echo "Expected release file missing: dist/latest-linux.yml" >&2; exit 1; }
-          fi
+          deb="dist/blanc-player_${VERSION}_amd64.deb"
+          rpm="dist/blanc-player-$VERSION.x86_64.rpm"
+          test -s "$deb" && test -s "$rpm" || { echo "Missing Player package" >&2; exit 1; }
+          if compgen -G 'dist/*.AppImage' >/dev/null; then echo "Unexpected AppImage" >&2; exit 1; fi
+          packages=(dist/*.deb dist/*.rpm)
+          test "${#packages[@]}" = 2
+          node scripts/verify-linux-desktop-entry.js --player-package "$deb"
 
       - name: Verify ECS release identity and archive pin
         run: node scripts/verify-ecs-production-package.cjs --release dist/linux-unpacked
@@ -1706,18 +1712,15 @@ jobs:
       - name: Verify hardened Electron fuses
         run: node scripts/verify-electron-fuses.mjs --ecs dist/linux-unpacked/blanc-player
 
-      - name: Verify the AppImage desktop entry is not a browser
+      - name: Install Player with Ubuntu sandbox restrictions enabled
         run: |
-          VERSION=$(node -p "require('./package.json').version")
-          APPIMAGE="$PWD/dist/Blanc-Player-$VERSION.AppImage"
-          EXTRACT_DIR="$RUNNER_TEMP/player-appimage"
-          mkdir -p "$EXTRACT_DIR"
-          chmod +x "$APPIMAGE"
-          cd "$EXTRACT_DIR"
-          "$APPIMAGE" --appimage-extract >/dev/null
-          DESKTOP_ENTRY=$(find squashfs-root -maxdepth 1 -type f -name '*.desktop' -print -quit)
-          [ -n "$DESKTOP_ENTRY" ] || { echo "AppImage desktop entry missing" >&2; exit 1; }
-          node "$GITHUB_WORKSPACE/scripts/verify-linux-desktop-entry.js" --player "$DESKTOP_ENTRY"
+          test "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns)" = 1
+          sudo apt-get install -y ./dist/blanc-player_*_amd64.deb
+          test "$(cat '/opt/Blanc Player/resources/package-type')" = deb
+          test "$(readlink -f /usr/bin/blanc-player)" = '/opt/Blanc Player/blanc-ecs-launcher'
+          sudo grep -Fq '"/opt/Blanc Player/blanc-player"' /etc/apparmor.d/blanc-player
+          sudo grep -q 'userns,' /etc/apparmor.d/blanc-player
+          sudo aa-status | grep -q blanc-player
 
       # Release runs build the player-vX.Y.Z tag, which may predate this
       # smoke; it comes from the workflow commit, as Blanc's smoke harness does.
@@ -1729,21 +1732,86 @@ jobs:
           git fetch --no-tags origin "$VERIFICATION_SHA"
           git show "$VERIFICATION_SHA:test/desktop/player-drm-smoke.mjs" > test/desktop/player-drm-smoke.mjs
 
-      - name: Enable Chromium user namespaces in this disposable Linux runner
-        run: bash scripts/ci-enable-linux-sandbox.sh
-
       - name: Verify protected playback after a handoff
-        env:
-          APPIMAGE_EXTRACT_AND_RUN: '1'
         run: |
-          command -v xvfb-run >/dev/null && command -v dbus-run-session >/dev/null || {
-            echo "xvfb-run and dbus-run-session are required on the runner" >&2
-            exit 1
-          }
-          VERSION=$(node -p "require('./package.json').version")
-          export BLANC_PACKAGED_EXECUTABLE="$PWD/dist/Blanc-Player-$VERSION.AppImage"
-          chmod +x "$BLANC_PACKAGED_EXECUTABLE"
+          export BLANC_PLAYER_LAUNCHER='/opt/Blanc Player/blanc-ecs-launcher'
           dbus-run-session -- xvfb-run -a node test/desktop/player-drm-smoke.mjs
+
+      - name: Check package sources and removal on Debian and Fedora
+        shell: bash
+        run: |
+          for image in debian:12 fedora:45; do
+            docker run --rm -i -v "$PWD/dist:/dist:ro" "$image" bash -euo pipefail <<'CONTAINER'
+          if [ -f /etc/debian_version ]; then
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            install_player() { apt-get install -y /dist/blanc-player_*_amd64.deb; }
+            remove_player() { dpkg --purge blanc-player; }
+            source_file=/etc/apt/sources.list.d/blanc-beta.list
+            key=/usr/share/keyrings/blanc-beta.gpg
+            type=deb
+          else
+            dnf install -y diffutils
+            install_player() {
+              local repos=()
+              if [ -f "$source_file" ]; then repos+=(--disablerepo=blanc-beta); fi
+              dnf install -y --nogpgcheck "${repos[@]}" /dist/blanc-player-*.x86_64.rpm
+            }
+            remove_player() { rpm -e blanc-player; }
+            source_file=/etc/yum.repos.d/blanc-beta.repo
+            key=/etc/pki/rpm-gpg/RPM-GPG-KEY-blanc
+            type=rpm
+          fi
+          assert_source() {
+            test -s "$key"
+            test "$(grep -rhF 'https://pkg.blanc.day/' "$(dirname "$source_file")" | wc -l)" -eq 1
+            if [ "$type" = deb ]; then
+              grep -Fxq 'deb [arch=amd64 signed-by=/usr/share/keyrings/blanc-beta.gpg] https://pkg.blanc.day/deb stable main' "$source_file"
+            else
+              grep -Fxq 'gpgcheck=1' "$source_file"
+              grep -Fxq 'repo_gpgcheck=1' "$source_file"
+              grep -Fxq 'gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-blanc' "$source_file"
+            fi
+          }
+
+          install_player
+          test "$(cat '/opt/Blanc Player/resources/package-type')" = "$type"
+          test "$(readlink -f /usr/bin/blanc-player)" = '/opt/Blanc Player/blanc-ecs-launcher'
+          test -x /usr/bin/blanc-player
+          test -s /usr/lib/blanc-player/blanc-cdm-preload.so
+          test -s /usr/share/metainfo/blanc-player.metainfo.xml
+          grep -Fxq 'Exec="/opt/Blanc Player/blanc-ecs-launcher" %U' /usr/share/applications/blanc-player.desktop
+          assert_source
+          cp "$source_file" /tmp/source
+          cp "$key" /tmp/key
+          remove_player
+          test ! -e "$source_file" && test ! -e "$key" || exit 1
+          test ! -L /usr/bin/blanc-player
+
+          # Reinstall beside Beta's existing source, then simulate its removal.
+          if [ "$type" = rpm ]; then
+            sed -i 's|^gpgkey=.*|gpgkey=file:///opt/bnfy/blanc-beta/blanc-repository.asc|' /tmp/source
+          fi
+          install -Dm644 /tmp/source "$source_file"
+          install -Dm644 /tmp/key "$key"
+          install_player
+          cmp /tmp/source "$source_file"
+          cmp /tmp/key "$key"
+          test "$(grep -rhF 'https://pkg.blanc.day/' "$(dirname "$source_file")" | wc -l)" -eq 1
+          rm "$source_file" "$key"
+          /etc/cron.daily/blanc-player
+          assert_source
+          remove_player
+
+          mkdir -p /etc/default
+          echo repo_add=false > /etc/default/blanc-player
+          install_player
+          /etc/cron.daily/blanc-player
+          test ! -e "$source_file"
+          test ! -e "$key"
+          remove_player
+          CONTAINER
+          done
 
       - name: Preserve Player playback evidence
         if: ${{ always() }}
@@ -1762,7 +1830,8 @@ jobs:
           if-no-files-found: error
           retention-days: 3
           path: |
-            dist/Blanc-Player-*.AppImage
+            dist/blanc-player_*_amd64.deb
+            dist/blanc-player-*.x86_64.rpm
 
       - name: Keep the Player release files for publication
         if: ${{ inputs.mode == 'release' }}
@@ -1772,8 +1841,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           path: |
-            dist/Blanc-Player-*.AppImage
-            dist/latest-linux.yml
+            dist/blanc-player_*_amd64.deb
+            dist/blanc-player-*.x86_64.rpm
 
   # Build provenance for a Player release's Windows and Linux files, attested in
   # this repository (gh attestation verify --repo bnfy/blanc), from the exact
@@ -1799,5 +1868,5 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           # Every file the build jobs kept (installer, blockmap, signature
-          # record, AppImage, updater metadata), whichever platforms ran.
+          # record, Linux packages, updater metadata), whichever platforms ran.
           subject-path: player-release/*

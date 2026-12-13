@@ -26,14 +26,16 @@ test('the script parses, is executable and is the release:player command', () =>
   assert.equal(require('../../package.json').scripts['release:player'], 'scripts/release-player.sh');
 });
 
-const runScript = (env) => spawnSync('bash', [scriptPath], {
+// Exercise just the input guards in isolation, never the owner command.
+const guards = script.slice(0, at("# Player's Mac build is Apple Silicon only"));
+const runGuards = (env) => spawnSync('bash', ['-c', guards, scriptPath], {
   cwd: root, encoding: 'utf8', input: '',
   env: { PATH: process.env.PATH, HOME: process.env.HOME, ...env },
 });
 
 test('it refuses a source that is not a stable Blanc tag before doing anything', { skip: process.platform === 'win32' }, () => {
   for (const tag of ['', '1.56.0', 'player-v1.56.0', 'v1.56.0-rc.1', 'v1.56']) {
-    const result = runScript({ BLANC_PLAYER_SOURCE_TAG: tag });
+    const result = runGuards({ BLANC_PLAYER_SOURCE_TAG: tag });
     assert.equal(result.status, 1, tag);
     assert.match(result.stderr, /BLANC_PLAYER_SOURCE_TAG must name a published stable Blanc release/, tag);
   }
@@ -42,7 +44,7 @@ test('it refuses a source that is not a stable Blanc tag before doing anything',
 test('it refuses a non-interactive operator', { skip: process.platform === 'win32' }, () => {
   // Off the Mac it stops at the platform check, on the Mac at the operator check.
   for (const operator of ['terminal', 'agent', 'robot']) {
-    const result = runScript({ BLANC_PLAYER_SOURCE_TAG: 'v1.56.0', BLANC_RELEASE_OPERATOR: operator });
+    const result = runGuards({ BLANC_PLAYER_SOURCE_TAG: 'v1.56.0', BLANC_RELEASE_OPERATOR: operator });
     assert.equal(result.status, 1, operator);
     assert.match(result.stderr, /owner's Mac|interactive Terminal\.app|interactive PTY|terminal or agent/, operator);
   }
@@ -154,6 +156,39 @@ test('the release notes and runbook exist for the first release', () => {
   assert.match(notes, /player-v1\.56\.0/);
   assert.match(notes, /Blanc-Player-1\.56\.0-arm64\.dmg/);
   const runbook = fs.readFileSync(path.join(root, 'docs/blanc-player-release.md'), 'utf8');
-  assert.match(runbook, /BLANC_PLAYER_SOURCE_TAG=v1\.56\.0/);
+  assert.ok(runbook.includes('BLANC_PLAYER_SOURCE_TAG="v$VERSION"'));
+  assert.match(runbook, /BLANC_PLAYER_REPOSITORY_CHECKOUT/);
+  assert.match(runbook, /player-install\.json\.sig/);
   assert.match(runbook, /npm run release:player/);
+});
+
+test('Linux needs the clean repository checkout before network or signing work', { skip: process.platform === 'win32' }, () => {
+  for (const platforms of ['linux', 'mac,windows,linux']) {
+    const result = runGuards({ BLANC_PLAYER_SOURCE_TAG: 'v1.56.0', BLANC_PLAYER_PLATFORMS: platforms });
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /BLANC_PLAYER_REPOSITORY_CHECKOUT/);
+  }
+  assert.ok(at('BLANC_PLAYER_REPOSITORY_CHECKOUT') < at('gh auth status'));
+  assert.match(script, /origin\/chromium\/next/);
+  assert.match(script, /git -C .* status --porcelain/);
+});
+
+test('the install file needs a committed key and both downloads before tagging', () => {
+  for (const check of ['git cat-file -e HEAD:build/player-install-key.pub', 'git cat-file -e "$SOURCE_SHA:build/player-install-key.pub"',
+    'git cat-file -e "$SOURCE_SHA:build/player-linux/after-install.tpl"', '$HAS_WINDOWS ||']) {
+    assert.ok(at(check) < at('op signin'));
+  }
+});
+
+test('the repository signs the attested RPM before checksums and only the verified draft feeds the install file', () => {
+  const sign = at('chromium/linux/owner/player-sign-rpm.command "');
+  assert.ok(at('gh attestation verify') < sign && sign < at('node scripts/verify-release-manifest.mjs'));
+  assert.ok(sign < at('node scripts/create-checksums.mjs'));
+  const draft = at('gh release download "$PUBLISH_TAG"');
+  const publish = at('--draft=false --prerelease=false --latest');
+  const readBack = script.slice(draft, publish);
+  const install = readBack.indexOf('op read');
+  assert.ok(install > readBack.indexOf('cosign verify-blob') && install > 0);
+  assert.match(readBack, /op read 'op:\/\/Dev\/Blanc Player Install Signing\/private key' \| \\\n\s+node scripts\/player-install-file\.mjs --version "\$VERSION" --dir "\$VERIFY_DIR" --out "\$BUILD_DIR\/install"/);
+  assert.match(script.slice(publish), /chromium\/linux\/owner\/player-repository\.command/);
 });

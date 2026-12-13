@@ -14,11 +14,12 @@
 # - has the native workflow build, sign (Windows, fail-closed Azure/CSC plus
 #   EVS) and check Windows and Linux from that same commit, and downloads their
 #   files and provenance from the run;
-# - checks the complete set (exact names, Windows signature record, updater
+# - signs the attested RPM in the repository checkout, then checks the
+#   complete set (exact names, Windows signature record, updater
 #   metadata that only Player accepts), writes SHA256SUMS and the SBOM, and
 #   signs the manifest through Sigstore with the pinned identity;
 # - creates a draft in bnfy/blanc-player, downloads it back, verifies it again,
-#   and only then publishes it as that repository's latest release, the one
+#   signs the install file and publishes the verified release, the one
 #   Player's updater reads.
 # Nothing is ever uploaded to bnfy/blanc's releases, which Blanc's updater reads.
 set -euo pipefail
@@ -49,6 +50,11 @@ NOTES_FILE="docs/press/release-notes/player-v$VERSION.md"
 BUILD_DIR="${BLANC_PLAYER_BUILD_DIR:-$HOME/blanc-player-release-$VERSION}"
 MAC_APP="$BUILD_DIR/dist/mac-arm64/Blanc Player.app"
 MAC_EXECUTABLE="$MAC_APP/Contents/MacOS/Blanc Player"
+
+if [[ ",$PLATFORM_CSV," == *,linux,* ]] && [ -z "${BLANC_PLAYER_REPOSITORY_CHECKOUT:-}" ]; then
+  echo "Linux requires BLANC_PLAYER_REPOSITORY_CHECKOUT pointing to a clean chromium/next checkout." >&2
+  exit 1
+fi
 
 [ "$(uname -s)" = "Darwin" ] || { echo "Blanc Player releases run on the owner's Mac." >&2; exit 1; }
 case "$RELEASE_OPERATOR" in
@@ -90,7 +96,7 @@ if ! node -e '
 fi
 
 [ -n "$PLATFORM_CSV" ] || {
-  echo "BLANC_PLAYER_PLATFORMS must explicitly list mac and any native targets (mac,windows,linux)." >&2
+  echo "BLANC_PLAYER_PLATFORMS must list mac,windows or mac,windows,linux." >&2
   exit 1
 }
 IFS=',' read -r -a PLATFORMS <<< "$PLATFORM_CSV"
@@ -104,6 +110,30 @@ for platform in "${PLATFORMS[@]}"; do
   esac
 done
 $HAS_MAC || { echo "A Blanc Player release always includes the Mac build." >&2; exit 1; }
+$HAS_WINDOWS || { echo "The install file requires the Windows installer and the Mac zip." >&2; exit 1; }
+git cat-file -e HEAD:build/player-install-key.pub 2>/dev/null || {
+  echo "Commit the Player install public key before releasing." >&2
+  exit 1
+}
+
+# Pin the repository tools and recheck them immediately before signing.
+check_repository_checkout() {
+  local status
+  status=$(git -C "$REPOSITORY_ROOT" status --porcelain)
+  [ -z "$status" ] &&
+    [ "$(git -C "$REPOSITORY_ROOT" rev-parse HEAD)" = "$REPOSITORY_SHA" ] &&
+    [ -x "$REPOSITORY_ROOT/chromium/linux/owner/player-sign-rpm.command" ] &&
+    [ -x "$REPOSITORY_ROOT/chromium/linux/owner/player-repository.command" ] &&
+    cmp "$REPOSITORY_ROOT/chromium/linux/keys/blanc-repository.asc" "$TOOLING_ROOT/build/player-linux/blanc-repository.asc" || {
+      echo "Player needs a clean chromium/next checkout with both repository commands and the matching public key." >&2
+      exit 1
+    }
+}
+if $HAS_LINUX; then
+  REPOSITORY_ROOT="$(cd "$BLANC_PLAYER_REPOSITORY_CHECKOUT" && pwd -P)"
+  REPOSITORY_SHA="$(git -C "$REPOSITORY_ROOT" rev-parse --verify origin/chromium/next)"
+  check_repository_checkout
+fi
 
 for var in BLANC_EVS_PYTHON EVS_CONFIG_FILE EVS_CACHE_FILE; do
   [ -n "${!var:-}" ] || { echo "A Player release requires $var for the existing EVS account (VMP signing)." >&2; exit 1; }
@@ -155,6 +185,18 @@ git cat-file -e "$SOURCE_SHA:build/player.config.cjs" 2>/dev/null || {
   echo "$SOURCE_TAG has no Blanc Player identity (build/player.config.cjs)." >&2
   exit 1
 }
+git cat-file -e "$SOURCE_SHA:build/player-install-key.pub" 2>/dev/null &&
+  git show "$SOURCE_SHA:build/player-install-key.pub" | cmp - build/player-install-key.pub || {
+    echo "The source release must contain the same Player install public key as the tooling checkout." >&2
+    exit 1
+  }
+if $HAS_LINUX; then
+  git cat-file -e "$SOURCE_SHA:build/player-linux/after-install.tpl" 2>/dev/null &&
+    git show "$SOURCE_SHA:build/player-linux/blanc-repository.asc" | cmp - build/player-linux/blanc-repository.asc || {
+      echo "The source release needs Player's Linux packages and the matching repository key." >&2
+      exit 1
+    }
+fi
 # Blanc's release of this commit is recorded, press gate included: Player's
 # acceptance scenarios (F64) are part of that gate, so they ran on this commit.
 INCIDENT="$(grep -l "$SOURCE_SHA" docs/release-incidents/*-v"$VERSION".md 2>/dev/null | head -n 1 || true)"
@@ -270,68 +312,74 @@ cleanup() { rm -rf "$STAGE_DIR" "$VERIFY_DIR"; }
 trap cleanup EXIT
 for asset in "${MAC_ASSETS[@]}"; do cp "$BUILD_DIR/$asset" "$STAGE_DIR/"; done
 
-WORKFLOW_PLATFORM=""
-if $HAS_WINDOWS && $HAS_LINUX; then WORKFLOW_PLATFORM="all"
-elif $HAS_WINDOWS; then WORKFLOW_PLATFORM="windows"
-elif $HAS_LINUX; then WORKFLOW_PLATFORM="linux"
-fi
-if [ -n "$WORKFLOW_PLATFORM" ]; then
-  echo "==> Dispatching Blanc Player's native $WORKFLOW_PLATFORM build(s) against $PLAYER_SOURCE_TAG"
-  DISPATCHED_AT=$(date -u +%s)
-  EXPECTED_RUN_TITLE="Release $PLAYER_SOURCE_TAG ($WORKFLOW_PLATFORM)"
-  gh workflow run release-windows-linux.yml \
-    --repo "$SOURCE_REPO" \
-    -f mode=release \
-    -f flavor=player \
-    -f runtime=ecs \
-    -f tag="$PLAYER_SOURCE_TAG" \
-    -f source_sha="$SOURCE_SHA" \
-    -f platform="$WORKFLOW_PLATFORM"
-  RUN_ID=""
-  for _attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-    RUN_ID=$(gh run list --repo "$SOURCE_REPO" --workflow=release-windows-linux.yml --event workflow_dispatch --limit 10 \
-      --json databaseId,createdAt,displayTitle \
-      --jq "map(select(.displayTitle == \"$EXPECTED_RUN_TITLE\" and (.createdAt | fromdateiso8601) >= ($DISPATCHED_AT - 5))) | first | .databaseId // empty")
-    [ -n "$RUN_ID" ] && break
-    sleep 2
-  done
-  [ -n "$RUN_ID" ] || { echo "Workflow dispatch did not register. Nothing has been published." >&2; exit 1; }
-  echo "==> Waiting for native build run $RUN_ID"
-  if $HAS_WINDOWS; then
-    echo "    Its Windows job waits at the ecs-signing environment: approve it under Review deployments on"
-    echo "    https://github.com/$SOURCE_REPO/actions/runs/$RUN_ID"
-  fi
-  # gh run watch stops on a failed API read while the run goes on, so the
-  # run's own status decides.
-  gh run watch "$RUN_ID" --repo "$SOURCE_REPO" >/dev/null 2>&1 || true
-  until [ "$(gh run view "$RUN_ID" --repo "$SOURCE_REPO" --json status --jq .status 2>/dev/null || true)" = completed ]; do
-    sleep 30
-  done
-  CONCLUSION="$(gh run view "$RUN_ID" --repo "$SOURCE_REPO" --json conclusion --jq .conclusion)"
-  [ "$CONCLUSION" = success ] || {
-    echo "Native build run $RUN_ID ended $CONCLUSION. Nothing has been published; $PLAYER_SOURCE_TAG stays as evidence." >&2
+WORKFLOW_PLATFORM=windows
+if $HAS_LINUX; then WORKFLOW_PLATFORM=all; fi
+echo "==> Dispatching Blanc Player's native $WORKFLOW_PLATFORM build(s) against $PLAYER_SOURCE_TAG"
+DISPATCHED_AT=$(date -u +%s)
+EXPECTED_RUN_TITLE="Release $PLAYER_SOURCE_TAG ($WORKFLOW_PLATFORM)"
+gh workflow run release-windows-linux.yml \
+  --repo "$SOURCE_REPO" \
+  -f mode=release \
+  -f flavor=player \
+  -f runtime=ecs \
+  -f tag="$PLAYER_SOURCE_TAG" \
+  -f source_sha="$SOURCE_SHA" \
+  -f platform="$WORKFLOW_PLATFORM"
+RUN_ID=""
+for _attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  RUN_ID=$(gh run list --repo "$SOURCE_REPO" --workflow=release-windows-linux.yml --event workflow_dispatch --limit 10 \
+    --json databaseId,createdAt,displayTitle \
+    --jq "map(select(.displayTitle == \"$EXPECTED_RUN_TITLE\" and (.createdAt | fromdateiso8601) >= ($DISPATCHED_AT - 5))) | first | .databaseId // empty")
+  [ -n "$RUN_ID" ] && break
+  sleep 2
+done
+[ -n "$RUN_ID" ] || { echo "Workflow dispatch did not register. Nothing has been published." >&2; exit 1; }
+echo "==> Waiting for native build run $RUN_ID"
+echo "    Its Windows job waits at the ecs-signing environment: approve it under Review deployments on"
+echo "    https://github.com/$SOURCE_REPO/actions/runs/$RUN_ID"
+# gh run watch stops on a failed API read while the run goes on, so the
+# run's own status decides.
+gh run watch "$RUN_ID" --repo "$SOURCE_REPO" >/dev/null 2>&1 || true
+until [ "$(gh run view "$RUN_ID" --repo "$SOURCE_REPO" --json status --jq .status 2>/dev/null || true)" = completed ]; do
+  sleep 30
+done
+CONCLUSION="$(gh run view "$RUN_ID" --repo "$SOURCE_REPO" --json conclusion --jq .conclusion)"
+[ "$CONCLUSION" = success ] || {
+  echo "Native build run $RUN_ID ended $CONCLUSION. Nothing has been published; $PLAYER_SOURCE_TAG stays as evidence." >&2
+  exit 1
+}
+gh run download "$RUN_ID" --repo "$SOURCE_REPO" --name "Blanc-Player-Windows-$RUN_ID-release" --dir "$STAGE_DIR"
+$HAS_LINUX && gh run download "$RUN_ID" --repo "$SOURCE_REPO" --name "Blanc-Player-Linux-$RUN_ID-release" --dir "$STAGE_DIR"
+echo "==> Checking build provenance for the native files"
+for file in "$STAGE_DIR"/*; do
+  case "$(basename "$file")" in
+    latest-mac.yml|Blanc-Player-*-arm64*) continue ;;
+  esac
+  gh attestation verify "$file" --repo "$SOURCE_REPO" \
+    --signer-workflow "$SOURCE_REPO/.github/workflows/release-windows-linux.yml" >/dev/null || {
+    echo "No valid provenance from release-windows-linux.yml for $(basename "$file")." >&2
     exit 1
   }
-  $HAS_WINDOWS && gh run download "$RUN_ID" --repo "$SOURCE_REPO" --name "Blanc-Player-Windows-$RUN_ID-release" --dir "$STAGE_DIR"
-  $HAS_LINUX && gh run download "$RUN_ID" --repo "$SOURCE_REPO" --name "Blanc-Player-Linux-$RUN_ID-release" --dir "$STAGE_DIR"
-  echo "==> Checking build provenance for the native files"
-  for file in "$STAGE_DIR"/*; do
-    case "$(basename "$file")" in
-      latest-mac.yml|Blanc-Player-*-arm64*) continue ;;
-    esac
-    gh attestation verify "$file" --repo "$SOURCE_REPO" \
-      --signer-workflow "$SOURCE_REPO/.github/workflows/release-windows-linux.yml" >/dev/null || {
-      echo "No valid provenance from release-windows-linux.yml for $(basename "$file")." >&2
-      exit 1
-    }
-  done
+done
+
+if $HAS_LINUX; then
+  check_repository_checkout
+  RPM_NAME="blanc-player-$VERSION.x86_64.rpm"
+  UNSIGNED_RPM="$BUILD_DIR/output/player-release/$RPM_NAME"
+  mv "$STAGE_DIR/$RPM_NAME" "$UNSIGNED_RPM"
+  echo "==> Signing the RPM with the Linux repository key"
+  (cd "$REPOSITORY_ROOT" && chromium/linux/owner/player-sign-rpm.command "$UNSIGNED_RPM" "$STAGE_DIR/$RPM_NAME")
+  [ -s "$STAGE_DIR/$RPM_NAME" ] && ! cmp -s "$UNSIGNED_RPM" "$STAGE_DIR/$RPM_NAME" || {
+    echo "The repository command did not return a signed RPM." >&2
+    exit 1
+  }
 fi
 
 cd "$BUILD_DIR"
 echo "==> Checking the complete Blanc Player release set"
 node scripts/verify-release-manifest.mjs --flavor player --dir "$STAGE_DIR" --version "$VERSION" \
   --platforms "$PLATFORM_CSV" --mac-arches arm64
-node scripts/verify-player-update-metadata.mjs --dir "$STAGE_DIR" --version "$VERSION" --platforms "$PLATFORM_CSV"
+node scripts/verify-player-update-metadata.mjs --dir "$STAGE_DIR" --version "$VERSION" --platforms mac,windows
 cp "$MAC_APP/Contents/Resources/runtime-sbom.cdx.json" "$STAGE_DIR/Blanc-Player-$VERSION.cdx.json"
 node scripts/create-checksums.mjs "$STAGE_DIR"
 echo "==> Signing the complete checksum manifest through Sigstore"
@@ -361,13 +409,17 @@ gh release download "$PUBLISH_TAG" --repo "$PLAYER_REPO" --dir "$VERIFY_DIR"
 cd "$BUILD_DIR"
 node scripts/verify-release-manifest.mjs --flavor player --dir "$VERIFY_DIR" --version "$VERSION" \
   --platforms "$PLATFORM_CSV" --mac-arches arm64
-node scripts/verify-player-update-metadata.mjs --dir "$VERIFY_DIR" --version "$VERSION" --platforms "$PLATFORM_CSV"
+node scripts/verify-player-update-metadata.mjs --dir "$VERIFY_DIR" --version "$VERSION" --platforms mac,windows
 (cd "$VERIFY_DIR" && shasum -a 256 -c SHA256SUMS >/dev/null)
 cmp "$STAGE_DIR/SHA256SUMS" "$VERIFY_DIR/SHA256SUMS"
 cosign verify-blob --bundle "$VERIFY_DIR/SHA256SUMS.sigstore.json" \
   --certificate-identity "$BLANC_COSIGN_IDENTITY" --certificate-oidc-issuer "$BLANC_COSIGN_OIDC_ISSUER" \
   "$VERIFY_DIR/SHA256SUMS"
 cd "$TOOLING_ROOT"
+
+echo "==> Signing the install file from the verified downloads"
+OP_BIOMETRIC_UNLOCK_ENABLED=true op read 'op://Dev/Blanc Player Install Signing/private key' | \
+  node scripts/player-install-file.mjs --version "$VERSION" --dir "$VERIFY_DIR" --out "$BUILD_DIR/install"
 
 echo "==> Publishing the verified draft as $PLAYER_REPO's latest release"
 gh release edit "$PUBLISH_TAG" --repo "$PLAYER_REPO" --draft=false --prerelease=false --latest
@@ -381,3 +433,8 @@ done < <(gh api "repos/$PLAYER_REPO/releases/tags/$PUBLISH_TAG" --jq '.assets[].
 echo "==> Published and smoke-checked: https://github.com/$PLAYER_REPO/releases/tag/$PUBLISH_TAG"
 echo "    Source: $PLAYER_SOURCE_TAG ($SOURCE_SHA) in $SOURCE_REPO. Build worktree kept for evidence: $BUILD_DIR"
 echo "    Next: the post-release checks in docs/blanc-player-release.md."
+echo "    Signed install files are in $BUILD_DIR/install."
+if $HAS_LINUX; then
+  printf '    Next, run this in the repository checkout (%s)\n' "$REPOSITORY_ROOT"
+  printf '    chromium/linux/owner/player-repository.command %s\n' "$VERSION"
+fi

@@ -446,8 +446,8 @@ const playerFiles = [
   `Blanc-Player-Setup-${playerVersion}.exe.blockmap`,
   'latest.yml',
   'windows-signature.json',
-  `Blanc-Player-${playerVersion}.AppImage`,
-  'latest-linux.yml',
+  `blanc-player_${playerVersion}_amd64.deb`,
+  `blanc-player-${playerVersion}.x86_64.rpm`,
 ];
 
 function playerFixture(files = playerFiles) {
@@ -478,7 +478,7 @@ test('a Blanc Player release verifies under Player\'s names, with its SBOM, chec
   const result = run(verify, playerArgs(dir));
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Blanc Player release manifest OK/);
-  fs.appendFileSync(path.join(dir, `Blanc-Player-${playerVersion}.AppImage`), 'tampered');
+  fs.appendFileSync(path.join(dir, `blanc-player-${playerVersion}.x86_64.rpm`), 'tampered');
   assert.notEqual(run(verify, playerArgs(dir)).status, 0, 'tampering fails');
   fs.rmSync(dir, { recursive: true, force: true });
 });
@@ -503,4 +503,21 @@ test('a Blanc Player release refuses Blanc\'s files, Intel Macs and an unknown f
   fs.writeFileSync(path.join(dir, 'windows-signature.json'), JSON.stringify({ ...record, artifact: `Blanc-Setup-${playerVersion}.exe` }));
   assert.notEqual(run(verify, playerArgs(dir)).status, 0, 'signature record for Blanc\'s installer');
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a Linux Player release requires both packages and refuses legacy Linux assets', () => {
+  for (const name of playerFiles.slice(-2)) {
+    const dir = playerFixture(playerFiles.filter(file => file !== name));
+    const result = run(verify, playerArgs(dir));
+    assert.notEqual(result.status, 0);
+    assert.ok(result.stderr.includes(name));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  for (const name of [`Blanc-Player-${playerVersion}.AppImage`, 'latest-linux.yml']) {
+    const dir = playerFixture([...playerFiles, name]);
+    const result = run(verify, playerArgs(dir));
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /unexpected artifacts/);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
