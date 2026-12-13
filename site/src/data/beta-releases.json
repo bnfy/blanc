@@ -1,5 +1,154 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.19",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.19",
+    "name": "Blanc Beta 2.0.0-beta.19",
+    "publishedAt": "2026-12-13T16:49:53.000Z",
+    "humanDate": "December 13, 2026",
+    "machineDate": "2026-12-13",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.19",
+    "anchor": "beta-mac-2-0-0-beta-19",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new look."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Blanc's own pages, the Island, Settings, and Chromium's menus and dialogs now use the Allo typeface, warmer colors and the new Blanc wordmark on the welcome screen and in About."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Eight themes."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → Appearance offers Champagne (the default), Golden, Monochrome, Midnight, Sage, Terracotta, Obsidian and Muted Blues, each in Light and Dark. Your theme also colors error pages, security warnings, the PDF viewer, Print Preview, the Extensions page and Blanc's dialogs and menus."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A rounder Island that shows your tabs."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The closed Island is now a rounded pill that shows your open tabs' site icons, with pinned tabs in a well of their own and a count for the rest. With vertical tabs on, the list shows them instead."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new Start Page wallpaper."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The default wallpaper is an open sea whose light follows the time of day."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Blanc Canvas."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A drawing, music and animation studio, opened from the Start Page or with /canvas. What you make stays on this Mac, and nothing is kept from a private window."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Site protection in your language."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The blocker's status in Site protection now appears in the interface language you chose."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-linux-160.0.8195.944",
     "product": "beta",
     "platform": "linux",
