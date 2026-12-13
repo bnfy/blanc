@@ -305,6 +305,12 @@ async function buildSunriseAssets(master) {
     })
     .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toBuffer();
+  // The gold artwork at master resolution, for gold placements larger than
+  // the flat motif (the 1024px email signature).
+  const goldMaster = await sharp(await sharp(cleaned, sourceOptions).extract(SUNRISE_CROP).png().toBuffer())
+    .trim({ threshold: 8 })
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toBuffer();
   const inked = Buffer.from(cleaned);
   closeVerticalSeams(inked, info.width, info.height, SUNRISE_INK_SEAM);
   const flatMotif = (buffer, crop) => sharp(buffer, sourceOptions)
@@ -356,6 +362,7 @@ async function buildSunriseAssets(master) {
     inkFaviconMotif,
     nativeLayer,
     inkNativeLayer,
+    goldMaster,
   };
 }
 
@@ -555,33 +562,25 @@ async function buildSiteAssets(sunrise) {
   // The tab connector plugin's icon is the same gold mark.
   await emit('plugins/blanc-tab-import/assets/sunrise-mark.png', heroMark);
 
-  // Email signature: the ink silhouette on a transparent field with a small
-  // margin, at its native 48px and at 1024px for resizing in an email editor.
-  for (const [relativePath, size, inner] of [
-    ['site/public/blanc-signature.png', 48, 43],
-    ['site/public/blanc-signature-hires.png', 1024, 917],
-  ]) {
-    const silhouette = await silhouettePng(sunrise.inkMotif, inner, ink);
+  // Email signature (owner, December 13, 2026): the gold Sunrise, as on the
+  // favicon, on a transparent field with a small margin. Gold reads on light
+  // and dark message backgrounds, so the older URLs (still embedded in sent
+  // email) no longer carry the white edging the ink mark needed.
+  const signatureAt = async (size, inner) => {
+    const mark = await sharp(sunrise.goldMaster)
+      .resize(inner, inner, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 })
+      .png()
+      .toBuffer();
     const offset = Math.round((size - inner) / 2);
-    await emit(relativePath, await sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-      .composite([{ input: silhouette, left: offset, top: offset }])
+    return sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([{ input: mark, left: offset, top: offset }])
       .png({ compressionLevel: 9, adaptiveFiltering: true })
-      .toBuffer());
-  }
-
-  // These older signature URLs are still embedded in email. Keep their
-  // light edging so the ink remains legible on dark message backgrounds.
-  const signatureMark = await silhouettePng(sunrise.inkMotif, 344, ink);
-  const edgedSignature = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="48" height="48" viewBox="0 0 48 48">
-    <defs><filter id="edge" x="0" y="0" width="48" height="48" filterUnits="userSpaceOnUse">
-      <feMorphology in="SourceAlpha" operator="dilate" radius="0.65" result="outline"/>
-      <feFlood flood-color="white"/><feComposite in2="outline" operator="in"/>
-      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter></defs>
-    <image x="2.5" y="2.5" width="43" height="43" filter="url(#edge)" xlink:href="${pngDataUri(signatureMark)}"/>
-  </svg>`;
-  await emit('site/public/blanc-email-signature.png', await raster(edgedSignature, 96));
-  await emit('site/public/blanc-email-signature-48.png', await raster(edgedSignature, 48));
+      .toBuffer();
+  };
+  await emit('site/public/blanc-signature.png', await signatureAt(48, 43));
+  await emit('site/public/blanc-signature-hires.png', await signatureAt(1024, 917));
+  await emit('site/public/blanc-email-signature.png', await signatureAt(96, 86));
+  await emit('site/public/blanc-email-signature-48.png', await signatureAt(48, 43));
 
   // The Arc welcome page shows the light macOS Spectrum tile edge to edge.
   const spectrumDock = path.join(ROOT, 'chromium/blanc/branding/beta/dock/SunriseSpectrum-light.png');

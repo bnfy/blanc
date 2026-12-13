@@ -298,6 +298,31 @@ test('the touch icon is the light Dock icon, full bleed: the gold mark on its cr
   assert.ok(gold > 2000, 'draws the gold mark');
 });
 
+test('the email signature images are the gold Sunrise on a transparent field', async () => {
+  for (const [file, size] of [
+    ['blanc-signature.png', 48],
+    ['blanc-signature-hires.png', 1024],
+    ['blanc-email-signature.png', 96],
+    ['blanc-email-signature-48.png', 48],
+  ]) {
+    const { data, info } = await sharp(path.join(ROOT, 'site/public', file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.equal(info.width, size, file);
+    assert.equal(data[3], 0, `${file} has a transparent margin`);
+    let opaque = 0;
+    let gold = 0;
+    let white = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 200) continue;
+      opaque += 1;
+      if (data[i] - data[i + 2] > 70) gold += 1;
+      if (data[i] > 245 && data[i + 1] > 245 && data[i + 2] > 245) white += 1;
+    }
+    assert.ok(gold > opaque / 2, `${file} draws the gold mark`);
+    // The ink versions had a white outline; the gold's own highlights are a sliver.
+    assert.ok(white < opaque * 0.02, `${file} carries no white edging (${white} of ${opaque})`);
+  }
+});
+
 test('the site icon links carry a version query so cached favicons refetch after a mark change', () => {
   const layout = source('site/src/layouts/BaseLayout.astro');
   for (const file of ['favicon.ico', 'favicon.svg', 'favicon-32x32.png', 'favicon-16x16.png', 'apple-touch-icon.png']) {
