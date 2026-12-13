@@ -136,7 +136,8 @@ test('one-pixel focus stays separate from thumbnail selection', () => {
     element('viewer_thumbnail'), element('ink_color_selector')]) {
     assert.match(sheet, /:focus[^{}]*\{\s*outline: 1px solid var\(--viewer-icon-focus-outline-color\)/);
   }
-  assert.doesNotMatch(css, /^\s*outline: (?!none;|1px solid)|-webkit-focus-ring-color/m);
+  assert.doesNotMatch(css, /^\s*outline: (?!none;|1px solid)/m);
+  assert.doesNotMatch(css, /-webkit-focus-ring-color/);
   assert.match(element('viewer_thumbnail'), /\[is-active\]\) #thumbnail \{\s*box-shadow: 0 0 0 1px var\(--viewer-accent\)/);
   assert.match(element('viewer_thumbnail'), /:focus-visible\) #thumbnail \{[^}]*outline-offset: 4px;/);
 });
