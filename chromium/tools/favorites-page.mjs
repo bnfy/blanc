@@ -1,18 +1,16 @@
 #!/usr/bin/env node
-// The Favorites page (F63), a page in a tab of its own (owner, November 18,
-// 2026), pinned apart from the Island renderer: shipping's page files at the
-// commit blanc/favorites-page.json records, each with the fork's declared
-// edits anchored to text that must occur exactly once, and shipping's
-// Favorites manager rules from pages.css between two markers in the fork's
-// pages/pages.css. The page's strings come from the same commit through
-// interface-strings.mjs.
+// The Favorites page (F63) has its own pin (owner, November 18, 2026).
+// Read the page files at the commit in blanc/favorites-page.json, apply
+// the fork's edits at unique anchors and insert the Favorites manager
+// rules between two markers in the fork's pages/pages.css. The page's
+// strings come from the same commit through interface-strings.mjs.
 //   node chromium/tools/favorites-page.mjs --write [--ref <commit>]
 //   node chromium/tools/favorites-page.mjs --check
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {deriveFile, swapIcons} from './hairline.mjs';
+import {deriveFile, loadMap, swapIcons} from './hairline.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pages = path.join(root, 'blanc/island/pages');
@@ -20,14 +18,16 @@ export const RECORD = path.join(root, 'blanc/favorites-page.json');
 
 // The page's own files, written here.
 export const PAGE_FILES = ['bookmarks.html', 'bookmarks.js', 'favorites-manager.js', 'favorites-manager-model.js'];
-// Files the page loads that other pages share and other pins write; at the
-// pinned commit they must still be byte for byte what the fork serves.
+// Shared scripts must match the Favorites pin after any Hairline redraw.
 export const SHARED_FILES = ['row-icon.js', 'start-pins.js', 'i18n.js'];
 
 export const EDITS = {
   // window.bowserPages comes from the browser (favorites-adapter.js), and
   // the launch's interface language is pinned before strings.js reads it.
   'bookmarks.html': [
+    // Desktop cards follow the shared page rules, including the pinned manager.
+    ['  <link rel="stylesheet" href="pages.css" />\n',
+     '  <link rel="stylesheet" href="pages.css" />\n  <link rel="stylesheet" href="utility-sheets.css" />\n'],
     ['  <script src="strings.js"></script>\n',
      '  <script src="favorites-adapter.js"></script>\n  <script src="../ui-language.js"></script>\n  <script src="strings.js"></script>\n'],
     // The bookmarks-file picker the adapter's import uses.
@@ -105,12 +105,13 @@ export function withManagerRules(forkCss, ref) {
   return forkCss.replace(CSS_AFTER, () => CSS_AFTER + '\n' + block);
 }
 
-// A shared file the fork serves with Hairline's icons (island-assets.json
-// hairlineFiles) is compared as that derivation of the pinned file.
-const hairlineFiles = () => JSON.parse(fs.readFileSync(path.join(root, 'blanc/island-assets.json'), 'utf8')).hairlineFiles ?? {};
 export function sharedProblems(ref) {
-  const derived = hairlineFiles();
-  const expected = file => (`pages/${file}` in derived ? deriveFile(`pages/${file}`, show(ref, file)) : show(ref, file));
+  const map = loadMap();
+  const expected = file => {
+    const source = show(ref, file);
+    const served = `pages/${file}`;
+    return map.files[served] ? deriveFile(served, source, {map}) : source;
+  };
   return SHARED_FILES.filter(file => fs.readFileSync(path.join(pages, file), 'utf8') !== expected(file))
     .map(file => `pages/${file} at ${ref} differs from the fork's copy`);
 }
@@ -133,7 +134,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const record = readIfPresent(RECORD);
     const previous = record === null ? {} : JSON.parse(record);
     fs.writeFileSync(RECORD, JSON.stringify({
-      note: previous.note ?? 'The Favorites page (F63), pinned apart from the Island renderer (owner, 2026-11-18). tools/favorites-page.mjs writes and checks it; it never trails blanc/island-renderer.json.',
+      note: previous.note ?? 'The Favorites page (F63) has its own pin (owner, 2026-11-18). tools/favorites-page.mjs writes and checks it.',
       commit, files: PAGE_FILES, shared: SHARED_FILES}, null, 2) + '\n');
     console.log(`Wrote the Favorites page from ${commit}`);
   } else if (args.includes('--check')) {

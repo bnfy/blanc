@@ -1,14 +1,12 @@
-// Island assets in blanc/island/: fork files plus byte-identical copies of
-// shipping files at the pinned commit, and copies with Hairline icons derived
-// from them, checked against the recorded manifest.
+// Check the fork's Island files against their SHA-256 manifest, the served
+// paths and the shared Browser artwork in this checkout.
 //   node chromium/tools/assets.mjs --check          verify, write nothing
+//   node chromium/tools/assets.mjs --update=host.js refresh named existing files (repeatable)
 //   node chromium/tools/assets.mjs --out=/durable    assemble a served folder
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {deriveFile} from './hairline.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sha=data=>crypto.createHash('sha256').update(data).digest('hex');
 // The browser's single allowlist, read by GN and by the native fallback.
@@ -18,19 +16,7 @@ export function islandFiles(spec=JSON.parse(fs.readFileSync(path.join(root,'blan
  const walk=dir=>{for(const e of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,e.name);
   if(e.isDirectory())walk(p);else files.set(path.relative(path.join(root,'blanc/island'),p).split(path.sep).join('/'),fs.readFileSync(p));}};
  walk(path.join(root,'blanc/island'));
- // Shipping files are copies; prove each is byte-identical to its source.
  const problems=[];
- for(const [served,source] of Object.entries(spec.shippingFiles)){
-  const shipped=execFileSync('git',['show',`${spec.shipping}:${source}`],{cwd:root,maxBuffer:64*1024*1024});
-  if(!files.has(served))problems.push('missing shipping copy '+served);
-  else if(!files.get(served).equals(shipped))problems.push('shipping copy differs '+served);
- }
- // Hairline copies: the shipping source with its icons redrawn (tools/hairline.mjs --files).
- for(const [served,source] of Object.entries(spec.hairlineFiles??{})){
-  const shipped=execFileSync('git',['show',`${spec.shipping}:${source}`],{cwd:root,maxBuffer:64*1024*1024});
-  if(!files.has(served))problems.push('missing Hairline copy '+served);
-  else if(files.get(served).toString()!==deriveFile(served,shipped))problems.push('Hairline copy differs '+served+'; run tools/hairline.mjs --files');
- }
  for(const [served,source] of Object.entries(spec.brandFiles)){
   const brand=fs.readFileSync(path.join(root,'..',source));
   if(!files.get(served)?.equals(brand))problems.push('brand copy differs '+served);
@@ -42,10 +28,18 @@ export function islandFiles(spec=JSON.parse(fs.readFileSync(path.join(root,'blan
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const out=process.argv.find(a=>a.startsWith('--out='))?.slice(6);
- if(!out&&!process.argv.includes('--check'))throw Error('Usage: assets.mjs --check | --out=DIR');
- const spec=JSON.parse(fs.readFileSync(path.join(root,'blanc/island-assets.json')));
+ const updates=process.argv.filter(a=>a.startsWith('--update=')).map(a=>a.slice(9));
+ if(Number(!!out)+Number(!!updates.length)+Number(process.argv.includes('--check'))!==1)
+  throw Error('Usage: assets.mjs --check | --out=DIR | --update=FILE ...');
+ const manifest=path.join(root,'blanc/island-assets.json');
+ const spec=JSON.parse(fs.readFileSync(manifest));
+ for(const name of updates){
+  if(!Object.hasOwn(spec.manifest,name))throw Error('Unknown Island asset '+name);
+  spec.manifest[name]=sha(fs.readFileSync(path.join(root,'blanc/island',name)));
+ }
  const {files,problems}=islandFiles(spec);
  if(problems.length)throw Error('Island assets differ from the manifest:\n'+problems.join('\n'));
+ if(updates.length)fs.writeFileSync(manifest,JSON.stringify(spec,null,2)+'\n');
  if(out){
   if(fs.existsSync(out))throw Error('Refusing to overwrite '+out);
   // Brand artwork follows the shared files in this checkout.

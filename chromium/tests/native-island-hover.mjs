@@ -1,5 +1,5 @@
-// The resting Island's hover behaviors, as shipping's: a tab dot blooms into
-// its site's icon, a pill button lights, its tooltip shows after a rest, and
+// The resting Island's hover behaviors. A site icon enlarges in place,
+// a pill button lights, its tooltip shows after a rest, and
 // with hover-open on, a rest on the site name opens the panel.
 //   node chromium/tests/native-island-hover.mjs <runtime-config.json> <out>
 // Moves are simulated; a real mouse moving over the test window meanwhile
@@ -36,12 +36,16 @@ try{
  const move=(x,y)=>f.host.send('Input.dispatchMouseEvent',{type:'mouseMoved',x:Math.round(x),y:Math.round(y),button:'none',buttons:0});
  const away=async()=>{await move(4,(await w.hostEval('innerHeight'))-2);await pause(150);};
 
- // A tab dot blooms into its site's icon.
- const dot=await box('.island-dot:not(.active)');assert.ok(dot,'a tab dot');
+ // A visible site icon peeks in place, leaving its switch target unchanged.
+ await away();
+ const selector='.loose-fav-btn:not(.active, .loading)';
+ const dot=await box(selector),icon=await box(selector+' .dot-peek');
+ assert.ok(dot&&icon&&icon.width>0,'an open tab has an icon at rest');
  await move(dot.cx,dot.cy);
- await w.waitFor(()=>w.hostEval(`(()=>{const p=[...${STRIP}.querySelectorAll('.island-dot')].find(e=>e.matches(':hover'))?.querySelector('.dot-peek');
-  return p?Number(getComputedStyle(p).opacity):0;})()`),v=>v===1,'the dot\'s icon disc',2000);
- await shot('dot-bloom');result.checks.push('a tab dot blooms into its site icon on hover');
+ await w.waitFor(()=>box(selector+' .dot-peek'),r=>r.width>icon.width*1.15,'the icon enlarges on hover',2000);
+ const hovered=await box(selector);
+ assert.ok(Math.abs(hovered.width-dot.width)<1,'only the proximity swell changes the target');
+ await shot('icon-peek');result.checks.push('an open tab icon enlarges in place on hover');
 
  // A pill button lights, and its tooltip shows after a rest.
  await away();

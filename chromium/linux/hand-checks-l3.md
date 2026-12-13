@@ -187,3 +187,22 @@ way people's installs will. Staging generation 936, digest
 | 3 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 936 installed (now production's generation); the prototype's source, set aside during the check, put back. |
 
 Screens: `chromium/reports/l3-hand-check-936/`.
+
+## 944: the update from 936, and the new panel icons (December 11, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-160.0.8195.944` (Chromium 160.0.8195.19, source `dbe3e8b97`). The hosted update
+proof moved its proof-only `B-1`, 943, to 944; this check started from the VM's public 936. Staging
+generation 944, digest `2ce0cfd46898fa1b48a76e6acd3d824ed0208766bdf3f3e268cd43bbedad59f8`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Offered over the public 936, staging source | Pass. apt verified staging's `InRelease` and offered `160.0.8195.944-1`; PackageKit (which App Center reads) offered `blanc-beta;160.0.8195.944-1;arm64`; AppStream listed `blanc-beta.desktop`. |
+| 2 | Restart to update | Pass. With 936 running on blanc.day, apt installed 944 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 944 (a new browser process; the profile's `Last Version` 160.0.8195.944) with no update button, the page restored. |
+| 3 | Start Page and panel | Pass. Ctrl+T opened the Start Page with the Island panel, its footer drawing the Hairline icons. |
+| 4 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 944 installed (now production's generation); the prototype's source, set aside during the check, put back. |
+
+`prlctl exec` running apt in the foreground returned "PrlJob_GetResult: Invalid argument" without
+running it; the upgrade ran as a `systemd-run` unit from a script in the shared folder instead.
+
+Screens: `chromium/reports/l3-hand-check-944/`.

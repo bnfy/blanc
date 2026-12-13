@@ -161,6 +161,7 @@
   g.URL = URL; g.URLSearchParams = URLSearchParams;
 })(globalThis);
 
+const desktopVisualThemes = ['darwin', 'win32', 'linux'].includes(__host.platform) ? ["champagne","golden","monochrome","midnight","sage","terracotta","obsidian","muted-blues"] : null;
 (function(g){'use strict';const M={"shim:crypto":[function(module,exports,require){
 // Node's crypto, as far as sync uses it. Every primitive is BoringSSL through __host.
 const host = globalThis.__host;
@@ -5534,6 +5535,19 @@ module.exports = {
   clearRecentBangs,
   onRecentBangsChanged,
 };
+
+// Appended inside the pinned settings module. Extend its existing validation
+// and per-key clocks only on desktop. No unclocked default in the payload:
+// a new runner must not replace a migrated profile's choice on first sync.
+if (desktopVisualThemes) {
+  SYNCED_KEYS.push('visualTheme');
+  const sanitizeShipping = sanitize;
+  sanitize = partial => {
+    const clean = sanitizeShipping(partial);
+    if (desktopVisualThemes.includes(partial.visualTheme)) clean.visualTheme = partial.visualTheme;
+    return clean;
+  };
+}
 
 },{"./store":"src/main/store.js","electron":"shim:electron","crypto":"shim:crypto","fs":"shim:fs","path":"shim:path","./network-privacy":"src/main/network-privacy.js","./chrome-layout":"src/main/chrome-layout.js","./app-icon-assets":"src/main/app-icon-assets.js","./top-level-url-policy":"src/main/top-level-url-policy.js","./wallpaper-model":"src/main/wallpaper-model.js","./start-page-paint":"src/main/start-page-paint.js","./start-clock-style":"src/main/start-clock-style.js","./island-autohide":"src/main/island-autohide.js","./tab-switcher":"src/main/tab-switcher.js","./patron-model":"src/main/patron-model.js","./mouse-gestures":"src/main/mouse-gestures.js","./device-names":"src/main/device-names.js","./link-routes":"src/main/link-routes.js","./search-engine-template":"src/main/search-engine-template.js","../renderer/pages/bangs":"src/renderer/pages/bangs.js","./mini-window":"src/main/mini-window.js","./island-size":"src/main/island-size.js"}],
 "src/main/shared-spaces-adapter.js":[function(module,exports,require){
@@ -13008,7 +13022,9 @@ globalThis.__keepUnknownSettings = known => {
   };
 };
 
-__keepUnknownSettings(["searchEngine","searchEngineTemplate","adblockEnabled","homePage","theme","adblockExceptions","newtabLayout","newtabDynamicWallpaper","newtabColorWallpaper","newtabWallpaperColor","newtabWallpaperFill","newtabFollowSpaceColor","newtabClockFont","newtabClockWeight","newtabClockColor","newtabClockTone","newtabClockStyle","newtabClockHeight","bangsEnabled","customBangs","deviceNames","startPagePins"]);
+const knownSettings = ["searchEngine","searchEngineTemplate","adblockEnabled","homePage","theme","adblockExceptions","newtabLayout","newtabDynamicWallpaper","newtabColorWallpaper","newtabWallpaperColor","newtabWallpaperFill","newtabFollowSpaceColor","newtabClockFont","newtabClockWeight","newtabClockColor","newtabClockTone","newtabClockStyle","newtabClockHeight","bangsEnabled","customBangs","deviceNames","startPagePins"];
+if (desktopVisualThemes) knownSettings.push('visualTheme');
+__keepUnknownSettings(knownSettings);
 __require('src/main/sync.js');
 __require('shim:electron').__sealFlush();
 __require('src/main/sync.js').init();

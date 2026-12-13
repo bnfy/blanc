@@ -26,10 +26,10 @@
    800px wide, is gone: both together cost the tab list its room (F27-12). */
 
 .prototype-tab-menu {position:fixed; z-index:2000; min-width:180px; padding:5px;
- background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:10px; box-shadow:0 8px 32px #0003;}
+ background:var(--surface); color:var(--ink); border:var(--panel-edge); border-radius:10px; box-shadow:var(--shadow-popover);}
 .prototype-tab-menu button {display:block; width:100%; border:0; border-radius:5px; padding:7px 10px;
- background:transparent; color:inherit; text-align:left; font:12px system-ui;}
-.prototype-tab-menu button:enabled:hover,.prototype-tab-menu button:focus-visible {background:var(--accent-dim); outline:none;}
+ background:transparent; color:inherit; text-align:left; font-size:12px;}
+.prototype-tab-menu button:enabled:hover,.prototype-tab-menu button:focus-visible {background:var(--row-hover); outline:none;}
 /* An item that can't act here reads as unavailable, as a native menu's does. */
 .prototype-tab-menu button:disabled {opacity:.45; cursor:default;}
 
@@ -51,21 +51,23 @@ html, body { background: transparent; }
 .vertical-split-row .vertical-tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Image-based Store themes paint their toolbar artwork on the resting Island. */
-:root[data-store-toolbar] #islandPill {
+:root[data-store-toolbar] #islandPill:not([data-native-glass="on"], [data-glass-solid]) {
   --text: var(--theme-toolbar-text);
+  --glyph: var(--theme-toolbar-text);
   --text-dim: var(--theme-toolbar-text);
   --accent: var(--theme-toolbar-text);
   --border: color-mix(in srgb, var(--theme-toolbar-text) 35%, transparent);
+  --hairline: var(--border);
   color: var(--theme-toolbar-text);
 }
-:root[data-store-toolbar] #islandPill::after {
+:root[data-store-toolbar] #islandPill:not([data-native-glass="on"], [data-glass-solid])::after {
   background-image: var(--theme-toolbar-image);
   background-position: center;
   background-size: cover;
 }
 
 :root[data-extensions-page] #pillFavicon.has-icon { filter: var(--theme-icon-filter, brightness(0)); }
-:root[data-store-toolbar][data-extensions-page] #pillFavicon.has-icon { filter: var(--theme-toolbar-icon-filter); }
+:root[data-store-toolbar][data-extensions-page] #islandPill:not([data-native-glass="on"], [data-glass-solid]) #pillFavicon.has-icon { filter: var(--theme-toolbar-icon-filter); }
 
 /* While the band shows the Start Page's wallpaper (host.js paintBackdrop),
    the strip lets the host's band through instead of painting its tint. */
@@ -129,7 +131,11 @@ html, body { background: transparent; }
   gap: 6px;
   padding: 2px 0 6px;
 }
-.vertical-tabs-section[data-tiles] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.vertical-tabs-section[data-tiles] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
 .island-drag-section[data-tiles] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 [data-tiles] > .vertical-tabs-section-heading,
 [data-tiles] > .island-ghead {
@@ -150,13 +156,23 @@ html, body { background: transparent; }
   padding: 0;
   display: flex;
   justify-content: center;
-  background: var(--surface);
+  background: var(--muted-surface);
   border: 1px solid transparent;
   border-radius: var(--radius-md);
 }
+/* Only the docked rail sits directly on canvas. */
+[data-tiles] > .vertical-tab-row {
+  background: light-dark(
+    color-mix(in srgb, var(--surface) 64%, var(--muted-surface)),
+    color-mix(in srgb, var(--surface) 78%, var(--muted-surface)));
+}
 [data-tiles] > .vertical-tab-row:hover,
-[data-tiles] > .island-row.tab-row:hover { background: var(--accent-dim); }
-[data-tiles] > .vertical-tab-row.active,
+[data-tiles] > .island-row.tab-row:hover { background: var(--row-hover); }
+[data-tiles] > .vertical-tab-row.active {
+  background: var(--surface);
+  border-color: var(--raised-edge);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
 [data-tiles] > .island-row.tab-row.active {
   background: var(--surface-raised);
   border-color: var(--border);
@@ -169,9 +185,7 @@ html, body { background: transparent; }
 [data-tiles] > .island-row.tab-row.selected,
 [data-tiles] > .island-row.tab-row.selected:hover { background: var(--row-selected); color: var(--text); }
 [data-tiles] > .vertical-tab-row.private,
-[data-tiles] > .island-row.tab-row:has(.row-private) { border-color: var(--border); }
-[data-tiles] > .vertical-tab-row.private.active,
-[data-tiles] > .island-row.tab-row.active:has(.row-private) { border-color: var(--text-dim); }
+[data-tiles] > .island-row.tab-row:has(.row-private) { border: 1px dashed var(--raised-edge); }
 
 [data-tiles] > .vertical-tab-row .vertical-tab-primary,
 [data-tiles] > .island-row.tab-row .row-primary,
@@ -216,6 +230,11 @@ html, body { background: transparent; }
   box-shadow: 0 0 0 1px var(--border);
   opacity: 1;
 }
+[data-tiles] > .vertical-tab-row .vertical-tab-audio {
+  color: var(--glyph);
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+[data-tiles] > .vertical-tab-row .vertical-tab-audio.muted { color: var(--secondary); }
 [data-tiles] > .vertical-tab-row .vertical-tab-audio svg,
 [data-tiles] > .island-row.tab-row .row-mute svg { width: 11px; height: 11px; }
 [data-tiles] > .island-row.tab-row .row-mute:not(.on) svg { display: none; }
@@ -245,3 +264,60 @@ html, body { background: transparent; }
 
 /* Dropping among the tiles: a short upright line between two tiles. */
 .tab-drag-line.tab-drag-vline { height: var(--drag-height); }
+
+/* The rail shares index.html with the pill. Keep its document and palette
+   untouched. The host paints the band, with an opening over the effect. */
+#strip:has(#islandPill[data-native-glass="on"]) {
+  background: transparent !important;
+  transition: none;
+}
+#islandPill[data-native-glass="on"][data-glass-covered] { opacity: 0; }
+
+/* Regular glass supplies the material, its edge and its shadow: nothing of
+   the Island's own fill, border or shadow sits on top. Strengthen secondary
+   ink over it, keeping the panel's animated radius. */
+:root[data-native-glass="on"], :root:has(#islandPill[data-native-glass="on"]) {
+  --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));
+  --glass-accent: var(--accent);
+}
+/* Light accents fall to about 2.8:1 over a mid-gray page under bare glass;
+   half ink brings every theme's to 4.5:1 there (owner, December 13, 2026:
+   deeper accents on glass rather than a tinted glass). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]):is([data-native-glass="on"], :has(#islandPill[data-native-glass="on"])) {
+    --glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));
+  }
+}
+:root[data-theme="light"]:is([data-native-glass="on"], :has(#islandPill[data-native-glass="on"])) {
+  --glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));
+}
+#islandPill[data-native-glass="on"],
+:root[data-native-glass="on"] :is(#islandPanel, #shieldPop, #workspaceSwitcher, #switcherCard) {
+  --secondary: var(--glass-secondary);
+  --text-dim: var(--glass-secondary);
+  --accent: var(--glass-accent);
+}
+#islandPill[data-native-glass="on"]::after,
+:root[data-native-glass="on"] :is(#islandPanel, #shieldPop, #shieldPopPointer, #workspaceSwitcher, #switcherCard) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Native opt-in with Reduce Transparency. The ordinary unflagged Island
+   keeps its existing material, including on older Macs. */
+#islandPill[data-glass-solid]::after,
+:root[data-glass-solid] :is(#islandPanel, #shieldPop, #shieldPopPointer, #workspaceSwitcher, #switcherCard) {
+  background: var(--surface) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--raised-edge);
+}
+@media (prefers-contrast: more) {
+  #islandPill:is([data-native-glass="on"], [data-glass-solid])::after,
+  :root:is([data-native-glass="on"], [data-glass-solid]) :is(#islandPanel, #shieldPop, #workspaceSwitcher, #switcherCard) {
+    border: 1.5px solid var(--ink);
+  }
+}

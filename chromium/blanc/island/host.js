@@ -243,20 +243,42 @@
   }
   darkScheme.addEventListener('change', syncDockIcon);
   darkScheme.addEventListener('change', () => syncBandColor());
+  // CSS custom properties stop at the frame boundary. Include frames loaded
+  // after the first snapshot, without changing a tab's own Private state.
+  const hostRoot = document.documentElement;
+  function syncFramePalette(frame) {
+    const root = frame.contentDocument?.documentElement;
+    if (!root) return;
+    const visual = hostRoot.dataset.visualTheme;
+    if (visual) root.dataset.visualTheme = visual;
+    else delete root.dataset.visualTheme;
+    if (frame.id === 'sheet' || frame.id === 'permission' || frame.id === 'protectedNotice') {
+      if (hostRoot.dataset.theme === 'private') root.dataset.theme = 'private';
+      else delete root.dataset.theme;
+    }
+  }
+  document.addEventListener('load', event => {
+    if (event.target instanceof HTMLIFrameElement) syncFramePalette(event.target);
+  }, true);
+  new MutationObserver(() => {
+    document.querySelectorAll('iframe').forEach(syncFramePalette);
+    syncBandColor();
+  }).observe(hostRoot, {attributes: true, attributeFilter: ['data-visual-theme', 'data-theme']});
+
   function paintHeader() {
     syncDockIcon();
     const active = snapshot?.tabs.find(tab => tab.id === snapshot.activeTabId);
+    if (active?.private) {
+      if (hostRoot.dataset.theme !== 'private') hostRoot.dataset.theme = 'private';
+    } else if (hostRoot.dataset.theme === 'private') delete hostRoot.dataset.theme;
     const theme = active?.private ? null : snapshot?.installedTheme;
     for (const doc of [document, strip.contentDocument, floatPill.contentDocument, overlay.contentDocument])
       window.BlancInstalledTheme.apply(doc, theme);
-    const color = active?.private ? '#0a0a0a'
+    const color = active?.private ? ''
       : theme?.frame ? theme.frame
       : /^#[0-9a-f]{6}$/i.test(active?.pageBg) ? active.pageBg : '';
     document.documentElement.style.setProperty('--page-bg', color);
     document.documentElement.style.setProperty('--strip-h', `${stripH()}px`);
-    // The settings sheet's card follows Surface style (S1.7).
-    document.getElementById('settingsSheet')?.setAttribute('data-surface',
-      snapshot?.surfaceStyle === 'neutral' ? 'neutral' : 'sunrise');
     paintBackdrop();
   }
 
@@ -388,7 +410,8 @@
       ? bandLayers.find(element => !element.hidden && element.style.backgroundColor) : null;
     const rgb = layer?.style.backgroundColor.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
     const fromLayer = rgb ? '#' + rgb.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('') : '';
-    const next = fromLayer || hex(color) || (darkScheme.matches ? '#0e0e0e' : '#ffffff');
+    const next = fromLayer || hex(color) || hex(getComputedStyle(hostRoot).getPropertyValue('--canvas').trim())
+      || (darkScheme.matches ? '#0e0e0e' : '#ffffff');
     if (next === bandColorSent) return;
     bandColorSent = next;
     request('bandColor', [next]).catch(() => {});
@@ -1358,6 +1381,8 @@
     try {
       const previousActiveTabId = snapshot?.activeTabId ?? null;
       snapshot = await request('snapshot');
+      if (snapshot.visualTheme && hostRoot.dataset.visualTheme !== snapshot.visualTheme)
+        hostRoot.dataset.visualTheme = snapshot.visualTheme;
       // Back in front after a Space came forward elsewhere: closing the
       // Island hands focus to this window's page again.
       if (lastWindowActive === false && snapshot.windowActive === true) focusLeftWindow = false;
@@ -1430,11 +1455,14 @@
       }
       const enabled = snapshot.adblockEnabled;
       const health = snapshot.blockerHealth;
-      const blockerStatus = !enabled ? 'Blanc Blocker is not enabled'
-        : health === 'ready' ? 'Blanc Blocker is active'
-        : health === 'unavailable' ? 'Blanc Blocker needs attention; requests remain blocked'
-        : 'Blanc Blocker is starting; requests are held';
-      const t = (key, values) => strip.contentWindow?.blancI18n?.t(key, values) ?? blockerStatus;
+      const t = (key, values) => strip.contentWindow?.blancI18n?.t(key, values) ?? key;
+      // Shipping's wording for each state (src/main/shield-model.js), so the
+      // status reads in the interface language.
+      const provider = 'Blanc Blocker';
+      const blockerStatus = !enabled ? t('shield.provider.off')
+        : health === 'ready' ? t('shield.provider.active')
+        : health === 'unavailable' ? t('shield.provider.unavailable', { provider })
+        : t('shield.provider.starting', { provider });
       for (const tab of snapshot.tabs) {
         tab.connection = BlancShieldModel.connectionFor({ url: tab.committedUrl, isLoading: tab.isLoading });
         // Shipping's projection: the committed page's security state, which
@@ -1474,8 +1502,8 @@
         countLine: enabled && health !== 'ready' ? blockerStatus : shippingShield.countLine,
         controls: { active: 'blanc', choice: 'blanc', disabled: true, hidden: true,
           restartPending: false, ublockAvailable: false, canOpenUblock: false,
-          activeLabel: 'Active', detail: blockerStatus, availability: '',
-          scope: shieldTab.private ? 'Private window' : '' },
+          activeLabel: t('shield.active'), availability: '', scope: '',
+          detail: shieldTab.private && enabled && health === 'ready' ? t('shield.provider.privateProtects') : blockerStatus },
       } : null;
       tabSelection = BlancTabSelection.pruneSelection(tabSelection, selectionTabs());
       snapshot.selectedTabIds = [...tabSelection.selectedTabIds];
@@ -2407,6 +2435,11 @@
     return null;
   }
 
+  // Blanc Canvas's page; it reads ?private=1 to keep nothing on disk.
+  const PAINT_PAGE = 'chrome://blanc-prototype/pages/paint.html';
+  function paintPageUrl(isPrivate) { return isPrivate ? `${PAINT_PAGE}?private=1` : PAINT_PAGE; }
+  function tabById(id) { return snapshot?.tabs?.find(tab => String(tab.id) === String(id)) ?? null; }
+
   // Native handlers take the integer SessionID; anything else fails their
   // "real tab ID" check instead of matching by accident.
   function nativeId(id) {
@@ -2557,6 +2590,14 @@
         await refresh();
         return result;
       }
+      // Blanc Canvas (blanc://canvas/) opens the bundled creative studio. The
+      // page keeps nothing on disk in a private tab, so the private flag
+      // follows the tab, never what was typed.
+      if (/^blanc:\/\/canvas\/?(\?[^#\s]*)?$/i.test(String(value).trim())) {
+        const result = await typed('navigate', [String(nativeId(id)), paintPageUrl(tabById(id)?.private === true)]);
+        await refresh();
+        return result;
+      }
       const meaning = window.BlancAddressInput.interpret(value);
       // A hand-off goes to the browser as typed; it classifies the text again
       // and opens the app itself (V9). Nothing loads in the tab.
@@ -2582,6 +2623,20 @@
       // Electron names Favorites `bookmarks` internally; it opens in its
       // own tab. Utility pages open in the sheet; Extensions is Chromium's.
       if (name === 'bookmarks') return openFavorites();
+      if (name === 'paint') {
+        const wantPrivate = tabById(snapshot?.activeTabId)?.private === true;
+        const existing = snapshot?.tabs?.find(tab =>
+          tab.private === wantPrivate &&
+          typeof tab.url === 'string' &&
+          tab.url.startsWith(PAINT_PAGE));
+        if (existing) {
+          await request('switchTab', [nativeId(existing.id)]);
+        } else {
+          await request('createTab', [paintPageUrl(wantPrivate), wantPrivate]);
+        }
+        await refresh();
+        return;
+      }
       if (SHEET_PAGES.includes(name)) return showSheet(name, section);
       if (name !== 'extensions') throw new Error('Use Chromium’s native controls for this page in the prototype.');
       await request('createTab', ['chrome://extensions/']);
@@ -3625,7 +3680,155 @@
       watchIslandZoom();
     }, { once: true });
   }
+  // Only the native Island can opt in. The strip also contains the docked
+  // rail, so opt its pill in individually. Never fan this out with the palette.
+  let stopGlass;
+  // In the Island's own window (macOS native glass) the band would cover the
+  // browser window's close, minimize and zoom buttons beneath it: native
+  // sends their rectangle in Island pixels, and the band leaves it open.
+  let glassButtons = [];
+  let refreshGlass = null;
+  function setNativeGlass(enabled) {
+    stopGlass?.();
+    const frames = [strip, floatPill, overlay];
+    const header = document.getElementById('headerBackdrop');
+    const extensions = document.getElementById('extensionsPanel');
+    const mark = node => {
+      if (!node) return;
+      if (enabled) node.dataset.nativeGlass = 'on';
+      else delete node.dataset.nativeGlass;
+      node.toggleAttribute('data-glass-solid', !enabled);
+      node.removeAttribute('data-glass-covered');
+    };
+    mark(hostRoot);
+
+    let stopWatching;
+    function bindFrames() {
+      stopWatching?.();
+      const pills = [strip, floatPill].map(frame => frame.contentDocument?.getElementById('islandPill'));
+      const { panel, popovers = [] } = overlay.contentWindow?.blancGlassSurfaces ?? {};
+      const cards = panel ? [panel, ...popovers] : [];
+      pills.forEach(mark);
+      if (cards.length) mark(overlay.contentDocument.documentElement);
+      if (!enabled) return;
+
+      let raf = 0;
+      let last = '';
+      const moving = [strip, floatPill.contentDocument?.getElementById('chrome'), ...cards].filter(Boolean);
+      // A parent rAF can run BEFORE the overlay's morph step. Read once at
+      // layout, after all frames' rAF writes but before paint. Re-observing
+      // the root requests that read even for transform-only changes.
+      const sizes = new ResizeObserver(report);
+      const invalidate = () => sizes.observe(hostRoot);
+      const changes = new MutationObserver(records => {
+        // Covering the other copy of the pill is paint only. Observing
+        // our own write would request another resize pass during layout.
+        if (records.some(record => record.attributeName !== 'data-glass-covered')) invalidate();
+      });
+      function schedule() {
+        if (raf) return;
+        raf = requestAnimationFrame(() => { raf = 0; invalidate(); });
+      }
+      for (const node of [...frames, extensions, ...pills, ...cards].filter(Boolean)) {
+        sizes.observe(node, { box: 'border-box' });
+      }
+      for (const node of [hostRoot, ...frames, extensions, ...pills, ...cards,
+          overlay.contentDocument?.getElementById('panelAnchor'), overlay.contentDocument?.body,
+          ...frames.map(frame => frame.contentDocument?.documentElement),
+          strip.contentDocument?.getElementById('strip')].filter(Boolean)) {
+        changes.observe(node, { attributes: true });
+      }
+      darkScheme.addEventListener('change', schedule);
+      schedule();
+      refreshGlass = () => { last = ''; schedule(); };
+      stopWatching = () => {
+        refreshGlass = null;
+        cancelAnimationFrame(raf);
+        sizes.disconnect();
+        changes.disconnect();
+        darkScheme.removeEventListener('change', schedule);
+      };
+
+      function report() {
+        sizes.unobserve(hostRoot);
+        if (hostRoot.dataset.nativeGlass !== 'on') return;
+        const surfaces = [];
+        function add(node, frame) {
+          if (!node || (frame && !frame.checkVisibility({ visibilityProperty: true }))) return;
+          if (!node.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return;
+          const box = node.getBoundingClientRect();
+          const offset = frame?.getBoundingClientRect();
+          if (!box.width || !box.height || (offset &&
+              (box.bottom <= 0 || box.top >= offset.height || box.right <= 0 || box.left >= offset.width))) return;
+          const style = node.ownerDocument.defaultView.getComputedStyle(node);
+          // The pill's 999px is capped by its painted (zoomed and swollen)
+          // height. Spaces scales from .92, the panel interpolates its radius.
+          const scale = style.transform === 'none' ? 1 : new DOMMatrixReadOnly(style.transform).a;
+          const radius = Math.min(parseFloat(style.borderTopLeftRadius) * scale,
+            box.width / 2, box.height / 2);
+          surfaces.push({ x: box.x + (offset?.x ?? 0), y: box.y + (offset?.y ?? 0),
+            width: box.width, height: box.height, radius });
+        }
+
+        // During both halves of the morph the panel replaces the pill. A
+        // transparent palette would otherwise reveal a second set of controls.
+        add(extensions);
+        add(panel, overlay);
+        const covered = surfaces.length > 0;
+        for (const [i, pill] of pills.entries()) {
+          pill?.toggleAttribute('data-glass-covered', covered);
+          if (!covered && (i || !hostRoot.hasAttribute('data-strip-covered'))) add(pill, frames[i]);
+        }
+        for (const card of popovers) add(card, overlay);
+        if (moving.some(node => node.getAnimations().some(a => a.playState === 'running'))) schedule();
+
+        const surface = getComputedStyle(hostRoot).getPropertyValue('--surface').trim();
+        const tint = /^#[0-9a-f]{6}$/i.test(surface) ? parseInt(surface.slice(1), 16) : -1;
+        const next = JSON.stringify([surfaces, tint, innerWidth, stripH(), devicePixelRatio, glassButtons]);
+        if (last === next) return;
+        last = next;
+        header.style.setProperty('--glass-band', glassBandClip(surfaces));
+        request('glassSurfaces', [surfaces, tint]).catch(error => notice(error.message));
+      }
+    }
+    frames.forEach(frame => frame.addEventListener('load', bindFrames));
+    bindFrames();
+    stopGlass = () => {
+      frames.forEach(frame => frame.removeEventListener('load', bindFrames));
+      stopWatching?.();
+      header.style.removeProperty('--glass-band');
+    };
+  }
+
+  // The window's opaque band (including its wallpaper copy) is between the
+  // glass and the controls. Cut through just the parts covered by glass.
+  function glassBandClip(surfaces) {
+    const h = stripH();
+    let path = `M0 0H${innerWidth}V${h}H0Z`;
+    // One circle under each window button, the size of its light, so the
+    // band (a page color or the Start Page's wallpaper) runs right up to it.
+    for (const { x, y, width, height } of glassButtons) {
+      const r = Math.min(width, height) / 2, cx = x + width / 2, cy = y + height / 2;
+      path += `M${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}Z`;
+    }
+    for (const { x, y, width, height, radius: r } of surfaces) {
+      if (y >= h || y + height <= 0) continue;
+      const right = x + width, bottom = y + height;
+      const arc = `A${r} ${r} 0 0 1 `;
+      path += `M${x + r} ${y}H${right - r}${arc}${right} ${y + r}V${bottom - r}${arc}${right - r} ${bottom}`;
+      path += `H${x + r}${arc}${x} ${bottom - r}V${y + r}${arc}${x + r} ${y}Z`;
+    }
+    return `path(evenodd, '${path}')`;
+  }
+
   window.blancPrototypeEvent = (kind, payload) => {
+    if (kind === 'nativeGlass' && hostPlatform === 'darwin') setNativeGlass(payload === true);
+    if (kind === 'glassWindowButtons' && hostPlatform === 'darwin') {
+      glassButtons = Array.isArray(payload) ? payload.slice(0, 3)
+        .filter(b => b && ['x', 'y', 'width', 'height'].every(k => Number.isFinite(b[k])))
+        .map(({ x, y, width, height }) => ({ x, y, width, height })) : [];
+      refreshGlass?.();
+    }
     if (hostPlatform === 'linux' && (kind === 'update-ready' || kind === 'update-refused') &&
         typeof payload === 'string' &&
         payload !== updateVersion) {

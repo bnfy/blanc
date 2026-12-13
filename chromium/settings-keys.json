@@ -207,13 +207,9 @@
   },
   {
    "key": "islandTabIcons",
-   "kind": "blanc-pref",
+   "kind": "divergence",
    "row": "F1",
-   "slice": "S1.7",
-   "pref": "blanc.island.tab_icons",
-   "scope": "profile",
-   "status": "built",
-   "import": true
+   "decision": "V36 (December 11, 2026, rebrand decision 2). Direction D always shows site icons. Ignore either saved value."
   },
   {
    "key": "launchSunrise",

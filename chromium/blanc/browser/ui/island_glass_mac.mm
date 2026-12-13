@@ -1,0 +1,238 @@
+// Copyright 2026 Bananify Creative. MIT; see the Blanc repository LICENSE.
+#include "blanc/browser/ui/island_glass_mac.h"
+
+#import <AppKit/AppKit.h>
+
+#include <algorithm>
+#include <cmath>
+#include <initializer_list>
+#include <vector>
+#include <optional>
+#include <utility>
+
+#include "base/memory/weak_ptr.h"
+#include "ui/gfx/geometry/rect_conversions.h"
+#include "ui/gfx/geometry/rect_f.h"
+#include "ui/gfx/mac/coordinate_conversion.h"
+
+// Like Chromium's GlassFrameBackgroundView: glass never takes a click.
+// Remote Cocoa sorts NSGlassEffectView beneath the window's drawing layer
+// (SubviewSorter, native_widget_ns_window_bridge.mm), so the Island's
+// controls draw on top of it.
+API_AVAILABLE(macos(26.0))
+@interface BlancIslandGlassSurface : NSGlassEffectView
+@end
+
+@implementation BlancIslandGlassSurface
+- (NSView*)hitTest:(NSPoint)point {
+  return nil;
+}
+@end
+
+namespace blanc {
+namespace {
+
+class IslandGlass final : public IslandGlassMac {
+ public:
+  IslandGlass(NSWindow* window,
+              base::RepeatingCallback<void(bool)> changed,
+              base::RepeatingCallback<bool(const gfx::Point&)> owns)
+      : window_(window), changed_(std::move(changed)), owns_(std::move(owns)) {
+    auto weak = weak_factory_.GetWeakPtr();
+    display_observer_ = [NSWorkspace.sharedWorkspace.notificationCenter
+        addObserverForName:NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification
+                    object:nil
+                     queue:NSOperationQueue.mainQueue
+                usingBlock:^(NSNotification*) {
+                  if (weak) weak->Sync();
+                }];
+    // The window takes the mouse only over what the Island draws. Decide on
+    // every move, in whichever window it arrives, before the next click.
+    monitor_ = [NSEvent
+        addLocalMonitorForEventsMatchingMask:
+            NSEventMaskMouseMoved | NSEventMaskMouseEntered |
+            NSEventMaskMouseExited | NSEventMaskLeftMouseUp |
+            NSEventMaskRightMouseUp | NSEventMaskOtherMouseUp |
+            NSEventMaskScrollWheel
+                                     handler:^NSEvent*(NSEvent* event) {
+                                       if (weak) weak->UpdateMouse();
+                                       return event;
+                                     }];
+    Sync();
+  }
+
+  ~IslandGlass() override {
+    weak_factory_.InvalidateWeakPtrs();
+    [NSWorkspace.sharedWorkspace.notificationCenter removeObserver:display_observer_];
+    [NSEvent removeMonitor:monitor_];
+    RemoveSurfaces();
+    window_.ignoresMouseEvents = YES;
+  }
+
+  void Layout(bool page_fullscreen) override {
+    page_fullscreen_ = page_fullscreen;
+    Sync();
+    UpdateMouse();
+  }
+
+  void SetSurfaces(const base::ListValue& surfaces,
+                   int tint,
+                   double zoom,
+                   const gfx::Vector2d& origin) override {
+    NSView* content = window_.contentView;
+    if (!showing_ || !content || surfaces.size() > 6 || tint < -1 ||
+        tint > 0xffffff)
+      return;
+
+    if (@available(macOS 26, *)) {
+      const bool recolor = tint != tint_;
+      // Untinted: a wash of the theme color made the glass milky, and
+      // macOS adapts clear glass to what's beneath on its own.
+      if (recolor) {
+        tint_ = tint;
+        color_ = nil;
+      }
+      NSUInteger index = 0;
+      for (const auto& value : surfaces) {
+        const auto* rect = value.GetIfDict();
+        if (!rect) continue;
+        auto number = [rect, zoom](const char* key) {
+          const double n = rect->FindDouble(key).value_or(0) * zoom;
+          return std::isfinite(n) && std::abs(n) <= 32768 ? n : 0.0;
+        };
+        const double width = number("width");
+        const double height = number("height");
+        if (width <= 0 || height <= 0) continue;
+        const double x = origin.x() + number("x");
+        const double top = origin.y() + number("y");
+        const NSRect frame = NSMakeRect(
+            x, content.isFlipped ? top : NSHeight(content.bounds) - top - height,
+            width, height);
+        NSGlassEffectView* effect;
+        const bool reuse = index < surfaces_.count;
+        if (reuse) {
+          effect = (NSGlassEffectView*)surfaces_[index];
+          if (!NSEqualRects(effect.frame, frame)) effect.frame = frame;
+        } else {
+          effect = [[BlancIslandGlassSurface alloc] initWithFrame:frame];
+          effect.wantsLayer = YES;
+          effect.style = NSGlassEffectViewStyleRegular;
+          // Beneath everything, as Remote Cocoa's sort would place it.
+          [content addSubview:effect positioned:NSWindowBelow relativeTo:nil];
+          [surfaces_ addObject:effect];
+        }
+        ++index;
+        const double radius =
+            std::clamp(number("radius"), 0.0, std::min(width, height) / 2);
+        if (effect.cornerRadius != radius) effect.cornerRadius = radius;
+        if (!reuse || recolor) effect.tintColor = color_;
+      }
+      while (surfaces_.count > index) {
+        [surfaces_.lastObject removeFromSuperview];
+        [surfaces_ removeLastObject];
+      }
+    }
+    UpdateMouse();
+  }
+
+  void UpdateMouse() override {
+    NSWindow* window = window_;
+    // Never switch windows under a held button: a press, its drag and its
+    // release stay with the window that took the press.
+    if (!window || NSEvent.pressedMouseButtons != 0) return;
+    const NSPoint at = NSEvent.mouseLocation;
+    const bool take = window.visible && !InWindowButtons(at) &&
+                      owns_.Run(gfx::ScreenPointFromNSPoint(at));
+    if (window.ignoresMouseEvents == take) window.ignoresMouseEvents = !take;
+  }
+
+  std::vector<gfx::RectF> WindowButtons() override {
+    NSWindow* window = window_;
+    NSView* content = window.contentView;
+    std::vector<gfx::RectF> buttons;
+    if (!content) return buttons;
+    for (const NSRect screen : ButtonFramesInScreen()) {
+      NSRect local = [content convertRect:[window convertRectFromScreen:screen]
+                                 fromView:nil];
+      if (!content.isFlipped)
+        local.origin.y = NSHeight(content.bounds) - NSMaxY(local);
+      buttons.emplace_back(local.origin.x, local.origin.y, local.size.width,
+                           local.size.height);
+    }
+    return buttons;
+  }
+
+ private:
+  std::vector<NSRect> ButtonFramesInScreen() {
+    NSWindow* parent = window_.parentWindow;
+    std::vector<NSRect> frames;
+    for (NSWindowButton kind :
+         {NSWindowCloseButton, NSWindowMiniaturizeButton, NSWindowZoomButton}) {
+      NSButton* button = [parent standardWindowButton:kind];
+      if (!button || button.hiddenOrHasHiddenAncestor) continue;
+      frames.push_back([parent
+          convertRectToScreen:[button convertRect:button.bounds toView:nil]]);
+    }
+    return frames;
+  }
+
+  // The pointer over this area hovers and clicks the buttons themselves.
+  NSRect WindowButtonsInScreen() {
+    NSRect all = NSZeroRect;
+    for (const NSRect frame : ButtonFramesInScreen())
+      all = NSIsEmptyRect(all) ? frame : NSUnionRect(all, frame);
+    return NSIsEmptyRect(all) ? all : NSInsetRect(all, -6, -6);
+  }
+
+  bool InWindowButtons(NSPoint screen) {
+    return NSPointInRect(screen, WindowButtonsInScreen());
+  }
+
+  void RemoveSurfaces() {
+    for (NSView* view in surfaces_) [view removeFromSuperview];
+    [surfaces_ removeAllObjects];
+    tint_ = -1;
+    color_ = nil;
+  }
+
+  void Sync() {
+    const bool show =
+        !page_fullscreen_ &&
+        !NSWorkspace.sharedWorkspace.accessibilityDisplayShouldReduceTransparency;
+    if (!show) RemoveSurfaces();
+    if (showing_ != show) {
+      showing_ = show;
+      changed_.Run(show);
+    }
+  }
+
+  NSWindow* __weak window_;
+  base::RepeatingCallback<void(bool)> changed_;
+  base::RepeatingCallback<bool(const gfx::Point&)> owns_;
+  NSMutableArray<NSView*>* __strong surfaces_ = [NSMutableArray array];
+  id __strong display_observer_ = nil;
+  id __strong monitor_ = nil;
+  bool page_fullscreen_ = false;
+  std::optional<bool> showing_;
+  int tint_ = -1;
+  NSColor* __strong color_ = nil;
+  base::WeakPtrFactory<IslandGlass> weak_factory_{this};
+};
+
+}  // namespace
+
+std::unique_ptr<IslandGlassMac> IslandGlassMac::Create(
+    gfx::NativeWindow window,
+    base::RepeatingCallback<void(bool)> changed,
+    base::RepeatingCallback<bool(const gfx::Point&)> owns) {
+  if (@available(macOS 26, *)) {
+    NSWindow* ns_window = window.GetNativeNSWindow();
+    if (ns_window && NSClassFromString(@"NSGlassEffectView")) {
+      return std::make_unique<IslandGlass>(ns_window, std::move(changed),
+                                           std::move(owns));
+    }
+  }
+  return nullptr;
+}
+
+}  // namespace blanc

@@ -1,6 +1,6 @@
 // The approach swell (shipping v1.45.1's "Island proximity"): the resting
-// pill rises and grows as the cursor approaches. The host runs shipping's own
-// island-proximity.js; native forwards the page's moves near the Island
+// pill rises and grows as the cursor approaches. Native code forwards
+// the page's moves near the Island
 // (blanc/browser/ui/island_proximity.h, compiled here with the system C++
 // compiler) and draws the swell on Chromium's extension buttons.
 import test from 'node:test';
@@ -11,28 +11,27 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {generate} from './island-renderer.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
-const record = JSON.parse(read('blanc/island-renderer.json'));
-const shippingModule = {exports: {}};
-vm.runInNewContext(execFileSync('git', ['show', `${record.ref}:src/main/island-proximity.js`], {cwd: root, encoding: 'utf8'}),
-  {module: shippingModule});
-const ship = shippingModule.exports;
+const window = {};
+vm.runInNewContext(read('blanc/island/island-proximity.js'), {window});
+const proximity = window.BlancIslandProximity;
 const plain = value => JSON.parse(JSON.stringify(value));
 
-test('the host runs shipping\'s proximity module unchanged', () => {
-  const window = {};
-  vm.runInNewContext(generate(record.ref)['island-proximity.js'], {window});
-  const host = window.BlancIslandProximity;
-  assert.deepEqual(plain(Object.keys(host)), plain(Object.keys(ship)));
-  for (const name of ['RANGE', 'SETTLE', 'SCALE_AT_1', 'RISE_AT_1']) assert.equal(host[name], ship[name], name);
+test('the pill settles within 80px and eases to rest at 250px from its nearest edge', () => {
+  const {RANGE, SETTLE, SCALE_AT_1, RISE_AT_1, closeness} = proximity;
+  assert.deepEqual([RANGE, SETTLE, SCALE_AT_1, RISE_AT_1], [250, 80, 0.02, 2]);
   const rect = {x: 300, y: 10, width: 400, height: 38};
-  for (let x = -50; x <= 1050; x += 37) for (let y = -40; y <= 400; y += 23)
-    assert.equal(host.closeness({x, y}, rect), ship.closeness({x, y}, rect), `${x},${y}`);
-  assert.equal(host.closeness(null, rect), 0);
-  assert.equal(host.closeness({x: 1, y: 1}, {x: 0, y: 0, width: 0, height: 0}), 0);
+  for (let x = -50; x <= 1050; x += 37) for (let y = -40; y <= 400; y += 23) {
+    const distance = Math.hypot(Math.max(0, Math.abs(x - 500) - 200), Math.max(0, Math.abs(y - 29) - 19));
+    const t = Math.max(0, Math.min(1, (250 - distance) / 170));
+    const k = 3 * t ** 2 - 2 * t ** 3;
+    const expected = k < 1e-4 ? 0 : k > 1 - 1e-4 ? 1 : k;
+    assert.ok(Math.abs(closeness({x, y}, rect) - expected) < 1e-12, `${x},${y}`);
+  }
+  assert.equal(closeness(null, rect), 0);
+  assert.equal(closeness({x: 1, y: 1}, {x: 0, y: 0, width: 0, height: 0}), 0);
 });
 
 test('the host loads the module, serves it, and no longer flattens the swell', () => {
@@ -46,7 +45,7 @@ test('the host loads the module, serves it, and no longer flattens the swell', (
   }
 });
 
-// ---- Native: compiled beside shipping's distanceToRect.
+// ---- Native: compared with the Island's distanceToRect.
 const HARNESS = `#include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -74,16 +73,16 @@ function native(lines) {
   }
 }
 
-test('native measures distance as shipping does, and forwards only near the Island', () => {
+test('native measures distance as the Island does, and forwards only near the Island', () => {
   const header = read('blanc/browser/ui/island_proximity.h');
-  assert.match(header, new RegExp(`kRangePx = ${ship.RANGE};`));
+  assert.match(header, new RegExp(`kRangePx = ${proximity.RANGE};`));
   const rect = [300, 10, 400, 38];
   const points = [];
   for (let x = -50; x <= 1050; x += 61) for (let y = -40; y <= 400; y += 47) points.push([x, y]);
   const distances = native(points.map(([x, y]) => `dist ${x} ${y} ${rect.join(' ')}`));
   // Math.hypot and libm's hypot may differ in the last bit.
   points.forEach(([x, y], i) => assert.ok(Math.abs(Number(distances[i]) -
-    ship.distanceToRect({x, y}, {x: rect[0], y: rect[1], width: rect[2], height: rect[3]})) < 1e-9, `${x},${y}`));
+    proximity.distanceToRect({x, y}, {x: rect[0], y: rect[1], width: rect[2], height: rect[3]})) < 1e-9, `${x},${y}`));
 
   // [wasNear, frameRunning, x, y] → [Forward, near after]: 0 none, 1 send, 2 park.
   const cases = [
@@ -129,10 +128,8 @@ const fn = name => host.match(new RegExp(`  (?:async )?function ${name}\\([^]*?\
 
 function hostHarness(snapshot = {windowActive: true, extensionsWidth: 0}) {
   const events = [], requests = [];
-  const window = {};
-  vm.runInNewContext(generate(record.ref)['island-proximity.js'], {window});
   const context = vm.createContext({
-    Proximity: window.BlancIslandProximity, proximityK: 0, snapshot, opened: false, extensionsOpened: false, paneMenu: null,
+    Proximity: proximity, proximityK: 0, snapshot, opened: false, extensionsOpened: false, paneMenu: null,
     pillRect: {x: 300, y: 10, width: 400, height: 38, hoverCapable: true}, Number, Math, Promise,
     emit: (name, value) => events.push({name, value}), request: (method, args) => { requests.push({method, args}); return Promise.resolve(); },
     notice() {}, strip: {getBoundingClientRect: () => ({x: 0, y: 0})}, swellSent: '1,0,0',
@@ -151,7 +148,7 @@ test('the host sends the swell only when it changes, and rests it while asleep',
   c.updateProximity({x: 520, y: 70});
   assert.equal(events.length, 1);
   c.pointer(500, 200);            // a page move, in host coordinates
-  assert.equal(events.at(-1).value.k, Number(ship.closeness({x: 500, y: 200}, c.pillRect).toFixed(3)));
+  assert.equal(events.at(-1).value.k, Number(proximity.closeness({x: 500, y: 200}, c.pillRect).toFixed(3)));
   c.pointer(NaN, 4);
   assert.equal(events.length, 2);
   c.opened = true;                // something open over the pill: asleep

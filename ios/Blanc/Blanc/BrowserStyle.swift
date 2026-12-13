@@ -42,7 +42,15 @@ struct BrowserStyle {
                        size: size, relativeTo: style)
     }
 
+    /// Allo Variable's PostScript name (name ID 6 of `AlloVariable.ttf`). Registered
+    /// with the other fonts, so `UIFont(name:)` and `.custom` find it.
+    static let alloPostScriptName = "AlloVariable-Regular"
+
     private static let registeredFonts: Void = {
+        if let url = Bundle.main.url(forResource: "AlloVariable", withExtension: "ttf", subdirectory: "Fonts")
+            ?? Bundle.main.url(forResource: "AlloVariable", withExtension: "ttf") {
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
         for weight in ["Regular", "SemiBold"] {
             // Xcode's synchronized resource group copies these to the bundle root.
             if let url = Bundle.main.url(forResource: "InstrumentSans-\(weight)", withExtension: "ttf") {

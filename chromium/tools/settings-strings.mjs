@@ -4,10 +4,8 @@
 // loadTimeData.getString(), generated from shipping's published catalogs
 // for each selectable language, as menu-strings.mjs does for the menus.
 //   node chromium/tools/settings-strings.mjs --write | --check
-// Their shipping commit is blanc/settings-strings.json's, pinned apart from
-// the Island renderer's (blanc/island-renderer.json) so a Settings string
-// can arrive without a renderer sync (owner, 2026-11-15, #1505). Move it
-// to a commit on main and run --write.
+// Settings has its own catalog pin in blanc/settings-strings.json (owner,
+// 2026-11-15, #1505). Move it to a commit on main and run --write.
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -15,7 +13,7 @@ import {catalogs} from './menu-strings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const header = path.join(root, 'blanc/common/settings_strings.h');
-const {ref, commit} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
+const {ref, commit, appearance, themeNames} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/settings-strings.json'), 'utf8'));
 // loadTimeData name, shipping message key.
 export const STRINGS = [
   // The import's result list: shipping's own names for what came across.
@@ -173,8 +171,6 @@ export const STRINGS = [
   ['blancIslandSizeExtraLarge', 'settings.general.islandSize.extraLarge'],
   ['blancIslandSiteColors', 'settings.general.islandSiteColors.label'],
   ['blancIslandSiteColorsHint', 'settings.general.islandSiteColors.hint'],
-  ['blancIslandTabIcons', 'settings.general.islandTabIcons.label'],
-  ['blancIslandTabIconsHint', 'settings.general.islandTabIcons.hint'],
   ['blancReuseNewTab', 'settings.general.reuseNewTab.label'],
   ['blancReuseNewTabHint', 'settings.general.reuseNewTab.hint'],
   ['blancProfiles', 'settings.profiles.title'],
@@ -271,12 +267,19 @@ export const FORK_STRINGS = [
   ['blancPlayerSitesTitle', 'settings.playerSites.title'],
   ['blancPlayerSitesRemove', 'settings.playerSites.remove'],
 ];
-const ALL = [...STRINGS, ...FORK_STRINGS];
+// Settings-only labels stay out of the Island and mobile catalogs. Like
+// Sunrise, the palette names are product names in every language.
+const SETTINGS_ONLY = [...Object.keys(appearance), ...Object.keys(themeNames)];
+const ALL = [...STRINGS, ...FORK_STRINGS, ...SETTINGS_ONLY.map(name => [name])];
 export function withForkStrings(rows) {
   const own = JSON.parse(fs.readFileSync(path.join(root, 'blanc/fork-strings.json'), 'utf8'));
   return rows.map(({code, values}) => ({code, values: [...values, ...FORK_STRINGS.map(([, key]) => {
     const value = own[key]?.[code];
     if (typeof value !== 'string' || !value) throw Error(`${code}: missing fork string ${key}`);
+    return value;
+  }), ...SETTINGS_ONLY.map(name => {
+    const value = themeNames[name] ?? appearance[name]?.[code];
+    if (typeof value !== 'string' || !value.trim()) throw Error(`${code}: missing Settings string ${name}`);
     return value;
   })]}));
 }

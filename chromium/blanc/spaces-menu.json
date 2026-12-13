@@ -1,5 +1,5 @@
 {
-  "note": "The Spaces menu across profiles (bnfy/blanc#1642, with #1658's two fixes, and #1734's move mode for a mini window from #1763's merge), pinned apart from the Island renderer: tools/island-renderer.mjs takes these files from this commit, and tools/interface-strings.mjs these messages, in every language. Delete this record, and the three styles.css edits for #1642, once blanc/island-renderer.json's release carries #1642.",
+  "note": "Spaces across profiles (bnfy/blanc#1642, #1658) and mini window move mode (#1734, #1763). This commit pins the messages for tools/interface-strings.mjs and the reference for spaces-across-profiles.test.mjs. The listed files use these messages and are edited directly in blanc/island/.",
   "commit": "870c400deee96f1a25c2ba8bc0edb5227ae9c583",
   "files": [
     "workspace-ui.js",

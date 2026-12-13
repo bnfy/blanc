@@ -22,9 +22,9 @@ function added(name) {
     .filter(l => l.startsWith('+') && !l.startsWith('+++')).map(l => l.slice(1)).join('\n');
 }
 
-test('patch 0111 follows 0110 in the desktop lane', () => {
+test('patch 0111 follows 0109 in the desktop lane', () => {
   const lane = JSON.parse(fs.readFileSync(file('lanes/desktop.json'), 'utf8')).patches.map(p => p.split('/').pop());
-  assert.equal(lane.indexOf(NAME), lane.indexOf('0110-blanc-restore-pages-button.patch') + 1);
+  assert.equal(lane.indexOf(NAME), lane.indexOf('0109-blanc-default-browser-dialog.patch') + 1);
 });
 
 test('the page learns which platform has which update path and import', () => {

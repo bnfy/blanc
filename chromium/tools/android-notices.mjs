@@ -10,7 +10,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const SOURCES = [
   ['LICENSE.txt', 'LICENSE'],
   ['ASSET-LICENSE.txt', 'ASSET-LICENSE.md'],
-  ['THIRD-PARTY-NOTICES.txt', 'THIRD-PARTY-NOTICES.md'],
+  ['THIRD-PARTY-NOTICES.txt', 'chromium/blanc/notices/THIRD-PARTY-NOTICES.md'],
   ['CHROMIUM-FORK-NOTICES.txt', 'chromium/THIRD_PARTY_NOTICES.md'],
 ];
 

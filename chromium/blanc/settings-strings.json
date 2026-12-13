@@ -1,4 +1,48 @@
 {
   "ref": "v1.49.1",
-  "commit": "673ff2eb052011b1efd14438a397a57d457de241"
+  "commit": "673ff2eb052011b1efd14438a397a57d457de241",
+  "appearance": {
+    "blancTheme": {
+      "en": "Theme",
+      "de": "Design",
+      "es": "Tema",
+      "fr": "Thème",
+      "it": "Tema",
+      "pt-BR": "Tema"
+    },
+    "blancLight": {
+      "en": "Light",
+      "de": "Hell",
+      "es": "Claro",
+      "fr": "Clair",
+      "it": "Chiaro",
+      "pt-BR": "Claro"
+    },
+    "blancSystem": {
+      "en": "System",
+      "de": "System",
+      "es": "Sistema",
+      "fr": "Système",
+      "it": "Sistema",
+      "pt-BR": "Sistema"
+    },
+    "blancDark": {
+      "en": "Dark",
+      "de": "Dunkel",
+      "es": "Oscuro",
+      "fr": "Sombre",
+      "it": "Scuro",
+      "pt-BR": "Escuro"
+    }
+  },
+  "themeNames": {
+    "blancThemeChampagne": "Champagne",
+    "blancThemeGolden": "Golden",
+    "blancThemeMonochrome": "Monochrome",
+    "blancThemeMidnight": "Midnight",
+    "blancThemeSage": "Sage",
+    "blancThemeTerracotta": "Terracotta",
+    "blancThemeObsidian": "Obsidian",
+    "blancThemeMutedBlues": "Muted Blues"
+  }
 }

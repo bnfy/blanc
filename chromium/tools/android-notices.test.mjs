@@ -16,7 +16,7 @@ const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 const expected = [
   {file: 'notices/LICENSE.txt', source: 'LICENSE'},
   {file: 'notices/ASSET-LICENSE.txt', source: 'ASSET-LICENSE.md'},
-  {file: 'notices/THIRD-PARTY-NOTICES.txt', source: 'THIRD-PARTY-NOTICES.md'},
+  {file: 'notices/THIRD-PARTY-NOTICES.txt', source: 'chromium/blanc/notices/THIRD-PARTY-NOTICES.md'},
   {file: 'notices/CHROMIUM-FORK-NOTICES.txt', source: 'chromium/THIRD_PARTY_NOTICES.md'},
 ];
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');

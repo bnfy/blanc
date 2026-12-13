@@ -166,7 +166,7 @@ html[data-platform="android"] .android-shortcut-menu:popover-open {
   display: flex;
   flex-direction: column;
   padding: 8px;
-  border: 1px solid color-mix(in srgb, var(--border) 74%, transparent);
+  border: var(--panel-edge);
   border-radius: 22px;
   background: var(--start-float-fill);
   backdrop-filter: blur(20px) saturate(140%);
@@ -194,7 +194,7 @@ html[data-platform="android"] .android-shortcut-menu button {
   font-size: 16px;
   text-align: left;
 }
-html[data-platform="android"] .android-shortcut-menu button:active { background: color-mix(in srgb, var(--text) 8%, transparent); }
+html[data-platform="android"] .android-shortcut-menu button:active { background: var(--selected); }
 html[data-platform="android"] .android-shortcut-menu .android-shortcut-menu-cancel {
   margin-top: 4px;
   border-top: 1px solid color-mix(in srgb, var(--border) 74%, transparent);
@@ -206,7 +206,8 @@ html[data-platform="android"] :is(#goAnywhere, .footer-right, #version, .wallpap
 html[data-platform="android"] .start-customize { min-height: 44px; padding-inline: 20px; font-size: 14px; }
 /* Mahjong isn't laid out for phones yet (owner, November 14, 2026), so the Start Page doesn't offer
    it; Customize stands alone. */
-html[data-platform="android"] #mahjongPill { display: none; }
+html[data-platform="android"] #mahjongPill,
+html[data-platform="android"] #paintPill { display: none; }
 html[data-platform="android"] .ledger-footer .footer-left:not(:has(#migrationChecklistShell:not([hidden]), #whatsNew:not([hidden]))) {
   display: none;
 }
@@ -277,6 +278,4 @@ html[data-platform="android"] .clock-styles { display: none; }
 
 /* Display-sized numerals need room, as on the iPhone. */
 html[data-platform="android"] .bb-clock { letter-spacing: .005em; font-kerning: none; }
-html[data-platform="android"] .bb-clock[data-font="inter"] { letter-spacing: 0; }
-html[data-platform="android"] .bb-clock[data-font="condensed"],
 html[data-platform="android"] .bb-clock[data-font="flex"] { letter-spacing: .01em; }
