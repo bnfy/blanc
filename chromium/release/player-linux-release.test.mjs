@@ -52,16 +52,20 @@ function fixture(t) {
       }));
     },
     approval: dir => JSON.parse(fs.readFileSync(path.join(dir, 'approved-packages.json'))),
-    metadata: () => ({run: 7, tree: 'unsigned'}), sign() {},
-    inventory: () => inventory([...beta(905), ...player]),
+    metadata: () => ({run: 7, tree: 'unsigned'}),
+    sign(approved, tree, output) {
+      fs.mkdirSync(output);
+      fs.writeFileSync(path.join(output, 'signed-tree.json'), JSON.stringify(inventory([...beta(905), ...player])));
+    },
+    inventory: dir => JSON.parse(fs.readFileSync(path.join(dir, 'signed-tree.json'))),
     confirm: () => true,
     upload(target, dir, generation, digest, predecessor) {
       assert.equal(generation, 908);
       if (target === 'production') {
         assert.deepEqual(predecessor, before);
-        assert.equal(digest, io.inventory().digest);
+        assert.equal(digest, io.inventory(dir).digest);
       }
-      pointers[target] = {generation, digest: io.inventory().digest, previous: target === 'production' ? [905, 904] : []};
+      pointers[target] = {generation, digest: io.inventory(dir).digest, previous: target === 'production' ? [905, 904] : []};
     },
     prove(target) {
       return {run: 8, reports: ['ubuntu', 'debian', 'fedora'].flatMap(system =>
@@ -127,6 +131,23 @@ test('approve and sign reject Beta rows older than production', async t => {
   await f.run('metadata');
   f.io.inventory = () => inventory([...beta(904), ...player]);
   await assert.rejects(f.run('sign'), /Beta|package/);
+});
+
+test('approve and sign resume completed outputs and propagate read failures', async t => {
+  const f = fixture(t);
+  await f.until('approve');
+  for (const [stage, read] of [['approve', 'approval'], ['sign', 'inventory']]) {
+    const create = f.io[stage], load = f.io[read];
+    f.io[read] = () => { throw Object.assign(Error('denied'), {code: 'EACCES'}); };
+    f.io[stage] = () => assert.fail('unexpected creation');
+    await assert.rejects(f.run(stage), {code: 'EACCES'});
+    f.io[read] = load;
+    f.io[stage] = (...args) => { create(...args); throw Error('interrupted'); };
+    await assert.rejects(f.run(stage), /interrupted/);
+    f.io[stage] = () => assert.fail('unexpected repeat');
+    await f.run(stage);
+    if (stage === 'approve') await f.run('metadata');
+  }
 });
 
 test('publish refuses a changed production pointer and resumes its own interrupted read-back', async t => {

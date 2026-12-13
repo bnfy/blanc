@@ -7,6 +7,7 @@ import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {packageNames} from '../linux/candidate.mjs';
 import {carriedRows, productionRecord, verifiedJson} from '../linux/repository/carry.mjs';
+import {fileInfo, readIfPresent} from '../linux/repository/files.mjs';
 import {packageInfo} from '../linux/repository/paths.mjs';
 import {planUpload} from '../linux/repository/plan-upload.mjs';
 import {claimExact, nextRepositoryBuild} from './build-claims.mjs';
@@ -21,7 +22,7 @@ const scratch = (work, name) => fs.mkdtempSync(path.join(work, name + '-'));
 const playerFiles = version => ['blanc-player-' + version + '.x86_64.rpm', 'blanc-player_' + version + '_amd64.deb'];
 const betaFiles = version => ['x64', 'arm64'].flatMap(arch => Object.values(packageNames(version, arch, 'beta')));
 const ordered = rows => [...rows].sort((a, b) => a.file.localeCompare(b.file, 'en'));
-const fileRow = (dir, file) => ({file, size: fs.statSync(path.join(dir, file)).size, sha256: fileHash(path.join(dir, file))});
+const fileRow = (dir, file) => ({file, ...fileInfo(path.join(dir, file))});
 const packages = inventory => inventory.files.filter(row => packageInfo(row.path))
   .map(row => ({file: path.basename(row.path), sha256: row.sha256}));
 const digestRows = rows => ordered(rows.map(({file, sha256}) => ({file, sha256})));
@@ -30,7 +31,7 @@ function load(work) {
   const version = path.basename(work);
   check(/^(0|[1-9]\d*)(?:\.(0|[1-9]\d*)){2}$/.test(version), 'expected a three-part Player version');
   const file = path.join(work, 'journal.json');
-  const journal = fs.existsSync(file) ? read(file) : {schema: 1, version, done: {}};
+  const journal = readIfPresent(() => read(file), {schema: 1, version, done: {}});
   check(journal.schema === 1 && journal.version === version, 'wrong Player release journal');
   equal(Object.keys(journal.done), STAGES.slice(0, Object.keys(journal.done).length), 'incomplete Player release journal');
   return {work, version, journal, done: journal.done, saveJournal: () => save(file, journal),
@@ -126,7 +127,8 @@ const stages = {
   async approve(ctx, io) {
     const {before, dir, player, beta} = ctx.done.preflight;
     equal(await io.pointer('production'), before, 'production changed before approval');
-    if (!fs.existsSync(ctx.approved)) {
+    let doc = readIfPresent(() => checkApproval(ctx, io));
+    if (!doc) {
       const inputs = scratch(ctx.work, 'packages');
       const rows = await io.carry(before, inputs);
       const parts = beta.version.split('.');
@@ -141,8 +143,8 @@ const stages = {
       // Every RPM here is already signed, including the Player release asset.
       await io.approve(inputs, ctx.approved, all.map(p => p.sha256 + '  ' + p.file).join('\n'));
       fs.rmSync(inputs, {recursive: true, force: true});
+      doc = checkApproval(ctx, io);
     }
-    const doc = checkApproval(ctx, io);
     return {version: doc.releaseVersion, sha256: fileHash(path.join(ctx.approved, 'approved-packages.json'))};
   },
   async metadata(ctx, io) {
@@ -151,7 +153,9 @@ const stages = {
     return io.metadata(ctx, doc);
   },
   async sign(ctx, io) {
-    if (!fs.existsSync(ctx.signed)) await io.sign(ctx.approved, ctx.done.metadata.tree, ctx.signed);
+    const existing = readIfPresent(() => checkTree(ctx, io));
+    if (existing) return existing;
+    await io.sign(ctx.approved, ctx.done.metadata.tree, ctx.signed);
     return checkTree(ctx, io);
   },
   async staging(ctx, io) {
@@ -240,7 +244,8 @@ export function realIO(commands = ownerIO()) {
       const published = await carriedRows({signedTree, pointer, dest, packageName: 'blanc-beta'});
       // Only B is public. B-1 stays in the original private, signed approval.
       const receipt = path.join(work, 'signing-receipt.json');
-      const dir = path.join(work, fs.existsSync(receipt) ? read(receipt).directory : 'approved');
+      const {directory} = readIfPresent(() => read(receipt), {directory: 'approved'});
+      const dir = path.join(work, directory);
       const record = approval(dir);
       const rows = record.packages;
       for (const {file, size, sha256} of published) {

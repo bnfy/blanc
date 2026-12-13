@@ -15,7 +15,7 @@ import os from 'node:os';
 import { gunzipSync } from 'node:zlib';
 import { verifySmoke } from '../tests/linux-beta-smoke.mjs';
 import path from 'node:path';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -26,6 +26,7 @@ import { claimProblem } from './build-claims.mjs';
 import { followRun } from './follow-run.mjs';
 import { betaArgsFor } from './beta-args.mjs';
 import { carryProduction } from '../linux/repository/carry.mjs';
+import { fileInfo, readIfPresent } from '../linux/repository/files.mjs';
 import { packageInfo } from '../linux/repository/paths.mjs';
 import { ASSET_NAME, candidateId } from '../linux/candidate.mjs';
 import { debToTarball, tarballFolder, tarballName } from '../linux/tarball.mjs';
@@ -84,17 +85,8 @@ export function validateLinuxRelease(r, ledger) {
   return r;
 }
 
-// Packages are large enough that reading two into memory can exhaust Node.
 export function fileHash(file) {
-  const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = fs.constants;
-  const fd = fs.openSync(file, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
-  try {
-    check(fs.fstatSync(fd).isFile(), 'regular release file required: ' + path.basename(file));
-    const block = Buffer.allocUnsafe(1024 * 1024), h = createHash('sha256');
-    let n;
-    while ((n = fs.readSync(fd, block, 0, block.length, null)) > 0) h.update(block.subarray(0, n));
-    return h.digest('hex');
-  } finally { fs.closeSync(fd); }
+  return fileInfo(file).sha256;
 }
 export function save(file, value) {
   const temp = file + '.' + randomUUID();
@@ -114,8 +106,8 @@ export function load(work) {
   const record = fs.readFileSync(path.join(work, 'linux-release.json'));
   const binding = sha256(record), r = JSON.parse(record);
   const statePath = path.join(work, 'state.json'), journalPath = path.join(work, 'journal.json');
-  const state = fs.existsSync(statePath) ? json(statePath) : { schema: 1, release: binding, done: {} };
-  const journal = fs.existsSync(journalPath) ? json(journalPath) : null;
+  const state = readIfPresent(() => json(statePath), { schema: 1, release: binding, done: {} });
+  const journal = readIfPresent(() => json(journalPath), null);
   equal(state.release, binding, 'release record changed after a stage was recorded');
   if (journal) equal(journal.release, binding, 'journal belongs to another release');
   validateRecord(r);
@@ -302,7 +294,7 @@ const stages = {
     }
     fs.copyFileSync(path.join(ctx.work, 'linux-release.json'), path.join(assets, 'linux-release.json'));
     files.push('linux-release.json');
-    const entries = files.map(name => ({ name, size: fs.statSync(path.join(assets, name)).size, sha256: fileHash(path.join(assets, name)) }));
+    const entries = files.map(name => ({ name, ...fileInfo(path.join(assets, name)) }));
     const manifest = format({ schema: 1, platform: 'linux', version: r.version, sourceCommit: r.sourceCommit, tag: r.tag, assets: entries });
     fs.writeFileSync(path.join(assets, 'RELEASE-MANIFEST.json'), manifest);
     const hashes = Object.fromEntries(entries.map(e => [e.name, e.sha256]));
@@ -335,9 +327,12 @@ const stages = {
   async sigstore(ctx, io) {
     validateAssets(ctx);
     const file = path.join(ctx.assets, bundle);
-    if (!fs.existsSync(file)) await io.signChecksums(ctx.assets);
+    let hash = readIfPresent(() => fileHash(file));
+    if (!hash) {
+      await io.signChecksums(ctx.assets);
+      hash = fileHash(file);
+    }
     await io.verifyChecksums(ctx.assets);
-    const hash = fileHash(file);
     await perform(ctx, io, 'asset:' + bundle, hash);
     return { sha256: hash };
   },
@@ -612,8 +607,8 @@ export function realIO(commands = ownerIO()) {
       const binding = sha256(Buffer.from(format({ record: ctx.state.release, checksums, before, player })));
       const receiptFile = path.join(ctx.work, 'signing-receipt.json');
       let approved;
-      if (fs.existsSync(receiptFile)) {
-        const receipt = json(receiptFile);
+      const receipt = readIfPresent(() => json(receiptFile));
+      if (receipt !== undefined) {
         equal(receipt.binding, binding, 'the cached RPM approval was for different verified inputs');
         approved = path.join(ctx.work, receipt.directory);
         equal(fileHash(path.join(approved, name)), receipt.sha256, 'package approval changed since the signer returned');
@@ -641,12 +636,13 @@ export function realIO(commands = ownerIO()) {
       equal(record.player, player, 'approval changed the carried Player packages');
       const draft = adapter.transferApproval(approved, record);
       const signed = signedTree(ctx);
-      if (!fs.existsSync(signed)) {
+      let inv = readIfPresent(() => inventory(ctx));
+      if (!inv) {
         const { files } = workflow(ctx, { check: 'repo-metadata', sha256: fileHash(path.join(approved, name)) });
         const tree = path.dirname(exactFile(files, 'tree.json'));
         ownerCommand('repository-sign', [approved, tree, signed]);
+        inv = inventory(ctx);
       }
-      const inv = inventory(ctx);
       equal(inv.files.filter(e => packageInfo(e.path)?.name === 'blanc-player').map(({path, sha256}) => ({path, sha256})),
         rows.map(({path, sha256}) => ({path, sha256})), 'signed tree differs from carried Player packages');
       const packages = allPackages(ctx.r.version).map(name => {

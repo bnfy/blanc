@@ -127,12 +127,13 @@ function stagingFixture({dep11 = false, player = false} = {}) {
   }
   const digest = sha256([...objects.keys()].sort().map(key => sha256(objects.get(key)) + '  ' + key + '\n').join(''));
   const pointer = {generation: 908, digest, previous: []};
-  const read = async key => {
+  const read = async (key, output) => {
     if (key === 'current.json') return Buffer.from(JSON.stringify(pointer));
     assert.ok(key.startsWith('generations/908/'), key);
     const bytes = objects.get(key.slice('generations/908/'.length));
     assert.ok(bytes, key);
-    return bytes;
+    fs.writeFileSync(output, bytes, {flag: 'wx'});
+    return fs.readFileSync(output);
   };
   return {approval, pointer, read, objects};
 }
@@ -206,7 +207,7 @@ test('the proof installers and lifecycle tree are bound to the detached approval
   await stage();
   fs.appendFileSync(record, ' ');
   await assert.rejects(stage, /gpgv/);
-  fs.truncateSync(record, fs.statSync(record).size - 1);
+  fs.truncateSync(record, Buffer.byteLength(JSON.stringify(inventory)));
   fs.appendFileSync(path.join(input, spec.newPackage), 'wrong bytes');
   await assert.rejects(stage, /size|digest/);
   assert.throws(() => check(pub, proofInputs('fedora', 'x64', to, `${PIN}.909`, 'staging')));

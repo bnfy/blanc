@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {readIfPresent} from '../linux/repository/files.mjs';
 
 const run = (cmd, ...args) => execFileSync(cmd, args, {encoding: 'utf8', timeout: 600000, maxBuffer: 16 * 1024 * 1024});
 const sudo = (...args) => run('sudo', '-n', ...args);
@@ -31,8 +32,8 @@ function sources(rpm) {
   const dir = rpm ? '/etc/yum.repos.d' : '/etc/apt/sources.list.d';
   const paths = fs.readdirSync(dir).filter(name => (rpm ? /\.repo$/ : /\.(?:list|sources)$/).test(name))
     .map(name => path.join(dir, name));
-  if (!rpm && fs.existsSync('/etc/apt/sources.list')) paths.push('/etc/apt/sources.list');
-  return paths.flatMap(file => fs.readFileSync(file, 'utf8').split('\n')
+  if (!rpm) paths.push('/etc/apt/sources.list');
+  return paths.flatMap(file => readIfPresent(() => fs.readFileSync(file, 'utf8'), '').split('\n')
     .filter(line => !/^\s*#/.test(line) && /https:\/\/pkg(?:-staging)?\.blanc\.day\//.test(line))
     .map(line => ({file, line})));
 }

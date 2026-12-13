@@ -1,9 +1,9 @@
 import {spawnSync} from 'node:child_process';
-import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {check, equal} from '../../release/policy.mjs';
+import {downloadFile, fileInfo, readIfPresent} from './files.mjs';
 import {packageInfo} from './paths.mjs';
 import {planUpload} from './plan-upload.mjs';
 
@@ -15,14 +15,13 @@ const records = path.join(os.homedir(), 'Projects/Blanc/records');
 export function productionRecord(pointer, root = records) {
   for (const lane of ['linux-release', 'player-linux-release']) {
     const base = path.join(root, lane);
-    if (!fs.existsSync(base)) continue;
-    for (const entry of fs.readdirSync(base, {withFileTypes: true})) {
+    const entries = readIfPresent(() => fs.readdirSync(base, {withFileTypes: true}), []);
+    for (const entry of entries) {
       if (!entry.isDirectory()) continue;
       const work = path.join(base, entry.name);
       const signedTree = path.join(work, 'signed-tree/signed-tree.json');
-      if (fs.existsSync(signedTree) && JSON.parse(fs.readFileSync(signedTree)).digest === pointer.digest) {
-        return {work, signedTree};
-      }
+      const bytes = readIfPresent(() => fs.readFileSync(signedTree));
+      if (bytes && JSON.parse(bytes).digest === pointer.digest) return {work, signedTree};
     }
   }
   check(false, 'restore the signed release records for production generation ' + pointer.generation);
@@ -41,8 +40,9 @@ export function verifiedJson(file, key = publicKey) {
   } finally { fs.rmSync(home, {recursive: true, force: true}); }
 }
 
-export async function carriedRows({signedTree, pointer, packageName, dest, key, fetchPublic = file =>
-  fetch('https://pkg.blanc.day/' + file, {redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(300000)})}) {
+const downloadPublic = (file, output) => downloadFile('https://pkg.blanc.day/' + file, output);
+
+export async function carriedRows({signedTree, pointer, packageName, dest, key, fetchPublic = downloadPublic}) {
   const inventory = verifiedJson(signedTree, key);
   equal(inventory.digest, pointer.digest, 'signed inventory differs from production pointer');
   planUpload(inventory, {...pointer, target: 'staging'});
@@ -53,26 +53,21 @@ export async function carriedRows({signedTree, pointer, packageName, dest, key, 
   equal(selected.map(row => packageInfo(row.path).arch).sort(), arches, 'missing or duplicate production packages');
   check(new Set(selected.map(row => packageInfo(row.path).version)).size === 1, 'mixed production versions');
   if (dest) fs.mkdirSync(dest, {recursive: true, mode: 0o700});
+  const dir = dest || fs.mkdtempSync(path.join(os.tmpdir(), 'carry-'));
   const rows = [];
-  for (const row of selected) {
-    const file = path.basename(row.path);
-    const response = await fetchPublic(row.path);
-    const bytes = response instanceof Uint8Array ? [response] : response.ok && response.body;
-    check(bytes, 'could not download ' + file);
-    const hash = createHash('sha256');
-    const output = dest && fs.openSync(path.join(dest, file), 'wx', 0o600);
-    let size = 0;
-    try {
-      for await (const block of bytes) {
-        hash.update(block);
-        size += block.length;
-        if (dest) fs.writeFileSync(output, block);
-      }
-    } finally { if (dest) fs.closeSync(output); }
-    equal(hash.digest('hex'), row.sha256, 'production package digest differs for ' + file);
-    rows.push({file, sha256: row.sha256, size, path: row.path});
-  }
-  return rows;
+  try {
+    for (const row of selected) {
+      const file = path.basename(row.path);
+      const output = path.join(dir, file);
+      await fetchPublic(row.path, output);
+      const {size, sha256} = fileInfo(output);
+      // Schema 1 inventories contain only paths and hashes.
+      if (row.size !== undefined) equal(size, row.size, 'production package size differs for ' + file);
+      equal(sha256, row.sha256, 'production package digest differs for ' + file);
+      rows.push({file, sha256, size, path: row.path});
+    }
+    return rows;
+  } finally { if (!dest) fs.rmSync(dir, {recursive: true, force: true}); }
 }
 
 export function carryProduction(options) {

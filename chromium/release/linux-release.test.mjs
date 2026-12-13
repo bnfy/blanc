@@ -73,8 +73,7 @@ function world(t) {
     signChecksums: dir => fs.writeFileSync(path.join(dir, signature), 'signed'), verifyChecksums: () => { },
     readDraft: () => { }, readProduction: () => { }, finishProduction: () => { }, async verifyPublic() { return { run: 12, version: r.version, legs: legs() }; },
     async write(op, value) {
-      assert.ok(fs.existsSync(path.join(work, 'journal.json')), 'intent on disk before ' + op);
-      assert.ok(JSON.stringify(json(path.join(work, 'journal.json'))).includes(op));
+      assert.ok(JSON.stringify(json(path.join(work, 'journal.json'))).includes(op), 'intent on disk before ' + op);
       writes.push(op);
       if (op === 'tag') remote.tag = value;
       else if (op === 'draft') remote.release = { draft: true, prerelease: true, body: 'Linux beta.', assets: {} };
