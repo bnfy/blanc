@@ -17,7 +17,9 @@ namespace blanc::player {
 scoped_refptr<base::SequencedTaskRunner> PlayerInstallTaskRunner();
 
 #if BUILDFLAG(IS_LINUX)
+bool PlayerRepositoryPinned();
 bool PackageKitPresent();
+void PlayerInstallAvailabilityChanged();
 void InstallPlayerPackage(base::RepeatingCallback<void(int)> progress, base::OnceCallback<void(bool)> done);
 void CancelPlayerPackageInstall();
 #endif

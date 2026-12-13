@@ -1,6 +1,8 @@
 // Run the real loader, parser and hash checks against a loopback release.
 // Only the last platform step is simulated. No persistent signing material.
 import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import {createHash, generateKeyPairSync, sign} from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -41,7 +43,10 @@ const serve = (req, res) => {
     return;
   }
   res.writeHead(200, {'Content-Type': 'text/html'});
-  res.end('<title>Plain</title>');
+  res.end(req.url.startsWith('/protected') ? `<title>Protected</title><script>
+    navigator.requestMediaKeySystemAccess('com.widevine.alpha', [{initDataTypes:['cenc'],
+    videoCapabilities:[{contentType:'video/mp4; codecs="avc1.42E01E"'}]}]).catch(()=>{});
+    </script>` : '<title>Plain</title>');
 };
 const status = () => w.native('playerInstallStatus');
 const wait = (predicate, label, timeout = 15000) => w.waitFor(status, predicate, label, timeout);
@@ -72,6 +77,97 @@ const gone = async dir => {
   assert.ok(dir);
   await w.waitFor(async () => !fs.existsSync(dir), Boolean, 'temporary directory removed', 10000);
 };
+
+// Only a disposable hosted x64 runner may change the system package sources.
+// Exercise the fail-closed build too, without touching apt or polkit in it.
+async function linuxPackageKit() {
+  await w.native('setProtectedMediaChannel', ['release']);
+  await w.native('setProtectedMediaPlayerInstalled', [false]);
+  assert.equal(await w.native('setPlayerInstallTest', [{packageKit: true}]), true);
+  if (!(await status()).originsPinned) {
+    assert.equal((await status()).supported, false);
+    assert.equal(await w.native('startPlayerInstall'), false);
+    result.checks.push('an empty repository list refuses installation');
+    result.pending = 'PackageKit origin pins and live staging checks';
+    return;
+  }
+  const run = (cmd, args, opts = {}) => execFileSync(cmd, args, {encoding: 'utf8', ...opts});
+  const sudo = (...args) => run('sudo', ['-n', ...args]);
+  const user = os.userInfo().username;
+  assert.match(user, /^[a-z_][a-z0-9_-]*$/);
+  const id = 'blanc-player-check-' + process.pid;
+  const list = '/etc/apt/sources.list.d/' + id + '.list';
+  const rule = '/etc/polkit-1/rules.d/00-' + id + '.rules';
+  const repo = fs.mkdtempSync('/tmp/blanc-pk-');
+  fs.chmodSync(repo, 0o755);
+  const key = fileURLToPath(new URL('../linux/keys/blanc-repository.asc', import.meta.url));
+  const staging = 'deb [arch=amd64 signed-by=' + repo + '/blanc.asc] https://pkg-staging.blanc.day/deb stable main\n';
+  const setSources = text => {
+    run('sudo', ['-n', 'tee', list], {input: text});
+    sudo('apt-get', 'update', '-o', 'APT::Update::Error-Mode=any');
+  };
+  const allow = answer => {
+    const text = `polkit.addRule(function(action, subject) {
+      if (subject.user === "${user}" && action.id === "org.freedesktop.packagekit.package-install")
+        return polkit.Result.${answer};
+    });\n`;
+    run('sudo', ['-n', 'tee', rule], {input: text});
+  };
+  const attempt = async (name, stage) => {
+    await w.native('resetProtectedMedia');
+    await w.call('openTab', f.base + '/protected?' + name);
+    await wait(s => s.supported, 'PackageKit on the system bus', 60000);
+    await w.waitFor(() => w.hostEval("BlancPrototypeHost.protectedNoticeState().installOffered"), Boolean,
+      'the PackageKit offer', 15000);
+    assert.equal(await w.hostEval("BlancPrototypeHost.protectedNotice('install')"), true);
+    await wait(s => s.stage === stage, name, 420000);
+  };
+  try {
+    sudo('apt-get', 'install', '-y', 'packagekit', 'packagekit-tools', 'apt-utils');
+    assert.equal(await w.native('blancPlayerLocation'), null);
+    fs.copyFileSync(key, repo + '/blanc.asc');
+    // A harmless, higher-version local package. Even a trusted apt source
+    // must be refused if its origin is different or resolution is ambiguous.
+    const pkg = repo + '/other';
+    fs.mkdirSync(pkg + '/DEBIAN', {recursive: true});
+    fs.writeFileSync(pkg + '/DEBIAN/control', `Package: blanc-player
+Version: 9999.0.0
+Architecture: amd64
+Maintainer: Fixture <nobody@example.invalid>
+Description: Local origin test
+`);
+    run('dpkg-deb', ['--build', pkg, repo + '/other.deb']);
+    fs.writeFileSync(repo + '/Packages', run('apt-ftparchive', ['packages', '.'], {cwd: repo}));
+    fs.writeFileSync(repo + '/Release', run('apt-ftparchive',
+      ['-o', 'APT::FTPArchive::Release::Origin=Other', 'release', '.'], {cwd: repo}));
+    setSources(staging + 'deb [trusted=yes] file:' + repo + ' ./\n');
+    assert.match(run('apt-cache', ['policy', 'blanc-player']), /Candidate: 9999\.0\.0/);
+    allow('YES');
+    await attempt('foreign', 'failed');
+    assert.doesNotMatch(run('apt-cache', ['policy', 'blanc-player']), /Installed: [0-9]/);
+    assert.deepEqual(await w.native('protectedMediaHandoffs'), []);
+    result.checks.push('a blanc-player from a local test repository is refused');
+    setSources(staging);
+    const policy = run('apt-cache', ['policy', 'blanc-player']);
+    assert.match(policy, /pkg-staging\.blanc\.day/);
+    const candidate = policy.match(/Candidate: (\S+)/)?.[1];
+    assert.ok(candidate && candidate !== '(none)' && candidate !== '9999.0.0');
+    allow('NO');
+    await attempt('denied', 'failed');
+    assert.deepEqual(await w.native('protectedMediaHandoffs'), []);
+    result.checks.push('a refused password prompt leaves Player absent');
+    allow('YES');
+    await attempt('staging', 'idle');
+    assert.equal(run('dpkg-query', ['-W', '-f=${Version}', 'blanc-player']), candidate);
+    assert.ok(await w.native('blancPlayerLocation'));
+    assert.deepEqual(await w.native('protectedMediaHandoffs'),
+      [{url: f.base + '/protected?staging', target: 'player', handedOff: true}]);
+    result.checks.push("Install puts blanc-player in from Blanc's repository and hands off");
+  } finally {
+    sudo('rm', '-f', rule, list);
+    fs.rmSync(repo, {recursive: true, force: true});
+  }
+}
 
 try {
   await f.launch(config, path.join(parent, 'fixture'), {testHooks: true, diskAssets: false});
@@ -132,6 +228,10 @@ try {
   assert.equal(fresh.installed, false);
   assert.equal(fresh.directory, '');
   result.checks.push('a cancelled or shut-down install leaves no files');
+  if (process.platform === 'linux' && process.arch === 'x64' &&
+      process.env.GITHUB_ACTIONS === 'true' && process.env.RUNNER_ENVIRONMENT === 'github-hosted') {
+    await linuxPackageKit();
+  }
   result.result = 'pass';
 } catch (error) {
   result.result = error.code === 'BLANC_ENVIRONMENT_STOP' ? 'blocked-environment' : 'fail';

@@ -356,6 +356,7 @@ source_set(target_name) {
     ]
   }
   if (is_linux) {
+    deps += [ "//components/dbus", "//dbus" ]
     if (blanc_beta_channel) {
       deps += [
         "//chrome/browser:buildflags",
@@ -366,6 +367,7 @@ source_set(target_name) {
     }
     sources += [
       "//blanc/browser/ui/player_handoff_linux.cc",
+      "//blanc/browser/ui/player_install_linux.cc",
       "//blanc/browser/ui/tab_switch_keys_linux.cc",
       "//blanc/browser/ui/window_buttons_linux.cc",
       "//blanc/browser/ui/window_buttons_linux.h",

@@ -130,6 +130,9 @@ class Controller {
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
   std::optional<TestInstall> test;
   base::FilePath test_directory;
+#if BUILDFLAG(IS_LINUX)
+  base::RepeatingClosure package_kit_installed;
+#endif
 #endif
 
  private:
@@ -164,7 +167,12 @@ Controller& Get() {
 
 bool Controller::Supported() {
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
-  if (blanc::BlancTestLaunch()) return test.has_value();
+  if (blanc::BlancTestLaunch()) {
+#if BUILDFLAG(IS_LINUX) && defined(ARCH_CPU_X86_64)
+    if (package_kit_installed) return PackageKitPresent();
+#endif
+    return test.has_value();
+  }
 #endif
 #if BUILDFLAG(IS_LINUX) && defined(ARCH_CPU_X86_64)
   return PackageKitPresent();
@@ -345,6 +353,9 @@ void Controller::Cancel() {
 }
 
 void Controller::Finish(bool success) {
+#if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS) && BUILDFLAG(IS_LINUX)
+  if (success && package_kit_installed) package_kit_installed.Run();
+#endif
   Complete(success ? InstallStatus{InstallStage::kIdle, 100} : InstallStatus{InstallStage::kFailed, -1}, success);
 }
 
@@ -368,6 +379,10 @@ void Controller::Complete(InstallStatus result, bool success) {
 
 }  // namespace
 
+#if BUILDFLAG(IS_LINUX)
+void PlayerInstallAvailabilityChanged() { Get().Changed(); }
+#endif
+
 bool PlayerInstallSupported() { return Get().Supported(); }
 void StartPlayerInstall(base::OnceCallback<void(bool)> done) { Get().Start(std::move(done)); }
 void CancelPlayerInstall() { Get().Cancel(); }
@@ -377,6 +392,15 @@ void SetPlayerInstallChangedCallback(base::RepeatingClosure changed) { Get().cha
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
 bool SetPlayerInstallTest(const base::DictValue& options, base::RepeatingClosure installed) {
   if (!blanc::BlancTestLaunch() || Get().status.stage == InstallStage::kWorking) return false;
+#if BUILDFLAG(IS_LINUX)
+  if (options.FindBool("packageKit").value_or(false)) {
+    Get().test.reset();
+    Get().package_kit_installed = std::move(installed);
+    Get().status = {};
+    Get().Changed();
+    return true;
+  }
+#endif
   const auto* url = options.FindString("installFileUrl");
   const auto* key = options.FindString("publicKey");
   const auto* platform = options.FindString("platformKey");
@@ -394,6 +418,9 @@ bool SetPlayerInstallTest(const base::DictValue& options, base::RepeatingClosure
   test.platform = *platform;
   test.succeeds = *outcome == "installs";
   test.installed = std::move(installed);
+#if BUILDFLAG(IS_LINUX)
+  Get().package_kit_installed.Reset();
+#endif
   Get().test = std::move(test);
   Get().status = {};
   Get().Changed();
@@ -407,6 +434,9 @@ base::DictValue PlayerInstallStatusForTest() {
   return base::DictValue()
       .Set("stage", stage == InstallStage::kWorking ? "working" : stage == InstallStage::kFailed ? "failed" : "idle")
       .Set("percent", state.status.percent)
+#if BUILDFLAG(IS_LINUX)
+      .Set("originsPinned", PlayerRepositoryPinned())
+#endif
       .Set("initialPercent", state.test ? state.test->initial_percent : -1)
       .Set("attempts", state.test ? state.test->attempts : 0)
       .Set("directory", state.test_directory.AsUTF8Unsafe());
