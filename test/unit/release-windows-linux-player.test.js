@@ -1,9 +1,12 @@
 'use strict';
 
-// Blanc Player's Windows and Linux candidates (spec
-// docs/superpowers/specs/2026-11-29-blanc-player-identity-design.md): the
-// native workflow builds them only as private, three-day validation artifacts,
-// on the ECS runtime, under Player's own names, and never as a release. Blanc's
+// Blanc Player's Windows and Linux builds (specs
+// docs/superpowers/specs/2026-11-29-blanc-player-identity-design.md and
+// 2026-12-13-blanc-player-first-release-design.md): the native workflow builds
+// them on the ECS runtime, under Player's own names, as private three-day
+// validation artifacts or, for a release, from a player-vX.Y.Z tag as
+// seven-day artifacts that scripts/release-player.sh publishes to
+// bnfy/blanc-player. Nothing ever reaches this repository's releases. Blanc's
 // own jobs skip a Player run, and a Blanc run never reaches Player's jobs.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -34,14 +37,23 @@ const blancRelease = { RELEASE_MODE: 'release', RELEASE_TAG: 'v1.52.0', RELEASE_
 const player = { ...blancRelease, RELEASE_MODE: 'validation', RELEASE_TAG: '', RELEASE_RUNTIME: 'ecs', SOURCE_SHA: 'b'.repeat(40),
   RELEASE_FLAVOR: 'player', VALIDATION_REF: 'refs/heads/claude/blanc-player-identity-spec' };
 
-test('input validation admits Player only as a private ECS validation build', { skip: process.platform === 'win32' }, () => {
+const playerRelease = { ...player, RELEASE_MODE: 'release', RELEASE_TAG: 'player-v1.56.0' };
+
+test('input validation admits Player as an ECS validation build or a release of a player-v tag', { skip: process.platform === 'win32' }, () => {
   assert.equal(validate.env.RELEASE_FLAVOR, '${{ inputs.flavor }}');
   assert.equal(run(blancRelease).status, 0, 'a Blanc release is unchanged');
   for (const platform of ['all', 'windows', 'linux']) {
     assert.equal(run({ ...player, RELEASE_PLATFORM: platform }).status, 0, `Player validation on ${platform}`);
+    assert.equal(run({ ...playerRelease, RELEASE_PLATFORM: platform }).status, 0, `Player release on ${platform}`);
   }
   for (const [label, env] of [
-    ['a Player release', { ...player, RELEASE_MODE: 'release', RELEASE_TAG: 'v1.52.0' }],
+    ['a Player release of a Blanc tag', { ...player, RELEASE_MODE: 'release', RELEASE_TAG: 'v1.52.0' }],
+    ['a Player release of a prerelease tag', { ...playerRelease, RELEASE_TAG: 'player-v1.56.0-rc.1' }],
+    ['a Player release without a tag', { ...playerRelease, RELEASE_TAG: '' }],
+    ['a Player release on official Electron', { ...playerRelease, RELEASE_RUNTIME: 'official', SOURCE_SHA: '' }],
+    ['a Player release without its source commit', { ...playerRelease, SOURCE_SHA: '' }],
+    ['a Blanc release of a Player tag', { ...blancRelease, RELEASE_TAG: 'player-v1.56.0' }],
+    ['Player validation with a tag', { ...player, RELEASE_TAG: 'player-v1.56.0' }],
     ['Player on official Electron', { ...player, RELEASE_RUNTIME: 'official', SOURCE_SHA: '' }],
     ['Player as a uBO candidate', { ...player, UBLOCK_CANDIDATE: 'true' }],
     ['Player as an ECS qualification build', { ...player, ECS_PRODUCTION: 'true' }],
@@ -61,20 +73,25 @@ test('Blanc\'s own Windows and Linux jobs skip a Player run', () => {
 
 const PLAYER_JOBS = { 'player-windows': 'windows', 'player-linux': 'linux' };
 
-test('Player\'s jobs run only for a Player validation run, read-only, on the exact approved source', () => {
+test('Player\'s jobs run only for a Player run, read-only, on the exact approved source', () => {
   for (const [name, platform] of Object.entries(PLAYER_JOBS)) {
     const job = jobs[name];
     assert.ok(job, name);
     assert.deepEqual(job.needs, 'validate-inputs', name);
     assert.match(job.if, /inputs\.flavor == 'player'/, name);
-    assert.match(job.if, /inputs\.mode == 'validation'/, name);
+    assert.match(job.if, /\(inputs\.mode == 'validation' \|\| inputs\.mode == 'release'\)/, name);
     assert.match(job.if, new RegExp(`inputs\\.platform == 'all' \\|\\| inputs\\.platform == '${platform}'`), name);
     assert.deepEqual(job.permissions, { contents: 'read' }, name);
     assert.equal(job.env.BLANC_UPDATE_CHANNEL, 'ecs-qualification-disabled', name);
     const checkout = job.steps.find((step) => String(step.uses).startsWith('actions/checkout@'));
-    assert.equal(checkout.with.ref, '${{ github.ref }}', name);
+    // A release builds its player-vX.Y.Z tag; validation builds the dispatched ref.
+    assert.equal(checkout.with.ref, "${{ inputs.mode == 'release' && inputs.tag || github.ref }}", name);
     const bind = names(job).indexOf('Bind the build to the exact approved source commit');
     assert.ok(bind >= 0 && bind < names(job).indexOf('Build Player'), name);
+    const tagCheck = stepNamed(job, 'Verify the Player source tag names this version');
+    assert.equal(tagCheck.if, "${{ inputs.mode == 'release' }}", name);
+    assert.match(tagCheck.run, /\[ "player-v\$VERSION" = "\$RELEASE_TAG" \]/, name);
+    assert.ok(names(job).indexOf('Verify the Player source tag names this version') < names(job).indexOf('Build Player'), name);
     const text = JSON.stringify(job);
     assert.doesNotMatch(text, /gh release (upload|create)/, `${name} never touches a release`);
     assert.doesNotMatch(text, /attest-build-provenance/, `${name} attests nothing`);
@@ -121,6 +138,9 @@ test('Player\'s Linux job builds the ECS AppImage and checks it is not a browser
 });
 
 test('Player\'s candidates are three-day Actions artifacts named for Player', () => {
+  for (const name of Object.keys(PLAYER_JOBS)) {
+    assert.equal(stepNamed(jobs[name], 'Upload private Player validation artifact').if, "${{ inputs.mode == 'validation' }}", name);
+  }
   for (const [name, files] of [
     ['player-windows', ['dist/Blanc-Player-Setup-*.exe', 'dist/windows-signature.json']],
     ['player-linux', ['dist/Blanc-Player-*.AppImage']],
@@ -187,4 +207,75 @@ test('the Windows registration check has a Player mode beside a real Blanc insta
   assert.match(ps, /Start-Process -FilePath \$playerExe/);
   // Registry text compares case-sensitively.
   assert.match(ps, /-cne/);
+});
+
+test('a Player release keeps its signed files and updater metadata for release-player.sh, and only then', () => {
+  for (const [name, step, files, built] of [
+    ['player-windows', 'Keep the signed Player release files for publication',
+      ['dist/Blanc-Player-Setup-*.exe', 'dist/Blanc-Player-Setup-*.exe.blockmap', 'dist/windows-signature.json', 'dist/latest.yml'],
+      /for f in "dist\/Blanc-Player-Setup-\$VERSION\.exe\.blockmap" dist\/latest\.yml/],
+    ['player-linux', 'Keep the Player release files for publication',
+      ['dist/Blanc-Player-*.AppImage', 'dist/latest-linux.yml'],
+      /\[ -f dist\/latest-linux\.yml \]/],
+  ]) {
+    const job = jobs[name];
+    const keep = stepNamed(job, step);
+    assert.equal(keep.if, "${{ inputs.mode == 'release' }}", name);
+    assert.match(keep.uses, /^actions\/upload-artifact@[0-9a-f]{40}/);
+    assert.equal(keep.with.name, `Blanc-Player-${PLAYER_JOBS[name] === 'windows' ? 'Windows' : 'Linux'}-\${{ github.run_id }}-release`);
+    assert.equal(keep.with['retention-days'], 7);
+    assert.equal(keep.with['if-no-files-found'], 'error');
+    assert.deepEqual(keep.with.path.trim().split('\n'), files, name);
+    // The build step refuses a release whose updater metadata wasn't written.
+    const build = stepNamed(job, 'Build Player');
+    assert.equal(build.env.RELEASE_MODE, '${{ inputs.mode }}', name);
+    assert.match(build.run, built, name);
+    // Kept only after every check, the playback smoke included.
+    assert.ok(names(job).indexOf(step) > names(job).indexOf('Verify protected playback after a handoff'), name);
+  }
+});
+
+test('Player\'s release provenance comes from a job with no signing credential or write grant', () => {
+  const attest = jobs['player-attest'];
+  assert.deepEqual(attest.needs, ['player-windows', 'player-linux']);
+  for (const part of ["inputs.flavor == 'player'", "inputs.mode == 'release'", '!cancelled()',
+    "!contains(needs.*.result, 'failure')", "!contains(needs.*.result, 'cancelled')", "contains(needs.*.result, 'success')"]) {
+    assert.ok(attest.if.includes(part), part);
+  }
+  assert.deepEqual(attest.permissions, { contents: 'read', 'id-token': 'write', attestations: 'write' });
+  assert.equal(attest.environment, undefined, 'no signing environment');
+  const text = JSON.stringify(attest);
+  assert.doesNotMatch(text, /secrets\.|EVS|AZURE|CSC_/, 'no credential');
+  assert.doesNotMatch(text, /gh release/, 'never touches a release');
+  const download = attest.steps[0];
+  assert.match(download.uses, /^actions\/download-artifact@[0-9a-f]{40}/);
+  assert.equal(download.with.pattern, 'Blanc-Player-*-${{ github.run_id }}-release');
+  assert.equal(download.with['merge-multiple'], true);
+  const provenance = attest.steps[1];
+  assert.match(provenance.uses, /^actions\/attest-build-provenance@[0-9a-f]{40}/);
+  assert.equal(provenance.with['subject-path'], 'player-release/*');
+  // No other Player job may attest or write.
+  for (const name of Object.keys(PLAYER_JOBS)) assert.deepEqual(jobs[name].permissions, { contents: 'read' }, name);
+});
+
+test('both Player jobs check protected playback after a handoff with the workflow commit\'s smoke', () => {
+  for (const [name, platform] of Object.entries(PLAYER_JOBS)) {
+    const job = jobs[name];
+    const load = stepNamed(job, 'Load the Player playback smoke from the workflow commit');
+    assert.equal(load.env.VERIFICATION_SHA, '${{ github.sha }}');
+    assert.match(load.run, /git show "\$VERIFICATION_SHA:test\/desktop\/player-drm-smoke\.mjs" > test\/desktop\/player-drm-smoke\.mjs/);
+    const smoke = stepNamed(job, 'Verify protected playback after a handoff');
+    assert.ok(names(job).indexOf('Load the Player playback smoke from the workflow commit') < names(job).indexOf('Verify protected playback after a handoff'));
+    assert.equal(smoke.if, undefined, `${name}: every run, validation and release`);
+    assert.match(smoke.run, /node test\/desktop\/player-drm-smoke\.mjs/);
+    assert.match(smoke.run, platform === 'windows' ? /dist\/win-unpacked\/Blanc Player\.exe/ : /Blanc-Player-\$VERSION\.AppImage/);
+    assert.equal(job.env.BLANC_UPDATE_CHANNEL, 'ecs-qualification-disabled');
+    const evidence = stepNamed(job, 'Preserve Player playback evidence');
+    assert.equal(evidence.if, '${{ always() }}');
+    assert.equal(evidence.with.path, 'output/ecs-production/player-drm-*.json');
+  }
+  const smoke = fs.readFileSync(path.join(root, 'test/desktop/player-drm-smoke.mjs'), 'utf8');
+  assert.match(smoke, /assert\.equal\(flavorOf\(metadata\), 'player'/, 'refuses to pass on Blanc');
+  assert.match(smoke, /PLATFORM_SOFTWARE_VERIFIED/);
+  assert.match(smoke, /encryption scheme/);
 });

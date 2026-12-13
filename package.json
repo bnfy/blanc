@@ -19,6 +19,7 @@
     "dist:ecs": "node scripts/build-ecs-production.cjs",
     "dist:ecs:dir": "node scripts/build-ecs-production.cjs --dir",
     "release": "scripts/release.sh",
+    "release:player": "scripts/release-player.sh",
     "site:changelog": "node scripts/generate-site-changelog.mjs",
     "site:changelog:check": "node scripts/generate-site-changelog.mjs --check",
     "site:ios-changelog": "op run --env-file=ios/.env.1password --no-masking -- node scripts/ios-changelog.mjs",

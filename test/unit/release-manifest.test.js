@@ -432,3 +432,75 @@ test('every packaged check in an ECS release launches with updates disabled, als
   assert(exportAt > releaseScript.indexOf('> "$BUILD_STAMP"'), 'after the build branch, so resumes set it too');
   assert(exportAt < releaseScript.indexOf('if should_run fuses; then'));
 });
+
+// Blanc Player (spec docs/superpowers/specs/2026-12-13-blanc-player-first-release-design.md):
+// the same checks under Player's own artifact names, Apple Silicon only.
+const playerVersion = '1.56.0';
+const playerFiles = [
+  'latest-mac.yml',
+  `Blanc-Player-${playerVersion}-arm64-mac.zip`,
+  `Blanc-Player-${playerVersion}-arm64-mac.zip.blockmap`,
+  `Blanc-Player-${playerVersion}-arm64.dmg`,
+  `Blanc-Player-${playerVersion}-arm64.dmg.blockmap`,
+  `Blanc-Player-Setup-${playerVersion}.exe`,
+  `Blanc-Player-Setup-${playerVersion}.exe.blockmap`,
+  'latest.yml',
+  'windows-signature.json',
+  `Blanc-Player-${playerVersion}.AppImage`,
+  'latest-linux.yml',
+];
+
+function playerFixture(files = playerFiles) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-player-manifest-'));
+  for (const file of files) fs.writeFileSync(path.join(dir, file), `fixture:${file}`);
+  const installer = `Blanc-Player-Setup-${playerVersion}.exe`;
+  if (files.includes('windows-signature.json') && files.includes(installer)) {
+    fs.writeFileSync(path.join(dir, 'windows-signature.json'), JSON.stringify({
+      schemaVersion: 1, artifact: installer, signed: true, status: 'Valid',
+      sha256: require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(dir, installer))).digest('hex'),
+      publisher: 'CN=Bananify Creative', signerThumbprint: '00', timestampAuthority: 'CN=Timestamp Authority',
+    }));
+  }
+  return dir;
+}
+const playerArgs = (dir, extra = []) => ['--flavor', 'player', '--dir', dir, '--version', playerVersion,
+  '--platforms', 'mac,windows,linux', '--mac-arches', 'arm64', ...extra];
+
+test('a Blanc Player release verifies under Player\'s names, with its SBOM, checksums and Sigstore bundle', () => {
+  const dir = playerFixture();
+  assert.equal(run(verify, playerArgs(dir)).status, 0, 'staged set before the manifest');
+  fs.writeFileSync(path.join(dir, `Blanc-Player-${playerVersion}.cdx.json`), JSON.stringify({
+    bomFormat: 'CycloneDX', specVersion: '1.6', metadata: { component: { name: 'Blanc', version: playerVersion } },
+    components: [{ type: 'library', name: 'fixture', version: '1.0.0' }],
+  }));
+  fs.writeFileSync(path.join(dir, 'SHA256SUMS.sigstore.json'), '{}');
+  assert.equal(run(checksums, [dir]).status, 0);
+  const result = run(verify, playerArgs(dir));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Blanc Player release manifest OK/);
+  fs.appendFileSync(path.join(dir, `Blanc-Player-${playerVersion}.AppImage`), 'tampered');
+  assert.notEqual(run(verify, playerArgs(dir)).status, 0, 'tampering fails');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a Blanc Player release refuses Blanc\'s files, Intel Macs and an unknown flavor', () => {
+  const blancNamed = playerFixture(playerFiles.map((name) => name.replace('Blanc-Player-', 'Blanc-')));
+  assert.notEqual(run(verify, playerArgs(blancNamed)).status, 0, 'Blanc\'s artifact names');
+  fs.rmSync(blancNamed, { recursive: true, force: true });
+
+  const withBlanc = playerFixture([...playerFiles, `Blanc-${playerVersion}-arm64.dmg`]);
+  assert.notEqual(run(verify, playerArgs(withBlanc)).status, 0, 'a Blanc file mixed in');
+  fs.rmSync(withBlanc, { recursive: true, force: true });
+
+  const dir = playerFixture();
+  for (const arches of ['arm64,x64', 'x64']) {
+    const result = run(verify, ['--flavor', 'player', '--dir', dir, '--version', playerVersion, '--platforms', 'mac', '--mac-arches', arches]);
+    assert.notEqual(result.status, 0, arches);
+  }
+  assert.notEqual(run(verify, [...playerArgs(dir)].map((arg) => (arg === 'player' ? 'beta' : arg))).status, 0, 'unknown flavor');
+  // The Windows signature record must name Player's installer.
+  const record = JSON.parse(fs.readFileSync(path.join(dir, 'windows-signature.json'), 'utf8'));
+  fs.writeFileSync(path.join(dir, 'windows-signature.json'), JSON.stringify({ ...record, artifact: `Blanc-Setup-${playerVersion}.exe` }));
+  assert.notEqual(run(verify, playerArgs(dir)).status, 0, 'signature record for Blanc\'s installer');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
