@@ -135,7 +135,7 @@ test('the desktop and iOS workflows skip only on a "true" answer', () => {
     assert.match(job, /\n          HEAD_REF: \$\{\{ github\.head_ref \}\}\n/);
   }
   const parity = read('parity-guards.yml');
-  assert.match(parity, /if \[ "\$\(sh scripts\/ci-fork-only-push\.sh\)" = true \]; then\n(?:.*\n){0,3}\s+app=false/);
+  assert.match(parity, /if \[ "\$\(sh scripts\/ci-fork-only-push\.sh\)" = true \]; then\n\s+echo "app=false" >> "\$GITHUB_OUTPUT"/);
   const changes = parity.slice(parity.indexOf('\n  changes:\n'), parity.indexOf('\n  substrate:\n'));
   assert.match(changes, /\n    permissions:\n      contents: read\n      actions: read\n/);
   assert.match(changes, /\n          GH_TOKEN: \$\{\{ github\.token \}\}\n/);
