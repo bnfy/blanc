@@ -89,6 +89,7 @@ struct SettingsSheet: View {
     let manager: TabsManager
     let destination: SettingsDestination
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(\.colorScheme) private var scheme
     @Environment(\.blancVisualTheme) private var visualTheme
     @State private var path: [SettingsDestination] = []
@@ -118,13 +119,13 @@ struct SettingsSheet: View {
         // A wide window's tall card, which a long list needs; a phone's sheet is unchanged.
         .presentationSizing(.page)
         .presentationDragIndicator(.visible)
-        .presentationBackground(style.surface)
+        .presentationBackground(style.background)
         .onAppear { if destination != .root, destination != .startPage { path = [destination] } }
     }
 
     private var root: some View {
-        Form {
-            Section(SettingsCopy.text("browsing")) {
+        SettingsForm {
+            Section(settings: SettingsCopy.text("browsing")) {
                 Picker(SettingsCopy.text("searchEngine"), selection: Binding(
                     get: { manager.settingsStore.searchEngine == .custom ? .duckduckgo : manager.settingsStore.searchEngine },
                     set: { manager.applySettingsPatch(["searchEngine": $0.rawValue]) })) {
@@ -148,18 +149,20 @@ struct SettingsSheet: View {
                     get: { manager.settingsStore.islandBackForward },
                     set: { manager.settingsStore.update(islandBackForward: $0) }))
                     .accessibilityIdentifier("settings.islandHistoryButtons")
-            } header: { Text(SettingsCopy.text("island")) } footer: { Text(SettingsCopy.text("islandHistoryButtonsHelp")) }
-            Section(SettingsCopy.text("appearance")) {
+            } header: { SettingsHeader(SettingsCopy.text("island")) } footer: { SettingsFooter(SettingsCopy.text("islandHistoryButtonsHelp")) }
+            Section(settings: SettingsCopy.text("appearance")) {
                 Picker(SettingsCopy.text("appearance"), selection: Binding(get: { manager.settingsStore.theme }, set: { manager.applySettingsPatch(["theme": $0.rawValue]) })) {
                     ForEach(BlancThemePreference.allCases, id: \.self) { Text(SettingsCopy.text($0.rawValue)).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .accessibilityLabel(SettingsCopy.text("appearance"))
                 .accessibilityIdentifier("settings.appearanceMode")
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(SettingsCopy.text("theme")).accessibilityAddTraits(.isHeader)
-                    ThemeGrid(selected: manager.settingsStore.visualTheme) { manager.applySettingsPatch(["visualTheme": $0.rawValue]) }
-                }
+            }
+            Section(settings: SettingsCopy.text("theme")) {
+                ThemeGrid(selected: manager.settingsStore.visualTheme) { manager.applySettingsPatch(["visualTheme": $0.rawValue]) }
+            }
+            // The app's icon and the Start Page, after the theme they follow.
+            Section {
                 NavigationLink { AppIconSettingsView(model: appIcons) } label: {
                     summary("appIcon", value: appIcons.current.label)
                 }.accessibilityIdentifier("settings.appIcon")
@@ -170,7 +173,7 @@ struct SettingsSheet: View {
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityIdentifier("settings.startPage")
             }
-            Section(SettingsCopy.text("privacySync")) {
+            Section(settings: SettingsCopy.text("privacySync")) {
                 NavigationLink(value: SettingsDestination.privacy) {
                     summary("blocker", value: SettingsCopy.text(manager.settingsStore.adblockEnabled ? "on" : "off"))
                 }.accessibilityIdentifier("settings.privacy")
@@ -178,22 +181,37 @@ struct SettingsSheet: View {
                     summary("sync", value: SettingsCopy.text(manager.syncEngine.status["enabled"]?.bool == true ? "connected" : "notConnected"))
                 }.accessibilityIdentifier("settings.sync")
             }
-            Section(SettingsCopy.text("about")) {
-                // The horizontal wordmark heads About; it is the app's name, not decoration.
-                Image("WordmarkHorizontal")
-                    .resizable().scaledToFit().frame(height: 28)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityLabel("Blanc")
-                    .accessibilityAddTraits(.isHeader)
+            Section {
                 LabeledContent(SettingsCopy.text("version"), value: version)
-                Link(SettingsCopy.text("website"), destination: URL(string: "https://blanc.day")!)
-                Link(SettingsCopy.text("privacyPolicy"), destination: URL(string: "https://blanc.day/privacy")!)
-                Link(SettingsCopy.text("support"), destination: URL(string: "mailto:support@blanc.day")!)
+                outbound("website", "https://blanc.day")
+                outbound("privacyPolicy", "https://blanc.day/privacy")
+                outbound("support", "mailto:support@blanc.day")
                 Button(SyncCopy.text("ios.welcome.showAgain")) { manager.replayWalkthrough() }
                     .accessibilityIdentifier("settings.showWelcome")
+            } header: {
+                // The wordmark is About's header: the app's name once, in place of an "About" label
+                // above it (branding.md: no repeated logo).
+                Image("WordmarkHorizontal")
+                    .resizable().scaledToFit().frame(height: 26)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 8).padding(.bottom, 6)
+                    .accessibilityLabel("Blanc")
+                    .accessibilityAddTraits(.isHeader)
             }
         }
         .settingsFormStyle()
+    }
+
+    /// A row that leaves Blanc (the website, Mail): its arrow says so before the tap.
+    private func outbound(_ key: String, _ address: String) -> some View {
+        // A plain button like the Start Page row: a Link row in a Form drops its trailing content.
+        Button { openURL(URL(string: address)!) } label: {
+            LabeledContent(SettingsCopy.text(key)) {
+                Image(icon: "arrow.up.right").foregroundStyle(style.secondary)
+            }.contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(.isLink)
     }
 
     private func summary(_ key: String, value: String) -> some View {
@@ -221,7 +239,7 @@ private struct SettingsFormStyle: ViewModifier {
     @Environment(\.dismissSettings) private var dismissSettings
     func body(content: Content) -> some View {
         content.scrollContentBackground(.hidden)
-            .background(BrowserStyle(scheme: scheme, visualTheme: visualTheme).surface)
+            .background(BrowserStyle(scheme: scheme, visualTheme: visualTheme).background)
             .scrollDismissesKeyboard(.interactively)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -265,11 +283,11 @@ struct PrivacySettingsView: View {
     @State private var clearing = false
     @State private var cleared = false
     var body: some View {
-        Form {
+        SettingsForm {
             Section {
                 Toggle(SettingsCopy.text("blocker"), isOn: Binding(get: { manager.settingsStore.adblockEnabled }, set: { manager.applySettingsPatch(["adblockEnabled": $0]) }))
                     .accessibilityIdentifier("settings.blocker")
-            } footer: { Text(SettingsCopy.text("blockerHelp")) }
+            } footer: { SettingsFooter(SettingsCopy.text("blockerHelp")) }
             Section {
                 ForEach(manager.settingsStore.adblockExceptions, id: \.self) { host in
                     HStack {
@@ -287,8 +305,8 @@ struct PrivacySettingsView: View {
                     .onSubmit(addSite)
                 Button(SettingsCopy.text("addSite"), action: addSite).accessibilityIdentifier("settings.addSite")
                 if let error { Text(error).foregroundStyle(.red).accessibilityIdentifier("settings.error") }
-            } header: { Text(SettingsCopy.text("exceptions")) }
-              footer: { Text(SettingsCopy.text("exceptionsHelp")) }
+            } header: { SettingsHeader(SettingsCopy.text("exceptions")) }
+              footer: { SettingsFooter(SettingsCopy.text("exceptionsHelp")) }
             Section {
                 Button(SettingsCopy.text("clearSiteData"), role: .destructive) { cleared = false; confirmingClear = true }
                     .disabled(clearing)
@@ -297,7 +315,7 @@ struct PrivacySettingsView: View {
                     Text(SettingsCopy.text("clearSiteDataDone")).foregroundStyle(.secondary)
                         .accessibilityIdentifier("settings.clearSiteData.done")
                 }
-            } footer: { Text(SettingsCopy.text("clearSiteDataHelp")) }
+            } footer: { SettingsFooter(SettingsCopy.text("clearSiteDataHelp")) }
             // The walkthrough's privacy step asks first (F5); until that
             // choice is saved, this reads off.
             Section {
@@ -305,14 +323,14 @@ struct PrivacySettingsView: View {
                     get: { manager.settingsStore.searchSuggestionsOn },
                     set: { manager.settingsStore.update(searchSuggestions: $0) }))
                     .accessibilityIdentifier("settings.searchSuggestions")
-            } footer: { Text(SyncCopy.text("settings.general.searchSuggestions.hint")) }
+            } footer: { SettingsFooter(SyncCopy.text("settings.general.searchSuggestions.hint")) }
             // The launch ping's consent (F21, M18 §7.1); off stops it at once.
             Section {
                 Toggle(SyncCopy.text("ios.welcome.measureUsage"), isOn: Binding(
                     get: { manager.settingsStore.usagePingShown },
                     set: { manager.settingsStore.update(usagePing: $0) }))
                     .accessibilityIdentifier("settings.measureUsage")
-            } footer: { Text(SyncCopy.text("ios.welcome.measureUsageHelp")) }
+            } footer: { SettingsFooter(SyncCopy.text("ios.welcome.measureUsageHelp")) }
         }
         .settingsFormStyle().settingsTitle(SettingsCopy.text("privacy"))
         .alert(SettingsCopy.text("clearSiteDataConfirm"), isPresented: $confirmingClear) {
@@ -338,5 +356,61 @@ struct PrivacySettingsView: View {
         }
         manager.setAdblockExceptions(manager.settingsStore.adblockExceptions + [host])
         site = ""; error = nil
+    }
+}
+
+/// Settings in Apple's grouped style, drawn from the theme: rows on `surface` over the page's
+/// `canvas`, as a grouped list puts lighter rows on a darker page (lists-and-tables.md › Style).
+/// The form had painted its page in `surface` too, so its rows had no edges and its sections ran
+/// together (owner, December 13, 2026: "needs a refinement pass").
+struct SettingsForm<Content: View>: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var visualTheme
+    private let content: Content
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
+    var body: some View {
+        Form {
+            Group { content }
+                .listRowBackground(BrowserStyle(scheme: scheme, visualTheme: visualTheme).surface)
+        }
+    }
+}
+
+/// A section's title: footnote size in the theme's secondary ink, so it reads as a label for
+/// the rows below rather than as one of them. The form's 17 pt row font had made titles and
+/// rows the same size.
+struct SettingsHeader: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var visualTheme
+    private let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Text(text)
+            .blancFont(13, semibold: true, relativeTo: .footnote)
+            .tracking(0.2)
+            .textCase(nil)
+            .foregroundStyle(BrowserStyle(scheme: scheme, visualTheme: visualTheme).secondary)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A section's explanation, at footnote size in secondary ink.
+struct SettingsFooter: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var visualTheme
+    private let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Text(text)
+            .blancFont(13, relativeTo: .footnote)
+            .tracking(0)
+            .foregroundStyle(BrowserStyle(scheme: scheme, visualTheme: visualTheme).secondary)
+    }
+}
+
+extension Section where Parent == SettingsHeader, Footer == EmptyView, Content: View {
+    /// A section titled the way every Settings section is (`SettingsHeader`).
+    init(settings title: String, @ViewBuilder content: () -> Content) {
+        self.init(content: content, header: { SettingsHeader(title) })
     }
 }
