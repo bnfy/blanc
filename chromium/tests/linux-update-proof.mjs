@@ -10,6 +10,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
 import {ASSET_NAME, packageNames} from '../linux/candidate.mjs';
+import {downloadFile, fileInfo, readIfPresent} from '../linux/repository/files.mjs';
 import {planUpload, sha256} from '../linux/repository/plan-upload.mjs';
 import {CHROME_VERSION} from '../release/policy.mjs';
 import {assertEnrolledKey, hashFile, launchAppImage, seedInstallHome, seedSnapshot, sessionEnvironment} from './lib/linux-seed.mjs';
@@ -52,10 +53,12 @@ export function proofInputs(system, arch, fromVersion, toVersion, repository) {
     report: 'update-proof-' + system + '-' + arch + '.json'};
 }
 
-async function readStaging(key) {
-  const response = await fetch(staging + '/' + key, {redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(30000)});
-  assert.ok(response.ok, 'Staging ' + key + ' returned ' + response.status);
-  return Buffer.from(await response.arrayBuffer());
+function readStaging(key, output) {
+  const url = staging + '/' + key;
+  if (!output) return command('curl', ['-q', '--fail', '--silent', '--show-error', '--proto', '=https',
+    '--max-redirs', '0', '--max-time', '30', url]);
+  downloadFile(url, output);
+  return fs.readFileSync(output);
 }
 
 export async function stageMetadata(spec, approval, dir, read = readStaging) {
@@ -68,11 +71,11 @@ export async function stageMetadata(spec, approval, dir, read = readStaging) {
     // Content-addressed copies can be shared (both architectures' identical
     // DEP-11 catalogs have one by-hash file); the tree lists each path once.
     if (captured.has(file)) return captured.get(file);
-    const bytes = await read('generations/' + pointer.generation + '/' + file);
+    const output = path.join(dir, file);
+    mkdir(path.dirname(output));
+    const bytes = await read('generations/' + pointer.generation + '/' + file, output);
     captured.set(file, bytes);
     files.push({path: file, sha256: sha256(bytes)});
-    mkdir(path.dirname(path.join(dir, file)));
-    fs.writeFileSync(path.join(dir, file), bytes, {flag: 'wx'});
     return bytes;
   }
   await capture('blanc-repository.asc');
@@ -107,6 +110,18 @@ export async function stageMetadata(spec, approval, dir, read = readStaging) {
       const matches = approval.packages.filter(row => row.file === name);
       assert.equal(matches.length, 1, 'No unique owner approval for ' + name);
       files.push({path: (kind === 'rpm' ? rpmBase : pool) + '/' + name, sha256: matches[0].sha256});
+    }
+  }
+  if (approval.schema === 2) {
+    const {version, packages} = approval.player;
+    assert.equal(packages.length, 2, 'Expected both Player packages');
+    for (const [base, file] of [
+      ['deb/pool/main/b/blanc-player', 'blanc-player_' + version + '_amd64.deb'],
+      ['rpm/stable/x86_64', 'blanc-player-' + version + '.x86_64.rpm'],
+    ]) {
+      const row = packages.find(p => p.file === file);
+      assert.ok(row, 'Missing approved Player package ' + file);
+      files.push({path: base + '/' + file, sha256: row.sha256});
     }
   }
   files.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
@@ -167,9 +182,10 @@ export function download(spec, dest, extra = []) {
 
 export function verifyPackage(file, approval) {
   const row = approval.packages.find(p => p.file === path.basename(file));
-  assert.ok(row && fs.lstatSync(file).isFile(), 'Missing approved package ' + file);
-  assert.equal(fs.statSync(file).size, row.size, 'Approved package size differs');
-  assert.equal(hashFile(file), row.sha256, 'Approved package digest differs');
+  assert.ok(row, 'Missing approved package ' + file);
+  const {size, sha256} = fileInfo(file);
+  assert.equal(size, row.size, 'Approved package size differs');
+  assert.equal(sha256, row.sha256, 'Approved package digest differs');
 }
 
 export function verifyApproval(spec, input, scratch, publicKey = key) {
@@ -214,13 +230,18 @@ async function serveFixture(root, use) {
   const requests = new Set();
   const server = http.createServer((req, res) => {
     const file = path.resolve(root, '.' + req.url);
-    if (!file.startsWith(root + '/') || !fs.statSync(file, {throwIfNoEntry: false})?.isFile()) {
+    if (!file.startsWith(root + '/')) return res.writeHead(404).end();
+    const fd = readIfPresent(() => fs.openSync(file, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK));
+    if (fd === undefined) return res.writeHead(404).end();
+    const stat = fs.fstatSync(fd);
+    if (!stat.isFile()) {
+      fs.closeSync(fd);
       res.writeHead(404).end(); return;
     }
     if (req.method === 'GET') requests.add(req.url);
-    res.writeHead(200, {'Content-Length': fs.statSync(file).size, 'Cache-Control': 'no-store'});
-    if (req.method === 'HEAD') res.end();
-    else fs.createReadStream(file).on('error', e => res.destroy(e)).pipe(res);
+    res.writeHead(200, {'Content-Length': stat.size, 'Cache-Control': 'no-store'});
+    if (req.method === 'HEAD') { fs.closeSync(fd); res.end(); }
+    else fs.createReadStream(file, {fd}).on('error', e => res.destroy(e)).pipe(res);
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -367,7 +388,7 @@ function nativeLeg(spec, input, results, scratch) {
       const pointer = await stageMetadata(spec, approval, tree);
       assert.equal(hashFile(path.join(tree, 'blanc-repository.asc')), hashFile(key));
       mkdir(path.dirname(newFile));
-      command('curl', ['-q', '--fail', '--silent', '--show-error', '--proto', '=https', '--output', newFile, staging + '/' + newPath]);
+      downloadFile(staging + '/' + newPath, newFile);
       verifyPackage(newFile, approval);
       assert.ok(!fs.existsSync(source) && !fs.existsSync(launcher), 'Expected a fresh machine');
       command('gnome-keyring-daemon', ['--unlock', '--components=secrets'], {input: 'disposable session only', timeout: 15000});
@@ -443,8 +464,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     assert.equal(field('VERSION_ID'), {ubuntu: '24.04', debian: '12', fedora: '45'}[system]);
     const output = path.join(results, spec.report);
     if (mode === 'run') {
-      // The session below writes the report with 'wx'; refuse early here too.
-      assert.ok(!fs.existsSync(output), 'Refusing to reuse a completed report');
       const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-update-proof-'));
       try {
         // Package managers drop privileges for downloads. Let their helpers
@@ -458,8 +477,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
         sudo('rm', '-rf', '--', dir);
       }
     } else if (mode === 'session') {
-      const report = await proveUpdate(spec, nativeLeg(spec, input, results, scratch));
-      fs.writeFileSync(output, JSON.stringify(report, null, 2) + '\n', {flag: 'wx'});
+      const fd = fs.openSync(output, 'wx');
+      try {
+        const report = await proveUpdate(spec, nativeLeg(spec, input, results, scratch));
+        fs.writeFileSync(fd, JSON.stringify(report, null, 2) + '\n');
+      } catch (error) {
+        fs.unlinkSync(output);
+        throw error;
+      } finally { fs.closeSync(fd); }
     } else throw Error('Expected download, run or session');
   }
 }

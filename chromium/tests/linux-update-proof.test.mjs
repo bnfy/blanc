@@ -77,7 +77,7 @@ test('repo-lifecycle runs all three modes in fresh native containers independent
 
 // Model exactly the publicly readable paths. The publisher's signed-tree.json
 // is private. Package hashes come from the owner's authenticated approval.
-function stagingFixture({dep11 = false} = {}) {
+function stagingFixture({dep11 = false, player = false} = {}) {
   const objects = new Map(), rows = [];
   const put = key => objects.set(key, Buffer.from(key));
   const apt = 'deb/dists/stable/';
@@ -115,16 +115,27 @@ function stagingFixture({dep11 = false} = {}) {
       rows.push({file, size: key.length, sha256: sha256(key)});
     }
   }
+  const approval = {schema: 1, releaseVersion: to, packages: rows};
+  if (player) {
+    approval.schema = 2;
+    const paths = ['deb/pool/main/b/blanc-player/blanc-player_1.56.0_amd64.deb',
+      'rpm/stable/x86_64/blanc-player-1.56.0.x86_64.rpm'];
+    approval.player = {version: '1.56.0', packages: paths.map(key => {
+      put(key);
+      return {file: path.basename(key), size: key.length, sha256: sha256(key)};
+    })};
+  }
   const digest = sha256([...objects.keys()].sort().map(key => sha256(objects.get(key)) + '  ' + key + '\n').join(''));
   const pointer = {generation: 908, digest, previous: []};
-  const read = async key => {
+  const read = async (key, output) => {
     if (key === 'current.json') return Buffer.from(JSON.stringify(pointer));
     assert.ok(key.startsWith('generations/908/'), key);
     const bytes = objects.get(key.slice('generations/908/'.length));
     assert.ok(bytes, key);
-    return bytes;
+    fs.writeFileSync(output, bytes, {flag: 'wx'});
+    return fs.readFileSync(output);
   };
-  return {approval: {schema: 1, releaseVersion: to, packages: rows}, pointer, read, objects};
+  return {approval, pointer, read, objects};
 }
 
 test('captures the DEP-11 catalog exactly when the signed Release lists it', async t => {
@@ -196,7 +207,7 @@ test('the proof installers and lifecycle tree are bound to the detached approval
   await stage();
   fs.appendFileSync(record, ' ');
   await assert.rejects(stage, /gpgv/);
-  fs.truncateSync(record, fs.statSync(record).size - 1);
+  fs.truncateSync(record, Buffer.byteLength(JSON.stringify(inventory)));
   fs.appendFileSync(path.join(input, spec.newPackage), 'wrong bytes');
   await assert.rejects(stage, /size|digest/);
   assert.throws(() => check(pub, proofInputs('fedora', 'x64', to, `${PIN}.909`, 'staging')));
@@ -310,4 +321,25 @@ test('the lifecycle requires apt to have fetched a catalog naming the package', 
   assert.throws(() => checkCatalog([name.replace('arm64', 'amd64')], 'arm64', () => good), /did not fetch/);
   assert.throws(() => checkCatalog([name], 'arm64', () => good.replace('Package: blanc-beta', 'Package: other')), /names the package/);
   assert.throws(() => checkCatalog([name + '.bak'], 'arm64', () => good), /did not fetch/);
+});
+
+test('stageMetadata accepts a staging tree that also holds blanc-player', async t => {
+  const {approval, pointer, read} = stagingFixture({player: true, dep11: true});
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'player-staged-'));
+  t.after(() => fs.rmSync(scratch, {recursive: true, force: true}));
+  const capture = () => stageMetadata(inputs(), approval, fs.mkdtempSync(path.join(scratch, 'tree-')), read);
+  assert.deepEqual(await capture(), pointer);
+  approval.player.packages[0].sha256 = sha256('changed Player');
+  await assert.rejects(capture, /digest/);
+  approval.player.packages.pop();
+  await assert.rejects(capture, /Player/);
+});
+
+test('the catalog keeps the Beta identity and package together when Player has its own document', () => {
+  const name = 'pkg.blanc.day_deb_dists_stable_main_dep11_Components-amd64.yml.gz';
+  const catalog = '---\nFile: DEP-11\n---\nID: blanc-beta.desktop\nPackage: blanc-beta\n' +
+    '---\nID: blanc-player.desktop\nPackage: blanc-player\n';
+  assert.equal(checkCatalog([name], 'amd64', () => catalog), name);
+  const swapped = catalog.replace('Package: blanc-beta', 'Package: wrong').replace('Package: blanc-player', 'Package: blanc-beta');
+  assert.throws(() => checkCatalog([name], 'amd64', () => swapped), /names the package/);
 });

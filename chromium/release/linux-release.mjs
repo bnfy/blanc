@@ -15,7 +15,7 @@ import os from 'node:os';
 import { gunzipSync } from 'node:zlib';
 import { verifySmoke } from '../tests/linux-beta-smoke.mjs';
 import path from 'node:path';
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -25,6 +25,9 @@ import { REPO, COSIGN_IDENTITY, COSIGN_ISSUER, COSIGN_REDIRECT, realIO as ownerI
 import { claimProblem } from './build-claims.mjs';
 import { followRun } from './follow-run.mjs';
 import { betaArgsFor } from './beta-args.mjs';
+import { carryProduction } from '../linux/repository/carry.mjs';
+import { fileInfo, readIfPresent } from '../linux/repository/files.mjs';
+import { packageInfo } from '../linux/repository/paths.mjs';
 import { ASSET_NAME, candidateId } from '../linux/candidate.mjs';
 import { debToTarball, tarballFolder, tarballName } from '../linux/tarball.mjs';
 
@@ -82,19 +85,10 @@ export function validateLinuxRelease(r, ledger) {
   return r;
 }
 
-// Packages are large enough that reading two into memory can exhaust Node.
-function fileHash(file) {
-  const { O_RDONLY, O_NOFOLLOW, O_NONBLOCK } = fs.constants;
-  const fd = fs.openSync(file, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
-  try {
-    check(fs.fstatSync(fd).isFile(), 'regular release file required: ' + path.basename(file));
-    const block = Buffer.allocUnsafe(1024 * 1024), h = createHash('sha256');
-    let n;
-    while ((n = fs.readSync(fd, block, 0, block.length, null)) > 0) h.update(block.subarray(0, n));
-    return h.digest('hex');
-  } finally { fs.closeSync(fd); }
+export function fileHash(file) {
+  return fileInfo(file).sha256;
 }
-function save(file, value) {
+export function save(file, value) {
   const temp = file + '.' + randomUUID();
   const fd = fs.openSync(temp, 'wx', 0o600);
   try { fs.writeFileSync(fd, format(value)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
@@ -102,7 +96,7 @@ function save(file, value) {
   const parent = fs.openSync(path.dirname(file), 'r');
   try { fs.fsyncSync(parent); } finally { fs.closeSync(parent); }
 }
-function privateWork(work) {
+export function privateWork(work) {
   check(path.isAbsolute(work), 'absolute work folder required');
   work = fs.realpathSync(work);
   check(work !== ROOT && !work.startsWith(ROOT + path.sep) && (fs.statSync(work).mode & 0o077) === 0, 'owner-only work folder outside the repository required');
@@ -112,8 +106,8 @@ export function load(work) {
   const record = fs.readFileSync(path.join(work, 'linux-release.json'));
   const binding = sha256(record), r = JSON.parse(record);
   const statePath = path.join(work, 'state.json'), journalPath = path.join(work, 'journal.json');
-  const state = fs.existsSync(statePath) ? json(statePath) : { schema: 1, release: binding, done: {} };
-  const journal = fs.existsSync(journalPath) ? json(journalPath) : null;
+  const state = readIfPresent(() => json(statePath), { schema: 1, release: binding, done: {} });
+  const journal = readIfPresent(() => json(journalPath), null);
   equal(state.release, binding, 'release record changed after a stage was recorded');
   if (journal) equal(journal.release, binding, 'journal belongs to another release');
   validateRecord(r);
@@ -226,7 +220,7 @@ const stages = {
     const source = await checkSource(ctx, io);
     const remote = await io.snapshot(ctx);
     check(!remote.tag && !remote.release, 'release or tag already exists');
-    return source;
+    return { ...source, pointer: remote.pointer };
   },
   async 'build-check'(ctx, io) {
     const checks = [];
@@ -300,7 +294,7 @@ const stages = {
     }
     fs.copyFileSync(path.join(ctx.work, 'linux-release.json'), path.join(assets, 'linux-release.json'));
     files.push('linux-release.json');
-    const entries = files.map(name => ({ name, size: fs.statSync(path.join(assets, name)).size, sha256: fileHash(path.join(assets, name)) }));
+    const entries = files.map(name => ({ name, ...fileInfo(path.join(assets, name)) }));
     const manifest = format({ schema: 1, platform: 'linux', version: r.version, sourceCommit: r.sourceCommit, tag: r.tag, assets: entries });
     fs.writeFileSync(path.join(assets, 'RELEASE-MANIFEST.json'), manifest);
     const hashes = Object.fromEntries(entries.map(e => [e.name, e.sha256]));
@@ -319,6 +313,7 @@ const stages = {
       equal(source.fingerprint, ctx.state.done.preflight.fingerprint, 'repository key changed after preflight');
       const remote = await io.snapshot(ctx);
       check(!remote.tag && !remote.release && (!remote.pointer || remote.pointer.generation < r.build), 'tag, draft or production generation already exists');
+      equal(remote.pointer, ctx.state.done.preflight.pointer, 'production changed since selecting the carried packages');
       ctx.journal = { schema: 1, release: ctx.state.release, notes, before: remote.pointer, intents: {} };
       save(ctx.journalPath, ctx.journal);
     }
@@ -332,9 +327,12 @@ const stages = {
   async sigstore(ctx, io) {
     validateAssets(ctx);
     const file = path.join(ctx.assets, bundle);
-    if (!fs.existsSync(file)) await io.signChecksums(ctx.assets);
+    let hash = readIfPresent(() => fileHash(file));
+    if (!hash) {
+      await io.signChecksums(ctx.assets);
+      hash = fileHash(file);
+    }
     await io.verifyChecksums(ctx.assets);
-    const hash = fileHash(file);
     await perform(ctx, io, 'asset:' + bundle, hash);
     return { sha256: hash };
   },
@@ -399,7 +397,7 @@ const origins = { staging: 'https://pkg-staging.blanc.day', production: 'https:/
 function artifactFiles(folder) {
   return fs.readdirSync(folder, { withFileTypes: true, recursive: true }).filter(e => e.isFile()).map(e => path.join(e.parentPath, e.name));
 }
-function exactFile(files, name) {
+export function exactFile(files, name) {
   const matches = files.filter(f => path.basename(f) === name);
   check(matches.length === 1, 'expected one workflow evidence file named ' + name);
   return matches[0];
@@ -482,7 +480,23 @@ export function realIO(commands = ownerIO()) {
   const ownerCommand = (name, args) => must('bash', [path.join(linux, 'owner', name + '.command'), ...args], name + ' failed',
     { interactive: true, env: { ...(commands.env ?? process.env), OP_BIOMETRIC_UNLOCK_ENABLED: 'true' } });
   const adapter = {
-    confirm: phrase => commands.confirm(phrase), sourceFile, tarball,
+    confirm: phrase => commands.confirm(phrase), sourceFile, tarball, workflow, ownerCommand, pointer,
+    transferApproval(approved, record) {
+      const draft = candidateAssets();
+      const name = 'approved-packages.json';
+      const packages = [...record.packages, ...(record.player?.packages ?? [])];
+      const expected = packages.map(p => p.file);
+      for (const file of [...expected, name, name + '.asc']) {
+        const local = path.join(approved, file), digest = fileHash(local);
+        const pkg = packages.find(p => p.file === file);
+        if (pkg) equal(pkg.sha256, digest, 'approved bytes changed');
+        const existing = draft.find(a => a.name === file);
+        if (existing?.digest === 'sha256:' + digest) continue;
+        check(!existing || file === name || file === name + '.asc', 'private draft already holds different signed bytes for ' + file);
+        gh(['release', 'upload', candidateDraft, local, ...(existing ? ['--clobber'] : [])], 'could not transfer approved packages to private draft');
+      }
+      return draft;
+    },
     preflightSource(ctx) {
       const { r } = ctx;
       const ref = 'refs/remotes/origin/chromium/next';
@@ -581,11 +595,20 @@ export function realIO(commands = ownerIO()) {
       const inputs = ctx.state.done['build-check'].checks.flatMap(c => c.packages);
       const checksums = inputs.map(p => p.sha256 + '  ' + p.name).join('\n');
       const name = 'approved-packages.json';
-      const binding = sha256(Buffer.from(format({ record: ctx.state.release, checksums })));
+      const before = ctx.state.done.preflight?.pointer;
+      const carried = scratch(ctx.work, 'carried');
+      const rows = before ? await (commands.carry ?? carryProduction)({
+        pointer: before, dest: carried, packageName: 'blanc-player'
+      }) : [];
+      const player = rows.length ? {
+        version: packageInfo(rows[0].path).version,
+        packages: rows.map(({file, sha256, size}) => ({file, sha256, size})).sort((a, b) => a.file < b.file ? -1 : 1)
+      } : undefined;
+      const binding = sha256(Buffer.from(format({ record: ctx.state.release, checksums, before, player })));
       const receiptFile = path.join(ctx.work, 'signing-receipt.json');
       let approved;
-      if (fs.existsSync(receiptFile)) {
-        const receipt = json(receiptFile);
+      const receipt = readIfPresent(() => json(receiptFile));
+      if (receipt !== undefined) {
         equal(receipt.binding, binding, 'the cached RPM approval was for different verified inputs');
         approved = path.join(ctx.work, receipt.directory);
         equal(fileHash(path.join(approved, name)), receipt.sha256, 'package approval changed since the signer returned');
@@ -593,7 +616,13 @@ export function realIO(commands = ownerIO()) {
         // The owner helper installs its output atomically. Persist its input
         // and output hashes before handing a single signed file to GitHub.
         approved = path.join(scratch(ctx.work, 'approval'), 'packages');
-        ownerCommand('repository-approve', [verified, approved, checksums]);
+        if (player) {
+          const combined = scratch(ctx.work, 'combined');
+          for (const {name} of inputs) fs.linkSync(path.join(verified, name), path.join(combined, name));
+          for (const {file} of rows) fs.linkSync(path.join(carried, file), path.join(combined, file));
+          const sums = [checksums, ...rows.map(p => p.sha256 + '  ' + p.file)].join('\n');
+          ownerCommand('repository-approve', [combined, approved, sums, carried]);
+        } else ownerCommand('repository-approve', [verified, approved, checksums]);
         save(receiptFile, { binding, directory: path.relative(ctx.work, approved), sha256: fileHash(path.join(approved, name)) });
       }
       const record = json(path.join(approved, name));
@@ -603,23 +632,19 @@ export function realIO(commands = ownerIO()) {
       equal(record.releaseVersion, ctx.r.version, 'approval names another release version');
       const expected = [...allPackages(version(ctx.r.proofBuild)), ...allPackages(ctx.r.version)].sort();
       equal(record.packages.map(p => p.file).sort(), expected, 'approval package set differs');
-      const draft = candidateAssets();
-      for (const file of [...expected, name, name + '.asc']) {
-        const local = path.join(approved, file), digest = fileHash(local);
-        const pkg = record.packages.find(p => p.file === file);
-        if (pkg) equal(pkg.sha256, digest, 'approved bytes changed');
-        const existing = draft.find(a => a.name === file);
-        if (existing?.digest === 'sha256:' + digest) continue;
-        check(!existing || file === name || file === name + '.asc', 'private draft already holds different signed bytes for ' + file);
-        gh(['release', 'upload', candidateDraft, local, ...(existing ? ['--clobber'] : [])], 'could not transfer approved packages to private draft');
-      }
+      equal(record.schema, player ? 2 : 1, 'unexpected approval schema');
+      equal(record.player, player, 'approval changed the carried Player packages');
+      const draft = adapter.transferApproval(approved, record);
       const signed = signedTree(ctx);
-      if (!fs.existsSync(signed)) {
+      let inv = readIfPresent(() => inventory(ctx));
+      if (!inv) {
         const { files } = workflow(ctx, { check: 'repo-metadata', sha256: fileHash(path.join(approved, name)) });
         const tree = path.dirname(exactFile(files, 'tree.json'));
         ownerCommand('repository-sign', [approved, tree, signed]);
+        inv = inventory(ctx);
       }
-      const inv = inventory(ctx);
+      equal(inv.files.filter(e => packageInfo(e.path)?.name === 'blanc-player').map(({path, sha256}) => ({path, sha256})),
+        rows.map(({path, sha256}) => ({path, sha256})), 'signed tree differs from carried Player packages');
       const packages = allPackages(ctx.r.version).map(name => {
         const matches = inv.files.filter(e => path.basename(e.path) === name);
         check(matches.length === 1, 'package missing from signed tree');
