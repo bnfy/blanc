@@ -82,14 +82,14 @@ const exampleAliases = [
 const macAccounts = [
   { tint: 'blue', name: 'mira@inbox.day', from: 'The Public Domain Review', subject: 'Talking gloves' },
   { tint: 'teal', name: 'Gmail', from: 'Northwind Hotels', subject: 'Your booking' },
-  { tint: 'green', name: 'Proton Mail', from: 'Lee', subject: 'Flight details' },
+  { tint: 'green', name: 'Work Gmail', from: 'Lee', subject: 'Flight details' },
 ];
 
 // What the Mac app adds when it follows the iPhone beta.
 const macFeatures = [
-  ['Gmail and Proton Mail', 'Each in its own color, in one calm inbox.'],
-  ['Move from Proton', 'Preview what fits, then copy your messages, folders and labels from a paid Proton plan via Bridge—pausing anytime.'],
-  ['One Collection across accounts', 'File a Proton flight confirmation and a Gmail hotel booking into one Trip Collection.'],
+  ['Gmail beside your Blanc address', 'Up to five Gmail accounts, each in its own color, in one calm inbox.'],
+  ['Move from Proton', 'Preview what fits, then copy your mail, folders, labels, contacts and calendars into your Blanc address—through Proton Mail Bridge on a paid plan, or from a Proton export folder—pausing anytime.'],
+  ['One Collection across accounts', 'File a flight confirmation from Gmail and a hotel booking from your Blanc address into one Trip Collection.'],
 ];
 
 // Everything in Blancmail, in one spot (owner, December 9, 2026: the earlier
@@ -112,8 +112,8 @@ const everything = [
   { icon: 'map-pin', title: 'Photos without geotags', text: 'Attached photos lose their GPS location and camera details before they go out.' },
   { icon: 'monitor', title: 'Webmail at inbox.day', text: 'Read and write from any browser, end-to-end encryption included.' },
   { icon: 'link', title: 'Your own domain', text: 'A custom domain with up to 10 addresses on it.', plan: true },
-  { icon: 'mails', title: 'Gmail and Proton Mail', text: 'Each in its own color, beside your Blanc address in one inbox.', mac: true },
-  { icon: 'download', title: 'Move from Proton', text: 'Copy your messages, folders and labels from a paid Proton plan, and pause anytime.', mac: true },
+  { icon: 'mails', title: 'Gmail beside your Blanc address', text: 'Up to five Gmail accounts, each in its own color, in one inbox.', mac: true },
+  { icon: 'download', title: 'Move from Proton', text: 'Copy your mail, folders, labels, contacts and calendars from Proton into your Blanc address, and pause anytime.', mac: true },
   { icon: 'list-filter', title: 'Rules that read like sentences', text: '“When a message is from northwind.example, label it receipts.”', mac: true },
   { icon: 'ghost', title: 'Ghost Mode', text: 'Hide a conversation, then unlock it with Touch ID or your password.', mac: true },
   { icon: 'signature', title: 'Templates and Send Later', text: 'Save the replies you send often, add a signature, and write now to send later.', mac: true },
@@ -137,7 +137,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
       <div class="mail-hero-copy">
         <h1 id="mail-hero-title">Rise and shine. It’s inbox.day.</h1>
         <div class="mail-hero-side">
-          <p class="mail-hero-lead">Get a name like <strong><!--email_off-->{exampleAddress}<!--/email_off--></strong> free in the iPhone beta—and bring Gmail and Proton Mail beside it when the Mac app arrives.</p>
+          <p class="mail-hero-lead">Get a name like <strong><!--email_off-->{exampleAddress}<!--/email_off--></strong> free in the iPhone beta—and when the Mac app arrives, bring Gmail beside it and move your Proton mail into it.</p>
           <div class="mail-actions">
             <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
             {reservationsOpen && <a class="mail-link" href="/mail/reserve">Reserve your address</a>}
@@ -493,9 +493,9 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
     <section id="mac" class="mail-section mail-mac" aria-labelledby="mac-title">
       <div class="mail-mac-head">
         <h2 id="mac-title">Then Blancmail comes to your Mac.</h2>
-        <p class="mail-lead">When the Mac app arrives, for macOS 15 or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.</p>
+        <p class="mail-lead">When the Mac app arrives, for macOS 15 or later, read Gmail beside your Blanc address in one inbox, and copy your Proton mail into it—without touching the originals.</p>
       </div>
-      <figure class="mail-merge" role="img" aria-label="Three accounts, mira@inbox.day, Gmail and Proton Mail, each in its own color, flowing into one inbox">
+      <figure class="mail-merge" role="img" aria-label="Three accounts, mira@inbox.day and two Gmail accounts, each in its own color, flowing into one inbox">
         <ul class="mail-merge-accounts" aria-hidden="true">
           {macAccounts.map(({ tint, name }) => <li class={`mail-tint-${tint}`}><span class="mail-merge-dot"></span><!--email_off-->{name}<!--/email_off--></li>)}
         </ul>

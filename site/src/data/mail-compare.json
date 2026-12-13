@@ -248,7 +248,7 @@
       "label": "Mailbox, storage & other accounts",
       "cells": {
         "blancmail": {
-          "text": "Includes a 15 GB Blanc mailbox (@inbox.day, @blnc.day, @blancmail.me). On Mac, also connects up to 5 Gmail accounts and Proton Mail (via Bridge).",
+          "text": "Includes a 15 GB Blanc mailbox (@inbox.day, @blnc.day, @blancmail.me). On Mac, also connects up to 5 Gmail accounts, and copies mail from Proton with Move from Proton.",
           "sources": []
         },
         "proton": {
@@ -552,7 +552,7 @@
       "label": "Switching & lock-in",
       "cells": {
         "blancmail": {
-          "text": "Move from Proton on Mac via Bridge (copies mail, original stays intact); read, search and export continue if a Mac subscription lapses, with a 30-day hosted receive window.",
+          "text": "Move from Proton on Mac, via Bridge or a Proton export folder (copies mail, contacts and calendars; the original stays intact); read, search and export continue if a Mac subscription lapses, with a 30-day hosted receive window.",
           "sources": []
         },
         "proton": {

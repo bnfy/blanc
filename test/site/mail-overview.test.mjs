@@ -63,7 +63,7 @@ test('the hero leads with the headline, the address and one action, over the Mac
       assert.equal(await hero.locator('h1 span').count(), 0);
       const lead = await hero.locator('.mail-hero-lead').innerText();
       assert.match(lead, new RegExp(`^Get a name like mira@${reservations.endings[0].replace('.', '\\.')} free in the iPhone beta`));
-      assert.match(lead, /bring Gmail and Proton Mail beside it when the Mac app arrives\.$/);
+      assert.match(lead, /when the Mac app arrives, bring Gmail beside it and move your Proton mail into it\.$/);
       // The one primary action is the public TestFlight beta (owner, December 7, 2026).
       const primary = hero.locator('.mail-button');
       assert.equal(await primary.count(), 1);
@@ -312,8 +312,8 @@ test('the Mac section draws three accounts into one inbox and holds the open wai
     try {
       const mac = page.locator('#mac');
       assert.equal(await mac.locator('h2').innerText(), 'Then Blancmail comes to your Mac.');
-      assert.deepEqual(await mac.locator('.mail-mac-points h3').allInnerTexts(), ['Gmail and Proton Mail', 'Move from Proton', 'One Collection across accounts']);
-      const drawing = mac.getByRole('img', { name: /Three accounts, mira@inbox\.day, Gmail and Proton Mail/ });
+      assert.deepEqual(await mac.locator('.mail-mac-points h3').allInnerTexts(), ['Gmail beside your Blanc address', 'Move from Proton', 'One Collection across accounts']);
+      const drawing = mac.getByRole('img', { name: /Three accounts, mira@inbox\.day and two Gmail accounts/ });
       assert.equal(await drawing.count(), 1);
       const tints = await mac.locator('.mail-merge-dot').evaluateAll(dots => dots.map(dot => getComputedStyle(dot).backgroundColor));
       assert.deepEqual(tints, ['rgb(21, 89, 170)', 'rgb(11, 138, 131)', 'rgb(27, 133, 79)']);
@@ -395,7 +395,7 @@ test('Everything in Blancmail lists every feature as a card, marking what the Ma
       assert.equal(state.heading, 'Everything in Blancmail.');
       assert.equal(state.count, 20);
       assert.ok(state.icons, 'every card has its Hairline icon');
-      assert.deepEqual(state.mac, ['Your own domain, with the plan', 'Gmail and Proton Mail, with the Mac app', 'Move from Proton, with the Mac app', 'Rules that read like sentences, with the Mac app', 'Ghost Mode, with the Mac app', 'Templates and Send Later, with the Mac app'], 'the Mac and Plan cards say so to screen readers too');
+      assert.deepEqual(state.mac, ['Your own domain, with the plan', 'Gmail beside your Blanc address, with the Mac app', 'Move from Proton, with the Mac app', 'Rules that read like sentences, with the Mac app', 'Ghost Mode, with the Mac app', 'Templates and Send Later, with the Mac app'], 'the Mac and Plan cards say so to screen readers too');
       assert.equal(state.columns, columns, `${width}px: ${columns} across`);
       assert.ok(!state.overflow && state.inside, `${width}px: the cards stay inside the page`);
       const lines = await page.locator('#everything .mail-feature p').evaluateAll(lines => lines.filter(line => line.checkVisibility()).length);
