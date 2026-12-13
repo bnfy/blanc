@@ -36,6 +36,7 @@
 #include "blanc/browser/ui/player_install_platform.h"
 #include "blanc/buildflags.h"
 #include "build/build_config.h"
+#include "build/buildflag.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/lifetime/termination_notification.h"
 #include "chrome/browser/net/system_network_context_manager.h"

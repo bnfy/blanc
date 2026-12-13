@@ -2,6 +2,7 @@
 
 #include "blanc/browser/ui/player_install_platform.h"
 
+#import <CoreFoundation/CoreFoundation.h>
 #import <CoreServices/CoreServices.h>
 #import <Foundation/Foundation.h>
 #import <Security/Security.h>
@@ -11,9 +12,9 @@
 #include <atomic>
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
-#include <string>
 
 #include "base/apple/scoped_cftyperef.h"
 #include "base/files/file_path.h"
@@ -90,8 +91,8 @@ bool InstallBlocking(const base::FilePath& package, std::shared_ptr<std::atomic_
   // Swap in one operation. The old bundle stays in staging until registration
   // succeeds. Never fall back to copying a partial bundle into Applications.
   const bool replacing = base::PathExists(destination);
-  const auto from = app.value().c_str();
-  const auto to = destination.value().c_str();
+  const char* from = app.value().c_str();
+  const char* to = destination.value().c_str();
   if (renamex_np(from, to, replacing ? RENAME_SWAP : RENAME_EXCL) != 0) return false;
   if ((cancelled && cancelled->load()) ||
       LSRegisterURL((__bridge CFURLRef)FileURL(destination), true) != noErr) {

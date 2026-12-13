@@ -15,6 +15,7 @@
 #include "base/values.h"
 #include "blanc/browser/ui/player_install_rules.h"
 #include "build/build_config.h"
+#include "build/buildflag.h"
 #include "third_party/boringssl/src/include/openssl/curve25519.h"
 #include "url/gurl.h"
 

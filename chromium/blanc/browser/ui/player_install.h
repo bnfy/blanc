@@ -5,6 +5,7 @@
 
 #include "base/functional/callback.h"
 #include "blanc/buildflags.h"
+#include "build/buildflag.h"
 
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
 #include "base/values.h"

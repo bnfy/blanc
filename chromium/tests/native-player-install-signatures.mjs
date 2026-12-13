@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {createEvidenceDirectory} from './lib/evidence-file.mjs';
 import {NativeFixture} from './lib/fixture.mjs';
 import {assertNodeRuntime, assertRendering} from './lib/render-guard.mjs';
 import {installDriver} from './lib/test-driver.mjs';
@@ -13,8 +14,7 @@ assertNodeRuntime();
 assert.ok(['darwin', 'win32'].includes(process.platform));
 const [file, out] = process.argv.slice(2);
 const config = JSON.parse(fs.readFileSync(file));
-assert.equal(fs.existsSync(out), false);
-fs.mkdirSync(out, {recursive: true});
+createEvidenceDirectory(out);
 const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-player-trust-'));
 const f = new NativeFixture();
 const w = createWorld(f);
@@ -36,20 +36,28 @@ try {
     const check = p => w.native('checkPlayerAppSignature', [p]);
     assert.equal(await check(app), false);
     result.checks.push('an ad hoc signature with the Player identifier is refused');
-    const installed = name => ['/Applications', path.join(os.homedir(), 'Applications')]
-      .map(dir => path.join(dir, name + '.app')).find(p => fs.existsSync(p));
+    const installed = name => {
+      for (const dir of ['/Applications', path.join(os.homedir(), 'Applications')]) {
+        const app = path.join(dir, name + '.app');
+        try {
+          return {app, info: fs.readFileSync(path.join(app, 'Contents/Info.plist'))};
+        } catch (error) {
+          if (error.code !== 'ENOENT') throw error;
+        }
+      }
+    };
     const blanc = installed('Blanc');
     if (blanc) {
-      assert.equal(execFileSync('/usr/libexec/PlistBuddy', ['-c', 'Print :CFBundleIdentifier',
-        path.join(blanc, 'Contents/Info.plist')], {encoding: 'utf8'}).trim(), 'me.bnfy.bowser');
-      assert.equal(await check(blanc), false);
+      assert.equal(execFileSync('/usr/bin/plutil', ['-extract', 'CFBundleIdentifier', 'raw', '-o', '-', '-'],
+        {input: blanc.info, encoding: 'utf8'}).trim(), 'me.bnfy.bowser');
+      assert.equal(await check(blanc.app), false);
       result.checks.push('released Blanc has the wrong identifier');
     } else if (!process.env.CI) {
       assert.fail('Install released Blanc for the identifier check');
     }
     const player = installed('Blanc Player');
     if (player) {
-      assert.equal(await check(player), true);
+      assert.equal(await check(player.app), true);
       result.checks.push('the installed Player passes its signature and Gatekeeper checks');
     }
   } else {

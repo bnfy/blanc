@@ -11,6 +11,7 @@
 #include "base/memory/scoped_refptr.h"
 #include "base/task/sequenced_task_runner.h"
 #include "build/build_config.h"
+#include "build/buildflag.h"
 
 namespace blanc::player {
 

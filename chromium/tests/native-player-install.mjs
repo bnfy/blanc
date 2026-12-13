@@ -7,6 +7,7 @@ import {createHash, generateKeyPairSync, sign} from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {createEvidenceDirectory} from './lib/evidence-file.mjs';
 import {NativeFixture} from './lib/fixture.mjs';
 import {assertNodeRuntime, assertRendering} from './lib/render-guard.mjs';
 import {installDriver} from './lib/test-driver.mjs';
@@ -15,8 +16,7 @@ import {createWorld} from './world.mjs';
 assertNodeRuntime();
 const [file, out] = process.argv.slice(2);
 const config = JSON.parse(fs.readFileSync(file));
-assert.equal(fs.existsSync(out), false);
-fs.mkdirSync(out, {recursive: true});
+createEvidenceDirectory(out);
 const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-install-'));
 const f = new NativeFixture();
 const w = createWorld(f);
@@ -374,7 +374,11 @@ try {
   const exit = await f.close();
   if (exit?.code !== 0) { result.exit = exit; result.result = 'fail'; process.exitCode = 1; }
   const log = path.join(parent, 'fixture/browser.log');
-  if (fs.existsSync(log)) fs.copyFileSync(log, path.join(out, 'browser.log'));
+  try {
+    fs.copyFileSync(log, path.join(out, 'browser.log'));
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
   fs.rmSync(parent, {recursive: true, force: true});
   fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));

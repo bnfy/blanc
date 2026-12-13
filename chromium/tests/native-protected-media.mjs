@@ -9,6 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
+import {createEvidenceDirectory} from './lib/evidence-file.mjs';
 import {NativeFixture} from './lib/fixture.mjs';
 import {installDriver} from './lib/test-driver.mjs';
 import {assertRendering,assertNodeRuntime} from './lib/render-guard.mjs';
@@ -16,7 +17,7 @@ import {createWorld} from './world.mjs';
 import {jsLiteral} from './lib/js-literal.mjs';
 import {inSettings} from './adapters/commands.mjs';
 const [configFile,out]=process.argv.slice(2),config=JSON.parse(fs.readFileSync(configFile));
-assertNodeRuntime();assert.equal(fs.existsSync(out),false,'expected a new output folder');fs.mkdirSync(out,{recursive:true});
+assertNodeRuntime();createEvidenceDirectory(out);
 const f=new NativeFixture(),w=createWorld(f),result={candidate:config.candidate,checks:[]};
 const parent=fs.mkdtempSync(path.join(os.tmpdir(),'blanc-protected-media-'));
 const visible=()=>assertRendering(e=>f.host.eval(e));
@@ -314,6 +315,9 @@ try{
 }catch(error){result.result=error.code==='BLANC_ENVIRONMENT_STOP'?'blocked-environment':'fail';result.error=String(error.stack);process.exitCode=1;}
 finally{
  const exit=await f.close();if(exit?.code!==0){result.exit=exit;result.result='fail';process.exitCode=1;}
- if(f.directory&&fs.existsSync(path.join(f.directory,'browser.log')))fs.copyFileSync(path.join(f.directory,'browser.log'),path.join(out,'browser.log'));
+ if(f.directory){
+  try{fs.copyFileSync(path.join(f.directory,'browser.log'),path.join(out,'browser.log'));}
+  catch(error){if(error.code!=='ENOENT')throw error;}
+ }
  fs.rmSync(parent,{recursive:true,force:true});fs.writeFileSync(path.join(out,'result.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
 }

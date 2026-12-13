@@ -15,6 +15,7 @@
 #include "content/public/browser/service_process_host.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "build/build_config.h"
+#include "build/buildflag.h"
 #include "base/feature_list.h"
 #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
 #if BUILDFLAG(IS_WIN)
@@ -148,6 +149,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include <algorithm>
 #include <numeric>
 #include <atomic>
+#include <cstddef>
+#include <iterator>
 #include <memory>
 #include <limits>
 #include <cstdint>
@@ -155,6 +158,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include "base/base64.h"
 #include "ui/shell_dialogs/select_file_dialog.h"
@@ -162,6 +166,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "ui/shell_dialogs/selected_file_info.h"
 #include "base/base64url.h"
 #include "base/base_paths.h"
+#include "base/containers/span.h"
 #include "base/files/file_path.h"
 #include "blanc/browser/ui/browser_api/first_launch_import.h"
 #if BUILDFLAG(IS_LINUX)
@@ -199,7 +204,9 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/callback_list.h"
 #include "base/functional/callback_helpers.h"
 #include "base/i18n/case_conversion.h"
+#include "base/location.h"
 #include "base/memory/raw_ptr.h"
+#include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
 #include "base/rand_util.h"
@@ -218,6 +225,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/barrier_callback.h"
 #include "chrome/browser/favicon/favicon_service_factory.h"
 #include "components/favicon/core/favicon_service.h"
+#include "base/task/task_traits.h"
 #include "base/task/thread_pool.h"
 #include "base/task/bind_post_task.h"
 #include "base/time/time.h"
@@ -365,6 +373,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "components/sessions/content/session_tab_helper.h"
 #include "components/sessions/content/content_live_tab.h"
 #include "components/viz/common/frame_sinks/copy_output_result.h"
+#include "content/public/browser/browser_context.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle.h"
@@ -372,6 +381,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_process_host.h"
 #include "content/public/browser/child_process_security_policy.h"
+#include "content/public/browser/restore_type.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/render_widget_host_view.h"
@@ -8085,10 +8095,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
 #if BUILDFLAG(IS_MAC)
     if (quiet_method == "checkPlayerAppSignature" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
-      auto check = &blanc::player::CheckPlayerAppSignature;
+      auto* check = &blanc::player::CheckPlayerAppSignature;
 #else
     if (quiet_method == "checkPlayerInstallerSignature" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
-      auto check = &blanc::player::CheckPlayerInstallerSignature;
+      auto* check = &blanc::player::CheckPlayerInstallerSignature;
 #endif
       base::ThreadPool::PostTaskAndReplyWithResult(
           FROM_HERE, {base::MayBlock()},
