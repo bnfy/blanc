@@ -36,16 +36,22 @@ export function planUpload(signedTree, {target, provenDigest, generation, previo
   }
   if (target === 'production' && provenDigest !== digest) throw Error('Production needs the staging-proven digest');
   const pool = [], metadata = [];
+  const builds = new Set();
+  let hasPlayer = false;
   for (const {path: file, sha256} of files) {
     const pkg = packageInfo(file);
     if (pkg) {
-      if (pkg.version.split('.').at(-1) !== String(generation)) throw Error('Generation differs from signed package build');
+      if (pkg.name === 'blanc-player') hasPlayer = true;
+      else builds.add(pkg.version.split('.').at(-1));
       pool.push({key: file, file, sha256, cacheControl: poolCache, phase: 'pool'});
     } else {
       metadata.push({key: `generations/${generation}/${file}`, file, sha256, cacheControl: 'no-cache', phase: 'generation'});
     }
   }
-  if (!pool.length) throw Error('Generation requires a signed package build');
+  // Only a Player publication can carry a signed Beta build into a later generation.
+  if (builds.size !== 1 || (!builds.has(String(generation)) && !(hasPlayer && Number([...builds][0]) < generation))) {
+    throw Error('Generation differs from signed package build');
+  }
   // These two files are serialized with jsonBytes by the publisher.
   const pointer = {generation, digest, previous};
   return [...pool, ...metadata, {
@@ -63,8 +69,9 @@ export function pruneKeys(keys, retained) {
   for (const key of keys) {
     const info = packageInfo(key);
     if (!info) continue;
-    if (!groups.has(info.group)) groups.set(info.group, []);
-    groups.get(info.group).push({key, version: info.version});
+    const group = [key.split('/')[0], info.name, info.arch].join('/');
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push({key, version: info.version});
   }
   for (const group of groups.values()) {
     group.sort((a, b) => b.version.localeCompare(a.version, 'en', {numeric: true}));

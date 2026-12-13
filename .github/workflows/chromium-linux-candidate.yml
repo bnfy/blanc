@@ -28,6 +28,7 @@ on:
           - display-share
           - suite
           - repo-metadata
+          - player-proof
       arch:
         description: Linux candidate architecture (one tarball SHA-256 per dispatch)
         required: false
@@ -37,11 +38,11 @@ on:
           - x64
           - arm64
       sha256:
-        description: Candidate tarball SHA-256, or approved-packages.json SHA-256 for repo-metadata (omit for fixtures only)
+        description: Candidate or approval SHA-256 (omit for fixtures only), or tree digest for player-proof
         required: false
         type: string
       version:
-        description: Four-part Linux beta version for beta-install
+        description: Four-part Linux beta version for beta-install or three-part Player version for player-proof
         required: false
         type: string
       sourceCommit:
@@ -57,12 +58,13 @@ on:
         required: false
         type: string
       repository:
-        description: Package repository for update-proof and repo-lifecycle
+        description: Repository for player-proof (Beta proofs require staging)
         required: false
         type: choice
         default: staging
         options:
           - staging
+          - production
       suite:
         description: Suite to run after the two display checks
         required: true
@@ -1009,6 +1011,92 @@ jobs:
         with:
           name: chromium-linux-repo-lifecycle-${{ matrix.system }}-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/results
+          if-no-files-found: error
+          retention-days: 14
+
+  player-proof:
+    if: ${{ inputs.check == 'player-proof' }}
+    name: player-proof (${{ matrix.system }}, ${{ matrix.method }})
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu, debian, fedora]
+        method: [packagekit, manual]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SYSTEM: ${{ matrix.system }}
+      METHOD: ${{ matrix.method }}
+      TARGET: ${{ inputs.repository }}
+      VERSION: ${{ inputs.version }}
+      DIGEST: ${{ inputs.sha256 }}
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install Player on a fresh system
+        run: |
+          set -euo pipefail
+          [[ $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns) == 1 ]]
+          mkdir "$RUNNER_TEMP/results"
+          # This rule lives only on the disposable runner or in its container.
+          cat > "$RUNNER_TEMP/player.rules" <<'RULE'
+          polkit.addRule(function(action, subject) {
+            if (subject.user === "blanc-check" && action.id === "org.freedesktop.packagekit.package-install")
+              return polkit.Result.YES
+          })
+          RULE
+          if [[ $SYSTEM == ubuntu && $METHOD == packagekit ]]; then
+            bash scripts/ci-apt-mirror.sh
+            bash scripts/ci-apt-install.sh packagekit packagekit-tools polkitd xvfb xauth dbus-daemon
+            rule=/etc/polkit-1/rules.d/10-blanc-player.rules
+            trap 'sudo rm -f "$rule"' EXIT
+            sed "s/blanc-check/$(id -un)/" "$RUNNER_TEMP/player.rules" | sudo tee "$rule" >/dev/null
+            node chromium/tests/linux-player-proof.mjs "$SYSTEM" "$METHOD" "$TARGET" "$VERSION" "$DIGEST" "$RUNNER_TEMP/results"
+            exit 0
+          fi
+          case "$SYSTEM" in
+            ubuntu) image=ubuntu:24.04 ;;
+            debian) image=debian:12 ;;
+            fedora) image=registry.fedoraproject.org/fedora:45@sha256:7b6d9048825950573e58b7185631f6bd38f7c24f5c0e68ae902870aedebb86e0 ;;
+          esac
+          docker run --rm --init --shm-size=1g \
+            -v "$GITHUB_WORKSPACE/chromium:/src/chromium:ro" -v "$RUNNER_TEMP/results:/results" \
+            -v "$RUNNER_TEMP/player.rules:/player.rules:ro" -v "$(realpath "$(command -v node)"):/usr/local/bin/node:ro" \
+            -e SYSTEM -e METHOD -e TARGET -e VERSION -e DIGEST -e DEBIAN_FRONTEND -e LC_ALL=C \
+            "$image" bash -euo pipefail -c '
+              if [[ $SYSTEM == fedora ]]; then
+                dnf install -y sudo shadow-utils util-linux ca-certificates gnupg2 dbus-daemon /usr/bin/dbus-uuidgen \
+                  xorg-x11-server-Xvfb xorg-x11-xauth libatomic PackageKit polkit
+              else
+                apt-get update
+                apt-get install -y --no-install-recommends sudo passwd util-linux ca-certificates curl gnupg \
+                  dbus-daemon dbus-bin xvfb xauth libatomic1 packagekit packagekit-tools polkitd
+              fi
+              useradd -m blanc-check
+              echo "blanc-check ALL=(root) NOPASSWD: ALL" > /etc/sudoers.d/blanc-check
+              chmod 0440 /etc/sudoers.d/blanc-check
+              chown blanc-check /results
+              if [[ $METHOD == packagekit ]]; then
+                install -Dm0644 /player.rules /etc/polkit-1/rules.d/10-blanc-player.rules
+                mkdir -p /run/dbus
+                dbus-uuidgen --ensure
+                dbus-daemon --system --fork
+              fi
+              exec runuser -u blanc-check -- /usr/local/bin/node /src/chromium/tests/linux-player-proof.mjs \
+                "$SYSTEM" "$METHOD" "$TARGET" "$VERSION" "$DIGEST" /results
+            '
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: player-proof-${{ matrix.system }}-${{ matrix.method }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/results/
           if-no-files-found: error
           retention-days: 14
 

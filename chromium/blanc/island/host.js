@@ -2044,7 +2044,7 @@
   // bottom; a pending prompt, an open panel or a sheet takes its place, and
   // it never takes focus.
   const protectedFrame = document.getElementById('protectedNotice');
-  let protectedKey = null;
+  let protectedKey = null, protectedPercent = null;
   function placeProtected() {
     const show = !!protectedKey && !prompts.size && !opened && !sheet.page && !extensionsOpened && !paneMenu &&
       innerHeight >= stripH() + 150;
@@ -2069,8 +2069,15 @@
   }
   function syncProtected() {
     const want = snapshot?.protectedMedia ?? null;
-    const key = want ? JSON.stringify(want) : null;
-    if (key === protectedKey) return;
+    // Keep the document and Cancel button in place as the byte count changes.
+    const key = want ? JSON.stringify({ ...want, install: want.install?.stage }) : null;
+    const percent = want?.install?.percent ?? null;
+    const progressChanged = protectedPercent !== percent;
+    protectedPercent = percent;
+    if (key === protectedKey) {
+      if (progressChanged) protectedFrame.contentWindow?.dispatchEvent(new Event('protected-progress'));
+      return;
+    }
     protectedKey = key;
     protectedHeight = 142;
     // Loaded afresh for each notice: the document asks protectedNoticeState
@@ -2079,7 +2086,8 @@
     syncPermission().catch(error => notice(error.message));
   }
   async function protectedNotice(action) {
-    const methods = { later: 'protectedMediaDismiss', open: 'protectedMediaOpen', always: 'protectedMediaAlways' };
+    const methods = { later: 'protectedMediaDismiss', open: 'protectedMediaOpen', always: 'protectedMediaAlways',
+      install: 'protectedMediaInstall', cancel: 'protectedMediaCancelInstall' };
     if (!Object.hasOwn(methods, action)) return false;
     const result = await request(methods[action]);
     await refreshNow();
@@ -4185,6 +4193,7 @@
       const want = snapshot?.protectedMedia ?? null;
       return { visible: !protectedFrame.hidden, host: want?.host ?? null, mode: want?.mode ?? null,
         blancInstalled: want?.blancInstalled === true, playerInstalled: want?.playerInstalled === true,
+        installOffered: want?.installOffered === true, install: want?.install ? { ...want.install } : null,
         site: want?.site ?? null, alwaysOffered: want?.alwaysOffered === true, privateTab: want?.privateTab === true };
     },
     openSheet: (name, section) => showSheet(name, section),
