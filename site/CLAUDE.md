@@ -9,10 +9,7 @@ island (index: rich OG), standard, legal
 (privacy/terms: **no** analytics/consent, **no**
 OG/Twitter meta). Don't flatten these differences — they're deliberate. The
 footer is one shared component (`components/Footer.astro`, `.website-footer`),
-a white band like the masthead since November 23, 2026, except on the
-homepage, which passes BaseLayout `footer="dark"` to keep the dark footer after
-its dark closing section (the `--footer-*` variables in `revamp.css` hold both
-looks). It has the Display Blanc lockup and the newsletter (the tagline “A
+a white band like the masthead. It has the Display Blanc lockup and the newsletter (the tagline “A
 little less browser.” was retired on December 12, 2026, owner), three link
 columns, then a legal and social row; a page can put numbered notes above the
 columns through BaseLayout's `footnotes` slot, as the homepage does). Its top
@@ -24,7 +21,8 @@ in step by `test/unit/site-navigation.test.js`. At 920px and narrower the links
 fold behind a Menu button (an inline script, so phones never flash the full
 row; without scripting they wrap onto a second row). From 921px up it is three
 columns (#1735): the lockup, the links centered, and search, Download and Menu
-held together on the right; the Browser menu's All features link is its one
+held together on the right. On the homepage the two product links sit together
+and the primary actions live in their respective tabs. The Browser menu's All features link is its one
 primary button (`primary: true` in `navigation.mjs`). It never hides on scroll:
 the homepage's sticky Island stage sits just below it. On the homepage and on
 the night heroes of Privacy & Security (`/trust`, #1721) and Support
@@ -52,7 +50,7 @@ is the `html, body` stack and the site's own labels and controls, through
 `--font-brand-text`. Both fall back to Arial matched to Allo's metrics
 (`Allo Fallback` in `site.css`), and `BaseLayout.astro` preloads them.
 Blancmail never used Blubird (owner, December 4, 2026): `/mail`, its subpages
-and the homepage's Mail band keep their own Allo file (*Mail page* below).
+and the homepage's Mail tab keep their own Allo file (*Mail page* below).
 Mockups of the app's own UI (the Island
 figures, demo UI, coded illustrations) use the app's face, Instrument Sans at
 width 98 and +0.01em, never Blubird (owner direction, October 17, 2026); its
@@ -97,14 +95,13 @@ rename these.
 
 **The lockup:** `components/BlancLockup.astro` draws the wordmark inline at
 the masters' exact geometry: `horizontal` (H3; the 52px masthead's small size
-and the footer's larger one), `stacked` (S2) and `lettering` (H4; the homepage
-hero, under its own animated Sunrise). The lettering takes the text color
+and the footer's larger one), `stacked` (S2) and `lettering` (H4). The lettering takes the text color
 (`--site-wordmark-ink` #24211F, `--site-wordmark-white` #F8F2E8 on dark), so
 one drawing serves light and dark. `scripts/build-lockup-assets.mjs` copies the
 H4 masters into `public/lockup/blanc-lettering-{ink,white}.svg` (checked
 against `wordmarks.lock.json`) beside WebP exports of the Sunrise, rendered
-from the textured master `assets/sunrise-mark-4096.png` (2048px for the
-homepage, 256px for lockups); `site:build` runs its `--check`.
+from the textured master `assets/sunrise-mark-4096.png` (2048px and
+256px, with the smaller file used in the homepage studio credit). `site:build` runs its `--check`.
 `scripts/render-press-lockup.mjs` renders the media kit's Blanc and Blancmail
 logos (and the emails' 480px PNG) from the H3 masters and the Blancmail
 wordmark in `public/mail/wordmark/`. Blubird's files still sit, git-ignored,
@@ -112,15 +109,16 @@ in `public/fonts/blubird/` on the owner's Mac for the iPhone App Store
 screenshot tools (`npm run site:fonts`), but no website page or card uses them,
 and `site:deploy` no longer checks for them.
 
-**Homepage:** the cinematic redesign of October 15, 2026 (`pages/index.astro`,
-`styles/home.css`, `scripts/home.js`). The opening sunrise plays once on
-load (1.4 s, behind `prefers-reduced-motion: no-preference` only), so the
-first screen always ends on the headline and Download; the owner rejected a
-scroll-to-reveal opening on October 15. The rest of the motion is
-scroll-driven CSS behind `@supports (animation-timeline: view())` as well;
-every keyframe ends on the static layout, so other browsers and reduced
-motion get the finished page. The Island is a sticky stage under the 52px
-header. Below Download, the hero is a **device tour** (November 23, 2026,
+**Homepage** (December 13, 2026, `pages/index.astro`, `styles/family-home.css`,
+`styles/home.css` and `scripts/home.js`). Blanc Browser and Blancmail share the
+opening. Selecting a tab updates the fragment and shows that app’s actions and
+media. The two apps never switch automatically. Without script, the links go
+to stacked sections. Blancmail shows still iPhone previews and uses the same
+TestFlight URL and minimum OS as the Mail page. The dark header announcement
+remains while reservations are open. The large address promotion and the
+first-launch cards have been removed.
+
+The Browser tab retains the **device tour** (November 23, 2026,
 `docs/superpowers/specs/2026-11-23-homepage-device-tour-design.md`): tabs for
 Desktop, iPhone, iPad and iPhone Duo, one slide at a time
 (`scripts/device-tour.js`). The desktop slide is the floating Island window
@@ -132,14 +130,21 @@ by itself only with motion allowed and nothing holding it (pointer, focus, off
 screen, a hidden tab); a chosen tab or the pause button holds it until play.
 Without script only the desktop slide shows. Its captions are in
 `docs/website-homepage-devices-claims.json`. When the App Store captures are
-re-shot, re-run the export and update that ledger's release. The switching
+re-shot, re-run the export and update that ledger's release.
+
+The overview links to the Island walkthrough, Spaces and blocking. The sticky
+Island sits under the 52px header. Glance and gestures precede an expandable
+set of other tools. The longer guides use native disclosures and keep their
+fragment URLs. The Sunrise animates at the studio credit. Scroll effects use
+`animation-timeline: view()` only when supported and motion is allowed.
+The switching
 steps, the Chrome comparison and the questions are data in the frontmatter;
 without the script every path shows, and with it `home.js` shows one at a time
 and preselects the visitor's system from the page itself, sending nothing.
 Every sentence on the page must be recorded in a claims ledger
-(`docs/website-cinematic-homepage-claims-v1.34.json`, or an earlier one) or
+(`docs/website-family-homepage-claims.json` or an earlier ledger) or
 listed there as a label; `test/unit/website-feature-evidence.test.js` fails
-otherwise. The memory card joins the `public-truth` figures. There is no dark
+otherwise. There is no dark
 mode toggle: it was removed with the redesign.
 
 **Build contract:** `astro.config.mjs` pins `build.format: 'file'` (dist emits
@@ -245,7 +250,7 @@ Worker contract stays in one place; `test/site/newsletter-prompt.test.mjs`.
 Add `?newsletter-card` to a page's URL to show it at once for checking; that
 ignores and never writes the memory.
 
-**Blanc Patron (`/patron`):** the footer and the homepage's Patron section
+**Blanc Patron (`/patron`):** the footer and the homepage’s studio links
 point here (the header dropped its Patron link on November 23, 2026). It
 explains the plans, the single Polar checkout link (the buyer picks
 monthly or annual there; the same link as the app's Patron settings) and
@@ -279,8 +284,8 @@ wordmark. `styles/mail-brand.css` holds the face and the paper tokens; the Mail
 bar loads it, so every `/mail/*` page gets the paper bar too. **Blubird is never
 used with Blancmail** (owner, December 4, 2026): every `/mail/*` page's `<main>`
 carries `.mail-type`, so its headings are Allo Black (the reserve page keeps its
-dark gold stage, with an Allo title), and the homepage's Mail band sets its
-headline and address in Allo (`home.css`, which loads `mail-brand.css`);
+dark gold stage, with an Allo title), and the homepage’s Mail tab sets its
+headline in Allo (`family-home.css` and `mail-brand.css`).
 `test/site/site-type.test.mjs` fails on Blubird anywhere on a Mail surface. Every sentence is in
 `docs/website-mail-redesign-2026-12-04.md`, and
 `test/unit/site-mail-brand.test.js` fails on a sentence the ledgers don't hold.

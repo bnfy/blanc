@@ -24,6 +24,7 @@ const compareLedger = JSON.parse(read('docs/website-compare-claims-v1.56.0.json'
 const iphoneLedger = JSON.parse(read('docs/website-iphone-1.0-claims.json'));
 const spacesButtonLedger = JSON.parse(read('docs/website-spaces-button-claims.json'));
 const ipadLedger = JSON.parse(read('docs/website-ipad-1.0.3-claims.json'));
+const familyLedger = JSON.parse(read('docs/website-family-homepage-claims.json'));
 const devicesLedger = JSON.parse(read('docs/website-homepage-devices-claims.json'));
 const entities = { rsquo: '’', lsquo: '‘', amp: '&', ldquo: '“', rdquo: '”' };
 // Compare source text only; consume incomplete tags and decode entities once.
@@ -46,7 +47,7 @@ const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.5
 // for each file it left, and the headings that replace it are labels.
 const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
 const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
-const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
+const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
 const live = claims => claims.filter(claim => !retiredWording.has(claim.exactWording) && !retiredInFile.has(`${claim.source}\n${claim.exactWording}`));
 
 test('the public-release claim ledger resolves to verified v1.27.0, including blocking providers', () => {
@@ -384,21 +385,38 @@ test('the cinematic homepage copy resolves to public v1.34.0 evidence and dated 
   }
 });
 
+test('the family introduction matches the desktop release and Mail beta evidence', () => {
+  const { publicRelease, sourceSha, claims, evidenceGroups, retired } = familyLedger;
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+  assert.equal(git('rev-parse', publicRelease + '^{commit}').trim(), sourceSha);
+  assert.ok(read(evidenceGroups.browser.evidence[0]).includes(sourceSha));
+  assert.match(git('show', publicRelease + ':src/renderer/index.html'), /Search, tabs & commands/);
+  assert.match(git('show', publicRelease + ':src/main/settings.js'), /adblockEnabled: true/);
+  for (const { group, source, exactWording } of claims) {
+    assert.ok(normalize(read(source)).includes(exactWording), exactWording);
+    const entry = evidenceGroups[group];
+    assert.ok(entry.qualification && entry.evidence.length);
+    for (const file of entry.evidence) assert.ok(fs.existsSync(path.join(root, file)), file);
+  }
+  for (const { source, exactWording } of retired) assert.ok(!normalize(read(source)).includes(exactWording), exactWording);
+});
+
 test('every sentence on the homepage is recorded in a claims ledger or named as a label', () => {
   const file = 'site/src/pages/index.astro';
   const source = read(file);
-  const recorded = [cinemaLedger, ledger, v132Ledger, v133Ledger, v134Ledger, JSON.parse(read('docs/website-reorder-claims-v1.30.json')),
+  const recorded = [familyLedger, cinemaLedger, ledger, v132Ledger, v133Ledger, v134Ledger, JSON.parse(read('docs/website-reorder-claims-v1.30.json')),
     JSON.parse(read('docs/website-v1.36-claims.json')), JSON.parse(read('docs/website-v1.38-claims.json')), v140Ledger, JSON.parse(read('docs/website-v1.43-claims.json')), v145Ledger, iphoneLedger, ipadLedger, JSON.parse(read('docs/website-homepage-measurement-claims.json')), JSON.parse(read('docs/website-homepage-mail-reservation-claims.json')), JSON.parse(read('docs/website-homepage-start-widgets-claims.json')), devicesLedger, JSON.parse(read('docs/website-android-1.0-2026-12-10-claims.json'))]
-    .flatMap(item => [...item.claims, ...(item.externalClaims || [])])
+    .flatMap(item => live([...item.claims, ...(item.externalClaims || [])]))
     .filter(claim => claim.source === file)
     .map(claim => claim.exactWording)
-    .concat(cinemaLedger.labels, taglineLabels(file));
+    .concat(cinemaLedger.labels, familyLedger.labels, taglineLabels(file));
   const markup = source.slice(source.indexOf('<BaseLayout'));
   const units = [...markup.matchAll(/<(h[1-6]|p|li|figcaption|caption|strong)\b[^>]*>([\s\S]*?)<\/\1>/g)]
     .map(match => normalize(match[2])).filter(text => text && !text.includes('{'));
   // The switching steps, the comparison and the questions live in the
   // frontmatter as data, so their strings are checked as written there.
-  const data = source.slice(0, source.indexOf('<BaseLayout'));
+  // Start after the preview image names, which are asset paths, not page copy.
+  const data = source.slice(source.indexOf('const structuredData'), source.indexOf('<BaseLayout'));
   for (const [, text] of data.matchAll(/(?:title|body|limit|step|note|label|name): "([^"]+)"/g)) units.push(text);
   for (const match of data.matchAll(/^\s*\["([^"]+)", "([^"]+)"(?:, "([^"]*)", "([^"]+)", "([^"]*)")?\],?$/gm)) {
     for (const text of match.slice(1)) if (text && !['yes', 'no', 'part'].includes(text)) units.push(text);
@@ -622,7 +640,7 @@ test('v1.40.0 floating Glance copy resolves to verified public v1.40.0 evidence'
   assert.equal(v140Ledger.publicRelease, 'v1.40.0');
   assert.equal(execFileSync('git', ['rev-parse', `${v140Ledger.publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), v140Ledger.sourceSha);
   assert.ok(read(v140Ledger.releaseEvidence).includes(v140Ledger.sourceSha));
-  for (const claim of v140Ledger.claims) {
+  for (const claim of live(v140Ledger.claims)) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), `${claim.id}: exact wording drifted`);

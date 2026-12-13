@@ -37,7 +37,7 @@ const promptExcluded = ['/mail', '/ambassadors', '/patron'].some(prefix => path 
 const { newsletterPrompt = analytics && header !== 'legal' && !promptExcluded } = Astro.props;
 // The Mail pages (/mail and under it) have their own footer (owner, December 9, 2026).
 const isMail = path === '/mail' || path?.startsWith('/mail/');
-const appName = isMail ? 'Blancmail' : 'Blanc Browser';
+const appName = path === '/' ? 'Blanc' : isMail ? 'Blancmail' : 'Blanc Browser';
 const canonical = SITE + path;
 const ogImageUrl = SITE + ogImage;
 ---

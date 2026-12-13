@@ -8,7 +8,7 @@ import { browserMenu, directLinks, pagePath } from "../data/navigation.mjs";
 const { current = null, variant = "solid" } = Astro.props;
 const minimal = variant === "minimal";
 const onHome = pagePath(Astro.url.pathname) === "/";
-// Pages whose first screen sits under a clear bar: the homepage's sunrise
+// Pages whose first screen sits under a clear bar: the homepage's showcase
 // (dark ink) and the night heroes of Privacy & Security and Support (light
 // ink, wide windows only; revamp.css).
 const overlayTone = onHome
@@ -18,8 +18,10 @@ const overlayTone = onHome
     : undefined;
 const mailPath = pagePath(Astro.url.pathname);
 const onMail = mailPath === "/mail" || mailPath.startsWith("/mail/");
-// The reservation banner shows on the full header only, and not on the Mail
-// pages, which already lead to the reserve form.
+// Put both app names together on the family homepage.
+const links = onHome
+  ? [{ href: "/mail", key: "mail", label: "Blancmail" }, ...directLinks.filter(link => link.key !== "mail")]
+  : directLinks;
 const showReserveBanner = (variant === "solid" || variant === "island") && !onMail;
 // Mail pages have one bar, the Mail bar (MailBar.astro), which also leads
 // back to Blanc Browser; the site header keeps only its skip link there
@@ -35,7 +37,7 @@ const hrefFor = (href) =>
 <header class="site-header revamp-header" data-overlay-tone={overlayTone}>
   <nav class="site-nav revamp-nav" aria-label="Primary navigation">
     <div class="site-brand-group">
-      <a class="site-brand" href="/" aria-label="Blanc Browser home">
+      <a class="site-brand" href="/" aria-label={onHome ? "Blanc home" : "Blanc Browser home"}>
         <BlancLockup class="site-lockup site-lockup--small" />
       </a>
       {!minimal && (
@@ -113,7 +115,7 @@ const hrefFor = (href) =>
         </div>
       </div>
       {
-        directLinks.map((link) => (
+        links.map((link) => (
           <a
             class="revamp-nav-link"
             href={hrefFor(link.href)}
@@ -128,21 +130,9 @@ const hrefFor = (href) =>
     <button class="site-search-trigger" type="button" data-site-search aria-label="Search Blanc" aria-keyshortcuts="Meta+K Control+K" aria-haspopup="dialog" aria-controls="site-search" aria-expanded="false" title="Search Blanc (⌘K / Ctrl+K)" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
     </button>
-    <a
-      class="site-nav-cta"
-      href={current === "download" ? "#download-options" : "/download"}
-      >{
-        onMail ? (
-          <>
-            <span class="cta-wide">Browser download</span><span class="cta-narrow"
-              >Download</span
-            >
-          </>
-        ) : (
-          "Download"
-        )
-      }</a
-    >
+    {!onHome && (
+      <a class="site-nav-cta" href={current === "download" ? "#download-options" : "/download"}>Download</a>
+    )}
     <button
       class="site-menu-toggle"
       type="button"

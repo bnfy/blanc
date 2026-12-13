@@ -4,7 +4,6 @@ import { initGlanceDemo } from "./glance-demo.js";
 import { initGestureDemo } from "./gesture-demo.js";
 import { initFloatingIslandHero } from "./floating-island-hero.js";
 import { initDeviceTour } from "./device-tour.js";
-import { initMailPromo } from "./mail-promo.js";
 
 // The homepage works without this script: every switching path and every
 // system's default-browser steps are in the page, and the questions are
@@ -58,10 +57,70 @@ export function initFaq(toggle, questions) {
   refresh();
 }
 
-// The Start Page card shows one layout's capture at a time; without the
-// script it shows Billboard.
+// Without this enhancement the two tabs are ordinary links to stacked sections.
+function initProductTabs(document, view) {
+  const list = document.querySelector(".product-tabs");
+  const tabs = [...list.querySelectorAll("a")];
+  list.setAttribute("role", "tablist");
+
+  const select = (active) => {
+    for (const tab of tabs) {
+      const selected = tab === active;
+      const panel = document.getElementById(tab.hash.slice(1));
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      panel.hidden = !selected;
+    }
+  };
+  const followFragment = (hash) => {
+    const active = tabs.find(tab => tab.hash === hash);
+    if (active || !hash || hash === "#download" || !list.querySelector("[aria-selected]")) {
+      select(active || tabs[0]);
+    }
+    // Public links from the Browser menu and older guides still open the
+    // relevant disclosure, including the Arc shortcut and #switching alias.
+    const target = document.getElementById(hash.slice(1));
+    const guide = target?.closest(".browser-guides > details");
+    if (guide) guide.open = true;
+  };
+
+  for (const [index, tab] of tabs.entries()) {
+    const id = tab.hash.slice(1);
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", id);
+    document.getElementById(id).setAttribute("role", "tabpanel");
+    const choose = () => {
+      select(tab);
+      view.history.replaceState(view.history.state, "", tab.hash);
+    };
+    tab.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      choose();
+    });
+    tab.addEventListener("keydown", event => {
+      const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1, " ": index }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      const target = tabs[(next + tabs.length) % tabs.length];
+      target.focus();
+      target.click();
+    });
+  }
+  followFragment(view.location.hash);
+  view.addEventListener("hashchange", () => followFragment(view.location.hash));
+  // Following the same fragment again after closing a guide fires no hashchange.
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (!event.defaultPrevented && link?.hash && link.href === view.location.href) {
+      followFragment(link.hash);
+    }
+  });
+}
+
 export function initHome({ document = window.document, view = window } = {}) {
   initHandheldDownload({ document, view });
+  initProductTabs(document, view);
   initFloatingIslandHero(document.querySelector("[data-float-window]"), { view });
   // The hero shows Blanc on each device in turn (device-tour.js).
   initDeviceTour(document.querySelector("[data-device-tour]"), { view });
@@ -69,7 +128,6 @@ export function initHome({ document = window.document, view = window } = {}) {
   initHorizonShield(document.querySelector(".horizon-study"), { view });
   initGlanceDemo(document.querySelector("#glance"), { view });
   initGestureDemo(document.querySelector(".gesture-study"), { view });
-  initMailPromo(document.querySelector("#blanc-mail"), { view });
   const selectSource = initSwitcher(
     document.querySelector("[data-switch-sources]"),
     [...document.querySelectorAll("[data-source-panel]")],

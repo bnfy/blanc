@@ -46,6 +46,12 @@ const HEIGHT = 630;
  * a line about Blanc. */
 const CARDS = [
   {
+    out: 'blanc-family.png',
+    layout: 'horizon',
+    capture: 'start-widgets-v1.51.0.webp',
+    sub: 'Blanc Browser and Blancmail',
+  },
+  {
     out: 'og-image.png',
     layout: 'horizon',
     capture: 'home-wallpaper-dawn-v1.35.0.png',
@@ -444,7 +450,7 @@ try {
     if (selectedOutput && card.out !== selectedOutput) continue;
     // Native public-release pixels, never a recreated product state.
     const art = card.capture
-      ? { src: dataUrl(path.join(PUBLIC_ROOT, 'feature-captures', card.capture), 'image/png') }
+      ? { src: dataUrl(path.join(PUBLIC_ROOT, 'feature-captures', card.capture), card.capture.endsWith('.webp') ? 'image/webp' : 'image/png') }
       : await shootFigure(card);
     const { html, fit } = compose(card, art);
     const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1 });

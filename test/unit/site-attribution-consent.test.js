@@ -244,6 +244,7 @@ test('withdrawal in another tab disables this page and reloads', () => {
 
 test('homepage navigation is not an installer conversion and respects measurement choice', () => {
   const home = fs.readFileSync(path.resolve(__dirname, '../../site/src/pages/index.astro'), 'utf8');
+  assert.match(home, /<a class="planned-action" href=\{iphoneBeta\.joinUrl\} target="_blank" rel="noopener">Join the iPhone beta/);
   const anchors = [...home.matchAll(/<a\b[^>]*>/g)].map(([tag]) => {
     const attributes = Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
     return {
@@ -260,10 +261,9 @@ test('homepage navigation is not an installer conversion and respects measuremen
     ['home-close', 'download_page_click', undefined],
     ['home-spaces', 'download_page_click', undefined],
     ['home-spaces-detail', 'feature_cta_click', 'named-workspaces'],
-    ['home-mail-reserve', 'feature_cta_click', 'blanc-mail'],
     ['home-mail-detail', 'feature_cta_click', 'blanc-mail'],
-    ['home-patron', 'feature_cta_click', 'named-workspaces'],
-    ['home-patron-close', 'supporter_click', 'patron'],
+    ['home-spaces-groups', 'feature_cta_click', 'tab-groups'],
+    ['home-island', 'feature_cta_click', 'island'],
   ]) {
     const anchor = anchors.find(link => link.dataset.ctaPosition === position);
     assert.ok(anchor, `${position}: missing conversion hook`);
