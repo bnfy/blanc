@@ -1002,8 +1002,8 @@ struct ContentView: View {
     /// The Sunrise menu's entries for the current page (`IslandMenu`).
     private func islandMenuElements() -> [UIMenuElement] {
         let tab = manager.activeTab
-        func action(_ key: String, _ symbol: String, state: UIMenuElement.State = .off, _ run: @escaping () -> Void) -> UIAction {
-            UIAction(title: SyncCopy.text(key), image: UIImage.icon(symbol), state: state) { _ in run() }
+        func action(_ key: String, _ symbol: String, _ run: @escaping () -> Void) -> UIAction {
+            UIAction(title: SyncCopy.text(key), image: UIImage.icon(symbol)) { _ in run() }
         }
         return IslandMenu.items(for: tab, manager: manager).compactMap { item -> UIMenuElement? in
             switch item {
@@ -1015,8 +1015,13 @@ struct ContentView: View {
             case .customizeStartPage:
                 return action("newtab.customize.button", "slider.horizontal.3") { manager.customizeStartPage() }
             case .blocking(let on):
-                guard let tab else { return nil }
-                return action("shield.adBlocking", "shield", state: on ? .on : .off) { manager.setSiteProtection(tab, on: !on) }
+                // Worded by its state, like Save to Favorites: a checkmark on one row makes UIKit indent
+                // every row of the menu for a checkmark column (owner, December 13, 2026).
+                guard let tab, let site = AdblockExceptions.host(for: tab.currentURL) else { return nil }
+                return UIAction(title: SyncCopy.text(on ? "ios.island.allowAds" : "ios.island.blockAds", ["site": site]),
+                                image: UIImage.icon(on ? "shield.slash" : "shield")) { _ in
+                    manager.setSiteProtection(tab, on: !on)
+                }
             case .blockingSettings:
                 return action("shield.settings", "shield.slash") { manager.showSettings(.privacy) }
             case .favorite(let saved):

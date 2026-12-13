@@ -9677,6 +9677,14 @@
     "message": "Richiedi sito mobile",
     "source": "sha256:d85602f2c34cb0dc8c6fe1d7b89d47ae3d3b28ca4226a91a70c44d20b02a3b0c"
   },
+  "ios.island.allowAds": {
+    "message": "Consenti annunci su {site}",
+    "source": "sha256:7e359a3352981bd464987242f7f2065a1fb23dce8da74597aabcbad3d7639f52"
+  },
+  "ios.island.blockAds": {
+    "message": "Blocca annunci su {site}",
+    "source": "sha256:53882ccea821497c6f51a62194886fdf9c7443fb7c8e634f70466ffa8ee2befa"
+  },
   "ios.appLink.message": {
     "message": "Questa pagina vuole aprire un’altra applicazione.",
     "source": "sha256:0ec329b3a709623bad526c6473165ac3c8e2cb0bd289e2140f75e975a26bacba"

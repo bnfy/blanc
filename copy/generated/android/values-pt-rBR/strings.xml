@@ -2759,6 +2759,8 @@ Você pode tentar de novo com “%2$s” ou reinstalar a partir de blanc.day.</s
     <string name="ios_island_page_zoom">Zoom da página</string>
     <string name="ios_island_desktop_site">Solicitar site para computador</string>
     <string name="ios_island_mobile_site">Solicitar site para celular</string>
+    <string name="ios_island_allow_ads">Permitir anúncios em %1$s</string>
+    <string name="ios_island_block_ads">Bloquear anúncios em %1$s</string>
     <string name="ios_app_link_message">Esta página quer abrir outro aplicativo.</string>
     <string name="ios_downloads_failed">Não foi possível baixar %1$s</string>
     <string name="ios_tabs_open_tabs">Abas abertas</string>

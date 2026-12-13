@@ -2676,6 +2676,8 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="ios_island_page_zoom">Page Zoom</string>
     <string name="ios_island_desktop_site">Request Desktop Website</string>
     <string name="ios_island_mobile_site">Request Mobile Website</string>
+    <string name="ios_island_allow_ads">Allow Ads on %1$s</string>
+    <string name="ios_island_block_ads">Block Ads on %1$s</string>
     <string name="ios_app_link_message">This page wants to open another app.</string>
     <string name="ios_downloads_failed">Couldn’t download %1$s</string>
     <string name="ios_tabs_open_tabs">Open tabs</string>
