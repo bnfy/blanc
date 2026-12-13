@@ -1,0 +1,51 @@
+#!/bin/sh
+# Called at install and daily, since removing Blanc Beta can remove the shared source.
+set -eu
+app='/opt/Blanc Player'
+key="$app/blanc-repository.asc"
+[ -f "$key" ] || exit 0
+if grep -Eq "^[[:space:]]*repo_add=[\"']?false[\"']?[[:space:]]*(#.*)?$" /etc/default/blanc-player 2>/dev/null; then
+  exit 0
+fi
+
+# Remember only files we created. Never replace an existing key or local edits.
+state=/var/lib/blanc-player
+install_missing() {
+  if [ ! -e "$2" ] && [ ! -L "$2" ]; then
+    install -Dm644 "$1" "$state/$(basename "$2")"
+    install -Dm644 "$state/$(basename "$2")" "$2"
+  fi
+}
+
+case "$(cat "$app/resources/package-type")" in
+  deb)
+    keyring=/usr/share/keyrings/blanc-beta.gpg
+    if [ ! -e "$keyring" ]; then
+      tmp=$(mktemp -d)
+      trap 'rm -rf "$tmp"' EXIT
+      gpg --batch --dearmor --output "$tmp/key.gpg" "$key"
+      install_missing "$tmp/key.gpg" "$keyring"
+    fi
+    if ! grep -rqs 'https://pkg.blanc.day/deb' /etc/apt/sources.list.d &&
+       ! grep -qs 'https://pkg.blanc.day/deb' /etc/apt/sources.list; then
+      install_missing /dev/stdin /etc/apt/sources.list.d/blanc-beta.list <<'SOURCE'
+deb [arch=amd64 signed-by=/usr/share/keyrings/blanc-beta.gpg] https://pkg.blanc.day/deb stable main
+SOURCE
+    fi
+    ;;
+  rpm)
+    if ! grep -rqs 'https://pkg.blanc.day/rpm' /etc/yum.repos.d; then
+      install_missing "$key" /etc/pki/rpm-gpg/RPM-GPG-KEY-blanc
+      install_missing /dev/stdin /etc/yum.repos.d/blanc-beta.repo <<'SOURCE'
+[blanc-beta]
+name=Blanc Beta
+mirrorlist=https://pkg.blanc.day/rpm/stable/$basearch/mirrorlist
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-blanc
+SOURCE
+    fi
+    ;;
+  *) echo "Unknown Blanc Player package type." >&2; exit 1 ;;
+esac

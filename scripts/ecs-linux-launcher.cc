@@ -188,7 +188,11 @@ int main(int argc, char** argv) {
 #else
     const fs::path core = appDir / "blanc-ecs-full-candidate";
 #endif
-    const fs::path shim = appDir / "blanc-cdm-preload.so";
+    fs::path shim = appDir / "blanc-cdm-preload.so";
+#ifdef BLANC_ECS_PRODUCTION
+    // LD_PRELOAD cannot quote the space in the installed Player directory.
+    if (core == "/opt/Blanc Player/blanc-player") shim = "/usr/lib/blanc-player/blanc-cdm-preload.so";
+#endif
     if (shim.string().find_first_of(": \t\n\r") != std::string::npos || fs::canonical(shim) != shim) throw std::runtime_error("unsafe preload helper path");
     fs::path profile;
 #ifdef BLANC_ECS_PRODUCTION
