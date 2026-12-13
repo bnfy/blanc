@@ -24,7 +24,6 @@ export function initDeviceTour(root, { view = window } = {}) {
   if (!root) return { stop() {} };
   const tabs = [...root.querySelectorAll('[role="tab"]')];
   const panels = tabs.map((tab) => root.querySelector(`#${tab.getAttribute('aria-controls')}`));
-  const list = root.querySelector('[role="tablist"]');
   const controls = root.querySelector('[data-device-controls]');
   const toggle = root.querySelector('[data-device-toggle]');
   const motion = view.matchMedia('(prefers-reduced-motion: reduce)');
@@ -60,14 +59,6 @@ export function initDeviceTour(root, { view = window } = {}) {
     }, dwellFor(device));
   };
 
-  // Moves the chosen tab's plate under it (home.css slides it there).
-  const placePlate = () => {
-    const tab = tabs[index];
-    if (!list || !tab.offsetWidth) return;
-    list.style.setProperty('--tab-x', `${tab.offsetLeft}px`);
-    list.style.setProperty('--tab-w', `${tab.offsetWidth}px`);
-  };
-
   function select(next, { focus = false } = {}) {
     index = next;
     tabs.forEach((tab, i) => {
@@ -78,7 +69,6 @@ export function initDeviceTour(root, { view = window } = {}) {
       panels[i].inert = !on;
     });
     root.dataset.device = tabs[index].dataset.deviceTab;
-    placePlate();
     if (focus) tabs[index].focus();
   }
 
@@ -131,9 +121,6 @@ export function initDeviceTour(root, { view = window } = {}) {
     schedule();
   });
   observer?.observe(root);
-  const resize = view.ResizeObserver && new view.ResizeObserver(placePlate);
-  if (list) resize?.observe(list);
-  view.document.fonts?.ready.then(placePlate);
 
   const start = tabs.findIndex((tab) => tab.dataset.deviceTab === firstDevice(view.navigator));
   if (controls) controls.hidden = false;
@@ -157,7 +144,6 @@ export function initDeviceTour(root, { view = window } = {}) {
       view.document.removeEventListener('visibilitychange', schedule);
       motion.removeEventListener?.('change', onMotion);
       observer?.disconnect();
-      resize?.disconnect();
     },
   };
 }
