@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import {gunzipSync} from 'node:zlib';
+import {readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {mkdtempSync, rmSync} from 'node:fs';
@@ -128,6 +130,29 @@ test('real apt and dnf refreshes across two signed repository generations', {tim
   t.after(() => rmSync(dir, {recursive: true, force: true}));
   const {exercisePackageManagers} = await import('../linux/repository/fixtures/refresh.mjs');
   await exercisePackageManagers(dir);
+  for (const generation of [2, 3]) {
+    await t.test(generation === 2 ? 'a schema-1 approval builds Beta alone' : 'a schema-2 approval builds a tree with both packages', async () => {
+      const root = path.join(dir, 'signed' + generation);
+      for (const [deb, rpm] of [['amd64', 'x86_64'], ['arm64', 'aarch64']]) {
+        const names = generation === 3 && deb === 'amd64' ? ['blanc-beta', 'blanc-player'] : ['blanc-beta'];
+        const main = path.join(root, 'deb/dists/stable/main');
+        const index = await readFile(path.join(main, 'binary-' + deb, 'Packages'), 'utf8');
+        assert.deepEqual(index.trim().split('\n\n').map(p => /^Package: (.+)$/m.exec(p)[1]).sort(), names);
+        const catalog = await readFile(path.join(main, 'dep11/Components-' + deb + '.yml'), 'utf8');
+        assert.deepEqual([...catalog.matchAll(/^ID: (.+)$/gm)].map(m => m[1]), names.map(n => n + '.desktop'));
+        const repo = path.join(root, 'rpm/stable', rpm, 'repodata');
+        const primary = (await readdir(repo)).find(file => file.endsWith('-primary.xml.gz'));
+        const xml = gunzipSync(await readFile(path.join(repo, primary))).toString();
+        assert.deepEqual([...xml.matchAll(/<name>([^<]+)<\/name>/g)].map(m => m[1]).sort(), names);
+        if (names.length === 2) {
+          assert.match(catalog, /Package: blanc-player\n/);
+          assert.match(catalog, /  stock: blanc-player\n/);
+          assert.match(index, /Filename: pool\/main\/b\/blanc-player\/blanc-player_1\.56\.0_amd64\.deb/);
+          assert.match(xml, /href="blanc-player-1\.56\.0\.x86_64\.rpm"/);
+        }
+      }
+    });
+  }
 });
 
 
@@ -320,4 +345,80 @@ test('publication retains two previous generations and prunes only after success
     assert.equal((await readBack('generations/' + n + '/' + release)).status, n === 2 ? 404 : 200);
     assert.equal((await readBack(pkg(n))).status, n === 2 ? 404 : 200);
   }
+});
+
+function python(script) {
+  const result = spawnSync('python3', ['-c', script], {cwd: repository, encoding: 'utf8'});
+  assert.equal(result.status, 0, result.stderr);
+}
+
+test('validate_player refuses an arm64 file, two versions, duplicate files or a missing rpm', () => {
+  python(`
+import metadata
+deb = 'blanc-player_1.56.0_amd64.deb'
+rpm = 'blanc-player-1.56.0.x86_64.rpm'
+assert metadata.validate_player([deb, rpm]) == '1.56.0'
+for names in [[deb.replace('amd64','arm64'),rpm], [deb,rpm.replace('56','57')], [deb,deb], [deb], [deb,rpm,rpm]]:
+    try:
+        metadata.validate_player(names)
+    except ValueError:
+        continue
+    raise AssertionError(names)
+`);
+});
+
+test('a schema-1 approval still selects Beta alone and schema 2 also selects both Player packages', () => {
+  python(`
+from pathlib import Path
+import metadata, json, tempfile
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    for n in (1, 2):
+        for arch in ('amd64', 'arm64'):
+            (root / f'blanc-beta_158.0.8127.{n}-1_{arch}.deb').write_bytes(b'deb')
+        for arch in ('x86_64', 'aarch64'):
+            (root / f'blanc-beta-158.0.8127.{n}-1.{arch}.rpm').write_bytes(b'rpm')
+    for schema in [1,2]:
+        if schema == 2:
+            (root / 'blanc-player_1.56.0_amd64.deb').write_bytes(b'deb')
+            (root / 'blanc-player-1.56.0.x86_64.rpm').write_bytes(b'rpm')
+        metadata.write_approval(root)
+        doc = json.loads((root/'approved-packages.json').read_text())
+        assert doc['schema'] == schema and len(doc['packages']) == 8
+        version, rows = metadata.approved(root)
+        assert len(rows) == 6 + 2 * schema
+        assert len(metadata.selected_packages(version, rows)) == 2 + 2 * schema
+        if schema == 2:
+            assert doc['player']['version'] == '1.56.0' and len(doc['player']['packages']) == 2
+        else:
+            assert 'player' not in doc
+`);
+});
+
+test('check-index accepts two paragraphs and refuses changed Player control fields or duplicate entries', () => {
+  python(String.raw`
+from pathlib import Path
+from unittest.mock import patch
+import tempfile, metadata
+with tempfile.TemporaryDirectory() as tmp:
+    tree, rows, headers, paragraphs = Path(tmp), {}, {}, []
+    for package, version, name in [('blanc-beta','158.0.8127.2-1','blanc-beta_158.0.8127.2-1_amd64.deb'),
+                                    ('blanc-player','1.56.0','blanc-player_1.56.0_amd64.deb')]:
+        file = tree / metadata.package_path(name)
+        file.parent.mkdir(parents=True)
+        file.write_bytes(b'deb')
+        rows[name] = dict(size=3, sha256=metadata.sha(file))
+        headers[str(file)] = f'Package: {package}\nArchitecture: amd64\nVersion: {version}\nDepends: libc6'
+        paragraphs.append(headers[str(file)] + f'\nSize: 3\nSHA256: {metadata.sha(file)}\nFilename: {file.relative_to(tree/"deb")}')
+    with patch('subprocess.check_output', side_effect=lambda args, **kw: headers[args[-1]]):
+        plain = '\n\n'.join(paragraphs)
+        metadata.check_debs(tree, plain, 'amd64', rows)
+        for changed in [plain.replace('1.56.0\nDepends: libc6','1.56.0\nDepends: other'),
+                        paragraphs[0], plain + '\n\n' + paragraphs[1]]:
+            try:
+                metadata.check_debs(tree, changed, 'amd64', rows)
+            except ValueError:
+                continue
+            raise AssertionError(changed)
+`);
 });
