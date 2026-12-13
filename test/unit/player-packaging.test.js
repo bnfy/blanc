@@ -101,7 +101,8 @@ test('Player\'s artifacts are named for Player', () => {
   assert.equal(config.dmg.artifactName, 'Blanc-Player-${version}-${arch}.${ext}');
   assert.equal(config.mac.artifactName, 'Blanc-Player-${version}-${arch}-mac.${ext}');
   assert.equal(config.nsis.artifactName, 'Blanc-Player-Setup-${version}.${ext}');
-  assert.equal(config.linux.artifactName, 'Blanc-Player-${version}.${ext}');
+  assert.equal(config.deb.artifactName, 'blanc-player_${version}_amd64.${ext}');
+  assert.equal(config.rpm.artifactName, 'blanc-player-${version}.x86_64.${ext}');
 });
 
 test('Player keeps Blanc\'s runtime, fuses and hooks', () => {
@@ -118,4 +119,42 @@ test('Player is built through the ECS production builder, after its signing pref
   const { scripts } = require('../../package.json');
   assert.equal(scripts['dist:player'], 'node scripts/preflight-mac-signing.mjs --flavor player && node scripts/build-ecs-production.cjs --flavor player');
   assert.equal(scripts['dist:player:dir'], 'node scripts/preflight-mac-signing.mjs --flavor player && node scripts/build-ecs-production.cjs --flavor player --dir');
+});
+
+test('Player builds only x64 deb and rpm packages with the launcher and repository key', () => {
+  assert.deepEqual(config.linux.target, ['deb', 'rpm'].map(target => ({ target, arch: ['x64'] })));
+  assert.deepEqual(config.linux.extraFiles, [{ from: 'build/player-linux/blanc-repository.asc', to: 'blanc-repository.asc' }]);
+  for (const target of ['deb', 'rpm']) {
+    const options = config[target];
+    assert.equal(options.packageName, 'blanc-player');
+    assert.equal(options.afterInstall, 'build/player-linux/after-install.tpl');
+    assert.equal(options.afterRemove, 'build/player-linux/after-remove.tpl');
+    assert.ok(options.fpm.includes('build/player-linux/blanc-player.metainfo.xml=/usr/share/metainfo/blanc-player.metainfo.xml'));
+    assert.ok(options.fpm.includes('build/player-linux/blanc-player-repository=/etc/cron.daily/blanc-player'));
+  }
+  assert.equal(config.linux.desktop.entry.Exec, '"/opt/Blanc Player/blanc-ecs-launcher" %U');
+});
+
+test('the installed builder writes the launcher command for both targets', async (t) => {
+  const { LinuxTargetHelper } = require('app-builder-lib/out/targets/LinuxTargetHelper');
+  const { verifyPlayerPackageEntry } = require('../../scripts/verify-linux-desktop-entry');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'player-desktop-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const helper = new LinuxTargetHelper({
+    config, platformSpecificBuildOptions: config.linux, executableName: config.linux.executableName,
+    appInfo: { productName: 'Blanc Player', sanitizedProductName: 'Blanc Player' },
+    info: { metadata: { desktopName: 'blanc-player.desktop' } }, fileAssociations: [],
+    getTempFile: () => path.join(dir, 'entry.desktop'),
+  });
+  const targets = ['deb', 'rpm'].map(name => ({ name, helper, options: structuredClone({ ...config.linux, ...config[name] }) }));
+  await config.afterExtract({ targets, electronPlatformName: 'linux', appOutDir: dir });
+  for (const target of targets) {
+    const entry = fs.readFileSync(await target.helper.writeDesktopEntry(target.options), 'utf8');
+    verifyPlayerPackageEntry(entry);
+    for (const bad of [entry.replace('blanc-ecs-launcher', 'blanc-player'), entry.replace('StartupWMClass=', 'Other='),
+      entry.replace('AudioVideo', 'WebBrowser'), entry + 'MimeType=x-scheme-handler/http;\n']) {
+      assert.throws(() => verifyPlayerPackageEntry(bad));
+    }
+    assert.ok(target.options.fpm.includes(`${dir}/blanc-cdm-preload.so=/usr/lib/blanc-player/blanc-cdm-preload.so`));
+  }
 });

@@ -209,17 +209,44 @@ test('the website brand component paints the Sunrise silhouette in currentColor'
   assert.doesNotMatch(component, /blanc-cutout/);
 });
 
-test('the website favicon carries the Sunrise silhouette on the white tile', () => {
+test('the website favicon is the gold Sunrise with no tile, downsampled from the artwork', async () => {
+  // Owner's pick, December 13, 2026: the full gold mark sits like other sites'
+  // icons in tabs and in the Island's pinned tiles, in light and dark.
   const favicon = source('site/public/favicon.svg');
-  assert.match(favicon, /<rect width="256" height="256" rx="48" fill="#fff"\/>/, 'keeps the rounded white tile');
-  assert.match(favicon, /<image [^>]*href="data:image\/png;base64,/, 'embeds the raster silhouette');
+  assert.doesNotMatch(favicon, /<rect/, 'no tile behind the mark');
+  const embedded = favicon.match(/<image [^>]*href="data:image\/png;base64,([^"]+)"/);
+  assert.ok(embedded, 'embeds the raster artwork');
+  assert.ok(Buffer.from(embedded[1], 'base64').equals(fs.readFileSync(path.join(ROOT, 'site/public/sunrise-hero-mark.png'))),
+    'embeds the same gold mark as sunrise-hero-mark.png');
   assert.doesNotMatch(favicon, new RegExp(NEW_GEOMETRY.replace('.', '\\.')), 'drops the retired B');
+
+  const ico = fs.readFileSync(path.join(ROOT, 'site/public/favicon.ico'));
+  const sizes = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico[6 + i * 16] || 256);
+  assert.deepEqual(sizes, [16, 20, 24, 32, 40, 48, 64], 'carries a frame for each tab and tile size');
+  for (const file of ['favicon-16x16.png', 'favicon-32x32.png']) {
+    const { data, info } = await sharp(path.join(ROOT, 'site/public', file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.equal(data[3], 0, `${file} has a transparent corner, not a tile`);
+    let gold = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && data[i] > data[i + 2] + 40) gold += 1;
+    assert.ok(gold > info.width, `${file} draws the gold mark`);
+  }
 });
 
-test('logo.png keeps the press-kit geometry with the square Sunrise mark', async () => {
-  const mark = await boundsOf(path.join(ROOT, 'site/public/logo.png'), isInk);
+test('logo.png keeps the press-kit geometry with the gold Sunrise mark', async () => {
+  const file = path.join(ROOT, 'site/public/logo.png');
+  const mark = await boundsOf(file, (r, g, b, a) => a > 24 && Math.min(r, g, b) < 230);
   assert.ok(mark.height >= 756 && mark.height <= 764, `mark height is ${mark.height}px (approved aspect ratio at the 824px width)`);
   assert.ok(mark.width >= 780, `Sunrise is near-square; the B was ~697px wide, got ${mark.width}px`);
+  // Gold since December 13, 2026, as on the favicon: most of the mark is gold.
+  const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
+  let marked = 0;
+  let gold = 0;
+  for (let i = 0; i < data.length; i += info.channels) {
+    if (Math.min(data[i], data[i + 1], data[i + 2]) >= 230) continue;
+    marked += 1;
+    if (data[i] - data[i + 2] > 70) gold += 1;
+  }
+  assert.ok(gold > marked / 2, `logo.png draws the gold mark (${gold} of ${marked})`);
 });
 
 test('the launch cards carry the square Sunrise mark at the old placements', async () => {
@@ -266,6 +293,45 @@ test('the demo island hides the favicon slot on internal pages like the shipped 
   assert.match(art, /'#islandPill #pillFavicon\.internal'/);
   assert.match(art, /class="favicon internal"/);
   assert.match(source('src/renderer/styles.css'), /#islandPill #pillFavicon\.internal \{\s*display: none;/);
+});
+
+test('the touch icon is the light Dock icon, full bleed: the gold mark on its cream field', async () => {
+  const { data, info } = await sharp(path.join(ROOT, 'site/public/apple-touch-icon.png')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.equal(info.width, 180);
+  const at = (x, y) => data.subarray((y * info.width + x) * 4, (y * info.width + x) * 4 + 4);
+  for (const [x, y] of [[0, 0], [179, 0], [0, 179], [179, 179]]) {
+    const [r, g, b, a] = at(x, y);
+    assert.equal(a, 255, 'opaque corner: iOS fills a transparent icon with black');
+    assert.ok(r > 230 && g > 220 && b > 205 && r - b < 30, `cream corner at ${x},${y}: ${r},${g},${b}`);
+  }
+  let gold = 0;
+  for (let i = 0; i < data.length; i += 4) if (data[i] - data[i + 2] > 70) gold += 1;
+  assert.ok(gold > 2000, 'draws the gold mark');
+});
+
+test('the email signature images are the gold Sunrise on a transparent field', async () => {
+  for (const [file, size] of [
+    ['blanc-signature.png', 48],
+    ['blanc-signature-hires.png', 1024],
+    ['blanc-email-signature.png', 96],
+    ['blanc-email-signature-48.png', 48],
+  ]) {
+    const { data, info } = await sharp(path.join(ROOT, 'site/public', file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.equal(info.width, size, file);
+    assert.equal(data[3], 0, `${file} has a transparent margin`);
+    let opaque = 0;
+    let gold = 0;
+    let white = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 200) continue;
+      opaque += 1;
+      if (data[i] - data[i + 2] > 70) gold += 1;
+      if (data[i] > 245 && data[i + 1] > 245 && data[i + 2] > 245) white += 1;
+    }
+    assert.ok(gold > opaque / 2, `${file} draws the gold mark`);
+    // The ink versions had a white outline; the gold's own highlights are a sliver.
+    assert.ok(white < opaque * 0.02, `${file} carries no white edging (${white} of ${opaque})`);
+  }
 });
 
 test('the site icon links carry a version query so cached favicons refetch after a mark change', () => {

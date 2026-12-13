@@ -33,7 +33,9 @@ const {
 // legal or utility pages), and not on pages that already ask for an address
 // or a purchase: the Mail waitlist, ambassador applications
 // and Patron.
-const promptExcluded = ['/mail', '/ambassadors', '/patron'].some(prefix => path === prefix || path?.startsWith(`${prefix}/`));
+// The homepage already asks for an email in its Blancmail announcement, so it
+// never adds a second request.
+const promptExcluded = path === '/' || ['/mail', '/ambassadors', '/patron'].some(prefix => path === prefix || path?.startsWith(`${prefix}/`));
 const { newsletterPrompt = analytics && header !== 'legal' && !promptExcluded } = Astro.props;
 // The Mail pages (/mail and under it) have their own footer (owner, December 9, 2026).
 const isMail = path === '/mail' || path?.startsWith('/mail/');
@@ -83,11 +85,11 @@ const ogImageUrl = SITE + ogImage;
 <!-- Icon links carry a version query: browsers cache favicons far past a page
      reload, so a mark change needs a new URL to be seen. The file paths stay
      stable; bump the query when the mark changes again. -->
-<link rel="icon" href="/favicon.ico?v=sunrise-refined" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunrise-refined">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=sunrise-refined">
-<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=sunrise-refined">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=sunrise-refined">
+<link rel="icon" href="/favicon.ico?v=sunrise-gold" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=sunrise-gold">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=sunrise-gold">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=sunrise-gold">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=sunrise-gold">
 <slot name="head" />
 </head>
 <body data-page={page ?? undefined}>

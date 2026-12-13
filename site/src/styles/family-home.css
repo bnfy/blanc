@@ -78,6 +78,8 @@ body[data-page="home"]:has(.site-header[data-overlay]) .showcase {
 /* Hide the whole device tour so its observers also pause it on the Mail tab. */
 .product-panel[hidden] { display: none; }
 .hero-tour { min-width: 0; }
+/* The browser’s chapters show only with the Browser tab (home.js). */
+.home-cinema[hidden] { display: none; }
 .product-copy h2 {
   font-size: clamp(40px, 6.2vw, 84px);
   max-width: 11.8em;
@@ -119,7 +121,7 @@ body[data-page="home"]:has(.site-header[data-overlay]) .showcase {
   color: var(--site-bg);
 }
 .product-actions .planned-action:not(.is-secondary):hover { background: var(--site-gold); }
-.product-actions span, .product-guides span { font-size: 1.2em; line-height: 1; }
+.product-actions span { font-size: 1.2em; line-height: 1; }
 .product-copy .platforms, .handheld-note, .mail-shot figcaption {
   color: var(--site-text-dim);
   font-size: 14px;
@@ -150,30 +152,6 @@ body[data-page="home"]:has(.site-header[data-overlay]) .showcase {
 .mail-shot .mail-device:last-child img { left: 65%; }
 .mail-shot .mail-device:nth-child(2) img { top: 0; height: 94%; left: 50%; transform: translateX(-50%); }
 .mail-shot figcaption { position: absolute; inset: auto 0 0; }
-.product-guides {
-  max-width: 1040px;
-  width: calc(100% - 2 * var(--gutter));
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 40px clamp(42px, 8vw, 120px);
-  padding: clamp(48px, 6vw, 86px) 0;
-}
-.product-guides h2 {
-  font-size: clamp(32px, 4vw, 54px);
-  margin-bottom: 16px;
-  line-height: 1.1;
-}
-.product-guides a {
-  font-size: clamp(18px, 1.6vw, 22px);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 60px;
-  padding-block: 12px;
-  border-bottom: 1px solid var(--site-border);
-}
-.product-guides span { color: var(--site-gold); }
 .studio { text-align: center; padding: clamp(54px, 7vw, 100px) var(--gutter); }
 .studio h2 { max-width: 17em; margin: 18px auto 26px; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.07; text-wrap: balance; }
 .studio a { font-weight: 550; color: var(--site-gold); }
@@ -204,8 +182,6 @@ body[data-page="home"]:has(.site-header[data-overlay]) .showcase {
   .mail-shot .mail-device:last-child img { left: 66.5%; }
   .mail-shot .mail-device:nth-child(2) img { height: 90%; }
   .mail-shot figcaption { font-size: 12px; }
-  .product-guides { grid-template-columns: 1fr; }
-  .product-guides a { min-height: 52px; }
   .studio-links { gap: 10px 18px; }
 }
 @media (max-width: 530px) {
