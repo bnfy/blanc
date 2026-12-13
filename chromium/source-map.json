@@ -637,6 +637,11 @@
     "blanc/browser/ui/player_handoff_mac.mm": "3d802b375eb79c046920d50037fd91c9a61869ebbbaa705d42e2207ebf5c4538",
     "blanc/browser/ui/player_handoff_rules.h": "01646b57837cb97c0b918a36055c96a43b8afbc7d326d6d52f9f35c76a7f4aac",
     "blanc/browser/ui/player_handoff_win.cc": "df1a53f4b511319f8e1058b8c60c2ed202b211ecaac80f3614231ad025b721c3",
+    "blanc/browser/ui/player_install_file.cc": "1c8be41ee14748687824f6f070dab9f2b0bdccc75b0409b49767c6f210504683",
+    "blanc/browser/ui/player_install_file.h": "3500e8bc6ee218e7890ec32c7e7e22121f372997bed6b9501dc0a6a0a4989cb7",
+    "blanc/browser/ui/player_install_key.h": "e5860aa242924a14b8aab26dcd0c33a6a6d81c1fe49e870c1141476abcd17c76",
+    "blanc/browser/ui/player_install_rules.cc": "b97ea681029a0cde541044f0c93b5c1ec23822d640008208aa6e3dd578b5b3d9",
+    "blanc/browser/ui/player_install_rules.h": "a46eae57738dadad046725569c49610a8b3dec2d67916224b185f6e1451e8659",
     "blanc/browser/ui/profile_import.inc": "da06b13fa20957255de6d10c646d53b7c1f2f01247ed17b70753614b94fcfa91",
     "blanc/browser/ui/protected_media.inc": "37e56160a082c5eb0f52e36d146ac5714e88669692d605eef4dd1d98c70eb87a",
     "blanc/browser/ui/spaces_across_profiles.h": "0ab47e9e8eacc8477a13a6a4573c4cc21c9dc3e72aa716b99f1ef09caeed9613",
@@ -1103,7 +1108,7 @@
     "blanc/third_party/sparkle/README.chromium": "2003e66319a8bad6aef7ad30665fdb380aaeceaf481464de186b3cc4a121800a",
     "blanc/third_party/sparkle/README.md": "417d8855bc37c6eeebedb80601968937f7fb44ba1e89200c28642654c166cd29",
     "blanc/third_party/sparkle/verify.py": "146fc2e1053deb0f3b1aad1d3719edc4d87d7b2fb6936fff717d5ea953a2312d",
-    "blanc/ui.gni": "901b923931b64ae2702608737d0bfae10f2892c4fe864e565b8e8afb72c75660"
+    "blanc/ui.gni": "e0162ed0c767464f35cf534195d9dde6cbbd3e553ad51740b0813deffa0e70b3"
   },
   "targetOwnership": "//blanc:ui routes to browser-boundary template target, respecting existing upstream visibility",
   "upstreamFiles": {
