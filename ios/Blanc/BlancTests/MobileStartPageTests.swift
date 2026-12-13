@@ -103,7 +103,7 @@ final class MobileStartPageTests: XCTestCase {
         try await Task.sleep(nanoseconds: 250_000_000)
         let clockOpen = try await webView.evaluateJavaScript("document.getElementById('clockPopover').matches(':popover-open')") as? Bool
         XCTAssertEqual(clockOpen, true)
-        for font in ["condensed", "inter", "flex", "instrument"] {
+        for font in ["allo", "flex"] {
             _ = try await webView.evaluateJavaScript("document.querySelector('[data-clock-font-pick=\(font)]').click()")
             try await Task.sleep(nanoseconds: 200_000_000)
             XCTAssertEqual(manager.startAppearance.values["newtabClockFont"] as? String, font)

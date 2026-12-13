@@ -42,10 +42,14 @@ final class StartAppearanceStore {
     /// the style: the iPhone draws Glass. Unknown keys and values are dropped.
     static func sanitizeClock(_ input: [String: Any]) -> [String: Any] {
         var out: [String: Any] = [:]
-        let choices = ["newtabClockFont": ["instrument", "condensed", "inter", "flex"],
+        let choices = ["newtabClockFont": ["allo", "flex"],
                        "newtabClockColor": ["auto"] + presets, "newtabClockStyle": ["solid", "glass"]]
         for (key, allowed) in choices {
             if let value = input[key] as? String, allowed.contains(value) { out[key] = value }
+        }
+        // The faces before Allo (2.0) become Allo, as in the fork.
+        if let value = input["newtabClockFont"] as? String, ["instrument", "condensed", "inter"].contains(value) {
+            out["newtabClockFont"] = "allo"
         }
         for (key, range) in ["newtabClockWeight": 100...1000, "newtabClockTone": 0...100, "newtabClockHeight": 100...300] {
             if let n = input[key] as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID(),

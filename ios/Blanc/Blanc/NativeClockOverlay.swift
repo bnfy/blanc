@@ -57,6 +57,7 @@ final class NativeClockOverlay {
     static func glyphPath(text: String, fontID: String, size: Double, weight: Double, stretch: Double, spacing: Double) -> CGPath? {
         let file: String
         switch fontID {
+        case "allo": file = "ClockAllo"
         case "instrument", "condensed": file = "ClockInstrument"
         case "inter": file = "ClockInter"
         case "flex": file = "ClockFlex"
@@ -65,8 +66,7 @@ final class NativeClockOverlay {
         guard let url = Bundle.main.url(forResource: file, withExtension: "ttf", subdirectory: "Fonts") ?? Bundle.main.url(forResource: file, withExtension: "ttf"),
               let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
               let descriptor = descriptors.first else { return nil }
-        let axes: [NSNumber: NSNumber] = [0x77676874: NSNumber(value: weight), 0x77647468: NSNumber(value: stretch)]
-        let final = CTFontDescriptorCreateCopyWithAttributes(descriptor, [kCTFontVariationAttribute: axes] as CFDictionary)
+        let final = CTFontDescriptorCreateCopyWithAttributes(descriptor, Self.attributes(fontID: fontID, size: size, weight: weight, stretch: stretch) as CFDictionary)
         let font = CTFontCreateWithFontDescriptor(final, CGFloat(size), nil)
         let string = NSAttributedString(string: text, attributes: [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
@@ -87,6 +87,24 @@ final class NativeClockOverlay {
             }
         }
         return result.isEmpty ? nil : result
+    }
+
+    /// The page's typography for each face. Allo is drawn as typography.css
+    /// sets it: roundness 50, optical size following the type size (as the
+    /// browser's automatic optical sizing does) and no contextual alternates
+    /// or ligatures; it has no width axis. The others take weight and width.
+    static func attributes(fontID: String, size: Double, weight: Double, stretch: Double) -> [CFString: Any] {
+        let wght: NSNumber = 0x77676874, wdth: NSNumber = 0x77647468
+        let opsz: NSNumber = 0x6F70737A, rond: NSNumber = 0x524F4E44
+        guard fontID == "allo" else {
+            return [kCTFontVariationAttribute: [wght: NSNumber(value: weight), wdth: NSNumber(value: stretch)]]
+        }
+        let off = ["calt", "clig"].map {
+            [kCTFontOpenTypeFeatureTag: $0, kCTFontOpenTypeFeatureValue: 0] as [CFString: Any]
+        }
+        return [kCTFontVariationAttribute: [wght: NSNumber(value: weight), rond: NSNumber(value: 50),
+                                            opsz: NSNumber(value: min(32, max(9, size)))],
+                kCTFontFeatureSettingsAttribute: off]
     }
 }
 
