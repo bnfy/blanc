@@ -1,6 +1,6 @@
 # Blanc 2.0 rebrand for the iPhone and iPad app
 
-Date: December 13, 2026. Status: draft for the owner's approval.
+Date: December 13, 2026. Status: approved by the owner on December 13, 2026.
 
 ## Intent
 
