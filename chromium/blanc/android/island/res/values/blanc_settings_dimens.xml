@@ -8,6 +8,13 @@
     <dimen name="blanc_settings_header_gap">16dp</dimen>
     <dimen name="blanc_settings_header_title_size">22sp</dimen>
     <dimen name="blanc_settings_header_summary_size">14sp</dimen>
+    <!-- A group's explanation under its card (blanc_settings_footer): body-small, lined up with the
+         card's text. -->
+    <dimen name="blanc_settings_footer_padding_horizontal">16dp</dimen>
+    <dimen name="blanc_settings_footer_padding_top">0dp</dimen>
+    <dimen name="blanc_settings_footer_padding_bottom">8dp</dimen>
+    <dimen name="blanc_settings_footer_text_size">12sp</dimen>
+    <dimen name="blanc_settings_footer_line_spacing">4sp</dimen>
     <!-- The allowed-sites dialog. -->
     <dimen name="blanc_settings_dialog_padding">20dp</dimen>
     <dimen name="blanc_settings_dialog_gap">6dp</dimen>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<!-- The widget of a Settings row that leaves Blanc (a browser tab or Mail), as Chromium's
+     preference_widget_open_in_new. Decorative: the row's title says what it opens. -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/blanc_settings_open_elsewhere_icon"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:contentDescription="@null"
+    android:importantForAccessibility="no"
+    android:scaleType="center"
+    android:src="@drawable/blanc_settings_open_elsewhere"
+    android:tint="?attr/colorOnSurfaceVariant" />

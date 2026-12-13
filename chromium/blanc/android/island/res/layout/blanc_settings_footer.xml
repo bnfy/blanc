@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright 2026 Bananify Creative. MIT; see LICENSE. -->
+<!-- A group's explanation under its card in Blanc's Settings: a TextMessagePreference, which Chromium
+     draws with no card, holding what had been a switch row's long summary. Body-small in
+     colorOnSurfaceVariant, so it reads as an explanation and not as another row. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/summary"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/blanc_settings_footer_padding_horizontal"
+    android:paddingEnd="@dimen/blanc_settings_footer_padding_horizontal"
+    android:paddingTop="@dimen/blanc_settings_footer_padding_top"
+    android:paddingBottom="@dimen/blanc_settings_footer_padding_bottom"
+    android:textColor="?attr/colorOnSurfaceVariant"
+    android:textSize="@dimen/blanc_settings_footer_text_size"
+    android:lineSpacingExtra="@dimen/blanc_settings_footer_line_spacing" />

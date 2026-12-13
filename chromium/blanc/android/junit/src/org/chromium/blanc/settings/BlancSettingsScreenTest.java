@@ -24,6 +24,8 @@ import org.robolectric.Robolectric;
 import org.robolectric.annotation.Config;
 
 import org.chromium.base.test.BaseRobolectricTestRunner;
+import org.chromium.blanc.island.R;
+import org.chromium.components.browser_ui.settings.TextMessagePreference;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -123,10 +125,10 @@ public class BlancSettingsScreenTest {
         BlancSettingsScreen.apply(mScreen, mHost);
         assertEquals(List.of("blanc_header",
                 "blanc_browsing_section", "blanc_search_engine", "blanc_default_browser",
-                "blanc_platform_autofill", "blanc_choose_password_manager",
+                "blanc_platform_autofill", "blanc_choose_password_manager", "blanc_autofill_footer",
                 "blanc_appearance_section", "blanc_theme", "blanc_island_position", "blanc_start_page",
-                "blanc_privacy_section", "blanc_blocker", "blanc_allowed_sites", "blanc_clear_site_data",
-                "blanc_measure_usage",
+                "blanc_privacy_section", "blanc_blocker", "blanc_blocker_footer", "blanc_allowed_sites",
+                "blanc_clear_site_data", "blanc_measure_usage", "blanc_measure_usage_footer",
                 "blanc_sync_section", "blanc_sync",
                 "blanc_more_section", "content_settings", "notifications", "downloads", "blanc_language",
                 "blanc_about_section", "blanc_version", "blanc_website", "blanc_privacy_policy", "blanc_support",
@@ -343,10 +345,41 @@ public class BlancSettingsScreenTest {
         BlancSettingsScreen.apply(mScreen, mHost);
         SwitchPreferenceCompat usage = (SwitchPreferenceCompat) row("blanc_measure_usage");
         assertEquals("Measure usage", usage.getTitle().toString());
-        assertTrue(usage.getSummary().toString().contains("Android version"));
+        assertNull(usage.getSummary());
+        assertTrue(row("blanc_measure_usage_footer").getSummary().toString().contains("Android version"));
         assertFalse(usage.isChecked());
         usage.callChangeListener(true);
         assertEquals(List.of("usage true"), mCalls);
+    }
+
+    @Test
+    public void longExplanationsAreFootersUnderTheirGroupNotSwitchSummaries() {
+        BlancSettingsScreen.apply(mScreen, mHost);
+        assertNull(row("blanc_blocker").getSummary());
+        assertNull(row("blanc_platform_autofill").getSummary());
+        assertNull(row("blanc_measure_usage").getSummary());
+        for (String key : List.of("blanc_autofill_footer", "blanc_blocker_footer", "blanc_measure_usage_footer")) {
+            Preference footer = row(key);
+            assertTrue(key, footer instanceof TextMessagePreference);
+            assertFalse(key, footer.isSelectable());
+            assertNull(key, footer.getTitle());
+            assertEquals(key, R.layout.blanc_settings_footer, footer.getLayoutResource());
+        }
+        assertEquals(mActivity.getString(R.string.blanc_ios_settings_blocker_help),
+                row("blanc_blocker_footer").getSummary().toString());
+        assertEquals(mActivity.getString(R.string.blanc_android_settings_autofill_summary),
+                row("blanc_autofill_footer").getSummary().toString());
+    }
+
+    @Test
+    public void rowsThatLeaveBlancCarryTheOpensElsewhereIconAndOthersDoNot() {
+        BlancSettingsScreen.apply(mScreen, mHost);
+        for (String key : List.of("blanc_website", "blanc_privacy_policy", "blanc_support")) {
+            assertEquals(key, R.layout.blanc_settings_open_elsewhere, row(key).getWidgetLayoutResource());
+        }
+        for (String key : List.of("blanc_licenses", "blanc_show_welcome", "blanc_sync", "blanc_start_page")) {
+            assertEquals(key, 0, row(key).getWidgetLayoutResource());
+        }
     }
 
     @Test
