@@ -382,7 +382,7 @@ struct PaletteSheet: View {
     private func groupHeading(_ title: String, count: Int? = nil) -> some View {
         HStack(spacing: 6) {
             Text(title).font(BrowserStyle.font(11, semibold: true))
-            if let count { Text("\(count)").font(.system(size: 11)) }
+            if let count { Text("\(count)").font(BrowserStyle.numeric(11)) }
             Spacer()
         }
         .foregroundStyle(style.secondary)
@@ -451,7 +451,7 @@ struct PaletteSheet: View {
                                 // their close column, so the block's contents line up.
                                 GroupDot(color: group.color, style: style).frame(width: 24).padding(.trailing, 2)
                                 Text(group.name).font(BrowserStyle.font(13, semibold: true)).lineLimit(1)
-                                Text("\(section.tabs.count)").font(.system(size: 12)).foregroundStyle(style.secondary)
+                                Text("\(section.tabs.count)").font(BrowserStyle.numeric(12)).foregroundStyle(style.secondary)
                                 Spacer()
                                 Image(icon: group.collapsed ? "chevron.right" : "chevron.down")
                                     .font(.system(size: 11, weight: .semibold)).foregroundStyle(style.secondary)

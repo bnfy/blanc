@@ -141,14 +141,14 @@ struct WalkthroughSheet: View {
                     get: { SettingsSyncStatus(engine.status).sharesTabs },
                     set: { value in Task { await engine.setShareTabs(value) } })) { wrapping(SettingsCopy.text("shareTabs")) }
                     .accessibilityIdentifier("welcome.shareTabs")
-                Text(SettingsCopy.text("shareTabsHelp")).font(.footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(SettingsCopy.text("shareTabsHelp")).font(BrowserStyle.font(13, relativeTo: .footnote)).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
                 Toggle(isOn: Binding(
                     get: { engine.spacesEnabled },
                     set: { value in if value { showSpacesChooser = true } else { manager.turnOffSharedSpaces() } })) {
                     wrapping(SyncCopy.text("sharedSpaces.switch.iphone"))
                 }
                     .accessibilityIdentifier("welcome.spaces")
-                Text(SyncCopy.text("sharedSpaces.switch.line.iphone")).font(.footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(SyncCopy.text("sharedSpaces.switch.line.iphone")).font(BrowserStyle.font(13, relativeTo: .footnote)).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .padding(16).background(style.raised, in: RoundedRectangle(cornerRadius: 16))
         } actions: {
@@ -162,11 +162,11 @@ struct WalkthroughSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 Toggle(isOn: $searchSuggestions) { wrapping(SyncCopy.text("settings.general.searchSuggestions.label")) }
                     .accessibilityIdentifier("welcome.searchSuggestions")
-                Text(SyncCopy.text("ios.welcome.suggestionsHelp")).font(.footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(SyncCopy.text("ios.welcome.suggestionsHelp")).font(BrowserStyle.font(13, relativeTo: .footnote)).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
                 Toggle(isOn: $measureUsage) { wrapping(SyncCopy.text("ios.welcome.measureUsage")) }
                     .padding(.top, 4)
                     .accessibilityIdentifier("welcome.measureUsage")
-                Text(SyncCopy.text("ios.welcome.measureUsageHelp")).font(.footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(SyncCopy.text("ios.welcome.measureUsageHelp")).font(BrowserStyle.font(13, relativeTo: .footnote)).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .padding(16).background(style.raised, in: RoundedRectangle(cornerRadius: 16))
         } actions: {
@@ -286,7 +286,7 @@ struct WalkthroughArrived: View {
                 if engine.libraryCount > 0 {
                     row(SyncCopy.text("ios.welcome.spaces")) { count(engine.libraryCount) }
                 } else {
-                    Text(SyncCopy.text("ios.welcome.spacesLater")).font(.footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(SyncCopy.text("ios.welcome.spacesLater")).font(BrowserStyle.font(13, relativeTo: .footnote)).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 12)
                 }
             }

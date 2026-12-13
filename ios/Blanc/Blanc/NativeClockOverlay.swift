@@ -69,19 +69,12 @@ final class NativeClockOverlay {
         guard let url = Bundle.main.url(forResource: file, withExtension: "ttf", subdirectory: "Fonts") ?? Bundle.main.url(forResource: file, withExtension: "ttf"),
               let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
               let descriptor = descriptors.first else { return nil }
-        var axes: [NSNumber: NSNumber] = [0x77676874: NSNumber(value: weight)]  // wght
-        var attributes: [CFString: Any] = [:]
+        let attributes: [CFString: Any]
         if fontID == "allo" {
-            axes[0x524F4E44] = 50                                           // ROND
-            axes[0x6F70737A] = NSNumber(value: min(32, max(9, size)))       // opsz
-            func feature(_ tag: String, _ value: Int) -> [CFString: Any] {
-                [kCTFontOpenTypeFeatureTag: tag, kCTFontOpenTypeFeatureValue: value]
-            }
-            attributes[kCTFontFeatureSettingsAttribute] = [feature("pnum", 1), feature("clig", 0), feature("calt", 0)]
+            attributes = AlloFont.attributes(size: size, weight: weight, features: [("pnum", 1), ("clig", 0), ("calt", 0)])
         } else {
-            axes[0x77647468] = NSNumber(value: stretch)                     // wdth
+            attributes = [kCTFontVariationAttribute: [NSNumber(value: AlloFont.wght): NSNumber(value: weight), NSNumber(value: 0x77647468): NSNumber(value: stretch)]]  // wght, wdth
         }
-        attributes[kCTFontVariationAttribute] = axes
         let final = CTFontDescriptorCreateCopyWithAttributes(descriptor, attributes as CFDictionary)
         return CTFontCreateWithFontDescriptor(final, CGFloat(size), nil)
     }

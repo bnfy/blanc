@@ -39,4 +39,52 @@ final class BrowserStyleTests: XCTestCase {
         XCTAssertEqual(BrowserStyle.glassAccentHex(dark, plane: .dark), dark.accent)
         XCTAssertEqual(BrowserStyle.glassAccentHex(dark, plane: .privateBrowsing), dark.accent)
     }
+
+    // MARK: Allo
+
+    private func axes(_ font: UIFont) -> [Int: Double] {
+        let raw = font.fontDescriptor.fontAttributes[UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String)]
+        return (raw as? [NSNumber: NSNumber] ?? [:]).reduce(into: [:]) { $0[$1.key.intValue] = $1.value.doubleValue }
+    }
+
+    private func features(_ font: UIFont) -> [String: Int] {
+        let raw = font.fontDescriptor.fontAttributes[UIFontDescriptor.AttributeName(rawValue: kCTFontFeatureSettingsAttribute as String)]
+        return (raw as? [[CFString: Any]] ?? []).reduce(into: [:]) {
+            if let tag = $1[kCTFontOpenTypeFeatureTag] as? String, let v = $1[kCTFontOpenTypeFeatureValue] as? Int { $0[tag] = v }
+        }
+    }
+
+    func testUIFontIsAllo() {
+        let large = UITraitCollection(preferredContentSizeCategory: .large)
+        let regular = BrowserStyle.uiFont(17, traits: large)
+        XCTAssertEqual(regular.familyName, "Allo Variable")
+        XCTAssertEqual(axes(regular)[AlloFont.wght], 400)
+        XCTAssertEqual(axes(regular)[AlloFont.rond], 50)
+        XCTAssertEqual(features(regular)["clig"], 0)
+        XCTAssertEqual(features(regular)["calt"], 0)
+        XCTAssertNil(features(regular)["tnum"])
+        XCTAssertEqual(axes(BrowserStyle.uiFont(17, semibold: true, traits: large))[AlloFont.wght], 600)
+        let display = BrowserStyle.uiFont(28, display: true, traits: large)
+        XCTAssertEqual(axes(display)[AlloFont.wght], 900)
+        XCTAssertEqual(axes(display)[AlloFont.rond], 10)
+        XCTAssertEqual(features(BrowserStyle.uiFont(17, tabular: true, traits: large))["tnum"], 1)
+    }
+
+    func testOpticalSizeFollowsThePointSize() {
+        let large = UITraitCollection(preferredContentSizeCategory: .large)
+        XCTAssertEqual(axes(BrowserStyle.uiFont(12, traits: large))[AlloFont.opsz], 12)
+        XCTAssertEqual(axes(BrowserStyle.uiFont(60, display: true, traits: large))[AlloFont.opsz], 32)
+    }
+
+    func testUIFontScalesWithDynamicType() {
+        let large = BrowserStyle.uiFont(17, traits: UITraitCollection(preferredContentSizeCategory: .large))
+        let big = BrowserStyle.uiFont(17, traits: UITraitCollection(preferredContentSizeCategory: .accessibilityLarge))
+        XCTAssertGreaterThan(big.pointSize, large.pointSize)
+    }
+
+    func testSwiftUIHelpersExist() {
+        _ = BrowserStyle.font(17, semibold: true, relativeTo: .headline)
+        _ = BrowserStyle.display(28)
+        _ = BrowserStyle.numeric(13, semibold: true)
+    }
 }

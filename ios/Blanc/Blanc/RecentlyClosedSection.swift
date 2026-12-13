@@ -56,7 +56,7 @@ struct RecentlyClosedSection: View {
                     Button { withAnimation { open.toggle() } } label: {
                         HStack(spacing: 6) {
                             Text(SyncCopy.text("closed.header")).font(BrowserStyle.font(11, semibold: true))
-                            Text("\(rows.count + windows.count)").font(.system(size: 11))
+                            Text("\(rows.count + windows.count)").font(BrowserStyle.numeric(11))
                             Image(icon: open ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .semibold))
                             Spacer(minLength: 0)
                         }

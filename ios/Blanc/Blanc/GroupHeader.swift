@@ -18,7 +18,7 @@ struct GroupHeader: View {
                 HStack(spacing: 8) {
                     GroupDot(color: group.color, style: style)
                     Text(group.name).font(BrowserStyle.font(17, semibold: true)).lineLimit(1)
-                    Text("\(count)").font(.system(size: 14)).foregroundStyle(style.secondary)
+                    Text("\(count)").font(BrowserStyle.numeric(14)).foregroundStyle(style.secondary)
                     Image(icon: group.collapsed ? "chevron.right" : "chevron.down")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(style.secondary)

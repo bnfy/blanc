@@ -79,11 +79,11 @@ struct SharedSpacesSheet: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.name).lineLimit(1)
                         Text(SyncCopy.text("sharedSpaces.tabs", ["count": "\(row.tabCount)"]))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(BrowserStyle.font(13, relativeTo: .footnote)).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 0)
                     if row.shared {
-                        Text(SyncCopy.text("sharedSpaces.shared")).font(.footnote).foregroundStyle(.secondary)
+                        Text(SyncCopy.text("sharedSpaces.shared")).font(BrowserStyle.font(13, relativeTo: .footnote)).foregroundStyle(.secondary)
                     } else {
                         Image(icon: mode != nil ? "checkmark.circle.fill" : "circle")
                             .font(.system(size: 20)).foregroundStyle(blocked ? Color.secondary.opacity(0.4) : Color.accentColor)
@@ -97,7 +97,7 @@ struct SharedSpacesSheet: View {
             .accessibilityAddTraits(mode != nil ? .isSelected : [])
             .accessibilityIdentifier("sharedSpaces.row.\(row.name)")
             if blocked {
-                Text(SyncCopy.text("sharedSpaces.full")).font(.footnote).foregroundStyle(.secondary)
+                Text(SyncCopy.text("sharedSpaces.full")).font(BrowserStyle.font(13, relativeTo: .footnote)).foregroundStyle(.secondary)
                     .accessibilityIdentifier("sharedSpaces.reason.\(row.name)")
             }
             if row.canRejoin, mode != nil {

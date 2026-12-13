@@ -75,11 +75,34 @@ struct BrowserStyle {
 
     private func hex(_ value: String) -> Color { Color(blancHex: value) ?? .gray }
 
+    /// Blanc's own text: Allo at weight 400 (600 semibold), ROND 50, ligatures off,
+    /// scaled with Dynamic Type like `relativeTo` text styles.
     static func font(_ size: CGFloat, semibold: Bool = false,
                      relativeTo style: Font.TextStyle = .body) -> Font {
+        Font(uiFont(size, semibold: semibold, relativeTo: style.uiTextStyle))
+    }
+
+    /// Allo at weight 900 and ROND 10, the display setting of the fork's headings.
+    static func display(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
+        Font(uiFont(size, display: true, relativeTo: style.uiTextStyle))
+    }
+
+    /// `font` with tabular figures, for counts and times that shouldn't shift.
+    static func numeric(_ size: CGFloat, semibold: Bool = false,
+                        relativeTo style: Font.TextStyle = .body) -> Font {
+        Font(uiFont(size, semibold: semibold, tabular: true, relativeTo: style.uiTextStyle))
+    }
+
+    /// The `UIFont` behind the three helpers above. `traits` defaults to the current
+    /// ones, which carry the person's text size.
+    static func uiFont(_ size: CGFloat, semibold: Bool = false, display: Bool = false,
+                       tabular: Bool = false, relativeTo style: UIFont.TextStyle = .body,
+                       traits: UITraitCollection? = nil) -> UIFont {
         _ = registeredFonts
-        return .custom("BlancInstrumentSans-\(semibold ? "SemiBold" : "Regular")",
-                       size: size, relativeTo: style)
+        let scaled = UIFontMetrics(forTextStyle: style).scaledValue(for: size, compatibleWith: traits)
+        let ct = AlloFont.make(size: scaled, weight: display ? 900 : (semibold ? 600 : 400),
+                               rond: display ? 10 : 50, features: tabular ? [("tnum", 1)] : [])
+        return UIFont(descriptor: UIFontDescriptor(fontAttributes: CTFontDescriptorCopyAttributes(CTFontCopyFontDescriptor(ct)) as? [UIFontDescriptor.AttributeName: Any] ?? [:]), size: scaled)
     }
 
     /// Allo Variable's PostScript name (name ID 6 of `AlloVariable.ttf`). Registered
@@ -91,11 +114,53 @@ struct BrowserStyle {
             ?? Bundle.main.url(forResource: "AlloVariable", withExtension: "ttf") {
             CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
         }
-        for weight in ["Regular", "SemiBold"] {
-            // Xcode's synchronized resource group copies these to the bundle root.
-            if let url = Bundle.main.url(forResource: "InstrumentSans-\(weight)", withExtension: "ttf") {
-                CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-            }
-        }
     }()
+}
+
+/// Allo Variable's axes and the one place a descriptor for it is built, shared by
+/// the native clock and the interface fonts.
+enum AlloFont {
+    static let wght = 0x77676874  // 'wght'
+    static let rond = 0x524F4E44  // 'ROND'
+    static let opsz = 0x6F70737A  // 'opsz'
+
+    /// Variation and feature attributes. Optical size follows the point size within
+    /// the font's 9 to 32 range, as CSS optical sizing does.
+    static func attributes(size: Double, weight: Double, rond: Double = 50,
+                           features: [(String, Int)]) -> [CFString: Any] {
+        let axes: [NSNumber: NSNumber] = [
+            NSNumber(value: wght): NSNumber(value: weight),
+            NSNumber(value: Self.rond): NSNumber(value: rond),
+            NSNumber(value: opsz): NSNumber(value: min(32, max(9, size))),
+        ]
+        let settings = features.map { [kCTFontOpenTypeFeatureTag: $0.0, kCTFontOpenTypeFeatureValue: $0.1] as [CFString: Any] }
+        return [kCTFontVariationAttribute: axes, kCTFontFeatureSettingsAttribute: settings]
+    }
+
+    /// Ligatures off for interface text, which `features` can add to.
+    static func make(size: CGFloat, weight: Double, rond: Double,
+                     features: [(String, Int)]) -> CTFont {
+        let base = CTFontDescriptorCreateWithNameAndSize(BrowserStyle.alloPostScriptName as CFString, size)
+        let attrs = attributes(size: Double(size), weight: weight, rond: rond,
+                               features: [("clig", 0), ("calt", 0)] + features)
+        return CTFontCreateWithFontDescriptor(CTFontDescriptorCreateCopyWithAttributes(base, attrs as CFDictionary), size, nil)
+    }
+}
+
+extension Font.TextStyle {
+    var uiTextStyle: UIFont.TextStyle {
+        switch self {
+        case .largeTitle: .largeTitle
+        case .title: .title1
+        case .title2: .title2
+        case .title3: .title3
+        case .headline: .headline
+        case .subheadline: .subheadline
+        case .callout: .callout
+        case .footnote: .footnote
+        case .caption: .caption1
+        case .caption2: .caption2
+        default: .body
+        }
+    }
 }
