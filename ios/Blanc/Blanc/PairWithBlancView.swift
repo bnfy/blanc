@@ -57,8 +57,8 @@ struct PairWithBlancSections: View {
                     if typeCodeHint && !switching {
                         Text(SettingsCopy.text("typeCodeShown")).foregroundStyle(.secondary)
                     }
-                } header: { Text(SettingsCopy.text(switching ? "switchAccount" : "enterCode")) }
-                  footer: { Text(SettingsCopy.text("pairingHelp")) }
+                } header: { SettingsHeader(SettingsCopy.text(switching ? "switchAccount" : "enterCode")) }
+                  footer: { SettingsFooter(SettingsCopy.text("pairingHelp")) }
                 if !switching {
                     Section {
                         TextField(SettingsCopy.text("handle"), text: $form.handle)
@@ -73,8 +73,8 @@ struct PairWithBlancSections: View {
                             Text(SyncCopy.text("sync.error.weakPassphrase")).foregroundStyle(.secondary)
                         }
                         Button(SettingsCopy.text("signIn")) { signIn() }.disabled(!model.canSignIn)
-                    } header: { Text(SettingsCopy.text("usePassphrase")) }
-                      footer: { Text(SettingsCopy.text("desktopAccount")) }
+                    } header: { SettingsHeader(SettingsCopy.text("usePassphrase")) }
+                      footer: { SettingsFooter(SettingsCopy.text("desktopAccount")) }
                 } else {
                     Button(SettingsCopy.text("cancel")) { onCancelSwitch() }
                 }
