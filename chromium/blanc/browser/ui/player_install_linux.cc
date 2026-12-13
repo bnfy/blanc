@@ -3,7 +3,6 @@
 #include "blanc/browser/ui/player_install_platform.h"
 
 #include <algorithm>
-#include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -37,7 +36,12 @@ namespace {
 
 // Must be filled from a hosted run of pkcon resolve on Ubuntu and Fedora
 // before this feature ships. Record the run here. Never guess an origin.
-constexpr std::array<std::string_view, 0> kBlancRepositoryOrigins = {};
+// Read at run time, not as a constant: an empty list would otherwise make the
+// install path unreachable code, which the build treats as an error.
+const std::vector<std::string_view>& BlancRepositoryOrigins() {
+  static const base::NoDestructor<std::vector<std::string_view>> origins;
+  return *origins;
+}
 constexpr char kService[] = "org.freedesktop.PackageKit";
 constexpr char kRoot[] = "/org/freedesktop/PackageKit";
 constexpr char kTransaction[] = "org.freedesktop.PackageKit.Transaction";
@@ -52,7 +56,7 @@ bool Allowed(const std::string& id) {
   const auto parts = base::SplitStringPiece(id, ";", base::KEEP_WHITESPACE, base::SPLIT_WANT_ALL);
   return parts.size() == 4 && parts[0] == "blanc-player" && !parts[1].empty() &&
          (parts[2] == "amd64" || parts[2] == "x86_64") && !parts[3].empty() &&
-         std::ranges::find(kBlancRepositoryOrigins, parts[3]) != kBlancRepositoryOrigins.end();
+         std::ranges::find(BlancRepositoryOrigins(), parts[3]) != BlancRepositoryOrigins().end();
 }
 
 // The shared system bus performs I/O on Chromium's D-Bus thread. Merely
@@ -139,7 +143,7 @@ PackageInstall& Current() {
 }
 
 void PackageInstall::Start(base::RepeatingCallback<void(int)> progress, base::OnceCallback<void(bool)> done) {
-  if (done_ || !PackageKitPresent() || kBlancRepositoryOrigins.empty()) {
+  if (done_ || !PackageKitPresent() || BlancRepositoryOrigins().empty()) {
     std::move(done).Run(false);
     return;
   }
@@ -289,11 +293,12 @@ void PackageInstall::End(bool success) {
 
 }  // namespace
 
-bool PlayerRepositoryPinned() { return !kBlancRepositoryOrigins.empty(); }
+bool PlayerRepositoryPinned() { return !BlancRepositoryOrigins().empty(); }
 
 bool PackageKitPresent() {
-  static base::NoDestructor<Availability> availability;
-  return PlayerRepositoryPinned() && availability->Check();
+  // Trivially destructible, so a plain function-local static (no NoDestructor).
+  static Availability availability;
+  return PlayerRepositoryPinned() && availability.Check();
 }
 
 void InstallPlayerPackage(base::RepeatingCallback<void(int)> progress, base::OnceCallback<void(bool)> done) {
