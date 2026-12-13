@@ -2759,6 +2759,8 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="ios_island_page_zoom">Zoom della pagina</string>
     <string name="ios_island_desktop_site">Richiedi sito desktop</string>
     <string name="ios_island_mobile_site">Richiedi sito mobile</string>
+    <string name="ios_island_allow_ads">Consenti annunci su %1$s</string>
+    <string name="ios_island_block_ads">Blocca annunci su %1$s</string>
     <string name="ios_app_link_message">Questa pagina vuole aprire un’altra applicazione.</string>
     <string name="ios_downloads_failed">Impossibile scaricare %1$s</string>
     <string name="ios_tabs_open_tabs">Schede aperte</string>

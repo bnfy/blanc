@@ -9979,6 +9979,14 @@
     "message": "Request Mobile Website",
     "note": "iOS Sunrise menu: shown in place of Request Desktop Website once the desktop version was asked for; reloads the page as a phone again."
   },
+  "ios.island.allowAds": {
+    "message": "Allow Ads on {site}",
+    "note": "iOS Sunrise menu: shown while Blanc Blocker blocks on the page's site; stops blocking there. {site} is a host without www., such as metmuseum.org. Worded by state instead of a checkmark (owner, 2026-12-13)."
+  },
+  "ios.island.blockAds": {
+    "message": "Block Ads on {site}",
+    "note": "iOS Sunrise menu: shown while ads are allowed on the page's site; blocks them there again. {site} is a host without www., such as metmuseum.org."
+  },
   "ios.appLink.message": {
     "message": "This page wants to open another app.",
     "note": "iOS: message of the alert shown when a tapped link belongs to another app (an App Store or maps link). The alert's title is the site; its buttons are Cancel and Open."
