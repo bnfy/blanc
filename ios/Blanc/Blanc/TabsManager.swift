@@ -320,40 +320,34 @@ final class TabsManager {
         var savedURLs = sessionStore.urls.compactMap { URL(string: $0) }
         var restoredState = sessionStore.state
         #if DEBUG
+        // The seeds' sync files were written when the services started
+        // (UITestSeed.seedSyncFiles), before anything could build the sync engine.
         if UITestSeed.sends || UITestSeed.twoTabs || UITestSeed.startPage || UITestSeed.favorites || UITestSeed.privateTab || UITestSeed.tapPage {
             restoredState = nil
         }
         if UITestSeed.groups {
-            UITestSeed.seedFavorites(into: syncDirectory)
             restoredState = UITestSeed.groupsState()
         }
         if UITestSeed.split { restoredState = UITestSeed.splitState() }
         if UITestSeed.sharedSeed {
-            UITestSeed.seedSharedSpaces(into: syncDirectory)
             restoredState = UITestSeed.sharedSpacesState()
         }
         if UITestSeed.appStore {
-            UITestSeed.seedAppStore(into: syncDirectory)
             restoredState = UITestSeed.appStoreState()
         }
         if UITestSeed.sends {
-            UITestSeed.seedSends(into: syncDirectory)
             savedURLs = [UITestSeed.pageURL]
         }
         if UITestSeed.twoTabs {
-            UITestSeed.seedFavorites(into: syncDirectory)
             savedURLs = [UITestSeed.pageURL, URL(string: "https://example.org/")!]
         }
         if UITestSeed.startPage {
-            UITestSeed.seedFavorites(into: syncDirectory)
             savedURLs = [TabsManager.newTabURL]
         }
         if UITestSeed.tapPage {
-            UITestSeed.seedFavorites(into: syncDirectory)
             savedURLs = [UITestSeed.tapPageURL]
         }
         if UITestSeed.favorites || UITestSeed.privateTab {
-            UITestSeed.seedFavorites(into: syncDirectory)
             savedURLs = [UITestSeed.pageURL]
         }
         defer { if UITestSeed.privateTab { createTab(url: UITestSeed.pageURL, isPrivate: true) } }

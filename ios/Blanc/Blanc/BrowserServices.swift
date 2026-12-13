@@ -38,6 +38,9 @@ final class BrowserServices {
         let sessionDirectory = UITestSeed.settings ? UITestSeed.settingsDirectory : sessionDirectory
         #endif
         syncDirectory = settingsDirectory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        #if DEBUG
+        UITestSeed.seedSyncFiles(into: syncDirectory)
+        #endif
         readerPreferences = ReaderPreferences(directory: settingsDirectory)
         let appearance = StartAppearanceStore(directory: settingsDirectory)
         startAppearance = appearance
