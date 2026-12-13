@@ -278,11 +278,24 @@ html, body { background: transparent; }
    ink over it, keeping the panel's animated radius. */
 :root[data-native-glass="on"], :root:has(#islandPill[data-native-glass="on"]) {
   --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));
+  --glass-accent: var(--accent);
+}
+/* Light accents fall to about 2.8:1 over a mid-gray page under bare glass;
+   half ink brings every theme's to 4.5:1 there (owner, December 13, 2026:
+   deeper accents on glass rather than a tinted glass). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]):is([data-native-glass="on"], :has(#islandPill[data-native-glass="on"])) {
+    --glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));
+  }
+}
+:root[data-theme="light"]:is([data-native-glass="on"], :has(#islandPill[data-native-glass="on"])) {
+  --glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));
 }
 #islandPill[data-native-glass="on"],
 :root[data-native-glass="on"] :is(#islandPanel, #shieldPop, #workspaceSwitcher, #switcherCard) {
   --secondary: var(--glass-secondary);
   --text-dim: var(--glass-secondary);
+  --accent: var(--glass-accent);
 }
 #islandPill[data-native-glass="on"]::after,
 :root[data-native-glass="on"] :is(#islandPanel, #shieldPop, #shieldPopPointer, #workspaceSwitcher, #switcherCard) {

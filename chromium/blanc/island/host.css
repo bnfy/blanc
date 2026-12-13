@@ -214,6 +214,15 @@ svg[data-hl] { stroke-linecap: round; stroke-linejoin: round; }
 :root[data-native-glass="on"] #headerBackdrop { clip-path: var(--glass-band, none); }
 :root[data-native-glass="on"] {
   --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));
+  --glass-accent: var(--accent);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-native-glass="on"]:not([data-theme]) {
+    --glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));
+  }
+}
+:root[data-native-glass="on"][data-theme="light"] {
+  --glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));
 }
 :root[data-native-glass="on"] #extensionsPanel {
   background: transparent;
@@ -221,6 +230,7 @@ svg[data-hl] { stroke-linecap: round; stroke-linejoin: round; }
   box-shadow: none;
   --secondary: var(--glass-secondary);
   --text-dim: var(--glass-secondary);
+  --accent: var(--glass-accent);
 }
 :root[data-glass-solid] #extensionsPanel {
   background: var(--surface);

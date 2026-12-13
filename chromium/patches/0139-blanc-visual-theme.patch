@@ -150,7 +150,7 @@ diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/
 +    dark: {
 +      tray: '#302D29', bg: '#141210', raised: '#1E1E1E', surface: '#262626',
 +      text: '#F5F5F5', dim: '#B5B5B5', border: '#343434',
-+      accent: '#EFEFEF', onAccent: '#121212', accentDim: '#272522',
++      accent: '#E8B45A', onAccent: '#141210', accentDim: '#272522',
 +    },
 +  },
 +  {
