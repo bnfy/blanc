@@ -1455,11 +1455,14 @@
       }
       const enabled = snapshot.adblockEnabled;
       const health = snapshot.blockerHealth;
-      const blockerStatus = !enabled ? 'Blanc Blocker is not enabled'
-        : health === 'ready' ? 'Blanc Blocker is active'
-        : health === 'unavailable' ? 'Blanc Blocker needs attention; requests remain blocked'
-        : 'Blanc Blocker is starting; requests are held';
-      const t = (key, values) => strip.contentWindow?.blancI18n?.t(key, values) ?? blockerStatus;
+      const t = (key, values) => strip.contentWindow?.blancI18n?.t(key, values) ?? key;
+      // Shipping's wording for each state (src/main/shield-model.js), so the
+      // status reads in the interface language.
+      const provider = 'Blanc Blocker';
+      const blockerStatus = !enabled ? t('shield.provider.off')
+        : health === 'ready' ? t('shield.provider.active')
+        : health === 'unavailable' ? t('shield.provider.unavailable', { provider })
+        : t('shield.provider.starting', { provider });
       for (const tab of snapshot.tabs) {
         tab.connection = BlancShieldModel.connectionFor({ url: tab.committedUrl, isLoading: tab.isLoading });
         // Shipping's projection: the committed page's security state, which
@@ -1499,8 +1502,8 @@
         countLine: enabled && health !== 'ready' ? blockerStatus : shippingShield.countLine,
         controls: { active: 'blanc', choice: 'blanc', disabled: true, hidden: true,
           restartPending: false, ublockAvailable: false, canOpenUblock: false,
-          activeLabel: 'Active', detail: blockerStatus, availability: '',
-          scope: shieldTab.private ? 'Private window' : '' },
+          activeLabel: t('shield.active'), availability: '', scope: '',
+          detail: shieldTab.private && enabled && health === 'ready' ? t('shield.provider.privateProtects') : blockerStatus },
       } : null;
       tabSelection = BlancTabSelection.pruneSelection(tabSelection, selectionTabs());
       snapshot.selectedTabIds = [...tabSelection.selectedTabIds];
