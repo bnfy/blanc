@@ -22,8 +22,8 @@ const macArches = new Set((args['mac-arches'] ?? 'arm64,x64').split(',').filter(
 const allowedPlatforms = new Set(['mac', 'windows', 'linux']);
 const allowedMacArches = new Set(['arm64', 'x64']);
 // Blanc Player (spec docs/superpowers/specs/2026-11-29-blanc-player-identity-design.md)
-// is the same source under its own names (build/player.config.cjs): every
-// artifact starts Blanc-Player-, and its Mac build is Apple Silicon only.
+// is the same source under its own names (build/player.config.cjs). Its
+// Linux packages use lowercase names and its Mac build is Apple Silicon only.
 const flavor = args.flavor ?? 'blanc';
 if (flavor !== 'blanc' && flavor !== 'player') throw new Error(`unknown flavor: ${flavor}`);
 const prefix = flavor === 'player' ? 'Blanc-Player' : 'Blanc';
@@ -66,8 +66,13 @@ if (platforms.has('windows')) {
   expected.add('latest.yml');
 }
 if (platforms.has('linux')) {
-  expected.add(`${prefix}-${version}.AppImage`);
-  expected.add('latest-linux.yml');
+  if (flavor === 'player') {
+    expected.add(`blanc-player_${version}_amd64.deb`);
+    expected.add(`blanc-player-${version}.x86_64.rpm`);
+  } else {
+    expected.add(`${prefix}-${version}.AppImage`);
+    expected.add('latest-linux.yml');
+  }
 }
 
 const sumsFile = path.join(directory, 'SHA256SUMS');
