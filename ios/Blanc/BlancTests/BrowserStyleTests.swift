@@ -82,9 +82,37 @@ final class BrowserStyleTests: XCTestCase {
         XCTAssertGreaterThan(big.pointSize, large.pointSize)
     }
 
-    func testSwiftUIHelpersExist() {
-        _ = BrowserStyle.font(17, semibold: true, relativeTo: .headline)
-        _ = BrowserStyle.display(28)
-        _ = BrowserStyle.numeric(13, semibold: true)
+    func testDynamicTypeSizeMapsToContentSizeCategory() {
+        XCTAssertEqual(DynamicTypeSize.large.contentSizeCategory, .large)
+        XCTAssertEqual(DynamicTypeSize.xxxLarge.contentSizeCategory, .extraExtraExtraLarge)
+        XCTAssertEqual(DynamicTypeSize.accessibility1.contentSizeCategory, .accessibilityMedium)
+        XCTAssertEqual(DynamicTypeSize.accessibility5.contentSizeCategory, .accessibilityExtraExtraExtraLarge)
+    }
+
+    /// The point size the modifier resolves when hosted under an environment size and
+    /// an optional `.dynamicTypeSize` cap.
+    @MainActor private func resolvedSize(_ env: DynamicTypeSize, cap: PartialRangeThrough<DynamicTypeSize>? = nil) -> CGFloat {
+        var resolved: CGFloat = 0
+        let probe = Color.clear.modifier(BlancFontModifier(size: 17) { resolved = $0.pointSize })
+        let host: UIHostingController<AnyView>
+        if let cap {
+            host = UIHostingController(rootView: AnyView(probe.dynamicTypeSize(cap).environment(\.dynamicTypeSize, env)))
+        } else {
+            host = UIHostingController(rootView: AnyView(probe.environment(\.dynamicTypeSize, env)))
+        }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        host.view.layoutIfNeeded()
+        return resolved
+    }
+
+    @MainActor func testModifierFollowsTheEnvironmentAndItsCap() {
+        let large = resolvedSize(.large)
+        let big = resolvedSize(.accessibility1)
+        XCTAssertGreaterThan(big, large)
+        let capped = resolvedSize(.accessibility1, cap: ...DynamicTypeSize.xxxLarge)
+        XCTAssertEqual(capped, resolvedSize(.xxxLarge))
+        XCTAssertLessThan(capped, big)
     }
 }

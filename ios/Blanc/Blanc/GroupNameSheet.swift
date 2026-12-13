@@ -22,7 +22,7 @@ struct GroupNameSheet: View {
                     .onSubmit(save)
                     .accessibilityIdentifier("group.nameField")
                 if let error {
-                    Text(error).font(BrowserStyle.font(13)).foregroundStyle(.red)
+                    Text(error).blancFont(13).foregroundStyle(.red)
                 }
             }
             .navigationTitle(title)

@@ -75,29 +75,13 @@ struct BrowserStyle {
 
     private func hex(_ value: String) -> Color { Color(blancHex: value) ?? .gray }
 
-    /// Blanc's own text: Allo at weight 400 (600 semibold), ROND 50, ligatures off,
-    /// scaled with Dynamic Type like `relativeTo` text styles.
-    static func font(_ size: CGFloat, semibold: Bool = false,
-                     relativeTo style: Font.TextStyle = .body) -> Font {
-        Font(uiFont(size, semibold: semibold, relativeTo: style.uiTextStyle))
-    }
-
-    /// Allo at weight 900 and ROND 10, the display setting of the fork's headings.
-    static func display(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> Font {
-        Font(uiFont(size, display: true, relativeTo: style.uiTextStyle))
-    }
-
-    /// `font` with tabular figures, for counts and times that shouldn't shift.
-    static func numeric(_ size: CGFloat, semibold: Bool = false,
-                        relativeTo style: Font.TextStyle = .body) -> Font {
-        Font(uiFont(size, semibold: semibold, tabular: true, relativeTo: style.uiTextStyle))
-    }
-
-    /// The `UIFont` behind the three helpers above. `traits` defaults to the current
-    /// ones, which carry the person's text size.
+    /// Allo for Blanc's own text: weight 400 (600 semibold, 900 display), ROND 50
+    /// (10 display), ligatures off, scaled for `traits`' text size. SwiftUI text goes
+    /// through `.blancFont` and friends, which pass the environment's size; UIKit
+    /// code passes its own `traitCollection`.
     static func uiFont(_ size: CGFloat, semibold: Bool = false, display: Bool = false,
                        tabular: Bool = false, relativeTo style: UIFont.TextStyle = .body,
-                       traits: UITraitCollection? = nil) -> UIFont {
+                       traits: UITraitCollection) -> UIFont {
         _ = registeredFonts
         let scaled = UIFontMetrics(forTextStyle: style).scaledValue(for: size, compatibleWith: traits)
         let ct = AlloFont.make(size: scaled, weight: display ? 900 : (semibold ? 600 : 400),
@@ -162,5 +146,70 @@ extension Font.TextStyle {
         case .caption2: .caption2
         default: .body
         }
+    }
+}
+
+extension DynamicTypeSize {
+    var contentSizeCategory: UIContentSizeCategory {
+        switch self {
+        case .xSmall: .extraSmall
+        case .small: .small
+        case .medium: .medium
+        case .large: .large
+        case .xLarge: .extraLarge
+        case .xxLarge: .extraExtraLarge
+        case .xxxLarge: .extraExtraExtraLarge
+        case .accessibility1: .accessibilityMedium
+        case .accessibility2: .accessibilityLarge
+        case .accessibility3: .accessibilityExtraLarge
+        case .accessibility4: .accessibilityExtraExtraLarge
+        case .accessibility5: .accessibilityExtraExtraExtraLarge
+        @unknown default: .large
+        }
+    }
+}
+
+/// Sets Allo from the environment's `dynamicTypeSize`, so live size changes and
+/// `.dynamicTypeSize(...)` caps on an ancestor apply, as `.custom(relativeTo:)` did.
+struct BlancFontModifier: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let size: CGFloat
+    var semibold = false
+    var display = false
+    var tabular = false
+    var style: Font.TextStyle = .body
+    /// Test hook: receives the font that was resolved.
+    var onResolve: ((UIFont) -> Void)?
+
+    func body(content: Content) -> some View {
+        let font = BrowserStyle.uiFont(size, semibold: semibold, display: display, tabular: tabular,
+                                       relativeTo: style.uiTextStyle,
+                                       traits: UITraitCollection(preferredContentSizeCategory: typeSize.contentSizeCategory))
+        onResolve?(font)
+        return content.font(Font(font))
+    }
+}
+
+extension BrowserStyle {
+    /// For a `Text` that must stay `Text` (concatenation): the caller reads
+    /// `@Environment(\.dynamicTypeSize)` and passes it in.
+    static func font(_ size: CGFloat, semibold: Bool = false, relativeTo style: Font.TextStyle = .body,
+                     typeSize: DynamicTypeSize) -> Font {
+        Font(uiFont(size, semibold: semibold, relativeTo: style.uiTextStyle,
+                    traits: UITraitCollection(preferredContentSizeCategory: typeSize.contentSizeCategory)))
+    }
+}
+
+extension View {
+    func blancFont(_ size: CGFloat, semibold: Bool = false, relativeTo style: Font.TextStyle = .body) -> some View {
+        modifier(BlancFontModifier(size: size, semibold: semibold, style: style))
+    }
+
+    func blancDisplay(_ size: CGFloat, relativeTo style: Font.TextStyle = .title) -> some View {
+        modifier(BlancFontModifier(size: size, display: true, style: style))
+    }
+
+    func blancNumeric(_ size: CGFloat, semibold: Bool = false, relativeTo style: Font.TextStyle = .body) -> some View {
+        modifier(BlancFontModifier(size: size, semibold: semibold, tabular: true, style: style))
     }
 }

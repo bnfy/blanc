@@ -84,7 +84,7 @@ struct PaletteSheet: View {
                 actionsRow
             }
         }
-        .font(BrowserStyle.font(15))
+        .blancFont(15)
         .tracking(0.15)
         .foregroundStyle(style.text)
         .tint(style.text)
@@ -166,7 +166,7 @@ struct PaletteSheet: View {
             // aside for it.
             TextField(showsUrlPill ? "" : SyncCopy.text("ios.palette.placeholder"),
                       text: Binding(get: { input }, set: { input = $0 }))
-                .font(BrowserStyle.font(17))
+                .blancFont(17)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.webSearch)
@@ -381,8 +381,8 @@ struct PaletteSheet: View {
     /// left it almost at the panel's edge.
     private func groupHeading(_ title: String, count: Int? = nil) -> some View {
         HStack(spacing: 6) {
-            Text(title).font(BrowserStyle.font(11, semibold: true))
-            if let count { Text("\(count)").font(BrowserStyle.numeric(11)) }
+            Text(title).blancFont(11, semibold: true)
+            if let count { Text("\(count)").blancNumeric(11) }
             Spacer()
         }
         .foregroundStyle(style.secondary)
@@ -405,8 +405,8 @@ struct PaletteSheet: View {
             Image(icon: icon).font(.system(size: 16, weight: .regular))
                 .foregroundStyle(style.secondary).frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(BrowserStyle.font(15)).lineLimit(1)
-                Text(subtitle).font(BrowserStyle.font(11)).foregroundStyle(style.secondary).lineLimit(1)
+                Text(title).blancFont(15).lineLimit(1)
+                Text(subtitle).blancFont(11).foregroundStyle(style.secondary).lineLimit(1)
             }
             Spacer(minLength: 4)
         }
@@ -450,8 +450,8 @@ struct PaletteSheet: View {
                                 // The dot sits in the tabs' icon column and the chevron in
                                 // their close column, so the block's contents line up.
                                 GroupDot(color: group.color, style: style).frame(width: 24).padding(.trailing, 2)
-                                Text(group.name).font(BrowserStyle.font(13, semibold: true)).lineLimit(1)
-                                Text("\(section.tabs.count)").font(BrowserStyle.numeric(12)).foregroundStyle(style.secondary)
+                                Text(group.name).blancFont(13, semibold: true).lineLimit(1)
+                                Text("\(section.tabs.count)").blancNumeric(12).foregroundStyle(style.secondary)
                                 Spacer()
                                 Image(icon: group.collapsed ? "chevron.right" : "chevron.down")
                                     .font(.system(size: 11, weight: .semibold)).foregroundStyle(style.secondary)
@@ -531,7 +531,7 @@ struct PaletteSheet: View {
                                 Text("\(device.name) (\(device.tabs.count))")
                             }
                         }
-                        .font(BrowserStyle.font(13))
+                        .blancFont(13)
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                         // The cloud in the rows' icon column, the disclosure
@@ -838,7 +838,8 @@ private struct FadingAddress: View {
     @State private var fullWidth: CGFloat = 0
     @State private var shownWidth: CGFloat = 0
 
-    private var label: Text { Text(address).font(BrowserStyle.font(14)) }
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var label: Text { Text(address).font(BrowserStyle.font(14, typeSize: typeSize)) }
 
     var body: some View {
         label.lineLimit(1)

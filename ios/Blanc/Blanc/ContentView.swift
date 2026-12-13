@@ -333,7 +333,7 @@ struct ContentView: View {
 
     @ViewBuilder private var islandNotices: some View {
         if let sendNotice = manager.sendNotice {
-            Text(sendNotice).font(BrowserStyle.font(13))
+            Text(sendNotice).blancFont(13)
                 .padding(.horizontal, 14).padding(.vertical, 8)
                 .islandSurface(islandStyle, in: Capsule(), shadow: false)
                 .accessibilityAddTraits(.updatesFrequently)
@@ -505,7 +505,7 @@ struct ContentView: View {
         let site = TabTitle.display(tab)
         return HStack(spacing: 6) {
             if !focused {
-                Text(site).font(BrowserStyle.font(12)).lineLimit(1).frame(maxWidth: 160, alignment: .leading)
+                Text(site).blancFont(12).lineLimit(1).frame(maxWidth: 160, alignment: .leading)
             }
             Button { withAnimation(.snappy) { manager.closeTab(tab.id) } } label: {
                 Image(icon: "xmark").font(.system(size: 11, weight: .semibold))
@@ -573,7 +573,7 @@ struct ContentView: View {
                 Image(uiImage: picture).resizable().aspectRatio(contentMode: .fit)
             } else {
                 Text(tab.currentURL.host() ?? tab.pageTitle)
-                    .font(BrowserStyle.font(17))
+                    .blancFont(17)
                     .frame(maxHeight: .infinity)
             }
         }
@@ -885,7 +885,7 @@ struct ContentView: View {
             // The site in SemiBold, as Safari draws its address, so it holds
             // up over busy pages; the placeholder stays regular.
             Text(onStartPage ? SyncCopy.text("pill.placeholder") : displayDomain)
-                .font(BrowserStyle.font(15, semibold: !onStartPage))
+                .blancFont(15, semibold: !onStartPage)
                 .tracking(0.15)
                 .lineLimit(1)
                 .truncationMode(onStartPage ? .tail : .middle)

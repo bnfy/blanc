@@ -109,7 +109,7 @@ struct SettingsSheet: View {
                 }
         }
         .environment(\.dismissSettings, { dismiss() })
-        .font(BrowserStyle.font(17))
+        .blancFont(17)
         .tracking(0.17)
         .foregroundStyle(style.text)
         .tint(BrowserStyle.adaptiveText(visualTheme))
@@ -224,7 +224,7 @@ extension View {
     func settingsTitle(_ title: String) -> some View {
         navigationTitle(title).toolbar {
             ToolbarItem(placement: .principal) {
-                Text(title).font(BrowserStyle.font(17, semibold: true))
+                Text(title).blancFont(17, semibold: true)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .lineLimit(1).minimumScaleFactor(0.8)
                     .accessibilityAddTraits(.isHeader)

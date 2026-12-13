@@ -63,7 +63,7 @@ struct TabGridView: View {
                 close()
             } label: {
                 Label(SyncCopy.text("tab.new"), icon: "plus")
-                    .font(BrowserStyle.font(16, semibold: true))
+                    .blancFont(16, semibold: true)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(style.raised, in: RoundedRectangle(cornerRadius: 16))
                     .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(style.border, lineWidth: 1))
@@ -104,7 +104,7 @@ struct TabGridView: View {
     private func spaceName(_ space: SpaceRecord) -> some View {
         HStack(spacing: 8) {
             SpaceTile(color: space.color, symbol: space.symbol, size: 22)
-            Text(space.name).font(BrowserStyle.font(17, semibold: true)).lineLimit(1)
+            Text(space.name).blancFont(17, semibold: true).lineLimit(1)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -143,7 +143,7 @@ struct TabGridView: View {
                         VStack(spacing: 12) {
                             Image(icon: tab.currentURL.scheme == "blanc" ? "sun.horizon" : "globe")
                                 .font(.system(size: 30, weight: .light))
-                            Text(title(tab)).font(BrowserStyle.font(14)).lineLimit(2)
+                            Text(title(tab)).blancFont(14).lineLimit(2)
                         }
                         .foregroundStyle(style.secondary)
                         .padding(20)
@@ -192,9 +192,9 @@ struct TabGridView: View {
                 }
                 .accessibilityLabel(SyncCopy.text("ios.tabs.close", ["title": title(tab)]))
             }
-            Text(title(tab)).font(BrowserStyle.font(14, semibold: true)).lineLimit(1)
+            Text(title(tab)).blancFont(14, semibold: true).lineLimit(1)
             if let host = tab.currentURL.host, tab.currentURL.scheme != "blanc" {
-                Text(host).font(BrowserStyle.font(12)).foregroundStyle(style.secondary).lineLimit(1)
+                Text(host).blancFont(12).foregroundStyle(style.secondary).lineLimit(1)
             }
         }
     }

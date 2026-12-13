@@ -40,7 +40,7 @@ struct SpaceEditor: View {
                     TextField(SyncCopy.text("ws.editor.name"), text: $name)
                         .accessibilityIdentifier("space.name")
                     if let error {
-                        Text(error).font(BrowserStyle.font(13)).foregroundStyle(.red)
+                        Text(error).blancFont(13).foregroundStyle(.red)
                     }
                 }
                 Section(SyncCopy.text("ws.editor.color")) {

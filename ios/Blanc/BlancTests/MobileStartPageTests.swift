@@ -37,7 +37,7 @@ final class MobileStartPageTests: XCTestCase {
     }
 
     func testAlloIsRegisteredUnderItsPostScriptName() {
-        _ = BrowserStyle.font(14)
+        _ = BrowserStyle.uiFont(14, traits: UITraitCollection(preferredContentSizeCategory: .large))
         XCTAssertNotNil(UIFont(name: BrowserStyle.alloPostScriptName, size: 14))
     }
 

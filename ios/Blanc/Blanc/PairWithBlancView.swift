@@ -29,7 +29,7 @@ struct PairWithBlancSections: View {
             if !enabled && !switching {
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(SettingsCopy.text("syncOffTitle")).font(BrowserStyle.font(17, semibold: true, relativeTo: .headline))
+                        Text(SettingsCopy.text("syncOffTitle")).blancFont(17, semibold: true, relativeTo: .headline)
                         Text(SettingsCopy.text("syncOffBody")).foregroundStyle(.secondary)
                     }
                     Button(action: startPairing) {

@@ -162,7 +162,7 @@ struct SyncSettingsView: View {
                 if value { showSpacesSheet = true } else { manager.turnOffSharedSpaces() }
             }))
             .accessibilityIdentifier("sync.spaces")
-            Text(SyncCopy.text("sharedSpaces.switch.line.iphone")).font(BrowserStyle.font(13, relativeTo: .footnote)).foregroundStyle(.secondary)
+            Text(SyncCopy.text("sharedSpaces.switch.line.iphone")).blancFont(13, relativeTo: .footnote).foregroundStyle(.secondary)
             if on {
                 Button(SyncCopy.text("sharedSpaces.title")) { showSpacesSheet = true }
                     .accessibilityIdentifier("sync.spaces.choose")
