@@ -1,8 +1,8 @@
 name: Unit tests
 
 # Pull requests always report a merge gate. Website-only PRs run the Site
-# suite and skip the Windows and macOS matrix. Shared inputs run both. Pushes
-# to main still test merged combinations on both platforms.
+# suite and skip the Windows and macOS matrix. Shared inputs run both. On
+# main, site.yml handles the build and the same diff rules gate the matrix.
 on:
   push:
     branches: [main]
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   changes:
     name: Classify website changes
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
       website: ${{ steps.paths.outputs.website }}
@@ -27,16 +27,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2 # PR merge commit and its base parent.
+          fetch-depth: 2
       - id: paths
-        shell: bash
-        run: |
-          git rev-parse --verify HEAD^2 >/dev/null
-          git diff --name-only -z --no-renames HEAD^1 HEAD | bash scripts/ci-website-paths.sh >> "$GITHUB_OUTPUT"
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: bash scripts/ci-website-paths.sh --event >> "$GITHUB_OUTPUT"
 
   site:
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.website == 'true' }}
+    if: ${{ github.event_name == 'pull_request' && !cancelled() && needs.changes.outputs.website == 'true' }}
     uses: ./.github/workflows/site.yml
 
   unit:

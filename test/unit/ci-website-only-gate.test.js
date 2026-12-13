@@ -9,6 +9,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const { execFileSync, spawnSync } = require('node:child_process');
 const path = require('node:path');
 
@@ -44,23 +45,85 @@ test('parity guards gate only the Electron jobs, and fail closed', () => {
     'a new job must decide whether it belongs behind the gate');
 });
 
-test('the classifier defaults to the app and treats packaged notices as app files', () => {
-  const changes = jobs(workflow('parity-guards.yml')).changes;
-  assert.match(changes, /\n          app=true\n/, 'push, dispatch and unknown cases run everything');
-  assert.match(changes, /--no-renames HEAD\^1 HEAD/, 'renamed-away paths count');
-  assert.match(changes, /site\/\*\|test\/site\/\*\|docs\/\*\) ;;/);
-  assert.match(changes, /THIRD-PARTY-NOTICES\.md\|ASSET-LICENSE\.md\) app=true/,
-    'files packaged into app.asar are app files');
-  assert.ok(changes.indexOf('THIRD-PARTY-NOTICES.md|') < changes.indexOf('*.md) ;;'),
-    'the packaged notices match before the root Markdown rule');
+test('both workflows classify PRs and main pushes with the same script', () => {
+  for (const file of ['parity-guards.yml', 'unit-tests.yml']) {
+    const changes = jobs(workflow(file)).changes;
+    assert.match(changes, /BEFORE: \$\{\{ github.event.before \}\}/);
+    assert.match(changes, /bash scripts\/ci-website-paths\.sh --event >> "\$GITHUB_OUTPUT"/);
+    assert.doesNotMatch(changes, /if: github.event_name == 'pull_request'\s*\n/);
+  }
 });
 
-// Runs the classifier's own case statement, as the `changes` job does, over the given paths.
+const classifier = path.join(ROOT, 'scripts/ci-website-paths.sh');
+function classify(paths, event = 'pull_request') {
+  const output = execFileSync('bash', [classifier], {
+    encoding: 'utf8', env: { ...process.env, GITHUB_EVENT_NAME: event },
+    input: paths.length ? paths.join('\0') + '\0' : '',
+  });
+  return Object.fromEntries(output.trim().split('\n').map(line => line.split('=')));
+}
+
+const homepage = [
+  'docs/website-family-homepage-claims.json', 'site/src/pages/index.astro', 'test/site/header.test.mjs',
+  'test/unit/patron-checkout-cta.test.js', 'test/unit/public-truth.test.js',
+  'test/unit/site-attribution-consent.test.js', 'test/unit/site-cream.test.js', 'test/unit/site-island-visual.test.js',
+  'test/unit/website-feature-evidence.test.js', 'test/unit/website-home-demos.test.js', 'test/unit/website-home-hero.test.js',
+  'test/unit/website-horizon-shield.test.js', 'test/unit/website-revamp-trust.test.js',
+];
+
+test('the #1952 homepage change skips both desktop suites, including after merge', () => {
+  for (const event of ['pull_request', 'push']) {
+    assert.deepEqual(classify(homepage, event), { website: 'true', website_only: 'true', app: 'false' });
+    for (const file of ['src/main/main.js', 'test/unit/site-zoom.test.js', 'test/unit/site-security.test.js',
+      'test/unit/site-mute.test.js', 'test/unit/site-unknown.test.js', 'test/desktop/steps/shared-spaces.steps.js',
+      'package.json', 'assets/sunrise-mark.svg', 'ASSET-LICENSE.md', 'nested/file.md']) {
+      assert.deepEqual(classify([...homepage, file], event),
+        { website: 'true', website_only: 'false', app: 'true' }, file);
+    }
+  }
+  assert.equal(classify(['test/unit/patron-checkout-cta.test.js']).app, 'true');
+  assert.equal(classify(['site/page.astro', 'test/unit/patron-checkout-cta.test.js']).app, 'true');
+  assert.equal(classify([]).app, 'true');
+});
+
+test('the event diff includes both sides of renames and every commit in a push', t => {
+  const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'website-ci-'));
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.org',
+    '-c', 'commit.gpgsign=false', ...args], { cwd, encoding: 'utf8' }).trim();
+  const run = (event, before = '') => execFileSync('bash', [classifier, '--event'], {
+    cwd, encoding: 'utf8', env: { ...process.env, GITHUB_EVENT_NAME: event, BEFORE: before },
+  });
+  git('init', '-q', '-b', 'main');
+  fs.writeFileSync(path.join(cwd, 'desktop.js'), 'original');
+  git('add', '.');
+  git('commit', '-qm', 'base');
+  const before = git('rev-parse', 'HEAD');
+  const invalid = spawnSync('bash', [classifier, '--event'], {
+    cwd, encoding: 'utf8', env: { ...process.env, GITHUB_EVENT_NAME: 'pull_request' },
+  });
+  assert.notEqual(invalid.status, 0);
+  assert.equal(invalid.stdout, '', 'a missing PR base must never publish a skip decision');
+  git('switch', '-qc', 'feature');
+  fs.mkdirSync(path.join(cwd, 'site'));
+  git('mv', 'desktop.js', 'site/moved.js');
+  git('commit', '-qm', 'rename');
+  const rename = git('rev-parse', 'HEAD');
+  fs.writeFileSync(path.join(cwd, 'site/index.html'), 'home');
+  git('add', '.');
+  git('commit', '-qm', 'website');
+  assert.match(run('push', rename), /website_only=true\napp=false/);
+  assert.match(run('push', before), /website_only=false\napp=true/);
+  git('switch', '-q', 'main');
+  git('merge', '-q', '--no-ff', 'feature', '-m', 'merge');
+  assert.match(run('pull_request'), /website_only=false\napp=true/);
+  for (const event of ['workflow_dispatch', 'schedule', 'push']) {
+    assert.match(run(event), /website_only=false\napp=true/);
+  }
+});
+
 function electronJobsRun(paths) {
-  const changes = jobs(workflow('parity-guards.yml')).changes;
-  const loop = changes.slice(changes.indexOf('while IFS= read -r f; do'), changes.indexOf('done < "$RUNNER_TEMP/changed.txt"'));
-  const script = 'app=false\n' + loop.replace(/^ {12}/gm, '') + 'done\necho "$app"\n';
-  return execFileSync('bash', ['-c', script], { encoding: 'utf8', input: paths.join('\n') + '\n' }).trim().split('\n').pop() === 'true';
+  return classify(paths).app === 'true';
 }
 
 test('a beta download update skips the Electron jobs; anything in the app still runs them (2026-11-29)', () => {
@@ -76,7 +139,7 @@ test('a beta download update skips the Electron jobs; anything in the app still 
   assert.equal(electronJobsRun(['README.md', 'docs/x.md', 'site/a.astro']), false);
 });
 
-test('the merge workflow reports on every PR and keeps cross-platform tests on main', () => {
+test('the merge workflow reports on every PR and avoids duplicate Site runs on main', () => {
   const text = workflow('unit-tests.yml');
   const on = text.slice(text.indexOf('\non:\n'), text.indexOf('\npermissions:'));
   assert.match(on, /\n  pull_request:\n/);
@@ -84,7 +147,7 @@ test('the merge workflow reports on every PR and keeps cross-platform tests on m
   assert.doesNotMatch(on, /paths/, 'no path filter on the required workflow');
 
   const all = jobs(text);
-  assert.match(all.changes, /--name-only -z --no-renames HEAD\^1 HEAD/, 'both sides of a rename count');
+  assert.ok(all.site.includes("github.event_name == 'pull_request'"));
   assert.match(all.unit, /needs: changes/);
   assert.ok(all.unit.includes("needs.changes.outputs.website_only != 'true'"));
   assert.ok(all.site.includes("needs.changes.outputs.website == 'true'"));
@@ -106,19 +169,15 @@ test('only website paths skip the native unit matrix', () => {
     [[], false, false],
   ];
   for (const [paths, website, websiteOnly] of cases) {
-    const result = execFileSync('bash', ['scripts/ci-website-paths.sh'], {
-      cwd: ROOT,
-      encoding: 'utf8',
-      input: paths.length ? paths.join('\0') + '\0' : '',
-    });
-    assert.equal(result, `website=${website}\nwebsite_only=${websiteOnly}\n`, JSON.stringify(paths));
+    const result = classify(paths);
+    assert.equal(result.website, String(website), JSON.stringify(paths));
+    assert.equal(result.website_only, String(websiteOnly), JSON.stringify(paths));
   }
 
   // Every push path that triggers Site must also trigger it in a PR.
   for (const pattern of workflow('site.yml').matchAll(/^      - '(.+)'$/gm)) {
     const file = pattern[1].replace('**', 'example');
-    const result = execFileSync('bash', ['scripts/ci-website-paths.sh'], { cwd: ROOT, encoding: 'utf8', input: file + '\0' });
-    assert.match(result, /^website=true\n/, file);
+    assert.equal(classify([file]).website, 'true', file);
   }
 });
 
