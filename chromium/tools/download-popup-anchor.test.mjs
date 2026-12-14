@@ -1,0 +1,55 @@
+// Chromium's download popup opens under the Island's downloads button, and
+// its start animation never flies at the hidden toolbar (owner, December 14,
+// 2026). Before this, the popup took upstream's no-toolbar fallback at the
+// page's top right and a 64 px arrow flashed by the window's corner.
+import assert from 'node:assert/strict';
+import {existsSync, readFileSync} from 'node:fs';
+import test from 'node:test';
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+const ui = read('../blanc/browser/ui/blanc_prototype_ui.cc');
+const host = read('../blanc/island/host.js');
+const lane = JSON.parse(read('../lanes/desktop.json'));
+const patchUrl = new URL('../patches/0145-blanc-download-started-animation.patch', import.meta.url);
+const patch = existsSync(patchUrl) ? readFileSync(patchUrl, 'utf8') : '';
+
+test('the host reports the downloads button, and nothing while it is hidden', () => {
+  assert.match(host, /querySelector\('\.pill-download'\)/);
+  assert.match(host, /request\('downloadsButtonBounds', JSON\.parse\(downloadsNext\)\)/);
+  assert.match(host, /downloadsBox && !downloadsButton\.hidden && downloadsBox\.width > 0[\s\S]{0,200}: \[0, 0, 0, 0\]/);
+});
+
+test('native code keeps the bounds and places an anchor that takes no input', () => {
+  assert.match(ui, /method == "downloadsButtonBounds" && args\.size\(\) == 4/);
+  assert.match(ui, /gfx::Rect downloads_button_bounds;/);
+  assert.match(ui, /views::ViewTracker downloads_anchor;/);
+  assert.match(ui, /SetCanProcessEventsWithinSubtree\(false\)/);
+  assert.match(ui, /GetViewAccessibility\(\)\.SetIsIgnored\(true\)/);
+});
+
+test('the popup anchors to the Island only for downloads, else Chromium decides', () => {
+  const wrapper = ui.slice(ui.indexOf('class IslandPinnedActions final'), ui.indexOf('class IslandToolbarProvider final'));
+  assert.ok(wrapper.length > 0, 'IslandPinnedActions comes before the provider');
+  assert.match(wrapper, /id != kActionShowDownloads\) return nullptr;/);
+  assert.match(wrapper, /anchor && anchor->IsDrawn\(\) \? anchor : nullptr/);
+  assert.match(wrapper, /void GetBubbleAnchorAsync[\s\S]*?if \(id != kActionShowDownloads\) \{\n\s+inner_->GetBubbleAnchorAsync\(id, std::move\(callback\)\);/);
+  // A download that finishes at once asks before the Island has shown and
+  // reported its button: wait up to a second, then Chromium places it.
+  assert.match(wrapper, /kDownloadsAnchorTries = 20;/);
+  assert.match(wrapper, /base::Milliseconds\(50\)/);
+  assert.match(wrapper, /if \(tries_left == 0\) \{\n\s+inner_->GetBubbleAnchorAsync\(kActionShowDownloads, std::move\(callback\)\);/);
+  // The callback always runs, even if the window's toolbar went away.
+  assert.match(wrapper, /if \(!self\) \{\n\s+std::move\(callback\)\.Run\(base::unexpected\(GetAnchorFailureReason::kAnchorNotFound\)\);/);
+  assert.match(wrapper, /base::WeakPtrFactory<IslandPinnedActions> weak_factory_\{this\};\n\};/);
+  // The hidden toolbar's button stays Chromium's: its icon and screen-reader
+  // alerts keep working.
+  assert.match(wrapper, /DownloadButton\* GetDownloadButton\(\) override \{ return inner_->GetDownloadButton\(\); \}/);
+  assert.match(ui, /PinnedToolbarActions\* GetPinnedToolbarActions\(\) override \{\n\s+auto\* inner = delegate_ \? delegate_->GetPinnedToolbarActions\(\) : nullptr;/);
+});
+
+test('patch 0145 skips the start animation while the toolbar is hidden', () => {
+  assert.ok(lane.patches.includes('patches/0145-blanc-download-started-animation.patch'));
+  assert.match(patch, /\+\+\+ b\/chrome\/browser\/ui\/views\/download\/bubble\/download_toolbar_ui_controller\.cc/);
+  assert.match(patch, /^-  if \(auto\* button = GetDownloadsButton\(browser_view_\)\) \{\n(?:\+  \/\/.*\n)+\+  auto\* button = GetDownloadsButton\(browser_view_\);\n\+  if \(button && browser_view_->IsToolbarVisible\(\)\) \{$/m);
+  assert.equal((patch.match(/^@@/gm) || []).length, 1);
+});

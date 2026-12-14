@@ -62,6 +62,7 @@
   // No menu button until the strip reports one (the Mac never does).
   let menuButtonGeometry = '[0,0,0,0]';
   let pillGeometry = '[0,0,0,0]';
+  let downloadsGeometry = '[0,0,0,0]';
   // Rail hover previews (set up with the rail hooks below; null until then).
   let railHover = null;
   let blockerRecoveryShown = false;
@@ -1701,6 +1702,18 @@
     if (menuNext !== menuButtonGeometry) {
       menuButtonGeometry = menuNext;
       request('menuButtonBounds', JSON.parse(menuNext)).catch(error => notice(error.message));
+    }
+    // Chromium's download popup opens under the downloads button
+    // (IslandPinnedActions); nothing while the button isn't showing, and
+    // Chromium places it as it would without a toolbar.
+    const downloadsButton = pillBox && pillBox.width > 0 ? strip.contentDocument.querySelector('.pill-download') : null;
+    const downloadsBox = downloadsButton?.getBoundingClientRect();
+    const downloadsNext = JSON.stringify(downloadsBox && !downloadsButton.hidden && downloadsBox.width > 0
+      ? [stripBox.x + downloadsBox.x, stripBox.y + downloadsBox.y, downloadsBox.width, downloadsBox.height].map(islandDip)
+      : [0, 0, 0, 0]);
+    if (downloadsNext !== downloadsGeometry) {
+      downloadsGeometry = downloadsNext;
+      request('downloadsButtonBounds', JSON.parse(downloadsNext)).catch(error => notice(error.message));
     }
     if (next !== geometry) {
       geometry = next;

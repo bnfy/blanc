@@ -416,6 +416,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "ui/views/controls/menu/menu_model_adapter.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/view_tracker.h"
+#include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions.h"
 #include "ui/gfx/geometry/rounded_corners_f.h"
 #include "chrome/browser/password_manager/chrome_password_manager_client.h"
 #include "chrome/browser/ui/autofill/chrome_autofill_client.h"
@@ -1338,6 +1339,109 @@ base::Value ArchiveNotice(Profile* profile) {
       ? base::Value(base::DictValue().Set("count", *notice.FindInt("count"))) : base::Value();
 }
 
+// Chromium's download popup hangs from the Island's downloads button. The
+// toolbar it would hang from is hidden, so upstream would use its fallback
+// for a window without one, the page's top right. Everything else, the
+// hidden toolbar's own download button included (its icon state and screen
+// reader alerts), stays Chromium's.
+class IslandPinnedActions final : public PinnedToolbarActions {
+ public:
+  IslandPinnedActions(PinnedToolbarActions* inner,
+                      base::RepeatingCallback<views::View*()> downloads_anchor)
+      : inner_(inner), downloads_anchor_(std::move(downloads_anchor)) {}
+  PinnedToolbarActions* inner() const { return inner_; }
+
+  views::BubbleAnchor GetBubbleAnchor(actions::ActionId id) override {
+    if (auto* anchor = DownloadsAnchor(id)) return views::BubbleAnchor(anchor);
+    return inner_->GetBubbleAnchor(id);
+  }
+  void GetBubbleAnchorAsync(
+      actions::ActionId id,
+      base::OnceCallback<void(BubbleAnchorResult)> callback) override {
+    if (id != kActionShowDownloads) {
+      inner_->GetBubbleAnchorAsync(id, std::move(callback));
+      return;
+    }
+    WaitForDownloadsAnchor(std::move(callback), kDownloadsAnchorTries);
+  }
+  DownloadButton* GetDownloadButton() override { return inner_->GetDownloadButton(); }
+  void UpdateActionState(actions::ActionId id, bool is_active) override {
+    inner_->UpdateActionState(id, is_active);
+  }
+  void ShowActionEphemerallyInToolbar(actions::ActionId id, bool show) override {
+    inner_->ShowActionEphemerallyInToolbar(id, show);
+  }
+  bool IsActionPinned(actions::ActionId id) override { return inner_->IsActionPinned(id); }
+  bool IsActionPoppedOut(actions::ActionId id) override { return inner_->IsActionPoppedOut(id); }
+  bool IsActionPinnedOrPoppedOut(actions::ActionId id) override {
+    return inner_->IsActionPinnedOrPoppedOut(id);
+  }
+  bool IsActionHighlighted(actions::ActionId id) override { return inner_->IsActionHighlighted(id); }
+  void PostOrQueueActionAfterAnimation(base::OnceClosure action) override {
+    inner_->PostOrQueueActionAfterAnimation(std::move(action));
+  }
+  PinnedActionToolbarButton* GetChromeLabsButton() override { return inner_->GetChromeLabsButton(); }
+  void UpdatePinnedStateAndAnnounce(actions::ActionId id, bool pin) override {
+    inner_->UpdatePinnedStateAndAnnounce(id, pin);
+  }
+  void MovePinnedAction(actions::ActionId id, int target_index) override {
+    inner_->MovePinnedAction(id, target_index);
+  }
+  void MovePinnedActionBy(actions::ActionId id, int delta) override {
+    inner_->MovePinnedActionBy(id, delta);
+  }
+  bool IsOverflowed(actions::ActionId id) override { return inner_->IsOverflowed(id); }
+  views::View* GetContainerView() override { return inner_->GetContainerView(); }
+  bool ShouldAnyButtonsOverflow(gfx::Size available_size) const override {
+    return inner_->ShouldAnyButtonsOverflow(available_size);
+  }
+  actions::ActionItem* GetActionItemFor(actions::ActionId id) override {
+    return inner_->GetActionItemFor(id);
+  }
+  const std::vector<actions::ActionId>& PinnedActionIds() const override {
+    return inner_->PinnedActionIds();
+  }
+
+ private:
+  views::View* DownloadsAnchor(actions::ActionId id) const {
+    if (id != kActionShowDownloads) return nullptr;
+    views::View* anchor = downloads_anchor_.Run();
+    return anchor && anchor->IsDrawn() ? anchor : nullptr;
+  }
+  // A download that finishes at once asks before the Island has shown its
+  // downloads button and reported where it is: wait up to a second (20 x 50
+  // ms), then Chromium places the popup as it would without a toolbar.
+  static constexpr int kDownloadsAnchorTries = 20;
+  void WaitForDownloadsAnchor(
+      base::OnceCallback<void(BubbleAnchorResult)> callback, int tries_left) {
+    if (auto* anchor = DownloadsAnchor(kActionShowDownloads)) {
+      std::move(callback).Run(views::BubbleAnchor(anchor));
+      return;
+    }
+    if (tries_left == 0) {
+      inner_->GetBubbleAnchorAsync(kActionShowDownloads, std::move(callback));
+      return;
+    }
+    base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
+        FROM_HERE,
+        base::BindOnce(
+            [](base::WeakPtr<IslandPinnedActions> self,
+               base::OnceCallback<void(BubbleAnchorResult)> callback,
+               int tries_left) {
+              if (!self) {
+                std::move(callback).Run(base::unexpected(GetAnchorFailureReason::kAnchorNotFound));
+                return;
+              }
+              self->WaitForDownloadsAnchor(std::move(callback), tries_left);
+            },
+            weak_factory_.GetWeakPtr(), std::move(callback), tries_left - 1),
+        base::Milliseconds(50));
+  }
+  raw_ptr<PinnedToolbarActions> inner_;
+  base::RepeatingCallback<views::View*()> downloads_anchor_;
+  base::WeakPtrFactory<IslandPinnedActions> weak_factory_{this};
+};
+
 // Like Electron's faux header, use the mode of the rendered top two rows.
 // Only the active, visible page is sampled. Pixels never leave this process.
 // Preserve native controls while giving hidden-menu bubbles a real Island view
@@ -1347,12 +1451,15 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
                                     public views::ViewObserver {
  public:
   IslandToolbarProvider(ToolbarButtonProvider* delegate, views::View* anchor,
-                        views::View* toolbar)
-      : delegate_(delegate), anchor_(anchor) {
+                        views::View* toolbar,
+                        base::RepeatingCallback<views::View*()> downloads_anchor)
+      : delegate_(delegate), anchor_(anchor),
+        downloads_anchor_(std::move(downloads_anchor)) {
     toolbar_observation_.Observe(toolbar);
   }
   void OnViewIsDeleting(views::View* view) override {
     delegate_ = nullptr;
+    pinned_.reset();
     toolbar_observation_.Reset();
   }
   ~IslandToolbarProvider() override = default;
@@ -1364,7 +1471,11 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
     return delegate_->GetExtensionsContainerViews();
   }
   PinnedToolbarActions* GetPinnedToolbarActions() override {
-    return delegate_->GetPinnedToolbarActions();
+    auto* inner = delegate_ ? delegate_->GetPinnedToolbarActions() : nullptr;
+    if (!inner) return nullptr;
+    if (!pinned_ || pinned_->inner() != inner)
+      pinned_ = std::make_unique<IslandPinnedActions>(inner, downloads_anchor_);
+    return pinned_.get();
   }
   gfx::Size GetToolbarButtonSize() const override {
     return delegate_->GetToolbarButtonSize();
@@ -1461,6 +1572,8 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
       toolbar_observation_{this};
   raw_ptr<ToolbarButtonProvider> delegate_;
   raw_ptr<views::View> anchor_;
+  base::RepeatingCallback<views::View*()> downloads_anchor_;
+  std::unique_ptr<IslandPinnedActions> pinned_;
 };
 
 scoped_refptr<base::SequencedTaskRunner> SpaceRunner();
@@ -1891,6 +2004,11 @@ class Owner : public base::SupportsUserData::Data,
   // The strip's own menu button, where it draws one (Windows and Linux), in
   // the Island view's coordinates: never part of the window's drag handle.
   gfx::Rect menu_button_bounds;
+  // The strip's downloads button, in the Island view's coordinates, empty
+  // while it isn't showing; downloads_anchor sits over it for Chromium's
+  // download popup (IslandPinnedActions).
+  gfx::Rect downloads_button_bounds;
+  views::ViewTracker downloads_anchor;
   // The resting Island in the strip, in the Island view's coordinates: never
   // part of the window's drag handle, even while interactive_bounds names
   // something else (a site's permission prompt, a sheet). Without it a
@@ -12801,6 +12919,14 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       reply(true, base::Value());
       return;
     }
+    if (method == "downloadsButtonBounds" && args.size() == 4 &&
+        std::ranges::all_of(args, [](const auto& v) { return v.is_int(); })) {
+      owner->downloads_button_bounds = gfx::Rect(args[0].GetInt(), args[1].GetInt(),
+          std::max(0, args[2].GetInt()), std::max(0, args[3].GetInt()));
+      if (BrowserViewFor(owner)) BrowserViewFor(owner)->InvalidateLayout();
+      reply(true, base::Value());
+      return;
+    }
     if (method == "menuButtonBounds" && args.size() == 4 &&
         std::ranges::all_of(args, [](const auto& v) { return v.is_int(); })) {
       owner->menu_button_bounds = gfx::Rect(args[0].GetInt(), args[1].GetInt(),
@@ -15345,7 +15471,10 @@ ToolbarButtonProvider* ToolbarProvider(BrowserWindowInterface* browser,
   auto* owner = view ? GetOwner(view->GetWebContents()) : nullptr;
   if (!owner) return delegate;
   if (!owner->toolbar_provider)
-    owner->toolbar_provider = std::make_unique<IslandToolbarProvider>(delegate, view, parent->toolbar());
+    owner->toolbar_provider = std::make_unique<IslandToolbarProvider>(
+        delegate, view, parent->toolbar(),
+        base::BindRepeating([](Owner* owner) { return owner->downloads_anchor.view(); },
+                            base::Unretained(owner)));
   return owner->toolbar_provider.get();
 }
 
@@ -16454,6 +16583,26 @@ void LayoutIsland(views::View* parent, int top) {
   auto* extensions = browser_view->toolbar()->extensions_container_for_testing();
   const bool page_fullscreen = IsPageFullscreen(browser_view->browser());
   view->SetVisible(!page_fullscreen);
+  // Over the Island's downloads button, for Chromium's download popup. It
+  // draws nothing, takes no input and isn't in the accessibility tree.
+  {
+    auto* anchor = owner->downloads_anchor.view();
+    if (anchor && anchor->parent() != view->parent()) {
+      anchor->parent()->RemoveChildViewT(anchor);
+      anchor = nullptr;
+    }
+    if (!anchor) {
+      auto created = std::make_unique<views::View>();
+      created->SetCanProcessEventsWithinSubtree(false);
+      created->GetViewAccessibility().SetIsIgnored(true);
+      anchor = view->parent()->AddChildView(std::move(created));
+      owner->downloads_anchor.SetView(anchor);
+    }
+    auto bounds = owner->downloads_button_bounds;
+    bounds.Offset(view->x(), view->y());
+    anchor->SetBoundsRect(bounds);
+    anchor->SetVisible(!page_fullscreen && !bounds.IsEmpty());
+  }
 #if BUILDFLAG(IS_MAC)
   if (owner->glass) {
     owner->glass->Layout(page_fullscreen);

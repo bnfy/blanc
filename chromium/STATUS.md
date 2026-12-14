@@ -21,6 +21,30 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-14 — Chromium's download popup opens under the Island (owner decision, patch 0145).**
+  Chromium's partial download view still opened after every finished
+  download, at the page's top right (upstream's place for a window without a
+  toolbar), and its start animation flashed a 64 px arrow by the window's
+  corner, aimed at the hidden toolbar button. The owner chose to keep the
+  popup and attach it to the Island. The host reports the strip's downloads
+  button (`downloadsButtonBounds`), native code keeps an anchor view over it
+  that draws nothing, takes no input and is left out of the accessibility
+  tree, and `IslandPinnedActions` answers Chromium's anchor request for
+  `kActionShowDownloads` with it, waiting up to a second for a download that
+  finishes before the Island has shown the button; every other action, and
+  the hidden button itself (its icon state and screen-reader alerts), stays
+  Chromium's. Patch 0145 skips the start animation while the toolbar isn't
+  showing. Checked on the Mac Studio's Prototype by real link clicks on this
+  MacBook Pro: from two fresh profiles a 3 MB file that finished at once,
+  and a second download with the button already showing, each opened the
+  popup with its right edge on the button's and its top on the button's
+  bottom, and no other window appeared. Not checked: Windows and Linux
+  (the same code; the anchor's pass-through of clicks matters there),
+  vertical tabs and auto-hide, which fall back to Chromium's place.
+  Patch 0145 touches 1 path in 1 hunk. The desktop lane has 136 incremental
+  patches covering 434 paths and 1117 hunks (467 paths and 1306 hunks with
+  the foundation baseline).
+
 - **2026-12-14 — Liquid Glass on by default (owner decision).**
   After the go/no-go checks, the owner chose to ship the Island's native
   Liquid Glass on in 2.0: `kBlancMacLiquidGlass` is now
