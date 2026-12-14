@@ -14,3 +14,12 @@ test('both Island trees are checked out with LF line endings', () => {
   assert.equal(adds.length, 2, 'the before and after trees each come from an autocrlf=false worktree');
   assert.doesNotMatch(script, /assemble\(root,/, 'the runner checkout itself may have CRLF files');
 });
+
+test('the before sets skip scenes beta.18 has no page for', () => {
+  // Blanc Canvas is new in 2.0: beta.18's host refuses openPage('paint')
+  // ("Use Chromium's native controls"), which failed both before sets of run
+  // 49229863588 though every other capture was taken.
+  assert.match(script, /variant === 'before' \? \['-canvas'\] : \[\]/);
+  const captures = fs.readFileSync(new URL('../tests/rebrand-captures.mjs', import.meta.url), 'utf8');
+  assert.match(captures, /startsWith\('-'\)/, 'rebrand-captures.mjs takes -scene to leave one out');
+});

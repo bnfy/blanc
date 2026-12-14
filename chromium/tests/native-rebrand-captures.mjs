@@ -38,7 +38,9 @@ try {
     for (const mode of ['light', 'dark']) {
       const folder = path.join(out, `${variant}-${mode}`);
       console.log(`== ${variant} ${mode}`);
-      const run = spawnSync(process.execPath, [path.join(root, 'chromium/tests/rebrand-captures.mjs'), configFile, assets[variant], mode, folder],
+      // Blanc Canvas is new in 2.0: beta.18's host has no page to open.
+      const leaveOut = variant === 'before' ? ['-canvas'] : [];
+      const run = spawnSync(process.execPath, [path.join(root, 'chromium/tests/rebrand-captures.mjs'), configFile, assets[variant], mode, folder, ...leaveOut],
         {stdio: 'inherit', timeout: 20 * 60 * 1000});
       const files = fs.existsSync(folder) ? fs.readdirSync(folder).filter(name => name.endsWith('.png')).sort() : [];
       summary.sets.push({variant, mode, status: run.status ?? null, files});

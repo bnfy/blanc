@@ -67,7 +67,10 @@ const SCENES = {
   'settings-about': {open: `${API}.openPage('settings', 'help')`, wait: 2500, close: 'window.BlancPrototypeHost.closeSheet()'},
   canvas: {tab: `${API}.openPage('paint')`, wait: 2500},
 };
-const scenes = asked.length ? asked : [...Object.keys(SCENES), 'onboarding'];
+// Scenes named on the command line, all by default; -name leaves one out.
+const named = asked.filter(a => !a.startsWith('-')), skipped = asked.filter(a => a.startsWith('-')).map(a => a.slice(1));
+const scenes = (named.length ? named : [...Object.keys(SCENES), 'onboarding']).filter(name => !skipped.includes(name));
+for (const name of skipped) assert.ok(SCENES[name] || name === 'onboarding', `unknown scene ${name}`);
 for (const name of scenes) assert.ok(SCENES[name] || name === 'onboarding', `unknown scene ${name}`);
 
 fs.mkdirSync(out, {recursive: true});
