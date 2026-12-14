@@ -46,10 +46,9 @@ fi
 echo "Creative Cloud isn't running as blanc-test."
 # A browser that waits ~30 s for the window server voids the controls
 # (2026-12-06, in a blanc-test session left logged in for days;
-# session-check.mjs). Checked before the rule goes on, with the prototype the
-# controls use, as blanc-test in the session the run will use.
-CHECK_APP="$DIR/prototype/Blanc Prototype.app/Contents/MacOS/Blanc Prototype"
-[ -x "$CHECK_APP" ] || CHECK_APP="$DIR/beta/Blanc Beta.app/Contents/MacOS/Blanc Beta"
+# session-check.mjs). Checked before the rule goes on, with the beta the run
+# uses, as blanc-test in the session the run will use.
+CHECK_APP="$DIR/beta/Blanc Beta.app/Contents/MacOS/Blanc Beta"
 in_session /usr/local/bin/node "$HERE/session-check.mjs" "$CHECK_APP" "$HOST_USER" ||
   { echo "Nothing started; the firewall rule is off." >&2; exit 1; }
 START=$(date +%s)

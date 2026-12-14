@@ -26,7 +26,9 @@ nettop -L 0 -s 1 -n -x > "$OUT/nettop.csv" 2>/dev/null &
 NETTOP=$!
 say() { echo "$(stamp) $1" | tee -a "$OUT/user.log"; }
 run() { say "$1"; shift; caffeinate -d -i "$@"; }
-run "controls (before)" $NODE tests/outbound/controls.mjs "$CFG" "$OUT/controls-before.json"
+# The browser controls use the beta itself (release-browser.mjs): in the
+# owner's session the Prototype's DCHECKs stop on the owner's unreadable fonts.
+run "controls (before)" $NODE tests/outbound/controls.mjs "$CFG" "$OUT/controls-before.json" --browser "$APP"
 # The beta keeps its cookie key in the Keychain, and blanc-test's login
 # keychain is locked unless blanc-test is logged in, which it no longer needs
 # to be (beta-root-remote.sh runs this in the owner's session). A locked
@@ -58,7 +60,7 @@ security create-keychain -p "$KC_PW" "$RUN_KC" &&
 unset KC_PW
 say "the run's keychain is $(security default-keychain -d user | tr -d ' "')"
 run "beta scenarios" $NODE tests/outbound/beta-scenarios.mjs "$APP" "$OUT" > "$OUT/beta-scenarios.log" 2>&1
-run "controls (after)" $NODE tests/outbound/controls.mjs "$CFG" "$OUT/controls-after.json"
+run "controls (after)" $NODE tests/outbound/controls.mjs "$CFG" "$OUT/controls-after.json" --browser "$APP"
 # Chromium writes its network logs owner-only; the owner analyzes them.
 chmod -R a+rX "$OUT"
 say "Done ($OUT). Then: sudo $R/tests/outbound/root.sh stop"
