@@ -4652,6 +4652,21 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Fourteenth Windows beta public (2026-12-14):** Blanc Beta 160.0.8195.948, GitHub
+pre-release `chromium-beta-windows-160.0.8195.948` at `808ff1993` (never latest;
+v1.56.0 stayed latest), published 03:08 UTC (10:08 p.m. EST, December 13) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261213-1446` passed 636 suite cases with none rerun, signing run 49194544071
+(owner-approved), owner-signed package `ac7dbe82…`, staging gate 49199218496, whose
+update proof updated the public 942 to 948, Sigstore-signed `SHA256SUMS` (Safari's
+callback timed out; the owner entered the code), verify-public 49203247854.
+Candidate `windows-x64-f52e2cd0e242585f`. Its changes: the Blanc 2.0 look (Allo, the
+new wordmark, eight themes with Champagne the default, the closed Island as a pill of
+site icons, the open-sea Start Page wallpaper), Blanc Canvas, and the blocker's status
+in the interface language. blanc.day offers 160.0.8195.948 (#1979; blanc-ping
+`7cda6b87`, Production `f6da20f0`). The same night's Linux half failed on
+`F41-named-workspaces.feature:16` on arm64 twice; the cause and fix are `7d0ade4f5`.
+
 **Thirteenth Windows beta public (2026-12-11):** Blanc Beta 160.0.8195.942, GitHub
 pre-release `chromium-beta-windows-160.0.8195.942` at `dbe3e8b97` (never latest;
 v1.56.0 stayed latest), published 18:32 UTC through `windows-beta-prep.mjs` and

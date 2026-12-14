@@ -195,6 +195,21 @@
       "signingRun": 48843580239,
       "stagingGateRun": 48846779565,
       "note": "Thirteenth Windows Blanc Beta, from night 20261211-0400 (636 suite cases, one, quiet-tabs.feature:70, passing on the rerun), published 2026-12-11 18:32 UTC as its own GitHub pre-release (not latest) through windows-release.mjs: pinned tabs as site tiles, Hairline icons, a smoother Island panel, more keyboard shortcuts, and Sync no longer reporting a false \"Could not check sync\" (008205b6f). Its staging gate's update proof updated the public 160.0.8195.941 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums; verify-public run 48848462785."
+    },
+    {
+      "build": 948,
+      "version": "160.0.8195.948",
+      "tag": "chromium-beta-windows-160.0.8195.948",
+      "date": "2026-12-14",
+      "sourceCommit": "808ff1993775f5237cc7a331963e9ee7dabb46b2",
+      "candidate": "windows-x64-f52e2cd0e242585f",
+      "candidateZipSha256": "f9237bdefafce73fea7012b3b5d0d0107da436f93cb6d8449ea687bf7c9cf4ed",
+      "setupSHA256": "54f1cf7b8ccab776f3c04076538c76df78f4e072e44693983f09abfc9614dd0d",
+      "installerSHA256": "ff646cf2efcf6ac56ba21c3a7cf50731fa3f8b83c48768e624b2c170e9271db4",
+      "packageSHA256": "ac7dbe8291c06fbe53928c05c352942a8d73b444353acedd6a8a6a9f3a0f865a",
+      "signingRun": 49194544071,
+      "stagingGateRun": 49199218496,
+      "note": "Fourteenth Windows Blanc Beta, from night 20261213-1446 (636 suite cases, none rerun), published 2026-12-14 03:08 UTC (10:08 p.m. EST, December 13) as its own GitHub pre-release (not latest) through windows-release.mjs: the Blanc 2.0 look (Allo, the new wordmark, eight themes with Champagne the default, the closed Island as a pill of site icons with pinned tabs in their own well, the open-sea Start Page wallpaper), Blanc Canvas, and the blocker's status in the interface language. Its staging gate's update proof updated the public 160.0.8195.942 to it. Signed by Bananify Creative, owner-signed update package, Sigstore-signed checksums (the Safari callback timed out and the owner entered the code); verify-public run 49203247854."
     }
   ]
 }
