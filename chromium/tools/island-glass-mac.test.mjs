@@ -14,7 +14,7 @@ const css = read('island/prototype.css');
 const hostCss = read('island/host.css');
 
 test('only an opted-in Mac Island main frame creates or updates glass', () => {
-  assert.match(ui, /#if BUILDFLAG\(IS_MAC\)\s+BASE_FEATURE\(kBlancMacLiquidGlass, base::FEATURE_DISABLED_BY_DEFAULT\);\s+#endif/);
+  assert.match(ui, /#if BUILDFLAG\(IS_MAC\)\s+(?:\/\/[^\n]*\n\s*)*BASE_FEATURE\(kBlancMacLiquidGlass, base::FEATURE_ENABLED_BY_DEFAULT\);\s+#endif/);
   const mac = [...ui.matchAll(/^#if BUILDFLAG\(IS_MAC\)\n([^]*?)^#endif/gm)].map(m => m[1]).join('\n');
   assert.match(mac, /!base::FeatureList::IsEnabled\(kBlancMacLiquidGlass\) \|\| !IsIslandHost\(\) \|\|\s+web_ui\(\)->GetRenderFrameHost\(\) != contents->GetPrimaryMainFrame\(\)\)\s+return;[^]*?owner->glass_changed =[^]*?CreateIslandGlass\(owner\)/);
   // Glass only in the Island's own window, on macOS 26 with the switch on.

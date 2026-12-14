@@ -21,6 +21,16 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-14 — Liquid Glass on by default (owner decision).**
+  After the go/no-go checks, the owner chose to ship the Island's native
+  Liquid Glass on in 2.0: `kBlancMacLiquidGlass` is now
+  `FEATURE_ENABLED_BY_DEFAULT` (`blanc_prototype_ui.cc`, guarded by
+  `island-glass-mac.test.mjs`). It still applies only on macOS 26 or later
+  and with Reduce transparency off, and `--disable-features=BlancMacLiquidGlass`
+  turns it off. The next Mac night is the first to run the whole suite with
+  it on. Still open: on a dark page the glass reads as a light gray capsule,
+  and the Champagne and Muted Blues accents reach 2.8:1 on a mid-gray sample.
+
 - **2026-12-14 — Liquid Glass checks on the Mac Studio (macOS 27.3, not 26).**
   The Studio runs macOS 27.3, the MacBook Pro's version, so neither Mac
   covers macOS 26 itself, the oldest version the glass supports; the gate's

@@ -539,7 +539,9 @@ constexpr char kIslandHoverOpenPref[] = "blanc.island.hover_open";
 // Shipping's islandSiteColors and searchPriorityResults (patch 0023).
 constexpr char kIslandSiteColorsPref[] = "blanc.island.site_colors";
 #if BUILDFLAG(IS_MAC)
-BASE_FEATURE(kBlancMacLiquidGlass, base::FEATURE_DISABLED_BY_DEFAULT);
+// On by default from 2.0 (owner, December 14, 2026); it still applies only on
+// macOS 26 or later, and --disable-features=BlancMacLiquidGlass turns it off.
+BASE_FEATURE(kBlancMacLiquidGlass, base::FEATURE_ENABLED_BY_DEFAULT);
 #endif
 // Match site colors from the page's styles rather than its pixels. Copying
 // the page's surface makes Viz on Windows draw that frame without
@@ -16212,7 +16214,7 @@ void SlideExtensionsWithPill(Owner* owner, views::View* extensions) {
 #if BUILDFLAG(IS_MAC)
 namespace {
 
-// Phase 4 spike (kBlancMacLiquidGlass, off by default). Chromium draws a
+// Phase 4 (kBlancMacLiquidGlass, on by default). Chromium draws a
 // window's pages and Views in one layer beneath every native view, so glass
 // anywhere in the browser window covers the Island (found 2026-12-12). With
 // the switch on, the Island moves into its own see-through child window laid
