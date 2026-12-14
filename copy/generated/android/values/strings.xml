@@ -2660,6 +2660,10 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="bring_space_copy_note">This copy won’t change when the Space changes on %1$s. Turn on Spaces sync to keep them together.</string>
     <string name="ios_island_search_or_switch">Search or switch tabs, %1$s</string>
     <string name="ios_island_show_all_tabs">Show all tabs</string>
+    <string name="ios_island_all_tabs">All Tabs</string>
+    <string name="ios_island_swipe_tip">Swipe up on the Island to see all your tabs.</string>
+    <string name="ios_favorites_saved">Saved to Favorites</string>
+    <string name="ios_favorites_removed">Removed from Favorites</string>
     <string name="ios_island_reload">Reload page</string>
     <string name="ios_settings_island_tuck">Hide the Island while scrolling</string>
     <string name="ios_settings_island_history_buttons">Back and Forward buttons</string>

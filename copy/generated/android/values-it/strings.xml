@@ -2743,6 +2743,10 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="bring_space_copy_note">Questa copia non cambierà quando lo Space cambia su %1$s. Attiva la sincronizzazione degli Spaces per tenerli allineati.</string>
     <string name="ios_island_search_or_switch">Cerca o cambia scheda, %1$s</string>
     <string name="ios_island_show_all_tabs">Mostra tutte le schede</string>
+    <string name="ios_island_all_tabs">Tutte le schede</string>
+    <string name="ios_island_swipe_tip">Scorri verso l’alto sull’Island per vedere tutte le schede.</string>
+    <string name="ios_favorites_saved">Salvato nei Preferiti</string>
+    <string name="ios_favorites_removed">Rimosso dai Preferiti</string>
     <string name="ios_island_reload">Ricarica la pagina</string>
     <string name="ios_settings_island_tuck">Nascondi l’Island durante lo scorrimento</string>
     <string name="ios_settings_island_history_buttons">Pulsanti Indietro e Avanti</string>

@@ -10,6 +10,9 @@ enum SlashOutcome: Equatable {
 struct SlashCommand: Identifiable {
     var id: String { command }
     let command: String
+    /// What the panel draws beside the command, so the list reads at a glance
+    /// rather than as a column of identical ⌘ glyphs.
+    let icon: String
     /// Whether the command is offered right now (desktop's `available`).
     var isAvailable: (TabsManager) -> Bool = { _ in true }
     /// Runs the command with the text typed after it.
@@ -36,77 +39,77 @@ struct SlashCommand: Identifiable {
     /// The commands the phone offers: the shared set (F7) minus `/sleep` (iOS
     /// frees a background page's memory itself, D8) and `/bangs` (after 1.0).
     static let available: [SlashCommand] = [
-        SlashCommand(command: "/favorites") { manager, _ in
-            manager.createTab(url: URL(string: "blanc://bookmarks/")!)
+        SlashCommand(command: "/favorites", icon: "heart") { manager, _ in
+            manager.showBlancPage("bookmarks")
             return .done
         },
-        SlashCommand(command: "/history") { manager, _ in
-            manager.createTab(url: URL(string: "blanc://history/")!)
+        SlashCommand(command: "/history", icon: "clock.arrow.circlepath") { manager, _ in
+            manager.showBlancPage("history")
             return .done
         },
-        SlashCommand(command: "/settings") { manager, _ in
+        SlashCommand(command: "/settings", icon: "gearshape") { manager, _ in
             manager.showSettings(); return .done
         },
-        SlashCommand(command: "/sync") { manager, _ in
+        SlashCommand(command: "/sync", icon: "arrow.triangle.2.circlepath") { manager, _ in
             manager.showSettings(.sync); return .done
         },
-        SlashCommand(command: "/new") { manager, _ in
+        SlashCommand(command: "/new", icon: "plus") { manager, _ in
             manager.createTab(); return .done
         },
-        SlashCommand(command: "/private") { manager, _ in
+        SlashCommand(command: "/private", icon: "eye.slash") { manager, _ in
             manager.createTab(isPrivate: true); return .done
         },
-        SlashCommand(command: "/close") { manager, _ in
+        SlashCommand(command: "/close", icon: "xmark") { manager, _ in
             if let id = manager.activeTabId { manager.closeTab(id) }
             return .done
         },
-        SlashCommand(command: "/reopen") { manager, _ in
+        SlashCommand(command: "/reopen", icon: "arrow.clockwise") { manager, _ in
             manager.reopenLast(); return .done
         },
         // Groups (M17): a private tab is never grouped.
-        SlashCommand(command: "/group",
+        SlashCommand(command: "/group", icon: "rectangle.stack",
                      isAvailable: { $0.activeTab?.isPrivate != true }) { manager, argument in
             guard !argument.isEmpty else { return .prompt("/group ") }
             manager.runGroupCommand(argument)
             return .done
         },
-        SlashCommand(command: "/ungroup",
+        SlashCommand(command: "/ungroup", icon: "rectangle.stack.badge.minus",
                      isAvailable: { $0.activeTab?.groupId != nil }) { manager, _ in
             if let id = manager.activeTabId { manager.moveTab(id, toGroup: nil) }
             return .done
         },
-        SlashCommand(command: "/close-group",
+        SlashCommand(command: "/close-group", icon: "xmark.rectangle",
                      isAvailable: { $0.activeTab?.groupId != nil }) { manager, _ in
             if let group = manager.activeTab?.groupId { manager.closeGroup(group) }
             return .done
         },
         // Never offered in a private tab, as on desktop.
-        SlashCommand(command: "/send",
+        SlashCommand(command: "/send", icon: "paperplane",
                      isAvailable: { $0.activeTab?.isPrivate != true }) { manager, argument in
             guard !argument.isEmpty else { return .prompt("/send ") }
             manager.sendActiveTab(toDeviceNamed: argument)
             return .done
         },
-        SlashCommand(command: "/reader") { manager, _ in
+        SlashCommand(command: "/reader", icon: "doc.text") { manager, _ in
             manager.toggleReaderMode(); return .done
         },
-        SlashCommand(command: "/find") { manager, _ in
+        SlashCommand(command: "/find", icon: "magnifyingglass") { manager, _ in
             manager.requestFind(); return .done
         },
-        SlashCommand(command: "/block-ads") { manager, _ in
+        SlashCommand(command: "/block-ads", icon: "shield") { manager, _ in
             manager.runBlockAdsCommand(); return .done
         },
-        SlashCommand(command: "/allow-ads") { manager, _ in
+        SlashCommand(command: "/allow-ads", icon: "shield.slash") { manager, _ in
             if let tab = manager.activeTab { manager.setSiteProtection(tab, on: false) }
             return .done
         },
-        SlashCommand(command: "/theme") { manager, argument in
+        SlashCommand(command: "/theme", icon: "sun.max") { manager, argument in
             let next = nextTheme(after: manager.settingsStore.theme, argument: argument)
             manager.applySettingsPatch(["theme": next.rawValue])
             return .done
         },
         // Bare: the Spaces menu. A name: that Space, or New Space with it.
-        SlashCommand(command: "/space") { manager, argument in
+        SlashCommand(command: "/space", icon: "square.on.square") { manager, argument in
             manager.runSpaceCommand(argument)
             return .done
         },

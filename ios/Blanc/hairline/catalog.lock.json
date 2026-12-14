@@ -1,6 +1,6 @@
 {
   "about": "What HairlineIcons.xcassets was built from (inputs) and holds (files), so --check can tell a stale catalog without swift.",
-  "inputs": "d3444d229e9b4b571e3ec4905763d1f10942a80a4b87cd714e48eb2e1da12f90",
+  "inputs": "a94fa14e54842bf449126bd031c61c086605bc137072089c57d4cb70de602cd7",
   "files": {
     "Contents.json": "81c54324c918dd55789178a4a2d951210270d905af16c1428f6192d454f76c8f",
     "hairline.app-window.symbolset/Contents.json": "683b07a82393cd09d35520577665307184a83a6c53ca0fc4de3b612f1cdbf9e2",
@@ -55,8 +55,6 @@
     "hairline.coffee.symbolset/hairline.coffee.svg": "3b2eef638e7a7fc2632e42196c07c67bed8b0cfe09c105b6ff6d6385e33782e0",
     "hairline.columns.symbolset/Contents.json": "480aadc7318f1275f235ee925d925eb56411238c925ad55c22d5afc2bf9bae6c",
     "hairline.columns.symbolset/hairline.columns.svg": "2a62a1b82fc5ebdf5b5a7e1cc43bfd5f90549eb26da29d503d25f80813e17c3b",
-    "hairline.command.symbolset/Contents.json": "3749cbec1b44bd120f0eb9bb46a816158ca9c816269b4e5169f38008d3bf65da",
-    "hairline.command.symbolset/hairline.command.svg": "62b600f78800ca9f9fc979ed2cfba03807740dfd7eeb98f99856e2eaa9d36f36",
     "hairline.compass.symbolset/Contents.json": "0c91bc5aa12a3074cbb4cd5e89ecbe67468dfcc352abb84d1a7e376775739b1b",
     "hairline.compass.symbolset/hairline.compass.svg": "695505c2595a9cb98790fff23cd82e0ce4ba79ff119d71cd64a5bc90f0305957",
     "hairline.copy-minus.symbolset/Contents.json": "f4fd0b72ef40b11abe839a438e262feb5b7604467e6445b505bbd197804d6209",

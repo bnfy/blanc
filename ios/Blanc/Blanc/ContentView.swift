@@ -772,6 +772,7 @@ struct ContentView: View {
         }
         withAnimation(.easeOut(duration: 0.15)) { islandGoneForGrid = true }
         showTabGrid = true
+        manager.tabGridOpened()
         UIAccessibility.post(notification: .screenChanged, argument: nil)
     }
 
@@ -1015,7 +1016,14 @@ struct ContentView: View {
         func action(_ key: String, _ symbol: String, _ run: @escaping () -> Void) -> UIAction {
             UIAction(title: SyncCopy.text(key), image: UIImage.icon(symbol)) { _ in run() }
         }
-        return IslandMenu.items(for: tab, manager: manager).compactMap { item -> UIMenuElement? in
+        // Reload, Share and Copy Link; Find, Reader and Page Zoom; and All Tabs,
+        // New Private Tab and Settings each share a row, as Safari's menu does: one per
+        // line, with All Tabs and Reader added, the menu outgrew a small
+        // iPhone and its last rows scrolled out of reach.
+        let rows: [[IslandMenuItem]] = [[.reload, .share, .copyLink], [.find, .reader(on: false), .reader(on: true), .pageZoom],
+                                        [.allTabs, .newPrivateTab, .settings]]
+        let items = IslandMenu.items(for: tab, manager: manager)
+        func element(_ item: IslandMenuItem) -> UIMenuElement? {
             switch item {
             case .closePrivateTab:
                 guard let tab else { return nil }
@@ -1038,6 +1046,9 @@ struct ContentView: View {
                 guard let tab else { return nil }
                 return action(saved ? "tabMenu.removeFavorite" : "tabMenu.saveFavorite", saved ? "heart.fill" : "heart") {
                     manager.toggleFavorite(tab)
+                    // Said, as Copy Link is: the menu closes with nothing on the page changed.
+                    Feedback.tap()
+                    manager.showNotice(SyncCopy.text(saved ? "ios.favorites.removed" : "ios.favorites.saved"))
                 }
             case .send:
                 guard let tab else { return nil }
@@ -1059,6 +1070,10 @@ struct ContentView: View {
                     : action("menu.reload", "arrow.clockwise") { tab.reload() }
             case .find:
                 return action("menu.findInPage", "magnifyingglass") { manager.presentFind() }
+            case .reader(let on):
+                return UIAction(title: ReaderCopy.text(on ? "reader.exit" : "reader.enter"), image: UIImage.icon("doc.text")) { _ in
+                    manager.toggleReaderMode()
+                }
             case .requestSite(let mobile):
                 guard let tab else { return nil }
                 return action(mobile ? "ios.menu.requestMobileSite" : "ios.menu.requestDesktopSite",
@@ -1087,16 +1102,27 @@ struct ContentView: View {
                 return action("menu.closeGlance", "xmark.rectangle") { manager.closeGlance() }
             case .newTab:
                 return action("tab.new", "plus") { manager.createTab() }
+            case .allTabs:
+                return action("ios.island.allTabs", "doc.on.doc") { openTabGrid() }
             case .newPrivateTab:
-                return UIMenu(options: .displayInline, children: [
-                    action("menu.newPrivateTab", "eye.slash") { manager.createTab(isPrivate: true) },
-                ])
+                return action("menu.newPrivateTab", "eye.slash") { manager.createTab(isPrivate: true) }
             case .settings:
-                return UIMenu(options: .displayInline, children: [
-                    action("menu.settings", "gearshape") { manager.showSettings() },
-                ])
+                return action("menu.settings", "gearshape") { manager.showSettings() }
             }
         }
+        var elements: [UIMenuElement] = []
+        var placed: [[IslandMenuItem]] = []
+        for item in items {
+            guard let row = rows.first(where: { $0.contains(item) }) else {
+                if let one = element(item) { elements.append(one) }
+                continue
+            }
+            guard !placed.contains(row) else { continue }
+            placed.append(row)
+            elements.append(UIMenu(options: .displayInline, preferredElementSize: .medium,
+                                   children: items.filter { row.contains($0) }.compactMap(element)))
+        }
+        return elements
     }
 
     private func share(_ url: URL) {

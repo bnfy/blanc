@@ -2743,6 +2743,10 @@ Você pode tentar de novo com “%2$s” ou reinstalar a partir de blanc.day.</s
     <string name="bring_space_copy_note">Esta cópia não muda quando o Space mudar em %1$s. Ative a sincronização de Spaces para mantê-los iguais.</string>
     <string name="ios_island_search_or_switch">Pesquisar ou trocar de aba, %1$s</string>
     <string name="ios_island_show_all_tabs">Mostrar todas as abas</string>
+    <string name="ios_island_all_tabs">Todas as abas</string>
+    <string name="ios_island_swipe_tip">Deslize para cima na Island para ver todas as suas abas.</string>
+    <string name="ios_favorites_saved">Salvo nos favoritos</string>
+    <string name="ios_favorites_removed">Removido dos favoritos</string>
     <string name="ios_island_reload">Recarregar a página</string>
     <string name="ios_settings_island_tuck">Ocultar a Island ao rolar</string>
     <string name="ios_settings_island_history_buttons">Botões Voltar e Avançar</string>

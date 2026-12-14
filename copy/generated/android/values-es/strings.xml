@@ -2743,6 +2743,10 @@ Puedes reintentarlo con «%2$s» o reinstalar desde blanc.day.</string>
     <string name="bring_space_copy_note">Esta copia no cambiará cuando el Space cambie en %1$s. Activa la sincronización de Spaces para mantenerlos iguales.</string>
     <string name="ios_island_search_or_switch">Buscar o cambiar de pestaña, %1$s</string>
     <string name="ios_island_show_all_tabs">Mostrar todas las pestañas</string>
+    <string name="ios_island_all_tabs">Todas las pestañas</string>
+    <string name="ios_island_swipe_tip">Desliza hacia arriba en la Island para ver todas tus pestañas.</string>
+    <string name="ios_favorites_saved">Guardado en favoritos</string>
+    <string name="ios_favorites_removed">Quitado de favoritos</string>
     <string name="ios_island_reload">Recargar la página</string>
     <string name="ios_settings_island_tuck">Ocultar la Island al desplazarte</string>
     <string name="ios_settings_island_history_buttons">Botones Atrás y Adelante</string>

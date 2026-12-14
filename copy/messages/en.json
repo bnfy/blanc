@@ -9915,6 +9915,22 @@
     "message": "Show all tabs",
     "note": "iOS Island: accessible name of the tab-count button and the swipe-up action that open the tab grid."
   },
+  "ios.island.allTabs": {
+    "message": "All Tabs",
+    "note": "iPhone and iPad: the Sunrise menu's entry that opens the tab grid (the same grid a swipe up on the Island opens)."
+  },
+  "ios.island.swipeTip": {
+    "message": "Swipe up on the Island to see all your tabs.",
+    "note": "iPhone and iPad: a one-time notice that teaches the swipe up on the Island, shown once after a few launches."
+  },
+  "ios.favorites.saved": {
+    "message": "Saved to Favorites",
+    "note": "iPhone and iPad: notice after Save to Favorites from the Sunrise menu."
+  },
+  "ios.favorites.removed": {
+    "message": "Removed from Favorites",
+    "note": "iPhone and iPad: notice after Remove from Favorites in the Sunrise menu."
+  },
   "ios.island.reload": {
     "message": "Reload page",
     "note": "iOS Island: accessible name of the reload button."

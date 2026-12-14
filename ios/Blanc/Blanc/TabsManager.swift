@@ -424,6 +424,34 @@ final class TabsManager {
         // Screenshots of the What arrived card from a seeded sync.
         if ProcessInfo.processInfo.arguments.contains("-BlancUITestWalkthroughArrived") { walkthrough.joined() }
         #endif
+        countLaunchForTabGridTip()
+    }
+
+    // MARK: The tab grid tip
+
+    /// The Island shows no tab count, so the swipe up to the grid is taught once,
+    /// on the third launch, unless the grid was opened by then. Never while the
+    /// walkthrough is up, and never in UI tests, where a notice would sit over
+    /// the Island.
+    private func countLaunchForTabGridTip() {
+        let launches = settingsStore.tabGridTipLaunches
+        guard launches >= 0, !Self.walkthroughSuppressed, walkthrough.current == nil else { return }
+        guard launches + 1 >= Self.tabGridTipLaunch else {
+            return settingsStore.update(tabGridTipLaunches: launches + 1)
+        }
+        settingsStore.update(tabGridTipLaunches: -1)
+        Task { [weak self] in
+            // After the page has settled, not over the launch.
+            try? await Task.sleep(for: .seconds(2))
+            self?.showNotice(SyncCopy.text("ios.island.swipeTip"))
+        }
+    }
+
+    static let tabGridTipLaunch = 3
+
+    /// Opening the grid any way at all means the tip has nothing to teach.
+    func tabGridOpened() {
+        if settingsStore.tabGridTipLaunches >= 0 { settingsStore.update(tabGridTipLaunches: -1) }
     }
 
     // MARK: The first-minute walkthrough (M18 §3)
@@ -488,6 +516,16 @@ final class TabsManager {
                 $0, url: url, title: title, favicon: nil, now: Date().timeIntervalSince1970 * 1000,
                 makeId: { UUID().uuidString.lowercased() }
             ).store
+        }
+    }
+
+    /// Favorites or History from the panel: the tab already showing it, else a
+    /// new one, so going back to it doesn't pile up copies of the page.
+    func showBlancPage(_ page: String) {
+        if let open = tabs.first(where: { !$0.isPrivate && $0.currentURL.scheme == "blanc" && $0.currentURL.host == page }) {
+            setActive(open.id)
+        } else {
+            createTab(url: URL(string: "blanc://\(page)/")!)
         }
     }
 
