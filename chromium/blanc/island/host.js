@@ -3775,8 +3775,11 @@
           const scale = style.transform === 'none' ? 1 : new DOMMatrixReadOnly(style.transform).a;
           const radius = Math.min(parseFloat(style.borderTopLeftRadius) * (node.currentCSSZoom || 1) * scale,
             box.width / 2, box.height / 2);
+          // A closing panel fades as it shrinks; its glass must fade with
+          // it, or it lingers as an empty capsule. Whole surfaces send none.
+          const opacity = Math.round(parseFloat(style.opacity) * 100) / 100;
           surfaces.push({ x: box.x + (offset?.x ?? 0), y: box.y + (offset?.y ?? 0),
-            width: box.width, height: box.height, radius });
+            width: box.width, height: box.height, radius, ...(opacity < 1 && { opacity }) });
         }
 
         // During both halves of the morph the panel replaces the pill. A

@@ -147,7 +147,7 @@ function harness() {
     getBoundingClientRect() { return {...this, bottom: this.y + this.height, right: this.x + this.width}; },
     getAnimations() { return this.moving ? [{playState: 'running'}] : []; },
     ownerDocument: {defaultView: {getComputedStyle: el =>
-      ({transform: el.transform ?? 'none', borderTopLeftRadius: el.radius + 'px'})}},
+      ({transform: el.transform ?? 'none', borderTopLeftRadius: el.radius + 'px', opacity: el.opacity ?? '1'})}},
   });
   const frame = (x, y, nodes) => Object.assign(node(x, y, 800, 600), {
     contentDocument: {documentElement: node(), getElementById: key => nodes[key]}, contentWindow: {},
@@ -283,6 +283,18 @@ test('open, retract, attached cards and float transformations use current-frame 
   h.floating.y = -55; h.chrome.moving = false; h.turn();
   assert.deepEqual(h.last(), []);
   assert.equal(h.callbacks.size, 0);
+});
+
+test('a closing panel fades its glass with it, and a whole surface sends no opacity', () => {
+  // Closing, the panel shrinks and fades as one; in glass mode its fill is
+  // clear, so glass held at full strength would show an empty capsule.
+  const h = harness();
+  h.setNativeGlass(true);
+  h.panel.visible = h.panel.moving = true;
+  for (const [opacity, sent] of [['1', undefined], ['0.62', 0.62], ['0.0049', 0], ['1', undefined]]) {
+    h.turn(() => { h.panel.opacity = opacity; h.dirty(); });
+    assert.equal(h.last()[0].opacity, sent);
+  }
 });
 
 test('starting with Reduce Transparency needs no geometry, and motionless changes need no animation loop', () => {
