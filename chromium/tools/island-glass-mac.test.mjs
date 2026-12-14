@@ -35,6 +35,22 @@ test('only an opted-in Mac Island main frame creates or updates glass', () => {
 // Chromium draws a window's pages and Views in one layer beneath every native
 // view, so glass in the browser window covered the Island (2026-12-12). The
 // Island gets its own see-through window, with glass beneath its drawing.
+// The Island takes Chromium's Extensions container into its own window, and
+// that window closes with the browser window before BrowserView's own
+// cleanup runs. The container goes back to the toolbar first, from wherever
+// it is, or the toolbar is left pointing at a freed view (2026-12-14).
+test('the Extensions container goes back to the toolbar before the Island window closes', () => {
+  const destroying = ui.slice(ui.indexOf('void IslandWindow::OnWidgetDestroying('));
+  const body = destroying.slice(0, destroying.indexOf('\n}\n'));
+  assert.ok(body.includes('RestoreExtensions(browser_view_') &&
+            body.indexOf('RestoreExtensions(') < body.indexOf('IslandWindows().extract('),
+            'RestoreExtensions runs before the Island window is removed');
+  const restore = ui.slice(ui.indexOf('void RestoreExtensions('));
+  const restoreBody = restore.slice(0, restore.indexOf('\n}\n'));
+  assert.match(restoreBody, /extensions->parent\(\) != toolbar/);
+  assert.doesNotMatch(restoreBody, /extensions->parent\(\) == parent/);
+});
+
 test('the Island has its own window, with glass beneath its drawing', () => {
   assert.match(ui, /class IslandWindow : public views::WidgetObserver/);
   assert.match(ui, /params\.opacity = views::Widget::InitParams::WindowOpacity::kTranslucent/);

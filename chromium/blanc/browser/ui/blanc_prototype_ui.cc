@@ -155,6 +155,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include <limits>
 #include <cstdint>
 #include <map>
+#include <functional>
 #include <optional>
 #include <set>
 #include <string>
@@ -8170,6 +8171,110 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       }
       result.Set("popups", std::move(popups));
       Reply(id, true, base::Value(std::move(result)));
+      return;
+    }
+    // Reading Mode's menu entries for the active tab: the page's right-click
+    // item and the app menu's (Windows and Linux open that menu from the
+    // Island's menu button), and with true, opening it from the right-click
+    // item as a click would.
+    if (quiet_method == "readingModeEntries" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
+      auto* owner = GetOwner(web_ui()->GetWebContents());
+      auto* browser = owner ? owner->browser.get() : nullptr;
+      auto* tab = browser ? browser->GetTabStripModel()->GetActiveWebContents() : nullptr;
+      auto* browser_view = browser ? BrowserView::GetBrowserViewForBrowser(browser) : nullptr;
+      auto* delegate = tab ? ContextMenuDelegate::FromWebContents(tab) : nullptr;
+      if (!delegate || !browser_view || !browser_view->toolbar()) { reject("No active tab."); return; }
+      const auto entry = [](ui::MenuModel* model, int command) {
+        const std::function<std::optional<base::DictValue>(ui::MenuModel*)> find =
+            [&](ui::MenuModel* m) -> std::optional<base::DictValue> {
+          for (size_t i = 0; m && i < m->GetItemCount(); ++i) {
+            if (m->GetCommandIdAt(i) == command)
+              return base::DictValue().Set("label", base::UTF16ToUTF8(m->GetLabelAt(i)))
+                  .Set("enabled", m->IsEnabledAt(i)).Set("visible", m->IsVisibleAt(i));
+            if (auto found = find(m->GetSubmenuModelAt(i))) return found;
+          }
+          return std::nullopt;
+        };
+        auto found = find(model);
+        return found ? base::Value(std::move(*found)) : base::Value();
+      };
+      content::ContextMenuParams params;
+      params.page_url = tab->GetLastCommittedURL();
+      auto menu = delegate->BuildMenu(*tab->GetPrimaryMainFrame(), params);
+      auto* toolbar = browser_view->toolbar();
+      AppMenuModel app_menu(toolbar, browser, toolbar->app_menu_icon_controller(),
+                            AppMenuModel::GetAlertItemForRunningTutorial(browser));
+      app_menu.Init();
+      base::DictValue result;
+      const auto& context = menu->menu_model();
+      const auto context_index = context.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_OPEN_IN_READING_MODE);
+      result.Set("context", context_index
+          ? base::Value(base::DictValue().Set("label", base::UTF16ToUTF8(context.GetLabelAt(*context_index)))
+                .Set("enabled", context.IsEnabledAt(*context_index)).Set("visible", context.IsVisibleAt(*context_index)))
+          : base::Value());
+      result.Set("appMenu", entry(&app_menu, IDC_SHOW_READING_MODE));
+      if (quiet_args[0].GetBool()) {
+        if (!context_index || !context.IsEnabledAt(*context_index)) { reject("No Reading Mode item."); return; }
+        menu->ExecuteCommand(IDC_CONTENT_CONTEXT_OPEN_IN_READING_MODE, 0);
+      }
+      Reply(id, true, base::Value(std::move(result)));
+      return;
+    }
+    // Chromium's extension install dialog in this window: its title, and with
+    // true, Add as a click would. Nothing when no dialog is showing.
+    if (quiet_method == "extensionInstallDialog" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
+      auto* owner = GetOwner(web_ui()->GetWebContents());
+      auto* browser_view = owner ? BrowserViewFor(owner) : nullptr;
+      views::DialogDelegate* dialog = nullptr;
+      views::Widget* dialog_widget = nullptr;
+      bool in_island = false;
+      base::ListValue others;
+      // The browser window's own windows, and on macOS the Island's window's.
+      std::set<views::Widget*> seen;
+      auto* island = owner && owner->view ? owner->view->GetWidget() : nullptr;
+      for (views::Widget* root : {browser_view ? browser_view->GetWidget() : nullptr, island}) {
+        if (!root) continue;
+        for (views::Widget* widget : views::Widget::GetAllOwnedWidgets(root->GetNativeView())) {
+          if (!seen.insert(widget).second || widget == root) continue;
+          auto* delegate = widget->widget_delegate() ? widget->widget_delegate()->AsDialogDelegate() : nullptr;
+          auto* contents = delegate ? delegate->GetContentsView() : nullptr;
+          const std::string name = contents ? std::string(contents->GetClassName()) : widget->GetName();
+          if (widget->IsVisible() && name == "ExtensionInstallDialogView") {
+            dialog = delegate; dialog_widget = widget;
+            in_island = root == island && island != browser_view->GetWidget();
+          }
+          else others.Append(name + (widget->IsVisible() ? "" : " (hidden)") +
+                             (root == island && island != browser_view->GetWidget() ? " in the Island's window" : ""));
+        }
+      }
+      // Nothing when no dialog shows; the window's other visible windows, by
+      // name, so a check can say what showed instead.
+      if (!dialog) {
+        Reply(id, true, others.empty() ? base::Value() : base::Value(base::DictValue().Set("others", std::move(others))));
+        return;
+      }
+      const auto title = base::UTF16ToUTF8(dialog->GetWindowTitle());
+      // Chromium enables Add only after a short delay, so a stray click can't
+      // install anything; Add is pressed only once a person could press it.
+      const bool add_enabled = dialog->IsDialogButtonEnabled(ui::mojom::DialogButton::kOk);
+      if (quiet_args[0].GetBool()) {
+        if (!add_enabled) { reject("Add is not enabled yet."); return; }
+        dialog->AcceptDialog();
+      }
+      const auto box = dialog_widget->GetWindowBoundsInScreen();
+      const auto window = browser_view->GetWidget()->GetWindowBoundsInScreen();
+      Reply(id, true, base::Value(base::DictValue().Set("title", title).Set("inIslandWindow", in_island).Set("addEnabled", add_enabled)
+          .Set("bounds", base::DictValue().Set("x", box.x()).Set("y", box.y()).Set("width", box.width()).Set("height", box.height()))
+          .Set("window", base::DictValue().Set("x", window.x()).Set("y", window.y()).Set("width", window.width()).Set("height", window.height()))));
+      return;
+    }
+    // An installed extension in this window's profile: its name and whether
+    // it is enabled. Nothing when it isn't installed.
+    if (quiet_method == "extensionInstalled" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      auto* registry = extensions::ExtensionRegistry::Get(Profile::FromWebUI(web_ui())->GetOriginalProfile());
+      const auto* extension = registry->GetInstalledExtension(quiet_args[0].GetString());
+      Reply(id, true, extension ? base::Value(base::DictValue().Set("name", extension->name())
+          .Set("enabled", registry->enabled_extensions().Contains(extension->id()))) : base::Value());
       return;
     }
     if (quiet_method == "focusedWindowTitle" && quiet_args.empty()) {
@@ -16201,9 +16306,10 @@ void RestoreExtensions(views::View* parent) {
   if (!browser_view->toolbar()) return;
   auto* toolbar = browser_view->toolbar();
   auto* extensions = toolbar->extensions_container_for_testing();
-  // Restore original ownership before BrowserView tears down its children.
-  if (extensions && extensions->parent() == parent)
-    toolbar->AddChildView(parent->RemoveChildViewT(extensions));
+  // Restore original ownership before BrowserView tears down its children,
+  // from the browser view or the Island's own window (macOS glass).
+  if (extensions && extensions->parent() && extensions->parent() != toolbar)
+    toolbar->AddChildView(extensions->parent()->RemoveChildViewT(extensions));
 }
 
 // Transient presentation only: native split membership and saved column ratio
@@ -16444,6 +16550,9 @@ std::map<views::Widget*, std::unique_ptr<IslandWindow>>& IslandWindows() {
 // child of the browser view. Deletes `this`.
 void IslandWindow::OnWidgetDestroying(views::Widget* widget) {
   if (widget != browser_) return;
+  // Chromium's Extensions container lives in this window; the toolbar still
+  // points at it, so it goes back before this window takes it down.
+  RestoreExtensions(browser_view_.get());
   observations_.RemoveAllObservations();
   paint_as_active_.reset();
   auto node = IslandWindows().extract(widget);

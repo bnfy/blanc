@@ -21,6 +21,37 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-14 — Reading Mode's menu items and a Web Store install checked; a crash on closing a window after Reading Mode fixed.**
+  Two items the 2.0 release-notes draft marked to verify, on a Mac Studio
+  Prototype built from this commit (macOS 26 or later, glass on; candidate
+  macos-ef1a9babc05abe75). `tests/native-reading-mode-entries.mjs`: the
+  page's right-click menu offers "Open in Reading Mode" and it opens Reading
+  Mode with the article and its seven controls (play/pause, previous and
+  next sentence, voice speed, font size, Settings, Close), /reader closes
+  it, and a page with no article opens Reading Mode with what text the page
+  has (title and links) and closes again. Chromium's app menu has "Reading
+  mode" (under More tools), which Windows and Linux open from the Island's
+  menu button; the Mac menu bar has no item. `tests/native-webstore-install.mjs`
+  (needs the internet; a throwaway profile): 1Password's real Store listing
+  shows "Add to Blanc", one trusted click opens Chromium's install dialog
+  (448 by 336) inside the browser window, Add becomes enabled after
+  Chromium's short delay, and pressing it installs and enables 1Password.
+  The Store draws its button disabled, enables it once it knows the
+  extension's status and can push it down as the page fills in, and a fresh
+  profile can get a Google account callout over it; the check waits for an
+  enabled, still button and sets the callout aside. Test-only hooks:
+  `readingModeEntries`, `extensionInstallDialog`, `extensionInstalled`.
+  Fixed on the way: since Liquid Glass gave the Island its own window, that
+  window closed (and freed Chromium's Extensions container, which the Island
+  holds) before BrowserView's cleanup put the container back in the
+  toolbar, and that cleanup only looked in the browser view. After Reading
+  Mode, closing the window then stopped on a dangling-pointer report
+  (SIGTRAP; F58's own check failed the same way). `IslandWindow::OnWidgetDestroying`
+  now calls `RestoreExtensions` first, which takes the container back from
+  wherever it is (`tools/island-glass-mac.test.mjs`); F58 and both new
+  checks close cleanly. Release builds don't stop on dangling pointers, so
+  published betas weren't seen to crash, and no beta has shipped glass on.
+  Built incrementally (6 steps).
 - **2026-12-14 — Chromium's download popup opens under the Island (owner decision, patch 0145).**
   Chromium's partial download view still opened after every finished
   download, at the page's top right (upstream's place for a window without a
