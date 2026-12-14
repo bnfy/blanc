@@ -454,6 +454,14 @@
     "message": "Fermer Glance",
     "source": "sha256:7d9da4291b72a86359f91c029c4ef7759bfabfe06b20affe464c96edcf7c9490"
   },
+  "glance.larger": {
+    "message": "Agrandir Glance",
+    "source": "sha256:699804af31d4dc687e3392001ced3866ae7e6f71a098ed6b068cd4c1a022321c"
+  },
+  "glance.smaller": {
+    "message": "Réduire Glance",
+    "source": "sha256:b55d99a6e063d5699fbecd5694a0109ca28cc445f4cf204f9f8c38baa4483a54"
+  },
   "resize.hint": {
     "message": "Faites glisser pour redimensionner ; double-cliquez pour réinitialiser",
     "source": "sha256:0b3fd5d160f8174b723d0eae2d98104abf5fc42c4e1d9e4a9988de8d737689df"
@@ -9569,6 +9577,18 @@
     "message": "Supprimé partout. Annuler garde une copie sur cet iPad.",
     "source": "sha256:6a614aff72b50de906d5d7823c762682f8480cd2cfff0ff7eef2b8713d45c9b6"
   },
+  "sharedSpaces.deleteEverywhere.title": {
+    "message": "Supprimer « {name} » sur tous les appareils ?",
+    "source": "sha256:013b28e3a7c4175edac9dfd18d8d0afe794292b41da8a3aa8f8b02a7e96cac02"
+  },
+  "sharedSpaces.deleteEverywhere.message": {
+    "message": "Ce Space est partagé : le supprimer le retire aussi de vos autres appareils.",
+    "source": "sha256:944fa729e380a13398aeed0daa2f07e88cd859b8c3e5366f01f089d764e9db13"
+  },
+  "sharedSpaces.deleteEverywhere.confirm": {
+    "message": "Supprimer partout",
+    "source": "sha256:f790fb7c616b87631dc35d9148f805701e2d1a08aa09e9ded8d401699534db26"
+  },
   "spaces.onDevice": {
     "message": "Sur {device}",
     "source": "sha256:f96f089a83e4896dadf5b98e8940db57c21ba031def7a2c1f7c207babb2f1a04"
@@ -9704,6 +9724,10 @@
   "ios.tabs.close": {
     "message": "Fermer {title}",
     "source": "sha256:04158d21da4cbc8e28ee2921408f8bb38ca24995cac5ef4dc9a2c164a2301a5f"
+  },
+  "ios.tabs.closedUndo": {
+    "message": "Onglet fermé. Vous pouvez l’annuler.",
+    "source": "sha256:d64de987345934e0022bb5ed8669325a1bb8256ac49057f08d654f3d7db8f97d"
   },
   "ios.tabs.startPage": {
     "message": "Page d’accueil",

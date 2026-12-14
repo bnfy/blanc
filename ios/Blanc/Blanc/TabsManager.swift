@@ -746,6 +746,11 @@ final class TabsManager {
     private(set) var reopenList: [ReopenEntry] = []
     @ObservationIgnored var undoWindow: Duration = .seconds(5)
     @ObservationIgnored private var undoExpiry: Task<Void, Never>?
+    /// How long Undo lasts this time: longer with VoiceOver on, where reaching the
+    /// banner's button takes a few swipes.
+    private var currentUndoWindow: Duration {
+        UIAccessibility.isVoiceOverRunning ? max(undoWindow, .seconds(12)) : undoWindow
+    }
 
     /// Puts the newest closed tab back where it was and makes it current. If
     /// closing it had opened a blank tab that's still untouched, that goes.
@@ -787,7 +792,7 @@ final class TabsManager {
 
     /// Lets Undo bring back `closing` for `undoWindow`, then lets it go.
     private func startUndoWindow(for closing: TabModel) {
-        let window = undoWindow
+        let window = currentUndoWindow
         undoExpiry = Task { [weak self] in
             do { try await Task.sleep(for: window) } catch { return }
             guard let self, self.lastClosed?.tab === closing else { return }
@@ -830,6 +835,8 @@ final class TabsManager {
                                    splits: closingSplit.map { [$0] } ?? [])
             startUndoWindow(for: closing)
         }
+        // The banner says it on screen; VoiceOver hears it, with whether Undo can bring it back.
+        Feedback.announce(SyncCopy.text(closing.isPrivate ? "tabs.closedToast" : "ios.tabs.closedUndo"))
 
         if tabs.isEmpty {
             if closeEmptyWindow() { return }
@@ -1580,7 +1587,7 @@ final class TabsManager {
         lastDeletedSpaceId = id
         deletedSpaceWasShown = wasShown
         spaceUndoExpiry?.cancel()
-        let window = undoWindow
+        let window = currentUndoWindow
         spaceUndoExpiry = Task { [weak self] in
             do { try await Task.sleep(for: window) } catch { return }
             guard let self, self.lastDeletedSpaceId == id else { return }

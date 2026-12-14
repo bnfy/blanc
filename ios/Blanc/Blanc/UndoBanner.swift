@@ -13,28 +13,28 @@ struct UndoBanner: View {
                      ? SyncCopy.text("sharedSpaces.deletedEverywhere")
                      : SyncCopy.text("ws.undo.deleted", ["name": deleted.space.name]))
                     .blancFont(13).lineLimit(1)
-                Button(SyncCopy.text("menu.undo")) { withAnimation { manager.undoDeleteSpace() } }
+                Button(SyncCopy.text("menu.undo")) { Feedback.tap(); withAnimation { manager.undoDeleteSpace() } }
                     .blancFont(13, semibold: true)
                     .foregroundStyle(style.islandAccent)
-                    .frame(minHeight: 32)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("banner.undo")
             }
-            .padding(.horizontal, 16).padding(.vertical, 4)
+            .padding(.horizontal, 16)
             .foregroundStyle(style.text)
             .islandSurface(style, in: Capsule(), shadow: false)
             .transition(.opacity)
         } else if let closed = manager.lastClosed {
             HStack(spacing: 14) {
                 Text(SyncCopy.text(closed.groupClose ? "tabGroups.closedToast" : "tabs.closedToast")).blancFont(13)
-                Button(SyncCopy.text("menu.undo")) { withAnimation { manager.undoClose() } }
+                Button(SyncCopy.text("menu.undo")) { Feedback.tap(); withAnimation { manager.undoClose() } }
                     .blancFont(13, semibold: true)
                     .foregroundStyle(style.islandAccent)
-                    .frame(minHeight: 32)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("banner.undo")
             }
-            .padding(.horizontal, 16).padding(.vertical, 4)
+            .padding(.horizontal, 16)
             .foregroundStyle(style.text)
             .islandSurface(style, in: Capsule(), shadow: false)
             .transition(.opacity)

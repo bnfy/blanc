@@ -19,6 +19,32 @@ struct BrowserSwitchStyle: ToggleStyle {
     }
 }
 
+/// A sheet of Blanc's own (a Space, a group's name, sharing, pairing) drawn as
+/// Settings is: Allo in the theme's ink, its buttons and checkmarks in ink rather
+/// than the system's blue, its form on the theme's canvas. Forms inside it should
+/// be `SettingsForm`, so their rows sit on `surface`.
+struct BlancSheetStyle: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var visualTheme
+
+    func body(content: Content) -> some View {
+        let style = BrowserStyle(scheme: scheme, visualTheme: visualTheme)
+        content
+            .blancFont(17)
+            .tracking(0.17)
+            .foregroundStyle(style.text)
+            .tint(BrowserStyle.adaptiveText(visualTheme))
+            .toggleStyle(BrowserSwitchStyle())
+            .scrollContentBackground(.hidden)
+            .background(style.background)
+            .presentationBackground(style.background)
+    }
+}
+
+extension View {
+    func blancSheetStyle() -> some View { modifier(BlancSheetStyle()) }
+}
+
 /// Native chrome draws the chosen theme's palette (`BlancTokens.palette`). A
 /// private tab is always the theme's private plane, whatever the app scheme.
 struct BrowserStyle {
@@ -49,6 +75,9 @@ struct BrowserStyle {
     var controlFill: Color { hex(palette.toggleOn) }
     var accent: Color { hex(palette.accent) }
     var onAccent: Color { hex(palette.onAccent) }
+    /// An error line: the design system's danger red for this plane, in place of
+    /// the system's `.red`, so every sheet's errors are the same red.
+    var error: Color { hex(BlancTokens.danger(plane)) }
     /// The accent for glass, where it sits over any page: the desktop's glass
     /// accent, half accent and half ink in Light; the accent itself otherwise.
     var glassAccent: Color { hex(Self.glassAccentHex(palette, plane: plane)) }

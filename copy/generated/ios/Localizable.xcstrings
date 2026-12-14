@@ -4993,6 +4993,90 @@
         }
       }
     },
+    "glance.larger": {
+      "comment": "iPhone and iPad: VoiceOver action on the Glance card that makes it bigger (the grip that resizes it can't be dragged with VoiceOver).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make Glance larger"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glance vergrößern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrandar Glance"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agrandir Glance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingrandisci Glance"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aumentar o Glance"
+          }
+        }
+      }
+    },
+    "glance.smaller": {
+      "comment": "iPhone and iPad: VoiceOver action on the Glance card that makes it smaller.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make Glance smaller"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glance verkleinern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reducir Glance"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réduire Glance"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riduci Glance"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diminuir o Glance"
+          }
+        }
+      }
+    },
     "resize.hint": {
       "comment": "Tooltip of resize handles (Glance divider, vertical tabs edge).",
       "extractionState": "manual",
@@ -108223,6 +108307,132 @@
         }
       }
     },
+    "sharedSpaces.deleteEverywhere.title": {
+      "comment": "iPhone and iPad: title of the confirmation before deleting a shared Space, which removes it from every device; {name} is the Space's name.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete “%1$@” on every device?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%1$@“ auf allen Geräten löschen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar «%1$@» en todos los dispositivos?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer « %1$@ » sur tous les appareils ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminare «%1$@» su tutti i dispositivi?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir “%1$@” em todos os dispositivos?"
+          }
+        }
+      }
+    },
+    "sharedSpaces.deleteEverywhere.message": {
+      "comment": "iPhone and iPad: the confirmation's explanation (sharedSpaces.deleteEverywhere.title).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This Space is shared, so deleting it removes it from your other devices too."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Space wird geteilt. Wenn du ihn löschst, verschwindet er auch von deinen anderen Geräten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Space está compartido, así que al eliminarlo también desaparece de tus otros dispositivos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce Space est partagé : le supprimer le retire aussi de vos autres appareils."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo Space è condiviso: eliminarlo lo rimuove anche dagli altri tuoi dispositivi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este Space é compartilhado, então excluí-lo também o remove dos seus outros dispositivos."
+          }
+        }
+      }
+    },
+    "sharedSpaces.deleteEverywhere.confirm": {
+      "comment": "iPhone and iPad: the confirmation's destructive button (sharedSpaces.deleteEverywhere.title).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Everywhere"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überall löschen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar en todas partes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer partout"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina ovunque"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Excluir em todos os lugares"
+          }
+        }
+      }
+    },
     "spaces.onDevice": {
       "comment": "iPhone Spaces menu: heading above another device's Spaces (M17).",
       "extractionState": "manual",
@@ -109647,6 +109857,48 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fechar %1$@"
+          }
+        }
+      }
+    },
+    "ios.tabs.closedUndo": {
+      "comment": "iPhone and iPad: spoken to VoiceOver when a tab closes and Undo can bring it back (the banner shows tabs.closedToast and Undo).",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab closed. Undo is available."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tab geschlossen. Rückgängig ist möglich."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pestaña cerrada. Puedes deshacerlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onglet fermé. Vous pouvez l’annuler."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheda chiusa. Puoi annullare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aba fechada. Você pode desfazer."
           }
         }
       }

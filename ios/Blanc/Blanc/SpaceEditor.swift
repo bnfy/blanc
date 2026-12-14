@@ -27,6 +27,8 @@ struct SpaceEditor: View {
     @State private var color = SpaceIdentity.presets[0].hex
     @State private var symbol = SpaceIdentity.symbolIds[0]
     @State private var error: String?
+    @State private var confirmingSharedDelete = false
+    @FocusState private var nameFocused: Bool
     private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
     private var editing: SpaceRecord? {
         if case .edit(let id) = target { return manager.spaces.first { $0.id == id } }
@@ -35,15 +37,18 @@ struct SpaceEditor: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section(SyncCopy.text("ws.editor.name")) {
+            SettingsForm {
+                Section(settings: SyncCopy.text("ws.editor.name")) {
                     TextField(SyncCopy.text("ws.editor.name"), text: $name)
+                        .focused($nameFocused)
+                        .submitLabel(.done)
+                        .onSubmit { if canSave { save() } }
                         .accessibilityIdentifier("space.name")
                     if let error {
-                        Text(error).blancFont(13).foregroundStyle(.red)
+                        ErrorText(error).blancFont(13)
                     }
                 }
-                Section(SyncCopy.text("ws.editor.color")) {
+                Section(settings: SyncCopy.text("ws.editor.color")) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 12) {
                         ForEach(SpaceIdentity.presets, id: \.hex) { preset in
                             Button { color = preset.hex } label: {
@@ -62,7 +67,7 @@ struct SpaceEditor: View {
                         }
                     }
                 }
-                Section(SyncCopy.text("ws.editor.symbol")) {
+                Section(settings: SyncCopy.text("ws.editor.symbol")) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 12) {
                         ForEach(SpaceIdentity.symbolIds, id: \.self) { id in
                             Button { symbol = id } label: {
@@ -78,14 +83,30 @@ struct SpaceEditor: View {
                 if let editing {
                     Section {
                         Button(SyncCopy.text("ws.delete.button"), role: .destructive) {
-                            dismiss()
-                            withAnimation { manager.deleteSpace(editing.id) }
+                            // A shared Space leaves every device at once, and Undo brings back
+                            // only a copy here, so that one asks first.
+                            if editing.sharedId != nil, editing.link == .active {
+                                confirmingSharedDelete = true
+                            } else {
+                                delete(editing)
+                            }
                         }
+                        .foregroundStyle(style.error)
                         .accessibilityIdentifier("space.delete")
                     }
                 }
             }
             .buttonStyle(.plain)
+            .confirmationDialog(SyncCopy.text("sharedSpaces.deleteEverywhere.title", ["name": editing?.name ?? ""]),
+                                isPresented: $confirmingSharedDelete, titleVisibility: .visible) {
+                if let editing {
+                    Button(SyncCopy.text("sharedSpaces.deleteEverywhere.confirm"), role: .destructive) { delete(editing) }
+                        .accessibilityIdentifier("space.deleteEverywhere")
+                }
+                Button(SyncCopy.text("sharedSpaces.cancel"), role: .cancel) {}
+            } message: {
+                Text(SyncCopy.text("sharedSpaces.deleteEverywhere.message"))
+            }
             .navigationTitle(SyncCopy.text(editing == nil ? "ws.editor.newTitle" : "ws.editor.editTitle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -96,11 +117,25 @@ struct SpaceEditor: View {
                     // "Create", not desktop's "Create space": a wider button than
                     // Cancel pushes the inline title off centre.
                     Button(SyncCopy.text(editing == nil ? "tabGroups.create" : "ws.editor.done"), action: save)
+                        .disabled(!canSave)
                         .accessibilityIdentifier("space.save")
                 }
             }
         }
-        .onAppear(perform: load)
+        .blancSheetStyle()
+        .onAppear {
+            load()
+            // A new Space starts by naming it, as a new group does.
+            if editing == nil, name.isEmpty { nameFocused = true }
+        }
+    }
+
+    /// A name to save: Create stays off until there's one, rather than refusing after the tap.
+    private var canSave: Bool { !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    private func delete(_ space: SpaceRecord) {
+        dismiss()
+        withAnimation { manager.deleteSpace(space.id) }
     }
 
     private func load() {

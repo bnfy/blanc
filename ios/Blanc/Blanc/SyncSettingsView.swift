@@ -80,7 +80,7 @@ struct SyncSettingsView: View {
                     if let date = status.lastSynced {
                         LabeledContent(SettingsCopy.text("lastSynced")) { Text(date, format: .dateTime.month().day().hour().minute()) }
                     }
-                    if let error = status.error { Text(error).foregroundStyle(.red) }
+                    if let error = status.error { ErrorText(error) }
                     // M18 §6: without Background App Refresh, changes wait for Blanc to open.
                     if UIApplication.shared.backgroundRefreshStatus == .denied {
                         Text(SettingsCopy.text("backgroundRefreshOff")).foregroundStyle(.secondary)
@@ -117,7 +117,7 @@ struct SyncSettingsView: View {
                 }
             }
             if model.busy { ProgressView().accessibilityLabel(SettingsCopy.text("working")) }
-            if let error = model.error { Text(error).foregroundStyle(.red).accessibilityIdentifier("settings.syncError") }
+            if let error = model.error { ErrorText(error).accessibilityIdentifier("settings.syncError") }
             if let notice = model.notice { Text(notice).foregroundStyle(.secondary).accessibilityIdentifier("settings.syncNotice") }
         }
         .disabled(model.busy)
@@ -216,7 +216,7 @@ private struct PairDeviceSettingsView: View {
                 }
                 Button(SettingsCopy.text("newCode")) { begin() }.disabled(model.busy)
                 if model.busy { ProgressView() }
-                if let error = model.error { Text(error).foregroundStyle(.red) }
+                if let error = model.error { ErrorText(error) }
             } footer: { SettingsFooter(SettingsCopy.text("pairDeviceHelp")) }
         }.settingsFormStyle().settingsTitle(SettingsCopy.text("pairDevice"))
             .onAppear { begin() }

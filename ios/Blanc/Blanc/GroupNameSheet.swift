@@ -12,17 +12,18 @@ struct GroupNameSheet: View {
     @State private var name = ""
     @State private var error: String?
     @FocusState private var focused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         NavigationStack {
-            Form {
+            SettingsForm {
                 TextField(SyncCopy.text("groupMenu.nameLabel"), text: $name)
                     .focused($focused)
                     .submitLabel(.done)
                     .onSubmit(save)
                     .accessibilityIdentifier("group.nameField")
                 if let error {
-                    Text(error).blancFont(13).foregroundStyle(.red)
+                    ErrorText(error).blancFont(13)
                 }
             }
             .navigationTitle(title)
@@ -38,7 +39,9 @@ struct GroupNameSheet: View {
                 }
             }
         }
-        .presentationDetents([.height(220)])
+        .blancSheetStyle()
+        // A fixed height cut the field and its error off at the larger text sizes.
+        .presentationDetents(typeSize.isAccessibilitySize ? [.medium, .large] : [.height(220)])
         .onAppear { name = initial; focused = true }
     }
 

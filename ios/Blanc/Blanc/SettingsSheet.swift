@@ -304,7 +304,7 @@ struct PrivacySettingsView: View {
                     .accessibilityIdentifier("settings.site")
                     .onSubmit(addSite)
                 Button(SettingsCopy.text("addSite"), action: addSite).accessibilityIdentifier("settings.addSite")
-                if let error { Text(error).foregroundStyle(.red).accessibilityIdentifier("settings.error") }
+                if let error { ErrorText(error).accessibilityIdentifier("settings.error") }
             } header: { SettingsHeader(SettingsCopy.text("exceptions")) }
               footer: { SettingsFooter(SettingsCopy.text("exceptionsHelp")) }
             Section {

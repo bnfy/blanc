@@ -125,6 +125,8 @@
     <string name="glance_status_reset">Glance réinitialisé</string>
     <string name="glance_change_title">Choisir un autre onglet pour Glance</string>
     <string name="glance_close">Fermer Glance</string>
+    <string name="glance_larger">Agrandir Glance</string>
+    <string name="glance_smaller">Réduire Glance</string>
     <string name="resize_hint">Faites glisser pour redimensionner ; double-cliquez pour réinitialiser</string>
     <string name="rail_label">Onglets verticaux</string>
     <string name="rail_island_layout">Désactiver les onglets verticaux</string>
@@ -2732,6 +2734,9 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="shared_spaces_recovery_name_iphone_ipad">%1$s · conservé sur cet iPad</string>
     <string name="shared_spaces_deleted_everywhere">Supprimé partout. Annuler garde une copie sur cet iPhone.</string>
     <string name="shared_spaces_deleted_everywhere_ipad">Supprimé partout. Annuler garde une copie sur cet iPad.</string>
+    <string name="shared_spaces_delete_everywhere_title">Supprimer « %1$s » sur tous les appareils ?</string>
+    <string name="shared_spaces_delete_everywhere_message">Ce Space est partagé : le supprimer le retire aussi de vos autres appareils.</string>
+    <string name="shared_spaces_delete_everywhere_confirm">Supprimer partout</string>
     <string name="spaces_on_device">Sur %1$s</string>
     <string name="bring_space_action">Copier sur l’iPhone</string>
     <string name="bring_space_action_ipad">Copier sur l’iPad</string>
@@ -2766,6 +2771,7 @@ Vous pouvez réessayer avec « %2$s » ou réinstaller depuis blanc.day.</stri
     <string name="ios_tabs_open_tabs">Onglets ouverts</string>
     <string name="ios_tabs_switch_to">Passer à %1$s</string>
     <string name="ios_tabs_close">Fermer %1$s</string>
+    <string name="ios_tabs_closed_undo">Onglet fermé. Vous pouvez l’annuler.</string>
     <string name="ios_tabs_start_page">Page d’accueil</string>
     <string name="ios_pages_sync_unavailable">La synchronisation n’est pas encore disponible dans cette version.</string>
     <string name="ios_pages_supporter_unavailable">L’activation Supporter n’est pas encore disponible dans cette version.</string>

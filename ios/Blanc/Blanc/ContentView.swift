@@ -408,7 +408,7 @@ struct ContentView: View {
                 .padding(.horizontal, 16)
                 .centeredOnScreen(safeArea)
                 .padding(islandAtTop ? .top : .bottom, islandHeight - 4)
-                .transition(.move(edge: islandAtTop ? .top : .bottom).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity : .move(edge: islandAtTop ? .top : .bottom).combined(with: .opacity))
             Button("") { withAnimation(.snappy) { manager.isSpacesMenuPresented = false } }
                 .keyboardShortcut(.cancelAction)
                 .opacity(0)
@@ -518,7 +518,9 @@ struct ContentView: View {
             }
             Button { withAnimation(.snappy) { manager.closeTab(tab.id) } } label: {
                 Image(icon: "xmark").font(.system(size: 11, weight: .semibold))
-                    .frame(width: 28, height: 28).contentShape(Rectangle())
+                    .frame(width: 28, height: 28)
+                    // Drawn at 28, taken at 44.
+                    .contentShape(Rectangle().inset(by: -8))
                     .pointerHighlight(cornerRadius: 14)
             }
             .accessibilityLabel(SyncCopy.text("ios.tabs.close", ["title": site]))
@@ -919,12 +921,14 @@ struct ContentView: View {
                         Image(icon: "stop.circle").frame(width: 44, height: Self.islandHeight).pointerHighlight()
                     }
                     .accessibilityLabel(SyncCopy.text("ios.island.stop"))
+                    .islandLargeContent(SyncCopy.text("ios.island.stop"), icon: "stop.circle")
                     .transition(.opacity)
                 } else {
                     Button { manager.createTab() } label: {
                         Image(icon: "plus").frame(width: 44, height: Self.islandHeight).pointerHighlight()
                     }
                     .accessibilityLabel(SyncCopy.text("tab.new"))
+                    .islandLargeContent(SyncCopy.text("tab.new"), icon: "plus")
                     .transition(.opacity)
                 }
             }
@@ -932,6 +936,9 @@ struct ContentView: View {
         }
         .padding(.horizontal, 4)
         .font(.system(size: 15, weight: .semibold))
+        // The Island keeps its height at the largest text sizes, where the site's
+        // name stretched it; its buttons show large on a press and hold instead.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         // Not .plain: over Liquid Glass on iOS 26, plain buttons took no taps
         // at all, while the site's tap still worked; borderless ones do, and
         // draw in the row's ink all the same (CI and an iOS 26.5 simulator,
@@ -959,6 +966,7 @@ struct ContentView: View {
                 .pointerHighlight()
         }
         .accessibilityLabel(SyncCopy.text("ios.island.reload"))
+        .islandLargeContent(SyncCopy.text("ios.island.reload"), icon: "arrow.clockwise")
     }
 
     private var backButton: some View {
@@ -970,6 +978,7 @@ struct ContentView: View {
         }
         .disabled(tab?.canGoBack != true)
         .accessibilityLabel(SyncCopy.text("pill.back"))
+        .islandLargeContent(SyncCopy.text("pill.back"), icon: "chevron.left")
         .accessibilityIdentifier("pill.back")
     }
 
@@ -980,6 +989,7 @@ struct ContentView: View {
                 .pointerHighlight()
         }
         .accessibilityLabel(SyncCopy.text("pill.forward"))
+        .islandLargeContent(SyncCopy.text("pill.forward"), icon: "chevron.right")
         .accessibilityIdentifier("pill.forward")
     }
 
@@ -995,7 +1005,7 @@ struct ContentView: View {
         IslandMarkButton(glyph: menuGlyph, tint: islandStyle.text,
                          accessibilityValue: isPrivate ? SyncCopy.text("tab.privateLabel") : nil,
                          menu: islandMenuElements)
-            .frame(width: 36, height: Self.islandHeight)
+            .frame(width: 44, height: Self.islandHeight)
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { sunriseFrame = $0 }
     }
 
@@ -1204,5 +1214,13 @@ private extension View {
     /// changes nothing.
     func centeredOnScreen(_ insets: EdgeInsets) -> some View {
         offset(x: (insets.trailing - insets.leading) / 2)
+    }
+}
+
+private extension View {
+    /// The Island's buttons in the Large Content Viewer: their label and glyph,
+    /// shown large on a press and hold at the accessibility text sizes.
+    func islandLargeContent(_ label: String, icon: String) -> some View {
+        accessibilityShowsLargeContentViewer { Label(label, icon: icon) }
     }
 }

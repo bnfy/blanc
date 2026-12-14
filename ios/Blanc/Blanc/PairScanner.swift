@@ -106,7 +106,7 @@ struct PairScannerSheet: View {
                         .animation(.easeOut(duration: 0.2), value: hint)
                 } else {
                     Spacer()
-                    Image(icon: "camera.fill").font(.system(size: 40)).foregroundStyle(.secondary).accessibilityHidden(true)
+                    Image(icon: "camera.fill").font(.system(size: 40)).opacity(0.6).accessibilityHidden(true)
                     Text(SyncCopy.text("ios.pair.cameraOff")).blancFont(17, semibold: true, relativeTo: .headline).multilineTextAlignment(.center)
                     Button(SyncCopy.text("ios.pair.openSettings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -114,6 +114,7 @@ struct PairScannerSheet: View {
                     Spacer()
                 }
                 Button(SyncCopy.text("ios.pair.typeInstead")) { dismiss(); onTypeInstead() }
+                    .frame(minHeight: 44)
                     .accessibilityIdentifier("pair.typeInstead")
             }
             .padding()
@@ -125,6 +126,7 @@ struct PairScannerSheet: View {
                 }
             }
         }
+        .blancSheetStyle()
     }
 
     private func handle(_ payload: String) {
@@ -226,7 +228,7 @@ struct PairLinkConfirmView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
+            SettingsForm {
                 Section {
                     ForEach(model.messageKeys, id: \.self) { key in Text(SyncCopy.text(key)) }
                     if let message = model.doneMessage {
@@ -237,7 +239,7 @@ struct PairLinkConfirmView: View {
                         }.disabled(model.busy).accessibilityIdentifier("pair.linkPair")
                     }
                     if model.busy { ProgressView().accessibilityLabel(SettingsCopy.text("working")) }
-                    if let error = model.error { Text(error).foregroundStyle(.red) }
+                    if let error = model.error { ErrorText(error) }
                 }
             }
             .navigationTitle(SyncCopy.text("ios.pair.linkConfirmTitle"))
@@ -248,5 +250,6 @@ struct PairLinkConfirmView: View {
                 }
             }
         }
+        .blancSheetStyle()
     }
 }

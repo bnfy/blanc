@@ -12,6 +12,9 @@ struct SharedSpacesSheet: View {
     @State private var chosen: [String: SharedSpacesSharing.Mode] = [:]
     @State private var savedIPhone = false
     @State private var error: String?
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var visualTheme
+    private var style: BrowserStyle { BrowserStyle(scheme: scheme, visualTheme: visualTheme) }
 
     private var engine: SyncEngine { manager.syncEngine }
     private var copies: Int { chosen.values.filter { $0 == .copy }.count }
@@ -19,11 +22,11 @@ struct SharedSpacesSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            SettingsForm {
                 Section {
                     Text(SyncCopy.text("sharedSpaces.explanation"))
                     Text(SyncCopy.text("sharedSpaces.count", ["count": "\(roomCount)", "limit": "\(SharedSpacesModel.limits.spaces)"]))
-                        .foregroundStyle(roomCount > SharedSpacesModel.limits.spaces ? .red : .secondary)
+                        .foregroundStyle(roomCount > SharedSpacesModel.limits.spaces ? style.error : style.secondary)
                         .accessibilityIdentifier("sharedSpaces.room")
                 }
                 if !savedIPhone {
@@ -46,7 +49,7 @@ struct SharedSpacesSheet: View {
                     } footer: { Text(SyncCopy.text("sharedSpaces.accountLine")) }
                 }
                 if let error {
-                    Text(error).foregroundStyle(.red).accessibilityIdentifier("sharedSpaces.error")
+                    ErrorText(error).accessibilityIdentifier("sharedSpaces.error")
                 }
             }
             .navigationTitle(SyncCopy.text("sharedSpaces.title"))
@@ -63,6 +66,7 @@ struct SharedSpacesSheet: View {
                 }
             }
         }
+        .blancSheetStyle()
         .onAppear(perform: load)
     }
 
@@ -79,14 +83,14 @@ struct SharedSpacesSheet: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(row.name).lineLimit(1)
                         Text(SyncCopy.text("sharedSpaces.tabs", ["count": "\(row.tabCount)"]))
-                            .blancFont(13, relativeTo: .footnote).foregroundStyle(.secondary)
+                            .blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary)
                     }
                     Spacer(minLength: 0)
                     if row.shared {
-                        Text(SyncCopy.text("sharedSpaces.shared")).blancFont(13, relativeTo: .footnote).foregroundStyle(.secondary)
+                        Text(SyncCopy.text("sharedSpaces.shared")).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary)
                     } else {
                         Image(icon: mode != nil ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 20)).foregroundStyle(blocked ? Color.secondary.opacity(0.4) : Color.accentColor)
+                            .font(.system(size: 20)).foregroundStyle(blocked ? style.secondary.opacity(0.4) : style.text)
                     }
                 }
                 .frame(minHeight: 44)
@@ -97,7 +101,7 @@ struct SharedSpacesSheet: View {
             .accessibilityAddTraits(mode != nil ? .isSelected : [])
             .accessibilityIdentifier("sharedSpaces.row.\(row.name)")
             if blocked {
-                Text(SyncCopy.text("sharedSpaces.full")).blancFont(13, relativeTo: .footnote).foregroundStyle(.secondary)
+                Text(SyncCopy.text("sharedSpaces.full")).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary)
                     .accessibilityIdentifier("sharedSpaces.reason.\(row.name)")
             }
             if row.canRejoin, mode != nil {

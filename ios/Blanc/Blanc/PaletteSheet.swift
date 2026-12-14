@@ -30,6 +30,7 @@ struct PaletteSheet: View {
     @State private var newSpaceTab: UUID?
     /// The tab row whose trash button a swipe has left showing.
     @State private var swipedTab: UUID?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The row the arrow keys are on, by its place in the list.
     @State private var keyRow: Int?
@@ -172,6 +173,8 @@ struct PaletteSheet: View {
                 .keyboardType(.webSearch)
                 .submitLabel(.go)
                 .focused($inputFocused)
+                // The placeholder steps aside for the URL pill, which left VoiceOver saying only "text field".
+                .accessibilityLabel(SyncCopy.text("ios.palette.placeholder"))
                 .onSubmit { handleSubmit() }
                 .onChange(of: input) { keyRow = nil }
                 .onKeyPress(keys: [.upArrow, .downArrow], phases: [.down, .repeat]) { press in
@@ -209,6 +212,9 @@ struct PaletteSheet: View {
         .padding(.leading, 22)
         .padding(.trailing, 12)
         .padding(.vertical, 8)
+        // Capped as Safari caps its address bar: at the largest sizes an address
+        // showed a dozen letters and took the room the rows need above the keyboard.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .contentShape(Rectangle())
         .simultaneousGesture(panelDrag, isEnabled: placement == .panel)
     }
@@ -276,7 +282,7 @@ struct PaletteSheet: View {
                 tab?.goBack()
                 close()
             } label: {
-                Image(icon: "chevron.left").frame(width: 44, height: 44)
+                Image(icon: "chevron.left").font(.system(size: 17)).frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .disabled(tab?.canGoBack != true)
@@ -286,7 +292,7 @@ struct PaletteSheet: View {
                 manager.createTab()
                 close()
             } label: {
-                Image(icon: "plus").frame(width: 44, height: 44)
+                Image(icon: "plus").font(.system(size: 17)).frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("tab.new"))
@@ -294,7 +300,9 @@ struct PaletteSheet: View {
             SpacesButton(manager: manager, style: style)
             if manager.activeTab?.readerAvailable == true || manager.activeTab?.reader != nil {
                 Button { close(); manager.toggleReaderMode() } label: {
-                    Image(icon: "doc.text").frame(width: 44, height: 44)
+                    // Fixed like the row's other glyphs: at the largest text sizes
+                    // body-sized ones outgrew their 44pt buttons.
+                    Image(icon: "doc.text").font(.system(size: 17)).frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(ReaderCopy.text(manager.activeTab?.reader != nil ? "reader.exit" : "reader.enter"))
                 .accessibilityIdentifier("palette.reader")
@@ -405,8 +413,13 @@ struct PaletteSheet: View {
             Image(icon: icon).font(.system(size: 16, weight: .regular))
                 .foregroundStyle(style.secondary).frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).blancFont(15).lineLimit(1)
-                Text(subtitle).blancFont(11).foregroundStyle(style.secondary).lineLimit(1)
+                // At the accessibility sizes one line held two words: the title
+                // takes two, and the site under it (often the same words) goes,
+                // so the rows above the keyboard still show more than a couple.
+                Text(title).blancFont(15).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                if !typeSize.isAccessibilitySize {
+                    Text(subtitle).blancFont(11).foregroundStyle(style.secondary).lineLimit(1)
+                }
             }
             Spacer(minLength: 4)
         }
@@ -450,14 +463,14 @@ struct PaletteSheet: View {
                                 // The dot sits in the tabs' icon column and the chevron in
                                 // their close column, so the block's contents line up.
                                 GroupDot(color: group.color, style: style).frame(width: 24).padding(.trailing, 2)
-                                Text(group.name).blancFont(13, semibold: true).lineLimit(1)
+                                Text(group.name).blancFont(13, semibold: true).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                                 Text("\(section.tabs.count)").blancNumeric(12).foregroundStyle(style.secondary)
                                 Spacer()
                                 Image(icon: group.collapsed ? "chevron.right" : "chevron.down")
                                     .font(.system(size: 11, weight: .semibold)).foregroundStyle(style.secondary)
                                     .frame(width: 44)
                             }
-                            .frame(minHeight: 36)
+                            .frame(minHeight: 44)
                             .contentShape(Rectangle())
                         }
                         .accessibilityLabel(group.name)

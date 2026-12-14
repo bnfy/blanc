@@ -216,17 +216,17 @@ struct SpacesCard: View {
     private func editControls(_ id: String) -> some View {
         HStack(spacing: 0) {
             Button { withAnimation { manager.moveSpace(id, by: -1) } } label: {
-                Image(icon: "arrow.up").frame(width: 40, height: 44).contentShape(Rectangle())
+                Image(icon: "arrow.up").frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("settings.linkRoutes.moveUp"))
             .disabled(manager.spaces.first?.id == id)
             Button { withAnimation { manager.moveSpace(id, by: 1) } } label: {
-                Image(icon: "arrow.down").frame(width: 40, height: 44).contentShape(Rectangle())
+                Image(icon: "arrow.down").frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("settings.linkRoutes.moveDown"))
             .disabled(manager.spaces.last?.id == id)
             Button { editorTarget = .edit(id) } label: {
-                Image(icon: "pencil").frame(width: 40, height: 44).contentShape(Rectangle())
+                Image(icon: "pencil").frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("ws.row.edit", ["name": manager.spaces.first { $0.id == id }?.name ?? ""]))
             .accessibilityIdentifier("spaces.editRow")

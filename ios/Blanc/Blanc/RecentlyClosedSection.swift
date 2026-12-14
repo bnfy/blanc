@@ -60,7 +60,7 @@ struct RecentlyClosedSection: View {
                             Image(icon: open ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .semibold))
                             Spacer(minLength: 0)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                     }
                     .accessibilityHint(SyncCopy.text(open ? "closed.fold" : "closed.unfold"))
@@ -68,7 +68,7 @@ struct RecentlyClosedSection: View {
                     if open {
                         Button(SyncCopy.text("closed.clear")) { manager.clearClosedBand() }
                             .blancFont(11, semibold: true)
-                            .frame(minWidth: 44, minHeight: 32)
+                            .frame(minWidth: 44, minHeight: 44)
                             .contentShape(Rectangle())
                             .accessibilityLabel(SyncCopy.text("closed.clearAll"))
                             .accessibilityIdentifier("closed.clearAll")
