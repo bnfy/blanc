@@ -12,27 +12,29 @@ struct UndoBanner: View {
                 Text(manager.lastDeletedSpaceWasShared
                      ? SyncCopy.text("sharedSpaces.deletedEverywhere")
                      : SyncCopy.text("ws.undo.deleted", ["name": deleted.space.name]))
-                    .font(BrowserStyle.font(13)).lineLimit(1)
-                Button(SyncCopy.text("menu.undo")) { withAnimation { manager.undoDeleteSpace() } }
-                    .font(BrowserStyle.font(13, semibold: true))
-                    .frame(minHeight: 32)
+                    .blancFont(13).lineLimit(1)
+                Button(SyncCopy.text("menu.undo")) { Feedback.tap(); withAnimation { manager.undoDeleteSpace() } }
+                    .blancFont(13, semibold: true)
+                    .foregroundStyle(style.islandAccent)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("banner.undo")
             }
-            .padding(.horizontal, 16).padding(.vertical, 4)
+            .padding(.horizontal, 16)
             .foregroundStyle(style.text)
             .islandSurface(style, in: Capsule(), shadow: false)
             .transition(.opacity)
         } else if let closed = manager.lastClosed {
             HStack(spacing: 14) {
-                Text(SyncCopy.text(closed.groupClose ? "tabGroups.closedToast" : "tabs.closedToast")).font(BrowserStyle.font(13))
-                Button(SyncCopy.text("menu.undo")) { withAnimation { manager.undoClose() } }
-                    .font(BrowserStyle.font(13, semibold: true))
-                    .frame(minHeight: 32)
+                Text(SyncCopy.text(closed.groupClose ? "tabGroups.closedToast" : "tabs.closedToast")).blancFont(13)
+                Button(SyncCopy.text("menu.undo")) { Feedback.tap(); withAnimation { manager.undoClose() } }
+                    .blancFont(13, semibold: true)
+                    .foregroundStyle(style.islandAccent)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                     .accessibilityIdentifier("banner.undo")
             }
-            .padding(.horizontal, 16).padding(.vertical, 4)
+            .padding(.horizontal, 16)
             .foregroundStyle(style.text)
             .islandSurface(style, in: Capsule(), shadow: false)
             .transition(.opacity)

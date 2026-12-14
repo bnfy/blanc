@@ -47,6 +47,14 @@ final class NativeCopyTests: XCTestCase {
         }
     }
 
+    func testEveryOfferedCommandHasItsOwnHairlineIcon() {
+        let icons = SlashCommand.available.map(\.icon)
+        XCTAssertEqual(Set(icons).count, icons.count, "each command reads apart from the others")
+        for command in SlashCommand.available {
+            XCTAssertNotNil(HairlineIcons.bySystemName[command.icon], command.command)
+        }
+    }
+
     func testMissingTranslationReadsAsEnglish() {
         let source = #"window.x=({"locale":"de","dir":"ltr","messages":{"a":"A-de"},"fallback":{"b":"B"}});"#
         XCTAssertEqual(SyncCopy.messages(fromCatalog: source), ["a": "A-de", "b": "B"])

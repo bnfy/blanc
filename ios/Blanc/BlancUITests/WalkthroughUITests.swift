@@ -5,7 +5,7 @@ final class WalkthroughUITests: XCTestCase {
   override func setUp() { continueAfterFailure = false }
 
   private var welcomeTitle: String {
-    UIDevice.current.userInterfaceIdiom == .pad ? "Your Blanc, on your iPad." : "Your Blanc, in your pocket."
+    "Sync your devices"
   }
 
   private func launch() -> XCUIApplication {
@@ -42,6 +42,22 @@ final class WalkthroughUITests: XCTestCase {
     XCTAssertTrue(app.buttons["settings.otherWays"].exists)
     app.buttons["welcome.close"].tap()
     XCTAssertTrue(app.buttons["settings.pairWithBlanc"].waitForNonExistence(timeout: 5))
+  }
+
+  /// A test that ran with sync on leaves sync.json saying so. The next test's
+  /// "sync off" seed must reach the sync engine too, or the walkthrough offers
+  /// pairing (it reads the file) while the pairing view, asking the engine,
+  /// draws no rows: the empty card seen on December 13, 2026.
+  func testPairAfterARunThatSyncedStillOffersThePairingChoices() {
+    let synced = XCUIApplication()
+    synced.launchArguments = ["-BlancUITestSends"]
+    synced.launch()
+    XCTAssertTrue(synced.buttons["pill.palette"].waitForExistence(timeout: 10))
+    synced.terminate()
+    let app = launch()
+    XCTAssertTrue(app.buttons["welcome.pair"].waitForExistence(timeout: 10))
+    app.buttons["welcome.pair"].tap()
+    XCTAssertTrue(app.buttons["settings.pairWithBlanc"].waitForExistence(timeout: 5))
   }
 
   /// Review Focus 1: a link from another app opens behind the card, which stays.

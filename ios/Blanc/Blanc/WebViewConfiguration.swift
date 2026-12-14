@@ -10,7 +10,8 @@ enum WebViewConfiguration {
         schemeHandler: BlancSchemeHandler, bridge: PagesBridge,
         dataStore: WKWebsiteDataStore = .default(),
         startPageHold: StartPageHold? = nil,
-        startPageBridge: StartPageBridge? = nil
+        startPageBridge: StartPageBridge? = nil,
+        visualTheme: BlancVisualTheme = .defaultTheme
     ) -> WKWebViewConfiguration {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = dataStore
@@ -37,6 +38,20 @@ enum WebViewConfiguration {
                 source: StartPageHold.userScriptSource, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
             config.userContentController.add(startPageHold, name: StartPageHold.messageHandlerName)
         }
+        setVisualTheme(visualTheme, on: config.userContentController)
         return config
+    }
+
+    /// Puts the theme script (`PagesBridge.visualThemeScript`) first among the
+    /// controller's scripts, in place of the one it had: a tab's next page
+    /// starts in `theme`. WebKit removes user scripts only all at once, so the
+    /// others go back in their order.
+    static func setVisualTheme(_ theme: BlancVisualTheme, on controller: WKUserContentController) {
+        let themeScripts = Set(BlancVisualTheme.allCases.map(PagesBridge.visualThemeScript))
+        let others = controller.userScripts.filter { !themeScripts.contains($0.source) }
+        controller.removeAllUserScripts()
+        controller.addUserScript(WKUserScript(source: PagesBridge.visualThemeScript(theme),
+                                              injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        others.forEach(controller.addUserScript)
     }
 }

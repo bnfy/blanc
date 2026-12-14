@@ -154,7 +154,7 @@ a.media-path:hover .media-path-go { transform: translateY(3px); }
   transition: background-color 200ms ease;
 }
 .media-index-top:hover { background: var(--media-hairline); }
-.media-index-mark { display: block; width: 18px; height: 18px; }
+.media-index-mark { display: block; width: 18px; height: 18px; object-fit: contain; }
 .media-index-dots {
   display: flex;
   align-items: center;

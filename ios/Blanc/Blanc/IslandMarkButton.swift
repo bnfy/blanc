@@ -26,6 +26,11 @@ struct IslandMarkButton: UIViewRepresentable {
         button.isPointerInteractionEnabled = true
         button.accessibilityLabel = SyncCopy.text("ios.island.pageActions")
         button.accessibilityIdentifier = "island.menu"
+        // At the largest text sizes the Island stays its size; a press and hold
+        // shows the button large instead, as the system's own bars do.
+        button.showsLargeContentViewer = true
+        button.largeContentTitle = button.accessibilityLabel
+        button.addInteraction(UILargeContentViewerInteraction())
         let coordinator = context.coordinator
         button.menu = UIMenu(children: [UIDeferredMenuElement.uncached { completion in
             completion(coordinator.menu())

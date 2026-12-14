@@ -9,25 +9,26 @@ struct BringSpaceSheet: View {
     let remote: TabsManager.RemoteSpace
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     @State private var blob: JSONValue?
     @State private var loading = true
     @State private var error: String?
-    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme) }
+    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
     private var set: SavedSet { SharedSpacesAdapter.project(blob) }
 
     var body: some View {
         NavigationStack {
-            List {
+            SettingsForm {
                 Section {
                     HStack(spacing: 12) {
                         SpaceTile(color: remote.color, symbol: remote.symbol, size: 40)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(remote.name).font(BrowserStyle.font(17, semibold: true)).lineLimit(1)
+                            Text(remote.name).blancFont(17, semibold: true).lineLimit(1)
                             Text(SyncCopy.text("spaces.onDevice", ["device": remote.deviceName]))
-                                .font(BrowserStyle.font(13)).foregroundStyle(style.secondary)
+                                .blancFont(13).foregroundStyle(style.secondary)
                             if blob != nil {
                                 Text(SyncCopy.plural("newtab.groups.count", count: set.tabs.count))
-                                    .font(BrowserStyle.font(13)).foregroundStyle(style.secondary)
+                                    .blancFont(13).foregroundStyle(style.secondary)
                                     .accessibilityIdentifier("bringSpace.count")
                             }
                         }
@@ -44,7 +45,7 @@ struct BringSpaceSheet: View {
                             ForEach(Array(section.tabs.enumerated()), id: \.offset) { _, tab in
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(tab.title.isEmpty ? tab.url : tab.title).lineLimit(1)
-                                    Text(URL(string: tab.url)?.host ?? tab.url).font(BrowserStyle.font(12))
+                                    Text(URL(string: tab.url)?.host ?? tab.url).blancFont(12)
                                         .foregroundStyle(style.secondary).lineLimit(1)
                                 }
                             }
@@ -64,7 +65,7 @@ struct BringSpaceSheet: View {
                     Button {
                         bring()
                     } label: {
-                        Text(SyncCopy.text("bringSpace.action")).font(BrowserStyle.font(17, semibold: true))
+                        Text(SyncCopy.text("bringSpace.action")).blancFont(17, semibold: true)
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .disabled(blob == nil || set.tabs.isEmpty || !manager.canAddSpace)
@@ -73,7 +74,7 @@ struct BringSpaceSheet: View {
                         Text(SyncCopy.text("sharedSpaces.count", ["count": "\(TabSets.spaceLimit)", "limit": "\(TabSets.spaceLimit)"]))
                             .foregroundStyle(style.secondary)
                     }
-                    if let error { Text(error).foregroundStyle(.red) }
+                    if let error { ErrorText(error) }
                 } footer: {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(SyncCopy.text("bringSpace.copyNote", ["device": remote.deviceName]))
@@ -82,8 +83,8 @@ struct BringSpaceSheet: View {
                             manager.pendingSettingsDestination = .sync
                             dismiss()
                         }
-                        .font(BrowserStyle.font(13, semibold: true))
-                        .frame(minHeight: 32)
+                        .blancFont(13, semibold: true)
+                        .frame(minHeight: 44)
                         .accessibilityIdentifier("bringSpace.settings")
                     }
                 }
@@ -97,6 +98,7 @@ struct BringSpaceSheet: View {
                 }
             }
         }
+        .blancSheetStyle()
         .task {
             blob = await manager.syncEngine.previewSpace(id: remote.id)
             loading = false

@@ -177,7 +177,7 @@ final class AppStoreIPadScreenshotsUITests: XCTestCase {
     waitForSite("noddingoffapp.com")
     sleep(8)
     app.openIslandMenu()
-    XCTAssertTrue(app.buttons["Ad & tracker blocking"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["Allow Ads on noddingoffapp.com"].waitForExistence(timeout: 5))
     try shoot("7-private", settle: 2)
   }
 }

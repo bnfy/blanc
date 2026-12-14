@@ -241,3 +241,26 @@ html[data-platform="ios"] .bb-clock[data-font="flex"] { letter-spacing: .01em; }
 /* iPhone: the page runs under the status bar and the Island floats over it, as the iPhone's
    other pages do; the page's own scrolling shows nothing past its ends. */
 html[data-platform="ios"] body { overscroll-behavior: none; }
+
+/* Customize and the clock's sheet at phone sizes (owner, December 13, 2026: "several elements look
+   undersized"). The fork's sheets are sized for desktop popovers (11–13 px text, a 22 px switch, a
+   28 px stepper); on a phone they follow iOS's: 17 pt for what a row says, 15 pt for its detail and
+   choices, a 51 × 31 switch and 44 pt targets. */
+html[data-platform="ios"] :is(#customizePopover, #clockPopover) { font-size: 15px; }
+html[data-platform="ios"] .customize-label { font-size: 15px; line-height: 1.3; }
+html[data-platform="ios"] :is(.customize-row-label, .customize-clock-title) { font-size: 17px; line-height: 1.3; }
+html[data-platform="ios"] :is(.widget-tile-name, .customize-clock-summary, .wallpaper-line-label,
+  .wallpaper-follow-hint, .wallpaper-error, .customize-hint, .wallpaper-toggle, .wallpaper-caption-action,
+  .wallpaper-seg > button, .clock-styles button, .clock-font) { font-size: 15px; line-height: 1.3; }
+html[data-platform="ios"] .customize-clock-text { gap: 3px; }
+html[data-platform="ios"] .customize-clock-sample { width: 52px; height: 52px; border-radius: 12px; }
+html[data-platform="ios"] .customize-clock-sample > span { font-size: 28px; }
+html[data-platform="ios"] .shortcut-step { width: 44px; height: 44px; }
+html[data-platform="ios"] .shortcut-step svg { width: 16px; height: 16px; }
+html[data-platform="ios"] .shortcut-count { min-width: 32px; font-size: 17px; }
+/* The switch at iOS's size, on the row's trailing edge, as an iPhone settings row has it. */
+html[data-platform="ios"] .wallpaper-toggle { display: flex; width: 100%; justify-content: space-between;
+  flex-direction: row-reverse; gap: 12px; }
+html[data-platform="ios"] .wallpaper-toggle-track { width: 51px; height: 31px; box-sizing: border-box; border-width: 1.5px; }
+html[data-platform="ios"] .wallpaper-toggle-track::after { left: 2px; top: 2px; width: 24px; height: 24px; }
+html[data-platform="ios"] .wallpaper-toggle[aria-pressed="true"] .wallpaper-toggle-track::after { left: 22px; }

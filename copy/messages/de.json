@@ -454,6 +454,14 @@
     "message": "Glance schließen",
     "source": "sha256:7d9da4291b72a86359f91c029c4ef7759bfabfe06b20affe464c96edcf7c9490"
   },
+  "glance.larger": {
+    "message": "Glance vergrößern",
+    "source": "sha256:699804af31d4dc687e3392001ced3866ae7e6f71a098ed6b068cd4c1a022321c"
+  },
+  "glance.smaller": {
+    "message": "Glance verkleinern",
+    "source": "sha256:b55d99a6e063d5699fbecd5694a0109ca28cc445f4cf204f9f8c38baa4483a54"
+  },
   "resize.hint": {
     "message": "Ziehen zum Ändern der Größe; Doppelklick zum Zurücksetzen",
     "source": "sha256:0b3fd5d160f8174b723d0eae2d98104abf5fc42c4e1d9e4a9988de8d737689df"
@@ -9569,6 +9577,18 @@
     "message": "Überall gelöscht. Rückgängig behält eine Kopie auf diesem iPad.",
     "source": "sha256:6a614aff72b50de906d5d7823c762682f8480cd2cfff0ff7eef2b8713d45c9b6"
   },
+  "sharedSpaces.deleteEverywhere.title": {
+    "message": "„{name}“ auf allen Geräten löschen?",
+    "source": "sha256:013b28e3a7c4175edac9dfd18d8d0afe794292b41da8a3aa8f8b02a7e96cac02"
+  },
+  "sharedSpaces.deleteEverywhere.message": {
+    "message": "Dieser Space wird geteilt. Wenn du ihn löschst, verschwindet er auch von deinen anderen Geräten.",
+    "source": "sha256:944fa729e380a13398aeed0daa2f07e88cd859b8c3e5366f01f089d764e9db13"
+  },
+  "sharedSpaces.deleteEverywhere.confirm": {
+    "message": "Überall löschen",
+    "source": "sha256:f790fb7c616b87631dc35d9148f805701e2d1a08aa09e9ded8d401699534db26"
+  },
   "spaces.onDevice": {
     "message": "Auf {device}",
     "source": "sha256:f96f089a83e4896dadf5b98e8940db57c21ba031def7a2c1f7c207babb2f1a04"
@@ -9592,6 +9612,22 @@
   "ios.island.showAllTabs": {
     "message": "Alle Tabs anzeigen",
     "source": "sha256:e2efa8d586ca74d46ebbc79c602d0acc0d90df79d36c13e5de34d4c55e450ba7"
+  },
+  "ios.island.allTabs": {
+    "message": "Alle Tabs",
+    "source": "sha256:ccbfb47b5ef4efd0f9a6c1272e296f9b6d033adc4c0a84d92e725d4f9201fea1"
+  },
+  "ios.island.swipeTip": {
+    "message": "Wische auf der Island nach oben, um alle deine Tabs zu sehen.",
+    "source": "sha256:f65300d6ee61780c90367f0c349ebcbcba904874179a96d3358a49b83433d1d9"
+  },
+  "ios.favorites.saved": {
+    "message": "Zu Favoriten hinzugefügt",
+    "source": "sha256:ab13d76133a29031d1eb03801f64cd4880cb2eb2fbd8ac7bedb5fa747ac8295d"
+  },
+  "ios.favorites.removed": {
+    "message": "Aus Favoriten entfernt",
+    "source": "sha256:ad3a7d2711b8d61677348ae12483cea2238dcb009a894abc479f6d714f78c7b4"
   },
   "ios.island.reload": {
     "message": "Seite neu laden",
@@ -9677,6 +9713,14 @@
     "message": "Mobile Website anfordern",
     "source": "sha256:d85602f2c34cb0dc8c6fe1d7b89d47ae3d3b28ca4226a91a70c44d20b02a3b0c"
   },
+  "ios.island.allowAds": {
+    "message": "Werbung auf {site} erlauben",
+    "source": "sha256:7e359a3352981bd464987242f7f2065a1fb23dce8da74597aabcbad3d7639f52"
+  },
+  "ios.island.blockAds": {
+    "message": "Werbung auf {site} blockieren",
+    "source": "sha256:53882ccea821497c6f51a62194886fdf9c7443fb7c8e634f70466ffa8ee2befa"
+  },
   "ios.appLink.message": {
     "message": "Diese Seite möchte eine andere App öffnen.",
     "source": "sha256:0ec329b3a709623bad526c6473165ac3c8e2cb0bd289e2140f75e975a26bacba"
@@ -9697,6 +9741,10 @@
     "message": "{title} schließen",
     "source": "sha256:04158d21da4cbc8e28ee2921408f8bb38ca24995cac5ef4dc9a2c164a2301a5f"
   },
+  "ios.tabs.closedUndo": {
+    "message": "Tab geschlossen. Rückgängig ist möglich.",
+    "source": "sha256:d64de987345934e0022bb5ed8669325a1bb8256ac49057f08d654f3d7db8f97d"
+  },
   "ios.tabs.startPage": {
     "message": "Startseite",
     "source": "sha256:4e8ae1c7ee2f2179b161c4e72ecd4359cadcb7773ec464d2b419ae8c54873b37"
@@ -9714,12 +9762,8 @@
     "source": "sha256:e841bda25782ede1ff5a1d1388cd791f8beabc9e2b266433bd9f7972f2f36b3c"
   },
   "ios.welcome.title": {
-    "message": "Dein Blanc, in deiner Tasche.",
-    "source": "sha256:9b3d61d7c90b5e7efb6caab1e5abe9561db5d8701d0cfc23ad3291cc847fb9d1"
-  },
-  "ios.welcome.title.ipad": {
-    "message": "Dein Blanc, auf deinem iPad.",
-    "source": "sha256:0a588438f990307df5acdd5232d9bc88f4745ecd8afef73071aa233ecccc2c08"
+    "message": "Synchronisiere deine Geräte",
+    "source": "sha256:309ee084e032765c14caf2bb8442880279f8ae265fb9ff2e042916f9b7032018"
   },
   "ios.welcome.body": {
     "message": "Hol dir die Tabs, Spaces und Favoriten von Blanc auf deinem Computer.",

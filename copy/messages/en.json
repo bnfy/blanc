@@ -465,6 +465,14 @@
     "message": "Close Glance",
     "note": "Tooltip and accessible name of the Glance close button."
   },
+  "glance.larger": {
+    "message": "Make Glance larger",
+    "note": "iPhone and iPad: VoiceOver action on the Glance card that makes it bigger (the grip that resizes it can't be dragged with VoiceOver)."
+  },
+  "glance.smaller": {
+    "message": "Make Glance smaller",
+    "note": "iPhone and iPad: VoiceOver action on the Glance card that makes it smaller."
+  },
   "resize.hint": {
     "message": "Drag to resize; double-click to reset",
     "note": "Tooltip of resize handles (Glance divider, vertical tabs edge)."
@@ -9871,6 +9879,18 @@
     "message": "Deleted everywhere. Undo keeps a copy on this iPad.",
     "note": "iPad: sharedSpaces.deletedEverywhere's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
   },
+  "sharedSpaces.deleteEverywhere.title": {
+    "message": "Delete “{name}” on every device?",
+    "note": "iPhone and iPad: title of the confirmation before deleting a shared Space, which removes it from every device; {name} is the Space's name."
+  },
+  "sharedSpaces.deleteEverywhere.message": {
+    "message": "This Space is shared, so deleting it removes it from your other devices too.",
+    "note": "iPhone and iPad: the confirmation's explanation (sharedSpaces.deleteEverywhere.title)."
+  },
+  "sharedSpaces.deleteEverywhere.confirm": {
+    "message": "Delete Everywhere",
+    "note": "iPhone and iPad: the confirmation's destructive button (sharedSpaces.deleteEverywhere.title)."
+  },
   "spaces.onDevice": {
     "message": "On {device}",
     "note": "iPhone Spaces menu: heading above another device's Spaces (M17)."
@@ -9894,6 +9914,22 @@
   "ios.island.showAllTabs": {
     "message": "Show all tabs",
     "note": "iOS Island: accessible name of the tab-count button and the swipe-up action that open the tab grid."
+  },
+  "ios.island.allTabs": {
+    "message": "All Tabs",
+    "note": "iPhone and iPad: the Sunrise menu's entry that opens the tab grid (the same grid a swipe up on the Island opens)."
+  },
+  "ios.island.swipeTip": {
+    "message": "Swipe up on the Island to see all your tabs.",
+    "note": "iPhone and iPad: a one-time notice that teaches the swipe up on the Island, shown once after a few launches."
+  },
+  "ios.favorites.saved": {
+    "message": "Saved to Favorites",
+    "note": "iPhone and iPad: notice after Save to Favorites from the Sunrise menu."
+  },
+  "ios.favorites.removed": {
+    "message": "Removed from Favorites",
+    "note": "iPhone and iPad: notice after Remove from Favorites in the Sunrise menu."
   },
   "ios.island.reload": {
     "message": "Reload page",
@@ -9979,6 +10015,14 @@
     "message": "Request Mobile Website",
     "note": "iOS Sunrise menu: shown in place of Request Desktop Website once the desktop version was asked for; reloads the page as a phone again."
   },
+  "ios.island.allowAds": {
+    "message": "Allow Ads on {site}",
+    "note": "iOS Sunrise menu: shown while Blanc Blocker blocks on the page's site; stops blocking there. {site} is a host without www., such as metmuseum.org. Worded by state instead of a checkmark (owner, 2026-12-13)."
+  },
+  "ios.island.blockAds": {
+    "message": "Block Ads on {site}",
+    "note": "iOS Sunrise menu: shown while ads are allowed on the page's site; blocks them there again. {site} is a host without www., such as metmuseum.org."
+  },
   "ios.appLink.message": {
     "message": "This page wants to open another app.",
     "note": "iOS: message of the alert shown when a tapped link belongs to another app (an App Store or maps link). The alert's title is the site; its buttons are Cancel and Open."
@@ -9999,6 +10043,10 @@
     "message": "Close {title}",
     "note": "iOS palette and tab grid: accessible name of a tab's close button; {title} is the tab's title."
   },
+  "ios.tabs.closedUndo": {
+    "message": "Tab closed. Undo is available.",
+    "note": "iPhone and iPad: spoken to VoiceOver when a tab closes and Undo can bring it back (the banner shows tabs.closedToast and Undo)."
+  },
   "ios.tabs.startPage": {
     "message": "Start Page",
     "note": "iOS: the title of a tab showing the start page, on the Island and in the tab list."
@@ -10016,12 +10064,8 @@
     "note": "Native iOS Settings → Sync: shown while iOS has Background App Refresh off for Blanc (M18 §6)."
   },
   "ios.welcome.title": {
-    "message": "Your Blanc, in your pocket.",
-    "note": "iOS first-minute walkthrough (M18 §3): the Welcome card's heading."
-  },
-  "ios.welcome.title.ipad": {
-    "message": "Your Blanc, on your iPad.",
-    "note": "iOS first-minute walkthrough on an iPad: the Welcome card's heading. ios.welcome.title's counterpart; the phone's says “in your pocket.”"
+    "message": "Sync your devices",
+    "note": "iOS first-minute walkthrough (M18 §3): the Welcome card's heading, under the stacked wordmark and above the line about bringing tabs, Spaces and Favorites from Blanc on a computer. Replaced “Your Blanc, in your pocket.” (owner, December 13, 2026); it names no device, so it has no iPad wording."
   },
   "ios.welcome.body": {
     "message": "Bring the tabs, Spaces and Favorites from Blanc on your computer.",

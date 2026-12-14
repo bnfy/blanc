@@ -251,6 +251,20 @@ final class PagesBridge: NSObject, WKScriptMessageHandler {
     })();
     """#
 
+    // MARK: The theme
+
+    /// Marks a `blanc:` document with the chosen theme (`data-visual-theme`
+    /// on its root), which `visual-themes.css` draws: the Start Page's own copy,
+    /// and the other pages' through `ios-pages.css`. Installed at document start
+    /// on every tab (`WebViewConfiguration`), so it lands before the page's
+    /// scripts; delivered to open pages through `guardedScript` when the theme
+    /// changes, which repaints them without a reload. It touches nothing else,
+    /// so a private page keeps its own dark state (`data-theme`).
+    static func visualThemeScript(_ theme: BlancVisualTheme) -> String {
+        "(() => { if (location.protocol !== 'blanc:') return; document.documentElement.dataset.visualTheme = "
+            + JSONValue.string(theme.rawValue).serialized + "; })();"
+    }
+
     // MARK: Message handling
 
     func userContentController(_ userContentController: WKUserContentController,

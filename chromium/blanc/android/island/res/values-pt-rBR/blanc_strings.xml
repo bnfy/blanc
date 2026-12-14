@@ -274,7 +274,7 @@
     <string name="blanc_ios_island_page_zoom">Zoom da página</string>
     <string name="blanc_ios_island_desktop_site">Solicitar site para computador</string>
     <string name="blanc_ios_island_mobile_site">Solicitar site para celular</string>
-    <string name="blanc_ios_welcome_title">Seu Blanc, no seu bolso.</string>
+    <string name="blanc_ios_welcome_title">Sincronize seus dispositivos</string>
     <string name="blanc_ios_welcome_body">Traga as abas, os Spaces e os Favoritos do Blanc no seu computador.</string>
     <string name="blanc_ios_welcome_browse">Navegar sem parear</string>
     <string name="blanc_ios_welcome_connected">Conectado a “%1$s”</string>

@@ -9,6 +9,7 @@ struct WalkthroughSheet: View {
     /// here, and a join moves the card to What arrived.
     @Binding var pairLink: PairLinkRequest?
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -19,7 +20,7 @@ struct WalkthroughSheet: View {
     @State private var defaultBrowser = DefaultBrowserStatus()
     @State private var detent: PresentationDetent = .height(360)
 
-    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme) }
+    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
     private var engine: SyncEngine { manager.syncEngine }
     private var step: WalkthroughStep? { manager.walkthrough.current }
 
@@ -77,7 +78,9 @@ struct WalkthroughSheet: View {
         case .shareBack: .height(490)
         case .privacy: .height(480)
         case .defaultBrowser: .height(340)
-        case .welcome, nil: .height(360)
+        // 40 pt over the old 360 for the stacked wordmark, 96 pt where the 56 pt app icon was;
+        // from xLarge text the title wraps and the line takes three, so the card grows with them.
+        case .welcome, nil: dynamicTypeSize >= .xLarge ? .height(500) : .height(400)
         }
     }
 
@@ -96,9 +99,8 @@ struct WalkthroughSheet: View {
 
     private var welcome: some View {
         card {
-            Image("AppIconPreview-AppIcon").resizable().frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
-                .accessibilityHidden(true)
+            Image("WordmarkStacked").resizable().scaledToFit().frame(height: 96)
+                .accessibilityLabel(SyncCopy.text("app.title"))
             heading(SyncCopy.text("ios.welcome.title"), line: SyncCopy.text("ios.welcome.body"))
         } actions: {
             primary(SettingsCopy.text("pairWithBlanc"), id: "welcome.pair") { manager.walkthrough.pairWithBlanc() }
@@ -114,7 +116,7 @@ struct WalkthroughSheet: View {
             .overlay { if pairModel.busy { ProgressView().accessibilityLabel(SettingsCopy.text("working")) } }
             .safeAreaInset(edge: .bottom) {
                 if let error = pairModel.error {
-                    Text(error).foregroundStyle(.red).padding().accessibilityIdentifier("welcome.pairError")
+                    ErrorText(error).padding().accessibilityIdentifier("welcome.pairError")
                 }
             }
     }
@@ -123,8 +125,8 @@ struct WalkthroughSheet: View {
         card {
             VStack(alignment: .leading, spacing: 6) {
                 Text(SyncCopy.text("ios.welcome.connected", ["name": SettingsSyncStatus(engine.status).handle]))
-                    .font(BrowserStyle.font(12, semibold: true)).foregroundStyle(style.secondary).textCase(.uppercase)
-                Text(SyncCopy.text("ios.welcome.arrived")).font(BrowserStyle.font(22, semibold: true))
+                    .blancFont(12, semibold: true).foregroundStyle(style.secondary).textCase(.uppercase)
+                Text(SyncCopy.text("ios.welcome.arrived")).blancFont(22, semibold: true)
             }.frame(maxWidth: .infinity, alignment: .leading)
             WalkthroughArrived(engine: engine, style: style)
         } actions: {
@@ -140,14 +142,14 @@ struct WalkthroughSheet: View {
                     get: { SettingsSyncStatus(engine.status).sharesTabs },
                     set: { value in Task { await engine.setShareTabs(value) } })) { wrapping(SettingsCopy.text("shareTabs")) }
                     .accessibilityIdentifier("welcome.shareTabs")
-                Text(SettingsCopy.text("shareTabsHelp")).font(.footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(SettingsCopy.text("shareTabsHelp")).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
                 Toggle(isOn: Binding(
                     get: { engine.spacesEnabled },
                     set: { value in if value { showSpacesChooser = true } else { manager.turnOffSharedSpaces() } })) {
                     wrapping(SyncCopy.text("sharedSpaces.switch.iphone"))
                 }
                     .accessibilityIdentifier("welcome.spaces")
-                Text(SyncCopy.text("sharedSpaces.switch.line.iphone")).font(.footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(SyncCopy.text("sharedSpaces.switch.line.iphone")).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .padding(16).background(style.raised, in: RoundedRectangle(cornerRadius: 16))
         } actions: {
@@ -161,11 +163,11 @@ struct WalkthroughSheet: View {
             VStack(alignment: .leading, spacing: 10) {
                 Toggle(isOn: $searchSuggestions) { wrapping(SyncCopy.text("settings.general.searchSuggestions.label")) }
                     .accessibilityIdentifier("welcome.searchSuggestions")
-                Text(SyncCopy.text("ios.welcome.suggestionsHelp")).font(.footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(SyncCopy.text("ios.welcome.suggestionsHelp")).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
                 Toggle(isOn: $measureUsage) { wrapping(SyncCopy.text("ios.welcome.measureUsage")) }
                     .padding(.top, 4)
                     .accessibilityIdentifier("welcome.measureUsage")
-                Text(SyncCopy.text("ios.welcome.measureUsageHelp")).font(.footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(SyncCopy.text("ios.welcome.measureUsageHelp")).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
             }
             .padding(16).background(style.raised, in: RoundedRectangle(cornerRadius: 16))
         } actions: {
@@ -240,8 +242,9 @@ struct WalkthroughSheet: View {
 
     private func heading(_ title: String, line: String?, leading: Bool = false) -> some View {
         VStack(alignment: leading ? .leading : .center, spacing: 8) {
-            Text(title).font(BrowserStyle.font(24, semibold: true))
-            if let line { Text(line).font(BrowserStyle.font(15)).foregroundStyle(style.secondary) }
+            Text(title).blancFont(24, semibold: true)
+            // Wraps rather than truncates: a fixed-height card cut the welcome line to "…from Blanc on".
+            if let line { Text(line).blancFont(15).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true) }
         }
         .multilineTextAlignment(leading ? .leading : .center)
         .frame(maxWidth: .infinity, alignment: leading ? .leading : .center)
@@ -249,7 +252,7 @@ struct WalkthroughSheet: View {
 
     private func primary(_ title: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(BrowserStyle.font(16, semibold: true)).foregroundStyle(style.background)
+            Text(title).blancFont(16, semibold: true).foregroundStyle(style.background)
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .background(style.text, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
@@ -258,7 +261,7 @@ struct WalkthroughSheet: View {
 
     private func quiet(_ title: String, id: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(BrowserStyle.font(15)).frame(maxWidth: .infinity, minHeight: 44)
+            Text(title).blancFont(15).frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.plain).accessibilityIdentifier(id)
     }
@@ -285,7 +288,7 @@ struct WalkthroughArrived: View {
                 if engine.libraryCount > 0 {
                     row(SyncCopy.text("ios.welcome.spaces")) { count(engine.libraryCount) }
                 } else {
-                    Text(SyncCopy.text("ios.welcome.spacesLater")).font(.footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(SyncCopy.text("ios.welcome.spacesLater")).blancFont(13, relativeTo: .footnote).foregroundStyle(style.secondary).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 12)
                 }
             }
@@ -297,7 +300,7 @@ struct WalkthroughArrived: View {
 
     private func row<Trailing: View>(_ title: String, @ViewBuilder trailing: () -> Trailing) -> some View {
         HStack {
-            Text(title).font(BrowserStyle.font(15)).lineLimit(2)
+            Text(title).blancFont(15).lineLimit(2)
             Spacer()
             trailing()
         }
@@ -306,7 +309,7 @@ struct WalkthroughArrived: View {
     }
 
     private func count(_ n: Int) -> some View {
-        Text("\(n)").font(BrowserStyle.font(15, semibold: true)).monospacedDigit()
+        Text("\(n)").blancFont(15, semibold: true).monospacedDigit()
     }
 }
 

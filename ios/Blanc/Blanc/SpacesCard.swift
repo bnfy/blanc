@@ -62,7 +62,7 @@ struct SpacesCard: View {
                 // Said once: where a stale copy's tabs went (M16 §3.9).
                 if space.recoveredFrom != nil, !manager.recoveryNoted.contains(space.id) {
                     Text(SyncCopy.text("sharedSpaces.recoveryNote"))
-                        .font(BrowserStyle.font(13)).foregroundStyle(style.secondary)
+                        .blancFont(13).foregroundStyle(style.secondary)
                         .padding(.bottom, 6)
                         .accessibilityIdentifier("spaces.recoveryNote")
                 }
@@ -72,7 +72,7 @@ struct SpacesCard: View {
             ForEach(remoteGroups, id: \.device) { group in
                 Divider().padding(.top, 4)
                 Text(SyncCopy.text("spaces.onDevice", ["device": group.device]))
-                    .font(BrowserStyle.font(13, semibold: true))
+                    .blancFont(13, semibold: true)
                     .foregroundStyle(style.secondary)
                     .padding(.top, 10)
                     .accessibilityIdentifier("spaces.device.\(group.device)")
@@ -82,7 +82,7 @@ struct SpacesCard: View {
                     } label: {
                         HStack(spacing: 12) {
                             SpaceTile(color: remote.color, symbol: remote.symbol, size: 30)
-                            Text(remote.name).font(BrowserStyle.font(16, semibold: true)).lineLimit(1)
+                            Text(remote.name).blancFont(16, semibold: true).lineLimit(1)
                             Spacer(minLength: 0)
                             Image(icon: "chevron.right").font(.system(size: 12, weight: .semibold))
                                 .foregroundStyle(style.secondary)
@@ -97,16 +97,16 @@ struct SpacesCard: View {
             if editing && !manager.recentlyDeleted.isEmpty {
                 Divider().padding(.top, 4)
                 Text(SyncCopy.plural("ws.list.recentlyDeleted", count: manager.recentlyDeleted.count))
-                    .font(BrowserStyle.font(13, semibold: true))
+                    .blancFont(13, semibold: true)
                     .foregroundStyle(style.secondary)
                     .padding(.top, 10)
                 ForEach(manager.recentlyDeleted, id: \.space.id) { entry in
                     HStack(spacing: 12) {
                         SpaceTile(color: entry.space.color, symbol: entry.space.symbol, size: 30).opacity(0.6)
-                        Text(entry.space.name).font(BrowserStyle.font(16)).lineLimit(1)
+                        Text(entry.space.name).blancFont(16).lineLimit(1)
                         Spacer(minLength: 0)
                         Button(SyncCopy.text("ws.recovery.restore")) { withAnimation { _ = manager.restoreDeleted(entry.space.id) } }
-                            .font(BrowserStyle.font(15, semibold: true))
+                            .blancFont(15, semibold: true)
                             .frame(minWidth: 44, minHeight: 44)
                             .disabled(manager.spaces.filter { $0.recoveredFrom == nil }.count >= TabSets.spaceLimit)
                     }
@@ -122,7 +122,7 @@ struct SpacesCard: View {
                 editorTarget = .new()
             } label: {
                 Label(SyncCopy.text("ws.new"), icon: "plus")
-                    .font(BrowserStyle.font(15, semibold: true))
+                    .blancFont(15, semibold: true)
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -132,7 +132,7 @@ struct SpacesCard: View {
                 Button(SyncCopy.text(editing ? "ws.editor.done" : "spaces.menuEdit")) {
                     withAnimation(.snappy) { editing.toggle() }
                 }
-                .font(BrowserStyle.font(15, semibold: true))
+                .blancFont(15, semibold: true)
                 .frame(minWidth: 44, minHeight: 44)
                 .accessibilityIdentifier("spaces.edit")
             }
@@ -184,9 +184,9 @@ struct SpacesCard: View {
                 HStack(spacing: 12) {
                     icon()
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(name).font(BrowserStyle.font(16, semibold: true)).lineLimit(1)
+                        Text(name).blancFont(16, semibold: true).lineLimit(1)
                         Text(SyncCopy.plural("newtab.groups.count", count: count))
-                            .font(BrowserStyle.font(13)).foregroundStyle(style.secondary)
+                            .blancFont(13).foregroundStyle(style.secondary)
                     }
                     Spacer(minLength: 0)
                     if shown && !editing {
@@ -216,17 +216,17 @@ struct SpacesCard: View {
     private func editControls(_ id: String) -> some View {
         HStack(spacing: 0) {
             Button { withAnimation { manager.moveSpace(id, by: -1) } } label: {
-                Image(icon: "arrow.up").frame(width: 40, height: 44).contentShape(Rectangle())
+                Image(icon: "arrow.up").frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("settings.linkRoutes.moveUp"))
             .disabled(manager.spaces.first?.id == id)
             Button { withAnimation { manager.moveSpace(id, by: 1) } } label: {
-                Image(icon: "arrow.down").frame(width: 40, height: 44).contentShape(Rectangle())
+                Image(icon: "arrow.down").frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("settings.linkRoutes.moveDown"))
             .disabled(manager.spaces.last?.id == id)
             Button { editorTarget = .edit(id) } label: {
-                Image(icon: "pencil").frame(width: 40, height: 44).contentShape(Rectangle())
+                Image(icon: "pencil").frame(width: 44, height: 44).contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("ws.row.edit", ["name": manager.spaces.first { $0.id == id }?.name ?? ""]))
             .accessibilityIdentifier("spaces.editRow")

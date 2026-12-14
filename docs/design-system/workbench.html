@@ -653,7 +653,8 @@ button, input, select, textarea {
 
 /* Resting Floating Island Pill (preserves Beta --shadow-island-resting verbatim) */
 .island-pill {
-  height: 44px; padding: 0 10px; border-radius: 999px; corner-shape: round;
+  /* The iPhone Island's corners (owner, December 13, 2026): 0.4432 of the height. */
+  height: 44px; padding: 0 10px; border-radius: 19.5px; corner-shape: superellipse(1.25);
   display: inline-flex; align-items: center; gap: 10px;
   color: var(--ink); border: 1px solid var(--raised-edge);
   background: color-mix(in srgb, var(--surface) 92%, transparent);

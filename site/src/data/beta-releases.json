@@ -1,5 +1,419 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.20",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.20",
+    "name": "Blanc Beta 2.0.0-beta.20",
+    "publishedAt": "2026-12-14T14:48:46.000Z",
+    "humanDate": "December 14, 2026",
+    "machineDate": "2026-12-14",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.20",
+    "anchor": "beta-mac-2-0-0-beta-20",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Choose how many tab icons the Island shows."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → Appearance → Tab icons on the Island shows 1 to 8 tab icons on the closed Island, with the rest counted in +N, or turns them off."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The iPhone Island's shape."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The closed Island's corners now match the Island in Blanc for iPhone."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Updated blocking lists."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Ads and trackers are blocked with lists updated on December 12, 2026."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-windows-160.0.8195.952",
+    "product": "beta",
+    "platform": "windows",
+    "version": "160.0.8195.952",
+    "name": "Blanc Beta 160.0.8195.952 for Windows",
+    "publishedAt": "2026-12-14T14:28:41.000Z",
+    "humanDate": "December 14, 2026",
+    "machineDate": "2026-12-14",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-160.0.8195.952",
+    "anchor": "beta-windows-160-0-8195-952",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "New."
+              },
+              {
+                "type": "text",
+                "value": " Settings → Appearance → Tab icons on the Island chooses how many tab icons the closed Island shows, from 1 to 8, with the rest counted in +N, or turns them off. The closed Island's corners now match the Island in Blanc for iPhone. Ads and trackers are blocked with lists updated on December 12, 2026."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Fixed."
+              },
+              {
+                "type": "text",
+                "value": " Opening the Spaces menu no longer shows a scrollbar for a moment that shifts the Edit buttons."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 160.0.8195.948, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-160.0.8195.952.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-linux-160.0.8195.951",
+    "product": "beta",
+    "platform": "linux",
+    "version": "160.0.8195.951",
+    "name": "Blanc Beta 160.0.8195.951 for Linux",
+    "publishedAt": "2026-12-14T14:08:23.000Z",
+    "humanDate": "December 14, 2026",
+    "machineDate": "2026-12-14",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-160.0.8195.951",
+    "anchor": "beta-linux-160-0-8195-951",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "What's new",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new look."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Blanc's own pages, the Island and Settings use the Allo typeface, warmer colors and the new Blanc wordmark on the welcome screen and in About."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Eight themes."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → Appearance offers Champagne (the default), Golden, Monochrome, Midnight, Sage, Terracotta, Obsidian and Muted Blues, each in Light and Dark. Your theme also colors error pages, security warnings, the PDF viewer, Print Preview, the Extensions page and Blanc's dialogs and menus."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Site icons in the closed Island."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The closed Island shows your open tabs' site icons, with pinned tabs in a well of their own and a count for the rest."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A new Start Page wallpaper."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The default wallpaper is an open sea whose light follows the time of day."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Blanc Canvas."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A drawing, music and animation studio that opens from the Start Page or with /canvas. What you make stays on this computer, and nothing is kept from a private window."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The blocker's status in Site protection appears in the interface language you chose."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Opening the Spaces menu no longer shows a scrollbar for a moment that shifts the Edit buttons."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-windows-160.0.8195.948",
+    "product": "beta",
+    "platform": "windows",
+    "version": "160.0.8195.948",
+    "name": "Blanc Beta 160.0.8195.948 for Windows",
+    "publishedAt": "2026-12-14T03:08:12.000Z",
+    "humanDate": "December 13, 2026",
+    "machineDate": "2026-12-13",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-windows-160.0.8195.948",
+    "anchor": "beta-windows-160-0-8195-948",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "New."
+              },
+              {
+                "type": "text",
+                "value": " A new look: Blanc's own pages, the Island and Settings use the Allo typeface, warmer colors and the new Blanc wordmark on the welcome screen and in About. Settings → Appearance offers eight themes, Champagne (the default), Golden, Monochrome, Midnight, Sage, Terracotta, Obsidian and Muted Blues, each in Light and Dark, and your theme also colors error pages, security warnings, the PDF viewer, Print Preview, the Extensions page and Blanc's dialogs and menus. The closed Island is a rounded pill that shows your open tabs' site icons, with pinned tabs in a well of their own and a count for the rest. The Start Page's default wallpaper is an open sea whose light follows the time of day. Blanc Canvas, a drawing, music and animation studio, opens from the Start Page or with /canvas; what you make stays on this computer, and nothing is kept from a private window."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Fixed."
+              },
+              {
+                "type": "text",
+                "value": " The blocker's status in Site protection appears in the interface language you chose."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Updating."
+              },
+              {
+                "type": "text",
+                "value": " If you have 160.0.8195.942, Blanc Beta updates itself through Blanc's updater; About Blanc Beta checks right away. To install fresh, download "
+              },
+              {
+                "type": "code",
+                "value": "Blanc-Beta-Setup-160.0.8195.948.exe"
+              },
+              {
+                "type": "text",
+                "value": " and run it. Made for x64 Windows PCs and tested on Windows 11."
+              }
+            ]
+          },
+          {
+            "type": "paragraph",
+            "spans": [
+              {
+                "type": "strong",
+                "value": "Not yet."
+              },
+              {
+                "type": "text",
+                "value": " Protected video (Netflix, Spotify and similar) doesn't play. Some Blanc features still behave differently on Windows."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.19",
     "product": "beta",
     "platform": "mac",

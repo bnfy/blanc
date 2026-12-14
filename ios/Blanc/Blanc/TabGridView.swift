@@ -8,8 +8,9 @@ struct TabGridView: View {
     let onCardFrame: (UUID, CGRect) -> Void
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.blancVisualTheme) private var visualTheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme) }
+    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
     /// The group being renamed, or the tab a new group is being made for.
     @State private var naming: Naming?
     @State private var newSpaceTab: UUID?
@@ -62,7 +63,7 @@ struct TabGridView: View {
                 close()
             } label: {
                 Label(SyncCopy.text("tab.new"), icon: "plus")
-                    .font(BrowserStyle.font(16, semibold: true))
+                    .blancFont(16, semibold: true)
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(style.raised, in: RoundedRectangle(cornerRadius: 16))
                     .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(style.border, lineWidth: 1))
@@ -103,7 +104,7 @@ struct TabGridView: View {
     private func spaceName(_ space: SpaceRecord) -> some View {
         HStack(spacing: 8) {
             SpaceTile(color: space.color, symbol: space.symbol, size: 22)
-            Text(space.name).font(BrowserStyle.font(17, semibold: true)).lineLimit(1)
+            Text(space.name).blancFont(17, semibold: true).lineLimit(1)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -120,7 +121,7 @@ struct TabGridView: View {
         LazyVGrid(columns: columns, spacing: 24) {
             ForEach(tabs) { tab in
                 SwipeToClose(reduceMotion: reduceMotion) {
-                    withAnimation { manager.closeTab(tab.id) }
+                    closeCard(tab)
                 } content: {
                     card(tab)
                 }
@@ -142,7 +143,7 @@ struct TabGridView: View {
                         VStack(spacing: 12) {
                             Image(icon: tab.currentURL.scheme == "blanc" ? "sun.horizon" : "globe")
                                 .font(.system(size: 30, weight: .light))
-                            Text(title(tab)).font(BrowserStyle.font(14)).lineLimit(2)
+                            Text(title(tab)).blancFont(14).lineLimit(2)
                         }
                         .foregroundStyle(style.secondary)
                         .padding(20)
@@ -150,20 +151,33 @@ struct TabGridView: View {
                 }
                 .aspectRatio(1, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
-                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(style.border, lineWidth: 1))
+                // The current tab's card is ringed in the theme's ink, so the
+                // way back to the page you came from shows at a glance, not
+                // only to VoiceOver.
+                .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(
+                    manager.activeTabId == tab.id ? style.text : style.border,
+                    lineWidth: manager.activeTabId == tab.id ? 2.5 : 1))
             }
             .contentShape(Rectangle())
             .pointerLift(cornerRadius: 18)
             .onTapGesture { select(tab) }
             .contextMenu {
                 TabMoveMenu(manager: manager, tab: tab, newGroup: { naming = .newGroup(tab.id) }, newSpace: { newSpaceTab = tab.id }, close: close)
+                // The panel row's menu has these; the card's had only the moves.
+                if TabsManager.canFavorite(tab.currentURL) {
+                    Divider()
+                    Button(SyncCopy.text("tabMenu.copyLink"), icon: "link") { manager.copyLink(tab) }
+                    ShareLink(item: tab.currentURL) { Label(SyncCopy.text("share.picker.share"), icon: "square.and.arrow.up") }
+                }
+                Divider()
+                Button(SyncCopy.text("menu.closeTab"), icon: "xmark", role: .destructive) { closeCard(tab) }
             }
             .tabDrag(tab)
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { select(tab) }
             .accessibilityAction(named: SyncCopy.text("settings.gesture.action.closeTab")) {
-                withAnimation { manager.closeTab(tab.id) }
+                closeCard(tab)
             }
             .accessibilityIdentifier("tab.card")
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onCardFrame(tab.id, $0) }
@@ -179,7 +193,7 @@ struct TabGridView: View {
                 }
             }
             .overlay(alignment: .topTrailing) {
-                Button { manager.closeTab(tab.id) } label: {
+                Button { closeCard(tab) } label: {
                     Image(icon: "xmark")
                         .font(.system(size: 12, weight: .semibold))
                         .frame(width: 28, height: 28)
@@ -191,11 +205,19 @@ struct TabGridView: View {
                 }
                 .accessibilityLabel(SyncCopy.text("ios.tabs.close", ["title": title(tab)]))
             }
-            Text(title(tab)).font(BrowserStyle.font(14, semibold: true)).lineLimit(1)
+            Text(title(tab)).blancFont(14, semibold: true).lineLimit(1)
             if let host = tab.currentURL.host, tab.currentURL.scheme != "blanc" {
-                Text(host).font(BrowserStyle.font(12)).foregroundStyle(style.secondary).lineLimit(1)
+                Text(host).blancFont(12).foregroundStyle(style.secondary).lineLimit(1)
             }
         }
+    }
+
+    /// Every way a card closes (its ×, a swipe, its menu, VoiceOver): the
+    /// others close up around it, or with Reduce Motion it fades, and a light
+    /// tap says it went.
+    private func closeCard(_ tab: TabModel) {
+        Feedback.tap()
+        withAnimation(reduceMotion ? .easeOut(duration: 0.2) : .snappy(duration: 0.3)) { manager.closeTab(tab.id) }
     }
 
     private func select(_ tab: TabModel) {

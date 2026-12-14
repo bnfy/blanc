@@ -7,6 +7,7 @@ struct SpaceTile: View {
     let symbol: String
     var size: CGFloat = 28
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var visualTheme
 
     var body: some View {
         let paint = SpaceIdentity.paint(color, theme: scheme == .dark ? "dark" : "light")
@@ -14,7 +15,7 @@ struct SpaceTile: View {
             .fill(Color(blancHex: String((paint?.fill ?? "#576471").dropFirst())) ?? .gray)
             .overlay {
                 if paint?.edge == true {
-                    RoundedRectangle(cornerRadius: size * 0.3).strokeBorder(Color.primary.opacity(0.25), lineWidth: 0.5)
+                    RoundedRectangle(cornerRadius: size * 0.3).strokeBorder(BrowserStyle(scheme: scheme, visualTheme: visualTheme).text.opacity(0.25), lineWidth: 0.5)
                 }
             }
             .overlay {

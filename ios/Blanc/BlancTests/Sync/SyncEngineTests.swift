@@ -246,6 +246,21 @@ final class MemorySyncTransport: SyncTransport, @unchecked Sendable {
         let puts = await putCount(f.transport, suffix: "/settings")
         XCTAssertEqual(puts, 0, "an unchanged unclocked wire payload must not be rewritten")
     }
+    func testLocalVisualThemeChangeIsStampedAsCanonicalId() async throws {
+        let f = try await make()
+        f.engine.localSettingChanged(key: "visualTheme", value: .string("muted-blues"))
+        let saved = f.state.load(.settings)
+        XCTAssertEqual(saved?["values"]?["visualTheme"]?.text, "muted-blues")
+    }
+    func testUnknownRemoteVisualThemeStaysInStoredSettings() async throws {
+        let f = try await make()
+        let payload: JSONValue = .object([("values", .object([("visualTheme", .string("aurora"))])), ("meta", .object([])), ("tieBreakers", .object([]))])
+        try await f.transport.install(accountA, .settings, payload, key: f.key)
+        await f.engine.syncNow()
+        XCTAssertEqual(f.state.load(.settings)?["values"]?["visualTheme"]?.text, "aurora", "an unknown theme isn't dropped or downgraded")
+        let puts = await putCount(f.transport, suffix: "/settings")
+        XCTAssertEqual(puts, 0)
+    }
     func testSessionBudgetPreservesFullLocalSnapshot() async throws {
         let tabs = (0..<500).map { ("https://example.com/" + String($0) + String(repeating: "x", count: 950), "Tab \($0)") }
         let f = try await make(sharing: true, tabs: tabs)
