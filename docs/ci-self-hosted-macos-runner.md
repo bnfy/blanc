@@ -1,10 +1,6 @@
 # Self-hosted macOS CI runner
 
-**Status:** optional, off until the repository variable below is set (October 2026).
-Off since November 2, 2026: the runner then registered (`blanc-mac`) was a direct
-install on the release MacBook Pro, which [The machine](#the-machine) rules out, so
-the variable was deleted and the runner removed. Turn it back on only from a
-dedicated Mac, preferably with the Tart VMs below.
+**Status:** on since December 13, 2026: three direct runners (`blanc-studio-1` to `blanc-studio-3`) on the owner's Mac Studio, under the Studio's standard `blanc-ci` account ([Mac Studio runners](#mac-studio-runners-december-2026)). Before that it was off from November 2, 2026. The runner then registered (`blanc-mac`) was a direct install in the release MacBook Pro's own account, which [The machine](#the-machine) rules out. The variable was deleted and the runner removed.
 **Why:** GitHub allows 5 concurrent macOS jobs on the Free, Pro and Team plans,
 shared by every workflow ([Actions limits](https://docs.github.com/en/actions/reference/limits)).
 Larger runners share that cap. Pull requests waited 28–41 minutes for a macOS
@@ -27,14 +23,16 @@ One repository variable, `MAC_RUNNER_LABELS`, switches it on:
 
 | Job | Variable unset (default) | Variable set |
 |---|---|---|
-| `unit (macos-15)` (unit-tests.yml) | GitHub-hosted, every PR | **unchanged: GitHub-hosted, every PR** |
-| `workspace-regressions`, `favorites-import` macOS legs (parity-guards.yml) | GitHub-hosted, nightly and manual runs only | self-hosted, nightly and manual runs only. On every pull request they'd queue more jobs per PR for the Mac's two slots |
+| `unit (macos-15)` (unit-tests.yml) | GitHub-hosted, every PR | self-hosted, every PR (since December 13, 2026) |
+| `xctest-ipad` (ios.yml) | GitHub-hosted | self-hosted (since December 13, 2026). Each runner uses its own Simulator (`scripts/ci-own-simulator.py`), and Xcode is chosen through `DEVELOPER_DIR` because the runners have no sudo |
+| `xctest` (ios.yml) | GitHub-hosted | **unchanged: GitHub-hosted.** The Mac Studio has only Xcode 27.2, so its iPhone Simulator runs iOS 27, where 11 of these UI tests failed on December 13, 2026; GitHub's image runs iOS 26.5. Route it like `xctest-ipad` once they pass on iOS 27 |
+| `workspace-regressions`, `favorites-import` macOS legs (parity-guards.yml) | GitHub-hosted, nightly and manual runs only | self-hosted, nightly and manual runs only. On every pull request they would queue more jobs per PR |
 | `browser-shortcuts` macOS leg (parity-guards.yml) | GitHub-hosted, nightly and manual runs only | **unchanged: GitHub-hosted** (real key input, below) |
 | `desktop (macos-15)` (ublock-origin.yml) | GitHub-hosted, nightly and manual runs only | self-hosted, matching PRs, plus nightly |
-| `desktop (macos-15-intel)`, iOS `xctest`, nightly desktop acceptance, release and prerelease workflows | GitHub-hosted | **unchanged: GitHub-hosted** |
+| `unit (windows-latest)`, `desktop (macos-15-intel)`, nightly desktop acceptance, release and prerelease workflows | GitHub-hosted | **unchanged: GitHub-hosted** |
 
 - Check names stay the same (`desktop (macos-15)` …), so required checks keep matching.
-- **Fork pull requests never reach the Mac.** Every `runs-on` that can pick it falls back to the GitHub-hosted runner unless the pull request's head repository is `bnfy/blanc`. `test/unit/ci-self-hosted-mac.test.js` fails if any such line loses that guard, or if Intel, iOS or a release workflow starts using the variable.
+- **Fork pull requests never reach the Mac.** Every `runs-on` that can pick it falls back to the GitHub-hosted runner unless the pull request's head repository is `bnfy/blanc`. `test/unit/ci-self-hosted-mac.test.js` fails if any such line loses that guard, or if an Intel or release workflow starts using the variable.
 - **Turning it off:** delete the variable. Every job goes back to the default column on the next run.
 
 ## The machine
@@ -44,6 +42,14 @@ One repository variable, `MAC_RUNNER_LABELS`, switches it on:
 - **Always on, never asleep.** In System Settings → Energy, prevent automatic sleep and turn on *Start up automatically after a power failure*. Give it a wired network connection.
 - **macOS updates:** keep it on the same major macOS as `macos-15` jobs, or newer.
 - **Intel can't be covered here.** Rosetta isn't the Intel runner. Intel stays GitHub-hosted, nightly and in the release gate.
+
+## Mac Studio runners (December 2026)
+
+On December 13, 2026, the owner chose direct runners on the Mac Studio over the VMs below. The Studio also runs Blancmail's runners (bnfy/blanc-mail `docs/CI_RUNNER.md`). Its admin account holds the Developer ID identity and is the machine's main account, so the Studio isn't the dedicated Mac [The machine](#the-machine) asks for. The runners therefore run as the separate standard account `blanc-ci`, which has no signing identity, no 1Password and no GitHub sign-in. Forks never reach them. Workflows from outside contributors need approval. Before this, Blancmail's four required macOS jobs per pull request shared GitHub's 5 macOS slots with this repository. That was most of the queueing. With Blancmail on its own runners, a hosted fallback here rarely waits.
+
+- `scripts/ci-studio-runners.sh install`, run on the Studio as the admin user, creates the account (it asks for sudo and the new account's password). It then registers three runners labelled `blanc-ci` and installs them as LaunchAgents in `blanc-ci`'s GUI session, which Electron and the Simulator need. Log in to Blanc CI once with Fast User Switching, and again after every restart of the Studio. `status` and `uninstall` do what they say.
+- The runners start with launchd's PATH plus `/opt/homebrew/bin`. The jobs bring Node through `setup-node`.
+- To fall back to GitHub-hosted runners at once, delete `MAC_RUNNER_LABELS`.
 
 ## Recommended: one throwaway VM per job (Tart)
 
