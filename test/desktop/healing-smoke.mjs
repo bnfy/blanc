@@ -8,13 +8,13 @@ import os from 'node:os';
 import path from 'node:path';
 
 const expected = [
-  { name: 'A renderer crash fails only its own scenario', status: 'failed', message: /Target crashed/ },
+  { name: 'A renderer crash fails only its own scenario', status: 'failed', message: /(Target|Page) crashed/ },
   { name: 'The next scenario runs on a healed app', status: 'passed' },
   { name: 'A main-process exception fails its own scenario', status: 'failed', message: /synthetic main-process exception/ },
   { name: 'The healed app keeps its profile and environment', status: 'passed' },
   { name: 'A main-process exception is attributed even when an After relaunches the app', status: 'failed', message: /synthetic main-process exception/ },
   { name: 'No extra relaunch follows an After that already relaunched', status: 'passed' },
-  { name: 'A renderer crash followed by an After that relaunches', status: 'failed', message: /Target crashed/ },
+  { name: 'A renderer crash followed by an After that relaunches', status: 'failed', message: /(Target|Page) crashed/ },
   { name: 'No extra relaunch follows a renderer crash an After already dealt with', status: 'passed' },
   { name: 'An app that dies on a temporary profile is relaunched back onto the main one', status: 'failed', message: /synthetic main-process exception/ },
   { name: 'The scenario after a death on a temporary profile runs on the main profile', status: 'passed' },

@@ -4,13 +4,19 @@
 // record of every time the harness had to relaunch it. Pure apart from the
 // app handle it is given, so the rules are unit-tested without Electron.
 
+// Playwright words a renderer crash two ways, depending on which it hears
+// first: "Target crashed" when the protocol session fails, "Page crashed"
+// when the page's own crash event rejects the calls still waiting. Only the
+// first was here, so a run where the crash event won (quiet-tabs on Linux,
+// December 14, 2026) left the app unhealed and failed every later scenario.
 const TRANSPORT_ERRORS = [
   'Target crashed',
+  'Page crashed',
   'has been closed',
   'Execution context was destroyed',
 ];
 
-const PAGE_DEAD = ['Target crashed', 'has been closed'];
+const PAGE_DEAD = ['Target crashed', 'Page crashed', 'has been closed'];
 
 /** A Playwright error that means the handle, not the assertion, failed. */
 function isTransportError(message) {
@@ -84,7 +90,7 @@ async function probeApp(electronApp, { timeoutMs = 5000 } = {}) {
 
 /**
  * What to do with an uncaught exception in the Cucumber process. After a
- * renderer crash, Playwright throws "Target crashed" from its own message
+ * renderer crash, Playwright throws "Target crashed" (or "Page crashed") from its own message
  * handler for each late reply; those, and only those (a dead-target message
  * thrown from inside playwright-core), mark the app for a relaunch and go no
  * further ('suspect'). Anything else, including the same message from a
