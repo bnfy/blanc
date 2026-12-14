@@ -3102,5 +3102,29 @@
     "fr": "Bulle",
     "it": "Bolla",
     "pt-BR": "Bolha"
+  },
+  "settings.islandTabIndicators.label": {
+    "en": "Tab icons on the Island",
+    "de": "Tab-Symbole auf der Island",
+    "es": "Iconos de pestañas en la Island",
+    "fr": "Icônes d’onglets sur l’Island",
+    "it": "Icone delle schede sull’Island",
+    "pt-BR": "Ícones de abas na Island"
+  },
+  "settings.islandTabIndicators.hint": {
+    "en": "How many tab icons the closed Island shows. The rest are counted in +N.",
+    "de": "Wie viele Tab-Symbole die geschlossene Island zeigt. Die übrigen werden unter +N gezählt.",
+    "es": "Cuántos iconos de pestañas muestra la Island cerrada. El resto se cuenta en +N.",
+    "fr": "Le nombre d’icônes d’onglets que l’Island fermée affiche. Les autres sont comptés dans +N.",
+    "it": "Quante icone delle schede mostra l’Island chiusa. Le altre sono contate in +N.",
+    "pt-BR": "Quantos ícones de abas a Island fechada mostra. O restante é contado em +N."
+  },
+  "settings.islandTabIndicators.off": {
+    "en": "Off",
+    "de": "Aus",
+    "es": "Desactivado",
+    "fr": "Désactivé",
+    "it": "Disattivate",
+    "pt-BR": "Desativado"
   }
 }

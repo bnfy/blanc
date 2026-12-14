@@ -122,3 +122,52 @@ test('the cap and slim fit retain the active tab and +N, then restore the full r
   assert.equal(buttons().length, 8);
   assert.equal(pill.classList.contains('slim'), false);
 });
+
+test('the tab icons setting caps the row, and Off hides it with no +N', () => {
+  const tabs = Array.from({length: 12}, (_, i) => tab(i, {pinned: i < 3}));
+  const {fit, row, pill, buttons, state} = render(tabs, 11);
+  const ids = () => buttons().map(b => b.dataset.tabId);
+  state.islandTabIndicators = 3;
+  fit();
+  assert.deepEqual(ids(), [0, 1, 11]);
+  assert.equal(row.children.at(-1).textContent, '+9');
+  state.islandTabIndicators = 1;
+  fit();
+  assert.deepEqual(ids(), [11]);
+  assert.equal(row.children.at(-1).textContent, '+11');
+  state.islandTabIndicators = 0;
+  fit();
+  assert.deepEqual(row.children, [], 'no pin well, no icons and no +N');
+  for (const saved of [undefined, null, 9, -1, 2.5, '4']) {
+    state.islandTabIndicators = saved;
+    fit();
+    assert.equal(buttons().length, 8, String(saved));
+    assert.equal(pill.classList.contains('slim'), false);
+  }
+  state.islandTabIndicators = 8;
+  fit();
+  assert.deepEqual(ids(), [0, 1, 2, 7, 8, 9, 10, 11]);
+});
+
+test('a pinned active tab keeps its slot under a small cap', () => {
+  const tabs = Array.from({length: 6}, (_, i) => tab(i, {pinned: i < 2}));
+  const {fit, row, buttons, state} = render(tabs, 1);
+  state.islandTabIndicators = 1;
+  fit();
+  assert.deepEqual(buttons().map(b => b.dataset.tabId), [1]);
+  assert.equal(row.children[0].className, 'pin-dock-well');
+  assert.equal(row.children.at(-1).textContent, '+5');
+});
+
+test('Settings, the pref and the Island share one tab icons setting', () => {
+  const patch = read('patches/0144-blanc-island-tab-indicators.patch');
+  const native = read('blanc/browser/ui/blanc_prototype_ui.cc');
+  assert.match(patch, /RegisterIntegerPref\("blanc\.island\.tab_indicators", 8\)/);
+  assert.match(patch, /"blanc\.island\.tab_indicators"\] =\n\+\s+settings_api::PrefType::kNumber/);
+  assert.match(patch, /pref-key="blanc\.island\.tab_indicators"/);
+  assert.match(patch, /\[1, 2, 3, 4, 5, 6, 7, 8\]/);
+  assert.match(native, /\.Set\("islandTabIndicators", IslandTabIndicators\(browser->GetProfile\(\)\)\)/);
+  assert.match(native, /kAppIconPref,\s+kIslandTabIndicatorsPref\}\)/, 'a change reaches open Islands at once');
+  assert.match(native, /count >= 0 && count <= 8 \? count : 8/);
+  assert.match(source, /const DOT_CAP = 8;/);
+});

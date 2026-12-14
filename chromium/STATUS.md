@@ -21,6 +21,24 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-13 — A setting for the closed Island's tab icons (new patch 0144).**
+  Settings › Appearance › Tab icons on the Island, right under Island size,
+  chooses Off or 1–8 (`blanc.island.tab_indicators`, an integer profile pref,
+  default 8, so nothing changes for anyone who leaves it). The count is the
+  Island's total budget: pins in the recessed well, then the active section's
+  open icons, the rest in `+N`, with the active tab always keeping its slot.
+  Off shows no well, icons or `+N`, and the site's favicon returns beside the
+  address. Narrow pills still give way below the chosen count. Vertical Tabs
+  and splits still hide the row. `blanc_prototype_ui.cc` sends the clamped
+  value as `islandTabIndicators` and re-sends it when the pref changes, so
+  open Islands follow at once; `renderer.js`'s `dotCap()` reads it. Strings
+  in all six languages are fork strings (`settings.islandTabIndicators.*`).
+  The pref is device-local and not carried by profile import or Sync,
+  since shipping has no such setting. Patch 0144 adds 4 paths and 5 hunks,
+  none new to the lane. The 135 incremental desktop patches cover 433
+  distinct paths and 1116 hunks (466 paths and 1305 hunks with the
+  foundation baseline).
+
 - **2026-12-12 — Blanc 2.0 Phase 4 spike, native Island glass on macOS (off by default).**
   Regenerate GN for `blanc/ui.gni`. No upstream patch or served path changed.
   On macOS 26+ use `--enable-features=BlancMacLiquidGlass`. One AppKit
