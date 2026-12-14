@@ -12778,14 +12778,15 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       return;
     }
 #if BUILDFLAG(IS_MAC)
-    if (method == "glassSurfaces" && owner->glass && args.size() == 2 &&
-        args[0].is_list() && args[1].is_int() &&
+    if (method == "glassSurfaces" && owner->glass && args.size() == 3 &&
+        args[0].is_list() && args[1].is_int() && args[2].is_bool() &&
         web_ui()->GetRenderFrameHost() == contents->GetPrimaryMainFrame()) {
       const double zoom = blink::ZoomLevelToZoomFactor(
           content::HostZoomMap::GetZoomLevel(contents));
       gfx::Point origin;
       views::View::ConvertPointToWidget(owner->view, &origin);
-      owner->glass->SetSurfaces(args[0].GetList(), args[1].GetInt(), zoom,
+      owner->glass->SetSurfaces(args[0].GetList(), args[1].GetInt(),
+                                args[2].GetBool(), zoom,
                                 origin.OffsetFromOrigin());
       reply(true, base::Value());
       return;
