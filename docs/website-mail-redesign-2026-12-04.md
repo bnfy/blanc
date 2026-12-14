@@ -606,3 +606,11 @@ cell) for a soft row only. With a mouse, the row under the pointer takes a
 faint warm tint and its words go to full ink; Blancmail's cell in that row
 deepens its own tint. Colour only, so nothing moves under Reduce Motion. No
 text changed.
+
+### iPhone beta feedback, December 14, 2026
+
+“Already in the beta? Take the two-minute survey.” appears under the
+TestFlight details. “Beta survey” also appears in the signoff. Both links go
+to /mail/beta-survey, served by the dedicated Worker in bnfy/blancmail.
+The survey asks four to eight questions depending on the answers. It is
+separate from the closed feature survey at /mail/survey.

@@ -234,8 +234,9 @@ for (const file of htmlFiles) {
     const clean = target.split(/[?#]/)[0] || '/';
     const normalized = clean.length > 1 ? clean.replace(/\/$/, '') : clean;
     const isAsset = /\.[a-z0-9]+$/i.test(normalized);
-    const isDownloadRoute = normalized.startsWith('/dl/');
-    if (!isAsset && !isDownloadRoute) {
+    // The download and iPhone beta survey Workers serve these outside Astro.
+    const isWorkerRoute = normalized.startsWith('/dl/') || normalized === '/mail/beta-survey';
+    if (!isAsset && !isWorkerRoute) {
       const sources = internalRouteLinks.get(normalized) ?? new Set();
       sources.add(route);
       internalRouteLinks.set(normalized, sources);
