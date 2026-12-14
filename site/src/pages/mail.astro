@@ -143,6 +143,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
             {reservationsOpen && <a class="mail-link" href="/mail/reserve">Reserve your address</a>}
           </div>
           <p class="mail-note">Free while Blancmail is in beta, for iPhone with {iphoneBeta.minimumOS} or later, and on the web at inbox.day.</p>
+          <p class="mail-note">Already in the beta? <a href="/mail/beta-survey">Take the two-minute survey</a>.</p>
           {survey.open && <p class="mail-note"><a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a></p>}
         </div>
       </div>
@@ -656,6 +657,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
       <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
       <nav class="mail-signoff-links" aria-label="More about Blancmail">
         {reservationsOpen && <a href="/mail/reserve">Reserve your address</a>}
+        <a href="/mail/beta-survey">Beta survey</a>
         <a href="/mail/privacy">Privacy</a>
         <a href="/mail/terms">Terms</a>
         <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off-->
