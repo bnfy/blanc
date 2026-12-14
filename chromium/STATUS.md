@@ -21,6 +21,23 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-14 — Liquid Glass checks on the Mac Studio (macOS 27.3, not 26).**
+  The Studio runs macOS 27.3, the MacBook Pro's version, so neither Mac
+  covers macOS 26 itself, the oldest version the glass supports; the gate's
+  "macOS 26 Mac Studio" predates the update. On the Studio's night Prototype
+  (`20261214-1307`, `b7b957b09`, with the close fix), M5 Max, a 4K display at
+  2x and 60 Hz, run over SSH through DevTools with
+  `--enable-features=BlancMacLiquidGlass` and a glass-off control: with glass
+  on the host reports native glass and the Island's glass window sits exactly
+  on the browser window; the page scrolled at 60 fps with the panel closed and
+  open (240 frames each, none over 17.5 ms), the same as glass off; four open
+  and close rounds kept both windows in place, and at 900 × 700, 1500 × 900,
+  700 × 600 and 1280 × 800 the glass window followed the browser exactly.
+  With glass off there is one window. Not checked there: anything needing
+  pixels or a real pointer (the colors under the panel, the close fade, real
+  clicks, Reduce transparency), because macOS refuses screen captures and
+  synthetic input over SSH on the Studio.
+
 - **2026-12-13 — Liquid Glass go/no-go checks on macOS 27.3 (MacBook Pro); closing ⌘L fixed (8cf1f751b).**
   Ran the four Phase 4 checks with `--enable-features=BlancMacLiquidGlass`
   on Prototype builds from the Mac Studio, by window captures and the

@@ -191,7 +191,7 @@ flowchart LR
 - **Scope:**
   1. Add `chromium/blanc/browser/ui/island_glass_mac.{h,mm}` behind `kBlancMacLiquidGlass` (`@available(macOS 26, *)`, runtime `NSGlassEffectView` check, live `Reduce Transparency` observer).
   2. Mount `NSGlassEffectContainerView` between tab `WebContentsView` and transparent Island `WebContentsView` for resting/auto-hide pill, open `⌘L` panel, and attached popovers; toggle `html[data-native-glass="on"]`.
-- **Go/No-Go Gate (4 required checks on macOS 26 Mac Studio):**
+- **Go/No-Go Gate (4 required checks on macOS 26 Mac Studio; both Macs run macOS 27.3 since December 2026, so macOS 26 itself needs another machine or a VM. Run on the MacBook Pro December 13 and, without pixels or real input, on the Studio December 14: see `chromium/STATUS.md`):**
   1. Live webpage refraction & specular edge catch-light over scrolling video/images with no dropped frames (`≥60fps`).
   2. Zero click-through or hit-test regressions across pill, popovers, traffic lights, and underlying page.
   3. Zero double-bordering or Z-order flicker during `⌘L` expand/collapse and window resize.
