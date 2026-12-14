@@ -5,6 +5,29 @@ The Mac is the reference; a line here is either a deliberate difference or a
 gap with the milestone that closes it. Windows design:
 `docs/superpowers/specs/2026-11-17-windows-fork-design.md`.
 
+## Installing Blanc Player from the protected-video notice
+
+This feature is awaiting release checks. `kBlancPlayerPublic` is false.
+Beta builds without Player keep the released-Blanc notice. A test launch
+can exercise the new notice with a local signed file and a stand-in installer.
+
+| Platform | What happens after the person clicks Install Blanc Player |
+| --- | --- |
+| Mac with Apple silicon | Blanc checks the signed file, download size and SHA-256, unpacks the zip, then checks the Player identifier, team, nested signatures and Gatekeeper verdict. It registers the app in `/Applications` or, if that folder is unwritable, `~/Applications`. |
+| Windows x64 | Blanc checks the signed file, download size and SHA-256, then verifies the Bananify Creative signature. It runs the per-user installer silently and waits up to five minutes for a successful exit and a detectable installation. |
+| Linux x64 | PackageKit refreshes package lists, resolves `blanc-player` and requests a trusted install from Blanc's repository. The system handles the password prompt. The repository origin list must be filled from hosted Ubuntu and Fedora runs before installation can proceed. |
+
+Mac and Windows need the public signing key pinned before downloads can
+start. Intel Macs, Windows on Arm, Linux arm64 and systems without PackageKit
+on Linux keep **Get Blanc Player** in the Player notice. Private tabs offer
+only **Not now** in that notice.
+
+Windows and tabs share one install. Cancel, quitting Blanc or closing the
+last window stops it. A failed install offers **Try again** and **Get it
+from blanc.day**. After success, Blanc hands off only the pages whose tabs
+requested installation and still show the same site. It leaves those tabs
+open. See `docs/superpowers/specs/2026-12-13-player-one-click-install-design.md`.
+
 ## Windows (x64, cross-compiled preview; W0 to W2, 2026-11-17 to 11-18)
 
 | Area | Windows today | Closes in |

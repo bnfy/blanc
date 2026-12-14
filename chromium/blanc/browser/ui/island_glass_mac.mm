@@ -125,6 +125,12 @@ class IslandGlass final : public IslandGlassMac {
         const double radius =
             std::clamp(number("radius"), 0.0, std::min(width, height) / 2);
         if (effect.cornerRadius != radius) effect.cornerRadius = radius;
+        // The host sends opacity only while a surface fades (the closing
+        // panel); its glass fades with it.
+        const double alpha =
+            std::clamp(rect->FindDouble("opacity").value_or(1.0), 0.0, 1.0);
+        if (std::isfinite(alpha) && effect.alphaValue != alpha)
+          effect.alphaValue = alpha;
         if (!reuse || recolor) effect.tintColor = color_;
       }
       while (surfaces_.count > index) {

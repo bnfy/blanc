@@ -593,6 +593,75 @@
       "checksumsSigstoreSha256": "a152c12cc76e9d858ccbe0464c306e8f8e977a758808df2e354153eedbbffac1",
       "publishedAt": "2026-12-11T20:28:23Z",
       "note": "The first Linux beta on Chromium 160.0.8195.19: pinned tabs as site tiles, the Hairline icons, the smoother Island panel, more keyboard shortcuts and the Sync check fixes. The first update proof (48854659912) updated 943 to 944 on all six legs, but its Fedora x64 container never exited after the last check and it was cancelled; the rerun passed. VM hand check 936 -> 944: apt and PackageKit offered 944 from staging, Restart to update relaunched into it."
+    },
+    {
+      "build": 950,
+      "version": "160.0.8195.950",
+      "date": "2026-12-14",
+      "sourceCommit": "7d0ade4f52c60def4e6fbb4136030823d9bbd3c7",
+      "proofOnly": true,
+      "purpose": "proof",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-a0601fc9bcb476e8",
+          "tarSha256": "214526d5c481cef0085f71f64355729cfc0262ab0604694d2db675f9b31331bb"
+        },
+        "arm64": {
+          "id": "linux-arm64-b4c93d88a9047a9c",
+          "tarSha256": "ed30f0c66058741123980b590f5291203cce65f0003e00243eaa5b44887f7cdc"
+        }
+      },
+      "packages": {
+        "blanc-beta_160.0.8195.950-1_amd64.deb": "e494799bbdaab3c43bba668b772ccfb1e220922e1301c881b55241acb88c6d87",
+        "blanc-beta-160.0.8195.950-1.x86_64.rpm": "fcc32fba6d79eb52121558e348b8331296432fa875345e00e4d723481cc31d71",
+        "blanc-beta_160.0.8195.950-1_arm64.deb": "03b81528ab7508932e42a5a83ca6567bcd2dc0c17023f01cfca6ebee933932f7",
+        "blanc-beta-160.0.8195.950-1.aarch64.rpm": "3ce2dde7b6fd356f7b9af779c2461aa7827b0d4b30a5d40fd1e431176e2cf6c2"
+      },
+      "buildCheckRuns": {
+        "x64": 49282832995,
+        "arm64": 49283446208
+      },
+      "note": "Proof-only N-1 for 951's update proof; never published."
+    },
+    {
+      "build": 951,
+      "version": "160.0.8195.951",
+      "tag": "chromium-beta-linux-160.0.8195.951",
+      "date": "2026-12-14",
+      "sourceCommit": "7d0ade4f52c60def4e6fbb4136030823d9bbd3c7",
+      "chromiumVersion": "160.0.8195.19",
+      "candidates": {
+        "x64": {
+          "id": "linux-x64-10d2209c026ca8ae",
+          "tarSha256": "aeebd0583c74330b54d780c66fed447c11217a99ea9c00218c57fa828615bbc7"
+        },
+        "arm64": {
+          "id": "linux-arm64-fa0780d7f806c56c",
+          "tarSha256": "87340c1676c38d17830740e4b73aea0d5ab646e0daf30a9cdb4f04a6b75b1211"
+        }
+      },
+      "packages": {
+        "blanc-beta_160.0.8195.951-1_amd64.deb": "3a666bc4f437cea1dab35a6ad11ee8c397d498723a05294945567cf53e268407",
+        "blanc-beta-160.0.8195.951-1.x86_64.rpm": "12efefa448297d36ab53270dd44ef6d68a20062044aad59f33f7bfcc6134dfa7",
+        "blanc-beta_160.0.8195.951-1_arm64.deb": "f3cff5a6386c9078fed0a030c31bb29b893d038467bed604e77db70a557610ee",
+        "blanc-beta-160.0.8195.951-1.aarch64.rpm": "70b7be9ffc664475cfac15500ba64601e437f5db74cea9bec81abac41d5a9465"
+      },
+      "tarballs": {
+        "blanc-beta-160.0.8195.951-linux-x64.tar.gz": "8b6fa3baba400f17d58ac1eb8e2af1088ac6d608f6ab4cf49ab3876c69cea652",
+        "blanc-beta-160.0.8195.951-linux-arm64.tar.gz": "c131eb66e817ec962e7da63509b3a01ae7a40c00470cb6d5aa245f4ff8702709"
+      },
+      "buildCheckRuns": {
+        "x64": 49283961946,
+        "arm64": 49284502910
+      },
+      "repositoryGeneration": 951,
+      "repositoryDigest": "1a3553e7053d45d23fd7cb259467e92f4c1ce87fb1da1d1e709455614b704011",
+      "updateProofRun": 49298233527,
+      "repoLifecycleRun": 49298864820,
+      "verifyPublicRun": 49305277369,
+      "checksumsSigstoreSha256": "4b111ae8c82801854dd240631e7b322c2177f0046b001b99f2d7a2d434a141b6",
+      "publishedAt": "2026-12-14T14:08:23Z",
+      "note": "The first Linux beta with the Blanc 2.0 look (Allo, the new wordmark, eight themes with Champagne the default, site icons in the closed Island, the open-sea Start Page wallpaper) and Blanc Canvas, from night 20261213-2221 (637 suite cases on x64 and on arm64, none rerun). Site protection now shows the blocker's status in the chosen language, and the Spaces menu no longer shows a scrollbar that shifted its Edit buttons. The first update proof (49297390063) passed five legs and timed out on Fedora arm64 waiting for the relaunched Island; the rerun 49298233527 passed on all six. The first sign attempt stopped when its second Touch ID prompt timed out; the rerun passed. The VM hand check moved the public 944 to 951 through Restart to update."
     }
   ]
 }

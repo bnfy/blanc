@@ -266,6 +266,10 @@ export const FORK_STRINGS = [
   // Sites that open in Blanc Player (the protected-video notice's Always).
   ['blancPlayerSitesTitle', 'settings.playerSites.title'],
   ['blancPlayerSitesRemove', 'settings.playerSites.remove'],
+  // How many tab icons the closed Island shows (fork only).
+  ['blancIslandTabIndicators', 'settings.islandTabIndicators.label'],
+  ['blancIslandTabIndicatorsHint', 'settings.islandTabIndicators.hint'],
+  ['blancIslandTabIndicatorsOff', 'settings.islandTabIndicators.off'],
 ];
 // Settings-only labels stay out of the Island and mobile catalogs. Like
 // Sunrise, the palette names are product names in every language.

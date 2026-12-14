@@ -17,7 +17,13 @@
      fits the card's 12/20/28 px ring (glance-card.js CARD_RING). */
   --shadow-glance-card: 0 1px 3px rgba(14,14,14,.12), 0 8px 18px -6px rgba(14,14,14,.32);
   --island-resting-height: 44px;
-  --island-resting-radius: 999px;
+  /* The closed Island's corners are the iPhone Island's (ContentView.swift:
+     44 pt tall, 17 pt continuous corners; owner, December 13, 2026). Drawn by
+     iOS and fitted in Chromium, that curve is a 19.5px superellipse(1.25) at
+     44px, so the radius stays the same share of the height at every size:
+     19.5px, 22.2px Large, 24.8px Extra Large. overlay.js morphs from both. */
+  --island-resting-corner: 0.4432;
+  --island-resting-shape: 1.25;
   --island-panel-radius: 26px;
   --strip-h: 68px;
   --radius: 6px;
@@ -1126,8 +1132,9 @@ body > .tab-drag-ghost[aria-hidden="true"] {
      ::after. The resting pill has no transform, which keeps the URL and
      glyphs as crisp as the website until the unified proximity response. */
   border: 1px solid transparent;
-  border-radius: var(--island-resting-radius);
-  corner-shape: round;
+  /* The pill is zoomed, so divide back out for the drawn radius. */
+  border-radius: calc(var(--island-resting-height) * var(--island-resting-corner) / var(--pill-zoom));
+  corner-shape: superellipse(var(--island-resting-shape));
   white-space: nowrap;
   cursor: pointer;
 
@@ -3842,6 +3849,10 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
   body[data-mode="spaces"] #workspaceSwitcher.ws-switcher:not([hidden]) { opacity: 0; transform: scale(.92) translateY(-6px); }
 }
 #workspaceSwitcher.morphing { height: var(--ws-height); transition: height 320ms cubic-bezier(.2, .9, .25, 1); }
+/* While the menu grows its rows overflow it; a classic scrollbar (Windows,
+   Linux) would narrow every row until the menu is tall enough, then move
+   each Edit button back, under a pointer aimed at it. Clip instead. */
+#workspaceSwitcher.morphing #workspaceSwitcherList { overflow-y: hidden; }
 #workspaceSwitcherList {
   min-height: 0;
   overflow-y: auto;

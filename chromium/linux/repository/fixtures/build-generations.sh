@@ -41,10 +41,21 @@ APPDATA
   build_fixture_rpms "$version"
 done
 
+player="$work/deb-player"
+cp -R "$work/deb-amd64" "$player"
+chmod 0755 "$player/DEBIAN"  # cp -R under umask 077 leaves it 0700, which dpkg-deb refuses
+sed -i 's/blanc-beta/blanc-player/g; s/^Version:.*/Version: 1.56.0/' "$player/DEBIAN/control"
+metainfo="$player/usr/share/metainfo"
+sed 's/blanc-beta/blanc-player/g; s/Blanc Beta/Blanc Player/g' "$metainfo/blanc-beta.metainfo.xml" > "$metainfo/blanc-player.metainfo.xml"
+rm "$metainfo/blanc-beta.metainfo.xml"
+dpkg-deb --root-owner-group --build "$player" "$work/originals/blanc-player_1.56.0_amd64.deb"
+build_fixture_rpms 1.56.0 blanc-player
+
 for n in 2 3; do
   input="$work/input$n"
   mkdir "$input"
   for v in "$((n-1))" "$n"; do cp "$work/originals/"*".8127.$v-1"* "$input/"; done
+  if [[ $n == 3 ]]; then cp "$work/originals/"blanc-player* "$input/"; fi
   sums=$(cd "$input" && sha256sum -- *.deb *.rpm)
   "$work/linux/owner/repository-approve.command" "$input" "$work/approved$n" "$sums"
   "$work/linux/repository/build-metadata.sh" "$work/approved$n" "$work/unsigned$n"

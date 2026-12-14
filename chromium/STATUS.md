@@ -21,6 +21,46 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-13 — Liquid Glass go/no-go checks on macOS 27.3 (MacBook Pro); closing ⌘L fixed (8cf1f751b).**
+  Ran the four Phase 4 checks with `--enable-features=BlancMacLiquidGlass`
+  on Prototype builds from the Mac Studio, by window captures and the
+  owner's real mouse. (1) Passes: the open panel takes the color of the
+  page beneath (red, blue, green, near-black samples), and the page scrolling
+  under it held 120 fps for 4 s (480 frames, none over 17 ms; glass off
+  wasn't measured). (2) Passes: Button A under the Island, the address
+  (opens ⌘L), the shield popover and minimize then the Dock all worked by
+  real clicks, and the glass window came back aligned. A click that closes
+  the panel or popover also reaches the page under it, with glass off too,
+  so that isn't the glass. (3) Failed, then fixed: closing ⌘L showed an empty
+  capsule of full-strength glass for about 60 ms, because the glass stayed
+  opaque until the panel's opacity reached 0. The host now sends a surface's
+  opacity while it's below 1 and the glass view takes it as its alpha;
+  captures at 30, 60 and 100 ms show it fading. Opening and four window
+  sizes kept the glass window aligned. (4) Passes: turning Reduce
+  transparency on gave the solid Island with its outline and off brought the
+  glass back, each within a quarter second. Not checked: the Mac Studio
+  (macOS 26) itself, full screen and Spaces. Still open from the spike: on a
+  dark page the glass reads as a light gray capsule, and the Champagne and
+  Muted Blues accents fall to 2.8:1 on a mid-gray sample.
+
+- **2026-12-13 — A setting for the closed Island's tab icons (new patch 0144).**
+  Settings › Appearance › Tab icons on the Island, right under Island size,
+  chooses Off or 1–8 (`blanc.island.tab_indicators`, an integer profile pref,
+  default 8, so nothing changes for anyone who leaves it). The count is the
+  Island's total budget: pins in the recessed well, then the active section's
+  open icons, the rest in `+N`, with the active tab always keeping its slot.
+  Off shows no well, icons or `+N`, and the site's favicon returns beside the
+  address. Narrow pills still give way below the chosen count. Vertical Tabs
+  and splits still hide the row. `blanc_prototype_ui.cc` sends the clamped
+  value as `islandTabIndicators` and re-sends it when the pref changes, so
+  open Islands follow at once; `renderer.js`'s `dotCap()` reads it. Strings
+  in all six languages are fork strings (`settings.islandTabIndicators.*`).
+  The pref is device-local and not carried by profile import or Sync,
+  since shipping has no such setting. Patch 0144 adds 4 paths and 5 hunks,
+  none new to the lane. The 135 incremental desktop patches cover 433
+  distinct paths and 1116 hunks (466 paths and 1305 hunks with the
+  foundation baseline).
+
 - **2026-12-12 — Blanc 2.0 Phase 4 spike, native Island glass on macOS (off by default).**
   Regenerate GN for `blanc/ui.gni`. No upstream patch or served path changed.
   On macOS 26+ use `--enable-features=BlancMacLiquidGlass`. One AppKit
@@ -4652,6 +4692,36 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Fifteenth Windows beta public (2026-12-14):** Blanc Beta 160.0.8195.952, GitHub
+pre-release `chromium-beta-windows-160.0.8195.952` at `211075ef7` (never latest;
+v1.56.0 stayed latest), published 14:28 UTC (9:28 a.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261214-0400` passed 636 suite cases with none rerun, signing run 49296615843
+(owner-approved), owner-signed package `77ddd739…`, staging gate 49300790476, whose
+update proof updated the public 948 to 952, Sigstore-signed `SHA256SUMS`,
+verify-public 49309507466. Candidate `windows-x64-0d84e37d476e250b`. Its changes:
+Settings → Appearance → Tab icons on the Island (1 to 8, or Off, the rest counted in
++N), the closed Island's corners matching Blanc for iPhone's Island, ad and tracker
+lists updated December 12, 2026, and a steady Spaces menu (no scrollbar shifting its
+Edit buttons). Before the draft, the new Settings row (default 8) and the closed
+Island were seen on the night's beta in the owner's Windows 11 VM. blanc.day offers
+160.0.8195.952 (#1985; blanc-ping `c96eba15`, Production `28c7101f`).
+
+**Fourteenth Windows beta public (2026-12-14):** Blanc Beta 160.0.8195.948, GitHub
+pre-release `chromium-beta-windows-160.0.8195.948` at `808ff1993` (never latest;
+v1.56.0 stayed latest), published 03:08 UTC (10:08 p.m. EST, December 13) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261213-1446` passed 636 suite cases with none rerun, signing run 49194544071
+(owner-approved), owner-signed package `ac7dbe82…`, staging gate 49199218496, whose
+update proof updated the public 942 to 948, Sigstore-signed `SHA256SUMS` (Safari's
+callback timed out; the owner entered the code), verify-public 49203247854.
+Candidate `windows-x64-f52e2cd0e242585f`. Its changes: the Blanc 2.0 look (Allo, the
+new wordmark, eight themes with Champagne the default, the closed Island as a pill of
+site icons, the open-sea Start Page wallpaper), Blanc Canvas, and the blocker's status
+in the interface language. blanc.day offers 160.0.8195.948 (#1979; blanc-ping
+`7cda6b87`, Production `f6da20f0`). The same night's Linux half failed on
+`F41-named-workspaces.feature:16` on arm64 twice; the cause and fix are `7d0ade4f5`.
+
 **Thirteenth Windows beta public (2026-12-11):** Blanc Beta 160.0.8195.942, GitHub
 pre-release `chromium-beta-windows-160.0.8195.942` at `dbe3e8b97` (never latest;
 v1.56.0 stayed latest), published 18:32 UTC through `windows-beta-prep.mjs` and
@@ -5010,6 +5080,21 @@ verify-public 46323285969 passed on all six legs. Update-proof and verify-public
 a GitHub API error reading a run's jobs while the run passed; `c4d1ff608` (`follow-run.mjs`) makes
 both release scripts follow a run's own result instead. Production pkg.blanc.day is on generation
 918; latest stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 160.0.8195.951 is public (December 14, 2026)**, published at 14:08 UTC from
+`7d0ade4f5` with 950 as its proof-only N-1, from night `20261213-2221` (637 suite cases on x64 and on
+arm64, none rerun). It is the first Linux beta with the Blanc 2.0 look (Allo, the new wordmark, eight
+themes with Champagne the default, site icons in the closed Island, the open-sea Start Page wallpaper)
+and Blanc Canvas; Site protection now names the blocker's status in the chosen language, and the
+Spaces menu no longer shows a scrollbar that shifted its Edit buttons. The first sign attempt stopped
+when its second Touch ID prompt (repository signing) timed out; the rerun passed. The first update
+proof (49297390063) passed five legs and timed out on Fedora arm64 waiting for the relaunched Island;
+the rerun 49298233527 passed on all six, with repository lifecycle 49298864820. The VM hand check
+moved the public 944 to 951 through Restart to update, with apt and PackageKit offering it, and saw
+the new look, the eight themes, Blanc Canvas and the closed Island's site icons on 951
+(`chromium/linux/hand-checks-l3.md`); verify-public 49305277369 passed on all six legs. Production
+pkg.blanc.day is on generation 951; latest stayed v1.56.0. Website #1985. Ledger:
+`chromium/release/linux-ledger.json`.
 
 **Blanc Beta for Linux 160.0.8195.944 is public (December 11, 2026)**, published at 20:28 UTC from
 `dbe3e8b97` with 943 as its proof-only N-1, the first Linux beta on Chromium 160.0.8195.19. It carries

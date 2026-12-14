@@ -14,6 +14,7 @@ import {pipeline} from 'node:stream/promises';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {promisify} from 'node:util';
 import {packageNames} from '../linux/candidate.mjs';
+import {readIfPresent} from '../linux/repository/files.mjs';
 import {planUpload} from '../linux/repository/plan-upload.mjs';
 import worker from '../linux/repository/worker/index.mjs';
 import {download, proofInputs, stageMetadata, verifyApproval, verifyPackage} from './linux-update-proof.mjs';
@@ -29,7 +30,6 @@ const manualKey = '/usr/share/keyrings/blanc-beta.asc';
 const key = fileURLToPath(new URL('../linux/keys/blanc-repository.asc', import.meta.url));
 const doc = fs.readFileSync(new URL('../linux/manual-repository.md', import.meta.url), 'utf8');
 const read = file => fs.readFileSync(file, 'utf8');
-const exists = fs.existsSync;
 const env = {...process.env, LC_ALL: 'C', DEBIAN_FRONTEND: 'noninteractive',
   no_proxy: [process.env.no_proxy || process.env.NO_PROXY, host, 'pkg.blanc.invalid'].filter(Boolean).join(',')};
 env.NO_PROXY = env.no_proxy;
@@ -89,10 +89,8 @@ async function approvedPackages(approved, tree, work, format) {
   const files = [];
   for (const version of [previous, releaseVersion]) {
     const name = packageNames(version, process.arch, 'beta')[format];
-    const row = packages.find(r => r.file === name);
     const file = path.join(approved, name);
-    assert.ok(row && fs.lstatSync(file).isFile() && fs.statSync(file).size === row.size, name);
-    assert.equal((await run('sha256sum', [file])).split(' ')[0], row.sha256, name);
+    verifyPackage(file, {packages});
     files.push(file);
   }
   return {files, versions: [previous, releaseVersion], generation, digest: JSON.parse(read(path.join(tree, 'signed-tree.json'))).digest};
@@ -101,13 +99,13 @@ async function approvedPackages(approved, tree, work, format) {
 // The same Worker as production, backed by the signed local tree and a single pointer.
 // Keep the large browser packages on disk while apt or dnf downloads them.
 function repositoryServer(tree, generation, cert, tlsKey) {
-  const files = new Set(JSON.parse(read(path.join(tree, 'signed-tree.json'))).files.map(r => r.path));
+  const files = new Map(JSON.parse(read(path.join(tree, 'signed-tree.json'))).files.map(r => [r.path, path.join(tree, r.path)]));
   const bucket = {
     async get(object) {
       if (object === 'current.json') return {json: () => ({generation, previous: []})};
       const name = object.replace(new RegExp('^generations/' + generation + '/'), '');
-      if (!files.has(name)) return null;
-      const file = path.join(tree, name);
+      const file = files.get(name);
+      if (file === undefined) return null;
       return {size: fs.statSync(file).size, get body() { return Readable.toWeb(fs.createReadStream(file)); }};
     },
   };
@@ -133,8 +131,9 @@ export function checkCatalog(names, arch, readCatalog) {
   const found = names.filter(name => name === prefix || /^\.(?:gz|xz|lz4|zst)$/.test(name.slice(prefix.length)) && name.startsWith(prefix));
   assert.equal(found.length, 1, 'apt did not fetch Blanc\'s DEP-11 catalog for ' + arch + ': ' + names.join(' '));
   const text = readCatalog(found[0]);
-  assert.match(text, /^ID: blanc-beta\.desktop$/m, 'catalog component');
-  assert.match(text, /^Package: blanc-beta$/m, 'catalog names the package');
+  const beta = text.split(/^---$/m).filter(doc => /^ID: blanc-beta\.desktop$/m.test(doc));
+  assert.equal(beta.length, 1, 'catalog component');
+  assert.match(beta[0], /^Package: blanc-beta$/m, 'catalog names the package');
   return found[0];
 }
 
@@ -171,7 +170,7 @@ async function refresh(rpm, work, mode, expectedDistro) {
     log = error.stdout + error.stderr;
   }
   const indexes = fs.readdirSync(cache).filter(name => rpm
-    ? exists(path.join(cache, name, 'repodata/repomd.xml')) : /_(?:InRelease|Release)$/.test(name));
+    ? fs.existsSync(path.join(cache, name, 'repodata/repomd.xml')) : /_(?:InRelease|Release)$/.test(name));
   const isBlanc = name => name.startsWith(rpm ? pkg + '-' : host + '_');
   const distro = indexes.filter(name => !isBlanc(name)).sort();
   console.log(JSON.stringify({refresh: mode, status, indexes, log}));
@@ -200,12 +199,12 @@ async function lifecycle(mode, approved, tree, user) {
   const marker = path.join(profile, 'lifecycle-fixture');
   const anchor = (rpm ? '/etc/pki/ca-trust/source/anchors/' : '/usr/local/share/ca-certificates/') + 'blanc-lifecycle.crt';
   const trust = () => rpm ? run('update-ca-trust', ['extract']) : run('update-ca-certificates', []);
-  for (const file of [source, opt, cron, defaults, ring, manualKey, profile, anchor]) assert.ok(!exists(file), 'Expected a clean system: ' + file);
+  for (const file of [source, opt, cron, defaults, ring, manualKey, profile, anchor]) assert.ok(!fs.existsSync(file), 'Expected a clean system: ' + file);
   const hosts = read('/etc/hosts');
   assert.ok(!hosts.includes(host), 'Fixture host already configured');
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-lifecycle-'));
   const caches = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-refresh-'));
-  let server;
+  let server, anchorInstalled = false;
   try {
     const {files, versions, generation, digest} = await approvedPackages(approved, tree, work, rpm ? 'rpm' : 'deb');
     const cert = path.join(work, 'test.crt'), tlsKey = path.join(work, 'test.key');
@@ -215,7 +214,8 @@ async function lifecycle(mode, approved, tree, user) {
     server = local.server;
     server.listen(443, '127.0.0.1');
     await once(server, 'listening');
-    fs.copyFileSync(cert, anchor);
+    fs.copyFileSync(cert, anchor, fs.constants.COPYFILE_EXCL);
+    anchorInstalled = true;
     await trust();
     fs.appendFileSync('/etc/hosts', '\n127.0.0.1 ' + host + '\n');
     assert.ok((await run('getent', ['ahosts', host])).split('\n').every(l => l.startsWith('127.0.0.1 ')));
@@ -234,29 +234,30 @@ async function lifecycle(mode, approved, tree, user) {
       'gpgkey=file://' + (byHand ? manualKey : packagedKey), ''].join('\n')
       : `deb [arch=${arch} signed-by=${ring}] https://pkg.blanc.day/deb stable main\n`;
     async function snapshot(step, {installed, enrolled, ownership, manualArmor = false, allowRemainingJob = false}) {
-      const files = [source, ring, packagedKey, manualKey, defaults, cron, profile];
-      console.log(JSON.stringify({system, arch, mode, step, files: Object.fromEntries(files.map(f => [f, exists(f)])),
-        defaults: exists(defaults) ? read(defaults) : null, source: exists(source) ? read(source) : null}));
+      const settings = readIfPresent(() => read(defaults), null);
+      const repository = readIfPresent(() => read(source), null);
+      const keyring = readIfPresent(() => fs.readFileSync(ring), null);
+      const files = {[source]: repository !== null, [ring]: keyring !== null, [packagedKey]: fs.existsSync(packagedKey),
+        [manualKey]: fs.existsSync(manualKey), [defaults]: settings !== null, [cron]: fs.existsSync(cron), [profile]: fs.existsSync(profile)};
+      console.log(JSON.stringify({system, arch, mode, step, files, defaults: settings, source: repository}));
       assert.equal(fs.statSync(marker).ino, markerInode, 'user data changed at ' + step);
-      if (!allowRemainingJob) assert.equal(exists(cron), installed, 'daily job at ' + step);
-      assert.equal(exists(packagedKey), installed, 'packaged key at ' + step);
-      assert.equal(exists(source), enrolled, 'repository at ' + step);
-      if (enrolled) assert.equal(read(source), sourceText);
-      assert.equal(exists(manualKey), manualArmor);
-      assert.equal(exists(ring), enrolled && !rpm);
-      if (enrolled && !rpm) assert.deepEqual(fs.readFileSync(ring), expectedKey);
+      if (!allowRemainingJob) assert.equal(files[cron], installed, 'daily job at ' + step);
+      assert.equal(files[packagedKey], installed, 'packaged key at ' + step);
+      assert.equal(repository, enrolled ? sourceText : null, 'repository at ' + step);
+      assert.equal(files[manualKey], manualArmor);
+      assert.deepEqual(keyring, enrolled && !rpm ? expectedKey : null);
       if (installed && rpm) {
         const dearmored = path.join(work, 'installed.gpg');
         await run('gpg', ['--homedir', work, '--batch', '--yes', '--dearmor', '-o', dearmored, packagedKey]);
         assert.deepEqual(fs.readFileSync(dearmored), expectedKey);
       }
-      assert.equal(exists(defaults), !!ownership);
+      assert.equal(files[defaults], !!ownership);
       if (ownership) {
-        assert.match(read(defaults), /^repo_add_once="false"$/m);
-        assert.equal(/^repo_managed="true"$/m.test(read(defaults)), ownership === 'managed');
+        assert.match(settings, /^repo_add_once="false"$/m);
+        assert.equal(/^repo_managed="true"$/m.test(settings), ownership === 'managed');
       }
     }
-    if (optedOut) fs.writeFileSync(defaults, 'repo_add_once="false"\n');
+    if (optedOut) fs.writeFileSync(defaults, 'repo_add_once="false"\n', {flag: 'wx'});
     if (byHand) {
       await manual('Turn off automatic repository setup');
       await manual('Download and verify the key');
@@ -300,7 +301,8 @@ async function lifecycle(mode, approved, tree, user) {
     state.allowRemainingJob = !rpm;
     if (rpm && mode === 'managed') Object.assign(state, {enrolled: false, ownership: null});
     await snapshot('removed', state);
-    if (exists(cron)) await run(cron, []);
+    try { await run(cron, []); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
     await snapshot('daily jobs after removal', state);
     if (!rpm) {
       await run('apt-get', ['-y', 'purge', pkg]);
@@ -315,7 +317,7 @@ async function lifecycle(mode, approved, tree, user) {
       server.closeAllConnections();
       await new Promise(resolve => server.close(resolve));
     }
-    if (exists(anchor)) { fs.unlinkSync(anchor); await trust(); }
+    if (anchorInstalled) { fs.rmSync(anchor, {force: true}); await trust(); }
     fs.rmSync(caches, {recursive: true, force: true});
     fs.rmSync(work, {recursive: true, force: true});
   }

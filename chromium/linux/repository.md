@@ -1,7 +1,8 @@
 # Linux package repository
 
 Preview packages (`blanc-prototype`) use staging at `https://pkg-staging.blanc.day`.
-Only `blanc-beta` uses production at `https://pkg.blanc.day`. Both hosts serve
+Production at `https://pkg.blanc.day` serves `blanc-beta` and, from its first
+release, `blanc-player`. Both hosts serve
 signed trees since November 22–23, 2026: staging took generation 906 first, and
 production published the same tree (digest `32459e866305910dad7bac5881b458580e4841f8b8a4c247477c166de25fce93`)
 with the first public Blanc Beta for Linux, 158.0.8127.906.
@@ -17,7 +18,7 @@ packages in `pool/main/b/<package>/`. Each dnf directory under
 
 After approval, the owner signs on the owner's Mac only. For apt, the owner
 signs `Release` to produce `InRelease` and `Release.gpg`. For dnf, the owner
-signs each `.rpm` and produces `repodata/repomd.xml.asc` for the metadata.
+signs each new `.rpm` and produces `repodata/repomd.xml.asc` for the metadata.
 
 Fingerprint: 50D361974F477C8C87E117BD95AE97ABCACFEE6C
 
@@ -88,7 +89,7 @@ git config --global blanc.linuxRepositoryOwnerUUID \
 4. From `chromium/linux/repository/worker` run `npm ci` once and sign in with
    `npx wrangler login`. Back at the root, run
    `chromium/linux/owner/repository-upload.command staging SIGNED GENERATION`.
-   The generation must match the fourth version component of every signed package.
+   For a Beta publication, the generation must equal the Beta release build.
    The release tool records the
    staging update proof against the tree digest. The release tool runs
    `chromium/linux/owner/repository-upload.command production SIGNED GENERATION PROVEN_DIGEST PREDECESSOR_JSON`.
@@ -104,6 +105,55 @@ blanc.day zone): `blanc-linux-packages-staging` and `blanc-linux-packages`.
 `chromium/linux/repository/worker/`. The Worker is bound as `PACKAGES` and serves
 `pkg-staging.blanc.day` and `pkg.blanc.day` as custom domains; until the first
 publication writes `current.json`, every path answers 404.
+
+## Blanc Player
+
+Player ships for x64 only. Its first production tree must wait for the public
+Player release. Deploy the updated Worker to staging and production before
+using either host for Player. Run each command from `chromium/linux/repository/worker`
+after reviewing the target account and bucket.
+
+```sh
+npx wrangler deploy --env staging
+npx wrangler deploy --env production
+```
+
+A schema 1 approval has the eight Beta rows described above. Schema 2 keeps
+those rows and adds `player.version` and `player.packages`. For example,
+Player 1.56.0 adds the following two public files.
+
+- `deb/pool/main/b/blanc-player/blanc-player_1.56.0_amd64.deb`
+- `rpm/stable/x86_64/blanc-player-1.56.0.x86_64.rpm`
+
+Only the newer Beta build goes into the pool. The x64 apt and RPM indexes
+list both packages. The amd64 DEP-11 catalog lists `blanc-beta.desktop` and
+then `blanc-player.desktop` under one header. The arm64 indexes stay Beta only.
+
+Keep the private release folders under `~/Projects/Blanc/records/linux-release/`
+and `~/Projects/Blanc/records/player-linux-release/`. Each publication looks up
+the production pointer's digest in `signed-tree/signed-tree.json` and verifies
+its detached signature with the committed key. It copies the packages from
+the matching local approval and checks each copy against the signed SHA-256
+and size when recorded. Keep the Beta `signing-receipt.json` and the folder
+it names, or the Player release's `approved/` folder, including all signatures
+and the four private B-1 packages. Restore missing records before continuing.
+
+For a Beta release, `linux-release.command` adds the published Player pair
+to the approval and transfers all ten files to the private draft. Only Beta
+assets go to Beta's GitHub release. For a Player release, the owner signs
+Player's RPM before the release checksums are made. The repository publication
+carries both Beta builds and uses the signed Player release files unchanged.
+When calling `repository-approve.command` directly, give it all inputs and
+checksums, plus a fourth argument naming a directory containing the subset
+already signed. It compares each copy and verifies every carried RPM.
+
+A Player publication claims a separate desktop number above both repository
+pointers, both desktop ledgers and all claims. A later Beta must use a newer
+number. Run the [Player publication stages](../../docs/chromium-beta-release.md#publishing-blanc-player-for-linux)
+on the registered Mac. If production changes before publication, stop and
+prepare again against the current signed inventory with a fresh claim.
+Never replace the saved predecessor or reuse a claimed generation.
+
 
 ## AppStream (DEP-11) metadata
 

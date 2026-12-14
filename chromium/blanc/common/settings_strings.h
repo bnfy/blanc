@@ -14,7 +14,7 @@ struct String {
   std::string_view name;
   std::u16string_view value;
 };
-inline constexpr std::array<String, 249> kStrings_en = {{
+inline constexpr std::array<String, 252> kStrings_en = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favorites"},
     {"blancProfileImportHistory", u"History"},
@@ -252,6 +252,9 @@ inline constexpr std::array<String, 249> kStrings_en = {{
     {"blancMiniLinksHint", u"Links that match a rule still go where the rule says."},
     {"blancPlayerSitesTitle", u"Sites that open in Blanc Player"},
     {"blancPlayerSitesRemove", u"Remove {site}"},
+    {"blancIslandTabIndicators", u"Tab icons on the Island"},
+    {"blancIslandTabIndicatorsHint", u"How many tab icons the closed Island shows. The rest are counted in +N."},
+    {"blancIslandTabIndicatorsOff", u"Off"},
     {"blancTheme", u"Theme"},
     {"blancLight", u"Light"},
     {"blancSystem", u"System"},
@@ -265,7 +268,7 @@ inline constexpr std::array<String, 249> kStrings_en = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 249> kStrings_de = {{
+inline constexpr std::array<String, 252> kStrings_de = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoriten"},
     {"blancProfileImportHistory", u"Verlauf"},
@@ -503,6 +506,9 @@ inline constexpr std::array<String, 249> kStrings_de = {{
     {"blancMiniLinksHint", u"Links, die zu einer Regel passen, gehen weiterhin dorthin, wo die Regel sie hinschickt."},
     {"blancPlayerSitesTitle", u"Websites, die in Blanc Player öffnen"},
     {"blancPlayerSitesRemove", u"{site} entfernen"},
+    {"blancIslandTabIndicators", u"Tab-Symbole auf der Island"},
+    {"blancIslandTabIndicatorsHint", u"Wie viele Tab-Symbole die geschlossene Island zeigt. Die übrigen werden unter +N gezählt."},
+    {"blancIslandTabIndicatorsOff", u"Aus"},
     {"blancTheme", u"Design"},
     {"blancLight", u"Hell"},
     {"blancSystem", u"System"},
@@ -516,7 +522,7 @@ inline constexpr std::array<String, 249> kStrings_de = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 249> kStrings_es = {{
+inline constexpr std::array<String, 252> kStrings_es = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Historial"},
@@ -754,6 +760,9 @@ inline constexpr std::array<String, 249> kStrings_es = {{
     {"blancMiniLinksHint", u"Los enlaces que coinciden con una regla siguen yendo a donde dice la regla."},
     {"blancPlayerSitesTitle", u"Sitios que se abren en Blanc Player"},
     {"blancPlayerSitesRemove", u"Quitar {site}"},
+    {"blancIslandTabIndicators", u"Iconos de pestañas en la Island"},
+    {"blancIslandTabIndicatorsHint", u"Cuántos iconos de pestañas muestra la Island cerrada. El resto se cuenta en +N."},
+    {"blancIslandTabIndicatorsOff", u"Desactivado"},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},
@@ -767,7 +776,7 @@ inline constexpr std::array<String, 249> kStrings_es = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 249> kStrings_fr = {{
+inline constexpr std::array<String, 252> kStrings_fr = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoris"},
     {"blancProfileImportHistory", u"Historique"},
@@ -1005,6 +1014,9 @@ inline constexpr std::array<String, 249> kStrings_fr = {{
     {"blancMiniLinksHint", u"Les liens qui correspondent à une règle vont toujours là où la règle les envoie."},
     {"blancPlayerSitesTitle", u"Sites qui s'ouvrent dans Blanc Player"},
     {"blancPlayerSitesRemove", u"Retirer {site}"},
+    {"blancIslandTabIndicators", u"Icônes d’onglets sur l’Island"},
+    {"blancIslandTabIndicatorsHint", u"Le nombre d’icônes d’onglets que l’Island fermée affiche. Les autres sont comptés dans +N."},
+    {"blancIslandTabIndicatorsOff", u"Désactivé"},
     {"blancTheme", u"Thème"},
     {"blancLight", u"Clair"},
     {"blancSystem", u"Système"},
@@ -1018,7 +1030,7 @@ inline constexpr std::array<String, 249> kStrings_fr = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 249> kStrings_it = {{
+inline constexpr std::array<String, 252> kStrings_it = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Preferiti"},
     {"blancProfileImportHistory", u"Cronologia"},
@@ -1256,6 +1268,9 @@ inline constexpr std::array<String, 249> kStrings_it = {{
     {"blancMiniLinksHint", u"I link che corrispondono a una regola vanno comunque dove dice la regola."},
     {"blancPlayerSitesTitle", u"Siti che si aprono in Blanc Player"},
     {"blancPlayerSitesRemove", u"Rimuovi {site}"},
+    {"blancIslandTabIndicators", u"Icone delle schede sull’Island"},
+    {"blancIslandTabIndicatorsHint", u"Quante icone delle schede mostra l’Island chiusa. Le altre sono contate in +N."},
+    {"blancIslandTabIndicatorsOff", u"Disattivate"},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Chiaro"},
     {"blancSystem", u"Sistema"},
@@ -1269,7 +1284,7 @@ inline constexpr std::array<String, 249> kStrings_it = {{
     {"blancThemeObsidian", u"Obsidian"},
     {"blancThemeMutedBlues", u"Muted Blues"},
 }};
-inline constexpr std::array<String, 249> kStrings_pt_BR = {{
+inline constexpr std::array<String, 252> kStrings_pt_BR = {{
     {"blancProfileImportPersonal", u"Personal"},
     {"blancProfileImportFavorites", u"Favoritos"},
     {"blancProfileImportHistory", u"Histórico"},
@@ -1507,6 +1522,9 @@ inline constexpr std::array<String, 249> kStrings_pt_BR = {{
     {"blancMiniLinksHint", u"Links que correspondem a uma regra continuam indo para onde a regra manda."},
     {"blancPlayerSitesTitle", u"Sites que abrem no Blanc Player"},
     {"blancPlayerSitesRemove", u"Remover {site}"},
+    {"blancIslandTabIndicators", u"Ícones de abas na Island"},
+    {"blancIslandTabIndicatorsHint", u"Quantos ícones de abas a Island fechada mostra. O restante é contado em +N."},
+    {"blancIslandTabIndicatorsOff", u"Desativado"},
     {"blancTheme", u"Tema"},
     {"blancLight", u"Claro"},
     {"blancSystem", u"Sistema"},

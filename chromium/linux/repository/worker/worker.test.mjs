@@ -109,3 +109,31 @@ test('the DEP-11 catalog is served like the apt indexes, by name and by hash acr
     assert.ok(!isMetadataPath(dep11 + name), name);
   }
 });
+
+const playerDeb = version => 'deb/pool/main/b/blanc-player/blanc-player_' + version + '_amd64.deb';
+const playerRpm = version => arch + '/blanc-player-' + version + '.x86_64.rpm';
+
+test('serves only three-part x64 Player files in the apt and dnf pools', async () => {
+  const bucket = new MemoryBucket();
+  await pointer(bucket, 4);
+  for (const file of [playerDeb('1.56.0'), playerRpm('1.56.0')]) {
+    await bucket.put(file, 'player');
+    for (const prefix of ['', 'generations/4/']) {
+      const response = await fetchFrom(bucket, prefix + file);
+      assert.equal(await response.text(), 'player');
+      assert.match(response.headers.get('cache-control'), /immutable/);
+    }
+    for (const invalid of [file.replace('1.56.0', '1.56.0.1'), file.replace('amd64', 'arm64').replaceAll('x86_64', 'aarch64')]) {
+      await bucket.put(invalid, 'wrong');
+      assert.equal((await fetchFrom(bucket, invalid)).status, 404);
+    }
+  }
+});
+
+test('prune keeps carried Player files in every retained tree and the newest three per format', async () => {
+  const {pruneKeys} = await import('../plan-upload.mjs');
+  const versions = ['1.56.0', '1.56.1', '1.56.2', '1.56.9', '1.56.10'];
+  const keys = versions.flatMap(v => [playerDeb(v), playerRpm(v)]);
+  const retained = new Map([4, 5, 6].map(g => [g, keys.slice(0, 2)]));
+  assert.deepEqual(pruneKeys(keys, retained), keys.slice(2, 4));
+});

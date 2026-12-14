@@ -141,6 +141,7 @@
     "patches/0140-blanc-island-window-mouse.patch",
     "patches/0141-blanc-print-preview-theme.patch",
     "patches/0142-blanc-about-wordmark.patch",
-    "patches/0143-blanc-page-visual-theme.patch"
+    "patches/0143-blanc-page-visual-theme.patch",
+    "patches/0144-blanc-island-tab-indicators.patch"
   ]
 }

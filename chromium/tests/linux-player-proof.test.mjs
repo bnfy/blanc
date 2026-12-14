@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import YAML from 'yaml';
+import {proofInputs} from './linux-player-proof.mjs';
+
+test('Player proof binds the package version, repository, digest, system and install method', () => {
+  const args = ['ubuntu', 'packagekit', 'staging', '1.56.0', 'a'.repeat(64)];
+  assert.equal(proofInputs(...args).report, 'player-proof-ubuntu-packagekit.json');
+  for (const [index, wrong] of [[0, 'arch'], [1, 'other'], [2, 'https://elsewhere'], [3, '1.2.3.4'], [3, '1.2.03'], [4, '']]) {
+    assert.throws(() => proofInputs(...args.with(index, wrong)));
+  }
+  for (const system of ['ubuntu', 'debian', 'fedora']) {
+    assert.equal(proofInputs(system, 'manual', 'production', ...args.slice(3)).origin, 'https://pkg.blanc.day');
+  }
+});
+
+test('the hosted proof separates the two install paths on all three systems', () => {
+  const workflow = YAML.parse(fs.readFileSync(new URL('../../.github/workflows/chromium-linux-candidate.yml', import.meta.url), 'utf8'));
+  const job = workflow.jobs['player-proof'];
+  assert.ok(workflow.on.workflow_dispatch.inputs.check.options.includes('player-proof'));
+  assert.deepEqual(job.strategy.matrix.system, ['ubuntu', 'debian', 'fedora']);
+  assert.deepEqual(job.strategy.matrix.method, ['packagekit', 'manual']);
+  const script = job.steps.map(s => s.run).join('\n');
+  for (const text of ['apparmor_restrict_unprivileged_userns', 'debian:12', 'fedora:45',
+    'org.freedesktop.packagekit.package-install', 'linux-player-proof.mjs']) assert.ok(script.includes(text), text);
+});

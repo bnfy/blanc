@@ -4,6 +4,17 @@
 // A claim that was never written is removed on close, so a run that stops
 // early can be run again.
 import fs from 'node:fs';
+import path from 'node:path';
+
+export function createEvidenceDirectory(directory) {
+  fs.mkdirSync(path.dirname(directory), {recursive: true});
+  try {
+    fs.mkdirSync(directory);
+  } catch (error) {
+    if (error.code === 'EEXIST') throw new Error(`Refusing to overwrite ${directory}`);
+    throw error;
+  }
+}
 
 export function claimEvidence(file, message = `Refusing to overwrite ${file}`) {
   let fd;
