@@ -122,6 +122,8 @@
     <string name="glance_status_reset">Glance reset</string>
     <string name="glance_change_title">Choose a different tab for Glance</string>
     <string name="glance_close">Close Glance</string>
+    <string name="glance_larger">Make Glance larger</string>
+    <string name="glance_smaller">Make Glance smaller</string>
     <string name="resize_hint">Drag to resize; double-click to reset</string>
     <string name="rail_label">Vertical tabs</string>
     <string name="rail_island_layout">Turn vertical tabs off</string>
@@ -2649,6 +2651,9 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="shared_spaces_recovery_name_iphone_ipad">%1$s · kept on this iPad</string>
     <string name="shared_spaces_deleted_everywhere">Deleted everywhere. Undo keeps a copy on this iPhone.</string>
     <string name="shared_spaces_deleted_everywhere_ipad">Deleted everywhere. Undo keeps a copy on this iPad.</string>
+    <string name="shared_spaces_delete_everywhere_title">Delete “%1$s” on every device?</string>
+    <string name="shared_spaces_delete_everywhere_message">This Space is shared, so deleting it removes it from your other devices too.</string>
+    <string name="shared_spaces_delete_everywhere_confirm">Delete Everywhere</string>
     <string name="spaces_on_device">On %1$s</string>
     <string name="bring_space_action">Bring to iPhone</string>
     <string name="bring_space_action_ipad">Bring to iPad</string>
@@ -2683,6 +2688,7 @@ You can retry with “%2$s”, or reinstall from blanc.day.</string>
     <string name="ios_tabs_open_tabs">Open tabs</string>
     <string name="ios_tabs_switch_to">Switch to %1$s</string>
     <string name="ios_tabs_close">Close %1$s</string>
+    <string name="ios_tabs_closed_undo">Tab closed. Undo is available.</string>
     <string name="ios_tabs_start_page">Start Page</string>
     <string name="ios_pages_sync_unavailable">Sync isn’t available in this build yet.</string>
     <string name="ios_pages_supporter_unavailable">Supporter activation isn’t available in this build yet.</string>

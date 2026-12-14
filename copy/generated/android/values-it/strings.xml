@@ -125,6 +125,8 @@
     <string name="glance_status_reset">Glance ripristinato</string>
     <string name="glance_change_title">Scegli un’altra scheda per Glance</string>
     <string name="glance_close">Chiudi Glance</string>
+    <string name="glance_larger">Ingrandisci Glance</string>
+    <string name="glance_smaller">Riduci Glance</string>
     <string name="resize_hint">Trascina per ridimensionare; doppio clic per ripristinare</string>
     <string name="rail_label">Schede verticali</string>
     <string name="rail_island_layout">Disattiva le schede verticali</string>
@@ -2732,6 +2734,9 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="shared_spaces_recovery_name_iphone_ipad">%1$s · conservato su questo iPad</string>
     <string name="shared_spaces_deleted_everywhere">Eliminato ovunque. Annulla ne conserva una copia su questo iPhone.</string>
     <string name="shared_spaces_deleted_everywhere_ipad">Eliminato ovunque. Annulla ne conserva una copia su questo iPad.</string>
+    <string name="shared_spaces_delete_everywhere_title">Eliminare «%1$s» su tutti i dispositivi?</string>
+    <string name="shared_spaces_delete_everywhere_message">Questo Space è condiviso: eliminarlo lo rimuove anche dagli altri tuoi dispositivi.</string>
+    <string name="shared_spaces_delete_everywhere_confirm">Elimina ovunque</string>
     <string name="spaces_on_device">Su %1$s</string>
     <string name="bring_space_action">Porta su iPhone</string>
     <string name="bring_space_action_ipad">Porta su iPad</string>
@@ -2766,6 +2771,7 @@ Puoi riprovare con «%2$s» o reinstallare Blanc da blanc.day.</string>
     <string name="ios_tabs_open_tabs">Schede aperte</string>
     <string name="ios_tabs_switch_to">Passa a %1$s</string>
     <string name="ios_tabs_close">Chiudi %1$s</string>
+    <string name="ios_tabs_closed_undo">Scheda chiusa. Puoi annullare.</string>
     <string name="ios_tabs_start_page">Pagina iniziale</string>
     <string name="ios_pages_sync_unavailable">La sincronizzazione non è ancora disponibile in questa versione.</string>
     <string name="ios_pages_supporter_unavailable">L’attivazione Supporter non è ancora disponibile in questa versione.</string>

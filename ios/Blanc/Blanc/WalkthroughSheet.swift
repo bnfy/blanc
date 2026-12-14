@@ -116,7 +116,7 @@ struct WalkthroughSheet: View {
             .overlay { if pairModel.busy { ProgressView().accessibilityLabel(SettingsCopy.text("working")) } }
             .safeAreaInset(edge: .bottom) {
                 if let error = pairModel.error {
-                    Text(error).foregroundStyle(.red).padding().accessibilityIdentifier("welcome.pairError")
+                    ErrorText(error).padding().accessibilityIdentifier("welcome.pairError")
                 }
             }
     }

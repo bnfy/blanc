@@ -94,7 +94,11 @@ struct SwipeToCloseRow<Content: View>: View {
     }
 
     private func trashButton(_ style: BrowserStyle) -> some View {
-        Button(action: closeTab) {
+        Button {
+            // The full swipe already tapped as it crossed the line; a tap on the trash taps here.
+            Feedback.tap()
+            closeTab()
+        } label: {
             Image(icon: "trash")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(style.background)

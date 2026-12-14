@@ -183,6 +183,49 @@ final class RebrandCapturesUITests: XCTestCase {
     try shoot("09-private-start", settle: 5)
   }
 
+  /// The slash commands, as `/` lists them.
+  func test11SlashCommands() throws {
+    launch()
+    site.tap()
+    let input = app.textFields["island.address"]
+    XCTAssertTrue(input.waitForExistence(timeout: 5))
+    input.tap(); input.typeText("/")
+    try shoot("11-slash-commands", settle: 2)
+  }
+
+  /// The New Space sheet, opened from the Spaces card.
+  func test12SpaceEditor() throws {
+    launch()
+    app.openSpacesCard()
+    XCTAssertTrue(app.buttons["spaces.new"].waitForExistence(timeout: 5))
+    app.buttons["spaces.new"].tap()
+    XCTAssertTrue(app.textFields["space.name"].waitForExistence(timeout: 5))
+    try shoot("12-space-editor", settle: 2)
+  }
+
+  /// A tab card's long-press menu in the grid.
+  func test13TabCardMenu() throws {
+    launch()
+    app.openTabGrid()
+    XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 5))
+    cards.firstMatch.press(forDuration: 1.2)
+    try shoot("13-tab-card-menu", settle: 2)
+  }
+
+  /// The Island and the palette at the largest accessibility text size.
+  func test14LargeText() throws {
+    app = XCUIApplication()
+    let seed = isPad ? "-BlancUITestAppStoreIPad" : "-BlancUITestAppStore"
+    app.launchArguments = [seed, "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                           "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+    app.launch()
+    waitForSite("metmuseum.org")
+    try shoot("14a-large-text-island", settle: 5)
+    site.tap()
+    XCTAssertTrue(app.textFields["island.address"].waitForExistence(timeout: 5))
+    try shoot("14b-large-text-palette", settle: 2)
+  }
+
   /// The resting Island over a dark page, then its menu open.
   func test10IslandOverDarkPage() throws {
     launch()

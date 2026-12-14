@@ -18,7 +18,7 @@ struct BringSpaceSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            SettingsForm {
                 Section {
                     HStack(spacing: 12) {
                         SpaceTile(color: remote.color, symbol: remote.symbol, size: 40)
@@ -74,7 +74,7 @@ struct BringSpaceSheet: View {
                         Text(SyncCopy.text("sharedSpaces.count", ["count": "\(TabSets.spaceLimit)", "limit": "\(TabSets.spaceLimit)"]))
                             .foregroundStyle(style.secondary)
                     }
-                    if let error { Text(error).foregroundStyle(.red) }
+                    if let error { ErrorText(error) }
                 } footer: {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(SyncCopy.text("bringSpace.copyNote", ["device": remote.deviceName]))
@@ -84,7 +84,7 @@ struct BringSpaceSheet: View {
                             dismiss()
                         }
                         .blancFont(13, semibold: true)
-                        .frame(minHeight: 32)
+                        .frame(minHeight: 44)
                         .accessibilityIdentifier("bringSpace.settings")
                     }
                 }
@@ -98,6 +98,7 @@ struct BringSpaceSheet: View {
                 }
             }
         }
+        .blancSheetStyle()
         .task {
             blob = await manager.syncEngine.previewSpace(id: remote.id)
             loading = false
