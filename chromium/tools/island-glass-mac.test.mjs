@@ -361,6 +361,7 @@ test('theme ink meets contrast targets on representative light and dark material
   }
   // Apple's glass alone: no fill of the Island's own over it.
   for (const source of [css, hostCss]) {
+    assert.ok(source.includes('--glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));'));
     assert.ok(!source.includes('var(--surface) 22%'));
     assert.ok(source.includes('color-mix(in srgb, var(--ink) 55%, var(--secondary))'));
   }
@@ -372,9 +373,10 @@ test('theme ink meets contrast targets on representative light and dark material
       assert.ok(ratio(rgb(p.ink), background) >= 4.5, name + ' primary');
       assert.ok(ratio(mix(rgb(p.ink), rgb(p.secondary), .55), background) >= 4.5, name + ' secondary');
       assert.ok(ratio(rgb(p.glyph), background) >= 3, name + ' icons');
-      // Open on bare light glass (spike, Dec 12): to check against captures.
-      const accentOpen = p === light && ['champagne', 'muted-blues'].includes(name);
-      assert.ok(ratio(rgb(p.accent), background) >= (accentOpen ? 2.75 : 3), name + ' controls');
+      // On light glass the accent drawn is half ink (--glass-accent in
+      // prototype.css and host.css); the raw light accent fell to 2.8:1 here.
+      const accent = p === light ? mix(rgb(p.ink), rgb(p.accent), .5) : rgb(p.accent);
+      assert.ok(ratio(accent, background) >= 3, name + ' controls');
     }
   }
 });
