@@ -206,3 +206,22 @@ generation 944, digest `2ce0cfd46898fa1b48a76e6acd3d824ed0208766bdf3f3e268cd43bb
 running it; the upgrade ran as a `systemd-run` unit from a script in the shared folder instead.
 
 Screens: `chromium/reports/l3-hand-check-944/`.
+
+## 951: the update from 944, and the Blanc 2.0 look (December 14, 2026)
+
+The same VM, by real kernel input (`vin.py`) with read-only captures, for release
+`chromium-beta-linux-160.0.8195.951` (Chromium 160.0.8195.19, source `7d0ade4f5`). The hosted update
+proof moved its proof-only `B-1`, 950, to 951; this check started from the VM's public 944. Staging
+generation 951, digest `1a3553e7053d45d23fd7cb259467e92f4c1ce87fb1da1d1e709455614b704011`.
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Offered over the public 944, staging source | Pass. apt verified staging's `InRelease` and offered `160.0.8195.951-1`; PackageKit offered `blanc-beta;160.0.8195.951-1;arm64`; AppStream listed `blanc-beta.desktop`. |
+| 2 | Restart to update | Pass. With 944 running on blanc.day, apt installed 951 from staging; the Island showed **Restart to update**; a real click relaunched Blanc into 951 (a new browser process running the installed 951 binary), the page restored. |
+| 3 | The new look | Pass. The Start Page in Allo with the wordmark and the open-sea wallpaper; Settings → Appearance lists the eight themes with Champagne selected; Blanc Canvas opens from the Start Page; the closed Island shows tab icons. On the Canvas page the Island names the page `blanc-prototype`, a cosmetic oddity not claimed either way. |
+| 4 | Restore | Test profile deleted; Blanc Beta's source pointed back at production pkg.blanc.day, leaving 951 installed (now production's generation); the prototype's source, set aside during the check, put back. |
+
+`prlctl exec` sometimes answered "PrlJob_GetRetCode: Invalid argument" without running a step; running
+it again worked. The VM's screen had blanked, so a pointer move woke it before the first capture.
+
+Screens: `chromium/reports/l3-hand-check-951/`.

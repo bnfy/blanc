@@ -87,6 +87,46 @@
     "it": "Scarica Blanc Player",
     "pt-BR": "Baixar o Blanc Player"
   },
+  "protectedMedia.player.install": {
+    "en": "Install Blanc Player",
+    "de": "Blanc Player installieren",
+    "es": "Instalar Blanc Player",
+    "fr": "Installer Blanc Player",
+    "it": "Installa Blanc Player",
+    "pt-BR": "Instalar o Blanc Player"
+  },
+  "protectedMedia.player.installing": {
+    "en": "Installing Blanc Player…",
+    "de": "Blanc Player wird installiert…",
+    "es": "Instalando Blanc Player…",
+    "fr": "Installation de Blanc Player…",
+    "it": "Installazione di Blanc Player…",
+    "pt-BR": "Instalando o Blanc Player…"
+  },
+  "protectedMedia.player.failed": {
+    "en": "Blanc Player couldn't be installed.",
+    "de": "Blanc Player konnte nicht installiert werden.",
+    "es": "No se ha podido instalar Blanc Player.",
+    "fr": "Impossible d'installer Blanc Player.",
+    "it": "Non è stato possibile installare Blanc Player.",
+    "pt-BR": "Não foi possível instalar o Blanc Player."
+  },
+  "protectedMedia.player.retry": {
+    "en": "Try again",
+    "de": "Erneut versuchen",
+    "es": "Volver a intentarlo",
+    "fr": "Réessayer",
+    "it": "Riprova",
+    "pt-BR": "Tentar novamente"
+  },
+  "protectedMedia.player.website": {
+    "en": "Get it from blanc.day",
+    "de": "Von blanc.day laden",
+    "es": "Descargar de blanc.day",
+    "fr": "Télécharger sur blanc.day",
+    "it": "Scarica da blanc.day",
+    "pt-BR": "Baixar em blanc.day"
+  },
   "settings.profileImport.title": {
     "en": "Bring your data from the released Blanc app",
     "de": "Daten aus der veröffentlichten Blanc-App übernehmen",
@@ -3062,5 +3102,29 @@
     "fr": "Bulle",
     "it": "Bolla",
     "pt-BR": "Bolha"
+  },
+  "settings.islandTabIndicators.label": {
+    "en": "Tab icons on the Island",
+    "de": "Tab-Symbole auf der Island",
+    "es": "Iconos de pestañas en la Island",
+    "fr": "Icônes d’onglets sur l’Island",
+    "it": "Icone delle schede sull’Island",
+    "pt-BR": "Ícones de abas na Island"
+  },
+  "settings.islandTabIndicators.hint": {
+    "en": "How many tab icons the closed Island shows. The rest are counted in +N.",
+    "de": "Wie viele Tab-Symbole die geschlossene Island zeigt. Die übrigen werden unter +N gezählt.",
+    "es": "Cuántos iconos de pestañas muestra la Island cerrada. El resto se cuenta en +N.",
+    "fr": "Le nombre d’icônes d’onglets que l’Island fermée affiche. Les autres sont comptés dans +N.",
+    "it": "Quante icone delle schede mostra l’Island chiusa. Le altre sono contate in +N.",
+    "pt-BR": "Quantos ícones de abas a Island fechada mostra. O restante é contado em +N."
+  },
+  "settings.islandTabIndicators.off": {
+    "en": "Off",
+    "de": "Aus",
+    "es": "Desactivado",
+    "fr": "Désactivé",
+    "it": "Disattivate",
+    "pt-BR": "Desativado"
   }
 }

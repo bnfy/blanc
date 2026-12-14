@@ -3,6 +3,17 @@
 Design approved by the owner on November 30, 2026. Plan:
 `docs/superpowers/plans/2026-11-30-protected-video-player-handoff.md`.
 
+**Amended December 13, 2026.** The one-click install design in
+`docs/superpowers/specs/2026-12-13-player-one-click-install-design.md`
+replaces decision 1, the missing-Player buttons in decision 3 and the
+non-goal about installing Player inside Blanc. Once enabled, the notice
+offers **Install Blanc Player** on supported computers and **Get Blanc
+Player** elsewhere. A page asking for protected video never starts an
+install. The person must click Install or Try again. Each tab that requested
+the install can hand off its current page only if it still shows the same
+site. The tab stays open and the choice does not create an Always rule.
+The private-tab rule below still applies. The public switch remains off.
+
 **Amended November 30, 2026 (owner, Blanc Player reduced-role spec,
 decision 8):** in a private tab the notice hands nothing to Player. It says
 "Protected video doesn't play in private tabs." and offers only **Not now**,

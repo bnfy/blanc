@@ -743,18 +743,19 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
    * starts again from the full Island, so it grows back when room returns;
    * when nothing changed, the last fit stands and nothing is measured. */
   function fitIslandDots() {
-    const full = islandTabPresentation(DOT_CAP);
-    const key = islandFitKey(full);
+    const cap = dotCap();
+    const full = islandTabPresentation(cap);
+    const key = islandFitKey(full, cap);
     let needsMeasure = key !== dotFitKey;
     if (needsMeasure) {
       dotFitKey = key;
-      dotBudget = DOT_CAP;
+      dotBudget = cap;
       islandPill.classList.remove('slim');
     }
     // With the rail or a split the row is hidden, so skip straight to slim.
     const dotsShown = state.tabLayout !== 'vertical' && !stripEl.classList.contains('split-open');
     for (;;) {
-      const row = dotBudget === DOT_CAP ? full : islandTabPresentation(dotBudget);
+      const row = dotBudget === cap ? full : islandTabPresentation(dotBudget);
       const signature = dotsSignature(row);
       if (signature !== lastDotsSig) {
         lastDotsSig = signature;
@@ -776,7 +777,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
    * not the computed max-width, which the fit's own .uncentred changes),
    * which chips are showing, and the address. Not the blocked count: it is a
    * badge over the shield and takes no width. No layout. */
-  function islandFitKey(full) {
+  function islandFitKey(full, cap) {
     const root = document.documentElement;
     const shown = [...islandPill.children, ...pillShortcuts.children, ...pillActions.children]
       .map((element) => (element.hidden ? 0 : 1)).join('');
@@ -788,6 +789,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
       // In a narrow pill a pin can move into or out of +N without changing
       // the visible ids. Refit from the full row if its geometry changed.
       state.islandSize, stripEl.classList.contains('split-open'), full.pinned.length, full.section.length,
+      cap,
     ].join('|');
   }
 
@@ -956,7 +958,14 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
   darkSchemeQuery.addEventListener('change', releaseOptimisticThemeAppearance);
 
   const DOT_CAP = 8;
-  /** How many dots fit right now: DOT_CAP, or fewer when the pill is too
+  /** The most dots the person wants (Settings → Appearance → Tab icons on
+   * the Island, blanc.island.tab_indicators, patch 0144): 0 shows none, and
+   * no +N either; 1–8 cap the row. Anything else is the full cap. */
+  function dotCap() {
+    const count = state.islandTabIndicators;
+    return Number.isInteger(count) && count >= 0 && count <= DOT_CAP ? count : DOT_CAP;
+  }
+  /** How many dots fit right now: dotCap(), or fewer when the pill is too
    * narrow for its controls (fitIslandDots). */
   let dotBudget = DOT_CAP;
   let dotFitKey = '';
@@ -972,14 +981,16 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-renderer", {create
    * Every node remains one real tab. A window-wide +N accounts for
    * everything not directly shown.
    *
-   * Eight is a hard total budget. When pins + the active section exceed it,
-   * retain the active tab, then as many pins as fit, then use the remaining
-   * slots for an active-containing window of the current section. Quiet
+   * The budget (eight unless the person chose fewer) is a hard total, and
+   * a budget of 0 shows nothing, not even +N. When pins + the active
+   * section exceed it, retain the active tab, then as many pins as fit,
+   * then use the remaining slots for an active-containing window of the
+   * current section. Quiet
    * state is deliberately irrelevant: discarding a renderer must not make
    * its tab disappear, move, or churn the dot DOM. */
   function islandTabPresentation(budget) {
     const tab = activeTab();
-    if (!tab) return { pinned: [], section: [], shown: [], hidden: 0 };
+    if (!tab || budget < 1) return { pinned: [], section: [], shown: [], hidden: 0 };
 
     // Every pin, grouped or not, leads the Island; a pin keeps its group's
     // tint, so its group stays recognizable there.

@@ -20,12 +20,18 @@ DEB = re.compile(rf'blanc-beta_({VERSION})-1_(amd64|arm64)\.deb')
 RPM = re.compile(rf'blanc-beta-({VERSION})-1\.(x86_64|aarch64)\.rpm')
 HASH = re.compile(r'[0-9a-f]{64}')
 APT = Path('deb/dists/stable')
-POOL = Path('deb/pool/main/b/blanc-beta')
+POOL = Path('deb/pool/main/b')
+PLAYER_VERSION = r'(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}'
+PACKAGES = {
+    'blanc-beta': (DEB, RPM),
+    'blanc-player': (re.compile(rf'blanc-player_({PLAYER_VERSION})_(amd64)\.deb'),
+                     re.compile(rf'blanc-player-({PLAYER_VERSION})\.(x86_64)\.rpm')),
+}
 RPM_BASE = Path('rpm/stable')
 COMMON = '{http://linux.duke.edu/metadata/common}'
 REPO = '{http://linux.duke.edu/metadata/repo}'
 RPM_NS = '{http://linux.duke.edu/metadata/rpm}'
-# Each architecture's index describes exactly one package, including its file list.
+# Bound the entire index including both packages' file lists.
 MAX_INDEX_BYTES = 4 * 1024 * 1024
 
 
@@ -61,19 +67,21 @@ def read_index(file):
 
 
 # Chromium 160 installs the AppStream file under metainfo/ (earlier releases: appdata/).
-APPDATA_PATHS = ('./usr/share/metainfo/blanc-beta.metainfo.xml', './usr/share/appdata/blanc-beta.appdata.xml')
-DEP11_ID = 'blanc-beta.desktop'
+DEP11_HEADER = b"---\nFile: DEP-11\nVersion: '1.0'\nOrigin: blanc-stable-main\n"
 MAX_APPDATA_BYTES = 64 * 1024
 
 
-def deb_appdata(deb):
+def deb_appdata(deb, package='blanc-beta'):
     """The package's own AppStream file, streamed out of its data archive."""
+    paths = {f'./usr/share/metainfo/{package}.metainfo.xml'}
+    if package == 'blanc-beta':
+        paths.add('./usr/share/appdata/blanc-beta.appdata.xml')
     proc = subprocess.Popen(['dpkg-deb', '--fsys-tarfile', str(deb)], stdout=subprocess.PIPE)
     found = None
     try:
         with tarfile.open(fileobj=proc.stdout, mode='r|') as tar:
             for member in tar:
-                if member.name in APPDATA_PATHS:
+                if member.name in paths:
                     require(member.isreg() and member.size <= MAX_APPDATA_BYTES, 'invalid AppStream file in package')
                     found = tar.extractfile(member).read()
                     break
@@ -102,12 +110,14 @@ def _markup(element):
     return f'<{element.tag}>{inner}</{element.tag}>'
 
 
-def dep11(appdata):
+def dep11(appdata, package='blanc-beta', *, header=True):
     """DEP-11 catalog text for the package's desktop component, from its AppStream file.
 
     Ubuntu's App Center matches an apt update to an app by the catalog's Package
     name; a package's own metainfo names no package. Both the runner and the
     owner's index check build these bytes from the approved .deb."""
+    require(package in PACKAGES, 'unknown AppStream package')
+    component = package + '.desktop'
     require(b'<!DOCTYPE' not in appdata and b'<!ENTITY' not in appdata, 'AppStream file declares entities')
     root = ET.fromstring(appdata)
     require(root.tag == 'component' and root.get('type') in ('desktop', 'desktop-application'), 'not a desktop component')
@@ -116,7 +126,7 @@ def dep11(appdata):
         found = [e for e in root.findall(tag) if '{http://www.w3.org/XML/1998/namespace}lang' not in e.attrib]
         require(len(found) == 1 and (found[0].text or '').strip(), f'AppStream file needs one {tag}')
         return found[0].text
-    require(' '.join(one('id').split()) == DEP11_ID, 'unexpected AppStream component id')
+    require(' '.join(one('id').split()) == component, 'unexpected AppStream component id')
     description = root.findall('description')
     require(len(description) == 1 and len(description[0]) > 0, 'AppStream file needs a description')
     urls = {}
@@ -125,16 +135,23 @@ def dep11(appdata):
                 'unexpected AppStream url')
         require(re.fullmatch(r'https://[^\s"]+', (url.text or '').strip()), 'AppStream urls must be https')
         urls[url.get('type')] = url.text.strip()
-    lines = ['---', 'File: DEP-11', "Version: '1.0'", 'Origin: blanc-stable-main', '---',
-             'Type: desktop-application', f'ID: {DEP11_ID}', 'Package: blanc-beta',
+    lines = ['---',
+             'Type: desktop-application', f'ID: {component}', f'Package: {package}',
              'Name:', '  C: ' + _quote(one('name')), 'Summary:', '  C: ' + _quote(one('summary')),
              'Description:', '  C: ' + json.dumps(''.join(_markup(e) for e in description[0])),
              'DeveloperName:', '  C: ' + _quote(one('developer_name')),
              'ProjectLicense: ' + _quote(one('project_license'))]
     if urls:
         lines += ['Url:', *(f'  {kind}: {json.dumps(urls[kind])}' for kind in sorted(urls))]
-    lines += ['Icon:', '  stock: blanc-beta', 'Launchable:', '  desktop-id:', f'  - {DEP11_ID}', '']
-    return '\n'.join(lines).encode()
+    lines += ['Icon:', f'  stock: {package}', 'Launchable:', '  desktop-id:', f'  - {component}', '']
+    return (DEP11_HEADER if header else b'') + '\n'.join(lines).encode()
+
+
+def catalog(beta, player=None):
+    data = dep11(deb_appdata(beta))
+    if player:
+        data += dep11(deb_appdata(player, 'blanc-player'), 'blanc-player', header=False)
+    return data
 
 
 def write_json(file, value):
@@ -149,12 +166,42 @@ def finish_directory(source, output):
         pending.rename(output)
 
 
+def identity(name):
+    for package, patterns in PACKAGES.items():
+        for pattern in patterns:
+            match = pattern.fullmatch(name)
+            if match:
+                return package, match[1], match[2]
+    raise ValueError(f'unexpected package name: {name}')
+
+
 def package_path(name):
-    if DEB.fullmatch(name):
-        return POOL / name
-    match = RPM.fullmatch(name)
-    require(match, f'unexpected package name: {name}')
-    return RPM_BASE / match[2] / name
+    package, _, arch = identity(name)
+    if name.endswith('.deb'):
+        return POOL / package / name
+    return RPM_BASE / arch / name
+
+
+def validate_player(rows):
+    names = [row['file'] if isinstance(row, dict) else row for row in rows]
+    require(len(names) == 2, 'expected one Player deb and one rpm')
+    versions = set()
+    for name in names:
+        package, version, _ = identity(name)
+        require(package == 'blanc-player', 'expected a Player package')
+        versions.add(version)
+    require(len(versions) == 1 and {Path(n).suffix for n in names} == {'.deb', '.rpm'},
+            'expected matching Player versions and formats')
+    return versions.pop()
+
+
+def selected_packages(version, rows):
+    return {name: row for name, row in rows.items()
+            if identity(name)[0] == 'blanc-player' or identity(name)[1] == version}
+
+
+def for_arch(rows, arch):
+    return {identity(name)[0]: name for name in rows if identity(name)[2] == arch}
 
 
 def validate_matrix(names):
@@ -192,10 +239,15 @@ def inventory(root, exclude=()):
 
 def approved(directory):
     doc = json.loads((directory / 'approved-packages.json').read_bytes())
-    require(doc['schema'] == 1, 'unknown approval schema')
+    require(type(doc['schema']) is int and doc['schema'] in (1, 2) and ('player' in doc) == (doc['schema'] == 2),
+            'unknown approval schema or unexpected Player block')
     rows = {row['file']: row for row in doc['packages']}
     require(len(rows) == len(doc['packages']), 'duplicate package approval')
     require(validate_matrix(rows) == doc['releaseVersion'], 'release must be the newer approved version')
+    if doc['schema'] == 2:
+        player = doc['player']
+        require(validate_player(player['packages']) == player['version'], 'wrong Player version')
+        rows.update({row['file']: row for row in player['packages']})
     for row in rows.values():
         require(HASH.fullmatch(row['sha256']) and type(row['size']) is int and row['size'] > 0,
                 'invalid approved package size or digest')
@@ -205,16 +257,23 @@ def approved(directory):
 def package_files(directory):
     files = sorted(p for p in directory.iterdir() if p.suffix in ('.deb', '.rpm'))
     require(all(p.is_file() and not p.is_symlink() for p in files), 'expected regular package files')
-    validate_matrix({p.name for p in files})
+    validate_matrix({p.name for p in files if identity(p.name)[0] == 'blanc-beta'})
+    player = [p.name for p in files if identity(p.name)[0] == 'blanc-player']
+    if player:
+        validate_player(player)
     return files
 
 
 def write_approval(directory):
     files = package_files(directory)
-    write_json(directory / 'approved-packages.json', {
-        'schema': 1, 'releaseVersion': validate_matrix({p.name for p in files}),
-        'packages': [{**package_record(p), 'size': p.stat().st_size} for p in files],
-    })
+    beta, player = [], []
+    for file in files:
+        rows = beta if identity(file.name)[0] == 'blanc-beta' else player
+        rows.append({**package_record(file), 'size': file.stat().st_size})
+    doc = {'schema': 1, 'releaseVersion': validate_matrix({p['file'] for p in beta}), 'packages': beta}
+    if player:
+        doc.update(schema=2, player={'version': validate_player(player), 'packages': player})
+    write_json(directory / 'approved-packages.json', doc)
 
 
 def unpack_candidate(arch, tar_sha, archive, directory, channel='preview'):
@@ -342,11 +401,11 @@ def build(directory, tree, key, approval_directory):
     version, rows = approved(approval_directory)
     files = package_files(directory)
     require(set(rows) == {p.name for p in files}, 'inputs differ from the approval')
+    selected = selected_packages(version, rows)
     tree.mkdir()
     for file in files:
         row = rows[file.name]
-        match = DEB.fullmatch(file.name) or RPM.fullmatch(file.name)
-        if match[1] == version:
+        if file.name in selected:
             dest = tree / package_path(file.name)
             dest.parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(file, dest)
@@ -360,17 +419,18 @@ def build(directory, tree, key, approval_directory):
         dest = tree / APT / 'main' / ('binary-' + arch)
         dest.mkdir(parents=True)
         entries = [p for p in paragraphs if control(p)['architecture'] == arch]
-        require(len(entries) == 1, f'expected one approved deb for {arch}')
-        data = (entries[0] + '\n\n').encode()
+        debs = for_arch(selected, arch)
+        require(sorted(control(p)['package'] for p in entries) == sorted(debs), f'unexpected deb set for {arch}')
+        data = ('\n\n'.join(entries) + '\n\n').encode()
         (dest / 'Packages').write_bytes(data)
         (dest / 'Packages.gz').write_bytes(gzip.compress(data, mtime=0))
         dep11_dir = tree / APT / 'main' / 'dep11'
         dep11_dir.mkdir(exist_ok=True)
-        deb = tree / package_path(f'blanc-beta_{version}-1_{arch}.deb')
+        paths = [tree / package_path(debs[p]) for p in sorted(debs)]
         # apt treats an index as present only when Release lists its plain name, as with Packages.
-        catalog = dep11(deb_appdata(deb))
-        (dep11_dir / f'Components-{arch}.yml').write_bytes(catalog)
-        (dep11_dir / f'Components-{arch}.yml.gz').write_bytes(gzip.compress(catalog, mtime=0))
+        components = catalog(*paths)
+        (dep11_dir / f'Components-{arch}.yml').write_bytes(components)
+        (dep11_dir / f'Components-{arch}.yml.gz').write_bytes(gzip.compress(components, mtime=0))
     release = subprocess.check_output([*apt, 'release', '.'], cwd=tree / APT)
     (tree / APT / 'Release').write_bytes(release)
     for p in [*(tree / APT).glob('main/binary-*/Packages*'), *(tree / APT).glob('main/dep11/Components-*')]:
@@ -431,22 +491,50 @@ def check_rpm_format(element, header):
                                       if name.startswith('/etc/') or 'bin/' in name or name == '/usr/lib/sendmail'])
 
 
+def check_debs(tree, plain, arch, selected):
+    remaining = for_arch(selected, arch)
+    for paragraph in plain.strip('\n').split('\n\n'):
+        fields = control(paragraph)
+        package = fields.get('package')
+        require(package in remaining, 'unapproved or duplicate apt package')
+        name = remaining.pop(package)
+        deb = package_path(name)
+        version = identity(name)[1] + ('-1' if package == 'blanc-beta' else '')
+        require(fields['filename'] == str(deb.relative_to('deb')) and fields['architecture'] == arch
+                and fields['version'] == version, 'unapproved apt index entry')
+        require(not {'md5sum', 'sha1', 'sha512'} & fields.keys(), 'unexpected apt package checksum algorithm')
+        check_package(tree / deb, selected, fields['sha256'], int(fields['size']))
+        check_deb_header(tree / deb, fields)
+    require(not remaining, 'missing approved apt package')
+
+
 def check_primary(raw, base, rows):
     root = ET.fromstring(raw)
     require(root.tag == COMMON + 'metadata', 'invalid primary metadata')
     entries = root.findall(COMMON + 'package')
-    require(root.get('packages') == '1' and len(entries) == 1, 'expected one indexed RPM')
+    expected = for_arch(rows, base.name)
+    require(root.get('packages') == str(len(entries)) and len(entries) == len(expected),
+            'unapproved primary RPM count')
     # An xml:base would redirect even a relative package location.
     require(not any('{http://www.w3.org/XML/1998/namespace}base' in x.attrib for x in root.iter()),
             'primary.xml supplies an alternate base URL')
-    entry = entries[0]
+    headers = {}
+    for entry in entries:
+        location, header = check_primary_entry(entry, base, rows)
+        require(location not in headers, 'duplicate indexed RPM')
+        headers[location] = header
+    require(set(headers) == set(expected.values()), 'missing approved RPM')
+    return headers
+
+
+def check_primary_entry(entry, base, rows):
     location = only_child(entry, COMMON, 'location').attrib['href']
     require(location in rows, f'unapproved RPM indexed: {location}')
-    match = RPM.fullmatch(location)
-    require(match and match[2] == base.name, 'wrong RPM architecture or package name')
+    package, ver, arch = identity(location)
+    require(location.endswith('.rpm') and arch == base.name, 'wrong RPM architecture or package name')
     version = only_child(entry, COMMON, 'version')
-    require(only_child(entry, COMMON, 'name').text == 'blanc-beta' and
-            only_child(entry, COMMON, 'arch').text == match[2] and version.get('ver') == match[1] and
+    require(only_child(entry, COMMON, 'name').text == package and
+            only_child(entry, COMMON, 'arch').text == arch and version.get('ver') == ver and
             version.get('rel') == '1' and version.get('epoch', '0') == '0', 'wrong RPM identity')
     checksum = only_child(entry, COMMON, 'checksum')
     require(checksum.get('type') == 'sha256', 'primary index must use SHA-256')
@@ -454,14 +542,14 @@ def check_primary(raw, base, rows):
     from rpmrepo_metadata import Package
     header = Package.from_file(base / location)
     require((header.name, header.epoch, header.version, header.release, header.arch) ==
-            ('blanc-beta', 0, match[1], '1', match[2]), 'RPM identity differs from approved package header')
+            (package, 0, ver, '1', arch), 'RPM identity differs from approved package header')
     check_rpm_format(only_child(entry, COMMON, 'format'), header)
     return location, header
 
 
-def check_dep11(tree, deb, arch):
+def check_dep11(tree, deb, arch, player=None):
     """Rebuild one architecture's DEP-11 catalog from the approved package and require the runner's bytes."""
-    expected = dep11(deb_appdata(deb))
+    expected = catalog(deb, player)
     sums, paths = [], set()
     for name in (f'Components-{arch}.yml', f'Components-{arch}.yml.gz'):
         index = APT / 'main' / 'dep11' / name
@@ -476,8 +564,7 @@ def check_dep11(tree, deb, arch):
 
 def check_indices(directory, tree, key, db, package_directory):
     version, rows = approved(directory)
-    selected = {name: row for name, row in rows.items()
-                if (DEB.fullmatch(name) or RPM.fullmatch(name))[1] == version}
+    selected = selected_packages(version, rows)
     # Inventory the private snapshot first. This rejects symlinks before writing any local inputs.
     files = inventory(tree, ['tree.json'])
     received = {f['path'] for f in files}
@@ -506,15 +593,7 @@ def check_indices(directory, tree, key, db, package_directory):
         dest = APT / 'main' / ('binary-' + arch)
         plain = read_index(tree / dest / 'Packages')
         require(read_index(tree / dest / 'Packages.gz') == plain, 'Packages.gz differs')
-        fields = control(plain.decode())
-        name = f'blanc-beta_{version}-1_{arch}.deb'
-        deb = package_path(name)
-        require(fields['filename'] == str(deb.relative_to('deb')) and fields['package'] == 'blanc-beta'
-                and fields['architecture'] == arch and fields['version'] == version + '-1',
-                'unapproved apt index entry')
-        require(not {'md5sum', 'sha1', 'sha512'} & fields.keys(), 'unexpected apt package checksum algorithm')
-        check_package(tree / deb, selected, fields['sha256'], int(fields['size']))
-        check_deb_header(tree / deb, fields)
+        check_debs(tree, plain.decode(), arch, selected)
         for filename in ['Packages', 'Packages.gz']:
             local = dest / filename
             digest = sha(tree / local)
@@ -522,7 +601,8 @@ def check_indices(directory, tree, key, db, package_directory):
             require(sha(tree / copy) == digest, 'by-hash copy differs')
             expected.update([str(local), str(copy)])
             sums.append([digest, str((tree / local).stat().st_size), str(local.relative_to(APT))])
-        dep11_sums, dep11_paths = check_dep11(tree, tree / deb, arch)
+        debs = {pkg: tree / package_path(name) for pkg, name in for_arch(selected, arch).items()}
+        dep11_sums, dep11_paths = check_dep11(tree, debs['blanc-beta'], arch, debs.get('blanc-player'))
         sums += dep11_sums
         expected.update(dep11_paths)
     require(sorted(sums) == sorted(line.split() for line in release['sha256'].splitlines() if line.strip()),
@@ -553,20 +633,26 @@ def check_indices(directory, tree, key, db, package_directory):
                     int(only_child(entry, REPO, 'open-size').text) == len(raw), 'repomd open checksum differs')
             expected.add(str(base / href))
             if entry.get('type') == 'primary':
-                name, header = check_primary(raw, tree / base, selected)
-                verify_rpm(tree / base / name, db)
+                rpm_headers = check_primary(raw, tree / base, selected)
+                for name in rpm_headers:
+                    verify_rpm(tree / base / name, db)
             else:
                 kind = entry.get('type')
                 ns = '{http://linux.duke.edu/metadata/' + kind + '}'
                 secondary = ET.fromstring(raw)
-                row = only_child(secondary, ns, 'package')
-                name = f'blanc-beta-{version}-1.{arch}.rpm'
-                require(secondary.get('packages') == '1' and row.get('pkgid') == selected[name]['sha256']
-                        and row.get('name') == 'blanc-beta' and row.get('arch') == arch,
-                        f'unapproved package in {kind}')
+                remaining = for_arch(selected, arch)
+                require(secondary.get('packages') == str(len(remaining)), f'wrong package count in {kind}')
+                indexed = {}
+                for row in secondary.findall(ns + 'package'):
+                    name = remaining.pop(row.get('name'), None)
+                    require(name and row.get('pkgid') == selected[name]['sha256'] and row.get('arch') == arch,
+                            f'unapproved package in {kind}')
+                    indexed[name] = row
+                require(not remaining, f'missing package in {kind}')
                 if kind == 'filelists':
-                    filelist = row
-        check_rpm_files(filelist, '{http://linux.duke.edu/metadata/filelists}', header.files)
+                    filelists = indexed
+        for name, header in rpm_headers.items():
+            check_rpm_files(filelists[name], '{http://linux.duke.edu/metadata/filelists}', header.files)
     require({f['path'] for f in files} == expected, 'unexpected or missing files in unsigned tree')
 
 

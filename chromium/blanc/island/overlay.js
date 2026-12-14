@@ -3552,6 +3552,19 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     return at(0.8, 1, (lo + hi) / 2);
   }
 
+  /** The closed Island's corner for a pill this tall, from styles.css
+   * (--island-resting-corner is the radius's share of the height). A missing
+   * value falls back to a round pill. */
+  function restingCorner(height) {
+    const root = getComputedStyle(document.documentElement);
+    const ratio = parseFloat(root.getPropertyValue('--island-resting-corner'));
+    const shape = parseFloat(root.getPropertyValue('--island-resting-shape'));
+    return {
+      radius: height * (ratio > 0 && ratio <= 0.5 ? ratio : 0.5),
+      shape: shape > 0 && shape <= 2 ? shape : 1,
+    };
+  }
+
   function morphPanelFromPill(pillRect) {
     if (!pillRect || !pillRect.width) return;          // no box reported yet
     if (prefersReducedMotion()) return;                 // decorative; skip entirely
@@ -3562,9 +3575,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     //
     // Scaling warps the corners: a round corner under a non-uniform scale
     // renders as an ellipse, and no amount of pre-compensating the radius
-    // holds it steady. Interpolate the actual end radius, since the CSS
-    // pill radius (999px) would keep the growing panel round until the end.
-    // superellipse(1) is round and superellipse(2) is a squircle.
+    // holds it steady. Interpolate from the closed Island's corner (its
+    // radius and superellipse, restingCorner) to the panel's 26px squircle,
+    // superellipse(2).
     //
     // It also means the contents are revealed rather than squashed, so they
     // never rubber out on the way in.
@@ -3572,6 +3585,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
     const from = {
       width: pillRect.width,
       height: pillRect.height,
+      ...restingCorner(pillRect.height),
       x: (pillRect.x + pillRect.width / 2) - (panelBox.left + panelBox.width / 2),
       y: pillRect.y - panelBox.top,
     };
@@ -3581,8 +3595,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       islandPanel.style.setProperty('--morph-content', morphContentOpacity(p).toFixed(3));
       islandPanel.style.height = `${(from.height + (to.height - from.height) * p).toFixed(1)}px`;
       islandPanel.style.borderRadius =
-        `calc(${(from.height / 2 * (1 - p)).toFixed(3)}px + var(--island-panel-radius) * ${p.toFixed(4)})`;
-      islandPanel.style.cornerShape = `superellipse(${(1 + p).toFixed(4)})`;
+        `calc(${(from.radius * (1 - p)).toFixed(3)}px + var(--island-panel-radius) * ${p.toFixed(4)})`;
+      islandPanel.style.cornerShape = `superellipse(${(from.shape + (2 - from.shape) * p).toFixed(4)})`;
       islandPanel.style.setProperty('--morph-x', `${(from.x * (1 - p)).toFixed(2)}px`);
       islandPanel.style.setProperty('--morph-y', `${(from.y * (1 - p)).toFixed(2)}px`);
     };
@@ -3736,8 +3750,9 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-overlay", {createH
       const centreShift = (pill.x + pill.width / 2) - (box.left + box.width / 2);
       islandPanel.style.width = `${pill.width.toFixed(1)}px`;
       islandPanel.style.height = `${pill.height.toFixed(1)}px`;
-      islandPanel.style.borderRadius = `${pill.height / 2}px`;
-      islandPanel.style.cornerShape = 'round';
+      const corner = restingCorner(pill.height);
+      islandPanel.style.borderRadius = `${corner.radius.toFixed(3)}px`;
+      islandPanel.style.cornerShape = `superellipse(${corner.shape})`;
       islandPanel.style.setProperty('--morph-x', `${centreShift.toFixed(2)}px`);
       islandPanel.style.setProperty('--morph-y', `${(pill.y - box.top).toFixed(2)}px`);
     });

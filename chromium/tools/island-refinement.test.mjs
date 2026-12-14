@@ -10,11 +10,12 @@ import {fileURLToPath} from 'node:url';
 const island = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../blanc/island');
 const styles = fs.readFileSync(path.join(island, 'styles.css'), 'utf8');
 
-test('the resting pill stays round at every size and opens into a 26px squircle', () => {
-  assert.deepEqual(styles.match(/--island-resting-radius: [^;]+;/g), ['--island-resting-radius: 999px;']);
+test('the resting pill takes the iPhone Island\'s corners at every size and opens into a 26px squircle', () => {
+  assert.deepEqual(styles.match(/--island-resting-(?:corner|shape|radius): [^;]+;/g),
+    ['--island-resting-corner: 0.4432;', '--island-resting-shape: 1.25;']);
   assert.match(styles, /:root \{[^}]*--island-panel-radius: 26px;/);
   assert.match(styles, /#islandPanel \{[^}]*border-radius: var\(--island-panel-radius\);/);
-  assert.match(styles, /#islandPill \{[^}]*border-radius: var\(--island-resting-radius\);\s*corner-shape: round;/);
+  assert.match(styles, /#islandPill \{[^}]*border-radius: calc\(var\(--island-resting-height\) \* var\(--island-resting-corner\) \/ var\(--pill-zoom\)\);\s*corner-shape: superellipse\(var\(--island-resting-shape\)\);/);
   assert.match(styles, /#islandPill::after \{[^}]*corner-shape: inherit;/);
   assert.match(styles, /#islandPanel,\n\.display-share-picker,\n\.glance-picker,\n#shieldPop,\n#workspaceSwitcher\.ws-switcher,\n\.group-menu \{ corner-shape: squircle; \}/);
 });

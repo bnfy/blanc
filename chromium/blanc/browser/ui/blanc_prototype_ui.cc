@@ -15,6 +15,7 @@
 #include "content/public/browser/service_process_host.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "build/build_config.h"
+#include "build/buildflag.h"
 #include "base/feature_list.h"
 #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
 #if BUILDFLAG(IS_WIN)
@@ -72,6 +73,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "services/network/public/mojom/web_sandbox_flags.mojom.h"
 #include "blanc/browser/ui/blanc_tab_name_rules.h"
 #include "blanc/browser/ui/player_handoff.h"
+#include "blanc/browser/ui/player_install.h"
+#include "blanc/browser/ui/player_install_platform.h"
 #include "blanc/browser/ui/player_handoff_rules.h"
 #include "blanc/browser/ui/spaces_across_profiles.h"
 #include "blanc/browser/ui/blanc_quiet_probe.h"
@@ -146,6 +149,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include <algorithm>
 #include <numeric>
 #include <atomic>
+#include <cstddef>
+#include <iterator>
 #include <memory>
 #include <limits>
 #include <cstdint>
@@ -153,6 +158,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include <optional>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include "base/base64.h"
 #include "ui/shell_dialogs/select_file_dialog.h"
@@ -160,6 +166,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "ui/shell_dialogs/selected_file_info.h"
 #include "base/base64url.h"
 #include "base/base_paths.h"
+#include "base/containers/span.h"
 #include "base/files/file_path.h"
 #include "blanc/browser/ui/browser_api/first_launch_import.h"
 #if BUILDFLAG(IS_LINUX)
@@ -197,7 +204,9 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/callback_list.h"
 #include "base/functional/callback_helpers.h"
 #include "base/i18n/case_conversion.h"
+#include "base/location.h"
 #include "base/memory/raw_ptr.h"
+#include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/no_destructor.h"
 #include "base/rand_util.h"
@@ -216,6 +225,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/barrier_callback.h"
 #include "chrome/browser/favicon/favicon_service_factory.h"
 #include "components/favicon/core/favicon_service.h"
+#include "base/task/task_traits.h"
 #include "base/task/thread_pool.h"
 #include "base/task/bind_post_task.h"
 #include "base/time/time.h"
@@ -363,6 +373,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "components/sessions/content/session_tab_helper.h"
 #include "components/sessions/content/content_live_tab.h"
 #include "components/viz/common/frame_sinks/copy_output_result.h"
+#include "content/public/browser/browser_context.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle.h"
@@ -370,6 +381,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_process_host.h"
 #include "content/public/browser/child_process_security_policy.h"
+#include "content/public/browser/restore_type.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/render_widget_host_view.h"
@@ -783,6 +795,13 @@ constexpr char kIslandSizePref[] = "blanc.island.size";
 int IslandStripHeight(Profile* profile) {
   const std::string& size = profile->GetOriginalProfile()->GetPrefs()->GetString(kIslandSizePref);
   return size == "large" ? 76 : size == "extra-large" ? 84 : 68;
+}
+// How many tab icons the closed Island shows (registered by patch 0144):
+// 0 hides them, 1-8 caps them; renderer.js's DOT_CAP is the most it draws.
+constexpr char kIslandTabIndicatorsPref[] = "blanc.island.tab_indicators";
+int IslandTabIndicators(Profile* profile) {
+  const int count = profile->GetOriginalProfile()->GetPrefs()->GetInteger(kIslandTabIndicatorsPref);
+  return count >= 0 && count <= 8 ? count : 8;
 }
 
 constexpr char kOwnerKey[] = "blanc-prototype-owner";
@@ -1679,10 +1698,27 @@ class Owner : public base::SupportsUserData::Data,
     static base::NoDestructor<std::set<Owner*>> owners;
     return *owners;
   }
+  // The Mac can hide the last window for the Dock without destroying its
+  // owner. Hidden windows that hold Space tabs never keep an install alive.
+  static void CancelInstallIfLastWindow(BrowserWindowInterface* closing) {
+    if (blanc::player::PlayerInstallStatus().stage != blanc::player::InstallStage::kWorking) return;
+    for (auto* other : Live()) {
+      auto* window = other->browser.get();
+      if (!window || window == closing || window->IsDeleteScheduled() || !IsIslandWindow(window)) continue;
+#if BUILDFLAG(IS_MAC)
+      auto* view = BrowserView::GetBrowserViewForBrowser(window);
+      auto* widget = view ? view->GetWidget() : nullptr;
+      if (!widget || (!widget->IsVisible() && !widget->IsMinimized())) continue;
+#endif
+      return;
+    }
+    blanc::player::CancelPlayerInstall();
+  }
   ~Owner() override {
     ForgetMiniWindow(browser);
     AbandonPendingSpaceOpen(session_id);
     Live().erase(this);
+    CancelInstallIfLastWindow(nullptr);
 #if !BUILDFLAG(IS_MAC)
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(&CloseHoldsIfNoOrdinaryWindow));
@@ -2634,7 +2670,7 @@ std::u16string& TestClipboard() {
   return *text;
 }
 bool UsesTestClipboard() {
-  return base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test");
+  return blanc::BlancTestLaunch();
 }
 // /invite under --blanc-test: no mail app is ever opened. A stand-in says
 // whether one would answer, and the emails it would have opened are kept.
@@ -5136,6 +5172,7 @@ base::DictValue Snapshot(BrowserWindowInterface* browser, Owner* owner) {
       // The shared TabsSnapshot contract still requires this field. Both
       // values of the retired profile preference now use site icons.
       .Set("islandTabIcons", true)
+      .Set("islandTabIndicators", IslandTabIndicators(browser->GetProfile()))
       .Set("searchPriorityResults", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(kSearchPriorityResultsPref))
       .Set("visualTheme", std::string(blanc::VisualThemeId(visual_theme)))
       .Set("surfaceStyle", blanc::LegacySurfaceStyle(visual_theme))
@@ -6958,7 +6995,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
                       base::BindRepeating(&Handler::OnIslandAutoHideChanged, base::Unretained(this)));
     island_prefs_.Add(std::string(blanc::island_autohide::kStylePref),
                       base::BindRepeating(&Handler::OnIslandAutoHideStyleChanged, base::Unretained(this)));
-    for (const char* pref : {kVerticalTabsTextSizePref, kSearchPriorityResultsPref, kAppIconPref})
+    for (const char* pref : {kVerticalTabsTextSizePref, kSearchPriorityResultsPref, kAppIconPref,
+                             kIslandTabIndicatorsPref})
       island_prefs_.Add(pref, base::BindRepeating(&Handler::OnIslandSettingChanged, base::Unretained(this)));
     island_prefs_.Add(kIslandSiteColorsPref,
                       base::BindRepeating(&Handler::OnSiteColorsChanged, base::Unretained(this)));
@@ -7297,7 +7335,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       web_ui()->CallJavascriptFunctionUnsafe("blancTestReply", base::Value(external_id),
           base::Value(false), base::Value(error));
     };
-    if (!base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test")) {
+    if (!blanc::BlancTestLaunch()) {
       reject("Preview test hooks require --blanc-test."); return;
     }
     std::string request;
@@ -7990,6 +8028,32 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (quiet_method == "setProtectedMediaBlancInstalled" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
       TestElectronBlancInstalled() = quiet_args[0].GetBool(); Reply(id, true, base::Value(true)); return;
     }
+    if (quiet_method == "setPlayerInstallTest" && quiet_args.size() == 1 && quiet_args[0].is_dict()) {
+      const bool set = blanc::player::SetPlayerInstallTest(quiet_args[0].GetDict(), base::BindRepeating([] {
+        TestBlancPlayerInstalled() = true;
+      }));
+      RefreshAllOwners();
+      Reply(id, true, base::Value(set));
+      return;
+    }
+    if (quiet_method == "playerInstallStatus" && quiet_args.empty()) {
+      auto status = blanc::player::PlayerInstallStatusForTest();
+      status.Set("installed", BlancPlayerAvailable());
+      status.Set("supported", blanc::player::PlayerInstallSupported());
+      Reply(id, true, base::Value(std::move(status)));
+      return;
+    }
+    if (quiet_method == "startPlayerInstall" && quiet_args.empty()) {
+      const bool supported = blanc::player::PlayerInstallSupported();
+      if (supported) blanc::player::StartPlayerInstall(base::BindOnce([](bool) { RefreshAllOwners(); }));
+      Reply(id, true, base::Value(supported));
+      return;
+    }
+    if (quiet_method == "cancelPlayerInstall" && quiet_args.empty()) {
+      blanc::player::CancelPlayerInstall();
+      Reply(id, true, base::Value(true));
+      return;
+    }
     if (quiet_method == "setProtectedMediaPlayerInstalled" && quiet_args.size() == 1 && quiet_args[0].is_bool()) {
       TestBlancPlayerInstalled() = quiet_args[0].GetBool(); RefreshAllOwners(); Reply(id, true, base::Value(true)); return;
     }
@@ -8037,6 +8101,23 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       if (command) for (const auto& arg : *command) list.Append(arg);
       Reply(id, true, command ? base::Value(std::move(list)) : base::Value()); return;
     }
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+#if BUILDFLAG(IS_MAC)
+    if (quiet_method == "checkPlayerAppSignature" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      auto* check = &blanc::player::CheckPlayerAppSignature;
+#else
+    if (quiet_method == "checkPlayerInstallerSignature" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
+      auto* check = &blanc::player::CheckPlayerInstallerSignature;
+#endif
+      base::ThreadPool::PostTaskAndReplyWithResult(
+          FROM_HERE, {base::MayBlock()},
+          base::BindOnce(check, base::FilePath::FromUTF8Unsafe(quiet_args[0].GetString())),
+          base::BindOnce([](base::WeakPtr<Handler> self, std::string id, bool valid) {
+            if (self) self->Reply(id, true, base::Value(valid));
+          }, weak_factory_.GetWeakPtr(), id));
+      return;
+    }
+#endif
     if (quiet_method == "blancPlayerLocation" && quiet_args.empty()) {
       auto location = blanc::player::BlancPlayerLocationForTest();
       Reply(id, true, location ? base::Value(*location) : base::Value()); return;
@@ -11381,6 +11462,12 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (method == "protectedMediaDismiss" && args.empty()) {
       DismissProtectedMedia(browser); reply(true, base::Value(true)); return;
     }
+    if (method == "protectedMediaInstall" && args.empty()) {
+      reply(true, base::Value(InstallProtectedMedia(browser))); return;
+    }
+    if (method == "protectedMediaCancelInstall" && args.empty()) {
+      reply(true, base::Value(CancelProtectedMediaInstall(browser))); return;
+    }
     if (method == "protectedMediaOpen" && args.empty()) {
       reply(true, base::Value(OpenProtectedMedia(browser, /*always=*/false))); return;
     }
@@ -12770,7 +12857,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         return;
       }
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
-      if (base::CommandLine::ForCurrentProcess()->HasSwitch("blanc-test")) {
+      if (blanc::BlancTestLaunch()) {
         if (InviteMailAppForTest()) {
           InviteHandoffsForTest().Append(args[0].GetString());
           reply(true, base::Value("mail"));
@@ -15390,6 +15477,7 @@ bool HoldWindowOnClose(BrowserWindowInterface* browser) {
     auto* view = BrowserView::GetBrowserViewForBrowser(browser);
     if (!view || !view->GetWidget()) return false;
     view->GetWidget()->Hide();
+    Owner::CancelInstallIfLastWindow(browser);
     return true;
   }
 #endif

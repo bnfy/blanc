@@ -64,3 +64,20 @@ test('the Player notice strings carry six languages and {site}', async () => {
   assert.equal(own['protectedMedia.player.open'].en, 'Open in Blanc Player');
   assert.equal(own['protectedMedia.player.get'].en, 'Get Blanc Player');
 });
+
+test('the install notice uses the six approved labels in every catalog', async () => {
+  const {withForkStrings, catalogs, LANGUAGES} = await import('./interface-strings.mjs');
+  const merged = withForkStrings(catalogs());
+  const labels = {
+    'protectedMedia.player.install': 'Install Blanc Player',
+    'protectedMedia.player.installing': 'Installing Blanc Player…',
+    'protectedMedia.player.failed': "Blanc Player couldn't be installed.",
+    'protectedMedia.player.retry': 'Try again',
+    'protectedMedia.player.website': 'Get it from blanc.day',
+    'common.cancel': 'Cancel'
+  };
+  for (const [key, english] of Object.entries(labels)) {
+    assert.equal(merged.en.messages[key], english);
+    for (const locale of LANGUAGES) assert.ok(merged[locale].messages[key], key + ' ' + locale);
+  }
+});

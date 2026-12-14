@@ -300,6 +300,12 @@ export const island={
   const select=menu?.shadowRoot?.querySelector('select');if(!select)return {missing:'#blancIslandSize'};
   if(select.value!==a){select.value=a;select.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,300));}
   return {value:select.value};},String(size)),
+ // Settings → Appearance's Tab icons on the Island dropdown (patch 0144),
+ // as a person picks it: '0' is Off, '1'–'8' the count.
+ setIslandTabIndicators:(w,count)=>inSettings(w,'appearance',async(a,d)=>{const menu=d.find('#blancIslandTabIndicators');
+  const select=menu?.shadowRoot?.querySelector('select');if(!select)return {missing:'#blancIslandTabIndicators'};
+  if(select.value!==a){select.value=a;select.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,300));}
+  return {value:select.value};},String(count)),
  // The active page's view, in window content coordinates: what the Island
  // and its rail leave of the window.
  async activeGuestBounds(w){
