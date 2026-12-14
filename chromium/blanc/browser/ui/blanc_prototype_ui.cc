@@ -8138,6 +8138,40 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if (quiet_method == "externalLink" && quiet_args.size() == 1 && quiet_args[0].is_string()) {
       Reply(id, true, base::Value(OpenExternalLink(GURL(quiet_args[0].GetString())))); return;
     }
+    // Where Chromium's download popup and the Island's anchor for it are, in
+    // screen DIPs (patch 0145, IslandPinnedActions): for the Windows and
+    // Linux check, which can't list another process's popups itself.
+    if (quiet_method == "downloadPopupBounds" && quiet_args.empty()) {
+      auto* owner = GetOwner(web_ui()->GetWebContents());
+      auto* browser_view = owner ? BrowserViewFor(owner) : nullptr;
+      const auto rect = [](const gfx::Rect& r) {
+        return base::DictValue().Set("x", r.x()).Set("y", r.y())
+            .Set("width", r.width()).Set("height", r.height());
+      };
+      base::DictValue result;
+      base::ListValue popups;
+      if (browser_view && browser_view->GetWidget()) {
+        result.Set("window", rect(browser_view->GetWidget()->GetWindowBoundsInScreen()));
+        auto* anchor = owner->downloads_anchor.view();
+        if (anchor && anchor->IsDrawn()) result.Set("anchor", rect(anchor->GetBoundsInScreen()));
+        // The popup's parent is the anchor's widget: the browser window, or
+        // the Island's own window on macOS.
+        std::set<views::Widget*> seen;
+        for (views::Widget* root : {browser_view->GetWidget(),
+                                    anchor ? anchor->GetWidget() : nullptr}) {
+          if (!root) continue;
+          for (views::Widget* widget : views::Widget::GetAllOwnedWidgets(root->GetNativeView())) {
+            if (!seen.insert(widget).second || !widget->IsVisible() || !widget->widget_delegate() ||
+                widget->widget_delegate()->internal_name() != "DownloadBubbleDialog")
+              continue;
+            popups.Append(rect(widget->GetWindowBoundsInScreen()));
+          }
+        }
+      }
+      result.Set("popups", std::move(popups));
+      Reply(id, true, base::Value(std::move(result)));
+      return;
+    }
     if (quiet_method == "focusedWindowTitle" && quiet_args.empty()) {
       auto* browser = GlobalBrowserCollection::GetInstance()->GetActiveBrowser();
       auto* page = browser ? browser->GetTabStripModel()->GetActiveWebContents() : nullptr;
