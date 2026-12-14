@@ -23,13 +23,17 @@ const assemble = (tree, dir) => execFileSync(process.execPath, [path.join(tree, 
 fs.mkdirSync(out, {recursive: true});
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-rebrand-'));
 const tree = path.join(work, 'before-tree');
+const afterTree = path.join(work, 'after-tree');
+// assets.mjs hashes each file and reads served.txt by line; a Windows
+// runner's default core.autocrlf would hand it CRLF copies of both trees.
 const summary = {platform: process.platform, before, after: git('rev-parse', 'HEAD'), sets: []};
 try {
   git('fetch', '--depth=1', '--no-tags', 'origin', `refs/tags/${before}:refs/tags/${before}`);
-  git('worktree', 'add', '--detach', tree, before);
+  git('-c', 'core.autocrlf=false', 'worktree', 'add', '--detach', tree, before);
+  git('-c', 'core.autocrlf=false', 'worktree', 'add', '--detach', afterTree, 'HEAD');
   const assets = {before: path.join(work, 'before'), after: path.join(work, 'after')};
   assemble(tree, assets.before);
-  assemble(root, assets.after);
+  assemble(afterTree, assets.after);
   for (const variant of ['before', 'after']) {
     for (const mode of ['light', 'dark']) {
       const folder = path.join(out, `${variant}-${mode}`);
@@ -43,6 +47,8 @@ try {
   }
 } finally {
   fs.writeFileSync(path.join(out, 'summary.json'), JSON.stringify(summary, null, 2) + '\n');
-  try { git('worktree', 'remove', '--force', tree); } catch { /* the folder goes below */ }
+  for (const dir of [tree, afterTree]) {
+    try { git('worktree', 'remove', '--force', dir); } catch { /* the folder goes below */ }
+  }
   fs.rmSync(work, {recursive: true, force: true});
 }
