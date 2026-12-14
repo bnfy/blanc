@@ -2660,6 +2660,10 @@ Versuche es erneut mit „%2$s“ oder installiere Blanc neu von blanc.day.</str
     <string name="bring_space_copy_note">Diese Kopie ändert sich nicht, wenn sich der Space auf %1$s ändert. Schalte die Synchronisierung von Spaces ein, um sie gleich zu halten.</string>
     <string name="ios_island_search_or_switch">Suchen oder Tabs wechseln, %1$s</string>
     <string name="ios_island_show_all_tabs">Alle Tabs anzeigen</string>
+    <string name="ios_island_all_tabs">Alle Tabs</string>
+    <string name="ios_island_swipe_tip">Wische auf der Island nach oben, um alle deine Tabs zu sehen.</string>
+    <string name="ios_favorites_saved">Zu Favoriten hinzugefügt</string>
+    <string name="ios_favorites_removed">Aus Favoriten entfernt</string>
     <string name="ios_island_reload">Seite neu laden</string>
     <string name="ios_settings_island_tuck">Island beim Scrollen ausblenden</string>
     <string name="ios_settings_island_history_buttons">Tasten „Zurück“ und „Vorwärts“</string>

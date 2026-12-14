@@ -14,13 +14,33 @@ import XCTest
         m.activeTab!.currentURL = URL(string: "https://nintendo.com/")!
         XCTAssertEqual(IslandMenu.items(for: m.activeTab, manager: m, onPad: false),
                        [.blocking(on: true), .favorite(saved: false), .reload, .share, .copyLink, .find, .pageZoom,
-                        .desktopSite(on: false), .newPrivateTab, .settings])
+                        .desktopSite(on: false), .allTabs, .newPrivateTab, .settings])
+    }
+
+    func testAnArticleOffersReaderAfterFind() {
+        let m = manager()
+        m.activeTab!.currentURL = URL(string: "https://example.com/story")!
+        XCTAssertFalse(IslandMenu.items(for: m.activeTab, manager: m, onPad: false).contains(.reader(on: false)))
+        m.activeTab!.readerAvailable = true
+        let items = IslandMenu.items(for: m.activeTab, manager: m, onPad: false)
+        XCTAssertEqual(items.firstIndex(of: .reader(on: false)), items.firstIndex(of: .find).map { $0 + 1 })
+    }
+
+    func testFavoritesFromThePanelGoesBackToItsTab() {
+        let m = manager()
+        let first = m.activeTabId!
+        m.showBlancPage("bookmarks")
+        let count = m.tabs.count, favorites = m.activeTabId
+        m.setActive(first)
+        m.showBlancPage("bookmarks")
+        XCTAssertEqual(m.tabs.count, count, "no second Favorites tab")
+        XCTAssertEqual(m.activeTabId, favorites)
     }
 
     func testStartPageOffersCustomizeAndAPrivateTab() {
         let m = manager()
         m.activeTab!.currentURL = TabsManager.newTabURL
-        XCTAssertEqual(IslandMenu.items(for: m.activeTab, manager: m, onPad: false), [.customizeStartPage, .newPrivateTab, .settings])
+        XCTAssertEqual(IslandMenu.items(for: m.activeTab, manager: m, onPad: false), [.customizeStartPage, .allTabs, .newPrivateTab, .settings])
     }
 
     func testHoldingTheStartPageOpensCustomizeThere() {
@@ -58,7 +78,7 @@ import XCTest
         let tab = m.tabs.first { $0.id == id }
         XCTAssertEqual(IslandMenu.items(for: tab, manager: m, onPad: false),
                        [.closePrivateTab, .blocking(on: true), .reload, .share, .copyLink, .find, .pageZoom, .desktopSite(on: false),
-                        .newPrivateTab, .settings])
+                        .allTabs, .newPrivateTab, .settings])
     }
 
     func testStatesFollowTheSiteAndTheFavorite() {

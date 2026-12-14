@@ -320,7 +320,7 @@ struct PaletteSheet: View {
 
     private func pageShortcut(_ label: String, icon: String, page: String) -> some View {
         Button {
-            manager.createTab(url: URL(string: "blanc://\(page)/")!)
+            manager.showBlancPage(page)
             close()
         } label: {
             Image(icon: icon).font(.system(size: 16)).frame(width: 44, height: 44)
@@ -342,7 +342,10 @@ struct PaletteSheet: View {
                 manager.setActive(tab.id)
                 close()
             } label: {
+                // The site's own icon where Blanc has one: a column of globes
+                // told the tabs apart only by their titles.
                 row(icon: tab.currentURL.scheme == "blanc" ? "sun.horizon" : "globe",
+                    favicon: siteIcon(tab.currentURL),
                     title: TabTitle.display(tab),
                     subtitle: tab.currentURL.scheme == "blanc" ? "Blanc" : tab.currentURL.host ?? tab.currentURL.absoluteString)
                     .padding(.trailing, 10)
@@ -408,10 +411,19 @@ struct PaletteSheet: View {
 
     /// The current tab is shown by its row's highlight (and VoiceOver's
     /// Selected), not a trailing dot, which said the same thing twice.
-    private func row(icon: String, title: String, subtitle: String) -> some View {
+    private func row(icon: String, favicon: UIImage? = nil, title: String, subtitle: String) -> some View {
         HStack(spacing: 10) {
-            Image(icon: icon).font(.system(size: 16, weight: .regular))
-                .foregroundStyle(style.secondary).frame(width: 24)
+            Group {
+                if let favicon {
+                    Image(uiImage: favicon).resizable().scaledToFit()
+                        .frame(width: 18, height: 18)
+                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                } else {
+                    Image(icon: icon).font(.system(size: 16, weight: .regular))
+                        .foregroundStyle(style.secondary)
+                }
+            }
+            .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
                 // At the accessibility sizes one line held two words: the title
                 // takes two, and the site under it (often the same words) goes,
@@ -426,6 +438,10 @@ struct PaletteSheet: View {
         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         .contentShape(Rectangle())
         .pointerHighlight()
+    }
+
+    private func siteIcon(_ url: URL) -> UIImage? {
+        url.scheme == "blanc" ? nil : manager.services.siteIcons.image(for: url)
     }
 
     @ViewBuilder
@@ -526,7 +542,7 @@ struct PaletteSheet: View {
                                 Button {
                                     if let url = URL(string: tab.url) { manager.createTab(url: url); close() }
                                 } label: {
-                                    row(icon: "globe", title: tab.title.isEmpty ? tab.url : tab.title, subtitle: tab.url)
+                                    row(icon: "globe", favicon: URL(string: tab.url).flatMap(siteIcon), title: tab.title.isEmpty ? tab.url : tab.title, subtitle: tab.url)
                                 }
                                 // A disclosure group's rows take the list's
                                 // roomy defaults unless set here, row by row;
@@ -569,7 +585,7 @@ struct PaletteSheet: View {
             } else {
                 ForEach(Array(matches.enumerated()), id: \.element.id) { index, cmd in
                     Button { run(cmd) } label: {
-                        row(icon: "command", title: cmd.command, subtitle: cmd.hint)
+                        row(icon: cmd.icon, title: cmd.command, subtitle: cmd.hint)
                     }
                     .overlay { keyHighlight(index).allowsHitTesting(false) }
                     .listRowInsets(EdgeInsets(top: 15, leading: 20, bottom: 15, trailing: 20))

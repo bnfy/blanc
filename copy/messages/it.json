@@ -9613,6 +9613,22 @@
     "message": "Mostra tutte le schede",
     "source": "sha256:e2efa8d586ca74d46ebbc79c602d0acc0d90df79d36c13e5de34d4c55e450ba7"
   },
+  "ios.island.allTabs": {
+    "message": "Tutte le schede",
+    "source": "sha256:ccbfb47b5ef4efd0f9a6c1272e296f9b6d033adc4c0a84d92e725d4f9201fea1"
+  },
+  "ios.island.swipeTip": {
+    "message": "Scorri verso l’alto sull’Island per vedere tutte le schede.",
+    "source": "sha256:f65300d6ee61780c90367f0c349ebcbcba904874179a96d3358a49b83433d1d9"
+  },
+  "ios.favorites.saved": {
+    "message": "Salvato nei Preferiti",
+    "source": "sha256:ab13d76133a29031d1eb03801f64cd4880cb2eb2fbd8ac7bedb5fa747ac8295d"
+  },
+  "ios.favorites.removed": {
+    "message": "Rimosso dai Preferiti",
+    "source": "sha256:ad3a7d2711b8d61677348ae12483cea2238dcb009a894abc479f6d714f78c7b4"
+  },
   "ios.island.reload": {
     "message": "Ricarica la pagina",
     "source": "sha256:a97b578f423dbbb6a41916f986dab254f7855930346ab81e04fe955ed8fd29ed"

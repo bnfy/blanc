@@ -48,6 +48,10 @@ final class SettingsStore {
     /// The Island along the bottom of the screen (the default) or the top.
     /// iPhone-only and device-local, never synced (D11).
     private(set) var islandPosition: IslandPosition = .bottom
+    /// Launches counted toward the one-time tip that teaches the Island's swipe
+    /// up to the tab grid; -1 once it was shown or the grid was opened first.
+    /// Device-local, never synced.
+    private(set) var tabGridTipLaunches = 0
 
     /// Search suggestions in the palette (F5), device-local and never synced.
     /// Like `usagePing`, `nil` until the person saves or skips the
@@ -110,7 +114,8 @@ final class SettingsStore {
                 islandTucksOnScroll: Bool? = nil,
                 islandBackForward: Bool? = nil,
                 islandPosition: IslandPosition? = nil,
-                searchSuggestions: Bool? = nil) {
+                searchSuggestions: Bool? = nil,
+                tabGridTipLaunches: Int? = nil) {
         if let theme { self.theme = theme }
         if let visualTheme { self.visualTheme = visualTheme; unrecognizedVisualTheme = nil }
         if let searchEngine { self.searchEngine = searchEngine }
@@ -126,6 +131,7 @@ final class SettingsStore {
         if let islandBackForward { self.islandBackForward = islandBackForward }
         if let islandPosition { self.islandPosition = islandPosition }
         if let searchSuggestions { self.searchSuggestions = searchSuggestions }
+        if let tabGridTipLaunches { self.tabGridTipLaunches = tabGridTipLaunches }
         scheduleSave()
     }
 
@@ -171,13 +177,15 @@ final class SettingsStore {
         if let list = dict["mobileSites"] as? [String] { mobileSites = list.compactMap(AdblockExceptions.normalize) }
         if let raw = dict["islandPosition"] as? String, let v = IslandPosition(rawValue: raw) { islandPosition = v }
         if let v = dict["searchSuggestions"] as? Bool { searchSuggestions = v }
+        if let v = dict["tabGridTipLaunches"] as? Int { tabGridTipLaunches = v }
 
         // `islandHistoryButtons` (off by default) is retired for
         // `islandBackForward` (on by default), so a phone that never touched the
         // old switch gets the arrows; listing it here drops it at the next save.
         let knownKeys: Set<String> = ["theme", "visualTheme", "searchEngine", "adblockEnabled", "adblockExceptions", "newtabLayout",
                                       "usagePing", "walkthroughCompletedVersion", "islandTucksOnScroll", "islandPosition",
-                                      "searchSuggestions", "islandBackForward", "islandHistoryButtons", "mobileSites"]
+                                      "searchSuggestions", "islandBackForward", "islandHistoryButtons", "mobileSites",
+                                      "tabGridTipLaunches"]
         for (key, value) in dict where !knownKeys.contains(key) {
             unknownKeys[key] = value
         }
@@ -223,6 +231,7 @@ final class SettingsStore {
         dict["mobileSites"] = mobileSites
         dict["islandPosition"] = islandPosition.rawValue
         if let searchSuggestions { dict["searchSuggestions"] = searchSuggestions }
+        dict["tabGridTipLaunches"] = tabGridTipLaunches
 
         guard let data = try? JSONSerialization.data(withJSONObject: dict, options: [.sortedKeys]) else { return }
         // `.atomic` writes to a sibling temp file and renames it into place —
