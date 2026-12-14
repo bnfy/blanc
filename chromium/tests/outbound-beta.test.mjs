@@ -135,3 +135,10 @@ test('the session check passes a quick start and refuses a slow or missing one',
   assert.match(slow, /took 31\.0 s to start as blanc-test in anthonyjloria's session/);
   assert.doesNotMatch(slow, /Log blanc-test out/, 'blanc-test needs no login of its own');
 });
+
+test("the release browser reads DevTools' port as a range-checked number and finds the app's executable", async () => {
+  const {debugPort, executableOf} = await import('./outbound/release-browser.mjs');
+  assert.equal(debugPort('54321\n/devtools/browser/abc\n'), 54321);
+  for (const bad of ['', '0\n', '65536\n', '12a\n', 'http://x\n', '-1\n']) assert.equal(debugPort(bad), null, JSON.stringify(bad));
+  assert.equal(executableOf('/Users/Shared/blanc-outbound/beta/Blanc Beta.app'), '/Users/Shared/blanc-outbound/beta/Blanc Beta.app/Contents/MacOS/Blanc Beta');
+});

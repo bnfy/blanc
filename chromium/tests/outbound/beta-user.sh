@@ -61,6 +61,8 @@ unset KC_PW
 say "the run's keychain is $(security default-keychain -d user | tr -d ' "')"
 run "beta scenarios" $NODE tests/outbound/beta-scenarios.mjs "$APP" "$OUT" > "$OUT/beta-scenarios.log" 2>&1
 run "controls (after)" $NODE tests/outbound/controls.mjs "$CFG" "$OUT/controls-after.json" --browser "$APP"
+restore_keychains
+say "blanc-test's keychain is back to $(security default-keychain -d user | tr -d ' "')"
 # Chromium writes its network logs owner-only; the owner analyzes them.
 chmod -R a+rX "$OUT"
 say "Done ($OUT). Then: sudo $R/tests/outbound/root.sh stop"
