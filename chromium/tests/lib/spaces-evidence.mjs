@@ -18,8 +18,19 @@ function install() {
   }).observe(menu, {childList: true, subtree: true});
   new MutationObserver(() => note('view ' + menu.dataset.view + (menu.hidden ? ' (hidden)' : '') + (menu.classList.contains('morphing') ? ' (morphing)' : '')))
     .observe(menu, {attributes: true, attributeFilter: ['data-view', 'hidden', 'class']});
+  // Where a press landed against where the row's Edit button was, and what
+  // could move it: a scrollbar narrowing the list, the menu's transform or
+  // height, and animations still running.
+  const geometry = e => {
+    const r = n => n ? [n.x, n.y, n.width, n.height].map(v => Math.round(v * 10) / 10).join(',') : '-';
+    const list = document.getElementById('workspaceSwitcherList'), row = e.target.closest?.('.ws-row');
+    const edit = row?.querySelector('[data-focus-key^="edit:"]')?.getBoundingClientRect();
+    const running = document.getAnimations().filter(a => a.playState === 'running').map(a => a.transitionProperty || a.animationName || 'anim');
+    return ' at ' + Math.round(e.clientX) + ',' + Math.round(e.clientY) + ' edit ' + r(edit) + ' bar ' + (list ? list.offsetWidth - list.clientWidth : '-') +
+      ' h ' + menu.offsetHeight + ' t ' + getComputedStyle(menu).transform + (running.length ? ' running ' + running.join('+') : '');
+  };
   for (const type of ['pointerdown', 'pointerup', 'click'])
-    document.addEventListener(type, e => note(type + ' ' + (e.target.closest?.('[data-focus-key]')?.dataset.focusKey ?? e.target.nodeName) + (e.target.isConnected ? '' : ' (removed)')), true);
+    document.addEventListener(type, e => note(type + ' ' + (e.target.closest?.('[data-focus-key]')?.dataset.focusKey ?? e.target.nodeName) + (e.target.isConnected ? '' : ' (removed)') + (type === 'pointerdown' ? geometry(e) : '')), true);
   return true;
 }
 function read() {
