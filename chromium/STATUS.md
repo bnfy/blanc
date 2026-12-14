@@ -21,6 +21,28 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-13 — Liquid Glass go/no-go checks on macOS 27.3 (MacBook Pro); closing ⌘L fixed (8cf1f751b).**
+  Ran the four Phase 4 checks with `--enable-features=BlancMacLiquidGlass`
+  on Prototype builds from the Mac Studio, by window captures and the
+  owner's real mouse. (1) Passes: the open panel takes the color of the
+  page beneath (red, blue, green, near-black samples), and the page scrolling
+  under it held 120 fps for 4 s (480 frames, none over 17 ms; glass off
+  wasn't measured). (2) Passes: Button A under the Island, the address
+  (opens ⌘L), the shield popover and minimize then the Dock all worked by
+  real clicks, and the glass window came back aligned. A click that closes
+  the panel or popover also reaches the page under it, with glass off too,
+  so that isn't the glass. (3) Failed, then fixed: closing ⌘L showed an empty
+  capsule of full-strength glass for about 60 ms, because the glass stayed
+  opaque until the panel's opacity reached 0. The host now sends a surface's
+  opacity while it's below 1 and the glass view takes it as its alpha;
+  captures at 30, 60 and 100 ms show it fading. Opening and four window
+  sizes kept the glass window aligned. (4) Passes: turning Reduce
+  transparency on gave the solid Island with its outline and off brought the
+  glass back, each within a quarter second. Not checked: the Mac Studio
+  (macOS 26) itself, full screen and Spaces. Still open from the spike: on a
+  dark page the glass reads as a light gray capsule, and the Champagne and
+  Muted Blues accents fall to 2.8:1 on a mid-gray sample.
+
 - **2026-12-13 — A setting for the closed Island's tab icons (new patch 0144).**
   Settings › Appearance › Tab icons on the Island, right under Island size,
   chooses Off or 1–8 (`blanc.island.tab_indicators`, an integer profile pref,
