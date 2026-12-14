@@ -101,7 +101,7 @@ async function islandAtRest(pill,strip) {
    const style=getComputedStyle(el),rect=el.getBoundingClientRect();
    const ends=[el.querySelector('#pillNav button'),el.querySelector('.pill-close')];
    const padding=[style.paddingLeft,style.paddingRight].map(n=>parseFloat(n)*Number(style.zoom));
-   return {radius:parseFloat(style.borderTopLeftRadius),shape:style.cornerTopLeftShape,
+   return {radius:parseFloat(style.borderTopLeftRadius)*Number(style.zoom),shape:style.cornerTopLeftShape,
     padding,controls:ends.map(button=>button.getBoundingClientRect().width/rect.height),
     space:el.querySelector('#pillSpace')?.getBoundingClientRect().width||0,
     height:rect.height,k:el.style.getPropertyValue('--island-k'),
@@ -114,9 +114,9 @@ async function islandAtRest(pill,strip) {
   m=>Math.round(restingPillHeight(m))===pill&&Math.round(m.strip)===strip&&m.pageTop===strip,
   `a ${pill}px Island in a ${strip}px strip`);
  assert.deepEqual([Math.round(restingPillHeight(geometry)),Math.round(geometry.strip),geometry.pageTop],[pill,strip,strip]);
- // Chromium reports corner-shape: round back as superellipse(1).
- assert.ok(['round','superellipse(1)'].includes(geometry.shape),geometry.shape);
- assert.ok(geometry.radius>=pill/2);
+ // The iPhone Island's corners: 0.4432 of the height, superellipse(1.25).
+ assert.equal(geometry.shape,'superellipse(1.25)');
+ assert.ok(Math.abs(geometry.radius-pill*0.4432)<0.05,JSON.stringify(geometry));
  assert.equal(geometry.space,0);
  const scale=pill===44?1:pill===50?1.3/1.15:1.45/1.15;
  for(const padding of geometry.padding)assert.ok(Math.abs(padding-10*scale)<0.1,JSON.stringify(geometry));

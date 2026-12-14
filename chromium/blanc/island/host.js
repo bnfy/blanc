@@ -3769,10 +3769,11 @@
           if (!box.width || !box.height || (offset &&
               (box.bottom <= 0 || box.top >= offset.height || box.right <= 0 || box.left >= offset.width))) return;
           const style = node.ownerDocument.defaultView.getComputedStyle(node);
-          // The pill's 999px is capped by its painted (zoomed and swollen)
-          // height. Spaces scales from .92, the panel interpolates its radius.
+          // Computed lengths are unzoomed, so the zoomed pill's radius is
+          // multiplied back up, then by any swell. Spaces scales from .92,
+          // the panel interpolates its radius.
           const scale = style.transform === 'none' ? 1 : new DOMMatrixReadOnly(style.transform).a;
-          const radius = Math.min(parseFloat(style.borderTopLeftRadius) * scale,
+          const radius = Math.min(parseFloat(style.borderTopLeftRadius) * (node.currentCSSZoom || 1) * scale,
             box.width / 2, box.height / 2);
           surfaces.push({ x: box.x + (offset?.x ?? 0), y: box.y + (offset?.y ?? 0),
             width: box.width, height: box.height, radius });
