@@ -15,14 +15,26 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 
 def simctl(*args):
     return subprocess.run(["xcrun", "simctl", *args], check=True, capture_output=True, text=True).stdout
 
 
+def state(udid):
+    for devices in json.loads(simctl("list", "devices", "--json"))["devices"].values():
+        for device in devices:
+            if device["udid"] == udid:
+                return device["state"]
+    return None
+
+
 def start_clean(udid):
     """Erase the runner's device before each job, as a hosted runner's would be.
+
+    True once it is erased; False if it couldn't be, and the caller makes a
+    new device in its place.
 
     A kept device kept the app's state from the job before: the windows
     MultipleWindowsUITests opened came back at the next launch, so the iPad's
@@ -31,9 +43,20 @@ def start_clean(udid):
     Studio runners failed xctest-ipad that way from December 14, 2026, on
     code the same suite had passed on a new device the day before.
     """
-    # Erasing needs it shut down; it already is unless a job was cut short.
+    # Erasing needs it shut down, and `simctl shutdown` can return while the
+    # device is still Shutting Down: erasing then failed with status 149 (not
+    # allowed in its current state) on a Mac Studio runner.
     subprocess.run(["xcrun", "simctl", "shutdown", udid], capture_output=True)
-    simctl("erase", udid)
+    for _ in range(60):
+        if state(udid) == "Shutdown":
+            break
+        time.sleep(1)
+    erase = subprocess.run(["xcrun", "simctl", "erase", udid], capture_output=True, text=True)
+    if erase.returncode == 0:
+        return True
+    print(f"Couldn't erase {udid} ({erase.stderr.strip()}); making a new device", file=sys.stderr)
+    subprocess.run(["xcrun", "simctl", "delete", udid], capture_output=True)
+    return False
 
 
 def numbers(text):
@@ -47,8 +70,7 @@ def main():
 
     for devices in json.loads(simctl("list", "devices", "available", "--json"))["devices"].values():
         for device in devices:
-            if device["name"] == name:
-                start_clean(device["udid"])
+            if device["name"] == name and start_clean(device["udid"]):
                 print(device["udid"])
                 return
 
