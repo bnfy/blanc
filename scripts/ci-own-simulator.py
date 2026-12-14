@@ -4,7 +4,8 @@
 The owner's Mac Studio runs several GitHub Actions runners at once
 (docs/ci-self-hosted-macos-runner.md). If they picked a Simulator the way the
 hosted jobs do, two iOS jobs could boot the same device. So each runner keeps
-its own device, named for the runner and the model family:
+its own device, named for the runner and the model family, erased at the
+start of each job:
 
     python3 scripts/ci-own-simulator.py "iPhone"
     python3 scripts/ci-own-simulator.py "iPad Pro 11"
@@ -20,6 +21,21 @@ def simctl(*args):
     return subprocess.run(["xcrun", "simctl", *args], check=True, capture_output=True, text=True).stdout
 
 
+def start_clean(udid):
+    """Erase the runner's device before each job, as a hosted runner's would be.
+
+    A kept device kept the app's state from the job before: the windows
+    MultipleWindowsUITests opened came back at the next launch, so the iPad's
+    one window was no longer full width and the palette opened as a sheet
+    (DuoUITests), and unit tests found no foreground scene. All three Mac
+    Studio runners failed xctest-ipad that way from December 14, 2026, on
+    code the same suite had passed on a new device the day before.
+    """
+    # Erasing needs it shut down; it already is unless a job was cut short.
+    subprocess.run(["xcrun", "simctl", "shutdown", udid], capture_output=True)
+    simctl("erase", udid)
+
+
 def numbers(text):
     # A memory variant ("(16GB)") is not a newer model.
     return [int(n) for n in re.findall(r"\d+", re.sub(r"\s*\(\d+GB\)", "", text))]
@@ -32,6 +48,7 @@ def main():
     for devices in json.loads(simctl("list", "devices", "available", "--json"))["devices"].values():
         for device in devices:
             if device["name"] == name:
+                start_clean(device["udid"])
                 print(device["udid"])
                 return
 
