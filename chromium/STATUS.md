@@ -36,7 +36,8 @@ hardware stays pending.
   With glass off there is one window. Not checked there: anything needing
   pixels or a real pointer (the colors under the panel, the close fade, real
   clicks, Reduce transparency), because macOS refuses screen captures and
-  synthetic input over SSH on the Studio.
+  synthetic input over SSH on the Studio. The owner chose the same day to
+  skip a separate macOS 26 check, in a VM or otherwise.
 
 - **2026-12-13 — Liquid Glass go/no-go checks on macOS 27.3 (MacBook Pro); closing ⌘L fixed (8cf1f751b).**
   Ran the four Phase 4 checks with `--enable-features=BlancMacLiquidGlass`
