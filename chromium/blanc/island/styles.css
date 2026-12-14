@@ -1207,7 +1207,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   background: var(--subtle-fill);
   border: 1px solid var(--hairline);
 }
-.loose-tabs { gap: 2px; }
+.loose-tabs { gap: 4px; }
 .island-dot {
   position: relative;
   display: grid;
@@ -1222,6 +1222,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
 }
 /* Extend the click target into the gap without overlapping a neighbor. */
 .island-dot::before { content: ''; position: absolute; inset: -3px -1px; }
+.loose-tabs > .island-dot::before { inset: -3px -2px; }
 .mini-pin-tile { border: 1px solid transparent; }
 .mini-pin-tile:is(:hover, :focus-visible) { background: var(--surface); border-color: var(--hairline); }
 .mini-pin-tile.active {
