@@ -73,9 +73,11 @@ jobs:
   xctest:
     needs: fork-only
     if: ${{ !cancelled() && needs.fork-only.outputs.skip != 'true' }}
-    # MAC_RUNNER_LABELS sends this to the owner's Mac Studio (forks never);
-    # docs/ci-self-hosted-macos-runner.md.
-    runs-on: ${{ (vars.MAC_RUNNER_LABELS != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.MAC_RUNNER_LABELS) || 'macos-26' }}
+    # Stays on GitHub's runners: on the Mac Studio's iOS 27 Simulator 11 of
+    # these UI tests failed (December 13, 2026) where iOS 26.5 passes them.
+    # Once they pass on iOS 27, route it like xctest-ipad; the Simulator step
+    # below already handles a self-hosted runner.
+    runs-on: macos-26
     # The build and full suite took 29 minutes on October 29, 2026, after
     # M17c and the icon picker added UI tests; 30 cancelled runs mid-suite.
     # By November 3, after the iPad work's Split View, Glance and keyboard

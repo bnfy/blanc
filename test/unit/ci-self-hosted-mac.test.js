@@ -22,7 +22,7 @@ test('every runs-on that can pick the self-hosted Mac also refuses forks', () =>
       assert.ok(line.includes("vars.MAC_RUNNER_LABELS != ''"), `${name}: falls back to the hosted runner when unset`);
     }
   }
-  assert.equal(uses, 6, 'two parity-guards desktop jobs, the uBO desktop job, the two iOS jobs and unit (macos-15)');
+  assert.equal(uses, 5, 'two parity-guards desktop jobs, the uBO desktop job, the iPad iOS job and unit (macos-15)');
 });
 
 test('the browser-shortcuts macOS leg stays GitHub-hosted', () => {
@@ -46,9 +46,10 @@ test('Intel and the release workflows stay on GitHub-hosted runners; only Apple 
   // The unit suite's Windows leg stays hosted; its macOS leg moves to the
   // Mac Studio's direct runners, which have none of the VM slots' queue.
   assert.match(read('unit-tests.yml'), /runs-on: \$\{\{ \(matrix\.os == 'macos-15' && vars\.MAC_RUNNER_LABELS/);
-  // Both iOS jobs: each self-hosted runner then uses its own Simulator.
+  // The iPad job; the iPhone job stays hosted until its UI tests pass on
+  // iOS 27. Each self-hosted runner then uses its own Simulator.
   const ios = read('ios.yml');
-  assert.equal(ios.split('\n').filter((line) => /^\s*runs-on:.*MAC_RUNNER_LABELS/.test(line)).length, 2);
+  assert.equal(ios.split('\n').filter((line) => /^\s*runs-on:.*MAC_RUNNER_LABELS/.test(line)).length, 1);
   assert.equal((ios.match(/scripts\/ci-own-simulator\.py/g) || []).length, 2);
   assert.doesNotMatch(ios, /^\s*sudo xcode-select/m);
 });

@@ -24,7 +24,8 @@ One repository variable, `MAC_RUNNER_LABELS`, switches it on:
 | Job | Variable unset (default) | Variable set |
 |---|---|---|
 | `unit (macos-15)` (unit-tests.yml) | GitHub-hosted, every PR | self-hosted, every PR (since December 13, 2026) |
-| `xctest`, `xctest-ipad` (ios.yml) | GitHub-hosted | self-hosted (since December 13, 2026). Each runner uses its own Simulator (`scripts/ci-own-simulator.py`), and Xcode is chosen through `DEVELOPER_DIR` because the runners have no sudo |
+| `xctest-ipad` (ios.yml) | GitHub-hosted | self-hosted (since December 13, 2026). Each runner uses its own Simulator (`scripts/ci-own-simulator.py`), and Xcode is chosen through `DEVELOPER_DIR` because the runners have no sudo |
+| `xctest` (ios.yml) | GitHub-hosted | **unchanged: GitHub-hosted.** The Mac Studio has only Xcode 27.2, so its iPhone Simulator runs iOS 27, where 11 of these UI tests failed on December 13, 2026; GitHub's image runs iOS 26.5. Route it like `xctest-ipad` once they pass on iOS 27 |
 | `workspace-regressions`, `favorites-import` macOS legs (parity-guards.yml) | GitHub-hosted, nightly and manual runs only | self-hosted, nightly and manual runs only. On every pull request they would queue more jobs per PR |
 | `browser-shortcuts` macOS leg (parity-guards.yml) | GitHub-hosted, nightly and manual runs only | **unchanged: GitHub-hosted** (real key input, below) |
 | `desktop (macos-15)` (ublock-origin.yml) | GitHub-hosted, nightly and manual runs only | self-hosted, matching PRs, plus nightly |
