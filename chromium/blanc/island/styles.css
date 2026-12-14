@@ -3849,6 +3849,10 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
   body[data-mode="spaces"] #workspaceSwitcher.ws-switcher:not([hidden]) { opacity: 0; transform: scale(.92) translateY(-6px); }
 }
 #workspaceSwitcher.morphing { height: var(--ws-height); transition: height 320ms cubic-bezier(.2, .9, .25, 1); }
+/* While the menu grows its rows overflow it; a classic scrollbar (Windows,
+   Linux) would narrow every row until the menu is tall enough, then move
+   each Edit button back, under a pointer aimed at it. Clip instead. */
+#workspaceSwitcher.morphing #workspaceSwitcherList { overflow-y: hidden; }
 #workspaceSwitcherList {
   min-height: 0;
   overflow-y: auto;

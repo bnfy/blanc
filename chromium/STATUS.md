@@ -21,6 +21,24 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-13 — A setting for the closed Island's tab icons (new patch 0144).**
+  Settings › Appearance › Tab icons on the Island, right under Island size,
+  chooses Off or 1–8 (`blanc.island.tab_indicators`, an integer profile pref,
+  default 8, so nothing changes for anyone who leaves it). The count is the
+  Island's total budget: pins in the recessed well, then the active section's
+  open icons, the rest in `+N`, with the active tab always keeping its slot.
+  Off shows no well, icons or `+N`, and the site's favicon returns beside the
+  address. Narrow pills still give way below the chosen count. Vertical Tabs
+  and splits still hide the row. `blanc_prototype_ui.cc` sends the clamped
+  value as `islandTabIndicators` and re-sends it when the pref changes, so
+  open Islands follow at once; `renderer.js`'s `dotCap()` reads it. Strings
+  in all six languages are fork strings (`settings.islandTabIndicators.*`).
+  The pref is device-local and not carried by profile import or Sync,
+  since shipping has no such setting. Patch 0144 adds 4 paths and 5 hunks,
+  none new to the lane. The 135 incremental desktop patches cover 433
+  distinct paths and 1116 hunks (466 paths and 1305 hunks with the
+  foundation baseline).
+
 - **2026-12-12 — Blanc 2.0 Phase 4 spike, native Island glass on macOS (off by default).**
   Regenerate GN for `blanc/ui.gni`. No upstream patch or served path changed.
   On macOS 26+ use `--enable-features=BlancMacLiquidGlass`. One AppKit
@@ -4651,6 +4669,21 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 `native-tint-styles.mjs` adds the border, the gradient over a color and the
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
+
+**Fourteenth Windows beta public (2026-12-14):** Blanc Beta 160.0.8195.948, GitHub
+pre-release `chromium-beta-windows-160.0.8195.948` at `808ff1993` (never latest;
+v1.56.0 stayed latest), published 03:08 UTC (10:08 p.m. EST, December 13) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261213-1446` passed 636 suite cases with none rerun, signing run 49194544071
+(owner-approved), owner-signed package `ac7dbe82…`, staging gate 49199218496, whose
+update proof updated the public 942 to 948, Sigstore-signed `SHA256SUMS` (Safari's
+callback timed out; the owner entered the code), verify-public 49203247854.
+Candidate `windows-x64-f52e2cd0e242585f`. Its changes: the Blanc 2.0 look (Allo, the
+new wordmark, eight themes with Champagne the default, the closed Island as a pill of
+site icons, the open-sea Start Page wallpaper), Blanc Canvas, and the blocker's status
+in the interface language. blanc.day offers 160.0.8195.948 (#1979; blanc-ping
+`7cda6b87`, Production `f6da20f0`). The same night's Linux half failed on
+`F41-named-workspaces.feature:16` on arm64 twice; the cause and fix are `7d0ade4f5`.
 
 **Thirteenth Windows beta public (2026-12-11):** Blanc Beta 160.0.8195.942, GitHub
 pre-release `chromium-beta-windows-160.0.8195.942` at `dbe3e8b97` (never latest;

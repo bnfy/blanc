@@ -796,6 +796,13 @@ int IslandStripHeight(Profile* profile) {
   const std::string& size = profile->GetOriginalProfile()->GetPrefs()->GetString(kIslandSizePref);
   return size == "large" ? 76 : size == "extra-large" ? 84 : 68;
 }
+// How many tab icons the closed Island shows (registered by patch 0144):
+// 0 hides them, 1-8 caps them; renderer.js's DOT_CAP is the most it draws.
+constexpr char kIslandTabIndicatorsPref[] = "blanc.island.tab_indicators";
+int IslandTabIndicators(Profile* profile) {
+  const int count = profile->GetOriginalProfile()->GetPrefs()->GetInteger(kIslandTabIndicatorsPref);
+  return count >= 0 && count <= 8 ? count : 8;
+}
 
 constexpr char kOwnerKey[] = "blanc-prototype-owner";
 constexpr int kIslandViewId = 0x424c;
@@ -5165,6 +5172,7 @@ base::DictValue Snapshot(BrowserWindowInterface* browser, Owner* owner) {
       // The shared TabsSnapshot contract still requires this field. Both
       // values of the retired profile preference now use site icons.
       .Set("islandTabIcons", true)
+      .Set("islandTabIndicators", IslandTabIndicators(browser->GetProfile()))
       .Set("searchPriorityResults", browser->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(kSearchPriorityResultsPref))
       .Set("visualTheme", std::string(blanc::VisualThemeId(visual_theme)))
       .Set("surfaceStyle", blanc::LegacySurfaceStyle(visual_theme))
@@ -6987,7 +6995,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
                       base::BindRepeating(&Handler::OnIslandAutoHideChanged, base::Unretained(this)));
     island_prefs_.Add(std::string(blanc::island_autohide::kStylePref),
                       base::BindRepeating(&Handler::OnIslandAutoHideStyleChanged, base::Unretained(this)));
-    for (const char* pref : {kVerticalTabsTextSizePref, kSearchPriorityResultsPref, kAppIconPref})
+    for (const char* pref : {kVerticalTabsTextSizePref, kSearchPriorityResultsPref, kAppIconPref,
+                             kIslandTabIndicatorsPref})
       island_prefs_.Add(pref, base::BindRepeating(&Handler::OnIslandSettingChanged, base::Unretained(this)));
     island_prefs_.Add(kIslandSiteColorsPref,
                       base::BindRepeating(&Handler::OnSiteColorsChanged, base::Unretained(this)));
