@@ -75,6 +75,8 @@ test('the hero leads with the headline, the address and one action, over the Mac
       assert.deepEqual(await hero.locator('.mail-link').allInnerTexts(), reservations.open ? ['Reserve your address'] : []);
       if (reservations.open) assert.equal(await hero.locator('a.mail-link').getAttribute('href'), '/mail/reserve');
       assert.equal(await hero.locator('.mail-note').first().innerText(), 'Free while Blancmail is in beta, for iPhone with iOS 26 or later, and on the web at inbox.day.');
+      const survey = hero.getByRole('link', { name: 'Take the two-minute survey' });
+      assert.equal(await survey.getAttribute('href'), '/mail/beta-survey');
       const action = await primary.boundingBox();
       assert.ok(action.y + action.height <= 844, 'the primary action is on the first screen');
 
@@ -541,7 +543,7 @@ test('the page signs off with the lettering, the beta and its links', async () =
     assert.equal(await close.locator('img').getAttribute('alt'), 'Blancmail');
     assert.equal(await close.locator('.mail-button').getAttribute('href'), iphoneBeta.joinUrl);
     assert.deepEqual(await close.locator('nav a').evaluateAll(all => all.map(a => a.getAttribute('href'))),
-      [...(reservations.open ? ['/mail/reserve'] : []), '/mail/privacy', '/mail/terms', 'mailto:support@blanc.day']);
+      [...(reservations.open ? ['/mail/reserve'] : []), '/mail/beta-survey', '/mail/privacy', '/mail/terms', 'mailto:support@blanc.day']);
   } finally { await context.close(); }
 });
 
