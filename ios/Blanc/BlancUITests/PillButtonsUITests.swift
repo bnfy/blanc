@@ -29,7 +29,9 @@ final class PillButtonsUITests: XCTestCase {
     let back = app.buttons["pill.back"], forward = app.buttons["pill.forward"], plus = app.buttons["New tab"]
     XCTAssertTrue(back.waitForExistence(timeout: 5))
     XCTAssertFalse(forward.exists)
-    XCTAssertTrue(plus.exists)
+    // Stop stands in New tab's place while the Start Page loads, which on a
+    // busy runner can take a while.
+    XCTAssertTrue(plus.waitForExistence(timeout: 30), "New tab, once the page has loaded")
     XCTAssertFalse(back.isEnabled, "a new tab has nowhere to go back to")
     XCTAssertLessThanOrEqual(back.frame.maxX, pill.frame.minX)
     XCTAssertGreaterThan(plus.frame.midX, pill.frame.maxX)
@@ -43,7 +45,14 @@ final class PillButtonsUITests: XCTestCase {
     input.tap(); input.typeText("/settings\n")
     let row = app.descendants(matching: .any).matching(identifier: "settings.islandHistoryButtons").firstMatch
     XCTAssertTrue(app.reveal(row, timeout: 15))
-    row.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+    // 0.9, as the other Settings tests tap: at 0.95 the tap fell on the
+    // switch's very edge (x 356 of a switch ending at 356), which iOS 27
+    // doesn't count as a tap on it, so Back and Forward stayed on.
+    row.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+    // Done only once the switch reads off: tapped while it still moved, the
+    // sheet closed with Back and Forward on.
+    let off = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '0'"), object: row)
+    XCTAssertEqual(XCTWaiter().wait(for: [off], timeout: 5), .completed, "Back and Forward turned off")
     app.buttons["settings.done"].tap()
     XCTAssertTrue(app.buttons["Reload page"].waitForExistence(timeout: 5))
     XCTAssertLessThanOrEqual(app.buttons["Reload page"].frame.maxX, pill.frame.minX)
