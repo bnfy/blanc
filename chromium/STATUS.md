@@ -4692,6 +4692,21 @@ The Washington Post (a 1 px border above the row read) and Instagram in dark.
 top-to-bottom gradient; with `native-tint-idle.mjs` it passed on night `20261210-0400`'s Windows
 prototype (run 48549913021; no page copies from styles, none while idle).
 
+**Fifteenth Windows beta public (2026-12-14):** Blanc Beta 160.0.8195.952, GitHub
+pre-release `chromium-beta-windows-160.0.8195.952` at `211075ef7` (never latest;
+v1.56.0 stayed latest), published 14:28 UTC (9:28 a.m. EST) through
+`windows-beta-prep.mjs` and `windows-release.mjs`, all ten stages: night
+`20261214-0400` passed 636 suite cases with none rerun, signing run 49296615843
+(owner-approved), owner-signed package `77ddd739…`, staging gate 49300790476, whose
+update proof updated the public 948 to 952, Sigstore-signed `SHA256SUMS`,
+verify-public 49309507466. Candidate `windows-x64-0d84e37d476e250b`. Its changes:
+Settings → Appearance → Tab icons on the Island (1 to 8, or Off, the rest counted in
++N), the closed Island's corners matching Blanc for iPhone's Island, ad and tracker
+lists updated December 12, 2026, and a steady Spaces menu (no scrollbar shifting its
+Edit buttons). Before the draft, the new Settings row (default 8) and the closed
+Island were seen on the night's beta in the owner's Windows 11 VM. blanc.day offers
+160.0.8195.952 (#1985; blanc-ping `c96eba15`, Production `28c7101f`).
+
 **Fourteenth Windows beta public (2026-12-14):** Blanc Beta 160.0.8195.948, GitHub
 pre-release `chromium-beta-windows-160.0.8195.948` at `808ff1993` (never latest;
 v1.56.0 stayed latest), published 03:08 UTC (10:08 p.m. EST, December 13) through
@@ -5065,6 +5080,21 @@ verify-public 46323285969 passed on all six legs. Update-proof and verify-public
 a GitHub API error reading a run's jobs while the run passed; `c4d1ff608` (`follow-run.mjs`) makes
 both release scripts follow a run's own result instead. Production pkg.blanc.day is on generation
 918; latest stayed v1.53.0. Ledger: `chromium/release/linux-ledger.json`.
+
+**Blanc Beta for Linux 160.0.8195.951 is public (December 14, 2026)**, published at 14:08 UTC from
+`7d0ade4f5` with 950 as its proof-only N-1, from night `20261213-2221` (637 suite cases on x64 and on
+arm64, none rerun). It is the first Linux beta with the Blanc 2.0 look (Allo, the new wordmark, eight
+themes with Champagne the default, site icons in the closed Island, the open-sea Start Page wallpaper)
+and Blanc Canvas; Site protection now names the blocker's status in the chosen language, and the
+Spaces menu no longer shows a scrollbar that shifted its Edit buttons. The first sign attempt stopped
+when its second Touch ID prompt (repository signing) timed out; the rerun passed. The first update
+proof (49297390063) passed five legs and timed out on Fedora arm64 waiting for the relaunched Island;
+the rerun 49298233527 passed on all six, with repository lifecycle 49298864820. The VM hand check
+moved the public 944 to 951 through Restart to update, with apt and PackageKit offering it, and saw
+the new look, the eight themes, Blanc Canvas and the closed Island's site icons on 951
+(`chromium/linux/hand-checks-l3.md`); verify-public 49305277369 passed on all six legs. Production
+pkg.blanc.day is on generation 951; latest stayed v1.56.0. Website #1985. Ledger:
+`chromium/release/linux-ledger.json`.
 
 **Blanc Beta for Linux 160.0.8195.944 is public (December 11, 2026)**, published at 20:28 UTC from
 `dbe3e8b97` with 943 as its proof-only N-1, the first Linux beta on Chromium 160.0.8195.19. It carries
