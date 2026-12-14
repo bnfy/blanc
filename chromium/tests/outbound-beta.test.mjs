@@ -3,7 +3,7 @@
 // could have sent was blocked and no network log names an outside host.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {netlogHosts, judgeBeta, dnsQuestion, readControls} from './outbound/analyze-beta.mjs';
+import {netlogHosts, judgeBeta, dnsQuestion, readControls, parseProcessWatch} from './outbound/analyze-beta.mjs';
 import {PROBE_HOST} from './outbound/beta-scenarios.mjs';
 
 const T = iso => Date.parse(iso);
@@ -12,7 +12,7 @@ const control = {name: 'tcp', address: '93.184.216.34', port: 443, started: '202
 const controlHit = {at: T('2026-11-14T10:00:11Z'), address: control.address, port: 443};
 const scenarios = [{name: 'startup-idle'}, {name: 'private-window'}];
 const netlog = hosts => new Map(Object.entries(hosts));
-const clean = () => ({controls: [control], pflog: [controlHit], run, scenarios,
+const clean = () => ({controls: [control], pflog: [controlHit], run, scenarios, processWatch: {started: true, foreign: []},
   owners: new Map([['17.1.2.3', new Set(['apsd'])]]),
   netlogs: {'startup-idle': netlog({localhost: 9, [PROBE_HOST]: 3}), 'private-window': netlog({localhost: 4, [PROBE_HOST]: 2})}});
 
@@ -44,6 +44,8 @@ test('the beta fails on its own outside traffic and the run is invalid without i
     [i => { i.pflog.length = 0; }, /control tcp .* was not seen in the pf log/],
     [i => { i.owners = new Map(); }, /nettop saw no connections/],
     [i => { i.run = null; }, /no start and end time/],
+    [i => { i.processWatch = null; }, /the process watch did not run/],
+    [i => { i.processWatch = {started: false, foreign: []}; }, /the process watch did not run/],
   ]) {
     const input = clean(); change(input);
     const report = judgeBeta(input);
@@ -107,6 +109,20 @@ test('a failed browser control fails the check unless the owner waived it, and t
   assert.throws(() => readControls([['controls-before.json', {controls: [], browserError: 'Error'}]], 'Owner'), /no controls ran/);
 });
 
+test('a process of a tested app running as another user fails the run', () => {
+  const exe = '/Users/Shared/blanc-outbound/beta/Blanc Beta.app/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices/Downloader.xpc/Contents/MacOS/Downloader';
+  const text = '# started 2026-11-14T10:00:00Z: processes of /Users/Shared/blanc-outbound/beta and /Users/Shared/blanc-outbound/prototype not running as uid 504\n' +
+    `2026-11-14T10:05:00Z   502 4242 ${exe}\n2026-11-14T10:05:01Z   502 4242 ${exe}\n`;
+  const watch = parseProcessWatch(text);
+  assert.equal(watch.started, true); assert.equal(watch.foreign.length, 2);
+  const report = judgeBeta({...clean(), processWatch: watch});
+  assert.equal(report.verdict, 'fail');
+  assert.deepEqual(report.problems, [`a process of a tested app ran outside the test user, so outside the pf rule: ${exe} as uid 502 (2 sample(s))`]);
+  assert.deepEqual(parseProcessWatch('# started 2026-11-14T10:00:00Z: …\n'), {started: true, foreign: []});
+  assert.equal(parseProcessWatch('').started, false, 'an empty file proves nothing');
+  assert.equal(judgeBeta(clean()).processWatch.foreignSamples, 0);
+});
+
 test('the session check passes a quick start and refuses a slow or missing one', async () => {
   const {verdict, SLOW_MS} = await import('./outbound/session-check.mjs');
   assert.equal(verdict(1800).ok, true);
@@ -114,4 +130,8 @@ test('the session check passes a quick start and refuses a slow or missing one',
   assert.equal(verdict(SLOW_MS).ok, false);
   assert.match(verdict(31000).message, /took 31\.0 s.*Log blanc-test out and back in/);
   assert.match(verdict(null).message, /didn't start within 45 s/);
+  assert.match(verdict(900, 'anthonyjloria').message, /starts in 900 ms as blanc-test in anthonyjloria's session/);
+  const slow = verdict(31000, 'anthonyjloria').message;
+  assert.match(slow, /took 31\.0 s to start as blanc-test in anthonyjloria's session/);
+  assert.doesNotMatch(slow, /Log blanc-test out/, 'blanc-test needs no login of its own');
 });
