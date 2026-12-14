@@ -28,8 +28,13 @@ hardware stays pending.
   `island-glass-mac.test.mjs`). It still applies only on macOS 26 or later
   and with Reduce transparency off, and `--disable-features=BlancMacLiquidGlass`
   turns it off. The next Mac night is the first to run the whole suite with
-  it on. Still open: on a dark page the glass reads as a light gray capsule,
-  and the Champagne and Muted Blues accents reach 2.8:1 on a mid-gray sample.
+  it on. Both issues open with it were fixed the same day: over a dark band
+  a light Island's glass and ink turn dark (`data-glass-dark`, the glass
+  views take the Dark Aqua appearance; checked through DevTools on the
+  Studio over dark, white and mid-gray pages, not yet seen in pixels), and
+  the 2.8:1 accents were the raw light accents, while light glass draws
+  them half ink, 4.76:1 or more in every theme (`island-glass-mac.test.mjs`
+  now measures that, with no exceptions).
 
 - **2026-12-14 — Liquid Glass checks on the Mac Studio (macOS 27.3, not 26).**
   The Studio runs macOS 27.3, the MacBook Pro's version, so neither Mac
