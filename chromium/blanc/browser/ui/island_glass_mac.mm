@@ -77,6 +77,7 @@ class IslandGlass final : public IslandGlassMac {
 
   void SetSurfaces(const base::ListValue& surfaces,
                    int tint,
+                   bool dark,
                    double zoom,
                    const gfx::Vector2d& origin) override {
     NSView* content = window_.contentView;
@@ -86,6 +87,8 @@ class IslandGlass final : public IslandGlassMac {
 
     if (@available(macOS 26, *)) {
       const bool recolor = tint != tint_;
+      const bool retone = dark != dark_;
+      dark_ = dark;
       // Untinted: a wash of the theme color made the glass milky, and
       // macOS adapts clear glass to what's beneath on its own.
       if (recolor) {
@@ -132,6 +135,13 @@ class IslandGlass final : public IslandGlassMac {
         if (std::isfinite(alpha) && effect.alphaValue != alpha)
           effect.alphaValue = alpha;
         if (!reuse || recolor) effect.tintColor = color_;
+        // Over a dark band the glass is dark, as the ink over it is; nil
+        // follows the Mac's appearance.
+        if (!reuse || retone) {
+          effect.appearance =
+              dark_ ? [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua]
+                    : nil;
+        }
       }
       while (surfaces_.count > index) {
         [surfaces_.lastObject removeFromSuperview];
@@ -199,6 +209,7 @@ class IslandGlass final : public IslandGlassMac {
     [surfaces_ removeAllObjects];
     tint_ = -1;
     color_ = nil;
+    dark_ = false;
   }
 
   void Sync() {
@@ -221,6 +232,7 @@ class IslandGlass final : public IslandGlassMac {
   bool page_fullscreen_ = false;
   std::optional<bool> showing_;
   int tint_ = -1;
+  bool dark_ = false;
   NSColor* __strong color_ = nil;
   base::WeakPtrFactory<IslandGlass> weak_factory_{this};
 };

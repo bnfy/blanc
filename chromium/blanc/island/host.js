@@ -412,6 +412,10 @@
     const fromLayer = rgb ? '#' + rgb.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('') : '';
     const next = fromLayer || hex(color) || hex(getComputedStyle(hostRoot).getPropertyValue('--canvas').trim())
       || (darkScheme.matches ? '#0e0e0e' : '#ffffff');
+    // Native glass takes its tone from the band behind it (setNativeGlass).
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(next.slice(i, i + 2), 16));
+    const tone = 0.299 * r + 0.587 * g + 0.114 * b < 128 ? 'dark' : 'light';
+    if (hostRoot.dataset.bandTone !== tone) hostRoot.dataset.bandTone = tone;
     if (next === bandColorSent) return;
     bandColorSent = next;
     request('bandColor', [next]).catch(() => {});
@@ -3718,6 +3722,8 @@
       const cards = panel ? [panel, ...popovers] : [];
       pills.forEach(mark);
       if (cards.length) mark(overlay.contentDocument.documentElement);
+      const toned = [...pills, ...cards, extensions].filter(Boolean);
+      toned.forEach(node => node.removeAttribute('data-glass-dark'));
       if (!enabled) return;
 
       let raf = 0;
@@ -3729,9 +3735,9 @@
       const sizes = new ResizeObserver(report);
       const invalidate = () => sizes.observe(hostRoot);
       const changes = new MutationObserver(records => {
-        // Covering the other copy of the pill is paint only. Observing
-        // our own write would request another resize pass during layout.
-        if (records.some(record => record.attributeName !== 'data-glass-covered')) invalidate();
+        // Covering the other copy of the pill, or toning it, is paint only.
+        // Observing our own write would request another resize pass.
+        if (records.some(record => !['data-glass-covered', 'data-glass-dark'].includes(record.attributeName))) invalidate();
       });
       function schedule() {
         if (raf) return;
@@ -3796,11 +3802,17 @@
 
         const surface = getComputedStyle(hostRoot).getPropertyValue('--surface').trim();
         const tint = /^#[0-9a-f]{6}$/i.test(surface) ? parseInt(surface.slice(1), 16) : -1;
-        const next = JSON.stringify([surfaces, tint, innerWidth, stripH(), devicePixelRatio, glassButtons]);
+        // Glass follows the Mac's appearance; over a dark band in a light
+        // Island it would be a light gray capsule. Make the glass and the
+        // ink over it dark there (visual-themes.css [data-glass-dark]).
+        const islandDark = hostRoot.dataset.theme ? hostRoot.dataset.theme !== 'light' : !!darkScheme.matches;
+        const dark = !islandDark && hostRoot.dataset.bandTone === 'dark';
+        toned.forEach(node => node.toggleAttribute('data-glass-dark', dark));
+        const next = JSON.stringify([surfaces, tint, dark, innerWidth, stripH(), devicePixelRatio, glassButtons]);
         if (last === next) return;
         last = next;
         header.style.setProperty('--glass-band', glassBandClip(surfaces));
-        request('glassSurfaces', [surfaces, tint]).catch(error => notice(error.message));
+        request('glassSurfaces', [surfaces, tint, dark]).catch(error => notice(error.message));
       }
     }
     frames.forEach(frame => frame.addEventListener('load', bindFrames));

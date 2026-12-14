@@ -297,6 +297,34 @@ test('a closing panel fades its glass with it, and a whole surface sends no opac
   }
 });
 
+test('over a dark band in light mode, the glass and its ink turn dark', () => {
+  // The glass follows the Mac's appearance, so over a dark site it was a
+  // light gray capsule with dark ink. The band's tone decides instead.
+  const h = harness();
+  h.setNativeGlass(true);
+  h.turn();
+  const pillDark = () => h.pill.hasAttribute('data-glass-dark');
+  assert.equal(h.messages.at(-1)[2], false);
+  assert.equal(pillDark(), false);
+  h.hostRoot.dataset.bandTone = 'dark';
+  h.dirty(); h.turn();
+  assert.equal(h.messages.at(-1)[2], true, 'native glass is told to go dark');
+  assert.equal(pillDark(), true, 'the pill takes dark ink');
+  h.panel.visible = true;
+  h.dirty(); h.turn();
+  assert.equal(h.panel.hasAttribute('data-glass-dark'), true, 'so does the open panel');
+  h.hostRoot.dataset.bandTone = 'light';
+  h.dirty(); h.turn();
+  assert.equal(h.messages.at(-1)[2], false);
+  assert.equal(h.panel.hasAttribute('data-glass-dark'), false);
+  // Reduce Transparency: the solid Island keeps the theme's own palette.
+  h.hostRoot.dataset.bandTone = 'dark';
+  h.dirty(); h.turn();
+  h.setNativeGlass(false);
+  assert.equal(pillDark(), false);
+  assert.equal(h.panel.hasAttribute('data-glass-dark'), false);
+});
+
 test('starting with Reduce Transparency needs no geometry, and motionless changes need no animation loop', () => {
   const h = harness();
   h.setNativeGlass(false);
