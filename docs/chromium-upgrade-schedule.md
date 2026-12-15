@@ -21,7 +21,10 @@ watch that enforces it.
 5. **Blanc 2.0.0 ships on Chromium 161, and 161 is the betas' last move.**
    See "Blanc 2.0.0 and the last beta".
 
-Still open: Android (decision 5 below); see "What this plan still needs".
+6. **Android goes straight to production every two weeks.** There is no
+   beta soak. Each move goes to 20% of installs, then to everyone within the
+   7 days. This retires the four-week section of
+   [`android/channels.md`](android/channels.md).
 
 ## Why this plan exists
 
@@ -238,12 +241,6 @@ re-record, and the dry-run plan before `--allow-large-build`.
   bring the owner Extended Stable for Mac and Windows again, along with
   what it would cost Linux.
 
-## What this plan still needs
-
-5. **Android:** confirm that it moves every two weeks with no beta soak,
-   starting with the 160 deadline of January 12. That retires the
-   four-week section of `docs/android/channels.md`.
-
 ## Work to set this up
 
 | Work | Before |
@@ -254,5 +251,5 @@ re-record, and the dry-run plan before `--allow-large-build`.
 | Mac Studio second source folder for the private early build (asked separately: it is setup, not a scheduled move) | Jan 13 |
 | End of Blanc Beta: its own plan, with owner-approved copy (`docs/marketing-claims.md`). It covers the last beta per platform pointing people to Blanc 2.0; the beta downloads on `/download`, `/dl/beta*` on blanc-ping, the Sparkle beta feed, the Windows beta update server and the `blanc-beta` package on `pkg.blanc.day`; dropping the beta outputs from the nightlies; and whether beta users' data moves into 2.0 | Before 2.0.0 |
 | Release watch: rename the desktop lane from "Blanc Beta" to "Blanc" | 2.0.0's release |
-| `docs/android/channels.md`: replace the four-week stable section (after decision 5) | Jan 12 |
+| `docs/android/channels.md`: two-week stable section replaces the four-week one | Done with this plan |
 | Readiness plan on `chromium/next`: the release candidate on 161 (not 160), G8's betas ending at 2.0, and 161 as their last milestone | Next readiness-plan update |
