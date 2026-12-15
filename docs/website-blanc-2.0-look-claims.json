@@ -1,0 +1,220 @@
+{
+  "scope": "Blanc 2.0 draws the resting Island's tabs as site icons (Direction D: pinned tabs as tiles in a recessed well, open tabs as bare site icons with the current one underlined, private tabs dashed, a group's color as a tint), not as dots. The site's product drawings moved to the fork's Island on the Phase 5 branch site/blanc-2.0-look, and the sentences that described dots changed with them (owner approved the wording on December 15, 2026). The branch merges on Blanc 2.0's release day, so these claims become release-backed with 2.0.0; before that they describe the fork's source. retired lists the wording each file no longer carries.",
+  "decided": "2026-12-15",
+  "release": "pending 2.0.0",
+  "evidenceRef": "chromium/blanc/island on main at 127086994 (renderer.js islandDots and tabDot; styles.css, the Direction D block)",
+  "retired": [
+    {
+      "source": "site/src/pages/index.astro",
+      "exactWording": "At rest Back and forward, your tabs as dots, the site and the blocker count, in one slim band.",
+      "reason": "Blanc 2.0 draws tabs as site icons, not dots."
+    },
+    {
+      "source": "site/src/pages/features.astro",
+      "exactWording": "Create a group with /group and a name, or from a tab’s right-click menu. The Island shows the current group’s tabs as dots, and other groups fold away in the ⌘L panel. Drag tabs and groups into the order you want.",
+      "reason": "Blanc 2.0 draws tabs as site icons, not dots."
+    },
+    {
+      "source": "site/src/components/guides/island.astro",
+      "exactWording": "At rest, the island shows the tabs in your current group as dots, the site you are on, and a quiet shield. Click the shield to see the connection and change Blanc Blocker for that site.",
+      "reason": "Blanc 2.0 draws tabs as site icons, not dots."
+    },
+    {
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "At rest, the island shows the tabs in your current group as dots, the site you are on, and a quiet shield. Click the shield to see the connection and change Blanc Blocker for that site.",
+      "reason": "Blanc 2.0 draws tabs as site icons, not dots."
+    },
+    {
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Blanc's resting island in a slim band above the GitHub website, showing tab dots, back and forward navigation, and the current domain github.com.",
+      "reason": "Blanc 2.0 draws tabs as site icons, not dots."
+    },
+    {
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "A Blanc private tab: the island has a dashed outline and hollow tab dots with a 'private' quick-exit chip, in a slim band above Blanc's dark private page.",
+      "reason": "Blanc 2.0 draws tabs as site icons, not dots."
+    },
+    {
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Right-click a group’s header, or press its ⋮, and pick one of eight colors. The group’s block takes a light tint, and its tabs’ dots in the Island take the color. Groups start without one.",
+      "reason": "Blanc 2.0 draws tabs as site icons, not dots."
+    },
+    {
+      "source": "site/src/components/guides/tab-groups.astro",
+      "exactWording": "Right-click a group’s header, or press its ⋮, and pick one of eight colors. The group’s block takes a light tint, and its tabs’ dots in the Island take the color. Groups start without one.",
+      "reason": "Blanc 2.0 draws tabs as site icons, not dots."
+    }
+  ],
+  "claims": [
+    {
+      "id": "look20-001",
+      "source": "site/src/pages/index.astro",
+      "exactWording": "At rest Back and forward, your tabs as site icons, the site and the blocker count, in one slim band.",
+      "replaces": [
+        "website-cinematic-homepage-claims-v1.34.json#cinema-island-rest"
+      ],
+      "verdict": "pending-2.0",
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/styles.css"
+      ]
+    },
+    {
+      "id": "look20-002",
+      "source": "site/src/pages/features.astro",
+      "exactWording": "Create a group with /group and a name, or from a tab’s right-click menu. The Island shows the current group’s tabs as site icons, and other groups fold away in the ⌘L panel. Drag tabs and groups into the order you want.",
+      "replaces": [
+        "website-features-bento-claims-v1.30.json#bento-130-092"
+      ],
+      "verdict": "pending-2.0",
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/styles.css"
+      ]
+    },
+    {
+      "id": "look20-003",
+      "source": "site/src/components/guides/island.astro",
+      "exactWording": "At rest, the island shows the tabs in your current group as site icons, the site you are on, and a quiet shield. Click the shield to see the connection and change Blanc Blocker for that site.",
+      "replaces": [
+        "website-revamp-claims-v1.27.json#revamp-copy-110"
+      ],
+      "verdict": "pending-2.0",
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/styles.css"
+      ]
+    },
+    {
+      "id": "look20-004",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "At rest, the island shows the tabs in your current group as site icons, the site you are on, and a quiet shield. Click the shield to see the connection and change Blanc Blocker for that site.",
+      "replaces": [
+        "website-revamp-claims-v1.27.json#feature-retained-revamp-copy-110"
+      ],
+      "verdict": "pending-2.0",
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/styles.css"
+      ]
+    },
+    {
+      "id": "look20-005",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Blanc's resting island in a slim band above the GitHub website, showing tab icons, back and forward navigation, and the current domain github.com.",
+      "replaces": [
+        "website-revamp-claims-v1.27.json#messaging-125-002",
+        "website-trust-claims-v1.25.json#messaging-125-002",
+        "website-trust-claims-v1.26.json#messaging-125-002"
+      ],
+      "verdict": "pending-2.0",
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/styles.css"
+      ]
+    },
+    {
+      "id": "look20-006",
+      "source": "site/src/pages/features/private-tabs.astro",
+      "exactWording": "A Blanc private tab: the island has a dashed outline, tab icons with dashed outlines and a 'private' quick-exit chip, in a slim band above Blanc's dark private page.",
+      "replaces": [
+        "website-revamp-claims-v1.27.json#messaging-125-015",
+        "website-trust-claims-v1.25.json#messaging-125-015",
+        "website-trust-claims-v1.26.json#messaging-125-015"
+      ],
+      "verdict": "pending-2.0",
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/styles.css"
+      ]
+    },
+    {
+      "id": "look20-007",
+      "source": "site/src/pages/features/tab-groups.astro",
+      "exactWording": "Right-click a group’s header, or press its ⋮, and pick one of eight colors. The group’s block takes a light tint, and its tabs’ icons in the Island take a tint of the color. Groups start without one.",
+      "replaces": [
+        "website-v1.37-claims.json#v137-003"
+      ],
+      "verdict": "pending-2.0",
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/styles.css"
+      ]
+    },
+    {
+      "id": "look20-008",
+      "source": "site/src/components/guides/tab-groups.astro",
+      "exactWording": "Right-click a group’s header, or press its ⋮, and pick one of eight colors. The group’s block takes a light tint, and its tabs’ icons in the Island take a tint of the color. Groups start without one.",
+      "replaces": [
+        "website-v1.37-claims.json#v137-013"
+      ],
+      "verdict": "pending-2.0",
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/styles.css"
+      ]
+    },
+    {
+      "id": "look20-009",
+      "source": "site/src/pages/media.astro",
+      "exactWording": "the current group’s tabs as site icons",
+      "verdict": "pending-2.0",
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/styles.css"
+      ]
+    },
+    {
+      "id": "look20-010",
+      "source": "site/src/pages/features/island.astro",
+      "exactWording": "Blanc's resting island, showing the site's address, tab icons, navigation, and the blocking control.",
+      "verdict": "pending-2.0",
+      "evidence": [
+        "chromium/blanc/island/renderer.js",
+        "chromium/blanc/island/styles.css"
+      ]
+    }
+  ],
+  "reviewedCopyUpdates": [
+    {
+      "source": "site/src/pages/features.astro",
+      "replacements": [
+        {
+          "before": "The Island shows the current group’s tabs as dots",
+          "after": "The Island shows the current group’s tabs as site icons"
+        }
+      ]
+    },
+    {
+      "source": "site/src/pages/features/island.astro",
+      "replacements": [
+        {
+          "before": "showing tab dots",
+          "after": "showing tab icons"
+        },
+        {
+          "before": "the tabs in your current group as dots",
+          "after": "the tabs in your current group as site icons"
+        }
+      ]
+    },
+    {
+      "source": "site/src/pages/features/private-tabs.astro",
+      "replacements": [
+        {
+          "before": "the island has a dashed outline and hollow tab dots with a 'private' quick-exit chip,",
+          "after": "the island has a dashed outline, tab icons with dashed outlines and a 'private' quick-exit chip,"
+        }
+      ]
+    },
+    {
+      "source": "site/src/pages/features/tab-groups.astro",
+      "replacements": [
+        {
+          "before": "tabs&rsquo; dots in the Island take the color",
+          "after": "tabs&rsquo; icons in the Island take a tint of the color"
+        }
+      ]
+    }
+  ]
+}

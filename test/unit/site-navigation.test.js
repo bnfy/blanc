@@ -40,6 +40,13 @@ test('retained feature pages preserve their search metadata, prose and anchors f
   reviewedBefore = reviewedBefore
    .replaceAll('https://blancbrowser.com', 'https://blanc.day')
    .replaceAll('support@blancbrowser.com', 'support@blanc.day');
+  // Blanc 2.0 draws the Island's tabs as site icons; the dots wording changed
+  // with the Phase 5 drawings (docs/website-blanc-2.0-look-claims.json).
+  for (const {before: oldCopy, after: newCopy} of JSON.parse(read('docs/website-blanc-2.0-look-claims.json')).reviewedCopyUpdates
+   .filter(update => update.source === file).flatMap(update => update.replacements)) {
+   assert.ok(reviewedBefore.includes(oldCopy), `${file}: obsolete 2.0 copy update`);
+   reviewedBefore = reviewedBefore.replace(oldCopy, newCopy);
+  }
   const after = read(file);
   for (const property of ['title', 'description', 'path']) {
    // Search metadata changes only through a recorded, reviewed copy update.
