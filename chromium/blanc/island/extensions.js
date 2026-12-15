@@ -1,301 +1,450 @@
 'use strict';
-// Installed actions and Store discovery share the picker. Chromium owns installation and popups.
+// The Island presents extension state. Chromium owns actions, prompts and policy.
 window.BlancExtensions = class {
-  static storeIconUrl(value) {
-    try {
-      const url = new URL(value);
-      return url.protocol === 'https:' && url.hostname === 'lh3.googleusercontent.com' &&
-        !url.username && !url.password && !url.port && !url.search && !url.hash ? url.href : '';
-    } catch { return ''; }
-  }
   constructor({ request, close, refreshGeometry, back }) {
     this.request = request;
     this.close = close;
     this.refreshGeometry = refreshGeometry;
-    this.back = back;
     this.panel = document.getElementById('extensionsPanel');
     this.search = document.getElementById('extensionSearch');
     this.list = document.getElementById('extensionList');
-    this.themes = document.getElementById('installedThemes');
-    this.themeList = document.getElementById('themeList');
+    this.empty = document.getElementById('extensionEmpty');
+    this.detail = document.getElementById('extensionDetail');
+    this.content = document.getElementById('extensionContent');
     this.message = document.getElementById('extensionMessage');
+    this.listBack = document.getElementById('extensionListBack');
+    this.tabs = ['extensionsDiscover', 'extensionsInstalled'].map(id => document.getElementById(id));
+    this.narrow = matchMedia('(width < 760px)');
     this.items = [];
-    this.selected = null;
-    this.busy = false;
-    this.storeItems = [];
-    this.iconCache = new Map();
-    this.searchGeneration = 0;
-    this.storeMessage = '';
-    this.search.addEventListener('input', () => this.searchStore());
+    this.visible = [];
+    this.session = this.generation = 0;
+    this.nativeDialogOpen = false;
+    this.search.addEventListener('input', () => {
+      this.showDetail(false);
+      this.filter();
+    });
     this.panel.addEventListener('keydown', event => this.keydown(event));
     document.getElementById('extensionsBack').addEventListener('click', () => back());
-    document.getElementById('extensionsEscape').addEventListener('click', () => close());
-    document.getElementById('extensionsManage').addEventListener('click', () => this.openPage('chrome://extensions/'));
-    document.getElementById('extensionsGet').addEventListener('click', () => this.openPage('https://chromewebstore.google.com/category/extensions'));
-    this.themeList.addEventListener('click', event => {
-      const button = event.target.closest('[data-theme-action]');
-      if (button && !button.disabled) this.themeAction(button.dataset.themeId, button.dataset.themeAction);
-    });
+    document.getElementById('extensionsEscape').addEventListener('click', () => this.escape());
+    this.listBack.addEventListener('click', () => this.toList());
+    this.tabs.forEach(tab => tab.addEventListener('click', () => this.switchTab(tab)));
     this.list.addEventListener('click', event => {
-      const button = event.target.closest('[data-extension-id]');
-      if (button && !button.disabled) this.activate(button.dataset.extensionId);
+      const row = event.target.closest('[data-extension-id]');
+      if (!row || this.busy) return;
+      const id = row.dataset.extensionId;
+      if (event.target.closest('.extension-row-open')) return this.activate(id);
+      this.select(id);
+      this.showDetail(true);
+      (this.narrow.matches ? this.listBack : this.search).focus();
     });
     this.list.addEventListener('contextmenu', event => {
       const row = event.target.closest('[data-extension-id]');
-      if (!row || !this.items.some(item => item.id === row.dataset.extensionId)) return;
+      if (!row || this.discover) return;
       event.preventDefault();
       this.activate(row.dataset.extensionId, true);
     });
-    this.list.addEventListener('pointermove', event => {
-      const button = event.target.closest('[data-extension-id]');
-      if (button && !button.disabled) this.select(button.dataset.extensionId, false);
+    this.narrow.addEventListener('change', () => {
+      this.showDetail(false);
+      if (!this.panel.hidden) this.refreshGeometry();
     });
   }
   async show() {
+    const session = ++this.session;
     this.panel.hidden = false;
-    this.search.value = '';
-    this.searchStore();
-    this.search.focus();
-    if (!this.items.length) this.message.textContent = 'Loading extensions…';
-    await this.update();
+    this.busy = this.nativeDialogOpen = false;
+    this.items = [];
+    this.serialized = null;
+    this.switchTab(this.tabs[1]);
+    this.message.textContent = 'Loading extensions…';
     this.refreshGeometry();
-    this.search.focus();
+    await this.update();
+    if (session === this.session) this.refreshGeometry();
   }
   hide() {
     this.panel.hidden = true;
-    clearTimeout(this.searchTimer);
-    this.searchGeneration++;
+    this.generation++;
+    this.updating = null;
+    this.nativeDialogOpen = this.busy = false;
   }
-  searchStore() {
-    const generation = ++this.searchGeneration;
-    clearTimeout(this.searchTimer);
-    this.storeItems = [];
-    const query = this.search.value.trim();
-    this.storeMessage = query.length < 2 ? (query ? 'Type at least two characters to search the Chrome Web Store.' : '') : 'Searching Chrome Web Store…';
-    this.render();
-    if (query.length < 2) return;
-    this.searchTimer = setTimeout(async () => {
-      try {
-        const result = await this.request('storeSearch', [query]);
-        if (generation !== this.searchGeneration || this.panel.hidden) return;
-        this.storeItems = result.items.filter(item => /^[a-p]{32}$/.test(item.id)).map(item => ({
-          ...item, id: `store-${item.id}`, storeId: item.id, enabled: true, icon: window.BlancExtensions.storeIconUrl(item.icon),
-        }));
-        if (this.selected === 'store-search' && this.storeItems.length) this.selected = null;
-        this.storeMessage = this.storeItems.length ? '' : 'No results available here. Open the Store to see the full search.';
-      } catch {
-        if (generation !== this.searchGeneration || this.panel.hidden) return;
-        this.storeMessage = 'Store search unavailable. You can still open the full search.';
-      }
-      this.render();
-    }, 350);
+  switchTab(current) {
+    this.discover = current === this.tabs[0];
+    for (const tab of this.tabs) {
+      tab.setAttribute('aria-selected', String(tab === current));
+      tab.tabIndex = tab === current ? 0 : -1;
+    }
+    document.getElementById('extensionBody').setAttribute('aria-labelledby', current.id);
+    this.list.setAttribute('aria-labelledby', current.id);
+    this.search.value = '';
+    this.search.placeholder = this.discover ? 'Search the Chrome Web Store' : 'Search your extensions';
+    this.search.setAttribute('aria-label', this.search.placeholder);
+    this.selected = null;
+    this.message.textContent = '';
+    this.showDetail(false);
+    this.filter();
+    this.search.focus();
   }
-  async update() {
-    if (this.panel.hidden || this.busy || this.updating) return;
-    this.updating = true;
+  showDetail(show) {
+    const detailOnly = show && this.narrow.matches && !!this.selected;
+    this.panel.classList.toggle('show-detail', detailOnly);
+    this.search.setAttribute('aria-expanded', String(!detailOnly));
+  }
+  toList() {
+    this.showDetail(false);
+    this.search.focus();
+  }
+  escape() {
+    if (this.nativeDialogOpen) return;
+    if (this.panel.classList.contains('show-detail')) return this.toList();
+    return this.close();
+  }
+  async update(force = false) {
+    if (this.panel.hidden || (!force && (this.busy || this.updating))) return;
+    const pending = this.updating = this.request('extensionsList');
     try {
-      const result = await this.request('extensions');
+      const result = await pending;
+      if (pending !== this.updating) return;
+      const navigated = this.tabId !== result.tabId || this.navigation !== result.navigation;
       this.tabId = result.tabId;
-      const items = result.items.sort((a, b) => Number(!!a.theme) - Number(!!b.theme) || a.name.localeCompare(b.name));
+      this.navigation = result.navigation;
+      const items = result.items.sort((a, b) => this.section(a) - this.section(b) ||
+        a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
       const key = JSON.stringify(items);
       if (key !== this.serialized) {
-        this.serialized = key;
+        if (this.serialized === null) this.message.textContent = '';
         this.items = items;
-        this.render();
-      } else if (!this.items.length) this.render();
-    } catch (error) {
-      this.message.textContent = error.message;
-    } finally { this.updating = false; }
-  }
-  render() {
-    const query = this.search.value.trim().toLocaleLowerCase();
-    const matching = this.items.filter(item => item.name.toLocaleLowerCase().includes(query));
-    this.renderThemes(matching.filter(item => item.theme));
-    this.visible = matching.filter(item => !item.theme);
-    this.visible.push(...this.storeItems.filter(item => !this.items.some(installed => installed.id === item.storeId)));
-    if (query) this.visible.push({
-      id: 'store-search', enabled: true, icon: '', storeSearch: true,
-      name: `Search Chrome Web Store for “${this.search.value.trim()}”`,
-    });
-    if (!this.visible.some(item => item.id === this.selected)) {
-      this.selected = this.visible[0]?.id ?? null;
-    }
-    this.list.replaceChildren();
-    let section = '';
-    for (const item of this.visible) {
-      const nextSection = item.storeId || item.storeSearch ? 'Chrome Web Store' : 'Installed';
-      if (nextSection !== section) {
-        const label = document.createElement('div');
-        label.className = 'extension-section';
-        label.setAttribute('role', 'presentation');
-        label.textContent = nextSection;
-        this.list.append(label);
-        section = nextSection;
+        this.serialized = key;
+        await this.filter();
+      } else if (!this.discover && (force || navigated)) {
+        await this.loadDetail();
       }
-      const row = document.createElement('button');
-      row.type = 'button';
-      row.className = 'extension-row';
-      row.id = `extension-${item.id}`;
+    } catch (error) {
+      if (pending === this.updating) this.message.textContent = error.message;
+    } finally {
+      if (pending === this.updating) this.updating = null;
+    }
+  }
+  section(item) { return item.status === 'attention' ? 0 : item.theme ? 2 : 1; }
+  status(item) {
+    if (item.status === 'attention') return ({
+      permissions: 'Needs approval', corrupted: 'Needs repair', unsupported: 'Unsupported',
+      blocklisted: 'Blocked', policy: 'Managed',
+    })[item.reason] || 'Needs attention';
+    if (item.theme) return item.active ? 'Active' : 'Off';
+    return !item.on ? 'Off' : item.runnable ? 'On' : 'Can’t run on this page';
+  }
+  node(tag, className, text) {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  button(label, className, action, handler, disabled = false, reason = '') {
+    const button = this.node('button', className, label);
+    button.type = 'button';
+    button.disabled = disabled;
+    button.dataset.control = action;
+    if (reason) button.title = reason;
+    button.addEventListener('click', handler);
+    return button;
+  }
+  icon(item, data = item.icon) {
+    if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data))
+      return this.node('span', 'extension-icon extension-icon-fallback', item.name.slice(0, 1).toLocaleUpperCase());
+    const image = this.node('img', 'extension-icon');
+    image.alt = '';
+    image.src = data;
+    return image;
+  }
+  filter() {
+    const query = this.search.value.trim().toLocaleLowerCase();
+    const items = this.discover ? [] : this.items.filter(item => item.name.toLocaleLowerCase().includes(query));
+    return this.renderList(items, this.discover ? 'Search the Chrome Web Store' :
+        this.items.length ? 'No matching extensions' : 'No extensions installed.');
+  }
+  renderList(items, empty) {
+    this.visible = items;
+    this.list.replaceChildren();
+    this.empty.hidden = items.length > 0;
+    this.empty.textContent = items.length ? '' : empty;
+    let section = -1;
+    for (const item of items) {
+      if (!this.discover && section !== this.section(item)) {
+        section = this.section(item);
+        const label = this.node('h2', 'extension-section', ['Needs attention', 'Extensions', 'Themes'][section]);
+        label.setAttribute('role', 'presentation');
+        this.list.append(label);
+      }
+      const row = this.node('div', 'extension-row');
+      row.id = 'extension-' + item.id;
       row.dataset.extensionId = item.id;
       row.setAttribute('role', 'option');
-      row.tabIndex = -1;
-      // Unavailable actions remain manageable through their native context menu.
-      row.disabled = false;
-      row.title = item.title || item.name;
-      const icon = document.createElement('img');
-      icon.className = 'extension-icon';
-      icon.alt = '';
-      const fallback = document.createElement('span');
-      fallback.className = 'extension-icon extension-icon-fallback';
-      fallback.setAttribute('aria-hidden', 'true');
-      fallback.textContent = item.name.slice(0, 1).toLocaleUpperCase();
-      fallback.hidden = true;
-      if (item.storeId) {
-        icon.addEventListener('error', () => { icon.hidden = true; fallback.hidden = false; }, { once: true });
-        icon.hidden = true;
-        fallback.hidden = false;
-        if (item.icon) {
-          if (!this.iconCache.has(item.icon)) {
-            if (this.iconCache.size >= 32) this.iconCache.delete(this.iconCache.keys().next().value);
-            this.iconCache.set(item.icon, this.request('storeIcon', [item.icon]).catch(() => ''));
-          }
-          this.iconCache.get(item.icon).then(data => {
-            if (!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(data)) return;
-            icon.src = data;
-            icon.hidden = false;
-            fallback.hidden = true;
-          });
-        }
-      } else if (item.icon.startsWith('data:image/png;base64,')) icon.src = item.icon;
-      else icon.hidden = true;
-      const text = document.createElement('span');
-      text.className = 'extension-text';
-      const name = document.createElement('span');
-      name.className = 'extension-name';
-      name.textContent = item.name;
-      const detail = document.createElement('span');
-      detail.className = 'extension-detail';
-      detail.textContent = item.storeId ? (item.description || 'View in Chrome Web Store') : item.storeSearch ? 'See all results in Chrome Web Store' : item.enabled ? 'Open extension' : 'Unavailable on this page';
-      text.append(name, detail);
-      const hint = document.createElement('span');
-      hint.className = 'extension-enter';
-      hint.textContent = 'Enter';
-      hint.setAttribute('aria-hidden', 'true');
-      row.append(icon, fallback, text, hint);
+      const text = this.node('span', 'extension-text');
+      text.append(this.node('span', 'extension-name', item.name), this.statusNode(item));
+      row.append(this.icon(item), text);
+      if (item.status === 'attention') {
+        const alert = this.node('span', 'extension-alert', '!');
+        alert.setAttribute('aria-hidden', 'true');
+        row.append(alert);
+      }
+      if (item.runnable) {
+        // Enter and the detail button expose the same action to keyboard users.
+        const open = this.node('button', 'extension-row-open', 'Open');
+        open.tabIndex = -1;
+        row.append(open);
+      }
       this.list.append(row);
     }
-    this.message.textContent = this.storeMessage || (this.visible.length || matching.length ? '' : this.items.length ? 'No matching extensions' : 'No extensions installed. Search above to find your first one.');
-    this.select(this.selected, false);
-    this.refreshGeometry();
+    const selected = items.find(item => item.id === this.selected);
+    if (!selected) this.showDetail(false);
+    return this.select(selected?.id ?? items[0]?.id ?? null, false);
   }
-  renderThemes(items) {
-    // A list-box option is a single accessible item: its button descendants
-    // are flattened by macOS. Keep theme controls outside the combobox popup.
-    const focused = document.activeElement?.closest('[data-theme-action]');
-    const previous = focused ? { id: focused.dataset.themeId, action: focused.dataset.themeAction } : null;
-    this.themes.hidden = items.length === 0;
-    this.themeList.replaceChildren();
-    for (const item of items) {
-      const row = document.createElement('div'); row.className = 'extension-row theme-row';
-      const name = document.createElement('span'); name.className = 'extension-text';
-      name.id = `theme-name-${item.id}`;
-      name.textContent = item.name + (item.active ? ' — Active' : '');
-      row.setAttribute('role', 'group'); row.setAttribute('aria-labelledby', name.id);
-      row.append(name);
-      for (const action of ['applyTheme', 'removeTheme']) {
-        const button = document.createElement('button'); button.type = 'button';
-        button.dataset.themeAction = action; button.dataset.themeId = item.id;
-        button.textContent = action === 'applyTheme' ? 'Apply' : 'Remove';
-        button.setAttribute('aria-label', button.textContent + ' ' + item.name);
-        button.disabled = this.busy || (action === 'applyTheme' && item.active);
-        row.append(button);
-      }
-      this.themeList.append(row);
-    }
-    if (previous && !this.panel.hidden) {
-      const buttons = [...this.themeList.querySelectorAll('button:not(:disabled)')];
-      const target = buttons.find(b => b.dataset.themeId === previous.id && b.dataset.themeAction === previous.action)
-        || buttons.find(b => b.dataset.themeId === previous.id);
-      (target || this.search).focus();
-    }
+  statusNode(item) {
+    return this.node('span', item.status === 'attention' ? 'extension-status attention' : 'extension-status', this.status(item));
   }
   select(id, scroll = true) {
+    if (id !== this.selected || !id) {
+      this.detailKey = null;
+      this.content.replaceChildren();
+      this.detail.scrollTop = 0;
+    }
     this.selected = id;
-    for (const row of this.list.querySelectorAll('[data-extension-id]')) row.setAttribute('aria-selected', String(row.dataset.extensionId === id));
+    for (const row of this.list.querySelectorAll('[data-extension-id]'))
+      row.setAttribute('aria-selected', String(row.dataset.extensionId === id));
     if (id) {
-      this.search.setAttribute('aria-activedescendant', `extension-${id}`);
-      if (scroll) document.getElementById(`extension-${id}`)?.scrollIntoView({ block: 'nearest' });
+      this.search.setAttribute('aria-activedescendant', 'extension-' + id);
+      if (scroll) document.getElementById('extension-' + id)?.scrollIntoView({ block: 'nearest' });
     } else this.search.removeAttribute('aria-activedescendant');
+    return this.loadDetail();
   }
-  keydown(event) {
-    if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'a' && event.target === this.search) {
-      event.preventDefault();
-      this.search.select();
-      return;
-    }
-    if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); this.close(); return; }
-    if ((event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) &&
-        this.items.some(item => item.id === this.selected)) {
-      event.preventDefault();
-      this.activate(this.selected, true);
-      return;
-    }
-    if (event.target !== this.search) return;
-    const choices = this.visible ?? [];
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      const index = choices.findIndex(item => item.id === this.selected);
-      const direction = event.key === 'ArrowDown' ? 1 : -1;
-      this.select(choices[(index + direction + choices.length) % choices.length]?.id ?? null);
-    } else if (event.key === 'Enter' && this.selected) {
-      event.preventDefault();
-      this.activate(this.selected);
-    }
-  }
-  async activate(id, contextMenu = false) {
-    if (this.busy) return;
-    const storeItem = this.storeItems.find(item => item.id === id);
-    if (storeItem) {
-      await this.openPage(`https://chromewebstore.google.com/detail/${storeItem.storeId}`);
-      return;
-    }
-    if (id === 'store-search') {
-      const query = this.search.value.trim();
-      if (query) await this.openPage(`https://chromewebstore.google.com/search/${encodeURIComponent(query)}`);
-      return;
-    }
-    const installed = this.items.find(item => item.id === id);
-    if (!installed || (!contextMenu && !installed.enabled)) return;
-    if (installed.theme) { if (!contextMenu && !installed.active) await this.themeAction(id, 'applyTheme'); return; }
-    this.busy = true;
+  async loadDetail() {
+    const generation = ++this.generation;
+    const item = this.visible.find(row => row.id === this.selected);
+    this.detail.hidden = !item;
+    if (!item) return;
     try {
-      const tabId = this.tabId;
-      if (contextMenu) {
-        this.contextMenuOpen = true;
-        const selected = await this.request('extensionContextMenu', [id, tabId]);
-        this.contextMenuOpen = false;
-        if (selected) await this.close(false);
-        else if (!this.panel.hidden) this.search.focus();
-        return;
-      }
-      await this.close(false);
-      // Let the native anchor become visible before Chromium opens its popup.
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      await this.request('extensionAction', [id, tabId]);
+      const detail = await this.request('extensionDetail', [item.id, this.tabId]);
+      if (generation !== this.generation) return;
+      const key = JSON.stringify([item, detail, this.tabId]);
+      if (key === this.detailKey) return;
+      const focused = this.content.contains(document.activeElement) && document.activeElement.dataset.control;
+      this.detailKey = key;
+      this.renderDetail(item, detail);
+      if (focused) this.focusControl(focused);
     } catch (error) {
-      await window.BlancPrototypeHost.extensions();
+      if (generation !== this.generation) return;
+      this.detailKey = null;
+      this.content.replaceChildren();
       this.message.textContent = error.message;
-    } finally { this.contextMenuOpen = false; this.busy = false; }
+    }
   }
-  async themeAction(id, action) {
+  hero(item, detail) {
+    const hero = this.node('div', 'extension-hero');
+    const sunrise = this.node('img', 'extension-sunrise');
+    sunrise.alt = '';
+    sunrise.src = 'pages/icon-sunrise-gold.png';
+    hero.append(sunrise, this.icon(item, detail.icon128 || item.icon));
+    return hero;
+  }
+  renderDetail(item, detail) {
+    const caps = detail.capabilities;
+    const title = this.node('div', 'extension-title');
+    const heading = this.node('div', '');
+    const name = this.node('h2', '', item.name);
+    name.id = 'extensionName';
+    heading.append(name, this.statusNode(item));
+    title.append(heading, item.theme
+      ? this.button('Apply', 'extension-primary', 'apply', () => this.activate(item.id),
+          item.active || !caps.canToggle, caps.canToggleReason)
+      : this.button('Open', 'extension-primary', 'open', () => this.activate(item.id),
+          !item.runnable, item.runnable ? '' : 'Can’t run on this page'));
+    this.content.replaceChildren(this.hero(item, detail), title);
+    if (item.status === 'attention') this.content.append(this.banner(item, caps));
+    if (!item.theme) {
+      this.content.append(this.settings(item, detail));
+      if (detail.description || detail.warnings.length) {
+        const description = this.node('div', 'extension-card');
+        if (detail.description) description.append(this.node('p', '', detail.description));
+        if (detail.warnings.length) {
+          const warnings = this.node('ul', '');
+          for (const warning of detail.warnings) warnings.append(this.node('li', '', warning));
+          description.append(warnings);
+        }
+        this.content.append(description);
+      }
+      const foot = this.node('div', 'extension-footnote');
+      foot.append(this.node('p', '', 'Changes apply to every window in this profile.'));
+      const source = {store: 'Chrome Web Store', unpacked: 'Unpacked', policy: 'Installed by your organization', other: 'Other'};
+      foot.append('Version ' + detail.version + ' · ');
+      if (item.source === 'store' && detail.storeUrl)
+        foot.append(this.button(source.store, 'extension-link', 'store', () => this.openPage(detail.storeUrl)));
+      else foot.append(source[item.source]);
+      foot.append(' · ', this.seeInChrome(item));
+      this.content.append(foot);
+    }
+    const actions = this.node('div', 'extension-actions');
+    if (!caps.canRemove) actions.append(this.node('span', 'extension-footnote', caps.canRemoveReason));
+    actions.append(this.button('Remove…', 'extension-remove', 'remove',
+      () => this.mutate(item.theme ? 'removeTheme' : 'removeExtension', [item.id]),
+      !caps.canRemove, caps.canRemoveReason));
+    this.content.append(actions);
+  }
+  seeInChrome(item, primary = false) {
+    return this.button('See in Chrome', primary ? 'extension-primary' : 'extension-link',
+      primary ? 'repair' : 'chrome', () => this.openPage('chrome://extensions/?id=' + item.id));
+  }
+  banner(item, caps) {
+    const message = {
+      permissions: 'It asks for new permissions. Review them to turn it back on.',
+      corrupted: 'Its files changed on disk.',
+      unsupported: 'It no longer works in this version of Chromium.',
+      blocklisted: 'Chromium turned it off because it may be harmful.',
+      policy: 'Your organization manages this extension.',
+    };
+    const banner = this.node('div', 'extension-banner');
+    banner.append(this.node('span', '', message[item.reason]));
+    if (item.reason === 'permissions')
+      banner.append(this.button('Review…', 'extension-primary', 'review',
+        () => this.mutate('fixExtension', [item.id]), !caps.canToggle, caps.canToggleReason));
+    if (item.reason === 'corrupted') banner.append(this.seeInChrome(item, true));
+    return banner;
+  }
+  settings(item, detail) {
+    const card = this.node('div', 'extension-card');
+    const caps = detail.capabilities;
+    const setting = (label, control, capability) => {
+      const row = this.node('div', 'extension-setting');
+      const text = this.node('div', '', label);
+      control.setAttribute('aria-label', label);
+      control.disabled = !caps[capability];
+      if (control.disabled) text.append(this.node('div', 'extension-footnote', caps[capability + 'Reason']));
+      row.append(text, control);
+      card.append(row);
+    };
+    const toggle = (method, checked) => {
+      const button = this.button('', '', method, () => this.mutate(method, [item.id, !checked]));
+      button.setAttribute('role', 'switch');
+      button.setAttribute('aria-checked', String(checked));
+      return button;
+    };
+    setting('Turned on', toggle('setExtensionEnabled', item.on), 'canToggle');
+    const site = detail.siteAccess;
+    if (site) {
+      const tabId = this.tabId;
+      const select = this.node('select', 'extension-access');
+      select.dataset.control = 'setExtensionSiteAccess';
+      const labels = {click: 'When you click it', site: 'On ' + site.site, all: 'On all sites'};
+      for (const value of site.options) {
+        const option = this.node('option', '', labels[value]);
+        option.value = value;
+        select.append(option);
+      }
+      select.value = site.current;
+      select.addEventListener('change', () => {
+        const value = select.value;
+        select.value = site.current;
+        this.mutate('setExtensionSiteAccess', [item.id, value, tabId, site.origin]);
+      });
+      setting('Site access', select, 'canChangeSiteAccess');
+    }
+    setting('Allow in private windows', toggle('setExtensionPrivate', detail.privateAllowed), 'canAllowPrivate');
+    return card;
+  }
+  focusControl(control) {
+    const target = control && this.content.querySelector('[data-control="' + control + '"]');
+    if (target && !target.disabled) target.focus({preventScroll: true});
+    else this.search.focus();
+  }
+  async mutate(method, args) {
     if (this.busy) return;
+    const session = this.session;
+    const current = () => this.session === session && !this.panel.hidden;
+    const control = document.activeElement?.dataset.control;
     this.busy = true;
-    try { await this.request(action, [id]); }
-    catch (error) { this.message.textContent = error.message; }
-    finally { this.busy = false; await this.update(); }
+    this.updating = null;
+    this.generation++;
+    this.nativeDialogOpen = ['extensionContextMenu', 'fixExtension', 'setExtensionEnabled',
+      'removeExtension', 'removeTheme', 'setExtensionSiteAccess'].includes(method);
+    this.message.textContent = '';
+    try {
+      const result = await this.request(method, args);
+      if (current() && result?.done) this.message.textContent = 'Changes saved.';
+    } catch (error) {
+      if (current()) this.message.textContent = error.message;
+    } finally {
+      if (current()) {
+        await this.update(true);
+        if (current()) {
+          this.busy = this.nativeDialogOpen = false;
+          if (!this.items.some(item => item.id === args[0])) this.toList();
+          else this.focusControl(control);
+        }
+      }
+    }
+  }
+  async activate(id, menu = false) {
+    if (this.busy) return;
+    const item = this.visible.find(row => row.id === id);
+    if (!item) return;
+    if (item.theme) {
+      if (!menu && !item.active && item.capabilities.canToggle) await this.mutate('applyTheme', [id]);
+      return;
+    }
+    const tabId = this.tabId;
+    if (menu) return this.mutate('extensionContextMenu', [id, tabId]);
+    if (!item.runnable) return;
+    const session = this.session;
+    this.busy = true;
+    await this.close(false);
+    // Let the native anchor become visible before Chromium opens its popup.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    if (session !== this.session) return;
+    try { await this.request('extensionAction', [id, tabId]); }
+    catch (error) {
+      if (session !== this.session) return;
+      await window.BlancPrototypeHost.extensions();
+      if (this.session === session + 1 && !this.panel.hidden) this.message.textContent = error.message;
+    }
   }
   async openPage(url) {
     await this.close();
     await this.request('createTab', [url]);
+  }
+  keydown(event) {
+    const {key, target} = event;
+    if (key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.escape();
+      return;
+    }
+    if (this.tabs.includes(target) && (key === 'ArrowLeft' || key === 'ArrowRight')) {
+      event.preventDefault();
+      const tab = this.tabs.find(other => other !== target);
+      this.switchTab(tab);
+      tab.focus();
+      return;
+    }
+    if (!this.discover && (key === 'ContextMenu' || (event.shiftKey && key === 'F10'))) {
+      event.preventDefault();
+      this.activate(this.selected, true);
+      return;
+    }
+    if (target !== this.search || event.isComposing) return;
+    if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && key.toLowerCase() === 'a') {
+      event.preventDefault();
+      this.search.select();
+    } else if ((key === 'ArrowDown' || key === 'ArrowUp') && this.visible.length) {
+      event.preventDefault();
+      const index = this.visible.findIndex(item => item.id === this.selected);
+      const length = this.visible.length;
+      this.select(this.visible[(index + (key === 'ArrowDown' ? 1 : -1) + length) % length].id);
+    } else if (key === 'Enter' && this.selected) {
+      event.preventDefault();
+      this.activate(this.selected);
+    } else if (key === 'Tab' && !event.shiftKey && this.selected) {
+      this.showDetail(true);
+      const first = this.detail.querySelector('button:enabled:not(#extensionListBack), select:enabled');
+      if (first) { event.preventDefault(); first.focus(); }
+    }
   }
 };

@@ -168,7 +168,7 @@ function harness() {
   const frame = (x, y, nodes) => Object.assign(node(x, y, 800, 600), {
     contentDocument: {documentElement: node(), getElementById: key => nodes[key]}, contentWindow: {},
   });
-  const hostRoot = node(), headerBackdrop = node(), extensionsPanel = node(50, 10, 620, 420, 18);
+  const hostRoot = node(), headerBackdrop = node(), extensionsPanel = node(60, 48, 880, 640, 18);
   const pill = node(50.5, 12), floating = node(8, -25), chrome = node();
   const strip = frame(2, 1, {islandPill: pill}), floatPill = frame(102, 0, {islandPill: floating, chrome});
   const overlay = frame(25, 9, {}), panel = node(50, 3, 400, 44, 22);
@@ -288,7 +288,7 @@ test('open, retract, attached cards and float transformations use current-frame 
   h.overlay.visible = false;
   h.extensionsPanel.visible = true;
   h.dirty(); h.turn();
-  assert.deepEqual(h.last(), [{x: 50, y: 10, width: 620, height: 420, radius: 18}]);
+  assert.deepEqual(h.last(), [{x: 60, y: 48, width: 880, height: 640, radius: 18}]);
   h.extensionsPanel.visible = false;
   h.hostRoot.toggleAttribute('data-strip-covered', true);
   h.floatPill.visible = h.chrome.moving = true;

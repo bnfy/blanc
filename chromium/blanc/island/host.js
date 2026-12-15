@@ -1636,6 +1636,18 @@
 
   function positionOverlay() {
     positionShield();
+    if (extensionsOpened) {
+      const panel = extensionsPanel.panel;
+      // The entire strip (including a vertical rail) is hidden for this surface.
+      const clearance = Math.max(panelSideClearance(), hostPlatform === 'win32' ? 150 / islandZoom :
+          hostPlatform === 'darwin' ? 92 / islandZoom : (windowButtons?.leading || 0) / islandZoom + 12);
+      const below = (innerWidth - panel.offsetWidth) / 2 < clearance;
+      panel.classList.toggle('below-controls', below);
+      if (below && windowButtons) {
+        const bottom = Math.max(0, ...windowButtons.buttons.map(b => b.y + b.height));
+        panel.style.setProperty('--extension-top', Math.ceil(bottom / islandZoom + 8) + 'px');
+      }
+    }
     if (windowButtons && opened && (overlayMode === 'panel' || overlayMode === 'palette')) {
       const root = overlay.contentDocument?.documentElement;
       const clearance = panelSideClearance();
@@ -1965,18 +1977,25 @@
     overlay.hidden = true;
     extensionsOpened = true;
     strip.style.visibility = 'hidden';
-    await request('height', [640]);
+    const before = innerHeight;
+    await request('height', [680]);
+    if (epoch !== findShowEpoch) return;
+    await viewGrown(680, before);
     if (epoch !== findShowEpoch) return;
     await extensionsPanel.show();
     if (epoch !== findShowEpoch) return;
     reportGeometry();
   }
   document.addEventListener('pointerdown', event => {
-    if (extensionsOpened && !extensionsPanel.contextMenuOpen &&
+    if (extensionsOpened && !extensionsPanel.nativeDialogOpen &&
         !extensionsPanel.panel.contains(event.target)) close();
   });
   window.addEventListener('blur', () => {
-    setTimeout(() => { if (extensionsOpened && !extensionsPanel.contextMenuOpen && !document.hasFocus()) close(); }, 0);
+    if (!extensionsOpened || extensionsPanel.nativeDialogOpen) return;
+    const epoch = findShowEpoch;
+    setTimeout(() => {
+      if (epoch === findShowEpoch && extensionsOpened && !extensionsPanel.nativeDialogOpen && !document.hasFocus()) close();
+    }, 0);
   });
   setInterval(() => extensionsPanel.update(), 1000);
 
@@ -4210,7 +4229,7 @@
       await close();
       return true;
     },
-    escape: () => !overlayDragging && (opened || extensionsOpened) ? close() : undefined,
+    escape: () => extensionsOpened ? extensionsPanel.escape() : !overlayDragging && opened ? close() : undefined,
     // The utility sheet: its pages' bridge and links (pages/sheet-adapter.js),
     // native commands (History, Downloads, Favorites) and its state.
     sheetBridge, sheetLink, sheetEscape,

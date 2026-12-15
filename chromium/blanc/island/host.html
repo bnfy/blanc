@@ -58,27 +58,30 @@
   <iframe id="permission" data-src="permission.html" title="Site permission request" hidden></iframe>
   <!-- The protected-video notice, under the Island (host.js). -->
   <iframe id="protectedNotice" data-src="protected-notice.html" title="Protected video notice" hidden></iframe>
-  <section id="extensionsPanel" aria-label="Extensions" hidden>
+  <section id="extensionsPanel" role="dialog" aria-labelledby="extensionsTitle" hidden>
     <header class="extensions-heading">
       <button id="extensionsBack" aria-label="Back to tabs"><img src="icons/chevron-left.svg" alt=""></button>
-      <h1>Extensions</h1><button id="extensionsEscape" aria-label="Close extensions">Esc</button>
+      <h1 id="extensionsTitle">Extensions</h1>
+      <div class="extension-tabs" role="tablist" aria-labelledby="extensionsTitle">
+        <button role="tab" aria-selected="false" aria-controls="extensionBody" tabindex="-1" id="extensionsDiscover">Discover</button>
+        <button role="tab" aria-selected="true" aria-controls="extensionBody" id="extensionsInstalled">Installed</button>
+      </div>
+      <label class="extension-search"><img src="icons/search.svg" alt="">
+        <input id="extensionSearch" type="search" placeholder="Search your extensions" aria-label="Search your extensions" role="combobox" aria-expanded="true" aria-controls="extensionList" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+      </label>
+      <button id="extensionsEscape" aria-label="Close extensions">Esc</button>
     </header>
-    <label class="extension-search"><img src="icons/search.svg" alt="">
-      <input id="extensionSearch" type="search" placeholder="Find an extension…" aria-label="Find an extension" role="combobox" aria-expanded="true" aria-controls="extensionList" aria-autocomplete="list" autocomplete="off" spellcheck="false">
-    </label>
-    <div id="extensionResults">
-      <div id="extensionList" role="listbox" aria-label="Installed extensions and Chrome Web Store results"></div>
-      <section id="installedThemes" aria-labelledby="installedThemesHeading" hidden>
-        <h2 id="installedThemesHeading" class="extension-section">Installed themes</h2>
-        <div id="themeList"></div>
+    <div id="extensionBody" role="tabpanel" aria-labelledby="extensionsInstalled">
+      <div class="extension-catalog">
+        <div id="extensionList" role="listbox" aria-labelledby="extensionsInstalled"></div>
+        <div id="extensionEmpty" hidden></div>
+      </div>
+      <section id="extensionDetail" role="region" aria-labelledby="extensionName" hidden>
+        <button id="extensionListBack" aria-label="Back to list"><img src="icons/chevron-left.svg" alt=""></button>
+        <div id="extensionContent"></div>
       </section>
     </div>
     <p id="extensionMessage" role="status"></p>
-    <footer class="extensions-footer">
-      <button id="extensionsManage"><img src="icons/settings.svg" alt="">Manage extensions</button>
-      <button id="extensionsGet"><img src="icons/external-link.svg" alt="">Browse web store</button>
-    </footer>
-    <div class="extensions-keys">↑ ↓ to move &nbsp; Enter to open &nbsp; Tab for theme actions &nbsp; Esc to close</div>
   </section>
   <section id="splitHeaders" aria-label="Split View panes" hidden></section>
   <div id="status" role="status" hidden></div>

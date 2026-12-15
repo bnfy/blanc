@@ -72,3 +72,40 @@ test('a newer surface supersedes a cancellation waiting for its native snapshot'
  ++c.findShowEpoch;c.overlayMode='panel';resume();await pending;
  assert.deepEqual(closed,[]);assert.deepEqual(focus,[]);
 });
+
+test('Extensions waits for the wider view and a superseded open never takes focus', async () => {
+ const {context:c} = findHarness();
+ const calls = [];
+ let grown;
+ Object.assign(c, {innerHeight:68, railDismiss(){}, groupMenuClosed(){return null;},
+  request:async (method, args)=>calls.push([method, ...args]),
+  viewGrown:(height, before)=>new Promise(resolve=>{calls.push([height, before]);grown=resolve;}),
+  extensionsPanel:{show(){calls.push('focus');}}});
+ vm.runInContext(fn('showExtensions'),c);
+ const open = c.showExtensions();
+ await tick();
+ assert.deepEqual(calls,[['height',680],[680,68]]);
+ c.invalidateFindShow();
+ grown();
+ await open;
+ assert.equal(calls.includes('focus'),false);
+});
+
+test('Extensions ignores outside clicks and deferred blur during prompts and across reopenings', () => {
+ const timers=[], listeners={};
+ const listen=(name,fn)=>{listeners[name]=fn;};
+ const panel={nativeDialogOpen:true,panel:{contains:()=>false}};
+ let closed=0;
+ const context=vm.createContext({extensionsOpened:true,findShowEpoch:1,extensionsPanel:panel,
+  document:{addEventListener:listen,hasFocus:()=>false},window:{addEventListener:listen},
+  setTimeout:fn=>timers.push(fn),close:()=>closed++});
+ const start=source.indexOf("  document.addEventListener('pointerdown'",source.indexOf('  async function showExtensions('));
+ vm.runInContext(source.slice(start,source.indexOf('  setInterval(() => extensionsPanel.update()',start)),context);
+ listeners.pointerdown({});listeners.blur();
+ panel.nativeDialogOpen=false;
+ listeners.blur();context.findShowEpoch++;
+ for(const fn of timers.splice(0))fn();
+ assert.equal(closed,0);
+ listeners.blur();timers.shift()();
+ assert.equal(closed,1);
+});

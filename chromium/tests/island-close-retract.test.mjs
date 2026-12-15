@@ -204,3 +204,15 @@ test('the morph interpolates from the closed Island\'s corner and retracts to it
   vm.runInContext(corner, bare);
   assert.deepEqual({...bare.restingCorner(44)}, {radius: 22, shape: 1});
 });
+
+test('opening an extension releases the overlay without retracting or focusing the page', async () => {
+  const { ctx, timers } = harness(null);
+  ctx.extensionsOpened = true;
+  let hidden = false;
+  ctx.extensionsPanel.hide = () => { hidden = true; };
+  await ctx.close(false);
+  assert.equal(hidden, true);
+  assert.equal(ctx.extensionsOpened, false);
+  assert.equal(ctx.calls.includes('focusPage'), false);
+  assert.equal(timers.length, 0);
+});

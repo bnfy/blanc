@@ -28,6 +28,12 @@ try{
  await w.waitFor(()=>w.hostEval('window.BlancPrototypeHost.floatViewState()'),s=>s?.visible===true,'the floating Island revealed',8000);
  await w.hostEval('window.BlancPrototypeHost.extensions()');
  await w.waitFor(()=>w.hostEval("!document.getElementById('extensionsPanel').hidden"),Boolean,'the Extensions panel',8000);
+ assert.equal(await w.hostEval(`(() => {
+   const panel=document.getElementById('extensionsPanel');
+   return panel.getBoundingClientRect().width===Math.min(880,innerWidth-32) &&
+     panel.querySelector('[role="tab"][aria-selected="true"]').id==='extensionsInstalled' &&
+     document.activeElement.id==='extensionSearch';
+ })()`),true,'the dialog opens on Installed at the available width with search focused');
  // Hold the floating pill shown where it was, as in the report, and look.
  await w.hostEval("document.getElementById('floatPill').classList.add('shown'),1");
  result.floatState=await w.hostEval('window.BlancPrototypeHost.floatViewState()');
