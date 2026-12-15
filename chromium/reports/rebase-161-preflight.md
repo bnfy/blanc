@@ -99,13 +99,16 @@ unchanged. 27 patches conflicted:
 - **0117 (Settings spacing)**: 161 added a comment above the People page's subpage arrow; Blanc's
   chevron icon stays.
 - **0124 (Extensions button)**: 161 returns early when the button's state hasn't changed and keeps
-  it in `button_state_`; Blanc's plain-icon dimming runs after that check.
+  it in `button_state_`; Blanc's plain-icon dimming runs after that check. After `chromium/next`
+  gave 0124 the attention dot (#1997, merged into this branch on 2026-12-15), the patch was
+  replayed on 161 the same way: 161's `button_state_` stays beside Blanc's `blanc_state_`, which
+  the tooltip's attention notice reads.
 
 `check-patches.py` passes for the desktop lane (476 patched files) and the Android lane.
 
 Totals (counting `+++ b/` paths and `@@` hunks): **136 incremental patches over 435 paths and
-1120 hunks (468 paths and 1309 hunks with the foundation baseline)**, against 434 paths and 1118
-hunks (467 and 1307) at 160.0.8195.19. The one new path is `prerm.include`.
+1133 hunks (468 paths and 1322 hunks with the foundation baseline)**, against 434 paths and 1131
+hunks (467 and 1320) on `chromium/next` at 160.0.8195.19 (`912f2fbf7`). The one new path is `prerm.include`.
 
 More room to shrink, not done here:
 

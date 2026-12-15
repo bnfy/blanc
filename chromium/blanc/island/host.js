@@ -197,14 +197,31 @@
     return window.BlancBrowserApi.invoke(method, args);
   }
 
+  // Pinning a split runs Chromium's tab context-menu command, which activates
+  // the browser window first; native hands the key back to the Island's own
+  // window (native glass on macOS), so the panel's focus check waits for it.
+  const FOCUS_BOUNCE_METHODS = new Set(['togglePinned', 'batchTabsAction']);
+  let focusLossHolds = 0, focusLossPending = false;
   function request(method, args = []) {
+    const answer = sendRequest(method, args);
+    if (!FOCUS_BOUNCE_METHODS.has(method)) return answer;
+    focusLossHolds++;
+    const release = () => setTimeout(() => {
+      if (--focusLossHolds || !focusLossPending) return;
+      focusLossPending = false;
+      dismissOnFocusLoss();
+    }, 50);
+    answer.then(release, release);
+    return answer;
+  }
+  function sendRequest(method, args) {
     return new Promise((resolve, reject) => {
       const id = String(++nextId);
       // An import of the 500-tab maximum can outlast ten seconds on a slow PC;
       // the native side always replies when it ends.
       // Another profile's Space waits on that profile loading and its window
       // answering (inOtherProfile gives up after 30 seconds).
-      const timeout = ['extensionContextMenu', 'closeSplit', 'closeTab', 'spaceOpenNewWindow', 'spaceOpenInProfile', 'spaceCreateInProfile', 'importArcRead', 'importApply', 'openMainMenu'].includes(method) ? null : setTimeout(() => {
+      const timeout = ['extensionContextMenu', 'fixExtension', 'setExtensionEnabled', 'removeExtension', 'removeTheme', 'closeSplit', 'closeTab', 'spaceOpenNewWindow', 'spaceOpenInProfile', 'spaceCreateInProfile', 'importArcRead', 'importApply', 'openMainMenu'].includes(method) ? null : setTimeout(() => {
         pending.delete(id);
         const error = new Error(`Native bridge timed out: ${method}`);
         if (method === 'snapshot') error[snapshotTimeoutMarker] = true;
@@ -1636,6 +1653,18 @@
 
   function positionOverlay() {
     positionShield();
+    if (extensionsOpened) {
+      const panel = extensionsPanel.panel;
+      // The entire strip (including a vertical rail) is hidden for this surface.
+      const clearance = Math.max(panelSideClearance(), hostPlatform === 'win32' ? 150 / islandZoom :
+          hostPlatform === 'darwin' ? 92 / islandZoom : (windowButtons?.leading || 0) / islandZoom + 12);
+      const below = (innerWidth - panel.offsetWidth) / 2 < clearance;
+      panel.classList.toggle('below-controls', below);
+      if (below && windowButtons) {
+        const bottom = Math.max(0, ...windowButtons.buttons.map(b => b.y + b.height));
+        panel.style.setProperty('--extension-top', Math.ceil(bottom / islandZoom + 8) + 'px');
+      }
+    }
     if (windowButtons && opened && (overlayMode === 'panel' || overlayMode === 'palette')) {
       const root = overlay.contentDocument?.documentElement;
       const clearance = panelSideClearance();
@@ -1945,7 +1974,8 @@
   }
 
   const extensionsPanel = new window.BlancExtensions({
-    request, close, refreshGeometry: reportGeometry, back: () => show(),
+    request, close, refreshGeometry: reportGeometry, back: mode => show(undefined, mode),
+    i18n: () => strip.contentWindow.blancI18n,
   });
   async function showExtensions() {
     focusLeftWindow = false;
@@ -1954,6 +1984,7 @@
     invalidateFindShow();
     const epoch = findShowEpoch;
     if (extensionsOpened) return close();
+    const returnMode = opened && (overlayMode === 'panel' || overlayMode === 'palette') ? overlayMode : null;
     emit('onOverlayHide', {});
     emit('onIslandState', { mode: null, trigger: groupMenuClosed(), restoreTrigger: null });
     opened = false;
@@ -1965,18 +1996,25 @@
     overlay.hidden = true;
     extensionsOpened = true;
     strip.style.visibility = 'hidden';
-    await request('height', [640]);
+    const before = innerHeight;
+    await request('height', [680]);
     if (epoch !== findShowEpoch) return;
-    await extensionsPanel.show();
+    await viewGrown(680, before);
+    if (epoch !== findShowEpoch) return;
+    await extensionsPanel.show(returnMode);
     if (epoch !== findShowEpoch) return;
     reportGeometry();
   }
   document.addEventListener('pointerdown', event => {
-    if (extensionsOpened && !extensionsPanel.contextMenuOpen &&
+    if (extensionsOpened && !extensionsPanel.nativeDialogOpen &&
         !extensionsPanel.panel.contains(event.target)) close();
   });
   window.addEventListener('blur', () => {
-    setTimeout(() => { if (extensionsOpened && !extensionsPanel.contextMenuOpen && !document.hasFocus()) close(); }, 0);
+    if (!extensionsOpened || extensionsPanel.nativeDialogOpen) return;
+    const epoch = findShowEpoch;
+    setTimeout(() => {
+      if (epoch === findShowEpoch && extensionsOpened && !extensionsPanel.nativeDialogOpen && !document.hasFocus()) close();
+    }, 0);
   });
   setInterval(() => extensionsPanel.update(), 1000);
 
@@ -1988,6 +2026,7 @@
     setTimeout(() => {
       if (!opened || !overlayMode || overlayMode === 'find' || overlayMode === 'display-share' ||
           overlayDragging || overlayMenuOpen || document.hasFocus() || performance.now() - overlayShownAt < 400) return;
+      if (focusLossHolds) { focusLossPending = true; return; }
       close(false);
     }, 0);
   };
@@ -3859,6 +3898,7 @@
   }
 
   window.blancPrototypeEvent = (kind, payload) => {
+    if (kind === 'extensionReloadPrompt') extensionsPanel.reloadPromptOpen = payload === true;
     if (kind === 'nativeGlass' && hostPlatform === 'darwin') setNativeGlass(payload === true);
     if (kind === 'glassWindowButtons' && hostPlatform === 'darwin') {
       glassButtons = Array.isArray(payload) ? payload.slice(0, 3)
@@ -4210,7 +4250,7 @@
       await close();
       return true;
     },
-    escape: () => !overlayDragging && (opened || extensionsOpened) ? close() : undefined,
+    escape: () => extensionsOpened ? extensionsPanel.escape() : !overlayDragging && opened ? close() : undefined,
     // The utility sheet: its pages' bridge and links (pages/sheet-adapter.js),
     // native commands (History, Downloads, Favorites) and its state.
     sheetBridge, sheetLink, sheetEscape,

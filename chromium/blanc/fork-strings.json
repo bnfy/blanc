@@ -3126,5 +3126,661 @@
     "fr": "Désactivé",
     "it": "Disattivate",
     "pt-BR": "Desativado"
+  },
+  "extensions.title": {
+    "en": "Extensions",
+    "de": "Erweiterungen",
+    "es": "Extensiones",
+    "fr": "Extensions",
+    "it": "Estensioni",
+    "pt-BR": "Extensões"
+  },
+  "extensions.back": {
+    "en": "Back to tabs",
+    "de": "Zurück zu den Tabs",
+    "es": "Volver a las pestañas",
+    "fr": "Retour aux onglets",
+    "it": "Torna alle schede",
+    "pt-BR": "Voltar às abas"
+  },
+  "extensions.listBack": {
+    "en": "Back to list",
+    "de": "Zurück zur Liste",
+    "es": "Volver a la lista",
+    "fr": "Retour à la liste",
+    "it": "Torna all’elenco",
+    "pt-BR": "Voltar à lista"
+  },
+  "extensions.close": {
+    "en": "Close extensions",
+    "de": "Erweiterungen schließen",
+    "es": "Cerrar extensiones",
+    "fr": "Fermer les extensions",
+    "it": "Chiudi estensioni",
+    "pt-BR": "Fechar extensões"
+  },
+  "extensions.escape": {
+    "en": "Esc",
+    "de": "Esc",
+    "es": "Esc",
+    "fr": "Échap",
+    "it": "Esc",
+    "pt-BR": "Esc"
+  },
+  "extensions.discover": {
+    "en": "Discover",
+    "de": "Entdecken",
+    "es": "Descubrir",
+    "fr": "Découvrir",
+    "it": "Scopri",
+    "pt-BR": "Descobrir"
+  },
+  "extensions.installed": {
+    "en": "Installed",
+    "de": "Installiert",
+    "es": "Instaladas",
+    "fr": "Installées",
+    "it": "Installate",
+    "pt-BR": "Instaladas"
+  },
+  "extensions.search": {
+    "en": "Search your extensions",
+    "de": "Erweiterungen durchsuchen",
+    "es": "Buscar en tus extensiones",
+    "fr": "Rechercher dans vos extensions",
+    "it": "Cerca tra le tue estensioni",
+    "pt-BR": "Pesquisar nas suas extensões"
+  },
+  "extensions.loading": {
+    "en": "Loading extensions…",
+    "de": "Erweiterungen werden geladen…",
+    "es": "Cargando extensiones…",
+    "fr": "Chargement des extensions…",
+    "it": "Caricamento delle estensioni…",
+    "pt-BR": "Carregando extensões…"
+  },
+  "extensions.attention": {
+    "en": "Needs attention",
+    "de": "Handlungsbedarf",
+    "es": "Requieren atención",
+    "fr": "À vérifier",
+    "it": "Da verificare",
+    "pt-BR": "Requer atenção"
+  },
+  "extensions.themes": {
+    "en": "Themes",
+    "de": "Designs",
+    "es": "Temas",
+    "fr": "Thèmes",
+    "it": "Temi",
+    "pt-BR": "Temas"
+  },
+  "extensions.status.permissions": {
+    "en": "Needs approval",
+    "de": "Zustimmung nötig",
+    "es": "Requiere aprobación",
+    "fr": "À approuver",
+    "it": "Da approvare",
+    "pt-BR": "Requer aprovação"
+  },
+  "extensions.status.crashed": {
+    "en": "Stopped working",
+    "de": "Funktioniert nicht mehr",
+    "es": "Dejó de funcionar",
+    "fr": "Ne fonctionne plus",
+    "it": "Ha smesso di funzionare",
+    "pt-BR": "Parou de funcionar"
+  },
+  "extensions.status.corrupted": {
+    "en": "Needs repair",
+    "de": "Reparatur nötig",
+    "es": "Requiere reparación",
+    "fr": "À réparer",
+    "it": "Da riparare",
+    "pt-BR": "Requer reparo"
+  },
+  "extensions.status.developer": {
+    "en": "Developer mode is off",
+    "de": "Entwicklermodus aus",
+    "es": "Modo de desarrollador desactivado",
+    "fr": "Mode développeur désactivé",
+    "it": "Modalità sviluppatore disattivata",
+    "pt-BR": "Modo de desenvolvedor desativado"
+  },
+  "extensions.status.unsupported": {
+    "en": "Unsupported",
+    "de": "Nicht unterstützt",
+    "es": "No compatible",
+    "fr": "Non compatible",
+    "it": "Non supportata",
+    "pt-BR": "Incompatível"
+  },
+  "extensions.status.blocklisted": {
+    "en": "Blocked",
+    "de": "Blockiert",
+    "es": "Bloqueada",
+    "fr": "Bloquée",
+    "it": "Bloccata",
+    "pt-BR": "Bloqueada"
+  },
+  "extensions.status.policy": {
+    "en": "Managed",
+    "de": "Verwaltet",
+    "es": "Gestionada",
+    "fr": "Gérée",
+    "it": "Gestita",
+    "pt-BR": "Gerenciada"
+  },
+  "extensions.active": {
+    "en": "Active",
+    "de": "Aktiv",
+    "es": "Activo",
+    "fr": "Actif",
+    "it": "Attivo",
+    "pt-BR": "Ativo"
+  },
+  "extensions.on": {
+    "en": "On",
+    "de": "Ein",
+    "es": "Activada",
+    "fr": "Activée",
+    "it": "Attiva",
+    "pt-BR": "Ativada"
+  },
+  "extensions.off": {
+    "en": "Off",
+    "de": "Aus",
+    "es": "Desactivada",
+    "fr": "Désactivée",
+    "it": "Disattivata",
+    "pt-BR": "Desativada"
+  },
+  "extensions.unavailable": {
+    "en": "Can’t run on this page",
+    "de": "Auf dieser Seite nicht verfügbar",
+    "es": "No se puede ejecutar en esta página",
+    "fr": "Indisponible sur cette page",
+    "it": "Non disponibile su questa pagina",
+    "pt-BR": "Não funciona nesta página"
+  },
+  "extensions.open": {
+    "en": "Open",
+    "de": "Öffnen",
+    "es": "Abrir",
+    "fr": "Ouvrir",
+    "it": "Apri",
+    "pt-BR": "Abrir"
+  },
+  "extensions.apply": {
+    "en": "Apply",
+    "de": "Anwenden",
+    "es": "Aplicar",
+    "fr": "Appliquer",
+    "it": "Applica",
+    "pt-BR": "Aplicar"
+  },
+  "extensions.remove": {
+    "en": "Remove…",
+    "de": "Entfernen…",
+    "es": "Quitar…",
+    "fr": "Supprimer…",
+    "it": "Rimuovi…",
+    "pt-BR": "Remover…"
+  },
+  "extensions.reload": {
+    "en": "Reload",
+    "de": "Neu laden",
+    "es": "Volver a cargar",
+    "fr": "Recharger",
+    "it": "Ricarica",
+    "pt-BR": "Recarregar"
+  },
+  "extensions.review": {
+    "en": "Review…",
+    "de": "Prüfen…",
+    "es": "Revisar…",
+    "fr": "Vérifier…",
+    "it": "Verifica…",
+    "pt-BR": "Revisar…"
+  },
+  "extensions.chrome": {
+    "en": "See in Chrome",
+    "de": "In Chrome ansehen",
+    "es": "Ver en Chrome",
+    "fr": "Voir dans Chrome",
+    "it": "Vedi in Chrome",
+    "pt-BR": "Ver no Chrome"
+  },
+  "extensions.noMatch": {
+    "en": "No matching extensions",
+    "de": "Keine passenden Erweiterungen",
+    "es": "No hay extensiones que coincidan",
+    "fr": "Aucune extension correspondante",
+    "it": "Nessuna estensione corrispondente",
+    "pt-BR": "Nenhuma extensão encontrada"
+  },
+  "extensions.empty": {
+    "en": "No extensions installed.",
+    "de": "Keine Erweiterungen installiert.",
+    "es": "No hay extensiones instaladas.",
+    "fr": "Aucune extension installée.",
+    "it": "Nessuna estensione installata.",
+    "pt-BR": "Nenhuma extensão instalada."
+  },
+  "extensions.profile": {
+    "en": "Changes apply to every window in this profile.",
+    "de": "Änderungen gelten für alle Fenster dieses Profils.",
+    "es": "Los cambios se aplican a todas las ventanas de este perfil.",
+    "fr": "Les modifications s’appliquent à toutes les fenêtres de ce profil.",
+    "it": "Le modifiche si applicano a tutte le finestre di questo profilo.",
+    "pt-BR": "As alterações valem para todas as janelas deste perfil."
+  },
+  "extensions.version": {
+    "en": "Version {version}",
+    "de": "Version {version}",
+    "es": "Versión {version}",
+    "fr": "Version {version}",
+    "it": "Versione {version}",
+    "pt-BR": "Versão {version}"
+  },
+  "extensions.source.store": {
+    "en": "Chrome Web Store",
+    "de": "Chrome Web Store",
+    "es": "Chrome Web Store",
+    "fr": "Chrome Web Store",
+    "it": "Chrome Web Store",
+    "pt-BR": "Chrome Web Store"
+  },
+  "extensions.source.unpacked": {
+    "en": "Unpacked",
+    "de": "Entpackt",
+    "es": "Sin empaquetar",
+    "fr": "Non empaquetée",
+    "it": "Non pacchettizzata",
+    "pt-BR": "Sem compactação"
+  },
+  "extensions.source.policy": {
+    "en": "Installed by your organization",
+    "de": "Von deiner Organisation installiert",
+    "es": "Instalada por tu organización",
+    "fr": "Installée par votre organisation",
+    "it": "Installata dalla tua organizzazione",
+    "pt-BR": "Instalada pela sua organização"
+  },
+  "extensions.source.other": {
+    "en": "Other",
+    "de": "Andere Quelle",
+    "es": "Otro origen",
+    "fr": "Autre source",
+    "it": "Altra origine",
+    "pt-BR": "Outra origem"
+  },
+  "extensions.banner.permissions": {
+    "en": "It asks for new permissions. Review them to turn it back on.",
+    "de": "Sie benötigt neue Berechtigungen. Prüfe sie, um die Erweiterung wieder zu aktivieren.",
+    "es": "Solicita nuevos permisos. Revísalos para volver a activarla.",
+    "fr": "Elle demande de nouvelles autorisations. Vérifiez-les pour la réactiver.",
+    "it": "Richiede nuove autorizzazioni. Verificale per riattivarla.",
+    "pt-BR": "Ela solicita novas permissões. Revise-as para reativar a extensão."
+  },
+  "extensions.banner.crashed": {
+    "en": "It stopped working.",
+    "de": "Die Erweiterung funktioniert nicht mehr.",
+    "es": "La extensión dejó de funcionar.",
+    "fr": "L’extension ne fonctionne plus.",
+    "it": "L’estensione ha smesso di funzionare.",
+    "pt-BR": "A extensão parou de funcionar."
+  },
+  "extensions.banner.corrupted": {
+    "en": "Its files changed on disk.",
+    "de": "Die Dateien auf dem Gerät wurden geändert.",
+    "es": "Sus archivos cambiaron en el disco.",
+    "fr": "Ses fichiers ont été modifiés sur le disque.",
+    "it": "I suoi file sul disco sono cambiati.",
+    "pt-BR": "Os arquivos da extensão foram alterados no disco."
+  },
+  "extensions.banner.developer": {
+    "en": "Chromium turned off this unpacked extension because Developer mode is off.",
+    "de": "Chromium hat diese entpackte Erweiterung deaktiviert, weil der Entwicklermodus ausgeschaltet ist.",
+    "es": "Chromium ha desactivado esta extensión sin empaquetar porque el modo de desarrollador está desactivado.",
+    "fr": "Chromium a désactivé cette extension non empaquetée, car le mode développeur est désactivé.",
+    "it": "Chromium ha disattivato questa estensione non pacchettizzata perché la modalità sviluppatore è disattivata.",
+    "pt-BR": "O Chromium desativou esta extensão descompactada porque o modo de desenvolvedor está desativado."
+  },
+  "extensions.banner.unsupported": {
+    "en": "It no longer works in this version of Chromium.",
+    "de": "Sie funktioniert in dieser Chromium-Version nicht mehr.",
+    "es": "Ya no funciona en esta versión de Chromium.",
+    "fr": "Elle ne fonctionne plus dans cette version de Chromium.",
+    "it": "Non funziona più in questa versione di Chromium.",
+    "pt-BR": "Ela não funciona mais nesta versão do Chromium."
+  },
+  "extensions.banner.blocklisted": {
+    "en": "Chromium turned it off because it may be harmful.",
+    "de": "Chromium hat sie deaktiviert, weil sie schädlich sein könnte.",
+    "es": "Chromium la desactivó porque podría ser dañina.",
+    "fr": "Chromium l’a désactivée, car elle pourrait être dangereuse.",
+    "it": "Chromium l’ha disattivata perché potrebbe essere dannosa.",
+    "pt-BR": "O Chromium desativou a extensão porque ela pode ser prejudicial."
+  },
+  "extensions.banner.policy": {
+    "en": "Your organization manages this extension.",
+    "de": "Deine Organisation verwaltet diese Erweiterung.",
+    "es": "Tu organización gestiona esta extensión.",
+    "fr": "Votre organisation gère cette extension.",
+    "it": "La tua organizzazione gestisce questa estensione.",
+    "pt-BR": "Sua organização gerencia esta extensão."
+  },
+  "extensions.enabled": {
+    "en": "Turned on",
+    "de": "Aktiviert",
+    "es": "Activada",
+    "fr": "Activée",
+    "it": "Attivata",
+    "pt-BR": "Ativada"
+  },
+  "extensions.private": {
+    "en": "Allow in private windows",
+    "de": "In privaten Fenstern zulassen",
+    "es": "Permitir en ventanas privadas",
+    "fr": "Autoriser dans les fenêtres privées",
+    "it": "Consenti nelle finestre private",
+    "pt-BR": "Permitir em janelas privadas"
+  },
+  "extensions.privateReload": {
+    "en": "Changing this setting reloads the extension. With Developer mode off, Chromium may turn it off.",
+    "de": "Wenn du diese Einstellung änderst, wird die Erweiterung neu geladen. Da der Entwicklermodus aus ist, kann Chromium die Erweiterung deaktivieren.",
+    "es": "Al cambiar este ajuste se vuelve a cargar la extensión. Como el modo de desarrollador está desactivado, Chromium podría desactivarla.",
+    "fr": "Modifier ce réglage recharge l’extension. Comme le mode développeur est désactivé, Chromium risque de désactiver l’extension.",
+    "it": "Se modifichi questa impostazione, l’estensione viene ricaricata. Poiché la modalità sviluppatore è disattivata, Chromium potrebbe disattivare l’estensione.",
+    "pt-BR": "Alterar esta configuração recarrega a extensão. Como o modo de desenvolvedor está desativado, o Chromium pode desativá-la."
+  },
+  "extensions.access": {
+    "en": "Site access",
+    "de": "Websitezugriff",
+    "es": "Acceso a sitios",
+    "fr": "Accès aux sites",
+    "it": "Accesso ai siti",
+    "pt-BR": "Acesso a sites"
+  },
+  "extensions.access.click": {
+    "en": "When you click it",
+    "de": "Beim Anklicken",
+    "es": "Al hacer clic",
+    "fr": "Au clic",
+    "it": "Al clic",
+    "pt-BR": "Ao clicar"
+  },
+  "extensions.access.site": {
+    "en": "On {site}",
+    "de": "Auf {site}",
+    "es": "En {site}",
+    "fr": "Sur {site}",
+    "it": "Su {site}",
+    "pt-BR": "Em {site}"
+  },
+  "extensions.access.all": {
+    "en": "On all sites",
+    "de": "Auf allen Websites",
+    "es": "En todos los sitios",
+    "fr": "Sur tous les sites",
+    "it": "Su tutti i siti",
+    "pt-BR": "Em todos os sites"
+  },
+  "extensions.saved": {
+    "en": "Changes saved.",
+    "de": "Änderungen gespeichert.",
+    "es": "Cambios guardados.",
+    "fr": "Modifications enregistrées.",
+    "it": "Modifiche salvate.",
+    "pt-BR": "Alterações salvas."
+  },
+  "extensions.store.search": {
+    "en": "Search the Chrome Web Store",
+    "de": "Im Chrome Web Store suchen",
+    "es": "Buscar en Chrome Web Store",
+    "fr": "Rechercher dans le Chrome Web Store",
+    "it": "Cerca nel Chrome Web Store",
+    "pt-BR": "Pesquisar na Chrome Web Store"
+  },
+  "extensions.store.browse": {
+    "en": "Browse the Chrome Web Store",
+    "de": "Chrome Web Store durchsuchen",
+    "es": "Explorar Chrome Web Store",
+    "fr": "Parcourir le Chrome Web Store",
+    "it": "Esplora il Chrome Web Store",
+    "pt-BR": "Explorar a Chrome Web Store"
+  },
+  "extensions.store.more": {
+    "en": "See all results in Chrome Web Store",
+    "de": "Alle Ergebnisse im Chrome Web Store ansehen",
+    "es": "Ver todos los resultados en Chrome Web Store",
+    "fr": "Voir tous les résultats dans le Chrome Web Store",
+    "it": "Vedi tutti i risultati nel Chrome Web Store",
+    "pt-BR": "Ver todos os resultados na Chrome Web Store"
+  },
+  "extensions.store.open": {
+    "en": "Open in Chrome Web Store",
+    "de": "Im Chrome Web Store öffnen",
+    "es": "Abrir en Chrome Web Store",
+    "fr": "Ouvrir dans le Chrome Web Store",
+    "it": "Apri nel Chrome Web Store",
+    "pt-BR": "Abrir na Chrome Web Store"
+  },
+  "extensions.store.view": {
+    "en": "View in Chrome Web Store",
+    "de": "Im Chrome Web Store ansehen",
+    "es": "Ver en Chrome Web Store",
+    "fr": "Voir dans le Chrome Web Store",
+    "it": "Vedi nel Chrome Web Store",
+    "pt-BR": "Ver na Chrome Web Store"
+  },
+  "extensions.store.permission": {
+    "en": "Chromium asks before adding an extension.",
+    "de": "Chromium fragt nach, bevor eine Erweiterung hinzugefügt wird.",
+    "es": "Chromium te pide permiso antes de añadir una extensión.",
+    "fr": "Chromium demande votre accord avant d’ajouter une extension.",
+    "it": "Chromium chiede conferma prima di aggiungere un’estensione.",
+    "pt-BR": "O Chromium pede sua confirmação antes de adicionar uma extensão."
+  },
+  "extensions.store.minimum": {
+    "en": "Type at least two characters to search the Chrome Web Store.",
+    "de": "Gib für die Suche im Chrome Web Store mindestens zwei Zeichen ein.",
+    "es": "Escribe al menos dos caracteres para buscar en Chrome Web Store.",
+    "fr": "Saisissez au moins deux caractères pour rechercher dans le Chrome Web Store.",
+    "it": "Digita almeno due caratteri per cercare nel Chrome Web Store.",
+    "pt-BR": "Digite pelo menos dois caracteres para pesquisar na Chrome Web Store."
+  },
+  "extensions.store.searching": {
+    "en": "Searching Chrome Web Store…",
+    "de": "Suche im Chrome Web Store…",
+    "es": "Buscando en Chrome Web Store…",
+    "fr": "Recherche dans le Chrome Web Store…",
+    "it": "Ricerca nel Chrome Web Store…",
+    "pt-BR": "Pesquisando na Chrome Web Store…"
+  },
+  "extensions.store.empty": {
+    "en": "No results available here. Open the Store to see the full search.",
+    "de": "Hier gibt es keine Ergebnisse. Öffne den Store für die vollständige Suche.",
+    "es": "No hay resultados aquí. Abre la tienda para ver la búsqueda completa.",
+    "fr": "Aucun résultat ici. Ouvrez la boutique pour voir tous les résultats.",
+    "it": "Nessun risultato qui. Apri lo store per la ricerca completa.",
+    "pt-BR": "Nenhum resultado aqui. Abra a loja para ver a pesquisa completa."
+  },
+  "extensions.store.error": {
+    "en": "Store search unavailable",
+    "de": "Suche im Store nicht verfügbar",
+    "es": "Búsqueda en la tienda no disponible",
+    "fr": "Recherche indisponible dans la boutique",
+    "it": "Ricerca nello store non disponibile",
+    "pt-BR": "Pesquisa indisponível na loja"
+  },
+  "extensions.error.managed": {
+    "en": "Your organization manages this setting.",
+    "de": "Deine Organisation verwaltet diese Einstellung.",
+    "es": "Tu organización gestiona este ajuste.",
+    "fr": "Votre organisation gère ce réglage.",
+    "it": "La tua organizzazione gestisce questa impostazione.",
+    "pt-BR": "Sua organização gerencia esta configuração."
+  },
+  "extensions.error.repair": {
+    "en": "Repair this extension in Chrome first.",
+    "de": "Repariere diese Erweiterung zuerst in Chrome.",
+    "es": "Primero repara esta extensión en Chrome.",
+    "fr": "Réparez d’abord cette extension dans Chrome.",
+    "it": "Prima ripara questa estensione in Chrome.",
+    "pt-BR": "Primeiro, repare esta extensão no Chrome."
+  },
+  "extensions.error.unsupported": {
+    "en": "This extension is incompatible with Chromium.",
+    "de": "Diese Erweiterung ist mit Chromium nicht kompatibel.",
+    "es": "Esta extensión no es compatible con Chromium.",
+    "fr": "Cette extension est incompatible avec Chromium.",
+    "it": "Questa estensione non è compatibile con Chromium.",
+    "pt-BR": "Esta extensão é incompatível com o Chromium."
+  },
+  "extensions.error.blocked": {
+    "en": "Chromium blocked this extension.",
+    "de": "Chromium hat diese Erweiterung blockiert.",
+    "es": "Chromium ha bloqueado esta extensión.",
+    "fr": "Chromium a bloqué cette extension.",
+    "it": "Chromium ha bloccato questa estensione.",
+    "pt-BR": "O Chromium bloqueou esta extensão."
+  },
+  "extensions.error.private": {
+    "en": "This extension can’t run in private windows.",
+    "de": "Diese Erweiterung kann in privaten Fenstern nicht ausgeführt werden.",
+    "es": "Esta extensión no se puede usar en ventanas privadas.",
+    "fr": "Cette extension ne peut pas fonctionner dans les fenêtres privées.",
+    "it": "Questa estensione non può essere eseguita nelle finestre private.",
+    "pt-BR": "Esta extensão não funciona em janelas privadas."
+  },
+  "extensions.error.off": {
+    "en": "Turn the extension on first.",
+    "de": "Aktiviere zuerst die Erweiterung.",
+    "es": "Primero activa la extensión.",
+    "fr": "Activez d’abord l’extension.",
+    "it": "Prima attiva l’estensione.",
+    "pt-BR": "Primeiro, ative a extensão."
+  },
+  "extensions.error.noHosts": {
+    "en": "This extension doesn’t ask for site access.",
+    "de": "Diese Erweiterung fordert keinen Websitezugriff an.",
+    "es": "Esta extensión no solicita acceso a sitios web.",
+    "fr": "Cette extension ne demande pas à accéder aux sites.",
+    "it": "Questa estensione non richiede l’accesso ai siti.",
+    "pt-BR": "Esta extensão não solicita acesso a sites."
+  },
+  "extensions.error.fixedAccess": {
+    "en": "Chromium doesn’t allow site access changes for this extension.",
+    "de": "Chromium erlaubt für diese Erweiterung keine Änderungen am Websitezugriff.",
+    "es": "Chromium no permite cambiar el acceso de esta extensión a los sitios web.",
+    "fr": "Chromium ne permet pas de modifier l’accès aux sites pour cette extension.",
+    "it": "Chromium non consente di modificare l’accesso ai siti per questa estensione.",
+    "pt-BR": "O Chromium não permite alterar o acesso desta extensão aos sites."
+  },
+  "extensions.error.siteSetting": {
+    "en": "The site setting applies to all extensions.",
+    "de": "Die Einstellung für diese Website gilt für alle Erweiterungen.",
+    "es": "El ajuste de este sitio se aplica a todas las extensiones.",
+    "fr": "Le réglage de ce site s’applique à toutes les extensions.",
+    "it": "L’impostazione del sito si applica a tutte le estensioni.",
+    "pt-BR": "A configuração deste site se aplica a todas as extensões."
+  },
+  "extensions.error.setting": {
+    "en": "This setting is unavailable.",
+    "de": "Diese Einstellung ist nicht verfügbar.",
+    "es": "Este ajuste no está disponible.",
+    "fr": "Ce réglage est indisponible.",
+    "it": "Questa impostazione non è disponibile.",
+    "pt-BR": "Esta configuração não está disponível."
+  },
+  "extensions.error.island": {
+    "en": "Open Extensions from the Island.",
+    "de": "Öffne Erweiterungen über die Island.",
+    "es": "Abre Extensiones desde la Island.",
+    "fr": "Ouvrez Extensions depuis l’Island.",
+    "it": "Apri Estensioni dall’Island.",
+    "pt-BR": "Abra Extensões na Island."
+  },
+  "extensions.error.installed": {
+    "en": "Select an installed extension.",
+    "de": "Wähle eine installierte Erweiterung aus.",
+    "es": "Selecciona una extensión instalada.",
+    "fr": "Sélectionnez une extension installée.",
+    "it": "Seleziona un’estensione installata.",
+    "pt-BR": "Selecione uma extensão instalada."
+  },
+  "extensions.error.tab": {
+    "en": "Select the extension again on the active tab.",
+    "de": "Wähle die Erweiterung im aktiven Tab erneut aus.",
+    "es": "Vuelve a seleccionar la extensión en la pestaña activa.",
+    "fr": "Sélectionnez à nouveau l’extension dans l’onglet actif.",
+    "it": "Seleziona di nuovo l’estensione nella scheda attiva.",
+    "pt-BR": "Selecione a extensão de novo na aba ativa."
+  },
+  "extensions.error.select": {
+    "en": "Select the extension again.",
+    "de": "Wähle die Erweiterung erneut aus.",
+    "es": "Vuelve a seleccionar la extensión.",
+    "fr": "Sélectionnez à nouveau l’extension.",
+    "it": "Seleziona di nuovo l’estensione.",
+    "pt-BR": "Selecione a extensão de novo."
+  },
+  "extensions.error.gone": {
+    "en": "This extension is no longer installed.",
+    "de": "Diese Erweiterung ist nicht mehr installiert.",
+    "es": "Esta extensión ya no está instalada.",
+    "fr": "Cette extension n’est plus installée.",
+    "it": "Questa estensione non è più installata.",
+    "pt-BR": "Esta extensão não está mais instalada."
+  },
+  "extensions.error.page": {
+    "en": "This extension is unavailable on the current page.",
+    "de": "Diese Erweiterung ist auf dieser Seite nicht verfügbar.",
+    "es": "Esta extensión no está disponible en esta página.",
+    "fr": "Cette extension est indisponible sur cette page.",
+    "it": "Questa estensione non è disponibile in questa pagina.",
+    "pt-BR": "Esta extensão não está disponível nesta página."
+  },
+  "extensions.error.menu": {
+    "en": "An extension menu is already open.",
+    "de": "Ein Erweiterungsmenü ist bereits geöffnet.",
+    "es": "Ya hay un menú de extensión abierto.",
+    "fr": "Un menu d’extension est déjà ouvert.",
+    "it": "È già aperto un menu di estensione.",
+    "pt-BR": "Já há um menu de extensão aberto."
+  },
+  "extensions.error.access": {
+    "en": "Choose site access again on the active page.",
+    "de": "Wähle den Websitezugriff auf der aktiven Seite erneut aus.",
+    "es": "Vuelve a elegir el acceso al sitio en la página activa.",
+    "fr": "Choisissez à nouveau l’accès au site sur la page active.",
+    "it": "Scegli di nuovo l’accesso al sito nella pagina attiva.",
+    "pt-BR": "Escolha de novo o acesso ao site na página ativa."
+  },
+  "extensions.error.chrome": {
+    "en": "See this extension in Chrome.",
+    "de": "Sieh dir diese Erweiterung in Chrome an.",
+    "es": "Consulta esta extensión en Chrome.",
+    "fr": "Consultez cette extension dans Chrome.",
+    "it": "Vedi questa estensione in Chrome.",
+    "pt-BR": "Veja esta extensão no Chrome."
+  },
+  "extensions.error.other": {
+    "en": "Couldn’t complete this action. Try again.",
+    "de": "Aktion fehlgeschlagen. Versuche es erneut.",
+    "es": "No se pudo completar la acción. Vuelve a intentarlo.",
+    "fr": "Impossible de terminer cette action. Réessayez.",
+    "it": "Impossibile completare l’azione. Riprova.",
+    "pt-BR": "Não foi possível concluir a ação. Tente novamente."
+  },
+  "extensions.buttonAttention": {
+    "en": "Some extensions need attention.",
+    "de": "Einige Erweiterungen erfordern deine Aufmerksamkeit.",
+    "es": "Algunas extensiones requieren tu atención.",
+    "fr": "Certaines extensions nécessitent votre attention.",
+    "it": "Alcune estensioni richiedono la tua attenzione.",
+    "pt-BR": "Algumas extensões precisam da sua atenção."
   }
 }

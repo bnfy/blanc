@@ -14,7 +14,8 @@ std::map<int, class IslandPermissionPrompt*>& OpenPermissionPrompts() {
 
 content::WebContents* IslandHost(BrowserWindowInterface* browser) {
   auto* parent = browser ? BrowserView::GetBrowserViewForBrowser(browser) : nullptr;
-  auto* view = parent ? static_cast<views::WebView*>(parent->GetViewByID(kIslandViewId)) : nullptr;
+  // In its own window under native glass on macOS, so never by id.
+  auto* view = static_cast<views::WebView*>(IslandViewIn(parent));
   auto* contents = view ? view->GetWebContents() : nullptr;
   return contents && contents->GetLastCommittedURL() == GURL("chrome://blanc-prototype/host.html") &&
       contents->GetPrimaryMainFrame()->IsRenderFrameLive() ? contents : nullptr;

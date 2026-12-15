@@ -29,6 +29,61 @@ hardware stays pending.
   package (-2 to -3, same LLVM), Siso and GN; no Rust, macOS SDK, Windows toolchain or sysroot
   change. Record: `chromium/reports/rebase-161-preflight.md`; ledger row open. The pin moves to
   the first 161 Beta before the checkouts move.
+
+- **2026-12-15 — The Island's puzzle button shows when an extension needs attention.**
+  The button and dialog share the same visibility and reason checks on the
+  original profile. An amber Views dot and a localized notice in the accessible
+  description and tooltip follow registry and preference changes. The Island keeps its
+  slot when the last action stops. Patch 0124 now touches 3 paths in 17
+  hunks. The 136 incremental desktop patches cover 434 text paths in 1131
+  hunks (467 paths in 1320 hunks with the foundation baseline).
+
+- **2026-12-15 — `focusWindow` brings the browser window itself forward under glass.**
+  After `fd7ccecd4` the snapshot's `windowActive` counts the Island's own
+  window, so the adapter's `focusWindow` stopped falling back to the page
+  when only the Island's window was key, and `native-extension-open-popup.mjs`
+  failed (`chrome.action.openPopup` needs the browser window,
+  kOpenPopupInactiveWindow). The snapshot also reports `browserWindowActive`
+  and `islandWindow`, and `focusWindow` uses the first and no longer brings
+  the Island's host over a browser window already in front, which took the
+  key from a focused Glance page. On the Mac Studio Prototype (glass on) the
+  check passes in all four modes, and last night's 11 cases pass 11 of 11.
+- **2026-12-15 — The first Mac night with Liquid Glass on: its failures fixed (V37).**
+  Night `20261215-0700`, the first with glass on by default, failed 10
+  scenarios that pass with `--disable-features=BlancMacLiquidGlass`. The
+  Island lives in its own window under glass, and these paths still looked
+  for it in the browser window: the permission prompt found the Island by
+  view id, so Chromium's own bubble showed instead (it uses `IslandViewIn`
+  now); Glance's focus listener watched the Island window's focus manager,
+  not the pages' (`PagesFocusManager`); the stacking and click test hooks
+  (`islandAbovePages`, `hitTarget`, `raiseTabView`, the Glance stack) read
+  the Island's place among the browser view's children, and `raiseTabView`
+  crashed the browser on it (`IslandStackIndex`, `IslandTakesClick`); the
+  snapshot's `windowActive` and auto-hide's reveal took the Island window
+  being key for the window going inactive, which stopped hover-open and the
+  floating pill (`WindowActive` counts both windows); and pinning a split
+  runs Chromium's tab context-menu command, which activates the browser
+  window first (`MaybeActivateBrowserWindow`), so the open ⌘L panel lost
+  focus and closed (`IslandTabCommand` hands the key back, and the host
+  waits out the bounce for `togglePinned` and `batchTabsAction`).
+  `tools/island-window-glass.test.mjs` guards each. **V37:** shipping's "a
+  pane's view is raised above everything" expects the pane above the
+  Island, but under glass the Island's window is above every view in the
+  browser window, so the step checks the Island above the raised pane when
+  `raiseTabView` reports `islandWindow` (`fork-steps/divergences.mjs`). On a
+  Mac Studio Prototype with glass on, 10 of the night's 11 failing cases
+  pass; island-and-commands:49 fails the same way with glass off, with the
+  Studio's real pointer resting inside the test window. Not built for
+  Windows or Linux; the shared changes do nothing different there.
+- **2026-12-15 — Closing a window crashed Windows and Linux at quit (`1ccc3fb8b`).**
+  The Windows and Linux nights of December 15 (builds 955 and 957) failed
+  their launch checks and suites on a dangling pointer when the last window
+  closed: `IslandToolbarProvider` kept the downloads wrapper from
+  `c8217779e` until the toolbar said it was going, but the toolbar frees its
+  pinned-actions container first. The provider now also watches that
+  container and drops the wrapper with it
+  (`tools/download-popup-anchor.test.mjs`). On the Mac Studio,
+  `native-download-popup.mjs` and `native-download-clears.mjs` still pass.
 - **2026-12-14 — The finished-download button clears by itself.**
   The owner didn't want to have to click the Island's finished-download
   button to clear it. After the 3-second check the held vessel now stays
