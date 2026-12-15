@@ -2,13 +2,13 @@
 
 > **For agentic workers:** implement task by task, one commit per task. Steps use checkbox (`- [ ]`) syntax.
 
-**Goal:** The Island's puzzle button opens a two-pane Extensions dialog modeled on Claude Duet's Connections pane. It has an Installed/Discover switch, a list with a Needs attention section, and a detail pane. The detail pane can open, turn on or off, pin, set site access, allow in private windows, fix and remove an extension.
+**Goal:** The Island's puzzle button opens a two-pane Extensions dialog modeled on Claude Duet's Connections pane. It has an Installed/Discover switch, a list with a Needs attention section, and a detail pane. The detail pane can open, turn on or off, set site access, allow in private windows, fix and remove an extension.
 
 **Architecture:** The existing `#extensionsPanel` Island overlay (`chromium/blanc/island/host.html`, `extensions.js`, `extensions.css`, `host.js`) is restyled in place. New native bridge methods go into the request handler in `chromium/blanc/browser/ui/blanc_prototype_ui.cc`, beside the existing `extensions`, `extensionAction`, `extensionContextMenu`, `applyTheme` and `removeTheme`. Chromium keeps every confirmation: `ExtensionUninstallDialog`, `ExtensionEnableFlow`, `ManagementPolicy` and `ExecuteUserAction`.
 
 **Tech stack:** Island HTML, CSS and JS (no framework), Chromium 160 C++ (`//chrome/browser/extensions`, `//extensions/browser`), node 22 `node:test` with `vm` harnesses.
 
-**Spec:** `docs/superpowers/specs/2026-12-14-extensions-dialog-design.md` (owner-approved December 14, 2026). Read it first; it holds the layout, the needs-attention table and the method table.
+**Spec:** `docs/superpowers/specs/2026-12-14-extensions-dialog-design.md` (owner-approved December 14, 2026). Read it first; it holds the layout, the needs-attention table, the method table and **"Decisions after the plan review"**, which overrides anything older in this plan.
 
 ## Global constraints
 
@@ -45,37 +45,42 @@
 
 **Files:** `chromium/blanc/browser/ui/blanc_prototype_ui.cc`, plus `chromium/blanc/BUILD.gn` if new deps are needed.
 
-- [ ] **`extensionsList`:** every installed extension from `ExtensionRegistry::GenerateInstalledExtensionsSet()` (enabled, disabled, terminated and blocklisted), with themes marked. Each item carries:
+- [ ] **`extensionsList`:** every installed extension from `ExtensionRegistry::GenerateInstalledExtensionsSet()` (enabled, disabled, terminated and blocklisted) that `chrome://extensions` would list (`ShouldDisplayInExtensionSettings`), with themes marked. Each item carries:
   - `id`;
   - `name`;
   - `icon`: a 32px PNG data URL. Use the action icon when there is one, else the manifest icon through Chromium's icon loading, else `""`;
   - `on`;
   - `status`: `on`, `off` or `attention`;
   - `reason`: `permissions`, `corrupted`, `unsupported`, `blocklisted`, `policy` or `null`;
-  - `pinned`;
   - `runnable`: its action is enabled on the active tab;
   - `theme` and `active`;
   - `source`: `store`, `unpacked`, `policy` or `other`;
-  - `managed`.
+  - `capabilities`: `{canToggle, canRemove, canAllowPrivate, canChangeSiteAccess}`, each with a refusal reason when false.
 
   Also reply with `tabId`. Map disable reasons per the spec's table; `DISABLE_USER_ACTION` alone is `off`, not `attention`. Leave `extensions` unchanged.
-- [ ] **`extensionDetail(id)`:**
+- [ ] **`extensionDetail(id, tabId)`:**
   - `version` and `description`;
   - `icon128`;
   - `warnings[]`: Chromium's permission messages for the extension;
-  - `siteAccess`: `{current, options, site}`, or `null` when the extension asks for no host access;
-  - `privateAllowed` and `canAllowPrivate`;
+  - `siteAccess`: `{current, options, site, origin}` for that tab's committed origin, or `null` when the extension asks for no host access or the page is restricted;
+  - `privateAllowed` and `capabilities` (as in the list);
   - `storeUrl`, only for Store extensions;
-  - `managedReason`.
-- [ ] **The action methods**, as in the spec's method table: `setExtensionEnabled(id, bool)`, `fixExtension(id)`, `setExtensionSiteAccess(id, value, tabId)`, `setExtensionPrivate(id, bool)`, `setExtensionPinned(id, bool)` and `removeExtension(id)`.
+- [ ] **The action methods**, as in the spec's method table: `setExtensionEnabled(id, bool)`, `fixExtension(id)`, `setExtensionSiteAccess(id, value, tabId, origin)`, `setExtensionPrivate(id, bool)` and `removeExtension(id)`. There is no pin method (the spec's review decisions).
   - Turning an extension on when it needs permission approval runs `ExtensionEnableFlow`.
   - `removeExtension` uses `ExtensionUninstallDialog`, as `removeTheme` does.
   - Reply only after the native step finishes or is cancelled, and say which happened (`{done: true}` or `{done: false}`).
+  - Follow the spec's "Native dialogs settle once" decision: handler-owned dialogs, weak callbacks, a copied request id, one pending dialog at a time, cancellation on teardown. Move `removeTheme` onto the same path.
+  - Accept calls only from the Island's top frame with user activation. Re-resolve the id just before acting.
+  - `setExtensionSiteAccess` refuses when the tab's committed origin no longer matches, the page is restricted, or Chromium doesn't offer that choice there.
+- [ ] Add the narrowly validated `chrome://extensions/?id=<id>` route to the page-opening allowlist (near `blanc_prototype_ui.cc`'s destination checks) for **See in Chrome**.
+- [ ] Exempt the interactive methods (`fixExtension`, `setExtensionEnabled`, `removeExtension`, `removeTheme`) from the 10-second request timeout in `host.js`, as `extensionContextMenu` is. That one-line `host.js` change belongs to this commit.
 - [ ] Commit: "Fork: native methods for the Extensions dialog".
 
-### Task 2: Markup and CSS
+### Task 2: Markup, CSS, list and detail (one commit)
 
-**Files:** `chromium/blanc/island/host.html` (the `#extensionsPanel` section), `chromium/blanc/island/extensions.css`.
+The new markup removes elements the old `extensions.js` constructor dereferences, so markup, CSS and the new controller land together. That way no commit leaves the Island unable to start. Update the existing tests that assert the old markup in this same commit.
+
+**Files:** `chromium/blanc/island/host.html` (the `#extensionsPanel` section), `chromium/blanc/island/extensions.css`, `chromium/blanc/island/extensions.js`, `chromium/blanc/island/host.js`, and the existing tests that assert today's panel (`chromium/tests/island-close-retract.test.mjs`, `chromium/tests/native-extensions-over-float.mjs`, `chromium/tools/assets.test.mjs`, `chromium/tools/island-glass-mac.test.mjs`, `chromium/tools/overlay-lifecycle.test.mjs`).
 
 - [ ] Rebuild `#extensionsPanel` as the spec's layout:
   - **Header:**
@@ -83,7 +88,7 @@
     - the segmented control (`role="tablist"` with two `role="tab"` buttons);
     - the search combobox;
     - the Esc chip;
-    - the conditional Back button.
+    - the Back button, unchanged from today.
   - **Body:** the list card (`role="listbox"`) and the detail region (`role="region"`, labeled by the item name).
   - A `role="status"` message line.
 - [ ] **Sizing:**
@@ -95,12 +100,6 @@
   - the settings card with switches (`role="switch"`, `aria-checked`) and the site access select;
   - the description card, the footnote and Remove…;
   - the amber banner, drawn with the attention tokens.
-- [ ] Commit: "Fork: Extensions dialog layout".
-
-### Task 3: List and detail logic
-
-**Files:** `chromium/blanc/island/extensions.js`, `chromium/blanc/island/host.js`.
-
 - [ ] **Model.** The list comes from `extensionsList`, in sections Needs attention, Extensions and Themes, sorted by name within each.
   - On open, select the first item that needs attention, else the first extension.
   - The detail is fetched on selection (`extensionDetail`) and after every action.
@@ -110,15 +109,17 @@
   - Enter runs `extensionAction` (when runnable), applies a theme, or opens a Store result.
   - Esc closes; in narrow mode it first returns to the list.
   - The menu key, Shift+F10 and right-click open `extensionContextMenu`, as today.
-- [ ] **Actions:** the switches, the select, Open, the fix button and Remove… call the Task 1 methods.
+- [ ] **Running:** a runnable extension's row shows a small **Open** button at its end on hover and when selected; clicking it runs the extension (`extensionAction`, with today's `close(false)` and two-frame wait). Clicking the rest of the row only selects it.
+- [ ] **Actions:** the switches, the select, the detail's Open, the fix button and Remove… call the Task 1 methods.
+- [ ] **Refresh:** refetch the detail when the active tab navigates and after any action, even when the list is unchanged. The Installed tab's search filters locally.
 - [ ] **Native dialogs:**
   - Set a `nativeDialogOpen` guard around `fixExtension`, `setExtensionEnabled` (the enable flow), `removeExtension` and `extensionContextMenu`.
   - The guard keeps the blur and outside-pointer handlers in `host.js` (near `showExtensions`) from closing the dialog.
-  - Afterwards, refresh the list and detail, and return focus to where it was.
-- [ ] **Height:** `showExtensions` in `host.js` asks for enough height for the dialog (`request('height', [680])`, or what the layout needs) and reports geometry for the wider panel.
-- [ ] Commit: "Fork: Extensions dialog list and detail".
+  - Afterwards, refresh the list and detail, and return focus to where it was (to the list if the item was removed). Guard the deferred blur and focus restore across reopenings.
+- [ ] **Height:** `showExtensions` in `host.js` asks for enough height for the dialog (`request('height', [680])`, or what the layout needs). It reports geometry for the wider panel through the existing helpers (`viewGrown`, caption-button clearance, measured geometry).
+- [ ] Commit: "Fork: Extensions dialog layout, list and detail".
 
-### Task 4: Discover tab
+### Task 3: Discover tab
 
 **Files:** `chromium/blanc/island/extensions.js`.
 
@@ -130,45 +131,38 @@
 - [ ] **Detail:** the hero, name, description and **Open in Chrome Web Store** (`https://chromewebstore.google.com/detail/<id>`).
 - [ ] Commit: "Fork: Extensions dialog Discover tab".
 
-### Task 5: Strings
+### Task 4: Strings
 
-**Files:** `chromium/blanc/fork-strings.json`, plus whatever generates or loads the Island's strings. Follow how `mini.*` reaches `overlay.js`; see `chromium/tools/mini-window-switch.test.mjs`.
+**Files:** `chromium/blanc/fork-strings.json`, plus whatever generates or loads the Island's strings. Follow how `mini.*` reaches `overlay.js` (see `chromium/tools/mini-window-switch.test.mjs`), the host's existing precedent near `host.js:2205`, and the generator `chromium/tools/interface-strings.mjs`.
 
 - [ ] Give every user-visible string in the dialog an `extensions.*` key in all six languages (`en`, `de`, `es`, `fr`, `it`, `pt-BR`). That includes the panel's current inline English.
 - [ ] Use the plain, short register of the existing `settings.*` strings.
 - [ ] If `host.html` and `extensions.js` can't reach those strings without a new loader, stop and report rather than inventing one.
 - [ ] Commit: "Fork: Extensions dialog strings".
 
-### Task 6: Attention dot on the puzzle button
-
-- [ ] Find how the Island's puzzle button is drawn (patch 0124; `index.html`'s `#nativeExtensions` slot and the strip).
-- [ ] **If it is Island HTML:**
-  - Add a small amber dot when any extension's `status` is `attention`.
-  - Update the dot only when that boolean changes.
-  - Add an accessible description: "An extension needs attention".
-- [ ] **If it is a native Chromium view:** make no change, and write the finding into the report as a follow-up.
-- [ ] Commit, only if something changed: "Fork: show when an extension needs attention".
-
-### Task 7: Tests
+### Task 5: Tests
 
 **Files:**
 - `chromium/tools/extensions-dialog.test.mjs` (new);
-- existing tests that assert today's panel: `chromium/tests/island-close-retract.test.mjs`, `chromium/tests/native-extensions-over-float.mjs`, `chromium/tools/assets.test.mjs`, `chromium/tools/island-glass-mac.test.mjs` and `chromium/tools/overlay-lifecycle.test.mjs`.
+- `chromium/tests/native-extensions-dialog.mjs` and its fixture (new).
+
+(Existing tests that assert the old markup were updated in Task 2.)
 
 - [ ] **Unit harness:** a `vm` harness over `extensions.js`, as `overlay-lifecycle.test.mjs` does over `host.js`. It covers:
   - section order, sorting and the attention mapping;
   - the initial selection;
   - ↑/↓, Enter and Esc, in wide and narrow modes;
   - a late `extensionDetail` reply being ignored after the selection changes;
-  - the `nativeDialogOpen` guard;
+  - the `nativeDialogOpen` guard, and a dialog that settles after the panel closed and reopened;
+  - the row's Open button running only runnable extensions, and a plain row click only selecting;
   - Store results that are already installed being hidden;
   - empty and error messages.
-- [ ] **Existing tests:** update them where they assert the old markup, keeping what they protect.
 - [ ] **Native check:** add `chromium/tests/native-extensions-dialog.mjs`, modeled on `native-extensions-over-float.mjs`. It runs on the Mac Studio, and Claude runs it. The check:
-  - loads a fixture extension from `chromium/tests/fixtures/extensions-dialog/` (MV3, an action popup, `host_permissions` for `https://example.com/*`, a description);
+  - loads a fixture extension from `chromium/tests/fixtures/extensions-dialog/` (MV3, an action popup, `host_permissions` for the harness's own local fixture origin, never an internet host, since the harness isolates the network, and a description);
   - opens the dialog and selects the fixture;
   - toggles it off, checks that its action leaves the Island, and toggles it back on;
-  - pins it, sets site access, allows it in private windows, and opens it with Enter;
+  - sets site access, allows it in private windows, runs it with the row's Open button and with Enter;
+  - cancels the uninstall dialog and checks the extension is still there;
   - saves a screenshot of each state to its results folder.
 - [ ] Commit: "Fork: tests for the Extensions dialog".
 

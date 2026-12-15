@@ -40,10 +40,10 @@ Extensions        [ Discover | Installed ]  [🔍 Search your extensions ]  Esc
 │ [■] Dark Reader   (!)│ ├───────────────────────────────────────────────┤
 │     Needs approval   │ │ Dark Reader                            [Open] │
 │ Extensions           │ │ Needs your approval (amber)                   │
-│ [■] 1Password   On   │ │ ⚠ It asks for new permissions.     [Review]   │  banner
+│ [■] 1Password ⌜Open⌟ │ │ ⚠ It asks for new permissions.     [Review]   │  banner
 │ [■] Grammarly   Off  │ │ ┌ Turned on                         (switch)┐ │
-│ [■] Honey  Pinned    │ │ │ Show in the Island                (switch)│ │  settings card
-│ Themes               │ │ │ Site access   When you click it ▾         │ │
+│ [■] Honey  Can't run │ │ │ Site access   When you click it ▾         │ │  settings card
+│ Themes               │ │ │ (site access shows only if it asks for it)│ │
 │ [■] Midnight Active  │ │ └ Allow in private windows          (switch)┘ │
 └──────────────────────┘ │ ┌ description from the manifest, then the ──┐ │
                          │ └ permission warnings Chromium shows       ─┘ │
@@ -58,11 +58,12 @@ Extensions        [ Discover | Installed ]  [🔍 Search your extensions ]  Esc
 - Segmented control **Discover | Installed**, opening on Installed.
 - Search field. Its placeholder follows the tab: "Search your extensions" or "Search the Chrome Web Store".
 - Esc chip.
-- The existing Back button stays only when the panel was opened from the ⌘L panel, as it behaves today.
+- The existing Back button (to the ⌘L panel) stays as it is today.
 
 **Left list card**
 - Sections: **Needs attention**, **Extensions**, **Themes**.
-- Each row shows a 28px icon tile, the name, and a status line: On, Off, Pinned, Can't run on this page, Active, or an amber pill such as "Needs approval".
+- Each row shows a 28px icon tile, the name, and a status line: On, Off, Can't run on this page, Active, or an amber pill such as "Needs approval".
+- **Running stays one click (owner, December 14, 2026):** the Island shows no pinned extension buttons (patch 0001 hides them in Island windows, and patch 0038 records the owner's reason), so this dialog is the only way to run an extension. A runnable extension's row shows a small **Open** button at its end on hover and when selected; one click on it runs the extension. Clicking the rest of the row only selects it and shows its details. Enter runs the selected one.
 - Rows that need attention carry the amber "!" dot on the right.
 - The selected row gets a rounded `--selected` fill. Rows have gaps between them, and there are no left-edge accents.
 
@@ -72,7 +73,6 @@ Extensions        [ Discover | Installed ]  [🔍 Search your extensions ]  Esc
 - **Amber banner:** shows only when the extension needs attention. Each reason has its own text and fix (table below).
 - **Settings card:**
   - Turned on.
-  - Show in the Island (pin).
   - Site access, shown only if the extension asks for host access: *When you click it / On {site} / On all sites*, as Chromium's own menu offers it.
   - Allow in private windows.
 - **Description card:** the manifest description plus Chromium's permission warnings.
@@ -88,7 +88,7 @@ Extensions        [ Discover | Installed ]  [🔍 Search your extensions ]  Esc
 
 **Narrow windows (under 760px):** one column. Choosing a row shows its detail with a back chevron.
 
-**Island button:** when anything needs attention, the Island's puzzle button shows a small amber dot, as Duet's sidebar shows "!" on Connections. Codex first checks whether that button is Island HTML or native (patch 0124). If it is native, this step is skipped and recorded as a follow-up.
+**Island button:** unchanged in this work. A dot on the puzzle button when something needs attention (as Duet's sidebar shows "!" on Connections) is a follow-up: the button is a native Chromium view (patch 0124), so it needs native work of its own.
 
 **Keyboard and accessibility**
 - The search field stays the combobox for the list (`role=listbox`, `aria-activedescendant`).
@@ -129,13 +129,12 @@ Each mutating method must:
 
 | Method | Returns / does |
 |---|---|
-| `extensionsList` | Every installed extension, including disabled and blocklisted ones, with: `{id, name, icon (32px data URL), on, status: on\|off\|attention, reason, pinned, runnable (action enabled on the active tab), theme, active, source, managed}`, plus `tabId`. `extensions` stays as is for `nameExtensionTabs` in `host.js`. |
-| `extensionDetail(id)` | `{version, description, icon128, warnings[], siteAccess: {current, options, site}\|null, privateAllowed, canAllowPrivate, storeUrl, managedReason}` |
+| `extensionsList` | Every installed extension, including disabled and blocklisted ones, with: `{id, name, icon (32px data URL), on, status: on\|off\|attention, reason, runnable (action enabled on the active tab), theme, active, source, managed}`, plus `tabId`. `extensions` stays as is for `nameExtensionTabs` in `host.js`. |
+| `extensionDetail(id, tabId)` | `{version, description, icon128, warnings[], siteAccess: {current, options, site, origin}\|null, privateAllowed, capabilities, storeUrl}` |
 | `setExtensionEnabled(id, bool)` | Off uses `DISABLE_USER_ACTION`. Turning one back on that needs approval goes through `ExtensionEnableFlow`. |
 | `fixExtension(id)` | The fix for its reason (table above). |
-| `setExtensionSiteAccess(id, 'click'\|'site'\|'all', tabId)` | `SitePermissionsHelper::UpdateSiteAccess` on the active tab. |
+| `setExtensionSiteAccess(id, 'click'\|'site'\|'all', tabId, origin)` | `SitePermissionsHelper::UpdateSiteAccess` on the active tab. |
 | `setExtensionPrivate(id, bool)` | `util::SetIsIncognitoEnabled`. |
-| `setExtensionPinned(id, bool)` | `ToolbarActionsModel::SetActionVisibility` (the same path `IslandExtensionMenu` uses). |
 | `removeExtension(id)` | `ExtensionUninstallDialog`, as `removeTheme` does. |
 
 **Native dialogs and focus:** the uninstall dialog, the enable flow and the context menu take focus. A `nativeDialogOpen` guard, like the existing `contextMenuOpen`, keeps the panel open through them. The panel then refreshes the list and detail.
@@ -143,6 +142,20 @@ Each mutating method must:
 **Refresh:** keep the 1-second `update()` poll, re-rendering only when the serialized list changes, as today, so nothing redraws under a resting pointer (beta.15's flicker lesson). The detail is fetched on selection and after every action.
 
 **Strings:** new text goes in `chromium/blanc/fork-strings.json` under `extensions.*`, in all six languages, the way `mini.*` reaches the overlay. Codex confirms that path for `host.html`/`extensions.js`. The panel's current inline English moves there too.
+
+## Decisions after the plan review (December 14, 2026)
+
+A read-only review of this design against the code raised these; each is settled here.
+
+- **Pinning dropped** (owner): no "Show in the Island" switch, because pins never show in the Island. Running stays one click through the row's Open button (above).
+- **Which extensions are listed:** the same ones `chrome://extensions` lists (Chromium's `ShouldDisplayInExtensionSettings`), so component and hidden extensions are left out of the list and refused by every method.
+- **Site access is bound to a tab and origin:** `extensionDetail(id, tabId)` returns the tab's committed origin with the site-access options. `setExtensionSiteAccess` takes the same `tabId` and origin, and refuses if the tab navigated, the page is restricted, or Chromium's permissions manager doesn't allow that choice there. Managing works on the original profile; running an extension still uses the active tab, private or not.
+- **Per-action capabilities:** instead of one `managed` flag, the list and detail carry what each control may do (`canToggle`, `canRemove`, `canAllowPrivate`, `canChangeSiteAccess`), each with a reason when refused. Every method rechecks natively, re-resolves the id just before acting, and accepts calls only from the Island's own top frame (as the frame-checked methods in `blanc_prototype_ui.cc` already do), with user activation.
+- **Native dialogs settle once:** the uninstall dialog and the enable flow are owned by the handler. Each answers its request exactly once, after the person confirms or cancels, through weak callbacks and a copied request id, never by keeping the `reply` lambda. Pending dialogs are serialized and cancelled when the Island's page goes away. These methods are exempt from the bridge's 10-second timeout in `host.js`, as `extensionContextMenu` is. `removeTheme` moves to the same path.
+- **Overlay lifecycle:** keep `close(false)` and the two-frame wait before an extension's popup, guard the deferred blur and focus restore across reopenings, and reuse the existing geometry helpers (`viewGrown`, caption-button clearance, measured geometry) for the wider panel.
+- **See in Chrome:** the page-opening allowlist gains a narrowly validated `chrome://extensions/?id=<32 a–p letters>` route.
+- **Refresh:** the detail refreshes on navigation of the active tab and after any action, even when the list's serialized form is unchanged. The Installed tab's search filters locally.
+- **Tests:** the native check's fixture extension asks for host access to the harness's own local origin, not example.com, because the harness isolates the network.
 
 ## Left to the builder
 
