@@ -202,14 +202,16 @@ async function captureLayouts(theme) {
   await capture(theme + '-installed');
   await click('#extensionsDiscover');
   await check(`${query('#extensionEmpty')}.textContent.startsWith(${translated('store.search')}) &&
+    ${query('#extensionEmpty .extension-link')}?.textContent === ${translated('store.browse')} &&
     !${query('#extensionSearch')}.value`, 'Discover without a query');
   await capture(theme + '-discover-empty');
   await click('#extensionSearch');
   await f.host.send('Input.insertText', {text: 'reader'});
   await check(`${query('#extensionSearch')}.value === 'reader' && (
     !!${query('#extensionList [data-extension-id]')} ||
-    ${query('#extensionEmpty')}.textContent.startsWith(${translated('store.error')}) ||
-    ${query('#extensionEmpty')}.textContent.startsWith(${translated('store.empty')}))`, 'Store search settled');
+    (${query('#extensionEmpty .extension-link')}?.textContent === ${translated('store.more')} &&
+      (${query('#extensionEmpty')}.textContent.startsWith(${translated('store.error')}) ||
+       ${query('#extensionEmpty')}.textContent.startsWith(${translated('store.empty')}))))`, 'Store search settled');
   await capture(theme + '-discover-query');
   await closePanel();
   const {width, height} = await w.call('windowContentBounds');

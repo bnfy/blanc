@@ -247,8 +247,8 @@ window.BlancExtensions = class {
     this.cancelStore();
     const generation = this.searchGeneration;
     const query = this.search.value.trim();
-    this.storeMessage = !query ? this.t('store.search') : query.length < 2
-      ? this.t('store.minimum') : this.t('store.searching');
+    this.storeMessageKey = !query ? 'store.search' : query.length < 2
+      ? 'store.minimum' : 'store.searching';
     this.filter();
     if (query.length < 2) return;
     this.searchTimer = setTimeout(async () => {
@@ -259,10 +259,10 @@ window.BlancExtensions = class {
           id: 'store-' + item.id, storeId: item.id, name: item.name, description: item.description,
           icon: window.BlancExtensions.storeIconUrl(item.icon),
         }));
-        this.storeMessage = this.t('store.empty');
+        this.storeMessageKey = 'store.empty';
       } catch {
         if (generation !== this.searchGeneration) return;
-        this.storeMessage = this.t('store.error');
+        this.storeMessageKey = 'store.error';
       }
       this.filter();
     }, 350);
@@ -272,8 +272,8 @@ window.BlancExtensions = class {
     if (this.discover) {
       const installed = new Set(this.items.map(item => item.id));
       const results = this.storeItems.filter(item => !installed.has(item.storeId));
-      this.renderList(results, this.storeMessage);
-      if (!results.length) {
+      this.renderList(results, this.t(this.storeMessageKey));
+      if (!results.length && this.storeMessageKey !== 'store.searching') {
         const search = query.length >= 2;
         const url = 'https://chromewebstore.google.com/' + (search
           ? 'search/' + encodeURIComponent(query) : 'category/extensions');

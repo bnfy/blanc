@@ -613,6 +613,36 @@ test('Discover debounces, filters installed IDs and icons, and Enter opens the s
   assert.deepEqual(calls.at(-1), ['createTab', 'https://chromewebstore.google.com/detail/' + other]);
 });
 
+test('Discover hides its link during debounce and pending requests until the current search settles', async () => {
+  const first = Promise.withResolvers(), second = Promise.withResolvers();
+  const {panel, input, debounce} = harness([], {
+    respond: (method, [query]) => method === 'storeSearch'
+      ? (query === 'one' ? first.promise : second.promise) : undefined,
+  });
+  const link = () => panel.empty.querySelector('.extension-link');
+  const searching = () => {
+    assert.equal(panel.empty.textContent, messages['extensions.store.searching'].en);
+    assert.equal(link(), undefined);
+  };
+  await panel.show();
+  panel.tabs[0].fire('click');
+  assert.equal(link().textContent, messages['extensions.store.browse'].en);
+  input('o');
+  assert.equal(link().textContent, messages['extensions.store.browse'].en);
+  input('one');
+  searching();
+  const old = debounce();
+  searching();
+  input('two');
+  const current = debounce();
+  first.resolve({items: []});
+  await old;
+  searching();
+  second.resolve({items: []});
+  await current;
+  assert.equal(link().textContent, messages['extensions.store.more'].en);
+});
+
 test('Discover ignores stale results and offers the full search after an error', async () => {
   const pending = Promise.withResolvers();
   const {panel, input, debounce, rows, calls} = harness([], {
