@@ -179,6 +179,7 @@ window.BlancExtensions = class {
   status(item) {
     if (item.storeId) return item.description || this.t('store.view');
     if (item.status === 'attention') return ({
+      crashed: this.t('status.crashed'),
       permissions: this.t('status.permissions'), corrupted: this.t('status.corrupted'), unsupported: this.t('status.unsupported'),
       blocklisted: this.t('status.blocklisted'), policy: this.t('status.policy'), developer: this.t('status.developer'),
     })[item.reason] || this.t('attention');
@@ -424,6 +425,7 @@ window.BlancExtensions = class {
   }
   banner(item, caps) {
     const message = {
+      crashed: this.t('banner.crashed'),
       permissions: this.t('banner.permissions'),
       corrupted: this.t('banner.corrupted'),
       developer: this.t('banner.developer'),
@@ -433,9 +435,11 @@ window.BlancExtensions = class {
     };
     const banner = this.node('div', 'extension-banner');
     banner.append(this.node('span', '', message[item.reason]));
-    if (item.reason === 'permissions')
-      banner.append(this.button(this.t('review'), 'extension-primary', 'review',
+    if (item.reason === 'permissions' || item.reason === 'crashed') {
+      const action = item.reason === 'crashed' ? 'reload' : 'review';
+      banner.append(this.button(this.t(action), 'extension-primary', action,
         () => this.mutate('fixExtension', [item.id]), !caps.canToggle, this.nativeMessage(caps.canToggleReason)));
+    }
     if (item.reason === 'corrupted' || item.reason === 'developer') banner.append(this.seeInChrome(item, true));
     return banner;
   }

@@ -6713,6 +6713,7 @@ std::string IslandExtensionReason(Profile* profile, const extensions::Extension&
     return "unsupported";
   if (reasons.contains(DISABLE_CORRUPTED)) return "corrupted";
   if (reasons.contains(DISABLE_PERMISSIONS_INCREASE)) return "permissions";
+  if (registry->terminated_extensions().Contains(id)) return "crashed";
   return "";
 }
 
@@ -6807,8 +6808,11 @@ struct IslandExtensionState {
     else if (reason == "corrupted") toggle_refusal = "Repair this extension in Chrome first.";
     else if (reason == "unsupported") toggle_refusal = "This extension is incompatible with Chromium.";
     else if (reason == "blocklisted") toggle_refusal = "Chromium blocked this extension.";
-    else if (!toggle || reason == "policy") toggle_refusal = managed;
-    else if (!reason.empty() && reason != "permissions") toggle_refusal = "This setting is unavailable.";
+    else if (!toggle || reason == "policy" ||
+             (reason == "crashed" && !policy->UserMayLoad(&extension)))
+      toggle_refusal = managed;
+    else if (!reason.empty() && reason != "permissions" && reason != "crashed")
+      toggle_refusal = "This setting is unavailable.";
     capability("canToggle", toggle_refusal);
     capability("canRemove", editable && !policy->MustRemainInstalled(&extension, nullptr)
         ? nullptr : managed);
@@ -8726,6 +8730,23 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       Reply(id, true, widget ? base::Value(base::DictValue()
           .Set("active", widget->IsActive()).Set("visible", widget->IsVisible()))
           : base::Value());
+      return;
+    }
+    // Exercise the real terminated registry state without killing a renderer.
+    if (quiet_method == "terminateTestExtension" && quiet_args.size() == 1 &&
+        quiet_args[0].is_string()) {
+      auto* original = Profile::FromWebUI(web_ui())->GetOriginalProfile();
+      const auto& key = quiet_args[0].GetString();
+      auto* registry = extensions::ExtensionRegistry::Get(original);
+      const auto* fixture = registry->enabled_extensions().GetByID(key);
+      if (!fixture || !extensions::Manifest::IsUnpackedLocation(fixture->location()) ||
+          fixture->name() != "Blanc dialog fixture") {
+        Reply(id, false, base::Value("Expected the unpacked dialog fixture."));
+        return;
+      }
+      // extensions/browser/extension_registrar.h
+      extensions::ExtensionRegistrar::Get(original)->TerminateExtension(key);
+      Reply(id, true, base::Value(registry->terminated_extensions().Contains(key)));
       return;
     }
     // An installed extension in this window's profile: its name and whether
@@ -13366,18 +13387,26 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         // chrome/browser/extensions/extension_util.h
         extensions::util::SetIsIncognitoEnabled(key, original, args[1].GetBool());
       } else {
-        // Corruption repair belongs to chrome://extensions. Its WebstoreReinstaller
-        // has no public cancellation on document teardown. Only review permissions here.
-        if (method == "fixExtension" && (state.on || state.reason != "permissions")) {
+        const bool crashed = state.reason == "crashed";
+        if (method == "fixExtension" && (state.on || (!crashed && state.reason != "permissions"))) {
           reply(false, base::Value("See this extension in Chrome."));
           return;
         }
         const bool enable = method == "fixExtension" || args[1].GetBool();
-        if (enable && !state.on) {
+        if (enable && crashed) {
+          // Terminated extensions are already enabled in prefs. The canToggle
+          // check above includes UserMayLoad for this reload.
+          // extensions/browser/extension_registrar.h
+          extensions::ExtensionRegistrar::Get(original)->ReloadExtension(key);
+        } else if (enable && !state.on) {
           StartExtensionDialog(id, original, browser->GetWindow()->GetNativeWindow(), *extension, false);
           return;
-        }
-        if (!enable && state.on) {
+        } else if (!enable && (state.on || crashed)) {
+          if (crashed && extensions::ExtensionSystem::Get(original)->management_policy()
+                             ->MustRemainEnabled(extension.get(), nullptr)) {
+            reply(false, base::Value("Your organization manages this setting."));
+            return;
+          }
           // extensions/browser/extension_registrar.h
           extensions::ExtensionRegistrar::Get(original)->DisableExtension(
               key, {extensions::disable_reason::DISABLE_USER_ACTION});

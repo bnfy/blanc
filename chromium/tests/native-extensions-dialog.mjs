@@ -289,10 +289,23 @@ async function exerciseDialog() {
     await checked(privateSwitch, true);
     await captureLayouts(theme);
   }
-  // Only uninstall needs macOS window access. Keep it last so a blocked
-  // desktop session still records both profiles and all renderer captures.
   await appearance('light');
   await openFixture();
+  for (const action of [control('reload'), enabled]) {
+    assert.equal(await w.native('terminateTestExtension', [id]), true);
+    await check(`${query(row + ' .extension-status')}?.textContent === ${translated('status.crashed')} &&
+      ${query('.extension-banner span')}?.textContent === ${translated('banner.crashed')} &&
+      ${query(control('reload'))}?.textContent === ${translated('reload')} &&
+      !${query(row + ' .extension-row-open')}`, 'terminated fixture offers Reload');
+    await checked(enabled, false);
+    await click(action);
+    await checked(enabled, true);
+    await check(`!${query('.extension-banner')} && !!${query(row + ' .extension-row-open')}`,
+      'the action returned after reloading the terminated fixture');
+    assert.equal((await w.native('extensionInstalled', [id]))?.enabled, true);
+  }
+  result.checks.push('Recovered a terminated extension with Reload and the On switch');
+  // Only uninstall needs macOS window access. Keep it last.
   await cancelRemoval();
   await closePanel();
 }

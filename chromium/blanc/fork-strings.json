@@ -3223,6 +3223,14 @@
     "it": "Da approvare",
     "pt-BR": "Requer aprovação"
   },
+  "extensions.status.crashed": {
+    "en": "Stopped working",
+    "de": "Funktioniert nicht mehr",
+    "es": "Dejó de funcionar",
+    "fr": "Ne fonctionne plus",
+    "it": "Ha smesso di funzionare",
+    "pt-BR": "Parou de funcionar"
+  },
   "extensions.status.corrupted": {
     "en": "Needs repair",
     "de": "Reparatur nötig",
@@ -3319,6 +3327,14 @@
     "it": "Rimuovi…",
     "pt-BR": "Remover…"
   },
+  "extensions.reload": {
+    "en": "Reload",
+    "de": "Neu laden",
+    "es": "Volver a cargar",
+    "fr": "Recharger",
+    "it": "Ricarica",
+    "pt-BR": "Recarregar"
+  },
   "extensions.review": {
     "en": "Review…",
     "de": "Prüfen…",
@@ -3406,6 +3422,14 @@
     "fr": "Elle demande de nouvelles autorisations. Vérifiez-les pour la réactiver.",
     "it": "Richiede nuove autorizzazioni. Verificale per riattivarla.",
     "pt-BR": "Ela solicita novas permissões. Revise-as para reativar a extensão."
+  },
+  "extensions.banner.crashed": {
+    "en": "It stopped working.",
+    "de": "Die Erweiterung funktioniert nicht mehr.",
+    "es": "La extensión dejó de funcionar.",
+    "fr": "L’extension ne fonctionne plus.",
+    "it": "L’estensione ha smesso di funzionare.",
+    "pt-BR": "A extensão parou de funcionar."
   },
   "extensions.banner.corrupted": {
     "en": "Its files changed on disk.",

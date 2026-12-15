@@ -133,6 +133,31 @@ test('attention first, then extensions and themes, sorted by name with the first
   }
 });
 
+test('terminated extensions offer Reload and respect toggle policy in every language', async () => {
+  for (const language of ['en', 'de', 'es', 'fr', 'it', 'pt-BR']) {
+    const t = key => messages['extensions.' + key][language];
+    const {panel, rows, control, calls} = harness([attention('Stopped', 'crashed')], {language});
+    await panel.show();
+    assert.equal(rows()[0].querySelector('.extension-status').textContent, t('status.crashed'));
+    assert.equal(panel.content.querySelector('.extension-banner').textContent, t('banner.crashed') + t('reload'));
+    assert.equal(control('reload').disabled, false);
+    control('reload').fire('click');
+    assert.deepEqual(calls.at(-1), ['fixExtension', 'stopped']);
+    await tick();
+    control('setExtensionEnabled').fire('click');
+    assert.deepEqual(calls.at(-1), ['setExtensionEnabled', 'stopped', true]);
+    await tick();
+    const managed = harness([attention('Locked', 'crashed')], {language,
+      respond: method => method === 'extensionDetail' ? info('', {
+        capabilities: {...caps, canToggle: false, canToggleReason: 'Your organization manages this setting.'},
+      }) : undefined});
+    await managed.panel.show();
+    assert.equal(managed.control('reload').disabled, true);
+    assert.equal(managed.control('reload').title, t('error.managed'));
+    assert.equal(managed.control('setExtensionEnabled').disabled, true);
+  }
+});
+
 test('an unpacked private reload warns first, then offers the developer fix in each language', async () => {
   const id = 'b'.repeat(32);
   for (const language of ['en', 'de', 'es', 'fr', 'it', 'pt-BR']) {
@@ -474,6 +499,7 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
       call: () => ({width: 1000, height: 800}),
       native(method, args) {
         if (method === 'extensionInstalled') return {enabled: on};
+        if (method === 'terminateTestExtension') { on = false; return true; }
         if (args) { reload = false; return true; }
         return reload ? {visible: true, active: true} : null;
       },
@@ -482,14 +508,14 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
     enabled: 'toggle', privateSwitch: 'private', site: 'site', id: 'id', row: 'row', panelOpen: 'open',
     control: name => name, query: name => name, translated: key => key,
     appearance() {}, openFixture() {}, closePanel() {}, check() {}, checked() {},
-    click(target) { if (target === 'toggle') on = !on; },
+    click(target) { if (target === 'toggle') on = !on; if (target === 'reload') on = true; },
     icons: () => developer ? ['icon', 'icon'] : ['letter', 'letter'],
     capture, expectPopup(name) { capture(name); result.checks.push(name); },
     execFileSync() { throw Error('Desktop access denied'); },
   });
   assert.equal(saved.result, 'blocked-environment', saved.error);
   assert.match(saved.error, /CGWindowList/);
-  assert.equal(saved.checks.length, 8);
+  assert.equal(saved.checks.length, 9);
   assert.deepEqual(saved.shots, ['light-private-warning.png', 'light-developer.png', 'dark-developer.png',
     '01-installed.png', '02-disabled.png', '03-enabled.png', '04-on-click.png', '05-private.png',
     '06-row-open.png', '06-enter.png', ...['light', 'dark'].flatMap(theme =>
