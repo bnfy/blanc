@@ -159,7 +159,9 @@ The first rows fall over the holidays:
 - **161 for the betas.** Its first beta arrives Wednesday, December 16, so
   the deadline is December 23. Stage 1 (the rebase on a side branch) can
   start the same day. Stage 2 (checkout moves and cold builds) needs the
-  owner's approval that week.
+  owner's approval that week. The owner kept this deadline on December 15,
+  2026, and will approve the build moves and sign the three releases during
+  December 17–23.
 - **160 for Android.** The 160 move is due January 12. 161 follows on
   January 26.
 
@@ -225,8 +227,9 @@ two weeks.
      2026), or a second server.
    - Disk on the Mac Studio and the server needs checking before the 162
      cycle (January 11).
-3. **The holiday stretch.** Hold the 161 beta deadline (December 23) and the
-   Android 160 deadline (January 12), or record a hold for either now.
+3. **The holiday stretch.** ~~The 161 beta deadline.~~ Decided December 15,
+   2026: keep December 23. The Android 160 deadline (January 12) is part of
+   decision 5.
 4. **2.0.0's pin**, as described in the Blanc 2.0.0 section.
 5. **Android without betas:** confirm that stable moves every two weeks with
    no beta soak, which retires the four-week section of
