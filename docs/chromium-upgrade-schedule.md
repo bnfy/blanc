@@ -18,9 +18,10 @@ watch that enforces it.
 4. **A standing approval covers scheduled moves.** It covers the downloads,
    checkout moves, environment re-records and large rebuilds of any move on
    this calendar (see "Approvals").
+5. **Blanc 2.0.0 ships on Chromium 161, and 161 is the betas' last move.**
+   See "Blanc 2.0.0 and the last beta".
 
-Still open: Blanc 2.0.0's Chromium version and the betas' last move (4), and
-Android (5); see "What this plan still needs".
+Still open: Android (decision 5 below); see "What this plan still needs".
 
 ## Why this plan exists
 
@@ -169,8 +170,8 @@ doesn't.
 - **Blanc Beta on 161 by December 23.** Its first beta arrives Wednesday,
   December 16, so stage 1 starts that day. Stage 2 runs under the standing
   approval, and the owner signs the three releases during December 17–23.
-- **Blanc Beta on 162 by January 20,** only if the answer to decision 4
-  keeps the betas moving.
+- **No beta move to 162.** 161 is the betas' last milestone (owner,
+  December 15, 2026).
 
 ## Blanc 2.0.0 and the last beta
 
@@ -180,12 +181,13 @@ version the betas and the nightly run. If the betas move to 162 on
 January 20 while 2.0.0 is still being finished on 160 or 161, the Linux
 server would need the second checkout the owner decided against.
 
-**Proposed (decision 4):**
+**Decided December 15, 2026:**
 
 - The betas' last milestone is 161 (December 23).
 - 2.0.0 ships on 161 stable. 161's stable date is January 19, so a 2.0.0
   published by January 26 is on time, and one published later must be on
-  the newest 161 stable build.
+  the newest 161 stable build. 161 gets about four weeks of public beta
+  testing before then.
 - The January 15 release candidate is built from 161's newest Chrome Beta
   and rebuilt on 161 stable once Chrome releases it.
 - 162 then reaches Blanc through stage 1 (from January 13) and stage 2 (due
@@ -238,8 +240,6 @@ re-record, and the dry-run plan before `--allow-large-build`.
 
 ## What this plan still needs
 
-4. **Blanc 2.0.0's Chromium version and the betas' last move:** the
-   proposal in "Blanc 2.0.0 and the last beta".
 5. **Android:** confirm that it moves every two weeks with no beta soak,
    starting with the 160 deadline of January 12. That retires the
    four-week section of `docs/android/channels.md`.
@@ -255,4 +255,4 @@ re-record, and the dry-run plan before `--allow-large-build`.
 | End of Blanc Beta: its own plan, with owner-approved copy (`docs/marketing-claims.md`). It covers the last beta per platform pointing people to Blanc 2.0; the beta downloads on `/download`, `/dl/beta*` on blanc-ping, the Sparkle beta feed, the Windows beta update server and the `blanc-beta` package on `pkg.blanc.day`; dropping the beta outputs from the nightlies; and whether beta users' data moves into 2.0 | Before 2.0.0 |
 | Release watch: rename the desktop lane from "Blanc Beta" to "Blanc" | 2.0.0's release |
 | `docs/android/channels.md`: replace the four-week stable section (after decision 5) | Jan 12 |
-| Readiness plan G8 ("a clean milestone move"): note that the betas end at 2.0 | Next readiness-plan update |
+| Readiness plan on `chromium/next`: the release candidate on 161 (not 160), G8's betas ending at 2.0, and 161 as their last milestone | Next readiness-plan update |
