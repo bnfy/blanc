@@ -45,6 +45,9 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
 #include "components/renderer_context_menu/context_menu_delegate.h"
 #include "components/renderer_context_menu/render_view_context_menu_base.h"
+#include "ui/compositor/canvas_painter.h"
+#include "ui/compositor/transform_recorder.h"
+#include "ui/views/paint_info.h"
 #endif
 #if BUILDFLAG(IS_MAC)
 #if BUILDFLAG(BLANC_BETA_CHANNEL)
@@ -7858,6 +7861,46 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         GURL("chrome://blanc-prototype/host.html");
   }
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+  // View::Paint includes unlayered children. The compositor normally adds
+  // the other layers (including DotIndicator and sometimes the icon).
+  // Replay those at their button-relative origins without reading the screen.
+  static void PaintButtonLayers(views::View* view, const ui::PaintContext& context,
+                                gfx::Vector2d origin, bool root) {
+    if (!view->GetVisible() || view->size().IsEmpty()) return;
+    if (root || view->layer()) {
+      ui::TransformRecorder recorder(context);
+      gfx::Transform transform;
+      // An unlayered button translates itself relative to its parent.
+      transform.Translate(view->layer() ? origin : -view->GetMirroredPosition().OffsetFromOrigin());
+      recorder.Transform(transform);
+      view->Paint(views::PaintInfo::CreateRootPaintInfo(context, view->size()));
+    }
+    for (views::View* child : view->GetChildrenInZOrder()) {
+      PaintButtonLayers(child, context, origin + child->GetMirroredPosition().OffsetFromOrigin(),
+                        /*root=*/false);
+    }
+  }
+
+  static base::Value ExtensionsButtonState(ExtensionsToolbarButton* button) {
+    if (!button->IsDrawn() || button->size().IsEmpty() || !button->GetColorProvider())
+      return base::Value();
+    SkBitmap bitmap;
+    {
+      const SkColor surface = button->GetColorProvider()->GetColor(ui::kColorSysSurface);
+      ui::CanvasPainter painter(&bitmap, button->size(), 1.0f, surface,
+                                /*is_pixel_canvas=*/false);
+      // This paint starts at the button, outside the widget's damage pass.
+      ui::PaintContext context(painter.context(), ui::PaintContext::CLONE_WITHOUT_INVALIDATION);
+      PaintButtonLayers(button, context, gfx::Vector2d(), /*root=*/true);
+    }  // CanvasPainter rasterizes on destruction.
+    if (bitmap.drawsNothing()) return base::Value();
+    return base::Value(base::DictValue()
+        .Set("attention", button->HasBlancAttention())
+        .Set("accessibleName", base::UTF16ToUTF8(button->GetViewAccessibility().GetCachedName()))
+        .Set("tooltip", base::UTF16ToUTF8(button->GetTooltipText()))
+        .Set("image", webui::GetBitmapDataUrl(bitmap)));
+  }
+
   class FocusObservation final : public content::WebContentsObserver {
    public:
     explicit FocusObservation(content::WebContents* contents)
@@ -8766,13 +8809,18 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // solid pixels (at least half the most opaque one's alpha): where strokes
     // cross, a translucent ink adds up, so the most opaque pixel isn't it.
     // Nothing without a button.
-    if (quiet_method == "extensionsButtonInk" && quiet_args.empty()) {
+    if ((quiet_method == "extensionsButtonInk" || quiet_method == "extensionsButtonState") &&
+        quiet_args.empty()) {
       auto* owner = GetOwner(web_ui()->GetWebContents());
       auto* browser_view = owner ? BrowserViewFor(owner) : nullptr;
       auto* container = browser_view && browser_view->toolbar()
           ? browser_view->toolbar()->extensions_container_for_testing() : nullptr;
       auto* button = container ? container->GetExtensionsButton() : nullptr;
       if (!button || !button->GetWidget()) { Reply(id, true, base::Value()); return; }
+      if (quiet_method == "extensionsButtonState") {
+        Reply(id, true, ExtensionsButtonState(button));
+        return;
+      }
       auto ink = [button](views::Button::ButtonState state) {
         const SkBitmap bitmap = button->GetImage(state).GetRepresentation(1.0f).GetBitmap();
         unsigned top = 0;

@@ -144,6 +144,21 @@ test('the flag starts undimmed and lives on the button', () => {
   assert.match(patch, /^\+ {2}bool blanc_dimmed_ = false;$/m);
 });
 
+test('only test launches can ask Views to paint the button and its child layers', () => {
+  const ui = read('blanc/browser/ui/blanc_prototype_ui.cc');
+  const hook = ui.slice(ui.indexOf('static void PaintButtonLayers('), ui.indexOf('class FocusObservation'));
+  assert.match(ui, /#if BUILDFLAG\(ENABLE_BLANC_TEST_HOOKS\)\n(  \/\/.*\n)+  static void PaintButtonLayers/);
+  assert.match(hook, /root \|\| view->layer\(\)/);
+  assert.match(hook, /view->Paint\(views::PaintInfo::CreateRootPaintInfo/);
+  assert.match(hook, /GetChildrenInZOrder\(\)[\s\S]+PaintButtonLayers\(child/);
+  assert.match(hook, /button->IsDrawn\(\)[\s\S]+ui::CanvasPainter painter[\s\S]+PaintButtonLayers\(button/);
+  for (const field of ['HasBlancAttention()', 'GetCachedName()', 'GetTooltipText()', 'webui::GetBitmapDataUrl(bitmap)'])
+    assert.ok(hook.includes(field), field);
+  const handler = ui.slice(ui.indexOf('void HandleTest('), ui.indexOf('auto ink = [button]'));
+  assert.match(handler, /!blanc::BlancTestLaunch\(\)[\s\S]+"extensionsButtonState"[\s\S]+Reply\(id, true, ExtensionsButtonState\(button\)\)/);
+  assert.doesNotMatch(ui.slice(ui.indexOf('auto ink = [button]')), /"extensionsButtonState"/);
+});
+
 test('the desktop lane applies it after the baseline it builds on', () => {
   const {patches} = JSON.parse(read('lanes/desktop.json'));
   assert.ok(patches.includes(PATCH));

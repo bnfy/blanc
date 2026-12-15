@@ -521,16 +521,45 @@ test('the native reload check uses Views and denied window access stops only the
   assert.equal(desktopCalls, 2);
 });
 
+function buttonBitmap(theme, dot, x = 17, y = 4) {
+  const surface = theme === 'light' ? [255, 255, 255] : [34, 28, 17];
+  const pixels = Array(26 * 26).fill([...surface, 255]).flat();
+  for (let i = 0; i < 10; ++i) pixels.splice(4 * ((i + 8) * 26 + 9), 4, 130, 130, 130, 255);
+  if (dot) {
+    for (let i = 0; i < 4; ++i)
+      for (let j = 0; j < 4; ++j) pixels.splice(4 * ((y + i) * 26 + x + j), 4, ...dot, 255);
+  }
+  return {width: 26, height: 26, pixels};
+}
+
+test('the native pixel check distinguishes a clear glyph, misplaced dot and low contrast', () => {
+  const script = fs.readFileSync(new URL('../tests/native-extensions-dialog.mjs', import.meta.url), 'utf8');
+  const context = {};
+  vm.runInNewContext(script.slice(script.indexOf('function inspectButton('),
+    script.indexOf('async function captureButton(')), context);
+  const inspect = context.inspectButton;
+  const amber = [230, 154, 18];
+  assert.equal(inspect(buttonBitmap('light')).amber, 0);
+  assert.equal(inspect(buttonBitmap('light')).glyph, 10);
+  assert.equal(inspect(buttonBitmap('dark', amber, 4, 4)).amber, 0);
+  assert.equal(inspect(buttonBitmap('dark', amber, 17, 17)).amber, 0);
+  assert.equal(inspect(buttonBitmap('light', amber)).contrasting, 0);
+  assert.equal(inspect(buttonBitmap('dark', amber)).contrasting, 16);
+  assert.equal(inspect(buttonBitmap('light', [190, 125, 16])).contrasting, 16);
+});
+
 test('a blocked uninstall leaves both profiles and all earlier captures in result.json', async () => {
   const script = fs.readFileSync(new URL('../tests/native-extensions-dialog.mjs', import.meta.url), 'utf8');
   // Run the scenario order and report writer with simulated profiles and no desktop access.
-  const scenarios = script.slice(script.indexOf('async function cancelReload('), script.indexOf('async function run('));
+  const scenarios = script.slice(script.indexOf('function inspectButton('), script.indexOf('async function run('));
   const main = script.slice(script.lastIndexOf('\ntry {'));
   const result = {checks: [], shots: []};
   const capture = name => result.shots.push(name + '.png');
-  let developer, on, reload, saved;
+  let developer, on, reload, saved, theme, panel;
+  const attentionNotices = Object.values(messages['extensions.buttonAttention']);
   await vm.runInNewContext(`(async () => { ${scenarios} ${main} })()`, {
     assert, EnvironmentStop, result, URL, process: {}, console: {log() {}},
+    attentionNotices, Buffer, jsLiteral: JSON.stringify,
     extension: 'fixture', artwork: 'icon', manifest: {}, parent: 'tmp', out: 'out',
     path: {join: (...parts) => parts.join('/')},
     fs: {cpSync() {}, copyFileSync() {}, rmSync() {}, writeFileSync(file, data) {
@@ -542,13 +571,23 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
       connectTarget: () => ({eval: () => true})},
     wait: async read => assert.ok(await read()),
     w: {
-      hostEval: expression => expression === 'site?.value' ? 'click' : !expression.includes('hasAttribute'),
+      hostEval(expression) {
+        if (expression.includes('OffscreenCanvas'))
+          return buttonBitmap(theme, on ? null : theme === 'dark' ? [230, 154, 18] : [190, 125, 16]);
+        return expression === 'site?.value' ? 'click' : !expression.includes('hasAttribute');
+      },
       snapshot: () => ({activeTabId: 7}),
       call: () => ({width: 1000, height: 800}),
       native(method, args) {
         if (method === 'extensionContextMenu' && !on) return Promise.reject(Error('Turn the extension on first.'));
         if (method === 'extensionInstalled') return {enabled: on};
         if (method === 'terminateTestExtension') { on = false; return true; }
+        if (method === 'extensionsButtonState') {
+          assert.equal(panel, false);
+          const notice = on ? '' : ' ' + attentionNotices[0];
+          return {attention: !on, accessibleName: 'Extensions' + notice, tooltip: 'Site access' + notice,
+            image: 'data:image/png;base64,iVBORw0KGgo='};
+        }
         if (method === 'setExtensionPrivate') return {done: true};
         if (method === 'setExtensionSiteAccess') return args[3] === 'http://127.0.0.1:1234'
           ? {done: true} : Promise.reject(Error('Choose site access again on the active page.'));
@@ -556,11 +595,12 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
         if (args) { reload = false; return true; }
         return reload ? {visible: true, active: true} : null;
       },
-      async waitFor(read, matches) { assert.ok(matches(await read())); },
+      async waitFor(read, matches) { const value = await read(); assert.ok(matches(value)); return value; },
     },
     enabled: 'toggle', privateSwitch: 'private', site: 'site', id: 'id', row: 'row', panelOpen: 'open',
     control: name => name, query: name => name, translated: key => key,
-    appearance() {}, openFixture() {}, closePanel() {}, check() {}, checked() {},
+    appearance(value) { theme = value; }, openFixture() { panel = true; }, closePanel() { panel = false; },
+    check() {}, checked() {},
     click(target) { if (target === 'toggle') on = !on; if (target === 'reload') on = true; },
     icons: () => developer ? ['icon', 'icon'] : ['letter', 'letter'],
     capture, expectPopup(name) { capture(name); result.checks.push(name); },
@@ -568,12 +608,13 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
   });
   assert.equal(saved.result, 'blocked-environment', saved.error);
   assert.match(saved.error, /CGWindowList/);
-  assert.equal(saved.checks.length, 11);
+  assert.equal(saved.checks.length, 15);
   assert.deepEqual(saved.shots, ['light-private-warning.png', 'light-developer.png', 'dark-developer.png',
     '01-installed.png', '02-disabled.png', '03-enabled.png', '04-on-click.png', '05-private.png',
     '06-row-open.png', '06-enter.png', ...['light', 'dark'].flatMap(theme =>
       ['installed', 'discover-empty', 'discover-query', 'narrow-detail'].map(name => theme + '-' + name + '.png')),
-    '07-crashed.png']);
+    '07-crashed.png', 'light-button-attention.png', 'dark-button-attention.png',
+    'dark-button-clear.png', 'light-button-clear.png']);
 });
 
 test('theme Enter applies once, and removal waits for confirmation', async () => {

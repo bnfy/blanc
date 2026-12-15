@@ -22,6 +22,8 @@ assert.equal(fs.existsSync(out), false, 'expected a new results folder');
 fs.mkdirSync(out, {recursive: true});
 const extension = fileURLToPath(new URL('./fixtures/extensions-dialog/', import.meta.url));
 const artwork = new URL('../blanc/island/pages/icon-sunrise-gold.png', import.meta.url);
+const attentionNotices = Object.values(JSON.parse(fs.readFileSync(
+  new URL('../blanc/fork-strings.json', import.meta.url)))['extensions.buttonAttention']);
 const manifest = JSON.parse(fs.readFileSync(path.join(extension, 'manifest.json')));
 const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-extensions-dialog-'));
 const result = {candidate: config.candidate, checks: [], shots: []};
@@ -129,6 +131,70 @@ async function expectPopup(name) {
   await w.waitFor(popupState, state => !state.extensionPopup && state.extensionPopupHasReturnTab === false,
     'popup released its focus return', 12000);
   result.checks.push('Opened the fixture popup via ' + name);
+}
+
+// Check the pixels from Views independently of the button's attention flag.
+// The native hook clears to the Island surface, sampled at the corner.
+function inspectButton({width, height, pixels}) {
+  const luminance = (r, g, b) => {
+    const linear = c => c <= 10 ? c / 3294.6 : ((c / 255 + 0.055) / 1.055) ** 2.4;
+    return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+  };
+  const surface = luminance(pixels[0], pixels[1], pixels[2]);
+  let amber = 0, contrasting = 0, glyph = 0;
+  for (let y = 0; y < height; ++y) {
+    for (let x = 0; x < width; ++x) {
+      const i = 4 * (y * width + x);
+      const [r, g, b, a] = pixels.slice(i, i + 4);
+      const ink = luminance(r, g, b);
+      const contrast = (Math.max(surface, ink) + 0.05) / (Math.min(surface, ink) + 0.05);
+      if (x < width / 2 && contrast > 1.5) ++glyph;
+      if (x >= width * 0.6 && y < height * 0.4 && a === 255 &&
+          r >= 160 && r - g >= 35 && g - b >= 70 && b < 60) {
+        ++amber;
+        if (contrast >= 3) ++contrasting;
+      }
+    }
+  }
+  return {amber, contrasting, glyph, theme: surface > 0.5 ? 'light' : 'dark'};
+}
+
+async function captureButton(theme, attention) {
+  const name = theme + '-button-' + (attention ? 'attention' : 'clear');
+  const {state, paint} = await w.waitFor(async () => {
+    const state = await w.native('extensionsButtonState');
+    if (state?.attention !== attention) return null;
+    assert.match(state.image, /^data:image\/png;base64,/);
+    const bitmap = await w.hostEval(`(async () => {
+      const image = new Image();
+      image.src = ${jsLiteral(state.image)};
+      await image.decode();
+      const {width, height} = image;
+      const context = new OffscreenCanvas(width, height).getContext('2d');
+      context.drawImage(image, 0, 0);
+      return {width, height, pixels: Array.from(context.getImageData(0, 0, width, height).data)};
+    })()`);
+    return {state, paint: inspectButton(bitmap)};
+  }, value => value?.paint.theme === theme, 'painted Extensions button ' + name, 12000);
+  fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(state.image.split(',')[1], 'base64'));
+  result.shots.push(name + '.png');
+  assert.equal(state.attention, attention);
+  assert.ok(paint.glyph >= 8, name + ' contains the puzzle glyph');
+  if (attention) {
+    assert.ok(paint.contrasting >= 8, name + ' has upper-right amber pixels with at least 3:1 contrast');
+  } else {
+    assert.equal(paint.amber, 0, name + ' has no upper-right amber pixels');
+  }
+  const notices = attentionNotices.filter(text => state.accessibleName.includes(text) || state.tooltip.includes(text));
+  assert.equal(notices.length, attention ? 1 : 0, name + ' localized notice');
+  for (const label of [state.accessibleName, state.tooltip]) {
+    assert.ok(label.trim(), name + ' nonempty label');
+    if (attention) {
+      assert.ok(label.endsWith(notices[0]), name + ' notice follows the state');
+      assert.ok(label.slice(0, -notices[0].length).trim(), name + ' kept the state text');
+    }
+  }
+  result.checks.push(name + ' verified the puzzle, dot, accessible name and tooltip');
 }
 
 async function cancelReload() {
@@ -341,13 +407,29 @@ async function exerciseDialog() {
       ${query('.extension-banner span')}?.textContent === ${translated('banner.crashed')} &&
       ${query(control('reload'))}?.textContent === ${translated('reload')} &&
       !${query(row + ' .extension-row-open')}`, 'terminated fixture offers Reload');
-    if (action === control('reload')) await capture('07-crashed');
+    if (action === control('reload')) {
+      await capture('07-crashed');
+      // The panel covers the native slot. Check the actual visible button,
+      // including a live change of appearance while attention is showing.
+      await closePanel();
+      await captureButton('light', true);
+      await appearance('dark');
+      await captureButton('dark', true);
+      await openFixture(false);
+    }
     await checked(enabled, false);
     await click(action);
     await checked(enabled, true);
     await check(`!${query('.extension-banner')} && !!${query(row + ' .extension-row-open')}`,
       'the action returned after reloading the terminated fixture');
     assert.equal((await w.native('extensionInstalled', [id]))?.enabled, true);
+    if (action === control('reload')) {
+      await closePanel();
+      await captureButton('dark', false);
+      await appearance('light');
+      await captureButton('light', false);
+      await openFixture();
+    }
   }
   result.checks.push('Recovered a terminated extension with Reload and the On switch');
   // Only uninstall needs macOS window access. Keep it last.
