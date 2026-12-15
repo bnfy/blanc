@@ -204,7 +204,7 @@
       // the native side always replies when it ends.
       // Another profile's Space waits on that profile loading and its window
       // answering (inOtherProfile gives up after 30 seconds).
-      const timeout = ['extensionContextMenu', 'closeSplit', 'closeTab', 'spaceOpenNewWindow', 'spaceOpenInProfile', 'spaceCreateInProfile', 'importArcRead', 'importApply', 'openMainMenu'].includes(method) ? null : setTimeout(() => {
+      const timeout = ['extensionContextMenu', 'fixExtension', 'setExtensionEnabled', 'removeExtension', 'removeTheme', 'closeSplit', 'closeTab', 'spaceOpenNewWindow', 'spaceOpenInProfile', 'spaceCreateInProfile', 'importArcRead', 'importApply', 'openMainMenu'].includes(method) ? null : setTimeout(() => {
         pending.delete(id);
         const error = new Error(`Native bridge timed out: ${method}`);
         if (method === 'snapshot') error[snapshotTimeoutMarker] = true;
