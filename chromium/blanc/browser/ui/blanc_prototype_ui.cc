@@ -366,6 +366,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "chrome/browser/ui/views/toolbar/app_menu.h"
 #include "chrome/browser/ui/views/toolbar/app_menu_control.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
+#include "chrome/browser/ui/views/extensions/extensions_toolbar_button.h"
 #include "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/views/view_targeter.h"
@@ -8275,6 +8276,47 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const auto* extension = registry->GetInstalledExtension(quiet_args[0].GetString());
       Reply(id, true, extension ? base::Value(base::DictValue().Set("name", extension->name())
           .Set("enabled", registry->enabled_extensions().Contains(extension->id()))) : base::Value());
+      return;
+    }
+    // The Island's Extensions button: the color each state's icon is drawn
+    // in, read from the drawn icon itself, so a check can compare it with the
+    // Island's own buttons. That is the commonest color among the stroke's
+    // solid pixels (at least half the most opaque one's alpha): where strokes
+    // cross, a translucent ink adds up, so the most opaque pixel isn't it.
+    // Nothing without a button.
+    if (quiet_method == "extensionsButtonInk" && quiet_args.empty()) {
+      auto* owner = GetOwner(web_ui()->GetWebContents());
+      auto* browser_view = owner ? BrowserViewFor(owner) : nullptr;
+      auto* container = browser_view && browser_view->toolbar()
+          ? browser_view->toolbar()->extensions_container_for_testing() : nullptr;
+      auto* button = container ? container->GetExtensionsButton() : nullptr;
+      if (!button || !button->GetWidget()) { Reply(id, true, base::Value()); return; }
+      auto ink = [button](views::Button::ButtonState state) {
+        const SkBitmap bitmap = button->GetImage(state).GetRepresentation(1.0f).GetBitmap();
+        unsigned top = 0;
+        for (int y = 0; y < bitmap.height(); ++y) {
+          for (int x = 0; x < bitmap.width(); ++x)
+            top = std::max(top, SkColorGetA(bitmap.getColor(x, y)));
+        }
+        std::map<SkColor, int> counts;
+        for (int y = 0; y < bitmap.height(); ++y) {
+          for (int x = 0; x < bitmap.width(); ++x) {
+            const SkColor c = bitmap.getColor(x, y);
+            if (top && SkColorGetA(c) * 2 >= top) ++counts[c];
+          }
+        }
+        SkColor best = SK_ColorTRANSPARENT;
+        int most = 0;
+        for (const auto& [color, count] : counts) {
+          if (count > most) { most = count; best = color; }
+        }
+        return base::StringPrintf("#%02X%02X%02X%02X", SkColorGetR(best), SkColorGetG(best),
+                                  SkColorGetB(best), SkColorGetA(best));
+      };
+      Reply(id, true, base::Value(base::DictValue()
+          .Set("normal", ink(views::Button::STATE_NORMAL))
+          .Set("hovered", ink(views::Button::STATE_HOVERED))
+          .Set("inIslandWindow", button->GetWidget() != browser_view->GetWidget())));
       return;
     }
     if (quiet_method == "focusedWindowTitle" && quiet_args.empty()) {

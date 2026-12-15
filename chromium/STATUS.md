@@ -21,6 +21,25 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-14 — The Island's Extensions button takes the theme's colors, and dims on glass.**
+  The owner saw the Extensions button gray beside the Island's theme-inked
+  buttons (#6B6B6B against Midnight's #2E3C52). Chromium draws it natively,
+  and patch 0124 still overrode the baseline's fixed neutral grays from
+  before the 2.0 themes. It now reads the palette the fork gives Chromium's
+  views (`blanc_color_mixer.cc`): the glyph ink at rest, the accent on
+  hover and the secondary ink at 45% when dimmed, as `.pill-btn` draws
+  them, with glass's deeper accent (light only) and dim ink inside the
+  Island's own window. The new check also found the dimmed state never
+  showed on macOS glass: `ToolbarButton::SetVectorIcon` redraws only under
+  a theme provider, which the Island's top-level glass window lacks, so the
+  Island's branch of `UpdateState` now redraws the button itself.
+  `tests/native-extensions-button-ink.mjs` reads the colors the button drew
+  (test hook `extensionsButtonInk`) and compares them with what the
+  Island's CSS resolves to: 16 of 16 with glass and 16 of 16 with
+  `GLASS=off` (Champagne, Midnight, Monochrome and Muted Blues, light and
+  dark, an ordinary site and `chrome://version` with a test extension), on
+  a Mac Studio Prototype (candidate macos-74095aaa24a4e58d). Windows and
+  Linux draw the glass-off path; not run on those systems.
 - **2026-12-14 — Reading Mode's menu items and a Web Store install checked; a crash on closing a window after Reading Mode fixed.**
   Two items the 2.0 release-notes draft marked to verify, on a Mac Studio
   Prototype built from this commit (macOS 26 or later, glass on; candidate

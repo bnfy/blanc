@@ -72,6 +72,13 @@ test('dimmed is the pill\'s disabled ink, the dim color at 45%', () => {
     /mixer\[ui::kColorSysOnSurface\] = \{p->ink\};/);
 });
 
+test('the button redraws itself where no theme provider would (the Island\'s glass window)', () => {
+  // ToolbarButton::SetVectorIcon redraws only under a theme provider, and a
+  // top-level popup such as the Island's macOS glass window has none, so the
+  // dimming never showed there.
+  assert.match(read(PATCH), /ExtensionsToolbarButtonState::kDefault\)\);\n(\+ {4}\/\/.*\n)+\+ {4}if \(GetWidget\(\) && !GetThemeProvider\(\)\)\n\+ {6}UpdateIcon\(\);\n\+ {2}\} else \{/);
+});
+
 test('the flag starts undimmed and lives on the button', () => {
   const patch = read(PATCH);
   assert.match(patch, /^\+\+\+ b\/chrome\/browser\/ui\/views\/extensions\/extensions_toolbar_button\.h$/m);

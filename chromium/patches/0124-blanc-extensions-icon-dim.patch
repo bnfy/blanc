@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-index bf8bc46..ff20ef1 100644
+index bf8bc46..be7d76e 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 @@ -22,6 +22,9 @@
@@ -12,7 +12,7 @@ index bf8bc46..ff20ef1 100644
  #include "ui/views/accessibility/view_accessibility.h"
  #include "ui/native_theme/native_theme.h"
  #include "ui/views/animation/ink_drop.h"
-@@ -162,7 +165,19 @@ void ExtensionsToolbarButton::UpdateState(
+@@ -162,7 +165,23 @@ void ExtensionsToolbarButton::UpdateState(
    CHECK(base::FeatureList::IsEnabled(
        extensions_features::kExtensionsMenuAccessControl));
  
@@ -27,13 +27,17 @@ index bf8bc46..ff20ef1 100644
 +                                 ExtensionsToolbarButtonState::kAllExtensionsBlocked;
 +    SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(
 +        ExtensionsToolbarViewModel::ExtensionsToolbarButtonState::kDefault));
++    // SetVectorIcon redraws only under a theme provider, which the Island's
++    // own window (macOS glass) lacks, so redraw here for the dimming to show.
++    if (GetWidget() && !GetThemeProvider())
++      UpdateIcon();
 +  } else {
 +    SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));
 +  }
    UpdateCachedTooltipText(state);
    GetViewAccessibility().SetName(
        ExtensionsToolbarViewModel::GetToolbarButtonAccessibleText(state));
-@@ -226,10 +241,30 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
+@@ -226,10 +245,30 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
  SkColor ExtensionsToolbarButton::GetForegroundColor(ButtonState state) const {
    if (!blanc_prototype::IsIslandWindow(browser_) || state == STATE_DISABLED)
      return ToolbarChipButton::GetForegroundColor(state);
