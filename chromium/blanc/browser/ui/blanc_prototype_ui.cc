@@ -6777,6 +6777,7 @@ bool ChangeIslandSiteAccess(Profile* profile, const extensions::Extension& exten
 
 struct IslandExtensionState {
   bool on;
+  bool private_allowed;
   std::string reason;
   base::Value site;
   base::DictValue capabilities;
@@ -6786,6 +6787,7 @@ struct IslandExtensionState {
   IslandExtensionState(Profile* profile, const extensions::Extension& extension,
                        content::WebContents* tab)
       : on(extensions::ExtensionRegistry::Get(profile)->enabled_extensions().Contains(extension.id())),
+        private_allowed(extensions::util::IsIncognitoEnabled(extension.id(), profile)),
         reason(IslandExtensionReason(profile, extension)) {
     const char* site_refusal = nullptr;
     site = IslandSiteAccess(profile, extension, tab, site_refusal);
@@ -7810,11 +7812,16 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       const auto& key = extension->id();
       const auto location = extension->location();
       IslandExtensionState state(profile, *extension, tab);
+      // These settings can change in another window without changing any
+      // visible row text. Reuse the access decision already made for this tab.
+      std::string fingerprint = state.private_allowed ? "1" : "0";
+      if (state.site.is_dict()) fingerprint += *state.site.GetDict().FindString("current");
       auto* action = actions && tab && state.on && !extension->is_theme() &&
           std::ranges::contains(actions->GetAllActionIds(), key)
           ? actions->GetActionModelForId(key) : nullptr;
       auto row = base::DictValue()
           .Set("id", key).Set("name", extension->name()).Set("on", state.on)
+          .Set("detailFingerprint", std::move(fingerprint))
           .Set("status", !state.reason.empty() ? "attention" : state.on ? "on" : "off")
           .Set("reason", NullableString(state.reason)).Set("theme", extension->is_theme())
           .Set("active", extension->is_theme() && key == active_theme)
@@ -7843,7 +7850,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         .Set("version", extension.GetVersionForDisplay())
         .Set("description", extensions::DescriptionInfo::GetDescription(extension))
         .Set("warnings", IslandPermissionWarnings(extension)).Set("siteAccess", std::move(state.site))
-        .Set("privateAllowed", extensions::util::IsIncognitoEnabled(extension.id(), profile))
+        .Set("privateAllowed", state.private_allowed)
         .Set("capabilities", std::move(state.capabilities));
     if (extension.from_webstore())
       detail.Set("storeUrl", "https://chromewebstore.google.com/detail/" + extension.id());
@@ -10019,7 +10026,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // unsupported shipping hooks must be implemented explicitly, never faked.
     static constexpr std::string_view methods[] = {
         "snapshot", "createTab", "closeTab", "switchTab", "navigate",
-        "extensionContextMenu", "setExtensionSiteAccess",
+        "extensionContextMenu", "setExtensionSiteAccess", "setExtensionPrivate",
         "togglePinned", "reopenClosedTab", "previewPageCommand", "duplicateTab",
         "quietDelay", "quietState", "sessionWindows", "importDebug", "importSources", "importOpenSource", "importProject", "importSelection", "importSuggest", "importApply", "importCancel", "importDiscard", "importArcRead", "importArcApply", "importArcCancel"};
     if (!std::ranges::contains(methods, method)) {

@@ -130,7 +130,15 @@ window.BlancExtensions = class {
       const navigated = this.tabId !== result.tabId || this.navigation !== result.navigation;
       this.tabId = result.tabId;
       this.navigation = result.navigation;
-      const items = result.items.sort((a, b) => this.section(a) - this.section(b) ||
+      // A detail-only change must not replace the rows under the pointer.
+      const fingerprints = new Map();
+      const items = result.items.map(({detailFingerprint, ...row}) => {
+        fingerprints.set(row.id, detailFingerprint);
+        return row;
+      });
+      const detailChanged = fingerprints.get(this.selected) !== this.fingerprints?.get(this.selected);
+      this.fingerprints = fingerprints;
+      items.sort((a, b) => this.section(a) - this.section(b) ||
         a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
       const key = JSON.stringify(items);
       if (key !== this.serialized) {
@@ -138,7 +146,7 @@ window.BlancExtensions = class {
         this.items = items;
         this.serialized = key;
         await this.filter();
-      } else if (!this.discover && (force || navigated)) {
+      } else if (!this.discover && (force || navigated || detailChanged)) {
         await this.loadDetail();
       }
     } catch (error) {

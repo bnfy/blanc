@@ -282,6 +282,10 @@ async function exerciseDialog() {
   await check(query(site) + '?.value === "click"', 'refetched site access');
   await cancelReload();
   await capture('04-on-click');
+  // Change the permission through Chromium without invoking the panel's
+  // mutation handler. Only its normal poll can update the selected detail.
+  assert.equal((await w.native('setExtensionSiteAccess', [id, 'site', tabId, new URL(f.base).origin])).done, true);
+  await check(query(site) + '?.value === "site"', 'external site access change reached the open detail');
   await checked(privateSwitch, false);
   await click(privateSwitch);
   await checked(privateSwitch, true);
@@ -304,6 +308,12 @@ async function exerciseDialog() {
   }
   await appearance('light');
   await openFixture();
+  for (const value of [false, true]) {
+    assert.equal((await w.native('setExtensionPrivate', [id, value])).done, true);
+    await checked(privateSwitch, value);
+    await check(`!!${query(row + ' .extension-row-open')}`, 'action available after external private change');
+  }
+  result.checks.push('The open detail followed external site access and private window changes');
   for (const action of [control('reload'), enabled]) {
     assert.equal(await w.native('terminateTestExtension', [id]), true);
     await check(`${query(row + ' .extension-status')}?.textContent === ${translated('status.crashed')} &&

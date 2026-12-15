@@ -260,6 +260,34 @@ test('Installed filters locally, preserves a resting row and refreshes details o
   assert.equal(panel.empty.textContent, 'No extensions installed.');
 });
 
+test('polling refreshes external permission changes only for the selected detail and preserves rows', async () => {
+  const items = [entry('A', {detailFingerprint: '0click'}), entry('B', {detailFingerprint: '0site'})];
+  const {panel, rows, calls, control} = harness(items, {
+    respond: method => method === 'extensionDetail' ? info('Details', {
+      privateAllowed: items[0].detailFingerprint.startsWith('1'),
+      siteAccess: {current: items[0].detailFingerprint.slice(1), options: ['click', 'site'], site: 'example.org'},
+    }) : undefined,
+  });
+  const reads = () => calls.filter(([method]) => method === 'extensionDetail').length;
+  await panel.show();
+  const first = rows()[0];
+  items[1].detailFingerprint = '1site';
+  await panel.update();
+  assert.equal(reads(), 1);
+  items[0].detailFingerprint = '1click';
+  await panel.update();
+  assert.equal(control('setExtensionPrivate').getAttribute('aria-checked'), 'true');
+  assert.equal(control('setExtensionSiteAccess').value, 'click');
+  items[0].detailFingerprint = '1site';
+  await panel.update();
+  const select = control('setExtensionSiteAccess');
+  assert.equal(select.value, 'site');
+  await panel.update();
+  assert.equal(reads(), 3);
+  assert.equal(rows()[0], first);
+  assert.equal(control('setExtensionSiteAccess'), select);
+});
+
 for (const narrow of [false, true]) {
   test('arrow keys, Enter and Escape in ' + (narrow ? 'one column' : 'two columns'), async () => {
     const {panel, key, calls, frames, rows} = harness([entry('A'), entry('B')], {narrow});
@@ -518,6 +546,7 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
         if (method === 'extensionContextMenu' && !on) return Promise.reject(Error('Turn the extension on first.'));
         if (method === 'extensionInstalled') return {enabled: on};
         if (method === 'terminateTestExtension') { on = false; return true; }
+        if (method === 'setExtensionPrivate') return {done: true};
         if (method === 'setExtensionSiteAccess') return args[3] === 'http://127.0.0.1:1234'
           ? {done: true} : Promise.reject(Error('Choose site access again on the active page.'));
         if (args?.[0] === 'watching') return false;
@@ -536,7 +565,7 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
   });
   assert.equal(saved.result, 'blocked-environment', saved.error);
   assert.match(saved.error, /CGWindowList/);
-  assert.equal(saved.checks.length, 10);
+  assert.equal(saved.checks.length, 11);
   assert.deepEqual(saved.shots, ['light-private-warning.png', 'light-developer.png', 'dark-developer.png',
     '01-installed.png', '02-disabled.png', '03-enabled.png', '04-on-click.png', '05-private.png',
     '06-row-open.png', '06-enter.png', ...['light', 'dark'].flatMap(theme =>
