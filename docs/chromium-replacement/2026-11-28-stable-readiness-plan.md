@@ -30,7 +30,8 @@ December 15, 2026 at the owner's request, after the betas moved to Chromium
     the first try.
   - Linux x64 and arm64: night `20261214-0400` (`211075ef7`), 637 pass on
     each, none rerun.
-  - **Open:** this morning's Mac night, `20261215-0700` at `63fa96b7a`
+  - **Open until the next Mac night passes:** the Mac night `20261215-0700`
+    at `63fa96b7a`
     (the December 14 download-button, Extensions and Liquid Glass changes),
     failed 10 cases:
     - find-favorites-history :7;
@@ -39,10 +40,25 @@ December 15, 2026 at the owner's request, after the betas moved to Chromium
     - permissions-and-auth :6 and :13;
     - split-view :68, :158, :200 and :243.
 
-    Not diagnosed yet. Mac nights at `4eb95ec45` (December 12), `42525a494`
-    (December 13) and `430956515` (December 14) also failed. Each was
-    followed by a passing run (`20261213-1439`, `20261214-1307`) before
-    the next Mac beta.
+    **Cause:** it was the first night with Liquid Glass on by default
+    (`95dab044c`, December 14). With Liquid Glass on, the Island lives in
+    its own child window, and several paths still looked for it in the
+    browser window. Those paths are:
+    - the permission prompt;
+    - Glance's focus listener;
+    - the test hooks for stacking and clicks;
+    - the active-window check behind the snapshot and Auto-hide's reveal;
+    - the split pin's key-window hand-back;
+    - `focusWindow`, which then refused extension popups.
+
+    **Fixes:** `654ada2a4` (the Island keeps working in its own glass window)
+    and `6a6f19cb8` (`focusWindow` brings the browser window forward under
+    glass). Both landed on `chromium/next` on December 15, after that night
+    ran. The next Mac night will show whether they hold.
+
+    Mac nights at `4eb95ec45` (December 12), `42525a494` (December 13) and
+    `430956515` (December 14) also failed. Each was followed by a passing
+    run (`20261213-1439`, `20261214-1307`) before the next Mac beta.
 - **Feature rows** (`chromium/tracker.json`, 81 rows on each platform),
   unchanged since the December 1 assessment:
   - macOS: 70 Integrated and 8 Implemented.
@@ -59,8 +75,9 @@ December 15, 2026 at the owner's request, after the betas moved to Chromium
     - F59, whose real-key Ctrl+Tab check hasn't run on the current
       candidates.
 
-    That capture-chip case also failed in this morning's Mac night (above),
-    so it is a flaky case to fix, not a fork gap. The rows were assessed on
+    The capture-chip case passed only on rerun in the night behind Windows
+    922, so it is a flaky case to fix, not a fork gap. Its failure in the
+    December 15 Mac night had a different cause, Liquid Glass (above). The rows were assessed on
     159 candidates and haven't been reassessed on 160.
   - **None is Verified on any platform**, because the manual accessibility
     and visual check hasn't been run for any row.
