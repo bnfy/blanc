@@ -266,7 +266,10 @@ keep Electron Blanc.
 - **Channel:** 2.0.0 is the normal latest release and blanc.day's download;
   the bridge release moves existing users by staged automatic update (for
   example 10%, then 50%, then everyone), pausable and withdrawable at each
-  step. Blanc Beta stays the channel for early builds.
+  step. ~~Blanc Beta stays the channel for early builds.~~ Changed December
+  15, 2026 (owner): Blanc Beta ends when Blanc 2.0 ships, and the desktop
+  has one release line after that (`docs/chromium-upgrade-schedule.md`,
+  bnfy/blanc#1996).
 
 ### G5. Data migration (spec §7, §10.3)
 
@@ -282,7 +285,7 @@ keep Electron Blanc.
 | --- | --- | --- |
 | Privacy gate (§6.1) on all three platforms, including the outbound check on a signed build | Claude | Jan 12 |
 | Shipping's static guards that still apply (copy, adblock, substrate) and the signing, SBOM, Sigstore and provenance steps of `release.sh`, on the replacement's release path | Claude | Jan 12 |
-| The 7-day security rule: 159 stable rebuild shipped by Dec 15, 160 stable by Jan 12 | Claude | Dec 15, Jan 12 |
+| The 7-day security rule: ~~159 stable rebuild shipped by Dec 15, 160 stable by Jan 12~~ (superseded December 15, 2026: the betas run 160 and 161 beta builds, and 2.0.0 skips 160). Blanc 2.0.0 ships on Chromium 161 stable (Chrome's stable date Jan 19), so on time if public by Jan 26; after that, every two weeks per `docs/chromium-upgrade-schedule.md` | Claude | Jan 26 |
 
 ### G7. Sync on a real device
 
@@ -294,8 +297,9 @@ keep Electron Blanc.
 
 | Step | Owner | Target |
 | --- | --- | --- |
-| Move all three betas to Chromium 160's first beta build as soon as it exists (around Dec 9) | Claude, owner approves checkout moves and large builds | Dec 19 |
-| No open severity-1 bug in the betas through that cycle | Claude | Jan 5 |
+| Move all three betas to Chromium 160's first beta build as soon as it exists (around Dec 9) | Claude, owner approves checkout moves and large builds | Done Dec 7 (160.0.8195.7), then .19 by Dec 11 (`chromium/rebase-ledger.json`) |
+| Move all three betas to Chromium 161's newest beta build, the betas' last milestone move (owner, Dec 15): first 161 beta Dec 16 | Claude, under the owner's standing approval for scheduled moves; owner signs the releases | Dec 23 |
+| No open severity-1 bug in the betas through the 161 cycle | Claude | Jan 19 |
 
 ### G9. Visual rebrand (Blanc 2.0)
 
@@ -305,7 +309,7 @@ Scoped in `docs/design-system/BLANC-2.0-REBRAND-SCOPING.md` and `docs/design-sys
 | --- | --- | --- |
 | **Phase 1:** 8-theme tokens (Champagne default), reproducible Allo 1.2.3 font build, custom `B-l-a-n-c` wordmark masters (`S2`/`H3`/`H4`), and stable artwork/wording for G4 (`Icon` Mac release catalog, Windows updater BMPs, Linux `.desktop`/AppStream text) | Claude, owner approves captures | Dec 29 *(feeds G4's Dec 31 update-channel builds)* |
 | **Phase 2:** unpin `chromium/blanc/island-renderer.json` from Electron `v1.49.1` (Decision #7), ship Allo 1.2.3 (switching Android's Start Page and deleting retired `.woff2` files), Champagne/8-theme grounding, Direction D closed-Island indicators (retiring `6px` dots; keeping Beta's `--shadow-island-resting`), Start Page (Allo clock + `roboto-flex-clock.woff2` stretch + *Pure Open Sea* 4-phase dynamic wallpaper with 2.0 True-Phase wash, Decision #8), Vertical Tabs, utility sheets and onboarding | Claude, owner approves desktop and Android captures | Jan 5 |
-| **Phase 3:** one grouped Chromium rebuild — `BlancColorMixer` (`0135`), Settings Take A 8-theme Appearance grid (`0038`), `cr_shared_vars` styling for `chrome://extensions` and Print Preview, error/interstitial pages without the dino mascot (`0136`), and PDF viewer chrome (`0137`) | Claude, owner approves large build and captures | Jan 9 *(lands ahead of the Jan 12 160-stable rebuild and Jan 15 G2 visual/a11y check and G4 rehearsal)* |
+| **Phase 3:** one grouped Chromium rebuild — `BlancColorMixer` (`0135`), Settings Take A 8-theme Appearance grid (`0038`), `cr_shared_vars` styling for `chrome://extensions` and Print Preview, error/interstitial pages without the dino mascot (`0136`), and PDF viewer chrome (`0137`) | Claude, owner approves large build and captures | Jan 9 *(lands ahead of the Jan 15 release candidate on 161, the G2 visual/a11y check and the G4 rehearsal, and of the 161 stable rebuild after Jan 19)* |
 | **Phase 5:** `blanc.day` website unification onto Champagne + Allo 1.2.3 + `H3`/`S2` wordmarks, refreshed `/download` platform tiles, and 2.0 release notes/feeds | Claude, owner approves copy and captures | Jan 15 |
 | **Phase 4 (non-blocking):** macOS 26 native `NSGlassEffectView` Liquid Glass spike behind `kBlancMacLiquidGlass` (4 Go/No-Go checks on Mac Studio) | Claude, owner approves | Non-blocking for 2.0.0 *(ships only if all 4 checks pass before freeze; otherwise 2.0.1)* |
 
@@ -319,10 +323,21 @@ Scoped in `docs/design-system/BLANC-2.0-REBRAND-SCOPING.md` and `docs/design-sys
 Every gate (G1–G9) is targeted for January 15, 2027. The owner decided on November
 29, 2026 to ship without protected video, and on December 11, 2026 to ship
 rebrand Phases 1–3 (plus the Phase 5 website and download-page cutover) in
-2.0.0, so the first replacement release candidate, Blanc 2.0.0, builds on
-Chromium 160 stable (released January 5) carrying the completed rebrand and
-goes out by staged rollout through the bridge release in the second half of
-January 2027, with protected-video sites handed to the Electron companion.
+2.0.0, so the first replacement release candidate, Blanc 2.0.0, carries the
+completed rebrand and goes out by staged rollout through the bridge release
+in the second half of January 2027, with protected-video sites handed to the
+Electron companion.
+
+**Chromium 161 (owner, December 15, 2026).** 2.0.0 builds on Chromium 161,
+not 160. The January 15 release candidate is built on 161's newest Chrome
+Beta build, the same version the betas run from December 23, and rebuilt on
+161 stable once Chrome releases it (stable date January 19). Chrome moved to
+a two-week cycle, so 2.0.0 on 161 is on time if it is public by January 26;
+a 2.0.0 on 160 published after January 26 would have been overdue the day it
+shipped. 162 then reaches Blanc
+within 7 days of its stable date (February 2, so by February 9), and every
+milestone after it the same way (`docs/chromium-upgrade-schedule.md`,
+bnfy/blanc#1996).
 
 ## Decisions this plan needs from the owner
 
@@ -347,6 +362,11 @@ January 2027, with protected-video sites handed to the Electron companion.
    December 11, 2026 (#1934): ship Phases 1–3 (plus Phase 5 website/download
    cutover) in 2.0.0, keep Phase 4 Liquid Glass non-blocking behind its flag,
    and unpin `island-renderer.json` from Electron `v1.49.1` before Phase 2.
+7. ~~2.0.0's Chromium version and the future of Blanc Beta (G4, G6, G8).~~
+   Decided December 15, 2026: 2.0.0 ships on Chromium 161; 161 is the betas'
+   last milestone move (by December 23); Blanc Beta ends when 2.0 ships; Blanc
+   follows Chrome stable every two weeks after that
+   (`docs/chromium-upgrade-schedule.md`, bnfy/blanc#1996).
 
 ## Not in this plan
 
