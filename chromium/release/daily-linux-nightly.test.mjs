@@ -133,7 +133,7 @@ const FPR = 'F'.repeat(40);
 const LOCKS = ['blanc-linux-x64-candidate.lock', 'blanc-linux-arm64-candidate.lock'];
 
 function linuxWorld({serverReply = null, lastPass = null, windowsLastPass = null, draftAssets = [], reservations = {schema: 1, sequences: {'desktop-158': [{build: 919, sourceCommit: NIGHT, platforms: ['windows'], purpose: 'release'}]}},
-                     suiteResult = () => 'pass', rerunResult = () => 'pass', installOk = true, probe = {status: 0, stdout: 'free\n'}, treeCommit = NIGHT} = {}) {
+                     suiteResult = () => 'pass', rerunResult = () => 'pass', installOk = true, uploadFails = () => null, probe = {status: 0, stdout: 'free\n'}, treeCommit = NIGHT} = {}) {
   const files = new Map(), calls = [], runs = new Map(), draft = new Map();
   for (const [name, body] of draftAssets) draft.set(name, {name, body, apiUrl: `https://api/${name}`});
   files.set('/rec/RUNNING/owner', JSON.stringify({pid: 1, token: 'tok', stamp: '20261202-0400'}));
@@ -188,6 +188,8 @@ function linuxWorld({serverReply = null, lastPass = null, windowsLastPass = null
       if (args[0] === 'release' && args[1] === 'upload') {
         const name = args[3].split('/').pop();
         if (draft.has(name) && !args.includes('--clobber')) return {status: 1, stdout: '', stderr: 'exists'};
+        const failure = uploadFails(name);
+        if (failure) return {status: 1, stdout: '', stderr: failure};
         const body = fs.readFileSync(args[3], 'utf8');
         if (name.startsWith('nightly-rerun')) rerunBody[name] = JSON.parse(body);
         draft.set(name, {name, body, apiUrl: `https://api/${name}`});
@@ -533,3 +535,15 @@ test('the night stops waiting for a server that never finishes', () => {
   assert.equal(result.reason, 'the build server gave no result');
   assert.equal(seen.length, 240);
 });
+
+test('a tarball that will not upload fails the night with fixed text, and keeps gh\'s words apart', () => {
+  const asset = 'blanc-linux-arm64-nightly-prototype.tar.gz';
+  const w = linuxWorld({uploadFails: name => name === asset ? 'HTTP 502: Bad Gateway <evil>\n' : null});
+  const {result} = drive(w);
+  assert.equal(result.status, 'fail');
+  assert.equal(result.reason, 'the tarballs could not be uploaded to the Linux draft');
+  assert.match(result.detail, /HTTP 502: Bad Gateway/);
+  assert.equal(w.calls.filter(c => c[0] === 'gh' && c[2] === 'upload' && String(c[4]).endsWith(asset)).length, 3);
+  assert.equal(JSON.parse(w.files.get('/lrec/20261202-0400/result.json')).detail, result.detail);
+});
+
