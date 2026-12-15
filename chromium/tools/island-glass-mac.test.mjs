@@ -95,6 +95,21 @@ test('the Island window takes the mouse only over what the Island draws', () => 
   assert.match(ui, /band->SetVisible\(owner->band_color\.has_value\(\) && !StripHiddenFor\(owner\) && !IslandFloating\(owner\)\)/);
 });
 
+test('a dialog action hands focus to the tab before the popup and recovers a lost key window on close', () => {
+  const launch = ui.split('if ((method == "extensionAction" || method == "extensionContextMenu")')[1]
+    .split('// Rail hover previews')[0];
+  assert.match(launch, /ConsumeTransientUserActivation\(\)[^]*?if \(method == "extensionAction"\) \{[^]*?ActivateBrowserWindow\(owner\);[^]*?active->Focus\(\);[^]*?action->ExecuteUserAction\(/);
+  assert.match(launch, /action->ExecuteUserAction\([^;]+;[^]*?if \(weak_owner && weak_owner->extension_popup\)\s+weak_owner->extension_popup_return_tab = weak_tab;/);
+  const close = ui.split('void ExtensionPopupChanged(')[1].split('if (!AutoHideApplies(owner))')[0];
+  assert.match(close, /if \(!open && owner->extension_popup_return_tab\)[^]*?PostTask\([^]*?RestoreExtensionPopupFocus, owner->GetWeakPtr\(\),\s*std::move\(owner->extension_popup_return_tab\)/);
+  const restore = ui.split('void RestoreExtensionPopupFocus(')[1].split('\n}')[0];
+  assert.match(restore, /owner->extension_popup \|\| owner->height > owner->strip_height/);
+  assert.match(restore, /GetActiveWebContents\(\) != tab.get\(\)[^]*?!browser->IsActive\(\)[^]*?RestoreKeyAfterExtensionPopup/);
+  const mac = read('browser/ui/window_buttons_mac.mm').split('void RestoreKeyAfterExtensionPopup(')[1].split('\n}')[0];
+  assert.match(mac, /!\[NSApp isActive\][^]*?window.attachedSheet[^]*?key && key != island.GetNativeNSWindow\(\)[^]*?return;\s*\[window makeKeyWindow\]/);
+  assert.doesNotMatch(mac, /makeKeyAndOrderFront|activateIgnoringOtherApps/);
+});
+
 test('the band drags the browser window, and focus moves the key window', () => {
   // Caption points pass through, so the browser window drags itself.
   assert.match(ui, /bool IslandOwnsScreenPoint[^]*?if \(!view->HitTestPoint\(point\)\) return false;[^]*?return !IsCaption\(host, in_host\.x\(\), in_host\.y\(\)\);/);

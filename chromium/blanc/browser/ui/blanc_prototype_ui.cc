@@ -1946,6 +1946,10 @@ class Owner : public base::SupportsUserData::Data,
   // An extension's action popup is open, anchored on the Island's
   // Extensions button (ExtensionPopupChanged): it holds the Island up.
   bool extension_popup = false;
+#if BUILDFLAG(IS_MAC)
+  // Only a popup launched from the Extensions dialog owes focus to a tab.
+  base::WeakPtr<content::WebContents> extension_popup_return_tab;
+#endif
   // Shipping's primary runtime (macOS): the first ordinary window of a
   // launch, whose red button keeps its tabs for the Dock (HoldWindowOnClose).
   bool primary = false;
@@ -13323,6 +13327,25 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         reply(false, base::Value("Select the extension again on the active tab."));
         return;
       }
+#if BUILDFLAG(IS_MAC)
+      const auto weak_owner = owner->GetWeakPtr();
+      const auto weak_tab = active->GetWeakPtr();
+      if (method == "extensionAction") {
+        // close(false) and the two frames in extensions.js expose the anchor
+        // but leave the Island WebView focused. Give Views the page to restore
+        // before the popup takes the keyboard, including with a glass window.
+        ActivateBrowserWindow(owner);
+        if (weak_owner && weak_tab && WindowActive(owner) &&
+            model->GetActiveWebContents() == active)
+          active->Focus();
+        // Focus can run observers. Resolve the action only after the handoff.
+        if (!weak_owner) return;
+        if (!weak_tab || model->GetActiveWebContents() != active) {
+          reply(false, base::Value("Select the extension again on the active tab."));
+          return;
+        }
+      }
+#endif
       auto* container = BrowserView::GetBrowserViewForBrowser(browser)
                             ->toolbar()->extensions_container_for_testing();
       auto* action = container ? container->GetToolbarViewModel()
@@ -13366,6 +13389,12 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       // Use Chromium's user-action path: activeTab grants, onClicked, popup,
       // side-panel behavior and permissions remain owned by Chromium.
       action->ExecuteUserAction(ToolbarActionViewModel::InvocationSource::kMenuEntry);
+#if BUILDFLAG(IS_MAC)
+      // ExtensionActionDelegateDesktop sets the popup owner synchronously,
+      // even when the bubble itself waits for toolbar layout.
+      if (weak_owner && weak_owner->extension_popup)
+        weak_owner->extension_popup_return_tab = weak_tab;
+#endif
       return;
     }
     // Rail hover previews (fork): a tab's picture for the card, the one tab
@@ -16299,6 +16328,20 @@ void CheckForUpdatesFromMenu() {
 #endif
 }
 
+#if BUILDFLAG(IS_MAC)
+void RestoreExtensionPopupFocus(base::WeakPtr<Owner> owner,
+                                base::WeakPtr<content::WebContents> tab) {
+  if (!owner || !tab || owner->extension_popup || owner->height > owner->strip_height ||
+      !owner->view || !owner->view->GetWidget() || owner->browser->IsDeleteScheduled() ||
+      owner->browser->GetTabStripModel()->GetActiveWebContents() != tab.get())
+    return;
+  auto* browser = owner->browser->GetWindow();
+  if (browser && !browser->IsActive())
+    blanc::RestoreKeyAfterExtensionPopup(browser->GetNativeWindow(),
+                                         owner->view->GetWidget()->GetNativeWindow());
+}
+#endif
+
 // The popup anchors on the Island's Extensions button, which Auto-hide
 // takes away with the strip: hold the Island down while a popup is open,
 // as HoldIslandForTest does, then let the usual check hide it.
@@ -16307,6 +16350,15 @@ void ExtensionPopupChanged(BrowserWindowInterface* browser, bool open) {
   for (auto* owner : Owner::Live()) {
     if (owner->browser.get() != browser || owner->extension_popup == open) continue;
     owner->extension_popup = open;
+#if BUILDFLAG(IS_MAC)
+    // Let the popup finish tearing down before checking where AppKit put
+    // the key window. This also applies when Auto-hide is off.
+    if (!open && owner->extension_popup_return_tab) {
+      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+          FROM_HERE, base::BindOnce(&RestoreExtensionPopupFocus, owner->GetWeakPtr(),
+                                    std::move(owner->extension_popup_return_tab)));
+    }
+#endif
     if (!AutoHideApplies(owner)) continue;
     if (open) RevealIsland(owner);
     else if (owner->autohide_revealed) ScheduleAutoHideCheck(owner);
