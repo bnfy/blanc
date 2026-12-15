@@ -1958,6 +1958,7 @@
 
   const extensionsPanel = new window.BlancExtensions({
     request, close, refreshGeometry: reportGeometry, back: () => show(),
+    i18n: () => strip.contentWindow.blancI18n,
   });
   async function showExtensions() {
     focusLeftWindow = false;

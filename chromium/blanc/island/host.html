@@ -60,16 +60,16 @@
   <iframe id="protectedNotice" data-src="protected-notice.html" title="Protected video notice" hidden></iframe>
   <section id="extensionsPanel" role="dialog" aria-labelledby="extensionsTitle" hidden>
     <header class="extensions-heading">
-      <button id="extensionsBack" aria-label="Back to tabs"><img src="icons/chevron-left.svg" alt=""></button>
-      <h1 id="extensionsTitle">Extensions</h1>
+      <button id="extensionsBack" data-i18n-aria-label="extensions.back"><img src="icons/chevron-left.svg" alt=""></button>
+      <h1 id="extensionsTitle" data-i18n="extensions.title"></h1>
       <div class="extension-tabs" role="tablist" aria-labelledby="extensionsTitle">
-        <button role="tab" aria-selected="false" aria-controls="extensionBody" tabindex="-1" id="extensionsDiscover">Discover</button>
-        <button role="tab" aria-selected="true" aria-controls="extensionBody" id="extensionsInstalled">Installed</button>
+        <button role="tab" aria-selected="false" aria-controls="extensionBody" tabindex="-1" id="extensionsDiscover" data-i18n="extensions.discover"></button>
+        <button role="tab" aria-selected="true" aria-controls="extensionBody" id="extensionsInstalled" data-i18n="extensions.installed"></button>
       </div>
       <label class="extension-search"><img src="icons/search.svg" alt="">
-        <input id="extensionSearch" type="search" placeholder="Search your extensions" aria-label="Search your extensions" role="combobox" aria-expanded="true" aria-controls="extensionList" aria-autocomplete="list" autocomplete="off" spellcheck="false">
+        <input id="extensionSearch" type="search" data-i18n-placeholder="extensions.search" data-i18n-aria-label="extensions.search" role="combobox" aria-expanded="true" aria-controls="extensionList" aria-autocomplete="list" autocomplete="off" spellcheck="false">
       </label>
-      <button id="extensionsEscape" aria-label="Close extensions">Esc</button>
+      <button id="extensionsEscape" data-i18n-aria-label="extensions.close" data-i18n="extensions.escape"></button>
     </header>
     <div id="extensionBody" role="tabpanel" aria-labelledby="extensionsInstalled">
       <div class="extension-catalog">
@@ -77,7 +77,7 @@
         <div id="extensionEmpty" hidden></div>
       </div>
       <section id="extensionDetail" role="region" aria-labelledby="extensionName" hidden>
-        <button id="extensionListBack" aria-label="Back to list"><img src="icons/chevron-left.svg" alt=""></button>
+        <button id="extensionListBack" data-i18n-aria-label="extensions.listBack"><img src="icons/chevron-left.svg" alt=""></button>
         <div id="extensionContent"></div>
       </section>
     </div>

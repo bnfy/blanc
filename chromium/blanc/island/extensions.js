@@ -1,7 +1,8 @@
 'use strict';
 // The Island presents extension state. Chromium owns actions, prompts and policy.
 window.BlancExtensions = class {
-  constructor({ request, close, refreshGeometry, back }) {
+  constructor({ request, close, refreshGeometry, back, i18n }) {
+    this.i18n = i18n;
     this.request = request;
     this.close = close;
     this.refreshGeometry = refreshGeometry;
@@ -52,12 +53,17 @@ window.BlancExtensions = class {
   }
   async show() {
     const session = ++this.session;
+    // The strip owns the interface catalog, as it does for the Settings sheet.
+    const i18n = this.i18n();
+    this.t = (key, values) => i18n.t('extensions.' + key, values);
+    i18n.applyDocument(this.panel, i18n.t);
+    this.panel.lang = i18n.t.locale;
     this.panel.hidden = false;
     this.busy = this.nativeDialogOpen = false;
     this.items = [];
     this.serialized = null;
     this.switchTab(this.tabs[1]);
-    this.message.textContent = 'Loading extensions…';
+    this.message.textContent = this.t('loading');
     this.refreshGeometry();
     await this.update();
     if (session === this.session) this.refreshGeometry();
@@ -78,7 +84,7 @@ window.BlancExtensions = class {
     document.getElementById('extensionBody').setAttribute('aria-labelledby', current.id);
     this.list.setAttribute('aria-labelledby', current.id);
     this.search.value = '';
-    this.search.placeholder = this.discover ? 'Search the Chrome Web Store' : 'Search your extensions';
+    this.search.placeholder = this.discover ? this.t('store.search') : this.t('search');
     this.search.setAttribute('aria-label', this.search.placeholder);
     this.selected = null;
     this.message.textContent = '';
@@ -125,20 +131,39 @@ window.BlancExtensions = class {
         await this.loadDetail();
       }
     } catch (error) {
-      if (pending === this.updating) this.message.textContent = error.message;
+      if (pending === this.updating) this.message.textContent = this.nativeMessage(error.message);
     } finally {
       if (pending === this.updating) this.updating = null;
     }
   }
+  // Bridge refusals are plain messages. Only display catalog text, including
+  // for unexpected failures such as a timeout.
+  nativeMessage(message) {
+    if (!message) return '';
+    const keys = {
+      'Your organization manages this setting.': 'error.managed',
+      'This setting is unavailable.': 'error.setting',
+      'Open Extensions from the Island.': 'error.island',
+      'Select an installed extension.': 'error.installed',
+      'Select the extension again on the active tab.': 'error.tab',
+      'Select the extension again.': 'error.select',
+      'This extension is no longer installed.': 'error.gone',
+      'This extension is unavailable on the current page.': 'error.page',
+      'An extension menu is already open.': 'error.menu',
+      'Choose site access again on the active page.': 'error.access',
+      'See this extension in Chrome.': 'error.chrome',
+    };
+    return this.t(keys[message] || 'error.other');
+  }
   section(item) { return item.status === 'attention' ? 0 : item.theme ? 2 : 1; }
   status(item) {
-    if (item.storeId) return item.description || 'View in Chrome Web Store';
+    if (item.storeId) return item.description || this.t('store.view');
     if (item.status === 'attention') return ({
-      permissions: 'Needs approval', corrupted: 'Needs repair', unsupported: 'Unsupported',
-      blocklisted: 'Blocked', policy: 'Managed',
-    })[item.reason] || 'Needs attention';
-    if (item.theme) return item.active ? 'Active' : 'Off';
-    return !item.on ? 'Off' : item.runnable ? 'On' : 'Can’t run on this page';
+      permissions: this.t('status.permissions'), corrupted: this.t('status.corrupted'), unsupported: this.t('status.unsupported'),
+      blocklisted: this.t('status.blocklisted'), policy: this.t('status.policy'),
+    })[item.reason] || this.t('attention');
+    if (item.theme) return item.active ? this.t('active') : this.t('off');
+    return !item.on ? this.t('off') : item.runnable ? this.t('on') : this.t('unavailable');
   }
   node(tag, className, text) {
     const node = document.createElement(tag);
@@ -193,8 +218,8 @@ window.BlancExtensions = class {
     this.cancelStore();
     const generation = this.searchGeneration;
     const query = this.search.value.trim();
-    this.storeMessage = !query ? 'Search the Chrome Web Store' : query.length < 2
-      ? 'Type at least two characters to search the Chrome Web Store.' : 'Searching Chrome Web Store…';
+    this.storeMessage = !query ? this.t('store.search') : query.length < 2
+      ? this.t('store.minimum') : this.t('store.searching');
     this.filter();
     if (query.length < 2) return;
     this.searchTimer = setTimeout(async () => {
@@ -205,10 +230,10 @@ window.BlancExtensions = class {
           id: 'store-' + item.id, storeId: item.id, name: item.name, description: item.description,
           icon: window.BlancExtensions.storeIconUrl(item.icon),
         }));
-        this.storeMessage = 'No results available here. Open the Store to see the full search.';
+        this.storeMessage = this.t('store.empty');
       } catch {
         if (generation !== this.searchGeneration) return;
-        this.storeMessage = 'Store search unavailable';
+        this.storeMessage = this.t('store.error');
       }
       this.filter();
     }, 350);
@@ -223,14 +248,14 @@ window.BlancExtensions = class {
         const search = query.length >= 2;
         const url = 'https://chromewebstore.google.com/' + (search
           ? 'search/' + encodeURIComponent(query) : 'category/extensions');
-        this.empty.append(this.node('br', ''), this.button(search ? 'See all results in Chrome Web Store'
-          : 'Browse the Chrome Web Store', 'extension-link', 'browse', () => this.openPage(url)));
+        this.empty.append(this.node('br', ''), this.button(search ? this.t('store.more')
+          : this.t('store.browse'), 'extension-link', 'browse', () => this.openPage(url)));
       }
       return;
     }
     const needle = query.toLocaleLowerCase();
     const items = this.items.filter(item => item.name.toLocaleLowerCase().includes(needle));
-    return this.renderList(items, this.items.length ? 'No matching extensions' : 'No extensions installed.');
+    return this.renderList(items, this.items.length ? this.t('noMatch') : this.t('empty'));
   }
   renderList(items, empty) {
     this.visible = items;
@@ -241,7 +266,7 @@ window.BlancExtensions = class {
     for (const item of items) {
       if (!this.discover && section !== this.section(item)) {
         section = this.section(item);
-        const label = this.node('h2', 'extension-section', ['Needs attention', 'Extensions', 'Themes'][section]);
+        const label = this.node('h2', 'extension-section', [this.t('attention'), this.t('title'), this.t('themes')][section]);
         label.setAttribute('role', 'presentation');
         this.list.append(label);
       }
@@ -259,7 +284,7 @@ window.BlancExtensions = class {
       }
       if (item.runnable) {
         // Enter and the detail button expose the same action to keyboard users.
-        const open = this.node('button', 'extension-row-open', 'Open');
+        const open = this.node('button', 'extension-row-open', this.t('open'));
         open.tabIndex = -1;
         row.append(open);
       }
@@ -299,11 +324,11 @@ window.BlancExtensions = class {
       const name = this.node('h2', '', item.name);
       name.id = 'extensionName';
       const title = this.node('div', 'extension-title');
-      title.append(name, this.button('Open in Chrome Web Store', 'extension-primary', 'store',
+      title.append(name, this.button(this.t('store.open'), 'extension-primary', 'store',
         () => this.activate(item.id)));
       this.content.replaceChildren(this.hero(item, item), title);
       if (item.description) this.content.append(this.node('p', 'extension-card', item.description));
-      this.content.append(this.node('p', 'extension-footnote', 'Chromium asks before adding an extension.'));
+      this.content.append(this.node('p', 'extension-footnote', this.t('store.permission')));
       return;
     }
     try {
@@ -319,7 +344,7 @@ window.BlancExtensions = class {
       if (generation !== this.generation) return;
       this.detailKey = null;
       this.content.replaceChildren();
-      this.message.textContent = error.message;
+      this.message.textContent = this.nativeMessage(error.message);
     }
   }
   hero(item, detail) {
@@ -338,10 +363,10 @@ window.BlancExtensions = class {
     name.id = 'extensionName';
     heading.append(name, this.statusNode(item));
     title.append(heading, item.theme
-      ? this.button('Apply', 'extension-primary', 'apply', () => this.activate(item.id),
-          item.active || !caps.canToggle, caps.canToggleReason)
-      : this.button('Open', 'extension-primary', 'open', () => this.activate(item.id),
-          !item.runnable, item.runnable ? '' : 'Can’t run on this page'));
+      ? this.button(this.t('apply'), 'extension-primary', 'apply', () => this.activate(item.id),
+          item.active || !caps.canToggle, this.nativeMessage(caps.canToggleReason))
+      : this.button(this.t('open'), 'extension-primary', 'open', () => this.activate(item.id),
+          !item.runnable, item.runnable ? '' : this.t('unavailable')));
     this.content.replaceChildren(this.hero(item, detail), title);
     if (item.status === 'attention') this.content.append(this.banner(item, caps));
     if (!item.theme) {
@@ -357,9 +382,9 @@ window.BlancExtensions = class {
         this.content.append(description);
       }
       const foot = this.node('div', 'extension-footnote');
-      foot.append(this.node('p', '', 'Changes apply to every window in this profile.'));
-      const source = {store: 'Chrome Web Store', unpacked: 'Unpacked', policy: 'Installed by your organization', other: 'Other'};
-      foot.append('Version ' + detail.version + ' · ');
+      foot.append(this.node('p', '', this.t('profile')));
+      const source = {store: this.t('source.store'), unpacked: this.t('source.unpacked'), policy: this.t('source.policy'), other: this.t('source.other')};
+      foot.append(this.t('version', {version: detail.version}) + ' · ');
       if (item.source === 'store' && detail.storeUrl)
         foot.append(this.button(source.store, 'extension-link', 'store', () => this.openPage(detail.storeUrl)));
       else foot.append(source[item.source]);
@@ -367,29 +392,29 @@ window.BlancExtensions = class {
       this.content.append(foot);
     }
     const actions = this.node('div', 'extension-actions');
-    if (!caps.canRemove) actions.append(this.node('span', 'extension-footnote', caps.canRemoveReason));
-    actions.append(this.button('Remove…', 'extension-remove', 'remove',
+    if (!caps.canRemove) actions.append(this.node('span', 'extension-footnote', this.nativeMessage(caps.canRemoveReason)));
+    actions.append(this.button(this.t('remove'), 'extension-remove', 'remove',
       () => this.mutate(item.theme ? 'removeTheme' : 'removeExtension', [item.id]),
-      !caps.canRemove, caps.canRemoveReason));
+      !caps.canRemove, this.nativeMessage(caps.canRemoveReason)));
     this.content.append(actions);
   }
   seeInChrome(item, primary = false) {
-    return this.button('See in Chrome', primary ? 'extension-primary' : 'extension-link',
+    return this.button(this.t('chrome'), primary ? 'extension-primary' : 'extension-link',
       primary ? 'repair' : 'chrome', () => this.openPage('chrome://extensions/?id=' + item.id));
   }
   banner(item, caps) {
     const message = {
-      permissions: 'It asks for new permissions. Review them to turn it back on.',
-      corrupted: 'Its files changed on disk.',
-      unsupported: 'It no longer works in this version of Chromium.',
-      blocklisted: 'Chromium turned it off because it may be harmful.',
-      policy: 'Your organization manages this extension.',
+      permissions: this.t('banner.permissions'),
+      corrupted: this.t('banner.corrupted'),
+      unsupported: this.t('banner.unsupported'),
+      blocklisted: this.t('banner.blocklisted'),
+      policy: this.t('banner.policy'),
     };
     const banner = this.node('div', 'extension-banner');
     banner.append(this.node('span', '', message[item.reason]));
     if (item.reason === 'permissions')
-      banner.append(this.button('Review…', 'extension-primary', 'review',
-        () => this.mutate('fixExtension', [item.id]), !caps.canToggle, caps.canToggleReason));
+      banner.append(this.button(this.t('review'), 'extension-primary', 'review',
+        () => this.mutate('fixExtension', [item.id]), !caps.canToggle, this.nativeMessage(caps.canToggleReason)));
     if (item.reason === 'corrupted') banner.append(this.seeInChrome(item, true));
     return banner;
   }
@@ -401,7 +426,7 @@ window.BlancExtensions = class {
       const text = this.node('div', '', label);
       control.setAttribute('aria-label', label);
       control.disabled = !caps[capability];
-      if (control.disabled) text.append(this.node('div', 'extension-footnote', caps[capability + 'Reason']));
+      if (control.disabled) text.append(this.node('div', 'extension-footnote', this.nativeMessage(caps[capability + 'Reason'])));
       row.append(text, control);
       card.append(row);
     };
@@ -411,13 +436,13 @@ window.BlancExtensions = class {
       button.setAttribute('aria-checked', String(checked));
       return button;
     };
-    setting('Turned on', toggle('setExtensionEnabled', item.on), 'canToggle');
+    setting(this.t('enabled'), toggle('setExtensionEnabled', item.on), 'canToggle');
     const site = detail.siteAccess;
     if (site) {
       const tabId = this.tabId;
       const select = this.node('select', 'extension-access');
       select.dataset.control = 'setExtensionSiteAccess';
-      const labels = {click: 'When you click it', site: 'On ' + site.site, all: 'On all sites'};
+      const labels = {click: this.t('access.click'), site: this.t('access.site', {site: site.site}), all: this.t('access.all')};
       for (const value of site.options) {
         const option = this.node('option', '', labels[value]);
         option.value = value;
@@ -429,9 +454,9 @@ window.BlancExtensions = class {
         select.value = site.current;
         this.mutate('setExtensionSiteAccess', [item.id, value, tabId, site.origin]);
       });
-      setting('Site access', select, 'canChangeSiteAccess');
+      setting(this.t('access'), select, 'canChangeSiteAccess');
     }
-    setting('Allow in private windows', toggle('setExtensionPrivate', detail.privateAllowed), 'canAllowPrivate');
+    setting(this.t('private'), toggle('setExtensionPrivate', detail.privateAllowed), 'canAllowPrivate');
     return card;
   }
   focusControl(control) {
@@ -452,9 +477,9 @@ window.BlancExtensions = class {
     this.message.textContent = '';
     try {
       const result = await this.request(method, args);
-      if (current() && result?.done) this.message.textContent = 'Changes saved.';
+      if (current() && result?.done) this.message.textContent = this.t('saved');
     } catch (error) {
-      if (current()) this.message.textContent = error.message;
+      if (current()) this.message.textContent = this.nativeMessage(error.message);
     } finally {
       if (current()) {
         await this.update(true);
@@ -491,7 +516,7 @@ window.BlancExtensions = class {
     catch (error) {
       if (session !== this.session) return;
       await window.BlancPrototypeHost.extensions();
-      if (this.session === session + 1 && !this.panel.hidden) this.message.textContent = error.message;
+      if (this.session === session + 1 && !this.panel.hidden) this.message.textContent = this.nativeMessage(error.message);
     }
   }
   async openPage(url) {
