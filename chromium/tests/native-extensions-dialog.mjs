@@ -291,9 +291,22 @@ async function exerciseDialog() {
   await cancelReload();
   await capture('04-on-click');
   // Change the permission through Chromium without invoking the panel's
-  // mutation handler. Only its normal poll can update the selected detail.
+  // mutation handler. Only its normal poll can update the selected detail,
+  // and only the row fingerprint can tell it to: the page must not reload
+  // (a navigation also refreshes the detail) and the rows must not redraw.
+  const fixturePage = async () => {
+    const target = await wait(async () => (await f.targets()).find(t =>
+      t.type === 'page' && t.url.startsWith(f.base + '/extensions-dialog')), 'fixture page target');
+    return f.connectTarget(target);
+  };
+  const tab = await fixturePage();
+  await tab.eval('window.__blancNoReload = true, 1');
+  await w.hostEval(`(${query(row)}.__blancResting = true, 1)`);
+  assert.equal(await w.hostEval(query(site) + '?.value'), 'click', 'the detail starts at On click');
   assert.equal((await w.native('setExtensionSiteAccess', [id, 'site', tabId, new URL(f.base).origin])).done, true);
   await check(query(site) + '?.value === "site"', 'external site access change reached the open detail');
+  assert.equal(await tab.eval('window.__blancNoReload === true'), true, 'the page did not reload');
+  assert.equal(await w.hostEval(`${query(row)}?.__blancResting === true`), true, 'the rows were not redrawn');
   await checked(privateSwitch, false);
   await click(privateSwitch);
   await checked(privateSwitch, true);

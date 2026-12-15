@@ -537,9 +537,12 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
       if (file === 'out/result.json') saved = JSON.parse(data);
     }},
     async run(mode, directory, scenario) { developer = on = mode; reload = true; await scenario(); },
-    f: {base: 'http://127.0.0.1:1234', process: {pid: 42}, host: {send() {}}},
+    f: {base: 'http://127.0.0.1:1234', process: {pid: 42}, host: {send() {}},
+      targets: () => [{type: 'page', url: 'http://127.0.0.1:1234/extensions-dialog'}],
+      connectTarget: () => ({eval: () => true})},
+    wait: async read => assert.ok(await read()),
     w: {
-      hostEval: expression => !expression.includes('hasAttribute'),
+      hostEval: expression => expression === 'site?.value' ? 'click' : !expression.includes('hasAttribute'),
       snapshot: () => ({activeTabId: 7}),
       call: () => ({width: 1000, height: 800}),
       native(method, args) {
