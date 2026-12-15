@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index 0c86c5f..d0c9012 100644
+index a9613ab..fa87645 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -48,7 +48,8 @@ export function getHtml(this: SettingsAppearancePageElement) {
@@ -12,7 +12,7 @@ index 0c86c5f..d0c9012 100644
        <cr-link-row id="customizeToolbar" label="$i18n{customizeToolbar}"
            @click="${this.onCustomizeToolbarClick_}" external>
        </cr-link-row>
-@@ -189,6 +190,9 @@ export function getHtml(this: SettingsAppearancePageElement) {
+@@ -184,6 +185,9 @@ export function getHtml(this: SettingsAppearancePageElement) {
        </div>
      ` : ''}
  
@@ -22,7 +22,7 @@ index 0c86c5f..d0c9012 100644
  <if expr="is_macosx">
      ${this.showGlassEffectEnabled_ ? html`
        <div class="cr-row hr">
-@@ -310,6 +314,7 @@ export function getHtml(this: SettingsAppearancePageElement) {
+@@ -305,6 +309,7 @@ export function getHtml(this: SettingsAppearancePageElement) {
          </settings-dropdown-menu>
        </div>
      </div>
@@ -30,7 +30,7 @@ index 0c86c5f..d0c9012 100644
      ${!this.showHoverCardImagesOption_ ? html`
        <div class="hr" ?hidden="${!this.pageVisibility_.hoverCard}"></div>
        <settings-toggle-button id="hoverCardMemoryUsageToggle"
-@@ -383,7 +388,7 @@ export function getHtml(this: SettingsAppearancePageElement) {
+@@ -378,7 +383,7 @@ export function getHtml(this: SettingsAppearancePageElement) {
      </settings-toggle-button>
  </if>
    </div>
@@ -298,10 +298,10 @@ index ce66f5b..72dddeb 100644
          @click="${this.onTabHoverPreviewCardLinkClick_}" external>
      </cr-link-row>
 diff --git a/chrome/browser/resources/settings/settings_shared_lit.css b/chrome/browser/resources/settings/settings_shared_lit.css
-index 025826e..ead8b20 100644
+index 3aed7ed..5cd294e 100644
 --- a/chrome/browser/resources/settings/settings_shared_lit.css
 +++ b/chrome/browser/resources/settings/settings_shared_lit.css
-@@ -442,3 +442,21 @@ h2.first {
+@@ -440,3 +440,21 @@ h2.first {
  .flex {
    flex: 1;
  }
@@ -324,10 +324,10 @@ index 025826e..ead8b20 100644
 +      transparent calc(100% - var(--cr-section-padding))) 1 0 0 0;
 +}
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index f298385..a26e1e2 100644
+index eff9c12..6057437 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -405,10 +405,8 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -401,10 +401,8 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    html_source->AddBoolean("isOSSettings", false);
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
@@ -338,9 +338,9 @@ index f298385..a26e1e2 100644
 +  // Blanc (S1.7, owner): no Privacy Guide; its steps include Google services.
 +  html_source->AddBoolean("showPrivacyGuide", false);
  
-   html_source->AddBoolean("enableHandTrackingContentSetting",
- #if BUILDFLAG(ENABLE_VR)
-@@ -499,6 +497,9 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+   html_source->AddBoolean(
+       "enableHandTrackingContentSetting",
+@@ -492,6 +490,9 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
  #endif
  
    AddLocalizedStrings(html_source, profile);

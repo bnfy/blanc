@@ -48,6 +48,7 @@
 #include "chrome/browser/ui/profiles/profile_view_utils.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
+#include "chrome/browser/ui/tabs/organizer/organizer_panel_controller.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/toolbar/chrome_labs/chrome_labs_utils.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -89,6 +90,7 @@
 
 #if BUILDFLAG(IS_CHROMEOS)
 #include "chrome/browser/ash/boca/on_task/on_task_locked_controller.h"
+#include "chrome/browser/glic/selection/selection_overlay_controller.h"
 #include "chrome/browser/glic/selection/selection_toolbar_controller.h"
 #include "chrome/browser/platform_util.h"
 #include "chrome/browser/ui/chromeos/locked_state/locked_state_controller.h"
@@ -1254,13 +1256,18 @@ void BrowserCommandController::UpdateCommandsForZoomState() {
     }
   }
 
-  if (!contents) {
+  // The zoom commands act on the focused side panel contents rather than on
+  // the active tab, so enable them according to what they would zoom. There
+  // can be side panel contents to zoom even when there is no active tab.
+  content::WebContents* const zoom_target = GetZoomTargetWebContents(browser_);
+  if (!zoom_target) {
     return;
   }
-  command_updater_->UpdateCommandEnabled(IDC_ZOOM_PLUS, CanZoomIn(contents));
+  command_updater_->UpdateCommandEnabled(IDC_ZOOM_PLUS, CanZoomIn(zoom_target));
   command_updater_->UpdateCommandEnabled(IDC_ZOOM_NORMAL,
-                                         CanResetZoom(contents));
-  command_updater_->UpdateCommandEnabled(IDC_ZOOM_MINUS, CanZoomOut(contents));
+                                         CanResetZoom(zoom_target));
+  command_updater_->UpdateCommandEnabled(IDC_ZOOM_MINUS,
+                                         CanZoomOut(zoom_target));
 
   if (zoom_controller) {
     if (auto* const zoom_action = FindAction(kActionZoomNormal, browser_)) {
@@ -1420,9 +1427,6 @@ void BrowserCommandController::UpdateCommandsForFullscreenMode() {
   command_updater_->UpdateCommandEnabled(IDC_CHROME_TIPS, show_main_ui);
   command_updater_->UpdateCommandEnabled(IDC_CHROME_WHATS_NEW, show_main_ui);
 #endif
-  command_updater_->UpdateCommandEnabled(IDC_SHARING_HUB, show_main_ui);
-  command_updater_->UpdateCommandEnabled(IDC_SHARING_HUB_SCREENSHOT,
-                                         show_main_ui);
   command_updater_->UpdateCommandEnabled(IDC_SHOW_APP_MENU, show_main_ui);
   command_updater_->UpdateCommandEnabled(IDC_SHOW_MANAGEMENT_PAGE, true);
 
@@ -1529,6 +1533,14 @@ void BrowserCommandController::UpdateCommandsForLockedFullscreenMode() {
             glic::SelectionToolbarController::From(browser_)) {
       toolbar_controller->UpdateState();
     }
+    // The selection overlay isn't a glic instance, so close it here.
+    for (tabs::TabInterface* tab : *browser_->GetTabStripModel()) {
+      if (auto* overlay = glic::SelectionOverlayController::FromTabWebContents(
+              tab->GetContents());
+          overlay && overlay->IsOverlayShowing()) {
+        overlay->Close();
+      }
+    }
     if (auto* service =
             glic::GlicKeyedServiceFactory::GetGlicKeyedService(profile())) {
       service->CloseAllForLockedFullscreen();
@@ -1546,6 +1558,11 @@ void BrowserCommandController::UpdateCommandsForLockedFullscreenMode() {
     // other windows.
     if (auto* ttc_service = ttc::TtcKeyedService::Get(profile())) {
       ttc_service->EndSession();
+    }
+    if (auto* organizer_panel_controller =
+            OrganizerPanelController::From(browser_)) {
+      organizer_panel_controller->SetOrganizerVisible(false,
+                                                      /*immediate=*/true);
     }
   } else {
     // Do an init call to re-initialize command state after the

@@ -26,6 +26,7 @@
 #include "base/feature_list.h"
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/functional/callback_helpers.h"
 #include "base/lazy_instance.h"
 #include "base/location.h"
@@ -76,6 +77,7 @@
 #include "content/browser/compositor/surface_utils.h"
 #include "content/browser/declarative_performance_observer/declarative_performance_observer_coordinator.h"
 #include "content/browser/device_posture/device_posture_provider_impl.h"
+#include "content/browser/devtools/devtools_instrumentation.h"
 #include "content/browser/devtools/protocol/page_handler.h"
 #include "content/browser/devtools/render_frame_devtools_agent_host.h"
 #include "content/browser/display_cutout/display_cutout_host_impl.h"
@@ -179,7 +181,6 @@
 #include "content/public/browser/web_ui_controller.h"
 #include "content/public/browser/webid/federated_embedder_login_request.h"
 #include "content/public/browser/webid/identity_credential_source.h"
-#include "content/public/browser/webui_config.h"
 #include "content/public/browser/webui_config_map.h"
 #include "content/public/common/content_client.h"
 #include "content/public/common/content_features.h"
@@ -230,6 +231,7 @@
 #include "ui/base/mojom/window_show_state.mojom.h"
 #include "ui/base/pointer/pointer_device.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/base/ui_base_switches.h"
 #include "ui/base/ui_base_types.h"
 #include "ui/color/color_provider_key.h"
 #include "ui/color/color_provider_manager.h"
@@ -515,19 +517,6 @@ base::flat_set<raw_ptr<WebContentsImpl>>* FullscreenContentsSet(
   return GetFullscreenUserData(browser_context)->set();
 }
 
-// Returns true if `host` has the Window Management permission granted.
-bool IsWindowManagementGranted(RenderFrameHost* host) {
-  content::PermissionController* permission_controller =
-      host->GetBrowserContext()->GetPermissionController();
-  CHECK(permission_controller);
-
-  return permission_controller->GetPermissionStatusForCurrentDocument(
-             content::PermissionDescriptorUtil::
-                 CreatePermissionDescriptorForPermissionType(
-                     blink::PermissionType::WINDOW_MANAGEMENT),
-             host) == blink::mojom::PermissionStatus::GRANTED;
-}
-
 // Returns true if `host` has the Automatic Fullscreen permission granted.
 bool IsAutomaticFullscreenGranted(RenderFrameHost* host) {
   content::PermissionController* permission_controller =
@@ -551,14 +540,15 @@ bool IsAutomaticFullscreenGranted(RenderFrameHost* host) {
 // indicate uninitialized placement information in the renderer. Constraints
 // enforced later should resolve most inaccuracies, but this early enforcement
 // is needed to ensure bounds indicate the appropriate display.
-int64_t AdjustWindowRectForDisplay(gfx::Rect* rect, RenderFrameHost* host) {
+int64_t AdjustWindowRectForDisplay(gfx::Rect* rect, RenderFrameHostImpl* host) {
   auto* screen = display::Screen::Get();
   auto display = screen->GetDisplayMatching(*rect);
 
   // Check, but do not prompt, for permission to place windows on other screens.
   // Sites generally need permission to get such bounds in the first place.
   // Also clamp offscreen bounds to the window's current screen.
-  if (!rect->Intersects(display.bounds()) || !IsWindowManagementGranted(host)) {
+  if (!rect->Intersects(display.bounds()) ||
+      !host->IsWindowManagementGranted()) {
     // Use the main frame's NativeView; cross-origin iframes yield null.
     gfx::NativeView view = host->GetOutermostMainFrame()->GetNativeView();
     display = screen->GetDisplayNearestView(view);
@@ -1388,8 +1378,8 @@ PopupExclusionAreaIntersection CheckPopupPermissionExclusionAreaIntersection(
 #if defined(USE_AURA)
   gfx::Rect normalized_anchor = anchor_rect;
   if (normalized_anchor.IsEmpty()) {
-    normalized_anchor.set_size({std::max(1, normalized_anchor.width()),
-                                std::max(1, normalized_anchor.height())});
+    // Match how Ozone/Wayland sends an empty anchor rect to the compositor.
+    normalized_anchor.set_size({1, 1});
   }
 
   int popup_width = std::max(1, popup_rect.width());
@@ -1420,6 +1410,26 @@ PopupExclusionAreaIntersection CheckPopupPermissionExclusionAreaIntersection(
 #endif  // defined(USE_AURA)
 
   return PopupExclusionAreaIntersection::kIntersectsNone;
+}
+
+// Returns `anchor_rect` with an empty size replaced by 1x1, as Ozone/Wayland
+// sends it to the compositor, and with its top moved down to `line_of_death`.
+// On Wayland the compositor places popups below `anchor_rect` (see
+// `RenderWidgetHostViewAura::InitAsPopup()`), so that placement then stays at
+// or below the line of death.
+gfx::Rect ConstrainPopupAnchorRect(const gfx::Rect& anchor_rect,
+                                   std::optional<int> line_of_death) {
+  gfx::Rect constrained_anchor = anchor_rect;
+  if (constrained_anchor.IsEmpty()) {
+    constrained_anchor.set_size({1, 1});
+  }
+  if (line_of_death && constrained_anchor.y() < *line_of_death) {
+    constrained_anchor.SetByBounds(
+        constrained_anchor.x(), *line_of_death, constrained_anchor.right(),
+        std::max<int>(constrained_anchor.bottom(),
+                      base::ClampAdd(*line_of_death, 1)));
+  }
+  return constrained_anchor;
 }
 
 // Returns the focused frame in `rfh`'s frame tree. If no frame in the tree is
@@ -2157,6 +2167,13 @@ WebContentsImpl::GetOutermostMainFramesForViewChange() {
                                   ->render_manager()
                                   ->speculative_frame_host()) {
     result.push_back(speculative_rfh);
+  }
+  if (auto* prewarmed_speculative_rfh =
+          GetPrimaryFrameTree()
+              .root()
+              ->render_manager()
+              ->prewarmed_speculative_frame_host()) {
+    result.push_back(prewarmed_speculative_rfh);
   }
 
   for (FrameTree* prerender_frame_tree :
@@ -2922,6 +2939,17 @@ bool WebContentsImpl::IsBeingVisiblyCaptured() {
   return visible_capturer_count_ > 0;
 }
 
+base::ScopedClosureRunner WebContentsImpl::KeepPageVisible() {
+  OPTIONAL_TRACE_EVENT0("content", "WebContentsImpl::KeepPageVisible");
+  DCHECK(!IsBeingDestroyed());
+  ++keep_page_visible_count_;
+  if (visibility_ != Visibility::VISIBLE) {
+    UpdateVisibilityAndNotifyPageAndView(visibility_, /*is_activity=*/false);
+  }
+  return base::ScopedClosureRunner(base::BindOnce(
+      &WebContentsImpl::ReleaseKeepPageVisible, weak_factory_.GetWeakPtr()));
+}
+
 void WebContentsImpl::OnCapturerCountChanged() {
   view_->OnCapturerCountChanged();
   if (surface_embed_connector_) {
@@ -3519,6 +3547,7 @@ void WebContentsImpl::AttachInnerWebContentsImpl(
 
   RenderFrameHostManager* inner_render_manager =
       inner_web_contents_impl->GetRenderManager();
+  inner_render_manager->DiscardPrewarmedSpeculativeRFH();
   RenderFrameHostImpl* inner_main_frame =
       inner_render_manager->current_frame_host();
   auto* outer_render_manager =
@@ -3712,6 +3741,7 @@ void WebContentsImpl::SetSurfaceEmbedConnector(
   CHECK(connector);
   // Can't attach an inner WebContents into SurfaceEmbed.
   CHECK(!node_.outer_web_contents());
+  GetRenderManager()->DiscardPrewarmedSpeculativeRFH();
 
   // Replace view with a WebContentsViewChildFrame view for the WebContents
   // being embedded. The WebContentsViewChildFrame will connect visual to the
@@ -4331,6 +4361,13 @@ void WebContentsImpl::OnWebPreferencesChanged() {
         }
       }
     }
+    if (auto* prewarmed_rfh = primary_frame_tree_.root()
+                                  ->render_manager()
+                                  ->prewarmed_speculative_frame_host()) {
+      if (auto* rwh = prewarmed_rfh->GetRenderWidgetHost()) {
+        rwh->SetForceEnableZoom(force_enable_zoom_);
+      }
+    }
   }
 
   const bool enable_touchpad_overscroll_history_navigation_changed =
@@ -4343,6 +4380,14 @@ void WebContentsImpl::OnWebPreferencesChanged() {
       static_cast<RenderWidgetHostViewBase*>(rwhv)
           ->SetTouchpadOverscrollHistoryNavigation(
               enable_touchpad_overscroll_history_navigation_);
+    }
+    if (auto* prewarmed_rfh = primary_frame_tree_.root()
+                                  ->render_manager()
+                                  ->prewarmed_speculative_frame_host()) {
+      if (auto* rwhv = prewarmed_rfh->GetView()) {
+        rwhv->SetTouchpadOverscrollHistoryNavigation(
+            enable_touchpad_overscroll_history_navigation_);
+      }
     }
   }
 #endif
@@ -4581,6 +4626,15 @@ void WebContentsImpl::Init(const WebContents::CreateParams& params,
 
   scoped_refptr<SiteInstanceImpl> site_instance =
       static_cast<SiteInstanceImpl*>(params.site_instance.get());
+  if (is_for_initial_webui_) {
+    // An initial WebUI `WebContents` must be created for one specific initial
+    // WebUI (which `GetInitialWebUIConfig()` also CHECKs supports in-process
+    // resource loading V2).
+    CHECK(site_instance);
+    CHECK(site_instance->HasSite());
+    CHECK(WebUIConfigMap::GetInstance().GetInitialWebUIConfig(
+        params.browser_context, site_instance->GetSiteInfo().site_url()));
+  }
   if (!site_instance) {
     site_instance = SiteInstanceImpl::Create(params.browser_context);
   }
@@ -4607,6 +4661,34 @@ void WebContentsImpl::Init(const WebContents::CreateParams& params,
       site_instance.get(), params.renderer_initiated_creation,
       params.main_frame_name, GetOpener(), primary_main_frame_policy,
       base::UnguessableToken::Create());
+
+  // If this WebContents joined an existing BrowsingInstance (e.g., via
+  // window.open() or Clone()), immediately discard any idle prewarmed
+  // speculative RFH on related tabs before opener/named-frame proxies are
+  // created for the new window. Collect WeakPtrs first so `GetAllWebContents()`
+  // is destroyed before `RenderFrameDeleted()` observers run.
+  if (base::FeatureList::IsEnabled(
+          features::kPrewarmNonPrerenderSpeculativeRFH) &&
+      site_instance->GetRelatedActiveContentsCount() > 1u) {
+    std::vector<base::WeakPtr<WebContentsImpl>> related_with_prewarm;
+    for (WebContentsImpl* web_contents : GetAllWebContents()) {
+      if (web_contents != this && web_contents->GetPrimaryMainFrame() &&
+          web_contents->GetRenderManager()
+              ->prewarmed_speculative_frame_host() &&
+          web_contents->GetPrimaryMainFrame()
+              ->GetSiteInstance()
+              ->IsRelatedSiteInstance(site_instance.get())) {
+        related_with_prewarm.push_back(
+            web_contents->weak_factory_.GetWeakPtr());
+      }
+    }
+    for (const base::WeakPtr<WebContentsImpl>& web_contents :
+         related_with_prewarm) {
+      if (web_contents) {
+        web_contents->GetRenderManager()->DiscardPrewarmedSpeculativeRFH();
+      }
+    }
+  }
 
   std::unique_ptr<WebContentsViewDelegate> delegate =
       GetContentClient()->browser()->GetWebContentsViewDelegate(this);
@@ -4783,9 +4865,15 @@ WebContentsImpl::GetRenderWidgetHostViewsInWebContentsTree() {
   // attached/detached.
   auto* speculative_main_frame =
       GetPrimaryFrameTree().root()->render_manager()->speculative_frame_host();
+  auto* prewarmed_speculative_main_frame =
+      GetPrimaryFrameTree()
+          .root()
+          ->render_manager()
+          ->prewarmed_speculative_frame_host();
   for (auto* main_frame : GetOutermostMainFramesForViewChange()) {
-    if (main_frame == speculative_main_frame) {
-      // Skip speculative main frame host as it will be handled by
+    if (main_frame == speculative_main_frame ||
+        main_frame == prewarmed_speculative_main_frame) {
+      // Skip speculative main frame hosts as they will be handled by
       // main_frame->ForEachRenderFrameHostImplIncludingSpeculative.
       continue;
     }
@@ -5357,7 +5445,7 @@ PageVisibilityState WebContentsImpl::CalculatePageVisibilityState(
   // and possibly other elements on the page like canvas, to keep the picture in
   // picture window up to date.
   if (visibility == Visibility::VISIBLE || visible_capturer_count_ > 0 ||
-      web_contents_visible_in_vr) {
+      keep_page_visible_count_ > 0 || web_contents_visible_in_vr) {
     return PageVisibilityState::kVisible;
   } else if ((!did_first_set_visible_ && initially_hidden_but_painting_) ||
              hidden_capturer_count_ > 0 || has_picture_in_picture_video_ ||
@@ -5803,10 +5891,11 @@ FrameTree* WebContentsImpl::CreateNewWindow(
     return nullptr;
   }
 
-  if (active_file_chooser_) {
-    // Do not allow opening a new window or tab while a file select is active
-    // file chooser to avoid user confusion over which tab triggered the file
-    // chooser.
+  if (active_file_chooser_ &&
+      !active_file_chooser_->is_intercepted_by_devtools()) {
+    // Do not allow opening a new window or tab while a native file chooser
+    // dialog is active to avoid user confusion over which tab triggered the
+    // file chooser.
     opener->AddMessageToConsole(
         blink::mojom::ConsoleMessageLevel::kWarning,
         "window.open blocked due to active file chooser.");
@@ -6167,7 +6256,7 @@ int64_t WebContentsImpl::AdjustWindowRect(gfx::Rect* bounds,
     // `blink::kMinimumWindowSize`.
     int minimum_size =
         GetDisplayMode() == blink::mojom::DisplayMode::kUnframed &&
-                IsWindowManagementGranted(opener)
+                opener->IsWindowManagementGranted()
             ? blink::kMinimumUnframedWindowSize
             : blink::kMinimumWindowSize;
     AdjustWindowRectForMinimum(bounds, minimum_size);
@@ -6213,10 +6302,11 @@ WebContents* WebContentsImpl::ShowCreatedWindow(
     return nullptr;
   }
 
-  if (active_file_chooser_) {
-    // Do not allow opening a new window or tab while a file select is active
-    // file chooser to avoid user confusion over which tab triggered the file
-    // chooser.
+  if (active_file_chooser_ &&
+      !active_file_chooser_->is_intercepted_by_devtools()) {
+    // Do not allow opening a new window or tab while a native file chooser
+    // dialog is active to avoid user confusion over which tab triggered the
+    // file chooser.
     opener->AddMessageToConsole(
         blink::mojom::ConsoleMessageLevel::kWarning,
         "window.open blocked due to active file chooser.");
@@ -6264,33 +6354,64 @@ WebContents* WebContentsImpl::ShowCreatedWindow(
 }
 
 gfx::Rect WebContentsImpl::ConstrainPopupBounds(const gfx::Rect& bounds) {
-  if (!base::FeatureList::IsEnabled(
-          blink::features::kLimitPopupWidgetHostPosition)) {
-    return bounds;
-  }
+  return ConstrainPopupBoundsInternal(bounds, std::nullopt);
+}
+
+gfx::Rect WebContentsImpl::ConstrainPopupBoundsInternal(
+    const gfx::Rect& bounds,
+    std::optional<gfx::Rect> anchor_rect) {
   // Constrain popup bounds so that the top of the popup is at or below the line
   // of death (the top of the top-level main frame). See crbug.com/424995036.
-  RenderWidgetHostView* view = GetTopLevelRenderWidgetHostView();
-  if (!view) {
+  std::optional<int> line_of_death = GetPopupLineOfDeath();
+  if (!line_of_death) {
     return bounds;
   }
   gfx::Rect constrained_bounds = bounds;
-  int line_of_death = view->GetViewBounds().y();
-  if (constrained_bounds.y() < line_of_death) {
-    constrained_bounds.set_y(line_of_death);
+  if (constrained_bounds.y() < *line_of_death) {
+    gfx::Rect work_area;
     if (display::Screen* screen = display::Screen::Get();
         screen && !screen->IsHeadless()) {
-      const display::Display display =
-          screen->GetDisplayNearestView(view->GetNativeView());
-      const gfx::Rect work_area = display.work_area();
-      if (!work_area.IsEmpty() &&
-          constrained_bounds.bottom() > work_area.bottom()) {
-        constrained_bounds.set_height(
-            std::max(0, work_area.bottom() - constrained_bounds.y()));
-      }
+      const display::Display display = screen->GetDisplayNearestView(
+          GetTopLevelRenderWidgetHostView()->GetNativeView());
+      work_area = display.work_area();
+    }
+    // When a popup is placed above its anchor rect (e.g. a <select> near the
+    // bottom of the screen), clip its top to the line of death instead of
+    // shifting it down over the anchor, as long as there is at least as much
+    // space above the anchor as below it. Keeping the bottom at or above
+    // `anchor_rect->y()` also allows anchor-placed platforms (Wayland) to keep
+    // flipping the popup above the anchor.
+    if (anchor_rect && constrained_bounds.bottom() > *line_of_death &&
+        constrained_bounds.bottom() <= anchor_rect->y() &&
+        (work_area.IsEmpty() ||
+         base::ClampSub(anchor_rect->y(), *line_of_death) >=
+             base::ClampSub(work_area.bottom(), anchor_rect->bottom()))) {
+      const int new_height =
+          base::ClampSub(constrained_bounds.bottom(), *line_of_death);
+      constrained_bounds.set_y(*line_of_death);
+      constrained_bounds.set_height(new_height);
+    } else {
+      constrained_bounds.set_y(*line_of_death);
+    }
+    if (!work_area.IsEmpty() &&
+        constrained_bounds.bottom() > work_area.bottom()) {
+      constrained_bounds.set_height(
+          std::max(0, work_area.bottom() - constrained_bounds.y()));
     }
   }
   return constrained_bounds;
+}
+
+std::optional<int> WebContentsImpl::GetPopupLineOfDeath() {
+  if (!base::FeatureList::IsEnabled(
+          blink::features::kLimitPopupWidgetHostPosition)) {
+    return std::nullopt;
+  }
+  RenderWidgetHostView* view = GetTopLevelRenderWidgetHostView();
+  if (!view) {
+    return std::nullopt;
+  }
+  return view->GetViewBounds().y();
 }
 
 void WebContentsImpl::ShowCreatedWidget(ChildProcessId process_id,
@@ -6387,7 +6508,10 @@ void WebContentsImpl::ShowCreatedWidget(ChildProcessId process_id,
                   bottom_right.y() - origin.y());
   }
 
-  transformed_rect = ConstrainPopupBounds(transformed_rect);
+  transformed_anchor_rect =
+      ConstrainPopupAnchorRect(transformed_anchor_rect, GetPopupLineOfDeath());
+  transformed_rect =
+      ConstrainPopupBoundsInternal(transformed_rect, transformed_anchor_rect);
 
   // A background tab cannot show a popup over the active tab.
   if (GetVisibility() != Visibility::VISIBLE) {
@@ -8690,7 +8814,7 @@ void WebContentsImpl::CancelAutoscroll(input::RenderWidgetHostViewInput* view) {
   auto* view_base = static_cast<RenderWidgetHostViewBase*>(view);
   auto* rwhi = RenderWidgetHostImpl::From(view_base->GetRenderWidgetHost());
   if (rwhi) {
-    rwhi->AutoscrollEnd();
+    rwhi->CancelAutoscroll();
   }
 }
 
@@ -8802,6 +8926,14 @@ void WebContentsImpl::DidNavigateMainFramePostCommit(
       // clear the bubble when a user navigates to a named anchor in the same
       // page.
       ClearTargetURL();
+
+      // Reset cached mouse targets so stale mouse-down, capture, or autoscroll
+      // mouse-up state cannot persist across a primary main-frame navigation
+      // (including same-site or BFCache navigations where the view may
+      // survive).
+      if (rwh_input_event_router_) {
+        rwh_input_event_router_->ResetMouseTargets();
+      }
 
       // Run the post-commit tasks on the new View.
       if (rwhvb) {
@@ -9809,25 +9941,104 @@ void WebContentsImpl::RenderFrameDeleted(
                          blink::mojom::FullscreenOptionsPtr());
 }
 
-void WebContentsImpl::ShowContextMenu(
+bool WebContentsImpl::ShowContextMenu(
     RenderFrameHostImpl& render_frame_host,
     mojo::PendingAssociatedRemote<blink::mojom::ContextMenuClient>
         context_menu_client,
-    const ContextMenuParams& params) {
+    const ContextMenuParams& params,
+    bool coords_transformed_to_root) {
   OPTIONAL_TRACE_EVENT1("content", "WebContentsImpl::ShowContextMenu",
                         "render_frame_host", render_frame_host);
   // If a renderer fires off a second command to show a context menu before the
   // first context menu is closed, just ignore it. https://crbug.com/707534
   if (showing_context_menu_) {
-    return;
+    return false;
   }
+
+  auto notify_menu_closed = [&context_menu_client]() {
+    if (context_menu_client) {
+      mojo::AssociatedRemote<blink::mojom::ContextMenuClient>(
+          std::move(context_menu_client))
+          ->ContextMenuClosed(GURL());
+    }
+  };
+
+  WebContentsImpl* outermost_web_contents = GetOutermostWebContents();
+  WebContentsImpl* root_web_contents =
+      SurfaceEmbedConnectorImpl::GetRootWebContents(this);
+  // A background tab or hidden inner WebContents cannot show a context menu.
+  if (GetVisibility() != Visibility::VISIBLE ||
+      outermost_web_contents->GetVisibility() != Visibility::VISIBLE ||
+      root_web_contents->GetVisibility() != Visibility::VISIBLE) {
+    notify_menu_closed();
+    return false;
+  }
+
+  ContextMenuParams context_menu_params(params);
+
+  // `params.x` and `params.y` are interpreted relative to the root view's
+  // coordinate space (`root_bounds`), while allowed placement and permission
+  // prompts belong to the outermost tab WebContents (`allowed_bounds`).
+  const gfx::Rect root_bounds = root_web_contents->GetContainerBounds();
+  const gfx::Rect allowed_bounds = outermost_web_contents->GetContainerBounds();
+  const gfx::Point screen_point(
+      base::ClampAdd(context_menu_params.x, root_bounds.x()),
+      base::ClampAdd(context_menu_params.y, root_bounds.y()));
+  bool had_out_of_bounds_coords = false;
+  gfx::Point clamped_screen_point = screen_point;
+  if (!allowed_bounds.IsEmpty()) {
+    had_out_of_bounds_coords = screen_point.x() < allowed_bounds.x() ||
+                               screen_point.y() < allowed_bounds.y() ||
+                               screen_point.x() > allowed_bounds.right() ||
+                               screen_point.y() > allowed_bounds.bottom();
+    clamped_screen_point.set_x(std::clamp(screen_point.x(), allowed_bounds.x(),
+                                          allowed_bounds.right()));
+    clamped_screen_point.set_y(std::clamp(screen_point.y(), allowed_bounds.y(),
+                                          allowed_bounds.bottom()));
+    context_menu_params.x =
+        base::ClampSub(clamped_screen_point.x(), root_bounds.x());
+    context_menu_params.y =
+        base::ClampSub(clamped_screen_point.y(), root_bounds.y());
+  } else {
+    had_out_of_bounds_coords =
+        context_menu_params.x < 0 || context_menu_params.y < 0;
+    context_menu_params.x = std::max(0, context_menu_params.x);
+    context_menu_params.y = std::max(0, context_menu_params.y);
+    clamped_screen_point =
+        gfx::Point(base::ClampAdd(context_menu_params.x, root_bounds.x()),
+                   base::ClampAdd(context_menu_params.y, root_bounds.y()));
+  }
+
+  auto is_blocked_by_permission_prompt = [&](WebContentsImpl* target) {
+    auto* permission_controller = PermissionControllerImpl::FromBrowserContext(
+        target->GetBrowserContext());
+    if (!permission_controller) {
+      return false;
+    }
+    std::optional<gfx::Rect> exclusion_area_bounds =
+        permission_controller->GetExclusionAreaBoundsInScreen(target);
+    if (!exclusion_area_bounds) {
+      return false;
+    }
+    return !coords_transformed_to_root || root_bounds.IsEmpty() ||
+           allowed_bounds.IsEmpty() || had_out_of_bounds_coords ||
+           exclusion_area_bounds->Intersects(
+               gfx::Rect(clamped_screen_point, gfx::Size(1, 1)));
+  };
+  if (is_blocked_by_permission_prompt(outermost_web_contents) ||
+      (root_web_contents != outermost_web_contents &&
+       is_blocked_by_permission_prompt(root_web_contents))) {
+    notify_menu_closed();
+    return false;
+  }
+
+  render_frame_host.UpdateContextMenuRootPoint(
+      gfx::Point(context_menu_params.x, context_menu_params.y));
 
   if (context_menu_client) {
     context_menu_client_.reset();
     context_menu_client_.Bind(std::move(context_menu_client));
   }
-
-  ContextMenuParams context_menu_params(params);
 
   // Give guest a first crack at the context menu.
   if (GuestPageHolderImpl* guest_holder =
@@ -9835,7 +10046,7 @@ void WebContentsImpl::ShowContextMenu(
     if (auto* guest_delegate = guest_holder->delegate()) {
       if (guest_delegate->GuestHandleContextMenu(render_frame_host,
                                                  context_menu_params)) {
-        return;
+        return true;
       }
     }
   }
@@ -9843,11 +10054,12 @@ void WebContentsImpl::ShowContextMenu(
   // Allow WebContentsDelegates to handle the context menu operation first.
   if (delegate_ &&
       delegate_->HandleContextMenu(render_frame_host, context_menu_params)) {
-    return;
+    return true;
   }
 
   render_view_host_delegate_view_->ShowContextMenu(render_frame_host,
                                                    context_menu_params);
+  return true;
 }
 
 namespace {
@@ -10123,16 +10335,37 @@ void WebContentsImpl::RunFileChooser(
   absl::Cleanup cancel_chooser = [&listener] {
     listener->FileSelectionCanceled();
   };
+  if (active_file_chooser_) {
+    // Only allow one active file chooser at one time.
+    return;
+  }
+
+  if (file_chooser && render_frame_host && render_frame_host->IsActive()) {
+    // Allow DevTools to intercept before visibility, active-tab, and fullscreen
+    // checks so automation works in background tabs without showing native UI,
+    // matching legacy Blink-side interception.
+    active_file_chooser_ = file_chooser;
+    if (std::optional<base::OnceClosure> cancel_devtools =
+            devtools_instrumentation::MaybeInterceptFileChooser(
+                *render_frame_host, params, listener)) {
+      if (file_chooser) {
+        file_chooser->SetCancelDevToolsInterception(
+            std::move(*cancel_devtools));
+      } else if (*cancel_devtools) {
+        std::move(*cancel_devtools).Run();
+      }
+      std::move(cancel_chooser).Cancel();
+      return;
+    }
+    active_file_chooser_.reset();
+  }
+
   if (visibility_ != Visibility::VISIBLE) {
     // Do not allow background or occluded tab to open file chooser.
     return;
   }
   if (delegate_ && !delegate_->IsContentsActive(this)) {
     // Do not allow inactive tabs to open file chooser.
-    return;
-  }
-  if (active_file_chooser_) {
-    // Only allow one active file chooser at one time.
     return;
   }
 
@@ -10151,6 +10384,12 @@ void WebContentsImpl::RunFileChooser(
     active_file_chooser_ = std::move(file_chooser);
     delegate_->RunFileChooser(weak_rfh.get(), std::move(listener), params);
     std::move(cancel_chooser).Cancel();
+  }
+}
+
+void WebContentsImpl::ClearActiveFileChooser(FileChooserImpl* file_chooser) {
+  if (active_file_chooser_.get() == file_chooser) {
+    active_file_chooser_.reset();
   }
 }
 
@@ -10610,6 +10849,18 @@ void WebContentsImpl::Close() {
 
 void WebContentsImpl::SetWindowRect(const gfx::Rect& new_bounds) {
   OPTIONAL_TRACE_EVENT0("content", "WebContentsImpl::SetWindowRect");
+  if (GetPictureInPictureOptions().has_value()) {
+    // Document Picture-in-Picture windows cannot be moved programmatically and
+    // require transient user activation to resize. When kMoveResizeWindowToIPCs
+    // is enabled (default), resizes arrive via ResizeWindowTo() and legacy
+    // SetWindowRect() requests are dropped.
+    if (!base::FeatureList::IsEnabled(
+            blink::features::kMoveResizeWindowToIPCs) &&
+        !new_bounds.size().IsEmpty()) {
+      ResizeWindowTo(new_bounds.size());
+    }
+    return;
+  }
   if (!delegate_) {
     return;
   }
@@ -10639,6 +10890,10 @@ void WebContentsImpl::SetWindowRect(const gfx::Rect& new_bounds) {
 
 void WebContentsImpl::MoveWindowTo(const gfx::Point& origin) {
   OPTIONAL_TRACE_EVENT0("content", "WebContentsImpl::MoveWindowTo");
+  // Document Picture-in-Picture windows cannot be moved programmatically.
+  if (GetPictureInPictureOptions().has_value()) {
+    return;
+  }
   if (!delegate_) {
     return;
   }
@@ -10656,6 +10911,13 @@ void WebContentsImpl::MoveWindowTo(const gfx::Point& origin) {
 
 void WebContentsImpl::ResizeWindowTo(const gfx::Size& size) {
   OPTIONAL_TRACE_EVENT0("content", "WebContentsImpl::ResizeWindowTo");
+  // Resizing a Document Picture-in-Picture window requires and consumes
+  // transient user activation. Enforced here in the browser process so a
+  // compromised renderer cannot bypass the renderer-side check.
+  if (GetPictureInPictureOptions().has_value() &&
+      !GetPrimaryMainFrame()->ConsumeTransientUserActivation()) {
+    return;
+  }
   if (!delegate_) {
     return;
   }
@@ -12913,18 +13175,6 @@ void WebContentsImpl::UpdateWebContentsVisibility(Visibility visibility) {
                         "WebContentsImpl::UpdateWebContentsVisibility",
                         "visibility", visibility);
 
-  // For opt-in WebUIs, the WebContents's visibility will be kept VISIBLE until
-  // the first visually non-empty paint has occurred.
-  // This is an optimization to prevent the occlusion calculation from blocking
-  // the first visually non-empty paint.
-  WebUI* web_ui = GetWebUI();
-  WebUIConfig* webui_config = web_ui ? web_ui->GetWebUIConfig() : nullptr;
-  if (webui_config &&
-      webui_config->ShouldKeepVisibleUntilFirstVisuallyNonEmptyPaint() &&
-      !CompletedFirstVisuallyNonEmptyPaint()) {
-    visibility = Visibility::VISIBLE;
-  }
-
   // Occlusion is disabled when
   // |switches::kDisableBackgroundingOccludedWindowsForTesting| is specified on
   // the command line (to avoid flakiness in browser tests).
@@ -13077,14 +13327,20 @@ void WebContentsImpl::HandleColorRelatedStateChanges() {
     return;
   }
 
-  if (const auto* const theme = ui::NativeTheme::GetInstanceForWeb();
-      prefers_reduced_transparency_ != theme->prefers_reduced_transparency() ||
-      inverted_colors_ != theme->inverted_colors() ||
-      GetContentClient()
-          ->browser()
-          ->WebPreferencesNeedUpdateForColorRelatedStateChanges(
-              *this, *GetPrimaryMainFrame()->GetSiteInstance())) {
-    NotifyPreferencesChanged();
+  // If `web_preferences_` has not been computed yet, no cached preferences can
+  // be stale; the first GetOrCreateWebPreferences() call will compute them
+  // lazily with the current color state.
+  if (web_preferences_) {
+    if (const auto* const theme = ui::NativeTheme::GetInstanceForWeb();
+        prefers_reduced_transparency_ !=
+            theme->prefers_reduced_transparency() ||
+        inverted_colors_ != theme->inverted_colors() ||
+        GetContentClient()
+            ->browser()
+            ->WebPreferencesNeedUpdateForColorRelatedStateChanges(
+                *this, *GetPrimaryMainFrame()->GetSiteInstance())) {
+      NotifyPreferencesChanged();
+    }
   }
 
   // Update color providers after applying any pending WebPreferences changes.
@@ -13347,6 +13603,17 @@ void WebContentsImpl::DecrementCapturerCount(bool stay_hidden,
   }
 
   UpdateVisibilityAndNotifyPageAndView(GetVisibility(), is_activity);
+}
+
+void WebContentsImpl::ReleaseKeepPageVisible() {
+  OPTIONAL_TRACE_EVENT0("content", "WebContentsImpl::ReleaseKeepPageVisible");
+  CHECK_GT(keep_page_visible_count_, 0);
+  --keep_page_visible_count_;
+  if (IsBeingDestroyed() || keep_page_visible_count_ > 0 ||
+      visibility_ == Visibility::VISIBLE) {
+    return;
+  }
+  UpdateVisibilityAndNotifyPageAndView(visibility_, /*is_activity=*/false);
 }
 
 void WebContentsImpl::NotifyPrimaryMainFrameProcessIsAlive() {

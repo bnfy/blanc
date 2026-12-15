@@ -38,7 +38,7 @@ test('⌘⇧N tries an unused private Start Page before opening one', () => {
 test('the setting is a boolean profile pref, on by default, shown in Appearance', () => {
   assert.match(read('chrome/browser/prefs/browser_prefs.cc'), /RegisterBooleanPref\("blanc\.tabs\.reuse_new_tab", true\)/);
   assert.match(read('chrome/browser/extensions/api/settings_private/prefs_util.cc'),
-    /\["blanc\.tabs\.reuse_new_tab"\] = settings_api::PrefType::kBoolean/);
+    /\{"blanc\.tabs\.reuse_new_tab", settings_api::PrefType::kBoolean\},/);
   const page = read('chrome/browser/resources/settings/appearance_page/appearance_page.html.ts');
   assert.match(page, /<settings-toggle-button id="blancReuseNewTab"[^>]*pref-key="blanc\.tabs\.reuse_new_tab"[^>]*label="\$i18n\{blancReuseNewTab\}"[^>]*sub-label="\$i18n\{blancReuseNewTabHint\}">/);
   assert.match(ui, /constexpr char kReuseNewTabPref\[\] = "blanc\.tabs\.reuse_new_tab";/);

@@ -71,8 +71,6 @@
 #include "content/public/browser/browser_url_handler.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
-#include "content/public/browser/permission_controller.h"
-#include "content/public/browser/permission_descriptor_util.h"
 #include "content/public/browser/picture_in_picture_window_controller.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_process_host.h"
@@ -81,7 +79,6 @@
 #include "content/public/browser/web_contents.h"
 #include "extensions/buildflags/buildflags.h"
 #include "third_party/blink/public/common/features_generated.h"
-#include "third_party/blink/public/common/permissions/permission_utils.h"
 #include "third_party/blink/public/mojom/window_features/window_features.mojom.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
@@ -98,11 +95,12 @@
 #include "ash/shell.h"
 #include "chrome/browser/ash/boca/on_task/on_task_locked_controller.h"
 #include "chrome/browser/ui/ash/system_web_apps/system_web_app_ui_utils.h"
+#include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/chromeos/locked_state/locked_state_controller.h"
 #include "components/account_id/account_id.h"
 #include "content/public/browser/global_routing_id.h"
 #include "services/network/public/mojom/web_sandbox_flags.mojom.h"
-#endif
+#endif  // BUILDFLAG(IS_CHROMEOS)
 
 #if defined(USE_AURA)
 #include "ui/aura/window.h"
@@ -151,12 +149,61 @@ bool WindowCanOpenTabs(const NavigateParams& params) {
          params.browser->tab_strip_model()->empty();
 }
 
+#if BUILDFLAG(IS_CHROMEOS)
+bool IsBrowserNavigationBlockedByLockedState(BrowserWindowInterface* browser) {
+  if (!browser || browser->IsDeleteScheduled()) {
+    return false;
+  }
+  if (features::IsUseUnifiedLockedStateControllerEnabled()) {
+    auto* locked_state_controller =
+        chromeos::LockedStateController::From(browser);
+    return locked_state_controller &&
+           !locked_state_controller->GetCapabilities().allow_browser_navigation;
+  }
+  if (!platform_util::IsBrowserLockedFullscreen(browser)) {
+    return false;
+  }
+  auto* on_task_controller = ash::boca::OnTaskLockedController::From(browser);
+  return !on_task_controller || !on_task_controller->is_locked_for_on_task();
+}
+
+bool IsAnyBrowserNavigationBlockedByLockedState() {
+  bool blocked = false;
+  GlobalBrowserCollection::GetInstance()->ForEach(
+      [&blocked](BrowserWindowInterface* browser) {
+        if (IsBrowserNavigationBlockedByLockedState(browser)) {
+          blocked = true;
+          return false;
+        }
+        return true;
+      });
+  return blocked;
+}
+
+bool IsNewWindowDisposition(ui::mojom::WindowOpenDisposition disposition) {
+  switch (disposition) {
+    case ui::mojom::WindowOpenDisposition::kNewPopup:
+    case ui::mojom::WindowOpenDisposition::kNewWindow:
+    case ui::mojom::WindowOpenDisposition::kOffTheRecord:
+    case ui::mojom::WindowOpenDisposition::kNewPictureInPicture:
+      return true;
+    default:
+      return false;
+  }
+}
+#endif  // BUILDFLAG(IS_CHROMEOS)
+
 // Creates a new normal Browser window for |profile| if allowed, and records
 // its creation source as `waap::NewWindowCreationSource::kNavigation`.
 BrowserWindowInterface* CreateNormalBrowserForNavigation(
     Profile* profile,
     bool user_gesture,
     bool should_trigger_session_restore) {
+#if BUILDFLAG(IS_CHROMEOS)
+  if (IsAnyBrowserNavigationBlockedByLockedState()) {
+    return nullptr;
+  }
+#endif  // BUILDFLAG(IS_CHROMEOS)
   if (GetBrowserWindowCreationStatusForProfile(*profile) !=
       BrowserWindowInterface::CreationStatus::kOk) {
     return nullptr;
@@ -241,12 +288,23 @@ bool AdjustNavigateParamsForURL(NavigateParams* params) {
     params->disposition = ui::mojom::WindowOpenDisposition::kSingletonTab;
     params->browser = GetOrCreateBrowser(
         profile, params->user_gesture, params->should_trigger_session_restore);
+    if (!params->browser) {
+      return false;
+    }
+#if BUILDFLAG(IS_CHROMEOS)
+    if (IsBrowserNavigationBlockedByLockedState(params->browser)) {
+      params->browser = nullptr;
+      return false;
+    }
+#endif  // BUILDFLAG(IS_CHROMEOS)
     params->window_action = NavigateParams::WindowAction::kShowWindow;
   }
 
   // Clicking a link to the home tab in a tabbed web app should always open the
-  // link in the home tab.
-  if (web_app::IsHomeTabUrl(params->browser, params->url)) {
+  // link in the home tab, unless the target browsing context inherits sandbox
+  // flags.
+  if (web_app::IsHomeTabUrl(params->browser, params->url) &&
+      !web_app::HasInheritedSandboxFlags(*params)) {
     params->browser->GetTabStripModel()->ActivateTabAt(0);
     // If the navigation URL is the same as the current home tab URL, skip the
     // navigation.
@@ -433,28 +491,28 @@ std::tuple<BrowserWindowInterface*, int> GetBrowserAndTabForDisposition(
           BrowserWindowInterface::CreationStatus::kOk) {
         return {nullptr, -1};
       }
-      bool always_on_top = false;
-      if (params.window_features.always_on_top && params.source_contents) {
-        content::RenderFrameHost* opener_rfh =
-            params.source_contents->GetPrimaryMainFrame();
-        if (opener_rfh) {
-          content::PermissionController* permission_controller =
-              opener_rfh->GetBrowserContext()->GetPermissionController();
-          if (permission_controller &&
-              permission_controller->GetPermissionStatusForCurrentDocument(
-                  content::PermissionDescriptorUtil::
-                      CreatePermissionDescriptorForPermissionType(
-                          blink::PermissionType::WINDOW_MANAGEMENT),
-                  opener_rfh) == blink::mojom::PermissionStatus::GRANTED) {
-            always_on_top = true;
-          }
-        }
+      if (params.window_features.always_on_top) {
+        // Unlike standard popups below, always-on-top popups always use
+        // `TYPE_FLOATING` (even when `app_name` is non-empty, rather than
+        // `TYPE_APP_POPUP`), disallow maximize/fullscreen, and are omitted
+        // from session restore.
+        BrowserWindowCreateParams browser_params(
+            BrowserWindowInterface::TYPE_FLOATING, profile,
+            params.user_gesture);
+        browser_params.app_name = app_name;
+        browser_params.is_trusted_source = params.trusted_source;
+        browser_params.initial_bounds = params.window_features.bounds;
+        browser_params.initial_origin_specified = GetOriginSpecified(params);
+        browser_params.can_maximize = false;
+        browser_params.can_fullscreen = false;
+        browser_params.omit_from_session_restore = true;
+        browser_params.should_trigger_session_restore =
+            should_trigger_session_restore;
+        return {CreateBrowserWindow(std::move(browser_params)), -1};
       }
       if (app_name.empty()) {
         BrowserWindowCreateParams browser_params(
-            always_on_top ? BrowserWindowInterface::TYPE_FLOATING
-                          : BrowserWindowInterface::TYPE_POPUP,
-            profile, params.user_gesture);
+            BrowserWindowInterface::TYPE_POPUP, profile, params.user_gesture);
         browser_params.is_trusted_source = params.trusted_source;
         browser_params.initial_bounds = params.window_features.bounds;
         browser_params.initial_origin_specified = GetOriginSpecified(params);
@@ -749,25 +807,24 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
   }
 
 #if BUILDFLAG(IS_CHROMEOS)
-  // Block navigation requests when in locked fullscreen mode. We allow
-  // navigation requests in the webapp when locked for OnTask (only relevant for
-  // non-web browser scenarios).
+  // Block navigation requests when in locked fullscreen mode, including
+  // new-window requests from another browser while any browser is locked.
+  // Navigation requests are still allowed in the webapp when locked for OnTask
+  // (only relevant for non-web browser scenarios).
   // TODO(b/365146870): Remove once we consolidate locked fullscreen with
   // OnTask.
-  if (source_browser) {
-    if (features::IsUseUnifiedLockedStateControllerEnabled()) {
-      if (!chromeos::LockedStateController::From(source_browser)
-               ->GetCapabilities()
-               .allow_browser_navigation) {
-        return nullptr;
-      }
-    } else {
-      if (platform_util::IsBrowserLockedFullscreen(source_browser) &&
-          !ash::boca::OnTaskLockedController::From(source_browser)
-               ->is_locked_for_on_task()) {
-        return nullptr;
-      }
+  BrowserWindowInterface* effective_source_browser = source_browser;
+  if (!effective_source_browser && params->source_contents) {
+    if (tabs::TabInterface* tab =
+            tabs::TabInterface::MaybeGetFromContents(params->source_contents)) {
+      effective_source_browser = tab->GetBrowserWindowInterface();
     }
+  }
+  if (IsBrowserNavigationBlockedByLockedState(effective_source_browser) ||
+      (IsNewWindowDisposition(params->disposition) &&
+       IsAnyBrowserNavigationBlockedByLockedState())) {
+    params->browser = nullptr;
+    return nullptr;
   }
 #endif  // BUILDFLAG(IS_CHROMEOS)
 
@@ -780,6 +837,10 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
   if (capturing_system_app_type &&
       web_app::GetSystemWebAppType(params->browser) !=
           capturing_system_app_type.value()) {
+    if (IsAnyBrowserNavigationBlockedByLockedState()) {
+      params->browser = nullptr;
+      return nullptr;
+    }
     ash::SystemAppLaunchParams swa_params;
     swa_params.url = params->url;
     ash::LaunchSystemWebAppAsync(params->initiating_profile,
@@ -795,7 +856,7 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
     // the navigation should appear to be cancelled.
     return nullptr;
   }
-#endif
+#endif  // BUILDFLAG(IS_CHROMEOS)
 
   if (!AdjustNavigateParamsForURL(params)) {
     return nullptr;
@@ -942,6 +1003,13 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
     }
     return nullptr;
   }
+
+#if BUILDFLAG(IS_CHROMEOS)
+  if (IsBrowserNavigationBlockedByLockedState(params->browser)) {
+    params->browser = nullptr;
+    return nullptr;
+  }
+#endif  // BUILDFLAG(IS_CHROMEOS)
 
   // Trying to open a background tab when in a non-tabbed app browser results in
   // focusing a regular browser window and opening a tab in the background

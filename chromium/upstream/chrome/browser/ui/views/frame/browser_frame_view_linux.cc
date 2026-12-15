@@ -58,10 +58,8 @@ SkRRect BrowserFrameViewLinux::GetRestoredClipRegion() const {
       ShouldDrawRestoredFrameShadow()
           ? gfx::InsetsF(layout_->RestoredMirroredFrameBorderInsets())
           : gfx::InsetsF();
-  float radius = GetRestoredCornerRadiusDip();
-  return views::GetRestoredClipRegion(
-      gfx::RectF(GetLocalBounds()), border,
-      gfx::RoundedCornersF(radius, radius, 0, 0));
+  return views::GetRestoredClipRegion(gfx::RectF(GetLocalBounds()), border,
+                                      GetRestoredCornerRadiiDip());
 }
 
 // static
@@ -69,6 +67,16 @@ gfx::ShadowValues BrowserFrameViewLinux::GetShadowValues(bool active) {
   int elevation = ChromeLayoutProvider::Get()->GetShadowElevationMetric(
       active ? views::Emphasis::kMaximum : views::Emphasis::kMedium);
   return gfx::ShadowValue::MakeMdShadowValues(elevation);
+}
+
+bool BrowserFrameViewLinux::CanMaximize() const {
+  return OpaqueBrowserFrameView::CanMaximize() &&
+         browser_widget()->wm_capabilities().maximize;
+}
+
+bool BrowserFrameViewLinux::CanMinimize() const {
+  return OpaqueBrowserFrameView::CanMinimize() &&
+         browser_widget()->wm_capabilities().minimize;
 }
 
 void BrowserFrameViewLinux::PaintRestoredFrameBorder(
@@ -107,9 +115,14 @@ void BrowserFrameViewLinux::OnWindowButtonOrderingChange() {
   // to a Widget. We need a Widget because layout crashes due to dependencies
   // on a ui::ThemeProvider().
   if (auto* widget = GetWidget()) {
-    // A relayout on |view_| is insufficient because it would neglect
-    // a relayout of the tabstrip.  Do a full relayout to handle the
-    // frame buttons as well as open tabs.
+    // A relayout on `this` is insufficient because it would neglect a relayout
+    // of the tabstrip. Invalidate both this frame view and BrowserView before
+    // laying out the root view so View::SetBoundsRect() does not skip layout
+    // when bounds are unchanged.
+    InvalidateLayout();
+    if (auto* browser_view = GetBrowserView()) {
+      browser_view->InvalidateLayout();
+    }
     views::View* root_view = widget->GetRootView();
     root_view->DeprecatedLayoutImmediately();
     root_view->SchedulePaint();
@@ -127,7 +140,7 @@ int BrowserFrameViewLinux::NonClientHitTest(const gfx::Point& point) {
   return frame_component;
 }
 
-float BrowserFrameViewLinux::GetRestoredCornerRadiusDip() const {
+gfx::RoundedCornersF BrowserFrameViewLinux::GetRestoredCornerRadiiDip() const {
 #if BUILDFLAG(IS_LINUX)
   const bool tiled = browser_widget()->tiled();
 #else
@@ -135,10 +148,11 @@ float BrowserFrameViewLinux::GetRestoredCornerRadiusDip() const {
 #endif
   if (tiled || !UseCustomFrame() ||
       !views::Widget::IsWindowCompositingSupported()) {
-    return 0;
+    return gfx::RoundedCornersF();
   }
-  return ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
+  const float radius = ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
       views::Emphasis::kHigh);
+  return gfx::RoundedCornersF(radius, radius, 0, 0);
 }
 
 int BrowserFrameViewLinux::GetTranslucentTopAreaHeight() const {
@@ -203,14 +217,28 @@ BrowserLayoutParams BrowserFrameViewLinux::GetBrowserLayoutParams() const {
   return params;
 }
 
+bool BrowserFrameViewLinux::HasVisibleCaptionButtons(
+    const std::vector<views::FrameButton>& buttons) const {
+  return std::ranges::any_of(buttons, [this](views::FrameButton button) {
+    switch (button) {
+      case views::FrameButton::kMinimize:
+        return CanMinimize();
+      case views::FrameButton::kMaximize:
+        return CanMaximize();
+      case views::FrameButton::kClose:
+        return true;
+    }
+  });
+}
+
 bool BrowserFrameViewLinux::CaptionButtonsOnLeadingEdge() const {
   auto* const provider = views::WindowButtonOrderProvider::GetInstance();
-  return !provider->leading_buttons().empty();
+  return HasVisibleCaptionButtons(provider->leading_buttons());
 }
 
 bool BrowserFrameViewLinux::CaptionButtonsOnTrailingEdge() const {
   auto* const provider = views::WindowButtonOrderProvider::GetInstance();
-  return !provider->trailing_buttons().empty();
+  return HasVisibleCaptionButtons(provider->trailing_buttons());
 }
 
 BrowserFrameViewLinux::BoundsAndMargins
@@ -221,10 +249,18 @@ BrowserFrameViewLinux::GetCaptionButtonBounds() const {
 gfx::RoundedCornersF BrowserFrameViewLinux::GetWindowRoundedCorners() const {
   if (auto* const widget = GetWidget();
       widget && !widget->IsFullscreen() && !widget->IsMaximized()) {
-    const float radius_dip = GetRestoredCornerRadiusDip();
-    return gfx::RoundedCornersF(radius_dip, radius_dip, 0, 0);
+    return GetRestoredCornerRadiiDip();
   }
   return gfx::RoundedCornersF();
+}
+
+void BrowserFrameViewLinux::UpdateWindowRoundedCorners() {
+  auto* const widget = GetWidget();
+  if (!widget || !widget->client_view() ||
+      !widget->client_view()->GetWidget()) {
+    return;
+  }
+  widget->client_view()->UpdateWindowRoundedCorners(GetWindowRoundedCorners());
 }
 
 BEGIN_METADATA(BrowserFrameViewLinux)

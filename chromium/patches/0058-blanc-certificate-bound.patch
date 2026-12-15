@@ -1,5 +1,5 @@
 diff --git a/components/security_interstitials/content/stateful_ssl_host_state_delegate.cc b/components/security_interstitials/content/stateful_ssl_host_state_delegate.cc
-index 5bad962..709150d 100644
+index 3e1b16f..65211d2 100644
 --- a/components/security_interstitials/content/stateful_ssl_host_state_delegate.cc
 +++ b/components/security_interstitials/content/stateful_ssl_host_state_delegate.cc
 @@ -6,7 +6,10 @@
@@ -21,19 +21,19 @@ index 5bad962..709150d 100644
    if (!storage_partition ||
        storage_partition != browser_context_->GetDefaultStoragePartition()) {
      // Decisions for non-default storage partitions are stored in memory only;
-@@ -113,6 +117,8 @@ void StatefulSSLHostStateDelegate::AllowCert(
-         AllowedCert(GetKey(cert, error), storage_partition->GetPath());
-     allowed_certs_for_non_default_storage_partitions_[host].insert(
+@@ -115,6 +119,8 @@ void StatefulSSLHostStateDelegate::AllowCert(
          allowed_cert);
+     hosts_with_cert_allow_exception_in_session_.emplace(
+         host, storage_partition->GetPath());
 +    if (blanc::IslandMode())
 +      RememberCertificateChoice(host, GetKey(cert, error), storage_partition->GetPath());
      return;
    }
  
-@@ -139,6 +145,81 @@ void StatefulSSLHostStateDelegate::AllowCert(
-   // SetWebsiteSettingDefaultScope.
-   host_content_settings_map_->SetWebsiteSettingDefaultScope(
+@@ -143,6 +149,81 @@ void StatefulSSLHostStateDelegate::AllowCert(
        url, GURL(), ContentSettingsType::SSL_CERT_DECISIONS, std::move(value));
+   hosts_with_cert_allow_exception_in_session_.emplace(
+       host, storage_partition->GetPath());
 +  if (blanc::IslandMode()) RememberCertificateChoice(host, GetKey(cert, error), {});
 +}
 +
@@ -112,7 +112,7 @@ index 5bad962..709150d 100644
  }
  
  void StatefulSSLHostStateDelegate::Clear(
-@@ -146,6 +227,12 @@ void StatefulSSLHostStateDelegate::Clear(
+@@ -150,6 +231,12 @@ void StatefulSSLHostStateDelegate::Clear(
    // Convert host matching to content settings pattern matching. Content
    // settings deletion is done synchronously on the UI thread, so we can use
    // |host_filter| by reference.
@@ -125,7 +125,7 @@ index 5bad962..709150d 100644
    HostContentSettingsMap::PatternSourcePredicate pattern_filter;
    if (!host_filter.is_null()) {
      pattern_filter =
-@@ -172,6 +259,7 @@ StatefulSSLHostStateDelegate::QueryPolicy(
+@@ -176,6 +263,7 @@ StatefulSSLHostStateDelegate::QueryPolicy(
      const net::X509Certificate& cert,
      net::Error error,
      content::StoragePartition* storage_partition) {
@@ -133,7 +133,7 @@ index 5bad962..709150d 100644
    if (!storage_partition ||
        storage_partition != browser_context_->GetDefaultStoragePartition()) {
      if (allowed_certs_for_non_default_storage_partitions_.find(host) ==
-@@ -301,6 +389,7 @@ void StatefulSSLHostStateDelegate::ClearHttpsEnforcelist() {
+@@ -310,6 +398,7 @@ void StatefulSSLHostStateDelegate::ClearHttpsEnforcelist() {
  
  void StatefulSSLHostStateDelegate::RevokeUserAllowExceptions(
      const std::string& host) {
@@ -142,7 +142,7 @@ index 5bad962..709150d 100644
    host_content_settings_map_->SetWebsiteSettingDefaultScope(
        url, GURL(), ContentSettingsType::SSL_CERT_DECISIONS, base::Value());
 diff --git a/components/security_interstitials/content/stateful_ssl_host_state_delegate.h b/components/security_interstitials/content/stateful_ssl_host_state_delegate.h
-index 43eb723..3373f95 100644
+index acbfd1e..464a852 100644
 --- a/components/security_interstitials/content/stateful_ssl_host_state_delegate.h
 +++ b/components/security_interstitials/content/stateful_ssl_host_state_delegate.h
 @@ -5,7 +5,11 @@
@@ -156,8 +156,8 @@ index 43eb723..3373f95 100644
 +#include "base/files/file_path.h"
  #include <set>
  #include <string>
- 
-@@ -105,6 +109,10 @@ class StatefulSSLHostStateDelegate : public content::SSLHostStateDelegate,
+ #include <utility>
+@@ -106,6 +110,10 @@ class StatefulSSLHostStateDelegate : public content::SSLHostStateDelegate,
    // SetClockForTesting takes ownership of the passed in clock.
    void SetClockForTesting(std::unique_ptr<base::Clock> clock);
  
@@ -168,7 +168,7 @@ index 43eb723..3373f95 100644
    // Returns whether the user has allowed a certificate error exception for
    // |host|.
    bool HasCertAllowException(const std::string& host,
-@@ -141,6 +149,15 @@ class StatefulSSLHostStateDelegate : public content::SSLHostStateDelegate,
+@@ -150,6 +158,15 @@ class StatefulSSLHostStateDelegate : public content::SSLHostStateDelegate,
        content::StoragePartition* storage_partition);
    bool IsHttpAllowedForAnyHost(content::StoragePartition* storage_partition);
  

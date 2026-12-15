@@ -1,20 +1,20 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index 923707a..bce178a 100644
+index d958f4c..3880c23 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -232,6 +232,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
-       settings_api::PrefType::kBoolean;
-   (*s_allowlist)["blanc.appearance.surface_style"] =
-       settings_api::PrefType::kString;
-+  (*s_allowlist)["blanc.webrtc.audio_buffer"] = settings_api::PrefType::kString;
+@@ -258,6 +258,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+       {"blanc.island.search_priority_results",
+        settings_api::PrefType::kBoolean},
+       {"blanc.appearance.surface_style", settings_api::PrefType::kString},
++      {"blanc.webrtc.audio_buffer", settings_api::PrefType::kString},
  
-   // Miscellaneous
-   (*s_allowlist)[::embedder_support::kAlternateErrorPagesEnabled] =
+       // Miscellaneous
+       {::embedder_support::kAlternateErrorPagesEnabled,
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index ddd8778..d366fd2 100644
+index e851430..6907a99 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2193,6 +2193,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2285,6 +2285,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    registry->RegisterBooleanPref("blanc.island.search_priority_results", false);
    // Blanc's own pages: Sunrise or Neutral (S1.7).
    registry->RegisterStringPref("blanc.appearance.surface_style", "sunrise");
@@ -125,7 +125,7 @@ index 38addc7..0961346 100644
                                       renderer_callback);
    profile_pref_change_registrar_.Add(prefs::kEnableDoNotTrack,
 diff --git a/third_party/blink/common/renderer_preferences/renderer_preferences_mojom_traits.cc b/third_party/blink/common/renderer_preferences/renderer_preferences_mojom_traits.cc
-index cdf40bc..8326078 100644
+index 5f8f7be..12ea77d 100644
 --- a/third_party/blink/common/renderer_preferences/renderer_preferences_mojom_traits.cc
 +++ b/third_party/blink/common/renderer_preferences/renderer_preferences_mojom_traits.cc
 @@ -67,6 +67,8 @@ bool StructTraits<blink::mojom::RendererPreferencesDataView,
@@ -138,7 +138,7 @@ index cdf40bc..8326078 100644
    if (!data.ReadWebrtcLocalIpsAllowedUrls(&out->webrtc_local_ips_allowed_urls))
      return false;
 diff --git a/third_party/blink/public/common/renderer_preferences/renderer_preferences.h b/third_party/blink/public/common/renderer_preferences/renderer_preferences.h
-index 7c6e04b..d3874f9 100644
+index 69d82d5..649f711 100644
 --- a/third_party/blink/public/common/renderer_preferences/renderer_preferences.h
 +++ b/third_party/blink/public/common/renderer_preferences/renderer_preferences.h
 @@ -64,6 +64,8 @@ struct BLINK_COMMON_EXPORT RendererPreferences {
@@ -151,7 +151,7 @@ index 7c6e04b..d3874f9 100644
    std::string accept_languages;
    bool send_subresource_notification{false};
 diff --git a/third_party/blink/public/common/renderer_preferences/renderer_preferences_mojom_traits.h b/third_party/blink/public/common/renderer_preferences/renderer_preferences_mojom_traits.h
-index 7b97aa6..5ccc377 100644
+index 12fbc39..9563552 100644
 --- a/third_party/blink/public/common/renderer_preferences/renderer_preferences_mojom_traits.h
 +++ b/third_party/blink/public/common/renderer_preferences/renderer_preferences_mojom_traits.h
 @@ -163,6 +163,11 @@ struct BLINK_COMMON_EXPORT

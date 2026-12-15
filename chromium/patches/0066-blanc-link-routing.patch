@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
-index 7b41a8b..e997b33 100644
+index 16d6d21..e6f7e1a 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
-@@ -2124,6 +2124,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -2129,6 +2129,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
      }
    }
  
@@ -11,10 +11,10 @@ index 7b41a8b..e997b33 100644
      [self openStartupTabsReplacingNTP:std::move(startupTabs)];
    }
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 267d02f..3a3a9e7 100644
+index 01121c4..cf96c16 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1833,6 +1833,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1925,6 +1925,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    // Interface language (F44): "system" or a selectable language, read once
    // per launch (blanc/browser/ui/ui_language.h).
    registry->RegisterStringPref("blanc.ui_language", "system");
@@ -53,10 +53,10 @@ index 4c337e2..853cb4f 100644
    addBang: (code: string, name: string, template: string) =>
        sendWithPromise<BlancResult>('blancSettingsAddBang', code, name, template),
 diff --git a/chrome/browser/resources/settings/people_page/people_page.html.ts b/chrome/browser/resources/settings/people_page/people_page.html.ts
-index 015725a..85e93a6 100644
+index 0b0d98a..ac11f43 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.html.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.html.ts
-@@ -104,6 +104,49 @@ export function getHtml(this: SettingsPeoplePageElement) {
+@@ -112,6 +112,49 @@ export function getHtml(this: SettingsPeoplePageElement) {
          @click="${this.onBlancProfilesClick_}" external>
      </cr-link-row>
  
@@ -107,20 +107,20 @@ index 015725a..85e93a6 100644
      ${this.signinAllowed_ ? html`
        <cr-link-row id="manage-google-account" label="$i18n{manageGoogleAccount}"
 diff --git a/chrome/browser/resources/settings/people_page/people_page.ts b/chrome/browser/resources/settings/people_page/people_page.ts
-index a4ecea0..14dd587 100644
+index 0ff2d9b..4814cc7 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.ts
-@@ -37,7 +37,8 @@ import {isChromeOS} from 'chrome://resources/js/platform.js';
+@@ -46,7 +46,8 @@ import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ // </if>
  import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
- import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  
 -import {blancSettings} from '../blanc_settings_proxy.js';
 +import {blancSettings,blancString} from '../blanc_settings_proxy.js';
 +import type {BlancLinkRoute,BlancRouteState,BlancRouteDraft} from '../blanc_settings_proxy.js';
  import {loadTimeData} from '../i18n_setup.js';
  import {routes} from '../route.js';
- import type {Route} from '../router.js';
-@@ -78,6 +79,9 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+ // <if expr="not is_chromeos">
+@@ -88,6 +89,9 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
  
    static override get properties() {
      return {
@@ -130,7 +130,7 @@ index a4ecea0..14dd587 100644
        // <if expr="not is_chromeos">
  
        /**
-@@ -124,6 +128,131 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -129,6 +133,131 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
      };
    }
  
@@ -262,7 +262,7 @@ index a4ecea0..14dd587 100644
    // <if expr="not is_chromeos">
    /**
     * This flag is used to conditionally show a set of new sign-in UIs to the
-@@ -166,6 +295,8 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -170,6 +299,8 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
  
    override connectedCallback() {
      super.connectedCallback();
@@ -271,7 +271,7 @@ index a4ecea0..14dd587 100644
  
      let useProfileNameAndIcon = true;
      // <if expr="is_chromeos">
-@@ -203,6 +334,11 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -207,6 +338,11 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
    }
  
    // <if expr="not is_chromeos">
@@ -284,7 +284,7 @@ index a4ecea0..14dd587 100644
      super.willUpdate(changedProperties);
  
 diff --git a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
-index 5b0f5bb..956c076 100644
+index 2946833..dfa5be0 100644
 --- a/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
 +++ b/chrome/browser/ui/browser_web_contents_delegate/browser_web_contents_delegate.cc
 @@ -5,6 +5,7 @@
@@ -295,7 +295,7 @@ index 5b0f5bb..956c076 100644
  #include "base/feature_list.h"
  #include "base/metrics/histogram_macros.h"
  #include "base/notimplemented.h"
-@@ -724,6 +725,8 @@ content::WebContents* BrowserWebContentsDelegate::AddNewContents(
+@@ -725,6 +726,8 @@ content::WebContents* BrowserWebContentsDelegate::AddNewContents(
      const blink::mojom::WindowFeatures& window_features,
      bool user_gesture,
      bool* was_blocked) {
@@ -304,7 +304,7 @@ index 5b0f5bb..956c076 100644
    // Handle a window.open() split tab request. The renderer chooses a tab or
    // popup disposition as the fallback, and the browser decides whether to
    // create the split. The renderer doesn't send the request if the user's
-@@ -1138,6 +1141,10 @@ void BrowserWebContentsDelegate::WebContentsCreated(
+@@ -1148,6 +1151,10 @@ void BrowserWebContentsDelegate::WebContentsCreated(
      const std::string& frame_name,
      const GURL& target_url,
      content::WebContents* new_contents) {
@@ -316,7 +316,7 @@ index 5b0f5bb..956c076 100644
    // This method is called from WebContentsImpl::CreateNewWindow() for a created
    // `new_contents`. This occurs before ownership of `new_contents` is
 diff --git a/chrome/browser/ui/navigator/browser_navigator.cc b/chrome/browser/ui/navigator/browser_navigator.cc
-index 63d2a20..e2b7524 100644
+index 2ed72cc..98cae88 100644
 --- a/chrome/browser/ui/navigator/browser_navigator.cc
 +++ b/chrome/browser/ui/navigator/browser_navigator.cc
 @@ -5,6 +5,7 @@
@@ -327,7 +327,7 @@ index 63d2a20..e2b7524 100644
  
  #include <algorithm>
  #include <memory>
-@@ -786,6 +787,8 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
+@@ -843,6 +844,8 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
    }
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
@@ -337,10 +337,10 @@ index 63d2a20..e2b7524 100644
    // TODO(crbug.com/40136163): Remove this code after we integrate with intent
    // handling.
 diff --git a/content/renderer/render_frame_impl.cc b/content/renderer/render_frame_impl.cc
-index 05d01ed..5da8e92 100644
+index 177dbc3..77b4f64 100644
 --- a/content/renderer/render_frame_impl.cc
 +++ b/content/renderer/render_frame_impl.cc
-@@ -6675,6 +6675,7 @@ WebView* RenderFrameImpl::CreateNewWindow(
+@@ -6430,6 +6430,7 @@ WebView* RenderFrameImpl::CreateNewWindow(
          request.GetReferrerPolicy());
    }
    params->features = ConvertWebWindowFeaturesToMojoWindowFeatures(features);
@@ -377,10 +377,10 @@ index fa85c23..0d2f3ec 100644
    bool explicit_opener = false;
    bool noreferrer = false;
 diff --git a/third_party/blink/renderer/core/page/chrome_client_impl.cc b/third_party/blink/renderer/core/page/chrome_client_impl.cc
-index 5967f4a..4cdf31b 100644
+index 486cef1..c3bd730 100644
 --- a/third_party/blink/renderer/core/page/chrome_client_impl.cc
 +++ b/third_party/blink/renderer/core/page/chrome_client_impl.cc
-@@ -433,9 +433,15 @@ Page* ChromeClientImpl::CreateWindowDelegate(
+@@ -438,9 +438,15 @@ Page* ChromeClientImpl::CreateWindowDelegate(
    NotifyPopupOpeningObservers();
    const AtomicString& frame_name =
        !EqualIgnoringAsciiCase(name, "_blank") ? name : g_empty_atom;

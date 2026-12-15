@@ -21,6 +21,14 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-15 — Desktop lane to Chromium 161 (plan `docs/superpowers/plans/2026-12-15-desktop-fork-chromium-161.md`, branch `chromium/rebase-161`).**
+  Owner decisions of 2026-12-15: the three desktop betas move to 161 by 2026-12-23, their last
+  milestone move. Stage 1 ran against the 161 branch head (161.0.8212.2, `d4c01893`), a day
+  before the first 161 Chrome Beta: 27 patches conflicted and every desktop patch now applies
+  (`check-patches.py` passes for both lanes; fork unit suite 2088/0/16). Toolchain: clang's
+  package (-2 to -3, same LLVM), Siso and GN; no Rust, macOS SDK, Windows toolchain or sysroot
+  change. Record: `chromium/reports/rebase-161-preflight.md`; ledger row open. The pin moves to
+  the first 161 Beta before the checkouts move.
 - **2026-12-14 — The finished-download button clears by itself.**
   The owner didn't want to have to click the Island's finished-download
   button to clear it. After the 3-second check the held vessel now stays

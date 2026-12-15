@@ -1,20 +1,20 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index 907be87..00e0e21 100644
+index 2ed1dff..be62b99 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -221,6 +221,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
-   // Blanc's own controls (S1.7): the Island, Bangs and Blocking switches.
-   // Their readers normalize what they read, as for Blanc's own pages.
-   (*s_allowlist)["blanc.island.size"] = settings_api::PrefType::kString;
-+  (*s_allowlist)["blanc.vertical_tabs.text_size"] = settings_api::PrefType::kString;
-   (*s_allowlist)["blanc.app_icon"] = settings_api::PrefType::kString;
-   (*s_allowlist)["blanc.island.hover_open"] = settings_api::PrefType::kBoolean;
-   (*s_allowlist)["blanc.island.auto_hide"] = settings_api::PrefType::kBoolean;
+@@ -250,6 +250,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+       // Blanc's own controls (S1.7): the Island, Bangs and Blocking switches.
+       // Their readers normalize what they read, as for Blanc's own pages.
+       {"blanc.island.size", settings_api::PrefType::kString},
++      {"blanc.vertical_tabs.text_size", settings_api::PrefType::kString},
+       {"blanc.app_icon", settings_api::PrefType::kString},
+       {"blanc.island.hover_open", settings_api::PrefType::kBoolean},
+       {"blanc.island.auto_hide", settings_api::PrefType::kBoolean},
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 8a29b5c..462c841 100644
+index f6711cb..ccaf057 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2201,6 +2201,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2294,6 +2294,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    // hover, auto-hide it, and how a hidden Island comes back.
    // Shipping's islandSize (#1292): default, large or extra-large.
    registry->RegisterStringPref("blanc.island.size", "default");
@@ -23,27 +23,29 @@ index 8a29b5c..462c841 100644
    registry->RegisterStringPref("blanc.tabs.archive", "off");
    registry->RegisterDictionaryPref("blanc.spaces.meta");
 diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
-index d4f46ce..11ee5bf 100644
+index 1ce6edf..52ca5d2 100644
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -52,6 +52,7 @@ build_webui("build") {
+@@ -50,6 +50,9 @@ build_webui("build") {
+     "settings.html",
+   ]
  
-   # -----------------web_component_files start ---------------------------------
-   web_component_files = [
-+    "blanc_sync_page/blanc_sync_page.ts",
-     "privacy_page/privacy_page_index.ts",
-     "site_settings/ads_page.ts",
-     "site_settings/ar_page.ts",
-@@ -628,6 +629,7 @@ build_webui("build") {
++  # Blanc: the Sync page keeps its template in an .html file.
++  web_component_files = [ "blanc_sync_page/blanc_sync_page.ts" ]
++
+   # -----------------ts_files start ----------------------------
+ 
+   ts_files = [
+@@ -700,6 +703,7 @@ build_webui("build") {
    }
  
    css_files = [
 +    "blanc_sync_page/blanc_sync_page.css",
      "settings_columned_section_lit.css",
-     "settings_shared.css",
      "settings_shared_lit.css",
+     "settings_vars.css",
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index ee719bd..7411146 100644
+index 31bc33a..b5186c1 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -79,6 +79,17 @@ export function getHtml(this: SettingsAppearancePageElement) {
@@ -769,10 +771,10 @@ index 1b4be22..b0ee538 100644
      onStartup: false,
      reset: false,
 diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts
-index 6fc01d2..0df089d 100644
+index 334f6ea..4e4b57f 100644
 --- a/chrome/browser/resources/settings/route.ts
 +++ b/chrome/browser/resources/settings/route.ts
-@@ -238,6 +238,11 @@ function createRoutes(): SettingsRoutes {
+@@ -240,6 +240,11 @@ function createRoutes(): SettingsRoutes {
  
    const visibility = pageVisibility || {};
  
@@ -785,10 +787,10 @@ index 6fc01d2..0df089d 100644
      if (visibility.home !== false) {
        addSharedPeopleRoutes(r, r.BASIC);
 diff --git a/chrome/browser/resources/settings/router.ts b/chrome/browser/resources/settings/router.ts
-index 6694608..ab45cf9 100644
+index fc7cd93..78cf97a 100644
 --- a/chrome/browser/resources/settings/router.ts
 +++ b/chrome/browser/resources/settings/router.ts
-@@ -52,6 +52,7 @@ export interface SettingsRoutes {
+@@ -51,6 +51,7 @@ export interface SettingsRoutes {
    ON_STARTUP: Route;
    PASSKEYS: Route;
    PAYMENTS: Route;
@@ -816,7 +818,7 @@ index 59322d5..05ce7e4 100644
            this.showPage_(this.pageVisibility_?.home) ?
        html`
 diff --git a/chrome/browser/resources/settings/settings_main/settings_main.ts b/chrome/browser/resources/settings/settings_main/settings_main.ts
-index bad5130..913690d 100644
+index bccc98d..9e904f9 100644
 --- a/chrome/browser/resources/settings/settings_main/settings_main.ts
 +++ b/chrome/browser/resources/settings/settings_main/settings_main.ts
 @@ -16,6 +16,7 @@ import '../autofill_page/autofill_page_index.js';
@@ -828,7 +830,7 @@ index bad5130..913690d 100644
  import '../privacy_page/privacy_page_index.js';
  import '../reset_page/reset_profile_banner.js';
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
-index a51a5ea..e2b73b4 100644
+index 361f98a..ff7cf84 100644
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
 @@ -15,6 +15,13 @@ export function getHtml(this: SettingsMenuElement) {
@@ -846,10 +848,10 @@ index a51a5ea..e2b73b4 100644
        <a role="menuitem" id="home" href="/"
            ?hidden="${this.shouldHideMenuItem_(this.pageVisibility_?.home)}"
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 9640a6e..5cdbe1a 100644
+index e4c106c..be7594f 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -274,6 +274,73 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -265,6 +265,73 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
      html_source->AddString(string.name, std::u16string(string.value));
    }
  

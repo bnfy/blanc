@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-index bf8bc46..be7d76e 100644
+index a87649b..98aed4b 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 @@ -22,6 +22,9 @@
@@ -12,9 +12,9 @@ index bf8bc46..be7d76e 100644
  #include "ui/views/accessibility/view_accessibility.h"
  #include "ui/native_theme/native_theme.h"
  #include "ui/views/animation/ink_drop.h"
-@@ -162,7 +165,23 @@ void ExtensionsToolbarButton::UpdateState(
-   CHECK(base::FeatureList::IsEnabled(
-       extensions_features::kExtensionsMenuAccessControl));
+@@ -167,7 +170,23 @@ void ExtensionsToolbarButton::UpdateState(
+   }
+   button_state_ = state;
  
 -  SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));
 +  // Blanc: the Island draws the plain puzzle piece in every state, never
@@ -37,7 +37,7 @@ index bf8bc46..be7d76e 100644
    UpdateCachedTooltipText(state);
    GetViewAccessibility().SetName(
        ExtensionsToolbarViewModel::GetToolbarButtonAccessibleText(state));
-@@ -226,10 +245,30 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
+@@ -232,10 +251,30 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
  SkColor ExtensionsToolbarButton::GetForegroundColor(ButtonState state) const {
    if (!blanc_prototype::IsIslandWindow(browser_) || state == STATE_DISABLED)
      return ToolbarChipButton::GetForegroundColor(state);
@@ -73,17 +73,16 @@ index bf8bc46..be7d76e 100644
  
  int ExtensionsToolbarButton::GetIconSize() const {
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
-index 1d87900..c99ed7c 100644
+index d045348..7dcffb4 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
-@@ -60,6 +60,10 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
-   int GetIconSize() const override;
-   SkColor GetForegroundColor(ButtonState state) const override;
+@@ -67,6 +67,9 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
  
+   ExtensionsToolbarViewModel::ExtensionsToolbarButtonState button_state_ =
+       ExtensionsToolbarViewModel::ExtensionsToolbarButtonState::kDefault;
 +  // Blanc: no extension may run on the current page, so the Island dims the
 +  // button (UpdateState).
 +  bool blanc_dimmed_ = false;
-+
+ 
    // A lock to keep the button pressed when a popup is visible.
    std::unique_ptr<views::MenuButtonController::PressedLock> pressed_lock_;
- 

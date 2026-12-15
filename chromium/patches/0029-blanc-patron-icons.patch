@@ -1,20 +1,20 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index afbf77b..907be87 100644
+index b55a85e..2ed1dff 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -221,6 +221,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
-   // Blanc's own controls (S1.7): the Island, Bangs and Blocking switches.
-   // Their readers normalize what they read, as for Blanc's own pages.
-   (*s_allowlist)["blanc.island.size"] = settings_api::PrefType::kString;
-+  (*s_allowlist)["blanc.app_icon"] = settings_api::PrefType::kString;
-   (*s_allowlist)["blanc.island.hover_open"] = settings_api::PrefType::kBoolean;
-   (*s_allowlist)["blanc.island.auto_hide"] = settings_api::PrefType::kBoolean;
-   (*s_allowlist)["blanc.island.auto_hide_style"] =
+@@ -250,6 +250,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+       // Blanc's own controls (S1.7): the Island, Bangs and Blocking switches.
+       // Their readers normalize what they read, as for Blanc's own pages.
+       {"blanc.island.size", settings_api::PrefType::kString},
++      {"blanc.app_icon", settings_api::PrefType::kString},
+       {"blanc.island.hover_open", settings_api::PrefType::kBoolean},
+       {"blanc.island.auto_hide", settings_api::PrefType::kBoolean},
+       {"blanc.island.auto_hide_style", settings_api::PrefType::kString},
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 0f30f44..7900992 100644
+index 4a7545b..a3c8285 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2208,6 +2208,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2300,6 +2300,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    registry->RegisterBooleanPref("blanc.island.search_priority_results", false);
    // Blanc's own pages: Sunrise or Neutral (S1.7).
    registry->RegisterStringPref("blanc.appearance.surface_style", "sunrise");
@@ -24,7 +24,7 @@ index 0f30f44..7900992 100644
    // reaches renderers through RendererPreferences.
    registry->RegisterStringPref("blanc.webrtc.audio_buffer", "automatic");
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
-index 528bbe9..ac37168 100644
+index d28dd34..661f0f6 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
 @@ -26,6 +26,7 @@ import {assert, assertNotReachedCase} from 'chrome://resources/js/assert.js';
@@ -32,10 +32,10 @@ index 528bbe9..ac37168 100644
  import {OpenWindowProxyImpl} from 'chrome://resources/js/open_window_proxy.js';
  // </if>
 +import {OpenWindowProxyImpl as BlancOpenWindow} from 'chrome://resources/js/open_window_proxy.js';
+ // <if expr="not is_chromeos">
  import {sanitizeInnerHtml} from 'chrome://resources/js/parse_html_subset.js';
- import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
-@@ -233,6 +234,17 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -244,6 +245,17 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
    }
    // </if>
  
@@ -71,10 +71,10 @@ index efc7d33..fab6997 100644
      label="$i18n{aboutGetHelpUsingChrome}" external>
  </cr-link-row>
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index e584c2d..ee719bd 100644
+index 781f360..31bc33a 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-@@ -136,6 +136,20 @@ export function getHtml(this: SettingsAppearancePageElement) {
+@@ -131,6 +131,20 @@ export function getHtml(this: SettingsAppearancePageElement) {
            .menuOptions="${this.blancSurfaceStyleOptions_}">
        </settings-dropdown-menu>
      </div>
@@ -96,10 +96,10 @@ index e584c2d..ee719bd 100644
          ?hidden="${!this.showHr_(
              this.pageVisibility_.setTheme, this.pageVisibility_.homeButton)}">
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index 0e4739b..a314997 100644
+index 77c3e5d..1829818 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -155,6 +155,9 @@ export class SettingsAppearancePageElement extends
+@@ -140,6 +140,9 @@ export class SettingsAppearancePageElement extends
        blancIslandAutoHidePref_: {type: Object},
        blancIslandAutoHideStyleOptions_: {type: Array},
        blancIslandSizeOptions_: {type: Array},
@@ -109,7 +109,7 @@ index 0e4739b..a314997 100644
        blancSurfaceStyleOptions_: {type: Array},
        sidePanelAlignmentOverridesPref_: {type: Object},
        sidePanelIsRightAlignedPref_: {type: Object},
-@@ -225,6 +228,16 @@ export class SettingsAppearancePageElement extends
+@@ -202,6 +205,16 @@ export class SettingsAppearancePageElement extends
      {value: 'extra-large',
       name: loadTimeData.getString('blancIslandSizeExtraLarge')},
    ];

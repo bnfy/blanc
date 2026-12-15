@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index 7731a1d..5a78fbe 100644
+index 6a76fb8..6914f2c 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1933,6 +1933,7 @@ source_set("core") {
+@@ -1951,6 +1951,7 @@ source_set("core") {
      deps += [
        ":fullscreen",
        ":shell_integration_linux",
@@ -11,10 +11,10 @@ index 7731a1d..5a78fbe 100644
        "//components/os_crypt/browser:posix_key_provider",
        "//third_party/libxml:xml_writer",
 diff --git a/chrome/browser/browser_process_impl.cc b/chrome/browser/browser_process_impl.cc
-index 8776a0a..6275e62 100644
+index 2ef0734..d9ff148 100644
 --- a/chrome/browser/browser_process_impl.cc
 +++ b/chrome/browser/browser_process_impl.cc
-@@ -279,6 +279,7 @@
+@@ -280,6 +280,7 @@
  #endif
  
  #if BUILDFLAG(IS_LINUX) && BUILDFLAG(USE_DBUS)
@@ -22,23 +22,23 @@ index 8776a0a..6275e62 100644
  #include "chrome/browser/browser_features.h"
  #include "components/os_crypt/async/browser/freedesktop_secret_key_provider.h"
  #include "components/os_crypt/async/browser/secret_portal_key_provider.h"
-@@ -1684,7 +1685,7 @@ void BrowserProcessImpl::PreMainMessageLoopRun() {
+@@ -1723,7 +1724,7 @@ void BrowserProcessImpl::PreMainMessageLoopRun() {
    providers.emplace_back(
        /*precedence=*/10u,
        std::make_unique<os_crypt_async::FreedesktopSecretKeyProvider>(
--          password_store, l10n_util::GetStringUTF8(IDS_PRODUCT_NAME), nullptr));
-+          password_store, BUILDFLAG(BLANC_LINUX_KEYRING_LABEL), nullptr));
+-          password_store, l10n_util::GetStringUTF8(IDS_PRODUCT_NAME),
++          password_store, BUILDFLAG(BLANC_LINUX_KEYRING_LABEL),
+           local_state(), nullptr));
  #endif  // BUILDFLAG(IS_LINUX)
  
- #if BUILDFLAG(IS_POSIX) && !BUILDFLAG(IS_MAC)
 diff --git a/chrome/browser/shell_integration_linux.cc b/chrome/browser/shell_integration_linux.cc
-index d1205a6..beceabc 100644
+index 46998c4..820becf 100644
 --- a/chrome/browser/shell_integration_linux.cc
 +++ b/chrome/browser/shell_integration_linux.cc
-@@ -46,6 +46,10 @@
- #include "base/threading/thread_restrictions.h"
+@@ -47,6 +47,10 @@
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
+ #include "chrome/browser/external_protocol/features.h"
 +
 +#if BUILDFLAG(IS_LINUX)
 +#include "blanc/buildflags.h"
@@ -46,7 +46,7 @@ index d1205a6..beceabc 100644
  #include "chrome/browser/shell_integration.h"
  #include "chrome/browser/ui/ui_features.h"
  #include "chrome/browser/web_applications/os_integration/web_app_shortcut.h"
-@@ -565,6 +569,12 @@ std::string GetProgramClassClass(const base::CommandLine& command_line,
+@@ -626,6 +630,12 @@ std::string GetProgramClassClass(const base::CommandLine& command_line,
    if (command_line.HasSwitch(switches::kWmClass))
      return command_line.GetSwitchValueASCII(switches::kWmClass);
    std::string desktop_base_name = GetDesktopBaseName(desktop_file_name);
@@ -59,7 +59,7 @@ index d1205a6..beceabc 100644
    if (auto* platform_utils =
            ui::OzonePlatform::GetInstance()->GetPlatformUtils()) {
      return platform_utils->GetWmWindowClass(desktop_base_name);
-@@ -1043,10 +1053,17 @@ base::FilePath GetMimeTypesRegistrationFilename(
+@@ -1101,10 +1111,17 @@ base::FilePath GetMimeTypesRegistrationFilename(
      const webapps::AppId& app_id) {
    CHECK(!profile_path.empty() && !app_id.empty(), base::NotFatalUntil::M162);
  
@@ -169,7 +169,7 @@ index e8dd514..a9cc30e 100644
  }
  
 diff --git a/components/os_crypt/async/browser/BUILD.gn b/components/os_crypt/async/browser/BUILD.gn
-index 96537a4..b6db809 100644
+index bb31f9e..c86bcb3 100644
 --- a/components/os_crypt/async/browser/BUILD.gn
 +++ b/components/os_crypt/async/browser/BUILD.gn
 @@ -50,6 +50,9 @@ source_set("test_support") {
@@ -182,7 +182,7 @@ index 96537a4..b6db809 100644
  
    public_deps = [
      "//base",
-@@ -141,7 +144,10 @@ if (is_linux && use_dbus) {
+@@ -142,7 +145,10 @@ if (is_linux && use_dbus) {
        "//crypto",
        "//dbus",
      ]
@@ -195,11 +195,11 @@ index 96537a4..b6db809 100644
  
    source_set("test_secret_portal") {
 diff --git a/components/os_crypt/async/browser/freedesktop_secret_key_provider.cc b/components/os_crypt/async/browser/freedesktop_secret_key_provider.cc
-index 6b302c3..5407bcb 100644
+index 152f0d3..0612d92 100644
 --- a/components/os_crypt/async/browser/freedesktop_secret_key_provider.cc
 +++ b/components/os_crypt/async/browser/freedesktop_secret_key_provider.cc
-@@ -321,6 +321,12 @@ bool FreedesktopSecretKeyProvider::UseForEncryption() {
-   return true;
+@@ -400,6 +400,12 @@ bool FreedesktopSecretKeyProvider::CanCreateSecret() {
+   return false;
  }
  
 +#if BUILDFLAG(IS_LINUX)
@@ -212,7 +212,7 @@ index 6b302c3..5407bcb 100644
    dbus_utils::CheckForServiceAndStart(
        bus_, kSecretServiceName,
 diff --git a/components/os_crypt/async/browser/freedesktop_secret_key_provider.h b/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
-index a233136..b532652 100644
+index 53c3685..9da0cc3 100644
 --- a/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
 +++ b/components/os_crypt/async/browser/freedesktop_secret_key_provider.h
 @@ -28,6 +28,10 @@
@@ -223,10 +223,10 @@ index a233136..b532652 100644
 +#include "blanc/buildflags.h"
 +#endif
 +
- namespace os_crypt_async {
+ class PrefRegistrySimple;
+ class PrefService;
  
- // FreedesktopSecretKeyProvider uses the org.freedesktop.secrets interface
-@@ -44,6 +48,9 @@ class FreedesktopSecretKeyProvider : public KeyProvider {
+@@ -60,6 +64,9 @@ class FreedesktopSecretKeyProvider : public KeyProvider {
    // KeyProvider:
    void GetKey(KeyCallback callback) override;
    bool UseForEncryption() override;
@@ -236,7 +236,7 @@ index a233136..b532652 100644
  
   private:
    FRIEND_TEST_ALL_PREFIXES(FreedesktopSecretKeyProviderTest, BasicHappyPath);
-@@ -139,7 +146,11 @@ class FreedesktopSecretKeyProvider : public KeyProvider {
+@@ -159,7 +166,11 @@ class FreedesktopSecretKeyProvider : public KeyProvider {
    static constexpr int kKWalletInvalidHandle = -1;
    static constexpr int kKWalletInvalidTransactionId = -1;
  
@@ -292,10 +292,10 @@ index cac88b4..3487fdb 100644
    KeyProvider() = default;
  };
 diff --git a/components/os_crypt/async/browser/os_crypt_async.cc b/components/os_crypt/async/browser/os_crypt_async.cc
-index 3ea6763..611bde4 100644
+index 2c0ff42..7391115 100644
 --- a/components/os_crypt/async/browser/os_crypt_async.cc
 +++ b/components/os_crypt/async/browser/os_crypt_async.cc
-@@ -89,6 +89,9 @@ void OSCryptAsync::HandleKey(
+@@ -90,6 +90,9 @@ void OSCryptAsync::HandleKey(
      key_ring_.emplace(tag, std::move(*key));
      if ((*current)->UseForEncryption()) {
        provider_for_encryption_ = tag;
@@ -305,7 +305,7 @@ index 3ea6763..611bde4 100644
      }
    } else {
      switch (key.error()) {
-@@ -142,6 +145,13 @@ void OSCryptAsync::SetEncryptorInstance(scoped_refptr<Encryptor> encryptor) {
+@@ -145,6 +148,13 @@ void OSCryptAsync::SetEncryptorInstance(scoped_refptr<Encryptor> encryptor) {
        number_of_failing_key_providers_);
  }
  

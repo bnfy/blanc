@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index c524531..d969373 100644
+index 694ba51..8a67e5a 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1840,6 +1840,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1932,6 +1932,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    // shipping's are. The preview channel never sends.
    registry->RegisterDoublePref("blanc.first_run.completed_at", 0);
    registry->RegisterBooleanPref("blanc.telemetry.usage_ping", true);
@@ -12,12 +12,12 @@ index c524531..d969373 100644
    registry->RegisterDictionaryPref("blanc.glance.frame");
    // The moving-in checklist (N11), device-wide as in shipping.
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
-index 8c96930..f1f23c6 100644
+index eaa2731..db5dc11 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
-@@ -83,6 +83,11 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -93,6 +93,11 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   static override get properties() {
      return {
-       currentUpdateStatusEvent_: {type: Object},
        betaUpdateState_: {type: Object},
 +      blancTrust_: {type: Array},
 +      blancTrustStatus_: {type: String},
@@ -27,7 +27,7 @@ index 8c96930..f1f23c6 100644
        managedByIcon_: {type: String},
  
        // <if expr="_google_chrome and is_macosx">
-@@ -163,6 +168,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -174,6 +179,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      super.connectedCallback();
  
      this.aboutBrowserProxy_.pageReady();
@@ -35,7 +35,7 @@ index 8c96930..f1f23c6 100644
      void this.refreshBetaUpdater_().catch(() => { this.betaUpdateState_ = null; });
      if (this.betaBuild_ && this.betaUpdaterTimer_ === null) {
        this.betaUpdaterTimer_ = window.setInterval(() => {
-@@ -273,6 +279,116 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+@@ -284,6 +290,116 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
          'https://buy.polar.sh/polar_cl_auwRq39Q2hIVLJwANEqFWgWuZ8DGjdJmEI4mE0JaNDf');
    }
  

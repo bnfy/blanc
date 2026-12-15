@@ -19,7 +19,6 @@
 #include "chrome/browser/app_controller_mac.h"
 #include "chrome/browser/apps/app_shim/app_shim_host_mac.h"
 #include "chrome/browser/apps/app_shim/app_shim_manager_mac.h"
-#include "chrome/browser/browsing_data/browsing_data_important_sites_util.h"
 #include "chrome/browser/global_keyboard_shortcuts_mac.h"
 #include "chrome/browser/media/router/media_router_feature.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
@@ -78,7 +77,6 @@
 #include "ui/native_theme/native_theme.h"
 #import "ui/views/cocoa/native_widget_mac_ns_window_host.h"
 #include "ui/views/controls/menu/menu_controller.h"
-#include "ui/views/interaction/element_tracker_views.h"
 
 namespace {
 
@@ -726,11 +724,6 @@ bool BrowserNativeWidgetMac::ExecuteCommand(
                           source);
       return true;
     }
-  } else if (command == IDC_CLEAR_BROWSING_DATA) {
-    views::ElementTrackerViews::GetInstance()->NotifyCustomEvent(
-        browsing_data_important_sites_util::
-            kOpenClearBrowsingDataDialogViaAcceleratorEventId,
-        browser_view_);
   }
 
   chrome::ExecuteCommandWithDisposition(browser, command,
@@ -772,16 +765,16 @@ void BrowserNativeWidgetMac::PopulateCreateWindowParams(
   params->animation_enabled = true;
 }
 
-NativeWidgetMacNSWindow* BrowserNativeWidgetMac::CreateNSWindow(
+void BrowserNativeWidgetMac::CreateInProcessNSWindow(
     const remote_cocoa::mojom::CreateWindowParams* params) {
   CHECK(browser_view_);
-  NativeWidgetMacNSWindow* ns_window = NativeWidgetMac::CreateNSWindow(params);
+  NativeWidgetMac::CreateInProcessNSWindow(params);
+  NativeWidgetMacNSWindow* ns_window =
+      GetNSWindowHost()->GetInProcessNSWindow();
   touch_bar_delegate_ = [[BrowserWindowTouchBarViewsDelegate alloc]
       initWithBrowser:browser_view_->browser()
                window:ns_window];
   [ns_window setWindowTouchBarDelegate:touch_bar_delegate_];
-
-  return ns_window;
 }
 
 remote_cocoa::ApplicationHost*
@@ -881,8 +874,9 @@ void BrowserNativeWidgetMac::OnWindowDestroying(
   // Drop a pending end of the input-context deferral, so it does not run on a
   // closing window.
   input_context_weak_ptr_factory_.InvalidateWeakPtrs();
-  // Clear delegates set in CreateNSWindow() to prevent objects with a reference
-  // to |window| attempting to validate commands by looking for a Browser*.
+  // Clear delegates set in CreateInProcessNSWindow() to prevent objects with a
+  // reference to |window| attempting to validate commands by looking for a
+  // Browser*.
   NativeWidgetMacNSWindow* ns_window =
       base::apple::ObjCCastStrict<NativeWidgetMacNSWindow>(
           native_window.GetNativeNSWindow());

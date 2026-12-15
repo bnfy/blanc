@@ -4,7 +4,6 @@
 
 module extensions.mojom;
 
-import "mojo/public/mojom/base/uuid.mojom";
 import "extensions/common/mojom/code_injection.mojom";
 import "extensions/common/mojom/context_type.mojom";
 import "extensions/common/mojom/extra_response_data.mojom";
@@ -171,11 +170,6 @@ interface LocalFrameHost {
           string error,
           ExtraResponseData? extra_data);
 
-  // An "ack" sent from the renderer that it received the response.
-  // This is only sent for certain API functions (where the browser needs to
-  // know the renderer received the response).
-  ResponseAck(mojo_base.mojom.Uuid request_uuid);
-
   // Notifies the browser process that a tab has started or stopped matching
   // certain conditions.  This method is called by response to several events:
   //
@@ -238,6 +232,13 @@ interface LocalFrameHost {
     int32 tab_id, int32 frame_id, string? document_id,
     extensions.mojom.ChannelType channel_type,
     string channel_name, extensions.mojom.PortId port_id,
+    pending_associated_remote<extensions.mojom.MessagePort> port,
+    pending_associated_receiver<extensions.mojom.MessagePortHost> port_host);
+
+  // Get a port handle to a WebDriver BiDi connection for the `chrome.driver`
+  // extension API.
+  OpenChannelToDriver(
+    extensions.mojom.PortId port_id,
     pending_associated_remote<extensions.mojom.MessagePort> port,
     pending_associated_receiver<extensions.mojom.MessagePortHost> port_host);
 };

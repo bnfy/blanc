@@ -11,18 +11,18 @@ index 2a99695..b285aa4 100644
    if (!identity.empty()) extra_data[blanc_prototype::kTabIdentityKey] = identity;
    if (blanc_prototype::IsPersistentSplitTab(tab_strip_model_->GetWebContentsAt(index)))
 diff --git a/components/sessions/core/tab_restore_service_helper.cc b/components/sessions/core/tab_restore_service_helper.cc
-index fddf2d9..c1dfcbd 100644
+index 5612cd2..93baa9f 100644
 --- a/components/sessions/core/tab_restore_service_helper.cc
 +++ b/components/sessions/core/tab_restore_service_helper.cc
-@@ -30,6 +30,7 @@
+@@ -29,6 +29,7 @@
+ #include "base/trace_event/memory_dump_manager.h"
  #include "base/trace_event/memory_usage_estimator.h"
  #include "base/trace_event/process_memory_dump.h"
- #include "base/values.h"
 +#include "base/uuid.h"
  #include "components/sessions/core/live_tab.h"
  #include "components/sessions/core/live_tab_context.h"
  #include "components/sessions/core/serialized_navigation_entry.h"
-@@ -1367,10 +1368,38 @@ void TabRestoreServiceHelper::NotifyLoaded() {
+@@ -1405,10 +1406,38 @@ void TabRestoreServiceHelper::NotifyLoaded() {
    }
  }
  
@@ -62,7 +62,7 @@ index fddf2d9..c1dfcbd 100644
      return false;
    }
  
-@@ -1430,11 +1459,15 @@ bool TabRestoreServiceHelper::AddEntry(std::unique_ptr<Entry> entry,
+@@ -1456,11 +1485,15 @@ bool TabRestoreServiceHelper::AddEntry(std::unique_ptr<Entry> entry,
  
  void TabRestoreServiceHelper::PruneEntries() {
    Entries new_entries;
@@ -83,7 +83,7 @@ index fddf2d9..c1dfcbd 100644
  
    entries_ = std::move(new_entries);
 diff --git a/components/sessions/core/tab_restore_service_helper.h b/components/sessions/core/tab_restore_service_helper.h
-index d33d368..2772ad1 100644
+index 094c64f..8e6d596 100644
 --- a/components/sessions/core/tab_restore_service_helper.h
 +++ b/components/sessions/core/tab_restore_service_helper.h
 @@ -8,6 +8,7 @@
@@ -94,7 +94,7 @@ index d33d368..2772ad1 100644
  #include <vector>
  
  #include "base/memory/raw_ptr.h"
-@@ -73,6 +74,10 @@ class SESSIONS_EXPORT TabRestoreServiceHelper
+@@ -72,6 +73,10 @@ class SESSIONS_EXPORT TabRestoreServiceHelper
  
    // Max number of entries we'll keep around.
    static const int kMaxEntries = 25;
@@ -103,13 +103,13 @@ index d33d368..2772ad1 100644
 +  static std::string EntryBatchId(const Entry& entry);
 +  static size_t EntrySlotCount(const Entries& entries);
  
-   // Creates a new TabRestoreServiceHelper and provides an object that provides
-   // the current time. The TabRestoreServiceHelper does not take ownership of
+   // Creates a new `TabRestoreServiceHelper`. Does not take ownership of
+   // `tab_restore_service`, `client`, or `time_factory`. `time_factory` may be
 diff --git a/components/sessions/core/tab_restore_service_impl.cc b/components/sessions/core/tab_restore_service_impl.cc
-index a89dd45..b6279a0 100644
+index 7311c7d..d786c65 100644
 --- a/components/sessions/core/tab_restore_service_impl.cc
 +++ b/components/sessions/core/tab_restore_service_impl.cc
-@@ -877,7 +877,7 @@ void TabRestoreServiceImpl::PersistenceDelegate::LoadTabsFromLastSession() {
+@@ -879,7 +879,7 @@ void TabRestoreServiceImpl::PersistenceDelegate::LoadTabsFromLastSession() {
    if (load_state_ != NOT_LOADED) {
      return;
    }
@@ -118,7 +118,7 @@ index a89dd45..b6279a0 100644
      // We already have the max number of entries we can take. There is no point
      // in attempting to load since we'll just drop the results. Skip to loaded.
      load_state_ = (LOADING | LOADED_LAST_SESSION | LOADED_LAST_TABS);
-@@ -1263,7 +1263,7 @@ void TabRestoreServiceImpl::PersistenceDelegate::OnGotLastSessionCommands(
+@@ -1265,7 +1265,7 @@ void TabRestoreServiceImpl::PersistenceDelegate::OnGotLastSessionCommands(
  void TabRestoreServiceImpl::PersistenceDelegate::CreateEntriesFromCommands(
      const std::vector<std::unique_ptr<SessionCommand>>& commands,
      std::vector<std::unique_ptr<tab_restore::Entry>>* loaded_entries) {
@@ -127,7 +127,7 @@ index a89dd45..b6279a0 100644
      return;
    }
    // Iterate through the commands, populating |entries|.
-@@ -1769,23 +1769,14 @@ void TabRestoreServiceImpl::PersistenceDelegate::LoadStateChanged() {
+@@ -1771,23 +1771,14 @@ void TabRestoreServiceImpl::PersistenceDelegate::LoadStateChanged() {
    load_state_ ^= LOADING;
  
    const Entries& entries = tab_restore_service_helper_->entries();

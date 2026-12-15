@@ -1,16 +1,16 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.cc b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
-index 8bcc77c..08ffd7c 100644
+index 3cf73b9..7f69fb2 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_win.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
-@@ -14,6 +14,7 @@
+@@ -13,6 +13,7 @@
  #include "base/scoped_observation.h"
  #include "base/trace_event/common/trace_event_common.h"
  #include "base/trace_event/trace_event.h"
 +#include "blanc/browser/ui/blanc_prototype_ui.h"
  #include "chrome/app/chrome_command_ids.h"
- #include "chrome/app/chrome_dll_resource.h"
  #include "chrome/browser/themes/theme_properties.h"
-@@ -45,6 +46,7 @@
+ #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+@@ -42,6 +43,7 @@
  #include "ui/base/ui_base_features.h"
  #include "ui/base/win/hwnd_metrics.h"
  #include "ui/color/color_provider_key.h"
@@ -18,7 +18,7 @@ index 8bcc77c..08ffd7c 100644
  #include "ui/display/win/dpi.h"
  #include "ui/display/win/screen_win.h"
  #include "ui/gfx/canvas.h"
-@@ -84,6 +86,18 @@ constexpr int kIconTitleSpacing = 5;
+@@ -77,6 +79,18 @@ constexpr int kIconTitleSpacing = 5;
  ///////////////////////////////////////////////////////////////////////////////
  // BrowserFrameViewWin, public:
  
@@ -37,7 +37,7 @@ index 8bcc77c..08ffd7c 100644
  BrowserFrameViewWin::BrowserFrameViewWin(BrowserWidget* widget,
                                           BrowserView* browser_view)
      : BrowserFrameView(widget, browser_view) {
-@@ -126,6 +140,13 @@ BrowserFrameViewWin::BrowserFrameViewWin(BrowserWidget* widget,
+@@ -111,6 +125,13 @@ BrowserFrameViewWin::BrowserFrameViewWin(BrowserWidget* widget,
  
    caption_button_container_ =
        AddChildView(std::make_unique<BrowserCaptionButtonContainer>(this));
@@ -51,7 +51,7 @@ index 8bcc77c..08ffd7c 100644
  }
  
  BrowserFrameViewWin::~BrowserFrameViewWin() = default;
-@@ -166,7 +187,7 @@ bool BrowserFrameViewWin::CaptionButtonsOnLeadingEdge() const {
+@@ -151,7 +172,7 @@ bool BrowserFrameViewWin::CaptionButtonsOnLeadingEdge() const {
  }
  
  int BrowserFrameViewWin::GetTopInset(bool restored) const {
@@ -60,7 +60,7 @@ index 8bcc77c..08ffd7c 100644
      return TopAreaHeight(restored);
    }
    return TitlebarHeight(restored);
-@@ -259,7 +280,7 @@ gfx::Rect BrowserFrameViewWin::GetBoundsForClientView() const {
+@@ -234,7 +255,7 @@ gfx::Rect BrowserFrameViewWin::GetBoundsForClientView() const {
  gfx::Rect BrowserFrameViewWin::GetWindowBoundsForClientBounds(
      const gfx::Rect& client_bounds) const {
    HWND hwnd = views::HWNDForWidget(browser_widget());
@@ -69,7 +69,7 @@ index 8bcc77c..08ffd7c 100644
      // If we don't have a tabstrip, we're either a popup or an app window, in
      // which case we have a standard size non-client area and can just use
      // AdjustWindowRectEx to obtain it. We check for a non-null window handle in
-@@ -302,6 +323,21 @@ int BrowserFrameViewWin::NonClientHitTest(const gfx::Point& point) {
+@@ -277,6 +298,21 @@ int BrowserFrameViewWin::NonClientHitTest(const gfx::Point& point) {
        top_border_thickness, kResizeCornerWidth - FrameBorderThickness(),
        browser_widget()->widget_delegate()->CanResize());
  
@@ -91,7 +91,7 @@ index 8bcc77c..08ffd7c 100644
    const int frame_component =
        browser_widget()->client_view()->NonClientHitTest(point);
  
-@@ -492,7 +528,7 @@ int BrowserFrameViewWin::FrameBorderThickness() const {
+@@ -467,7 +503,7 @@ int BrowserFrameViewWin::FrameBorderThickness() const {
  int BrowserFrameViewWin::FrameTopBorderThickness(bool restored) const {
    const bool is_fullscreen =
        (browser_widget()->IsFullscreen() || IsMaximized()) && !restored;

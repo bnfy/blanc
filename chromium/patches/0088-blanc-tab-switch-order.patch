@@ -1,20 +1,20 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index 01e8fb8..82a3346 100644
+index 8644d5e..113ecff 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -238,6 +238,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
-   (*s_allowlist)["blanc.webrtc.audio_buffer"] = settings_api::PrefType::kString;
+@@ -264,6 +264,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+       {"blanc.webrtc.audio_buffer", settings_api::PrefType::kString},
  
-   (*s_allowlist)["blanc.tabs.archive"] = settings_api::PrefType::kString;
-+  (*s_allowlist)["blanc.tabs.switch_order"] = settings_api::PrefType::kString;
-   (*s_allowlist)["blanc.tabs.reuse_new_tab"] = settings_api::PrefType::kBoolean;
+       {"blanc.tabs.archive", settings_api::PrefType::kString},
++      {"blanc.tabs.switch_order", settings_api::PrefType::kString},
+       {"blanc.tabs.reuse_new_tab", settings_api::PrefType::kBoolean},
  
-   // Miscellaneous
+       // Miscellaneous
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 15bcfd0..c524531 100644
+index 8abfb8e..694ba51 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2221,6 +2221,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2314,6 +2314,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    registry->RegisterStringPref("blanc.vertical_tabs.text_size", "default");
    // Tab Archive's first-run offer (F52 spec D5); F52 itself is S3.
    registry->RegisterStringPref("blanc.tabs.archive", "off");
@@ -24,7 +24,7 @@ index 15bcfd0..c524531 100644
    // reuseNewTab.
    registry->RegisterBooleanPref("blanc.tabs.reuse_new_tab", true);
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index c02730f..22c555b 100644
+index cd4356c..ad8f3a1 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 @@ -158,6 +158,16 @@ export function getHtml(this: SettingsAppearancePageElement) {
@@ -45,10 +45,10 @@ index c02730f..22c555b 100644
          pref-key="blanc.tabs.reuse_new_tab"
          label="$i18n{blancReuseNewTab}"
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-index 592a77f..4d6e768 100644
+index fba1725..46ed934 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -161,6 +161,7 @@ export class SettingsAppearancePageElement extends
+@@ -146,6 +146,7 @@ export class SettingsAppearancePageElement extends
        blancIslandAutoHideStyleOptions_: {type: Array},
        blancIslandSizeOptions_: {type: Array},
        blancTabArchiveOptions_: {type: Array},
@@ -56,7 +56,7 @@ index 592a77f..4d6e768 100644
        blancGestures_: {type:Object},
        blancGestureComposer_: {type:Boolean},
        blancGesturePattern_: {type:String},
-@@ -307,6 +308,10 @@ export class SettingsAppearancePageElement extends
+@@ -284,6 +285,10 @@ export class SettingsAppearancePageElement extends
      {value: '7d', name: loadTimeData.getString('blancTabArchive7d')},
      {value: '30d', name: loadTimeData.getString('blancTabArchive30d')},
    ];
@@ -68,10 +68,10 @@ index 592a77f..4d6e768 100644
      {value: 'default', name: loadTimeData.getString('blancIslandSizeDefault')},
      {value: 'large', name: loadTimeData.getString('blancIslandSizeLarge')},
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index cf68ecc..2dc24b7 100644
+index b9c61f0..6af5039 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -1623,12 +1623,15 @@ bool CanResetZoom(content::WebContents* contents) {
+@@ -1625,12 +1625,15 @@ bool CanResetZoom(content::WebContents* contents) {
  void SelectNextTab(BrowserWindowInterface* browser,
                     TabStripUserGestureDetails gesture_detail) {
    base::RecordAction(UserMetricsAction("SelectNextTab"));

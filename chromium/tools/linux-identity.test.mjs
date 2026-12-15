@@ -115,7 +115,7 @@ test('0113 scopes added C++ to Linux and wires profile, desktop, class and keyri
   assert.match(source(providers + 'freedesktop_secret_key_provider.cc'), /kwallet_proxy_ \? "kwallet" : "gnome_libsecret"/);
   assert.match(source(providers + 'secret_portal_key_provider.cc'), /GetLinuxStorageBackend\(\) const \{\s*return "xdg_secret_portal";/);
   assert.match(source(providers + 'key_provider.cc'), /GetLinuxStorageBackend\(\) const \{\s*return "basic_text";/);
-  assert.match(source('chrome/browser/browser_process_impl.cc'), /password_store, BUILDFLAG\(BLANC_LINUX_KEYRING_LABEL\), nullptr/);
+  assert.match(source('chrome/browser/browser_process_impl.cc'), /password_store, BUILDFLAG\(BLANC_LINUX_KEYRING_LABEL\),\s+local_state\(\), nullptr/);
   const selection = source('components/os_crypt/async/browser/os_crypt_async.cc');
   assert.match(selection, /if \(key.has_value\(\)\) \{[^}]*if \(\(\*current\)->UseForEncryption\(\)\) \{[^}]*GetLinuxStorageBackend\(\)/);
 });
