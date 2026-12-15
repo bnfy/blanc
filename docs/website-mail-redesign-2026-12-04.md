@@ -614,3 +614,15 @@ TestFlight details. “Beta survey” also appears in the signoff. Both links go
 to /mail/beta-survey, served by the dedicated Worker in bnfy/blancmail.
 The survey asks four to eight questions depending on the answers. It is
 separate from the closed feature survey at /mail/survey.
+
+### Proton accounts are a preview, December 15, 2026
+
+The owner put live Proton accounts into customer Mac builds, labelled a preview
+in the app's Add an Account sheet ("Preview · Through Proton Mail Bridge",
+macOS 15 and later; bnfy/blancmail#836). The two Mac lines about Gmail and
+Proton Mail say so.
+
+| Sentence | Source |
+| --- | --- |
+| “Each in its own color, in one calm inbox. Proton Mail is a preview and connects through Proton Mail Bridge on a paid Proton plan.” | The Mac point, with the preview and Bridge's paid-plan requirement. |
+| “Each in its own color, beside your Blanc address in one inbox. Proton Mail is a preview, through Proton Mail Bridge.” | The Everything in Blancmail card, with the preview. |
