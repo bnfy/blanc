@@ -1483,14 +1483,19 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
         downloads_anchor_(std::move(downloads_anchor)) {
     toolbar_observation_.Observe(toolbar);
   }
-  // Child destructors can query the provider. Stop forwarding before they
-  // run so they cannot recreate the wrapper or call a partially torn down
-  // toolbar. Destroying the wrapper also invalidates delayed download work.
+  // Child destructors can query the provider, and the toolbar frees its
+  // pinned-actions container before it tells its own observers it is going.
+  // Drop the wrapper as either starts to go, and stop forwarding once the
+  // toolbar does. Destroying the wrapper also invalidates delayed download work.
   void OnViewHierarchyWillBeDeleted(views::View* view) override {
-    deleting_ = true;
-    pinned_.reset();
+    const bool container = view == pinned_container_;
+    ReleasePinned();
+    if (!container) deleting_ = true;
   }
   void OnViewIsDeleting(views::View* view) override {
+    const bool container = view == pinned_container_;
+    ReleasePinned();
+    if (container) return;
     delegate_ = nullptr;
     toolbar_observation_.Reset();
   }
@@ -1507,8 +1512,14 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
     auto* toolbar = LiveToolbar();
     auto* inner = toolbar ? toolbar->GetPinnedToolbarActions() : nullptr;
     if (!inner) return nullptr;
-    if (!pinned_ || pinned_->inner() != inner)
+    auto* container = inner->GetContainerView();
+    if (!container) return inner;
+    if (!pinned_ || pinned_->inner() != inner) {
+      pinned_observation_.Reset();
       pinned_ = std::make_unique<IslandPinnedActions>(inner, downloads_anchor_);
+      pinned_container_ = container;
+      pinned_observation_.Observe(container);
+    }
     return pinned_.get();
   }
   gfx::Size GetToolbarButtonSize() const override {
@@ -1620,6 +1631,11 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
     return menu ? menu->GetFocusablePaneView() : nullptr;
   }
  private:
+  void ReleasePinned() {
+    pinned_.reset();
+    pinned_observation_.Reset();
+    pinned_container_ = nullptr;
+  }
   ToolbarButtonProvider* LiveToolbar() const {
     return deleting_ ? nullptr : delegate_.get();
   }
@@ -1631,6 +1647,9 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
   bool deleting_ = false;
   base::ScopedObservation<views::View, views::ViewObserver>
       toolbar_observation_{this};
+  raw_ptr<views::View> pinned_container_ = nullptr;
+  base::ScopedObservation<views::View, views::ViewObserver>
+      pinned_observation_{this};
   raw_ptr<ToolbarButtonProvider> delegate_;
   raw_ptr<views::View> anchor_;
   base::RepeatingCallback<views::View*()> downloads_anchor_;

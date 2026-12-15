@@ -50,8 +50,10 @@ test('the popup anchors to the Island only for downloads, else Chromium decides'
 test('the Island releases pinned actions before the toolbar deletes its children', () => {
   const provider = ui.split('class IslandToolbarProvider final')[1].split('\n};')[0];
   assert.match(provider, /toolbar_observation_\.Observe\(toolbar\);/);
-  assert.match(provider, /void OnViewHierarchyWillBeDeleted\(views::View\* view\) override \{\s+deleting_ = true;\s+pinned_\.reset\(\);\s+\}/);
-  assert.match(provider, /void OnViewIsDeleting\(views::View\* view\) override \{\s+delegate_ = nullptr;\s+toolbar_observation_\.Reset\(\);/);
+  // The container's own deletion drops only the wrapper; the toolbar's also
+  // stops forwarding.
+  assert.match(provider, /void OnViewHierarchyWillBeDeleted\(views::View\* view\) override \{\s+const bool container = view == pinned_container_;\s+ReleasePinned\(\);\s+if \(!container\) deleting_ = true;\s+\}/);
+  assert.match(provider, /void OnViewIsDeleting\(views::View\* view\) override \{\s+const bool container = view == pinned_container_;\s+ReleasePinned\(\);\s+if \(container\) return;\s+delegate_ = nullptr;\s+toolbar_observation_\.Reset\(\);/);
   assert.match(provider, /return deleting_ \? nullptr : delegate_\.get\(\);/);
   assert.doesNotMatch(provider, /delegate_->|GetAppMenuControl\(\)->/);
   assert.match(provider, /return toolbar \? toolbar->GetAppMenuControl\(\) : nullptr;/);
@@ -63,4 +65,17 @@ test('patch 0145 skips the start animation while the toolbar is hidden', () => {
   assert.match(patch, /\+\+\+ b\/chrome\/browser\/ui\/views\/download\/bubble\/download_toolbar_ui_controller\.cc/);
   assert.match(patch, /^-  if \(auto\* button = GetDownloadsButton\(browser_view_\)\) \{\n(?:\+  \/\/.*\n)+\+  auto\* button = GetDownloadsButton\(browser_view_\);\n\+  if \(button && browser_view_->IsToolbarVisible\(\)\) \{$/m);
   assert.equal((patch.match(/^@@/gm) || []).length, 1);
+});
+
+// The night of December 15, 2026 stopped on every platform at quit: the
+// toolbar frees Chromium's pinned-actions container before it tells its
+// observers it is going, so a wrapper dropped only then still held a pointer
+// to freed memory. The provider watches the container itself and drops the
+// wrapper as the container starts to go.
+test('the downloads wrapper goes before the container it points at', () => {
+  const provider = ui.slice(ui.indexOf('class IslandToolbarProvider final'), ui.indexOf('class IslandToolbarProvider final') + 9000);
+  assert.match(provider, /pinned_observation_\{this\};/);
+  assert.match(provider, /auto\* container = inner->GetContainerView\(\);\n\s+if \(!container\) return inner;/);
+  assert.match(provider, /pinned_observation_\.Observe\(container\);/);
+  assert.match(provider, /void ReleasePinned\(\) \{\s+pinned_\.reset\(\);\s+pinned_observation_\.Reset\(\);\s+pinned_container_ = nullptr;\s+\}/);
 });
