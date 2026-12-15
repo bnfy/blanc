@@ -1326,10 +1326,13 @@ body > .tab-drag-ghost[aria-hidden="true"] {
 /* Download-complete sequence (design handoff PORT-CHECKLIST, added 2026-08-09):
    the waves still over ~400ms at a full vessel, a check pops out of a solid
    accent disc for ~3s, and the vessel then stays held full until the downloads
-   page is opened. .dl-done repeats .active's colour and glyph size because the
+   page is opened or, a few seconds on, it fades out by itself. .dl-done repeats .active's colour and glyph size because the
    download is no longer active by then — without it the glyph snaps back to
    full size against a still-full vessel. */
 .pill-download.dl-done { color: var(--accent); }
+/* The held vessel fades out by itself before the button hides (renderer.js,
+   DL_HOLD_MS and DL_FADE_MS). */
+.pill-download.dl-leaving { opacity: 0; transition: opacity 240ms ease; }
 .pill-download.dl-done .dl-wave,
 .pill-download.dl-done .dl-wave.w2 {
   animation-play-state: paused;
@@ -3787,6 +3790,7 @@ body.fill-status-surface { background: transparent; }
   .island-row.tab-row .row-tag,
   .island-row.tab-row .row-remote-pin { transition: none; }
   .pill-download .dl-wave { animation: none; }
+  .pill-download.dl-leaving { transition: none; }
   /* The completion state still reads without its pulse: the vessel is full and
      the glyph inverted for the same beat, so the information survives while the
      decoration goes. */

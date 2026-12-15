@@ -21,6 +21,17 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-14 — The finished-download button clears by itself.**
+  The owner didn't want to have to click the Island's finished-download
+  button to clear it. After the 3-second check the held vessel now stays
+  8 seconds from when it first held, fades over 240 ms and acknowledges the
+  downloads as opening them would (`island/renderer.js`, `DL_HOLD_MS`); a new
+  download or a click first cancels it, and reduced motion drops only the
+  fade. `tests/native-download-clears.mjs` on a Mac Studio Prototype
+  (candidate macos-ba422e346f025ae2): a real download held the button full,
+  it was still there 5 s on, and it cleared by itself 8.2 s after holding;
+  `native-download-popup.mjs` and `native-downloads-extensions.mjs` still
+  pass. Not run on Windows or Linux.
 - **2026-12-14 — The Island's Extensions button takes the theme's colors, and dims on glass.**
   The owner saw the Extensions button gray beside the Island's theme-inked
   buttons (#6B6B6B against Midnight's #2E3C52). Chromium draws it natively,
