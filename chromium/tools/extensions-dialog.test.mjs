@@ -1,0 +1,350 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const read = file => fs.readFileSync(new URL('../blanc/island/' + file, import.meta.url), 'utf8');
+const source = read('extensions.js');
+const html = read('host.html').split('<section id="extensionsPanel"')[1].split('<section id="splitHeaders"')[0];
+const messages = JSON.parse(read('../fork-strings.json'));
+const tick = () => new Promise(resolve => setImmediate(resolve));
+const caps = {canToggle: true, canRemove: true, canAllowPrivate: true, canChangeSiteAccess: true};
+const entry = (name, extra = {}) => ({id: name.toLowerCase(), name, on: true, status: 'on', runnable: true,
+  capabilities: caps, source: 'unpacked', icon: '', ...extra});
+const attention = (name, reason) => entry(name, {reason, status: 'attention', on: false, runnable: false});
+const info = (description, extra = {}) => ({version: '1', warnings: [], description, privateAllowed: false,
+  siteAccess: null, capabilities: caps, ...extra});
+
+// Only the DOM operations the controller uses. Clicks bubble from the actual
+// generated buttons, so dispatching on a row exercises a different path.
+class Element {
+  constructor(tag, document) {
+    this.tag = tag;
+    this.document = document;
+    this.dataset = {};
+    this.attributes = {};
+    this.listeners = {};
+    this.children = [];
+    const classes = new Set();
+    this.classList = {contains: key => classes.has(key),
+      toggle: (key, on) => on ? classes.add(key) : classes.delete(key)};
+  }
+  get textContent() { return this.children.map(c => typeof c === 'string' ? c : c.textContent).join(''); }
+  set textContent(text) { this.replaceChildren(String(text)); }
+  append(...children) {
+    for (const child of children) {
+      if (typeof child !== 'string') child.parent = this;
+      this.children.push(child);
+    }
+  }
+  replaceChildren(...children) { this.children = []; this.append(...children); }
+  setAttribute(name, value) { this.attributes[name] = value; }
+  removeAttribute(name) { delete this.attributes[name]; }
+  getAttribute(name) { return this.attributes[name]; }
+  addEventListener(type, fn) { this.listeners[type] = fn; }
+  focus() { this.document.activeElement = this; }
+  scrollIntoView() {}
+  fire(type, init = {}) {
+    const event = {target: this, preventDefault() {}, stopPropagation() { this.stop = true; }, ...init};
+    for (let el = this; el && !event.stop; el = el.parent) el.listeners[type]?.(event);
+  }
+  matches(selector) {
+    if (selector === '[data-extension-id]') return !!this.dataset.extensionId;
+    if (selector.startsWith('.')) return this.className?.split(' ').includes(selector.slice(1));
+    if (selector.startsWith('[data-control=')) return this.dataset.control === selector.split('"')[1];
+    if (selector.startsWith('button:enabled')) return this.tag === 'button' && !this.disabled && this.id !== 'extensionListBack';
+    return false;
+  }
+  closest(selector) { return this.matches(selector) ? this : this.parent?.closest(selector); }
+  querySelectorAll(selector) {
+    return this.children.filter(c => typeof c !== 'string').flatMap(child =>
+      [...(child.matches(selector) ? [child] : []), ...child.querySelectorAll(selector)]);
+  }
+  querySelector(selector) { return this.querySelectorAll(selector)[0]; }
+  contains(target) { return target === this || this.children.some(c => typeof c !== 'string' && c.contains(target)); }
+}
+
+function harness(items, {narrow = false, respond, language = 'en'} = {}) {
+  const calls = [], timers = new Map(), frames = [];
+  const elements = new Map();
+  const document = {createElement: tag => new Element(tag, document),
+    getElementById: id => elements.get(id) || panel.list.querySelectorAll('[data-extension-id]').find(el => el.id === id)};
+  for (const [, tag, id] of ('<section id="extensionsPanel"' + html).matchAll(/<([a-z0-9]+) [^>]*?\bid="([^"]+)"/g)) {
+    const el = document.createElement(tag);
+    el.id = id;
+    elements.set(id, el);
+  }
+  const window = {};
+  vm.runInNewContext(source, {window, document, URL,
+    matchMedia: () => ({matches: narrow, addEventListener() {}}),
+    setTimeout(fn, ms) { timers.set(fn, ms); return fn; }, clearTimeout(fn) { timers.delete(fn); },
+    requestAnimationFrame(fn) { frames.push(fn); }});
+  const state = {tabId: 7, navigation: 'first', items};
+  const request = async (method, args = []) => {
+    calls.push([method, ...args]);
+    const result = respond?.(method, args);
+    if (result !== undefined) return result;
+    if (method === 'extensionsList') return {...state, items: [...state.items]};
+    if (method === 'extensionDetail') return info('Details for ' + args[0]);
+    return {done: true};
+  };
+  const t = (key, values) => messages[key][language].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+  const panel = new window.BlancExtensions({request, refreshGeometry() {}, back() {},
+    close: async focus => { calls.push(['close', focus]); panel.hide(); },
+    i18n: () => ({t, applyDocument() {}})});
+  panel.panel.append(panel.search, panel.list, panel.detail);
+  panel.detail.append(panel.listBack, panel.content);
+  const key = (key, args) => panel.search.fire('keydown', {key, ...args});
+  const rows = () => panel.list.querySelectorAll('[data-extension-id]');
+  const control = name => panel.content.querySelector('[data-control="' + name + '"]');
+  return {panel, state, calls, rows, key, control, document, frames, timers,
+    input(value) { panel.search.value = value; panel.search.fire('input'); },
+    async debounce() {
+      assert.equal(timers.size, 1);
+      const [[fn, ms]] = timers;
+      assert.equal(ms, 350);
+      timers.delete(fn);
+      await fn();
+    }};
+}
+
+test('attention first, then extensions and themes, sorted by name with the first issue selected', async () => {
+  const {panel, rows, control} = harness([entry('Zoo'), entry('Cloud', {theme: true, active: true, runnable: false}),
+    attention('Files', 'corrupted'), entry('Alpha', {on: false, runnable: false, status: 'off'}),
+    attention('Approval', 'permissions'), attention('Harm', 'blocklisted'),
+    attention('Legacy', 'unsupported'), attention('Work', 'policy')]);
+  await panel.show();
+  assert.deepEqual(panel.list.querySelectorAll('.extension-section').map(el => el.textContent),
+    ['Needs attention', 'Extensions', 'Themes']);
+  assert.deepEqual(rows().map(row => row.dataset.extensionId),
+    ['approval', 'files', 'harm', 'legacy', 'work', 'alpha', 'zoo', 'cloud']);
+  assert.deepEqual(rows().map(row => row.querySelector('.extension-status').textContent),
+    ['Needs approval', 'Needs repair', 'Blocked', 'Unsupported', 'Managed', 'Off', 'On', 'Active']);
+  assert.equal(panel.search.getAttribute('aria-activedescendant'), 'extension-approval');
+  assert.equal(rows()[0].getAttribute('aria-selected'), 'true');
+  assert.equal(control('review').textContent, 'Review…');
+  for (const [id, reason] of [['approval','permissions'], ['files','corrupted'], ['harm','blocklisted'],
+    ['legacy','unsupported'], ['work','policy']]) {
+    await panel.select(id);
+    assert.equal(panel.content.querySelector('.extension-banner').textContent.startsWith(messages['extensions.banner.' + reason].en), true);
+    assert.equal(!!control('repair'), reason === 'corrupted');
+    assert.equal(!!control('review'), reason === 'permissions');
+  }
+});
+
+test('Installed filters locally, preserves a resting row and refreshes details on navigation', async () => {
+  const {panel, rows, state, calls, input} = harness([entry('Zoo'), entry('Alpha')]);
+  await panel.show();
+  const first = rows()[0];
+  assert.equal(panel.selected, 'alpha');
+  await panel.update();
+  assert.equal(rows()[0], first);
+  assert.equal(calls.filter(c => c[0] === 'extensionDetail').length, 1);
+  state.navigation = 'reload';
+  await panel.update();
+  assert.equal(rows()[0], first);
+  assert.equal(calls.filter(c => c[0] === 'extensionDetail').length, 2);
+  input('zO');
+  assert.equal(panel.selected, 'zoo');
+  input('none');
+  assert.equal(panel.empty.textContent, 'No matching extensions');
+  assert.equal(panel.detail.hidden, true);
+  assert.equal(calls.some(c => c[0] === 'storeSearch'), false);
+  state.items = [];
+  await panel.update();
+  assert.equal(panel.empty.textContent, 'No extensions installed.');
+});
+
+for (const narrow of [false, true]) {
+  test('arrow keys, Enter and Escape in ' + (narrow ? 'one column' : 'two columns'), async () => {
+    const {panel, key, calls, frames, rows} = harness([entry('A'), entry('B')], {narrow});
+    await panel.show();
+    key('ArrowDown');
+    await tick();
+    assert.equal(panel.selected, 'b');
+    assert.match(panel.content.textContent, /Details for b/);
+    key('ArrowUp');
+    assert.equal(panel.selected, 'a');
+    rows()[0].fire('click');
+    assert.equal(panel.panel.classList.contains('show-detail'), narrow);
+    key('Escape');
+    if (narrow) {
+      assert.equal(panel.panel.hidden, false);
+      assert.equal(panel.panel.classList.contains('show-detail'), false);
+      key('Escape');
+    }
+    assert.equal(panel.panel.hidden, true);
+    await panel.show();
+    key('Enter');
+    await tick();
+    assert.deepEqual(calls.at(-1), ['close', false]);
+    frames.shift()();
+    assert.equal(calls.at(-1)[0], 'close');
+    frames.shift()();
+    await tick();
+    assert.deepEqual(calls.at(-1), ['extensionAction', 'a', 7]);
+  });
+}
+
+test('late details cannot replace a newer selection', async () => {
+  const pending = Promise.withResolvers();
+  const {panel, rows} = harness([entry('A'), entry('B')], {
+    respond: (method, [id]) => method === 'extensionDetail' && id === 'a' ? pending.promise : undefined,
+  });
+  const opening = panel.show();
+  await tick();
+  rows()[1].fire('click');
+  await tick();
+  pending.resolve(info('Late'));
+  await opening;
+  assert.match(panel.content.textContent, /Details for b/);
+  assert.doesNotMatch(panel.content.textContent, /Late/);
+});
+
+test('row body selects, only runnable actions have a one-click Open button', async () => {
+  const {panel, rows, key, calls, frames} = harness([entry('A'), entry('B', {runnable: false})]);
+  await panel.show();
+  rows()[1].querySelector('.extension-name').fire('click');
+  await tick();
+  assert.equal(panel.selected, 'b');
+  assert.equal(rows()[1].querySelector('.extension-row-open'), undefined);
+  key('Enter');
+  assert.equal(calls.some(c => c[0] === 'close'), false);
+  rows()[0].querySelector('.extension-row-open').fire('click');
+  await tick();
+  frames.shift()();
+  frames.shift()();
+  await tick();
+  assert.deepEqual(calls.slice(-2), [['close', false], ['extensionAction', 'a', 7]]);
+});
+
+test('a native dialog settling after a reopen cannot take focus or release a newer guard', async () => {
+  const first = Promise.withResolvers(), next = Promise.withResolvers();
+  let count = 0;
+  const {panel, control, calls, document} = harness([entry('A')], {
+    respond: method => method === 'removeExtension' ? (++count === 1 ? first.promise : next.promise) : undefined,
+  });
+  await panel.show();
+  control('remove').fire('click');
+  assert.equal(panel.nativeDialogOpen, true);
+  panel.hide();
+  await panel.show();
+  control('remove').focus();
+  control('remove').fire('click');
+  const before = calls.length;
+  first.resolve({done: true});
+  await tick();
+  assert.equal(calls.length, before);
+  assert.equal(panel.nativeDialogOpen, true);
+  assert.equal(document.activeElement, control('remove'));
+  assert.equal(panel.message.textContent, '');
+  next.resolve({done: false});
+  await tick();
+  assert.equal(panel.nativeDialogOpen, false);
+  assert.equal(document.activeElement, control('remove'));
+  assert.equal(calls.at(-1)[0], 'extensionDetail');
+});
+
+test('menu key, Shift+F10 and context click preserve the panel and refresh; removal returns to search', async () => {
+  const {panel, rows, calls, key, state, document, control} = harness([entry('A'), entry('B')]);
+  await panel.show();
+  for (const open of [() => key('ContextMenu'), () => key('F10', {shiftKey: true}), () => rows()[0].fire('contextmenu')]) {
+    open();
+    assert.equal(panel.nativeDialogOpen, true);
+    assert.deepEqual(calls.at(-1), ['extensionContextMenu', 'a', 7]);
+    await tick();
+    assert.equal(panel.nativeDialogOpen, false);
+    assert.equal(calls.at(-1)[0], 'extensionDetail');
+  }
+  state.items = [entry('B')];
+  control('remove').focus();
+  control('remove').fire('click');
+  await tick();
+  assert.equal(document.activeElement, panel.search);
+  assert.equal(panel.selected, 'b');
+});
+
+test('site access uses the rendered tab and origin, independent permissions and translated labels', async () => {
+  const {panel, control, state, calls} = harness([entry('A')], {language: 'fr',
+    respond: method => method === 'extensionDetail' ? info('Details', {
+      capabilities: {...caps, canRemove: false, canRemoveReason: 'Your organization manages this setting.'},
+      siteAccess: {current: 'click', options: ['click', 'site'], origin: 'http://127.0.0.1:80', site: '127.0.0.1'},
+    }) : undefined});
+  await panel.show();
+  const select = control('setExtensionSiteAccess');
+  assert.equal(select.getAttribute('aria-label'), 'Accès aux sites');
+  assert.equal(control('remove').disabled, true);
+  assert.equal(control('remove').title, messages['extensions.error.managed'].fr);
+  assert.equal(control('setExtensionPrivate').disabled, false);
+  state.tabId = 8;
+  select.value = 'site';
+  select.fire('change');
+  assert.deepEqual(calls.at(-1), ['setExtensionSiteAccess', 'a', 'site', 7, 'http://127.0.0.1:80']);
+  await tick();
+  assert.deepEqual(calls.at(-1), ['extensionDetail', 'a', 8]);
+});
+
+test('theme Enter applies once, and removal waits for confirmation', async () => {
+  const {panel, key, calls, control} = harness([entry('Sun', {theme: true, active: false, runnable: false})]);
+  await panel.show();
+  key('Enter');
+  assert.deepEqual(calls.at(-1), ['applyTheme', 'sun']);
+  await tick();
+  assert.equal(control('setExtensionEnabled'), undefined);
+  control('remove').fire('click');
+  assert.deepEqual(calls.at(-1), ['removeTheme', 'sun']);
+  assert.equal(panel.nativeDialogOpen, true);
+  await tick();
+  assert.equal(panel.nativeDialogOpen, false);
+});
+
+test('Discover debounces, filters installed IDs and icons, and Enter opens the selected Store page', async () => {
+  const id = 'a'.repeat(32), other = 'b'.repeat(32), icon = 'https://lh3.googleusercontent.com/icon';
+  const {panel, calls, rows, input, debounce, timers, key} = harness([entry('Existing', {id})], {
+    respond: method => method === 'storeSearch' ? {items: [
+      {id, name: 'Existing'}, {id: 'bad', name: 'Invalid'}, {id: other, name: 'Reader', description: 'Reads', icon},
+      {id: 'c'.repeat(32), name: 'Writer', icon: 'https://example.org/icon'},
+    ]} : undefined,
+  });
+  await panel.show();
+  panel.tabs[0].fire('click');
+  assert.match(panel.empty.textContent, /Browse the Chrome Web Store/);
+  input('r');
+  assert.equal(timers.size, 0);
+  assert.match(panel.empty.textContent, /at least two/);
+  input('re');
+  input('read');
+  await debounce();
+  assert.equal(rows().length, 2);
+  assert.equal(panel.selected, 'store-' + other);
+  assert.match(panel.content.textContent, /Reader.*Open in Chrome Web Store.*Reads/);
+  assert.deepEqual(calls.filter(c => c[0] === 'storeIcon'), [['storeIcon', icon]]);
+  assert.deepEqual(calls.filter(c => c[0] === 'storeSearch'), [['storeSearch', 'read']]);
+  key('Enter');
+  await tick();
+  assert.deepEqual(calls.at(-1), ['createTab', 'https://chromewebstore.google.com/detail/' + other]);
+});
+
+test('Discover ignores stale results and offers the full search after an error', async () => {
+  const pending = Promise.withResolvers();
+  const {panel, input, debounce, rows, calls} = harness([], {
+    respond: (method, [query]) => {
+      if (method !== 'storeSearch') return;
+      if (query === 'old') return pending.promise;
+      throw Error('offline');
+    },
+  });
+  await panel.show();
+  panel.tabs[0].fire('click');
+  input('old');
+  const old = debounce();
+  input('a & b');
+  await debounce();
+  pending.resolve({items: [{id:'c'.repeat(32), name:'Late'}]});
+  await old;
+  assert.equal(rows().length, 0);
+  assert.match(panel.empty.textContent, /Store search unavailable.*See all results/);
+  panel.empty.querySelector('.extension-link').fire('click');
+  await tick();
+  assert.deepEqual(calls.at(-1), ['createTab', 'https://chromewebstore.google.com/search/a%20%26%20b']);
+});
