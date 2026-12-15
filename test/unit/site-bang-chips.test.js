@@ -26,11 +26,12 @@ test('no site page sets a bang in <code>', () => {
 });
 
 test('the site chip is the app\'s bang chip, sized to the words around it', () => {
-  const app = read('src/renderer/styles.css');
+  // Blanc 2.0's chip (the fork's Island), the one the site now draws.
+  const app = read('chromium/blanc/island/styles.css');
   const site = read('site/src/styles/site.css');
   const appChip = app.match(/\.island-row \.row-cmd \{([^}]*)\}/)[1];
   const chip = site.match(/\n\.bang-chip \{([^}]*)\}/)[1];
-  // App: Instrument Sans, 550, a 7% tint of the text ink, 12px in a 12.5px
+  // App: Allo, 550, a 7% tint of the text ink, 12px in a 12.5px
   // row, 7px across, 6px round.
   assert.match(appChip, /font-family: var\(--font-text\);/);
   assert.match(appChip, /font-weight: 550;/);
@@ -39,7 +40,7 @@ test('the site chip is the app\'s bang chip, sized to the words around it', () =
   assert.match(appChip, /padding: 0 7px;/);
   assert.match(appChip, /border-radius: 6px;/);
   assert.match(chip, /font-family: var\(--font-app\);/);
-  assert.match(chip, /font-variation-settings: "wdth" 98;/);
+  assert.match(chip, /font-variation-settings: "ROND" 50; font-feature-settings: "clig" 0, "calt" 0;/);
   assert.match(chip, /font-weight: 550;/);
   assert.match(chip, /background: color-mix\(in srgb, var\(--bang-chip-ink, var\(--site-text\)\) 7%, transparent\);/);
   assert.match(chip, /color: var\(--bang-chip-ink, var\(--site-text\)\);/);

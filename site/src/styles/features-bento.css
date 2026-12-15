@@ -182,9 +182,9 @@
 /* Bangs tile: three bangs and their hint rows, one at a time. The loop runs
    only on screen (feature-bento.js) and, without motion, rests on the first. */
 .ui-bangs { position: relative; min-height: 6.2em; }
-/* The tile and its popover demo draw the app, so they use its Instrument Sans
-   (declared on this page by the shield demo); each !code is the app's chip. */
-.ui-bangs, .demo-bangs { font-family: "Instrument Sans", var(--font-ui); font-variation-settings: "wdth" 98; letter-spacing: 0.01em; }
+/* The tile and its popover demo draw the app, so they use its Allo
+   (declared by BaseLayout); each !code is the app's chip. */
+.ui-bangs, .demo-bangs { font-family: var(--font-app); font-variation-settings: "ROND" 50; font-feature-settings: "clig" 0, "calt" 0; letter-spacing: 0; }
 .ui-bangs .ui-m, .demo-bangs .ui-m { font-family: var(--font-ui); font-variation-settings: normal; letter-spacing: 0; }
 .ui-bang-step { position: absolute; inset: 0; opacity: 0; }
 .ui-bang-step--1 { opacity: 1; }

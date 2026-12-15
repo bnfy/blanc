@@ -44,8 +44,8 @@ test('the page head preloads both Allo faces and loads no Blubird or Newsreader'
 });
 
 // Every heading is Allo Display (Black, its one weight) at 0 tracking, and
-// text is Allo Text. Product replicas keep the app's faces (Instrument Sans
-// through --font-app, Inter through --font-ui) until Blanc 2.0 ships. Since
+// text is Allo Text. Product replicas draw Blanc 2.0 in the app's own Allo
+// file, through --font-app. Since
 // October 22, 2026 a small Display title (24px and under) may open up to
 // +0.03em; never negative.
 test('headings use Allo Display at weight 900 and 0 tracking, and text uses Allo Text', () => {
@@ -55,7 +55,8 @@ test('headings use Allo Display at weight 900 and 0 tracking, and text uses Allo
   assert.match(css, /--font-brand-display: var\(--font-site-display\);/);
   assert.match(css, /--font-brand-text: var\(--font-site-text\);/);
   assert.match(css, /html, body \{[^}]*font-family: var\(--font-brand-text\);/);
-  assert.match(css, /--font-app: "Instrument Sans", var\(--font-ui\);/);
+  // Drawings of the app use Blanc 2.0's face, the fork's own Allo file.
+  assert.match(css, /--font-app: "Blanc App Allo", var\(--font-ui\);/);
   const sheets = fs.readdirSync(path.join(ROOT, 'site/src/styles')).filter(name => name.endsWith('.css'));
   for (const name of sheets) {
     for (const [, body] of read(`site/src/styles/${name}`).matchAll(/\{([^{}]*)\}/g)) {

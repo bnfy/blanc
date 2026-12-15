@@ -348,7 +348,7 @@ test('the Bangs tile types its bangs only while on screen, and rests without mot
   } finally { await still.close(); }
 });
 
-test('the Bangs tile and its demo draw the app in Instrument Sans, with bang codes in chips', async () => {
+test('the Bangs tile and its demo draw the app in its Allo, with bang codes in chips', async () => {
   const context = await contextFor();
   const page = await context.newPage();
   try {
@@ -358,7 +358,7 @@ test('the Bangs tile and its demo draw the app in Instrument Sans, with bang cod
         const s = getComputedStyle(el);
         return { family: s.fontFamily, radius: s.borderTopLeftRadius, background: s.backgroundColor };
       });
-      assert.match(style.family, /^"Instrument Sans"/, `${selector} is ${style.family}`);
+      assert.match(style.family, /^"Blanc App Allo"/, `${selector} is ${style.family}`);
       if (/(\.ui-bang-code|\.demo-bang)$/.test(selector)) {
         assert.notEqual(style.radius, '0px', `${selector} is a chip`);
         assert.doesNotMatch(style.background, /rgba\(0, 0, 0, 0\)|transparent/, `${selector} is a chip`);

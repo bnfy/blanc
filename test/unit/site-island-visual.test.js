@@ -19,10 +19,12 @@ function source(relativePath) {
 
 test('website resting-Island figures draw the app’s own resting material and geometry', () => {
   // The resting Island is no longer redrawn in site.css: NativeWindowFigure
-  // takes the app's pill, its tokens and its rules from src/renderer, so the
-  // figures follow every released change to the material.
+  // takes Blanc 2.0's pill, its tokens and its rules from the fork's Island
+  // (chromium/blanc/island, stitched by app-island.mjs), so the figures follow
+  // every change to the material.
   const figure = source('site/src/components/NativeWindowFigure.astro');
-  assert.match(figure, /import styles from '\.\.\/\.\.\/\.\.\/src\/renderer\/styles\.css\?raw'/);
+  assert.match(figure, /import \{ extensionsIcon, messages, styles \} from '\.\.\/lib\/app-island\.mjs'/);
+  assert.match(source('site/src/lib/app-island.mjs'), /import islandCss from '\.\.\/\.\.\/\.\.\/chromium\/blanc\/island\/styles\.css\?raw'/);
   assert.match(figure, /nativeWindowArt\(/);
   const art = source('site/src/lib/native-island-art.mjs');
   for (const selector of ["'#islandPill'", "'#islandPill::after'", "'#strip'"]) assert.ok(art.includes(selector), selector);

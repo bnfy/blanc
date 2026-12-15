@@ -1,7 +1,7 @@
 ---
-import styles from '../../../src/renderer/styles.css?raw';
-import document from '../../../src/renderer/index.html?raw';
-import renderer from '../../../src/renderer/renderer.js?raw';
+import { extensionsIcon, styles } from '../lib/app-island.mjs';
+import document from '../../../chromium/blanc/island/index.html?raw';
+import renderer from '../../../chromium/blanc/island/renderer.js?raw';
 import { nativeIslandArt, namespaceNativeArt } from '../lib/native-island-art.mjs';
 
 interface Props { page: 'copenhagen' | 'louisiana'; }
@@ -11,12 +11,13 @@ const examples = {
   louisiana: { domain: 'louisiana.dk', icon: '/revamp/louisiana-favicon.ico' },
 };
 const example = examples[page];
-const art = nativeIslandArt({ styles, document, renderer });
-// Keep native chrome geometry and icons, with two illustrative tabs and no claimed block count.
+// Two illustrative tabs, this page's and the other example's, as site icons.
+const other = Object.values(examples).find(entry => entry !== example);
+const art = nativeIslandArt({ styles, document, renderer, extensionsIcon, tabs: { icons: [example.icon, other.icon], active: 0 } });
+// Keep native chrome geometry and icons, with no claimed block count.
 const sampleHtml = art.html
   .replace('blanc.day', example.domain)
   .replace('background-image:url(/favicon.svg)', `background-image:url(${example.icon})`)
-  .replace(/<div id="pillDots">[\s\S]*?<\/div>/, '<div id="pillDots"><button class="island-dot active"></button><button class="island-dot"></button></div>')
   .replace('<span id="pillShieldCount">1</span>', '<span id="pillShieldCount"></span>')
   .replace('id="pillShield" class="shield"', 'id="pillShield" class="shield shield-quiet"');
 const presentation = `

@@ -24,7 +24,7 @@ import NativeWindowFigure from '../../components/NativeWindowFigure.astro';
       label="A Blanc private tab: the island has a dashed outline and hollow tab dots with a 'private' quick-exit chip, in a slim band above Blanc's dark private page."
       shot="/feature-captures/private-start-page-v1.36.0.webp" height={800}
       tab={{ url: 'blanc://newtab/?private=1', private: true }}
-      dots={{ count: 3, active: 1 }}
+      tabs={{ active: 1, icons: ['/favicons/reddit.com.ico', 'internal', '/favicons/theverge.com.ico'] }}
     />
     <figcaption>A private tab visibly changes the island, and its quick-exit chip closes the tab when you are done.</figcaption>
   </figure>

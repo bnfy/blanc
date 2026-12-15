@@ -901,17 +901,18 @@
 
 /* Coded illustrations, drawn to the v1.34.0 interface: a quiet tab is a
    half-strength row in the open Island (never a dot), and the 1Password key
-   hint sits beside the shield in the resting Island. Their text is the app's
-   interface text since #840: Instrument Sans at width 98 and +0.01em (its
-   @font-face comes with SpacesDemo, from the app's own file). */
+   hint sits beside the shield in the resting Island. Their text is Blanc 2.0's
+   interface text: Allo at roundness 50 (declared by BaseLayout from the
+   app's own file). */
 .tool-illustration {
   position: relative;
   box-sizing: border-box;
   background: var(--surface);
   color: var(--ink);
-  font-family: "Instrument Sans", var(--font-ui);
-  font-variation-settings: "wdth" 98;
-  letter-spacing: 0.01em;
+  font-family: var(--font-app);
+  font-variation-settings: "ROND" 50;
+  font-feature-settings: "clig" 0, "calt" 0;
+  letter-spacing: 0;
 }
 .quiet-list {
   position: absolute;

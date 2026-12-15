@@ -10,7 +10,7 @@ import NewsletterPrompt from '../components/NewsletterPrompt.astro';
 import { SITE_ORIGIN } from '../lib/site-origin.mjs';
 // Drawings of the app's own UI (the .demo-island replica) use its face, from
 // the app's own file; a page that draws none never downloads it.
-import appTextFont from '../../../src/renderer/pages/instrument-sans-latin-wdth-normal.woff2?url';
+import appTextFont from '../../../chromium/blanc/island/pages/allo-variable-latin.woff2?url';
 
 const SITE = SITE_ORIGIN;
 const {
@@ -56,7 +56,7 @@ const ogImageUrl = SITE + ogImage;
 <link rel="canonical" href={canonical}>
 <link rel="preload" href="/fonts/allo/allo-text-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/allo/allo-display-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style is:inline set:html={`@font-face {font-family:"Instrument Sans";src:url('${appTextFont}') format('woff2');font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;}`} />
+<style is:inline set:html={`@font-face {font-family:"Blanc App Allo";src:url('${appTextFont}') format('woff2');font-style:normal;font-weight:100 900;font-display:swap;}`} />
 {social !== 'none' && (
   <>
     <meta property="og:site_name" content={appName}>

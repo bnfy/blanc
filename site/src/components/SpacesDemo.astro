@@ -4,14 +4,12 @@
 // tile (the resting Island carries no Space mark), drawn from the app's own markup, CSS, palette and symbols
 // (site/src/lib/native-island-art.mjs), with four sample spaces.
 // spaces-demo.js switches between them: the panel lists the chosen space's tabs.
-import styles from '../../../src/renderer/styles.css?raw';
-import overlay from '../../../src/renderer/overlay.html?raw';
-import overlayScript from '../../../src/renderer/overlay.js?raw';
-import workspaceUi from '../../../src/renderer/workspace-ui.js?raw';
-import identitySource from '../../../src/renderer/space-identity.js?raw';
-import messages from '../../../copy/messages/en.json';
-import nativeFont from '../../../src/renderer/pages/inter-latin.woff2?url';
-import nativeTextFont from '../../../src/renderer/pages/instrument-sans-latin-wdth-normal.woff2?url';
+import { messages, styles } from '../lib/app-island.mjs';
+import overlay from '../../../chromium/blanc/island/overlay.html?raw';
+import overlayScript from '../../../chromium/blanc/island/overlay.js?raw';
+import workspaceUi from '../../../chromium/blanc/island/workspace-ui.js?raw';
+import identitySource from '../../../chromium/blanc/island/space-identity.js?raw';
+import nativeFont from '../../../chromium/blanc/island/pages/allo-variable-latin.woff2?url';
 import { loadSpaceIdentity, nativeSpacesArt, namespaceNativeArt } from '../lib/native-island-art.mjs';
 import { fitSpacesDemo } from '../scripts/spaces-demo.js';
 
@@ -68,7 +66,7 @@ const raw = `<div class="native-stage"><div class="native-panel-row" aria-hidden
 // Namespace extracted IDs: the hero draws its own Island on the same page.
 const { html, css } = namespaceNativeArt({ html: raw, css: art.css + presentation }, 'spaces-demo-');
 ---
-<style is:inline set:html={`@font-face {font-family:Inter;src:url('${nativeFont}') format('woff2');font-style:normal;font-weight:100 900;font-display:swap;}@font-face {font-family:"Instrument Sans";src:url('${nativeTextFont}') format('woff2');font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;}`} />
+<style is:inline set:html={`@font-face {font-family:"Blanc App Allo";src:url('${nativeFont}') format('woff2');font-style:normal;font-weight:100 900;font-display:swap;}`} />
 <blanc-spaces-demo class="spaces-native-demo" data-appearance="light" data-trigger-label={messages['ws.trigger.current'].message}>
   <template shadowrootmode="open">
     <style is:inline set:html={css} />

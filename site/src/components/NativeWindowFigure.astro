@@ -5,16 +5,14 @@
 // or the vertical tab rail when a page asks for them. The window is laid out
 // at desktop size and scaled as a whole; a narrow figure shows the middle of
 // the same window, never a reflowed one (fitNativeWindow below).
-import styles from '../../../src/renderer/styles.css?raw';
-import islandDocument from '../../../src/renderer/index.html?raw';
-import renderer from '../../../src/renderer/renderer.js?raw';
-import overlay from '../../../src/renderer/overlay.html?raw';
-import verticalTabs from '../../../src/renderer/vertical-tabs.js?raw';
-import messages from '../../../copy/messages/en.json';
-import mark from '../../../src/renderer/sunrise-hero-mark.png?url';
-import panelLeft from '../../../src/renderer/panel-left.svg?url';
-import nativeFont from '../../../src/renderer/pages/inter-latin.woff2?url';
-import nativeTextFont from '../../../src/renderer/pages/instrument-sans-latin-wdth-normal.woff2?url';
+import { extensionsIcon, messages, styles } from '../lib/app-island.mjs';
+import islandDocument from '../../../chromium/blanc/island/index.html?raw';
+import renderer from '../../../chromium/blanc/island/renderer.js?raw';
+import overlay from '../../../chromium/blanc/island/overlay.html?raw';
+import verticalTabs from '../../../chromium/blanc/island/vertical-tabs.js?raw';
+import mark from '../../../chromium/blanc/island/sunrise-hero-mark.png?url';
+import panelLeft from '../../../chromium/blanc/island/panel-left.svg?url';
+import nativeFont from '../../../chromium/blanc/island/pages/allo-variable-latin.woff2?url';
 import { nativeWindowArt } from '../lib/native-island-art.mjs';
 
 interface Props {
@@ -26,14 +24,15 @@ interface Props {
   /** The window's height at desktop size, strip included. */
   height?: number;
   tab: { url: string; favicon?: string; private?: boolean; shield?: 'quiet' | number };
-  dots: { count: number; active: number };
+  // The current group's tabs, as site icons (nativeWindowArt's `tabs`).
+  tabs: { icons: string[]; active: number; pinned?: number };
   popover?: { host: string; count: number };
   rail?: { tabs: { title: string; favicon: string }[]; active: number };
   class?: string;
 }
-const { label, tone, shot, height = 430, tab, dots, popover, rail, class: className } = Astro.props;
+const { label, tone, shot, height = 430, tab, tabs, popover, rail, class: className } = Astro.props;
 const art = nativeWindowArt({
-  styles, document: islandDocument, renderer, overlay, verticalTabs, messages, tab, dots, rail, panelLeft,
+  styles, document: islandDocument, renderer, extensionsIcon, overlay, verticalTabs, messages, tab, tabs, rail, panelLeft,
   popover: popover && { ...popover, mark },
 });
 const presentation = `
@@ -89,7 +88,7 @@ function fitNativeWindow(figure: HTMLElement) {
   document.fonts?.ready.then(place);
 }
 ---
-<style is:inline set:html={`@font-face {font-family:Inter;src:url('${nativeFont}') format('woff2');font-style:normal;font-weight:100 900;font-display:swap;}@font-face {font-family:"Instrument Sans";src:url('${nativeTextFont}') format('woff2');font-style:normal;font-weight:400 700;font-stretch:75% 100%;font-display:swap;}`} />
+<style is:inline set:html={`@font-face {font-family:"Blanc App Allo";src:url('${nativeFont}') format('woff2');font-style:normal;font-weight:100 900;font-display:swap;}`} />
 <div class:list={['demo-stage island-figure island-figure--native', className]} role="img" aria-label={label}>
   <blanc-native-window class="native-window-model" data-appearance="light" style={`--fig-window-h:${height}px`} aria-hidden="true" inert>
     <template shadowrootmode="open">

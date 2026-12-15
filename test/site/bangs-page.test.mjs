@@ -330,7 +330,7 @@ test('a long pasted search never scrolls the page sideways, and long codes are n
   } finally { await context.close(); }
 });
 
-test('every bang is set in the app\'s Instrument Sans with its chip, and the page around it in Allo Text', async () => {
+test('every bang is set in the app\'s Allo with its chip, and the page around it in Allo Text', async () => {
   const { context, page } = await open();
   try {
     await search(page, 'youtube');
@@ -338,7 +338,7 @@ test('every bang is set in the app\'s Instrument Sans with its chip, and the pag
       list.map((selector) => [selector, getComputedStyle(document.querySelector(selector)).fontFamily])), selectors);
     const bangs = ['.bangs-card-codes .bang-chip', '#bangs-rows li b', '#bangs-rows li[data-code="yt"] small kbd', '.bangs-hero .bang-chip', '.bangs-how .bang-chip'];
     for (const [selector, value] of Object.entries(await family(bangs))) {
-      assert.match(value, /^"Instrument Sans"/, `${selector} is ${value}`);
+      assert.match(value, /^"Blanc App Allo"/, `${selector} is ${value}`);
     }
     for (const selector of bangs) {
       const style = await page.locator(selector).first().evaluate((el) => ({ radius: getComputedStyle(el).borderTopLeftRadius, background: getComputedStyle(el).backgroundColor }));

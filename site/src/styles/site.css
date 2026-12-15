@@ -32,10 +32,10 @@
   --font-brand-text: var(--font-site-text);
   --font-brand-display: var(--font-site-display);
   --font-mono: var(--font-site-text);
-  /* Drawings of the app's own UI use its face: Instrument Sans at width 98
-     and +0.01em, declared by BaseLayout from the app's file. Counts and key
-     caps stay Inter, as in the app. */
-  --font-app: "Instrument Sans", var(--font-ui);
+  /* Drawings of the app's own UI use Blanc 2.0's face: Allo at roundness 50
+     with contextual alternates off, declared by BaseLayout from the app's
+     own file (chromium/blanc/island/pages/allo-variable-latin.woff2). */
+  --font-app: "Blanc App Allo", var(--font-ui);
   /* Shortcut glyphs retain the native system font. */
   --font-kbd: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --radius: 6px;
@@ -185,7 +185,7 @@ a { color: inherit; }
    the exact website-nav shadow now shipped by Blanc. */
 .demo-island {
   position: absolute; top: 20px; left: 50%; transform: translateX(-50%); z-index: 5; white-space: nowrap;
-  font-family: var(--font-app); font-variation-settings: "wdth" 98; letter-spacing: 0.01em;
+  font-family: var(--font-app); font-variation-settings: "ROND" 50; font-feature-settings: "clig" 0, "calt" 0; letter-spacing: 0;
   --rim-panel:
     inset 0 1px 0 rgba(255,255,255,0.55),
     inset 0 -6px 10px -8px rgba(14,14,14,0.12),
@@ -309,7 +309,7 @@ a { color: inherit; }
   padding: 0.21em 0.58em; border-radius: 0.5em;
   background: color-mix(in srgb, var(--bang-chip-ink, var(--site-text)) 7%, transparent);
   color: var(--bang-chip-ink, var(--site-text)); font-family: var(--font-app); font-size: 0.96em;
-  font-variation-settings: "wdth" 98; font-weight: 550; letter-spacing: 0.01em; white-space: nowrap;
+  font-variation-settings: "ROND" 50; font-feature-settings: "clig" 0, "calt" 0; font-weight: 550; letter-spacing: 0; white-space: nowrap;
 }
 /* Display headings run large and light: the chip stays the smaller, UI-sized
    thing it is in the app. */

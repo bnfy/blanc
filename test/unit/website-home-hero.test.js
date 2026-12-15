@@ -14,7 +14,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('the hero window draws the app’s own Island over a published capture', () => {
   const src = read('site/src/components/FloatingIslandWindow.astro');
-  assert.match(src, /nativeIslandArt\(\{ styles, document, renderer \}\)/);
+  // The captured tab is drawn as Blanc 2.0 draws tabs: as its site icon.
+  assert.match(src, /nativeIslandArt\(\{ styles, document, renderer, extensionsIcon, tabs: \{\n  icons: Array\.from\(\{ length: measured\.pill\.dots \}, \(\) => favicon\), active: measured\.pill\.activeDot,/);
   // The float view's own shadow, on the surface only, as in the app.
   assert.match(src, /#islandPill::after \{box-shadow: var\(--shadow-island-float\);\}/);
   assert.doesNotMatch(src, /#islandPill \{[^}]*box-shadow/);

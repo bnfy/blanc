@@ -226,7 +226,10 @@ for (const demo of document.querySelectorAll('.native-shield-demo')) {
     const scaleX = s.width / parseFloat(local.width), scaleY = s.height / parseFloat(local.height);
     const center = c.left + c.width / 2;
     const left = Math.max(s.left, Math.min(center - v.width / 2, s.right - v.width));
-    demo.style.setProperty('--view-x', `${((left - s.left) / scaleX).toFixed(2)}px`);
+    // The view's margin is measured from its own row, which need not start
+    // at the stage's edge.
+    const origin = view.parentElement.getBoundingClientRect().left;
+    demo.style.setProperty('--view-x', `${((left - origin) / scaleX).toFixed(2)}px`);
     demo.style.setProperty('--pointer-x', `${((center - left) / v.width * 100).toFixed(2)}%`);
     demo.style.setProperty('--chip-dy', `${((p.bottom - c.bottom) / scaleY).toFixed(2)}px`);
   };

@@ -32,10 +32,10 @@ test('the homepage keeps the live demos in the redesign, each working without th
   assert.match(glance, /<GlanceCard host="louisiana\.dk"/);
   assert.doesNotMatch(glance, /glance-divider|glance-reference/);
   assert.match(read('site/src/components/GlanceCard.astro'), /nativeGlanceCardArt\(\{ styles, document, renderer, host, icon \}\)/);
-  // Every drawn Island and coded illustration uses the app's interface text
-  // since #840: Instrument Sans at width 98 and +0.01em.
+  // Every drawn Island and coded illustration uses Blanc 2.0's interface
+  // text: the fork's Allo at roundness 50, contextual alternates off.
   assert.match(read('site/src/components/GlanceIsland.astro'), /:host \{[^}]*font-family:var\(--font-text\);[^}]*letter-spacing:var\(--text-tracking\);/);
-  assert.match(css, /\.tool-illustration \{[^}]*font-family: "Instrument Sans", var\(--font-ui\);\s*font-variation-settings: "wdth" 98;\s*letter-spacing: 0\.01em;/);
+  assert.match(css, /\.tool-illustration \{[^}]*font-family: var\(--font-app\);\s*font-variation-settings: "ROND" 50;\s*font-feature-settings: "clig" 0, "calt" 0;\s*letter-spacing: 0;/);
   // The app's Spaces list contains its overscroll; the demo's copy must let
   // a page scroll through, or wheeling over the (scaled-up) menu sticks.
   assert.match(read('site/src/components/SpacesDemo.astro'), /#workspaceSwitcherList \{overflow:visible; overscroll-behavior:auto;\}/);
@@ -52,7 +52,7 @@ test('the tools grid carries a wide Bangs card after 1Password that links to /ba
   assert.ok(at > tools.indexOf('<h3>1Password</h3>') && at > more && at < tools.indexOf('</details>'));
   const card = tools.slice(tools.lastIndexOf('<article', at), tools.indexOf('</article>', at));
   assert.match(card, /^<article class="tool-card tool-card-wide rise">\s*<div class="tool-media tool-illustration bang-scene" role="img" aria-label="[^"]+">/);
-  // The drawing keeps .tool-illustration's Instrument Sans, and the selected
+  // The drawing keeps .tool-illustration's Allo, and the selected
   // row's code sits in the app's chip.
   assert.doesNotMatch(css, /\.bang-scene \{[^}]*font-family/);
   assert.match(css, /\.bang-row b \{[^}]*border-radius: 6px;[^}]*background: color-mix\(in srgb, var\(--ink\) 12%, transparent\);/);

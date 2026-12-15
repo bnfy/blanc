@@ -38,7 +38,7 @@ import MemoryChart from '../../components/MemoryChart.astro';
       label="Blanc's Site protection popover over the Netflix website. It shows netflix.com with Blanc Blocker active, ad and tracker blocking switched on, three ads and trackers blocked on this page, and a connection that uses HTTPS."
       tone="#080706" shot="/shots/desktop/netflix.jpg" height={640}
       tab={{ url: 'https://www.netflix.com/', favicon: '/favicons/netflix.com.ico', shield: 3 }}
-      dots={{ count: 4, active: 1 }}
+      tabs={{ active: 1, icons: ['/favicons/youtube.com.ico', '/favicons/netflix.com.ico', '/favicons/nytimes.com.ico', '/favicons/theverge.com.ico'] }}
       popover={{ host: 'netflix.com', count: 3 }}
     />
     <figcaption>The shield opens site controls for the connection, blocking state and page count. This illustration uses a sample count of three blocked requests.</figcaption>

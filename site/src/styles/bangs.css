@@ -96,7 +96,7 @@
    code is what a visitor came for: a long one wraps rather than truncates. */
 .bangs-rows :is(b, kbd) {
   border-radius: 6px; background: color-mix(in srgb, var(--site-text) 7%, transparent); color: var(--site-text);
-  font-family: var(--font-app); font-variation-settings: "wdth" 98; font-weight: 550; letter-spacing: 0.01em;
+  font-family: var(--font-app); font-variation-settings: "ROND" 50; font-feature-settings: "clig" 0, "calt" 0; font-weight: 550; letter-spacing: 0;
 }
 .bangs-rows b { justify-self: start; min-width: 0; padding: 1px 7px; font-size: 12.5px; line-height: 20px; overflow-wrap: anywhere; }
 .bangs-rows kbd { padding: 1px 6px; font-size: 11px; }

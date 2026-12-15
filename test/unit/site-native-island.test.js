@@ -6,21 +6,30 @@ const {pathToFileURL} = require('node:url');
 const root = path.resolve(__dirname, '../..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const load = file => import(pathToFileURL(path.join(root, file)));
+// The replicas draw Blanc 2.0: the fork's Island (chromium/blanc/island),
+// its stylesheet stitched with the layers it imports, as app-island.mjs does.
+const island = file => read(`chromium/blanc/island/${file}`);
+const {forkIslandStyles, forkIslandMessages, forkExtensionsIcon} = require('../../site/src/lib/fork-island-styles.mjs');
 const source = {
-  styles: read('src/renderer/styles.css'),
-  document: read('src/renderer/index.html'),
-  renderer: read('src/renderer/renderer.js'),
+  styles: forkIslandStyles({styles: island('styles.css'), typography: island('pages/typography.css'),
+    appearance: island('pages/appearance.css'), palette: island('pages/visual-themes.css'), prototype: island('prototype.css')}),
+  document: island('index.html'),
+  renderer: island('renderer.js'),
+  extensionsIcon: forkExtensionsIcon({map: JSON.parse(read('chromium/blanc/hairline-map.json')), icons: JSON.parse(read('chromium/blanc/hairline/icons.json'))}),
 };
+// renderer.js's own table for the Island's buttons (ICONS holds the window controls).
+const pillIcons = source.renderer.match(/const PILL_ICONS = \{([\s\S]*?)\n {2}\};/)[1];
+const forkCatalog = forkIslandMessages(island('strings.js'));
 
 test('hero extraction retains native dimensions, material and actual action SVGs', async () => {
   const {nativeIslandArt} = await load('site/src/lib/native-island-art.mjs');
   const art = nativeIslandArt(source);
-  for (const token of ['island-resting-height', 'island-resting-radius', 'pill-zoom', 'shadow-island-resting']) {
+  for (const token of ['island-resting-height', 'island-resting-corner', 'island-resting-shape', 'pill-zoom', 'shadow-island-resting']) {
     const declaration = source.styles.match(new RegExp(`--${token}:[^;]+;`))[0];
     assert.ok(art.css.includes(declaration), token);
   }
   for (const name of ['back', 'forward', 'plus', 'reload', 'heart', 'close']) {
-    const svg = source.renderer.match(new RegExp(`\\b${name}: '(<svg[^']+)'`))[1];
+    const svg = pillIcons.match(new RegExp(`\\b${name}: '(<svg[^']+)'`))[1];
     assert.ok(art.html.includes(svg), name);
   }
   assert.match(art.html, /id="pillShieldCount">1<\/span>/, 'fixed illustration matches the supplied one-count reference');
@@ -35,14 +44,17 @@ test('hero extraction retains native dimensions, material and actual action SVGs
   assert.doesNotMatch(art.html, /horizon-shield\.webp|shield-horizon\.png/);
   assert.doesNotMatch(art.html, /<script|browserAPI/);
   assert.match(art.css, /:host\(\[data-appearance="dark"\]\)/);
-  // The app's UI text (Instrument Sans at a fixed width, with spacing that
+  // The app's UI text (Allo, through the fork's typography layer, with spacing that
   // buttons must inherit) reaches the replica, not just its tokens.
-  assert.match(art.css, /\*, \*::before, \*::after \{[^}]*font-variation-settings: "wdth" var\(--text-width\) !important;/);
+  assert.match(art.css, /--font-text: "Blanc App Allo", [^;]*;/, 'the app face, under the name the site declares');
+  assert.match(art.css, /:host \{[^}]*font-variation-settings: "ROND" 50;[^}]*font-feature-settings: "clig" 0, "calt" 0;/);
+  assert.match(art.css, /:host \{[^}]*color-scheme: light;\}/, 'a light figure ignores the visitor\'s appearance');
   assert.match(art.css, /button, input, select, textarea \{[^}]*letter-spacing: inherit;[^}]*word-spacing: inherit;/);
   for (const file of ['site/src/components/NativeIslandHero.astro', 'site/src/components/SpacesDemo.astro', 'site/src/components/bento/demos/ShieldDemo.astro']) {
     const component = read(file);
     assert.match(component, /:host \{[^}]*var\(--font-text\)[^}]*letter-spacing:var\(--text-tracking\);word-spacing:var\(--text-word-spacing\);/, `${file} hosts the app's UI text`);
-    assert.match(component, /instrument-sans-latin-wdth-normal\.woff2\?url/, `${file} declares Instrument Sans at document level`);
+    assert.match(component, /import nativeFont from '(?:\.\.\/)+chromium\/blanc\/island\/pages\/allo-variable-latin\.woff2\?url'/, `${file} takes the app's own Allo file`);
+    assert.match(component, /@font-face \{font-family:"Blanc App Allo";src:url\('\$\{nativeFont\}'\)/, `${file} declares the app's Allo for its shadow root`);
   }
   assert.match(read('site/src/components/NativeIslandHero.astro'), /aria-hidden="true" inert/);
 });
@@ -67,7 +79,7 @@ test('the shield popover replica renders the native overlay in the states the ap
   const {nativeShieldPopoverArt} = await load('site/src/lib/native-island-art.mjs');
   const {shieldProviderModel, shieldPopoverModel} = require('../../src/main/shield-model.js');
   const {englishT: t} = require('../support/english-t');
-  const overlay = read('src/renderer/overlay.html'), overlayScript = read('src/renderer/overlay.js');
+  const overlay = island('overlay.html'), overlayScript = island('overlay.js');
   const text = html => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
   const art = state => nativeShieldPopoverArt({styles:source.styles, overlay, mark:'/mark.png', host:'nytimes.com', count:24, ...state});
   // A regular tab with Blanc Blocker ready and active, default settings.
@@ -175,8 +187,8 @@ test('hero pause control persists across visibility and reduced-motion changes',
 
 test('the Spaces demo draws the open Island and its Spaces menu from the app’s markup, palette, symbols and strings', async () => {
   const {nativeSpacesArt, loadSpaceIdentity} = await load('site/src/lib/native-island-art.mjs');
-  const Identity = require('../../src/renderer/space-identity.js');
-  const identity = loadSpaceIdentity(read('src/renderer/space-identity.js'));
+  const Identity = require('../../chromium/blanc/island/space-identity.js');
+  const identity = loadSpaceIdentity(island('space-identity.js'));
   assert.deepEqual(identity.PRESETS, Identity.PRESETS);
   assert.deepEqual(identity.SYMBOLS, Identity.SYMBOLS);
   // The sample spaces use shipped presets and symbols, and each page a bundled favicon.
@@ -197,14 +209,14 @@ test('the Spaces demo draws the open Island and its Spaces menu from the app’s
   }
   // New space… is the menu's own command label.
   const catalog = JSON.parse(read('copy/messages/en.json'));
-  assert.match(read('src/renderer/workspace-ui.js'), /button\(t\('ws\.new'\), 'new'/);
+  assert.match(island('workspace-ui.js'), /button\(t\('ws\.new'\), 'new'/);
   assert.match(component, /newSpaceLabel: messages\['ws\.new'\]\.message/);
   // The footer button is named after the current space (workspace-ui.js syncIdentity).
-  assert.match(read('src/renderer/workspace-ui.js'), /t\('ws\.trigger\.current', \{ name: bound\.name \}\)/);
+  assert.match(island('workspace-ui.js'), /t\('ws\.trigger\.current', \{ name: bound\.name \}\)/);
   assert.match(component, /triggerLabel: messages\['ws\.trigger\.current'\]\.message/);
   assert.match(component, /data-trigger-label=\{messages\['ws\.trigger\.current'\]\.message\}/);
-  const sources = {styles: source.styles, overlay: read('src/renderer/overlay.html'), overlayScript: read('src/renderer/overlay.js'),
-    workspaceUi: read('src/renderer/workspace-ui.js'), identity, spaces, newSpaceLabel: catalog['ws.new'].message,
+  const sources = {styles: source.styles, overlay: island('overlay.html'), overlayScript: island('overlay.js'),
+    workspaceUi: island('workspace-ui.js'), identity, spaces, newSpaceLabel: catalog['ws.new'].message,
     triggerLabel: catalog['ws.trigger.current'].message};
   const art = nativeSpacesArt(sources);
 
@@ -218,14 +230,14 @@ test('the Spaces demo draws the open Island and its Spaces menu from the app’s
   assert.match(art.panel, /id="footerWorkspace"\s+class="footer-act ws bound"[^>]*aria-expanded="true"/);
   // In a space the button shows that space's tile instead of the planet,
   // painted and named as workspace-ui.js does it (#1454).
-  assert.match(read('src/renderer/workspace-ui.js'), /tile\(bound, 'ws-tile ws-trigger-tile'\)/);
+  assert.match(island('workspace-ui.js'), /tile\(bound, 'ws-tile ws-trigger-tile'\)/);
   const workLit = Identity.paint(work.color, 'light');
   const named = catalog['ws.trigger.current'].message.replace('{name}', work.name);
   assert.match(art.panel, new RegExp(`id="footerWorkspace"[^>]*data-tooltip="${named}"[^>]*aria-label="${named}"`));
   assert.match(art.panel, new RegExp(`id="footerWorkspace"[^>]*>\\s*<span class="ws-tile ws-trigger-tile" style="--space-fill:${workLit.fill};--space-on:${workLit.on}" data-edge="${workLit.edge}"><svg[^>]*class="ws-symbol">[^]*?</svg></span>\\s*</button>`));
   assert.doesNotMatch(art.panel.match(/id="footerWorkspace"[^]*?<\/button>/)[0], /<circle/, 'the planet is gone in a space');
   assert.match(art.panel, /<span id="footerNewTabKbd" class="footer-kbd">⌘T<\/span>/);
-  assert.ok(art.panel.includes(read('src/renderer/overlay.js').match(/\breload: '(<svg[^']+)'/)[1]), 'Reload is overlay.js’s own icon');
+  assert.ok(art.panel.includes(island('overlay.js').match(/\breload: '(<svg[^']+)'/)[1]), 'Reload is overlay.js’s own icon');
   assert.doesNotMatch(art.panel, /space-mark|pillSpace|<!--/);
   assert.match(art.panel, /<div id="islandDrawer" hidden><\/div>/, 'the Other devices drawer stays closed');
 
@@ -384,38 +396,52 @@ test('the Spaces demo switches like the app, walks once in under five seconds an
 
 test('the resting-Island figures draw a native window in the tab states the app renders', async () => {
   const {nativeWindowArt} = await load('site/src/lib/native-island-art.mjs');
-  const messages = JSON.parse(read('copy/messages/en.json'));
-  const verticalTabs = read('src/renderer/vertical-tabs.js');
-  const base = {...source, overlay: read('src/renderer/overlay.html'), verticalTabs, messages, panelLeft: '/panel-left.svg'};
+  const messages = forkCatalog;
+  const verticalTabs = island('vertical-tabs.js');
+  const base = {...source, overlay: island('overlay.html'), verticalTabs, messages, panelLeft: '/panel-left.svg'};
   const text = html => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 
   // A site: its host and icon, Back live and Forward spent, the Plus, the shield.
-  const site = nativeWindowArt({...base, tab: {url: 'https://github.com/', favicon: '/favicons/github.com.ico', shield: 2}, dots: {count: 3, active: 1}});
+  const site = nativeWindowArt({...base, tab: {url: 'https://github.com/', favicon: '/favicons/github.com.ico', shield: 2}, tabs: {icons: ['/favicons/notion.so.ico', '/favicons/github.com.ico', '/favicons/nytimes.com.ico'], active: 1}});
   assert.match(site.strip, /^<div id="strip">/);
   assert.match(site.strip, /<span id="pillDomain">github\.com<\/span>/);
-  assert.match(site.strip, /id="pillFavicon" class="favicon has-icon" style="background-image:url\(\/favicons\/github\.com\.ico\)"/);
+  // Direction D: the tabs are site icons, the current one underlined, so the
+  // Island hides its own favicon (#pillDots:not(:empty) + #pillFavicon).
+  assert.match(site.strip, /id="pillFavicon" class="favicon has-icon" hidden style="background-image:url\(\/favicons\/github\.com\.ico\)"/);
+  assert.match(site.strip, /<div id="pillDots"><span class="loose-tabs">/);
+  assert.doesNotMatch(site.strip, /pin-dock-well/, 'no pinned tabs, no well');
+  assert.match(site.strip, /<button class="island-dot loose-fav-btn active"><span aria-hidden="true" class="dot-icon dot-peek favicon has-icon" style="background-image:url\(\/favicons\/github\.com\.ico\)">/);
+  for (const rule of ['.loose-fav-btn.active::after {', '.pin-dock-well {', '.dot-icon.favicon {']) assert.ok(site.css.includes(rule), rule);
   assert.match(site.strip, /<div id="pillNav" class="pill-btns"><button class="pill-btn">[\s\S]*?<\/button><button class="pill-btn" disabled>/);
   assert.equal(site.strip.match(/class="island-dot/g).length, 3);
+  // The native Extensions button sits before Reload, the heart and Close.
+  assert.ok(site.strip.includes(`<span id="nativeExtensions" aria-hidden="true">${source.extensionsIcon}</span>`));
+  assert.match(site.strip, /<\/span><button class="pill-btn pill-reload" >[\s\S]*?<button class="pill-btn pill-close" >/);
+  // Pinned tabs lead in a recessed well.
+  const pinned = nativeWindowArt({...base, tab: {url: 'https://github.com/', favicon: '/g.ico', shield: 2}, tabs: {icons: ['/a.ico', '/b.ico', '/g.ico'], active: 2, pinned: 2}});
+  assert.match(pinned.strip, /<div id="pillDots"><span class="pin-dock-well"><button class="island-dot mini-pin-tile pinned">[\s\S]*?<\/span><span class="loose-tabs"><button class="island-dot loose-fav-btn active">/);
+  assert.equal(pinned.strip.match(/mini-pin-tile/g).length, 2);
   assert.match(site.strip, /<span id="pillShieldCount">2<\/span>/);
   assert.match(site.strip, /id="pillNewTab"/);
   assert.match(site.strip, /<button id="pillSlash"[^>]* hidden>/, 'a site hides the / keycap (renderPillLabel)');
   assert.match(site.strip, /<button id="pillPrivateChip"[^>]* hidden>/);
   assert.equal(site.rail, '');
   assert.equal(site.popover, '');
-  const quiet = nativeWindowArt({...base, tab: {url: 'https://github.com/', favicon: '/f.ico', shield: 'quiet'}, dots: {count: 4, active: 1}});
+  const quiet = nativeWindowArt({...base, tab: {url: 'https://github.com/', favicon: '/f.ico', shield: 'quiet'}, tabs: {icons: ['/a.ico', '/f.ico'], active: 1}});
   assert.match(quiet.strip, /id="pillShield" class="shield shield-quiet"/);
   assert.match(quiet.strip, /<span id="pillShieldCount"><\/span>/);
 
   // A private new tab: the placeholder and / keycap, no favicon or shield,
-  // nowhere to go back to, hollow dots and the private chip and theme.
-  const priv = nativeWindowArt({...base, tab: {url: 'blanc://newtab/?private=1', private: true}, dots: {count: 3, active: 1}});
+  // nowhere to go back to, dashed tabs and the private chip and theme.
+  const priv = nativeWindowArt({...base, tab: {url: 'blanc://newtab/?private=1', private: true}, tabs: {icons: ['/a.ico', 'internal', '/b.ico'], active: 1}});
   assert.ok(priv.strip.includes(`<span id="pillDomain" class="placeholder">${messages['pill.placeholder'].message}</span>`));
   assert.match(priv.strip, /<button id="pillSlash"[^>]*>\/<\/button>/);
   assert.doesNotMatch(priv.strip, /<button id="pillSlash"[^>]* hidden>/);
   assert.match(priv.strip, /id="pillFavicon" class="favicon internal"/);
   assert.match(priv.strip, /id="pillShield" class="shield" aria-expanded="false" hidden/);
   assert.match(priv.strip, /<button class="pill-btn" disabled>[\s\S]*?<\/button><button class="pill-btn" disabled>/);
-  assert.equal(priv.strip.match(/class="island-dot( active)? private"/g).length, 3);
+  assert.equal(priv.strip.match(/class="island-dot loose-fav-btn( active)? private"/g).length, 3);
+  assert.match(priv.strip, /<button class="island-dot loose-fav-btn active private"><span aria-hidden="true" class="dot-icon dot-peek favicon internal">/);
   assert.doesNotMatch(priv.strip, /<button id="pillPrivateChip"[^>]* hidden>/);
   for (const rule of ['.native-window[data-theme="private"] {', '.island-dot.private {', '#islandPill #pillFavicon.internal {']) {
     assert.ok(priv.css.includes(rule), rule);
@@ -424,7 +450,7 @@ test('the resting-Island figures draw a native window in the tab states the app 
   assert.match(priv.css, /#pillDomain\.placeholder \{\s*animation: none;/);
 
   // The shield popover open over a site, as the app's summary step.
-  const open = nativeWindowArt({...base, tab: {url: 'https://www.netflix.com/', favicon: '/f.ico', shield: 3}, dots: {count: 4, active: 1}, popover: {host: 'netflix.com', count: 3, mark: '/mark.png'}});
+  const open = nativeWindowArt({...base, tab: {url: 'https://www.netflix.com/', favicon: '/f.ico', shield: 3}, tabs: {icons: ['/a.ico', '/f.ico'], active: 1}, popover: {host: 'netflix.com', count: 3, mark: '/mark.png'}});
   assert.match(open.strip, /id="islandPill" class="no-drag shield-open"/);
   assert.match(open.strip, /id="pillShield" class="shield" aria-expanded="true"/);
   assert.match(open.popover, /^<div class="native-shield-view"><div id="shieldPopPointer"/);
@@ -433,9 +459,10 @@ test('the resting-Island figures draw a native window in the tab states the app 
   }
   assert.ok(open.css.includes('#islandPill.shield-open {'));
 
-  // Vertical tabs: the rail's own markup with sample rows, and the pill without dots or Plus.
-  const rail = nativeWindowArt({...base, tab: {url: 'https://github.com/', favicon: '/f.ico', shield: 'quiet'}, dots: {count: 2, active: 1},
+  // Vertical tabs: the rail's own markup with sample rows, and the pill without tabs or Plus.
+  const rail = nativeWindowArt({...base, tab: {url: 'https://github.com/', favicon: '/f.ico', shield: 'quiet'}, tabs: {icons: ['/n.ico', '/f.ico'], active: 1},
     rail: {active: 1, tabs: [{title: 'Notion', favicon: '/n.ico'}, {title: 'GitHub', favicon: '/g.ico'}]}});
+  assert.match(rail.strip, /id="pillFavicon" class="favicon has-icon" style="background-image:url\(\/f\.ico\)"/, 'the rail hides the tabs, so the Island keeps its favicon');
   assert.match(rail.rail, /^<aside id="verticalTabsRail" class="vertical-tabs-rail no-drag" aria-label="Vertical tabs">/);
   assert.ok(rail.rail.includes(`<h2 class="vertical-tabs-section-heading">${messages['rail.section.tabs'].message}<span>2</span></h2>`));
   assert.match(rail.rail, /<div class="vertical-tab-row active" role="listitem">[\s\S]*?GitHub/);
@@ -448,9 +475,9 @@ test('the resting-Island figures draw a native window in the tab states the app 
   assert.match(rail.css, /url\("\/panel-left\.svg"\)/);
 
   // States the app never draws fail at build time.
-  assert.throws(() => nativeWindowArt({...base, tab: {url: 'blanc://newtab/', shield: 1}, dots: {count: 1, active: 0}}), /only a site shows the shield/);
-  assert.throws(() => nativeWindowArt({...base, tab: {url: 'blanc://newtab/?private=1', private: true}, dots: {count: 1, active: 0}, popover: {host: 'x', count: 1}}), /popover opens from a regular tab/);
-  assert.throws(() => nativeWindowArt({...base, document: source.document.replace('<aside id="verticalTabsRail"', '<aside id="x"'), tab: {url: 'https://a.b/', favicon: '/f', shield: 'quiet'}, dots: {count: 1, active: 0}, rail: {active: 0, tabs: []}}), /Missing native vertical tabs markup/);
+  assert.throws(() => nativeWindowArt({...base, tab: {url: 'blanc://newtab/', shield: 1}, tabs: {icons: ['/x.ico'], active: 0}}), /only a site shows the shield/);
+  assert.throws(() => nativeWindowArt({...base, tab: {url: 'blanc://newtab/?private=1', private: true}, tabs: {icons: ['/x.ico'], active: 0}, popover: {host: 'x', count: 1}}), /popover opens from a regular tab/);
+  assert.throws(() => nativeWindowArt({...base, document: source.document.replace('<aside id="verticalTabsRail"', '<aside id="x"'), tab: {url: 'https://a.b/', favicon: '/f', shield: 'quiet'}, tabs: {icons: ['/x.ico'], active: 0}, rail: {active: 0, tabs: []}}), /Missing native vertical tabs markup/);
 });
 
 test('the private-tabs figure draws the private Start Page captured from public v1.36.0', () => {

@@ -1,6 +1,24 @@
 // Build-time extraction only. Native renderer code is never executed on the site
 // (space-identity.js's pure colour and symbol tables are evaluated at build time).
 // Fail if the native anatomy changes instead of silently shipping a hand-drawn substitute.
+// Replicas draw Blanc 2.0's default theme.
+export const REPLICA_THEME = 'champagne';
+
+// True when `selector` is `list` or one of its comma-separated members
+// (commas inside :is() and other parentheses don't split).
+function listed(list, selector) {
+  if (list === selector) return true;
+  const members = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] === '(') depth++;
+    else if (list[i] === ')') depth--;
+    else if (list[i] === ',' && depth === 0) { members.push(list.slice(start, i).trim()); start = i + 1; }
+  }
+  members.push(list.slice(start).trim());
+  return members.includes(selector);
+}
+
 function nativeRules(styles) {
   const clean = styles.replace(/\/\*[\s\S]*?\*\//g, '');
   const rules = [...clean.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
@@ -11,9 +29,16 @@ function nativeRules(styles) {
     if (!rule) throw new Error(`Missing native Island rule: ${selector}`);
     return `${selector} {${rule.body}}`;
   };
-  const root = rules.filter(rule => rule.selector === ':root');
-  if (root.length < 2) throw new Error('Missing native light/dark tokens');
-  const tokens = `:host {${root[0].body}}\n:host([data-appearance="dark"]) {${root[1].body}}`;
+  // Blanc 2.0's tokens: every plain :root rule, then the default theme
+  // (Champagne, which the palette groups with the unset theme); dark adds the
+  // dark rules and Champagne's dark block. The app's :root asks for
+  // `light dark`; a figure follows its own appearance, never the visitor's.
+  const bodies = selectors => rules.filter(rule => selectors.some(selector => listed(rule.selector, selector))).map(rule => rule.body);
+  const light = bodies([':root', `:root[data-visual-theme="${REPLICA_THEME}"]`]);
+  const dark = bodies([':root[data-theme="dark"]', ':root:is([data-theme="dark"], [data-theme="private"])',
+    `:root[data-visual-theme="${REPLICA_THEME}"][data-theme="dark"]`]);
+  if (!light.some(body => body.includes('--canvas:')) || !dark.some(body => body.includes('--canvas:'))) throw new Error('Missing native light/dark tokens');
+  const tokens = `:host {${light.join('')}color-scheme: light;}\n:host([data-appearance="dark"]) {${dark.join('')}color-scheme: dark;}`;
   // A rule written against the chrome document (:root[data-theme="private"],
   // body.mac …), aimed at the figure's .native-window, which carries the same
   // attributes. `last` takes the final rule of that name, such as the
@@ -22,35 +47,80 @@ function nativeRules(styles) {
     const matches = rules.filter(rule => rule.selector === selector);
     const rule = last ? matches.at(-1) : matches[0];
     if (!rule) throw new Error(`Missing native Island rule: ${selector}`);
-    return `${selector.replace(/:root|body/g, '.native-window')} {${rule.body}}`;
+    // The private theme's palette comes from the default theme's own block too.
+    const themed = selector === ':root[data-theme="private"]'
+      ? bodies([`:root[data-visual-theme="${REPLICA_THEME}"][data-theme="private"]`]).join('') : '';
+    return `${selector.replace(/:root|body/g, '.native-window')} {${rule.body}${themed}}`;
   };
   return { rules, take, tokens, scoped };
 }
 
-export function nativeIslandArt({ styles, document, renderer, extraSelectors = [] }) {
+// The resting Island's tabs as Direction D draws them (renderer.js
+// islandDots and tabDot): the pinned tabs as tiles in a recessed well, then
+// the open tabs as bare site icons, the current one underlined. `icons` are
+// the tabs' favicon URLs in order ('internal' for one of Blanc's own pages),
+// `pinned` how many lead, `active` the current tab's index, `private` whether
+// they are private tabs (a dashed outline).
+export const DEFAULT_ISLAND_TABS = {
+  icons: ['/favicons/github.com.ico', '/favicons/notion.so.ico', '/favicon.svg', '/favicons/nytimes.com.ico', '/favicons/youtube.com.ico'],
+  active: 2,
+};
+
+const TAB_SELECTORS = [
+  '#pillDots, .pin-dock-well, .loose-tabs', '#pillDots', '.pin-dock-well', '.loose-tabs',
+  '.island-dot', '.mini-pin-tile', '.mini-pin-tile.active', '.loose-fav-btn', '.loose-fav-btn.active',
+  '.loose-fav-btn.active::after', '.dot-icon.favicon', '.dot-icon:not(.loading)', '.dot-icon.internal',
+];
+
+function islandTabs({ icons, active, pinned = 0, private: isPrivate = false }) {
+  if (!Array.isArray(icons) || !icons[active]) throw new Error('Island tabs: the current tab needs an icon');
+  const tab = (url, index) => {
+    const kind = index < pinned ? 'mini-pin-tile pinned' : 'loose-fav-btn';
+    const face = url === 'internal' ? 'dot-icon dot-peek favicon internal'
+      : `dot-icon dot-peek favicon has-icon" style="background-image:url(${escapeHtml(url)})`;
+    return `<button class="island-dot ${kind}${index === active ? ' active' : ''}${isPrivate ? ' private' : ''}"><span aria-hidden="true" class="${face}"></span></button>`;
+  };
+  const well = icons.slice(0, pinned).map(tab).join('');
+  const loose = icons.slice(pinned).map((url, i) => tab(url, i + pinned)).join('');
+  return `<div id="pillDots">${well ? `<span class="pin-dock-well">${well}</span>` : ''}${loose ? `<span class="loose-tabs">${loose}</span>` : ''}</div>`;
+}
+
+// `extensionsIcon` is the native Extensions button's glyph (app-island.mjs),
+// which Chromium draws over the Island's #nativeExtensions slot.
+export function nativeIslandArt({ styles, document, renderer, extensionsIcon, extraSelectors = [], tabs = DEFAULT_ISLAND_TABS }) {
+  if (!extensionsIcon?.startsWith('<svg')) throw new Error('Missing native Extensions icon');
   const { take, tokens } = nativeRules(styles);
   const selectors = [
-    // The app's UI-text width and the spacing its buttons inherit.
-    '*', '*, *::before, *::after', 'button, input, select, textarea',
-    'button', 'button svg', '#islandPill', '#islandPill::after', '#pillDots',
+    // The spacing the app's buttons inherit.
+    '*', 'button, input, select, textarea',
+    'button', 'button svg', '#islandPill', '#islandPill::after',
     '.pill-btns', '.pill-btn', '.pill-btn:disabled', '.pill-btn svg', '.pill-sep',
-    '.island-dot', '.island-dot.active', '#pillDomain', '.pill-shortcuts',
+    ...TAB_SELECTORS, '#pillDomain', '.pill-shortcuts',
     '.pill-slash, .pill-shortcut', '.pill-slash::before, .pill-shortcut::before',
     '.pill-shortcut svg', '.shield', '.shield svg', '#pillShieldCount', '#pillShieldCount:empty',
     '.shield.shield-quiet', '.favicon', '.favicon.has-icon', '#pillFavicon',
+    // The Hairline glyphs' one line weight and sizes (owner, December 10, 2026).
+    'svg[data-hl="16"], svg[data-hl="16"] *', 'svg[data-hl]', '#islandPill svg[data-hl] *',
+    '#islandPill svg[data-hl], #islandPill svg[data-hl] *', '#pillNav .pill-btn svg',
+    '#pillActions .pill-close svg', '#pillActions .pill-reload svg', '#pillActions', '#nativeExtensions',
     ...extraSelectors,
   ];
-  const css = `${tokens}\n${selectors.map(take).join('\n')}`;
+  // The native button draws its glyph at 16 screen pixels in the controls' ink.
+  const extensions = '#nativeExtensions {display: inline-grid; place-items: center; color: var(--glyph);}\n'
+    + '#nativeExtensions svg {width: calc(16px / var(--pill-zoom)); height: calc(16px / var(--pill-zoom)); fill: none; stroke: currentColor;}';
+  const css = `${tokens}\n${selectors.map(take).join('\n')}\n${extensions}`;
   const start = document.indexOf('<div id="islandPill"');
   const end = document.indexOf('<header id="glanceHeader"', start);
   if (start < 0 || end < start) throw new Error('Missing native resting Island markup');
   const icon = key => rendererIcon(renderer, key);
-  const button = (key, extra = '') => `<button class="pill-btn" ${extra}>${icon(key)}</button>`;
+  const button = (key, extra = '', className = 'pill-btn') => `<button class="${className}" ${extra}>${icon(key)}</button>`;
   let html = stripInterfaceKeys(document.slice(start, end).trim());
   html = html.replace('<div id="pillNav" class="pill-btns"></div>',
     `<div id="pillNav" class="pill-btns">${button('back')}${button('forward', 'disabled')}</div>`);
-  html = html.replace('<div id="pillDots"></div>', `<div id="pillDots">${[0, 1, 2, 3, 4].map(i => `<button class="island-dot${i === 2 ? ' active' : ''}"></button>`).join('')}</div>`);
-  html = html.replace('id="pillFavicon" class="favicon"', 'id="pillFavicon" class="favicon has-icon" style="background-image:url(/favicon.svg)"');
+  html = html.replace('<div id="pillDots"></div>', islandTabs(tabs));
+  // styles.css: with the tabs showing, the current tab's icon is among them,
+  // so the Island hides its own favicon (#pillDots:not(:empty) + #pillFavicon).
+  html = html.replace('id="pillFavicon" class="favicon"', 'id="pillFavicon" class="favicon has-icon" hidden style="background-image:url(/favicon.svg)"');
   if (!html.includes('<span id="pillDomain">new tab</span>')) throw new Error('Missing native resting Island markup: pillDomain');
   html = html.replace('<span id="pillDomain">new tab</span>', '<span id="pillDomain">blanc.day</span>');
   html = html.replace(/(<button id="pillSlash"[\s\S]*?<\/button>)/, `$1<button id="pillNewTab" class="pill-btn pill-shortcut">${icon('plus')}</button>`);
@@ -58,13 +128,20 @@ export function nativeIslandArt({ styles, document, renderer, extraSelectors = [
   // This is a fixed illustration state, not a measurement of this website.
   html = html.replace('id="pillShield" class="shield" aria-expanded="false" hidden', 'id="pillShield" class="shield" aria-expanded="false"');
   html = html.replace('<span id="pillShieldCount"></span>', '<span id="pillShieldCount">1</span>');
-  html = html.replace('<div id="pillActions" class="pill-btns"></div>', `<div id="pillActions" class="pill-btns">${button('reload')}${button('heart')}${button('close')}</div>`);
+  // renderer.js appends Reload, the heart and Close after the native
+  // Extensions slot.
+  const actions = '<div id="pillActions" class="pill-btns"><span id="nativeExtensions" aria-hidden="true"></span></div>';
+  if (!html.includes(actions)) throw new Error('Missing native resting Island markup: pillActions');
+  html = html.replace(actions, `<div id="pillActions" class="pill-btns"><span id="nativeExtensions" aria-hidden="true">${extensionsIcon}</span>`
+    + `${button('reload', '', 'pill-btn pill-reload')}${button('heart')}${button('close', '', 'pill-btn pill-close')}</div>`);
   return { css, html };
 }
 
-// renderer.js ICONS entry `key`, an inline SVG string.
+// renderer.js PILL_ICONS entry `key` (the Island's own glyphs; ICONS holds
+// the window controls), or the script's only table, an inline SVG string.
 function rendererIcon(renderer, key) {
-  const value = renderer.match(new RegExp(`\\b${key}: '(<svg[^']+)'`))?.[1];
+  const table = renderer.match(/const PILL_ICONS = \{([\s\S]*?)\n {2}\};/)?.[1] ?? renderer;
+  const value = table.match(new RegExp(`\\b${key}: '(<svg[^']+)'`))?.[1];
   if (!value) throw new Error(`Missing native Island icon: ${key}`);
   return value;
 }
@@ -89,7 +166,7 @@ export function nativeGlanceCardArt({ styles, document, renderer, host, icon }) 
     return `${selector} {${rule.body}}`;
   };
   const selectors = [
-    '*', '*, *::before, *::after', 'button, input, select, textarea', 'button', 'button svg',
+    '*', 'button, input, select, textarea', 'button', 'button svg',
     '.favicon', '.favicon.has-icon',
     '.glance-header', '.glance-copy', '.glance-eyebrow', '.glance-tab-identity',
     '.glance-tab-identity .favicon', '#glanceTitle', '.glance-actions', '.glance-header button',
@@ -192,7 +269,7 @@ const SPACES_MENU_SELECTORS = [
   '#workspaceSwitcher.ws-switcher', '#workspaceSwitcherList', '.ws-commands',
   '.ws-tile', '.ws-tile[data-edge="true"], .ws-editor[data-edge="true"] .ws-symbol-button[aria-checked="true"]',
   '.ws-symbol, .ws-glyph', '.ws-row', '.ws-row-main',
-  '.ws-row:hover .ws-row-main, .ws-row-main:focus-visible, .ws-row-main.on', '.ws-row-main:active',
+  '.ws-row-main.on', '.ws-row:hover .ws-row-main:not(.on), .ws-row-main:focus-visible', '.ws-row-main:active',
   '.ws-row-name', '.ws-row-count', '.ws-row-main.on::after', '.ws-cmd', '.ws-cmd .ws-glyph',
 ];
 
@@ -206,9 +283,9 @@ export function loadSpaceIdentity(source) {
 }
 
 const escapeHtml = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-// An inline SVG from a [tag, attributes] list on a 24×24 grid, as
+// An inline SVG from a [tag, attributes] list on Hairline's 16×16 grid, as
 // workspace-ui.js svgFrom (with a class) and renderer.js symbolSvg (without).
-const svgMarkup = (elements, className) => `<svg viewBox="0 0 24 24" aria-hidden="true"${className ? ` class="${className}"` : ''}>${
+const svgMarkup = (elements, className) => `<svg viewBox="0 0 16 16" data-hl="16" aria-hidden="true"${className ? ` class="${className}"` : ''}>${
   elements.map(([tag, attrs]) => `<${tag} ${Object.entries(attrs).map(([key, value]) => `${key}="${value}"`).join(' ')}/>`).join('')}</svg>`;
 
 // The open Island's rules the Spaces demo draws: the panel card, its address
@@ -244,7 +321,7 @@ function spaceTabRows(pages) {
 export function nativeSpacesArt({ styles, overlay, overlayScript, workspaceUi, identity, spaces, newSpaceLabel, triggerLabel }) {
   if (!triggerLabel?.includes('{name}')) throw new Error('Spaces demo: the Spaces button label needs {name}');
   const { take, tokens } = nativeRules(styles);
-  const base = ['*', '*, *::before, *::after', 'button, input, select, textarea', 'button', 'button svg', '.favicon', '.favicon.has-icon'];
+  const base = ['*', 'button, input, select, textarea', 'button', 'button svg', '.favicon', '.favicon.has-icon'];
   const css = [tokens, ...[...base, ...SPACES_PANEL_SELECTORS, ...SPACES_MENU_SELECTORS].map(take)].join('\n');
   const painted = spaces.map(space => {
     const light = identity.paint(space.color, 'light'), dark = identity.paint(space.color, 'dark');
@@ -320,9 +397,10 @@ function spacesMenu({ overlay, workspaceUi, identity, painted, newSpaceLabel }) 
 //   tab.url      'https://host/…' for a site, 'blanc://newtab/' for a new tab
 //                (placeholder label, the / keycap, no favicon or shield)
 //   tab.favicon  the site's icon URL
-//   tab.private  a private tab: the private theme, chip and hollow dots
+//   tab.private  a private tab: the private theme, chip and dashed tabs
 //   tab.shield   'quiet' (nothing blocked) or a blocked count, for a site
-//   dots         {count, active} for the active group's tabs
+//   tabs         {icons, active, pinned} for the active group's tabs, as
+//                islandTabs draws them
 //   popover      {host, count, mark}: the Site protection summary, open
 //   rail         {tabs: [{title, favicon}], active}: vertical tabs on, with
 //                vertical-tabs.js as `verticalTabs` and panel-left.svg's URL
@@ -330,7 +408,7 @@ function spacesMenu({ overlay, workspaceUi, identity, painted, newSpaceLabel }) 
 // The strip and the page are laid out at desktop size; the figure scales the
 // whole window to fit (NativeWindowFigure.astro). Strings come from the
 // interface catalog (`messages`, copy/messages/en.json).
-export function nativeWindowArt({ styles, document, renderer, overlay, verticalTabs, messages, tab, dots, popover, rail, panelLeft }) {
+export function nativeWindowArt({ styles, document, renderer, extensionsIcon, overlay, verticalTabs, messages, tab, tabs, popover, rail, panelLeft }) {
   const t = key => {
     const message = messages[key]?.message;
     if (!message) throw new Error(`Missing interface string: ${key}`);
@@ -347,7 +425,7 @@ export function nativeWindowArt({ styles, document, renderer, overlay, verticalT
     '#pillPrivateChip, #pillSourceChip', '#pillPrivateChip', '#pillPrivateChip svg',
     ...(popover ? SHIELD_OPEN_SELECTORS : []),
   ];
-  const pill = nativeIslandArt({ styles, document, renderer, extraSelectors });
+  const pill = nativeIslandArt({ styles, document, renderer, extensionsIcon, extraSelectors, tabs: { ...tabs, private: tab.private } });
   const { rules, take, scoped } = nativeRules(styles);
   const css = [pill.css,
     // The placeholder's shimmer is motion; a still figure draws its
@@ -355,7 +433,7 @@ export function nativeWindowArt({ styles, document, renderer, overlay, verticalT
     scoped('#pillDomain.placeholder', { last: true }),
     scoped(':root[data-theme="private"]'),
     ...(rail ? [scoped(':root[data-tab-layout="vertical"] #strip'), scoped(':root[data-tab-layout="vertical"] #pillDots'),
-      scoped(':root[data-tab-layout="vertical"] #pillNewTab'), scoped(':root[data-theme="private"] .vertical-tabs-rail::after'),
+      scoped(':root[data-tab-layout="vertical"] #pillNewTab'),
       scoped('body.mac .vertical-tabs-toolbar'),
       scoped('body.mac .vertical-tabs-toolbar .vertical-tabs-layout-button'),
       ...[...new Set(rules.map(rule => rule.selector).filter(selector => /^\.vertical-tab/.test(selector)))].map(take)] : []),
@@ -370,12 +448,13 @@ export function nativeWindowArt({ styles, document, renderer, overlay, verticalT
   // renderer.js: a fresh tab has nowhere to go back to.
   html = html.replace(/<div id="pillNav" class="pill-btns">[\s\S]*?<\/div>/,
     `<div id="pillNav" class="pill-btns"><button class="pill-btn"${internal ? ' disabled' : ''}>${icon('back')}</button><button class="pill-btn" disabled>${icon('forward')}</button></div>`);
-  html = html.replace(/<div id="pillDots">[\s\S]*?<\/div>/, `<div id="pillDots">${Array.from({ length: dots.count }, (_, i) =>
-    `<button class="island-dot${i === dots.active ? ' active' : ''}${tab.private ? ' private' : ''}"></button>`).join('')}</div>`);
+  // With the rail on, the Island hides its tabs and keeps its own favicon.
+  if (rail) html = html.replace(' hidden style="background-image:url(/favicon.svg)"', ' style="background-image:url(/favicon.svg)"');
   if (internal) {
     // setFavicon: an internal page's mark, which the resting Island hides;
     // renderPillLabel: the placeholder and the / keycap.
-    set(' class="favicon has-icon" style="background-image:url(/favicon.svg)"', ' class="favicon internal"');
+    html = html.replace(/ class="favicon has-icon"( hidden)? style="background-image:url\(\/favicon\.svg\)"/, ' class="favicon internal"$1');
+    if (!html.includes('id="pillFavicon" class="favicon internal"')) throw new Error('Missing native window markup: pillFavicon');
     set('<span id="pillDomain">blanc.day</span>', `<span id="pillDomain" class="placeholder">${escapeHtml(t('pill.placeholder'))}</span>`);
     html = html.replace(/(<button id="pillSlash"[^>]*?) hidden>/, '$1>');
   } else {
