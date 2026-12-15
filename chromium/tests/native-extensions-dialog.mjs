@@ -21,6 +21,7 @@ assert.equal(process.platform, 'darwin');
 assert.equal(fs.existsSync(out), false, 'expected a new results folder');
 fs.mkdirSync(out, {recursive: true});
 const extension = fileURLToPath(new URL('./fixtures/extensions-dialog/', import.meta.url));
+const artwork = new URL('../blanc/island/pages/icon-sunrise-gold.png', import.meta.url);
 const manifest = JSON.parse(fs.readFileSync(path.join(extension, 'manifest.json')));
 const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-extensions-dialog-'));
 const result = {candidate: config.candidate, checks: [], shots: []};
@@ -222,7 +223,8 @@ async function captureLayouts(theme) {
   result.checks.push('Captured Installed, Discover, search and narrow detail in ' + theme);
 }
 
-let disabledIcons;
+const themes = ['light', 'dark'];
+const placeholderIcons = {};
 async function exerciseDialog() {
   await appearance('light');
   await openFixture();
@@ -237,8 +239,12 @@ async function exerciseDialog() {
       ${query(control('open'))}?.disabled === ${!value}`, 'Island action availability ' + value);
     assert.equal((await w.native('extensionInstalled', [id]))?.enabled, value);
     if (!value) {
-      disabledIcons = await icons();
+      const disabledIcons = await icons();
       assert.ok(disabledIcons[1] === hero, 'turning off preserved the action icon in the hero');
+      for (const theme of themes) {
+        assert.ok(disabledIcons.every((image, i) => image !== placeholderIcons[theme][i]),
+          'disabled row and hero loaded action.default_icon instead of the ' + theme + ' placeholder');
+      }
       assert.equal(await w.hostEval(`getComputedStyle(${query(enabled)}).backgroundColor ===
         getComputedStyle(${query(privateSwitch)}).backgroundColor`), true, 'matching unchecked tracks under the pointer and at rest');
     }
@@ -272,15 +278,18 @@ async function exerciseDialog() {
   for (const type of ['keyDown', 'keyUp'])
     await f.host.send('Input.dispatchKeyEvent', {type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13});
   await expectPopup('06-enter');
-  await openFixture();
-  await cancelRemoval();
-  await closePanel();
-  for (const theme of ['light', 'dark']) {
+  for (const theme of themes) {
     if (theme === 'dark') await appearance(theme);
     await openFixture();
     await checked(privateSwitch, true);
     await captureLayouts(theme);
   }
+  // Only uninstall needs macOS window access. Keep it last so a blocked
+  // desktop session still records both profiles and all renderer captures.
+  await appearance('light');
+  await openFixture();
+  await cancelRemoval();
+  await closePanel();
 }
 
 async function exerciseDeveloperOff() {
@@ -291,7 +300,7 @@ async function exerciseDeveloperOff() {
   await capture('light-private-warning');
   await checked(privateSwitch, false);
   await click(privateSwitch);
-  for (const theme of ['light', 'dark']) {
+  for (const theme of themes) {
     if (theme === 'dark') {
       await closePanel();
       await appearance(theme);
@@ -302,9 +311,8 @@ async function exerciseDeveloperOff() {
       ${query(enabled)}?.disabled && !${query(row + ' .extension-row-open')}`, 'Developer mode banner with See in Chrome');
     await checked(enabled, false);
     assert.equal((await w.native('extensionInstalled', [id]))?.enabled, false);
-    // Same name, no artwork. Neither icon in the main run may be this placeholder.
-    const placeholders = await icons();
-    assert.ok(disabledIcons.every((image, i) => image !== placeholders[i]), 'disabled row and hero loaded action.default_icon');
+    // Same name, no artwork. Save both placeholders for the main profile.
+    placeholderIcons[theme] = await icons();
     await capture(theme + '-developer');
   }
   result.checks.push('Developer mode off warned before reload and showed See in Chrome after Chromium disabled the fixture');
@@ -336,17 +344,16 @@ async function run(developerMode, directory, scenario) {
 }
 
 try {
-  // Only the first copy declares artwork, and only on the action. The
-  // second launch uses the original iconless manifest and a fresh profile.
+  // Collect the iconless reference in its own profile before the main run.
+  await run(false, extension, exerciseDeveloperOff);
+  // Only the action declares artwork in this copy.
   const withIcon = path.join(parent, 'with-icon');
   fs.cpSync(extension, withIcon, {recursive: true});
-  fs.copyFileSync(new URL('../blanc/island/pages/icon-sunrise-gold.png', import.meta.url),
-    path.join(withIcon, 'icon.png'));
+  fs.copyFileSync(artwork, path.join(withIcon, 'icon.png'));
   fs.writeFileSync(path.join(withIcon, 'manifest.json'), JSON.stringify({
     ...manifest, action: {...manifest.action, default_icon: 'icon.png'},
   }));
   await run(true, withIcon, exerciseDialog);
-  await run(false, extension, exerciseDeveloperOff);
   result.result = 'pass';
 } catch (error) {
   result.result = error.code === 'BLANC_ENVIRONMENT_STOP' ? 'blocked-environment' : 'fail';

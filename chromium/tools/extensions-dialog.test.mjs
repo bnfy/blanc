@@ -419,6 +419,50 @@ test('the native reload check uses Views and denied window access stops only the
   assert.equal(desktopCalls, 2);
 });
 
+test('a blocked uninstall leaves both profiles and all earlier captures in result.json', async () => {
+  const script = fs.readFileSync(new URL('../tests/native-extensions-dialog.mjs', import.meta.url), 'utf8');
+  // Run the scenario order and report writer with simulated profiles and no desktop access.
+  const scenarios = script.slice(script.indexOf('async function cancelReload('), script.indexOf('async function run('));
+  const main = script.slice(script.lastIndexOf('\ntry {'));
+  const result = {checks: [], shots: []};
+  const capture = name => result.shots.push(name + '.png');
+  let developer, on, reload, saved;
+  await vm.runInNewContext(`(async () => { ${scenarios} ${main} })()`, {
+    assert, EnvironmentStop, result, process: {}, console: {log() {}},
+    extension: 'fixture', artwork: 'icon', manifest: {}, parent: 'tmp', out: 'out',
+    path: {join: (...parts) => parts.join('/')},
+    fs: {cpSync() {}, copyFileSync() {}, rmSync() {}, writeFileSync(file, data) {
+      if (file === 'out/result.json') saved = JSON.parse(data);
+    }},
+    async run(mode, directory, scenario) { developer = on = mode; reload = true; await scenario(); },
+    f: {process: {pid: 42}, host: {send() {}}},
+    w: {
+      hostEval: expression => !expression.includes('hasAttribute'),
+      call: () => ({width: 1000, height: 800}),
+      native(method, args) {
+        if (method === 'extensionInstalled') return {enabled: on};
+        if (args) { reload = false; return true; }
+        return reload ? {visible: true, active: true} : null;
+      },
+      async waitFor(read, matches) { assert.ok(matches(await read())); },
+    },
+    enabled: 'toggle', privateSwitch: 'private', site: 'site', id: 'id', row: 'row', panelOpen: 'open',
+    control: name => name, query: name => name, translated: key => key,
+    appearance() {}, openFixture() {}, closePanel() {}, check() {}, checked() {},
+    click(target) { if (target === 'toggle') on = !on; },
+    icons: () => developer ? ['icon', 'icon'] : ['letter', 'letter'],
+    capture, expectPopup(name) { capture(name); result.checks.push(name); },
+    execFileSync() { throw Error('Desktop access denied'); },
+  });
+  assert.equal(saved.result, 'blocked-environment', saved.error);
+  assert.match(saved.error, /CGWindowList/);
+  assert.equal(saved.checks.length, 8);
+  assert.deepEqual(saved.shots, ['light-private-warning.png', 'light-developer.png', 'dark-developer.png',
+    '01-installed.png', '02-disabled.png', '03-enabled.png', '04-on-click.png', '05-private.png',
+    '06-row-open.png', '06-enter.png', ...['light', 'dark'].flatMap(theme =>
+      ['installed', 'discover-empty', 'discover-query', 'narrow-detail'].map(name => theme + '-' + name + '.png'))]);
+});
+
 test('theme Enter applies once, and removal waits for confirmation', async () => {
   const {panel, key, calls, control} = harness([entry('Sun', {theme: true, active: false, runnable: false})]);
   await panel.show();
