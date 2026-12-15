@@ -159,6 +159,22 @@ function inspectButton({width, height, pixels}) {
   return {amber, contrasting, glyph, theme: surface > 0.5 ? 'light' : 'dark'};
 }
 
+function checkButtonLabels({accessibleName, accessibleDescription, tooltip}, attention, name) {
+  assert.ok(accessibleName.trim(), name + ' nonempty accessible name');
+  assert.ok(!attentionNotices.some(text => accessibleName.includes(text)), name + ' notice excluded from the name');
+  let stateText = tooltip;
+  if (attention) {
+    assert.ok(attentionNotices.includes(accessibleDescription), name + ' localized description');
+    const suffix = '\n' + accessibleDescription;
+    assert.ok(tooltip.endsWith(suffix), name + ' notice on its own tooltip line');
+    stateText = tooltip.slice(0, -suffix.length);
+  } else {
+    assert.equal(accessibleDescription, '', name + ' cleared description');
+  }
+  assert.ok(stateText.trim(), name + ' kept the tooltip state');
+  assert.ok(!attentionNotices.some(text => stateText.includes(text)), name + ' no extra notice in tooltip');
+}
+
 async function captureButton(theme, attention) {
   const name = theme + '-button-' + (attention ? 'attention' : 'clear');
   const {state, paint} = await w.waitFor(async () => {
@@ -185,16 +201,8 @@ async function captureButton(theme, attention) {
   } else {
     assert.equal(paint.amber, 0, name + ' has no upper-right amber pixels');
   }
-  const notices = attentionNotices.filter(text => state.accessibleName.includes(text) || state.tooltip.includes(text));
-  assert.equal(notices.length, attention ? 1 : 0, name + ' localized notice');
-  for (const label of [state.accessibleName, state.tooltip]) {
-    assert.ok(label.trim(), name + ' nonempty label');
-    if (attention) {
-      assert.ok(label.endsWith(notices[0]), name + ' notice follows the state');
-      assert.ok(label.slice(0, -notices[0].length).trim(), name + ' kept the state text');
-    }
-  }
-  result.checks.push(name + ' verified the puzzle, dot, accessible name and tooltip');
+  checkButtonLabels(state, attention, name);
+  result.checks.push(name + ' verified the puzzle, dot, accessible name, description and tooltip');
 }
 
 async function cancelReload() {

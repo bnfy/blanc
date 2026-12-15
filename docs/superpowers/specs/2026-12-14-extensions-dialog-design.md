@@ -88,7 +88,7 @@ Extensions        [ Discover | Installed ]  [🔍 Search your extensions ]  Esc
 
 **Narrow windows (under 760px):** one column. Choosing a row shows its detail with a back chevron.
 
-**Island button follow-up completed December 15, 2026.** In Island windows the native puzzle button shows one amber dot at the glyph’s upper right whenever at least one installed row qualifies for **Needs attention**. Patch 0124 keeps the dot and its surface-colored ring visible on hover and on restricted pages. The accessible name and tooltip add “Some extensions need attention.” in the native interface language until the last issue clears.
+**Island button follow-up completed December 15, 2026.** In Island windows the native puzzle button shows one amber dot at the glyph’s upper right whenever at least one installed row qualifies for **Needs attention**. Patch 0124 keeps the dot and its surface-colored ring visible on hover and on restricted pages. The button keeps Chromium’s accessible name. Until the last issue clears, its accessible description and a separate tooltip line say “Some extensions need attention.” in the native interface language.
 
 The button and dialog share `IslandExtensionVisible` and `IslandExtensionReason` on the original profile. They include themes and entries shown in Chromium’s extension settings, excluding component installs. Blocklisting, policy, Developer mode, incompatibility, corruption, new permissions and a crash all count. A normal Off row does not. The button updates when the registry or disable reasons change, even with the dialog closed.
 

@@ -1,7 +1,7 @@
 # Extensions Dialog Implementation Plan
 
 - [x] **December 15 follow-up.** Share the dialog’s attention rule with the
-  native puzzle button and update its dot, accessible name and tooltip.
+  native puzzle button and update its dot, accessible description and tooltip.
   Patch 0124 covers 3 paths in 17 hunks. The desktop lane has 136 incremental
   patches covering 434 text paths in 1131 hunks, or 467 paths in 1320 hunks
   including the foundation baseline.

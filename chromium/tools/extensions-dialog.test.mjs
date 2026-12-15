@@ -548,6 +548,24 @@ test('the native pixel check distinguishes a clear glyph, misplaced dot and low 
   assert.equal(inspect(buttonBitmap('light', [190, 125, 16])).contrasting, 16);
 });
 
+test('button attention belongs in the description and on a separate tooltip line', () => {
+  const script = fs.readFileSync(new URL('../tests/native-extensions-dialog.mjs', import.meta.url), 'utf8');
+  const attentionNotices = Object.values(messages['extensions.buttonAttention']);
+  const context = {assert, attentionNotices};
+  vm.runInNewContext(script.slice(script.indexOf('function checkButtonLabels('),
+    script.indexOf('async function captureButton(')), context);
+  const clear = {accessibleName: 'Extensions', accessibleDescription: '', tooltip: 'Site access'};
+  context.checkButtonLabels(clear, false, 'clear');
+  for (const text of attentionNotices) {
+    const alert = {...clear, accessibleDescription: text, tooltip: clear.tooltip + '\n' + text};
+    context.checkButtonLabels(alert, true, 'attention');
+    assert.throws(() => context.checkButtonLabels({...alert, accessibleName: 'Extensions ' + text}, true, 'old name'));
+    assert.throws(() => context.checkButtonLabels({...alert, tooltip: clear.tooltip + ' ' + text}, true, 'no newline'));
+    assert.throws(() => context.checkButtonLabels({...clear, accessibleDescription: text}, false, 'stale description'));
+    assert.throws(() => context.checkButtonLabels({...clear, tooltip: alert.tooltip}, false, 'stale tooltip'));
+  }
+});
+
 test('a blocked uninstall leaves both profiles and all earlier captures in result.json', async () => {
   const script = fs.readFileSync(new URL('../tests/native-extensions-dialog.mjs', import.meta.url), 'utf8');
   // Run the scenario order and report writer with simulated profiles and no desktop access.
@@ -584,8 +602,9 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
         if (method === 'terminateTestExtension') { on = false; return true; }
         if (method === 'extensionsButtonState') {
           assert.equal(panel, false);
-          const notice = on ? '' : ' ' + attentionNotices[0];
-          return {attention: !on, accessibleName: 'Extensions' + notice, tooltip: 'Site access' + notice,
+          const notice = on ? '' : attentionNotices[0];
+          return {attention: !on, accessibleName: 'Extensions', accessibleDescription: notice,
+            tooltip: on ? 'Site access' : 'Site access\n' + notice,
             image: 'data:image/png;base64,iVBORw0KGgo='};
         }
         if (method === 'setExtensionPrivate') return {done: true};

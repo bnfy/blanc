@@ -46,11 +46,12 @@ test('Island windows draw the default icon for every state, and only Island wind
   ]);
 });
 
-test('the name and tooltip still follow the state, so screen readers hear it', () => {
+test('the accessible name follows Chromium and only the description and tooltip carry attention', () => {
   const patch = read(PATCH);
   assert.match(patch, /blanc_state_ = state;[\s\S]+GetToolbarButtonTooltipText\(state\)[\s\S]+GetToolbarButtonAccessibleText\(state\)/);
-  assert.match(patch, /if \(HasBlancAttention\(\)\) \{\n\+ +tooltip\.append\(u"\\n"\)\.append\(blanc_notice_\);\n\+ +name\.append\(u" "\)\.append\(blanc_notice_\);/);
-  assert.match(patch, /SetTooltipText\(tooltip\);[\s\S]*GetViewAccessibility\(\)\.SetName\(name\)/);
+  assert.match(patch, /if \(HasBlancAttention\(\)\)\n\+ +tooltip\.append\(u"\\n"\)\.append\(blanc_notice_\);/);
+  assert.match(patch, /SetTooltipText\(tooltip\);[\s\S]*GetViewAccessibility\(\)\.SetName\(\n\+ +ExtensionsToolbarViewModel::GetToolbarButtonAccessibleText\(state\)\);/);
+  assert.match(patch, /if \(weak && GetViewAccessibility\(\)\.GetCachedDescription\(\) != blanc_notice_\)[\s\S]+SetDescription\(\n\+ +blanc_notice_, blanc_notice_\.empty\(\)\n\+ +\? ax::mojom::DescriptionFrom::kAttributeExplicitlyEmpty\n\+ +: ax::mojom::DescriptionFrom::kAriaDescription/);
   assert.match(patch, /blanc_dot_->SetVisible\(!blanc_notice_\.empty\(\)\);\n\+ +UpdateCachedTooltipText\(blanc_state_\)/);
 });
 
@@ -152,7 +153,7 @@ test('only test launches can ask Views to paint the button and its child layers'
   assert.match(hook, /view->Paint\(views::PaintInfo::CreateRootPaintInfo/);
   assert.match(hook, /GetChildrenInZOrder\(\)[\s\S]+PaintButtonLayers\(child/);
   assert.match(hook, /button->IsDrawn\(\)[\s\S]+ui::CanvasPainter painter[\s\S]+PaintButtonLayers\(button/);
-  for (const field of ['HasBlancAttention()', 'GetCachedName()', 'GetTooltipText()', 'webui::GetBitmapDataUrl(bitmap)'])
+  for (const field of ['HasBlancAttention()', 'GetCachedName()', 'GetCachedDescription()', 'GetTooltipText()', 'webui::GetBitmapDataUrl(bitmap)'])
     assert.ok(hook.includes(field), field);
   const handler = ui.slice(ui.indexOf('void HandleTest('), ui.indexOf('auto ink = [button]'));
   assert.match(handler, /!blanc::BlancTestLaunch\(\)[\s\S]+"extensionsButtonState"[\s\S]+Reply\(id, true, ExtensionsButtonState\(button\)\)/);

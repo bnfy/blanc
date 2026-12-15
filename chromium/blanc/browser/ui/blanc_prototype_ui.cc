@@ -7897,6 +7897,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     return base::Value(base::DictValue()
         .Set("attention", button->HasBlancAttention())
         .Set("accessibleName", base::UTF16ToUTF8(button->GetViewAccessibility().GetCachedName()))
+        .Set("accessibleDescription",
+             base::UTF16ToUTF8(button->GetViewAccessibility().GetCachedDescription()))
         .Set("tooltip", base::UTF16ToUTF8(button->GetTooltipText()))
         .Set("image", webui::GetBitmapDataUrl(bitmap)));
   }
