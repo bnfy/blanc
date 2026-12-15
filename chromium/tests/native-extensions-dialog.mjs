@@ -119,9 +119,15 @@ async function expectPopup(name) {
   const page = await f.connectTarget(target);
   await wait(() => page.eval('document.readyState === "complete" && !!document.getElementById("fixture")'), 'popup content');
   assert.equal(await w.hostEval(panelOpen), false);
+  const popupState = () => w.native('autoHideState');
+  const opened = await popupState();
+  assert.equal(opened.extensionPopup, true);
+  assert.equal(opened.extensionPopupHasReturnTab, true, 'a newly opened dialog popup owns the focus return');
   await capture(name, page);
   await page.eval('window.close(), 1').catch(() => {});
   await wait(async () => !(await popup()), 'popup closed');
+  await w.waitFor(popupState, state => !state.extensionPopup && state.extensionPopupHasReturnTab === false,
+    'popup released its focus return', 12000);
   result.checks.push('Opened the fixture popup via ' + name);
 }
 

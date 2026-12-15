@@ -9731,6 +9731,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         return;
       }
       auto state = AutoHideState(owner);
+#if BUILDFLAG(IS_MAC)
+      state.Set("extensionPopupHasReturnTab", !!owner->extension_popup_return_tab);
+#endif
       auto* browser_view = BrowserViewFor(owner);
       if (auto* extensions = browser_view && browser_view->toolbar()
               ? browser_view->toolbar()->extensions_container_for_testing() : nullptr) {
@@ -13561,11 +13564,15 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       reply(true, base::Value());
       // Use Chromium's user-action path: activeTab grants, onClicked, popup,
       // side-panel behavior and permissions remain owned by Chromium.
+#if BUILDFLAG(IS_MAC)
+      const bool popup_was_open = weak_owner && weak_owner->extension_popup;
+#endif
       action->ExecuteUserAction(ToolbarActionViewModel::InvocationSource::kMenuEntry);
 #if BUILDFLAG(IS_MAC)
       // ExtensionActionDelegateDesktop sets the popup owner synchronously,
-      // even when the bubble itself waits for toolbar layout.
-      if (weak_owner && weak_owner->extension_popup)
+      // even when the bubble waits for layout. Leave an existing popup's
+      // focus destination alone.
+      if (!popup_was_open && weak_owner && weak_owner->extension_popup)
         weak_owner->extension_popup_return_tab = weak_tab;
 #endif
       return;

@@ -99,7 +99,7 @@ test('a dialog action hands focus to the tab before the popup and recovers a los
   const launch = ui.split('if ((method == "extensionAction" || method == "extensionContextMenu")')[1]
     .split('// Rail hover previews')[0];
   assert.match(launch, /ConsumeTransientUserActivation\(\)[^]*?if \(method == "extensionAction"\) \{[^]*?ActivateBrowserWindow\(owner\);[^]*?active->Focus\(\);[^]*?action->ExecuteUserAction\(/);
-  assert.match(launch, /action->ExecuteUserAction\([^;]+;[^]*?if \(weak_owner && weak_owner->extension_popup\)\s+weak_owner->extension_popup_return_tab = weak_tab;/);
+  assert.match(launch, /const bool popup_was_open = weak_owner && weak_owner->extension_popup;[^]*?action->ExecuteUserAction\([^;]+;[^]*?if \(!popup_was_open && weak_owner && weak_owner->extension_popup\)\s+weak_owner->extension_popup_return_tab = weak_tab;/);
   const close = ui.split('void ExtensionPopupChanged(')[1].split('if (!AutoHideApplies(owner))')[0];
   assert.match(close, /if \(!open && owner->extension_popup_return_tab\)[^]*?PostTask\([^]*?RestoreExtensionPopupFocus, owner->GetWeakPtr\(\),\s*std::move\(owner->extension_popup_return_tab\)/);
   const restore = ui.split('void RestoreExtensionPopupFocus(')[1].split('\n}')[0];
