@@ -3774,5 +3774,13 @@
     "fr": "Impossible de terminer cette action. Réessayez.",
     "it": "Impossibile completare l’azione. Riprova.",
     "pt-BR": "Não foi possível concluir a ação. Tente novamente."
+  },
+  "extensions.buttonAttention": {
+    "en": "Some extensions need attention.",
+    "de": "Einige Erweiterungen erfordern deine Aufmerksamkeit.",
+    "es": "Algunas extensiones requieren tu atención.",
+    "fr": "Certaines extensions nécessitent votre attention.",
+    "it": "Alcune estensioni richiedono la tua attenzione.",
+    "pt-BR": "Algumas extensões precisam da sua atenção."
   }
 }

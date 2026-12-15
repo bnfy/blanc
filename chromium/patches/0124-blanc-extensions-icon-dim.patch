@@ -1,8 +1,18 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-index bf8bc46..be7d76e 100644
+index bf8bc46..f82b65b 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-@@ -22,6 +22,9 @@
+@@ -5,6 +5,9 @@
+ #include "chrome/browser/ui/views/extensions/extensions_toolbar_button.h"
+ #include "blanc/browser/ui/blanc_prototype_ui.h"
+ 
++#include <optional>
++#include <utility>
++
+ #include "base/feature_list.h"
+ #include "base/metrics/user_metrics.h"
+ #include "base/metrics/user_metrics_action.h"
+@@ -22,6 +25,9 @@
  #include "ui/base/l10n/l10n_util.h"
  #include "ui/base/metadata/metadata_impl_macros.h"
  #include "ui/base/pointer/touch_ui_controller.h"
@@ -12,11 +22,87 @@ index bf8bc46..be7d76e 100644
  #include "ui/views/accessibility/view_accessibility.h"
  #include "ui/native_theme/native_theme.h"
  #include "ui/views/animation/ink_drop.h"
-@@ -162,7 +165,23 @@ void ExtensionsToolbarButton::UpdateState(
+@@ -29,6 +35,8 @@
+ #include "ui/views/animation/flood_fill_ink_drop_ripple.h"
+ #include "ui/views/controls/highlight_path_generator.h"
+ #include "ui/views/controls/button/button_controller.h"
++#include "ui/views/controls/dot_indicator.h"
++#include "ui/views/view_class_properties.h"
+ 
+ ExtensionsToolbarButton::ExtensionsToolbarButton(
+     BrowserWindowInterface* browser,
+@@ -54,6 +62,14 @@ ExtensionsToolbarButton::ExtensionsToolbarButton(
+       ExtensionsToolbarViewModel::ExtensionsToolbarButtonState::kDefault));
+ 
+   if (blanc_prototype::IsIslandWindow(browser_)) {
++    blanc_dot_ = views::DotIndicator::Install(this);
++    blanc_dot_->SetProperty(views::kViewIgnoredByLayoutKey, true);
++    blanc_dot_->GetViewAccessibility().SetIsIgnored(true);
++    blanc_watch_ = blanc_prototype::IslandExtensionAttentionWatch::Create(
++        browser_->GetProfile(),
++        base::BindRepeating(&ExtensionsToolbarButton::SetBlancAttention,
++                            blanc_weak_factory_.GetWeakPtr()));
++
+     // Match Blanc's 26px circular action hover while retaining the native anchor.
+     views::InstallFixedSizeCircleHighlightPathGenerator(this, 13);
+     views::InkDrop::Get(this)->SetCreateHighlightCallback(base::BindRepeating(
+@@ -110,6 +126,8 @@ ExtensionsToolbarButton::ExtensionsToolbarButton(
+ }
+ 
+ ExtensionsToolbarButton::~ExtensionsToolbarButton() {
++  blanc_weak_factory_.InvalidateWeakPtrs();
++  blanc_watch_.reset();
+   if (extensions_menu_widget_) {
+     extensions_menu_widget_->CloseNow();
+   }
+@@ -140,6 +158,14 @@ void ExtensionsToolbarButton::OnBoundsChanged(
+     return;
+   }
+   const int icon_size = GetIconSize();
++  if (blanc_dot_) {
++    // Inset the center one DIP from the glyph's upper right corner.
++    const gfx::Point center = GetLocalBounds().CenterPoint();
++    const int offset = icon_size / 2 - 1;
++    constexpr int kRadius = 4;
++    blanc_dot_->SetBounds(center.x() + offset - kRadius,
++                          center.y() - offset - kRadius, 2 * kRadius, 2 * kRadius);
++  }
+   gfx::Insets new_insets;
+   if (icon_size < current_size.width()) {
+     const int diff = current_size.width() - icon_size;
+@@ -154,6 +180,28 @@ void ExtensionsToolbarButton::OnBoundsChanged(
+   SetLayoutInsets(new_insets);
+ }
+ 
++void ExtensionsToolbarButton::OnThemeChanged() {
++  ToolbarChipButton::OnThemeChanged();
++  if (!blanc_dot_ || !GetColorProvider())
++    return;
++  // Solid and opaque: the Island draws the pill, so no ring could match it.
++  const SkColor surface = GetColorProvider()->GetColor(ui::kColorSysSurface);
++  constexpr SkColor kAttentionAmber = 0xffe69a12;
++  const auto amber = color_utils::BlendForMinContrast(
++      kAttentionAmber, surface, std::nullopt, 3.3f);
++  blanc_dot_->SetColor(amber.color, amber.color);
++}
++
++bool ExtensionsToolbarButton::HasBlancAttention() const {
++  return blanc_dot_ && blanc_dot_->GetVisible();
++}
++
++void ExtensionsToolbarButton::SetBlancAttention(std::u16string notice) {
++  blanc_notice_ = std::move(notice);
++  blanc_dot_->SetVisible(!blanc_notice_.empty());
++  UpdateCachedTooltipText(blanc_state_);
++}
++
+ void ExtensionsToolbarButton::UpdateState(
+     ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state) {
+   // this check can probably be removed since UpdateState() is called from
+@@ -162,6 +210,23 @@ void ExtensionsToolbarButton::UpdateState(
    CHECK(base::FeatureList::IsEnabled(
        extensions_features::kExtensionsMenuAccessControl));
  
--  SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));
 +  // Blanc: the Island draws the plain puzzle piece in every state, never
 +  // Chromium's checkmark or crossed-out variants, and dims it where no
 +  // extension may run (a restricted page such as chrome:// or the Web Store,
@@ -31,13 +117,13 @@ index bf8bc46..be7d76e 100644
 +    // own window (macOS glass) lacks, so redraw here for the dimming to show.
 +    if (GetWidget() && !GetThemeProvider())
 +      UpdateIcon();
-+  } else {
-+    SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));
++    UpdateCachedTooltipText(state);
++    return;
 +  }
+   SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));
    UpdateCachedTooltipText(state);
    GetViewAccessibility().SetName(
-       ExtensionsToolbarViewModel::GetToolbarButtonAccessibleText(state));
-@@ -226,10 +245,30 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
+@@ -226,10 +291,30 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
  SkColor ExtensionsToolbarButton::GetForegroundColor(ButtonState state) const {
    if (!blanc_prototype::IsIslandWindow(browser_) || state == STATE_DISABLED)
      return ToolbarChipButton::GetForegroundColor(state);
@@ -72,18 +158,115 @@ index bf8bc46..be7d76e 100644
  }
  
  int ExtensionsToolbarButton::GetIconSize() const {
+@@ -245,6 +330,28 @@ int ExtensionsToolbarButton::GetIconSize() const {
+ 
+ void ExtensionsToolbarButton::UpdateCachedTooltipText(
+     ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state) {
++  if (blanc_dot_) {
++    blanc_state_ = state;
++    auto tooltip = ExtensionsToolbarViewModel::GetToolbarButtonTooltipText(state);
++    if (HasBlancAttention())
++      tooltip.append(u"\n").append(blanc_notice_);
++    // A synchronous accessibility event can destroy the toolbar.
++    auto weak = blanc_weak_factory_.GetWeakPtr();
++    SetTooltipText(tooltip);
++    if (!weak)
++      return;
++    GetViewAccessibility().SetName(
++        ExtensionsToolbarViewModel::GetToolbarButtonAccessibleText(state));
++    if (weak && GetViewAccessibility().GetCachedDescription() != blanc_notice_) {
++      // An explicitly empty description keeps Views from reading the tooltip
++      // a second time when the last issue clears.
++      GetViewAccessibility().SetDescription(
++          blanc_notice_, blanc_notice_.empty()
++                             ? ax::mojom::DescriptionFrom::kAttributeExplicitlyEmpty
++                             : ax::mojom::DescriptionFrom::kAriaDescription);
++    }
++    return;
++  }
+   SetTooltipText(
+       ExtensionsToolbarViewModel::GetToolbarButtonTooltipText(state));
+ }
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
-index 1d87900..c99ed7c 100644
+index 1d87900..ee593a8 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
-@@ -60,6 +60,10 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
+@@ -6,6 +6,7 @@
+ #define CHROME_BROWSER_UI_VIEWS_EXTENSIONS_EXTENSIONS_TOOLBAR_BUTTON_H_
+ 
+ #include <memory>
++#include <string>
+ 
+ #include "base/memory/raw_ptr.h"
+ #include "base/memory/weak_ptr.h"
+@@ -20,6 +21,12 @@
+ class BrowserWindowInterface;
+ class ExtensionsToolbarDesktop;
+ class ExtensionsMenuCoordinator;
++namespace blanc_prototype {
++class IslandExtensionAttentionWatch;
++}
++namespace views {
++class DotIndicator;
++}
+ 
+ // Button in the toolbar that provides access to the corresponding extensions
+ // menu.
+@@ -40,6 +47,7 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
+   void ToggleExtensionsMenu();
+ 
+   bool GetExtensionsMenuShowing() const;
++  bool HasBlancAttention() const;
+ 
+   void UpdateState(
+       ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state);
+@@ -49,6 +57,7 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
+       const views::SizeBounds& available_size) const override;
+   gfx::Size GetMinimumSize() const override;
+   void OnBoundsChanged(const gfx::Rect& previous_bounds) override;
++  void OnThemeChanged() override;
+ 
+   void UpdateCachedTooltipText(
+       ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state);
+@@ -60,6 +69,16 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
    int GetIconSize() const override;
    SkColor GetForegroundColor(ButtonState state) const override;
  
 +  // Blanc: no extension may run on the current page, so the Island dims the
 +  // button (UpdateState).
 +  bool blanc_dimmed_ = false;
++  void SetBlancAttention(std::u16string notice);
++  // Direct child, owned by View. The watch stops before child teardown.
++  raw_ptr<views::DotIndicator> blanc_dot_ = nullptr;
++  std::u16string blanc_notice_;
++  ExtensionsToolbarViewModel::ExtensionsToolbarButtonState blanc_state_ =
++      ExtensionsToolbarViewModel::ExtensionsToolbarButtonState::kDefault;
 +
    // A lock to keep the button pressed when a popup is visible.
    std::unique_ptr<views::MenuButtonController::PressedLock> pressed_lock_;
+ 
+@@ -78,6 +97,8 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
+   // Observation over the menu widget.
+   base::ScopedObservation<views::Widget, views::WidgetObserver>
+       extension_menu_observation_{this};
++  std::unique_ptr<blanc_prototype::IslandExtensionAttentionWatch> blanc_watch_;
++  base::WeakPtrFactory<ExtensionsToolbarButton> blanc_weak_factory_{this};
+ };
+ 
+ #endif  // CHROME_BROWSER_UI_VIEWS_EXTENSIONS_EXTENSIONS_TOOLBAR_BUTTON_H_
+diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
+index 275e4aa..98430e0 100644
+--- a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
++++ b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
+@@ -1175,6 +1175,11 @@ void ExtensionsToolbarDesktop::SetExtensionIconVisibility(
+ }
+ 
+ void ExtensionsToolbarDesktop::UpdateContainerVisibility() {
++  // LayoutIsland owns this slot, including when the last action terminates.
++  // An action-count change must neither hide the dot nor expose the button
++  // over an open panel.
++  if (blanc_prototype::IsIslandWindow(browser_))
++    return;
+   bool was_visible = GetVisible();
+   SetVisible(ShouldContainerBeVisible());
  

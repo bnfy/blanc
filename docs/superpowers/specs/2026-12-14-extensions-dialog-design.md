@@ -88,7 +88,9 @@ Extensions        [ Discover | Installed ]  [🔍 Search your extensions ]  Esc
 
 **Narrow windows (under 760px):** one column. Choosing a row shows its detail with a back chevron.
 
-**Island button:** unchanged in this work. A dot on the puzzle button when something needs attention (as Duet's sidebar shows "!" on Connections) is a follow-up: the button is a native Chromium view (patch 0124), so it needs native work of its own.
+**Island button follow-up completed December 15, 2026.** In Island windows the native puzzle button shows one amber dot at the glyph’s upper right whenever at least one installed row qualifies for **Needs attention**. Patch 0124 keeps the dot visible on hover and on restricted pages. It is solid amber with no ring, because the Island draws the pill under it and Views can't match that color. The button keeps Chromium’s accessible name. Until the last issue clears, its accessible description and a separate tooltip line say “Some extensions need attention.” in the native interface language.
+
+The button and dialog share `IslandExtensionVisible` and `IslandExtensionReason` on the original profile. They include themes and entries shown in Chromium’s extension settings, excluding component installs. Blocklisting, policy, Developer mode, incompatibility, corruption, new permissions and a crash all count. A normal Off row does not. The button updates when the registry or disable reasons change, even with the dialog closed.
 
 **Keyboard and accessibility**
 - The search field stays the combobox for the list (`role=listbox`, `aria-activedescendant`).
@@ -117,6 +119,7 @@ Extensions        [ Discover | Installed ]  [🔍 Search your extensions ]  Esc
 | `DISABLE_UNSUPPORTED_DEVELOPER_EXTENSION` | Chromium turned off this unpacked extension because Developer mode is off. | See in Chrome |
 | Blocklisted or greylisted | Chromium turned it off because it may be harmful. | none |
 | `DISABLE_BLOCKED_BY_POLICY` / policy | Your organization manages this extension. | none |
+| Terminated extension (`crashed`) | It stopped working. | **Reload** if policy permits |
 
 An extension the user turned off (`DISABLE_USER_ACTION` only) is **Off**, not needing attention.
 

@@ -45,6 +45,9 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
 #include "components/renderer_context_menu/context_menu_delegate.h"
 #include "components/renderer_context_menu/render_view_context_menu_base.h"
+#include "ui/compositor/canvas_painter.h"
+#include "ui/compositor/transform_recorder.h"
+#include "ui/views/paint_info.h"
 #endif
 #if BUILDFLAG(IS_MAC)
 #if BUILDFLAG(BLANC_BETA_CHANNEL)
@@ -93,6 +96,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/power_monitor/power_observer.h"
 #include "ui/base/models/simple_combobox_model.h"
 #include "ui/views/controls/combobox/combobox.h"
+#include "ui/views/layout/animating_layout_manager.h"
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "net/base/network_change_notifier.h"
@@ -120,9 +124,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "chrome/browser/ui/extensions/reload_page_dialog_controller.h"
 #include "ui/base/interaction/element_tracker.h"
 #include "ui/views/interaction/element_tracker_views.h"
-#include "extensions/browser/blocklist_extension_prefs.h"
+#include "blanc/browser/ui/island_extension_attention.h"
 #include "extensions/browser/disable_reason.h"
-#include "extensions/browser/extension_prefs.h"
 #include "extensions/browser/extension_registrar.h"
 #include "extensions/browser/extension_system.h"
 #include "extensions/browser/extension_util.h"
@@ -131,7 +134,6 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "extensions/browser/management_policy.h"
 #include "extensions/browser/permissions/site_permissions_helper.h"
 #include "extensions/browser/permissions_manager.h"
-#include "extensions/browser/ui_util.h"
 #include "extensions/common/api/extension_action/action_info.h"
 #include "extensions/common/manifest_handlers/description_info.h"
 #include "extensions/common/manifest_handlers/icons_handler.h"
@@ -6733,38 +6735,6 @@ bool IsExtensionSettingsRoute(std::string_view url) {
   return url.starts_with(prefix) && ValidIslandExtensionId(url.substr(prefix.size()));
 }
 
-// extensions/browser/ui_util.h excludes themes from chrome://extensions.
-// Keep the Island's separate theme controls, never component themes or actions.
-bool IslandExtensionVisible(const extensions::Extension& extension) {
-  return !extensions::Manifest::IsComponentLocation(extension.location()) &&
-         (extension.is_theme() || extensions::ui_util::ShouldDisplayInExtensionSettings(extension));
-}
-
-std::string IslandExtensionReason(Profile* profile, const extensions::Extension& extension) {
-  using namespace extensions::disable_reason;
-  auto* registry = extensions::ExtensionRegistry::Get(profile);
-  auto* prefs = extensions::ExtensionPrefs::Get(profile);
-  const auto& id = extension.id();
-  const auto reasons = prefs->GetDisableReasons(id);
-  if (registry->blocklisted_extensions().Contains(id) || reasons.contains(DISABLE_GREYLIST) ||
-      (!registry->enabled_extensions().Contains(id) &&
-       extensions::blocklist_prefs::IsExtensionGreylisted(id, prefs)))
-    return "blocklisted";
-  if (registry->blocked_extensions().Contains(id) || reasons.contains(DISABLE_BLOCKED_BY_POLICY) ||
-      reasons.contains(DISABLE_UPDATE_REQUIRED_BY_POLICY) ||
-      reasons.contains(DISABLE_PUBLISHED_IN_STORE_REQUIRED_BY_POLICY) ||
-      reasons.contains(DISABLE_BLOCKED_BY_CLOUD_POLICY_CHECK))
-    return "policy";
-  if (reasons.contains(DISABLE_UNSUPPORTED_DEVELOPER_EXTENSION)) return "developer";
-  if (reasons.contains(DISABLE_UNSUPPORTED_MANIFEST_VERSION) ||
-      reasons.contains(DISABLE_UNSUPPORTED_REQUIREMENT))
-    return "unsupported";
-  if (reasons.contains(DISABLE_CORRUPTED)) return "corrupted";
-  if (reasons.contains(DISABLE_PERMISSIONS_INCREASE)) return "permissions";
-  if (registry->terminated_extensions().Contains(id)) return "crashed";
-  return "";
-}
-
 using IslandAccess = extensions::PermissionsManager::UserSiteAccess;
 constexpr std::pair<const char*, IslandAccess> kIslandAccessChoices[] = {
     {"click", IslandAccess::kOnClick}, {"site", IslandAccess::kOnSite},
@@ -6842,7 +6812,6 @@ struct IslandExtensionState {
     auto* policy = extensions::ExtensionSystem::Get(profile)->management_policy();
     const bool editable = policy->UserMayModifySettings(&extension, nullptr);
     const bool forced_off = policy->MustRemainDisabled(&extension, nullptr);
-    if (!on && forced_off && reason.empty()) reason = "policy";
     const bool locked_theme = extension.is_theme() &&
         ThemeServiceFactory::GetForProfile(profile)->UsingPolicyTheme();
     const bool toggle = editable && !locked_theme &&
@@ -7922,6 +7891,48 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         GURL("chrome://blanc-prototype/host.html");
   }
 #if BUILDFLAG(ENABLE_BLANC_TEST_HOOKS)
+  // View::Paint includes unlayered children. The compositor normally adds
+  // the other layers (including DotIndicator and sometimes the icon).
+  // Replay those at their button-relative origins without reading the screen.
+  static void PaintButtonLayers(views::View* view, const ui::PaintContext& context,
+                                gfx::Vector2d origin, bool root) {
+    if (!view->GetVisible() || view->size().IsEmpty()) return;
+    if (root || view->layer()) {
+      ui::TransformRecorder recorder(context);
+      gfx::Transform transform;
+      // An unlayered button translates itself relative to its parent.
+      transform.Translate(view->layer() ? origin : -view->GetMirroredPosition().OffsetFromOrigin());
+      recorder.Transform(transform);
+      view->Paint(views::PaintInfo::CreateRootPaintInfo(context, view->size()));
+    }
+    for (views::View* child : view->GetChildrenInZOrder()) {
+      PaintButtonLayers(child, context, origin + child->GetMirroredPosition().OffsetFromOrigin(),
+                        /*root=*/false);
+    }
+  }
+
+  static base::Value ExtensionsButtonState(ExtensionsToolbarButton* button) {
+    if (!button->IsDrawn() || button->size().IsEmpty() || !button->GetColorProvider())
+      return base::Value();
+    SkBitmap bitmap;
+    {
+      const SkColor surface = button->GetColorProvider()->GetColor(ui::kColorSysSurface);
+      ui::CanvasPainter painter(&bitmap, button->size(), 1.0f, surface,
+                                /*is_pixel_canvas=*/false);
+      // This paint starts at the button, outside the widget's damage pass.
+      ui::PaintContext context(painter.context(), ui::PaintContext::CLONE_WITHOUT_INVALIDATION);
+      PaintButtonLayers(button, context, gfx::Vector2d(), /*root=*/true);
+    }  // CanvasPainter rasterizes on destruction.
+    if (bitmap.drawsNothing()) return base::Value();
+    return base::Value(base::DictValue()
+        .Set("attention", button->HasBlancAttention())
+        .Set("accessibleName", base::UTF16ToUTF8(button->GetViewAccessibility().GetCachedName()))
+        .Set("accessibleDescription",
+             base::UTF16ToUTF8(button->GetViewAccessibility().GetCachedDescription()))
+        .Set("tooltip", base::UTF16ToUTF8(button->GetTooltipText()))
+        .Set("image", webui::GetBitmapDataUrl(bitmap)));
+  }
+
   class FocusObservation final : public content::WebContentsObserver {
    public:
     explicit FocusObservation(content::WebContents* contents)
@@ -8830,13 +8841,18 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // solid pixels (at least half the most opaque one's alpha): where strokes
     // cross, a translucent ink adds up, so the most opaque pixel isn't it.
     // Nothing without a button.
-    if (quiet_method == "extensionsButtonInk" && quiet_args.empty()) {
+    if ((quiet_method == "extensionsButtonInk" || quiet_method == "extensionsButtonState") &&
+        quiet_args.empty()) {
       auto* owner = GetOwner(web_ui()->GetWebContents());
       auto* browser_view = owner ? BrowserViewFor(owner) : nullptr;
       auto* container = browser_view && browser_view->toolbar()
           ? browser_view->toolbar()->extensions_container_for_testing() : nullptr;
       auto* button = container ? container->GetExtensionsButton() : nullptr;
       if (!button || !button->GetWidget()) { Reply(id, true, base::Value()); return; }
+      if (quiet_method == "extensionsButtonState") {
+        Reply(id, true, ExtensionsButtonState(button));
+        return;
+      }
       auto ink = [button](views::Button::ButtonState state) {
         const SkBitmap bitmap = button->GetImage(state).GetRepresentation(1.0f).GetBitmap();
         unsigned top = 0;
@@ -17529,8 +17545,16 @@ void LayoutIsland(views::View* parent, int top) {
   }
 #endif
   if (!extensions) return;
+  // LayoutIsland owns this slot. As in ExtensionsToolbarDesktop, the
+  // animating layout needs a reset when its host changes visibility.
+  const auto set_extensions_visible = [extensions](bool visible) {
+    const bool was_visible = extensions->GetVisible();
+    extensions->SetVisible(visible);
+    if (was_visible != extensions->GetVisible())
+      extensions->GetAnimatingLayoutManager()->ResetLayout();
+  };
   if (page_fullscreen) {
-    extensions->SetVisible(false);
+    set_extensions_visible(false);
     return;
   }
   // Keep Chromium's real action views, menu, active-tab grants and popup
@@ -17552,7 +17576,7 @@ void LayoutIsland(views::View* parent, int top) {
   // A hidden strip has none showing, once its slide has carried them off; a
   // floating Island shows them only while its pill does, where the pill copies
   // the strip's place for them.
-  extensions->SetVisible(owner->height == owner->strip_height && !bounds.IsEmpty() &&
+  set_extensions_visible(owner->height == owner->strip_height && !bounds.IsEmpty() &&
                          (IslandFloating(owner)
                               ? !owner->float_bounds.IsEmpty() || owner->extensions_pill_slide.has_value()
                               : !StripHiddenFor(owner) || owner->autohide_slide.has_value()));
