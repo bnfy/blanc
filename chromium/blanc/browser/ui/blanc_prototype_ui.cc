@@ -7672,8 +7672,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       auto* action = actions && tab && state.on && !extension->is_theme() &&
           std::ranges::contains(actions->GetAllActionIds(), key)
           ? actions->GetActionModelForId(key) : nullptr;
-      base::DictValue row;
-      row.Set("id", key).Set("name", extension->name()).Set("on", state.on)
+      auto row = base::DictValue()
+          .Set("id", key).Set("name", extension->name()).Set("on", state.on)
           .Set("status", !state.reason.empty() ? "attention" : state.on ? "on" : "off")
           .Set("reason", NullableString(state.reason)).Set("theme", extension->is_theme())
           .Set("active", extension->is_theme() && key == active_theme)
@@ -7696,8 +7696,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
 
   void IslandExtensionDetail(const std::string& id, Profile* profile,
                              const extensions::Extension& extension, IslandExtensionState state) {
-    base::DictValue detail;
-    detail.Set("version", extension.GetVersionForDisplay())
+    auto detail = base::DictValue()
+        .Set("version", extension.GetVersionForDisplay())
         .Set("description", extensions::DescriptionInfo::GetDescription(extension))
         .Set("warnings", IslandPermissionWarnings(extension)).Set("siteAccess", std::move(state.site))
         .Set("privateAllowed", extensions::util::IsIncognitoEnabled(extension.id(), profile))
