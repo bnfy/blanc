@@ -2,6 +2,7 @@
 #include "blanc/browser/ui/island_glass_mac.h"
 
 #import <AppKit/AppKit.h>
+#import <QuartzCore/QuartzCore.h>
 
 #include <algorithm>
 #include <cmath>
@@ -32,6 +33,10 @@ API_AVAILABLE(macos(26.0))
 namespace blanc {
 namespace {
 
+// The browser window's corners on macOS 26: BrowserNativeWidgetWindow's
+// -_getCachedWindowCornerRadius (components/remote_cocoa/app_shim).
+constexpr CGFloat kBrowserWindowCornerRadius = 20.0;
+
 class IslandGlass final : public IslandGlassMac {
  public:
   IslandGlass(NSWindow* window,
@@ -58,6 +63,7 @@ class IslandGlass final : public IslandGlassMac {
                                        if (weak) weak->UpdateMouse();
                                        return event;
                                      }];
+    ClipCorners();
     Sync();
   }
 
@@ -71,6 +77,7 @@ class IslandGlass final : public IslandGlassMac {
 
   void Layout(bool page_fullscreen) override {
     page_fullscreen_ = page_fullscreen;
+    ClipCorners();
     Sync();
     UpdateMouse();
   }
@@ -210,6 +217,24 @@ class IslandGlass final : public IslandGlassMac {
     tint_ = -1;
     color_ = nil;
     dark_ = false;
+  }
+
+  // This window lies over the whole browser view but is a window of its own,
+  // so macOS never rounds it with the browser window: the Island's band drew
+  // square top corners over the window's round ones (beta.21). Clip to the
+  // browser window's corners, and to none in full screen, where it has none.
+  void ClipCorners() {
+    NSWindow* window = window_;
+    NSView* content = window.contentView;
+    if (!content) return;
+    const bool full_screen =
+        (window.parentWindow.styleMask & NSWindowStyleMaskFullScreen) != 0;
+    const CGFloat radius = full_screen ? 0 : kBrowserWindowCornerRadius;
+    content.wantsLayer = YES;
+    CALayer* layer = content.layer;
+    if (layer.cornerRadius != radius) layer.cornerRadius = radius;
+    layer.cornerCurve = kCACornerCurveContinuous;
+    layer.masksToBounds = YES;
   }
 
   void Sync() {

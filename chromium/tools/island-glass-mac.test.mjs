@@ -411,3 +411,23 @@ test('theme ink meets contrast targets on representative light and dark material
     }
   }
 });
+
+// The Island's window lies over the whole browser view but is a window of its
+// own, so macOS never rounded it with the browser window: the Island's band
+// drew square top corners over the window's round ones (beta.21, 2026-12-15).
+// It clips to the browser window's corners, 20 points and continuous on macOS
+// 26 (Chromium's -_getCachedWindowCornerRadius), and to none in full screen,
+// on every layout.
+test("the Island's window clips to the browser window's corners", () => {
+  assert.match(native, /kBrowserWindowCornerRadius = 20\.0/);
+  const clip = native.slice(native.indexOf('void ClipCorners()'));
+  const body = clip.slice(0, clip.indexOf('\n  }\n'));
+  assert.match(body, /parentWindow\.styleMask & NSWindowStyleMaskFullScreen/);
+  assert.match(body, /cornerCurve = kCACornerCurveContinuous/);
+  assert.match(body, /masksToBounds = YES/);
+  const layout = native.slice(native.indexOf('void Layout(bool page_fullscreen)'));
+  assert.match(layout.slice(0, layout.indexOf('\n  }\n')), /ClipCorners\(\)/);
+  const ctor = native.slice(native.indexOf('  IslandGlass(NSWindow* window,'));
+  assert.match(ctor.slice(0, ctor.indexOf('\n  }\n')), /ClipCorners\(\)/);
+  assert.match(native, /#import <QuartzCore\/QuartzCore\.h>/);
+});
