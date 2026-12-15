@@ -7,76 +7,124 @@ work with one owner each, so the first stable fork release can replace the
 Electron builds. It changes no gate and records no decision; every decision
 below stays the owner's until they make it.
 
-## Where things stand (December 2, 2026)
+## Where things stand (December 15, 2026)
 
-Updated December 1, 2026 (owner: "Yes, update it"). The November 28 list of
-what wasn't built had been copied from the November 17 close-out and missed
-the Mac work recorded in `chromium/STATUS.md` on November 16. Updated again
-December 2, 2026: the Windows and Linux rows, assessed on December 1 after
-the first update, and the December 2 betas.
+Updated December 1 and 2, 2026 (owner: "Yes, update it"), and again on
+December 15, 2026 at the owner's request, after the betas moved to Chromium
+160 and the owner settled the upgrade schedule
+(`docs/chromium-upgrade-schedule.md`, bnfy/blanc#1996).
 
-- **Public betas on Chromium 159**, all on one pin, 159.0.8154.33:
-  - Mac: 2.0.0-beta.15 (December 2).
-  - Windows: 159.0.8154.922 (December 2).
-  - Linux: 159.0.8154.924 (December 2).
-- **Suite (latest full runs on 159).**
-  - Mac: night `20261201-0700`, 638 pass, 0 fail, 29 excluded, none rerun.
-  - Windows: night `20261201-0400`, all 636 judged cases on the first try.
-  - Linux x64 and arm64: 634 pass, 2 timing cases that pass on rerun, 31
-    excluded (before patch 0123 took a case off the exclusion list).
-  - No platform carries a known failure.
-- **Feature rows** (`chromium/tracker.json`, 81 rows on each platform):
+- **Public betas on Chromium 160**, all on one pin, 160.0.8195.19 (Chrome
+  Beta, December 9), all published December 14:
+  - Mac: 2.0.0-beta.20 (from `b7b957b09`).
+  - Windows: 160.0.8195.952 (from `211075ef7`).
+  - Linux: 160.0.8195.951 (from `7d0ade4f5`; 950 proof only).
+- **The betas move to Chromium 161 by December 23, and that is their last
+  move.** Chrome 161's first beta is due December 16. Blanc Beta ends when
+  Blanc 2.0 ships, and 2.0.0 ships on 161 (owner, December 15, 2026; see
+  G8 and "The release candidate").
+- **Suite (latest passing full runs on 160).**
+  - Mac: night `20261214-1307` (`b7b957b09`), 638 pass, 0 fail, 29
+    excluded, none rerun.
+  - Windows: night `20261214-0400` (`211075ef7`), all 636 judged cases on
+    the first try.
+  - Linux x64 and arm64: night `20261214-0400` (`211075ef7`), 637 pass on
+    each, none rerun.
+  - **Open:** this morning's Mac night, `20261215-0700` at `63fa96b7a`
+    (the December 14 download-button, Extensions and Liquid Glass changes),
+    failed 10 cases:
+    - find-favorites-history :7;
+    - glance :73;
+    - island-and-commands :107 and :295;
+    - permissions-and-auth :6 and :13;
+    - split-view :68, :158, :200 and :243.
+
+    Not diagnosed yet. Mac nights at `4eb95ec45` (December 12), `42525a494`
+    (December 13) and `430956515` (December 14) also failed. Each was
+    followed by a passing run (`20261213-1439`, `20261214-1307`) before
+    the next Mac beta.
+- **Feature rows** (`chromium/tracker.json`, 81 rows on each platform),
+  unchanged since the December 1 assessment:
   - macOS: 70 Integrated and 8 Implemented.
-  - Windows: 67 Integrated and 11 Implemented, from night `20261201-0400`
-    and the native checks on its candidate (assessed December 1).
-  - Linux: 65 Integrated and 13 Implemented, from the December 1 suites on
-    x64 and arm64 and the native checks on those candidates (assessed
-    December 1).
+  - Windows: 67 Integrated and 11 Implemented.
+  - Linux: 65 Integrated and 13 Implemented.
   - On every platform, 2 not started by owner decision (F38, F42), and 1
     still in research (X1 uBO).
   - A Windows or Linux row is never staged above its Mac row
-    (`chromium/tools/platform-rows.mjs`), so their Implemented rows are the
-    Mac's eight plus N7 passkeys, N10 default browser and N18 About on both
-    (each checked by a native script or by hand, not by the suite), and on
-    Linux F13, where permissions-and-auth :13 (the capture chip) failed on
-    arm64, and F59, whose real-key Ctrl+Tab check hasn't run on the current
-    candidates. That capture-chip case also passed only on rerun in the
-    night behind Windows 922, so it is a flaky case to fix, not a fork gap.
+    (`chromium/tools/platform-rows.mjs`). So their Implemented rows are the
+    Mac's eight, plus N7 passkeys, N10 default browser and N18 About on both
+    (each checked by a native script or by hand, not by the suite). Linux
+    also has two more:
+    - F13, where permissions-and-auth :13 (the capture chip) failed on arm64;
+    - F59, whose real-key Ctrl+Tab check hasn't run on the current
+      candidates.
+
+    That capture-chip case also failed in this morning's Mac night (above),
+    so it is a flaky case to fix, not a fork gap. The rows were assessed on
+    159 candidates and haven't been reassessed on 160.
   - **None is Verified on any platform**, because the manual accessibility
     and visual check hasn't been run for any row.
-- **Built on the Mac, not yet proven end to end** (Implemented): N3 screen
-  sharing (Chromium's own picker; real devices unchecked), N15 local HTML
-  (no `public.html` association or isolated preview window), N20 tab import
-  and handoff pages (the `blanc-import:` link works; the pages are half
-  done), F22 updates (beta channel only), F51 What's New, R2 and R3 Sync
-  with a real iPhone, and X2, the protected-video notice and its handoff to
-  Blanc Player (Mac checked with a real handoff; Windows and Linux pass the
-  same 25 checks of `native-protected-media.mjs` with Player installed by
-  the test, Windows run 46697713349 and Linux runs 46745151850 and
-  46745157073 on December 1, but the real handoff to a signed Player hasn't
-  run there).
-- **Integrated on the Mac**, though the November 28 list called them unbuilt:
-  N2 capture indicator, N16 trust receipt and diagnostics (the Windows beta
-  shows the receipt too, since 158.0.8127.904), and N18 Dock menu, badge and
-  Check for Updates.
+- **Built on the Mac, not yet proven end to end** (Implemented):
+  - N3 screen sharing: Chromium's own picker; real devices unchecked.
+  - N15 local HTML: no `public.html` association or isolated preview window.
+  - N20 tab import and handoff pages: the `blanc-import:` link works; the
+    pages are half done.
+  - F22 updates: beta channel only.
+  - F51 What's New.
+  - R2 and R3: Sync with a real iPhone.
+  - X2, the protected-video notice and its handoff to Blanc Player. The Mac
+    was checked with a real handoff. Windows and Linux pass the same 25
+    checks of `native-protected-media.mjs` with Player installed by the test
+    (Windows run 46697713349, Linux runs 46745151850 and 46745157073, all
+    December 1), but the real handoff to a signed Player hasn't run there.
+- **Integrated on the Mac**, though the November 28 list called them
+  unbuilt:
+  - N2 capture indicator;
+  - N16 trust receipt and diagnostics (the Windows beta shows the receipt
+    too, since 158.0.8127.904);
+  - N18 Dock menu, badge and Check for Updates.
+- **The automatic import on first launch is built** (December 2, patch 0127,
+  G5).
+  - On the release channel, the first launch checks for Electron Blanc's
+    data and imports it from Settings → About, with **Try again** and **Skip
+    automatic import**.
+  - Evidence on the Mac Studio: `native-profile-import-first-launch.mjs`, 9
+    of 9.
+  - The betas keep the Settings command only. On Windows and Linux they
+    don't show it, because the import hasn't run on a real install there.
 - **Not built:**
-  - the replacement update channel;
-  - the Electron bridge release;
-  - the automatic import on the replacement's first launch.
+  - the replacement update channel on each platform (G4, target
+    December 31). The Windows beta installer and updater do carry the
+    Champagne artwork since December 11;
+  - the Electron bridge release (G4, January 9).
+- **Rebrand (G9), in progress on `chromium/next`.**
+  - Eight profile themes in Appearance settings (December 11).
+  - Blanc colors and type on error pages, security warnings, the PDF viewer,
+    the Extensions page, the default-browser dialog and Print Preview
+    (December 11–12).
+  - The wordmark on About, and a stable Mac icon catalog (December 12).
+  - A setting for the closed Island's tab icons (December 13).
+  - **Liquid Glass is on by default** (owner, December 14, 2026; this
+    replaces "non-blocking behind its flag" in G9). It applies on macOS 26
+    or later with Reduce transparency off. The owner decided not to check
+    macOS 26 itself, because both Macs run 27.3.
+  - Still open for Liquid Glass: the light gray capsule on dark pages, and
+    the Champagne and Muted Blues accents at 2.8:1 on mid-gray.
 - **Blanc Player**, the Electron build as the protected-video companion, is
   merged with its identity (#1816) and reduced role (#1828), with private
-  candidates only. Its first release is still ahead, and with it the
-  switch in `protected_media.inc` (`kBlancPlayerPublic`) that turns the
-  betas' notice over to Player.
+  candidates only. Its first release is still ahead, and with it the switch
+  in `protected_media.inc` (`kBlancPlayerPublic`) that turns the betas'
+  notice over to Player.
 - **Data import.** Blanc Beta's importer worked on the owner's real Electron
-  profile on November 24, 2026. It has run only on synthetic fixtures
-  otherwise.
+  profile on November 24, 2026. Otherwise it has run only on synthetic
+  fixtures and the first-launch checks above.
 - **Standing waiver that a stable release cannot carry:**
-  `production-sync-real-device`. Protected video is no longer a waiver: the
-  owner decided on November 29 to ship without it (G1), and the
-  `no-drm-handoff` gate passes on each beta.
-- **Intel Macs stay on Electron** (owner, November 29, 2026). The replacement
-  is Apple Silicon only on the Mac; see G3.
+  `production-sync-real-device`. It is still active in
+  `chromium/release/standing.json`, since beta.5. Protected video is no
+  longer a waiver: the owner decided on November 29 to ship without it (G1),
+  and the `no-drm-handoff` gate passes on each beta.
+- **Intel Macs stay on Electron** (owner, November 29, 2026). The
+  replacement is Apple Silicon only on the Mac; see G3.
 
 ## The critical path: protected video
 
@@ -362,6 +410,8 @@ bnfy/blanc#1996).
    December 11, 2026 (#1934): ship Phases 1–3 (plus Phase 5 website/download
    cutover) in 2.0.0, keep Phase 4 Liquid Glass non-blocking behind its flag,
    and unpin `island-renderer.json` from Electron `v1.49.1` before Phase 2.
+   On December 14, 2026, after the Phase 4 go/no-go checks, the owner turned
+   Liquid Glass on by default for 2.0 (`95dab044c`).
 7. ~~2.0.0's Chromium version and the future of Blanc Beta (G4, G6, G8).~~
    Decided December 15, 2026: 2.0.0 ships on Chromium 161; 161 is the betas'
    last milestone move (by December 23); Blanc Beta ends when 2.0 ships; Blanc
