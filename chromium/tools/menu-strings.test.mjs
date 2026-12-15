@@ -26,14 +26,18 @@ int main() { std::string v; std::wstring_convert<std::codecvt_utf8_utf16<char16_
   while (std::getline(std::cin, v)) { const auto& l = blanc::menu::ForLocale(v);
     std::cout << utf8.to_bytes(std::u16string(l.new_mini_window)) << "|"
               << utf8.to_bytes(std::u16string(l.new_private_tab)) << "|"
-              << utf8.to_bytes(std::u16string(l.new_private_window)) << "\\n"; } }
+              << utf8.to_bytes(std::u16string(l.new_private_window)) << "|"
+              << utf8.to_bytes(std::u16string(l.extensions_attention)) << "\\n"; } }
 `);
   execFileSync('c++', ['-std=c++20', '-Wno-deprecated-declarations', '-I', root, path.join(dir, 'main.cc'), '-o', path.join(dir, 'labels')]);
   const asked = ['en-US', 'de', 'de-AT', 'es-419', 'fr_CA', 'it', 'pt-PT', 'pt-BR', 'ja', ''];
   const out = execFileSync(path.join(dir, 'labels'), {input: asked.join('\n') + '\n', encoding: 'utf8'}).trimEnd().split('\n');
   fs.rmSync(dir, {recursive: true, force: true});
   const byCode = Object.fromEntries(catalogs(LABELS.filter(([field]) => field.startsWith('new_'))).map(({code, values}) => [code, values.join('|')]));
-  assert.deepEqual(out, ['en', 'de', 'de', 'es', 'fr', 'it', 'pt-BR', 'pt-BR', 'en', 'en'].map(code => byCode[code]));
+  const attention = JSON.parse(fs.readFileSync(path.join(root, 'blanc/fork-strings.json'), 'utf8'))['extensions.buttonAttention'];
+  assert.equal(attention.en, 'Some extensions need attention.');
+  assert.deepEqual(out, ['en', 'de', 'de', 'es', 'fr', 'it', 'pt-BR', 'pt-BR', 'en', 'en']
+    .map(code => byCode[code] + '|' + attention[code]));
   assert.equal(byCode.en, 'New Mini Window|New Private Tab|New Private Window');
 });
 
