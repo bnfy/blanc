@@ -58,5 +58,9 @@ lane file names the newest stable or later, the watch closes the issue.
   and is usually a much smaller rebuild.
 - **Android:** follow `docs/android/rebase.md`.
 
-Moving a pin still needs the owner's approval for downloads, environment changes
-and large rebuilds, as `CLAUDE.md` says. The watch only says when a move is due.
+Since December 15, 2026 the owner's standing approval covers the downloads,
+checkout moves, environment re-records and large rebuilds of a move that
+[chromium-upgrade-schedule.md](chromium-upgrade-schedule.md) schedules.
+Toolchain changes, signing, publishing and any move off that calendar still
+need the owner's approval each time, and the build guard's reviews still
+apply. The watch only says when a move is due.

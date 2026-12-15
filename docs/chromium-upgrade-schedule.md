@@ -214,11 +214,14 @@ two weeks.
    - Today every move asks for approval of downloads, checkout moves,
      environment re-records and large rebuilds (`CLAUDE.md`). At two moves a
      week, one approval per move becomes the slowest step.
-   - Proposed: approval for those steps when they are part of a move this
-     calendar schedules.
+   - Decided December 15, 2026: standing approval for those steps when they
+     are part of a move this calendar schedules, on either lane. Claude
+     reports each move as it happens.
    - Still asked every time: toolchain changes (a new clang, Rust, SDK or
      Visual Studio), signing, publishing, and anything outside a scheduled
-     move.
+     move. The build guard's own reviews (what changed before a re-record,
+     the dry-run plan before `--allow-large-build`) still happen; the
+     standing approval only removes the wait for the owner's OK.
 2. **A second desktop build tree on each build host.**
    - Stable on N and Beta on N+1 can't share one source tree without a full
      rebuild on every switch, and Siso's cache is tied to the tree's path.
