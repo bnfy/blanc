@@ -248,7 +248,7 @@
       "label": "Mailbox, storage & other accounts",
       "cells": {
         "blancmail": {
-          "text": "Includes a 15 GB Blanc mailbox (@inbox.day, @blnc.day, @blancmail.me). On Mac, also connects up to 5 Gmail accounts and Proton Mail (via Bridge).",
+          "text": "Includes a 15 GB Blanc mailbox (@inbox.day, @blnc.day, @blancmail.me). On Mac, also connects up to 5 Gmail accounts and Proton Mail (via Bridge, as a preview).",
           "sources": []
         },
         "proton": {
