@@ -402,6 +402,21 @@ test('menu key, Shift+F10 and context click preserve the panel and refresh; remo
   assert.equal(panel.selected, 'b');
 });
 
+test('context clicks and both menu keys ignore off, stopped, theme and Store rows', async () => {
+  for (const item of [entry('Off', {on: false, runnable: false, status: 'off'}),
+    attention('Stopped', 'crashed'), entry('Theme', {theme: true}), entry('Store', {storeId: 'a'.repeat(32)})]) {
+    const {panel, rows, calls, key} = harness([item]);
+    await panel.show();
+    const before = calls.length;
+    rows()[0].fire('contextmenu');
+    key('ContextMenu');
+    key('F10', {shiftKey: true});
+    await tick();
+    assert.equal(calls.length, before, item.name);
+    assert.equal(panel.nativeDialogOpen, false);
+  }
+});
+
 test('site access uses the rendered tab and origin, independent permissions and translated labels', async () => {
   const {panel, control, state, calls} = harness([entry('A')], {language: 'fr',
     respond: method => method === 'extensionDetail' ? info('Details', {
@@ -496,8 +511,10 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
     f: {process: {pid: 42}, host: {send() {}}},
     w: {
       hostEval: expression => !expression.includes('hasAttribute'),
+      snapshot: () => ({activeTabId: 7}),
       call: () => ({width: 1000, height: 800}),
       native(method, args) {
+        if (method === 'extensionContextMenu' && !on) return Promise.reject(Error('Turn the extension on first.'));
         if (method === 'extensionInstalled') return {enabled: on};
         if (method === 'terminateTestExtension') { on = false; return true; }
         if (args) { reload = false; return true; }

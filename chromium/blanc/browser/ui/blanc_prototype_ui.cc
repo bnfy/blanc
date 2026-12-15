@@ -10007,7 +10007,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // Only existing production policy paths are exposed. Fixture seeds and
     // unsupported shipping hooks must be implemented explicitly, never faked.
     static constexpr std::string_view methods[] = {
-        "snapshot", "createTab", "closeTab", "switchTab", "navigate",
+        "snapshot", "createTab", "closeTab", "switchTab", "navigate", "extensionContextMenu",
         "togglePinned", "reopenClosedTab", "previewPageCommand", "duplicateTab",
         "quietDelay", "quietState", "sessionWindows", "importDebug", "importSources", "importOpenSource", "importProject", "importSelection", "importSuggest", "importApply", "importCancel", "importDiscard", "importArcRead", "importArcApply", "importArcCancel"};
     if (!std::ranges::contains(methods, method)) {
@@ -13452,15 +13452,22 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         args[0].is_string() && args[1].is_int()) {
       auto* active = model->GetActiveWebContents();
       auto* original = profile->GetOriginalProfile();
-      const auto* installed = extensions::ExtensionRegistry::Get(original)
-          ->enabled_extensions().GetByID(args[0].GetString());
+      auto* registry = extensions::ExtensionRegistry::Get(original);
+      const auto* installed = registry->GetInstalledExtension(args[0].GetString());
       if (web_ui()->GetRenderFrameHost() != contents->GetPrimaryMainFrame() ||
           !ValidIslandExtensionId(args[0].GetString()) || !installed || installed->is_theme() ||
           !IslandExtensionVisible(*installed) || ExtensionDialogPending() ||
-          !extensions::ExtensionSystem::Get(original)->management_policy()->UserMayLoad(installed) ||
           !active || sessions::SessionTabHelper::IdForTab(active).id() != args[1].GetInt() ||
           !contents->GetPrimaryMainFrame()->ConsumeTransientUserActivation()) {
         reply(false, base::Value("Select the extension again on the active tab."));
+        return;
+      }
+      if (!registry->enabled_extensions().Contains(installed->id())) {
+        reply(false, base::Value("Turn the extension on first."));
+        return;
+      }
+      if (!extensions::ExtensionSystem::Get(original)->management_policy()->UserMayLoad(installed)) {
+        reply(false, base::Value("Your organization manages this setting."));
         return;
       }
 #if BUILDFLAG(IS_MAC)
@@ -13499,10 +13506,11 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           reply(false, base::Value("An extension menu is already open."));
           return;
         }
-        const auto* extension = extensions::ExtensionRegistry::Get(profile)
-            ->enabled_extensions().GetByID(args[0].GetString());
+        auto* menu_registry = extensions::ExtensionRegistry::Get(profile);
+        const auto* extension = menu_registry->enabled_extensions().GetByID(args[0].GetString());
         if (!extension) {
-          reply(false, base::Value("This extension is no longer installed."));
+          reply(false, base::Value(menu_registry->GetInstalledExtension(args[0].GetString())
+              ? "Turn the extension on first." : "This extension is no longer installed."));
           return;
         }
         extension_menu_runner_.reset();

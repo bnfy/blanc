@@ -244,6 +244,9 @@ async function exerciseDialog() {
       ${query(control('open'))}?.disabled === ${!value}`, 'Island action availability ' + value);
     assert.equal((await w.native('extensionInstalled', [id]))?.enabled, value);
     if (!value) {
+      // A menu request can race an external disable after the row rendered.
+      const tabId = Number((await w.snapshot()).activeTabId);
+      await assert.rejects(w.native('extensionContextMenu', [id, tabId]), /Turn the extension on first\./);
       const disabledIcons = await icons();
       assert.ok(disabledIcons[1] === hero, 'turning off preserved the action icon in the hero');
       for (const theme of themes) {

@@ -46,7 +46,7 @@ window.BlancExtensions = class {
     });
     this.list.addEventListener('contextmenu', event => {
       const row = event.target.closest('[data-extension-id]');
-      if (!row || this.discover) return;
+      if (!row) return;
       event.preventDefault();
       this.activate(row.dataset.extensionId, true);
     });
@@ -527,16 +527,20 @@ window.BlancExtensions = class {
     if (this.busy || this.reloadPromptOpen) return;
     const item = this.visible.find(row => row.id === id);
     if (!item) return;
+    if (menu) {
+      if (item.on && !item.theme && !item.storeId)
+        await this.mutate('extensionContextMenu', [id, this.tabId]);
+      return;
+    }
     if (item.storeId) {
-      if (!menu) await this.openPage('https://chromewebstore.google.com/detail/' + item.storeId);
+      await this.openPage('https://chromewebstore.google.com/detail/' + item.storeId);
       return;
     }
     if (item.theme) {
-      if (!menu && !item.active && item.capabilities.canToggle) await this.mutate('applyTheme', [id]);
+      if (!item.active && item.capabilities.canToggle) await this.mutate('applyTheme', [id]);
       return;
     }
     const tabId = this.tabId;
-    if (menu) return this.mutate('extensionContextMenu', [id, tabId]);
     if (!item.runnable) return;
     const session = this.session;
     this.busy = true;
