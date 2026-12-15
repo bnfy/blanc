@@ -252,4 +252,4 @@ re-record, and the dry-run plan before `--allow-large-build`.
 | End of Blanc Beta: its own plan, with owner-approved copy (`docs/marketing-claims.md`). It covers the last beta per platform pointing people to Blanc 2.0; the beta downloads on `/download`, `/dl/beta*` on blanc-ping, the Sparkle beta feed, the Windows beta update server and the `blanc-beta` package on `pkg.blanc.day`; dropping the beta outputs from the nightlies; and whether beta users' data moves into 2.0 | Before 2.0.0 |
 | Release watch: rename the desktop lane from "Blanc Beta" to "Blanc" | 2.0.0's release |
 | `docs/android/channels.md`: two-week stable section replaces the four-week one | Done with this plan |
-| Readiness plan on `chromium/next`: the release candidate on 161 (not 160), G8's betas ending at 2.0, and 161 as their last milestone | Next readiness-plan update |
+| Readiness plan on `chromium/next`: the release candidate on 161 (not 160), G8's betas ending at 2.0, and 161 as their last milestone | Done Dec 15 (`c2b96fa0e`) |
