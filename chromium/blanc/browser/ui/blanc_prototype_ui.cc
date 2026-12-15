@@ -96,6 +96,7 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "base/power_monitor/power_observer.h"
 #include "ui/base/models/simple_combobox_model.h"
 #include "ui/views/controls/combobox/combobox.h"
+#include "ui/views/layout/animating_layout_manager.h"
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "net/base/network_change_notifier.h"
@@ -17482,8 +17483,16 @@ void LayoutIsland(views::View* parent, int top) {
   }
 #endif
   if (!extensions) return;
+  // LayoutIsland owns this slot. As in ExtensionsToolbarDesktop, the
+  // animating layout needs a reset when its host changes visibility.
+  const auto set_extensions_visible = [extensions](bool visible) {
+    const bool was_visible = extensions->GetVisible();
+    extensions->SetVisible(visible);
+    if (was_visible != extensions->GetVisible())
+      extensions->GetAnimatingLayoutManager()->ResetLayout();
+  };
   if (page_fullscreen) {
-    extensions->SetVisible(false);
+    set_extensions_visible(false);
     return;
   }
   // Keep Chromium's real action views, menu, active-tab grants and popup
@@ -17505,7 +17514,7 @@ void LayoutIsland(views::View* parent, int top) {
   // A hidden strip has none showing, once its slide has carried them off; a
   // floating Island shows them only while its pill does, where the pill copies
   // the strip's place for them.
-  extensions->SetVisible(owner->height == owner->strip_height && !bounds.IsEmpty() &&
+  set_extensions_visible(owner->height == owner->strip_height && !bounds.IsEmpty() &&
                          (IslandFloating(owner)
                               ? !owner->float_bounds.IsEmpty() || owner->extensions_pill_slide.has_value()
                               : !StripHiddenFor(owner) || owner->autohide_slide.has_value()));

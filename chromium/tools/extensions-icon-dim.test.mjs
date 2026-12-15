@@ -63,6 +63,16 @@ test('the Island owns the slot even when the last toolbar action crashes', () =>
   assert.match(patch, /UpdateContainerVisibility\(\) \{[\s\S]+if \(blanc_prototype::IsIslandWindow\(browser_\)\)\n\+ +return;\n +bool was_visible = GetVisible\(\);\n +SetVisible\(ShouldContainerBeVisible\(\)\)/);
 });
 
+test('Island visibility transitions reset the extension layout, including fullscreen', () => {
+  const ui = read('blanc/browser/ui/blanc_prototype_ui.cc');
+  const layout = ui.slice(ui.indexOf('void LayoutIsland('), ui.indexOf('std::unique_ptr<settings::SettingsPageUIHandler> CreateSettingsHandler('));
+  assert.equal(layout.match(/extensions->SetVisible\(/g)?.length, 1);
+  assert.equal(layout.match(/ResetLayout\(\)/g)?.length, 1);
+  assert.match(layout, /set_extensions_visible = \[extensions\]\(bool visible\) \{\s+const bool was_visible = extensions->GetVisible\(\);\s+extensions->SetVisible\(visible\);\s+if \(was_visible != extensions->GetVisible\(\)\)\s+extensions->GetAnimatingLayoutManager\(\)->ResetLayout\(\);/);
+  assert.match(layout, /if \(page_fullscreen\) \{\s+set_extensions_visible\(false\);\s+return;/);
+  assert.match(layout, /set_extensions_visible\(owner->height == owner->strip_height && !bounds\.IsEmpty\(\) &&\s+\(IslandFloating\(owner\)/);
+});
+
 test('attention follows the original profile and both services can shut down first', () => {
   const watch = read('blanc/browser/ui/island_extension_attention.cc');
   assert.match(watch, /make_unique<AttentionWatch>\(profile->GetOriginalProfile\(\)/);
