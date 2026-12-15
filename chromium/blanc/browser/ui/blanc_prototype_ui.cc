@@ -120,9 +120,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "chrome/browser/ui/extensions/reload_page_dialog_controller.h"
 #include "ui/base/interaction/element_tracker.h"
 #include "ui/views/interaction/element_tracker_views.h"
-#include "extensions/browser/blocklist_extension_prefs.h"
+#include "blanc/browser/ui/island_extension_attention.h"
 #include "extensions/browser/disable_reason.h"
-#include "extensions/browser/extension_prefs.h"
 #include "extensions/browser/extension_registrar.h"
 #include "extensions/browser/extension_system.h"
 #include "extensions/browser/extension_util.h"
@@ -131,7 +130,6 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "extensions/browser/management_policy.h"
 #include "extensions/browser/permissions/site_permissions_helper.h"
 #include "extensions/browser/permissions_manager.h"
-#include "extensions/browser/ui_util.h"
 #include "extensions/common/api/extension_action/action_info.h"
 #include "extensions/common/manifest_handlers/description_info.h"
 #include "extensions/common/manifest_handlers/icons_handler.h"
@@ -6704,38 +6702,6 @@ bool IsExtensionSettingsRoute(std::string_view url) {
   return url.starts_with(prefix) && ValidIslandExtensionId(url.substr(prefix.size()));
 }
 
-// extensions/browser/ui_util.h excludes themes from chrome://extensions.
-// Keep the Island's separate theme controls, never component themes or actions.
-bool IslandExtensionVisible(const extensions::Extension& extension) {
-  return !extensions::Manifest::IsComponentLocation(extension.location()) &&
-         (extension.is_theme() || extensions::ui_util::ShouldDisplayInExtensionSettings(extension));
-}
-
-std::string IslandExtensionReason(Profile* profile, const extensions::Extension& extension) {
-  using namespace extensions::disable_reason;
-  auto* registry = extensions::ExtensionRegistry::Get(profile);
-  auto* prefs = extensions::ExtensionPrefs::Get(profile);
-  const auto& id = extension.id();
-  const auto reasons = prefs->GetDisableReasons(id);
-  if (registry->blocklisted_extensions().Contains(id) || reasons.contains(DISABLE_GREYLIST) ||
-      (!registry->enabled_extensions().Contains(id) &&
-       extensions::blocklist_prefs::IsExtensionGreylisted(id, prefs)))
-    return "blocklisted";
-  if (registry->blocked_extensions().Contains(id) || reasons.contains(DISABLE_BLOCKED_BY_POLICY) ||
-      reasons.contains(DISABLE_UPDATE_REQUIRED_BY_POLICY) ||
-      reasons.contains(DISABLE_PUBLISHED_IN_STORE_REQUIRED_BY_POLICY) ||
-      reasons.contains(DISABLE_BLOCKED_BY_CLOUD_POLICY_CHECK))
-    return "policy";
-  if (reasons.contains(DISABLE_UNSUPPORTED_DEVELOPER_EXTENSION)) return "developer";
-  if (reasons.contains(DISABLE_UNSUPPORTED_MANIFEST_VERSION) ||
-      reasons.contains(DISABLE_UNSUPPORTED_REQUIREMENT))
-    return "unsupported";
-  if (reasons.contains(DISABLE_CORRUPTED)) return "corrupted";
-  if (reasons.contains(DISABLE_PERMISSIONS_INCREASE)) return "permissions";
-  if (registry->terminated_extensions().Contains(id)) return "crashed";
-  return "";
-}
-
 using IslandAccess = extensions::PermissionsManager::UserSiteAccess;
 constexpr std::pair<const char*, IslandAccess> kIslandAccessChoices[] = {
     {"click", IslandAccess::kOnClick}, {"site", IslandAccess::kOnSite},
@@ -6813,7 +6779,6 @@ struct IslandExtensionState {
     auto* policy = extensions::ExtensionSystem::Get(profile)->management_policy();
     const bool editable = policy->UserMayModifySettings(&extension, nullptr);
     const bool forced_off = policy->MustRemainDisabled(&extension, nullptr);
-    if (!on && forced_off && reason.empty()) reason = "policy";
     const bool locked_theme = extension.is_theme() &&
         ThemeServiceFactory::GetForProfile(profile)->UsingPolicyTheme();
     const bool toggle = editable && !locked_theme &&

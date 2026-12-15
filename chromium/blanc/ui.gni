@@ -10,6 +10,8 @@ template("blanc_ui") {
 source_set(target_name) {
   forward_variables_from(invoker, "*")
   sources = [ "//blanc/browser/ui/blanc_prototype_ui.cc", "//blanc/browser/ui/blanc_tab_name_rules.h",
+              "//blanc/browser/ui/island_extension_attention.cc",
+              "//blanc/browser/ui/island_extension_attention.h",
               "//blanc/browser/ui/player_install.cc", "//blanc/browser/ui/player_install.h",
               "//blanc/browser/ui/player_install_rules.cc", "//blanc/browser/ui/player_install_rules.h",
               "//blanc/browser/ui/player_install_file.cc", "//blanc/browser/ui/player_install_file.h",

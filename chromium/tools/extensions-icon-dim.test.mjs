@@ -12,6 +12,24 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const PATCH = 'patches/0124-blanc-extensions-icon-dim.patch';
 
+test('the indicator counts exactly the installed rows the dialog marks for attention', () => {
+  const rule = read('blanc/browser/ui/island_extension_attention.cc');
+  const dialog = read('blanc/browser/ui/blanc_prototype_ui.cc');
+  assert.match(read('blanc/ui.gni'), /island_extension_attention\.cc/);
+  assert.match(dialog, /ListIslandExtensions\(id, browser, original, tab\)/);
+  assert.match(dialog, /if \(!IslandExtensionVisible\(\*extension\)\) continue;/);
+  assert.match(dialog, /reason\(IslandExtensionReason\(profile, extension\)\)/);
+  assert.match(dialog, /"status", !state\.reason\.empty\(\) \? "attention"/);
+  assert.doesNotMatch(dialog, /bool IslandExtensionVisible\(|std::string IslandExtensionReason\(|reason = "policy"/);
+  assert.match(rule, /!extensions::Manifest::IsComponentLocation[\s\S]+extension\.is_theme\(\) \|\|\s+extensions::ui_util::ShouldDisplayInExtensionSettings/);
+  assert.match(rule, /profile->GetOriginalProfile\(\)[\s\S]+Get\(original\)\s*->GenerateInstalledExtensionsSet\(\)[\s\S]+IslandExtensionVisible\(\*extension\) &&\s+!IslandExtensionReason\(original, \*extension\)\.empty\(\)/);
+  assert.deepEqual([...rule.matchAll(/return "(\w+)";/g)].map(m => m[1]),
+    ['blocklisted', 'policy', 'developer', 'unsupported', 'corrupted', 'permissions', 'crashed', 'policy']);
+  assert.match(rule, /terminated_extensions\(\)\.Contains\(id\)\)\s+return "crashed"/);
+  assert.match(rule, /!enabled && extensions::ExtensionSystem[\s\S]+MustRemainDisabled[\s\S]+return "policy"/);
+  assert.doesNotMatch(rule, /DISABLE_USER_ACTION/);
+});
+
 test('Island windows draw the default icon for every state, and only Island windows', () => {
   const patch = read(PATCH);
   assert.match(patch, /^\+\+\+ b\/chrome\/browser\/ui\/views\/extensions\/extensions_toolbar_button\.cc$/m);
