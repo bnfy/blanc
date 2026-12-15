@@ -20,10 +20,12 @@ Android lane's rule (`docs/superpowers/specs/2026-11-03-android-port-design.md`
 
 Two lanes are public today: the desktop lane, Blanc Beta on Mac, Windows and
 Linux, which share one pin (`chromium/lanes/desktop.json` on `chromium/next`),
-and the Android lane. Blanc Beta runs one milestone ahead of Chrome stable, on
-Chrome Beta builds, so its own clock follows Chrome Beta
-([chromium-upgrade-schedule.md](chromium-upgrade-schedule.md)); this stable
-rule only catches it if it ever falls behind stable.
+and the Android lane. Until Blanc 2.0 ships, Blanc Beta runs one milestone
+ahead of Chrome stable, on Chrome Beta builds, so its own clock follows Chrome
+Beta ([chromium-upgrade-schedule.md](chromium-upgrade-schedule.md)); this
+stable rule only catches it if it ever falls behind stable. The betas end when
+Blanc 2.0 ships (owner, December 15, 2026), and from then the desktop lane is
+Blanc 2.0 itself, under this rule.
 The Android lane (`chromium/lanes/android.json`) has fallen under the rule
 since its first public release, Blanc for Android 1.0.0 on December 10, 2026
 (`public: true` for `android` in `scripts/chromium-release-watch.mjs`).
