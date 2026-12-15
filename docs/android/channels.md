@@ -6,6 +6,12 @@ and how a beta becomes the next stable. The plan and its reasons are in
 2026-11-23 for the owner to check). The release tool's stages are in [release.md](release.md), and
 moving to a new Chrome stable is in [rebase.md](rebase.md).
 
+**Since December 2026, stable only.** The owner plans no further Android betas (December 10,
+2026), and on December 15, 2026 decided that every Chrome stable move goes straight to production
+every two weeks ([`../chromium-upgrade-schedule.md`](../chromium-upgrade-schedule.md)). "The weekly
+beta" below is kept for the record and isn't used; "The stable release, every two weeks" replaces
+the four-week cycle and its beta soak.
+
 ## The rules
 
 - **One app, several tracks.** `me.bnfy.blanc` is the only package. Betas go to a testing track
@@ -69,23 +75,23 @@ beta:
 6. Commit the ledger (the row is now `uploaded`, with its `published` entry) and merge it before
    the next tag.
 
-## The stable release, every four weeks
+## The stable release, every two weeks
 
-1. **Soak check.** The candidate is a beta that spent 7 days on the testing track with:
-   - no regression report from testers;
-   - no rise in the crash rate in Play Console's Android vitals, compared with the last stable.
-2. **Build.** Build the stable name from the same commit: tag `android-v1.1.0-<code>`, then the
-   server build and gates as above.
-3. **Upload.** Use `config.json` `"track": "production"`, `"rollout": 10` and `"notes"`. The phrase
-   is `upload 1.1.0 (9) to production at 10%`.
-4. **Roll out.** Two days later, check Android vitals again and run `release.mjs rollout WORK 50`
-   (phrase `roll out 1.1.0 (9) to 50%`). Two days after that, run `release.mjs rollout WORK complete`.
-   - A crash report or a vitals rise stops it: run `release.mjs rollout WORK halt`.
-   - A halted rollout resumes at the same or a higher percentage once the cause is understood.
+Owner decision, December 15, 2026. Chrome ships a new milestone every two weeks, and the lane
+moves to each new Chrome stable for Android within 7 days of its stable date
+([`../chromium-upgrade-schedule.md`](../chromium-upgrade-schedule.md) has the calendar; the first
+is 160, due January 12, 2027).
+
+1. **Rebase** with [rebase.md](rebase.md). Stage 1 can start on the milestone's first Chrome Beta,
+   three weeks early; the pin moves to the stable build on its stable date.
+2. **Build** the next `X.Y.Z` from the merged rebase: the server build and gates as in
+   [release.md](release.md). There is no beta soak.
+3. **Upload** to production with `"rollout": 20` and owner-approved notes. The owner types the
+   upload phrase.
+4. **Roll out.** Within the 7 days, and once Android vitals show no rise in the crash rate, run
+   `release.mjs rollout WORK complete`. A crash report or a vitals rise stops it:
+   `release.mjs rollout WORK halt`.
 5. Commit the ledger after each step.
-
-A stable build that went to `internal` first moves to production with
-`release.mjs promote WORK production 10`.
 
 ## Security releases
 
