@@ -21,6 +21,14 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-15 — The Island's puzzle button shows when an extension needs attention.**
+  The button and dialog share the same visibility and reason checks on the
+  original profile. An amber Views dot and a localized notice in the name
+  and tooltip follow registry and preference changes. The Island keeps its
+  slot when the last action stops. Patch 0124 now touches 3 paths in 17
+  hunks. The 136 incremental desktop patches cover 434 text paths in 1131
+  hunks (467 paths in 1320 hunks with the foundation baseline).
+
 - **2026-12-14 — The finished-download button clears by itself.**
   The owner didn't want to have to click the Island's finished-download
   button to clear it. After the 3-second check the held vessel now stays

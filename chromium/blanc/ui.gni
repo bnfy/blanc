@@ -279,6 +279,7 @@ source_set(target_name) {
     "//components/web_modal",
     "//content/public/browser",
     "//content/public/common",
+    "//extensions/browser",
     "//extensions/common",
     "//media/capture:capture_switches",
     "//third_party/blink/public/common:headers",

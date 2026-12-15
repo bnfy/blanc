@@ -36,11 +36,9 @@ test('Island windows draw the default icon for every state, and only Island wind
   // The state picks the dimming; the icon is always kDefault's.
   assert.match(patch, /^\+ {2}if \(blanc_prototype::IsIslandWindow\(browser_\)\) \{\n\+\s+blanc_dimmed_ = state == ExtensionsToolbarViewModel::\n\+\s+ExtensionsToolbarButtonState::kAllExtensionsBlocked;\n\+\s+SetVectorIcon\(ExtensionsToolbarViewModel::GetToolbarButtonIcon\(\n\+\s+ExtensionsToolbarViewModel::ExtensionsToolbarButtonState::kDefault\)\);$/m);
   // Other windows keep Chromium's per-state icon.
-  assert.match(patch, /^\+ {2}\} else \{\n\+ {4}SetVectorIcon\(ExtensionsToolbarViewModel::GetToolbarButtonIcon\(state\)\);\n\+ {2}\}$/m);
-  // The original unconditional call and the baseline's fixed grays are the
-  // only lines removed.
+  assert.match(patch, /^\+ {4}UpdateCachedTooltipText\(state\);\n\+ {4}return;\n\+ {2}\}\n {3}SetVectorIcon\(ExtensionsToolbarViewModel::GetToolbarButtonIcon\(state\)\);$/m);
+  // Only the baseline's fixed grays are removed.
   assert.deepEqual(patch.match(/^-[^-].*$/gm), [
-    '-  SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));',
     '-  const bool dark = GetNativeTheme()->preferred_color_scheme() == ui::NativeTheme::PreferredColorScheme::kDark;',
     '-  if (state == STATE_HOVERED || state == STATE_PRESSED)',
     '-    return dark ? SkColorSetRGB(245, 245, 245) : SkColorSetRGB(17, 17, 17);',
@@ -49,7 +47,50 @@ test('Island windows draw the default icon for every state, and only Island wind
 });
 
 test('the name and tooltip still follow the state, so screen readers hear it', () => {
-  assert.match(read(PATCH), /^ {3}GetViewAccessibility\(\)\.SetName\(\n {7}ExtensionsToolbarViewModel::GetToolbarButtonAccessibleText\(state\)\);$/m);
+  const patch = read(PATCH);
+  assert.match(patch, /blanc_state_ = state;[\s\S]+GetToolbarButtonTooltipText\(state\)[\s\S]+GetToolbarButtonAccessibleText\(state\)/);
+  assert.match(patch, /if \(HasBlancAttention\(\)\) \{\n\+ +tooltip\.append\(u"\\n"\)\.append\(blanc_notice_\);\n\+ +name\.append\(u" "\)\.append\(blanc_notice_\);/);
+  assert.match(patch, /SetTooltipText\(tooltip\);[\s\S]*GetViewAccessibility\(\)\.SetName\(name\)/);
+  assert.match(patch, /blanc_dot_->SetVisible\(!blanc_notice_\.empty\(\)\);\n\+ +UpdateCachedTooltipText\(blanc_state_\)/);
+});
+
+test('the Island owns the slot even when the last toolbar action crashes', () => {
+  const patch = read(PATCH);
+  assert.match(patch, /if \(blanc_prototype::IsIslandWindow\(browser_\)\) \{\n\+ +blanc_dot_ = views::DotIndicator::Install\(this\);/);
+  assert.match(patch, /blanc_dot_->SetProperty\(views::kViewIgnoredByLayoutKey, true\)/);
+  assert.match(patch, /blanc_dot_->GetViewAccessibility\(\).SetIsIgnored\(true\)/);
+  assert.match(patch, /UpdateContainerVisibility\(\) \{[\s\S]+if \(blanc_prototype::IsIslandWindow\(browser_\)\)\n\+ +return;\n +bool was_visible = GetVisible\(\);\n +SetVisible\(ShouldContainerBeVisible\(\)\)/);
+});
+
+test('attention follows the original profile and both services can shut down first', () => {
+  const watch = read('blanc/browser/ui/island_extension_attention.cc');
+  assert.match(watch, /make_unique<AttentionWatch>\(profile->GetOriginalProfile\(\)/);
+  assert.match(watch, /registry_\.Observe\(extensions::ExtensionRegistry::Get\(original\)\)/);
+  assert.match(watch, /prefs_\.Observe\(extensions::ExtensionPrefs::Get\(original\)\)/);
+  assert.match(watch, /ready\(\)\.Post\([\s\S]+AttentionWatch::ScheduleRefresh/);
+  for (const event of ['Loaded', 'Unloaded', 'Installed', 'Uninstalled', 'DisableReasonsChanged', 'PrefsUpdated'])
+    assert.match(watch, new RegExp('OnExtension' + event + '\\([^}]+ScheduleRefresh\\(\\)'));
+  assert.match(watch, /OnShutdown\([^}]+Stop\(\)/);
+  assert.match(watch, /OnExtensionPrefsWillBeDestroyed\([^}]+Stop\(\)/);
+  assert.match(watch, /void Stop\(\) \{\s+weak_factory_\.InvalidateWeakPtrs\(\);\s+registry_\.Reset\(\);\s+prefs_\.Reset\(\);/);
+  assert.match(watch, /AttentionWatch::Refresh,\s+weak_factory_\.GetWeakPtr\(\)/);
+  assert.match(watch, /IslandExtensionsNeedAttention\(profile_\.get\(\)\)[\s\S]+blanc::menu::ForLocale\(g_browser_process->GetApplicationLocale\(\)\)/);
+  const patch = read(PATCH);
+  assert.match(patch, /IslandExtensionAttentionWatch::Create\(\s*\+ +browser_->GetProfile\(\),[\s\S]+blanc_weak_factory_\.GetWeakPtr\(\)/);
+  assert.match(patch, /~ExtensionsToolbarButton\(\) \{\n\+ +blanc_weak_factory_\.InvalidateWeakPtrs\(\);\n\+ +blanc_watch_\.reset\(\);/);
+});
+
+test('the upper-right dot uses opaque dialog amber and a contrasting surface ring', () => {
+  const patch = read(PATCH);
+  assert.match(patch, /offset = icon_size \/ 2 - 1;[\s\S]+kRadius = 4;[\s\S]+SetBounds\(center\.x\(\) \+ offset - kRadius,\s*\+ +center\.y\(\) - offset - kRadius/);
+  const colors = patch.split('void ExtensionsToolbarButton::OnThemeChanged()')[1].split('bool ExtensionsToolbarButton::')[0];
+  assert.match(colors, /GetColor\(ui::kColorSysSurface\)/);
+  const amber = colors.match(/kAttentionAmber = 0xff([a-f0-9]{6});/)[1];
+  assert.ok(read('blanc/island/extensions.css').includes('#' + amber));
+  const min = colors.match(/BlendForMinContrast\(\n\+ +kAttentionAmber, surface, std::nullopt, ([0-9.]+)f\)/);
+  assert.ok(Number(min[1]) >= 3);
+  assert.match(colors, /blanc_dot_->SetColor\(amber\.color, surface\)/);
+  assert.doesNotMatch(colors, /blanc_dimmed_|STATE_HOVERED|SkColorSetA/);
 });
 
 test('the button takes the theme\'s colors, as the Island\'s own buttons do', () => {
@@ -94,7 +135,7 @@ test('the button redraws itself where no theme provider would (the Island\'s gla
   // ToolbarButton::SetVectorIcon redraws only under a theme provider, and a
   // top-level popup such as the Island's macOS glass window has none, so the
   // dimming never showed there.
-  assert.match(read(PATCH), /ExtensionsToolbarButtonState::kDefault\)\);\n(\+ {4}\/\/.*\n)+\+ {4}if \(GetWidget\(\) && !GetThemeProvider\(\)\)\n\+ {6}UpdateIcon\(\);\n\+ {2}\} else \{/);
+  assert.match(read(PATCH), /ExtensionsToolbarButtonState::kDefault\)\);\n(\+ {4}\/\/.*\n)+\+ {4}if \(GetWidget\(\) && !GetThemeProvider\(\)\)\n\+ {6}UpdateIcon\(\);\n\+ {4}UpdateCachedTooltipText\(state\);/);
 });
 
 test('the flag starts undimmed and lives on the button', () => {
@@ -107,4 +148,5 @@ test('the desktop lane applies it after the baseline it builds on', () => {
   const {patches} = JSON.parse(read('lanes/desktop.json'));
   assert.ok(patches.includes(PATCH));
   assert.ok(patches.indexOf(PATCH) > patches.indexOf('patches/baseline/0001-foundation-baseline.patch'));
+  assert.ok(patches.indexOf(PATCH) > patches.indexOf('patches/0081-blanc-extension-open-popup.patch'));
 });
