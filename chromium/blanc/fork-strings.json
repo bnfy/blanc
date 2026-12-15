@@ -3231,6 +3231,14 @@
     "it": "Da riparare",
     "pt-BR": "Requer reparo"
   },
+  "extensions.status.developer": {
+    "en": "Developer mode is off",
+    "de": "Entwicklermodus aus",
+    "es": "Modo de desarrollador desactivado",
+    "fr": "Mode développeur désactivé",
+    "it": "Modalità sviluppatore disattivata",
+    "pt-BR": "Modo de desenvolvedor desativado"
+  },
   "extensions.status.unsupported": {
     "en": "Unsupported",
     "de": "Nicht unterstützt",
@@ -3407,6 +3415,14 @@
     "it": "I suoi file sul disco sono cambiati.",
     "pt-BR": "Os arquivos da extensão foram alterados no disco."
   },
+  "extensions.banner.developer": {
+    "en": "Chromium turned off this unpacked extension because Developer mode is off.",
+    "de": "Chromium hat diese entpackte Erweiterung deaktiviert, weil der Entwicklermodus ausgeschaltet ist.",
+    "es": "Chromium ha desactivado esta extensión sin empaquetar porque el modo de desarrollador está desactivado.",
+    "fr": "Chromium a désactivé cette extension non empaquetée, car le mode développeur est désactivé.",
+    "it": "Chromium ha disattivato questa estensione non pacchettizzata perché la modalità sviluppatore è disattivata.",
+    "pt-BR": "O Chromium desativou esta extensão descompactada porque o modo de desenvolvedor está desativado."
+  },
   "extensions.banner.unsupported": {
     "en": "It no longer works in this version of Chromium.",
     "de": "Sie funktioniert in dieser Chromium-Version nicht mehr.",
@@ -3446,6 +3462,14 @@
     "fr": "Autoriser dans les fenêtres privées",
     "it": "Consenti nelle finestre private",
     "pt-BR": "Permitir em janelas privadas"
+  },
+  "extensions.privateReload": {
+    "en": "Changing this setting reloads the extension. With Developer mode off, Chromium may turn it off.",
+    "de": "Wenn du diese Einstellung änderst, wird die Erweiterung neu geladen. Da der Entwicklermodus aus ist, kann Chromium die Erweiterung deaktivieren.",
+    "es": "Al cambiar este ajuste se vuelve a cargar la extensión. Como el modo de desarrollador está desactivado, Chromium podría desactivarla.",
+    "fr": "Modifier ce réglage recharge l’extension. Comme le mode développeur est désactivé, Chromium risque de désactiver l’extension.",
+    "it": "Se modifichi questa impostazione, l’estensione viene ricaricata. Poiché la modalità sviluppatore è disattivata, Chromium potrebbe disattivare l’estensione.",
+    "pt-BR": "Alterar esta configuração recarrega a extensão. Como o modo de desenvolvedor está desativado, o Chromium pode desativá-la."
   },
   "extensions.access": {
     "en": "Site access",
@@ -3574,6 +3598,70 @@
     "fr": "Votre organisation gère ce réglage.",
     "it": "La tua organizzazione gestisce questa impostazione.",
     "pt-BR": "Sua organização gerencia esta configuração."
+  },
+  "extensions.error.repair": {
+    "en": "Repair this extension in Chrome first.",
+    "de": "Repariere diese Erweiterung zuerst in Chrome.",
+    "es": "Primero repara esta extensión en Chrome.",
+    "fr": "Réparez d’abord cette extension dans Chrome.",
+    "it": "Prima ripara questa estensione in Chrome.",
+    "pt-BR": "Primeiro, repare esta extensão no Chrome."
+  },
+  "extensions.error.unsupported": {
+    "en": "This extension is incompatible with Chromium.",
+    "de": "Diese Erweiterung ist mit Chromium nicht kompatibel.",
+    "es": "Esta extensión no es compatible con Chromium.",
+    "fr": "Cette extension est incompatible avec Chromium.",
+    "it": "Questa estensione non è compatibile con Chromium.",
+    "pt-BR": "Esta extensão é incompatível com o Chromium."
+  },
+  "extensions.error.blocked": {
+    "en": "Chromium blocked this extension.",
+    "de": "Chromium hat diese Erweiterung blockiert.",
+    "es": "Chromium ha bloqueado esta extensión.",
+    "fr": "Chromium a bloqué cette extension.",
+    "it": "Chromium ha bloccato questa estensione.",
+    "pt-BR": "O Chromium bloqueou esta extensão."
+  },
+  "extensions.error.private": {
+    "en": "This extension can’t run in private windows.",
+    "de": "Diese Erweiterung kann in privaten Fenstern nicht ausgeführt werden.",
+    "es": "Esta extensión no se puede usar en ventanas privadas.",
+    "fr": "Cette extension ne peut pas fonctionner dans les fenêtres privées.",
+    "it": "Questa estensione non può essere eseguita nelle finestre private.",
+    "pt-BR": "Esta extensão não funciona em janelas privadas."
+  },
+  "extensions.error.off": {
+    "en": "Turn the extension on first.",
+    "de": "Aktiviere zuerst die Erweiterung.",
+    "es": "Primero activa la extensión.",
+    "fr": "Activez d’abord l’extension.",
+    "it": "Prima attiva l’estensione.",
+    "pt-BR": "Primeiro, ative a extensão."
+  },
+  "extensions.error.noHosts": {
+    "en": "This extension doesn’t ask for site access.",
+    "de": "Diese Erweiterung fordert keinen Websitezugriff an.",
+    "es": "Esta extensión no solicita acceso a sitios web.",
+    "fr": "Cette extension ne demande pas à accéder aux sites.",
+    "it": "Questa estensione non richiede l’accesso ai siti.",
+    "pt-BR": "Esta extensão não solicita acesso a sites."
+  },
+  "extensions.error.fixedAccess": {
+    "en": "Chromium doesn’t allow site access changes for this extension.",
+    "de": "Chromium erlaubt für diese Erweiterung keine Änderungen am Websitezugriff.",
+    "es": "Chromium no permite cambiar el acceso de esta extensión a los sitios web.",
+    "fr": "Chromium ne permet pas de modifier l’accès aux sites pour cette extension.",
+    "it": "Chromium non consente di modificare l’accesso ai siti per questa estensione.",
+    "pt-BR": "O Chromium não permite alterar o acesso desta extensão aos sites."
+  },
+  "extensions.error.siteSetting": {
+    "en": "The site setting applies to all extensions.",
+    "de": "Die Einstellung für diese Website gilt für alle Erweiterungen.",
+    "es": "El ajuste de este sitio se aplica a todas las extensiones.",
+    "fr": "Le réglage de ce site s’applique à toutes les extensions.",
+    "it": "L’impostazione del sito si applica a tutte le estensioni.",
+    "pt-BR": "A configuração deste site se aplica a todas as extensões."
   },
   "extensions.error.setting": {
     "en": "This setting is unavailable.",

@@ -132,6 +132,85 @@ test('attention first, then extensions and themes, sorted by name with the first
   }
 });
 
+test('an unpacked private reload warns first, then offers the developer fix in each language', async () => {
+  const id = 'b'.repeat(32);
+  for (const language of ['en', 'de', 'es', 'fr', 'it', 'pt-BR']) {
+    const t = key => messages['extensions.' + key][language];
+    const item = entry('Local', {id, warnPrivateReload: true});
+    const {panel, rows, control, calls, state} = harness([item], {language});
+    await panel.show();
+    const described = button => panel.content.querySelectorAll('.extension-footnote')
+      .find(node => node.id === button.getAttribute('aria-describedby'))?.textContent;
+    assert.equal(described(control('setExtensionPrivate')), t('privateReload'));
+    assert.equal(control('setExtensionPrivate').disabled, false);
+    state.items = [{...item, warnPrivateReload: false}];
+    await panel.update();
+    assert.equal(control('setExtensionPrivate').getAttribute('aria-describedby'), undefined);
+    state.items = [{...attention('Local', 'developer'), id}];
+    await panel.update();
+    assert.equal(rows()[0].querySelector('.extension-status').textContent, t('status.developer'));
+    assert.equal(panel.content.querySelector('.extension-banner').textContent, t('banner.developer') + t('chrome'));
+    control('repair').fire('click');
+    await tick();
+    assert.deepEqual(calls.at(-1), ['createTab', 'chrome://extensions/?id=' + id]);
+  }
+});
+
+test('capability refusals explain the affected control and preserve the checked state', async () => {
+  const native = read('../browser/ui/blanc_prototype_ui.cc');
+  const english = key => messages['extensions.error.' + key].en;
+  for (const language of ['en', 'de', 'es', 'fr', 'it', 'pt-BR']) {
+    const {panel, control} = harness([entry('A', {on: false, runnable: false, status: 'off'})], {language,
+      respond: method => method === 'extensionDetail' ? info('Details', {
+        privateAllowed: true, siteAccess: {current: 'click', options: ['click']},
+        capabilities: {canToggle: false, canToggleReason: 'Developer mode is off.',
+          canRemove: false, canRemoveReason: english('managed'),
+          canAllowPrivate: false, canAllowPrivateReason: english('private'),
+          canChangeSiteAccess: false, canChangeSiteAccessReason: english('off')},
+      }) : undefined});
+    await panel.show();
+    for (const key of ['managed', 'private', 'off', 'repair', 'unsupported', 'blocked', 'noHosts',
+      'fixedAccess', 'siteSetting', 'page', 'setting']) {
+      assert.ok(native.includes('"' + english(key) + '"'), key);
+      assert.equal(panel.nativeMessage(english(key)), messages['extensions.error.' + key][language]);
+    }
+    for (const [method, key] of [['setExtensionEnabled', 'status.developer'], ['setExtensionPrivate', 'error.private'],
+      ['setExtensionSiteAccess', 'error.off']]) {
+      const button = control(method);
+      assert.equal(button.disabled, true);
+      const note = button.parent.querySelector('.extension-footnote');
+      assert.equal(note.id, button.getAttribute('aria-describedby'));
+      assert.equal(note.textContent, messages['extensions.' + key][language]);
+    }
+    assert.equal(control('setExtensionPrivate').getAttribute('aria-checked'), 'true');
+    assert.equal(control('remove').title, messages['extensions.error.managed'][language]);
+  }
+});
+
+test('fallback letters and switch tracks and knobs use contrasting theme pairs', () => {
+  const css = read('extensions.css');
+  assert.match(css, /\.extension-hero \.extension-icon \{[^}]*background: var\(--surface\); color: var\(--ink\)/);
+  assert.match(css, /:root\[data-store-theme\] #extensionsPanel \{[^}]*--ink: var\(--text\)[^}]*--on-accent: var\(--surface\)/);
+  assert.doesNotMatch(css, /button:enabled:hover|:disabled \{[^}]*opacity/);
+  assert.match(css, /\[role="switch"\] \{[^}]*background: var\(--secondary\)/);
+  assert.match(css, /\[aria-checked="true"\]::after \{[^}]*background: var\(--on-accent\)/);
+  const luminance = hex => hex.match(/../g).map(pair => parseInt(pair, 16) / 255)
+    .reduce((total, n, i) => total + [.2126, .7152, .0722][i] *
+      (n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4), 0);
+  let palettes = 0;
+  for (const [, block] of read('pages/visual-themes.css').matchAll(/\{([^{}]+)\}/g)) {
+    const colors = Object.fromEntries([...block.matchAll(/--([\w-]+): #([a-f\d]{6});/gi)].map(([, k, v]) => [k, v]));
+    if (!colors.surface || !colors.ink) continue;
+    palettes++;
+    for (const [a, b, minimum] of [['ink', 'surface', 4.5], ['secondary', 'surface', 3],
+      ['accent', 'on-accent', 3]]) {
+      const [lo, hi] = [colors[a], colors[b]].map(luminance).sort((x, y) => x - y);
+      assert.ok((hi + .05) / (lo + .05) >= minimum, a + ' and ' + b + ' in ' + colors.surface);
+    }
+  }
+  assert.ok(palettes >= 3);
+});
+
 test('Installed filters locally, preserves a resting row and refreshes details on navigation', async () => {
   const {panel, rows, state, calls, input} = harness([entry('Zoo'), entry('Alpha')]);
   await panel.show();

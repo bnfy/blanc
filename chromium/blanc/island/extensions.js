@@ -142,6 +142,15 @@ window.BlancExtensions = class {
     if (!message) return '';
     const keys = {
       'Your organization manages this setting.': 'error.managed',
+      'Developer mode is off.': 'status.developer',
+      'Repair this extension in Chrome first.': 'error.repair',
+      'This extension is incompatible with Chromium.': 'error.unsupported',
+      'Chromium blocked this extension.': 'error.blocked',
+      'This extension can’t run in private windows.': 'error.private',
+      'Turn the extension on first.': 'error.off',
+      'This extension doesn’t ask for site access.': 'error.noHosts',
+      'Chromium doesn’t allow site access changes for this extension.': 'error.fixedAccess',
+      'The site setting applies to all extensions.': 'error.siteSetting',
       'This setting is unavailable.': 'error.setting',
       'Open Extensions from the Island.': 'error.island',
       'Select an installed extension.': 'error.installed',
@@ -160,7 +169,7 @@ window.BlancExtensions = class {
     if (item.storeId) return item.description || this.t('store.view');
     if (item.status === 'attention') return ({
       permissions: this.t('status.permissions'), corrupted: this.t('status.corrupted'), unsupported: this.t('status.unsupported'),
-      blocklisted: this.t('status.blocklisted'), policy: this.t('status.policy'),
+      blocklisted: this.t('status.blocklisted'), policy: this.t('status.policy'), developer: this.t('status.developer'),
     })[item.reason] || this.t('attention');
     if (item.theme) return item.active ? this.t('active') : this.t('off');
     return !item.on ? this.t('off') : item.runnable ? this.t('on') : this.t('unavailable');
@@ -406,6 +415,7 @@ window.BlancExtensions = class {
     const message = {
       permissions: this.t('banner.permissions'),
       corrupted: this.t('banner.corrupted'),
+      developer: this.t('banner.developer'),
       unsupported: this.t('banner.unsupported'),
       blocklisted: this.t('banner.blocklisted'),
       policy: this.t('banner.policy'),
@@ -415,18 +425,24 @@ window.BlancExtensions = class {
     if (item.reason === 'permissions')
       banner.append(this.button(this.t('review'), 'extension-primary', 'review',
         () => this.mutate('fixExtension', [item.id]), !caps.canToggle, this.nativeMessage(caps.canToggleReason)));
-    if (item.reason === 'corrupted') banner.append(this.seeInChrome(item, true));
+    if (item.reason === 'corrupted' || item.reason === 'developer') banner.append(this.seeInChrome(item, true));
     return banner;
   }
   settings(item, detail) {
     const card = this.node('div', 'extension-card');
     const caps = detail.capabilities;
-    const setting = (label, control, capability) => {
+    const setting = (label, control, capability, warning = '') => {
       const row = this.node('div', 'extension-setting');
       const text = this.node('div', '', label);
       control.setAttribute('aria-label', label);
       control.disabled = !caps[capability];
-      if (control.disabled) text.append(this.node('div', 'extension-footnote', this.nativeMessage(caps[capability + 'Reason'])));
+      const note = control.disabled ? this.nativeMessage(caps[capability + 'Reason']) || this.t('error.setting') : warning;
+      if (note) {
+        const description = this.node('div', 'extension-footnote', note);
+        description.id = 'extension-' + capability + '-note';
+        control.setAttribute('aria-describedby', description.id);
+        text.append(description);
+      }
       row.append(text, control);
       card.append(row);
     };
@@ -456,7 +472,8 @@ window.BlancExtensions = class {
       });
       setting(this.t('access'), select, 'canChangeSiteAccess');
     }
-    setting(this.t('private'), toggle('setExtensionPrivate', detail.privateAllowed), 'canAllowPrivate');
+    setting(this.t('private'), toggle('setExtensionPrivate', detail.privateAllowed), 'canAllowPrivate',
+      item.warnPrivateReload ? this.t('privateReload') : '');
     return card;
   }
   focusControl(control) {

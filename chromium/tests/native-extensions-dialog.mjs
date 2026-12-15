@@ -22,14 +22,27 @@ fs.mkdirSync(out, {recursive: true});
 const extension = fileURLToPath(new URL('./fixtures/extensions-dialog/', import.meta.url));
 const manifest = JSON.parse(fs.readFileSync(path.join(extension, 'manifest.json')));
 const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-extensions-dialog-'));
-const f = new NativeFixture();
-const w = createWorld(f);
 const result = {candidate: config.candidate, checks: [], shots: []};
-f.extraArgs = ['--load-extension=' + extension, '--disable-features=DisableLoadExtensionCommandLineSwitch'];
+let f, w, id, row;
 const wait = (read, label) => w.waitFor(read, Boolean, label, 12000);
 const check = (expression, label) => wait(() => w.hostEval(expression), label);
 const control = name => '#extensionContent [data-control="' + name + '"]';
 const query = selector => 'document.querySelector(' + jsLiteral(selector) + ')';
+
+// Chromium protects extensions.ui.developer_mode on disk. Use the same
+// profile API as chrome://extensions' Developer mode switch in this fixture.
+async function enableDeveloperMode() {
+  const url = 'chrome://extensions/';
+  const {targetId} = await f.browser.send('Target.createTarget', {url});
+  const target = await wait(async () => (await f.targets()).find(t => t.id === targetId && t.url === url),
+    'Chrome extension settings');
+  const settings = await f.connectTarget(target);
+  await wait(() => settings.eval('!!globalThis.chrome?.developerPrivate'), 'extension settings API');
+  await settings.eval('chrome.developerPrivate.updateProfileConfiguration({inDeveloperMode: true})');
+  await wait(() => settings.eval('chrome.developerPrivate.getProfileConfiguration().then(p => p.inDeveloperMode)'),
+    'Developer mode enabled in the disposable profile');
+  await f.browser.send('Target.closeTarget', {targetId});
+}
 
 async function capture(name, page = f.host) {
   await assertRendering(expression => page.eval(expression));
@@ -59,8 +72,19 @@ const site = control('setExtensionSiteAccess');
 const checked = (selector, value) => check(query(selector) + '?.getAttribute("aria-checked") === "' + value + '"',
   selector + ' checked ' + value);
 const panelOpen = '!document.getElementById("extensionsPanel").hidden';
-let id, row;
-async function openFixture() {
+const translated = key => 'document.getElementById("strip").contentWindow.blancI18n.t(' +
+  jsLiteral('extensions.' + key) + ')';
+async function appearance(theme) {
+  assert.equal(await w.call('setAppearance', theme), theme);
+  await check(`(document.documentElement.dataset.theme ||
+    (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === ${jsLiteral(theme)}`,
+    'host appearance ' + theme);
+}
+async function closePanel() {
+  await w.hostEval('window.BlancPrototypeHost.extensions()');
+  await check('document.getElementById("extensionsPanel").hidden', 'close Extensions');
+}
+async function openFixture(on = true) {
   assert.equal(await w.call('focusWindow'), true);
   await w.hostEval('window.BlancPrototypeHost.extensions()');
   await check(panelOpen, 'open Extensions');
@@ -75,7 +99,14 @@ async function openFixture() {
   await check(`${query(row)}.getAttribute('aria-selected') === 'true' &&
     document.getElementById('extensionContent').textContent.includes(${jsLiteral(manifest.description)})`,
     'the local extension selected with its description');
-  await checked(enabled, true);
+  await checked(enabled, on);
+}
+
+async function icons() {
+  return check(`(() => {
+    const images = [${query(row + ' img.extension-icon')}, ${query('.extension-hero img.extension-icon')}];
+    return images.every(img => img?.naturalWidth > 0) && images.map(img => img.src);
+  })()`, 'decoded row and hero icons');
 }
 
 async function expectPopup(name) {
@@ -123,14 +154,41 @@ async function cancelRemoval() {
   result.checks.push('Cancelling uninstall preserved the extension and returned focus to Remove');
 }
 
-try {
-  await f.launch(config, path.join(parent, 'fixture'), {testHooks: true, diskAssets: process.env.DISK_ASSETS === '1'});
-  await installDriver(f.host);
-  await assertRendering(expression => f.host.eval(expression));
-  await w.reset();
-  assert.equal(new URL(f.base).hostname, '127.0.0.1');
-  await w.call('openTab', f.base + '/extensions-dialog');
+async function captureLayouts(theme) {
+  await capture(theme + '-installed');
+  await click('#extensionsDiscover');
+  await check(`${query('#extensionEmpty')}.textContent.startsWith(${translated('store.search')}) &&
+    !${query('#extensionSearch')}.value`, 'Discover without a query');
+  await capture(theme + '-discover-empty');
+  await click('#extensionSearch');
+  await f.host.send('Input.insertText', {text: 'reader'});
+  await check(`${query('#extensionSearch')}.value === 'reader' && (
+    !!${query('#extensionList [data-extension-id]')} ||
+    ${query('#extensionEmpty')}.textContent.startsWith(${translated('store.error')}) ||
+    ${query('#extensionEmpty')}.textContent.startsWith(${translated('store.empty')}))`, 'Store search settled');
+  await capture(theme + '-discover-query');
+  await closePanel();
+  const {width, height} = await w.call('windowContentBounds');
+  await w.call('setWindowContentSize', 700, height);
+  await check('innerWidth < 760', 'narrow host');
   await openFixture();
+  await check(`${query('#extensionListBack img')}.getBoundingClientRect().width > 0 &&
+    ${query('#extensionDetail')}.getBoundingClientRect().width > 0 &&
+    !${query('.extension-catalog')}.getClientRects().length`, 'one column with the detail back button');
+  await capture(theme + '-narrow-detail');
+  await closePanel();
+  await w.call('setWindowContentSize', width, height);
+  await check('innerWidth >= 760', 'restored host');
+  result.checks.push('Captured Installed, Discover, search and narrow detail in ' + theme);
+}
+
+let disabledIcons;
+async function exerciseDialog() {
+  await appearance('light');
+  await openFixture();
+  assert.equal(await w.hostEval(query(privateSwitch) + '.hasAttribute("aria-describedby")'), false,
+    'Developer mode is on in the main profile');
+  const [, hero] = await icons();
   await capture('01-installed');
   for (const value of [false, true]) {
     await click(enabled);
@@ -138,6 +196,12 @@ try {
     await check(`!!${query(row + ' .extension-row-open')} === ${value} &&
       ${query(control('open'))}?.disabled === ${!value}`, 'Island action availability ' + value);
     assert.equal((await w.native('extensionInstalled', [id]))?.enabled, value);
+    if (!value) {
+      disabledIcons = await icons();
+      assert.ok(disabledIcons[1] === hero, 'turning off preserved the action icon in the hero');
+      assert.equal(await w.hostEval(`getComputedStyle(${query(enabled)}).backgroundColor ===
+        getComputedStyle(${query(privateSwitch)}).backgroundColor`), true, 'matching unchecked tracks under the pointer and at rest');
+    }
     await capture(value ? '03-enabled' : '02-disabled');
   }
   result.checks.push('Off removed the Island action, On restored it');
@@ -156,6 +220,8 @@ try {
   await checked(privateSwitch, false);
   await click(privateSwitch);
   await checked(privateSwitch, true);
+  await check(`!!${query(row + ' .extension-row-open')}`, 'action restored after the private reload');
+  assert.equal((await w.native('extensionInstalled', [id]))?.enabled, true);
   await capture('05-private');
   result.checks.push('Changed access on the fixture origin and allowed private windows');
   await click(row + ' .extension-row-open');
@@ -167,16 +233,85 @@ try {
   await expectPopup('06-enter');
   await openFixture();
   await cancelRemoval();
+  await closePanel();
+  for (const theme of ['light', 'dark']) {
+    if (theme === 'dark') await appearance(theme);
+    await openFixture();
+    await checked(privateSwitch, true);
+    await captureLayouts(theme);
+  }
+}
+
+async function exerciseDeveloperOff() {
+  await appearance('light');
+  await openFixture();
+  await check(`document.getElementById(${query(privateSwitch)}.getAttribute('aria-describedby'))?.textContent ===
+    ${translated('privateReload')}`, 'private reload warning while Developer mode is off');
+  await capture('light-private-warning');
+  await checked(privateSwitch, false);
+  await click(privateSwitch);
+  for (const theme of ['light', 'dark']) {
+    if (theme === 'dark') {
+      await closePanel();
+      await appearance(theme);
+      await openFixture(false);
+    }
+    await check(`${query('.extension-banner span')}?.textContent === ${translated('banner.developer')} &&
+      ${query('.extension-banner [data-control="repair"]')}?.textContent === ${translated('chrome')} &&
+      ${query(enabled)}?.disabled && !${query(row + ' .extension-row-open')}`, 'Developer mode banner with See in Chrome');
+    await checked(enabled, false);
+    assert.equal((await w.native('extensionInstalled', [id]))?.enabled, false);
+    // Same name, no artwork. Neither icon in the main run may be this placeholder.
+    const placeholders = await icons();
+    assert.ok(disabledIcons.every((image, i) => image !== placeholders[i]), 'disabled row and hero loaded action.default_icon');
+    await capture(theme + '-developer');
+  }
+  result.checks.push('Developer mode off warned before reload and showed See in Chrome after Chromium disabled the fixture');
+}
+
+async function run(developerMode, directory, scenario) {
+  const name = developerMode ? 'fixture' : 'developer-off';
+  f = new NativeFixture();
+  f.extraArgs = ['--load-extension=' + directory,
+    '--disable-features=DisableLoadExtensionCommandLineSwitch,BlancMacLiquidGlass'];
+  w = createWorld(f);
+  id = row = undefined;
+  try {
+    await f.launch(config, path.join(parent, name), {testHooks: true, diskAssets: process.env.DISK_ASSETS === '1'});
+    await installDriver(f.host);
+    await assertRendering(expression => f.host.eval(expression));
+    if (developerMode) await enableDeveloperMode();
+    await w.reset();
+    assert.equal(new URL(f.base).hostname, '127.0.0.1');
+    await w.call('openTab', f.base + '/extensions-dialog');
+    await scenario();
+  } finally {
+    const exit = await f.close();
+    const log = path.join(parent, name, 'browser.log');
+    if (fs.existsSync(log)) fs.copyFileSync(log, path.join(out, developerMode ? 'browser.log' : 'developer-off.log'));
+    if (exit?.code !== 0) result.exit = exit;
+  }
+  assert.equal(result.exit, undefined, name + ' exited cleanly');
+}
+
+try {
+  // Only the first copy declares artwork, and only on the action. The
+  // second launch uses the original iconless manifest and a fresh profile.
+  const withIcon = path.join(parent, 'with-icon');
+  fs.cpSync(extension, withIcon, {recursive: true});
+  fs.copyFileSync(new URL('../blanc/island/pages/icon-sunrise-gold.png', import.meta.url),
+    path.join(withIcon, 'icon.png'));
+  fs.writeFileSync(path.join(withIcon, 'manifest.json'), JSON.stringify({
+    ...manifest, action: {...manifest.action, default_icon: 'icon.png'},
+  }));
+  await run(true, withIcon, exerciseDialog);
+  await run(false, extension, exerciseDeveloperOff);
   result.result = 'pass';
 } catch (error) {
   result.result = error.code === 'BLANC_ENVIRONMENT_STOP' ? 'blocked-environment' : 'fail';
   result.error = String(error.stack);
   process.exitCode = 1;
 } finally {
-  const exit = await f.close();
-  if (exit?.code !== 0) { result.exit = exit; result.result = 'fail'; process.exitCode = 1; }
-  const log = path.join(parent, 'fixture', 'browser.log');
-  if (fs.existsSync(log)) fs.copyFileSync(log, path.join(out, 'browser.log'));
   fs.rmSync(parent, {recursive: true, force: true});
   fs.writeFileSync(path.join(out, 'result.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(JSON.stringify(result));

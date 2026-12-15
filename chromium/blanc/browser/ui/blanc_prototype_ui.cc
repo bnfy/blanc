@@ -123,11 +123,13 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "extensions/browser/extension_registrar.h"
 #include "extensions/browser/extension_system.h"
 #include "extensions/browser/extension_util.h"
+#include "extensions/browser/icon_util.h"
 #include "extensions/browser/image_loader.h"
 #include "extensions/browser/management_policy.h"
 #include "extensions/browser/permissions/site_permissions_helper.h"
 #include "extensions/browser/permissions_manager.h"
 #include "extensions/browser/ui_util.h"
+#include "extensions/common/api/extension_action/action_info.h"
 #include "extensions/common/manifest_handlers/description_info.h"
 #include "extensions/common/manifest_handlers/icons_handler.h"
 #include "extensions/common/permissions/permission_message.h"
@@ -6663,9 +6665,9 @@ std::string IslandExtensionReason(Profile* profile, const extensions::Extension&
       reasons.contains(DISABLE_PUBLISHED_IN_STORE_REQUIRED_BY_POLICY) ||
       reasons.contains(DISABLE_BLOCKED_BY_CLOUD_POLICY_CHECK))
     return "policy";
+  if (reasons.contains(DISABLE_UNSUPPORTED_DEVELOPER_EXTENSION)) return "developer";
   if (reasons.contains(DISABLE_UNSUPPORTED_MANIFEST_VERSION) ||
-      reasons.contains(DISABLE_UNSUPPORTED_REQUIREMENT) ||
-      reasons.contains(DISABLE_UNSUPPORTED_DEVELOPER_EXTENSION))
+      reasons.contains(DISABLE_UNSUPPORTED_REQUIREMENT))
     return "unsupported";
   if (reasons.contains(DISABLE_CORRUPTED)) return "corrupted";
   if (reasons.contains(DISABLE_PERMISSIONS_INCREASE)) return "permissions";
@@ -6680,17 +6682,28 @@ constexpr std::pair<const char*, IslandAccess> kIslandAccessChoices[] = {
 // extensions/browser/permissions_manager.h. Build the choices again at commit
 // time. UpdateSiteAccess CHECKs that the choice is still available.
 base::Value IslandSiteAccess(Profile* profile, const extensions::Extension& extension,
-                             content::WebContents* tab) {
+                             content::WebContents* tab, const char*& refusal) {
   using Manager = extensions::PermissionsManager;
   auto* manager = Manager::Get(profile);
-  if (!tab || extension.is_theme() || !manager->HasRequestedHostPermissions(extension) ||
-      !manager->CanAffectExtension(extension)) return base::Value();
+  if (extension.is_theme() || !manager->HasRequestedHostPermissions(extension)) {
+    refusal = "This extension doesn’t ask for site access.";
+    return base::Value();
+  }
+  if (!manager->CanAffectExtension(extension)) {
+    refusal = "Chromium doesn’t allow site access changes for this extension.";
+    return base::Value();
+  }
+  refusal = "This extension is unavailable on the current page.";
+  if (!tab) return base::Value();
   const auto& url = tab->GetLastCommittedURL();
   const auto& origin = tab->GetPrimaryMainFrame()->GetLastCommittedOrigin();
   if (origin.opaque() || !origin.IsSameOriginWith(url::Origin::Create(url)) ||
-      extension.permissions_data()->IsRestrictedUrl(url, nullptr) ||
-      manager->GetUserSiteSetting(origin) != Manager::UserSiteSetting::kCustomizeByExtension)
+      extension.permissions_data()->IsRestrictedUrl(url, nullptr))
     return base::Value();
+  if (manager->GetUserSiteSetting(origin) != Manager::UserSiteSetting::kCustomizeByExtension) {
+    refusal = "The site setting applies to all extensions.";
+    return base::Value();
+  }
   const auto current = manager->GetUserSiteAccess(extension, url);
   base::ListValue options;
   std::string value;
@@ -6699,6 +6712,7 @@ base::Value IslandSiteAccess(Profile* profile, const extensions::Extension& exte
     if (manager->CanUserSelectSiteAccess(extension, url, access)) options.Append(name);
   }
   if (options.empty()) return base::Value();
+  refusal = nullptr;
   return base::Value(base::DictValue().Set("current", value).Set("options", std::move(options))
       .Set("site", origin.GetURL().GetHost()).Set("origin", origin.Serialize()));
 }
@@ -6729,8 +6743,9 @@ struct IslandExtensionState {
   IslandExtensionState(Profile* profile, const extensions::Extension& extension,
                        content::WebContents* tab)
       : on(extensions::ExtensionRegistry::Get(profile)->enabled_extensions().Contains(extension.id())),
-        reason(IslandExtensionReason(profile, extension)),
-        site(IslandSiteAccess(profile, extension, tab)) {
+        reason(IslandExtensionReason(profile, extension)) {
+    const char* site_refusal = nullptr;
+    site = IslandSiteAccess(profile, extension, tab, site_refusal);
     auto* policy = extensions::ExtensionSystem::Get(profile)->management_policy();
     const bool editable = policy->UserMayModifySettings(&extension, nullptr);
     const bool forced_off = policy->MustRemainDisabled(&extension, nullptr);
@@ -6740,16 +6755,26 @@ struct IslandExtensionState {
     const bool toggle = editable && !locked_theme &&
         (on ? !policy->MustRemainEnabled(&extension, nullptr) : !forced_off);
     const bool private_editable = editable && !policy->MustRemainIsolatedModeEnabled(&extension);
-    auto capability = [this](const std::string& key, bool allowed, bool managed) {
-      capabilities.Set(key, allowed);
-      if (!allowed) capabilities.Set(key + "Reason", managed
-          ? "Your organization manages this setting." : "This setting is unavailable.");
+    auto capability = [this](const std::string& key, const char* refusal) {
+      capabilities.Set(key, !refusal);
+      if (refusal) capabilities.Set(key + "Reason", refusal);
     };
-    capability("canToggle", toggle && (reason.empty() || reason == "permissions"), !toggle);
-    capability("canRemove", editable && !policy->MustRemainInstalled(&extension, nullptr), true);
-    capability("canAllowPrivate", private_editable && !extension.is_theme() &&
-        extensions::util::CanBeIncognitoEnabled(&extension), !private_editable);
-    capability("canChangeSiteAccess", editable && on && site.is_dict(), !editable);
+    constexpr const char* managed = "Your organization manages this setting.";
+    const char* toggle_refusal = nullptr;
+    if (reason == "developer") toggle_refusal = "Developer mode is off.";
+    else if (reason == "corrupted") toggle_refusal = "Repair this extension in Chrome first.";
+    else if (reason == "unsupported") toggle_refusal = "This extension is incompatible with Chromium.";
+    else if (reason == "blocklisted") toggle_refusal = "Chromium blocked this extension.";
+    else if (!toggle || reason == "policy") toggle_refusal = managed;
+    else if (!reason.empty() && reason != "permissions") toggle_refusal = "This setting is unavailable.";
+    capability("canToggle", toggle_refusal);
+    capability("canRemove", editable && !policy->MustRemainInstalled(&extension, nullptr)
+        ? nullptr : managed);
+    capability("canAllowPrivate", !private_editable ? managed :
+        extension.is_theme() || !extensions::util::CanBeIncognitoEnabled(&extension)
+            ? "This extension can’t run in private windows." : nullptr);
+    capability("canChangeSiteAccess", !editable ? managed :
+        !on ? "Turn the extension on first." : site_refusal);
   }
 };
 
@@ -6766,14 +6791,38 @@ base::ListValue IslandPermissionWarnings(const extensions::Extension& extension)
 
 using IslandIconReply = base::OnceCallback<void(base::DictValue)>;
 
-// extensions/browser/image_loader.h and extensions/common/manifest_handlers/icons_handler.h.
-// Load manifest resources through Chromium, never through a renderer URL.
-void LoadIslandExtensionIcon(Profile* profile, const extensions::Extension& extension,
-                             int size, base::DictValue item, IslandIconReply reply) {
+// extensions/common/api/extension_action/action_info.h. Disabled extensions
+// have no live toolbar action, but can still declare just action.default_icon.
+extensions::ExtensionResource IslandExtensionIconResource(
+    const extensions::Extension& extension, int size) {
   auto resource = extensions::IconsInfo::GetIconResource(
       &extension, size, ExtensionIconSet::Match::kBigger);
   if (resource.empty()) resource = extensions::IconsInfo::GetIconResource(
       &extension, size, ExtensionIconSet::Match::kSmaller);
+  if (!resource.empty()) return resource;
+  const auto* action = extensions::ActionInfo::GetExtensionActionInfo(&extension);
+  if (action) {
+    for (auto match : {ExtensionIconSet::Match::kBigger, ExtensionIconSet::Match::kSmaller}) {
+      const auto& path = action->default_icon.Get(size, match);
+      if (!path.empty()) return extension.GetResource(path);
+    }
+  }
+  return resource;
+}
+
+// extensions/browser/image_loader.h and extensions/common/manifest_handlers/icons_handler.h.
+// Load manifest resources through Chromium, never through a renderer URL.
+void LoadIslandExtensionIcon(Profile* profile, const extensions::Extension& extension,
+                             int size, base::DictValue item, IslandIconReply reply) {
+  auto resource = IslandExtensionIconResource(extension, size);
+  if (resource.empty()) {
+    // extensions/browser/icon_util.h supplies Chromium's icon for manifests
+    // with no artwork, including after the toolbar action has gone away.
+    item.Set(size == 32 ? "icon" : "icon128",
+             extensions::GetPlaceholderIconUrl(size, extension.name()).spec());
+    std::move(reply).Run(std::move(item));
+    return;
+  }
   auto* loader = extensions::ImageLoader::Get(profile);
   auto loaded = base::BindOnce([](int side, base::DictValue row, IslandIconReply done,
                                   const gfx::Image& image) {
@@ -6786,7 +6835,7 @@ void LoadIslandExtensionIcon(Profile* profile, const extensions::Extension& exte
     row.Set(side == 32 ? "icon" : "icon128", std::move(data));
     std::move(done).Run(std::move(row));
   }, size, std::move(item), std::move(reply));
-  if (!loader || resource.empty()) {
+  if (!loader) {
     std::move(loaded).Run(gfx::Image());
     return;
   }
@@ -7678,6 +7727,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           .Set("reason", NullableString(state.reason)).Set("theme", extension->is_theme())
           .Set("active", extension->is_theme() && key == active_theme)
           .Set("runnable", action && action->IsEnabled(tab))
+          .Set("warnPrivateReload", state.on && extensions::Manifest::IsUnpackedLocation(location) &&
+              !profile->GetPrefs()->GetBoolean(prefs::kExtensionsUIDeveloperMode))
           .Set("source", extensions::Manifest::IsPolicyLocation(location) ? "policy" :
               extensions::Manifest::IsUnpackedLocation(location) ? "unpacked" :
               extension->from_webstore() ? "store" : "other")

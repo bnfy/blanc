@@ -68,7 +68,7 @@ Extensions        [ Discover | Installed ]  [🔍 Search your extensions ]  Esc
 - The selected row gets a rounded `--selected` fill. Rows have gaps between them, and there are no left-edge accents.
 
 **Detail pane, installed extension**
-- **Hero:** the gold Sunrise next to the extension's 128px icon on a white tile.
+- **Hero:** the gold Sunrise next to the extension's 128px icon on a surface-colored tile. A fallback letter uses the matching ink color.
 - **Title:** name and status line. A primary **Open** button shows when the action can run on this page. Otherwise it is disabled, with a "Can't run on this page" tooltip.
 - **Amber banner:** shows only when the extension needs attention. Each reason has its own text and fix (table below).
 - **Settings card:**
@@ -114,6 +114,7 @@ Extensions        [ Discover | Installed ]  [🔍 Search your extensions ]  Esc
 | `DISABLE_PERMISSIONS_INCREASE` | It asks for new permissions. Review them to turn it back on. | **Review…** → `ExtensionEnableFlow` (Chromium's prompt) |
 | `DISABLE_CORRUPTED` | Its files changed on disk. | **Repair** → Chromium's repair path (`CorruptedExtensionReinstaller`); if that isn't reachable from the handler, **See in Chrome** |
 | `DISABLE_UNSUPPORTED_MANIFEST_VERSION` or unsupported requirement | It no longer works in this version of Chromium. | none; Remove… stays |
+| `DISABLE_UNSUPPORTED_DEVELOPER_EXTENSION` | Chromium turned off this unpacked extension because Developer mode is off. | See in Chrome |
 | Blocklisted or greylisted | Chromium turned it off because it may be harmful. | none |
 | `DISABLE_BLOCKED_BY_POLICY` / policy | Your organization manages this extension. | none |
 
@@ -154,6 +155,7 @@ A read-only review of this design against the code raised these; each is settled
 - **Native dialogs settle once:** the uninstall dialog and the enable flow are owned by the handler. Each answers its request exactly once, after the person confirms or cancels, through weak callbacks and a copied request id, never by keeping the `reply` lambda. Pending dialogs are serialized and cancelled when the Island's page goes away. These methods are exempt from the bridge's 10-second timeout in `host.js`, as `extensionContextMenu` is. `removeTheme` moves to the same path.
 - **Overlay lifecycle:** keep `close(false)` and the two-frame wait before an extension's popup, guard the deferred blur and focus restore across reopenings, and reuse the existing geometry helpers (`viewGrown`, caption-button clearance, measured geometry) for the wider panel.
 - **See in Chrome:** the page-opening allowlist gains a narrowly validated `chrome://extensions/?id=<32 a–p letters>` route.
+- **Private windows for unpacked extensions (December 15):** When Developer mode is off, show an inline warning beside the available private-windows switch for an enabled unpacked or command-line extension. Changing it reloads the extension and Chromium may turn it off. Keep the switch usable. If Chromium disables the extension for this reason, show the developer banner and **See in Chrome**.
 - **Refresh:** the detail refreshes on navigation of the active tab and after any action, even when the list's serialized form is unchanged. The Installed tab's search filters locally.
 - **Tests:** the native check's fixture extension asks for host access to the harness's own local origin, not example.com, because the harness isolates the network.
 
