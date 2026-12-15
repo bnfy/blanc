@@ -1,0 +1,158 @@
+# Extensions dialog modeled on Claude Duet's Connections (design)
+
+Status: owner-approved December 14, 2026 (placement and scope chosen in conversation; the design approved with the plan). Lane: desktop fork, `chromium/next` only.
+
+## Context
+
+The Island's puzzle-piece button in the Chromium fork opens a ⌘L-style picker (`#extensionsPanel` in `chromium/blanc/island/host.html`, `extensions.js`, `extensions.css`, all on `chromium/next`). The picker launches an extension's popup in one click, searches the Chrome Web Store and applies or removes themes. Everything else (turning an extension on or off, site access, extensions Chromium has turned off, removing one) goes through Chromium's `chrome://extensions`, which isn't Blanc-styled.
+
+The owner wants a custom Extensions dialog modeled on the Connections pane of Claude Duet (screenshot from December 14, 2026). Its parts are a title with a **Discover | Your plugins** segmented control and a search field, a left list card with a **Needs attention** section above the connectors (icon, name, status line, amber "!"), and a right detail pane. The detail pane has a hero band with both logos, a name and status line with a button, an amber banner with a dark **Reconnect** button, a setup callout, a description card, a footnote and **Remove…**.
+
+**Owner decisions (December 14, 2026):**
+- The dialog **replaces the puzzle panel**: one surface for launching and managing.
+- **Full management:** on/off, site access, needs-attention banners with a fix, Remove…, and launching.
+- **Codex (`gpt-6.3-astra`, `xhigh`) reviews this plan and implements it.** Claude briefs and monitors Codex, runs the Mac Studio builds and checks, audits the work, and code-reviews the PR at the end.
+
+Fork only. The shipping Electron build has no extension runtime and is untouched. Nothing goes public (release notes, site) until a beta ships it.
+
+## Approach
+
+**Recommended, and the only sensible one: restyle the Island overlay in place and add native bridge methods.**
+- The panel already lives on the Island's overlay layer. It already has geometry (`request('height', …)`), focus and blur handling, the context-menu guard, Store search and theme plumbing. Every Island surface (⌘L, Spaces, shield) works this way.
+- **Not a separate `chrome://` page in a dialog:** that would need new WebUI plumbing and patches, and the result would float apart from the Island.
+- **Not native Views:** they can't carry the Allo, Champagne and Hairline look, and the fork prefers web surfaces for the Island.
+
+Chromium stays in charge of anything risky, following "Chromium-native first" ((owner, November 16, 2026: lean on Chromium's built-in feature first)):
+- installing, which stays on the Store page;
+- the uninstall confirmation, through `ExtensionUninstallDialog`, as `removeTheme` already uses;
+- the re-enable prompt after a permissions increase, through `ExtensionEnableFlow`;
+- management policy (`ManagementPolicy`);
+- running an extension's action (`ExecuteUserAction`).
+
+## Design
+
+### Layout (the Island overlay, about 880 × 640)
+
+```
+Extensions        [ Discover | Installed ]  [🔍 Search your extensions ]  Esc
+┌──────────────────────┐ ┌───────────────────────────────────────────────┐
+│ Needs attention      │ │  ☀ (gold Sunrise)          [ext icon, 6° tilt]│  hero band
+│ [■] Dark Reader   (!)│ ├───────────────────────────────────────────────┤
+│     Needs approval   │ │ Dark Reader                            [Open] │
+│ Extensions           │ │ Needs your approval (amber)                   │
+│ [■] 1Password   On   │ │ ⚠ It asks for new permissions.     [Review]   │  banner
+│ [■] Grammarly   Off  │ │ ┌ Turned on                         (switch)┐ │
+│ [■] Honey  Pinned    │ │ │ Show in the Island                (switch)│ │  settings card
+│ Themes               │ │ │ Site access   When you click it ▾         │ │
+│ [■] Midnight Active  │ │ └ Allow in private windows          (switch)┘ │
+└──────────────────────┘ │ ┌ description from the manifest, then the ──┐ │
+                         │ └ permission warnings Chromium shows       ─┘ │
+                         │ Changes apply to every window in this profile.│
+                         │ Version 2.1 · Chrome Web Store · See in Chrome│
+                         │                                     Remove…   │
+                         └───────────────────────────────────────────────┘
+```
+
+**Header**
+- Title "Extensions" in Allo display.
+- Segmented control **Discover | Installed**, opening on Installed.
+- Search field. Its placeholder follows the tab: "Search your extensions" or "Search the Chrome Web Store".
+- Esc chip.
+- The existing Back button stays only when the panel was opened from the ⌘L panel, as it behaves today.
+
+**Left list card**
+- Sections: **Needs attention**, **Extensions**, **Themes**.
+- Each row shows a 28px icon tile, the name, and a status line: On, Off, Pinned, Can't run on this page, Active, or an amber pill such as "Needs approval".
+- Rows that need attention carry the amber "!" dot on the right.
+- The selected row gets a rounded `--selected` fill. Rows have gaps between them, and there are no left-edge accents.
+
+**Detail pane, installed extension**
+- **Hero:** the gold Sunrise next to the extension's 128px icon on a white tile.
+- **Title:** name and status line. A primary **Open** button shows when the action can run on this page. Otherwise it is disabled, with a "Can't run on this page" tooltip.
+- **Amber banner:** shows only when the extension needs attention. Each reason has its own text and fix (table below).
+- **Settings card:**
+  - Turned on.
+  - Show in the Island (pin).
+  - Site access, shown only if the extension asks for host access: *When you click it / On {site} / On all sites*, as Chromium's own menu offers it.
+  - Allow in private windows.
+- **Description card:** the manifest description plus Chromium's permission warnings.
+- **Footnote:** the version, the source (Chrome Web Store, Unpacked, or Installed by your organization), and **See in Chrome** (`chrome://extensions/?id=<id>`).
+- **Remove…** at the bottom right. Policy-installed extensions disable the switches they can't change and say why.
+
+**Detail pane, theme:** the hero, Apply (disabled while active) and Remove…, using the existing `applyTheme`/`removeTheme`.
+
+**Discover tab**
+- The list shows Web Store results from the existing `storeSearch`/`storeIcon`.
+- With an empty query, the list asks you to search and offers **Browse the Chrome Web Store**.
+- The detail shows the hero, name, description and a primary **Open in Chrome Web Store**. A footnote says Chromium asks before adding an extension.
+
+**Narrow windows (under 760px):** one column. Choosing a row shows its detail with a back chevron.
+
+**Island button:** when anything needs attention, the Island's puzzle button shows a small amber dot, as Duet's sidebar shows "!" on Connections. Codex first checks whether that button is Island HTML or native (patch 0124). If it is native, this step is skipped and recorded as a follow-up.
+
+**Keyboard and accessibility**
+- The search field stays the combobox for the list (`role=listbox`, `aria-activedescendant`).
+- ↑/↓ moves the selection, and the detail follows it.
+- Enter opens the selected item:
+  - an installed extension runs, like today's click;
+  - a theme is applied;
+  - a Store result opens its Store page.
+- Tab moves into the detail's controls. Esc closes (in narrow windows, it first returns to the list).
+- Right-click or the menu key on a row keeps today's `IslandExtensionMenu`.
+- Every switch has a label, and status changes are announced (`role=status`).
+
+**Look**
+- Allo type, the 2.0 theme tokens (Champagne grounding) and Hairline icons from the Island's `icons/` folder.
+- Existing tokens only (`--surface`, `--ink`, `--secondary`, `--selected`, `--row-hover`, `--accent`, `--shadow-popover`, `--hairline`).
+- The new amber attention colors become tokens in `extensions.css` (`--extension-attention-fill/ink/edge`), with dark, private and `[data-store-theme]` values.
+- CSS classes only, no inline styles. No thick focus rings: keep the 2px `:focus-visible` the panel already uses.
+
+### Needs attention, by Chromium disable reason
+
+| Reason (`ExtensionPrefs` disable reasons / blocklist) | Banner text | Fix button |
+|---|---|---|
+| `DISABLE_PERMISSIONS_INCREASE` | It asks for new permissions. Review them to turn it back on. | **Review…** → `ExtensionEnableFlow` (Chromium's prompt) |
+| `DISABLE_CORRUPTED` | Its files changed on disk. | **Repair** → Chromium's repair path (`CorruptedExtensionReinstaller`); if that isn't reachable from the handler, **See in Chrome** |
+| `DISABLE_UNSUPPORTED_MANIFEST_VERSION` or unsupported requirement | It no longer works in this version of Chromium. | none; Remove… stays |
+| Blocklisted or greylisted | Chromium turned it off because it may be harmful. | none |
+| `DISABLE_BLOCKED_BY_POLICY` / policy | Your organization manages this extension. | none |
+
+An extension the user turned off (`DISABLE_USER_ACTION` only) is **Off**, not needing attention.
+
+### New native bridge methods (`chromium/blanc/browser/ui/blanc_prototype_ui.cc`, beside `extensions`)
+
+Each mutating method must:
+- require `ConsumeTransientUserActivation()`;
+- work on `profile->GetOriginalProfile()`, so a private window manages the regular profile's extensions as `chrome://extensions` does;
+- check `ManagementPolicy`;
+- reply with a plain error string the panel shows.
+
+| Method | Returns / does |
+|---|---|
+| `extensionsList` | Every installed extension, including disabled and blocklisted ones, with: `{id, name, icon (32px data URL), on, status: on\|off\|attention, reason, pinned, runnable (action enabled on the active tab), theme, active, source, managed}`, plus `tabId`. `extensions` stays as is for `nameExtensionTabs` in `host.js`. |
+| `extensionDetail(id)` | `{version, description, icon128, warnings[], siteAccess: {current, options, site}\|null, privateAllowed, canAllowPrivate, storeUrl, managedReason}` |
+| `setExtensionEnabled(id, bool)` | Off uses `DISABLE_USER_ACTION`. Turning one back on that needs approval goes through `ExtensionEnableFlow`. |
+| `fixExtension(id)` | The fix for its reason (table above). |
+| `setExtensionSiteAccess(id, 'click'\|'site'\|'all', tabId)` | `SitePermissionsHelper::UpdateSiteAccess` on the active tab. |
+| `setExtensionPrivate(id, bool)` | `util::SetIsIncognitoEnabled`. |
+| `setExtensionPinned(id, bool)` | `ToolbarActionsModel::SetActionVisibility` (the same path `IslandExtensionMenu` uses). |
+| `removeExtension(id)` | `ExtensionUninstallDialog`, as `removeTheme` does. |
+
+**Native dialogs and focus:** the uninstall dialog, the enable flow and the context menu take focus. A `nativeDialogOpen` guard, like the existing `contextMenuOpen`, keeps the panel open through them. The panel then refreshes the list and detail.
+
+**Refresh:** keep the 1-second `update()` poll, re-rendering only when the serialized list changes, as today, so nothing redraws under a resting pointer (beta.15's flicker lesson). The detail is fetched on selection and after every action.
+
+**Strings:** new text goes in `chromium/blanc/fork-strings.json` under `extensions.*`, in all six languages, the way `mini.*` reaches the overlay. Codex confirms that path for `host.html`/`extensions.js`. The panel's current inline English moves there too.
+
+## Left to the builder
+
+- Exact spacing, type sizes and hero height, within the tokens above and the screenshot's proportions.
+- Whether the 1-second poll is replaced by an `ExtensionRegistryObserver` push, if that is cheap and keeps the no-redraw-when-unchanged rule.
+- Which Chromium 160 call repairs a corrupted extension from the handler; fall back to **See in Chrome** if none is reachable without a new upstream patch.
+
+## Non-goals
+
+- Installing from inside the dialog (Chromium's Store page and prompt stay the only install path).
+- Any change to the shipping Electron app (`src/`), which has no extension runtime.
+- Public claims: no release notes or site copy until a beta ships it.
+- Developer-mode controls (Load unpacked, Pack, Update); those stay on `chrome://extensions`, reached through **See in Chrome**.
