@@ -1483,120 +1483,152 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
         downloads_anchor_(std::move(downloads_anchor)) {
     toolbar_observation_.Observe(toolbar);
   }
-  // ToolbarView owns the pinned actions in its child hierarchy. View deletes
-  // those children before OnViewIsDeleting, so release the borrowed pointers
-  // and invalidate delayed downloads callbacks at the start of teardown.
+  // Child destructors can query the provider. Stop forwarding before they
+  // run so they cannot recreate the wrapper or call a partially torn down
+  // toolbar. Destroying the wrapper also invalidates delayed download work.
   void OnViewHierarchyWillBeDeleted(views::View* view) override {
-    delegate_ = nullptr;
+    deleting_ = true;
     pinned_.reset();
+  }
+  void OnViewIsDeleting(views::View* view) override {
+    delegate_ = nullptr;
     toolbar_observation_.Reset();
   }
   ~IslandToolbarProvider() override = default;
   AppMenuControl* GetAppMenuControl() override {
-    return delegate_ && delegate_->GetAppMenuControl() ? this : nullptr;
+    return AppMenu() ? this : nullptr;
   }
   views::BubbleAnchor GetAnchor() override { return views::BubbleAnchor(anchor_); }
   ExtensionsContainerViews* GetExtensionsContainerViews() override {
-    return delegate_->GetExtensionsContainerViews();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetExtensionsContainerViews() : nullptr;
   }
   PinnedToolbarActions* GetPinnedToolbarActions() override {
-    auto* inner = delegate_ ? delegate_->GetPinnedToolbarActions() : nullptr;
+    auto* toolbar = LiveToolbar();
+    auto* inner = toolbar ? toolbar->GetPinnedToolbarActions() : nullptr;
     if (!inner) return nullptr;
     if (!pinned_ || pinned_->inner() != inner)
       pinned_ = std::make_unique<IslandPinnedActions>(inner, downloads_anchor_);
     return pinned_.get();
   }
   gfx::Size GetToolbarButtonSize() const override {
-    return delegate_->GetToolbarButtonSize();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetToolbarButtonSize() : gfx::Size();
   }
   views::BubbleAnchor GetDefaultExtensionDialogAnchor() override {
-    return delegate_->GetDefaultExtensionDialogAnchor();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetDefaultExtensionDialogAnchor() : GetAnchor();
   }
   page_actions::PageActionViewInterface* GetPageActionViewInterface(actions::ActionId id) override {
-    return delegate_->GetPageActionViewInterface(id);
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetPageActionViewInterface(id) : nullptr;
   }
   gfx::Rect GetFindBarBoundingBox(int bottom) override {
-    return delegate_->GetFindBarBoundingBox(bottom);
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetFindBarBoundingBox(bottom) : gfx::Rect();
   }
   void FocusToolbar() override {
-    return delegate_->FocusToolbar();
+    if (auto* toolbar = LiveToolbar()) toolbar->FocusToolbar();
   }
   views::AccessiblePaneView* GetAsAccessiblePaneView() override {
-    return delegate_->GetAsAccessiblePaneView();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetAsAccessiblePaneView() : nullptr;
   }
   views::BubbleAnchor GetBubbleAnchor(std::optional<actions::ActionId> id) override {
-    return delegate_->GetBubbleAnchor(id);
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetBubbleAnchor(id) : GetAnchor();
   }
   views::BubbleAnchor GetPageActionBubbleAnchor(actions::ActionId id) override {
-    return delegate_->GetPageActionBubbleAnchor(id);
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetPageActionBubbleAnchor(id) : GetAnchor();
   }
   void ZoomChangedForActiveTab(bool show) override {
-    return delegate_->ZoomChangedForActiveTab(show);
+    if (auto* toolbar = LiveToolbar()) toolbar->ZoomChangedForActiveTab(show);
   }
   AvatarToolbarButtonInterface* GetAvatarToolbarButtonInterface() override {
-    return delegate_->GetAvatarToolbarButtonInterface();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetAvatarToolbarButtonInterface() : nullptr;
   }
   ToolbarButton* GetBackButton() override {
-    return delegate_->GetBackButton();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetBackButton() : nullptr;
   }
   ReloadControl* GetReloadButton() override {
-    return delegate_->GetReloadButton();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetReloadButton() : nullptr;
   }
   WebUIToolbarWebView* GetWebUIToolbarViewForTesting() override {
-    return delegate_->GetWebUIToolbarViewForTesting();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetWebUIToolbarViewForTesting() : nullptr;
   }
   bool IsDrawn() const override {
-    return delegate_->GetAppMenuControl()->IsDrawn();
+    auto* menu = AppMenu();
+    return menu ? menu->IsDrawn() : false;
   }
   bool IsMenuShowing() const override {
-    return delegate_->GetAppMenuControl()->IsMenuShowing();
+    auto* menu = AppMenu();
+    return menu ? menu->IsMenuShowing() : false;
   }
   views::DialogDelegate* GetDialogDelegate() override {
-    return delegate_->GetAppMenuControl()->GetDialogDelegate();
+    auto* menu = AppMenu();
+    return menu ? menu->GetDialogDelegate() : nullptr;
   }
   void CloseMenu() override {
-    return delegate_->GetAppMenuControl()->CloseMenu();
+    if (auto* menu = AppMenu()) menu->CloseMenu();
   }
   void ShowMenu() override {
-    return delegate_->GetAppMenuControl()->ShowMenu();
+    if (auto* menu = AppMenu()) menu->ShowMenu();
   }
   void ShowMenuWithFlags(int flags) override {
-    return delegate_->GetAppMenuControl()->ShowMenuWithFlags(flags);
+    if (auto* menu = AppMenu()) menu->ShowMenuWithFlags(flags);
   }
   views::MenuItemView* GetRootMenuItemViewForTesting() override {
-    return delegate_->GetAppMenuControl()->GetRootMenuItemViewForTesting();
+    auto* menu = AppMenu();
+    return menu ? menu->GetRootMenuItemViewForTesting() : nullptr;
   }
   ActionAppMenu* GetActionAppMenuForTesting() override {
-    return delegate_->GetAppMenuControl()->GetActionAppMenuForTesting();
+    auto* menu = AppMenu();
+    return menu ? menu->GetActionAppMenuForTesting() : nullptr;
   }
   void ExecuteCommandForTesting(int id, int flags) override {
-    return delegate_->GetAppMenuControl()->ExecuteCommandForTesting(id, flags);
+    if (auto* menu = AppMenu()) menu->ExecuteCommandForTesting(id, flags);
   }
   void SetMenuTimerForTesting(base::ElapsedTimer timer) override {
-    return delegate_->GetAppMenuControl()->SetMenuTimerForTesting(std::move(timer));
+    if (auto* menu = AppMenu()) menu->SetMenuTimerForTesting(std::move(timer));
   }
   void AddObserver(AppMenuButtonObserver* observer) override {
-    return delegate_->GetAppMenuControl()->AddObserver(observer);
+    if (auto* menu = AppMenu()) menu->AddObserver(observer);
   }
   void RemoveObserver(AppMenuButtonObserver* observer) override {
-    return delegate_->GetAppMenuControl()->RemoveObserver(observer);
+    if (auto* menu = AppMenu()) menu->RemoveObserver(observer);
   }
   bool HasFocus() const override {
-    return delegate_->GetAppMenuControl()->HasFocus();
+    auto* menu = AppMenu();
+    return menu ? menu->HasFocus() : false;
   }
   void Focus(views::AccessiblePaneView* pane) override {
-    return delegate_->GetAppMenuControl()->Focus(pane);
+    if (auto* menu = AppMenu()) menu->Focus(pane);
   }
   void SetTypeAndSeverity(AppMenuIconController::TypeAndSeverity value) override {
-    return delegate_->GetAppMenuControl()->SetTypeAndSeverity(value);
+    if (auto* menu = AppMenu()) menu->SetTypeAndSeverity(value);
   }
   void SetIsMaximizedOrFullscreen(bool value) override {
-    return delegate_->GetAppMenuControl()->SetIsMaximizedOrFullscreen(value);
+    if (auto* menu = AppMenu()) menu->SetIsMaximizedOrFullscreen(value);
   }
   views::View* GetFocusablePaneView() override {
-    return delegate_->GetAppMenuControl()->GetFocusablePaneView();
+    auto* menu = AppMenu();
+    return menu ? menu->GetFocusablePaneView() : nullptr;
   }
  private:
+  ToolbarButtonProvider* LiveToolbar() const {
+    return deleting_ ? nullptr : delegate_.get();
+  }
+  AppMenuControl* AppMenu() const {
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetAppMenuControl() : nullptr;
+  }
+
+  bool deleting_ = false;
   base::ScopedObservation<views::View, views::ViewObserver>
       toolbar_observation_{this};
   raw_ptr<ToolbarButtonProvider> delegate_;

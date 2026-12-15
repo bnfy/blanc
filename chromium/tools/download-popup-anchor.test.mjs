@@ -44,13 +44,17 @@ test('the popup anchors to the Island only for downloads, else Chromium decides'
   // The hidden toolbar's button stays Chromium's: its icon and screen-reader
   // alerts keep working.
   assert.match(wrapper, /DownloadButton\* GetDownloadButton\(\) override \{ return inner_->GetDownloadButton\(\); \}/);
-  assert.match(ui, /PinnedToolbarActions\* GetPinnedToolbarActions\(\) override \{\n\s+auto\* inner = delegate_ \? delegate_->GetPinnedToolbarActions\(\) : nullptr;/);
+  assert.match(ui, /PinnedToolbarActions\* GetPinnedToolbarActions\(\) override \{\s+auto\* toolbar = LiveToolbar\(\);\s+auto\* inner = toolbar \? toolbar->GetPinnedToolbarActions\(\) : nullptr;/);
 });
 
 test('the Island releases pinned actions before the toolbar deletes its children', () => {
   const provider = ui.split('class IslandToolbarProvider final')[1].split('\n};')[0];
   assert.match(provider, /toolbar_observation_\.Observe\(toolbar\);/);
-  assert.match(provider, /void OnViewHierarchyWillBeDeleted\(views::View\* view\) override \{\s+delegate_ = nullptr;\s+pinned_\.reset\(\);\s+toolbar_observation_\.Reset\(\);/);
+  assert.match(provider, /void OnViewHierarchyWillBeDeleted\(views::View\* view\) override \{\s+deleting_ = true;\s+pinned_\.reset\(\);\s+\}/);
+  assert.match(provider, /void OnViewIsDeleting\(views::View\* view\) override \{\s+delegate_ = nullptr;\s+toolbar_observation_\.Reset\(\);/);
+  assert.match(provider, /return deleting_ \? nullptr : delegate_\.get\(\);/);
+  assert.doesNotMatch(provider, /delegate_->|GetAppMenuControl\(\)->/);
+  assert.match(provider, /return toolbar \? toolbar->GetAppMenuControl\(\) : nullptr;/);
   assert.match(ui, /raw_ptr<PinnedToolbarActions> inner_;/);
 });
 
