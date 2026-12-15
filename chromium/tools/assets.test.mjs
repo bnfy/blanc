@@ -76,6 +76,10 @@ test('the served WebUI entry points share the generated palettes and the store o
  assert.match(read('styles.css'),/#islandPanel \{[^}]*background: var\(--surface-raised\);\s*border: var\(--panel-edge\);/);
  assert.match(read('styles.css'),/\.vertical-tabs-rail \{[^}]*background: var\(--canvas\);/);
  assert.match(read('extensions.css'),/#extensionsPanel \{[^}]*border: var\(--panel-edge\);[^}]*background: var\(--surface\);/);
+ assert.ok(read('extensions.css').includes('width: min(880px, calc(100% - 32px))'));
+ assert.ok(read('extensions.css').includes('@media (width < 760px)'));
+ assert.match(read('host.html'), /id="extensionsPanel" role="dialog"[^]*role="tablist"[^]*role="combobox"[^]*role="listbox"[^]*id="extensionDetail" role="region"/);
+ assert.doesNotMatch(read('host.html'), /id="(?:installedThemes|themeList)"/);
  assert.match(read('pages/mahjong.css'),/--mj-bg: var\(--canvas\);/);
  assert.equal(files.has('pages/pages-neutral.css'),false);
 });

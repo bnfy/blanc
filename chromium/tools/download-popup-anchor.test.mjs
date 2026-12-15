@@ -44,7 +44,20 @@ test('the popup anchors to the Island only for downloads, else Chromium decides'
   // The hidden toolbar's button stays Chromium's: its icon and screen-reader
   // alerts keep working.
   assert.match(wrapper, /DownloadButton\* GetDownloadButton\(\) override \{ return inner_->GetDownloadButton\(\); \}/);
-  assert.match(ui, /PinnedToolbarActions\* GetPinnedToolbarActions\(\) override \{\n\s+auto\* inner = delegate_ \? delegate_->GetPinnedToolbarActions\(\) : nullptr;/);
+  assert.match(ui, /PinnedToolbarActions\* GetPinnedToolbarActions\(\) override \{\s+auto\* toolbar = LiveToolbar\(\);\s+auto\* inner = toolbar \? toolbar->GetPinnedToolbarActions\(\) : nullptr;/);
+});
+
+test('the Island releases pinned actions before the toolbar deletes its children', () => {
+  const provider = ui.split('class IslandToolbarProvider final')[1].split('\n};')[0];
+  assert.match(provider, /toolbar_observation_\.Observe\(toolbar\);/);
+  // The container's own deletion drops only the wrapper; the toolbar's also
+  // stops forwarding.
+  assert.match(provider, /void OnViewHierarchyWillBeDeleted\(views::View\* view\) override \{\s+const bool container = view == pinned_container_;\s+ReleasePinned\(\);\s+if \(!container\) deleting_ = true;\s+\}/);
+  assert.match(provider, /void OnViewIsDeleting\(views::View\* view\) override \{\s+const bool container = view == pinned_container_;\s+ReleasePinned\(\);\s+if \(container\) return;\s+delegate_ = nullptr;\s+toolbar_observation_\.Reset\(\);/);
+  assert.match(provider, /return deleting_ \? nullptr : delegate_\.get\(\);/);
+  assert.doesNotMatch(provider, /delegate_->|GetAppMenuControl\(\)->/);
+  assert.match(provider, /return toolbar \? toolbar->GetAppMenuControl\(\) : nullptr;/);
+  assert.match(ui, /raw_ptr<PinnedToolbarActions> inner_;/);
 });
 
 test('patch 0145 skips the start animation while the toolbar is hidden', () => {
@@ -64,5 +77,5 @@ test('the downloads wrapper goes before the container it points at', () => {
   assert.match(provider, /pinned_observation_\{this\};/);
   assert.match(provider, /auto\* container = inner->GetContainerView\(\);\n\s+if \(!container\) return inner;/);
   assert.match(provider, /pinned_observation_\.Observe\(container\);/);
-  assert.match(provider, /void OnViewIsDeleting\(views::View\* view\) override \{\n\s+pinned_\.reset\(\);\n\s+pinned_observation_\.Reset\(\);\n\s+if \(view == pinned_container_\) \{\n\s+pinned_container_ = nullptr;\n\s+return;\n\s+\}/);
+  assert.match(provider, /void ReleasePinned\(\) \{\s+pinned_\.reset\(\);\s+pinned_observation_\.Reset\(\);\s+pinned_container_ = nullptr;\s+\}/);
 });

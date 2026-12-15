@@ -95,6 +95,21 @@ test('the Island window takes the mouse only over what the Island draws', () => 
   assert.match(ui, /band->SetVisible\(owner->band_color\.has_value\(\) && !StripHiddenFor\(owner\) && !IslandFloating\(owner\)\)/);
 });
 
+test('a dialog action hands focus to the tab before the popup and recovers a lost key window on close', () => {
+  const launch = ui.split('if ((method == "extensionAction" || method == "extensionContextMenu")')[1]
+    .split('// Rail hover previews')[0];
+  assert.match(launch, /ConsumeTransientUserActivation\(\)[^]*?if \(method == "extensionAction"\) \{[^]*?ActivateBrowserWindow\(owner\);[^]*?active->Focus\(\);[^]*?action->ExecuteUserAction\(/);
+  assert.match(launch, /const bool popup_was_open = weak_owner && weak_owner->extension_popup;[^]*?action->ExecuteUserAction\([^;]+;[^]*?if \(!popup_was_open && weak_owner && weak_owner->extension_popup\)\s+weak_owner->extension_popup_return_tab = weak_tab;/);
+  const close = ui.split('void ExtensionPopupChanged(')[1].split('if (!AutoHideApplies(owner))')[0];
+  assert.match(close, /if \(!open && owner->extension_popup_return_tab\)[^]*?PostTask\([^]*?RestoreExtensionPopupFocus, owner->GetWeakPtr\(\),\s*std::move\(owner->extension_popup_return_tab\)/);
+  const restore = ui.split('void RestoreExtensionPopupFocus(')[1].split('\n}')[0];
+  assert.match(restore, /owner->extension_popup \|\| owner->height > owner->strip_height/);
+  assert.match(restore, /GetActiveWebContents\(\) != tab.get\(\)[^]*?!browser->IsActive\(\)[^]*?RestoreKeyAfterExtensionPopup/);
+  const mac = read('browser/ui/window_buttons_mac.mm').split('void RestoreKeyAfterExtensionPopup(')[1].split('\n}')[0];
+  assert.match(mac, /!\[NSApp isActive\][^]*?window.attachedSheet[^]*?key && key != island.GetNativeNSWindow\(\)[^]*?return;\s*\[window makeKeyWindow\]/);
+  assert.doesNotMatch(mac, /makeKeyAndOrderFront|activateIgnoringOtherApps/);
+});
+
 test('the band drags the browser window, and focus moves the key window', () => {
   // Caption points pass through, so the browser window drags itself.
   assert.match(ui, /bool IslandOwnsScreenPoint[^]*?if \(!view->HitTestPoint\(point\)\) return false;[^]*?return !IsCaption\(host, in_host\.x\(\), in_host\.y\(\)\);/);
@@ -168,7 +183,7 @@ function harness() {
   const frame = (x, y, nodes) => Object.assign(node(x, y, 800, 600), {
     contentDocument: {documentElement: node(), getElementById: key => nodes[key]}, contentWindow: {},
   });
-  const hostRoot = node(), headerBackdrop = node(), extensionsPanel = node(50, 10, 620, 420, 18);
+  const hostRoot = node(), headerBackdrop = node(), extensionsPanel = node(60, 48, 880, 640, 18);
   const pill = node(50.5, 12), floating = node(8, -25), chrome = node();
   const strip = frame(2, 1, {islandPill: pill}), floatPill = frame(102, 0, {islandPill: floating, chrome});
   const overlay = frame(25, 9, {}), panel = node(50, 3, 400, 44, 22);
@@ -288,7 +303,7 @@ test('open, retract, attached cards and float transformations use current-frame 
   h.overlay.visible = false;
   h.extensionsPanel.visible = true;
   h.dirty(); h.turn();
-  assert.deepEqual(h.last(), [{x: 50, y: 10, width: 620, height: 420, radius: 18}]);
+  assert.deepEqual(h.last(), [{x: 60, y: 48, width: 880, height: 640, radius: 18}]);
   h.extensionsPanel.visible = false;
   h.hostRoot.toggleAttribute('data-strip-covered', true);
   h.floatPill.visible = h.chrome.moving = true;

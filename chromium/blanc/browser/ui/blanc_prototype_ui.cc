@@ -112,7 +112,31 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "chrome/browser/ui/profiles/profile_picker.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/border.h"
+#include "base/barrier_callback.h"
 #include "chrome/browser/extensions/extension_uninstall_dialog.h"
+#include "chrome/browser/extensions/extension_util.h"
+#include "chrome/browser/ui/extensions/extension_enable_flow.h"
+#include "chrome/browser/ui/extensions/extension_enable_flow_delegate.h"
+#include "chrome/browser/ui/extensions/reload_page_dialog_controller.h"
+#include "ui/base/interaction/element_tracker.h"
+#include "ui/views/interaction/element_tracker_views.h"
+#include "extensions/browser/blocklist_extension_prefs.h"
+#include "extensions/browser/disable_reason.h"
+#include "extensions/browser/extension_prefs.h"
+#include "extensions/browser/extension_registrar.h"
+#include "extensions/browser/extension_system.h"
+#include "extensions/browser/extension_util.h"
+#include "extensions/browser/icon_util.h"
+#include "extensions/browser/image_loader.h"
+#include "extensions/browser/management_policy.h"
+#include "extensions/browser/permissions/site_permissions_helper.h"
+#include "extensions/browser/permissions_manager.h"
+#include "extensions/browser/ui_util.h"
+#include "extensions/common/api/extension_action/action_info.h"
+#include "extensions/common/manifest_handlers/description_info.h"
+#include "extensions/common/manifest_handlers/icons_handler.h"
+#include "extensions/common/permissions/permission_message.h"
+#include "extensions/common/permissions/permissions_data.h"
 // Copyright 2026 Bananify Creative. MIT; see the Blanc repository LICENSE.
 #include "chrome/browser/themes/theme_service.h"
 #include "chrome/browser/themes/theme_service_factory.h"
@@ -1459,29 +1483,34 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
         downloads_anchor_(std::move(downloads_anchor)) {
     toolbar_observation_.Observe(toolbar);
   }
-  // The toolbar frees its pinned-actions container before it tells its own
-  // observers it is going, so the wrapper is dropped as the container goes.
+  // Child destructors can query the provider, and the toolbar frees its
+  // pinned-actions container before it tells its own observers it is going.
+  // Drop the wrapper as either starts to go, and stop forwarding once the
+  // toolbar does. Destroying the wrapper also invalidates delayed download work.
+  void OnViewHierarchyWillBeDeleted(views::View* view) override {
+    const bool container = view == pinned_container_;
+    ReleasePinned();
+    if (!container) deleting_ = true;
+  }
   void OnViewIsDeleting(views::View* view) override {
-    pinned_.reset();
-    pinned_observation_.Reset();
-    if (view == pinned_container_) {
-      pinned_container_ = nullptr;
-      return;
-    }
-    pinned_container_ = nullptr;
+    const bool container = view == pinned_container_;
+    ReleasePinned();
+    if (container) return;
     delegate_ = nullptr;
     toolbar_observation_.Reset();
   }
   ~IslandToolbarProvider() override = default;
   AppMenuControl* GetAppMenuControl() override {
-    return delegate_ && delegate_->GetAppMenuControl() ? this : nullptr;
+    return AppMenu() ? this : nullptr;
   }
   views::BubbleAnchor GetAnchor() override { return views::BubbleAnchor(anchor_); }
   ExtensionsContainerViews* GetExtensionsContainerViews() override {
-    return delegate_->GetExtensionsContainerViews();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetExtensionsContainerViews() : nullptr;
   }
   PinnedToolbarActions* GetPinnedToolbarActions() override {
-    auto* inner = delegate_ ? delegate_->GetPinnedToolbarActions() : nullptr;
+    auto* toolbar = LiveToolbar();
+    auto* inner = toolbar ? toolbar->GetPinnedToolbarActions() : nullptr;
     if (!inner) return nullptr;
     auto* container = inner->GetContainerView();
     if (!container) return inner;
@@ -1494,96 +1523,128 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
     return pinned_.get();
   }
   gfx::Size GetToolbarButtonSize() const override {
-    return delegate_->GetToolbarButtonSize();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetToolbarButtonSize() : gfx::Size();
   }
   views::BubbleAnchor GetDefaultExtensionDialogAnchor() override {
-    return delegate_->GetDefaultExtensionDialogAnchor();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetDefaultExtensionDialogAnchor() : GetAnchor();
   }
   page_actions::PageActionViewInterface* GetPageActionViewInterface(actions::ActionId id) override {
-    return delegate_->GetPageActionViewInterface(id);
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetPageActionViewInterface(id) : nullptr;
   }
   gfx::Rect GetFindBarBoundingBox(int bottom) override {
-    return delegate_->GetFindBarBoundingBox(bottom);
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetFindBarBoundingBox(bottom) : gfx::Rect();
   }
   void FocusToolbar() override {
-    return delegate_->FocusToolbar();
+    if (auto* toolbar = LiveToolbar()) toolbar->FocusToolbar();
   }
   views::AccessiblePaneView* GetAsAccessiblePaneView() override {
-    return delegate_->GetAsAccessiblePaneView();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetAsAccessiblePaneView() : nullptr;
   }
   views::BubbleAnchor GetBubbleAnchor(std::optional<actions::ActionId> id) override {
-    return delegate_->GetBubbleAnchor(id);
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetBubbleAnchor(id) : GetAnchor();
   }
   views::BubbleAnchor GetPageActionBubbleAnchor(actions::ActionId id) override {
-    return delegate_->GetPageActionBubbleAnchor(id);
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetPageActionBubbleAnchor(id) : GetAnchor();
   }
   void ZoomChangedForActiveTab(bool show) override {
-    return delegate_->ZoomChangedForActiveTab(show);
+    if (auto* toolbar = LiveToolbar()) toolbar->ZoomChangedForActiveTab(show);
   }
   AvatarToolbarButtonInterface* GetAvatarToolbarButtonInterface() override {
-    return delegate_->GetAvatarToolbarButtonInterface();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetAvatarToolbarButtonInterface() : nullptr;
   }
   ToolbarButton* GetBackButton() override {
-    return delegate_->GetBackButton();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetBackButton() : nullptr;
   }
   ReloadControl* GetReloadButton() override {
-    return delegate_->GetReloadButton();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetReloadButton() : nullptr;
   }
   WebUIToolbarWebView* GetWebUIToolbarViewForTesting() override {
-    return delegate_->GetWebUIToolbarViewForTesting();
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetWebUIToolbarViewForTesting() : nullptr;
   }
   bool IsDrawn() const override {
-    return delegate_->GetAppMenuControl()->IsDrawn();
+    auto* menu = AppMenu();
+    return menu ? menu->IsDrawn() : false;
   }
   bool IsMenuShowing() const override {
-    return delegate_->GetAppMenuControl()->IsMenuShowing();
+    auto* menu = AppMenu();
+    return menu ? menu->IsMenuShowing() : false;
   }
   views::DialogDelegate* GetDialogDelegate() override {
-    return delegate_->GetAppMenuControl()->GetDialogDelegate();
+    auto* menu = AppMenu();
+    return menu ? menu->GetDialogDelegate() : nullptr;
   }
   void CloseMenu() override {
-    return delegate_->GetAppMenuControl()->CloseMenu();
+    if (auto* menu = AppMenu()) menu->CloseMenu();
   }
   void ShowMenu() override {
-    return delegate_->GetAppMenuControl()->ShowMenu();
+    if (auto* menu = AppMenu()) menu->ShowMenu();
   }
   void ShowMenuWithFlags(int flags) override {
-    return delegate_->GetAppMenuControl()->ShowMenuWithFlags(flags);
+    if (auto* menu = AppMenu()) menu->ShowMenuWithFlags(flags);
   }
   views::MenuItemView* GetRootMenuItemViewForTesting() override {
-    return delegate_->GetAppMenuControl()->GetRootMenuItemViewForTesting();
+    auto* menu = AppMenu();
+    return menu ? menu->GetRootMenuItemViewForTesting() : nullptr;
   }
   ActionAppMenu* GetActionAppMenuForTesting() override {
-    return delegate_->GetAppMenuControl()->GetActionAppMenuForTesting();
+    auto* menu = AppMenu();
+    return menu ? menu->GetActionAppMenuForTesting() : nullptr;
   }
   void ExecuteCommandForTesting(int id, int flags) override {
-    return delegate_->GetAppMenuControl()->ExecuteCommandForTesting(id, flags);
+    if (auto* menu = AppMenu()) menu->ExecuteCommandForTesting(id, flags);
   }
   void SetMenuTimerForTesting(base::ElapsedTimer timer) override {
-    return delegate_->GetAppMenuControl()->SetMenuTimerForTesting(std::move(timer));
+    if (auto* menu = AppMenu()) menu->SetMenuTimerForTesting(std::move(timer));
   }
   void AddObserver(AppMenuButtonObserver* observer) override {
-    return delegate_->GetAppMenuControl()->AddObserver(observer);
+    if (auto* menu = AppMenu()) menu->AddObserver(observer);
   }
   void RemoveObserver(AppMenuButtonObserver* observer) override {
-    return delegate_->GetAppMenuControl()->RemoveObserver(observer);
+    if (auto* menu = AppMenu()) menu->RemoveObserver(observer);
   }
   bool HasFocus() const override {
-    return delegate_->GetAppMenuControl()->HasFocus();
+    auto* menu = AppMenu();
+    return menu ? menu->HasFocus() : false;
   }
   void Focus(views::AccessiblePaneView* pane) override {
-    return delegate_->GetAppMenuControl()->Focus(pane);
+    if (auto* menu = AppMenu()) menu->Focus(pane);
   }
   void SetTypeAndSeverity(AppMenuIconController::TypeAndSeverity value) override {
-    return delegate_->GetAppMenuControl()->SetTypeAndSeverity(value);
+    if (auto* menu = AppMenu()) menu->SetTypeAndSeverity(value);
   }
   void SetIsMaximizedOrFullscreen(bool value) override {
-    return delegate_->GetAppMenuControl()->SetIsMaximizedOrFullscreen(value);
+    if (auto* menu = AppMenu()) menu->SetIsMaximizedOrFullscreen(value);
   }
   views::View* GetFocusablePaneView() override {
-    return delegate_->GetAppMenuControl()->GetFocusablePaneView();
+    auto* menu = AppMenu();
+    return menu ? menu->GetFocusablePaneView() : nullptr;
   }
  private:
+  void ReleasePinned() {
+    pinned_.reset();
+    pinned_observation_.Reset();
+    pinned_container_ = nullptr;
+  }
+  ToolbarButtonProvider* LiveToolbar() const {
+    return deleting_ ? nullptr : delegate_.get();
+  }
+  AppMenuControl* AppMenu() const {
+    auto* toolbar = LiveToolbar();
+    return toolbar ? toolbar->GetAppMenuControl() : nullptr;
+  }
+
+  bool deleting_ = false;
   base::ScopedObservation<views::View, views::ViewObserver>
       toolbar_observation_{this};
   raw_ptr<views::View> pinned_container_ = nullptr;
@@ -1942,6 +2003,10 @@ class Owner : public base::SupportsUserData::Data,
   // An extension's action popup is open, anchored on the Island's
   // Extensions button (ExtensionPopupChanged): it holds the Island up.
   bool extension_popup = false;
+#if BUILDFLAG(IS_MAC)
+  // Only a popup launched from the Extensions dialog owes focus to a tab.
+  base::WeakPtr<content::WebContents> extension_popup_return_tab;
+#endif
   // Shipping's primary runtime (macOS): the first ordinary window of a
   // launch, whose red button keeps its tabs for the Dock (HoldWindowOnClose).
   bool primary = false;
@@ -6628,6 +6693,222 @@ base::ListValue ParseStoreResults(const std::string& html) {
 
 // Keep the native extension commands and policy checks, but report the menu outcome
 // separately from focus changes so the Island can stay visible behind the menu.
+bool ValidIslandExtensionId(std::string_view id) {
+  return id.size() == 32 && std::ranges::all_of(id, [](char c) {
+    return c >= 'a' && c <= 'p';
+  });
+}
+
+bool IsExtensionSettingsRoute(std::string_view url) {
+  constexpr std::string_view prefix = "chrome://extensions/?id=";
+  return url.starts_with(prefix) && ValidIslandExtensionId(url.substr(prefix.size()));
+}
+
+// extensions/browser/ui_util.h excludes themes from chrome://extensions.
+// Keep the Island's separate theme controls, never component themes or actions.
+bool IslandExtensionVisible(const extensions::Extension& extension) {
+  return !extensions::Manifest::IsComponentLocation(extension.location()) &&
+         (extension.is_theme() || extensions::ui_util::ShouldDisplayInExtensionSettings(extension));
+}
+
+std::string IslandExtensionReason(Profile* profile, const extensions::Extension& extension) {
+  using namespace extensions::disable_reason;
+  auto* registry = extensions::ExtensionRegistry::Get(profile);
+  auto* prefs = extensions::ExtensionPrefs::Get(profile);
+  const auto& id = extension.id();
+  const auto reasons = prefs->GetDisableReasons(id);
+  if (registry->blocklisted_extensions().Contains(id) || reasons.contains(DISABLE_GREYLIST) ||
+      (!registry->enabled_extensions().Contains(id) &&
+       extensions::blocklist_prefs::IsExtensionGreylisted(id, prefs)))
+    return "blocklisted";
+  if (registry->blocked_extensions().Contains(id) || reasons.contains(DISABLE_BLOCKED_BY_POLICY) ||
+      reasons.contains(DISABLE_UPDATE_REQUIRED_BY_POLICY) ||
+      reasons.contains(DISABLE_PUBLISHED_IN_STORE_REQUIRED_BY_POLICY) ||
+      reasons.contains(DISABLE_BLOCKED_BY_CLOUD_POLICY_CHECK))
+    return "policy";
+  if (reasons.contains(DISABLE_UNSUPPORTED_DEVELOPER_EXTENSION)) return "developer";
+  if (reasons.contains(DISABLE_UNSUPPORTED_MANIFEST_VERSION) ||
+      reasons.contains(DISABLE_UNSUPPORTED_REQUIREMENT))
+    return "unsupported";
+  if (reasons.contains(DISABLE_CORRUPTED)) return "corrupted";
+  if (reasons.contains(DISABLE_PERMISSIONS_INCREASE)) return "permissions";
+  if (registry->terminated_extensions().Contains(id)) return "crashed";
+  return "";
+}
+
+using IslandAccess = extensions::PermissionsManager::UserSiteAccess;
+constexpr std::pair<const char*, IslandAccess> kIslandAccessChoices[] = {
+    {"click", IslandAccess::kOnClick}, {"site", IslandAccess::kOnSite},
+    {"all", IslandAccess::kOnAllSites}};
+
+// extensions/browser/permissions_manager.h. Build the choices again at commit
+// time. UpdateSiteAccess CHECKs that the choice is still available.
+base::Value IslandSiteAccess(Profile* profile, const extensions::Extension& extension,
+                             content::WebContents* tab, const char*& refusal) {
+  using Manager = extensions::PermissionsManager;
+  auto* manager = Manager::Get(profile);
+  if (extension.is_theme() || !manager->HasRequestedHostPermissions(extension)) {
+    refusal = "This extension doesn’t ask for site access.";
+    return base::Value();
+  }
+  if (!manager->CanAffectExtension(extension)) {
+    refusal = "Chromium doesn’t allow site access changes for this extension.";
+    return base::Value();
+  }
+  refusal = "This extension is unavailable on the current page.";
+  if (!tab) return base::Value();
+  const auto& url = tab->GetLastCommittedURL();
+  const auto& origin = tab->GetPrimaryMainFrame()->GetLastCommittedOrigin();
+  if (origin.opaque() || !origin.IsSameOriginWith(url::Origin::Create(url)) ||
+      extension.permissions_data()->IsRestrictedUrl(url, nullptr))
+    return base::Value();
+  if (manager->GetUserSiteSetting(origin) != Manager::UserSiteSetting::kCustomizeByExtension) {
+    refusal = "The site setting applies to all extensions.";
+    return base::Value();
+  }
+  const auto current = manager->GetUserSiteAccess(extension, url);
+  base::ListValue options;
+  std::string value;
+  for (const auto& [name, access] : kIslandAccessChoices) {
+    if (current == access) value = name;
+    if (manager->CanUserSelectSiteAccess(extension, url, access)) options.Append(name);
+  }
+  if (options.empty()) return base::Value();
+  refusal = nullptr;
+  return base::Value(base::DictValue().Set("current", value).Set("options", std::move(options))
+      .Set("site", origin.GetURL().GetHost()).Set("origin", origin.Serialize()));
+}
+
+bool ChangeIslandSiteAccess(Profile* profile, const extensions::Extension& extension,
+                            content::WebContents* tab, const base::Value& site,
+                            const std::string& choice, const std::string& expected) {
+  if (!site.is_dict() || expected != *site.GetDict().FindString("origin") ||
+      !site.GetDict().FindList("options")->contains(choice)) return false;
+  for (const auto& [name, access] : kIslandAccessChoices) {
+    if (choice != name) continue;
+    // extensions/browser/permissions/site_permissions_helper.h
+    extensions::SitePermissionsHelper(profile).UpdateSiteAccess(
+        extension, tab, access, tab->GetPrimaryMainFrame()->GetLastCommittedOrigin());
+    return true;
+  }
+  return false;
+}
+
+struct IslandExtensionState {
+  bool on;
+  bool private_allowed;
+  std::string reason;
+  base::Value site;
+  base::DictValue capabilities;
+
+  // extensions/browser/management_policy.h. A force install, a disabled
+  // extension and a restricted page need not forbid the same operations.
+  IslandExtensionState(Profile* profile, const extensions::Extension& extension,
+                       content::WebContents* tab)
+      : on(extensions::ExtensionRegistry::Get(profile)->enabled_extensions().Contains(extension.id())),
+        private_allowed(extensions::util::IsIncognitoEnabled(extension.id(), profile)),
+        reason(IslandExtensionReason(profile, extension)) {
+    const char* site_refusal = nullptr;
+    site = IslandSiteAccess(profile, extension, tab, site_refusal);
+    auto* policy = extensions::ExtensionSystem::Get(profile)->management_policy();
+    const bool editable = policy->UserMayModifySettings(&extension, nullptr);
+    const bool forced_off = policy->MustRemainDisabled(&extension, nullptr);
+    if (!on && forced_off && reason.empty()) reason = "policy";
+    const bool locked_theme = extension.is_theme() &&
+        ThemeServiceFactory::GetForProfile(profile)->UsingPolicyTheme();
+    const bool toggle = editable && !locked_theme &&
+        (on ? !policy->MustRemainEnabled(&extension, nullptr) : !forced_off);
+    const bool private_editable = editable && !policy->MustRemainIsolatedModeEnabled(&extension);
+    auto capability = [this](const std::string& key, const char* refusal) {
+      capabilities.Set(key, !refusal);
+      if (refusal) capabilities.Set(key + "Reason", refusal);
+    };
+    constexpr const char* managed = "Your organization manages this setting.";
+    const char* toggle_refusal = nullptr;
+    if (reason == "developer") toggle_refusal = "Developer mode is off.";
+    else if (reason == "corrupted") toggle_refusal = "Repair this extension in Chrome first.";
+    else if (reason == "unsupported") toggle_refusal = "This extension is incompatible with Chromium.";
+    else if (reason == "blocklisted") toggle_refusal = "Chromium blocked this extension.";
+    else if (!toggle || reason == "policy" ||
+             (reason == "crashed" && !policy->UserMayLoad(&extension)))
+      toggle_refusal = managed;
+    else if (!reason.empty() && reason != "permissions" && reason != "crashed")
+      toggle_refusal = "This setting is unavailable.";
+    capability("canToggle", toggle_refusal);
+    capability("canRemove", editable && !policy->MustRemainInstalled(&extension, nullptr)
+        ? nullptr : managed);
+    capability("canAllowPrivate", !private_editable ? managed :
+        extension.is_theme() || !extensions::util::CanBeIncognitoEnabled(&extension)
+            ? "This extension can’t run in private windows." : nullptr);
+    capability("canChangeSiteAccess", !editable ? managed :
+        !on ? "Turn the extension on first." : site_refusal);
+  }
+};
+
+base::ListValue IslandPermissionWarnings(const extensions::Extension& extension) {
+  // extensions/common/permissions/permissions_data.h
+  base::ListValue warnings;
+  for (const auto& warning : extension.permissions_data()->GetPermissionMessages()) {
+    warnings.Append(base::UTF16ToUTF8(warning.message()));
+    for (const auto& detail : warning.submessages())
+      warnings.Append(base::UTF16ToUTF8(detail));
+  }
+  return warnings;
+}
+
+using IslandIconReply = base::OnceCallback<void(base::DictValue)>;
+
+// extensions/common/api/extension_action/action_info.h. Disabled extensions
+// have no live toolbar action, but can still declare just action.default_icon.
+extensions::ExtensionResource IslandExtensionIconResource(
+    const extensions::Extension& extension, int size) {
+  auto resource = extensions::IconsInfo::GetIconResource(
+      &extension, size, ExtensionIconSet::Match::kBigger);
+  if (resource.empty()) resource = extensions::IconsInfo::GetIconResource(
+      &extension, size, ExtensionIconSet::Match::kSmaller);
+  if (!resource.empty()) return resource;
+  const auto* action = extensions::ActionInfo::GetExtensionActionInfo(&extension);
+  if (action) {
+    for (auto match : {ExtensionIconSet::Match::kBigger, ExtensionIconSet::Match::kSmaller}) {
+      const auto& path = action->default_icon.Get(size, match);
+      if (!path.empty()) return extension.GetResource(path);
+    }
+  }
+  return resource;
+}
+
+// extensions/browser/image_loader.h and extensions/common/manifest_handlers/icons_handler.h.
+// Load manifest resources through Chromium, never through a renderer URL.
+void LoadIslandExtensionIcon(Profile* profile, const extensions::Extension& extension,
+                             int size, base::DictValue item, IslandIconReply reply) {
+  auto resource = IslandExtensionIconResource(extension, size);
+  if (resource.empty()) {
+    // extensions/browser/icon_util.h supplies Chromium's icon for manifests
+    // with no artwork, including after the toolbar action has gone away.
+    item.Set(size == 32 ? "icon" : "icon128",
+             extensions::GetPlaceholderIconUrl(size, extension.name()).spec());
+    std::move(reply).Run(std::move(item));
+    return;
+  }
+  auto* loader = extensions::ImageLoader::Get(profile);
+  auto loaded = base::BindOnce([](int side, base::DictValue row, IslandIconReply done,
+                                  const gfx::Image& image) {
+    std::string data;
+    if (!image.IsEmpty()) {
+      const auto bitmap = image.AsImageSkia().GetRepresentation(1.0f).GetBitmap();
+      if (!bitmap.drawsNothing()) data = webui::GetBitmapDataUrl(
+          skia::ImageOperations::Resize(bitmap, skia::ImageOperations::RESIZE_BEST, side, side));
+    }
+    row.Set(side == 32 ? "icon" : "icon128", std::move(data));
+    std::move(done).Run(std::move(row));
+  }, size, std::move(item), std::move(reply));
+  if (!loader) {
+    std::move(loaded).Run(gfx::Image());
+    return;
+  }
+  loader->LoadImageAsync(&extension, resource, gfx::Size(size, size), std::move(loaded));
+}
+
 class IslandExtensionMenu : public extensions::ExtensionContextMenuModel {
  public:
   IslandExtensionMenu(const extensions::Extension* extension,
@@ -7091,12 +7372,13 @@ class CreatedSearchTabCapture : public TabStripModelObserver {
 };
 
 class Handler : public content::WebUIMessageHandler, public extensions::ExtensionUninstallDialog::Delegate,
+                public ExtensionEnableFlowDelegate, public views::WidgetObserver,
 #if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
                 public UpgradeObserver, public BuildStateObserver,
 #endif
                 public base::PowerSuspendObserver, public history::HistoryServiceObserver {
  public:
-  ~Handler() override { if (archive_power_observing_) base::PowerMonitor::GetInstance()->RemovePowerSuspendObserver(this); }
+  ~Handler() override { CancelExtensionDialog(); if (archive_power_observing_) base::PowerMonitor::GetInstance()->RemovePowerSuspendObserver(this); }
   void OnResume() override { ResetArchiveGrace(); auto_grace_ = base::TimeTicks::Now(); }
   void OnHistoryDeletions(history::HistoryService*, const history::DeletionInfo& info) override {
     if (!info.IsAllHistory()) return;
@@ -7315,7 +7597,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     test_calls_.clear();
     largest_test_call_ = 0;
 #endif
-    theme_uninstall_.reset();
+    StopWatchingExtensionReloadPrompt();
+    reload_prompt_.Reset();
+    CancelExtensionDialog();
     extension_menu_runner_.reset();
     extension_menu_adapter_.reset();
     extension_menu_.reset();
@@ -7428,7 +7712,173 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       it->second.watch->Unknown();
   }
 
-  std::unique_ptr<extensions::ExtensionUninstallDialog> theme_uninstall_;
+  // SitePermissionsHelper can show Chromium's reload prompt after loading
+  // icons. The permission change has already completed by then. Track the
+  // actual prompt separately from the bridge reply, including its Mac sheet.
+  base::CallbackListSubscription reload_prompt_shown_;
+  base::OneShotTimer reload_prompt_timeout_;
+  base::ScopedObservation<views::Widget, views::WidgetObserver> reload_prompt_{this};
+  void StopWatchingExtensionReloadPrompt() {
+    reload_prompt_timeout_.Stop();
+    reload_prompt_shown_ = {};
+  }
+  void WatchExtensionReloadPrompt() {
+    StopWatchingExtensionReloadPrompt();
+    // chrome/browser/ui/extensions/reload_page_dialog_controller.h supplies
+    // the Reload button ID regardless of locale or how the dialog is hosted.
+    reload_prompt_shown_ =
+        ui::ElementTracker::GetElementTracker()->AddElementShownInAnyContextCallback(
+            extensions::kReloadPageDialogOkButtonElementId,
+            base::BindRepeating(&Handler::ExtensionReloadPromptShown, weak_factory_.GetWeakPtr()));
+  }
+  void ExtensionReloadPromptShown(ui::TrackedElement* element) {
+    if (!element || !IsJavascriptAllowed() || reload_prompt_.IsObserving()) return;
+    auto* owner = GetOwner(web_ui()->GetWebContents());
+    auto* view = owner && owner->view ? BrowserViewFor(owner) : nullptr;
+    auto* button = element->AsA<views::TrackedElementViews>();
+    auto* widget = button ? button->view()->GetWidget() : nullptr;
+    if (!widget || !view) return;
+    // ui/views/widget/widget.h. A permission change can also prompt other
+    // windows on this origin. Only guard the Island that owns this widget.
+    for (auto* parent = widget->parent(); parent; parent = parent->parent()) {
+      if (parent != view->GetWidget() && parent != owner->view->GetWidget()) continue;
+      StopWatchingExtensionReloadPrompt();
+      reload_prompt_.Observe(widget);
+      web_ui()->CallJavascriptFunctionUnsafe("blancPrototypeEvent",
+          base::Value("extensionReloadPrompt"), base::Value(true));
+      break;
+    }
+  }
+  void OnWidgetDestroying(views::Widget* widget) override {
+    reload_prompt_.Reset();
+    if (IsJavascriptAllowed())
+      web_ui()->CallJavascriptFunctionUnsafe("blancPrototypeEvent",
+          base::Value("extensionReloadPrompt"), base::Value(false));
+  }
+
+  // Both delegates may answer inline. Take the callback exactly once and
+  // unwind the delegate's stack before releasing the dialog or flow.
+  base::OnceCallback<void(bool)> extension_result_;
+  std::unique_ptr<extensions::ExtensionUninstallDialog> extension_uninstall_;
+  std::unique_ptr<ExtensionEnableFlow> extension_enable_;
+
+  void CancelExtensionDialog() {
+    extension_result_.Reset();
+    extension_enable_.reset();
+    extension_uninstall_.reset();
+  }
+  bool ExtensionDialogPending() const {
+    return extension_enable_ || extension_uninstall_ || reload_prompt_.IsObserving() ||
+        (extension_menu_runner_ && extension_menu_runner_->IsRunning());
+  }
+  void ExtensionDialogFinished(bool done) {
+    if (extension_result_)
+      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+          FROM_HERE, base::BindOnce(std::move(extension_result_), done));
+  }
+  void OnExtensionUninstallDialogClosed(bool started, const std::u16string&) override {
+    ExtensionDialogFinished(started);
+  }
+  void ExtensionEnableFlowFinished() override { ExtensionDialogFinished(true); }
+  void ExtensionEnableFlowAborted(bool) override { ExtensionDialogFinished(false); }
+  void ReplyExtensionDialog(std::string request_id, bool done) {
+    CancelExtensionDialog();
+    Reply(request_id, true, base::Value(base::DictValue().Set("done", done)));
+  }
+  void StartExtensionDialog(const std::string& request_id, Profile* profile,
+                            gfx::NativeWindow parent, const extensions::Extension& extension,
+                            bool remove) {
+    extension_result_ = base::BindOnce(&Handler::ReplyExtensionDialog,
+        weak_factory_.GetWeakPtr(), request_id);
+    if (remove) {
+      extension_uninstall_ = extensions::ExtensionUninstallDialog::Create(profile, parent, this);
+      extension_uninstall_->ConfirmUninstall(&extension, extensions::UNINSTALL_REASON_USER_INITIATED,
+          extensions::UNINSTALL_SOURCE_TOOLBAR_CONTEXT_MENU);
+    } else {
+      // chrome/browser/ui/extensions/extension_enable_flow.h
+      extension_enable_ = std::make_unique<ExtensionEnableFlow>(profile, extension.id(), this);
+      extension_enable_->StartForNativeWindow(parent);
+    }
+  }
+
+  void ExtensionListReady(std::string id, int tab_id, std::string navigation,
+                          std::vector<base::DictValue> rows) {
+    base::ListValue items;
+    for (auto& row : rows) items.Append(std::move(row));
+    Reply(id, true, base::Value(base::DictValue().Set("items", std::move(items))
+        .Set("tabId", tab_id).Set("navigation", navigation)));
+  }
+
+  void ListIslandExtensions(const std::string& id, BrowserWindowInterface* browser,
+                             Profile* profile, content::WebContents* tab) {
+    auto* container = BrowserView::GetBrowserViewForBrowser(browser)
+                          ->toolbar()->extensions_container_for_testing();
+    auto* actions = container ? container->GetToolbarViewModel() : nullptr;
+    const auto installed = extensions::ExtensionRegistry::Get(profile)->GenerateInstalledExtensionsSet();
+    const auto active_theme = ThemeServiceFactory::GetForProfile(profile)->GetThemeID();
+    const auto count = std::ranges::count_if(installed, [](const auto& extension) {
+      return IslandExtensionVisible(*extension);
+    });
+    // The navigation entry timestamp changes even for a reload of the same URL.
+    auto* entry = tab ? tab->GetController().GetLastCommittedEntry() : nullptr;
+    const std::string navigation = entry ? base::NumberToString(entry->GetUniqueID()) + "/" +
+        base::NumberToString(entry->GetTimestamp().ToDeltaSinceWindowsEpoch().InMicroseconds()) : "";
+    auto ready = base::BarrierCallback<base::DictValue>(count,
+        base::BindOnce(&Handler::ExtensionListReady, weak_factory_.GetWeakPtr(), id,
+            tab ? sessions::SessionTabHelper::IdForTab(tab).id() : -1, navigation));
+    for (const auto& extension : installed) {
+      if (!IslandExtensionVisible(*extension)) continue;
+      const auto& key = extension->id();
+      const auto location = extension->location();
+      IslandExtensionState state(profile, *extension, tab);
+      // These settings can change in another window without changing any
+      // visible row text. Reuse the access decision already made for this tab.
+      std::string fingerprint = state.private_allowed ? "1" : "0";
+      if (state.site.is_dict()) fingerprint += *state.site.GetDict().FindString("current");
+      auto* action = actions && tab && state.on && !extension->is_theme() &&
+          std::ranges::contains(actions->GetAllActionIds(), key)
+          ? actions->GetActionModelForId(key) : nullptr;
+      auto row = base::DictValue()
+          .Set("id", key).Set("name", extension->name()).Set("on", state.on)
+          .Set("detailFingerprint", std::move(fingerprint))
+          .Set("status", !state.reason.empty() ? "attention" : state.on ? "on" : "off")
+          .Set("reason", NullableString(state.reason)).Set("theme", extension->is_theme())
+          .Set("active", extension->is_theme() && key == active_theme)
+          .Set("runnable", action && action->IsEnabled(tab))
+          .Set("warnPrivateReload", state.on && extensions::Manifest::IsUnpackedLocation(location) &&
+              !profile->GetPrefs()->GetBoolean(prefs::kExtensionsUIDeveloperMode))
+          .Set("source", extensions::Manifest::IsPolicyLocation(location) ? "policy" :
+              extensions::Manifest::IsUnpackedLocation(location) ? "unpacked" :
+              extension->from_webstore() ? "store" : "other")
+          .Set("capabilities", std::move(state.capabilities));
+      if (action) {
+        const auto icon = action->GetIcon(tab, gfx::Size(32, 32));
+        if (icon.IsImage() && !icon.GetImage().IsEmpty()) {
+          row.Set("icon", FaviconDataUrl(icon.GetImage()));
+          ready.Run(std::move(row));
+          continue;
+        }
+      }
+      LoadIslandExtensionIcon(profile, *extension, 32, std::move(row), ready);
+    }
+  }
+
+  void IslandExtensionDetail(const std::string& id, Profile* profile,
+                             const extensions::Extension& extension, IslandExtensionState state) {
+    auto detail = base::DictValue()
+        .Set("version", extension.GetVersionForDisplay())
+        .Set("description", extensions::DescriptionInfo::GetDescription(extension))
+        .Set("warnings", IslandPermissionWarnings(extension)).Set("siteAccess", std::move(state.site))
+        .Set("privateAllowed", state.private_allowed)
+        .Set("capabilities", std::move(state.capabilities));
+    if (extension.from_webstore())
+      detail.Set("storeUrl", "https://chromewebstore.google.com/detail/" + extension.id());
+    LoadIslandExtensionIcon(profile, extension, 128, std::move(detail),
+        base::BindOnce([](base::WeakPtr<Handler> self, std::string request_id, base::DictValue result) {
+          if (self) self->Reply(request_id, true, base::Value(std::move(result)));
+        }, weak_factory_.GetWeakPtr(), id));
+  }
+
   void ExtensionMenuClosed(std::string id) {
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(&Handler::ExtensionMenuResult,
@@ -8284,6 +8734,56 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       Reply(id, true, base::Value(base::DictValue().Set("title", title).Set("inIslandWindow", in_island).Set("addEnabled", add_enabled)
           .Set("bounds", base::DictValue().Set("x", box.x()).Set("y", box.y()).Set("width", box.width()).Set("height", box.height()))
           .Set("window", base::DictValue().Set("x", window.x()).Set("y", window.y()).Set("width", window.width()).Set("height", window.height()))));
+      return;
+    }
+    // Only the reload prompt identified by its own Views button, never an
+    // unrelated dialog that happens to have taken focus in this browser.
+    if (quiet_method == "extensionReloadPrompt") {
+      if (quiet_args.size() == 1 && quiet_args[0].is_string() &&
+          quiet_args[0].GetString() == "watching") {
+        Reply(id, true, base::Value(static_cast<bool>(reload_prompt_shown_)));
+        return;
+      }
+      auto* widget = reload_prompt_.GetSource();
+      if (!quiet_args.empty()) {
+        if (quiet_args.size() != 1 || !quiet_args[0].is_string() ||
+            quiet_args[0].GetString() != "cancel") {
+          Reply(id, false, base::Value("Expected cancel."));
+          return;
+        }
+        // ui/views/window/dialog_delegate.h. Use the prompt's own Cancel
+        // action. Closing it can synchronously destroy the observed widget.
+        auto* delegate = widget && widget->IsVisible() && widget->IsActive()
+            ? widget->widget_delegate() : nullptr;
+        auto* dialog = delegate ? delegate->AsDialogDelegate() : nullptr;
+        if (!dialog || !dialog->IsDialogButtonEnabled(ui::mojom::DialogButton::kCancel)) {
+          Reply(id, false, base::Value("No active reload prompt with Cancel enabled."));
+          return;
+        }
+        dialog->CancelDialog();
+        Reply(id, true, base::Value(true));
+        return;
+      }
+      Reply(id, true, widget ? base::Value(base::DictValue()
+          .Set("active", widget->IsActive()).Set("visible", widget->IsVisible()))
+          : base::Value());
+      return;
+    }
+    // Exercise the real terminated registry state without killing a renderer.
+    if (quiet_method == "terminateTestExtension" && quiet_args.size() == 1 &&
+        quiet_args[0].is_string()) {
+      auto* original = Profile::FromWebUI(web_ui())->GetOriginalProfile();
+      const auto& key = quiet_args[0].GetString();
+      auto* registry = extensions::ExtensionRegistry::Get(original);
+      const auto* fixture = registry->enabled_extensions().GetByID(key);
+      if (!fixture || !extensions::Manifest::IsUnpackedLocation(fixture->location()) ||
+          fixture->name() != "Blanc dialog fixture") {
+        Reply(id, false, base::Value("Expected the unpacked dialog fixture."));
+        return;
+      }
+      // extensions/browser/extension_registrar.h
+      extensions::ExtensionRegistrar::Get(original)->TerminateExtension(key);
+      Reply(id, true, base::Value(registry->terminated_extensions().Contains(key)));
       return;
     }
     // An installed extension in this window's profile: its name and whether
@@ -9250,6 +9750,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         return;
       }
       auto state = AutoHideState(owner);
+#if BUILDFLAG(IS_MAC)
+      state.Set("extensionPopupHasReturnTab", !!owner->extension_popup_return_tab);
+#endif
       auto* browser_view = BrowserViewFor(owner);
       if (auto* extensions = browser_view && browser_view->toolbar()
               ? browser_view->toolbar()->extensions_container_for_testing() : nullptr) {
@@ -9545,6 +10048,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // unsupported shipping hooks must be implemented explicitly, never faked.
     static constexpr std::string_view methods[] = {
         "snapshot", "createTab", "closeTab", "switchTab", "navigate",
+        "extensionContextMenu", "setExtensionSiteAccess", "setExtensionPrivate",
         "togglePinned", "reopenClosedTab", "previewPageCommand", "duplicateTab",
         "quietDelay", "quietState", "sessionWindows", "importDebug", "importSources", "importOpenSource", "importProject", "importSelection", "importSuggest", "importApply", "importCancel", "importDiscard", "importArcRead", "importArcApply", "importArcCancel"};
     if (!std::ranges::contains(methods, method)) {
@@ -12851,31 +13355,115 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           &tracker_);
       return;
     }
-    if ((method == "applyTheme" || method == "removeTheme") && args.size() == 1 && args[0].is_string()) {
-      const auto installed = extensions::ExtensionRegistry::Get(profile)->GenerateInstalledExtensionsSet();
-      const auto* theme = installed.GetByID(args[0].GetString());
-      if (profile->IsOffTheRecord() || !theme || !theme->is_theme() ||
-          !contents->GetPrimaryMainFrame()->ConsumeTransientUserActivation()) {
-        reply(false, base::Value("Select an installed theme in a regular window."));
+    if (method == "extensionsList" || method == "extensionDetail" ||
+        method == "setExtensionEnabled" || method == "fixExtension" ||
+        method == "setExtensionPrivate" || method == "setExtensionSiteAccess" ||
+        method == "removeExtension" || method == "applyTheme" || method == "removeTheme") {
+      auto* original = profile->GetOriginalProfile();
+      auto* tab = model->GetActiveWebContents();
+      auto* frame = contents->GetPrimaryMainFrame();
+      if (web_ui()->GetRenderFrameHost() != frame) {
+        reply(false, base::Value("Open Extensions from the Island."));
+        return;
+      }
+      if (method == "extensionsList" && args.empty()) {
+        ListIslandExtensions(id, browser, original, tab);
+        return;
+      }
+      const bool detail = method == "extensionDetail";
+      const bool access = method == "setExtensionSiteAccess";
+      const bool toggle = method == "setExtensionEnabled" || method == "setExtensionPrivate";
+      const bool theme = method == "removeTheme" || method == "applyTheme";
+      const bool remove = method == "removeExtension" || method == "removeTheme";
+      if (method == "extensionsList" || args.size() != (access ? 4u : detail || toggle ? 2u : 1u) ||
+          !args[0].is_string() || !ValidIslandExtensionId(args[0].GetString()) ||
+          (toggle && !args[1].is_bool()) || (detail && !args[1].is_int()) ||
+          (access && (!args[1].is_string() || !args[2].is_int() || !args[3].is_string()))) {
+        reply(false, base::Value("Select an installed extension."));
+        return;
+      }
+      if ((detail || access) && (!tab || sessions::SessionTabHelper::IdForTab(tab).id() !=
+          args[access ? 2 : 1].GetInt())) {
+        reply(false, base::Value("Select the extension again on the active tab."));
+        return;
+      }
+      if (!detail && (ExtensionDialogPending() || !frame->ConsumeTransientUserActivation())) {
+        reply(false, base::Value("Select the extension again."));
+        return;
+      }
+      const std::string key = args[0].GetString();
+      auto* registry = extensions::ExtensionRegistry::Get(original);
+      scoped_refptr<const extensions::Extension> extension = registry->GetInstalledExtension(key);
+      if (!extension || !IslandExtensionVisible(*extension) || (!detail && theme != extension->is_theme())) {
+        reply(false, base::Value("This extension is no longer installed."));
+        return;
+      }
+      IslandExtensionState state(original, *extension, tab);
+      if (detail) {
+        IslandExtensionDetail(id, original, *extension, std::move(state));
+        return;
+      }
+      const std::string capability = remove ? "canRemove" : access ? "canChangeSiteAccess" :
+          method == "setExtensionPrivate" ? "canAllowPrivate" : "canToggle";
+      if (!state.capabilities.FindBool(capability).value_or(false)) {
+        reply(false, base::Value(*state.capabilities.FindString(capability + "Reason")));
+        return;
+      }
+      if (remove) {
+        StartExtensionDialog(id, original, browser->GetWindow()->GetNativeWindow(), *extension, true);
         return;
       }
       if (method == "applyTheme") {
-        auto* service = ThemeServiceFactory::GetForProfile(profile);
-        if (service->UsingPolicyTheme()) {
-          reply(false, base::Value("Your organization manages this theme."));
+        auto* service = ThemeServiceFactory::GetForProfile(original);
+        if (registry->disabled_extensions().Contains(key)) service->RevertToExtensionTheme(key);
+        else service->SetTheme(extension.get());
+      } else if (access) {
+        const auto weak_self = weak_factory_.GetWeakPtr();
+        WatchExtensionReloadPrompt();
+        const bool changed = ChangeIslandSiteAccess(original, *extension, tab, state.site,
+                                                    args[1].GetString(), args[3].GetString());
+        if (!weak_self) return;
+        if (!changed) {
+          StopWatchingExtensionReloadPrompt();
+          reply(false, base::Value("Choose site access again on the active page."));
           return;
         }
-        if (extensions::ExtensionRegistry::Get(profile)->disabled_extensions().Contains(theme->id()))
-          service->RevertToExtensionTheme(theme->id());
-        else service->SetTheme(theme);
+        // Allow time for icon loading. A prompt already shown has its own
+        // widget observation and stays guarded until the user dismisses it.
+        if (reload_prompt_shown_) {
+          reload_prompt_timeout_.Start(FROM_HERE, base::Seconds(2),
+              base::BindOnce(&Handler::StopWatchingExtensionReloadPrompt, weak_self));
+        }
+      } else if (method == "setExtensionPrivate") {
+        // chrome/browser/extensions/extension_util.h
+        extensions::util::SetIsIncognitoEnabled(key, original, args[1].GetBool());
+      } else {
+        const bool crashed = state.reason == "crashed";
+        if (method == "fixExtension" && (state.on || (!crashed && state.reason != "permissions"))) {
+          reply(false, base::Value("See this extension in Chrome."));
+          return;
+        }
+        const bool enable = method == "fixExtension" || args[1].GetBool();
+        if (enable && crashed) {
+          // Terminated extensions are already enabled in prefs. The canToggle
+          // check above includes UserMayLoad for this reload.
+          // extensions/browser/extension_registrar.h
+          extensions::ExtensionRegistrar::Get(original)->ReloadExtension(key);
+        } else if (enable && !state.on) {
+          StartExtensionDialog(id, original, browser->GetWindow()->GetNativeWindow(), *extension, false);
+          return;
+        } else if (!enable && (state.on || crashed)) {
+          if (crashed && extensions::ExtensionSystem::Get(original)->management_policy()
+                             ->MustRemainEnabled(extension.get(), nullptr)) {
+            reply(false, base::Value("Your organization manages this setting."));
+            return;
+          }
+          // extensions/browser/extension_registrar.h
+          extensions::ExtensionRegistrar::Get(original)->DisableExtension(
+              key, {extensions::disable_reason::DISABLE_USER_ACTION});
+        }
       }
-      else {
-        theme_uninstall_ = extensions::ExtensionUninstallDialog::Create(profile,
-            browser->GetWindow()->GetNativeWindow(), this);
-        theme_uninstall_->ConfirmUninstall(theme, extensions::UNINSTALL_REASON_USER_INITIATED,
-            extensions::UNINSTALL_SOURCE_TOOLBAR_CONTEXT_MENU);
-      }
-      reply(true, base::Value());
+      reply(true, base::Value(base::DictValue().Set("done", true)));
       return;
     }
     if (method == "extensions" && args.empty()) {
@@ -12914,11 +13502,44 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     if ((method == "extensionAction" || method == "extensionContextMenu") && args.size() == 2 &&
         args[0].is_string() && args[1].is_int()) {
       auto* active = model->GetActiveWebContents();
-      if (!active || sessions::SessionTabHelper::IdForTab(active).id() != args[1].GetInt() ||
+      auto* original = profile->GetOriginalProfile();
+      auto* registry = extensions::ExtensionRegistry::Get(original);
+      const auto* installed = registry->GetInstalledExtension(args[0].GetString());
+      if (web_ui()->GetRenderFrameHost() != contents->GetPrimaryMainFrame() ||
+          !ValidIslandExtensionId(args[0].GetString()) || !installed || installed->is_theme() ||
+          !IslandExtensionVisible(*installed) || ExtensionDialogPending() ||
+          !active || sessions::SessionTabHelper::IdForTab(active).id() != args[1].GetInt() ||
           !contents->GetPrimaryMainFrame()->ConsumeTransientUserActivation()) {
         reply(false, base::Value("Select the extension again on the active tab."));
         return;
       }
+      if (!registry->enabled_extensions().Contains(installed->id())) {
+        reply(false, base::Value("Turn the extension on first."));
+        return;
+      }
+      if (!extensions::ExtensionSystem::Get(original)->management_policy()->UserMayLoad(installed)) {
+        reply(false, base::Value("Your organization manages this setting."));
+        return;
+      }
+#if BUILDFLAG(IS_MAC)
+      const auto weak_owner = owner->GetWeakPtr();
+      const auto weak_tab = active->GetWeakPtr();
+      if (method == "extensionAction") {
+        // close(false) and the two frames in extensions.js expose the anchor
+        // but leave the Island WebView focused. Give Views the page to restore
+        // before the popup takes the keyboard, including with a glass window.
+        ActivateBrowserWindow(owner);
+        if (weak_owner && weak_tab && WindowActive(owner) &&
+            model->GetActiveWebContents() == active)
+          active->Focus();
+        // Focus can run observers. Resolve the action only after the handoff.
+        if (!weak_owner) return;
+        if (!weak_tab || model->GetActiveWebContents() != active) {
+          reply(false, base::Value("Select the extension again on the active tab."));
+          return;
+        }
+      }
+#endif
       auto* container = BrowserView::GetBrowserViewForBrowser(browser)
                             ->toolbar()->extensions_container_for_testing();
       auto* action = container ? container->GetToolbarViewModel()
@@ -12936,10 +13557,11 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           reply(false, base::Value("An extension menu is already open."));
           return;
         }
-        const auto* extension = extensions::ExtensionRegistry::Get(profile)
-            ->enabled_extensions().GetByID(args[0].GetString());
+        auto* menu_registry = extensions::ExtensionRegistry::Get(profile);
+        const auto* extension = menu_registry->enabled_extensions().GetByID(args[0].GetString());
         if (!extension) {
-          reply(false, base::Value("This extension is no longer installed."));
+          reply(false, base::Value(menu_registry->GetInstalledExtension(args[0].GetString())
+              ? "Turn the extension on first." : "This extension is no longer installed."));
           return;
         }
         extension_menu_runner_.reset();
@@ -12961,7 +13583,17 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       reply(true, base::Value());
       // Use Chromium's user-action path: activeTab grants, onClicked, popup,
       // side-panel behavior and permissions remain owned by Chromium.
+#if BUILDFLAG(IS_MAC)
+      const bool popup_was_open = weak_owner && weak_owner->extension_popup;
+#endif
       action->ExecuteUserAction(ToolbarActionViewModel::InvocationSource::kMenuEntry);
+#if BUILDFLAG(IS_MAC)
+      // ExtensionActionDelegateDesktop sets the popup owner synchronously,
+      // even when the bubble waits for layout. Leave an existing popup's
+      // focus destination alone.
+      if (!popup_was_open && weak_owner && weak_owner->extension_popup)
+        weak_owner->extension_popup_return_tab = weak_tab;
+#endif
       return;
     }
     // Rail hover previews (fork): a tab's picture for the card, the one tab
@@ -13310,7 +13942,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       // createTab(null) does; other callers always get a new tab.
       const bool reuse = args.size() == 3 && args[2].GetBool();
       if (!url.SchemeIsHTTPOrHTTPS() && !url.IsAboutBlank() && url != GURL("chrome://newtab/") &&
-          url != GURL("chrome://extensions/") &&
+          url != GURL("chrome://extensions/") && !IsExtensionSettingsRoute(args[0].GetString()) &&
           url != GURL("chrome://settings/") &&
           url != GURL("chrome://downloads/") &&
           url != GURL("chrome://bookmarks/") &&
@@ -15895,6 +16527,20 @@ void CheckForUpdatesFromMenu() {
 #endif
 }
 
+#if BUILDFLAG(IS_MAC)
+void RestoreExtensionPopupFocus(base::WeakPtr<Owner> owner,
+                                base::WeakPtr<content::WebContents> tab) {
+  if (!owner || !tab || owner->extension_popup || owner->height > owner->strip_height ||
+      !owner->view || !owner->view->GetWidget() || owner->browser->IsDeleteScheduled() ||
+      owner->browser->GetTabStripModel()->GetActiveWebContents() != tab.get())
+    return;
+  auto* browser = owner->browser->GetWindow();
+  if (browser && !browser->IsActive())
+    blanc::RestoreKeyAfterExtensionPopup(browser->GetNativeWindow(),
+                                         owner->view->GetWidget()->GetNativeWindow());
+}
+#endif
+
 // The popup anchors on the Island's Extensions button, which Auto-hide
 // takes away with the strip: hold the Island down while a popup is open,
 // as HoldIslandForTest does, then let the usual check hide it.
@@ -15903,6 +16549,15 @@ void ExtensionPopupChanged(BrowserWindowInterface* browser, bool open) {
   for (auto* owner : Owner::Live()) {
     if (owner->browser.get() != browser || owner->extension_popup == open) continue;
     owner->extension_popup = open;
+#if BUILDFLAG(IS_MAC)
+    // Let the popup finish tearing down before checking where AppKit put
+    // the key window. This also applies when Auto-hide is off.
+    if (!open && owner->extension_popup_return_tab) {
+      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+          FROM_HERE, base::BindOnce(&RestoreExtensionPopupFocus, owner->GetWeakPtr(),
+                                    std::move(owner->extension_popup_return_tab)));
+    }
+#endif
     if (!AutoHideApplies(owner)) continue;
     if (open) RevealIsland(owner);
     else if (owner->autohide_revealed) ScheduleAutoHideCheck(owner);
