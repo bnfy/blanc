@@ -21,6 +21,16 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-15 — `focusWindow` brings the browser window itself forward under glass.**
+  After `fd7ccecd4` the snapshot's `windowActive` counts the Island's own
+  window, so the adapter's `focusWindow` stopped falling back to the page
+  when only the Island's window was key, and `native-extension-open-popup.mjs`
+  failed (`chrome.action.openPopup` needs the browser window,
+  kOpenPopupInactiveWindow). The snapshot also reports `browserWindowActive`
+  and `islandWindow`, and `focusWindow` uses the first and no longer brings
+  the Island's host over a browser window already in front, which took the
+  key from a focused Glance page. On the Mac Studio Prototype (glass on) the
+  check passes in all four modes, and last night's 11 cases pass 11 of 11.
 - **2026-12-15 — The first Mac night with Liquid Glass on: its failures fixed (V37).**
   Night `20261215-0700`, the first with glass on by default, failed 10
   scenarios that pass with `--disable-features=BlancMacLiquidGlass`. The
