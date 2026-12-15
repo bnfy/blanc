@@ -5410,6 +5410,11 @@ base::DictValue Snapshot(BrowserWindowInterface* browser, Owner* owner) {
       .Set("nativeWindowId", browser->GetSessionID().id())
       .Set("windowBounds", [&] {const auto b=browser->GetWindow()->GetBounds();return base::DictValue().Set("x",b.x()).Set("y",b.y()).Set("width",b.width()).Set("height",b.height());}())
       .Set("windowActive", WindowActive(owner))
+      // The browser window itself, which page focus and extension popups need.
+      .Set("browserWindowActive", browser->GetWindow() && browser->GetWindow()->IsActive())
+      // The Island in its own window (native glass on macOS).
+      .Set("islandWindow", owner && owner->view && owner->view->GetWidget() && BrowserViewFor(owner) &&
+                               owner->view->GetWidget() != BrowserViewFor(owner)->GetWidget())
       // Auto-hide (F1): the strip draws its covered state and the how-to tip.
       .Set("islandAutoHide", base::DictValue()
           .Set("enabled", AutoHideOn(owner))

@@ -62,3 +62,15 @@ test('the panel waits out the key bounce of its own pin requests', () => {
   assert.match(host, /if \(focusLossHolds\) \{ focusLossPending = true; return; \}\n\s+close\(false\);/);
   assert.match(host, /if \(--focusLossHolds \|\| !focusLossPending\) return;\n\s+focusLossPending = false;\n\s+dismissOnFocusLoss\(\);/);
 });
+
+test('focusWindow brings the browser window itself forward', () => {
+  // Under glass the Island's window counts as the window's, but page focus and
+  // chrome.action.openPopup (kOpenPopupInactiveWindow) need the browser's.
+  assert.match(ui, /\.Set\("browserWindowActive", browser->GetWindow\(\) && browser->GetWindow\(\)->IsActive\(\)\)/);
+  const core = read('../tests/adapters/core.mjs');
+  assert.match(core, /if\(!state\.browserWindowActive\)\{await \(await tabPage\(w,state\.activeTabId\)\)\.bringToFront\(\);/);
+  assert.match(core, /return state\.browserWindowActive===true;/);
+  // Its host isn't brought forward over a browser window already in front.
+  assert.match(core, /if\(!\(state\.islandWindow&&state\.browserWindowActive\)\)\{await w\.fixture\.host\.send\('Page\.bringToFront'\);/);
+  assert.match(ui, /\.Set\("islandWindow", owner && owner->view && owner->view->GetWidget\(\) && BrowserViewFor\(owner\) &&/);
+});
