@@ -7576,7 +7576,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     test_calls_.clear();
     largest_test_call_ = 0;
 #endif
-    reload_prompt_shown_ = {};
+    StopWatchingExtensionReloadPrompt();
     reload_prompt_.Reset();
     CancelExtensionDialog();
     extension_menu_runner_.reset();
@@ -7695,8 +7695,14 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
   // icons. The permission change has already completed by then. Track the
   // actual prompt separately from the bridge reply, including its Mac sheet.
   base::CallbackListSubscription reload_prompt_shown_;
+  base::OneShotTimer reload_prompt_timeout_;
   base::ScopedObservation<views::Widget, views::WidgetObserver> reload_prompt_{this};
+  void StopWatchingExtensionReloadPrompt() {
+    reload_prompt_timeout_.Stop();
+    reload_prompt_shown_ = {};
+  }
   void WatchExtensionReloadPrompt() {
+    StopWatchingExtensionReloadPrompt();
     // chrome/browser/ui/extensions/reload_page_dialog_controller.h supplies
     // the Reload button ID regardless of locale or how the dialog is hosted.
     reload_prompt_shown_ =
@@ -7715,7 +7721,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // windows on this origin. Only guard the Island that owns this widget.
     for (auto* parent = widget->parent(); parent; parent = parent->parent()) {
       if (parent != view->GetWidget() && parent != owner->view->GetWidget()) continue;
-      reload_prompt_shown_ = {};
+      StopWatchingExtensionReloadPrompt();
       reload_prompt_.Observe(widget);
       web_ui()->CallJavascriptFunctionUnsafe("blancPrototypeEvent",
           base::Value("extensionReloadPrompt"), base::Value(true));
@@ -8707,6 +8713,11 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // Only the reload prompt identified by its own Views button, never an
     // unrelated dialog that happens to have taken focus in this browser.
     if (quiet_method == "extensionReloadPrompt") {
+      if (quiet_args.size() == 1 && quiet_args[0].is_string() &&
+          quiet_args[0].GetString() == "watching") {
+        Reply(id, true, base::Value(static_cast<bool>(reload_prompt_shown_)));
+        return;
+      }
       auto* widget = reload_prompt_.GetSource();
       if (!quiet_args.empty()) {
         if (quiet_args.size() != 1 || !quiet_args[0].is_string() ||
@@ -10007,7 +10018,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     // Only existing production policy paths are exposed. Fixture seeds and
     // unsupported shipping hooks must be implemented explicitly, never faked.
     static constexpr std::string_view methods[] = {
-        "snapshot", "createTab", "closeTab", "switchTab", "navigate", "extensionContextMenu",
+        "snapshot", "createTab", "closeTab", "switchTab", "navigate",
+        "extensionContextMenu", "setExtensionSiteAccess",
         "togglePinned", "reopenClosedTab", "previewPageCommand", "duplicateTab",
         "quietDelay", "quietState", "sessionWindows", "importDebug", "importSources", "importOpenSource", "importProject", "importSelection", "importSuggest", "importApply", "importCancel", "importDiscard", "importArcRead", "importArcApply", "importArcCancel"};
     if (!std::ranges::contains(methods, method)) {
@@ -13377,11 +13389,21 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         if (registry->disabled_extensions().Contains(key)) service->RevertToExtensionTheme(key);
         else service->SetTheme(extension.get());
       } else if (access) {
+        const auto weak_self = weak_factory_.GetWeakPtr();
         WatchExtensionReloadPrompt();
-        if (!ChangeIslandSiteAccess(original, *extension, tab, state.site,
-                                    args[1].GetString(), args[3].GetString())) {
+        const bool changed = ChangeIslandSiteAccess(original, *extension, tab, state.site,
+                                                    args[1].GetString(), args[3].GetString());
+        if (!weak_self) return;
+        if (!changed) {
+          StopWatchingExtensionReloadPrompt();
           reply(false, base::Value("Choose site access again on the active page."));
           return;
+        }
+        // Allow time for icon loading. A prompt already shown has its own
+        // widget observation and stays guarded until the user dismisses it.
+        if (reload_prompt_shown_) {
+          reload_prompt_timeout_.Start(FROM_HERE, base::Seconds(2),
+              base::BindOnce(&Handler::StopWatchingExtensionReloadPrompt, weak_self));
         }
       } else if (method == "setExtensionPrivate") {
         // chrome/browser/extensions/extension_util.h

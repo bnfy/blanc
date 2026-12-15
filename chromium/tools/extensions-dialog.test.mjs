@@ -470,6 +470,7 @@ test('the native reload check uses Views and denied window access stops only the
       async native(method, args) {
         assert.equal(method, 'extensionReloadPrompt');
         if (!args) return showing ? {visible: true, active: true} : null;
+        if (args[0] === 'watching') return false;
         assert.equal(args[0], 'cancel');
         showing = false;
         return true;
@@ -501,14 +502,14 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
   const capture = name => result.shots.push(name + '.png');
   let developer, on, reload, saved;
   await vm.runInNewContext(`(async () => { ${scenarios} ${main} })()`, {
-    assert, EnvironmentStop, result, process: {}, console: {log() {}},
+    assert, EnvironmentStop, result, URL, process: {}, console: {log() {}},
     extension: 'fixture', artwork: 'icon', manifest: {}, parent: 'tmp', out: 'out',
     path: {join: (...parts) => parts.join('/')},
     fs: {cpSync() {}, copyFileSync() {}, rmSync() {}, writeFileSync(file, data) {
       if (file === 'out/result.json') saved = JSON.parse(data);
     }},
     async run(mode, directory, scenario) { developer = on = mode; reload = true; await scenario(); },
-    f: {process: {pid: 42}, host: {send() {}}},
+    f: {base: 'http://127.0.0.1:1234', process: {pid: 42}, host: {send() {}}},
     w: {
       hostEval: expression => !expression.includes('hasAttribute'),
       snapshot: () => ({activeTabId: 7}),
@@ -517,6 +518,9 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
         if (method === 'extensionContextMenu' && !on) return Promise.reject(Error('Turn the extension on first.'));
         if (method === 'extensionInstalled') return {enabled: on};
         if (method === 'terminateTestExtension') { on = false; return true; }
+        if (method === 'setExtensionSiteAccess') return args[3] === 'http://127.0.0.1:1234'
+          ? {done: true} : Promise.reject(Error('Choose site access again on the active page.'));
+        if (args?.[0] === 'watching') return false;
         if (args) { reload = false; return true; }
         return reload ? {visible: true, active: true} : null;
       },
@@ -532,7 +536,7 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
   });
   assert.equal(saved.result, 'blocked-environment', saved.error);
   assert.match(saved.error, /CGWindowList/);
-  assert.equal(saved.checks.length, 9);
+  assert.equal(saved.checks.length, 10);
   assert.deepEqual(saved.shots, ['light-private-warning.png', 'light-developer.png', 'dark-developer.png',
     '01-installed.png', '02-disabled.png', '03-enabled.png', '04-on-click.png', '05-private.png',
     '06-row-open.png', '06-enter.png', ...['light', 'dark'].flatMap(theme =>

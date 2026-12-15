@@ -130,6 +130,7 @@ async function cancelReload() {
   // identified reload prompt and use its own Cancel action through Views.
   const prompt = () => w.native('extensionReloadPrompt');
   await w.waitFor(prompt, state => state?.visible && state.active, 'site access reload prompt', 12000);
+  assert.equal(await w.native('extensionReloadPrompt', ['watching']), false);
   assert.equal(await w.hostEval(panelOpen), true, 'native focus kept the Island open');
   assert.equal(await w.native('extensionReloadPrompt', ['cancel']), true);
   await w.waitFor(prompt, state => !state, 'reload prompt destroyed', 12000);
@@ -260,6 +261,15 @@ async function exerciseDialog() {
   }
   result.checks.push('Off removed the Island action, On restored it');
   await check(`${query(site)}?.value === 'site' && !${query(site)}.disabled`, 'initial loopback site access');
+  const tabId = Number((await w.snapshot()).activeTabId);
+  const watching = () => w.native('extensionReloadPrompt', ['watching']);
+  await assert.rejects(w.native('setExtensionSiteAccess', [id, 'click', tabId, 'https://wrong.invalid']),
+    /Choose site access again on the active page\./);
+  assert.equal(await watching(), false, 'a rejected origin left no reload watcher');
+  // Reapplying the current choice succeeds without creating a reload prompt.
+  assert.equal((await w.native('setExtensionSiteAccess', [id, 'site', tabId, new URL(f.base).origin])).done, true);
+  await w.waitFor(watching, armed => armed === false, 'unused reload watcher expired', 5000);
+  result.checks.push('Rejected and unchanged site access left no reload watcher');
   // CDP eval supplies the gesture. The select's normal change handler sends
   // the original tab id and committed origin to the production bridge.
   await w.hostEval(`(() => {
