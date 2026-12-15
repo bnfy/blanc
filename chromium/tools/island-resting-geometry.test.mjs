@@ -52,7 +52,9 @@ test('Direction D uses a recessed pin well, raised selection and frameless open 
   assert.match(rule('.pin-dock-well'), /gap: 3px;\s*padding: 2px 3px;\s*border-radius: 8px;\s*corner-shape: squircle;\s*background: var\(--subtle-fill\);\s*border: 1px solid var\(--hairline\);/);
   assert.match(rule('.island-dot'), /width: 20px;\s*height: 20px;\s*padding: 0;\s*border-radius: 5\.5px;\s*background: transparent;/);
   assert.match(rule('.mini-pin-tile.active'), /background: var\(--surface\);\s*border-color: var\(--raised-edge\);\s*box-shadow:/);
-  assert.match(rule('.loose-tabs'), /gap: 2px;/);
+  // Group-tinted open tabs need room so their squares don't touch (owner, December 14, 2026).
+  assert.match(rule('.loose-tabs'), /gap: 4px;/);
+  assert.match(rule('.loose-tabs > .island-dot::before'), /inset: -3px -2px;/);
   assert.match(rule('.loose-fav-btn.active::after'), /width: 10px;\s*height: 2px;\s*border-radius: 999px;\s*background: var\(--accent\);/);
   assert.match(rule('.dot-icon.favicon'), /width: 13px;\s*height: 13px;/);
   assert.match(rule('.island-dot.private'), /outline: 1px dashed/);

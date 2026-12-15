@@ -137,6 +137,16 @@ function genVisualCss() {
       if (mode === 'private') out += '\n' + selectors.map(s => s + ' [data-private="true"]').join(',\n') + ',';
       out += block(suffix(mode));
       if (mode === 'dark') systemDark += block(':not([data-theme])');
+      // Native Island glass over a dark band in a light Island (host.js
+      // setNativeGlass): the marked surface takes Dark's colors. The aliases
+      // and the glass inks resolve at :root, so they're restated here.
+      if (mode === 'dark') {
+        const glass = `  --glass-secondary: color-mix(in srgb, ${colors.ink} 55%, ${colors.secondary});\n`
+          + `  --glass-accent: ${colors.accent};\n`;
+        out += '\n' + selectors.map(s => s + ' [data-glass-dark]').join(',\n') + ' {\n  color-scheme: dark;\n'
+          + declarations + Object.entries(aliases).map(([name, target]) => `  --${name}: var(--${target});\n`).join('')
+          + glass + '}\n';
+      }
     }
   }
   return out + '\n@media (prefers-color-scheme: dark) {\n' + systemDark.replace(/^(?=.)/gm, '  ') + '}\n';

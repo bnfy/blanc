@@ -226,6 +226,16 @@ std::optional<InfoBarStyle> InfoBarStyleFor(const views::View* infobar);
 // Blanc's Sunrise mark, for the infobars that show Chromium's logo.
 ui::ImageModel InfoBarMark();
 bool OpenExtensions(BrowserWindowInterface* browser);
+// Owned by the Island button. The callback receives a localized notice, or
+// an empty string when the last extension needing attention clears.
+class IslandExtensionAttentionWatch {
+ public:
+  virtual ~IslandExtensionAttentionWatch() = default;
+  static std::unique_ptr<IslandExtensionAttentionWatch> Create(
+      Profile* profile,
+      base::RepeatingCallback<void(std::u16string)> on_change);
+};
+
 // Whether an extension may open its action popup in |browser| on its own
 // (chrome.action.openPopup): an Island window, unless a page is fullscreen.
 // The Island hides Chromium's toolbar but keeps its extensions container,

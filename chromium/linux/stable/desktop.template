@@ -1,0 +1,49 @@
+[Desktop Entry]
+Version=1.0
+Name=Blanc
+GenericName=Web Browser
+GenericName[de]=Web-Browser
+GenericName[es]=Navegador web
+GenericName[fr]=Navigateur Web
+GenericName[it]=Browser Web
+GenericName[pt_BR]=Navegador da Internet
+Comment=Browse the web with built-in ad and tracker blocking
+Comment[de]=Im Web surfen, mit integriertem Werbe- und Tracker-Blocker
+Comment[es]=Navega por la web con bloqueo de anuncios y rastreadores integrado
+Comment[fr]=Naviguez sur le Web avec le blocage intégré des publicités et des traqueurs
+Comment[it]=Naviga sul web con il blocco integrato di pubblicità e tracker
+Comment[pt_BR]=Navegue na web com bloqueio integrado de anúncios e rastreadores
+Keywords=browser;web;internet;ad blocker;tracker blocker;tabs;Spaces;
+Keywords[de]=Browser;Web;Internet;Werbeblocker;Tracker-Blocker;Tabs;Spaces;
+Keywords[es]=navegador;web;internet;bloqueador de anuncios;bloqueador de rastreadores;pestañas;Spaces;
+Keywords[fr]=navigateur;Web;internet;bloqueur de publicités;bloqueur de traqueurs;onglets;Spaces;
+Keywords[it]=browser;web;internet;blocco pubblicità;blocco tracker;schede;Spaces;
+Keywords[pt_BR]=navegador;web;internet;bloqueador de anúncios;bloqueador de rastreadores;abas;Spaces;
+Exec=@@desktop_exec %U
+StartupNotify=true
+StartupWMClass=@@startup_wm_class
+Terminal=false
+Icon=@@desktop_icon
+Type=Application
+Categories=Network;WebBrowser;
+MimeType=application/pdf;application/rdf+xml;application/rss+xml;application/xhtml+xml;application/xml;image/gif;image/jpeg;image/png;image/webp;text/html;text/xml;x-scheme-handler/http;x-scheme-handler/https;@@uri_scheme
+Actions=new-window;new-private-window;
+@@extra_desktop_entries
+
+[Desktop Action new-window]
+Name=New Window
+Name[de]=Neues Fenster
+Name[es]=Nueva ventana
+Name[fr]=Nouvelle fenêtre
+Name[it]=Nuova finestra
+Name[pt_BR]=Nova janela
+Exec=@@desktop_exec
+
+[Desktop Action new-private-window]
+Name=New Private Window
+Name[de]=Neues privates Fenster
+Name[es]=Nueva ventana privada
+Name[fr]=Nouvelle fenêtre privée
+Name[it]=Nuova finestra privata
+Name[pt_BR]=Nova janela privada
+Exec=@@desktop_exec --incognito

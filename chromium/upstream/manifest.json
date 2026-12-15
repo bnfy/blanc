@@ -204,6 +204,7 @@
     "chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc": "1ff4b09896e0e1d58b8885cfaa87e1a1e6d06b8bb346460aa5d9dbefd81aed04",
     "chrome/browser/ui/ui_features.cc": "78cdba2b5b04924e2f78b5e59beebeb9fe8b6cedd0ea832d4e4f7c3b826c32ef",
     "chrome/browser/ui/unload_controller.cc": "9cce638d27e807d29cfa53059bc5adb85eaf3e9a4a0b82fc37e105fc8bc034d8",
+    "chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc": "b9570465aaf07dd8cf9992813b8358e06a9d5ca3cbc36104cc88f9bf7f210f5d",
     "chrome/browser/ui/views/extensions/extensions_toolbar_button.cc": "85c1b01ee8ab4b6bd7d2fc9ac0eabb76fc7709f93ba1f00664b4fd457227bb03",
     "chrome/browser/ui/views/extensions/extensions_toolbar_button.h": "3051e04ffa146c94ce716e9d71796dc987e1d90b2cf64c26da7f66f9f60eb2fe",
     "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc": "326a13993e44e308211fb3fbcdb29454f3e5dd4621687513589251dd5841e086",

@@ -139,11 +139,16 @@ export const core={
  // Shipping reports BrowserWindow.isFocused(), not the host document's
  // focus: the page or an Island iframe can own keyboard focus in that window.
  async focusWindow(w){
-  await w.fixture.host.send('Page.bringToFront');
   let state=await w.snapshot();
+  // Under native glass the Island has its own window: bringing its host
+  // forward would take the key from the pages, so only when the browser
+  // window isn't already in front.
+  if(!(state.islandWindow&&state.browserWindowActive)){await w.fixture.host.send('Page.bringToFront');state=await w.snapshot();}
   // The host delegate has no ActivateContents; the real tab delegate does.
-  if(!state.windowActive){await (await tabPage(w,state.activeTabId)).bringToFront();state=await w.snapshot();}
-  return state.windowActive===true;
+  // Under native glass the Island's own window can be key while the browser
+  // window isn't, and page focus and extension popups need the browser's.
+  if(!state.browserWindowActive){await (await tabPage(w,state.activeTabId)).bringToFront();state=await w.snapshot();}
+  return state.browserWindowActive===true;
  },
  executeTab:async(w,id,source)=>(await tabPage(w,id)).evalExpression(String(source)),
  setTabLayout:(w,layout)=>w.api('setTabLayout',[layout]),

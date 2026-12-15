@@ -19,6 +19,19 @@ void KeepWindowOutOfMenus(gfx::NativeWindow window) {
   window.GetNativeNSWindow().excludedFromWindowsMenu = YES;
 }
 
+void RestoreKeyAfterExtensionPopup(gfx::NativeWindow browser, gfx::NativeWindow island) {
+  NSWindow* window = browser.GetNativeNSWindow();
+  NSWindow* key = NSApp.keyWindow;
+  // Without glass the anchor lives in the browser itself. With glass the
+  // child window can become key again even though its dialog has closed.
+  // Never order the browser forward or take over from another app or sheet.
+  if (![NSApp isActive] || !window.visible || window.miniaturized || !window.onActiveSpace ||
+      window.attachedSheet || NSApp.modalWindow || (NSApp.mainWindow && NSApp.mainWindow != window) ||
+      (key && key != island.GetNativeNSWindow()))
+    return;
+  [window makeKeyWindow];
+}
+
 bool WindowButtonsVisible(gfx::NativeWindow window) {
   NSButton* close = [window.GetNativeNSWindow() standardWindowButton:NSWindowCloseButton];
   return close && !close.hidden;

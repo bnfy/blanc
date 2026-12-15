@@ -110,14 +110,34 @@ function checkOwner(io, owner, draft) {
   if (!ownedBy(readLinuxHold(io, draft), owner)) throw new Error('The Linux candidate draft is held by another owner, or not held; nothing written.');
 }
 
+// A large tarball's upload can drop partway (December 15, 2026: the arm64
+// prototype's, with no GitHub incident). --clobber makes another try safe.
+export const UPLOAD_ATTEMPTS = 3;
+const UPLOAD_PAUSE_SECONDS = '30';
+// gh's own words for the night's record: printable, one line, and when long,
+// its start (where gh names the error) and its end.
+const ghWords = text => {
+  const line = String(text ?? '').replace(/\u001b\[[0-9;]*[A-Za-z]/g, '').replace(/[\u0000-\u001f\u007f]+/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  return line.length <= 480 ? line : `${line.slice(0, 240)} … ${line.slice(-236)}`;
+};
+
 export function uploadUnderLinuxHold(io, owner, file, name, draft) {
   linuxDraft(draft);
   if (!nightName(name)) throw new Error('That is not a name the night writes to the Linux draft.');
   const {dir, file: named} = tempFile(name);
   try {
     (io.copyFile ?? fs.copyFileSync)(file, named);
-    checkOwner(io, owner, draft);
-    gh(io, ['release', 'upload', draft, named, '--repo', REPO, '--clobber'], 'Could not upload to the Linux candidate draft.');
+    let last = null;
+    for (let attempt = 1; attempt <= UPLOAD_ATTEMPTS; attempt++) {
+      if (attempt > 1) io.exec('sleep', [UPLOAD_PAUSE_SECONDS]);
+      checkOwner(io, owner, draft);
+      last = io.exec('gh', ['release', 'upload', draft, named, '--repo', REPO, '--clobber']);
+      if (last.status === 0) return;
+    }
+    const error = new Error(`Could not upload to the Linux candidate draft after ${UPLOAD_ATTEMPTS} tries.`);
+    error.detail = `${name}: ${ghWords(last.stderr) || `gh exited ${last.status}`}`;
+    throw error;
   } finally { fs.rmSync(dir, {recursive: true, force: true}); }
 }
 

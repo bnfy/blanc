@@ -7,76 +7,141 @@ work with one owner each, so the first stable fork release can replace the
 Electron builds. It changes no gate and records no decision; every decision
 below stays the owner's until they make it.
 
-## Where things stand (December 2, 2026)
+## Where things stand (December 15, 2026)
 
-Updated December 1, 2026 (owner: "Yes, update it"). The November 28 list of
-what wasn't built had been copied from the November 17 close-out and missed
-the Mac work recorded in `chromium/STATUS.md` on November 16. Updated again
-December 2, 2026: the Windows and Linux rows, assessed on December 1 after
-the first update, and the December 2 betas.
+Updated December 1 and 2, 2026 (owner: "Yes, update it"), and again on
+December 15, 2026 at the owner's request, after the betas moved to Chromium
+160 and the owner settled the upgrade schedule
+(`docs/chromium-upgrade-schedule.md`, bnfy/blanc#1996).
 
-- **Public betas on Chromium 159**, all on one pin, 159.0.8154.33:
-  - Mac: 2.0.0-beta.15 (December 2).
-  - Windows: 159.0.8154.922 (December 2).
-  - Linux: 159.0.8154.924 (December 2).
-- **Suite (latest full runs on 159).**
-  - Mac: night `20261201-0700`, 638 pass, 0 fail, 29 excluded, none rerun.
-  - Windows: night `20261201-0400`, all 636 judged cases on the first try.
-  - Linux x64 and arm64: 634 pass, 2 timing cases that pass on rerun, 31
-    excluded (before patch 0123 took a case off the exclusion list).
-  - No platform carries a known failure.
-- **Feature rows** (`chromium/tracker.json`, 81 rows on each platform):
+- **Public betas on Chromium 160**, all on one pin, 160.0.8195.19 (Chrome
+  Beta, December 9), all published December 14:
+  - Mac: 2.0.0-beta.20 (from `b7b957b09`).
+  - Windows: 160.0.8195.952 (from `211075ef7`).
+  - Linux: 160.0.8195.951 (from `7d0ade4f5`; 950 proof only).
+- **The betas move to Chromium 161 by December 23, and that is their last
+  move.** Chrome 161's first beta is due December 16. Blanc Beta ends when
+  Blanc 2.0 ships, and 2.0.0 ships on 161 (owner, December 15, 2026; see
+  G8 and "The release candidate").
+- **Suite (latest passing full runs on 160).**
+  - Mac: night `20261214-1307` (`b7b957b09`), 638 pass, 0 fail, 29
+    excluded, none rerun.
+  - Windows: night `20261214-0400` (`211075ef7`), all 636 judged cases on
+    the first try.
+  - Linux x64 and arm64: night `20261214-0400` (`211075ef7`), 637 pass on
+    each, none rerun.
+  - **Open until the next Mac night passes:** the Mac night `20261215-0700`
+    at `63fa96b7a`
+    (the December 14 download-button, Extensions and Liquid Glass changes),
+    failed 10 cases:
+    - find-favorites-history :7;
+    - glance :73;
+    - island-and-commands :107 and :295;
+    - permissions-and-auth :6 and :13;
+    - split-view :68, :158, :200 and :243.
+
+    **Cause:** it was the first night with Liquid Glass on by default
+    (`95dab044c`, December 14). With Liquid Glass on, the Island lives in
+    its own child window, and several paths still looked for it in the
+    browser window. Those paths are:
+    - the permission prompt;
+    - Glance's focus listener;
+    - the test hooks for stacking and clicks;
+    - the active-window check behind the snapshot and Auto-hide's reveal;
+    - the split pin's key-window hand-back;
+    - `focusWindow`, which then refused extension popups.
+
+    **Fixes:** `654ada2a4` (the Island keeps working in its own glass window)
+    and `6a6f19cb8` (`focusWindow` brings the browser window forward under
+    glass). Both landed on `chromium/next` on December 15, after that night
+    ran. The next Mac night will show whether they hold.
+
+    Mac nights at `4eb95ec45` (December 12), `42525a494` (December 13) and
+    `430956515` (December 14) also failed. Each was followed by a passing
+    run (`20261213-1439`, `20261214-1307`) before the next Mac beta.
+- **Feature rows** (`chromium/tracker.json`, 81 rows on each platform),
+  unchanged since the December 1 assessment:
   - macOS: 70 Integrated and 8 Implemented.
-  - Windows: 67 Integrated and 11 Implemented, from night `20261201-0400`
-    and the native checks on its candidate (assessed December 1).
-  - Linux: 65 Integrated and 13 Implemented, from the December 1 suites on
-    x64 and arm64 and the native checks on those candidates (assessed
-    December 1).
+  - Windows: 67 Integrated and 11 Implemented.
+  - Linux: 65 Integrated and 13 Implemented.
   - On every platform, 2 not started by owner decision (F38, F42), and 1
     still in research (X1 uBO).
   - A Windows or Linux row is never staged above its Mac row
-    (`chromium/tools/platform-rows.mjs`), so their Implemented rows are the
-    Mac's eight plus N7 passkeys, N10 default browser and N18 About on both
-    (each checked by a native script or by hand, not by the suite), and on
-    Linux F13, where permissions-and-auth :13 (the capture chip) failed on
-    arm64, and F59, whose real-key Ctrl+Tab check hasn't run on the current
-    candidates. That capture-chip case also passed only on rerun in the
-    night behind Windows 922, so it is a flaky case to fix, not a fork gap.
+    (`chromium/tools/platform-rows.mjs`). So their Implemented rows are the
+    Mac's eight, plus N7 passkeys, N10 default browser and N18 About on both
+    (each checked by a native script or by hand, not by the suite). Linux
+    also has two more:
+    - F13, where permissions-and-auth :13 (the capture chip) failed on arm64;
+    - F59, whose real-key Ctrl+Tab check hasn't run on the current
+      candidates.
+
+    The capture-chip case passed only on rerun in the night behind Windows
+    922, so it is a flaky case to fix, not a fork gap. Its failure in the
+    December 15 Mac night had a different cause, Liquid Glass (above). The rows were assessed on
+    159 candidates and haven't been reassessed on 160.
   - **None is Verified on any platform**, because the manual accessibility
     and visual check hasn't been run for any row.
-- **Built on the Mac, not yet proven end to end** (Implemented): N3 screen
-  sharing (Chromium's own picker; real devices unchecked), N15 local HTML
-  (no `public.html` association or isolated preview window), N20 tab import
-  and handoff pages (the `blanc-import:` link works; the pages are half
-  done), F22 updates (beta channel only), F51 What's New, R2 and R3 Sync
-  with a real iPhone, and X2, the protected-video notice and its handoff to
-  Blanc Player (Mac checked with a real handoff; Windows and Linux pass the
-  same 25 checks of `native-protected-media.mjs` with Player installed by
-  the test, Windows run 46697713349 and Linux runs 46745151850 and
-  46745157073 on December 1, but the real handoff to a signed Player hasn't
-  run there).
-- **Integrated on the Mac**, though the November 28 list called them unbuilt:
-  N2 capture indicator, N16 trust receipt and diagnostics (the Windows beta
-  shows the receipt too, since 158.0.8127.904), and N18 Dock menu, badge and
-  Check for Updates.
+- **Built on the Mac, not yet proven end to end** (Implemented):
+  - N3 screen sharing: Chromium's own picker; real devices unchecked.
+  - N15 local HTML: no `public.html` association or isolated preview window.
+  - N20 tab import and handoff pages: the `blanc-import:` link works; the
+    pages are half done.
+  - F22 updates: beta channel only.
+  - F51 What's New.
+  - R2 and R3: Sync with a real iPhone.
+  - X2, the protected-video notice and its handoff to Blanc Player. The Mac
+    was checked with a real handoff. Windows and Linux pass the same 25
+    checks of `native-protected-media.mjs` with Player installed by the test
+    (Windows run 46697713349, Linux runs 46745151850 and 46745157073, all
+    December 1), but the real handoff to a signed Player hasn't run there.
+- **Integrated on the Mac**, though the November 28 list called them
+  unbuilt:
+  - N2 capture indicator;
+  - N16 trust receipt and diagnostics (the Windows beta shows the receipt
+    too, since 158.0.8127.904);
+  - N18 Dock menu, badge and Check for Updates.
+- **The automatic import on first launch is built** (December 2, patch 0127,
+  G5).
+  - On the release channel, the first launch checks for Electron Blanc's
+    data and imports it from Settings → About, with **Try again** and **Skip
+    automatic import**.
+  - Evidence on the Mac Studio: `native-profile-import-first-launch.mjs`, 9
+    of 9.
+  - The betas keep the Settings command only. On Windows and Linux they
+    don't show it, because the import hasn't run on a real install there.
 - **Not built:**
-  - the replacement update channel;
-  - the Electron bridge release;
-  - the automatic import on the replacement's first launch.
+  - the replacement update channel on each platform (G4, target
+    December 31). The Windows beta installer and updater do carry the
+    Champagne artwork since December 11;
+  - the Electron bridge release (G4, January 9).
+- **Rebrand (G9), in progress on `chromium/next`.**
+  - Eight profile themes in Appearance settings (December 11).
+  - Blanc colors and type on error pages, security warnings, the PDF viewer,
+    the Extensions page, the default-browser dialog and Print Preview
+    (December 11–12).
+  - The wordmark on About, and a stable Mac icon catalog (December 12).
+  - A setting for the closed Island's tab icons (December 13).
+  - **Liquid Glass is on by default** (owner, December 14, 2026; this
+    replaces "non-blocking behind its flag" in G9). It applies on macOS 26
+    or later with Reduce transparency off. The owner decided not to check
+    macOS 26 itself, because both Macs run 27.3.
+  - Still open for Liquid Glass: the light gray capsule on dark pages, and
+    the Champagne and Muted Blues accents at 2.8:1 on mid-gray.
 - **Blanc Player**, the Electron build as the protected-video companion, is
   merged with its identity (#1816) and reduced role (#1828), with private
-  candidates only. Its first release is still ahead, and with it the
-  switch in `protected_media.inc` (`kBlancPlayerPublic`) that turns the
-  betas' notice over to Player.
+  candidates only. Its first release is still ahead, and with it the switch
+  in `protected_media.inc` (`kBlancPlayerPublic`) that turns the betas'
+  notice over to Player.
 - **Data import.** Blanc Beta's importer worked on the owner's real Electron
-  profile on November 24, 2026. It has run only on synthetic fixtures
-  otherwise.
+  profile on November 24, 2026. Otherwise it has run only on synthetic
+  fixtures and the first-launch checks above.
 - **Standing waiver that a stable release cannot carry:**
-  `production-sync-real-device`. Protected video is no longer a waiver: the
-  owner decided on November 29 to ship without it (G1), and the
-  `no-drm-handoff` gate passes on each beta.
-- **Intel Macs stay on Electron** (owner, November 29, 2026). The replacement
-  is Apple Silicon only on the Mac; see G3.
+  `production-sync-real-device`. It is still active in
+  `chromium/release/standing.json`, since beta.5. Protected video is no
+  longer a waiver: the owner decided on November 29 to ship without it (G1),
+  and the `no-drm-handoff` gate passes on each beta.
+- **Intel Macs stay on Electron** (owner, November 29, 2026). The
+  replacement is Apple Silicon only on the Mac; see G3.
 
 ## The critical path: protected video
 
@@ -266,7 +331,10 @@ keep Electron Blanc.
 - **Channel:** 2.0.0 is the normal latest release and blanc.day's download;
   the bridge release moves existing users by staged automatic update (for
   example 10%, then 50%, then everyone), pausable and withdrawable at each
-  step. Blanc Beta stays the channel for early builds.
+  step. ~~Blanc Beta stays the channel for early builds.~~ Changed December
+  15, 2026 (owner): Blanc Beta ends when Blanc 2.0 ships, and the desktop
+  has one release line after that (`docs/chromium-upgrade-schedule.md`,
+  bnfy/blanc#1996).
 
 ### G5. Data migration (spec §7, §10.3)
 
@@ -282,7 +350,7 @@ keep Electron Blanc.
 | --- | --- | --- |
 | Privacy gate (§6.1) on all three platforms, including the outbound check on a signed build | Claude | Jan 12 |
 | Shipping's static guards that still apply (copy, adblock, substrate) and the signing, SBOM, Sigstore and provenance steps of `release.sh`, on the replacement's release path | Claude | Jan 12 |
-| The 7-day security rule: 159 stable rebuild shipped by Dec 15, 160 stable by Jan 12 | Claude | Dec 15, Jan 12 |
+| The 7-day security rule: ~~159 stable rebuild shipped by Dec 15, 160 stable by Jan 12~~ (superseded December 15, 2026: the betas run 160 and 161 beta builds, and 2.0.0 skips 160). Blanc 2.0.0 ships on Chromium 161 stable (Chrome's stable date Jan 19), so on time if public by Jan 26; after that, every two weeks per `docs/chromium-upgrade-schedule.md` | Claude | Jan 26 |
 
 ### G7. Sync on a real device
 
@@ -294,8 +362,9 @@ keep Electron Blanc.
 
 | Step | Owner | Target |
 | --- | --- | --- |
-| Move all three betas to Chromium 160's first beta build as soon as it exists (around Dec 9) | Claude, owner approves checkout moves and large builds | Dec 19 |
-| No open severity-1 bug in the betas through that cycle | Claude | Jan 5 |
+| Move all three betas to Chromium 160's first beta build as soon as it exists (around Dec 9) | Claude, owner approves checkout moves and large builds | Done Dec 7 (160.0.8195.7), then .19 by Dec 11 (`chromium/rebase-ledger.json`) |
+| Move all three betas to Chromium 161's newest beta build, the betas' last milestone move (owner, Dec 15): first 161 beta Dec 16 | Claude, under the owner's standing approval for scheduled moves; owner signs the releases | Dec 23 |
+| No open severity-1 bug in the betas through the 161 cycle | Claude | Jan 19 |
 
 ### G9. Visual rebrand (Blanc 2.0)
 
@@ -305,7 +374,7 @@ Scoped in `docs/design-system/BLANC-2.0-REBRAND-SCOPING.md` and `docs/design-sys
 | --- | --- | --- |
 | **Phase 1:** 8-theme tokens (Champagne default), reproducible Allo 1.2.3 font build, custom `B-l-a-n-c` wordmark masters (`S2`/`H3`/`H4`), and stable artwork/wording for G4 (`Icon` Mac release catalog, Windows updater BMPs, Linux `.desktop`/AppStream text) | Claude, owner approves captures | Dec 29 *(feeds G4's Dec 31 update-channel builds)* |
 | **Phase 2:** unpin `chromium/blanc/island-renderer.json` from Electron `v1.49.1` (Decision #7), ship Allo 1.2.3 (switching Android's Start Page and deleting retired `.woff2` files), Champagne/8-theme grounding, Direction D closed-Island indicators (retiring `6px` dots; keeping Beta's `--shadow-island-resting`), Start Page (Allo clock + `roboto-flex-clock.woff2` stretch + *Pure Open Sea* 4-phase dynamic wallpaper with 2.0 True-Phase wash, Decision #8), Vertical Tabs, utility sheets and onboarding | Claude, owner approves desktop and Android captures | Jan 5 |
-| **Phase 3:** one grouped Chromium rebuild — `BlancColorMixer` (`0135`), Settings Take A 8-theme Appearance grid (`0038`), `cr_shared_vars` styling for `chrome://extensions` and Print Preview, error/interstitial pages without the dino mascot (`0136`), and PDF viewer chrome (`0137`) | Claude, owner approves large build and captures | Jan 9 *(lands ahead of the Jan 12 160-stable rebuild and Jan 15 G2 visual/a11y check and G4 rehearsal)* |
+| **Phase 3:** one grouped Chromium rebuild — `BlancColorMixer` (`0135`), Settings Take A 8-theme Appearance grid (`0038`), `cr_shared_vars` styling for `chrome://extensions` and Print Preview, error/interstitial pages without the dino mascot (`0136`), and PDF viewer chrome (`0137`) | Claude, owner approves large build and captures | Jan 9 *(lands ahead of the Jan 15 release candidate on 161, the G2 visual/a11y check and the G4 rehearsal, and of the 161 stable rebuild after Jan 19)* |
 | **Phase 5:** `blanc.day` website unification onto Champagne + Allo 1.2.3 + `H3`/`S2` wordmarks, refreshed `/download` platform tiles, and 2.0 release notes/feeds | Claude, owner approves copy and captures | Jan 15 |
 | **Phase 4 (non-blocking):** macOS 26 native `NSGlassEffectView` Liquid Glass spike behind `kBlancMacLiquidGlass` (4 Go/No-Go checks on Mac Studio) | Claude, owner approves | Non-blocking for 2.0.0 *(ships only if all 4 checks pass before freeze; otherwise 2.0.1)* |
 
@@ -319,10 +388,21 @@ Scoped in `docs/design-system/BLANC-2.0-REBRAND-SCOPING.md` and `docs/design-sys
 Every gate (G1–G9) is targeted for January 15, 2027. The owner decided on November
 29, 2026 to ship without protected video, and on December 11, 2026 to ship
 rebrand Phases 1–3 (plus the Phase 5 website and download-page cutover) in
-2.0.0, so the first replacement release candidate, Blanc 2.0.0, builds on
-Chromium 160 stable (released January 5) carrying the completed rebrand and
-goes out by staged rollout through the bridge release in the second half of
-January 2027, with protected-video sites handed to the Electron companion.
+2.0.0, so the first replacement release candidate, Blanc 2.0.0, carries the
+completed rebrand and goes out by staged rollout through the bridge release
+in the second half of January 2027, with protected-video sites handed to the
+Electron companion.
+
+**Chromium 161 (owner, December 15, 2026).** 2.0.0 builds on Chromium 161,
+not 160. The January 15 release candidate is built on 161's newest Chrome
+Beta build, the same version the betas run from December 23, and rebuilt on
+161 stable once Chrome releases it (stable date January 19). Chrome moved to
+a two-week cycle, so 2.0.0 on 161 is on time if it is public by January 26;
+a 2.0.0 on 160 published after January 26 would have been overdue the day it
+shipped. 162 then reaches Blanc
+within 7 days of its stable date (February 2, so by February 9), and every
+milestone after it the same way (`docs/chromium-upgrade-schedule.md`,
+bnfy/blanc#1996).
 
 ## Decisions this plan needs from the owner
 
@@ -347,6 +427,13 @@ January 2027, with protected-video sites handed to the Electron companion.
    December 11, 2026 (#1934): ship Phases 1–3 (plus Phase 5 website/download
    cutover) in 2.0.0, keep Phase 4 Liquid Glass non-blocking behind its flag,
    and unpin `island-renderer.json` from Electron `v1.49.1` before Phase 2.
+   On December 14, 2026, after the Phase 4 go/no-go checks, the owner turned
+   Liquid Glass on by default for 2.0 (`95dab044c`).
+7. ~~2.0.0's Chromium version and the future of Blanc Beta (G4, G6, G8).~~
+   Decided December 15, 2026: 2.0.0 ships on Chromium 161; 161 is the betas'
+   last milestone move (by December 23); Blanc Beta ends when 2.0 ships; Blanc
+   follows Chrome stable every two weeks after that
+   (`docs/chromium-upgrade-schedule.md`, bnfy/blanc#1996).
 
 ## Not in this plan
 

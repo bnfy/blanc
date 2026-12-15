@@ -151,3 +151,17 @@ test('rail rows drop their tooltip while hover previews are on', () => {
   assert.ok(rail.includes('if (primary.title && tab.pinned && !tab.groupId && tab.pageTitle && tab.pageTitle !== title) primary.title = '));
   assert.equal(rail.match(/primary\.title = /g)?.length, 3, 'no other assignment');
 });
+
+test('a finished download clears by itself after a short hold (owner, 2026-12-14)', () => {
+  const js = read('renderer.js');
+  // Held full for the check and a few seconds more, then a short fade.
+  assert.match(js, /const DL_CHECK_MS = 3000;\n {2}const DL_HOLD_MS = 8000;\n {2}const DL_FADE_MS = 240;/);
+  // The hold starts once per held state, fades, then acknowledges the
+  // downloads as opening them would; anything else (a new download, a click)
+  // cancels it.
+  assert.match(js, /if \(heldFull && !holdTimer\) \{\n\s+holdTimer = setTimeout\(\(\) => \{\n\s+downloadsBtn\.classList\.add\('dl-leaving'\);\n\s+holdTimer = setTimeout\(\(\) => window\.browserAPI\.acknowledgeDownloads\(\), DL_FADE_MS\);\n\s+\}, DL_HOLD_MS\);\n\s+\} else if \(!heldFull\) \{\n\s+clearTimeout\(holdTimer\);\n\s+holdTimer = null;\n\s+downloadsBtn\.classList\.remove\('dl-leaving'\);/);
+  const css = read('styles.css');
+  assert.match(css, /\.pill-download\.dl-leaving \{ opacity: 0; transition: opacity 240ms ease; \}/);
+  const reduced = css.slice(css.indexOf('.pill-download .dl-wave { animation: none; }'));
+  assert.match(reduced.slice(0, 200), /\.pill-download\.dl-leaving \{ transition: none; \}/);
+});
