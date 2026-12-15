@@ -43,6 +43,16 @@
 .extension-search img { opacity: .65; }
 #extensionsPanel #extensionSearch { min-width: 0; width: 100%; outline: none; padding: 0; }
 #extensionSearch::placeholder { color: var(--secondary); }
+/* WebKit tints the search field's clear button with the system accent.
+   Draw Hairline's x in the theme's ink instead. */
+#extensionSearch::-webkit-search-cancel-button {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; margin: 0 0 0 6px;
+  background: var(--secondary);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg data-hl='16' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg data-hl='16' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#extensionSearch::-webkit-search-cancel-button:hover { background: var(--ink); }
 /* Give the two scroll areas only the space between the header and status. */
 #extensionBody {
   display: grid; grid-template-columns: minmax(245px, 35%) minmax(0, 1fr);
