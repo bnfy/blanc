@@ -17,11 +17,13 @@ window.BlancExtensions = class {
     this.narrow = matchMedia('(width < 760px)');
     this.items = [];
     this.visible = [];
-    this.session = this.generation = 0;
+    this.session = this.generation = this.searchGeneration = 0;
+    this.iconCache = new Map();
     this.nativeDialogOpen = false;
     this.search.addEventListener('input', () => {
       this.showDetail(false);
-      this.filter();
+      if (this.discover) this.searchStore();
+      else this.filter();
     });
     this.panel.addEventListener('keydown', event => this.keydown(event));
     document.getElementById('extensionsBack').addEventListener('click', () => back());
@@ -63,6 +65,7 @@ window.BlancExtensions = class {
   hide() {
     this.panel.hidden = true;
     this.generation++;
+    this.cancelStore();
     this.updating = null;
     this.nativeDialogOpen = this.busy = false;
   }
@@ -80,7 +83,11 @@ window.BlancExtensions = class {
     this.selected = null;
     this.message.textContent = '';
     this.showDetail(false);
-    this.filter();
+    if (this.discover) this.searchStore();
+    else {
+      this.cancelStore();
+      this.filter();
+    }
     this.search.focus();
   }
   showDetail(show) {
@@ -125,6 +132,7 @@ window.BlancExtensions = class {
   }
   section(item) { return item.status === 'attention' ? 0 : item.theme ? 2 : 1; }
   status(item) {
+    if (item.storeId) return item.description || 'View in Chrome Web Store';
     if (item.status === 'attention') return ({
       permissions: 'Needs approval', corrupted: 'Needs repair', unsupported: 'Unsupported',
       blocklisted: 'Blocked', policy: 'Managed',
@@ -147,19 +155,82 @@ window.BlancExtensions = class {
     button.addEventListener('click', handler);
     return button;
   }
+  static storeIconUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && url.hostname === 'lh3.googleusercontent.com' &&
+        !url.username && !url.password && !url.port && !url.search && !url.hash ? url.href : '';
+    } catch { return ''; }
+  }
   icon(item, data = item.icon) {
-    if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data))
-      return this.node('span', 'extension-icon extension-icon-fallback', item.name.slice(0, 1).toLocaleUpperCase());
+    const fallback = this.node('span', 'extension-icon extension-icon-fallback', item.name.slice(0, 1).toLocaleUpperCase());
     const image = this.node('img', 'extension-icon');
     image.alt = '';
-    image.src = data;
-    return image;
+    if (!item.storeId) {
+      if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data)) return fallback;
+      image.src = data;
+      return image;
+    }
+    if (data) {
+      if (!this.iconCache.has(data)) {
+        if (this.iconCache.size >= 32) this.iconCache.delete(this.iconCache.keys().next().value);
+        this.iconCache.set(data, this.request('storeIcon', [data]).catch(() => ''));
+      }
+      this.iconCache.get(data).then(url => {
+        if (!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(url)) return;
+        image.addEventListener('load', () => fallback.replaceWith(image), { once: true });
+        image.src = url;
+      });
+    }
+    return fallback;
+  }
+  cancelStore() {
+    clearTimeout(this.searchTimer);
+    this.searchGeneration++;
+    this.storeItems = [];
+  }
+  searchStore() {
+    this.cancelStore();
+    const generation = this.searchGeneration;
+    const query = this.search.value.trim();
+    this.storeMessage = !query ? 'Search the Chrome Web Store' : query.length < 2
+      ? 'Type at least two characters to search the Chrome Web Store.' : 'Searching Chrome Web Store…';
+    this.filter();
+    if (query.length < 2) return;
+    this.searchTimer = setTimeout(async () => {
+      try {
+        const result = await this.request('storeSearch', [query]);
+        if (generation !== this.searchGeneration) return;
+        this.storeItems = result.items.filter(item => /^[a-p]{32}$/.test(item.id)).map(item => ({
+          id: 'store-' + item.id, storeId: item.id, name: item.name, description: item.description,
+          icon: window.BlancExtensions.storeIconUrl(item.icon),
+        }));
+        this.storeMessage = 'No results available here. Open the Store to see the full search.';
+      } catch {
+        if (generation !== this.searchGeneration) return;
+        this.storeMessage = 'Store search unavailable';
+      }
+      this.filter();
+    }, 350);
   }
   filter() {
-    const query = this.search.value.trim().toLocaleLowerCase();
-    const items = this.discover ? [] : this.items.filter(item => item.name.toLocaleLowerCase().includes(query));
-    return this.renderList(items, this.discover ? 'Search the Chrome Web Store' :
-        this.items.length ? 'No matching extensions' : 'No extensions installed.');
+    const query = this.search.value.trim();
+    if (this.discover) {
+      const installed = new Set(this.items.map(item => item.id));
+      const results = this.storeItems.filter(item => !installed.has(item.storeId));
+      this.renderList(results, this.storeMessage);
+      if (!results.length) {
+        const search = query.length >= 2;
+        const url = 'https://chromewebstore.google.com/' + (search
+          ? 'search/' + encodeURIComponent(query) : 'category/extensions');
+        this.empty.append(this.node('br', ''), this.button(search ? 'See all results in Chrome Web Store'
+          : 'Browse the Chrome Web Store', 'extension-link', 'browse', () => this.openPage(url)));
+      }
+      return;
+    }
+    const needle = query.toLocaleLowerCase();
+    const items = this.items.filter(item => item.name.toLocaleLowerCase().includes(needle));
+    return this.renderList(items, this.items.length ? 'No matching extensions' : 'No extensions installed.');
   }
   renderList(items, empty) {
     this.visible = items;
@@ -221,6 +292,20 @@ window.BlancExtensions = class {
     const item = this.visible.find(row => row.id === this.selected);
     this.detail.hidden = !item;
     if (!item) return;
+    if (item.storeId) {
+      const key = JSON.stringify(item);
+      if (key === this.detailKey) return;
+      this.detailKey = key;
+      const name = this.node('h2', '', item.name);
+      name.id = 'extensionName';
+      const title = this.node('div', 'extension-title');
+      title.append(name, this.button('Open in Chrome Web Store', 'extension-primary', 'store',
+        () => this.activate(item.id)));
+      this.content.replaceChildren(this.hero(item, item), title);
+      if (item.description) this.content.append(this.node('p', 'extension-card', item.description));
+      this.content.append(this.node('p', 'extension-footnote', 'Chromium asks before adding an extension.'));
+      return;
+    }
     try {
       const detail = await this.request('extensionDetail', [item.id, this.tabId]);
       if (generation !== this.generation) return;
@@ -385,6 +470,10 @@ window.BlancExtensions = class {
     if (this.busy) return;
     const item = this.visible.find(row => row.id === id);
     if (!item) return;
+    if (item.storeId) {
+      if (!menu) await this.openPage('https://chromewebstore.google.com/detail/' + item.storeId);
+      return;
+    }
     if (item.theme) {
       if (!menu && !item.active && item.capabilities.canToggle) await this.mutate('applyTheme', [id]);
       return;
