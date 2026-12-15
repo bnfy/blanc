@@ -134,5 +134,5 @@ The owner's December 15 standing approval covers the downloads, checkout moves, 
 re-records and large rebuilds of this calendar move. Still asked for:
 
 1. **The clang package change** (`llvmorg-24-init-22876-g87a9299d`-2 to -3): a toolchain change,
-   downloaded by `gclient sync`.
+   downloaded by `gclient sync`. **Approved by the owner on 2026-12-15** (in chat).
 2. Signing and publishing each platform's first 161 beta, as always.
