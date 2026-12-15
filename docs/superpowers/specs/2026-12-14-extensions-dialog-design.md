@@ -11,7 +11,7 @@ The owner wants a custom Extensions dialog modeled on the Connections pane of Cl
 **Owner decisions (December 14, 2026):**
 - The dialog **replaces the puzzle panel**: one surface for launching and managing.
 - **Full management:** on/off, site access, needs-attention banners with a fix, Remove…, and launching.
-- **Codex (`gpt-6.3-astra`, `xhigh`) reviews this plan and implements it.** Claude briefs and monitors Codex, runs the Mac Studio builds and checks, audits the work, and code-reviews the PR at the end.
+- **Codex reviews this plan and implements it.** Claude briefs and monitors Codex, runs the Mac Studio builds and checks, audits the work, and code-reviews the PR at the end.
 
 Fork only. The shipping Electron build has no extension runtime and is untouched. Nothing goes public (release notes, site) until a beta ships it.
 
