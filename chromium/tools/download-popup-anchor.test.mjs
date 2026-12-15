@@ -47,6 +47,13 @@ test('the popup anchors to the Island only for downloads, else Chromium decides'
   assert.match(ui, /PinnedToolbarActions\* GetPinnedToolbarActions\(\) override \{\n\s+auto\* inner = delegate_ \? delegate_->GetPinnedToolbarActions\(\) : nullptr;/);
 });
 
+test('the Island releases pinned actions before the toolbar deletes its children', () => {
+  const provider = ui.split('class IslandToolbarProvider final')[1].split('\n};')[0];
+  assert.match(provider, /toolbar_observation_\.Observe\(toolbar\);/);
+  assert.match(provider, /void OnViewHierarchyWillBeDeleted\(views::View\* view\) override \{\s+delegate_ = nullptr;\s+pinned_\.reset\(\);\s+toolbar_observation_\.Reset\(\);/);
+  assert.match(ui, /raw_ptr<PinnedToolbarActions> inner_;/);
+});
+
 test('patch 0145 skips the start animation while the toolbar is hidden', () => {
   assert.ok(lane.patches.includes('patches/0145-blanc-download-started-animation.patch'));
   assert.match(patch, /\+\+\+ b\/chrome\/browser\/ui\/views\/download\/bubble\/download_toolbar_ui_controller\.cc/);

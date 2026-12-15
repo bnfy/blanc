@@ -1480,7 +1480,10 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
         downloads_anchor_(std::move(downloads_anchor)) {
     toolbar_observation_.Observe(toolbar);
   }
-  void OnViewIsDeleting(views::View* view) override {
+  // ToolbarView owns the pinned actions in its child hierarchy. View deletes
+  // those children before OnViewIsDeleting, so release the borrowed pointers
+  // and invalidate delayed downloads callbacks at the start of teardown.
+  void OnViewHierarchyWillBeDeleted(views::View* view) override {
     delegate_ = nullptr;
     pinned_.reset();
     toolbar_observation_.Reset();
