@@ -1331,7 +1331,7 @@
     "chrome/browser/ui/ui_features.cc": "b864998bd72c829e993f5d44e4ec6dcd16e08f25ff9d23c2e4b8fa1218fa8c8c",
     "chrome/browser/ui/unload_controller.cc": "9c86abe243fdf751cc95e5346a10a31dfb4670d116a13ab74f2fba3e67eb820e",
     "chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc": "23c2f0c73f696139ff324ea23b86a3293f2c20cc5e31b008de9a9fd5ee08430c",
-    "chrome/browser/ui/views/extensions/extensions_toolbar_button.cc": "89ae097a5b97118b4031218a90cc0087b20f5dc029b7489a7e7130c356d8bd09",
+    "chrome/browser/ui/views/extensions/extensions_toolbar_button.cc": "8a4347ceb213a980b666f461d1fef9cfb227679f041b5d26e66589503b7639c2",
     "chrome/browser/ui/views/extensions/extensions_toolbar_button.h": "348a0a6472564e21cefd97297d076a4d3e7d51d2465b53c49e46cfa2099d05a8",
     "chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc": "a15c375c4e7442362e501ad6cb48474567ac1dfa14d1a26049a622477df85ca3",
     "chrome/browser/ui/views/frame/BUILD.gn": "0dff934b7806c883e4d507747f35af057ecd7d3302415cb8de002d782152d742",

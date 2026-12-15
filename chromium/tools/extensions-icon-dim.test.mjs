@@ -19,9 +19,14 @@ test('Island windows draw the default icon for every state, and only Island wind
   assert.match(patch, /^\+ {2}if \(blanc_prototype::IsIslandWindow\(browser_\)\) \{\n\+\s+blanc_dimmed_ = state == ExtensionsToolbarViewModel::\n\+\s+ExtensionsToolbarButtonState::kAllExtensionsBlocked;\n\+\s+SetVectorIcon\(ExtensionsToolbarViewModel::GetToolbarButtonIcon\(\n\+\s+ExtensionsToolbarViewModel::ExtensionsToolbarButtonState::kDefault\)\);$/m);
   // Other windows keep Chromium's per-state icon.
   assert.match(patch, /^\+ {2}\} else \{\n\+ {4}SetVectorIcon\(ExtensionsToolbarViewModel::GetToolbarButtonIcon\(state\)\);\n\+ {2}\}$/m);
-  // The original unconditional call is the one line removed.
+  // The original unconditional call and the baseline's fixed grays are the
+  // only lines removed.
   assert.deepEqual(patch.match(/^-[^-].*$/gm), [
     '-  SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));',
+    '-  const bool dark = GetNativeTheme()->preferred_color_scheme() == ui::NativeTheme::PreferredColorScheme::kDark;',
+    '-  if (state == STATE_HOVERED || state == STATE_PRESSED)',
+    '-    return dark ? SkColorSetRGB(245, 245, 245) : SkColorSetRGB(17, 17, 17);',
+    '-  return dark ? SkColorSetRGB(156, 156, 156) : SkColorSetRGB(107, 107, 107);',
   ]);
 });
 
@@ -29,13 +34,42 @@ test('the name and tooltip still follow the state, so screen readers hear it', (
   assert.match(read(PATCH), /^ {3}GetViewAccessibility\(\)\.SetName\(\n {7}ExtensionsToolbarViewModel::GetToolbarButtonAccessibleText\(state\)\);$/m);
 });
 
-test('dimmed is the pill\'s disabled ink, the dim color at 45%, and hover stays full ink', () => {
+test('the button takes the theme\'s colors, as the Island\'s own buttons do', () => {
   const patch = read(PATCH);
-  assert.match(patch, /^ {3}if \(state == STATE_HOVERED \|\| state == STATE_PRESSED\)\n {5}return dark \? SkColorSetRGB\(245, 245, 245\) : SkColorSetRGB\(17, 17, 17\);\n(\+ {2}\/\/.*\n)*\+ {2}if \(blanc_dimmed_\)\n\+ {4}return dark \? SkColorSetARGB\(115, 156, 156, 156\)\n\+\s+: SkColorSetARGB\(115, 107, 107, 107\);\n {3}return dark \? SkColorSetRGB\(156, 156, 156\) : SkColorSetRGB\(107, 107, 107\);$/m);
-  // 45% of 255, as the pill's own disabled buttons mix --text-dim.
+  const added = (patch.match(/^\+(?!\+\+).*$/gm) || []).join('\n');
+  // No fixed colors: the Island's themes (and dark mode) decide them.
+  assert.doesNotMatch(added, /SkColorSet(A?RGB)\(/);
+  // At rest the glyph ink, the color the pill's buttons use (.pill-btn).
+  assert.match(added, /return colors->GetColor\(ui::kColorSysOnSurfaceVariant\);/);
+  assert.match(read('blanc/island/styles.css'), /\.pill-btn \{[^}]*\n {2}color: var\(--glyph\);/);
+  assert.match(read('blanc/browser/ui/color/blanc_color_mixer.cc'),
+    /mixer\[ui::kColorSysOnSurfaceVariant\] = \{p->glyph\};/);
+  // Hover is the accent (.pill-btn:hover), deepened toward the ink on light
+  // glass as --glass-accent is (half ink).
+  assert.match(added, /const SkColor accent = colors->GetColor\(ui::kColorSysPrimary\);/);
+  assert.match(added, /glass && color_utils::IsDark\(ink\)\n\+\s+\? color_utils::AlphaBlend\(ink, accent, SkAlpha\{128\}\)\n\+\s+: accent;/);
+  assert.match(read('blanc/island/styles.css'), /\.pill-btn:hover \{[^}]*color: var\(--accent\);/);
+  assert.match(read('blanc/island/prototype.css'), /--glass-accent: color-mix\(in srgb, var\(--ink\) 50%, var\(--accent\)\);/);
+  // The glass check is the Island's own window, a child of the browser's.
+  assert.match(added, /const bool glass = GetWidget\(\) && GetWidget\(\)->parent\(\);/);
+});
+
+test('dimmed is the pill\'s disabled ink, the dim color at 45%', () => {
+  const patch = read(PATCH);
+  const added = (patch.match(/^\+(?!\+\+).*$/gm) || []).join('\n');
+  assert.match(added, /if \(blanc_dimmed_\) \{\n\+\s+const SkColor dim = colors->GetColor\(ui::kColorSysOnSurfaceSecondary\);\n\+\s+return SkColorSetA\(\n\+\s+glass \? color_utils::AlphaBlend\(ink, dim, SkAlpha\{140\}\) : dim, 115\);/);
+  // 45% of 255, as the pill's own disabled buttons mix --text-dim, which is
+  // the theme's secondary ink, and on glass 55% ink over it (140 of 255).
   assert.equal(Math.round(0.45 * 255), 115);
+  assert.equal(Math.round(0.55 * 255), 140);
   assert.match(read('blanc/island/styles.css'),
     /\.pill-btn:disabled \{ color: color-mix\(in srgb, var\(--text-dim\) 45%, transparent\);/);
+  assert.match(read('blanc/island/pages/visual-themes.css'), /--text-dim: var\(--secondary\);/);
+  assert.match(read('blanc/island/prototype.css'), /--glass-secondary: color-mix\(in srgb, var\(--ink\) 55%, var\(--secondary\)\);/);
+  assert.match(read('blanc/browser/ui/color/blanc_color_mixer.cc'),
+    /mixer\[ui::kColorSysOnSurfaceSecondary\] = \{p->secondary\};/);
+  assert.match(read('blanc/browser/ui/color/blanc_color_mixer.cc'),
+    /mixer\[ui::kColorSysOnSurface\] = \{p->ink\};/);
 });
 
 test('the flag starts undimmed and lives on the button', () => {

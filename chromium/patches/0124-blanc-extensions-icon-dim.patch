@@ -1,8 +1,18 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-index bf8bc46..b6458fc 100644
+index bf8bc46..ff20ef1 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-@@ -162,7 +162,19 @@ void ExtensionsToolbarButton::UpdateState(
+@@ -22,6 +22,9 @@
+ #include "ui/base/l10n/l10n_util.h"
+ #include "ui/base/metadata/metadata_impl_macros.h"
+ #include "ui/base/pointer/touch_ui_controller.h"
++#include "ui/color/color_id.h"
++#include "ui/color/color_provider.h"
++#include "ui/gfx/color_utils.h"
+ #include "ui/views/accessibility/view_accessibility.h"
+ #include "ui/native_theme/native_theme.h"
+ #include "ui/views/animation/ink_drop.h"
+@@ -162,7 +165,19 @@ void ExtensionsToolbarButton::UpdateState(
    CHECK(base::FeatureList::IsEnabled(
        extensions_features::kExtensionsMenuAccessControl));
  
@@ -23,18 +33,41 @@ index bf8bc46..b6458fc 100644
    UpdateCachedTooltipText(state);
    GetViewAccessibility().SetName(
        ExtensionsToolbarViewModel::GetToolbarButtonAccessibleText(state));
-@@ -229,6 +241,11 @@ SkColor ExtensionsToolbarButton::GetForegroundColor(ButtonState state) const {
-   const bool dark = GetNativeTheme()->preferred_color_scheme() == ui::NativeTheme::PreferredColorScheme::kDark;
-   if (state == STATE_HOVERED || state == STATE_PRESSED)
-     return dark ? SkColorSetRGB(245, 245, 245) : SkColorSetRGB(17, 17, 17);
-+  // Dimmed like the pill's disabled buttons (.pill-btn:disabled: the dim
-+  // ink at 45%); hovering still shows it opens the Extensions panel.
-+  if (blanc_dimmed_)
-+    return dark ? SkColorSetARGB(115, 156, 156, 156)
-+                : SkColorSetARGB(115, 107, 107, 107);
-   return dark ? SkColorSetRGB(156, 156, 156) : SkColorSetRGB(107, 107, 107);
+@@ -226,10 +241,30 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
+ SkColor ExtensionsToolbarButton::GetForegroundColor(ButtonState state) const {
+   if (!blanc_prototype::IsIslandWindow(browser_) || state == STATE_DISABLED)
+     return ToolbarChipButton::GetForegroundColor(state);
+-  const bool dark = GetNativeTheme()->preferred_color_scheme() == ui::NativeTheme::PreferredColorScheme::kDark;
+-  if (state == STATE_HOVERED || state == STATE_PRESSED)
+-    return dark ? SkColorSetRGB(245, 245, 245) : SkColorSetRGB(17, 17, 17);
+-  return dark ? SkColorSetRGB(156, 156, 156) : SkColorSetRGB(107, 107, 107);
++  // Blanc: the theme's colors, as the Island's own buttons draw them
++  // (.pill-btn: the glyph ink, the accent on hover, the dim ink at 45% when
++  // disabled). On macOS glass the button lives in the Island's own window,
++  // where the Island deepens the accent (light only) and the dim ink toward
++  // the ink (prototype.css, --glass-accent and --glass-secondary).
++  const ui::ColorProvider* colors = GetColorProvider();
++  if (!colors)
++    return ToolbarChipButton::GetForegroundColor(state);
++  const SkColor ink = colors->GetColor(ui::kColorSysOnSurface);
++  const bool glass = GetWidget() && GetWidget()->parent();
++  if (state == STATE_HOVERED || state == STATE_PRESSED) {
++    const SkColor accent = colors->GetColor(ui::kColorSysPrimary);
++    return glass && color_utils::IsDark(ink)
++               ? color_utils::AlphaBlend(ink, accent, SkAlpha{128})
++               : accent;
++  }
++  // Dimmed like the pill's disabled buttons; hovering still shows it opens
++  // the Extensions panel.
++  if (blanc_dimmed_) {
++    const SkColor dim = colors->GetColor(ui::kColorSysOnSurfaceSecondary);
++    return SkColorSetA(
++        glass ? color_utils::AlphaBlend(ink, dim, SkAlpha{140}) : dim, 115);
++  }
++  return colors->GetColor(ui::kColorSysOnSurfaceVariant);
  }
  
+ int ExtensionsToolbarButton::GetIconSize() const {
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
 index 1d87900..c99ed7c 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
