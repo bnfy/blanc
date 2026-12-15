@@ -53,3 +53,16 @@ test('patch 0145 skips the start animation while the toolbar is hidden', () => {
   assert.match(patch, /^-  if \(auto\* button = GetDownloadsButton\(browser_view_\)\) \{\n(?:\+  \/\/.*\n)+\+  auto\* button = GetDownloadsButton\(browser_view_\);\n\+  if \(button && browser_view_->IsToolbarVisible\(\)\) \{$/m);
   assert.equal((patch.match(/^@@/gm) || []).length, 1);
 });
+
+// The night of December 15, 2026 stopped on every platform at quit: the
+// toolbar frees Chromium's pinned-actions container before it tells its
+// observers it is going, so a wrapper dropped only then still held a pointer
+// to freed memory. The provider watches the container itself and drops the
+// wrapper as the container starts to go.
+test('the downloads wrapper goes before the container it points at', () => {
+  const provider = ui.slice(ui.indexOf('class IslandToolbarProvider final'), ui.indexOf('class IslandToolbarProvider final') + 9000);
+  assert.match(provider, /pinned_observation_\{this\};/);
+  assert.match(provider, /auto\* container = inner->GetContainerView\(\);\n\s+if \(!container\) return inner;/);
+  assert.match(provider, /pinned_observation_\.Observe\(container\);/);
+  assert.match(provider, /void OnViewIsDeleting\(views::View\* view\) override \{\n\s+pinned_\.reset\(\);\n\s+pinned_observation_\.Reset\(\);\n\s+if \(view == pinned_container_\) \{\n\s+pinned_container_ = nullptr;\n\s+return;\n\s+\}/);
+});

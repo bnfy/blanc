@@ -1459,9 +1459,17 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
         downloads_anchor_(std::move(downloads_anchor)) {
     toolbar_observation_.Observe(toolbar);
   }
+  // The toolbar frees its pinned-actions container before it tells its own
+  // observers it is going, so the wrapper is dropped as the container goes.
   void OnViewIsDeleting(views::View* view) override {
-    delegate_ = nullptr;
     pinned_.reset();
+    pinned_observation_.Reset();
+    if (view == pinned_container_) {
+      pinned_container_ = nullptr;
+      return;
+    }
+    pinned_container_ = nullptr;
+    delegate_ = nullptr;
     toolbar_observation_.Reset();
   }
   ~IslandToolbarProvider() override = default;
@@ -1475,8 +1483,14 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
   PinnedToolbarActions* GetPinnedToolbarActions() override {
     auto* inner = delegate_ ? delegate_->GetPinnedToolbarActions() : nullptr;
     if (!inner) return nullptr;
-    if (!pinned_ || pinned_->inner() != inner)
+    auto* container = inner->GetContainerView();
+    if (!container) return inner;
+    if (!pinned_ || pinned_->inner() != inner) {
+      pinned_observation_.Reset();
       pinned_ = std::make_unique<IslandPinnedActions>(inner, downloads_anchor_);
+      pinned_container_ = container;
+      pinned_observation_.Observe(container);
+    }
     return pinned_.get();
   }
   gfx::Size GetToolbarButtonSize() const override {
@@ -1572,6 +1586,9 @@ class IslandToolbarProvider final : public ToolbarButtonProvider,
  private:
   base::ScopedObservation<views::View, views::ViewObserver>
       toolbar_observation_{this};
+  raw_ptr<views::View> pinned_container_ = nullptr;
+  base::ScopedObservation<views::View, views::ViewObserver>
+      pinned_observation_{this};
   raw_ptr<ToolbarButtonProvider> delegate_;
   raw_ptr<views::View> anchor_;
   base::RepeatingCallback<views::View*()> downloads_anchor_;
