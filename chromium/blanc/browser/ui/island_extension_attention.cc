@@ -22,6 +22,7 @@
 #include "extensions/browser/management_policy.h"
 #include "extensions/browser/ui_util.h"
 #include "extensions/common/extension.h"
+#include "extensions/common/extension_id.h"
 #include "extensions/common/manifest.h"
 
 namespace blanc_prototype {
@@ -68,18 +69,6 @@ std::string IslandExtensionReason(Profile* profile,
   return "";
 }
 
-bool IslandExtensionsNeedAttention(Profile* profile) {
-  auto* original = profile->GetOriginalProfile();
-  const auto installed = extensions::ExtensionRegistry::Get(original)
-                             ->GenerateInstalledExtensionsSet();
-  for (const auto& extension : installed) {
-    if (IslandExtensionVisible(*extension) &&
-        !IslandExtensionReason(original, *extension).empty())
-      return true;
-  }
-  return false;
-}
-
 namespace {
 
 class AttentionWatch final : public IslandExtensionAttentionWatch,
@@ -121,9 +110,16 @@ class AttentionWatch final : public IslandExtensionAttentionWatch,
     ScheduleRefresh();
   }
   void OnExtensionPrefsUpdated(const extensions::ExtensionId& id) override {
-    // Blocklist prefs can change while already off, without an unload.
-    if (!registry_.GetSource()->enabled_extensions().Contains(id))
-      ScheduleRefresh();
+    if (pending_ || registry_.GetSource()->enabled_extensions().Contains(id))
+      return;
+    // The blocklist pref is written before the registry moves the extension.
+    // An already disabled extension won't get another unload notification.
+    // Check just the affected IDs after the registry has caught up.
+    if (updated_ids_.insert(id).second && updated_ids_.size() == 1) {
+      base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
+          FROM_HERE, base::BindOnce(&AttentionWatch::CheckUpdatedPrefs,
+                                    weak_factory_.GetWeakPtr()));
+    }
   }
   void OnShutdown(extensions::ExtensionRegistry*) override { Stop(); }
   void OnExtensionPrefsWillBeDestroyed(extensions::ExtensionPrefs*) override {
@@ -147,11 +143,47 @@ class AttentionWatch final : public IslandExtensionAttentionWatch,
                                   weak_factory_.GetWeakPtr()));
   }
 
+  bool NeedsAttention(const extensions::Extension& extension) const {
+    return IslandExtensionVisible(extension) &&
+           !IslandExtensionReason(profile_.get(), extension).empty();
+  }
+
+  void CheckUpdatedPrefs() {
+    const auto ids = std::exchange(updated_ids_, {});
+    if (pending_ || !profile_ ||
+        !extensions::ExtensionSystem::Get(profile_.get())->is_ready())
+      return;
+    bool changed = false;
+    for (const auto& id : ids) {
+      const auto* extension = registry_.GetSource()->GetInstalledExtension(id);
+      const bool contributes = extension && NeedsAttention(*extension);
+      if (contributes == attention_ids_.contains(id))
+        continue;
+      if (contributes)
+        attention_ids_.insert(id);
+      else
+        attention_ids_.erase(id);
+      changed = true;
+    }
+    if (changed)
+      RefreshButton();
+  }
+
   void Refresh() {
     pending_ = false;
     if (!profile_ || !extensions::ExtensionSystem::Get(profile_.get())->is_ready())
       return;
-    const bool attention = IslandExtensionsNeedAttention(profile_.get());
+    attention_ids_.clear();
+    const auto installed = registry_.GetSource()->GenerateInstalledExtensionsSet();
+    for (const auto& extension : installed) {
+      if (NeedsAttention(*extension))
+        attention_ids_.insert(extension->id());
+    }
+    RefreshButton();
+  }
+
+  void RefreshButton() {
+    const bool attention = !attention_ids_.empty();
     if (attention_ == attention)
       return;
     attention_ = attention;
@@ -163,6 +195,8 @@ class AttentionWatch final : public IslandExtensionAttentionWatch,
 
   const base::WeakPtr<Profile> profile_;
   const base::RepeatingCallback<void(std::u16string)> on_change_;
+  extensions::ExtensionIdSet attention_ids_;
+  extensions::ExtensionIdSet updated_ids_;
   bool pending_ = false;
   bool attention_ = false;
   base::ScopedObservation<extensions::ExtensionRegistry,

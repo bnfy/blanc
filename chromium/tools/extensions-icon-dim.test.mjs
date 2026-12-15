@@ -22,7 +22,8 @@ test('the indicator counts exactly the installed rows the dialog marks for atten
   assert.match(dialog, /"status", !state\.reason\.empty\(\) \? "attention"/);
   assert.doesNotMatch(dialog, /bool IslandExtensionVisible\(|std::string IslandExtensionReason\(|reason = "policy"/);
   assert.match(rule, /!extensions::Manifest::IsComponentLocation[\s\S]+extension\.is_theme\(\) \|\|\s+extensions::ui_util::ShouldDisplayInExtensionSettings/);
-  assert.match(rule, /profile->GetOriginalProfile\(\)[\s\S]+Get\(original\)\s*->GenerateInstalledExtensionsSet\(\)[\s\S]+IslandExtensionVisible\(\*extension\) &&\s+!IslandExtensionReason\(original, \*extension\)\.empty\(\)/);
+  assert.match(rule, /return IslandExtensionVisible\(extension\) &&\s+!IslandExtensionReason\(profile_\.get\(\), extension\)\.empty\(\)/);
+  assert.match(rule, /registry_\.GetSource\(\)->GenerateInstalledExtensionsSet\(\)[\s\S]+if \(NeedsAttention\(\*extension\)\)\s+attention_ids_\.insert\(extension->id\(\)\)/);
   assert.deepEqual([...rule.matchAll(/return "(\w+)";/g)].map(m => m[1]),
     ['blocklisted', 'policy', 'developer', 'unsupported', 'corrupted', 'permissions', 'crashed', 'policy']);
   assert.match(rule, /terminated_extensions\(\)\.Contains\(id\)\)\s+return "crashed"/);
@@ -79,16 +80,33 @@ test('attention follows the original profile and both services can shut down fir
   assert.match(watch, /registry_\.Observe\(extensions::ExtensionRegistry::Get\(original\)\)/);
   assert.match(watch, /prefs_\.Observe\(extensions::ExtensionPrefs::Get\(original\)\)/);
   assert.match(watch, /ready\(\)\.Post\([\s\S]+AttentionWatch::ScheduleRefresh/);
-  for (const event of ['Loaded', 'Unloaded', 'Installed', 'Uninstalled', 'DisableReasonsChanged', 'PrefsUpdated'])
+  for (const event of ['Loaded', 'Unloaded', 'Installed', 'Uninstalled', 'DisableReasonsChanged'])
     assert.match(watch, new RegExp('OnExtension' + event + '\\([^}]+ScheduleRefresh\\(\\)'));
   assert.match(watch, /OnShutdown\([^}]+Stop\(\)/);
   assert.match(watch, /OnExtensionPrefsWillBeDestroyed\([^}]+Stop\(\)/);
   assert.match(watch, /void Stop\(\) \{\s+weak_factory_\.InvalidateWeakPtrs\(\);\s+registry_\.Reset\(\);\s+prefs_\.Reset\(\);/);
   assert.match(watch, /AttentionWatch::Refresh,\s+weak_factory_\.GetWeakPtr\(\)/);
-  assert.match(watch, /IslandExtensionsNeedAttention\(profile_\.get\(\)\)[\s\S]+blanc::menu::ForLocale\(g_browser_process->GetApplicationLocale\(\)\)/);
+  assert.match(watch, /const bool attention = !attention_ids_\.empty\(\);[\s\S]+blanc::menu::ForLocale\(g_browser_process->GetApplicationLocale\(\)\)/);
   const patch = read(PATCH);
   assert.match(patch, /IslandExtensionAttentionWatch::Create\(\s*\+ +browser_->GetProfile\(\),[\s\S]+blanc_weak_factory_\.GetWeakPtr\(\)/);
   assert.match(patch, /~ExtensionsToolbarButton\(\) \{\n\+ +blanc_weak_factory_\.InvalidateWeakPtrs\(\);\n\+ +blanc_watch_\.reset\(\);/);
+});
+
+test('preference writes recheck only changed IDs and skip redundant button refreshes', () => {
+  const watch = read('blanc/browser/ui/island_extension_attention.cc');
+  const prefs = watch.slice(watch.indexOf('void OnExtensionPrefsUpdated('), watch.indexOf('void OnShutdown('));
+  const check = watch.slice(watch.indexOf('void CheckUpdatedPrefs('), watch.indexOf('void Refresh()'));
+  const refresh = watch.slice(watch.indexOf('void Refresh()'), watch.indexOf('void RefreshButton()'));
+  assert.match(prefs, /pending_ \|\| registry_\.GetSource\(\)->enabled_extensions\(\)\.Contains\(id\)/);
+  assert.match(prefs, /updated_ids_\.insert\(id\)\.second && updated_ids_\.size\(\) == 1/);
+  assert.match(prefs, /AttentionWatch::CheckUpdatedPrefs,\s+weak_factory_\.GetWeakPtr\(\)/);
+  assert.doesNotMatch(prefs + check, /ScheduleRefresh\(|\bRefresh\(|GenerateInstalledExtensionsSet/);
+  assert.match(check, /std::exchange\(updated_ids_, \{\}\)[\s\S]+if \(pending_ \|\| !profile_/);
+  assert.match(check, /for \(const auto& id : ids\)[\s\S]+GetInstalledExtension\(id\);\s+const bool contributes = extension && NeedsAttention\(\*extension\);/);
+  assert.match(check, /if \(contributes == attention_ids_\.contains\(id\)\)\s+continue;/);
+  assert.match(check, /if \(contributes\)\s+attention_ids_\.insert\(id\);\s+else\s+attention_ids_\.erase\(id\);\s+changed = true;/);
+  assert.match(check, /if \(changed\)\s+RefreshButton\(\);/);
+  assert.match(refresh, /attention_ids_\.clear\(\);[\s\S]+GenerateInstalledExtensionsSet\(\)[\s\S]+RefreshButton\(\);/);
 });
 
 test('the upper-right dot uses opaque dialog amber and a contrasting surface ring', () => {
