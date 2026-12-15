@@ -24,10 +24,10 @@
 #extensionsPanel :disabled { cursor: default; }
 #extensionsPanel :disabled:not([role="switch"]) { opacity: .55; }
 #extensionsPanel :is(button, select):focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.extensions-heading { display: flex; align-items: center; gap: 12px; padding: 16px 0; }
+.extensions-heading { display: flex; flex: none; align-items: center; gap: 12px; padding: 16px 0; }
 .extensions-heading h1 { margin: 0 auto 0 0; font-size: 22px; font-variation-settings: "ROND" 10, "opsz" 14; }
-#extensionsPanel #extensionsBack { padding: 5px; }
-.extensions-heading img, #extensionListBack img { width: 18px; height: 18px; display: block; }
+#extensionsPanel :is(#extensionsBack, #extensionListBack) { padding: 5px; }
+.extensions-heading img { width: 18px; height: 18px; display: block; }
 #extensionsPanel :is(#extensionsEscape, .extension-row-open, .extension-access) {
   background: var(--surface); border: 1px solid var(--hairline); font-size: 13px;
 }
@@ -43,8 +43,13 @@
 .extension-search img { opacity: .65; }
 #extensionsPanel #extensionSearch { min-width: 0; width: 100%; outline: none; padding: 0; }
 #extensionSearch::placeholder { color: var(--secondary); }
-#extensionBody { display: grid; grid-template-columns: minmax(245px, 35%) minmax(0, 1fr); gap: 20px; flex: 1; min-height: 0; }
+/* Give the two scroll areas only the space between the header and status. */
+#extensionBody {
+  display: grid; grid-template-columns: minmax(245px, 35%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr); gap: 20px; flex: 1 1 0; min-height: 0;
+}
 .extension-catalog, #extensionDetail { min-height: 0; overflow-y: auto; overflow-wrap: anywhere; overscroll-behavior: contain; }
+#extensionDetail { scroll-padding-block: 4px; }
 .extension-catalog { border: 1px solid var(--hairline); border-radius: 14px; padding: 6px; }
 #extensionList { display: flex; flex-direction: column; gap: 4px; }
 .extension-section { margin: 0; padding: 10px 10px 3px; font-size: 12px; font-weight: 600; color: var(--secondary); }
@@ -68,7 +73,6 @@
 #extensionEmpty { padding: 24px 10px; color: var(--secondary); text-align: center; }
 #extensionContent p, #extensionMessage { margin: 0; }
 #extensionMessage:not(:empty) { padding: 10px 6px 0; }
-#extensionListBack { display: none; }
 #extensionContent { display: flex; flex-direction: column; gap: 14px; padding: 0 4px 4px 0; }
 .extension-hero {
   display: flex; align-items: center; justify-content: center; gap: 16px;
@@ -112,7 +116,6 @@
   .extension-search { order: 2; flex: 1 0 100%; box-sizing: border-box; }
   #extensionBody { grid-template-columns: minmax(0, 1fr); }
   #extensionsPanel:not(.show-detail) #extensionDetail, #extensionsPanel.show-detail .extension-catalog { display: none; }
-  #extensionListBack { display: block; position: absolute; margin: 8px; z-index: 1; }
 }
 @media (max-width: 510px) {
   .extension-tabs { order: 1; flex: 1 0 100%; box-sizing: border-box; }
@@ -123,7 +126,7 @@
   :root:not([data-theme]) #extensionsPanel {
     --extension-attention-fill: #453317; --extension-attention-ink: #ffda91; --extension-attention-edge: #886932;
   }
-  :root:not([data-theme]) :is(.extensions-heading, #extensionListBack) img { filter: invert(.85); }
+  :root:not([data-theme]) .extensions-heading img { filter: invert(.85); }
 }
 :root[data-theme="dark"] #extensionsPanel {
   --extension-attention-fill: #453317; --extension-attention-ink: #ffda91; --extension-attention-edge: #886932;
@@ -131,7 +134,7 @@
 :root[data-theme="private"] #extensionsPanel {
   --extension-attention-fill: #463221; --extension-attention-ink: #ffdc9a; --extension-attention-edge: #966e3b;
 }
-:root:is([data-theme="dark"], [data-theme="private"]) :is(.extensions-heading, #extensionListBack) img { filter: invert(.85); }
+:root:is([data-theme="dark"], [data-theme="private"]) .extensions-heading img { filter: invert(.85); }
 :root[data-store-theme] #extensionsPanel {
   --ink: var(--text);
   --secondary: var(--text-dim);
@@ -140,4 +143,4 @@
   --extension-attention-ink: var(--ink);
   --extension-attention-edge: color-mix(in srgb, #e69a12 55%, var(--hairline));
 }
-:root[data-store-theme] :is(.extensions-heading, #extensionListBack) img { filter: var(--theme-icon-filter); }
+:root[data-store-theme] .extensions-heading img { filter: var(--theme-icon-filter); }

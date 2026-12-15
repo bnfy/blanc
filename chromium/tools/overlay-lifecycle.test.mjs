@@ -91,6 +91,21 @@ test('Extensions waits for the wider view and a superseded open never takes focu
  assert.equal(calls.includes('focus'),false);
 });
 
+test('Extensions returns only to an address panel that was open at launch', async () => {
+ for (const [opened, overlayMode, expected] of [
+   [false, null, null], [false, 'panel', null], [true, 'shield', null],
+   [true, 'panel', 'panel'], [true, 'palette', 'palette'],
+ ]) {
+  const {context:c} = findHarness();
+  let returnMode;
+  Object.assign(c, {opened, overlayMode, innerHeight:68, railDismiss(){}, groupMenuClosed(){return null;},
+   viewGrown:async()=>{}, extensionsPanel:{show(mode){returnMode=mode;}}});
+  vm.runInContext(fn('showExtensions'),c);
+  await c.showExtensions();
+  assert.equal(returnMode,expected);
+ }
+});
+
 test('Extensions ignores outside clicks and deferred blur during prompts and across reopenings', () => {
  const timers=[], listeners={};
  const listen=(name,fn)=>{listeners[name]=fn;};

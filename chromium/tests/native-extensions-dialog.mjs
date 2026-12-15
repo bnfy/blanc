@@ -90,6 +90,8 @@ async function openFixture(on = true) {
   assert.equal(await w.call('focusWindow'), true);
   await w.hostEval('window.BlancPrototypeHost.extensions()');
   await check(panelOpen, 'open Extensions');
+  await check(`!${query('#extensionsBack')}.getClientRects().length &&
+    !${query('#extensionListBack')}.getClientRects().length`, 'direct open has no back button');
   const found = await check(`[...document.querySelectorAll('#extensionList [data-extension-id]')]
     .find(el => el.querySelector('.extension-name').textContent === ${jsLiteral(manifest.name)})?.dataset.extensionId`,
     'fixture in the installed list');
@@ -214,8 +216,11 @@ async function captureLayouts(theme) {
   await check('innerWidth < 760', 'narrow host');
   await openFixture();
   await check(`${query('#extensionListBack img')}.getBoundingClientRect().width > 0 &&
+    !!${query('.extensions-heading #extensionListBack')} &&
+    ${query('#extensionListBack')}.getAttribute('aria-label') === ${translated('listBack')} &&
+    !${query('#extensionsBack')}.getClientRects().length &&
     ${query('#extensionDetail')}.getBoundingClientRect().width > 0 &&
-    !${query('.extension-catalog')}.getClientRects().length`, 'one column with the detail back button');
+    !${query('.extension-catalog')}.getClientRects().length`, 'one column with only Back to list in the header');
   await capture(theme + '-narrow-detail');
   await closePanel();
   await w.call('setWindowContentSize', width, height);
@@ -314,6 +319,22 @@ async function exerciseDeveloperOff() {
     // Same name, no artwork. Save both placeholders for the main profile.
     placeholderIcons[theme] = await icons();
     await capture(theme + '-developer');
+    // Keep the banner in the capture, then verify the last action is reachable
+    // by scrolling just the detail pane, without opening the uninstall prompt.
+    await check(`(() => {
+      const remove = ${query(control('remove'))};
+      const detail = ${query('#extensionDetail')};
+      const heading = ${query('.extensions-heading')};
+      if (!remove || remove.disabled) return false;
+      const top = heading.getBoundingClientRect().top;
+      remove.scrollIntoView({block: 'end', container: 'nearest'});
+      const r = remove.getBoundingClientRect();
+      const pane = detail.getBoundingClientRect();
+      return heading.getBoundingClientRect().top === top &&
+        pane.bottom <= ${query('#extensionsPanel')}.getBoundingClientRect().bottom &&
+        r.top >= pane.top && r.bottom <= pane.bottom &&
+        remove.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+    })()`, 'Remove is reachable below the developer banner in ' + theme);
   }
   result.checks.push('Developer mode off warned before reload and showed See in Chrome after Chromium disabled the fixture');
 }

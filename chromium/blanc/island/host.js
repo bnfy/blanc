@@ -1957,7 +1957,7 @@
   }
 
   const extensionsPanel = new window.BlancExtensions({
-    request, close, refreshGeometry: reportGeometry, back: () => show(),
+    request, close, refreshGeometry: reportGeometry, back: mode => show(undefined, mode),
     i18n: () => strip.contentWindow.blancI18n,
   });
   async function showExtensions() {
@@ -1967,6 +1967,7 @@
     invalidateFindShow();
     const epoch = findShowEpoch;
     if (extensionsOpened) return close();
+    const returnMode = opened && (overlayMode === 'panel' || overlayMode === 'palette') ? overlayMode : null;
     emit('onOverlayHide', {});
     emit('onIslandState', { mode: null, trigger: groupMenuClosed(), restoreTrigger: null });
     opened = false;
@@ -1983,7 +1984,7 @@
     if (epoch !== findShowEpoch) return;
     await viewGrown(680, before);
     if (epoch !== findShowEpoch) return;
-    await extensionsPanel.show();
+    await extensionsPanel.show(returnMode);
     if (epoch !== findShowEpoch) return;
     reportGeometry();
   }

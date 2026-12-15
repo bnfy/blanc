@@ -13,6 +13,7 @@ window.BlancExtensions = class {
     this.detail = document.getElementById('extensionDetail');
     this.content = document.getElementById('extensionContent');
     this.message = document.getElementById('extensionMessage');
+    this.panelBack = document.getElementById('extensionsBack');
     this.listBack = document.getElementById('extensionListBack');
     this.tabs = ['extensionsDiscover', 'extensionsInstalled'].map(id => document.getElementById(id));
     this.narrow = matchMedia('(width < 760px)');
@@ -27,9 +28,12 @@ window.BlancExtensions = class {
       else this.filter();
     });
     this.panel.addEventListener('keydown', event => this.keydown(event));
-    document.getElementById('extensionsBack').addEventListener('click', () => back());
+    this.panelBack.addEventListener('click', () => back(this.returnMode));
     document.getElementById('extensionsEscape').addEventListener('click', () => this.escape());
     this.listBack.addEventListener('click', () => this.toList());
+    this.content.addEventListener('focusin', event => {
+      event.target.scrollIntoView({block: 'nearest', inline: 'nearest', container: 'nearest'});
+    });
     this.tabs.forEach(tab => tab.addEventListener('click', () => this.switchTab(tab)));
     this.list.addEventListener('click', event => {
       const row = event.target.closest('[data-extension-id]');
@@ -55,8 +59,9 @@ window.BlancExtensions = class {
   get nativeDialogOpen() {
     return this.pendingDialog || this.reloadPromptOpen;
   }
-  async show() {
+  async show(returnMode = null) {
     const session = ++this.session;
+    this.returnMode = returnMode;
     // The strip owns the interface catalog, as it does for the Settings sheet.
     const i18n = this.i18n();
     this.t = (key, values) => i18n.t('extensions.' + key, values);
@@ -102,6 +107,8 @@ window.BlancExtensions = class {
   }
   showDetail(show) {
     const detailOnly = show && this.narrow.matches && !!this.selected;
+    this.listBack.hidden = !detailOnly;
+    this.panelBack.hidden = detailOnly || !this.returnMode;
     this.panel.classList.toggle('show-detail', detailOnly);
     this.search.setAttribute('aria-expanded', String(!detailOnly));
   }
@@ -482,7 +489,7 @@ window.BlancExtensions = class {
   }
   focusControl(control) {
     const target = control && this.content.querySelector('[data-control="' + control + '"]');
-    if (target && !target.disabled) target.focus({preventScroll: true});
+    if (target && !target.disabled) target.focus();
     else this.search.focus();
   }
   async mutate(method, args) {
@@ -578,7 +585,7 @@ window.BlancExtensions = class {
       this.activate(this.selected);
     } else if (key === 'Tab' && !event.shiftKey && this.selected) {
       this.showDetail(true);
-      const first = this.detail.querySelector('button:enabled:not(#extensionListBack), select:enabled');
+      const first = this.detail.querySelector('button:enabled, select:enabled');
       if (first) { event.preventDefault(); first.focus(); }
     }
   }

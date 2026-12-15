@@ -43,8 +43,8 @@ class Element {
   removeAttribute(name) { delete this.attributes[name]; }
   getAttribute(name) { return this.attributes[name]; }
   addEventListener(type, fn) { this.listeners[type] = fn; }
-  focus() { this.document.activeElement = this; }
-  scrollIntoView() {}
+  focus() { this.document.activeElement = this; this.fire('focusin'); }
+  scrollIntoView(options) { this.scrolled = options; }
   fire(type, init = {}) {
     const event = {target: this, preventDefault() {}, stopPropagation() { this.stop = true; }, ...init};
     for (let el = this; el && !event.stop; el = el.parent) el.listeners[type]?.(event);
@@ -53,7 +53,7 @@ class Element {
     if (selector === '[data-extension-id]') return !!this.dataset.extensionId;
     if (selector.startsWith('.')) return this.className?.split(' ').includes(selector.slice(1));
     if (selector.startsWith('[data-control=')) return this.dataset.control === selector.split('"')[1];
-    if (selector.startsWith('button:enabled')) return this.tag === 'button' && !this.disabled && this.id !== 'extensionListBack';
+    if (selector.startsWith('button:enabled')) return this.tag === 'button' && !this.disabled;
     return false;
   }
   closest(selector) { return this.matches(selector) ? this : this.parent?.closest(selector); }
@@ -90,11 +90,11 @@ function harness(items, {narrow = false, respond, language = 'en'} = {}) {
     return {done: true};
   };
   const t = (key, values) => messages[key][language].replace(/\{(\w+)\}/g, (_, name) => values[name]);
-  const panel = new window.BlancExtensions({request, refreshGeometry() {}, back() {},
+  const panel = new window.BlancExtensions({request, refreshGeometry() {}, back(mode) { calls.push(['back', mode]); },
     close: async focus => { calls.push(['close', focus]); panel.hide(); },
     i18n: () => ({t, applyDocument() {}})});
-  panel.panel.append(panel.search, panel.list, panel.detail);
-  panel.detail.append(panel.listBack, panel.content);
+  panel.panel.append(panel.panelBack, panel.listBack, panel.search, panel.list, panel.detail);
+  panel.detail.append(panel.content);
   const key = (key, args) => panel.search.fire('keydown', {key, ...args});
   const rows = () => panel.list.querySelectorAll('[data-extension-id]');
   const control = name => panel.content.querySelector('[data-control="' + name + '"]');
@@ -265,6 +265,39 @@ for (const narrow of [false, true]) {
     assert.deepEqual(calls.at(-1), ['extensionAction', 'a', 7]);
   });
 }
+
+test('narrow detail uses the header to return to the list before returning to the address panel', async () => {
+  const {panel, rows, calls, document} = harness([entry('A')], {narrow: true});
+  await panel.show('palette');
+  assert.equal(panel.panelBack.hidden, false);
+  assert.equal(panel.listBack.hidden, true);
+  rows()[0].fire('click');
+  assert.equal(panel.panelBack.hidden, true);
+  assert.equal(panel.listBack.hidden, false);
+  assert.equal(document.activeElement, panel.listBack);
+  panel.listBack.fire('click');
+  assert.equal(document.activeElement, panel.search);
+  assert.equal(panel.panelBack.hidden, false);
+  assert.equal(panel.listBack.hidden, true);
+  panel.panelBack.fire('click');
+  assert.deepEqual(calls.at(-1), ['back', 'palette']);
+  panel.hide();
+  await panel.show();
+  assert.equal(panel.panelBack.hidden, true);
+  assert.equal(panel.listBack.hidden, true);
+});
+
+test('Tab and subsequent detail focus reveal the control in the nearest scroll area', async () => {
+  const {panel, key, control, document} = harness([attention('A', 'developer')]);
+  await panel.show();
+  key('Tab');
+  assert.equal(document.activeElement, control('repair'));
+  assert.equal(control('repair').scrolled.block, 'nearest');
+  const remove = control('remove');
+  remove.focus();
+  assert.equal(remove.scrolled.block, 'nearest');
+  assert.equal(remove.scrolled.container, 'nearest');
+});
 
 test('late details cannot replace a newer selection', async () => {
   const pending = Promise.withResolvers();
