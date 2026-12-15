@@ -341,6 +341,7 @@ async function exerciseDialog() {
       ${query('.extension-banner span')}?.textContent === ${translated('banner.crashed')} &&
       ${query(control('reload'))}?.textContent === ${translated('reload')} &&
       !${query(row + ' .extension-row-open')}`, 'terminated fixture offers Reload');
+    if (action === control('reload')) await capture('07-crashed');
     await checked(enabled, false);
     await click(action);
     await checked(enabled, true);

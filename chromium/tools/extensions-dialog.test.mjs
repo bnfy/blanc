@@ -572,7 +572,8 @@ test('a blocked uninstall leaves both profiles and all earlier captures in resul
   assert.deepEqual(saved.shots, ['light-private-warning.png', 'light-developer.png', 'dark-developer.png',
     '01-installed.png', '02-disabled.png', '03-enabled.png', '04-on-click.png', '05-private.png',
     '06-row-open.png', '06-enter.png', ...['light', 'dark'].flatMap(theme =>
-      ['installed', 'discover-empty', 'discover-query', 'narrow-detail'].map(name => theme + '-' + name + '.png'))]);
+      ['installed', 'discover-empty', 'discover-query', 'narrow-detail'].map(name => theme + '-' + name + '.png')),
+    '07-crashed.png']);
 });
 
 test('theme Enter applies once, and removal waits for confirmation', async () => {
