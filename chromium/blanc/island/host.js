@@ -197,7 +197,24 @@
     return window.BlancBrowserApi.invoke(method, args);
   }
 
+  // Pinning a split runs Chromium's tab context-menu command, which activates
+  // the browser window first; native hands the key back to the Island's own
+  // window (native glass on macOS), so the panel's focus check waits for it.
+  const FOCUS_BOUNCE_METHODS = new Set(['togglePinned', 'batchTabsAction']);
+  let focusLossHolds = 0, focusLossPending = false;
   function request(method, args = []) {
+    const answer = sendRequest(method, args);
+    if (!FOCUS_BOUNCE_METHODS.has(method)) return answer;
+    focusLossHolds++;
+    const release = () => setTimeout(() => {
+      if (--focusLossHolds || !focusLossPending) return;
+      focusLossPending = false;
+      dismissOnFocusLoss();
+    }, 50);
+    answer.then(release, release);
+    return answer;
+  }
+  function sendRequest(method, args) {
     return new Promise((resolve, reject) => {
       const id = String(++nextId);
       // An import of the 500-tab maximum can outlast ten seconds on a slow PC;
@@ -2009,6 +2026,7 @@
     setTimeout(() => {
       if (!opened || !overlayMode || overlayMode === 'find' || overlayMode === 'display-share' ||
           overlayDragging || overlayMenuOpen || document.hasFocus() || performance.now() - overlayShownAt < 400) return;
+      if (focusLossHolds) { focusLossPending = true; return; }
       close(false);
     }, 0);
   };

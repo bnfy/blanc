@@ -43,8 +43,12 @@ BrowserView* BrowserViewFor(Owner* owner) {
   return BrowserView::GetBrowserViewForBrowser(owner->browser);
 }
 
+// The Island's own window (native glass on macOS) being key leaves the
+// browser window painted active, so it counts as the window's.
 bool WindowActive(Owner* owner) {
-  return owner->browser->GetWindow() && owner->browser->GetWindow()->IsActive();
+  if (owner->browser->GetWindow() && owner->browser->GetWindow()->IsActive()) return true;
+  auto* island = owner->view ? owner->view->GetWidget() : nullptr;
+  return island && island->IsActive();
 }
 
 bool AutoHidePinned(Owner* owner) {

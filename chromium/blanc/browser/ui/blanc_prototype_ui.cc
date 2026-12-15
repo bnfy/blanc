@@ -523,6 +523,12 @@ int BaseHeaderHeight(views::View* parent);
 // The window's Island view: in the browser view, or (native Liquid Glass on
 // macOS) in its own see-through window over it. Never search for it by id.
 views::View* IslandViewIn(const views::View* parent);
+// The Island's place among `parent`'s children for stacking: its index
+// there, or above them all from its own window over the browser window.
+int IslandStackIndex(const views::View* parent, const views::View* island);
+// Whether a click at `screen` reaches the Island, as the window holding it
+// decides (views' targeting in the browser window, or the glass window's).
+bool IslandTakesClick(views::View* parent, views::View* island, const gfx::Point& screen);
 // The Island band continues a Start Page's wallpaper (owner, 2026-11-13):
 // the band's height and the vertical-tab rail's width the page lays its
 // wallpaper out under (both 0 when the band does not continue it), and the
@@ -1861,6 +1867,9 @@ views::WebView* OverlayGlanceView(Owner* owner);
 // Clicking or tabbing into the Glance page over a split makes it the page
 // commands act on; into a split pane, that pane. The Island taking focus
 // changes nothing.
+// The pages' focus manager: the browser window's, which is not the Island's
+// own window under native glass on macOS.
+views::FocusManager* PagesFocusManager(Owner* owner);
 class OverlayFocusListener final : public views::FocusChangeListener {
  public:
   explicit OverlayFocusListener(Owner* owner) : owner_(owner) {}
@@ -2788,10 +2797,21 @@ void SendGlassButtons(Owner* owner);
 // The key window follows focus between the Island's window and the browser's.
 void ActivateIslandWindow(Owner* owner);
 void ActivateBrowserWindow(Owner* owner);
+bool IslandWindowActive(Owner* owner);
 #else
 void ActivateIslandWindow(Owner*) {}
 void ActivateBrowserWindow(Owner*) {}
+bool IslandWindowActive(Owner*) { return false; }
 #endif
+// Chromium activates the browser window before most tab context-menu
+// commands (MaybeActivateBrowserWindow in tab_strip_model.cc). Asked for from
+// the Island's own window, the key goes back to it, so an open panel stays.
+void IslandTabCommand(Owner* owner, TabStripModel* model, int index,
+                      TabStripModel::ContextMenuCommand command) {
+  const bool island_key = IslandWindowActive(owner);
+  model->ExecuteContextMenuCommand(index, command);
+  if (island_key) ActivateIslandWindow(owner);
+}
 // The transparent area beside the rail must remain owned by the web page.
 class IslandView : public views::WebView, public views::ViewTargeterDelegate {
  public:
@@ -3180,7 +3200,7 @@ base::Value OverlayGlanceStack(Owner* owner) {
     return view ? static_cast<int>(parent->GetIndexOf(view).value_or(-1)) : -1;
   };
   return base::Value(base::DictValue().Set("panes", index_in_parent(browser_view->multi_contents_view()))
-      .Set("glance", index_in_parent(overlay)).Set("island", index_in_parent(owner->view)));
+      .Set("glance", index_in_parent(overlay)).Set("island", IslandStackIndex(parent, owner->view)));
 }
 void RefreshHostSoon(Owner* owner) {
   if (!owner || !owner->view) return;
@@ -3195,7 +3215,7 @@ void EndOverlayGlance(Owner* owner, bool focus_active) {
   owner->overlay_panes.clear();
   owner->overlay_focused = false;
   if (owner->overlay_focus_listener) {
-    if (auto* manager = owner->view ? owner->view->GetFocusManager() : nullptr)
+    if (auto* manager = PagesFocusManager(owner))
       manager->RemoveFocusChangeListener(owner->overlay_focus_listener.get());
     owner->overlay_focus_listener.reset();
   }
@@ -3240,13 +3260,17 @@ bool OpenOverlayGlance(Owner* owner, content::WebContents* tab) {
   }
   view->SetWebContents(tab);
   owner->overlay_glance = sessions::SessionTabHelper::IdForTab(tab).id();
-  if (!owner->overlay_focus_listener && owner->view->GetFocusManager()) {
+  if (!owner->overlay_focus_listener && PagesFocusManager(owner)) {
     owner->overlay_focus_listener = std::make_unique<OverlayFocusListener>(owner);
-    owner->view->GetFocusManager()->AddFocusChangeListener(owner->overlay_focus_listener.get());
+    PagesFocusManager(owner)->AddFocusChangeListener(owner->overlay_focus_listener.get());
   }
   PlaceOverlayGlance(owner);
   RefreshHostSoon(owner);
   return true;
+}
+views::FocusManager* PagesFocusManager(Owner* owner) {
+  auto* browser_view = owner ? BrowserViewFor(owner) : nullptr;
+  return browser_view ? browser_view->GetFocusManager() : nullptr;
 }
 void OverlayFocusListener::OnDidChangeFocus(views::View*, views::View* now) {
   auto* overlay = OverlayGlanceView(owner_);
@@ -5385,7 +5409,7 @@ base::DictValue Snapshot(BrowserWindowInterface* browser, Owner* owner) {
       .Set("miniWindow", IsMiniWindow(browser))
       .Set("nativeWindowId", browser->GetSessionID().id())
       .Set("windowBounds", [&] {const auto b=browser->GetWindow()->GetBounds();return base::DictValue().Set("x",b.x()).Set("y",b.y()).Set("width",b.width()).Set("height",b.height());}())
-      .Set("windowActive", browser->GetWindow() && browser->GetWindow()->IsActive())
+      .Set("windowActive", WindowActive(owner))
       // Auto-hide (F1): the strip draws its covered state and the how-to tip.
       .Set("islandAutoHide", base::DictValue()
           .Set("enabled", AutoHideOn(owner))
@@ -9951,7 +9975,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       parent->ReorderChildView(page, parent->children().size());
       Reply(id, true, base::Value(base::DictValue()
           .Set("paneIndex", static_cast<int>(parent->GetIndexOf(page).value()))
-          .Set("pillIndex", static_cast<int>(parent->GetIndexOf(owner->view).value()))));
+          .Set("pillIndex", IslandStackIndex(parent, owner->view))
+          .Set("islandWindow", owner->view->GetWidget() != parent->GetWidget())));
       return;
     }
     // Stacking is independent of visibility: a hidden floating pill stays
@@ -9964,8 +9989,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       if (!parent || !page) { reject("Window view tree unavailable."); return; }
       while (page->parent() && page->parent() != parent) page = page->parent();
       const auto page_index = parent->GetIndexOf(page);
-      const auto island_index = parent->GetIndexOf(owner->view);
-      Reply(id, true, base::Value(page_index && island_index && *page_index < *island_index));
+      Reply(id, true, base::Value(page_index && static_cast<int>(*page_index) < IslandStackIndex(parent, owner->view)));
       return;
     }
     // Read-only: whether a click at (x, y) in the Island document would reach
@@ -9975,12 +9999,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       auto* owner = GetOwner(web_ui()->GetWebContents());
       views::View* parent = owner && owner->view ? BrowserViewFor(owner) : nullptr;
       if (!parent) { reject("The Island view has no parent."); return; }
-      const gfx::Point point(owner->view->x() + message[2].GetList()[0].GetInt(),
-                             owner->view->y() + message[2].GetList()[1].GetInt());
-      bool island = false;
-      for (views::View* hit = parent->GetEventHandlerForPoint(point); hit; hit = hit->parent())
-        island = island || hit == owner->view;
-      Reply(id, true, base::Value(island ? "island" : "other"));
+      gfx::Point point(message[2].GetList()[0].GetInt(), message[2].GetList()[1].GetInt());
+      views::View::ConvertPointToScreen(owner->view, &point);
+      Reply(id, true, base::Value(IslandTakesClick(parent, owner->view, point) ? "island" : "other"));
       return;
     }
     // Read-only: each tab's DevTools target id, so the harness can tell
@@ -14275,7 +14296,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
                 for (int i = range.start(); i < static_cast<int>(range.end()); ++i)
                   SetGroupPinned(model->GetWebContentsAt(i), false);
                 if (model->IsTabPinned(at) != enable)
-                  model->ExecuteContextMenuCommand(at, TabStripModel::CommandTogglePinned);
+                  IslandTabCommand(owner, model, at, TabStripModel::CommandTogglePinned);
               }
             } else SetPinnedTab(model, at, enable);
           } else if (page->IsAudioMuted() != enable) SiteMuteTab::Get(page)->ToggleTab();
@@ -14632,7 +14653,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           const bool logical_pin = GroupPinned(tab);
           for (int i = range.start(); i < static_cast<int>(range.end()); ++i)
             SetGroupPinned(model->GetWebContentsAt(i), false);
-          if (!logical_pin) model->ExecuteContextMenuCommand(index, TabStripModel::CommandTogglePinned);
+          if (!logical_pin) IslandTabCommand(owner, model, index, TabStripModel::CommandTogglePinned);
         }
       } else {
         SetPinnedTab(model, index, !TabPinned(model, index));
@@ -17325,6 +17346,11 @@ void ActivateBrowserWindow(Owner* owner) {
   if (window && window->widget()->IsActive()) window->browser()->Activate();
 }
 
+bool IslandWindowActive(Owner* owner) {
+  auto* window = IslandWindowFor(owner);
+  return window && window->widget()->IsActive();
+}
+
 void SendGlassButtons(Owner* owner) {
   if (!owner->glass || !owner->view) return;
   auto* contents = owner->view->GetWebContents();
@@ -17381,6 +17407,37 @@ views::View* IslandViewIn(const views::View* parent) {
   if (it != windows.end()) return it->second->widget()->GetContentsView()->GetViewByID(kIslandViewId);
 #endif
   return nullptr;
+}
+
+int IslandStackIndex(const views::View* parent, const views::View* island) {
+  if (!parent || !island) return -1;
+  if (auto index = parent->GetIndexOf(island)) return static_cast<int>(*index);
+  // A child window draws above its parent window and everything in it.
+  auto* widget = island->GetWidget();
+  return widget && widget != parent->GetWidget() && widget->parent() == parent->GetWidget()
+             ? static_cast<int>(parent->children().size()) : -1;
+}
+
+bool IslandTakesClick(views::View* parent, views::View* island, const gfx::Point& screen) {
+  if (!parent || !island) return false;
+#if BUILDFLAG(IS_MAC)
+  if (island->GetWidget() != parent->GetWidget()) {
+    if (IslandOwnsScreenPoint(island, screen)) return true;
+    // The band's empty stretches pass the press to the browser window, which
+    // drags itself, as the band does in the browser window: still the band's.
+    gfx::Point point = screen;
+    views::View::ConvertPointFromScreen(island, &point);
+    gfx::Point in_host = screen;
+    views::View* host = static_cast<IslandView*>(island)->Host();
+    views::View::ConvertPointFromScreen(host, &in_host);
+    return island->IsDrawn() && island->HitTestPoint(point) && IsCaption(host, in_host.x(), in_host.y());
+  }
+#endif
+  gfx::Point point = screen;
+  views::View::ConvertPointFromScreen(parent, &point);
+  for (views::View* hit = parent->GetEventHandlerForPoint(point); hit; hit = hit->parent())
+    if (hit == island) return true;
+  return false;
 }
 
 void LayoutIsland(views::View* parent, int top) {
