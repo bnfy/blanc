@@ -7,9 +7,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {pause} from './lib/cdp.mjs';
 import {NativeFixture} from './lib/fixture.mjs';
 import {installDriver} from './lib/test-driver.mjs';
-import {assertNodeRuntime, assertRendering} from './lib/render-guard.mjs';
+import {assertNodeRuntime, assertRendering, EnvironmentStop} from './lib/render-guard.mjs';
 import {createWorld} from './world.mjs';
 import {jsLiteral} from './lib/js-literal.mjs';
 
@@ -121,32 +122,71 @@ async function expectPopup(name) {
   result.checks.push('Opened the fixture popup via ' + name);
 }
 
-// A Chromium Views prompt lives outside the host renderer. Identify its new
+async function cancelReload() {
+  // CDP can dispatch clicks behind a native sheet. Wait for Chromium's
+  // identified reload prompt and use its own Cancel action through Views.
+  const prompt = () => w.native('extensionReloadPrompt');
+  await w.waitFor(prompt, state => state?.visible && state.active, 'site access reload prompt', 12000);
+  assert.equal(await w.hostEval(panelOpen), true, 'native focus kept the Island open');
+  assert.equal(await w.native('extensionReloadPrompt', ['cancel']), true);
+  await w.waitFor(prompt, state => !state, 'reload prompt destroyed', 12000);
+  await check(`${panelOpen} && document.hasFocus() && ${query(site)}?.value === 'click'`,
+    'focus back in Extensions with On click preserved');
+  result.checks.push('Cancelled the site access reload prompt and kept On click');
+}
+
+// The uninstall prompt lives outside the host renderer. Identify its new
 // on-screen window by owner PID and capture just that window. Post Escape
 // directly to the fixture process, even if another app has taken focus.
+function uninstallAccess(operation, run) {
+  try { return run(); }
+  catch {
+    throw new EnvironmentStop(`Cannot ${operation} for the native uninstall check. ` +
+      'Run in a logged-in macOS desktop session with Screen Recording and Accessibility ' +
+      'allowed for the runner. An SSH session may lack this access.');
+  }
+}
 function quartz(code) {
   return execFileSync('/usr/bin/osascript', ['-l', 'JavaScript', '-e',
-    'ObjC.import("CoreGraphics");' + code], {encoding: 'utf8', timeout: 5000}).trim();
+    'ObjC.import("CoreGraphics");' + code], {encoding: 'utf8', timeout: 5000, stdio: 'pipe'}).trim();
 }
 function windows() {
-  return JSON.parse(quartz(`JSON.stringify(ObjC.deepUnwrap($.CGWindowListCopyWindowInfo(
-    $.kCGWindowListOptionOnScreenOnly, $.kCGNullWindowID)).filter(function(w) {
-      return w.kCGWindowOwnerPID === ${f.process.pid} && w.kCGWindowBounds.Width > 160 &&
-        w.kCGWindowBounds.Height > 80;
-    }).map(function(w) { return w.kCGWindowNumber; }))`));
+  return uninstallAccess('list the fixture windows with CGWindowList', () => {
+    const ids = JSON.parse(quartz(`JSON.stringify(ObjC.deepUnwrap($.CGWindowListCopyWindowInfo(
+      $.kCGWindowListOptionOnScreenOnly, $.kCGNullWindowID)).filter(function(w) {
+        return w.kCGWindowOwnerPID === ${f.process.pid} && w.kCGWindowBounds.Width > 160 &&
+          w.kCGWindowBounds.Height > 80;
+      }).map(function(w) { return w.kCGWindowNumber; }))`));
+    if (!Array.isArray(ids) || !ids.length) throw Error('No visible fixture window');
+    return ids;
+  });
+}
+// The shared CDP poll retries thrown errors. A desktop permission failure
+// should stop this run immediately and retain its environment classification.
+async function waitForRemovalWindow(read, label) {
+  const deadline = Date.now() + 12000;
+  do {
+    const value = read(windows());
+    if (value) return value;
+    await pause(100);
+  } while (Date.now() < deadline);
+  assert.fail('Timeout waiting for ' + label);
 }
 
 async function cancelRemoval() {
   const before = new Set(windows());
   await click(control('remove'));
-  const prompt = await wait(() => windows().find(number => !before.has(number)), 'native removal prompt');
+  const prompt = await waitForRemovalWindow(ids => ids.find(number => !before.has(number)), 'native removal prompt');
   assert.equal(await w.hostEval(panelOpen), true, 'native focus kept the Island open');
-  execFileSync('/usr/sbin/screencapture', ['-x', '-o', '-l' + prompt, path.join(out, '07-remove.png')]);
+  uninstallAccess('capture the uninstall prompt', () => execFileSync('/usr/sbin/screencapture',
+    ['-x', '-o', '-l' + prompt, path.join(out, '07-remove.png')], {stdio: 'pipe', timeout: 5000}));
   result.shots.push('07-remove.png');
-  quartz(`[true, false].forEach(function(down) {
-    $.CGEventPostToPid(${f.process.pid}, $.CGEventCreateKeyboardEvent(null, 53, down));
-  })`);
-  await wait(() => !windows().includes(prompt), 'uninstall prompt dismissed');
+  uninstallAccess('send Escape to the uninstall prompt', () => quartz(`
+    if (!$.CGPreflightPostEventAccess()) throw Error('Accessibility required');
+    [true, false].forEach(function(down) {
+      $.CGEventPostToPid(${f.process.pid}, $.CGEventCreateKeyboardEvent(null, 53, down));
+    })`));
+  await waitForRemovalWindow(ids => !ids.includes(prompt), 'uninstall prompt dismissed');
   await check(`${panelOpen} && document.hasFocus() && document.activeElement === ${query(control('remove'))}
     && !!${query(row + ' .extension-row-open')}`, 'focus back on Remove and the action still available');
   assert.equal((await w.native('extensionInstalled', [id]))?.enabled, true);
@@ -216,6 +256,7 @@ async function exerciseDialog() {
     select.dispatchEvent(new Event('change', {bubbles:true}));
   })()`);
   await check(query(site) + '?.value === "click"', 'refetched site access');
+  await cancelReload();
   await capture('04-on-click');
   await checked(privateSwitch, false);
   await click(privateSwitch);
@@ -309,7 +350,7 @@ try {
   result.result = 'pass';
 } catch (error) {
   result.result = error.code === 'BLANC_ENVIRONMENT_STOP' ? 'blocked-environment' : 'fail';
-  result.error = String(error.stack);
+  result.error = result.result === 'blocked-environment' ? error.message : String(error.stack);
   process.exitCode = 1;
 } finally {
   fs.rmSync(parent, {recursive: true, force: true});

@@ -3879,6 +3879,7 @@
   }
 
   window.blancPrototypeEvent = (kind, payload) => {
+    if (kind === 'extensionReloadPrompt') extensionsPanel.reloadPromptOpen = payload === true;
     if (kind === 'nativeGlass' && hostPlatform === 'darwin') setNativeGlass(payload === true);
     if (kind === 'glassWindowButtons' && hostPlatform === 'darwin') {
       glassButtons = Array.isArray(payload) ? payload.slice(0, 3)

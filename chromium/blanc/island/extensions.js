@@ -20,7 +20,7 @@ window.BlancExtensions = class {
     this.visible = [];
     this.session = this.generation = this.searchGeneration = 0;
     this.iconCache = new Map();
-    this.nativeDialogOpen = false;
+    this.pendingDialog = this.reloadPromptOpen = false;
     this.search.addEventListener('input', () => {
       this.showDetail(false);
       if (this.discover) this.searchStore();
@@ -33,7 +33,7 @@ window.BlancExtensions = class {
     this.tabs.forEach(tab => tab.addEventListener('click', () => this.switchTab(tab)));
     this.list.addEventListener('click', event => {
       const row = event.target.closest('[data-extension-id]');
-      if (!row || this.busy) return;
+      if (!row || this.busy || this.reloadPromptOpen) return;
       const id = row.dataset.extensionId;
       if (event.target.closest('.extension-row-open')) return this.activate(id);
       this.select(id);
@@ -51,6 +51,10 @@ window.BlancExtensions = class {
       if (!this.panel.hidden) this.refreshGeometry();
     });
   }
+  // Chromium can keep its reload prompt open past the site access reply.
+  get nativeDialogOpen() {
+    return this.pendingDialog || this.reloadPromptOpen;
+  }
   async show() {
     const session = ++this.session;
     // The strip owns the interface catalog, as it does for the Settings sheet.
@@ -59,7 +63,7 @@ window.BlancExtensions = class {
     i18n.applyDocument(this.panel, i18n.t);
     this.panel.lang = i18n.t.locale;
     this.panel.hidden = false;
-    this.busy = this.nativeDialogOpen = false;
+    this.busy = this.pendingDialog = false;
     this.items = [];
     this.serialized = null;
     this.switchTab(this.tabs[1]);
@@ -73,7 +77,7 @@ window.BlancExtensions = class {
     this.generation++;
     this.cancelStore();
     this.updating = null;
-    this.nativeDialogOpen = this.busy = false;
+    this.pendingDialog = this.busy = false;
   }
   switchTab(current) {
     this.discover = current === this.tabs[0];
@@ -482,14 +486,14 @@ window.BlancExtensions = class {
     else this.search.focus();
   }
   async mutate(method, args) {
-    if (this.busy) return;
+    if (this.busy || this.reloadPromptOpen) return;
     const session = this.session;
     const current = () => this.session === session && !this.panel.hidden;
     const control = document.activeElement?.dataset.control;
     this.busy = true;
     this.updating = null;
     this.generation++;
-    this.nativeDialogOpen = ['extensionContextMenu', 'fixExtension', 'setExtensionEnabled',
+    this.pendingDialog = ['extensionContextMenu', 'fixExtension', 'setExtensionEnabled',
       'removeExtension', 'removeTheme', 'setExtensionSiteAccess'].includes(method);
     this.message.textContent = '';
     try {
@@ -501,7 +505,7 @@ window.BlancExtensions = class {
       if (current()) {
         await this.update(true);
         if (current()) {
-          this.busy = this.nativeDialogOpen = false;
+          this.busy = this.pendingDialog = false;
           if (!this.items.some(item => item.id === args[0])) this.toList();
           else this.focusControl(control);
         }
@@ -509,7 +513,7 @@ window.BlancExtensions = class {
     }
   }
   async activate(id, menu = false) {
-    if (this.busy) return;
+    if (this.busy || this.reloadPromptOpen) return;
     const item = this.visible.find(row => row.id === id);
     if (!item) return;
     if (item.storeId) {
@@ -528,7 +532,7 @@ window.BlancExtensions = class {
     await this.close(false);
     // Let the native anchor become visible before Chromium opens its popup.
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    if (session !== this.session) return;
+    if (session !== this.session || this.reloadPromptOpen) return;
     try { await this.request('extensionAction', [id, tabId]); }
     catch (error) {
       if (session !== this.session) return;

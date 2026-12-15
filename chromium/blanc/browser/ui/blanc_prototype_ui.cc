@@ -117,6 +117,9 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "chrome/browser/extensions/extension_util.h"
 #include "chrome/browser/ui/extensions/extension_enable_flow.h"
 #include "chrome/browser/ui/extensions/extension_enable_flow_delegate.h"
+#include "chrome/browser/ui/extensions/reload_page_dialog_controller.h"
+#include "ui/base/interaction/element_tracker.h"
+#include "ui/views/interaction/element_tracker_views.h"
 #include "extensions/browser/blocklist_extension_prefs.h"
 #include "extensions/browser/disable_reason.h"
 #include "extensions/browser/extension_prefs.h"
@@ -7312,7 +7315,7 @@ class CreatedSearchTabCapture : public TabStripModelObserver {
 };
 
 class Handler : public content::WebUIMessageHandler, public extensions::ExtensionUninstallDialog::Delegate,
-                public ExtensionEnableFlowDelegate,
+                public ExtensionEnableFlowDelegate, public views::WidgetObserver,
 #if BUILDFLAG(IS_LINUX) && BUILDFLAG(BLANC_BETA_CHANNEL)
                 public UpgradeObserver, public BuildStateObserver,
 #endif
@@ -7537,6 +7540,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     test_calls_.clear();
     largest_test_call_ = 0;
 #endif
+    reload_prompt_shown_ = {};
+    reload_prompt_.Reset();
     CancelExtensionDialog();
     extension_menu_runner_.reset();
     extension_menu_adapter_.reset();
@@ -7650,6 +7655,44 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       it->second.watch->Unknown();
   }
 
+  // SitePermissionsHelper can show Chromium's reload prompt after loading
+  // icons. The permission change has already completed by then. Track the
+  // actual prompt separately from the bridge reply, including its Mac sheet.
+  base::CallbackListSubscription reload_prompt_shown_;
+  base::ScopedObservation<views::Widget, views::WidgetObserver> reload_prompt_{this};
+  void WatchExtensionReloadPrompt() {
+    // chrome/browser/ui/extensions/reload_page_dialog_controller.h supplies
+    // the Reload button ID regardless of locale or how the dialog is hosted.
+    reload_prompt_shown_ =
+        ui::ElementTracker::GetElementTracker()->AddElementShownInAnyContextCallback(
+            extensions::kReloadPageDialogOkButtonElementId,
+            base::BindRepeating(&Handler::ExtensionReloadPromptShown, weak_factory_.GetWeakPtr()));
+  }
+  void ExtensionReloadPromptShown(ui::TrackedElement* element) {
+    if (!element || !IsJavascriptAllowed() || reload_prompt_.IsObserving()) return;
+    auto* owner = GetOwner(web_ui()->GetWebContents());
+    auto* view = owner && owner->view ? BrowserViewFor(owner) : nullptr;
+    auto* button = element->AsA<views::TrackedElementViews>();
+    auto* widget = button ? button->view()->GetWidget() : nullptr;
+    if (!widget || !view) return;
+    // ui/views/widget/widget.h. A permission change can also prompt other
+    // windows on this origin. Only guard the Island that owns this widget.
+    for (auto* parent = widget->parent(); parent; parent = parent->parent()) {
+      if (parent != view->GetWidget() && parent != owner->view->GetWidget()) continue;
+      reload_prompt_shown_ = {};
+      reload_prompt_.Observe(widget);
+      web_ui()->CallJavascriptFunctionUnsafe("blancPrototypeEvent",
+          base::Value("extensionReloadPrompt"), base::Value(true));
+      break;
+    }
+  }
+  void OnWidgetDestroying(views::Widget* widget) override {
+    reload_prompt_.Reset();
+    if (IsJavascriptAllowed())
+      web_ui()->CallJavascriptFunctionUnsafe("blancPrototypeEvent",
+          base::Value("extensionReloadPrompt"), base::Value(false));
+  }
+
   // Both delegates may answer inline. Take the callback exactly once and
   // unwind the delegate's stack before releasing the dialog or flow.
   base::OnceCallback<void(bool)> extension_result_;
@@ -7662,7 +7705,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     extension_uninstall_.reset();
   }
   bool ExtensionDialogPending() const {
-    return extension_enable_ || extension_uninstall_ ||
+    return extension_enable_ || extension_uninstall_ || reload_prompt_.IsObserving() ||
         (extension_menu_runner_ && extension_menu_runner_->IsRunning());
   }
   void ExtensionDialogFinished(bool done) {
@@ -8623,6 +8666,34 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
       Reply(id, true, base::Value(base::DictValue().Set("title", title).Set("inIslandWindow", in_island).Set("addEnabled", add_enabled)
           .Set("bounds", base::DictValue().Set("x", box.x()).Set("y", box.y()).Set("width", box.width()).Set("height", box.height()))
           .Set("window", base::DictValue().Set("x", window.x()).Set("y", window.y()).Set("width", window.width()).Set("height", window.height()))));
+      return;
+    }
+    // Only the reload prompt identified by its own Views button, never an
+    // unrelated dialog that happens to have taken focus in this browser.
+    if (quiet_method == "extensionReloadPrompt") {
+      auto* widget = reload_prompt_.GetSource();
+      if (!quiet_args.empty()) {
+        if (quiet_args.size() != 1 || !quiet_args[0].is_string() ||
+            quiet_args[0].GetString() != "cancel") {
+          Reply(id, false, base::Value("Expected cancel."));
+          return;
+        }
+        // ui/views/window/dialog_delegate.h. Use the prompt's own Cancel
+        // action. Closing it can synchronously destroy the observed widget.
+        auto* delegate = widget && widget->IsVisible() && widget->IsActive()
+            ? widget->widget_delegate() : nullptr;
+        auto* dialog = delegate ? delegate->AsDialogDelegate() : nullptr;
+        if (!dialog || !dialog->IsDialogButtonEnabled(ui::mojom::DialogButton::kCancel)) {
+          Reply(id, false, base::Value("No active reload prompt with Cancel enabled."));
+          return;
+        }
+        dialog->CancelDialog();
+        Reply(id, true, base::Value(true));
+        return;
+      }
+      Reply(id, true, widget ? base::Value(base::DictValue()
+          .Set("active", widget->IsActive()).Set("visible", widget->IsVisible()))
+          : base::Value());
       return;
     }
     // An installed extension in this window's profile: its name and whether
@@ -13253,6 +13324,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         if (registry->disabled_extensions().Contains(key)) service->RevertToExtensionTheme(key);
         else service->SetTheme(extension.get());
       } else if (access) {
+        WatchExtensionReloadPrompt();
         if (!ChangeIslandSiteAccess(original, *extension, tab, state.site,
                                     args[1].GetString(), args[3].GetString())) {
           reply(false, base::Value("Choose site access again on the active page."));

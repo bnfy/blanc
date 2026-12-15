@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {EnvironmentStop} from '../tests/lib/render-guard.mjs';
 
 const read = file => fs.readFileSync(new URL('../blanc/island/' + file, import.meta.url), 'utf8');
 const source = read('extensions.js');
@@ -361,6 +362,61 @@ test('site access uses the rendered tab and origin, independent permissions and 
   assert.deepEqual(calls.at(-1), ['setExtensionSiteAccess', 'a', 'site', 7, 'http://127.0.0.1:80']);
   await tick();
   assert.deepEqual(calls.at(-1), ['extensionDetail', 'a', 8]);
+});
+
+test('a reload prompt outlives the site access reply and blocks actions until dismissed', async () => {
+  const {panel, calls, key, control} = harness([entry('A')], {
+    respond(method) {
+      if (method === 'setExtensionSiteAccess') panel.reloadPromptOpen = true;
+    },
+  });
+  await panel.show();
+  await panel.mutate('setExtensionSiteAccess', ['a', 'click', 7, 'http://127.0.0.1']);
+  assert.equal(panel.busy, false);
+  assert.equal(panel.nativeDialogOpen, true);
+  const before = calls.length;
+  key('Escape');
+  key('Enter');
+  control('setExtensionPrivate').fire('click');
+  assert.equal(panel.panel.hidden, false);
+  assert.equal(calls.length, before);
+  panel.reloadPromptOpen = false;
+  assert.equal(panel.nativeDialogOpen, false);
+  control('setExtensionPrivate').fire('click');
+  assert.deepEqual(calls.at(-1), ['setExtensionPrivate', 'a', true]);
+  await tick();
+});
+
+test('the native reload check uses Views and denied window access stops only the uninstall check', async () => {
+  const script = fs.readFileSync(new URL('../tests/native-extensions-dialog.mjs', import.meta.url), 'utf8');
+  let showing = true, desktopCalls = 0;
+  const context = {
+    assert, EnvironmentStop, f: {process: {pid: 42}}, result: {checks: []},
+    panelOpen: 'open', site: 'site', query: value => value, check() {}, click() {}, control() {},
+    w: {
+      async native(method, args) {
+        assert.equal(method, 'extensionReloadPrompt');
+        if (!args) return showing ? {visible: true, active: true} : null;
+        assert.equal(args[0], 'cancel');
+        showing = false;
+        return true;
+      },
+      async waitFor(read, matches) { assert.ok(matches(await read())); },
+      hostEval() { return true; },
+    },
+    execFileSync() {
+      if (++desktopCalls === 1) return '[42]';
+      throw Error('Command failed');
+    },
+  };
+  vm.runInNewContext(script.slice(script.indexOf('async function cancelReload('),
+    script.indexOf('async function captureLayouts(')), context);
+  await context.cancelReload();
+  assert.equal(showing, false);
+  assert.equal(desktopCalls, 0);
+  await assert.rejects(context.cancelRemoval(), error =>
+    error.code === 'BLANC_ENVIRONMENT_STOP' && /CGWindowList.*Screen Recording.*Accessibility/.test(error.message));
+  assert.equal(desktopCalls, 2);
 });
 
 test('theme Enter applies once, and removal waits for confirmation', async () => {
