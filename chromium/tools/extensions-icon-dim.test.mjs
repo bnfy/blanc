@@ -109,7 +109,7 @@ test('preference writes recheck only changed IDs and skip redundant button refre
   assert.match(refresh, /attention_ids_\.clear\(\);[\s\S]+GenerateInstalledExtensionsSet\(\)[\s\S]+RefreshButton\(\);/);
 });
 
-test('the upper-right dot uses opaque dialog amber and a contrasting surface ring', () => {
+test('the upper-right dot is solid, opaque dialog amber with no ring', () => {
   const patch = read(PATCH);
   assert.match(patch, /offset = icon_size \/ 2 - 1;[\s\S]+kRadius = 4;[\s\S]+SetBounds\(center\.x\(\) \+ offset - kRadius,\s*\+ +center\.y\(\) - offset - kRadius/);
   const colors = patch.split('void ExtensionsToolbarButton::OnThemeChanged()')[1].split('bool ExtensionsToolbarButton::')[0];
@@ -118,7 +118,7 @@ test('the upper-right dot uses opaque dialog amber and a contrasting surface rin
   assert.ok(read('blanc/island/extensions.css').includes('#' + amber));
   const min = colors.match(/BlendForMinContrast\(\n\+ +kAttentionAmber, surface, std::nullopt, ([0-9.]+)f\)/);
   assert.ok(Number(min[1]) >= 3);
-  assert.match(colors, /blanc_dot_->SetColor\(amber\.color, surface\)/);
+  assert.match(colors, /blanc_dot_->SetColor\(amber\.color, amber\.color\)/);
   assert.doesNotMatch(colors, /blanc_dimmed_|STATE_HOVERED|SkColorSetA/);
 });
 

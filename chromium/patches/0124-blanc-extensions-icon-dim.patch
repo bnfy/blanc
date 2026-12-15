@@ -78,12 +78,12 @@ index bf8bc46..f82b65b 100644
 +  ToolbarChipButton::OnThemeChanged();
 +  if (!blanc_dot_ || !GetColorProvider())
 +    return;
-+  // Keep the dialog's amber opaque even on glass and restricted pages.
++  // Solid and opaque: the Island draws the pill, so no ring could match it.
 +  const SkColor surface = GetColorProvider()->GetColor(ui::kColorSysSurface);
 +  constexpr SkColor kAttentionAmber = 0xffe69a12;
 +  const auto amber = color_utils::BlendForMinContrast(
 +      kAttentionAmber, surface, std::nullopt, 3.3f);
-+  blanc_dot_->SetColor(amber.color, surface);
++  blanc_dot_->SetColor(amber.color, amber.color);
 +}
 +
 +bool ExtensionsToolbarButton::HasBlancAttention() const {
