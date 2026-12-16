@@ -1,0 +1,51 @@
+diff -ruN a/components/security_interstitials/core/common/resources/interstitial_common.css b/components/security_interstitials/core/common/resources/interstitial_common.css
+--- a/components/security_interstitials/core/common/resources/interstitial_common.css
++++ b/components/security_interstitials/core/common/resources/interstitial_common.css
+@@ -294,6 +294,15 @@
+   }
+ }
+ 
++/* Blanc (patch 0131): Blanc's Island floats over the bottom of every page, 54px
++ * tall with the space under it (a 44px pill 10px above the page's bottom inset),
++ * and tucks away only while a page scrolls. These pages pin their buttons to the
++ * bottom and usually don't scroll, so the Island covered Advanced. Leave room for
++ * it, plus 8px, above the navigation bar's safe area. */
++:root {
++  --blanc-island-room: calc(env(safe-area-inset-bottom, 0px) + 62px);
++}
++
+ /**
+  * Mobile specific styling.
+  * Navigation buttons are anchored to the bottom of the screen.
+@@ -328,12 +337,19 @@
+     right: 0;
+     width: 100%;
+     z-index: 2;
++    /* Blanc (patch 0131) */
++    padding-bottom: calc(16px + var(--blanc-island-room));
+   }
+ 
+   .interstitial-wrapper {
+     max-width: 736px;
+   }
+ 
++  /* Blanc (patch 0131): the text scrolls clear of the taller fixed buttons. */
++  body .interstitial-wrapper {
++    margin-bottom: calc(145px + var(--blanc-island-room));
++  }
++
+   #details,
+   #main-content {
+     padding-bottom: 40px;
+@@ -470,6 +486,11 @@
+     display: flex;
+     flex-direction: column;
+     margin-bottom: 0;
++  }
++
++  /* Blanc (patch 0131): the buttons scroll clear of the Island at the page's end. */
++  body .interstitial-wrapper {
++    margin-bottom: var(--blanc-island-room);
+   }
+ 
+   #details {

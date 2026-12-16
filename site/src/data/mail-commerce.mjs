@@ -1,30 +1,36 @@
-// Verified in Polar production (bnfy), including archived-product duplicates,
-// on 2026-10-13. These are public identifiers, never API credentials.
+// One plan, Blancmail, and every subscription includes the mailbox (owner, December 7, 2026;
+// bnfy/blanc-mail docs/superpowers/specs/2026-12-07-one-plan-pricing-design.md). Both products
+// were read in Polar production (bnfy) that day; these are public identifiers, never API
+// credentials. The annual product is the former Blanc Mail + Address — Annual, renamed and
+// kept under its ID. The old app-only Mail and Blanc Bundle products stop being sold;
+// their existing subscriptions keep renewing with their benefits.
 export const organizationId = '6f675077-6cb1-4965-8db8-15838e5fdb38';
 export const mailBenefitId = '93a4fbc5-b7b0-4a0b-8817-46f62814181c';
+// The Blanc Mail Address feature flag, which the Mail Worker checks before it makes an address.
+export const addressBenefitId = '99b5499a-843e-4567-98d9-ceea77db23a2';
 export const products = Object.freeze({
-  'mail-monthly': Object.freeze({ id: 'b39dbdde-a607-4b94-bbba-f20c5acd6439', amount: 499, interval: 'month', benefits: Object.freeze([mailBenefitId]) }),
-  'mail-annual': Object.freeze({ id: '72c489be-30a0-4dee-9a02-2a482458f17b', amount: 4999, interval: 'year', benefits: Object.freeze([mailBenefitId]) }),
-  'suite-monthly': Object.freeze({ id: 'bb3a14c5-7fab-4f64-a7b2-718aafec9966', amount: 700, interval: 'month', benefits: Object.freeze(['ed1cce8c-d87e-4d27-b9d7-d30bda2de402', mailBenefitId]) }),
-  'suite-annual': Object.freeze({ id: '28957184-d99d-4954-bdb6-56397a606816', amount: 7000, interval: 'year', benefits: Object.freeze(['ed1cce8c-d87e-4d27-b9d7-d30bda2de402', mailBenefitId]) }),
+  monthly: Object.freeze({ id: 'b80e1d9f-37f2-4fb6-8541-af4707cdcdff', amount: 599, interval: 'month', benefits: Object.freeze([mailBenefitId, addressBenefitId]) }),
+  annual: Object.freeze({ id: '77d31f96-aa36-4012-a2d9-7a1587fbf532', amount: 4999, interval: 'year', benefits: Object.freeze([mailBenefitId, addressBenefitId]) }),
 });
+
+// People who reserved a name get $15 off their first annual payment, once. Polar holds the
+// discount and its code, which is emailed only to reservers, so the code never appears here.
+export const reserverFirstYearDiscount = 1500;
 
 // These gates require a reviewed change after purchase and billing-period
 // key-continuity testing, including existing Patron subscribers. Private
 // Polar visibility alone does not close checkout through a direct link.
-// Keep checkout disabled until the approved Blanc Mail release ships.
+// Keep checkout disabled until the approved Blancmail release ships.
 export const purchaseTestingPassed = false;
 export const keyContinuityTestingPassed = false;
 export const checkoutEnabled = false;
 const checkoutLinks = Object.freeze({
-  'mail-monthly': null,
-  'mail-annual': null,
-  'suite-monthly': null,
-  'suite-annual': null,
+  monthly: null,
+  annual: null,
 });
 
 export function productFor(plan) {
-  if (!Object.hasOwn(products, plan)) throw new RangeError('Unknown Mail or Suite plan');
+  if (!Object.hasOwn(products, plan)) throw new RangeError('Unknown Blancmail plan');
   return products[plan];
 }
 
@@ -32,7 +38,7 @@ export function productFor(plan) {
 // selection. No customer identity, token, trial or price override belongs here.
 // Constructing the payload does not create a session or open checkout.
 export function checkoutRequestFor(plan) {
-  return { products: [productFor(plan).id], return_url: 'https://blanc.day/mail/pricing' };
+  return { products: [productFor(plan).id], return_url: 'https://blanc.day/mail#pricing' };
 }
 
 export function checkoutHrefFor(plan) {
@@ -44,6 +50,13 @@ export function checkoutHrefFor(plan) {
   return url.origin === 'https://buy.polar.sh' && url.pathname.startsWith('/polar_cl_') ? url.href : null;
 }
 
+const dollars = (cents) => `$${cents / 100}`;
+
 export function priceFor(plan) {
-  return `$${productFor(plan).amount / 100}`;
+  return dollars(productFor(plan).amount);
+}
+
+// What a reserver pays for their first year of Blancmail — Annual.
+export function reserverFirstYearPrice() {
+  return dollars(productFor('annual').amount - reserverFirstYearDiscount);
 }

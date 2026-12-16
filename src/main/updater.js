@@ -2,10 +2,12 @@ const { app, dialog, BrowserWindow } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const { createUpdateCheckCoordinator } = require('./update-checks');
 const { createUpdateRestarter } = require('./update-restart');
+const { presentUpdateReady } = require('./update-ready-prompt');
 const { createUpdaterLog } = require('./updater-log');
 const { createWindowsSignatureVerifier } = require('./updater-signature');
 const { createWindowsUpdateTrustGate } = require('./windows-update-trust');
 const { FLATPAK_CHANNEL, resolveUpdaterPolicy } = require('./updater-policy');
+const { updateBelongsTo } = require('./update-flavor');
 const { buildStagingStatus, writeStagingStatus } = require('./updater-staging-status');
 const {
   createDownloadProgressLogger,
@@ -148,22 +150,26 @@ const updateChecks = createUpdateCheckCoordinator({
   isUpdateDownloaded: () => updateDownloaded,
 });
 
+// Blanc Player shows a ready update under its Island (setupAutoUpdater's
+// notifyReady); Blanc asks in a dialog (update-ready-prompt.js).
+let notifyUpdateReady = null;
+
 function promptRestart(info) {
   if (windowsTrustGate && !windowsTrustGate.isReady()) return Promise.resolve();
-  return showDialog({
-    type: 'info',
-    buttons: [t('update.ready.restart'), t('update.ready.later')],
-    defaultId: 0,
-    message: t('update.ready.message', { version: info.version }),
-    detail: t('update.ready.detail'),
-  }).then(({ response }) => {
-    if (response === 0 && updateDownloaded && downloadedUpdateInfo === info
-      && (!windowsTrustGate || windowsTrustGate.isReady())) restartToInstallUpdate();
+  return presentUpdateReady({
+    info,
+    t,
+    notifyReady: notifyUpdateReady,
+    showDialog,
+    canRestart: () => updateDownloaded && downloadedUpdateInfo === info
+      && (!windowsTrustGate || windowsTrustGate.isReady()),
+    restart: () => restartToInstallUpdate(),
   });
 }
 
-function setupAutoUpdater({ t: translate }) {
+function setupAutoUpdater({ t: translate, notifyReady = null }) {
   t = translate;
+  notifyUpdateReady = typeof notifyReady === 'function' ? notifyReady : null;
   if (!app.isPackaged) return; // dev builds have nothing to update against
 
   activePolicy = resolveUpdaterPolicy({ isPackaged: app.isPackaged });
@@ -219,6 +225,16 @@ function setupAutoUpdater({ t: translate }) {
   // electron-updater defaults that can change between dependency upgrades.
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = !windowsTrustGate;
+  // Blanc and Blanc Player never take each other's update (update-flavor.js):
+  // the other app's update counts as not available, before any download.
+  const builtinSupport = autoUpdater.isUpdateSupported;
+  autoUpdater.isUpdateSupported = async (info) => {
+    if (!updateBelongsTo(info)) {
+      updaterLogger().warn?.(`[updater] ignoring ${info?.version}: its files belong to the other app (Blanc or Blanc Player)`);
+      return false;
+    }
+    return typeof builtinSupport === 'function' ? builtinSupport(info) : true;
+  };
   // Differential (delta) download over GitHub Releases is disabled outright.
   // Blanc bumps Chromium nearly every release, so almost every block changes
   // and the delta downloader refetches ~the whole installer anyway — but through

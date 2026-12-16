@@ -2,6 +2,7 @@ node_modules/
 # Rebuilt from pinned sources during npm install/ci; its manifest stays tracked.
 /src/main/assets/adblock-engine-seed.bin
 dist/
+dist-ecs/
 # Ad-hoc local build output (`--dir=dist-local-…`). `dist/` does not cover these,
 # and unpacked electron-builder output runs ~330 MB per directory.
 dist-local*
@@ -26,10 +27,9 @@ bench/tab-import/results/
 site/.parity/
 site/.parity-shots/
 .fontenv/
-# Blubird is a licensed commercial typeface: the website (and the wordmark) may
-# use it, but the font files must never be redistributed, and this repository is
-# public. Install them locally with `npm run site:fonts -- /path/to/Blubird.zip`
-# (see site/CLAUDE.md).
+# Blubird is a licensed commercial typeface that Blanc no longer uses. Its files
+# must never be redistributed, and this repository is public, so copies left on
+# a machine stay ignored.
 site/public/fonts/blubird/
 /src/renderer/pages/Blubird*
 # The licensed zip, or anything unpacked from it, anywhere in the tree.

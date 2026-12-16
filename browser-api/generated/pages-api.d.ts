@@ -37,8 +37,18 @@ export interface NewtabPagesAPI {
     focusGroup: (id: unknown) => Promise<unknown>;
     /** Open the Spaces menu from the moving-in checklist. IPC: invoke `pages:start:open-spaces`. */
     openSpaces: () => Promise<unknown>;
-    /** Save the Start Page layout. IPC: invoke `pages:start:set-layout`. */
-    setLayout: (name: unknown) => Promise<unknown>;
+    /** Turn a Start Page widget (favorites or devices) on or off; resolves to the saved widgets, rejects a value the page cannot show. IPC: invoke `pages:start:set-widget`. */
+    setWidget: (name: unknown, on: unknown) => Promise<unknown>;
+    /** Save Billboard's shortcut count (1 to 12); resolves to the saved widgets. IPC: invoke `pages:start:set-shortcut-count`. */
+    setShortcutCount: (count: unknown) => Promise<unknown>;
+    /** Save the widget cards' columns; resolves to the saved widgets. IPC: invoke `pages:start:set-widget-place`. */
+    setWidgetPlace: (left: unknown, right: unknown) => Promise<unknown>;
+    /** Save a card's size (240-720, or 0 to fit its column); resolves to the saved widgets. IPC: invoke `pages:start:set-widget-size`. */
+    setWidgetSize: (card: unknown, size: unknown) => Promise<unknown>;
+    /** Report the Start Page's wallpaper layers so the Island's band can continue them; resolves to { band }, the band's height above this page (0 where it stands aside). IPC: invoke `pages:start:backdrop`. */
+    reportBackdrop: (spec: unknown) => Promise<unknown>;
+    /** The band above this Start Page changed (0 where it stands aside). IPC: event `pages:start:backdrop-band`. */
+    onBackdropBand: (callback: (payload: unknown) => void) => void;
     /** Turn the dynamic Start Page wallpaper on or off. IPC: invoke `pages:start:set-dynamic-wallpaper`. */
     setDynamicWallpaper: (enabled: unknown) => Promise<unknown>;
     /** Read this page's Start Page wallpaper state: source, whether an image is stored, and its address. IPC: invoke `pages:start:wallpaper`. */
@@ -63,8 +73,6 @@ export interface NewtabPagesAPI {
     removeWallpaper: () => Promise<unknown>;
     /** Open blanc://mahjong as an ordinary tab. IPC: invoke `pages:start:open-mahjong`. */
     openMahjong: (background?: boolean) => Promise<unknown>;
-    /** Record the once-per-session newtab_layout usage event (subject to telemetry consent). IPC: invoke `pages:start:layout-used`. */
-    layoutUsed: (name: unknown) => Promise<unknown>;
     /** Type-to-open: summon the Island panel seeded with the typed character. IPC: invoke `pages:start:open-island`. */
     openIsland: (char: unknown) => Promise<unknown>;
     /** Retry a blocker startup that failed. IPC: invoke `pages:start:startup-retry`. */
@@ -81,6 +89,8 @@ export interface NewtabPagesAPI {
     dismissMigrationChecklist: () => Promise<unknown>;
     /** Hide the start page's Patron upgrade pill for 90 days. IPC: invoke `pages:start:patron-callout-dismiss`. */
     dismissPatronCallout: () => Promise<unknown>;
+    /** Fold the start page's Blancmail card down to its pill, or open it again. It can't be closed. IPC: invoke `pages:start:blancmail-promo-minimize`. */
+    setBlancmailPromoMinimized: (minimized: unknown) => Promise<unknown>;
     /** Hide the start page's What's new pill for the current update. IPC: invoke `pages:start:whats-new-dismiss`. */
     dismissWhatsNew: () => Promise<unknown>;
     /** Default-browser status, for onboarding. IPC: invoke `pages:default-browser:get`. */
@@ -97,6 +107,16 @@ export interface NewtabPagesAPI {
     onVisibility: (callback: (payload: unknown) => void) => void;
     /** Open tabs from other synced devices changed. IPC: event `pages:start:remote-tabs`. */
     onRemoteTabs: (callback: (payload: unknown) => void) => void;
+    /** Open a page another device sent here in a new ordinary tab, and hide it on this device. IPC: invoke `pages:start:open-sent`. */
+    openSent: (id: string) => Promise<unknown>;
+    /** Hide a page another device sent here without opening it. IPC: invoke `pages:start:dismiss-sent`. */
+    dismissSent: (id: string) => Promise<unknown>;
+    /** Pages other devices sent here changed. IPC: event `pages:start:sent-items`. */
+    onSentItems: (callback: (payload: unknown) => void) => void;
+    /** Development-only Shared Spaces pairing notice. IPC: invoke `pages:start:shared-question`. */
+    sharedQuestion: () => Promise<unknown>;
+    /** Development-only Shared Spaces pairing notice. IPC: invoke `pages:start:shared-question-answer`. */
+    sharedQuestionAnswer: (id: string, on: boolean) => Promise<unknown>;
   };
 }
 
@@ -113,19 +133,15 @@ export interface ErrorPagesAPI {
   errorPage: {
     /** Continue past this tab's certificate warning for the session. Takes no arguments: main reads the tab's own recorded failure and re-checks eligibility. IPC: invoke `pages:error:continue-unsafe`. */
     continueUnsafe: () => Promise<unknown>;
+    /** Whether uBlock Origin has failed in this tab's profile and can be restarted from the page. Takes no arguments: main reads the tab's own profile. IPC: invoke `pages:error:blocking-restartable`. */
+    blockingRestartable: () => Promise<boolean>;
+    /** Restart uBlock Origin for this tab's profile after it failed, then retry the address this error page shows. Resolves to whether uBlock Origin is filtering again. Takes no arguments. IPC: invoke `pages:error:blocking-restart`. */
+    restartBlocking: () => Promise<boolean>;
   };
 }
 
 /** window.bowserPages on blanc://bookmarks/ */
 export interface BookmarksPagesAPI {
-  surface: {
-    /** Close the utility sheet hosting this page. IPC: invoke `pages:surface:close`. */
-    close: () => Promise<unknown>;
-    /** Tell main that the next Escape belongs to an in-page consumer (an open picker) before the sheet dismisses. IPC: invoke `pages:surface:escape-arm`. */
-    armEscape: (armed: boolean) => Promise<unknown>;
-    /** Escape was pressed while armed; the page closes its own consumer. IPC: event `pages:surface:escape`. */
-    onEscape: (callback: () => void) => () => void;
-  };
   pins: {
     /** List the profile's Start Page pins, each with a locally held icon. IPC: invoke `pages:pins:list`. */
     list: () => Promise<unknown>;
@@ -137,6 +153,8 @@ export interface BookmarksPagesAPI {
     onChanged: (callback: () => void) => void;
   };
   bookmarks: {
+    /** Whether this host permits editing Favorites. IPC: invoke `pages:bookmarks:capabilities`. */
+    capabilities: () => Promise<unknown>;
     /** List Favorites (internal name: bookmarks). IPC: invoke `pages:bookmarks:list`. */
     list: () => Promise<unknown>;
     /** Drop a Favorite's cached favicon after it failed to load. IPC: invoke `pages:bookmarks:clear-favicon`. */
@@ -155,6 +173,22 @@ export interface BookmarksPagesAPI {
     renameFolder: (oldName: unknown, newName: unknown) => Promise<unknown>;
     /** Remove a Favorites folder, keeping its Favorites. IPC: invoke `pages:bookmarks:remove-folder`. */
     removeFolder: (name: unknown) => Promise<unknown>;
+    /** The Favorites folder tree in display order (Favorites manager). IPC: invoke `pages:bookmarks:tree`. */
+    tree: () => Promise<unknown>;
+    /** Create a Favorites folder inside another, or at the top level with null. IPC: invoke `pages:bookmarks:create-folder`. */
+    createFolder: (parentPath: unknown, name: unknown) => Promise<unknown>;
+    /** Move a Favorites folder into another, or to the top level with null. IPC: invoke `pages:bookmarks:move-folder`. */
+    moveFolder: (path: unknown, newParentPath: unknown) => Promise<unknown>;
+    /** Move Favorites into a folder path, or to the top level with null. IPC: invoke `pages:bookmarks:move`. */
+    move: (ids: unknown, path: unknown) => Promise<unknown>;
+    /** Save the order chosen for one folder's children. IPC: invoke `pages:bookmarks:reorder`. */
+    reorder: (path: unknown, orderKeys: unknown) => Promise<unknown>;
+    /** Remove several Favorites at once. IPC: invoke `pages:bookmarks:remove-many`. */
+    removeMany: (ids: unknown) => Promise<unknown>;
+    /** Change one Favorite's name and address. IPC: invoke `pages:bookmarks:edit`. */
+    edit: (id: unknown, changes: unknown) => Promise<unknown>;
+    /** Favorites changed somewhere else; read them again. IPC: event `pages:bookmarks:changed`. */
+    onChanged: (callback: () => void) => void;
   };
 }
 
@@ -245,6 +279,16 @@ export interface SettingsPagesAPI {
     removeWallpaper: () => Promise<unknown>;
     /** Choose the interface language; optionally relaunch to apply it. IPC: invoke `pages:settings:language`. */
     language: (code: unknown, restart: unknown) => Promise<unknown>;
+    /** Where link routing rules can point: live profiles and Spaces, ids and names only. IPC: invoke `pages:settings:link-targets`. */
+    linkTargets: () => Promise<unknown>;
+    /** Replace the link routing rules; main validates the whole list and stores all or nothing. IPC: invoke `pages:settings:link-routes:set`. */
+    setLinkRoutes: (routes: unknown) => Promise<unknown>;
+    /** Where downloads go now, and whether that folder is there and writable. IPC: invoke `pages:settings:download-folder`. */
+    downloadFolder: () => Promise<unknown>;
+    /** Open the folder dialog and store the folder downloads go to; the page never sends a path. IPC: invoke `pages:settings:download-folder:choose`. */
+    chooseDownloadFolder: () => Promise<unknown>;
+    /** Send downloads to the system's Downloads folder again. IPC: invoke `pages:settings:download-folder:reset`. */
+    resetDownloadFolder: () => Promise<unknown>;
     /** Blocking provider status. IPC: invoke `pages:blocking:status`. */
     blockingStatus: () => Promise<unknown>;
     /** Retry a blocking provider that failed to start. IPC: invoke `pages:blocking:retry`. */
@@ -253,6 +297,10 @@ export interface SettingsPagesAPI {
     blockingOpen: (tool: unknown) => Promise<unknown>;
     /** Blocking provider status changed. IPC: event `pages:blocking:status`. */
     onBlockingStatus: (callback: (payload: unknown) => void) => void;
+    /** Read sanitized ECS protected-media readiness. IPC: invoke `pages:settings:drm-status`. */
+    drmStatus: () => Promise<unknown>;
+    /** Restart through the unsaved-work guard only when protected media requires it. IPC: invoke `pages:settings:drm-restart`. */
+    drmRestart: () => Promise<boolean>;
     /** Check for an app update now. IPC: invoke `pages:settings:check-for-updates`. */
     checkForUpdates: () => Promise<unknown>;
     /** Appearance changed outside the page (for example /theme). IPC: event `pages:settings:appearance`. */
@@ -273,6 +321,8 @@ export interface SettingsPagesAPI {
     syncTabsSet: (on: unknown) => Promise<unknown>;
     /** Name this device as the user's other devices list it, then return the new status. An empty name restores the computer's name; main ignores a non-string. IPC: invoke `pages:settings:sync-device-name-set`. */
     syncDeviceNameSet: (name: unknown) => Promise<unknown>;
+    /** This device's platform and the other devices this sync knows of (devices sharing their open tabs plus Send to Device presence), as names and platforms only. No device ids or keys cross. IPC: invoke `pages:settings:sync-devices`. */
+    syncDevices: () => Promise<unknown>;
     /** Park this device's wrapped sync secret under a fresh pairing code; returns the code and expiry for display. No key crosses. IPC: invoke `pages:settings:sync-pair-begin`. */
     syncPairBegin: () => Promise<unknown>;
     /** Retract the current pairing code. IPC: invoke `pages:settings:sync-pair-cancel`. */
@@ -285,6 +335,14 @@ export interface SettingsPagesAPI {
     syncSwitchCode: (payload: unknown) => Promise<unknown>;
     /** Copy the recovery code to the clipboard from main behind a native dialog. The reply never carries the code. IPC: invoke `pages:settings:sync-recovery-code-copy`. */
     syncRecoveryCodeCopy: () => Promise<unknown>;
+    /** Turn on Sync with a generated account, no name or passphrase; status-only reply with whether the first pass reached the server. IPC: invoke `pages:settings:sync-start-new`. */
+    syncStartNew: () => Promise<unknown>;
+    /** Hide the recovery-code prompt on this device for good. IPC: invoke `pages:settings:sync-recovery-prompt-dismiss`. */
+    syncRecoveryPromptDismiss: () => Promise<unknown>;
+    /** Report whether the sheet with a live pairing code is visible, so main watches for the device that takes it. IPC: invoke `pages:settings:sync-pair-watch`. */
+    syncPairWatch: (visible: unknown) => Promise<unknown>;
+    /** The device that took the live pairing code arrived: its name and platform only. IPC: event `pages:settings:sync-pair-joined`. */
+    onSyncPairJoined: (callback: (payload: unknown) => void) => void;
     /** Replay the welcome tour. IPC: invoke `pages:settings:welcome-tour`. */
     welcomeTour: () => Promise<unknown>;
     /** 1Password fill status. Main registers this handler only when 1Password fill is available. IPC: invoke `pages:settings:onepassword-status`. */
@@ -297,6 +355,16 @@ export interface SettingsPagesAPI {
     trustReceipt: () => Promise<unknown>;
     /** Open a release, verification, SBOM or provenance link for this version. IPC: invoke `pages:settings:open-trust-link`. */
     openTrustLink: (kind: unknown) => Promise<unknown>;
+    /** Shared Spaces selection sheet choices; {local: true} answers from this device's saved index without a network fetch. IPC: invoke `pages:settings:shared-spaces-preview`. */
+    sharedSpacesPreview: (options: unknown) => Promise<unknown>;
+    /** Development-only Shared Spaces consent and selection. IPC: invoke `pages:settings:shared-spaces-apply`. */
+    sharedSpacesApply: (payload: unknown) => Promise<unknown>;
+    /** Development-only Shared Spaces consent and selection. IPC: invoke `pages:settings:shared-spaces-status`. */
+    sharedSpacesStatus: () => Promise<unknown>;
+    /** Development-only Shared Spaces consent and selection. IPC: invoke `pages:settings:shared-spaces-open`. */
+    sharedSpacesOpen: (id: string) => Promise<unknown>;
+    /** Development-only Shared Spaces consent and selection. IPC: invoke `pages:settings:shared-spaces-acknowledge`. */
+    sharedSpacesAcknowledge: (id: string) => Promise<unknown>;
   };
   profiles: {
     /** Local profiles. IPC: invoke `pages:profiles:list`. */
@@ -309,6 +377,14 @@ export interface SettingsPagesAPI {
     rename: (id: unknown, name: unknown) => Promise<unknown>;
     /** Delete a named profile; requires its exact name as confirmation. IPC: invoke `pages:profiles:remove`. */
     remove: (id: unknown, confirmation: unknown) => Promise<unknown>;
+  };
+  zoom: {
+    /** The current profile's sites with a saved page zoom. IPC: invoke `pages:zoom:list`. */
+    list: () => Promise<unknown>;
+    /** Forgets one site's saved page zoom. IPC: invoke `pages:zoom:remove`. */
+    remove: (site: unknown) => Promise<unknown>;
+    /** Forgets every saved page zoom in the current profile. IPC: invoke `pages:zoom:clear`. */
+    clear: () => Promise<unknown>;
   };
   permissions: {
     /** Remembered site permission decisions. IPC: invoke `pages:permissions:list`. */
@@ -407,6 +483,46 @@ export interface TabHandoffPagesAPI {
     accept: (destination: unknown) => Promise<unknown>;
     /** Cancel the handoff. IPC: invoke `pages:tab-handoff:cancel`. */
     cancel: () => Promise<unknown>;
+  };
+}
+
+/** window.bowserPages on blanc://player-home/ */
+export interface PlayerHomePagesAPI {
+  playerHome: {
+    /** Blanc Player: the recent sites (newest first, no page addresses) and whether Blanc is installed. IPC: invoke `pages:player-home:list`. */
+    list: () => Promise<unknown>;
+    /** Blanc Player: open a recent site's window at its origin, then close the recent-sites window. IPC: invoke `pages:player-home:open`. */
+    open: (site: string) => Promise<unknown>;
+    /** Blanc Player: remove a site from the list (its sign-ins stay). IPC: invoke `pages:player-home:remove`. */
+    remove: (site: string) => Promise<unknown>;
+    /** Blanc Player: bring Blanc forward. IPC: invoke `pages:player-home:open-blanc`. */
+    openBlanc: () => Promise<unknown>;
+  };
+}
+
+/** window.bowserPages on blanc://player-settings/ */
+export interface PlayerSettingsPagesAPI {
+  playerSettings: {
+    /** Blanc Player: the recent sites, for Settings → Sites. IPC: invoke `pages:player-settings:sites`. */
+    sites: () => Promise<unknown>;
+    /** Blanc Player: clear one site's cookies and storage (signs out of it); the row stays. IPC: invoke `pages:player-settings:clear-site-data`. */
+    clearSiteData: (site: string) => Promise<unknown>;
+  };
+  settings: {
+    /** Current settings plus derived status for the Settings page. IPC: invoke `pages:settings:get`. */
+    get: () => Promise<unknown>;
+    /** Write a partial settings update. IPC: invoke `pages:settings:set`. */
+    set: (partial: unknown) => Promise<unknown>;
+    /** Choose the interface language; optionally relaunch to apply it. IPC: invoke `pages:settings:language`. */
+    language: (code: unknown, restart: unknown) => Promise<unknown>;
+    /** Check for an app update now. IPC: invoke `pages:settings:check-for-updates`. */
+    checkForUpdates: () => Promise<unknown>;
+  };
+  permissions: {
+    /** Remembered site permission decisions. IPC: invoke `pages:permissions:list`. */
+    list: () => Promise<unknown>;
+    /** Forget one permission decision. IPC: invoke `pages:permissions:remove`. */
+    remove: (key: unknown) => Promise<unknown>;
   };
 }
 

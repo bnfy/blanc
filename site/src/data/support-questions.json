@@ -3,8 +3,16 @@
     "id": "architecture",
     "q": "What is Blanc built on?",
     "a": [
-      "Blanc uses Chromium to render websites and Electron to package that engine with a desktop runtime. Blanc supplies the floating island, tab management, settings and network-layer blocker. It uses official, unmodified Electron releases.",
+      "Blanc uses Chromium to render websites and Electron to package that engine with a desktop runtime. Blanc supplies the floating island, tab management, settings and network-layer blocker. Since Blanc 1.43 it runs on castLabs’ Electron for Content Security, a build of Electron that can play Widevine-protected video and music.",
       "This lets one small team maintain an app for macOS, Windows and Linux. The trade-off is a bundled runtime and a multi-process memory footprint; it is not a separate web engine or a native system-webview browser."
+    ]
+  },
+  {
+    "id": "protected-streaming",
+    "q": "Does protected streaming video play in Blanc?",
+    "a": [
+      "Yes, since Blanc 1.43. Blanc runs on castLabs’ Electron for Content Security and downloads Google’s Widevine component the first time it starts, so sites can play Widevine-protected video and music on macOS, Windows and Linux. Settings → Help → Protected media shows when the component is ready, and Linux asks for one restart. Whether a given title plays is up to the site.",
+      "On Windows, protected streaming needs an x64 PC. Blanc ships an x64 Windows build; on Windows on Arm it runs through emulation, where Widevine’s platform verification fails and services such as Netflix refuse to play."
     ]
   },
   {
@@ -31,6 +39,23 @@
     "a": [
       "With usage measurement on, Blanc 1.31.0 and later can send two extra events once per installation, only on the day it is installed: one if Blanc is your default browser, and one after three web pages open in regular tabs. Each carries the same install and session IDs, app version, platform, architecture and coarse OS major as the launch event, and nothing else: no addresses, pages or counts. Private tabs and Blanc's own pages are never counted.",
       "Blanc keeps the installation time in install.json on your device so it knows when the first day ends; that time is never sent. The collector keeps a per-installation record for about two days, only to count how many new installations come back the next day, then keeps daily totals. These events are never sent to the Google Analytics mirror."
+    ]
+  },
+  {
+    "id": "sync-retention",
+    "q": "What happens when I turn off Sync or erase the server copy?",
+    "a": [
+      "Turning off Sync without erasing leaves the encrypted server copy in place. Choose the erase option to remove the active copy. Cached encrypted values in Cloudflare KV may remain readable while deletion propagates across its network. This is separate from provider recovery history and backups. If erasure fails, retry from the configured device. Devices that still have Sync enabled can upload data again.",
+      "Automatic deletion of inactive Sync accounts is paused. Cloudflare provides SQLite recovery history covering the preceding 30 days, so deleting the active copy does not establish immediate deletion from provider history or backups. Bananify does not restore production Sync data from that history. See the Privacy Policy for the retention limits we have and have not established."
+    ]
+  },
+  {
+    "id": "shared-spaces",
+    "q": "What does Shared Spaces sync?",
+    "a": [
+      "Starting with Blanc 1.45, Shared Spaces can keep Blanc Spaces you choose the same on each device where you turn it on. It is off by default, a separate choice under Settings → Sync on each device, and only the Personal profile offers it. It uses the same end-to-end encryption as the rest of Sync: the server stores ciphertext it cannot read and sees only that each shared Space exists under a random ID, its size, and when it changes.",
+      "For each chosen Space it carries the Space’s name, color and symbol, and for each web tab the address, page title, any name you gave the tab, whether it is pinned, its group and its place in the order. Private tabs, Blanc’s internal pages and local files never sync; if a shared tab moves to one of them, your other devices keep the last web page it shared. A tab you close in a shared Space appears in your other devices’ Recently closed for up to a day, with its address, title and the name of the device it was closed on, and its encrypted record stays in sync storage for 30 days.",
+      "Turning Shared Spaces off on a device keeps its Spaces there as local copies; your other devices keep syncing, and the server copy stays until you erase Sync. A deleted Space’s contents are emptied, but its encrypted deletion record uses sync storage for 30 days. Each Sync account has a 20 MiB server allowance that also covers favorites, settings and the other Sync data, and up to 25 Spaces can be shared."
     ]
   },
   {
@@ -148,6 +173,124 @@
     "q": "Who makes Blanc?",
     "a": [
       "Bananify, an independent software studio. Source code, official releases and security reporting are linked from How Blanc works."
+    ]
+  },
+  {
+    "id": "iphone-get",
+    "q": "How do I get Blanc for iPhone and iPad?",
+    "a": [
+      "Blanc for iPhone and iPad is free on the App Store. It needs iOS or iPadOS 18.4 or later."
+    ],
+    "links": [
+      {
+        "href": "/download#iphone",
+        "text": "Get the app →"
+      }
+    ]
+  },
+  {
+    "id": "iphone-pair",
+    "q": "How do I pair my iPhone or iPad with Blanc on my computer?",
+    "a": [
+      "On your computer, open Blanc’s Settings → Sync → Connect your iPhone. Open Blanc on your iPhone or iPad, choose Pair with your Blanc in Settings → Sync, and point it at the code on your computer.",
+      "Pairing needs Blanc 1.45 or later on your computer."
+    ]
+  },
+  {
+    "id": "iphone-sync",
+    "q": "What comes over from my computer?",
+    "a": [
+      "Your Favorites and your other devices’ tabs come with you, under their groups, and you can open any of them on your iPhone or iPad.",
+      "Turn on Shared Spaces and the Spaces you choose stay the same on your computer and your iPhone or iPad: open, close or move a tab on one, and the other follows. It’s off until you turn it on.",
+      "You can also send the page you’re reading to another of your Blanc devices, and find pages sent to you waiting there. Sync is end-to-end encrypted: Blanc stores only data it can’t read."
+    ]
+  },
+  {
+    "id": "iphone-island",
+    "q": "How does the Island work on iPhone and iPad?",
+    "a": [
+      "The Island is only as wide as what’s in it: Back, the site’s icon and the site, and New Tab.",
+      "Tap the site and the Island grows into a panel just above the keyboard. It starts with the page’s address: tap it to edit, hold it to copy the link."
+    ]
+  },
+  {
+    "id": "iphone-private",
+    "q": "Does Blanc for iPhone and iPad have private tabs?",
+    "a": [
+      "Yes. In a private tab the Island turns dark, and Close Private Tab is first in the page menu."
+    ]
+  },
+  {
+    "id": "iphone-default",
+    "q": "Can I make Blanc my default browser on iPhone?",
+    "a": [
+      "Yes. Since Blanc for iPhone 1.0.1, you can make Blanc your default browser."
+    ]
+  },
+  {
+    "id": "iphone-ipad",
+    "q": "What does Blanc do on iPad?",
+    "a": [
+      "Since version 1.0.3, Blanc runs on iPad: full screen in every orientation, with Split View, Glance, windows of their own, and keyboard shortcuts like ⌘L and ⌘T."
+    ]
+  },
+  {
+    "id": "beta-what",
+    "q": "What is Blanc Beta?",
+    "a": [
+      "Blanc Beta is Blanc built directly on Chromium, for Mac, Windows and Linux. It installs beside Blanc and never replaces it."
+    ],
+    "links": [
+      {
+        "href": "/download#betas",
+        "text": "Download Blanc Beta →"
+      }
+    ]
+  },
+  {
+    "id": "beta-requirements",
+    "q": "Which computers can run Blanc Beta?",
+    "a": [
+      "On a Mac: Apple Silicon Macs with macOS 13 or later. Intel Macs aren’t supported yet.",
+      "On Windows: x64 PCs. It’s tested on Windows 11.",
+      "On Linux: Debian, Ubuntu and Fedora, on x64 and arm64. Use the .deb on Debian and Ubuntu, the .rpm on Fedora. Install and update checks ran on Ubuntu 24.04, Debian 12 and Fedora 45, on x64 and arm64. KDE and x64 desktops haven’t been checked by hand."
+    ]
+  },
+  {
+    "id": "beta-updates",
+    "q": "How does Blanc Beta update?",
+    "a": [
+      "On a Mac, beta updates come from blanc.day, signed with the beta’s own key, and the app menu has Check for Updates.",
+      "On Windows, Blanc Beta keeps itself up to date through Blanc’s own updater. Every update is signed with Blanc’s key and checked before it’s installed, and Settings → About Blanc Beta shows whether it’s up to date.",
+      "On Linux, installing the package adds Blanc’s own signed package repository. New betas are then offered with your system updates through apt or dnf."
+    ]
+  },
+  {
+    "id": "beta-data",
+    "q": "Does Blanc Beta change my regular Blanc?",
+    "a": [
+      "No. Blanc Beta has its own name and its own data folder. Your regular Blanc, its data and settings are left untouched, and beta updates never touch it."
+    ]
+  },
+  {
+    "id": "beta-not-yet",
+    "q": "What isn’t in Blanc Beta yet?",
+    "a": [
+      "Protected video, such as Netflix or Spotify, doesn’t play yet. Sync hasn’t been checked against the live Sync service, so don’t rely on it yet. On Windows, some Blanc features still behave differently.",
+      "Each release’s notes list what’s new and what’s still missing."
+    ],
+    "links": [
+      {
+        "href": "/changelog?product=beta",
+        "text": "Blanc Beta release notes →"
+      }
+    ]
+  },
+  {
+    "id": "beta-report",
+    "q": "How do I report a problem with Blanc Beta?",
+    "a": [
+      "Use Report a bug or Email Support below. Say that you’re using Blanc Beta, and include its version from Settings → About."
     ]
   }
 ]

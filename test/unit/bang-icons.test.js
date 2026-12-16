@@ -250,3 +250,18 @@ test('a fetch from before a test reset cannot rule a host out afterward', async 
   service.request(['a.example'], ALLOW);
   assert.deepEqual(service.requestedHosts(), ['a.example'], 'the old 404 landed in the old run state');
 });
+
+test('a build that may not call Bananify services (Blanc Player) never asks blanc.day for an icon', async () => {
+  const calls = [];
+  const service = createBangIcons({
+    store: fakeStore([]),
+    catalogHosts: new Set(['a.example']),
+    now: () => NOW,
+    readIconBytes: async (url) => { calls.push(url); return null; },
+    sanitizeIconBytes: async () => null,
+    serviceAllowed: () => false,
+  });
+  service.request(['a.example'], ALLOW);
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(calls, []);
+});

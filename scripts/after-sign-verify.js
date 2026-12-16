@@ -40,13 +40,28 @@ const derArrayContainsFromLines = (lines, key, value) => {
   return false;
 };
 
+// Blanc Player (spec 2026-11-29): no provisioning profile and no passkey
+// group, so its signer is checked against the pinned identity instead; its
+// helpers are named after it. Blanc's requirements are unchanged.
+const PLAYER_APP_ID = 'me.bnfy.blanc.player';
+function macSignatureRequirements(context, pkg) {
+  const player = context.packager.appInfo.id === PLAYER_APP_ID;
+  return {
+    profile: player ? null : (pkg.build?.mac?.provisioningProfile ?? null),
+    webauthnGroup: !player,
+    pinnedSigner: player ? (pkg.build?.mac?.identity ?? null) : null,
+    helperPrefix: `${context.packager.appInfo.productFilename} Helper`,
+  };
+}
+
 module.exports = async function afterSignVerify(context) {
   if (context.electronPlatformName !== 'darwin') return;
 
   const root = path.join(__dirname, '..');
   const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
-  const profileRel = pkg.build?.mac?.provisioningProfile;
-  if (!profileRel) return;
+  const requirements = macSignatureRequirements(context, pkg);
+  const profileRel = requirements.profile;
+  if (!profileRel && !requirements.pinnedSigner) return;
 
   const appPath = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`);
   const fail = (message) => {
@@ -56,21 +71,26 @@ module.exports = async function afterSignVerify(context) {
   // The profile inside the bundle is what end-user Macs will validate — it
   // must be exactly the audited file from the repo.
   const embeddedPath = path.join(appPath, 'Contents', 'embedded.provisionprofile');
-  let embedded;
-  try {
-    embedded = readFileSync(embeddedPath);
-  } catch {
-    fail('no Contents/embedded.provisionprofile in the signed app.');
-  }
-  if (!embedded.equals(readFileSync(path.join(root, profileRel)))) {
-    fail(`the embedded provisioning profile differs from ${profileRel}.`);
-  }
+  let profileFingerprints = [];
+  if (profileRel) {
+    let embedded;
+    try {
+      embedded = readFileSync(embeddedPath);
+    } catch {
+      fail('no Contents/embedded.provisionprofile in the signed app.');
+    }
+    if (!embedded.equals(readFileSync(path.join(root, profileRel)))) {
+      fail(`the embedded provisioning profile differs from ${profileRel}.`);
+    }
 
-  const plist = run('security', ['cms', '-D', '-i', embeddedPath]);
-  const certsKey = plist.indexOf('<key>DeveloperCertificates</key>');
-  const certsXml = plist.slice(certsKey, plist.indexOf('</array>', certsKey));
-  const profileFingerprints = [...certsXml.matchAll(/<data>([\s\S]*?)<\/data>/g)]
-    .map((match) => sha1Fingerprint(Buffer.from(match[1].replace(/\s+/g, ''), 'base64')));
+    const plist = run('security', ['cms', '-D', '-i', embeddedPath]);
+    const certsKey = plist.indexOf('<key>DeveloperCertificates</key>');
+    const certsXml = plist.slice(certsKey, plist.indexOf('</array>', certsKey));
+    profileFingerprints = [...certsXml.matchAll(/<data>([\s\S]*?)<\/data>/g)]
+      .map((match) => sha1Fingerprint(Buffer.from(match[1].replace(/\s+/g, ''), 'base64')));
+  } else if (existsSync(embeddedPath)) {
+    fail('carries a provisioning profile, which Blanc Player must not.');
+  }
 
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'blanc-sign-verify-'));
   try {
@@ -88,7 +108,11 @@ module.exports = async function afterSignVerify(context) {
     // leaf is the certificate the app was signed with.
     run('codesign', ['--display', `--extract-certificates=${path.join(tmp, 'cert')}`, appPath]);
     const signer = sha1Fingerprint(readFileSync(path.join(tmp, 'cert0')));
-    if (!profileFingerprints.includes(signer)) {
+    if (!profileRel) {
+      if (signer !== String(requirements.pinnedSigner).toUpperCase()) {
+        fail(`signed by ${signer.slice(0, 8)}…, not the pinned identity ${String(requirements.pinnedSigner).slice(0, 8)}….`);
+      }
+    } else if (!profileFingerprints.includes(signer)) {
       fail([
         `signed by ${signer.slice(0, 8)}…, which the embedded profile does not authorize`,
         `(profile embeds: ${profileFingerprints.map((f) => `${f.slice(0, 8)}…`).join(', ')}).`,
@@ -129,8 +153,11 @@ module.exports = async function afterSignVerify(context) {
       'keychain-access-groups',
       WEBAUTHN_KEYCHAIN_ACCESS_GROUP
     );
-    if (!grantsGroup) {
+    if (requirements.webauthnGroup && !grantsGroup) {
       fail(`the signature does not carry the ${WEBAUTHN_KEYCHAIN_ACCESS_GROUP} keychain-access-groups entitlement.`);
+    }
+    if (!requirements.webauthnGroup && derEntitlementsFor(appPath).some((line) => line.includes('keychain-access-groups'))) {
+      fail('carries keychain-access-groups, which Blanc Player must not.');
     }
 
     // The 1Password SDK dlopens a native bridge owned and signed by the
@@ -138,12 +165,13 @@ module.exports = async function afterSignVerify(context) {
     // is the only Blanc process allowed to do that. A broad entitlement would
     // turn a narrowly isolated integration into a process-wide weakening.
     const helpersDir = path.join(appPath, 'Contents', 'Frameworks');
-    const pluginHelper = path.join(helpersDir, 'Blanc Helper (Plugin).app');
+    const helper = requirements.helperPrefix;
+    const pluginHelper = path.join(helpersDir, `${helper} (Plugin).app`);
     const ordinaryHelpers = [
       appPath,
-      path.join(helpersDir, 'Blanc Helper.app'),
-      path.join(helpersDir, 'Blanc Helper (GPU).app'),
-      path.join(helpersDir, 'Blanc Helper (Renderer).app'),
+      path.join(helpersDir, `${helper}.app`),
+      path.join(helpersDir, `${helper} (GPU).app`),
+      path.join(helpersDir, `${helper} (Renderer).app`),
     ];
     for (const required of [
       'com.apple.security.cs.allow-jit',
@@ -171,11 +199,14 @@ module.exports = async function afterSignVerify(context) {
       }
     }
 
-    console.log(`after-sign-verify: ok — signed by ${signer.slice(0, 8)}…, profile embedded and authorizing, DER WebAuthn and ordinary-helper media entitlements present, Plugin JIT/runtime entitlements present, and Plugin is the sole library-validation exception.`);
+    console.log(profileRel
+      ? `after-sign-verify: ok — signed by ${signer.slice(0, 8)}…, profile embedded and authorizing, DER WebAuthn and ordinary-helper media entitlements present, Plugin JIT/runtime entitlements present, and Plugin is the sole library-validation exception.`
+      : `after-sign-verify: ok — Blanc Player signed by the pinned ${signer.slice(0, 8)}…, no profile and no keychain group, ordinary-helper media entitlements present, Plugin JIT/runtime entitlements present, and Plugin is the sole library-validation exception.`);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
 };
 
+module.exports.macSignatureRequirements = macSignatureRequirements;
 module.exports.derBooleanTrueFromLines = derBooleanTrueFromLines;
 module.exports.derArrayContainsFromLines = derArrayContainsFromLines;

@@ -19,7 +19,7 @@ const SRC = path.join(ROOT, 'site/src');
 const ELEMENT = /<([a-z][a-z0-9]*)\b[^>]*\bclass="[^"]*(?<![\w-])(?:section-kicker|pop-eyebrow|mail-eyebrow|frame-kicker|eyebrow)(?![\w-])[^"]*"[^>]*>([\s\S]*?)<\/\1>/g;
 
 const ALLOWED = [
-  'components/ReleaseEvidence.astro → public v1.27.0 · October 3, 2026',
+  'components/ReleaseEvidence.astro → public v1.52.0 · November 21, 2026',
   'pages/404.astro → 404',
   'pages/about.astro → about blanc',
   'pages/ambassadors.astro → Blanc ambassador pilot',
@@ -28,11 +28,18 @@ const ALLOWED = [
   'pages/features/workspaces.astro → Blanc Spaces',
   // The cinematic homepage carries none: the owner cut its four on October 15,
   // 2026 ("we need to cool it with all the eyebrow usage").
-  'pages/mail/download.astro → macOS only · Coming soon',
-  'pages/mail/pricing.astro → Blanc Mail · Planned pricing',
-  'pages/mail/privacy.astro → Blanc Mail · Pre-release policy',
-  'pages/mail/support.astro → Blanc Mail',
-  'pages/mail/terms.astro → Blanc Mail · Pre-release terms',
+  // The Mail page (owner, December 4, 2026, Direction A): status and platform
+  // above the tagline, and each chapter's feature name above its tagline.
+  // The December 8 editorial redesign cut the chapter eyebrows and added no
+  // new ones on /mail or /mail/compare (owner, December 8, 2026); the
+  // December 9 page carries none.
+  // The early opt-in pages for beta testers (December 9, 2026).
+  'pages/mail/keep.astro → Blancmail · Beta',
+  'pages/mail/keep/done.astro → Blancmail · Beta',
+  'pages/mail/privacy.astro → Blancmail · Privacy policy',
+  'pages/mail/reserve.astro → Blancmail · Your address',
+  'pages/mail/reserve/release.astro → Blancmail · Reservation',
+  'pages/mail/terms.astro → Blancmail · Pre-release terms',
   'pages/roadmap.astro → Feature Roadmap',
   'pages/support.astro → Blanc Support',
   'pages/trust.astro → Privacy & security',

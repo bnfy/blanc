@@ -50,3 +50,19 @@ test('Windows registration failures are contained and reported', () => {
     { attempted: true, registered: false },
   );
 });
+
+test('Blanc Player never claims blanc-import, so tab handoff stays with Blanc', () => {
+  let calls = 0;
+  const app = { isPackaged: true, setAsDefaultProtocolClient: () => { calls += 1; return true; } };
+  assert.deepEqual(registerWindowsTabImportProtocol(app, { platform: 'win32', flavor: 'player' }), { attempted: false, registered: false });
+  assert.equal(calls, 0);
+  assert.equal(registerWindowsTabImportProtocol(app, { platform: 'win32', flavor: 'blanc' }).registered, true);
+});
+
+test('Blanc Player takes no tab handoff from its command line', () => {
+  const main = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../src/main/main.js'), 'utf8');
+  for (const call of main.match(/tabImportUrlsFromArgv\([^)]*\)/g) ?? []) {
+    const at = main.indexOf(call);
+    assert.match(main.slice(Math.max(0, at - 160), at), /isPlayer\(\)/, `${call} is guarded for Player`);
+  }
+});

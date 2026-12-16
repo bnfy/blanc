@@ -5,9 +5,9 @@
   "metadata": {
     "component": {
       "type": "application",
-      "bom-ref": "application:runtime:blanc@1.41.0",
+      "bom-ref": "application:runtime:blanc@1.56.0",
       "name": "Blanc",
-      "version": "1.41.0",
+      "version": "1.56.0",
       "description": "Shipped desktop runtime: npm closure, Electron framework, bundled fonts, and blocker data provenance."
     },
     "properties": [
@@ -19,6 +19,42 @@
   },
   "components": [
     {
+      "type": "file",
+      "bom-ref": "asset:allo-font",
+      "name": "Allo Latin variable webfont (Blancmail)",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "07c46d4c79b412f72da3d684800d3a8f28e32f3f1f386858a7db024f7e757c08"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "blanc:file",
+          "value": "src/renderer/pages/allo-variable-latin.woff2"
+        },
+        {
+          "name": "blanc:licenseFile",
+          "value": "src/renderer/pages/allo-OFL.txt"
+        }
+      ],
+      "version": "1.2.3",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/joshpuckett/allo"
+        }
+      ]
+    },
+    {
       "type": "data",
       "bom-ref": "asset:blanc-adblock-seed",
       "name": "Blanc compiled blocker seed",
@@ -26,7 +62,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b2873ed6ff04941eadfa5617ec309d7579d5889a8a3de681634e9deaebb07f9c"
+          "content": "b79d2d1b2048f8a496aa6a4dc3a574891c4a0ab479560133e973ebefbb5c7066"
         }
       ],
       "licenses": [
@@ -40,7 +76,7 @@
           "value": "src/main/assets/adblock-engine-seed.bin"
         }
       ],
-      "version": "b2873ed6ff04941e"
+      "version": "b79d2d1b2048f8a4"
     },
     {
       "type": "file",
@@ -125,7 +161,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "ceac7bd34d538ad448f05a7237b600485f2185a620d8ce32f77ae7365e1e662b"
+          "content": "afd74b3814de6b600d8ceeaac2de630ea923dfe796c7a2341a29b06833fe8aaa"
         }
       ],
       "licenses": [
@@ -149,7 +185,7 @@
           "value": "https://easylist.to/pages/licence.html"
         }
       ],
-      "version": "202607091627",
+      "version": "202612120348",
       "externalReferences": [
         {
           "type": "website",
@@ -165,7 +201,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5b69cbb6958485b5688e76bf2a43a548acaa5cc57380aed7d3dc800da7e0bf6b"
+          "content": "6a66c6b678f13cd24b9e3718c3b757ebf1461bc220b183b666587fb29bbb3826"
         }
       ],
       "licenses": [
@@ -189,7 +225,7 @@
           "value": "https://easylist.to/pages/licence.html"
         }
       ],
-      "version": "202607091627",
+      "version": "202612120348",
       "externalReferences": [
         {
           "type": "website",
@@ -221,7 +257,7 @@
           "value": "adblock/sources/ghostery-resources.json"
         }
       ],
-      "version": "c18718adc33e82a086d996d0b0f75deb3d01745a",
+      "version": "6f0610bf5eec1f31c4975ce0e707cdf47023e5b5",
       "externalReferences": [
         {
           "type": "website",
@@ -412,6 +448,46 @@
       ]
     },
     {
+      "type": "file",
+      "bom-ref": "asset:source-serif-font",
+      "name": "Source Serif 4 Regular",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "6b053e98f0838afe81f3e784727be4583a7c13bb42f198dc5202ecffee0aaee0"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "OFL-1.1"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "blanc:attribution",
+          "value": "Adobe; Frank Grießhammer and contributors"
+        },
+        {
+          "name": "blanc:file",
+          "value": "src/renderer/pages/source-serif-4-regular.woff2"
+        },
+        {
+          "name": "blanc:licenseFile",
+          "value": "src/renderer/pages/source-serif-4-OFL.txt"
+        }
+      ],
+      "version": "4.005",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/adobe-fonts/source-serif"
+        }
+      ]
+    },
+    {
       "type": "application",
       "bom-ref": "asset:ublock-origin",
       "name": "uBlock Origin managed extension (distribution clearance pending)",
@@ -587,14 +663,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker-content@2.20.1",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker-content@2.20.3",
       "name": "@ghostery/adblocker-content",
-      "version": "2.20.1",
+      "version": "2.20.3",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "d6f043cc4ce88b8644f718cbdda9009f43e2200d8a21e4352b4242a512233cf5b2f06a2a375b1a57631dda345264fb97bfd88434c2913e7d537ad104d0c6d45f"
+          "content": "b6e5784f9c0f6df55d718e9d9ccd5d7da5d26b3a52b71ed9239e1b77697dafddf23d97d9a15b074755317ff03c11304c5c93d0f7624c0d0ce657c84e829caafb"
         }
       ],
       "licenses": [
@@ -604,7 +680,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40ghostery/adblocker-content@2.20.1",
+      "purl": "pkg:npm/%40ghostery/adblocker-content@2.20.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -626,20 +702,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@ghostery/adblocker-content/-/adblocker-content-2.20.1.tgz"
+          "url": "https://registry.npmjs.org/@ghostery/adblocker-content/-/adblocker-content-2.20.3.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.1",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.3",
       "name": "@ghostery/adblocker-electron-preload",
-      "version": "2.20.1",
+      "version": "2.20.3",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "8b369ac1510489f9b5f9d2f5c9470ea0e85e860e85064096264a13b287ed22afbe662eb5c0c40861c80a6a59c1ed242b9d57d205f9687bd53d8b26547ad16152"
+          "content": "dfbe14b55ec1f57b8deb1f338497f43aa150fc960901978b16eb10f1d6a7be481fedfcfa624056321af781fc4e0c50915c673df5e6216e8879408caf3c88277c"
         }
       ],
       "licenses": [
@@ -649,7 +725,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.1",
+      "purl": "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -671,20 +747,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@ghostery/adblocker-electron-preload/-/adblocker-electron-preload-2.20.1.tgz"
+          "url": "https://registry.npmjs.org/@ghostery/adblocker-electron-preload/-/adblocker-electron-preload-2.20.3.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker-electron@2.20.1",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker-electron@2.20.3",
       "name": "@ghostery/adblocker-electron",
-      "version": "2.20.1",
+      "version": "2.20.3",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "e6abf4317b72db2d05825c8b57863dd515e1399b1d953da70422ab9b8bf97891bad08067808bf6c5448ecf9a03f6bef8ce901ece5403e08def3273b67fcc3468"
+          "content": "33cf7111487a3eb491674614440ed16ba5b3f49aeb35924841cadf981dcd7e97499f5aaf7b71b295c1ecb5ce768aa260caabced31903d3705cb7231d4d1592ec"
         }
       ],
       "licenses": [
@@ -694,7 +770,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40ghostery/adblocker-electron@2.20.1",
+      "purl": "pkg:npm/%40ghostery/adblocker-electron@2.20.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -716,20 +792,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@ghostery/adblocker-electron/-/adblocker-electron-2.20.1.tgz"
+          "url": "https://registry.npmjs.org/@ghostery/adblocker-electron/-/adblocker-electron-2.20.3.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.1",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.3",
       "name": "@ghostery/adblocker-extended-selectors",
-      "version": "2.20.1",
+      "version": "2.20.3",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3c29c42dd228ca5490f21b115d05248929dc87a5b01d3358c6ef2202d8666ce0fee385a85e79a347e65f81dbaddcb877c54666befd6ea23b25348858ac95fdac"
+          "content": "7309687bc1970a888ba2bebce5f382b31dcfc8316fb159d87423bf30c0326780ebe6af1c8121e28eaa98494d9f5a0a167f3d4585f7a98fb9866d09ebbd4477ef"
         }
       ],
       "licenses": [
@@ -739,7 +815,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.1",
+      "purl": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -761,20 +837,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@ghostery/adblocker-extended-selectors/-/adblocker-extended-selectors-2.20.1.tgz"
+          "url": "https://registry.npmjs.org/@ghostery/adblocker-extended-selectors/-/adblocker-extended-selectors-2.20.3.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker@2.20.1",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker@2.20.3",
       "name": "@ghostery/adblocker",
-      "version": "2.20.1",
+      "version": "2.20.3",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "d60842acc9d645ffc2590e4f330ed9c4be16d14dfdd209a4a3c90f5e1c26ef38bee060ce478f4994756f98291ef74136842a4122835d4b98ed36520a6a5a765b"
+          "content": "5b1bfe462a9f0fec585628fd824b9d53a9c36fe7aa6dfbb6ae80d96b4aeda95c36a889b4202c449e4aec814c9f670efe2fedcf7c8d8fb331d941ea02911d42b8"
         }
       ],
       "licenses": [
@@ -784,7 +860,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40ghostery/adblocker@2.20.1",
+      "purl": "pkg:npm/%40ghostery/adblocker@2.20.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -806,7 +882,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@ghostery/adblocker/-/adblocker-2.20.1.tgz"
+          "url": "https://registry.npmjs.org/@ghostery/adblocker/-/adblocker-2.20.3.tgz"
         }
       ]
     },
@@ -852,6 +928,51 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/@ghostery/url-parser/-/url-parser-1.3.1.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40mozilla/readability@0.6.0",
+      "name": "@mozilla/readability",
+      "version": "0.6.0",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8ee1b9556878a808afcd301e333bd8f71b3d1d8e6b01caf613823bb624920a8911162ed7219080bbdd999124ec223d4e3dc78289f2f77297ed78fde90d3f7f41"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40mozilla/readability@0.6.0",
+      "properties": [
+        {
+          "name": "blanc:development",
+          "value": "false"
+        },
+        {
+          "name": "blanc:lockPath",
+          "value": "node_modules/@mozilla/readability"
+        },
+        {
+          "name": "blanc:optional",
+          "value": "false"
+        },
+        {
+          "name": "blanc:workspace",
+          "value": "root"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@mozilla/readability/-/readability-0.6.0.tgz"
         }
       ]
     },
@@ -1127,6 +1248,51 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/%40types/trusted-types@2.0.7",
+      "name": "@types/trusted-types",
+      "version": "2.0.7",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "49c68f767d5d41cce06e5d101537933a65471542eddfde17260390368c95859eabdaf2e730b25f04f779dd2079d93ff71b7e95235fe0d8c65a5f47300ee5ec7f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/trusted-types@2.0.7",
+      "properties": [
+        {
+          "name": "blanc:development",
+          "value": "false"
+        },
+        {
+          "name": "blanc:lockPath",
+          "value": "node_modules/@types/trusted-types"
+        },
+        {
+          "name": "blanc:optional",
+          "value": "true"
+        },
+        {
+          "name": "blanc:workspace",
+          "value": "root"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@types/trusted-types/-/trusted-types-2.0.7.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/argparse@2.0.1",
       "name": "argparse",
       "version": "2.0.1",
@@ -1262,14 +1428,57 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/electron-updater@6.8.9",
-      "name": "electron-updater",
-      "version": "6.8.9",
+      "bom-ref": "pkg:npm/dompurify@3.5.1",
+      "name": "dompurify",
+      "version": "3.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "66157133d88638d52964623517174c4602635055e2ec060655ae4fc0a94ed6d575ff8cc3c5099f2a95ce1d5ced2ab77a2fdacb7058c446f8b531fdafc724e48a"
+          "content": "f5f45333440985a483cd1db2e189b9f405b7277c2f348b10ac54260e2942b04c4403f0da92cdade545e1ef9b44dfc3c1eeff12dbfdfe24fd544fcf59a3d62f12"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "(MPL-2.0 OR Apache-2.0)"
+        }
+      ],
+      "purl": "pkg:npm/dompurify@3.5.1",
+      "properties": [
+        {
+          "name": "blanc:development",
+          "value": "false"
+        },
+        {
+          "name": "blanc:lockPath",
+          "value": "node_modules/dompurify"
+        },
+        {
+          "name": "blanc:optional",
+          "value": "false"
+        },
+        {
+          "name": "blanc:workspace",
+          "value": "root"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.1.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/electron-updater@6.8.11",
+      "name": "electron-updater",
+      "version": "6.8.11",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "d7653f99bcda20a412dd0e78dda43b0e3c8064c5de549cb55a9bb4a9dab99dee115e92100e95989b6e734638179e0028a3ab3032b9b80b8a301b28888a97a5b2"
         }
       ],
       "licenses": [
@@ -1279,7 +1488,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/electron-updater@6.8.9",
+      "purl": "pkg:npm/electron-updater@6.8.11",
       "properties": [
         {
           "name": "blanc:development",
@@ -1301,20 +1510,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/electron-updater/-/electron-updater-6.8.9.tgz"
+          "url": "https://registry.npmjs.org/electron-updater/-/electron-updater-6.8.11.tgz"
         }
       ]
     },
     {
       "type": "framework",
-      "bom-ref": "pkg:npm/electron@44.8.0",
+      "bom-ref": "pkg:npm/electron@45.5.0",
       "name": "electron",
-      "version": "44.8.0",
+      "version": "45.5.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "627dad277df997c3064498fceaf68062ad4c3a276d8b0f5e5dd9875faa7779c1d05b0b9cb0c301c43cea52b6275c41f2a9d73f2213a1d8a187ce68b326fcdddd"
+          "content": "ac14340b3bb542bb6bb3a17282aed0b5f720921a6defd4b294c91a15bd4086d5c8b5dc61d16ab71114283df05810261ff85c69b4089728267ba7e1ffdfd09620"
         }
       ],
       "licenses": [
@@ -1324,7 +1533,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/electron@44.8.0",
+      "purl": "pkg:npm/electron@45.5.0",
       "properties": [
         {
           "name": "blanc:declaration",
@@ -1338,7 +1547,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/electron/-/electron-44.8.0.tgz"
+          "url": "https://registry.npmjs.org/electron/-/electron-45.5.0.tgz"
         }
       ]
     },
@@ -1975,7 +2184,7 @@
   ],
   "dependencies": [
     {
-      "ref": "application:runtime:blanc@1.41.0",
+      "ref": "application:runtime:blanc@1.56.0",
       "dependsOn": [
         "asset:blanc-adblock-seed",
         "asset:caveat-font",
@@ -1984,10 +2193,17 @@
         "asset:jetbrains-mono-font",
         "asset:roboto-flex-clock-font",
         "pkg:npm/%401password/sdk@0.5.0",
-        "pkg:npm/%40ghostery/adblocker-electron@2.20.1",
-        "pkg:npm/electron-updater@6.8.9",
-        "pkg:npm/electron@44.8.0"
+        "pkg:npm/%40ghostery/adblocker-electron@2.20.3",
+        "pkg:npm/%40mozilla/readability@0.6.0",
+        "pkg:npm/dompurify@3.5.1",
+        "pkg:npm/electron-updater@6.8.11",
+        "pkg:npm/electron@45.5.0",
+        "pkg:npm/tldts-experimental@7.4.10"
       ]
+    },
+    {
+      "ref": "asset:allo-font",
+      "dependsOn": []
     },
     {
       "ref": "asset:blanc-adblock-seed",
@@ -1995,7 +2211,7 @@
         "asset:easylist-data",
         "asset:easyprivacy-data",
         "asset:ghostery-resources",
-        "pkg:npm/%40ghostery/adblocker-electron@2.20.1"
+        "pkg:npm/%40ghostery/adblocker-electron@2.20.3"
       ]
     },
     {
@@ -2039,6 +2255,10 @@
       "dependsOn": []
     },
     {
+      "ref": "asset:source-serif-font",
+      "dependsOn": []
+    },
+    {
       "ref": "asset:ublock-origin",
       "dependsOn": []
     },
@@ -2057,34 +2277,34 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40ghostery/adblocker-content@2.20.1",
+      "ref": "pkg:npm/%40ghostery/adblocker-content@2.20.3",
       "dependsOn": [
-        "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.1"
+        "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.3"
       ]
     },
     {
-      "ref": "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.1",
+      "ref": "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.3",
       "dependsOn": [
-        "pkg:npm/%40ghostery/adblocker-content@2.20.1"
+        "pkg:npm/%40ghostery/adblocker-content@2.20.3"
       ]
     },
     {
-      "ref": "pkg:npm/%40ghostery/adblocker-electron@2.20.1",
+      "ref": "pkg:npm/%40ghostery/adblocker-electron@2.20.3",
       "dependsOn": [
-        "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.1",
-        "pkg:npm/%40ghostery/adblocker@2.20.1",
+        "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.3",
+        "pkg:npm/%40ghostery/adblocker@2.20.3",
         "pkg:npm/tldts-experimental@7.4.10"
       ]
     },
     {
-      "ref": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.1",
+      "ref": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.3",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40ghostery/adblocker@2.20.1",
+      "ref": "pkg:npm/%40ghostery/adblocker@2.20.3",
       "dependsOn": [
-        "pkg:npm/%40ghostery/adblocker-content@2.20.1",
-        "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.1",
+        "pkg:npm/%40ghostery/adblocker-content@2.20.3",
+        "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.3",
         "pkg:npm/%40ghostery/url-parser@1.3.1",
         "pkg:npm/%40remusao/guess-url-type@2.1.0",
         "pkg:npm/%40remusao/small@2.1.0",
@@ -2097,6 +2317,10 @@
       "dependsOn": [
         "pkg:npm/tldts-experimental@7.4.10"
       ]
+    },
+    {
+      "ref": "pkg:npm/%40mozilla/readability@0.6.0",
+      "dependsOn": []
     },
     {
       "ref": "pkg:npm/%40remusao/guess-url-type@2.1.0",
@@ -2128,6 +2352,10 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:npm/%40types/trusted-types@2.0.7",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:npm/argparse@2.0.1",
       "dependsOn": []
     },
@@ -2145,7 +2373,13 @@
       ]
     },
     {
-      "ref": "pkg:npm/electron-updater@6.8.9",
+      "ref": "pkg:npm/dompurify@3.5.1",
+      "dependsOn": [
+        "pkg:npm/%40types/trusted-types@2.0.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/electron-updater@6.8.11",
       "dependsOn": [
         "pkg:npm/builder-util-runtime@9.7.0",
         "pkg:npm/fs-extra@10.1.0",
@@ -2158,7 +2392,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/electron@44.8.0",
+      "ref": "pkg:npm/electron@45.5.0",
       "dependsOn": []
     },
     {

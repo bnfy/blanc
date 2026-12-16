@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { existsSync, readFileSync } = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -166,7 +166,7 @@ test('an address enters the list only after confirmation and can self-unsubscrib
   // The HTML part is the branded layout and carries the same link.
   assert.ok(mail.html.includes(`href="${confirmationUrl}"`), 'HTML button links to the confirmation URL');
   assert.ok(mail.html.includes('src="https://blanc.day/press/blanc-lockup-ink-480.png"'), 'HTML shows the Blanc lockup');
-  assert.match(mail.html, /background-color:#F8F2E8/, 'HTML sits on Blanc White');
+  assert.match(mail.html, /background-color:#F5EFE1/, 'HTML sits on Champagne');
 
   const confirmed = await worker.fetch(new Request(confirmationUrl), env);
   assert.equal(confirmed.status, 200);
@@ -439,7 +439,7 @@ test('the Mail waitlist form, CSP and privacy disclosure describe the Worker con
   assert.match(form, /separate from the Blanc newsletter/);
   assert.match(form, /delete it after the launch announcement/);
   assert.match(form, /href="\/privacy#mail-waitlist"/);
-  for (const page of ['src/pages/mail.astro', 'src/pages/mail/download.astro']) {
+  for (const page of ['src/pages/mail.astro']) {
     assert.match(site(page), /<MailWaitlistForm/, page);
   }
   // Legal pages carry no social-sharing metadata, like /privacy and /terms.
@@ -449,7 +449,7 @@ test('the Mail waitlist form, CSP and privacy disclosure describe the Worker con
   const headers = readFileSync(SITE_HEADERS_PATH, 'utf8');
   assert.match(headers, /connect-src [^;]*https:\/\/blanc-newsletter\.bnfy-441\.workers\.dev/);
   const privacy = site('src/pages/privacy.astro');
-  assert.match(privacy, /<h3 id="mail-waitlist">Blanc Mail waitlist \(optional, double opt-in\)<\/h3>/);
+  assert.match(privacy, /<h3 id="mail-waitlist">Blancmail waitlist \(optional, double opt-in\)<\/h3>/);
   assert.match(privacy, /does not subscribe you to the newsletter/);
   assert.match(privacy, /we delete the whole waitlist and those notices/);
   assert.match(privacy, /number of people on the waitlist/);
@@ -501,6 +501,202 @@ test('confirming twice leaves exactly one removal lookup for the address', async
   assert.equal(leaveKeys.length, 1);
   await worker.fetch(admin('/mail-waitlist/member?email=twice@example.com', 'DELETE'), { ...env, ADMIN_TOKEN: 'admin' });
   assert.deepEqual([...env.SUBSCRIBERS.values.values()].filter((v) => v.includes('twice@example.com')), []);
+});
+
+function androidBetaRequest(body, headers = {}) {
+  return new Request('https://newsletter.test/android-beta', {
+    method: 'POST',
+    headers: {
+      Origin: 'https://blanc.day',
+      'CF-Connecting-IP': '203.0.113.30',
+      'Content-Type': 'application/json',
+      ...headers,
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+test('the Android beta list has its own double opt-in and joins neither the newsletter nor the Mail waitlist', async (t) => {
+  const env = { ...environment(), ADMIN_TOKEN: 'admin', SIGNUP_ALERT_TO: 'support@blanc.day' };
+  const originalFetch = globalThis.fetch;
+  const mails = [];
+  globalThis.fetch = async (_url, init) => {
+    mails.push(JSON.parse(init.body));
+    return new Response(JSON.stringify({ id: `mail-${mails.length}` }), { status: 200 });
+  };
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  assert.equal((await worker.fetch(androidBetaRequest({ email: 'a@example.com' }, { Origin: 'https://evil.example' }), env)).status, 403);
+  const preflight = await worker.fetch(new Request('https://newsletter.test/android-beta', { method: 'OPTIONS', headers: { Origin: 'https://blanc.day' } }), env);
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), 'https://blanc.day');
+  assert.equal((await worker.fetch(androidBetaRequest({ email: 'nope' }), env)).status, 400);
+  assert.equal(mails.length, 0);
+
+  const pending = await worker.fetch(androidBetaRequest({ email: ' Tester@Example.com ', website: '' }), env);
+  assert.equal(pending.status, 202);
+  const [mail] = mails;
+  assert.deepEqual(mail.to, ['tester@example.com']);
+  assert.match(mail.subject, /Blanc for Android beta/);
+  assert.match(mail.text, /does not subscribe you to the Blanc newsletter/);
+  assert.match(mail.text, /deleted when the beta ends/);
+  assert.equal(await env.SUBSCRIBERS.get('androidbeta:tester@example.com'), null, 'nothing is on the list before confirmation');
+
+  // A beta token confirms nothing on the other lists.
+  const token = mail.text.match(/\/android-beta\/confirm\?token=([A-Za-z0-9_-]{43})/)?.[1];
+  assert.ok(token);
+  for (const other of ['/confirm', '/mail-waitlist/confirm']) {
+    assert.match(await (await worker.fetch(new Request(`https://newsletter.test${other}?token=${token}`), env)).text(), /invalid or expired/, other);
+  }
+
+  const confirmed = await worker.fetch(new Request(`https://newsletter.test/android-beta/confirm?token=${token}`), env);
+  assert.match(await confirmed.text(), /on the beta list/);
+  const record = await env.SUBSCRIBERS.get('androidbeta:tester@example.com', { type: 'json' });
+  assert.match(record.unsubscribeToken, /^[A-Za-z0-9_-]{43}$/);
+  assert.equal(await env.SUBSCRIBERS.get('sub:tester@example.com'), null);
+  assert.equal(await env.SUBSCRIBERS.get('mailwait:tester@example.com'), null);
+  assert.match(mails.at(-1).subject, /^New Blanc for Android beta signup: tester@example\.com$/);
+  assert.match(mails.at(-1).text, /That makes 1 person on the beta list\./);
+
+  assert.equal((await (await worker.fetch(admin('/subscribers'), env)).json()).count, 0);
+  assert.equal((await (await worker.fetch(admin('/mail-waitlist/members'), env)).json()).count, 0);
+  const beta = await (await worker.fetch(admin('/android-beta/members'), env)).json();
+  assert.deepEqual(beta.subscribers.map(({ email }) => email), ['tester@example.com']);
+  assert.match(beta.subscribers[0].unsubscribeUrl, /^https:\/\/blanc-newsletter\.bnfy-441\.workers\.dev\/android-beta\/leave\?token=/);
+
+  const left = await worker.fetch(new Request(`https://newsletter.test/android-beta/leave?token=${record.unsubscribeToken}`), env);
+  assert.match(await left.text(), /removed from the Blanc for Android beta list/);
+  assert.equal(await env.SUBSCRIBERS.get('androidbeta:tester@example.com'), null);
+});
+
+test('Android beta honeypot hits are quarantined on their own and send nothing', async (t) => {
+  const env = environment();
+  const originalFetch = globalThis.fetch;
+  let mailCalls = 0;
+  globalThis.fetch = async () => { mailCalls += 1; return new Response('{}'); };
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  const trapped = await worker.fetch(androidBetaRequest({ email: 'bot@example.com', website: 'x' }), env);
+  assert.equal(trapped.status, 202);
+  assert.equal(mailCalls, 0);
+  assert.ok(await env.SUBSCRIBERS.get('androidbeta-hp:bot@example.com'));
+  assert.equal(await env.SUBSCRIBERS.get('hp:bot@example.com'), null);
+  assert.equal(await env.SUBSCRIBERS.get('mailwait-hp:bot@example.com'), null);
+});
+
+test('Android beta admin endpoints fail closed, and each purge empties only its own list', async (t) => {
+  const env = { ...environment(), ADMIN_TOKEN: 'admin' };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('{}');
+  t.after(() => { globalThis.fetch = originalFetch; });
+
+  await env.SUBSCRIBERS.put('sub:reader@example.com', JSON.stringify({ ts: 't' }));
+  await env.SUBSCRIBERS.put('mailwait:waiting@example.com', JSON.stringify({ ts: 't' }));
+  await env.SUBSCRIBERS.put('androidbeta:tester@example.com', JSON.stringify({ ts: 't' }));
+  await env.SUBSCRIBERS.put('androidbeta-leave:hash', 'tester@example.com');
+  await env.SUBSCRIBERS.put('androidbeta-hp:bot@example.com', JSON.stringify({ ts: 't' }));
+
+  assert.equal((await worker.fetch(admin('/android-beta/members', 'GET', null), env)).status, 401);
+  assert.equal((await worker.fetch(admin('/android-beta/members', 'DELETE', 'wrong'), env)).status, 401);
+  assert.equal((await worker.fetch(admin('/android-beta/member?email=tester@example.com', 'DELETE', null), env)).status, 401);
+  assert.equal((await worker.fetch(admin('/android-beta/members', 'DELETE'), env)).status, 400);
+  assert.ok(await env.SUBSCRIBERS.get('androidbeta:tester@example.com'));
+
+  const purged = await worker.fetch(admin('/android-beta/members?confirm=delete-all', 'DELETE'), env);
+  assert.deepEqual(await purged.json(), { deleted: 1, remaining: false });
+  assert.deepEqual([...env.SUBSCRIBERS.values.keys()].sort(), ['mailwait:waiting@example.com', 'sub:reader@example.com']);
+
+  await env.SUBSCRIBERS.put('androidbeta:tester@example.com', JSON.stringify({ ts: 't' }));
+  await worker.fetch(admin('/mail-waitlist/members?confirm=delete-all', 'DELETE'), env);
+  assert.deepEqual([...env.SUBSCRIBERS.values.keys()].sort(), ['androidbeta:tester@example.com', 'sub:reader@example.com']);
+
+  assert.equal((await worker.fetch(admin('/android-beta/member?email=Tester@Example.com', 'DELETE'), env)).status, 204);
+  assert.deepEqual([...env.SUBSCRIBERS.values.keys()], ['sub:reader@example.com']);
+});
+
+test('unknown paths beside a waitlist are not routes', async () => {
+  const env = { ...environment(), ADMIN_TOKEN: 'admin' };
+  for (const pathname of ['/android-beta/', '/android-betas', '/android-beta/other', '/mail-waitlist/x']) {
+    assert.equal((await worker.fetch(admin(pathname), env)).status, 404, pathname);
+  }
+});
+
+// Signs up through `request`, then returns the confirmation link from the mail.
+async function signUpAndGetLink(env, request, mails) {
+  await worker.fetch(request, env);
+  return mails.at(-1).text.match(/https:\/\/\S+\/confirm\?token=[A-Za-z0-9_-]{43}/)[0];
+}
+
+test('opening a used confirmation link again shows success while the address is on the list, and alerts once', async (t) => {
+  for (const [name, request, member, leave] of [
+    ['newsletter', () => subscribeRequest({ email: 'twice@example.com' }), 'sub:twice@example.com', '/unsubscribe'],
+    ['Android beta', () => androidBetaRequest({ email: 'twice@example.com' }), 'androidbeta:twice@example.com', '/android-beta/leave'],
+  ]) {
+    const env = { ...environment(), SIGNUP_ALERT_TO: 'support@blanc.day', ADMIN_TOKEN: 'admin' };
+    const originalFetch = globalThis.fetch;
+    const mails = [];
+    globalThis.fetch = async (_url, init) => { mails.push(JSON.parse(init.body)); return new Response('{}'); };
+    t.after(() => { globalThis.fetch = originalFetch; });
+
+    const link = await signUpAndGetLink(env, request(), mails);
+    const first = await (await worker.fetch(new Request(link), env)).text();
+    const again = await (await worker.fetch(new Request(link), env)).text();
+    assert.doesNotMatch(first, /invalid or expired/, name);
+    assert.equal(again, first, `${name}: the repeat visit gets the same page`);
+    assert.equal(mails.filter((m) => /^New /.test(m.subject)).length, 1, `${name}: one signup notice`);
+
+    // Leaving deletes the record and the marker, so the old link no longer says "on the list".
+    const record = await env.SUBSCRIBERS.get(member, { type: 'json' });
+    const leaveUrl = `https://newsletter.test${leave}?token=${record.unsubscribeToken}`;
+    await worker.fetch(new Request(leaveUrl), env);
+    assert.equal(await env.SUBSCRIBERS.get(member), null, name);
+    assert.match(await (await worker.fetch(new Request(link), env)).text(), /invalid or expired/, name);
+    assert.deepEqual([...env.SUBSCRIBERS.values.values()].filter((v) => v.includes('twice@example.com')), [], `${name}: no copy of the address is left`);
+  }
+});
+
+test('admin removal and a second confirmation drop the used-link marker', async (t) => {
+  const env = { ...environment(), ADMIN_TOKEN: 'admin' };
+  const originalFetch = globalThis.fetch;
+  const mails = [];
+  globalThis.fetch = async (_url, init) => { mails.push(JSON.parse(init.body)); return new Response('{}'); };
+  t.after(() => { globalThis.fetch = originalFetch; });
+  const markers = () => [...env.SUBSCRIBERS.values.entries()].filter(([k, v]) => k.startsWith('androidbeta-pending:') && v.includes('confirmedAt'));
+
+  // Two requests pending at once (the cooldown has passed), both confirmed:
+  // the second replaces the first's marker, and the first link stops working.
+  const firstLink = await signUpAndGetLink(env, androidBetaRequest({ email: 'again@example.com' }), mails);
+  await env.SUBSCRIBERS.delete([...env.SUBSCRIBERS.values.keys()].find((k) => k.startsWith('androidbeta-sent:')));
+  const secondLink = await signUpAndGetLink(env, androidBetaRequest({ email: 'again@example.com' }), mails);
+  assert.notEqual(firstLink, secondLink);
+  await worker.fetch(new Request(firstLink), env);
+  assert.equal(markers().length, 1);
+  await worker.fetch(new Request(secondLink), env);
+  assert.equal(markers().length, 1);
+  assert.match(await (await worker.fetch(new Request(firstLink), env)).text(), /invalid or expired/);
+  assert.match(await (await worker.fetch(new Request(secondLink), env)).text(), /on the beta list/);
+
+  assert.equal((await worker.fetch(admin('/android-beta/member?email=again@example.com', 'DELETE'), env)).status, 204);
+  assert.equal(markers().length, 0);
+  assert.deepEqual([...env.SUBSCRIBERS.values.values()].filter((v) => v.includes('again@example.com')), []);
+});
+
+test('a used-link marker expires with the link and the purge deletes it', async (t) => {
+  const env = { ...environment(), ADMIN_TOKEN: 'admin' };
+  const originalFetch = globalThis.fetch;
+  const mails = [];
+  globalThis.fetch = async (_url, init) => { mails.push(JSON.parse(init.body)); return new Response('{}'); };
+  t.after(() => { globalThis.fetch = originalFetch; });
+  const ttls = new Map();
+  const put = env.SUBSCRIBERS.put.bind(env.SUBSCRIBERS);
+  env.SUBSCRIBERS.put = async (key, value, options) => { ttls.set(key, options?.expirationTtl); return put(key, value, options); };
+
+  await worker.fetch(new Request(await signUpAndGetLink(env, androidBetaRequest({ email: 'ttl@example.com' }), mails)), env);
+  const [marker] = [...env.SUBSCRIBERS.values.entries()].find(([, v]) => v.includes('confirmedAt'));
+  assert.equal(ttls.get(marker), 24 * 60 * 60);
+
+  await worker.fetch(admin('/android-beta/members?confirm=delete-all', 'DELETE'), env);
+  assert.equal(env.SUBSCRIBERS.values.has(marker), false);
 });
 
 // Records console.error lines for one test and restores it afterwards.
@@ -578,24 +774,32 @@ test('missing Worker configuration is logged by name only', async (t) => {
 });
 
 test('the branded email layout escapes text and keeps the lockup PNG served by the site', async () => {
-  const { renderEmail, LOCKUP_URL, FONT_URL } = await import(pathToFileURL(path.resolve(__dirname, '../../cloudflare/newsletter-worker/src/email.js')));
+  const { renderEmail, LOCKUP_URL, FONT_URL, DISPLAY_FONT_URL } = await import(pathToFileURL(path.resolve(__dirname, '../../cloudflare/newsletter-worker/src/email.js')));
   const html = renderEmail({ heading: 'A <b> & "c"', paragraphs: ['x < y', { lead: 'L&', text: '<i>' }], action: { label: 'Go', url: 'https://blanc.day/?a=1&b=2' } });
   assert.ok(html.includes('A &lt;b&gt; &amp; &quot;c&quot;'));
   assert.ok(html.includes('x &lt; y'));
   assert.ok(html.includes('L&amp;</strong> &lt;i&gt;'));
   assert.ok(html.includes('href="https://blanc.day/?a=1&amp;b=2"'));
   assert.ok(!/<svg|\.webp/.test(html), 'no SVG or WebP, which email clients drop');
-  // The only <style> declares the web font; everything else is inline.
-  assert.deepEqual(html.match(/<style>[^<]*<\/style>/g), [`<style>@font-face{font-family:'Instrument Sans';src:url(${FONT_URL}) format('woff2');font-weight:400 700;font-stretch:75% 100%;font-style:normal;}</style>`]);
-  assert.ok(!/Newsreader|Inter,/.test(html), 'emails no longer use Newsreader or Inter');
-  const fontFile = readFileSync(path.resolve(__dirname, '../../site/public', `.${new URL(FONT_URL).pathname}`));
-  assert.deepEqual(fontFile, readFileSync(path.resolve(__dirname, '../../src/renderer/pages/instrument-sans-latin-wdth-normal.woff2')), 'site serves the app\'s own Instrument Sans file');
+  // The only <style> declares the website's two Allo faces; everything else is inline.
+  assert.deepEqual(html.match(/<style>[^<]*<\/style>/g), [`<style>@font-face{font-family:'Allo Text';src:url(${FONT_URL}) format('woff2');font-weight:400 700;font-style:normal;}@font-face{font-family:'Allo Display';src:url(${DISPLAY_FONT_URL}) format('woff2');font-weight:900;font-style:normal;}</style>`]);
+  assert.ok(!/Newsreader|Inter,|Instrument Sans/.test(html), 'emails use neither Newsreader, Inter nor Instrument Sans');
+  // The tagline was retired on December 12, 2026 (owner).
+  assert.ok(!/little less browser/i.test(html), 'no tagline');
+  for (const url of [FONT_URL, DISPLAY_FONT_URL]) {
+    assert.ok(existsSync(path.resolve(__dirname, '../../site/public', `.${new URL(url).pathname}`)), `site serves ${url}`);
+  }
   const headers = readFileSync(SITE_HEADERS_PATH, 'utf8');
-  assert.match(headers, /\/fonts\/instrument-sans\/\*\n  ! Cross-Origin-Resource-Policy\n  Access-Control-Allow-Origin: \*/, 'mail apps on other origins may load the font');
+  assert.match(headers, /\/fonts\/allo\/\*\n  ! Cross-Origin-Resource-Policy\n  Access-Control-Allow-Origin: \*/, 'mail apps on other origins may load the fonts');
   assert.match(headers, /\/press\/blanc-lockup-ink-480\.png\n  ! Cross-Origin-Resource-Policy/, 'mail apps on other origins may load the lockup');
+  assert.match(headers, /\/press\/blanc-mail-lockup-ink-480\.png\n  ! Cross-Origin-Resource-Policy/, 'mail apps on other origins may load the Blanc Mail lockup');
+  assert.match(headers, /\/email\/\*\n  ! Cross-Origin-Resource-Policy/, 'mail apps on other origins may load broadcast images');
+  const mailLockup = readFileSync(path.resolve(__dirname, '../../site/public/press/blanc-mail-lockup-ink-480.png'));
+  assert.deepEqual([mailLockup.readUInt32BE(16), mailLockup.readUInt32BE(20)], [480, 93], 'Blanc Mail lockup PNG is 480 × 93, drawn at 220 × 43 by Blanc Mail\'s emails');
   const published = new URL(LOCKUP_URL).pathname;
   const file = readFileSync(path.resolve(__dirname, '../../site/public', `.${published}`));
   assert.deepEqual([file.readUInt32BE(16), file.readUInt32BE(20)], [480, 142], 'lockup PNG is 480 × 142, drawn at 160 × 47');
+  assert.ok(html.includes('width="160" height="47"'), 'the lockup keeps its shape');
 });
 
 const SYNC_PATH = path.resolve(__dirname, '../../cloudflare/newsletter-worker/src/resend-sync.js');

@@ -1,0 +1,128 @@
+diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+index afbf77b..907be87 100644
+--- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
++++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+@@ -221,6 +221,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+   // Blanc's own controls (S1.7): the Island, Bangs and Blocking switches.
+   // Their readers normalize what they read, as for Blanc's own pages.
+   (*s_allowlist)["blanc.island.size"] = settings_api::PrefType::kString;
++  (*s_allowlist)["blanc.app_icon"] = settings_api::PrefType::kString;
+   (*s_allowlist)["blanc.island.hover_open"] = settings_api::PrefType::kBoolean;
+   (*s_allowlist)["blanc.island.auto_hide"] = settings_api::PrefType::kBoolean;
+   (*s_allowlist)["blanc.island.auto_hide_style"] =
+diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index 0f30f44..7900992 100644
+--- a/chrome/browser/prefs/browser_prefs.cc
++++ b/chrome/browser/prefs/browser_prefs.cc
+@@ -2208,6 +2208,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+   registry->RegisterBooleanPref("blanc.island.search_priority_results", false);
+   // Blanc's own pages: Sunrise or Neutral (S1.7).
+   registry->RegisterStringPref("blanc.appearance.surface_style", "sunrise");
++  // Shipping's appIcon (F17): the Dock icon, on macOS.
++  registry->RegisterStringPref("blanc.app_icon", "sunrise");
+   // Call audio (S1.7): automatic, stable or resilient, as shipping; it
+   // reaches renderers through RendererPreferences.
+   registry->RegisterStringPref("blanc.webrtc.audio_buffer", "automatic");
+diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
+index 528bbe9..ac37168 100644
+--- a/chrome/browser/resources/settings/about_page/about_page.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.ts
+@@ -26,6 +26,7 @@ import {assert, assertNotReachedCase} from 'chrome://resources/js/assert.js';
+ // <if expr="_google_chrome">
+ import {OpenWindowProxyImpl} from 'chrome://resources/js/open_window_proxy.js';
+ // </if>
++import {OpenWindowProxyImpl as BlancOpenWindow} from 'chrome://resources/js/open_window_proxy.js';
+ import {sanitizeInnerHtml} from 'chrome://resources/js/parse_html_subset.js';
+ import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+ import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
+@@ -233,6 +234,17 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   }
+   // </if>
+ 
++  // Read here, not through $i18n{}: its "$4/month" would be taken for a
++  // dangling placeholder.
++  protected blancPatronCheckout_(): string {
++    return loadTimeData.getString('blancPatronCheckout');
++  }
++
++  protected onBlancPatronClick_() {
++    BlancOpenWindow.getInstance().openUrl(
++        'https://buy.polar.sh/polar_cl_auwRq39Q2hIVLJwANEqFWgWuZ8DGjdJmEI4mE0JaNDf');
++  }
++
+   protected onHelpClick_() {
+     this.aboutBrowserProxy_.openHelpPage();
+   }
+diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+index efc7d33..fab6997 100644
+--- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+@@ -30,6 +30,12 @@ ${!this.promoteUpdaterStatus_.hidden ? html`
+   </div>
+ ` : ''}
+ </if>
++<!-- Blanc (S2, owner): the preview offers the checkout only; key activation
++     comes with the release channel. -->
++<cr-link-row class="hr" id="patronCheckout" @click="${this.onBlancPatronClick_}"
++    label="$i18n{blancPatron}" .subLabel="${this.blancPatronCheckout_()}"
++    external>
++</cr-link-row>
+ <cr-link-row class="hr" id="help" @click="${this.onHelpClick_}"
+     label="$i18n{aboutGetHelpUsingChrome}" external>
+ </cr-link-row>
+diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+index e584c2d..ee719bd 100644
+--- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
++++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+@@ -136,6 +136,20 @@ export function getHtml(this: SettingsAppearancePageElement) {
+           .menuOptions="${this.blancSurfaceStyleOptions_}">
+       </settings-dropdown-menu>
+     </div>
++<if expr="is_macosx">
++    <!-- Blanc's app icon (F17): shipping's macOS catalog. -->
++    <div id="blancAppIconRow" class="cr-row">
++      <div class="flex cr-padded-text" aria-hidden="true">
++        <div>$i18n{blancAppIcon}</div>
++        <div class="secondary">$i18n{blancAppIconHint}</div>
++      </div>
++      <settings-dropdown-menu id="blancAppIcon" no-label-float
++          pref-key="blanc.app_icon"
++          label="$i18n{blancAppIcon}"
++          .menuOptions="${this.blancAppIconOptions_}">
++      </settings-dropdown-menu>
++    </div>
++</if>
+     <div class="hr"
+         ?hidden="${!this.showHr_(
+             this.pageVisibility_.setTheme, this.pageVisibility_.homeButton)}">
+diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
+index 0e4739b..a314997 100644
+--- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
++++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
+@@ -155,6 +155,9 @@ export class SettingsAppearancePageElement extends
+       blancIslandAutoHidePref_: {type: Object},
+       blancIslandAutoHideStyleOptions_: {type: Array},
+       blancIslandSizeOptions_: {type: Array},
++      // <if expr="is_macosx">
++      blancAppIconOptions_: {type: Array},
++      // </if>
+       blancSurfaceStyleOptions_: {type: Array},
+       sidePanelAlignmentOverridesPref_: {type: Object},
+       sidePanelIsRightAlignedPref_: {type: Object},
+@@ -225,6 +228,16 @@ export class SettingsAppearancePageElement extends
+     {value: 'extra-large',
+      name: loadTimeData.getString('blancIslandSizeExtraLarge')},
+   ];
++  // <if expr="is_macosx">
++  // Shipping's APP_ICON_LABELS: names, the same in every language.
++  protected accessor blancAppIconOptions_: DropdownMenuOptionList = [
++    {value: 'sunrise', name: 'Sunrise'},
++    {value: 'sunrise-dark', name: 'Sunrise Dark'},
++    {value: 'sunrise-gold', name: 'Sunrise Gold'},
++    {value: 'sunrise-spectrum', name: 'Sunrise Spectrum'},
++    {value: 'sunrise-amber', name: 'Sunrise Amber'},
++  ];
++  // </if>
+   protected accessor blancSurfaceStyleOptions_: DropdownMenuOptionList = [
+     {value: 'sunrise', name: loadTimeData.getString('blancSurfaceStyleSunrise')},
+     {value: 'neutral', name: loadTimeData.getString('blancSurfaceStyleNeutral')},

@@ -1,10 +1,40 @@
 // Pure logic for the website's /dl/* counted download redirect.
 // No Workers APIs here — unit-tested by test/unit/ping-worker-dl.test.js.
 
-// The four site download targets. Mirrors site/src/scripts/site.js pickAsset:
-// a Mac UA can't reveal arm64 vs x64, so there is deliberately no '/dl/mac' —
-// generic Mac CTAs go to /download where both artifacts are explicit.
-export const DL_TARGETS = new Set(['mac-arm64', 'mac-x64', 'win', 'linux']);
+// The site's download targets. The release-asset ones mirror site/src/scripts/site.js
+// pickAsset: a Mac UA can't reveal arm64 vs x64, so there is deliberately no '/dl/mac' —
+// generic Mac CTAs go to /download where both artifacts are explicit. The
+// betas are fixed redirects (fixedDownload).
+export const DL_TARGETS = new Set(['mac-arm64', 'mac-x64', 'win', 'linux', 'beta', 'beta-win',
+  'beta-linux-x64-deb', 'beta-linux-x64-rpm', 'beta-linux-arm64-deb', 'beta-linux-arm64-rpm']);
+
+// Blanc Beta, the Chromium preview (owner, 2026-11-14): /dl/beta is counted like
+// the others but always answers with the current beta's DMG, never the latest
+// (stable) release. Update with site/src/data/blanc-beta.json for each beta;
+// test/unit/site-blanc-beta.test.js keeps the two equal.
+export const BETA_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-2.0.0-beta.23/Blanc-Beta-2.0.0-beta.23-mac-arm64.dmg';
+
+// Blanc Beta for Windows (owner, 2026-11-21): /dl/beta-win answers with its
+// public online installer. Update with site/src/data/blanc-beta-windows.json;
+// test/unit/site-blanc-beta-windows.test.js keeps the two equal.
+export const BETA_WINDOWS_DOWNLOAD = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-windows-160.0.8195.952/Blanc-Beta-Setup-160.0.8195.952.exe';
+
+// Blanc Beta for Linux (owner, 2026-11-23): one counted route per package.
+// Update with site/src/data/blanc-beta-linux.json;
+// test/unit/site-blanc-beta-linux.test.js keeps the two equal.
+const BETA_LINUX_RELEASE = 'https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-160.0.8195.951/';
+export const BETA_LINUX_DOWNLOADS = Object.freeze({
+  'beta-linux-x64-deb': BETA_LINUX_RELEASE + 'blanc-beta_160.0.8195.951-1_amd64.deb',
+  'beta-linux-x64-rpm': BETA_LINUX_RELEASE + 'blanc-beta-160.0.8195.951-1.x86_64.rpm',
+  'beta-linux-arm64-deb': BETA_LINUX_RELEASE + 'blanc-beta_160.0.8195.951-1_arm64.deb',
+  'beta-linux-arm64-rpm': BETA_LINUX_RELEASE + 'blanc-beta-160.0.8195.951-1.aarch64.rpm',
+});
+
+export function fixedDownload(target) {
+  if (target === 'beta') return BETA_DOWNLOAD;
+  if (target === 'beta-win') return BETA_WINDOWS_DOWNLOAD;
+  return Object.hasOwn(BETA_LINUX_DOWNLOADS, target) ? BETA_LINUX_DOWNLOADS[target] : null;
+}
 
 // Public Ads Manager data-source identifier. The API credential stays in the
 // OPENAI_CONVERSIONS_API_KEY Worker secret and never enters source or the site.
@@ -32,6 +62,16 @@ export function buildDownloadConversionEvent({ target, oppref, timestampMs, even
     opt_out: true,
     data: { type: 'custom', platform: target },
   };
+}
+
+// Containment pins: a target listed here redirects to a fixed asset instead of
+// the latest release, for when a release must not reach new downloads on one
+// platform. Empty since 1.43.1 restored Linux (1.43.0's AppImage needed glibc
+// 2.38, so Linux was held at 1.42.1 from October 24, 2026 until 1.43.1).
+export const PINNED_DOWNLOADS = Object.freeze({});
+
+export function pinnedDownload(target) {
+  return Object.hasOwn(PINNED_DOWNLOADS, target) ? PINNED_DOWNLOADS[target] : null;
 }
 
 // Pick the artifact for a target from a release's assets

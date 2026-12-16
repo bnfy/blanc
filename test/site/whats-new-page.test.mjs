@@ -86,7 +86,7 @@ test('controls use the site\'s own button, link and capture styles', async () =>
   assert.equal(await section.locator('a.text-link.wn-learn-more').count(), 1, 'Learn more is a text link');
   assert.equal(await section.locator('figure.product-capture.released-capture').count(), 1, 'captures sit in the site frame');
   const ink = await section.locator('.wn-next').evaluate((el) => getComputedStyle(el).backgroundColor);
-  assert.equal(ink, 'rgb(17, 17, 17)', 'the shared --site-accent ink');
+  assert.equal(ink, 'rgb(35, 28, 17)', 'the shared --site-accent ink');
   assert.equal(await page.locator('[data-color]').count(), 0, 'no Spaces colors on website chrome');
   await context.close();
 });
@@ -97,7 +97,7 @@ test('tiles, Next and arrow keys move between highlights and Next wraps', async 
   assert.deepEqual(await visibleSections(page), [ids[1]]);
   assert.equal(await page.locator('.wn-tile').nth(1).getAttribute('aria-current'), 'true');
   const selected = await page.locator('.wn-tile').nth(1).evaluate((el) => getComputedStyle(el).borderTopColor);
-  assert.equal(selected, 'rgb(14, 14, 14)', 'the selected card is outlined in the site ink, not gold');
+  assert.equal(selected, 'rgb(35, 28, 17)', 'the selected card is outlined in the site ink, not gold');
   assert.equal(new URL(page.url()).hash, `#${ids[1]}`);
   await page.locator(`#${ids[1]} .wn-next`).click();
   assert.deepEqual(await visibleSections(page), [ids[2]]);
@@ -243,8 +243,11 @@ test('/whats-new leads to the newest page and is not indexed', async () => {
   const html = await (await fetch(`${baseURL}/whats-new`)).text();
   assert.match(html, /<meta name="robots" content="noindex,follow">/);
   // An upcoming page (its release not public yet) is left out of the redirect.
-  const released = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'site/src/data/releases.json'), 'utf8')).map((r) => r.version));
-  const newest = byRelease.find((p) => released.has(`${p.release}.0`));
+  // A feature line is public from its first published version: 1.44 went
+  // public at 1.44.1, since 1.44.0 was never published.
+  const released = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'site/src/data/releases.json'), 'utf8'))
+    .map((r) => r.version.split('.').slice(0, 2).join('.')));
+  const newest = byRelease.find((p) => released.has(p.release));
   const { context, page } = await open('/whats-new');
   await page.waitForURL(new RegExp(`/whats-new/${newest.release.replace('.', '\\.')}$`));
   await context.close();

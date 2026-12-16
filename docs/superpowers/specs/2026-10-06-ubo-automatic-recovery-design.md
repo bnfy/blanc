@@ -3,6 +3,8 @@
 **Date:** 2026-10-06
 **Status:** approved 2026-10-06 (revision 3, after two reviews) — implemented in
 https://github.com/bnfy/blanc/pull/596
+**Amended by:** `docs/superpowers/specs/2026-12-07-ubo-outage-tab-recovery-design.md`
+(a later episode once the budget allows, outage reloads after manual Retry)
 **Amends:** the runtime-failure behavior in
 `docs/ublock-origin-implementation-2026-10-02.md` ("timeout/background loss
 cancels affected requests and marks failure") and the matching sentence in

@@ -1,0 +1,100 @@
+diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/sessions/session_restore.cc
+index f26dec5..a5ae5ba 100644
+--- a/chrome/browser/sessions/session_restore.cc
++++ b/chrome/browser/sessions/session_restore.cc
+@@ -768,6 +768,14 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
+       return;
+     }
+ 
++    if (blanc_prototype::IsEnabled() && !shared_close_plan_ready_) {
++      if (!shared_close_plan_pending_) {
++        shared_close_plan_pending_ = true;
++        blanc_prototype::ReadSharedSessionPlan(profile_, base::BindOnce(
++            &SessionRestoreImpl::OnSharedClosePlan, weak_factory_.GetWeakPtr()));
++      }
++      return;
++    }
+     SortWindowsByWindowId();
+ 
+     if (synchronous_) {
+@@ -781,6 +789,17 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
+     ProcessSessionWindowsAndNotify(&windows_, active_window_id_);
+   }
+ 
++  void OnSharedClosePlan(std::string plan) {
++    // The weak callback owns no raw pointer into a destroyed restore job.
++    // No restored view exists yet, including the selected page.
++    blanc_prototype::ApplySharedSessionPlan(&windows_, plan);
++    shared_close_plan_ready_ = true;
++    ProcessSessionWindowsIfReady();
++  }
++
++  bool shared_close_plan_pending_ = false;
++  bool shared_close_plan_ready_ = false;
++
+   // This helper, based on the restore_apps_ state tells us if we're ready to
+   // begin restoring windows. There's two ways we are ready to process:
+   // 1. we aren't restoring apps, and have browser_windows.
+@@ -1262,6 +1281,11 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
+       new_group = it->second;
+     }
+ 
++    // Native restore remaps group tokens; retain the corresponding shared
++    // identity before the first live capture can interpret it as a new group.
++    if (tab.group && new_group)
++      blanc_prototype::RemapWindowSharedGroup(browser, tab.group->ToString(), new_group->ToString());
++
+     // Apply the stored group.
+     WebContents* web_contents = chrome::AddRestoredTab(
+         browser, tab.navigations, tab_index, selected_index,
+diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
+index 20f09af..a797568 100644
+--- a/chrome/browser/sessions/session_service_base.cc
++++ b/chrome/browser/sessions/session_service_base.cc
+@@ -689,6 +689,12 @@ void SessionServiceBase::BuildCommandsForTab(
+   if (blanc_prototype::GroupPinned(tab))
+     command_storage_manager()->AppendRebuildCommand(sessions::CreateAddTabExtraDataCommand(
+         session_id, blanc_prototype::kGroupPinKey, "1"));
++  const auto shared_id = blanc_prototype::SharedTabId(tab);
++  if (!shared_id.empty()) command_storage_manager()->AppendRebuildCommand(
++      sessions::CreateAddTabExtraDataCommand(session_id, blanc_prototype::kSharedTabIdKey, shared_id));
++  const auto replay = blanc_prototype::SharedColdNavigationToken(tab);
++  if (!replay.empty()) command_storage_manager()->AppendRebuildCommand(
++      sessions::CreateAddTabExtraDataCommand(session_id, blanc_prototype::kSharedColdNavigationKey, replay));
+   const auto custom_name = blanc_prototype::PersistentTabName(tab);
+   if (!custom_name.empty()) command_storage_manager()->AppendRebuildCommand(
+       sessions::CreateAddTabExtraDataCommand(session_id,
+@@ -802,6 +808,20 @@ void SessionServiceBase::BuildCommandsForBrowser(
+             blanc_prototype::kWindowIdentityKey, identity));
+   }
+ 
++  const auto space = blanc_prototype::WindowSpace(browser);
++  if (!space.empty()) {
++    command_storage_manager()->AppendRebuildCommand(
++        sessions::CreateAddWindowExtraDataCommand(browser->GetSessionID(),
++            blanc_prototype::kWindowSpaceKey, space));
++  }
++
++  const auto shared_groups = blanc_prototype::WindowSharedGroups(browser);
++  if (!shared_groups.empty() && shared_groups != "{}") {
++    command_storage_manager()->AppendRebuildCommand(
++        sessions::CreateAddWindowExtraDataCommand(browser->GetSessionID(),
++            blanc_prototype::kWindowSharedGroupsKey, shared_groups));
++  }
++
+   command_storage_manager()->AppendRebuildCommand(
+       sessions::CreateSetWindowBoundsCommand(
+           browser->GetSessionID(), browser->GetWindow()->GetRestoredBounds(),
+diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
+index 91453fb..52b33cf 100644
+--- a/chrome/browser/ui/browser_live_tab_context.cc
++++ b/chrome/browser/ui/browser_live_tab_context.cc
+@@ -209,6 +209,8 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
+ 
+   if (blanc_prototype::GroupPinned(tab_strip_model_->GetWebContentsAt(index)))
+     extra_data[blanc_prototype::kGroupPinKey] = "1";
++  const auto replay = blanc_prototype::SharedColdNavigationToken(tab_strip_model_->GetWebContentsAt(index));
++  if (!replay.empty()) extra_data[blanc_prototype::kSharedColdNavigationKey] = replay;
+   const auto shared = blanc_prototype::SharedTabId(tab_strip_model_->GetWebContentsAt(index));
+   if (!shared.empty()) extra_data[blanc_prototype::kSharedTabIdKey] = shared;
+   const auto name = blanc_prototype::PersistentTabName(tab_strip_model_->GetWebContentsAt(index));

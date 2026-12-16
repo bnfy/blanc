@@ -1,227 +1,668 @@
 ---
+// /mail: the Blancmail page on white (owner, December 9, 2026: "a mix of A & B",
+// the letter that opens on the app). Allo only, no serif; headings in Allo
+// Black as on the rest of the site; Sunrise gold (#BD8332, sampled from the
+// wordmark) only on large text. Real iPhone captures from preview builds, one
+// annotated Inbox that shows Spaces and Stories together, a short comparison,
+// pricing in two steps, a dark FAQ band and a signed-off close. Every sentence
+// is recorded in docs/website-mail-redesign-2026-12-04.md.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BrandMark from '../components/BrandMark.astro';
 import MailBar from '../components/MailBar.astro';
-import MailIcon from '../components/MailIcon.astro';
 import MailShot from '../components/MailShot.astro';
 import MailWaitlistForm from '../components/MailWaitlistForm.astro';
+import MailSurveyInvite from '../components/MailSurveyInvite.astro';
+import survey from '../data/mail-survey.json';
+import reservations from '../data/mail-reservations.json';
+import iphoneBeta from '../data/mail-iphone-beta.json';
+import compareData from '../data/mail-compare.json';
+import { summaryColumns, summaryRows, notStatedShort } from '../data/mail-compare-summary.mjs';
+import { priceFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
+import { mailQuestions as questions } from '../data/mail-questions.mjs';
+import { hairline, HAIRLINE_VIEWBOX } from '../data/hairline-icons.mjs';
 import '../styles/mail.css';
+import '../styles/mail-brand.css';
+import '../styles/mail-overview.css';
+import '../styles/mail-home.css';
+
+const { open: reservationsOpen, endings } = reservations;
+const exampleAddress = `mira@${endings[0]}`;
+const columnNames = Object.fromEntries(compareData.columns.map((column) => [column.id, column.id === 'apple' ? 'iCloud+' : column.name]));
+const checkedOn = new Date(`${compareData.checked}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+// The hero's captures (owner, December 9, 2026: option C, then a light Mac
+// reading a real newsletter): the light Mac in the middle of the stone band,
+// the overlapping pair (owner, December 9, 2026): the Mac to the left, the
+// dark iPhone Mailboxes over its reader and the light iPhone Inbox in front. All three show Mira's one sample inbox at 9:41 AM.
+const MAC_HERO_HEIGHT = 1271;
+const IPHONE = { device: 'iphone', width: 1206, height: 2622, sizes: '(max-width: 760px) 30vw, 210px' } as const;
+const heroShots = [
+  { device: 'mac', width: 2200, height: MAC_HERO_HEIGHT, sizes: '(max-width: 760px) 92vw, (max-width: 1200px) 80vw, 1045px', priority: true, name: 'mac-hero-light', alt: 'Blancmail on Mac in light mode with Mailboxes folded to a rail: inbox.day, Gmail and Proton Mail together in the Studio Space, the Spaces list open, and The Public Domain Review’s issue on 1917 talking gloves in the reader' },
+  { ...IPHONE, priority: true, name: 'iphone-inbox-light', alt: 'The same Inbox on iPhone in light mode: mira@inbox.day and Gmail together, with a PDF attachment and newsletters' },
+  { ...IPHONE, name: 'iphone-mailboxes-dark', alt: 'Blancmail Mailboxes on iPhone in dark mode, with the Studio Collection and a Receipts folder' },
+];
+
+// The annotated Inbox (owner, December 9, 2026: one capture with callouts for
+// Spaces and Stories). x and y place each dot on the capture at 340px wide.
+const callouts = [
+  { side: 'left', x: 16.5, y: 71.5, title: 'Spaces', text: 'Work in one Space, home in another. A Space is a saved set of your accounts and Collections; switch to see just the mail that belongs there.' },
+  { side: 'left', x: 67.5, y: 377.5, title: 'Sign-in codes, ready to copy', text: 'When an email carries a sign-in code, it’s one tap away in your Inbox and the reader.' },
+  { side: 'left', x: 67.5, y: 499.5, title: 'Attachments in the row', text: 'The PDF someone sent sits right under their message.' },
+  { side: 'right', x: 298.5, y: 159.5, title: 'Newsletters as Stories', text: 'Pick a cover above your Inbox, tap through the latest issues, and swipe up to read the email.' },
+  { side: 'right', x: 325.5, y: 689.5, title: 'Write from anywhere', text: 'The compose button floats over your Inbox, and Undo Send takes a message back in the moment.' },
+];
+
+// Private email (owner, December 9, 2026: the message path diagram). One
+// message from Mira to three people, and what each copy is: end to end to
+// another Blanc address and to anyone who publishes a key, as Proton does;
+// standard email to everyone else. The subject is hidden only when everyone
+// on a message uses Blanc (EndToEndCopies.swift, e2e-plan.ts), so with Lee and
+// Ana on this one every copy keeps its subject visible.
+const paths = [
+  { key: 'sam', to: 'sam@inbox.day', locked: true, title: 'End-to-end encrypted', text: 'Sam’s message body is encrypted. The subject stays visible because the message also goes outside Blanc.', img: '/mail/illustrations/sam-locked.webp', w: 400, h: 315 },
+  { key: 'lee', to: 'lee@proton.me', locked: true, title: 'End-to-end encrypted', text: 'With the key Proton publishes for Lee, found automatically.', img: '/mail/illustrations/lee-locked.webp', w: 400, h: 315 },
+  { key: 'ana', to: 'ana@gmail.com', locked: false, title: 'Standard email', text: 'No published key, so it goes the usual way, readable by the servers it passes through.', img: '/mail/illustrations/ana-open.webp', w: 380, h: 414 },
+];
+
+// The three kinds of address, as on the apps' Addresses page (owner,
+// December 9, 2026: more pop). The free address leads on a dark card in large
+// type; the aliases show their on and off switches, the domain its field.
+const addressKinds = [
+  { kind: 'address', icon: 'mail', title: 'Your Blancmail address', text: 'Free in the iPhone beta, and in any browser at inbox.day.' },
+  { kind: 'alias', icon: 'at-sign', title: 'Hide-my-email aliases', text: 'Up to 10, each on or off, so a store never learns your real address. Mail you send from an alias isn’t end-to-end encrypted.' },
+  { kind: 'domain', icon: 'link', title: 'Your own domain', tag: 'With the plan', text: 'Bring a custom domain with up to 10 addresses on it, when purchases open.' },
+];
+const exampleAliases = [
+  { local: 'maple.harbor.4821', on: true },
+  { local: 'quiet.fern.1207', on: false },
+];
+
+// The Mac section's drawing (owner, December 9, 2026: accounts merge): three
+// accounts, each in its account colour from the apps' palette, flow into one
+// inbox. Words and colour only, no Mac screenshot.
+const macAccounts = [
+  { tint: 'blue', name: 'mira@inbox.day', from: 'The Public Domain Review', subject: 'Talking gloves' },
+  { tint: 'teal', name: 'Gmail', from: 'Northwind Hotels', subject: 'Your booking' },
+  { tint: 'green', name: 'Proton Mail', from: 'Lee', subject: 'Flight details' },
+];
+
+// What the Mac app adds when it follows the iPhone beta.
+const macFeatures = [
+  ['Gmail and Proton Mail', 'Each in its own color, in one calm inbox. Proton Mail is a preview and connects through Proton Mail Bridge on a paid Proton plan.'],
+  ['Move from Proton', 'Preview what fits, then copy your messages, folders and labels from a paid Proton plan via Bridge—pausing anytime.'],
+  ['One Collection across accounts', 'File a Proton flight confirmation and a Gmail hotel booking into one Trip Collection.'],
+];
+
+// Everything in Blancmail, in one spot (owner, December 9, 2026: the earlier
+// page listed every feature; the redesign had grown too high-level). One card
+// each, iPhone first, then what the Mac app adds, marked Mac. The copy
+// shortens the earlier page's.
+const everything = [
+  { icon: 'book', title: 'Newsletters as Stories', text: 'Pick a cover above your Inbox and tap through the latest issues.' },
+  { icon: 'briefcase', title: 'Spaces', text: 'Work in one Space, home in another, each with its own accounts and Collections.' },
+  { icon: 'folder', title: 'Collections', text: 'A place for mail that can wait, right beside your Inbox.' },
+  { icon: 'key', title: 'Sign-in codes, ready to copy', text: 'One tap away in your Inbox and the reader.' },
+  { icon: 'alarm-clock', title: 'Snooze', text: 'Mail comes back on time, even while your iPhone is off.' },
+  { icon: 'undo', title: 'Undo Send', text: 'Take a message back in the moment after you send it.' },
+  { icon: 'lock', title: 'End-to-end encryption', text: 'Automatic between Blanc addresses and to anyone who publishes a key. The subject line too, when everyone on the message uses Blanc.' },
+  { icon: 'at-sign', title: 'Hide-my-email aliases', text: 'Up to 10 addresses that keep your real one private, each on or off.' },
+  { icon: 'file-lock', title: 'Encrypted mailbox storage', text: 'Your iPhone makes the key that protects stored message bodies and attachments.' },
+  { icon: 'code', title: 'Read with scripts blocked', text: 'Opening a message can’t run the sender’s JavaScript.' },
+  { icon: 'eye-off', title: 'Blanc adds no tracking', text: 'No tracking pixels, counted links or read-receipt requests on the mail you send.' },
+  { icon: 'image', title: 'Choose when images load', text: 'Turn off remote images in Settings, so a sender can’t see when you opened their mail.' },
+  { icon: 'map-pin', title: 'Photos without geotags', text: 'Attached photos lose their GPS location and camera details before they go out.' },
+  { icon: 'monitor', title: 'Webmail at inbox.day', text: 'Read and write from any browser, end-to-end encryption included.' },
+  { icon: 'link', title: 'Your own domain', text: 'A custom domain with up to 10 addresses on it.', plan: true },
+  { icon: 'mails', title: 'Gmail and Proton Mail', text: 'Each in its own color, beside your Blanc address in one inbox. Proton Mail is a preview, through Proton Mail Bridge.', mac: true },
+  { icon: 'download', title: 'Move from Proton', text: 'Copy your messages, folders and labels from a paid Proton plan, and pause anytime.', mac: true },
+  { icon: 'list-filter', title: 'Rules that read like sentences', text: '“When a message is from northwind.example, label it receipts.”', mac: true },
+  { icon: 'ghost', title: 'Ghost Mode', text: 'Hide a conversation, then unlock it with Touch ID or your password.', mac: true },
+  { icon: 'signature', title: 'Templates and Send Later', text: 'Save the replies you send often, add a signature, and write now to send later.', mac: true },
+];
+
+const included = [
+  ['15 GB', 'for your Blanc address, with spam checks'],
+  ['1 domain', 'of your own, with up to 10 addresses on it'],
+  ['10 aliases', 'hide-my-email addresses, included'],
+];
+
+// The six questions people ask first; the rest are on /support.
+const faqIds = ['mail-beta', 'mail-new-address', 'mail-encryption', 'mail-trial', 'mail-reserve', 'mail-proton-switch'];
+const faq = faqIds.map((id) => questions.find((question) => question.id === id));
 ---
-<BaseLayout title="Blanc Mail — A little less inbox" description="Blanc Mail is a native Gmail client for macOS, coming soon from the makers of Blanc Browser." path="/mail" header="solid" ogImageAlt="The Blanc Sunrise mark on a warm ivory background">
+<BaseLayout title="Blancmail: Private Email — Rise and shine. It’s inbox.day." description="Private email with end-to-end encryption, a free @inbox.day address in the iPhone beta, hide-my-email aliases and, with the plan, your own custom domain. Compare Blancmail side by side." path="/mail" header="solid">
   <MailBar />
-  <main id="main-content" class="mail-page mail-home">
-    <section class="mail-home-hero" aria-labelledby="mail-home-title">
-      <MailIcon class="mail-home-icon" />
-      <h1 id="mail-home-title">A little less inbox.</h1>
-      <p class="mail-lead">Blanc Mail brings a careful, native Gmail experience to your Mac.</p>
-      <MailWaitlistForm />
-    </section>
+  <main id="main-content" class="mail-home mail-type">
 
-    <!-- The real window, from the preview build's demo inbox, wider than the
-         text column and unframed. MailShot always carries the preview label. -->
-    <MailShot name="main" class="mail-wide mail-hero-shot mail-crop-phone" eager sizes="(max-width: 1392px) 100vw, 1360px" width={2200} height={1342} alt="Blanc Mail's main window in the preview build: the sidebar, the inbox, and a photo newsletter open in the reader." />
-
-    <!-- An open row, not cards: a quick overview before the feature bento. -->
-    <section class="mail-home-section mail-strip-section" aria-labelledby="mail-home-mac">
-      <h2 id="mail-home-mac">One place to read, reply, and move on.</h2>
-      <div class="mail-strip">
-        <article>
-          <svg class="mail-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3" /><path d="M3 9h18M9 9v10.5" /></svg>
-          <h3>A native window</h3>
-          <p>Three familiar panes, keyboard friendly navigation, and a macOS app built with SwiftUI.</p>
-        </article>
-        <article>
-          <svg class="mail-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></svg>
-          <h3>Gmail first</h3>
-          <p>Connect your Google account directly. Mail is stored locally for reading and draft recovery.</p>
-        </article>
-        <article>
-          <svg class="mail-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6l-7-2.5Z" /><path d="m9 12 2.2 2.2L15.5 10" /></svg>
-          <h3>Privacy choices</h3>
-          <p>Turn off automatic remote content in Settings. An optional Private Push relay sends refresh signals without receiving mail content.</p>
-        </article>
+    <section class="mail-hero" aria-labelledby="mail-hero-title">
+      <div class="mail-hero-copy">
+        <h1 id="mail-hero-title">Rise and shine. It’s inbox.day.</h1>
+        <div class="mail-hero-side">
+          <p class="mail-hero-lead">Get a name like <strong><!--email_off-->{exampleAddress}<!--/email_off--></strong> free in the iPhone beta—and bring Gmail and Proton Mail beside it when the Mac app arrives.</p>
+          <div class="mail-actions">
+            <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+            {reservationsOpen && <a class="mail-link" href="/mail/reserve">Reserve your address</a>}
+          </div>
+          <p class="mail-note">Free while Blancmail is in beta, for iPhone with {iphoneBeta.minimumOS} or later, and on the web at inbox.day.</p>
+          <p class="mail-note">Already in the beta? <a href="/mail/beta-survey">Take the two-minute survey</a>.</p>
+          {survey.open && <p class="mail-note"><a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a></p>}
+        </div>
+      </div>
+      <div class="mail-hero-band">
+        <MailShot variant="band" shots={heroShots} />
       </div>
     </section>
 
-    <!-- Every claim below is recorded with its evidence and limits in
-         docs/website-mail-claims-2026-10-12.md; recheck it against the signed
-         Mail build before this page deploys. The vignettes are textless and
-         decorative: each shows only what its tile's copy says. -->
-    <section class="mail-home-section" aria-labelledby="mail-home-features">
-      <h2 id="mail-home-features">Every account, one calm inbox.</h2>
-      <div class="mail-feature-head">
-        <h3>Every account together</h3>
-        <p>Up to five Gmail accounts in one unified inbox, each with its own color. One search covers all of them.</p>
-      </div>
-      <MailShot name="island" class="mail-wide mail-crop-phone" sizes="(max-width: 1392px) 100vw, 1360px" width={2200} height={1342} alt="The Island searching “trip” in the preview build, listing a matching mailbox and conversations over the inbox." />
-      <div class="mail-bento" data-mail-bento>
-        <article class="mail-bento-tile is-wide">
-          <div class="mail-vignette vg-undo" aria-hidden="true">
-            <span class="vg-list"><span class="vg-row"><b></b><s></s></span><span class="vg-row is-archived"><b></b><s></s></span><span class="vg-row"><b></b><s></s></span></span>
-            <span class="vg-undo-side">
-              <span class="vg-archive"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="4" rx="1.2" /><path d="M5 8.5v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-9M10 12.5h4" /></svg></span>
-              <span class="vg-chip"><svg class="vg-ring" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" pathLength="1" /></svg><svg class="vg-undo-glyph" viewBox="0 0 24 24"><path d="M9 7.5 5.5 11 9 14.5" /><path d="M5.5 11H14a4.5 4.5 0 0 1 0 9h-1.5" /></svg></span>
+    <section id="features" class="mail-section mail-tour" aria-labelledby="tour-title">
+      <header class="mail-section-head">
+        <h2 id="tour-title">Look closer.</h2>
+        <p class="mail-aside">The Inbox as it looks in the iPhone beta today.</p>
+      </header>
+      <figure class="mail-tour-figure">
+        <div class="mail-tour-stage">
+          <div class="mail-tour-phone">
+            <img
+              src="/mail/stories/shelf.webp"
+              width="640"
+              height="1392"
+              loading="lazy"
+              decoding="async"
+              alt="The Blancmail Inbox on iPhone in the Studio Space, with newsletter Stories above it, a sign-in code, a PDF attachment and the compose button"
+            />
+            {callouts.map(({ side, x, y }, index) => (
+              <span class={`mail-tour-dot mail-tour-dot--${side}`} style={`--x: ${x}; --y: ${y}`} aria-hidden="true">{index + 1}</span>
+            ))}
+          </div>
+          <ol class="mail-tour-notes">
+            {callouts.map(({ side, x, y, title, text }) => (
+              <li class={`mail-tour-note mail-tour-note--${side}`} style={`--x: ${x}; --y: ${y}`}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </figure>
+    </section>
+
+    <section id="address" class="mail-section mail-private" aria-labelledby="address-title">
+      <header class="mail-section-head">
+        <h2 id="address-title">Private email, end-to-end encrypted.</h2>
+        <p class="mail-aside">Mail between Blanc addresses is encrypted on your iPhone or in your browser before it leaves, and opened only by the people you write to. There’s no switch to turn on.</p>
+      </header>
+      <figure class="mail-paths" data-mail-paths>
+        <figcaption class="mail-paths-caption">One message from Mira, to three people.</figcaption>
+        <div class="mail-paths-plate">
+          <div class="mail-paths-ink" aria-hidden="true">
+            <svg class="mail-paths-svg">
+              <path data-ghost="sam" class="mail-paths-ghost mail-paths-ghost--sam" />
+              <path data-ghost="lee" class="mail-paths-ghost mail-paths-ghost--lee" />
+              <path data-ghost="ana" class="mail-paths-ghost mail-paths-ghost--ana" />
+              <path data-ink="sam" class="mail-paths-stroke mail-paths-stroke--sam" />
+              <path data-ink="lee" class="mail-paths-stroke mail-paths-stroke--lee" />
+              <path data-ink="ana" class="mail-paths-stroke mail-paths-stroke--ana" />
+              <circle data-nib="sam" class="mail-paths-nib mail-paths-nib--sam" r="3" opacity="0" />
+              <circle data-nib="lee" class="mail-paths-nib mail-paths-nib--lee" r="3" opacity="0" />
+              <circle data-nib="ana" class="mail-paths-nib mail-paths-nib--ana" r="2.5" opacity="0" />
+            </svg>
+          </div>
+          <div class="mail-paths-map">
+            <div class="mail-paths-origin" data-origin>
+              <img
+                class="mail-paths-letter"
+                src="/mail/illustrations/mira-letter.webp"
+                width="420"
+                height="465"
+                loading="lazy"
+                decoding="async"
+                alt=""
+              />
+              <div class="mail-paths-origin-text">
+                <p class="mail-paths-from"><span class="sr-only">From </span><!--email_off-->{exampleAddress}<!--/email_off--></p>
+                <p class="mail-paths-sub">One email sent</p>
+              </div>
+            </div>
+            <div class="mail-paths-gap" aria-hidden="true"></div>
+            <ul class="mail-paths-list">
+              {paths.map(({ key, to, locked, title, text, img, w, h }) => (
+                <li class:list={['mail-path', { 'mail-path--open': !locked }]} data-path={key}>
+                  <div class="mail-path-spot" data-anchor={key}>
+                    {locked && (
+                      <svg class="mail-path-ticks" viewBox="0 0 34 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                        <line x1="7" y1="12" x2="4" y2="5" />
+                        <line x1="17" y1="10" x2="17" y2="2" />
+                        <line x1="27" y1="12" x2="30" y2="5" />
+                      </svg>
+                    )}
+                    <img
+                      class:list={['mail-path-art', { 'mail-path-art--open': !locked }]}
+                      data-art={key}
+                      src={img}
+                      width={w}
+                      height={h}
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                    />
+                  </div>
+                  <div class="mail-path-copy">
+                    <div class="mail-path-head">
+                      <p class="mail-path-to"><span class="sr-only">To </span><!--email_off-->{to}<!--/email_off--></p>
+                      <span class="mail-path-sep" aria-hidden="true">·</span>
+                      <p class="mail-path-state">{title}</p>
+                    </div>
+                    <p class="mail-path-note">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <button type="button" class="mail-paths-replay">Replay</button>
+        </div>
+      </figure>
+      <script is:inline>
+        // One pass, never a loop: the ink draws out from Mira's letter and each
+        // envelope settles, the first time the plate comes into view and again
+        // on Replay. Until then nothing is drawn, so scrolling in never flashes
+        // the finished picture first. Reduced motion and the phone layout show
+        // the finished drawing; so does a page without JavaScript.
+        (() => {
+          const figure = document.querySelector('[data-mail-paths]');
+          if (!figure) return;
+          const plate = figure.querySelector('.mail-paths-plate');
+          const origin = figure.querySelector('[data-origin]');
+          const keys = ['sam', 'lee', 'ana'];
+          const items = Object.fromEntries(keys.map((k) => [k, {
+            row: figure.querySelector(`[data-path="${k}"]`),
+            anchor: figure.querySelector(`[data-anchor="${k}"]`),
+            art: figure.querySelector(`[data-art="${k}"]`),
+            ink: figure.querySelector(`[data-ink="${k}"]`),
+            ghost: figure.querySelector(`[data-ghost="${k}"]`),
+            nib: figure.querySelector(`[data-nib="${k}"]`),
+            len: 0,
+            settled: false,
+          }]));
+
+          const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+          const narrow = matchMedia('(max-width: 760px)');
+          const still = () => reduced.matches || narrow.matches;
+          const schedule = {
+            sam: { lineStart: 180, lineDur: 1050, spotStart: 920, spotDur: 780 },
+            lee: { lineStart: 420, lineDur: 1050, spotStart: 1180, spotDur: 780 },
+            ana: { lineStart: 660, lineDur: 1050, spotStart: 1420, spotDur: 780 },
+          };
+          const DONE_MS = 2300;
+          const ART_START = 'translate(-34px, 6px) rotate(-5deg) scale(0.84)';
+          let playStart = 0;
+          let rafId = 0;
+          let played = false;
+          let visible = false;
+
+          const clamp01 = (v) => Math.max(0, Math.min(1, v));
+          const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+          const easeInOutQuad = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+          const layout = () => {
+            const pr = plate.getBoundingClientRect();
+            if (pr.width < 10) return;
+            const or = origin.getBoundingClientRect();
+            const startX = or.right - pr.left - 8;
+            const startY = (or.top + or.bottom) / 2 - pr.top - 12;
+            for (const k of keys) {
+              const it = items[k];
+              const ar = it.anchor.getBoundingClientRect();
+              const endX = ar.left - pr.left - 10;
+              const endY = (ar.top + ar.bottom) / 2 - pr.top;
+              const dx = endX - startX;
+              const lift = k === 'sam' ? -18 : k === 'ana' ? 18 : -4;
+              const d = `M ${startX.toFixed(1)} ${startY.toFixed(1)} C ${(startX + dx * 0.42).toFixed(1)} ${(startY + lift).toFixed(1)}, ${(endX - dx * 0.36).toFixed(1)} ${endY.toFixed(1)}, ${endX.toFixed(1)} ${endY.toFixed(1)}`;
+              it.ghost.setAttribute('d', d);
+              it.ink.setAttribute('d', d);
+              it.len = it.ink.getTotalLength();
+            }
+          };
+
+          // The finished drawing: the stylesheet's own look, with each row settled.
+          const settleAll = () => {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+            for (const k of keys) {
+              const it = items[k];
+              it.settled = true;
+              it.art.style.opacity = '';
+              it.art.style.transform = '';
+              it.ink.style.opacity = '';
+              it.ink.style.strokeDasharray = '';
+              it.ink.style.strokeDashoffset = '';
+              it.nib.setAttribute('opacity', '0');
+              it.row.classList.remove('is-ticking');
+              it.row.classList.add('is-settled');
+            }
+          };
+
+          // Before the first frame: an empty plate, only the faint ghost lines.
+          const prime = () => {
+            figure.classList.add('is-animated');
+            for (const k of keys) {
+              const it = items[k];
+              it.settled = false;
+              it.art.style.opacity = '0';
+              it.art.style.transform = ART_START;
+              it.ink.style.opacity = '0';
+              it.nib.setAttribute('opacity', '0');
+              it.row.classList.remove('is-settled', 'is-ticking');
+            }
+          };
+
+          const frame = (now) => {
+            const t = now - playStart;
+            for (const k of keys) {
+              const it = items[k];
+              const s = schedule[k];
+              const lp = easeInOutQuad(clamp01((t - s.lineStart) / s.lineDur));
+              if (lp > 0 && it.len) {
+                if (k === 'ana') {
+                  it.ink.style.strokeDashoffset = `${(1 - lp) * 32}`;
+                  it.ink.style.opacity = (lp * 0.78).toFixed(3);
+                } else {
+                  it.ink.style.strokeDasharray = `${it.len}`;
+                  it.ink.style.strokeDashoffset = `${it.len * (1 - lp)}`;
+                  it.ink.style.opacity = '0.85';
+                }
+                if (Math.abs(lp - 0.5) < 0.48) {
+                  const pt = it.ink.getPointAtLength(it.len * lp);
+                  it.nib.setAttribute('cx', pt.x.toFixed(1));
+                  it.nib.setAttribute('cy', pt.y.toFixed(1));
+                  it.nib.setAttribute('opacity', '0.85');
+                } else {
+                  it.nib.setAttribute('opacity', '0');
+                }
+              }
+
+              const sp = clamp01((t - s.spotStart) / s.spotDur);
+              if (sp >= 1) {
+                if (!it.settled) {
+                  it.settled = true;
+                  it.art.style.opacity = '';
+                  it.art.style.transform = '';
+                  it.row.classList.add('is-settled');
+                  if (k !== 'ana') it.row.classList.add('is-ticking');
+                }
+              } else if (sp > 0) {
+                const e = easeOutCubic(sp);
+                const ty = (k === 'sam' ? 8 : k === 'ana' ? -8 : 3) * (1 - e);
+                it.art.style.opacity = clamp01(sp / 0.35).toFixed(3);
+                it.art.style.transform = `translate(${(-34 * (1 - e)).toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${(-4.5 * (1 - e)).toFixed(2)}deg) scale(${(0.84 + 0.16 * e).toFixed(3)})`;
+              }
+            }
+            if (t >= DONE_MS) {
+              // Hand the lines back to the stylesheet, so a later resize can't
+              // leave a dash length from the old path.
+              for (const k of keys) {
+                const ink = items[k].ink;
+                ink.style.opacity = '';
+                ink.style.strokeDasharray = '';
+                ink.style.strokeDashoffset = '';
+              }
+              rafId = 0;
+              return;
+            }
+            rafId = requestAnimationFrame(frame);
+          };
+
+          const play = () => {
+            if (still()) return;
+            layout();
+            prime();
+            played = true;
+            cancelAnimationFrame(rafId);
+            playStart = performance.now();
+            rafId = requestAnimationFrame(frame);
+          };
+
+          const showStill = () => {
+            figure.classList.remove('is-animated');
+            settleAll();
+          };
+
+          // Scrolling away mid-drawing finishes it, so coming back never blanks it.
+          const finish = () => {
+            if (rafId) settleAll();
+          };
+
+          plate.addEventListener('click', () => play());
+          new ResizeObserver(() => layout()).observe(plate);
+          const onMotionChange = () => {
+            layout();
+            if (still()) showStill();
+            else if (!played) (visible ? play() : prime());
+            else figure.classList.add('is-animated');
+          };
+          reduced.addEventListener('change', onMotionChange);
+          narrow.addEventListener('change', onMotionChange);
+
+          layout();
+          if (still()) {
+            showStill();
+          } else if ('IntersectionObserver' in window) {
+            prime();
+            new IntersectionObserver((entries) => {
+              for (const entry of entries) {
+                visible = entry.isIntersecting;
+                if (!visible) finish();
+                else if (!played) play();
+              }
+            }, { threshold: 0.2 }).observe(plate);
+          } else {
+            play();
+          }
+        })();
+      </script>
+      <ul class="mail-kinds" aria-label="Your addresses">
+        {addressKinds.map(({ kind, icon, title, tag, text }) => (
+          <li class={`mail-kind mail-kind--${kind}`}>
+            <span class="mail-kind-top">
+              <svg class="mail-feature-icon" viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
+              {tag && <span class="mail-feature-tag">{tag}</span>}
             </span>
-          </div>
-          <div class="mail-bento-copy">
-            <h3>A moment to change your mind</h3>
-            <p>Archiving takes effect at once, with five seconds to undo it.</p>
-          </div>
-        </article>
-        <article class="mail-bento-tile is-wide">
-          <div class="mail-vignette vg-later" aria-hidden="true">
-            <span class="vg-clock"><i class="vg-hand-hour"></i><i class="vg-hand-minute"></i></span>
-            <span class="vg-track"><i class="vg-mark"></i><span class="vg-envelope"><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /></svg></span></span>
-          </div>
-          <div class="mail-bento-copy">
-            <h3>Later, on your terms</h3>
-            <p>Snooze a conversation until you need it, or write now and send later. Scheduled mail goes out the next time Blanc Mail is running and online on your Mac.</p>
-          </div>
-        </article>
-        <article class="mail-bento-tile is-wide">
-          <div class="mail-vignette vg-ghost" aria-hidden="true">
-            <span class="vg-list"><span class="vg-row"><b></b><s></s></span><span class="vg-row"><b></b><s></s></span><span class="vg-row"><b></b><s></s></span></span>
-            <span class="vg-lock"><svg viewBox="0 0 24 24"><path class="vg-shackle" d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" /></svg></span>
-          </div>
-          <div class="mail-bento-copy">
-            <h3>Ghost Mode</h3>
-            <p>Hide a conversation or a whole Gmail label from view, then unlock it with Touch ID or your password. It locks again on a timer. Ghost Mode keeps things off your screen; it isn’t encryption.</p>
-          </div>
-        </article>
-        <article class="mail-bento-tile">
-          <svg class="mail-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5" /><path d="M8.5 8h7M8.5 12h7M8.5 16h4" /></svg>
-          <div class="mail-bento-copy">
-            <h3>Replies you type often</h3>
-            <p>Save templates for the answers you give again and again; they stay on your Mac. Gmail’s vacation responder is in Settings too.</p>
-          </div>
-        </article>
-        <article class="mail-bento-tile">
-          <svg class="mail-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></svg>
-          <div class="mail-bento-copy">
-            <h3>Drafts that keep up</h3>
-            <p>Move a draft to another account without losing a word. If anything interrupts you, your draft picks up right where you left off.</p>
-          </div>
-        </article>
+            <h3>{title}</h3>
+            {kind === 'address' && (
+              <div class="mail-address">
+                <p class="mail-address-main"><!--email_off-->{exampleAddress}<!--/email_off--></p>
+                <p class="mail-address-also"><!--email_off-->{endings.slice(1).map((ending) => `mira@${ending}`).join(' and ')}<!--/email_off--> reach you too.</p>
+              </div>
+            )}
+            {kind === 'alias' && (
+              <ul class="mail-aliases" aria-label="Two aliases">
+                {exampleAliases.map(({ local, on }) => (
+                  <li class:list={['mail-alias', { 'mail-alias--off': !on }]}>
+                    <span class="mail-alias-address"><!--email_off-->{local}<wbr />@blncmail.com<!--/email_off--></span>
+                    <span class="mail-switch" aria-hidden="true"></span><span class="sr-only">{on ? 'On' : 'Off'}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {kind === 'domain' && (
+              <p class="mail-domain-field"><!--email_off-->mira@<span class="mail-domain-host">yourname.com</span><!--/email_off--><span class="mail-domain-caret" aria-hidden="true"></span></p>
+            )}
+            <p>{text}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mail-fine mail-private-fine"><svg viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline['file-lock']} /></svg><span>Everything in your mailbox is also stored encrypted with a key made on your iPhone, and your password never leaves your device. Blanc’s server can read mail without end-to-end encryption as it arrives or is sent.</span></p>
+    </section>
+
+    <section id="mac" class="mail-section mail-mac" aria-labelledby="mac-title">
+      <div class="mail-mac-head">
+        <h2 id="mac-title">Then Blancmail comes to your Mac.</h2>
+        <p class="mail-lead">When the Mac app arrives, for macOS 15 or later, read Gmail and Proton beside your Blanc address in one inbox—without touching the originals.</p>
+      </div>
+      <figure class="mail-merge" role="img" aria-label="Three accounts, mira@inbox.day, Gmail and Proton Mail, each in its own color, flowing into one inbox">
+        <ul class="mail-merge-accounts" aria-hidden="true">
+          {macAccounts.map(({ tint, name }) => <li class={`mail-tint-${tint}`}><span class="mail-merge-dot"></span><!--email_off-->{name}<!--/email_off--></li>)}
+        </ul>
+        <div class="mail-merge-inbox" aria-hidden="true">
+          <p class="mail-merge-title">Inbox</p>
+          <ul>
+            {macAccounts.map(({ tint, from, subject }) => <li class={`mail-tint-${tint}`}><strong>{from}</strong><span>{subject}</span></li>)}
+          </ul>
+        </div>
+      </figure>
+      <div class="mail-mac-body">
+        <ul class="mail-mac-points">
+          {macFeatures.map(([title, text]) => (
+            <li>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ul>
+        <MailWaitlistForm />
       </div>
     </section>
 
-    <!-- New copy, checked against the Mail source and recorded in
-         docs/website-mail-claims-2026-10-12.md; it needs the owner's approval
-         before this page deploys. -->
-    <section class="mail-home-section mail-showcase" aria-labelledby="mail-home-clear">
-      <h2 id="mail-home-clear">An empty inbox, kept that way.</h2>
-      <div class="mail-feature-head">
-        <h3>Inbox Zero</h3>
-        <p>When your inbox is empty, Blanc Mail clears the list and reader for a quiet Sunrise view and one line: “Nothing here needs you right now.” Small chips show when your next snoozed conversation returns and when a set you put aside is due, and one click opens it.</p>
-        <p class="mail-feature-note">Turn on “Change wallpapers with the time of day” in Settings › Appearance and the art follows your Mac’s clock, from dawn to night.</p>
-        <fieldset class="mail-segmented">
-          <legend class="mail-visually-hidden">Wallpaper</legend>
-          <label><input type="radio" name="mail-zero-phase" value="dawn" checked /><span>Dawn</span></label>
-          <label><input type="radio" name="mail-zero-phase" value="night" /><span>Night</span></label>
-        </fieldset>
-      </div>
-      <div class="mail-zero mail-wide">
-        <MailShot name="zero" class="mail-zero-dawn mail-crop-phone" sizes="(max-width: 1392px) 100vw, 1360px" width={2200} height={1342} alt="Inbox Zero in the preview build: the Sunrise art at dawn and “Nothing here needs you right now.”" />
-        <MailShot name="zero-night" class="mail-zero-night mail-crop-phone" sizes="(max-width: 1392px) 100vw, 1360px" width={2200} height={1342} alt="The same Inbox Zero screen with the night art." />
-      </div>
-      <div class="mail-feature-head">
-        <h3>Rules that read like sentences</h3>
-        <p>Your Gmail filters, written out in plain words. Rules run in Gmail, so new mail keeps getting sorted even while Blanc Mail is closed, and rules you made in Gmail on the web appear too.</p>
-      </div>
-      <MailShot name="rules" class="mail-rules-shot" sizes="(max-width: 1100px) 100vw, 1060px" width={2200} height={1964} alt="Settings › Rules in the preview build: three Gmail rules written as sentences, such as “When a message is from trailclub.example, label it Trips.”" />
+    <section id="everything" class="mail-section" aria-labelledby="everything-title">
+      <header class="mail-section-head">
+        <h2 id="everything-title">Everything in Blancmail.</h2>
+        <p class="mail-aside">The whole app in one place. Cards marked Mac arrive with the Mac app and Plan with the paid plan; the rest are in the beta today.<span class="mail-features-hint" hidden> Tap one to read more.</span></p>
+      </header>
+      <ul class="mail-features" data-mail-features>
+        {everything.map(({ icon, title, text, mac, plan }, index) => (
+          <li class="mail-feature">
+            <span class="mail-feature-top">
+              <svg class="mail-feature-icon" data-icon={icon} viewBox={HAIRLINE_VIEWBOX} aria-hidden="true"><path d={hairline[icon]} /></svg>
+              {(mac || plan) && <span class="mail-feature-tag" aria-hidden="true">{mac ? 'Mac' : 'Plan'}</span>}
+            </span>
+            <h3 class="mail-feature-name">{title}{mac && <span class="sr-only">, with the Mac app</span>}{plan && <span class="sr-only">, with the plan</span>}</h3>
+            <p id={`feature-line-${index + 1}`}>{text}</p>
+          </li>
+        ))}
+      </ul>
+      <script is:inline>
+        // On phones the cards fold into two-column tiles, name only, and a tap
+        // opens the line (owner, December 9, 2026: less scrolling). This runs
+        // right after the list, before it is first painted, so a phone never
+        // shows every line and then snaps shut. On phones each title holds a
+        // button (the heading stays a heading); on wider screens, and without
+        // script, the cards are plain and every line shows. A tile the reader
+        // opened stays open when the phone turns sideways and back.
+        (() => {
+          const list = document.querySelector('[data-mail-features]');
+          const hint = document.querySelector('.mail-features-hint');
+          const phones = matchMedia('(max-width: 560px)');
+          const fit = () => {
+            const fold = phones.matches;
+            list.classList.toggle('is-folding', fold);
+            hint.hidden = !fold;
+            for (const card of list.children) {
+              const name = card.querySelector('.mail-feature-name');
+              const button = name.querySelector('.mail-feature-toggle');
+              if (fold && !button) {
+                const toggle = document.createElement('button');
+                toggle.type = 'button';
+                toggle.className = 'mail-feature-toggle';
+                toggle.setAttribute('aria-controls', card.querySelector('p').id);
+                toggle.setAttribute('aria-expanded', String(card.classList.contains('is-open')));
+                toggle.append(...name.childNodes);
+                name.append(toggle);
+              } else if (!fold && button) {
+                name.replaceChildren(...button.childNodes);
+              }
+            }
+          };
+          list.addEventListener('click', (event) => {
+            const toggle = event.target.closest('.mail-feature-toggle');
+            if (!toggle) return;
+            toggle.setAttribute('aria-expanded', String(toggle.closest('.mail-feature').classList.toggle('is-open')));
+          });
+          phones.addEventListener('change', fit);
+          fit();
+        })();
+      </script>
     </section>
 
-    <!-- Drag (or use the arrow keys) to wipe between the two appearances. -->
-    <section class="mail-home-section mail-modes" aria-labelledby="mail-home-modes">
-      <h2 id="mail-home-modes">At home in light and dark.</h2>
-      <div class="mail-compare mail-wide" data-mail-compare>
-        <MailShot name="main" class="mail-compare-light" sizes="(max-width: 1392px) 100vw, 1360px" width={2200} height={1342} alt="Blanc Mail's main window in the light appearance, from the preview build." />
-        <MailShot name="dark" class="mail-compare-dark" sizes="(max-width: 1392px) 100vw, 1360px" width={2200} height={1342} alt="The same window in the dark appearance." />
-        <span class="mail-compare-handle" aria-hidden="true"></span>
-        <input class="mail-compare-range" type="range" min="0" max="100" value="50" aria-label="Compare the light and dark appearance" />
+    <section id="compare" class="mail-section" aria-labelledby="compare-title">
+      <header class="mail-section-head">
+        <h2 id="compare-title">How it compares.</h2>
+        <p class="mail-aside">Blancmail beside four services that also give you a mailbox. Apps that bring none of their own, like Mimestream, Spark and Superhuman, are in the full comparison.</p>
+      </header>
+      <div class="mail-compare-scroll">
+        <table class="mail-compare">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Feature</span></th>
+              {summaryColumns.map((id) => <th scope="col" class:list={{ 'is-us': id === 'blancmail' }}>{columnNames[id]}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {summaryRows.map(({ label, cells }) => (
+              <tr>
+                <th scope="row">{label}</th>
+                {summaryColumns.map((id) => (
+                  <td class:list={{ 'is-us': id === 'blancmail', 'is-unstated': cells[id] === null }}>{cells[id] ?? notStatedShort}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="mail-compare-foot">
+        <p class="mail-fine">Checked {checkedOn}. Blancmail’s prices are planned and purchases aren’t open yet. Blanc’s server can read mail without end-to-end encryption when it receives or sends it.</p>
+        <a class="mail-link mail-link--strong" href="/mail/compare">See all eight, with every source</a>
       </div>
     </section>
 
-    <!-- A dark band: the change of material marks the move from features to trust. -->
-    <section class="mail-home-section mail-trust" aria-labelledby="mail-home-careful">
-      <h2 id="mail-home-careful">Careful in what it sends, generous in what it accepts.</h2>
-      <div class="mail-strip">
-        <article>
-          <svg class="mail-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" /><path d="m8.5 12 2.5 2.5 4.5-5" /></svg>
-          <h3>Mail that opens</h3>
-          <p>Messages are sanitized before they’re shown, and scripts in them never run. Malformed mail still renders rather than leaving a blank pane.</p>
-        </article>
-        <article>
-          <svg class="mail-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 3-7 18-4-7-7-4 18-7Z" /><path d="M21 3 10 14" /></svg>
-          <h3>No accidental double sends</h3>
-          <p>If a send fails and Gmail’s answer is unclear, Blanc Mail never retries it on its own.</p>
-        </article>
-        <article>
-          <svg class="mail-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="m3.5 7 8.5 6 8.5-6" /><path d="m4 20 16-16" /></svg>
-          <h3>Nothing added to your mail</h3>
-          <p>Blanc Mail adds no read receipts and no open or click tracking to the mail you send.</p>
-        </article>
+    <section id="pricing" class="mail-section" aria-labelledby="plans-title">
+      <h2 id="plans-title">One plan, with your address included.</h2>
+      <div class="mail-price-steps">
+        <div class="mail-price-step mail-price-step--now">
+          <p class="mail-price-when">Now, in the iPhone beta</p>
+          <p class="mail-price-big">Free</p>
+          <p class="mail-price-sub">Your address and aliases, with 1 GB, while the beta runs.</p>
+        </div>
+        <p class="mail-price-gap"><span aria-hidden="true"></span>At least 30 days’ notice</p>
+        <div class="mail-price-step">
+          <p class="mail-price-when">After the beta</p>
+          <p class="mail-price-big mail-num">{priceFor('annual')}<small> a year</small></p>
+          <p class="mail-price-sub mail-num">or {priceFor('monthly')} a month · reserved an address? {reserverFirstYearPrice()} the first year</p>
+        </div>
+      </div>
+      <ul class="mail-price-included" aria-label="Included in the plan">
+        {included.map(([amount, detail]) => (
+          <li><strong>{amount}</strong> <span>{detail}</span></li>
+        ))}
+      </ul>
+      <p class="mail-fine">Planned pricing; purchases aren’t open yet.</p>
+    </section>
+
+    <section id="support" class="mail-faq" aria-labelledby="faq-title">
+      <div class="mail-faq-inner">
+        <div class="mail-faq-side">
+          <h2 id="faq-title">Questions, answered.</h2>
+          <p>More on accounts, updates and uninstalling on the <a href="/support?product=mail">Support page</a>, or write to <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off-->.</p>
+        </div>
+        <div class="mail-faq-list">
+          {faq.map((question, index) => (
+            <details open={index === 0}>
+              <summary>{question.title}</summary>
+              <p>{question.answer}</p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
 
-    <!-- The form's own label is the heading here, so no new copy is needed. -->
-    <section class="mail-home-section mail-closing">
-      <MailIcon class="mail-closing-icon" decorative />
-      <MailWaitlistForm id="closing-waitlist" />
-    </section>
-
-    <section class="mail-home-section" aria-labelledby="mail-home-family">
-      <h2 id="mail-home-family">One Blanc family.</h2>
-      <div class="mail-home-family">
-        <a class="mail-home-app" href="/download">
-          <span class="mail-home-app-icon is-browser"><BrandMark /></span>
-          <span class="mail-home-app-text">
-            <strong>Blanc Browser</strong>
-            <span>Available now on macOS, Windows, and Linux.</span>
-          </span>
-          <span class="mail-home-app-chevron" aria-hidden="true">›</span>
-        </a>
-        <a class="mail-home-app" href="/mail/download">
-          <MailIcon class="mail-home-app-icon" decorative />
-          <span class="mail-home-app-text">
-            <strong>Blanc Mail</strong>
-            <span>A separate macOS app, coming soon.</span>
-          </span>
-          <span class="mail-home-app-chevron" aria-hidden="true">›</span>
-        </a>
-      </div>
-      <p class="mail-home-suite">At launch, a Blanc Suite subscription will include Browser Patron benefits on Browser's supported platforms and Mail on macOS.</p>
-      <p class="mail-muted mail-home-suite">Blanc Mail remains in development. The download and checkout will appear after its macOS release checks are complete.</p>
+    <section id="download" class="mail-signoff" aria-label="Join the beta">
+      <p class="mail-signoff-yours">Yours,</p>
+      <img class="mail-signoff-lettering" src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" loading="lazy" />
+      <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
+      <nav class="mail-signoff-links" aria-label="More about Blancmail">
+        {reservationsOpen && <a href="/mail/reserve">Reserve your address</a>}
+        <a href="/mail/beta-survey">Beta survey</a>
+        <a href="/mail/privacy">Privacy</a>
+        <a href="/mail/terms">Terms</a>
+        <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off-->
+      </nav>
     </section>
   </main>
+  {survey.open && <MailSurveyInvite />}
 </BaseLayout>
-<script>
-  // Each vignette plays once when its tile first comes into view (touch has
-  // no hover), and again when a pointer enters the tile. Every animation ends
-  // on the tile's still frame, which is all reduced motion ever shows.
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const play = (tile: Element) => {
-    if (reduce.matches || tile.classList.contains('is-playing')) return;
-    tile.classList.add('is-playing');
-    Promise.allSettled(tile.getAnimations({ subtree: true }).map((a) => a.finished))
-      .then(() => tile.classList.remove('is-playing'));
-  };
-  const tiles = document.querySelectorAll('[data-mail-bento] .mail-bento-tile:has(.mail-vignette)');
-  const seen = new IntersectionObserver((entries) => {
-    for (const entry of entries) if (entry.isIntersecting) { play(entry.target); seen.unobserve(entry.target); }
-  }, { threshold: 0.6 });
-  tiles.forEach((tile) => {
-    seen.observe(tile);
-    tile.addEventListener('pointerenter', () => play(tile));
-  });
-
-  // The light/dark compare: the slider's value is where the dark window
-  // starts, so the divider follows the pointer exactly.
-  document.querySelectorAll<HTMLElement>('[data-mail-compare]').forEach((compare) => {
-    const range = compare.querySelector<HTMLInputElement>('input[type=range]');
-    if (!range) return;
-    const sync = () => compare.style.setProperty('--split', `${range.value}%`);
-    range.addEventListener('input', sync);
-    sync();
-  });
-</script>

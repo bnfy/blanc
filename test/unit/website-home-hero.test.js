@@ -15,7 +15,9 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 test('the hero window draws the app’s own Island over a published capture', () => {
   const src = read('site/src/components/FloatingIslandWindow.astro');
   assert.match(src, /nativeIslandArt\(\{ styles, document, renderer \}\)/);
-  assert.match(src, /var\(--shadow-island-float\)/); // the float view's own shadow
+  // The float view's own shadow, on the surface only, as in the app.
+  assert.match(src, /#islandPill::after \{box-shadow: var\(--shadow-island-float\);\}/);
+  assert.doesNotMatch(src, /#islandPill \{[^}]*box-shadow/);
   assert.match(src, /float-island-hidden-v1\.40\.0/);
   assert.match(src, /float-island-lights-v1\.40\.0/);
   assert.doesNotMatch(src, /<svg[^>]*class="[^"]*island/); // no hand-drawn pill
@@ -74,11 +76,30 @@ function fakeHero({ reducedMotion = false } = {}) {
 
 const loadHero = () => import(pathToFileURL(path.join(root, 'site/src/scripts/floating-island-hero.js')));
 
+// The first view opens on the Island, then hides it; past that, the loop.
+const pastOpening = (h, TIMING) => h.advance(TIMING.opening + TIMING.leave);
+
+test('the first view shows the Island, then hides it', async () => {
+  const { initFloatingIslandHero, TIMING } = await loadHero();
+  const h = fakeHero();
+  initFloatingIslandHero(h.root, { view: h.view });
+  h.intersect(true);
+  assert.equal(h.root.dataset.state, 'shown');
+  assert.ok(h.pointerY() <= 2, 'the drawn pointer is at the top edge');
+  h.advance(TIMING.opening - 1);
+  assert.equal(h.root.dataset.state, 'shown');
+  h.advance(1);
+  assert.ok(h.pointerY() > 30, 'the pointer leaves into the page');
+  h.advance(TIMING.leave);
+  assert.equal(h.root.dataset.state, 'hidden');
+});
+
 test('the peek loops: hidden, the pointer reaches the top, shown, hidden', async () => {
   const { initFloatingIslandHero, TIMING } = await loadHero();
   const h = fakeHero();
   initFloatingIslandHero(h.root, { view: h.view });
   h.intersect(true);
+  pastOpening(h, TIMING);
   assert.equal(h.root.dataset.state, 'hidden');
   assert.ok(h.pointerY() > 30, 'the pointer rests in the page');
   h.advance(TIMING.rest);
@@ -145,10 +166,11 @@ test('keyboard focus on the window shows it', async () => {
 });
 
 test('touch pointers do not take over the loop', async () => {
-  const { initFloatingIslandHero } = await loadHero();
+  const { initFloatingIslandHero, TIMING } = await loadHero();
   const h = fakeHero();
   initFloatingIslandHero(h.root, { view: h.view });
   h.intersect(true);
+  pastOpening(h, TIMING);
   h.fire('pointermove', { pointerType: 'touch', clientY: 101 });
   h.fire('pointerleave', { pointerType: 'touch' });
   assert.equal(h.root.dataset.state, 'hidden');
@@ -162,6 +184,7 @@ test('the loop pauses while off screen or in a hidden tab, and restarts from res
   initFloatingIslandHero(h.root, { view: h.view });
   assert.equal(h.timers.size, 0, 'nothing runs before it is on screen');
   h.intersect(true);
+  pastOpening(h, TIMING);
   h.advance(TIMING.rest + TIMING.approach);
   h.intersect(false);
   assert.equal(h.timers.size, 0);
@@ -180,10 +203,11 @@ test('stop() ends the loop and lets go of the window', async () => {
   const h = fakeHero();
   const hero = initFloatingIslandHero(h.root, { view: h.view });
   h.intersect(true);
+  const before = h.root.dataset.state;
   hero.stop();
   assert.equal(h.timers.size, 0);
   h.fire('focusin');
-  assert.equal(h.root.dataset.state, 'hidden');
+  assert.equal(h.root.dataset.state, before, 'focus no longer changes it');
 });
 
 test('the homepage starts the peek', () => {
@@ -193,10 +217,11 @@ test('the homepage starts the peek', () => {
 });
 
 test('a click or tap that focuses the window doesn’t hold the Island open', async () => {
-  const { initFloatingIslandHero, TOP_BAND } = await loadHero();
+  const { initFloatingIslandHero, TIMING, TOP_BAND } = await loadHero();
   const h = fakeHero();
   initFloatingIslandHero(h.root, { view: h.view });
   h.intersect(true);
+  pastOpening(h, TIMING);
   h.root.focusVisible = false; // focus from a pointer, not the keyboard
   h.fire('focusin');
   assert.equal(h.root.dataset.state, 'hidden');
@@ -209,8 +234,8 @@ test('a click or tap that focuses the window doesn’t hold the Island open', as
   assert.equal(h.root.dataset.state, 'hidden');
 });
 
-test('a click in the window doesn’t cut the sunrise copy’s entrance short', () => {
-  const css = read('site/src/styles/home.css');
-  assert.doesNotMatch(css, /\.sun-copy:focus-within \{ animation: none; \}/);
-  assert.match(css, /\.sun-copy:has\(:focus-visible\) \{ animation: none; \}/);
+test('tabs have visible keyboard focus and the Sunrise moves only with motion allowed', () => {
+  const css = read('site/src/styles/family-home.css');
+  assert.match(css, /\.family-home :is\(a, button\):focus-visible\s*\{\s*outline: 2px solid/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*@supports \(animation-timeline: view\(\)\) \{\s*\.sun-mark/);
 });

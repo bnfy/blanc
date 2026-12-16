@@ -1,0 +1,75 @@
+/* The Blancmail brand on the web (owner, December 4, 2026): Allo, the Mail
+   apps' one typeface, and the apps' Champagne colours. Loaded by the Mail
+   pages only. Allo Variable 1.2.3 (SIL OFL 1.1) is built by
+   scripts/build-mail-brand.py, cut to the weights and roundness the page uses.
+   Headings set Allo Black at ROND 10 with the single-storey a (ss01) and
+   round dots (ss05), as the apps' headlines do; text sets ROND 50 with
+   contextual alternates off, as the apps do. */
+@font-face {
+  font-family: "Allo";
+  src: url("/fonts/allo/allo-variable-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --mail-font: "Allo", var(--font-app), system-ui, sans-serif;
+  /* Champagne, the apps' default theme (owner, December 9, 2026: "use champagne
+     theme tokens from the app on website"). Copied from champagnePalette in
+     Blancmail's native/EverythingMailCore/Models/MailThemeTokens.swift, which
+     the inbox.day webmail mirrors in apps/inbox-day/src/tokens.css; change
+     them there first. Light for the page, dark for its one dark band. */
+  --champagne-canvas: #f5efe1;
+  --champagne-message-list: #fdfcf9;
+  --champagne-surface: #ffffff;
+  --champagne-muted-surface: #f8f4e9;
+  --champagne-selected: #f6efe0;
+  --champagne-glyph: #463c2a;
+  --champagne-secondary: #645740;
+  --champagne-separator: #eae3d3;
+  --champagne-hairline: rgb(100 87 64 / 0.14);
+  --champagne-accent: #825e16;
+  --champagne-accent-pressed: #684a10;
+  --champagne-on-accent: #ffffff;
+  --champagne-ink: #231c11;
+  --champagne-dark-canvas: #120e08;
+  --champagne-dark-message-list: #15110a;
+  --champagne-dark-surface: #221c11;
+  --champagne-dark-muted-surface: #2c2416;
+  --champagne-dark-secondary: #c1b49c;
+  --champagne-dark-separator: #3a2f1c;
+  --champagne-dark-hairline: rgb(193 180 156 / 0.14);
+  --champagne-dark-accent: #e5c57b;
+  --champagne-dark-on-accent: #181208;
+  --champagne-dark-ink: #f8f3e8;
+
+  --mail-paper-0: var(--champagne-muted-surface);
+  --mail-paper-1: var(--champagne-message-list);
+  --mail-paper-2: var(--champagne-canvas);
+  --mail-ink-0: var(--champagne-ink);
+  --mail-ink-1: var(--champagne-secondary);
+  --mail-ink-2: var(--champagne-secondary);
+  --mail-rule: var(--champagne-separator);
+  --mail-gold-ink: var(--champagne-accent);
+  --mail-sunrise: var(--champagne-accent);
+  --mail-spring: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* Type, in rem so a larger browser text size scales the layout. */
+.mail-type {
+  font-family: var(--mail-font);
+  font-variation-settings: "ROND" 50;
+  font-feature-settings: "clig" 0, "calt" 0;
+  letter-spacing: 0;
+}
+.mail-type :is(h1, h2, h3, h4) {
+  font-family: var(--mail-font);
+  font-weight: 900;
+  font-optical-sizing: auto;
+  font-variation-settings: "ROND" 10;
+  font-feature-settings: "ss01", "ss05", "clig" 0, "calt" 0;
+  text-wrap: balance;
+}
+.mail-type :is(input, button, select, textarea) { font-family: inherit; font-feature-settings: inherit; font-variation-settings: inherit; }
+.mail-type .mail-num { font-variant-numeric: tabular-nums; }

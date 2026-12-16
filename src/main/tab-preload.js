@@ -5,8 +5,10 @@ const { contextBridge, ipcRenderer } = require('electron');
 // Isolated-world invalidation only: no API is exposed to ordinary websites,
 // and no DOM values, URLs, colors, or pixels cross this channel. Main chooses
 // its own live foreground view and coalesces all requests before sampling.
+// The internal hosts match SUNRISE_PAGES in page-tint-policy.js, which this
+// sandboxed preload cannot require.
 if (typeof process !== 'undefined' && process.isMainFrame && (/^https?:$/.test(window.location.protocol)
-  || (window.location.protocol === 'blanc:' && window.location.host === 'newtab'))) {
+  || (window.location.protocol === 'blanc:' && ['newtab', 'mahjong', 'bookmarks'].includes(window.location.host)))) {
   let pending = null;
   let lastSignal = -Infinity;
   let observing = false;
@@ -97,7 +99,14 @@ if (window.location.protocol === 'blanc:') {
         topSites: (options) => invoke('pages:start:top-sites', options),
         focusGroup: (id) => invoke('pages:start:focus-group', id),
         openSpaces: () => invoke('pages:start:open-spaces'),
-        setLayout: (name) => invoke('pages:start:set-layout', name),
+        setWidget: (name, on) => invoke('pages:start:set-widget', name, on),
+        setShortcutCount: (count) => invoke('pages:start:set-shortcut-count', count),
+        setWidgetPlace: (left, right) => invoke('pages:start:set-widget-place', left, right),
+        setWidgetSize: (card, size) => invoke('pages:start:set-widget-size', card, size),
+        reportBackdrop: (spec) => invoke('pages:start:backdrop', spec),
+        onBackdropBand: (callback) => {
+          ipcRenderer.on('pages:start:backdrop-band', (_event, band) => callback(band));
+        },
         setDynamicWallpaper: (enabled) => invoke('pages:start:set-dynamic-wallpaper', enabled),
         wallpaper: () => invoke('pages:start:wallpaper'),
         setWallpaper: (source) => invoke('pages:start:set-wallpaper', source),
@@ -110,15 +119,17 @@ if (window.location.protocol === 'blanc:') {
         chooseWallpaper: () => invoke('pages:start:choose-wallpaper'),
         removeWallpaper: () => invoke('pages:start:remove-wallpaper'),
         openMahjong: (background = false) => invoke('pages:start:open-mahjong', !!background),
-        layoutUsed: (name) => invoke('pages:start:layout-used', name),
         openIsland: (char) => invoke('pages:start:open-island', char),
         retryStartup: () => invoke('pages:start:startup-retry'),
         continueWithoutBlocking: () => invoke('pages:start:startup-continue'),
         recoverSession: (choice) => invoke('pages:start:recover-session', choice),
         completePrivacy: (choices) => invoke('pages:start:privacy-complete', choices),
+        sharedQuestion: () => invoke('pages:start:shared-question'),
+        sharedQuestionAnswer: (id, on) => invoke('pages:start:shared-question-answer', id, on),
         openSettings: (section) => invoke('pages:start:open-settings', section),
         dismissMigrationChecklist: () => invoke('pages:start:migration-checklist-dismiss'),
         dismissPatronCallout: () => invoke('pages:start:patron-callout-dismiss'),
+        setBlancmailPromoMinimized: (minimized) => invoke('pages:start:blancmail-promo-minimize', minimized),
         dismissWhatsNew: () => invoke('pages:start:whats-new-dismiss'),
         onUtilitySheetVisibility: (callback) => {
           ipcRenderer.on('pages:start:utility-sheet-visibility', (_event, visible) => callback(visible === true));
@@ -135,6 +146,11 @@ if (window.location.protocol === 'blanc:') {
         onRemoteTabs: (callback) => {
           ipcRenderer.on('pages:start:remote-tabs', (_event, devices) => callback(devices));
         },
+        openSent: (id) => invoke('pages:start:open-sent', id),
+        dismissSent: (id) => invoke('pages:start:dismiss-sent', id),
+        onSentItems: (callback) => {
+          ipcRenderer.on('pages:start:sent-items', (_event, items) => callback(items));
+        },
       },
     };
   } else if (host === 'mahjong') {
@@ -145,7 +161,39 @@ if (window.location.protocol === 'blanc:') {
     // Argument-free by design: main resolves this tab's own certificate
     // failure and re-checks eligibility (certificate spec §4.4).
     api = {
-      errorPage: { continueUnsafe: () => invoke('pages:error:continue-unsafe') },
+      errorPage: {
+        continueUnsafe: () => invoke('pages:error:continue-unsafe'),
+        blockingRestartable: () => invoke('pages:error:blocking-restartable'),
+        restartBlocking: () => invoke('pages:error:blocking-restart'),
+      },
+    };
+  } else if (host === 'player-settings') {
+    // Blanc Player's own Settings: only what Player keeps.
+    api = {
+      settings: {
+        get: () => invoke('pages:settings:get'),
+        set: (partial) => invoke('pages:settings:set', partial),
+        language: (code, restart) => invoke('pages:settings:language', code, restart),
+        checkForUpdates: () => invoke('pages:settings:check-for-updates'),
+      },
+      permissions: {
+        list: () => invoke('pages:permissions:list'),
+        remove: (key) => invoke('pages:permissions:remove', key),
+      },
+      playerSettings: {
+        sites: () => invoke('pages:player-settings:sites'),
+        clearSiteData: (site) => invoke('pages:player-settings:clear-site-data', site),
+      },
+    };
+  } else if (host === 'player-home') {
+    // Blanc Player's recent-sites window: the list, and nothing else.
+    api = {
+      playerHome: {
+        list: () => invoke('pages:player-home:list'),
+        open: (site) => invoke('pages:player-home:open', site),
+        remove: (site) => invoke('pages:player-home:remove', site),
+        openBlanc: () => invoke('pages:player-home:open-blanc'),
+      },
     };
   } else if (host === 'tab-handoff') {
     api = {
@@ -157,9 +205,11 @@ if (window.location.protocol === 'blanc:') {
       },
     };
   } else if (host === 'bookmarks') {
+    // Favorites is a page in a tab (no sheet surface). It redraws when
+    // Favorites change anywhere else.
     api = {
-      surface,
       bookmarks: {
+        capabilities: () => invoke('pages:bookmarks:capabilities'),
         list: () => invoke('pages:bookmarks:list'),
         remove: (id) => invoke('pages:bookmarks:remove', id),
         clearFavicon: (url) => invoke('pages:bookmarks:clear-favicon', url),
@@ -169,6 +219,17 @@ if (window.location.protocol === 'blanc:') {
         setFolder: (id, folder) => invoke('pages:bookmarks:set-folder', id, folder),
         renameFolder: (oldName, newName) => invoke('pages:bookmarks:rename-folder', oldName, newName),
         removeFolder: (name) => invoke('pages:bookmarks:remove-folder', name),
+        // The Favorites manager (F63).
+        tree: () => invoke('pages:bookmarks:tree'),
+        createFolder: (parentPath, name) => invoke('pages:bookmarks:create-folder', parentPath, name),
+        moveFolder: (path, newParentPath) => invoke('pages:bookmarks:move-folder', path, newParentPath),
+        move: (ids, path) => invoke('pages:bookmarks:move', ids, path),
+        reorder: (path, orderKeys) => invoke('pages:bookmarks:reorder', path, orderKeys),
+        removeMany: (ids) => invoke('pages:bookmarks:remove-many', ids),
+        edit: (id, changes) => invoke('pages:bookmarks:edit', id, changes),
+        onChanged: (callback) => {
+          ipcRenderer.on('pages:bookmarks:changed', () => callback());
+        },
       },
       pins: startPins,
     };
@@ -240,6 +301,8 @@ if (window.location.protocol === 'blanc:') {
           ipcRenderer.on('pages:blocking:status', (_event, status) => callback(status));
         },
         checkForUpdates: () => invoke('pages:settings:check-for-updates'),
+        drmStatus: () => invoke('pages:settings:drm-status'),
+        drmRestart: () => invoke('pages:settings:drm-restart'),
         set: (partial) => invoke('pages:settings:set', partial),
         wallpaper: () => invoke('pages:start:wallpaper'),
         setWallpaper: (source) => invoke('pages:start:set-wallpaper', source),
@@ -248,10 +311,20 @@ if (window.location.protocol === 'blanc:') {
         chooseWallpaper: () => invoke('pages:start:choose-wallpaper'),
         removeWallpaper: () => invoke('pages:start:remove-wallpaper'),
         language: (code, restart) => invoke('pages:settings:language', code, restart),
+        linkTargets: () => invoke('pages:settings:link-targets'),
+        setLinkRoutes: (routes) => invoke('pages:settings:link-routes:set', routes),
+        downloadFolder: () => invoke('pages:settings:download-folder'),
+        chooseDownloadFolder: () => invoke('pages:settings:download-folder:choose'),
+        resetDownloadFolder: () => invoke('pages:settings:download-folder:reset'),
         onAppearance: (callback) => {
           ipcRenderer.on('pages:settings:appearance', (_event, status) => callback(status));
         },
         activateSupporter: (key) => invoke('pages:settings:supporter-activate', key),
+        sharedSpacesAcknowledge: (id) => invoke('pages:settings:shared-spaces-acknowledge', id),
+        sharedSpacesOpen: (id) => invoke('pages:settings:shared-spaces-open', id),
+        sharedSpacesStatus: () => invoke('pages:settings:shared-spaces-status'),
+        sharedSpacesPreview: (options) => invoke('pages:settings:shared-spaces-preview', options),
+        sharedSpacesApply: (payload) => invoke('pages:settings:shared-spaces-apply', payload),
         syncGet: () => invoke('pages:settings:sync-get'),
         syncEnable: (payload) => invoke('pages:settings:sync-enable', payload),
         syncPreflight: (payload) => invoke('pages:settings:sync-preflight', payload),
@@ -259,12 +332,19 @@ if (window.location.protocol === 'blanc:') {
         syncNow: () => invoke('pages:settings:sync-now'),
         syncTabsSet: (on) => invoke('pages:settings:sync-tabs-set', on),
         syncDeviceNameSet: (name) => invoke('pages:settings:sync-device-name-set', name),
+        syncDevices: () => invoke('pages:settings:sync-devices'),
         syncPairBegin: () => invoke('pages:settings:sync-pair-begin'),
         syncPairCancel: () => invoke('pages:settings:sync-pair-cancel'),
         syncPairState: () => invoke('pages:settings:sync-pair-state'),
         syncJoinCode: (code) => invoke('pages:settings:sync-join-code', code),
         syncSwitchCode: (payload) => invoke('pages:settings:sync-switch-code', payload),
         syncRecoveryCodeCopy: () => invoke('pages:settings:sync-recovery-code-copy'),
+        syncStartNew: () => invoke('pages:settings:sync-start-new'),
+        syncRecoveryPromptDismiss: () => invoke('pages:settings:sync-recovery-prompt-dismiss'),
+        syncPairWatch: (visible) => invoke('pages:settings:sync-pair-watch', visible),
+        onSyncPairJoined: (callback) => {
+          ipcRenderer.on('pages:settings:sync-pair-joined', (_event, device) => callback(device));
+        },
         welcomeTour: () => invoke('pages:settings:welcome-tour'),
         onePasswordStatus: () => invoke('pages:settings:onepassword-status'),
         onePasswordVerify: (account) => invoke('pages:settings:onepassword-verify', account),
@@ -282,6 +362,11 @@ if (window.location.protocol === 'blanc:') {
       permissions: {
         list: () => invoke('pages:permissions:list'),
         remove: (key) => invoke('pages:permissions:remove', key),
+      },
+      zoom: {
+        list: () => invoke('pages:zoom:list'),
+        remove: (site) => invoke('pages:zoom:remove', site),
+        clear: () => invoke('pages:zoom:clear'),
       },
       defaultBrowser: {
         get: () => invoke('pages:default-browser:get'),

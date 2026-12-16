@@ -41,8 +41,8 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 /** How an invite left Blanc: opened in the person's mail app, or copied to the clipboard because no mail app opened. */
 export type InviteFriendResult = 'mail' | 'copied';
 
-/** Options for a new tab. Only `private` is read by main today. */
-export type CreateTabOptions = { private?: boolean };
+/** Options for a new tab. `private` opens a private tab; `focusAddress` says whether the address field takes focus (by default only for a plain new tab). */
+export type CreateTabOptions = { private?: boolean, focusAddress?: boolean };
 
 /** Where a dragged or keyboard-moved tab should land. The pinned state never changes. */
 export interface TabMoveTarget {
@@ -58,8 +58,12 @@ export interface OpenWorkspaceOptions {
   decision?: string;
   /** Open in a new window instead of this one. */
   newWindow?: boolean;
+  /** From a mini window's Spaces menu (#1734): move the window's tabs into the Space and close it. Without it a mini window refuses. */
+  move?: boolean;
   color?: string;
   symbol?: string;
+  /** Another local profile whose Space this is (spec 2026-11-19-spaces-across-profiles): opens or creates it in a window of that profile. Omitted, or this window’s own profile, keeps today’s path. */
+  profileId?: string;
 }
 
 /** A point in window coordinates. */
@@ -163,6 +167,11 @@ export interface TabEntry {
   siteInfo: SiteInfo;
   /** The Split View (F53) this tab belongs to, or null. */
   splitId: string | null;
+  syncNotSynced?: boolean;
+  /** Article suitability hint; extraction may still fail. */
+  readerAvailable: boolean;
+  /** The tab is displaying its transient Reader Mode view. */
+  readerActive: boolean;
 }
 
 /** A tab group: a name, and optionally one of the Spaces preset colors. */
@@ -206,6 +215,7 @@ export interface ClosedEntrySummary {
   title: string;
   favicon: string | null;
   tabCount: number;
+  fromName?: string;
 }
 
 /** Blocking provider controls, from shieldProviderModel() in shield-model.js. */
@@ -219,6 +229,7 @@ export interface ShieldProviderControls {
   activeLabel: 'Off' | 'Active' | 'Starting' | 'Unavailable';
   ublockAvailable: boolean;
   canOpenUblock: boolean;
+  canRestartUblock: boolean;
   detail: string;
   availability: string;
   scope: string;
@@ -233,6 +244,22 @@ export interface ShieldPopover {
   connection: ConnectionState | null;
   controls: ShieldProviderControls;
   darkSite: ShieldDarkSite | null;
+  route: ShieldRoute | null;
+}
+
+/** The shield popover's link routing switch (F60): whether links to this site from other apps open in this window's profile (scope 'profile') or Space ('space'); `elsewhere` names the profile, or profile and Space, a rule sends them to instead. Null in private tabs and with fewer than two profiles. */
+export interface ShieldRoute {
+  on: boolean;
+  scope: 'profile' | 'space';
+  elsewhere: string | null;
+}
+
+/** The outcome of /route, /route off or the shield popover's link routing switch. Main shows the pill notice. */
+export interface RouteResult {
+  ok: boolean;
+  host?: string | null;
+  on?: boolean;
+  error?: 'unavailable' | 'no-host' | 'too-many' | 'invalid';
 }
 
 /** The shield popover's Dark website switch. `on` describes the site while Blanc is dark (what /dark-site flips); `appliesNow` is whether Blanc is dark now. */
@@ -282,6 +309,8 @@ export interface GroupRenameResult {
 /** Result of getAllTabs, built by the tabs:get-all handler in main.js. */
 export interface TabsSnapshot {
   tabs: TabEntry[];
+  selectedTabIds: TabId[];
+  canStartGroup: boolean;
   activeTabId: TabId | null;
   glanceTabId: TabId | null;
   groups: TabGroup[];
@@ -289,6 +318,17 @@ export interface TabsSnapshot {
   /** How many top-level items (groups and ungrouped tabs) sit above the Recently closed band in the ⌘L panel (0 = directly under Pinned). */
   closedSlot: number;
   tabLayout: TabLayout;
+  verticalTabsTextSize: string;
+  /** Draw each direct tab on the Island as its site icon instead of a dot (device-local setting). */
+  islandTabIcons: boolean;
+  /** This window is a mini window (#1138): small, never saved, with Open in Blanc on the Island. */
+  miniWindow: boolean;
+  /** A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable. */
+  miniWindowCanMove: boolean;
+  /** Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window. */
+  player: PlayerIsland | null;
+  /** The resting Island's size: default, large or extra-large (device-local setting, #1292). */
+  islandSize: string;
   verticalTabsWidth: number;
   verticalTabsPreferredWidth: number;
   verticalTabsMinWidth: number;
@@ -301,6 +341,8 @@ export interface TabsSnapshot {
 /** The tabs:updated broadcast, built by currentTabsPayload() in main.js. */
 export interface TabsUpdatedPayload {
   tabs: TabEntry[];
+  selectedTabIds: TabId[];
+  canStartGroup: boolean;
   activeTabId: TabId | null;
   glanceTabId: TabId | null;
   groups: TabGroup[];
@@ -308,6 +350,17 @@ export interface TabsUpdatedPayload {
   /** How many top-level items (groups and ungrouped tabs) sit above the Recently closed band in the ⌘L panel (0 = directly under Pinned). */
   closedSlot: number;
   tabLayout: TabLayout;
+  verticalTabsTextSize: string;
+  /** Draw each direct tab on the Island as its site icon instead of a dot (device-local setting). */
+  islandTabIcons: boolean;
+  /** This window is a mini window (#1138): small, never saved, with Open in Blanc on the Island. */
+  miniWindow: boolean;
+  /** A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable. */
+  miniWindowCanMove: boolean;
+  /** Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window. */
+  player: PlayerIsland | null;
+  /** The resting Island's size: default, large or extra-large (device-local setting, #1292). */
+  islandSize: string;
   adblockEnabled: boolean;
   shieldPopover: ShieldPopover | null;
   captureChip: CaptureChip;
@@ -407,12 +460,33 @@ export interface WorkspacePatch {
   name?: string;
   color?: string;
   symbol?: string;
+  /** Dismiss the development-only recovery explanation on this device. */
+  ackRecovery?: boolean;
 }
 
 /** A space row's right-click choice, run by the open Spaces menu. */
 export interface WorkspaceActionEvent {
   kind: 'edit' | 'delete';
   id: WorkspaceId;
+}
+
+/** Local writes held from sync, without page contents; only present on a shared Space in Personal. */
+export interface SharedSpaceAdmission {
+  unsyncedTabIds: string[];
+  reason: 'full' | 'tombstones' | 'tabs' | 'remote-over-budget' | 'required-state-over-budget' | null;
+  state?: 'shared' | 'waiting' | 'notSynced' | 'full' | 'unavailable';
+  lastSyncedAt?: number;
+  failed?: boolean;
+  pending?: boolean;
+}
+
+/** Shared-library capacity. Concurrent remote additions are retained even above the local creation limit. */
+export interface SharedSpaceLibraryStatus {
+  count: number;
+  limit: number;
+  canAdd: boolean;
+  busy?: boolean;
+  slowed?: boolean;
 }
 
 /** A Named Workspace row. */
@@ -430,6 +504,7 @@ export interface WorkspaceListItem {
   color: string;
   /** A space-identity.js symbol id. */
   symbol: string;
+  sharedSync?: SharedSpaceAdmission;
 }
 
 /** Named Workspaces projection, from workspacesProjection() in main.js. */
@@ -440,6 +515,12 @@ export interface WorkspacesPayload {
   /** This window's ordinary tabs, for the new-space editor. */
   windowTabCount: number;
   tint: SpaceTint;
+  sharedSync?: SharedSpaceLibraryStatus | undefined;
+  recoveryNotice?: boolean | null;
+  /** Every other live profile, only with two or more live profiles. */
+  otherProfiles?: OtherProfileSpaces[] | undefined;
+  /** This window’s profile name, beside otherProfiles. */
+  profileName?: string | undefined;
 }
 
 /** The chrome's effective appearance; pending while a system theme is still resolving. */
@@ -470,7 +551,10 @@ export interface DownloadsActivity {
 }
 
 /** Overlay modes; every showOverlay() call in main.js passes one of these literals. */
-export type OverlayMode = 'panel' | 'palette' | 'find' | 'shield' | 'capture' | 'glance' | 'display-share' | 'spaces';
+export type OverlayMode = 'panel' | 'palette' | 'find' | 'shield' | 'capture' | 'glance' | 'display-share' | 'spaces' | 'switcher';
+
+/** Fixed ids of the pill's brief confirmations; the strip owns their text. */
+export type PillNotice = 'link-copied' | 'clean-link-copied' | 'route-on' | 'route-off' | 'route-limit' | 'route-unavailable';
 
 /** Which strip control opened the shield popover. */
 export type ShieldTrigger = 'shield' | 'insecure';
@@ -487,6 +571,10 @@ export interface OverlayShowPayload {
   purpose: unknown;
   /** The resting pill in the overlay's coordinates; absent when replayed after the overlay loads. */
   pillRect?: Rect | null;
+  /** Settings → Search priority results: search suggestions lead typed results. */
+  searchPriorityResults: boolean;
+  /** The margin the centered panel keeps from each side of the overlay view, wider on macOS where the window buttons sit beside it; absent for the switcher card. */
+  panelSideClearance?: number;
 }
 
 /** Sent when main hides the overlay. */
@@ -510,22 +598,33 @@ export interface FindResult {
 }
 
 /** Every error code a Named Workspace action can report, from workspace-controller.js, workspaces.js, workspaces-model.js and the workspace functions in main.js. */
-export type WorkspaceErrorCode = 'activation-failed' | 'busy' | 'duplicate-name' | 'future-format' | 'invalid-name' | 'invalid-color' | 'invalid-symbol' | 'invalid-index' | 'invalid-record' | 'limit' | 'not-found' | 'protected-pages' | 'read-failed' | 'repair-failed' | 'saved-not-opened' | 'storage-failed' | 'unsaved-scratch';
+export type WorkspaceErrorCode = 'activation-failed' | 'busy' | 'duplicate-name' | 'future-format' | 'invalid-name' | 'invalid-color' | 'invalid-symbol' | 'invalid-index' | 'invalid-record' | 'limit' | 'not-found' | 'protected-pages' | 'read-failed' | 'repair-failed' | 'saved-not-opened' | 'storage-failed' | 'unsaved-scratch' | 'saved-not-moved' | 'profile-unavailable';
 
 /** Why a window may not switch workspaces right now, from workspaceProtection() in main.js. */
 export type WorkspaceProtectionReason = 'permission-or-transition' | 'active-page';
+
+/** A page that keeps a window from switching space, from blockingPages() in space-switch-guard.js. */
+export interface WorkspaceBlockingTab {
+  id: TabId;
+  /** The tab's label (its custom name or page title), else its site. */
+  title: string;
+  reason: 'loading' | 'opener' | 'capture' | 'popup';
+}
 
 /** What a successful open or create did: swapped this window, found it already here, or focused another window. */
 export type WorkspaceAction = 'swap' | 'noop' | 'focus';
 
 /** Result of every Named Workspace action. Successes carry the refreshed workspace list; failures carry an error code and, for some codes, extra detail. */
 export interface WorkspaceActionResult {
+  movedCount?: number;
   ok: boolean;
   error?: WorkspaceErrorCode;
   /** Why a saved workspace could not be opened (with saved-not-opened). */
   cause?: WorkspaceErrorCode;
   /** With protected-pages. */
   reason?: WorkspaceProtectionReason;
+  /** The pages holding the window, in tab order (with protected-pages and active-page). */
+  blockingTabs?: WorkspaceBlockingTab[];
   /** Unsaved tabs (with unsaved-scratch). */
   tabCount?: number;
   /** Private tabs among them (with unsaved-scratch). */
@@ -543,6 +642,12 @@ export interface WorkspaceActionResult {
   /** This window's ordinary tabs, for the new-space editor. */
   windowTabCount?: number;
   tint?: SpaceTint;
+  sharedSync?: SharedSpaceLibraryStatus | undefined;
+  recoveryNotice?: boolean | null;
+  /** Every other live profile, only with two or more live profiles. */
+  otherProfiles?: OtherProfileSpaces[] | undefined;
+  /** This window’s profile name, beside otherProfiles. */
+  profileName?: string | undefined;
 }
 
 /** A search engine id. Must match the searchEngines ids in settings-schema/schema.json. */
@@ -621,6 +726,33 @@ export interface RemoteDevice {
   updatedAt: number;
   tabs: RemoteTab[];
   groups: RemoteGroup[];
+}
+
+/** What sending a page reports (M7b addendum §6): sent (never "delivered"), unavailable (the sync Worker doesn't serve the sends store yet), failed (offline, rate limited, a server error) or invalid (a private, internal or inert tab, or a device that isn't a target). */
+export type SendStatus = 'sent' | 'unavailable' | 'failed' | 'invalid';
+
+/** The reply to sendTabToDevice. */
+export interface SendResult {
+  status: SendStatus;
+}
+
+/** Another device of this sync account a page can be sent to, from sync.listSendTargets(): found in the sends store's presence entries or in tab sync, newest first, named as the Other devices drawer names it. */
+export interface SendTarget {
+  id: string;
+  name: string;
+  platform: string;
+}
+
+/** A page another device sent to this one that this device hasn't opened or dismissed, from sync.listSentToThisDevice(). Newest first, at most 20, each kept 7 days. */
+export interface SentItem {
+  id: string;
+  /** An http(s) address. */
+  url: string;
+  title: string;
+  /** Epoch milliseconds. */
+  sentAt: number;
+  /** The sending device's name as this device shows it. */
+  fromName: string;
 }
 
 /** A bang the person added in Settings, from settings.js normalizeCustomBangs(). */
@@ -801,11 +933,13 @@ export interface FloatFrame {
 
 /** The card's views' bounds in window coordinates (cardGeometry() in glance-card.js). */
 export interface GlanceCard {
-  /** The card's chrome view: the card plus its 8 px resize ring. */
+  /** The card's chrome view: the card plus its resize ring (12 px above, less where the card meets the top of the page area; 20 px at the sides; 28 px below). */
   chrome: Rect;
+  /** The card itself, border included. */
+  frame: Rect;
   /** The card's header, top border included. */
   header: Rect;
-  /** The Glance page's view, inside the side and bottom borders. */
+  /** The Glance page's view, inset 6 px in the card's frame below the header. */
   page: Rect;
 }
 
@@ -832,13 +966,93 @@ export interface GlanceCardReset {
   generation: number;
 }
 
+/** One Start Page wallpaper layer's computed background (start-backdrop.js checks it). */
+export interface BackdropLayer {
+  color: string;
+  image: string;
+  size: string;
+  position: string;
+  repeat: string;
+  opacity: number;
+  fade: boolean;
+}
+
+/** The active Start Page's wallpaper for the Island's band to continue: the page's size and zoom, its layers, and the band's height above it. */
+export interface PageBackdrop {
+  id: TabId;
+  zoom: number;
+  width: number;
+  height: number;
+  layers: BackdropLayer[];
+  band: number;
+  sunriseAt?: number;
+}
+
+/** Another profile’s Space, limited to the fields allowed to cross profiles (spaces-across-profiles.js). */
+export interface OtherProfileSpace {
+  id: WorkspaceId;
+  name: string;
+  color: string;
+  symbol: string;
+  tabCount: number;
+  /** A window of that profile shows it. */
+  openElsewhere: boolean;
+}
+
+/** One other live local profile and its Spaces. */
+export interface OtherProfileSpaces {
+  id: string;
+  name: string;
+  status: WorkspaceSaveStatus;
+  /** The profile holds the most Spaces it can. */
+  full: boolean;
+  items: OtherProfileSpace[];
+}
+
+/** A tab elsewhere in a mini window's Quick Switcher (#1734 part 2), from miniSwitchRows() in mini-switch.js: display data and an opaque key main resolves again when it is picked. */
+export interface MiniSwitchRow {
+  /** Opaque: t:<tabId>[:<spaceId>] for a live tab (with its Space, if any), s:<spaceId>:<index> for a tab in a saved Space. */
+  key: string;
+  /** The tab's name, else its address. */
+  title: string;
+  url: string;
+  /** A PNG data URL, or null. */
+  favicon: string | null;
+  /** The Space's name, or null for a window in no Space. */
+  place: string | null;
+}
+
+/** Result of goToMiniSwitchTab, built by goToMiniSwitchTab() in main.js. */
+export interface MiniSwitchResult {
+  ok: boolean;
+  /** Present when ok is false: the tab or its Space is gone, or the Space couldn't open now. */
+  error?: 'gone' | 'busy';
+}
+
+/** A Blanc Player window's Island. */
+export interface PlayerIsland {
+  /** The window's site: a registrable domain, or the host when there is none. */
+  site: string;
+  /** Blanc or Blanc Beta is installed, so the Blanc button shows. */
+  blancAvailable: boolean;
+  notice: PlayerNotice | null;
+}
+
+/** The line under a Blanc Player Island. */
+export interface PlayerNotice {
+  /** first-visit, download or update. */
+  kind: string;
+  /** dismiss, show or restart: what its button does. */
+  action: string;
+}
+
 export interface BlancBrowserAPI {
   /**
    * The host OS as Electron's sandboxed process reports it.
    */
   readonly platform: Platform;
   /**
-   * Open a new tab. A plain new tab is always ungrouped. Resolves to the new tab id.
+   * Open a new tab. A plain new tab (no url) is always ungrouped, and when the reuseNewTab setting is on it switches to an unused New Tab page of the same kind already in the window (#1505). Resolves to the new or reused tab id.
    * IPC: invoke `tabs:create`.
    */
   createTab(url?: string, opts?: CreateTabOptions): Promise<TabId>;
@@ -867,6 +1081,11 @@ export interface BlancBrowserAPI {
    * IPC: invoke `tabs:clear-closed`.
    */
   clearClosedEntries(): Promise<boolean>;
+  /**
+   * Change the window-local tab selection and return the focused row id.
+   * IPC: invoke `tabs:select`.
+   */
+  selectTab(tabId: TabId | null, mode: 'toggle' | 'range' | 'extend-up' | 'extend-down' | 'clear'): Promise<TabId | null>;
   /**
    * Activate a tab.
    * IPC: invoke `tabs:switch`.
@@ -938,6 +1157,11 @@ export interface BlancBrowserAPI {
    * IPC: invoke `groups:move-to-new-window`.
    */
   moveGroupToNewWindow(groupId: GroupId): Promise<boolean>;
+  /**
+   * Move Group to Space: a native menu of the profile's spaces at an overlay point; choosing one moves every tab of the group, in order, into that space as the same group (or into its group of the same name), and New Space… opens the Spaces editor bound to the group. False when the window, the group or every space is gone.
+   * IPC: invoke `groups:space-menu`.
+   */
+  openGroupSpaceMenu(groupId: GroupId, point: Point): Promise<boolean>;
   /**
    * Make every tab in a group ungrouped; the empty group goes away.
    * IPC: invoke `groups:ungroup`.
@@ -1161,6 +1385,11 @@ export interface BlancBrowserAPI {
    */
   onGlanceStatus(callback: (payload: string) => void): () => void;
   /**
+   * Show a brief confirmation in the pill's label slot (Link copied).
+   * IPC: event `chrome:pill-notice`.
+   */
+  onPillNotice(callback: (payload: PillNotice) => void): () => void;
+  /**
    * Expand the island panel.
    * IPC: send `chrome:open-island`.
    */
@@ -1170,6 +1399,11 @@ export interface BlancBrowserAPI {
    * IPC: send `chrome:open-island-commands`.
    */
   openIslandCommands(): void;
+  /**
+   * Start a new group from the active tab: the panel opens prefilled with /group, bound to that tab (the vertical tabs rail's New group button).
+   * IPC: send `chrome:new-group`.
+   */
+  beginNewGroup(): void;
   /**
    * Expand the island panel, seeding the input with a typed character.
    * IPC: send `chrome:open-island-typing`.
@@ -1197,6 +1431,11 @@ export interface BlancBrowserAPI {
    */
   openBlockingPopup(): Promise<boolean>;
   /**
+   * Restart uBlock Origin for the active tab's profile after it failed, from the shield popover. Resolves to whether it is filtering again.
+   * IPC: invoke `chrome:blocking-retry`.
+   */
+  retryBlocking(): Promise<boolean>;
+  /**
    * Open the capture indicator popover.
    * IPC: send `chrome:open-capture`.
    */
@@ -1221,6 +1460,16 @@ export interface BlancBrowserAPI {
    * IPC: send `chrome:capture-focus`.
    */
   captureFocus(surfaceId: CaptureSurfaceId): void;
+  /**
+   * Land on a Ctrl+Tab card entry the user clicked; main ignores it unless the card is showing and offered that tab.
+   * IPC: send `chrome:switcher-pick`.
+   */
+  switcherPick(tabId: TabId): void;
+  /**
+   * Copy the current tab's address (/copy), or its tracking-free form when clean is true (/copy clean).
+   * IPC: send `chrome:copy-link`.
+   */
+  copyActiveLink(clean: boolean): void;
   /**
    * Stop a screen share.
    * IPC: send `display-capture:stop`.
@@ -1302,6 +1551,31 @@ export interface BlancBrowserAPI {
    */
   renameDevice(deviceId: string, name: string | null): Promise<boolean>;
   /**
+   * Other devices of this sync account a page can be sent to. Empty unless Profile Sync is on in the Personal profile.
+   * IPC: invoke `chrome:send-targets`.
+   */
+  listSendTargets(): Promise<SendTarget[]>;
+  /**
+   * Send a tab's page to another device. Main reads the tab's own address and title; the renderer never passes a URL. Private, internal and inert tabs, and devices that aren't targets, answer invalid.
+   * IPC: invoke `chrome:send-tab`.
+   */
+  sendTabToDevice(tabId: TabId, deviceId: string): Promise<SendResult>;
+  /**
+   * Pages other devices sent here that this device hasn't opened or dismissed.
+   * IPC: invoke `chrome:sent-list`.
+   */
+  listSentToThisDevice(): Promise<SentItem[]>;
+  /**
+   * Open a sent page in a new ordinary tab and hide it on this device. False when it is no longer waiting.
+   * IPC: invoke `chrome:sent-open`.
+   */
+  openSentItem(id: string): Promise<boolean>;
+  /**
+   * Hide a sent page on this device without opening it. False when it is no longer waiting.
+   * IPC: invoke `chrome:sent-dismiss`.
+   */
+  dismissSentItem(id: string): Promise<boolean>;
+  /**
    * Cancel a pending workspace action.
    * IPC: send `chrome:workspaces-cancel`.
    */
@@ -1311,6 +1585,26 @@ export interface BlancBrowserAPI {
    * IPC: invoke `chrome:workspaces-list`.
    */
   listWorkspaces(): Promise<WorkspacesPayload>;
+  /**
+   * Create a saved space with the link held by the current new-space editor, without loading it.
+   * IPC: invoke `chrome:workspaces-create-with-link`.
+   */
+  createSpaceWithLink(name: string, identity: SpaceIdentityInput): Promise<WorkspaceActionResult>;
+  /**
+   * Create a space and move the selected whole rows after one checked write.
+   * IPC: invoke `chrome:workspaces-create-with-tabs`.
+   */
+  createSpaceWithTabs(name: string, identity: SpaceIdentityInput, tabIds: TabId[]): Promise<WorkspaceActionResult>;
+  /**
+   * Move the selected whole rows to a named group in one pass.
+   * IPC: invoke `tabs:group-many-by-name`.
+   */
+  groupTabsByName(tabIds: TabId[], name: string): Promise<boolean>;
+  /**
+   * Create a space containing this window’s tab, then move the live tab without switching spaces.
+   * IPC: invoke `chrome:workspaces-create-with-tab`.
+   */
+  createSpaceWithTab(name: string, identity: SpaceIdentityInput, tabId: TabId): Promise<WorkspaceActionResult>;
   /**
    * Save the current window as a Named Workspace.
    * IPC: invoke `chrome:workspaces-save-as`.
@@ -1387,6 +1681,11 @@ export interface BlancBrowserAPI {
    */
   onRemoteTabsUpdated(callback: (payload: RemoteDevice[]) => void): () => void;
   /**
+   * Pages sent here changed: one arrived, or one was opened or dismissed. Same projection as listSentToThisDevice. Sent only to overlay views.
+   * IPC: event `chrome:sent-updated`.
+   */
+  onSentToThisDeviceUpdated(callback: (payload: SentItem[]) => void): () => void;
+  /**
    * Named Workspaces changed.
    * IPC: event `chrome:workspaces-updated`.
    */
@@ -1417,6 +1716,11 @@ export interface BlancBrowserAPI {
    */
   toggleDarkSiteOnActiveSite(): Promise<DarkSiteResult | null>;
   /**
+   * Link routing (F60): send links to the active site from other apps to this window's profile and Space ('on', /route), remove that rule ('off', /route off), or flip it (the shield popover's switch).
+   * IPC: invoke `chrome:route-active`.
+   */
+  routeActiveSite(mode: 'toggle' | 'on' | 'off'): Promise<RouteResult>;
+  /**
    * Stop allowing the active tab's origin past its certificate warning for this session, close that session's connections, and reload the tab. Resolves false when there was nothing to forget.
    * IPC: invoke `chrome:site-info-forget-certificate-exception`.
    */
@@ -1426,6 +1730,36 @@ export interface BlancBrowserAPI {
    * IPC: invoke `chrome:sleep-background-tabs`.
    */
   sleepBackgroundTabs(): Promise<TabId[]>;
+  /**
+   * Open in Blanc (#1138): keep this mini window as an ordinary, saved Blanc window. Resolves to false when this window isn't a mini window.
+   * IPC: invoke `chrome:mini-keep`.
+   */
+  keepMiniWindow(): Promise<boolean>;
+  /**
+   * Blanc Player: bring Blanc (or Blanc Beta) forward, opening it if needed; the page stays in Player.
+   * IPC: send `chrome:player-blanc`.
+   */
+  switchToBlanc(): void;
+  /**
+   * Blanc Player: dismiss the line under the Island (Got it on the first-visit line ends it for good).
+   * IPC: send `chrome:player-notice-dismiss`.
+   */
+  dismissPlayerNotice(): void;
+  /**
+   * Blanc Player: the action of the line under the Island (Show a download, Restart to Update).
+   * IPC: send `chrome:player-notice-action`.
+   */
+  runPlayerNoticeAction(): void;
+  /**
+   * In a mini window (#1734 part 2): the profile's tabs in its other windows and in its Spaces set aside or saved, never private ones or other mini windows'. Empty in an ordinary window or while the active tab is private.
+   * IPC: invoke `chrome:mini-switch-tabs`.
+   */
+  listMiniSwitchTabs(): Promise<MiniSwitchRow[]>;
+  /**
+   * Go to a tab listMiniSwitchTabs listed: bring its window forward, or open its Space, with the tab selected; an untouched mini window then closes.
+   * IPC: invoke `chrome:mini-switch-go`.
+   */
+  goToMiniSwitchTab(key: string): Promise<MiniSwitchResult>;
   /**
    * Open a prefilled invite email in the person's own mail app (/invite). Blanc sends nothing; without a mail app the invite is copied instead.
    * IPC: invoke `chrome:invite-friend`.
@@ -1472,6 +1806,11 @@ export interface BlancBrowserAPI {
    * IPC: event `chrome:page-tint`.
    */
   onPageTint(callback: (payload: PageTint) => void): () => void;
+  /**
+   * The active Start Page's wallpaper for the band, or null where the band keeps its sampled color.
+   * IPC: event `chrome:page-backdrop`.
+   */
+  onPageBackdrop(callback: (payload: PageBackdrop | null) => void): () => void;
   /**
    * Download activity for the strip indicator.
    * IPC: event `chrome:downloads`.
@@ -1527,6 +1866,11 @@ export interface BlancBrowserAPI {
    * IPC: event `chrome:find-result`.
    */
   onFindResult(callback: (payload: FindResult) => void): () => void;
+  /**
+   * Enter or exit Reader Mode for an owned visible tab; false when extraction is unavailable.
+   * IPC: invoke `tabs:reader-toggle`.
+   */
+  toggleReaderMode(id: TabId): Promise<boolean>;
 }
 
 declare global {

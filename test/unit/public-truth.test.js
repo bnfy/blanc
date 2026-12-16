@@ -20,8 +20,8 @@ test('expanded feature guides retain release limitations beside their benefits',
   assert.match(workspaces, /free for everyone/);
   assert.match(workspaces, /doesn’t unlock any feature/);
   assert.doesNotMatch(workspaces, /requires an active Patron|Active Patrons can/);
-  assert.match(workspaces, /device-local and profile-scoped/);
-  assert.match(workspaces, /do not sync across devices/);
+  assert.match(workspaces, /profile-scoped and stay on this device unless you share them/);
+  assert.match(workspaces, /Spaces never move tabs between local profiles/);
   assert.match(guide('profiles'), /Sync is available only to Personal/);
   assert.match(guide('profiles'), /Files you downloaded remain on disk/);
   assert.match(guide('glance'), /never written to session restore or sync/);
@@ -76,13 +76,14 @@ test('privacy copy accounts for suggestions, telemetry, ad measurement, tab/icon
   assert.match(privacy, /OpenAI receives the limited ChatGPT-ad conversion event/);
 });
 
-test('ChatGPT ad attribution is consent-gated and server-side only', () => {
+test('ChatGPT ad attribution respects regional measurement choices and is server-side only', () => {
   const siteScript = read('site/src/scripts/site.js');
   const worker = read('cloudflare/ping-worker/src/index.js');
   const conversion = read('cloudflare/ping-worker/src/dl.js');
   const workerConfig = read('cloudflare/ping-worker/wrangler.toml');
 
-  assert.match(siteScript, /localStorage\.getItem\(CONSENT_KEY\) !== 'granted'/);
+  assert.match(siteScript, /if \(disabled \|\| !measurementEnabled\(\)\) return/);
+  assert.match(siteScript, /choice === 'granted' \|\| \(choice === null && !measurementOptInRequired\)/);
   assert.match(siteScript, /measurement-consent-v2/);
   assert.match(siteScript, /sessionStorage\.setItem\(STORAGE_KEY, pendingOppref\)/);
   assert.match(siteScript, /url\.searchParams\.set\('oppref', oppref\)/);
@@ -394,15 +395,11 @@ test('published memory figures agree across the site, the fact sheet, and the ru
     );
   }
 
-  // The homepage's first-launch card quotes Blanc, Chrome and Brave from the
-  // same run, so it joins the check.
-  const homepage = read('site/src/pages/index.astro');
-  for (const [name, gb] of MEASURED.filter(([name]) => ['Blanc', 'Chrome', 'Brave'].includes(name))) {
-    assert.ok(homepage.includes(`${gb} GB`), `${name} on the homepage`);
-  }
+  // The family homepage no longer publishes the memory comparison.
+  assert.doesNotMatch(read('site/src/pages/index.astro'), /id="first-launch"|note-memory|\d+\.\d+ GB/);
 
   // Both qualifications must travel with the figures wherever they are shown.
-  for (const [file, text] of [['MemoryChart', chart], ['fact sheet', factSheet], ['homepage', homepage]]) {
+  for (const [file, text] of [['MemoryChart', chart], ['fact sheet', factSheet]]) {
     assert.match(text, /blocks by default/i, `${file} must name Brave as the fair peer`);
     assert.match(text, /5\.2 GB/, `${file} must state the blocking-off figure`);
     assert.match(text, /no extensions/i, `${file} must disclose the profile conditions`);

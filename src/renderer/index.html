@@ -10,6 +10,11 @@
 </head>
 <body>
   <div id="chrome">
+    <!-- The active Start Page's wallpaper continued behind the band
+         (renderer.js paintBandBackdrop): its layers, laid out from the band's
+         top over the page's size, clipped to the band above it. Before the
+         strip, so it paints over body's background and under the strip. -->
+    <div id="bandBackdrop" aria-hidden="true" hidden><div class="band-backdrop-box"><div></div><div></div><div></div><div></div></div><div class="band-sunrise" hidden></div></div>
     <div id="strip">
       <div id="dragBand" aria-hidden="true"></div>
       <button
@@ -29,9 +34,21 @@
         </svg>
       </button>
       <div id="islandPill" class="no-drag" role="button" tabindex="0" aria-label="Search, tabs & commands (Ctrl/Cmd+L)" data-tooltip="Search, tabs & commands (Ctrl/Cmd+L)" data-i18n-aria-label="pill.title" data-i18n-tooltip="pill.title">
+        <!-- Blanc Player (spec 2026-11-30-blanc-player-reduced-role): its name
+             leads its Island; data-flavor="player" on <html> shows it. -->
+        <span id="pillPlayerBrand" class="player-brand" hidden><span class="player-brand-mark" aria-hidden="true"></span><span data-i18n="player.island.brand">Blanc Player</span></span>
+        <span class="pill-sep player-brand-sep" aria-hidden="true" hidden></span>
         <button id="pillSpace" class="space-mark" type="button" aria-haspopup="dialog" aria-expanded="false" data-state="none" hidden>
           <span id="pillSpaceSymbol" class="space-mark-symbol" aria-hidden="true"></span>
           <span id="pillSpaceName" class="space-mark-name" data-i18n-ignore></span>
+        </button>
+        <button id="pillMiniOpen" class="mini-open" type="button" data-tooltip="Keep this mini window as an ordinary Blanc window" aria-label="Open in Blanc — keep this mini window as an ordinary Blanc window" data-i18n-tooltip="mini.openInBlanc.title" data-i18n-aria-label="mini.openInBlanc.label" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 3h4v4M13 3L7.5 8.5M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"/></svg>
+          <span data-i18n="mini.openInBlanc">Open in Blanc</span>
+        </button>
+        <button id="pillMiniSpaces" class="mini-spaces" type="button" aria-haspopup="dialog" aria-expanded="false" data-tooltip="Move this mini window's tabs to a Space" aria-label="Move to Space — move this mini window's tabs to a Space" data-i18n-tooltip="mini.moveToSpace.title" data-i18n-aria-label="mini.moveToSpace.label" hidden>
+          <!-- The Spaces planet (SpaceIdentity.SPACES_GLYPH), as on the ⌘L footer's Spaces button. -->
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M20.29 13.84A11.3 3.1 27 1 1 5.64 6.37"/></svg>
         </button>
         <div id="pillNav" class="pill-btns"></div>
         <div id="pillDots"></div>
@@ -74,6 +91,10 @@
         </button>
         <span class="pill-sep"></span>
         <div id="pillActions" class="pill-btns"></div>
+        <span class="pill-sep player-blanc-sep" aria-hidden="true" hidden></span>
+        <button id="pillBlanc" class="player-blanc" type="button" data-tooltip="Switch to Blanc" aria-label="Switch to Blanc" data-i18n-tooltip="player.island.blancLabel" data-i18n-aria-label="player.island.blancLabel" hidden>
+          <span class="player-blanc-mark" aria-hidden="true"></span><span data-i18n="player.island.blanc">Blanc</span>
+        </button>
       </div>
       <!-- The floating Glance card (blanc-chrome://glance/ only): its border,
            shadow and resize ring around the Glance page, and its header. -->
@@ -129,6 +150,13 @@
     <!-- Split View (F53): one header band per pane and the dividers, drawn in
          the space the page views leave free (spec D5). -->
     <div id="splitPanes" class="split-panes no-drag" hidden></div>
+    <!-- Blanc Player: one line under the Island (first visit, a download, an
+         update). Part of the chrome band, so the page sits below it; never
+         focused (spec 2026-11-30-blanc-player-reduced-role). -->
+    <div id="playerNotice" class="player-notice no-drag" role="status" hidden>
+      <span id="playerNoticeText" class="player-notice-text"></span>
+      <button id="playerNoticeAction" class="player-notice-action" type="button" tabindex="-1"></button>
+    </div>
   </div>
   <aside id="verticalTabsRail" class="vertical-tabs-rail no-drag" aria-label="Vertical tabs" data-i18n-aria-label="rail.label" hidden>
     <div class="vertical-tabs-toolbar">
@@ -158,6 +186,18 @@
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>
         <span data-i18n="tab.new">New tab</span>
         <kbd id="verticalTabsNewShortcut" data-i18n-ignore></kbd>
+      </button>
+      <button
+        id="verticalTabsNewGroup"
+        class="vertical-tabs-new-group"
+        type="button"
+        data-tooltip="Put this tab in a new group"
+        aria-label="Put this tab in a new group"
+        data-i18n-tooltip="rail.newGroup"
+        data-i18n-aria-label="rail.newGroup"
+        data-focus-key="action:new-group"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.25" y="3.25" width="11.5" height="9.5" rx="2.25"></rect><path d="M8 5.75v4.5M5.75 8h4.5"></path></svg>
       </button>
     </div>
     <div

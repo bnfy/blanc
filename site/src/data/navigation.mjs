@@ -10,6 +10,8 @@ export const browserMenu = {
     { href: '/download#download-options', label: 'macOS' },
     { href: '/download#dl-win', label: 'Windows' },
     { href: '/download#dl-linux', label: 'Linux' },
+    // Not a download: the iPhone and iPad section links the App Store listing.
+    { href: '/download#iphone', label: 'iPhone and iPad' },
   ],
   features: [
     { href: '/features/island', label: 'The Island' },
@@ -21,15 +23,15 @@ export const browserMenu = {
     { href: '/features/start-page', label: 'Start Page' },
   ],
   more: [
-    { href: '/features', label: 'All features' },
+    { href: '/features', label: 'All features', primary: true },
     { href: '/#compare', label: 'Blanc vs. Chrome' },
+    { href: '/compare', label: 'Compare browsers' },
+    { href: '/arc-alternative', label: 'Switching from Arc' },
   ],
 };
 
 export const directLinks = [
   { href: '/trust', key: 'privacy', label: 'Privacy & Security' },
-  { href: '/patron', key: 'patron', label: 'Patron' },
-  { href: '/about', key: 'about', label: 'About' },
   { href: '/support', key: 'support', label: 'Support' },
   { href: '/mail', key: 'mail', label: 'Mail' },
 ];

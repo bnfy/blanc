@@ -74,11 +74,12 @@
           ]
         },
         {
-          "label": "opts = {\"private\":true}",
+          "label": "opts = {\"private\":true,\"focusAddress\":true}",
           "args": [
             "https://example.com/",
             {
-              "private": true
+              "private": true,
+              "focusAddress": true
             }
           ],
           "sends": [
@@ -88,7 +89,8 @@
               "args": [
                 "https://example.com/",
                 {
-                  "private": true
+                  "private": true,
+                  "focusAddress": true
                 }
               ]
             }
@@ -248,6 +250,123 @@
       "replies": [
         true,
         false
+      ]
+    },
+    "selectTab": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "tabs:select",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "tab-id-1",
+            "toggle"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "tabs:select",
+              "args": [
+                "tab-id-1",
+                "toggle"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "tabId = null",
+          "args": [
+            null,
+            "toggle"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "tabs:select",
+              "args": [
+                null,
+                "toggle"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "mode = \"range\"",
+          "args": [
+            "tab-id-1",
+            "range"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "tabs:select",
+              "args": [
+                "tab-id-1",
+                "range"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "mode = \"extend-up\"",
+          "args": [
+            "tab-id-1",
+            "extend-up"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "tabs:select",
+              "args": [
+                "tab-id-1",
+                "extend-up"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "mode = \"extend-down\"",
+          "args": [
+            "tab-id-1",
+            "extend-down"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "tabs:select",
+              "args": [
+                "tab-id-1",
+                "extend-down"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "mode = \"clear\"",
+          "args": [
+            "tab-id-1",
+            "clear"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "tabs:select",
+              "args": [
+                "tab-id-1",
+                "clear"
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        "tab-id-1",
+        null
       ]
     },
     "switchTab": {
@@ -831,6 +950,44 @@
               "channel": "groups:move-to-new-window",
               "args": [
                 "group-id-1"
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        true,
+        false
+      ]
+    },
+    "openGroupSpaceMenu": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "groups:space-menu",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "group-id-1",
+            {
+              "x": 1,
+              "y": 1
+            }
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "groups:space-menu",
+              "args": [
+                "group-id-1",
+                {
+                  "x": 1,
+                  "y": 1
+                }
               ]
             }
           ]
@@ -1455,12 +1612,27 @@
       "replies": [
         {
           "tabs": [],
+          "selectedTabIds": [],
+          "canStartGroup": true,
           "activeTabId": "tab-id-1",
           "glanceTabId": "tab-id-1",
           "groups": [],
           "closed": [],
           "closedSlot": 1,
           "tabLayout": "island",
+          "verticalTabsTextSize": "tabs-snapshot-1",
+          "islandTabIcons": true,
+          "miniWindow": true,
+          "miniWindowCanMove": true,
+          "player": {
+            "site": "player-island-1",
+            "blancAvailable": true,
+            "notice": {
+              "kind": "player-notice-1",
+              "action": "player-notice-1"
+            }
+          },
+          "islandSize": "tabs-snapshot-1",
           "verticalTabsWidth": 1,
           "verticalTabsPreferredWidth": 1,
           "verticalTabsMinWidth": 1,
@@ -1520,9 +1692,16 @@
                 ],
                 "error": "site-info-1"
               },
-              "splitId": "tab-entry-1"
+              "splitId": "tab-entry-1",
+              "syncNotSynced": true,
+              "readerAvailable": true,
+              "readerActive": true
             }
           ],
+          "selectedTabIds": [
+            "tab-id-1"
+          ],
+          "canStartGroup": true,
           "activeTabId": "tab-id-1",
           "glanceTabId": "tab-id-1",
           "groups": [
@@ -1538,11 +1717,25 @@
               "id": "closed-entry-id-1",
               "title": "closed-entry-summary-1",
               "favicon": "closed-entry-summary-1",
-              "tabCount": 1
+              "tabCount": 1,
+              "fromName": "closed-entry-summary-1"
             }
           ],
           "closedSlot": 1,
           "tabLayout": "island",
+          "verticalTabsTextSize": "tabs-snapshot-1",
+          "islandTabIcons": true,
+          "miniWindow": true,
+          "miniWindowCanMove": true,
+          "player": {
+            "site": "player-island-1",
+            "blancAvailable": true,
+            "notice": {
+              "kind": "player-notice-1",
+              "action": "player-notice-1"
+            }
+          },
+          "islandSize": "tabs-snapshot-1",
           "verticalTabsWidth": 1,
           "verticalTabsPreferredWidth": 1,
           "verticalTabsMinWidth": 1,
@@ -2238,6 +2431,12 @@
                   "width": 1,
                   "height": 1
                 },
+                "frame": {
+                  "x": 1,
+                  "y": 1,
+                  "width": 1,
+                  "height": 1
+                },
                 "header": {
                   "x": 1,
                   "y": 1,
@@ -2260,6 +2459,12 @@
               {
                 "card": {
                   "chrome": {
+                    "x": 1,
+                    "y": 1,
+                    "width": 1,
+                    "height": 1
+                  },
+                  "frame": {
                     "x": 1,
                     "y": 1,
                     "width": 1,
@@ -2750,6 +2955,77 @@
         }
       ]
     },
+    "onPillNotice": {
+      "kind": "event",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:pill-notice",
+      "deliveries": [
+        {
+          "emit": [
+            "link-copied"
+          ],
+          "callbacks": [
+            [
+              "link-copied"
+            ]
+          ]
+        },
+        {
+          "emit": [
+            "clean-link-copied"
+          ],
+          "callbacks": [
+            [
+              "clean-link-copied"
+            ]
+          ]
+        },
+        {
+          "emit": [
+            "route-on"
+          ],
+          "callbacks": [
+            [
+              "route-on"
+            ]
+          ]
+        },
+        {
+          "emit": [
+            "route-off"
+          ],
+          "callbacks": [
+            [
+              "route-off"
+            ]
+          ]
+        },
+        {
+          "emit": [
+            "route-limit"
+          ],
+          "callbacks": [
+            [
+              "route-limit"
+            ]
+          ]
+        },
+        {
+          "emit": [
+            "route-unavailable"
+          ],
+          "callbacks": [
+            [
+              "route-unavailable"
+            ]
+          ]
+        }
+      ]
+    },
     "openIsland": {
       "kind": "send",
       "platforms": [
@@ -2788,6 +3064,28 @@
             {
               "kind": "send",
               "channel": "chrome:open-island-commands",
+              "args": []
+            }
+          ]
+        }
+      ]
+    },
+    "beginNewGroup": {
+      "kind": "send",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:new-group",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:new-group",
               "args": []
             }
           ]
@@ -2969,6 +3267,32 @@
         false
       ]
     },
+    "retryBlocking": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:blocking-retry",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:blocking-retry",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "replies": [
+        true,
+        false
+      ]
+    },
     "openCapturePopover": {
       "kind": "send",
       "platforms": [
@@ -3136,6 +3460,73 @@
               "channel": "chrome:capture-focus",
               "args": [
                 "capture-surface-id-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "switcherPick": {
+      "kind": "send",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:switcher-pick",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "tab-id-1"
+          ],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:switcher-pick",
+              "args": [
+                "tab-id-1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "copyActiveLink": {
+      "kind": "send",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:copy-link",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            true
+          ],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:copy-link",
+              "args": [
+                true
+              ]
+            }
+          ]
+        },
+        {
+          "label": "clean = false",
+          "args": [
+            false
+          ],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:copy-link",
+              "args": [
+                false
               ]
             }
           ]
@@ -3767,6 +4158,165 @@
         false
       ]
     },
+    "listSendTargets": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:send-targets",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:send-targets",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "replies": [
+        [],
+        [
+          {
+            "id": "send-target-1",
+            "name": "send-target-1",
+            "platform": "send-target-1"
+          }
+        ]
+      ]
+    },
+    "sendTabToDevice": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:send-tab",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "tab-id-1",
+            "example"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:send-tab",
+              "args": [
+                "tab-id-1",
+                "example"
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        {
+          "status": "sent"
+        }
+      ]
+    },
+    "listSentToThisDevice": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:sent-list",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:sent-list",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "replies": [
+        [],
+        [
+          {
+            "id": "sent-item-1",
+            "url": "sent-item-1",
+            "title": "sent-item-1",
+            "sentAt": 1,
+            "fromName": "sent-item-1"
+          }
+        ]
+      ]
+    },
+    "openSentItem": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:sent-open",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "example"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:sent-open",
+              "args": [
+                "example"
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        true,
+        false
+      ]
+    },
+    "dismissSentItem": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:sent-dismiss",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "example"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:sent-dismiss",
+              "args": [
+                "example"
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        true,
+        false
+      ]
+    },
     "cancelWorkspaceAction": {
       "kind": "send",
       "platforms": [
@@ -3839,11 +4389,546 @@
               "revision": 1,
               "tabCount": 1,
               "color": "workspace-list-item-1",
-              "symbol": "workspace-list-item-1"
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
             }
           ],
           "windowTabCount": 1,
-          "tint": "mark"
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspaces-payload-1"
+        }
+      ]
+    },
+    "createSpaceWithLink": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:workspaces-create-with-link",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "example",
+            {}
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:workspaces-create-with-link",
+              "args": [
+                "example",
+                {}
+              ]
+            }
+          ]
+        },
+        {
+          "label": "identity = {\"color\":\"space-identity-input-1\",\"symbo",
+          "args": [
+            "example",
+            {
+              "color": "space-identity-input-1",
+              "symbol": "space-identity-input-1"
+            }
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:workspaces-create-with-link",
+              "args": [
+                "example",
+                {
+                  "color": "space-identity-input-1",
+                  "symbol": "space-identity-input-1"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        {
+          "ok": true
+        },
+        {
+          "movedCount": 1,
+          "ok": true,
+          "error": "activation-failed",
+          "cause": "activation-failed",
+          "reason": "permission-or-transition",
+          "blockingTabs": [
+            {
+              "id": "tab-id-1",
+              "title": "workspace-blocking-tab-1",
+              "reason": "loading"
+            }
+          ],
+          "tabCount": 1,
+          "privateCount": 1,
+          "decision": "workspace-action-result-1",
+          "action": "swap",
+          "windowId": "workspace-action-result-1",
+          "workspaceId": "workspace-id-1",
+          "status": "saved",
+          "deleted": [
+            {
+              "id": "workspace-id-1",
+              "name": "deleted-workspace-1",
+              "deletedAt": 1,
+              "color": "deleted-workspace-1",
+              "symbol": "deleted-workspace-1"
+            }
+          ],
+          "items": [
+            {
+              "id": "workspace-id-1",
+              "name": "workspace-list-item-1",
+              "active": true,
+              "openElsewhere": true,
+              "resident": true,
+              "revision": 1,
+              "tabCount": 1,
+              "color": "workspace-list-item-1",
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
+            }
+          ],
+          "windowTabCount": 1,
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
+        }
+      ]
+    },
+    "createSpaceWithTabs": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:workspaces-create-with-tabs",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "example",
+            {},
+            []
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:workspaces-create-with-tabs",
+              "args": [
+                "example",
+                {},
+                []
+              ]
+            }
+          ]
+        },
+        {
+          "label": "identity = {\"color\":\"space-identity-input-1\",\"symbo",
+          "args": [
+            "example",
+            {
+              "color": "space-identity-input-1",
+              "symbol": "space-identity-input-1"
+            },
+            []
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:workspaces-create-with-tabs",
+              "args": [
+                "example",
+                {
+                  "color": "space-identity-input-1",
+                  "symbol": "space-identity-input-1"
+                },
+                []
+              ]
+            }
+          ]
+        },
+        {
+          "label": "tabIds = [\"tab-id-1\"]",
+          "args": [
+            "example",
+            {},
+            [
+              "tab-id-1"
+            ]
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:workspaces-create-with-tabs",
+              "args": [
+                "example",
+                {},
+                [
+                  "tab-id-1"
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        {
+          "ok": true
+        },
+        {
+          "movedCount": 1,
+          "ok": true,
+          "error": "activation-failed",
+          "cause": "activation-failed",
+          "reason": "permission-or-transition",
+          "blockingTabs": [
+            {
+              "id": "tab-id-1",
+              "title": "workspace-blocking-tab-1",
+              "reason": "loading"
+            }
+          ],
+          "tabCount": 1,
+          "privateCount": 1,
+          "decision": "workspace-action-result-1",
+          "action": "swap",
+          "windowId": "workspace-action-result-1",
+          "workspaceId": "workspace-id-1",
+          "status": "saved",
+          "deleted": [
+            {
+              "id": "workspace-id-1",
+              "name": "deleted-workspace-1",
+              "deletedAt": 1,
+              "color": "deleted-workspace-1",
+              "symbol": "deleted-workspace-1"
+            }
+          ],
+          "items": [
+            {
+              "id": "workspace-id-1",
+              "name": "workspace-list-item-1",
+              "active": true,
+              "openElsewhere": true,
+              "resident": true,
+              "revision": 1,
+              "tabCount": 1,
+              "color": "workspace-list-item-1",
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
+            }
+          ],
+          "windowTabCount": 1,
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
+        }
+      ]
+    },
+    "groupTabsByName": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "tabs:group-many-by-name",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            [],
+            "example"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "tabs:group-many-by-name",
+              "args": [
+                [],
+                "example"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "tabIds = [\"tab-id-1\"]",
+          "args": [
+            [
+              "tab-id-1"
+            ],
+            "example"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "tabs:group-many-by-name",
+              "args": [
+                [
+                  "tab-id-1"
+                ],
+                "example"
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        true,
+        false
+      ]
+    },
+    "createSpaceWithTab": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:workspaces-create-with-tab",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "example",
+            {},
+            "tab-id-1"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:workspaces-create-with-tab",
+              "args": [
+                "example",
+                {},
+                "tab-id-1"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "identity = {\"color\":\"space-identity-input-1\",\"symbo",
+          "args": [
+            "example",
+            {
+              "color": "space-identity-input-1",
+              "symbol": "space-identity-input-1"
+            },
+            "tab-id-1"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:workspaces-create-with-tab",
+              "args": [
+                "example",
+                {
+                  "color": "space-identity-input-1",
+                  "symbol": "space-identity-input-1"
+                },
+                "tab-id-1"
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        {
+          "ok": true
+        },
+        {
+          "movedCount": 1,
+          "ok": true,
+          "error": "activation-failed",
+          "cause": "activation-failed",
+          "reason": "permission-or-transition",
+          "blockingTabs": [
+            {
+              "id": "tab-id-1",
+              "title": "workspace-blocking-tab-1",
+              "reason": "loading"
+            }
+          ],
+          "tabCount": 1,
+          "privateCount": 1,
+          "decision": "workspace-action-result-1",
+          "action": "swap",
+          "windowId": "workspace-action-result-1",
+          "workspaceId": "workspace-id-1",
+          "status": "saved",
+          "deleted": [
+            {
+              "id": "workspace-id-1",
+              "name": "deleted-workspace-1",
+              "deletedAt": 1,
+              "color": "deleted-workspace-1",
+              "symbol": "deleted-workspace-1"
+            }
+          ],
+          "items": [
+            {
+              "id": "workspace-id-1",
+              "name": "workspace-list-item-1",
+              "active": true,
+              "openElsewhere": true,
+              "resident": true,
+              "revision": 1,
+              "tabCount": 1,
+              "color": "workspace-list-item-1",
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
+            }
+          ],
+          "windowTabCount": 1,
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -3920,10 +5005,18 @@
           "ok": true
         },
         {
+          "movedCount": 1,
           "ok": true,
           "error": "activation-failed",
           "cause": "activation-failed",
           "reason": "permission-or-transition",
+          "blockingTabs": [
+            {
+              "id": "tab-id-1",
+              "title": "workspace-blocking-tab-1",
+              "reason": "loading"
+            }
+          ],
           "tabCount": 1,
           "privateCount": 1,
           "decision": "workspace-action-result-1",
@@ -3950,11 +5043,48 @@
               "revision": 1,
               "tabCount": 1,
               "color": "workspace-list-item-1",
-              "symbol": "workspace-list-item-1"
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
             }
           ],
           "windowTabCount": 1,
-          "tint": "mark"
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -3991,8 +5121,10 @@
             {
               "decision": "open-workspace-options-1",
               "newWindow": true,
+              "move": true,
               "color": "open-workspace-options-1",
-              "symbol": "open-workspace-options-1"
+              "symbol": "open-workspace-options-1",
+              "profileId": "open-workspace-options-1"
             }
           ],
           "sends": [
@@ -4004,8 +5136,10 @@
                 {
                   "decision": "open-workspace-options-1",
                   "newWindow": true,
+                  "move": true,
                   "color": "open-workspace-options-1",
-                  "symbol": "open-workspace-options-1"
+                  "symbol": "open-workspace-options-1",
+                  "profileId": "open-workspace-options-1"
                 }
               ]
             }
@@ -4035,10 +5169,18 @@
           "ok": true
         },
         {
+          "movedCount": 1,
           "ok": true,
           "error": "activation-failed",
           "cause": "activation-failed",
           "reason": "permission-or-transition",
+          "blockingTabs": [
+            {
+              "id": "tab-id-1",
+              "title": "workspace-blocking-tab-1",
+              "reason": "loading"
+            }
+          ],
           "tabCount": 1,
           "privateCount": 1,
           "decision": "workspace-action-result-1",
@@ -4065,11 +5207,48 @@
               "revision": 1,
               "tabCount": 1,
               "color": "workspace-list-item-1",
-              "symbol": "workspace-list-item-1"
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
             }
           ],
           "windowTabCount": 1,
-          "tint": "mark"
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -4106,8 +5285,10 @@
             {
               "decision": "open-workspace-options-1",
               "newWindow": true,
+              "move": true,
               "color": "open-workspace-options-1",
-              "symbol": "open-workspace-options-1"
+              "symbol": "open-workspace-options-1",
+              "profileId": "open-workspace-options-1"
             }
           ],
           "sends": [
@@ -4119,8 +5300,10 @@
                 {
                   "decision": "open-workspace-options-1",
                   "newWindow": true,
+                  "move": true,
                   "color": "open-workspace-options-1",
-                  "symbol": "open-workspace-options-1"
+                  "symbol": "open-workspace-options-1",
+                  "profileId": "open-workspace-options-1"
                 }
               ]
             }
@@ -4150,10 +5333,18 @@
           "ok": true
         },
         {
+          "movedCount": 1,
           "ok": true,
           "error": "activation-failed",
           "cause": "activation-failed",
           "reason": "permission-or-transition",
+          "blockingTabs": [
+            {
+              "id": "tab-id-1",
+              "title": "workspace-blocking-tab-1",
+              "reason": "loading"
+            }
+          ],
           "tabCount": 1,
           "privateCount": 1,
           "decision": "workspace-action-result-1",
@@ -4180,11 +5371,48 @@
               "revision": 1,
               "tabCount": 1,
               "color": "workspace-list-item-1",
-              "symbol": "workspace-list-item-1"
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
             }
           ],
           "windowTabCount": 1,
-          "tint": "mark"
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -4218,10 +5446,18 @@
           "ok": true
         },
         {
+          "movedCount": 1,
           "ok": true,
           "error": "activation-failed",
           "cause": "activation-failed",
           "reason": "permission-or-transition",
+          "blockingTabs": [
+            {
+              "id": "tab-id-1",
+              "title": "workspace-blocking-tab-1",
+              "reason": "loading"
+            }
+          ],
           "tabCount": 1,
           "privateCount": 1,
           "decision": "workspace-action-result-1",
@@ -4248,11 +5484,48 @@
               "revision": 1,
               "tabCount": 1,
               "color": "workspace-list-item-1",
-              "symbol": "workspace-list-item-1"
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
             }
           ],
           "windowTabCount": 1,
-          "tint": "mark"
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -4286,10 +5559,18 @@
           "ok": true
         },
         {
+          "movedCount": 1,
           "ok": true,
           "error": "activation-failed",
           "cause": "activation-failed",
           "reason": "permission-or-transition",
+          "blockingTabs": [
+            {
+              "id": "tab-id-1",
+              "title": "workspace-blocking-tab-1",
+              "reason": "loading"
+            }
+          ],
           "tabCount": 1,
           "privateCount": 1,
           "decision": "workspace-action-result-1",
@@ -4316,11 +5597,48 @@
               "revision": 1,
               "tabCount": 1,
               "color": "workspace-list-item-1",
-              "symbol": "workspace-list-item-1"
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
             }
           ],
           "windowTabCount": 1,
-          "tint": "mark"
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -4354,10 +5672,18 @@
           "ok": true
         },
         {
+          "movedCount": 1,
           "ok": true,
           "error": "activation-failed",
           "cause": "activation-failed",
           "reason": "permission-or-transition",
+          "blockingTabs": [
+            {
+              "id": "tab-id-1",
+              "title": "workspace-blocking-tab-1",
+              "reason": "loading"
+            }
+          ],
           "tabCount": 1,
           "privateCount": 1,
           "decision": "workspace-action-result-1",
@@ -4384,11 +5710,48 @@
               "revision": 1,
               "tabCount": 1,
               "color": "workspace-list-item-1",
-              "symbol": "workspace-list-item-1"
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
             }
           ],
           "windowTabCount": 1,
-          "tint": "mark"
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -4425,7 +5788,8 @@
             {
               "name": "workspace-patch-1",
               "color": "workspace-patch-1",
-              "symbol": "workspace-patch-1"
+              "symbol": "workspace-patch-1",
+              "ackRecovery": true
             }
           ],
           "sends": [
@@ -4437,7 +5801,8 @@
                 {
                   "name": "workspace-patch-1",
                   "color": "workspace-patch-1",
-                  "symbol": "workspace-patch-1"
+                  "symbol": "workspace-patch-1",
+                  "ackRecovery": true
                 }
               ]
             }
@@ -4449,10 +5814,18 @@
           "ok": true
         },
         {
+          "movedCount": 1,
           "ok": true,
           "error": "activation-failed",
           "cause": "activation-failed",
           "reason": "permission-or-transition",
+          "blockingTabs": [
+            {
+              "id": "tab-id-1",
+              "title": "workspace-blocking-tab-1",
+              "reason": "loading"
+            }
+          ],
           "tabCount": 1,
           "privateCount": 1,
           "decision": "workspace-action-result-1",
@@ -4479,11 +5852,48 @@
               "revision": 1,
               "tabCount": 1,
               "color": "workspace-list-item-1",
-              "symbol": "workspace-list-item-1"
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
             }
           ],
           "windowTabCount": 1,
-          "tint": "mark"
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -4519,10 +5929,18 @@
           "ok": true
         },
         {
+          "movedCount": 1,
           "ok": true,
           "error": "activation-failed",
           "cause": "activation-failed",
           "reason": "permission-or-transition",
+          "blockingTabs": [
+            {
+              "id": "tab-id-1",
+              "title": "workspace-blocking-tab-1",
+              "reason": "loading"
+            }
+          ],
           "tabCount": 1,
           "privateCount": 1,
           "decision": "workspace-action-result-1",
@@ -4549,11 +5967,48 @@
               "revision": 1,
               "tabCount": 1,
               "color": "workspace-list-item-1",
-              "symbol": "workspace-list-item-1"
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
             }
           ],
           "windowTabCount": 1,
-          "tint": "mark"
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -4587,10 +6042,18 @@
           "ok": true
         },
         {
+          "movedCount": 1,
           "ok": true,
           "error": "activation-failed",
           "cause": "activation-failed",
           "reason": "permission-or-transition",
+          "blockingTabs": [
+            {
+              "id": "tab-id-1",
+              "title": "workspace-blocking-tab-1",
+              "reason": "loading"
+            }
+          ],
           "tabCount": 1,
           "privateCount": 1,
           "decision": "workspace-action-result-1",
@@ -4617,11 +6080,48 @@
               "revision": 1,
               "tabCount": 1,
               "color": "workspace-list-item-1",
-              "symbol": "workspace-list-item-1"
+              "symbol": "workspace-list-item-1",
+              "sharedSync": {
+                "unsyncedTabIds": [
+                  "shared-space-admission-1"
+                ],
+                "reason": "full",
+                "state": "shared",
+                "lastSyncedAt": 1,
+                "failed": true,
+                "pending": true
+              }
             }
           ],
           "windowTabCount": 1,
-          "tint": "mark"
+          "tint": "mark",
+          "sharedSync": {
+            "count": 1,
+            "limit": 1,
+            "canAdd": true,
+            "busy": true,
+            "slowed": true
+          },
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -4926,6 +6426,53 @@
         }
       ]
     },
+    "onSentToThisDeviceUpdated": {
+      "kind": "event",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:sent-updated",
+      "deliveries": [
+        {
+          "emit": [
+            []
+          ],
+          "callbacks": [
+            [
+              []
+            ]
+          ]
+        },
+        {
+          "emit": [
+            [
+              {
+                "id": "sent-item-1",
+                "url": "sent-item-1",
+                "title": "sent-item-1",
+                "sentAt": 1,
+                "fromName": "sent-item-1"
+              }
+            ]
+          ],
+          "callbacks": [
+            [
+              [
+                {
+                  "id": "sent-item-1",
+                  "url": "sent-item-1",
+                  "title": "sent-item-1",
+                  "sentAt": 1,
+                  "fromName": "sent-item-1"
+                }
+              ]
+            ]
+          ]
+        }
+      ]
+    },
     "onWorkspacesUpdated": {
       "kind": "event",
       "platforms": [
@@ -4980,11 +6527,48 @@
                   "revision": 1,
                   "tabCount": 1,
                   "color": "workspace-list-item-1",
-                  "symbol": "workspace-list-item-1"
+                  "symbol": "workspace-list-item-1",
+                  "sharedSync": {
+                    "unsyncedTabIds": [
+                      "shared-space-admission-1"
+                    ],
+                    "reason": "full",
+                    "state": "shared",
+                    "lastSyncedAt": 1,
+                    "failed": true,
+                    "pending": true
+                  }
                 }
               ],
               "windowTabCount": 1,
-              "tint": "mark"
+              "tint": "mark",
+              "sharedSync": {
+                "count": 1,
+                "limit": 1,
+                "canAdd": true,
+                "busy": true,
+                "slowed": true
+              },
+              "recoveryNotice": true,
+              "otherProfiles": [
+                {
+                  "id": "other-profile-spaces-1",
+                  "name": "other-profile-spaces-1",
+                  "status": "saved",
+                  "full": true,
+                  "items": [
+                    {
+                      "id": "workspace-id-1",
+                      "name": "other-profile-space-1",
+                      "color": "other-profile-space-1",
+                      "symbol": "other-profile-space-1",
+                      "tabCount": 1,
+                      "openElsewhere": true
+                    }
+                  ]
+                }
+              ],
+              "profileName": "workspaces-payload-1"
             }
           ],
           "callbacks": [
@@ -5010,11 +6594,48 @@
                     "revision": 1,
                     "tabCount": 1,
                     "color": "workspace-list-item-1",
-                    "symbol": "workspace-list-item-1"
+                    "symbol": "workspace-list-item-1",
+                    "sharedSync": {
+                      "unsyncedTabIds": [
+                        "shared-space-admission-1"
+                      ],
+                      "reason": "full",
+                      "state": "shared",
+                      "lastSyncedAt": 1,
+                      "failed": true,
+                      "pending": true
+                    }
                   }
                 ],
                 "windowTabCount": 1,
-                "tint": "mark"
+                "tint": "mark",
+                "sharedSync": {
+                  "count": 1,
+                  "limit": 1,
+                  "canAdd": true,
+                  "busy": true,
+                  "slowed": true
+                },
+                "recoveryNotice": true,
+                "otherProfiles": [
+                  {
+                    "id": "other-profile-spaces-1",
+                    "name": "other-profile-spaces-1",
+                    "status": "saved",
+                    "full": true,
+                    "items": [
+                      {
+                        "id": "workspace-id-1",
+                        "name": "other-profile-space-1",
+                        "color": "other-profile-space-1",
+                        "symbol": "other-profile-space-1",
+                        "tabCount": 1,
+                        "openElsewhere": true
+                      }
+                    ]
+                  }
+                ],
+                "profileName": "workspaces-payload-1"
               }
             ]
           ]
@@ -5170,6 +6791,73 @@
         null
       ]
     },
+    "routeActiveSite": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:route-active",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "toggle"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:route-active",
+              "args": [
+                "toggle"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "mode = \"on\"",
+          "args": [
+            "on"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:route-active",
+              "args": [
+                "on"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "mode = \"off\"",
+          "args": [
+            "off"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:route-active",
+              "args": [
+                "off"
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "host": "route-result-1",
+          "on": true,
+          "error": "unavailable"
+        }
+      ]
+    },
     "siteInfoForgetCertificateException": {
       "kind": "invoke",
       "platforms": [
@@ -5222,6 +6910,167 @@
         [
           "tab-id-1"
         ]
+      ]
+    },
+    "keepMiniWindow": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:mini-keep",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:mini-keep",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "replies": [
+        true,
+        false
+      ]
+    },
+    "switchToBlanc": {
+      "kind": "send",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:player-blanc",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:player-blanc",
+              "args": []
+            }
+          ]
+        }
+      ]
+    },
+    "dismissPlayerNotice": {
+      "kind": "send",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:player-notice-dismiss",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:player-notice-dismiss",
+              "args": []
+            }
+          ]
+        }
+      ]
+    },
+    "runPlayerNoticeAction": {
+      "kind": "send",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:player-notice-action",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:player-notice-action",
+              "args": []
+            }
+          ]
+        }
+      ]
+    },
+    "listMiniSwitchTabs": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:mini-switch-tabs",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:mini-switch-tabs",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "replies": [
+        [],
+        [
+          {
+            "key": "mini-switch-row-1",
+            "title": "mini-switch-row-1",
+            "url": "mini-switch-row-1",
+            "favicon": "mini-switch-row-1",
+            "place": "mini-switch-row-1"
+          }
+        ]
+      ]
+    },
+    "goToMiniSwitchTab": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:mini-switch-go",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "example"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:mini-switch-go",
+              "args": [
+                "example"
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "error": "gone"
+        }
       ]
     },
     "inviteFriend": {
@@ -5480,12 +7329,27 @@
           "emit": [
             {
               "tabs": [],
+              "selectedTabIds": [],
+              "canStartGroup": true,
               "activeTabId": "tab-id-1",
               "glanceTabId": "tab-id-1",
               "groups": [],
               "closed": [],
               "closedSlot": 1,
               "tabLayout": "island",
+              "verticalTabsTextSize": "tabs-updated-payload-1",
+              "islandTabIcons": true,
+              "miniWindow": true,
+              "miniWindowCanMove": true,
+              "player": {
+                "site": "player-island-1",
+                "blancAvailable": true,
+                "notice": {
+                  "kind": "player-notice-1",
+                  "action": "player-notice-1"
+                }
+              },
+              "islandSize": "tabs-updated-payload-1",
               "adblockEnabled": true,
               "shieldPopover": {
                 "variant": "site",
@@ -5503,6 +7367,7 @@
                   "activeLabel": "Off",
                   "ublockAvailable": true,
                   "canOpenUblock": true,
+                  "canRestartUblock": true,
                   "detail": "shield-provider-controls-1",
                   "availability": "shield-provider-controls-1",
                   "scope": "shield-provider-controls-1"
@@ -5510,6 +7375,11 @@
                 "darkSite": {
                   "on": true,
                   "appliesNow": true
+                },
+                "route": {
+                  "on": true,
+                  "scope": "profile",
+                  "elsewhere": "shield-route-1"
                 }
               },
               "captureChip": {
@@ -5532,12 +7402,27 @@
             [
               {
                 "tabs": [],
+                "selectedTabIds": [],
+                "canStartGroup": true,
                 "activeTabId": "tab-id-1",
                 "glanceTabId": "tab-id-1",
                 "groups": [],
                 "closed": [],
                 "closedSlot": 1,
                 "tabLayout": "island",
+                "verticalTabsTextSize": "tabs-updated-payload-1",
+                "islandTabIcons": true,
+                "miniWindow": true,
+                "miniWindowCanMove": true,
+                "player": {
+                  "site": "player-island-1",
+                  "blancAvailable": true,
+                  "notice": {
+                    "kind": "player-notice-1",
+                    "action": "player-notice-1"
+                  }
+                },
+                "islandSize": "tabs-updated-payload-1",
                 "adblockEnabled": true,
                 "shieldPopover": {
                   "variant": "site",
@@ -5555,6 +7440,7 @@
                     "activeLabel": "Off",
                     "ublockAvailable": true,
                     "canOpenUblock": true,
+                    "canRestartUblock": true,
                     "detail": "shield-provider-controls-1",
                     "availability": "shield-provider-controls-1",
                     "scope": "shield-provider-controls-1"
@@ -5562,6 +7448,11 @@
                   "darkSite": {
                     "on": true,
                     "appliesNow": true
+                  },
+                  "route": {
+                    "on": true,
+                    "scope": "profile",
+                    "elsewhere": "shield-route-1"
                   }
                 },
                 "captureChip": {
@@ -5636,9 +7527,16 @@
                     ],
                     "error": "site-info-1"
                   },
-                  "splitId": "tab-entry-1"
+                  "splitId": "tab-entry-1",
+                  "syncNotSynced": true,
+                  "readerAvailable": true,
+                  "readerActive": true
                 }
               ],
+              "selectedTabIds": [
+                "tab-id-1"
+              ],
+              "canStartGroup": true,
               "activeTabId": "tab-id-1",
               "glanceTabId": "tab-id-1",
               "groups": [
@@ -5654,11 +7552,25 @@
                   "id": "closed-entry-id-1",
                   "title": "closed-entry-summary-1",
                   "favicon": "closed-entry-summary-1",
-                  "tabCount": 1
+                  "tabCount": 1,
+                  "fromName": "closed-entry-summary-1"
                 }
               ],
               "closedSlot": 1,
               "tabLayout": "island",
+              "verticalTabsTextSize": "tabs-updated-payload-1",
+              "islandTabIcons": true,
+              "miniWindow": true,
+              "miniWindowCanMove": true,
+              "player": {
+                "site": "player-island-1",
+                "blancAvailable": true,
+                "notice": {
+                  "kind": "player-notice-1",
+                  "action": "player-notice-1"
+                }
+              },
+              "islandSize": "tabs-updated-payload-1",
               "adblockEnabled": true,
               "shieldPopover": {
                 "variant": "site",
@@ -5676,6 +7588,7 @@
                   "activeLabel": "Off",
                   "ublockAvailable": true,
                   "canOpenUblock": true,
+                  "canRestartUblock": true,
                   "detail": "shield-provider-controls-1",
                   "availability": "shield-provider-controls-1",
                   "scope": "shield-provider-controls-1"
@@ -5683,6 +7596,11 @@
                 "darkSite": {
                   "on": true,
                   "appliesNow": true
+                },
+                "route": {
+                  "on": true,
+                  "scope": "profile",
+                  "elsewhere": "shield-route-1"
                 }
               },
               "captureChip": {
@@ -5789,9 +7707,16 @@
                       ],
                       "error": "site-info-1"
                     },
-                    "splitId": "tab-entry-1"
+                    "splitId": "tab-entry-1",
+                    "syncNotSynced": true,
+                    "readerAvailable": true,
+                    "readerActive": true
                   }
                 ],
+                "selectedTabIds": [
+                  "tab-id-1"
+                ],
+                "canStartGroup": true,
                 "activeTabId": "tab-id-1",
                 "glanceTabId": "tab-id-1",
                 "groups": [
@@ -5807,11 +7732,25 @@
                     "id": "closed-entry-id-1",
                     "title": "closed-entry-summary-1",
                     "favicon": "closed-entry-summary-1",
-                    "tabCount": 1
+                    "tabCount": 1,
+                    "fromName": "closed-entry-summary-1"
                   }
                 ],
                 "closedSlot": 1,
                 "tabLayout": "island",
+                "verticalTabsTextSize": "tabs-updated-payload-1",
+                "islandTabIcons": true,
+                "miniWindow": true,
+                "miniWindowCanMove": true,
+                "player": {
+                  "site": "player-island-1",
+                  "blancAvailable": true,
+                  "notice": {
+                    "kind": "player-notice-1",
+                    "action": "player-notice-1"
+                  }
+                },
+                "islandSize": "tabs-updated-payload-1",
                 "adblockEnabled": true,
                 "shieldPopover": {
                   "variant": "site",
@@ -5829,6 +7768,7 @@
                     "activeLabel": "Off",
                     "ublockAvailable": true,
                     "canOpenUblock": true,
+                    "canRestartUblock": true,
                     "detail": "shield-provider-controls-1",
                     "availability": "shield-provider-controls-1",
                     "scope": "shield-provider-controls-1"
@@ -5836,6 +7776,11 @@
                   "darkSite": {
                     "on": true,
                     "appliesNow": true
+                  },
+                  "route": {
+                    "on": true,
+                    "scope": "profile",
+                    "elsewhere": "shield-route-1"
                   }
                 },
                 "captureChip": {
@@ -5919,6 +7864,97 @@
         }
       ]
     },
+    "onPageBackdrop": {
+      "kind": "event",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:page-backdrop",
+      "deliveries": [
+        {
+          "emit": [
+            {
+              "id": "tab-id-1",
+              "zoom": 1,
+              "width": 1,
+              "height": 1,
+              "layers": [],
+              "band": 1
+            }
+          ],
+          "callbacks": [
+            [
+              {
+                "id": "tab-id-1",
+                "zoom": 1,
+                "width": 1,
+                "height": 1,
+                "layers": [],
+                "band": 1
+              }
+            ]
+          ]
+        },
+        {
+          "emit": [
+            {
+              "id": "tab-id-1",
+              "zoom": 1,
+              "width": 1,
+              "height": 1,
+              "layers": [
+                {
+                  "color": "backdrop-layer-1",
+                  "image": "backdrop-layer-1",
+                  "size": "backdrop-layer-1",
+                  "position": "backdrop-layer-1",
+                  "repeat": "backdrop-layer-1",
+                  "opacity": 1,
+                  "fade": true
+                }
+              ],
+              "band": 1,
+              "sunriseAt": 1
+            }
+          ],
+          "callbacks": [
+            [
+              {
+                "id": "tab-id-1",
+                "zoom": 1,
+                "width": 1,
+                "height": 1,
+                "layers": [
+                  {
+                    "color": "backdrop-layer-1",
+                    "image": "backdrop-layer-1",
+                    "size": "backdrop-layer-1",
+                    "position": "backdrop-layer-1",
+                    "repeat": "backdrop-layer-1",
+                    "opacity": 1,
+                    "fade": true
+                  }
+                ],
+                "band": 1,
+                "sunriseAt": 1
+              }
+            ]
+          ]
+        },
+        {
+          "emit": [
+            null
+          ],
+          "callbacks": [
+            [
+              null
+            ]
+          ]
+        }
+      ]
+    },
     "onDownloadsActivity": {
       "kind": "event",
       "platforms": [
@@ -5988,7 +8024,8 @@
             {
               "mode": "panel",
               "prefill": "overlay-show-payload-1",
-              "purpose": "example"
+              "purpose": "example",
+              "searchPriorityResults": true
             }
           ],
           "callbacks": [
@@ -5996,7 +8033,8 @@
               {
                 "mode": "panel",
                 "prefill": "overlay-show-payload-1",
-                "purpose": "example"
+                "purpose": "example",
+                "searchPriorityResults": true
               }
             ]
           ]
@@ -6012,7 +8050,9 @@
                 "y": 1,
                 "width": 1,
                 "height": 1
-              }
+              },
+              "searchPriorityResults": true,
+              "panelSideClearance": 1
             }
           ],
           "callbacks": [
@@ -6026,7 +8066,9 @@
                   "y": 1,
                   "width": 1,
                   "height": 1
-                }
+                },
+                "searchPriorityResults": true,
+                "panelSideClearance": 1
               }
             ]
           ]
@@ -6259,6 +8301,36 @@
             ]
           ]
         }
+      ]
+    },
+    "toggleReaderMode": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "tabs:reader-toggle",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "tab-id-1"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "tabs:reader-toggle",
+              "args": [
+                "tab-id-1"
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        true,
+        false
       ]
     }
   }

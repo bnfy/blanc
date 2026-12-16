@@ -191,15 +191,47 @@ test('Downloads and Settings live in File rather than View', () => {
 
 test('Tabs exposes the last-active-tab chord only on macOS', () => {
   const main = fs.readFileSync(path.join(ROOT, 'src/main/main.js'), 'utf8');
-  assert.match(
-    main,
-    /const LAST_ACTIVE_TAB_ACCELERATOR = process\.platform === 'darwin'\s*\? 'Cmd\+Alt\+Z'\s*: null;/
-  );
+  const { menuAccelerator } = require('../../src/main/menu-accelerators');
+  assert.equal(menuAccelerator('switch-last-active-tab', 'darwin'), 'Cmd+Alt+Z');
+  assert.equal(menuAccelerator('switch-last-active-tab', 'win32'), null);
+  assert.equal(menuAccelerator('switch-last-active-tab', 'linux'), null);
+  assert.match(main, /const LAST_ACTIVE_TAB_ACCELERATOR = menuAccelerator\('switch-last-active-tab'\);/);
   assert.match(
     main,
     /id: 'switch-last-active-tab',[\s\S]*?label: t\('menu\.switchLastTab'\),[\s\S]*?LAST_ACTIVE_TAB_ACCELERATOR[\s\S]*?enabled: !!lastActiveTabId\(runtime\),[\s\S]*?click: bound\(switchToLastActiveTab\)/
   );
   assert.doesNotMatch(main, /CmdOrCtrl\+Alt\+Z/);
+});
+
+test('Edit exposes the copy-clean-link chord only on macOS', () => {
+  const main = fs.readFileSync(path.join(ROOT, 'src/main/main.js'), 'utf8');
+  const { menuAccelerator } = require('../../src/main/menu-accelerators');
+  assert.equal(menuAccelerator('copy-clean-link', 'darwin'), 'Cmd+Alt+Shift+C');
+  assert.equal(menuAccelerator('copy-clean-link', 'win32'), null);
+  assert.equal(menuAccelerator('copy-clean-link', 'linux'), null);
+  assert.match(main, /const COPY_CLEAN_LINK_ACCELERATOR = menuAccelerator\('copy-clean-link'\);/);
+  assert.match(
+    main,
+    /command\('copy-link'\),\s*\{\s*id: 'copy-clean-link',[\s\S]*?label: mn\(t\('menu\.copyCleanLink'\)\),[\s\S]*?COPY_CLEAN_LINK_ACCELERATOR[\s\S]*?copyCleanBrowserCommandLink\(target\)/
+  );
+  // Ctrl+Alt is AltGr on international Windows/Linux layouts.
+  assert.doesNotMatch(main, /'(?:CmdOrCtrl|Ctrl)\+Alt\+Shift\+C'/);
+});
+
+test('with vertical tabs the menu button moves into the rail instead of hiding under it', () => {
+  const styles = fs.readFileSync(path.join(ROOT, 'src/renderer/styles.css'), 'utf8');
+  const rail = fs.readFileSync(path.join(ROOT, 'src/renderer/vertical-tabs.js'), 'utf8');
+
+  // The rail owns the window's top-left corner in this layout, so the button
+  // changes parent with the layout (F28-19 drives it in the real app).
+  // It keeps keyboard focus across the move.
+  assert.match(rail, /function moveKeepingFocus\(element, parent, before = null\) \{[\s\S]*?const hadFocus = document\.activeElement === element;\s*parent\.insertBefore\(element, before\);\s*if \(hadFocus\) element\.focus\(\{ preventScroll: true \}\);/);
+  assert.match(rail, /function placeMainMenuButton\(layout\) \{[\s\S]*?if \(layout === 'vertical'\) \{[\s\S]*?moveKeepingFocus\(mainMenuButton, toolbar, toolbar\.firstElementChild\);[\s\S]*?\} else \{\s*moveKeepingFocus\(mainMenuButton, document\.getElementById\('strip'\), document\.getElementById\('islandPill'\)\);/);
+  assert.equal(rail.match(/placeMainMenuButton\((?:'island'|layout)\);/g)?.length, 2,
+    'every path that sets the layout places the button');
+  // In the rail's row it takes the row's own button look.
+  assert.match(styles, /\.vertical-tabs-toolbar #mainMenuButton \{[^}]*position: static;[^}]*width: 28px;[^}]*height: 28px;/);
+  assert.match(styles, /\.vertical-tabs-toolbar #mainMenuButton:hover,\s*\.vertical-tabs-toolbar #mainMenuButton\[aria-expanded="true"\] \{[^}]*background: var\(--surface\);/);
 });
 
 test('chrome markup and IPC keep one native menu definition', () => {

@@ -167,13 +167,17 @@ test('Windows releases fail closed and carry a verified signature attestation', 
   assert.match(releaseWorkflow, /Get-AuthenticodeSignature/);
   assert.match(releaseWorkflow, /verify-electron-fuses\.mjs/);
   assert.match(releaseWorkflow, /Verify packaged blocker inputs\s+run: npm run adblock:check/);
+  // Blanc's own jobs; Blanc Player's (appended last) have their own test,
+  // release-windows-linux-player.test.js.
+  const blancJobs = releaseWorkflow.slice(0, releaseWorkflow.indexOf('\n  player-windows:'));
+  assert.ok(blancJobs.length < releaseWorkflow.length, 'Player jobs follow Blanc\'s');
   assert.equal(
-    (releaseWorkflow.match(/Verify dependency compliance inputs/g) ?? []).length,
+    (blancJobs.match(/Verify dependency compliance inputs/g) ?? []).length,
     2,
     'Windows and Linux must verify deterministic compliance inputs'
   );
   assert.equal(
-    (releaseWorkflow.match(/Verify packaged blocker payload/g) ?? []).length,
+    (blancJobs.match(/Verify packaged blocker payload/g) ?? []).length,
     2,
     'Windows and Linux must both inspect the packaged app.asar blocker payload'
   );
@@ -181,7 +185,7 @@ test('Windows releases fail closed and carry a verified signature attestation', 
   assert.match(releaseScript, /verify-packaged-adblock\.js/);
   assert.match(releaseScript, /verify-packaged-compliance\.js/);
   assert.equal(
-    (releaseWorkflow.match(/Verify packaged compliance payload/g) ?? []).length,
+    (blancJobs.match(/Verify packaged compliance payload/g) ?? []).length,
     2,
     'Windows and Linux must verify packaged notices, licenses, and runtime SBOM'
   );
@@ -315,7 +319,7 @@ test('release authentication uses an explicit interactive operator, 1Password de
     assert.match(instructions, /gh auth status/);
     assert.match(instructions, /before asking the user to reauthenticate|Do not ask the user to run `gh auth login`/);
   }
-  assert.ok(releaseScript.includes('${BLANC_MIGRATION_BASE_VERSION:-1.41.0}'));
+  assert.ok(releaseScript.includes('${BLANC_MIGRATION_BASE_VERSION:-1.56.0}'));
   assert.ok(releaseScript.includes('${BLANC_COSIGN_REDIRECT_PORT:-49197}'));
   assert.ok(releaseScript.includes('http://127.0.0.1:$COSIGN_REDIRECT_PORT/auth/callback'));
   assert.match(releaseScript, /Sigstore callback port \$COSIGN_REDIRECT_PORT is already in use/);
@@ -363,13 +367,13 @@ test('release resume reuses only a stamped, unchanged build and never skips pref
   // A resume needs a reason, a stamp for this exact commit/version/arch set,
   // and unchanged stamped bytes.
   assert.match(releaseScript, /BLANC_RELEASE_RESUME_REASON/);
-  assert.match(releaseScript, /BUILD_STAMP_HEADER="commit=\$LOCAL_HEAD version=\$VERSION mac=\$MAC_ARCH_CSV"/);
+  assert.match(releaseScript, /BUILD_STAMP_HEADER="commit=\$LOCAL_HEAD version=\$VERSION mac=\$MAC_ARCH_CSV runtime=\$RELEASE_RUNTIME"/);
   assert.match(releaseScript, /shasum -a 256 -c --quiet -/);
   assert.match(releaseScript, /Contents\/MacOS\/Blanc" "\$app\/Contents\/Resources\/app\.asar"/);
   // Only the packaged checks between the build and the tag push are resumable,
   // each behind should_run, and nothing from the tag push onward is gated.
   const steps = releaseScript.match(/^RESUME_STEPS=\(([^)]*)\)/m)[1].split(/\s+/);
-  assert.deepEqual(steps, ['fuses', 'blocker-payloads', 'compliance', 'first-run', 'regressions', 'workspaces', 'favicons-primary', 'favicons-additional', 'migration']);
+  assert.deepEqual(steps, ['fuses', 'blocker-payloads', 'compliance', 'first-run', 'regressions', 'workspaces', 'favicons-primary', 'favicons-additional', 'migration', 'ecs-acceptance']);
   let previous = fullBranch;
   for (const step of steps) {
     const gate = at(`if should_run ${step}; then`);
@@ -377,4 +381,143 @@ test('release resume reuses only a stamped, unchanged build and never skips pref
     previous = gate;
   }
   assert.doesNotMatch(releaseScript.slice(tagPush), /should_run|RESUME_FROM/);
+});
+
+test('the release runtime is chosen explicitly, ECS needs the EVS account and the reviewed uBO record, and verifies its own package', () => {
+  const releaseScript = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../scripts/release.sh'), 'utf8');
+  // No default: an unset runtime once built 1.44.0 on official Electron after
+  // 1.43.x had shipped ECS (Widevine), which would have dropped DRM on update.
+  assert.match(releaseScript, /RELEASE_RUNTIME="\$\{BLANC_RELEASE_RUNTIME:-\}"/);
+  assert.doesNotMatch(releaseScript, /BLANC_RELEASE_RUNTIME:-official/);
+  assert.match(releaseScript, /BLANC_RELEASE_RUNTIME must be explicitly set to ecs or official\./);
+  assert.match(releaseScript, /for var in BLANC_EVS_PYTHON EVS_CONFIG_FILE EVS_CACHE_FILE/);
+  assert.match(releaseScript, /matrix\.ecsRuntime !== pin\.version/);
+  assert.match(releaseScript, /\/\^PENDING\/\.test\(evidence\) \|\| !evidence\.includes\(pin\.version\)/);
+  assert.match(releaseScript, /BLANC_ECS_RELEASE_PIPELINE=1 node scripts\/build-ecs-production\.cjs --release --mac/);
+  assert.match(releaseScript, /verify-ecs-production-package\.cjs --release "dist\/mac-arm64\/Blanc\.app"/);
+  assert.match(releaseScript, /verify-ecs-production-package\.cjs --release "dist\/mac\/Blanc\.app"/);
+  // Official releases send no runtime input; only ECS does, and only after
+  // a pre-tag check that the native workflow accepts it.
+  assert.doesNotMatch(releaseScript, /-f runtime="\$RELEASE_RUNTIME"/);
+  assert.match(releaseScript, /\[ "\$RELEASE_RUNTIME" = ecs \] && DISPATCH_RUNTIME_ARGS=\(-f runtime=ecs -f source_sha=/);
+  assert.match(releaseScript, /\$\{DISPATCH_RUNTIME_ARGS\[@\]\+"\$\{DISPATCH_RUNTIME_ARGS\[@\]\}"\}/);
+  assert.match(releaseScript, /does not accept runtime=ecs/);
+  assert(releaseScript.indexOf('does not accept runtime=ecs') < releaseScript.indexOf('git push origin "refs/tags/$TAG"'));
+  // macOS bash 3.2 aborts on an empty "${A[@]}" under set -u.
+  assert.doesNotMatch(releaseScript, /[^+]"\$\{(?:ECS_FUSE_ARGS|WORKSPACE_ENV)\[@\]\}"\}?(?!\})/);
+  assert.match(releaseScript, /\$\{ECS_FUSE_ARGS\[@\]\+"\$\{ECS_FUSE_ARGS\[@\]\}"\}/);
+  // The internal uBO qualification build can never enter the pipeline.
+  assert.match(releaseScript, /Internal uBlock validation packages cannot enter the release pipeline/);
+});
+
+test('an ECS release checks installed uBO, file isolation and protected playback on the signed Mac app before tagging', () => {
+  const releaseScript = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../scripts/release.sh'), 'utf8');
+  const block = releaseScript.slice(releaseScript.indexOf('if should_run ecs-acceptance; then'), releaseScript.indexOf('git push origin "refs/tags/$TAG"'));
+  assert.match(block, /if \[ "\$RELEASE_RUNTIME" = ecs \]; then/);
+  for (const check of ['support/installed-mac-native-quit.mjs', 'ecs-production-smoke.mjs', 'ecs-local-html-smoke.cjs', 'ecs-production-drm-smoke.mjs']) assert.match(block, new RegExp(check.replace('.', '\\.')));
+  // The uBO suite waits for a native Quit; only its wrapper sends one.
+  assert.doesNotMatch(block, /node test\/desktop\/packaged-ublock-acceptance\.mjs/);
+  // Resuming keeps earlier reports and never reuses the exclusive uBO path.
+  assert.match(block, /ECS_ARCHIVE="\$\(mktemp -d "output\/ecs-production-before-\$ECS_ATTEMPT\.XXXXXX"\)"/);
+  assert.match(block, /mv output\/ecs-production "\$ECS_ARCHIVE\/"/);
+  assert.match(block, /ublock-installed-mac-\$ECS_ATTEMPT\.json/);
+  assert.match(block, /local-html-mac-\$ECS_ATTEMPT\.json/);
+  assert.doesNotMatch(block, /ublock-installed-mac\.json/);
+  assert.equal((block.match(/BLANC_UPDATE_CHANNEL=ecs-qualification-disabled/g) || []).length, 3);
+});
+
+test('every packaged check in an ECS release launches with updates disabled, also after a resume', () => {
+  const releaseScript = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../scripts/release.sh'), 'utf8');
+  const exportAt = releaseScript.indexOf('if [ "$RELEASE_RUNTIME" = ecs ]; then export BLANC_UPDATE_CHANNEL=ecs-qualification-disabled; fi');
+  assert(exportAt > releaseScript.indexOf('> "$BUILD_STAMP"'), 'after the build branch, so resumes set it too');
+  assert(exportAt < releaseScript.indexOf('if should_run fuses; then'));
+});
+
+// Blanc Player (spec docs/superpowers/specs/2026-12-13-blanc-player-first-release-design.md):
+// the same checks under Player's own artifact names, Apple Silicon only.
+const playerVersion = '1.56.0';
+const playerFiles = [
+  'latest-mac.yml',
+  `Blanc-Player-${playerVersion}-arm64-mac.zip`,
+  `Blanc-Player-${playerVersion}-arm64-mac.zip.blockmap`,
+  `Blanc-Player-${playerVersion}-arm64.dmg`,
+  `Blanc-Player-${playerVersion}-arm64.dmg.blockmap`,
+  `Blanc-Player-Setup-${playerVersion}.exe`,
+  `Blanc-Player-Setup-${playerVersion}.exe.blockmap`,
+  'latest.yml',
+  'windows-signature.json',
+  `blanc-player_${playerVersion}_amd64.deb`,
+  `blanc-player-${playerVersion}.x86_64.rpm`,
+];
+
+function playerFixture(files = playerFiles) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-player-manifest-'));
+  for (const file of files) fs.writeFileSync(path.join(dir, file), `fixture:${file}`);
+  const installer = `Blanc-Player-Setup-${playerVersion}.exe`;
+  if (files.includes('windows-signature.json') && files.includes(installer)) {
+    fs.writeFileSync(path.join(dir, 'windows-signature.json'), JSON.stringify({
+      schemaVersion: 1, artifact: installer, signed: true, status: 'Valid',
+      sha256: require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(dir, installer))).digest('hex'),
+      publisher: 'CN=Bananify Creative', signerThumbprint: '00', timestampAuthority: 'CN=Timestamp Authority',
+    }));
+  }
+  return dir;
+}
+const playerArgs = (dir, extra = []) => ['--flavor', 'player', '--dir', dir, '--version', playerVersion,
+  '--platforms', 'mac,windows,linux', '--mac-arches', 'arm64', ...extra];
+
+test('a Blanc Player release verifies under Player\'s names, with its SBOM, checksums and Sigstore bundle', () => {
+  const dir = playerFixture();
+  assert.equal(run(verify, playerArgs(dir)).status, 0, 'staged set before the manifest');
+  fs.writeFileSync(path.join(dir, `Blanc-Player-${playerVersion}.cdx.json`), JSON.stringify({
+    bomFormat: 'CycloneDX', specVersion: '1.6', metadata: { component: { name: 'Blanc', version: playerVersion } },
+    components: [{ type: 'library', name: 'fixture', version: '1.0.0' }],
+  }));
+  fs.writeFileSync(path.join(dir, 'SHA256SUMS.sigstore.json'), '{}');
+  assert.equal(run(checksums, [dir]).status, 0);
+  const result = run(verify, playerArgs(dir));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Blanc Player release manifest OK/);
+  fs.appendFileSync(path.join(dir, `blanc-player-${playerVersion}.x86_64.rpm`), 'tampered');
+  assert.notEqual(run(verify, playerArgs(dir)).status, 0, 'tampering fails');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a Blanc Player release refuses Blanc\'s files, Intel Macs and an unknown flavor', () => {
+  const blancNamed = playerFixture(playerFiles.map((name) => name.replace('Blanc-Player-', 'Blanc-')));
+  assert.notEqual(run(verify, playerArgs(blancNamed)).status, 0, 'Blanc\'s artifact names');
+  fs.rmSync(blancNamed, { recursive: true, force: true });
+
+  const withBlanc = playerFixture([...playerFiles, `Blanc-${playerVersion}-arm64.dmg`]);
+  assert.notEqual(run(verify, playerArgs(withBlanc)).status, 0, 'a Blanc file mixed in');
+  fs.rmSync(withBlanc, { recursive: true, force: true });
+
+  const dir = playerFixture();
+  for (const arches of ['arm64,x64', 'x64']) {
+    const result = run(verify, ['--flavor', 'player', '--dir', dir, '--version', playerVersion, '--platforms', 'mac', '--mac-arches', arches]);
+    assert.notEqual(result.status, 0, arches);
+  }
+  assert.notEqual(run(verify, [...playerArgs(dir)].map((arg) => (arg === 'player' ? 'beta' : arg))).status, 0, 'unknown flavor');
+  // The Windows signature record must name Player's installer.
+  const record = JSON.parse(fs.readFileSync(path.join(dir, 'windows-signature.json'), 'utf8'));
+  fs.writeFileSync(path.join(dir, 'windows-signature.json'), JSON.stringify({ ...record, artifact: `Blanc-Setup-${playerVersion}.exe` }));
+  assert.notEqual(run(verify, playerArgs(dir)).status, 0, 'signature record for Blanc\'s installer');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a Linux Player release requires both packages and refuses legacy Linux assets', () => {
+  for (const name of playerFiles.slice(-2)) {
+    const dir = playerFixture(playerFiles.filter(file => file !== name));
+    const result = run(verify, playerArgs(dir));
+    assert.notEqual(result.status, 0);
+    assert.ok(result.stderr.includes(name));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  for (const name of [`Blanc-Player-${playerVersion}.AppImage`, 'latest-linux.yml']) {
+    const dir = playerFixture([...playerFiles, name]);
+    const result = run(verify, playerArgs(dir));
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /unexpected artifacts/);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

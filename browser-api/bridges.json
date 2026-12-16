@@ -14,7 +14,9 @@
       "settings",
       "shortcuts",
       "tab-import",
-      "tab-handoff"
+      "tab-handoff",
+      "player-home",
+      "player-settings"
     ],
     "unexposedHosts": [],
     "signals": [
@@ -23,7 +25,9 @@
         "documents": [
           "https://example.com/",
           "http://example.com/",
-          "blanc://newtab/"
+          "blanc://newtab/",
+          "blanc://mahjong/",
+          "blanc://bookmarks/"
         ],
         "doc": "Isolated-world invalidation for the strip's page tint: no arguments, no API exposed to the page."
       }
@@ -35,7 +39,6 @@
         "channel": "pages:surface:close",
         "hosts": [
           "tab-handoff",
-          "bookmarks",
           "history",
           "downloads",
           "shortcuts",
@@ -52,7 +55,6 @@
         "channel": "pages:surface:escape-arm",
         "hosts": [
           "tab-handoff",
-          "bookmarks",
           "history",
           "downloads",
           "shortcuts",
@@ -77,7 +79,6 @@
         "channel": "pages:surface:escape",
         "hosts": [
           "tab-handoff",
-          "bookmarks",
           "history",
           "downloads",
           "shortcuts",
@@ -160,6 +161,17 @@
         "payload": null,
         "doc": "The Start Page pins changed; read them again.",
         "unsubscribe": false
+      },
+      {
+        "name": "bookmarks.capabilities",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:capabilities",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Whether this host permits editing Favorites."
       },
       {
         "name": "bookmarks.list",
@@ -304,6 +316,144 @@
         "doc": "Remove a Favorites folder, keeping its Favorites."
       },
       {
+        "name": "bookmarks.tree",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:tree",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "The Favorites folder tree in display order (Favorites manager)."
+      },
+      {
+        "name": "bookmarks.createFolder",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:create-folder",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [
+          {
+            "name": "parentPath",
+            "type": "unknown"
+          },
+          {
+            "name": "name",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Create a Favorites folder inside another, or at the top level with null."
+      },
+      {
+        "name": "bookmarks.moveFolder",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:move-folder",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [
+          {
+            "name": "path",
+            "type": "unknown"
+          },
+          {
+            "name": "newParentPath",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Move a Favorites folder into another, or to the top level with null."
+      },
+      {
+        "name": "bookmarks.move",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:move",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [
+          {
+            "name": "ids",
+            "type": "unknown"
+          },
+          {
+            "name": "path",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Move Favorites into a folder path, or to the top level with null."
+      },
+      {
+        "name": "bookmarks.reorder",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:reorder",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [
+          {
+            "name": "path",
+            "type": "unknown"
+          },
+          {
+            "name": "orderKeys",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Save the order chosen for one folder's children."
+      },
+      {
+        "name": "bookmarks.removeMany",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:remove-many",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [
+          {
+            "name": "ids",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Remove several Favorites at once."
+      },
+      {
+        "name": "bookmarks.edit",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:edit",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [
+          {
+            "name": "id",
+            "type": "unknown"
+          },
+          {
+            "name": "changes",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Change one Favorite's name and address."
+      },
+      {
+        "name": "bookmarks.onChanged",
+        "kind": "event",
+        "channel": "pages:bookmarks:changed",
+        "hosts": [
+          "bookmarks"
+        ],
+        "payload": null,
+        "doc": "Favorites changed somewhere else; read them again.",
+        "unsubscribe": false
+      },
+      {
         "name": "start.data",
         "kind": "invoke",
         "channel": "pages:start:data",
@@ -358,9 +508,9 @@
         "doc": "Open the Spaces menu from the moving-in checklist."
       },
       {
-        "name": "start.setLayout",
+        "name": "start.setWidget",
         "kind": "invoke",
-        "channel": "pages:start:set-layout",
+        "channel": "pages:start:set-widget",
         "hosts": [
           "newtab"
         ],
@@ -368,10 +518,97 @@
           {
             "name": "name",
             "type": "unknown"
+          },
+          {
+            "name": "on",
+            "type": "unknown"
           }
         ],
         "returns": "unknown",
-        "doc": "Save the Start Page layout."
+        "doc": "Turn a Start Page widget (favorites or devices) on or off; resolves to the saved widgets, rejects a value the page cannot show."
+      },
+      {
+        "name": "start.setShortcutCount",
+        "kind": "invoke",
+        "channel": "pages:start:set-shortcut-count",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "count",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Save Billboard's shortcut count (1 to 12); resolves to the saved widgets."
+      },
+      {
+        "name": "start.setWidgetPlace",
+        "kind": "invoke",
+        "channel": "pages:start:set-widget-place",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "left",
+            "type": "unknown"
+          },
+          {
+            "name": "right",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Save the widget cards' columns; resolves to the saved widgets."
+      },
+      {
+        "name": "start.setWidgetSize",
+        "kind": "invoke",
+        "channel": "pages:start:set-widget-size",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "card",
+            "type": "unknown"
+          },
+          {
+            "name": "size",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Save a card's size (240-720, or 0 to fit its column); resolves to the saved widgets."
+      },
+      {
+        "name": "start.reportBackdrop",
+        "kind": "invoke",
+        "channel": "pages:start:backdrop",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "spec",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Report the Start Page's wallpaper layers so the Island's band can continue them; resolves to { band }, the band's height above this page (0 where it stands aside)."
+      },
+      {
+        "name": "start.onBackdropBand",
+        "kind": "event",
+        "channel": "pages:start:backdrop-band",
+        "hosts": [
+          "newtab"
+        ],
+        "payload": "unknown",
+        "doc": "The band above this Start Page changed (0 where it stands aside).",
+        "unsubscribe": false
       },
       {
         "name": "start.setDynamicWallpaper",
@@ -556,22 +793,6 @@
         ]
       },
       {
-        "name": "start.layoutUsed",
-        "kind": "invoke",
-        "channel": "pages:start:layout-used",
-        "hosts": [
-          "newtab"
-        ],
-        "params": [
-          {
-            "name": "name",
-            "type": "unknown"
-          }
-        ],
-        "returns": "unknown",
-        "doc": "Record the once-per-session newtab_layout usage event (subject to telemetry consent)."
-      },
-      {
         "name": "start.openIsland",
         "kind": "invoke",
         "channel": "pages:start:open-island",
@@ -680,6 +901,22 @@
         "doc": "Hide the start page's Patron upgrade pill for 90 days."
       },
       {
+        "name": "start.setBlancmailPromoMinimized",
+        "kind": "invoke",
+        "channel": "pages:start:blancmail-promo-minimize",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "minimized",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Fold the start page's Blancmail card down to its pill, or open it again. It can't be closed."
+      },
+      {
         "name": "start.dismissWhatsNew",
         "kind": "invoke",
         "channel": "pages:start:whats-new-dismiss",
@@ -774,6 +1011,49 @@
         "unsubscribe": false
       },
       {
+        "name": "start.openSent",
+        "kind": "invoke",
+        "channel": "pages:start:open-sent",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "id",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Open a page another device sent here in a new ordinary tab, and hide it on this device."
+      },
+      {
+        "name": "start.dismissSent",
+        "kind": "invoke",
+        "channel": "pages:start:dismiss-sent",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "id",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Hide a page another device sent here without opening it."
+      },
+      {
+        "name": "start.onSentItems",
+        "kind": "event",
+        "channel": "pages:start:sent-items",
+        "hosts": [
+          "newtab"
+        ],
+        "payload": "unknown",
+        "doc": "Pages other devices sent here changed.",
+        "unsubscribe": false
+      },
+      {
         "name": "mahjong.played",
         "kind": "invoke",
         "channel": "pages:mahjong:played",
@@ -794,6 +1074,109 @@
         "params": [],
         "returns": "unknown",
         "doc": "Continue past this tab's certificate warning for the session. Takes no arguments: main reads the tab's own recorded failure and re-checks eligibility."
+      },
+      {
+        "name": "errorPage.blockingRestartable",
+        "kind": "invoke",
+        "channel": "pages:error:blocking-restartable",
+        "hosts": [
+          "error"
+        ],
+        "params": [],
+        "returns": "boolean",
+        "doc": "Whether uBlock Origin has failed in this tab's profile and can be restarted from the page. Takes no arguments: main reads the tab's own profile."
+      },
+      {
+        "name": "errorPage.restartBlocking",
+        "kind": "invoke",
+        "channel": "pages:error:blocking-restart",
+        "hosts": [
+          "error"
+        ],
+        "params": [],
+        "returns": "boolean",
+        "doc": "Restart uBlock Origin for this tab's profile after it failed, then retry the address this error page shows. Resolves to whether uBlock Origin is filtering again. Takes no arguments."
+      },
+      {
+        "name": "playerSettings.sites",
+        "kind": "invoke",
+        "channel": "pages:player-settings:sites",
+        "hosts": [
+          "player-settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Blanc Player: the recent sites, for Settings → Sites."
+      },
+      {
+        "name": "playerSettings.clearSiteData",
+        "kind": "invoke",
+        "channel": "pages:player-settings:clear-site-data",
+        "hosts": [
+          "player-settings"
+        ],
+        "params": [
+          {
+            "name": "site",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Blanc Player: clear one site's cookies and storage (signs out of it); the row stays."
+      },
+      {
+        "name": "playerHome.list",
+        "kind": "invoke",
+        "channel": "pages:player-home:list",
+        "hosts": [
+          "player-home"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Blanc Player: the recent sites (newest first, no page addresses) and whether Blanc is installed."
+      },
+      {
+        "name": "playerHome.open",
+        "kind": "invoke",
+        "channel": "pages:player-home:open",
+        "hosts": [
+          "player-home"
+        ],
+        "params": [
+          {
+            "name": "site",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Blanc Player: open a recent site's window at its origin, then close the recent-sites window."
+      },
+      {
+        "name": "playerHome.remove",
+        "kind": "invoke",
+        "channel": "pages:player-home:remove",
+        "hosts": [
+          "player-home"
+        ],
+        "params": [
+          {
+            "name": "site",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Blanc Player: remove a site from the list (its sign-ins stay)."
+      },
+      {
+        "name": "playerHome.openBlanc",
+        "kind": "invoke",
+        "channel": "pages:player-home:open-blanc",
+        "hosts": [
+          "player-home"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Blanc Player: bring Blanc forward."
       },
       {
         "name": "tabHandoff.get",
@@ -1263,7 +1646,8 @@
         "kind": "invoke",
         "channel": "pages:settings:get",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [],
         "returns": "unknown",
@@ -1274,7 +1658,8 @@
         "kind": "invoke",
         "channel": "pages:settings:set",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [
           {
@@ -1371,7 +1756,8 @@
         "kind": "invoke",
         "channel": "pages:settings:language",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [
           {
@@ -1385,6 +1771,66 @@
         ],
         "returns": "unknown",
         "doc": "Choose the interface language; optionally relaunch to apply it."
+      },
+      {
+        "name": "settings.linkTargets",
+        "kind": "invoke",
+        "channel": "pages:settings:link-targets",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Where link routing rules can point: live profiles and Spaces, ids and names only."
+      },
+      {
+        "name": "settings.setLinkRoutes",
+        "kind": "invoke",
+        "channel": "pages:settings:link-routes:set",
+        "hosts": [
+          "settings"
+        ],
+        "params": [
+          {
+            "name": "routes",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Replace the link routing rules; main validates the whole list and stores all or nothing."
+      },
+      {
+        "name": "settings.downloadFolder",
+        "kind": "invoke",
+        "channel": "pages:settings:download-folder",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Where downloads go now, and whether that folder is there and writable."
+      },
+      {
+        "name": "settings.chooseDownloadFolder",
+        "kind": "invoke",
+        "channel": "pages:settings:download-folder:choose",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Open the folder dialog and store the folder downloads go to; the page never sends a path."
+      },
+      {
+        "name": "settings.resetDownloadFolder",
+        "kind": "invoke",
+        "channel": "pages:settings:download-folder:reset",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Send downloads to the system's Downloads folder again."
       },
       {
         "name": "settings.blockingStatus",
@@ -1436,11 +1882,34 @@
         "unsubscribe": false
       },
       {
+        "name": "settings.drmStatus",
+        "kind": "invoke",
+        "channel": "pages:settings:drm-status",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Read sanitized ECS protected-media readiness."
+      },
+      {
+        "name": "settings.drmRestart",
+        "kind": "invoke",
+        "channel": "pages:settings:drm-restart",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "boolean",
+        "doc": "Restart through the unsaved-work guard only when protected media requires it."
+      },
+      {
         "name": "settings.checkForUpdates",
         "kind": "invoke",
         "channel": "pages:settings:check-for-updates",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [],
         "returns": "unknown",
@@ -1576,6 +2045,17 @@
         "doc": "Name this device as the user's other devices list it, then return the new status. An empty name restores the computer's name; main ignores a non-string."
       },
       {
+        "name": "settings.syncDevices",
+        "kind": "invoke",
+        "channel": "pages:settings:sync-devices",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "This device's platform and the other devices this sync knows of (devices sharing their open tabs plus Send to Device presence), as names and platforms only. No device ids or keys cross."
+      },
+      {
         "name": "settings.syncPairBegin",
         "kind": "invoke",
         "channel": "pages:settings:sync-pair-begin",
@@ -1650,6 +2130,55 @@
         "params": [],
         "returns": "unknown",
         "doc": "Copy the recovery code to the clipboard from main behind a native dialog. The reply never carries the code."
+      },
+      {
+        "name": "settings.syncStartNew",
+        "kind": "invoke",
+        "channel": "pages:settings:sync-start-new",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Turn on Sync with a generated account, no name or passphrase; status-only reply with whether the first pass reached the server."
+      },
+      {
+        "name": "settings.syncRecoveryPromptDismiss",
+        "kind": "invoke",
+        "channel": "pages:settings:sync-recovery-prompt-dismiss",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Hide the recovery-code prompt on this device for good."
+      },
+      {
+        "name": "settings.syncPairWatch",
+        "kind": "invoke",
+        "channel": "pages:settings:sync-pair-watch",
+        "hosts": [
+          "settings"
+        ],
+        "params": [
+          {
+            "name": "visible",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Report whether the sheet with a live pairing code is visible, so main watches for the device that takes it."
+      },
+      {
+        "name": "settings.onSyncPairJoined",
+        "kind": "event",
+        "channel": "pages:settings:sync-pair-joined",
+        "hosts": [
+          "settings"
+        ],
+        "payload": "unknown",
+        "doc": "The device that took the live pairing code arrived: its name and platform only.",
+        "unsubscribe": false
       },
       {
         "name": "settings.welcomeTour",
@@ -1811,11 +2340,50 @@
         "doc": "Delete a named profile; requires its exact name as confirmation."
       },
       {
+        "name": "zoom.list",
+        "kind": "invoke",
+        "channel": "pages:zoom:list",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "The current profile's sites with a saved page zoom."
+      },
+      {
+        "name": "zoom.remove",
+        "kind": "invoke",
+        "channel": "pages:zoom:remove",
+        "hosts": [
+          "settings"
+        ],
+        "params": [
+          {
+            "name": "site",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Forgets one site's saved page zoom."
+      },
+      {
+        "name": "zoom.clear",
+        "kind": "invoke",
+        "channel": "pages:zoom:clear",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Forgets every saved page zoom in the current profile."
+      },
+      {
         "name": "permissions.list",
         "kind": "invoke",
         "channel": "pages:permissions:list",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [],
         "returns": "unknown",
@@ -1826,7 +2394,8 @@
         "kind": "invoke",
         "channel": "pages:permissions:remove",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [
           {
@@ -1913,6 +2482,112 @@
         "params": [],
         "returns": "unknown",
         "doc": "Clear local diagnostics."
+      },
+      {
+        "name": "settings.sharedSpacesPreview",
+        "kind": "invoke",
+        "channel": "pages:settings:shared-spaces-preview",
+        "hosts": [
+          "settings"
+        ],
+        "params": [
+          {
+            "name": "options",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Shared Spaces selection sheet choices; {local: true} answers from this device's saved index without a network fetch."
+      },
+      {
+        "name": "settings.sharedSpacesApply",
+        "kind": "invoke",
+        "channel": "pages:settings:shared-spaces-apply",
+        "hosts": [
+          "settings"
+        ],
+        "params": [
+          {
+            "name": "payload",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Development-only Shared Spaces consent and selection."
+      },
+      {
+        "name": "settings.sharedSpacesStatus",
+        "kind": "invoke",
+        "channel": "pages:settings:shared-spaces-status",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Development-only Shared Spaces consent and selection."
+      },
+      {
+        "name": "settings.sharedSpacesOpen",
+        "kind": "invoke",
+        "channel": "pages:settings:shared-spaces-open",
+        "hosts": [
+          "settings"
+        ],
+        "params": [
+          {
+            "name": "id",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Development-only Shared Spaces consent and selection."
+      },
+      {
+        "name": "settings.sharedSpacesAcknowledge",
+        "kind": "invoke",
+        "channel": "pages:settings:shared-spaces-acknowledge",
+        "hosts": [
+          "settings"
+        ],
+        "params": [
+          {
+            "name": "id",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Development-only Shared Spaces consent and selection."
+      },
+      {
+        "name": "start.sharedQuestion",
+        "kind": "invoke",
+        "channel": "pages:start:shared-question",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Development-only Shared Spaces pairing notice."
+      },
+      {
+        "name": "start.sharedQuestionAnswer",
+        "kind": "invoke",
+        "channel": "pages:start:shared-question-answer",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "id",
+            "type": "string"
+          },
+          {
+            "name": "on",
+            "type": "boolean"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Development-only Shared Spaces pairing notice."
       }
     ]
   },

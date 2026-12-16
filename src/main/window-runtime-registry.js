@@ -27,13 +27,25 @@ function createRuntime({ id = null, profileId = DEFAULT_PROFILE_ID } = {}) {
     id: resolvedId,
     profileId,
     closing: false,
+    // Closed, but its tabs stay saved: the macOS primary in the Dock
+    // (dock-reopen.js), or a window a failed update restart closed. A new
+    // window clears it.
+    dockClosed: false,
     resident: false,
+    // A mini window (#1138, mini-window.js): small, never saved, never a
+    // link's destination, and closed after an hour unused.
+    mini: false,
+    miniIdleTimer: null,
     workspaceTransition: false,
     authenticationPrompts: 0,
     window: null,
     chromeReady: false,
     pageTintController: null,
     tabOrder: [],
+    selectedTabIds: [],
+    selectionRevision: 0,
+    selectionAnchorId: null,
+    selectionSplits: {},
     activeTabId: null,
     groups: [],
     /** Recently closed band: how many of `groups` sit above it (0 = under
@@ -208,8 +220,13 @@ function createRuntime({ id = null, profileId = DEFAULT_PROFILE_ID } = {}) {
      * generation it drew under (a newer pill tooltip replaces it). */
     islandAutoHideIntroTimer: null,
     islandAutoHideIntroGeneration: 0,
+    /** A download's brief showing of the auto-hidden Island:
+     * {startedAt, until, timer} (downloadPeekStep in island-autohide.js). */
+    islandDownloadPeek: null,
     /** Pending detach of the overlay view while its panel retracts. */
     overlayExitTimer: null,
+    /** Pending show of the Ctrl+Tab card, 150 ms into a held switch. */
+    switcherCardTimer: null,
   };
   runtimes.push(runtime);
   return runtime;

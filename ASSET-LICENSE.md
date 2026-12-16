@@ -24,10 +24,11 @@ Source mark:
 
 - `build/app-icons/Icon.icon/` — the Icon Composer document, including
   `Assets/blanc-mark.svg`
-- `assets/sunrise-mark.svg` — the Sunrise mark as vector artwork, the source of
-  every Sunrise surface; `assets/sunrise-mark-4096.png` — its rendered master
+- `assets/sunrise-mark.svg` — the approved Sunrise contours with the vector finish from
+  `assets/sunrise-gold-material.svg`;
+  `assets/sunrise-mark-4096.png` — the transparent brushed-gold artwork
 - `assets/sunrise-app-icon.png` — the static Sunrise platform icon, generated
-  from the vector mark
+  from the approved gold master
 - `build/icon.png` — 1024×1024 raster template
 
 Product marks:
@@ -50,7 +51,9 @@ App-icon colorways:
 Platform-packaged forms of the same mark:
 
 - `build/windows-icons/icon-sunrise.ico`
-- `ios/Blanc/Blanc/Assets.xcassets/AppIcon.appiconset/icon-sunrise.png`
+- `ios/Blanc/Blanc/AppIcons/` — the iPhone app icons (Icon Composer packages)
+- `ios/Blanc/Blanc/Assets.xcassets/AppIconPreview-*.imageset/` — their
+  previews in the iPhone App icon picker
 - `src/renderer/pages/icon.svg`
 - `site/public/sunrise-hero-mark.png` and `src/renderer/sunrise-hero-mark.png` —
   the original gold Sunrise mark for the website and blocker dialog
@@ -68,21 +71,38 @@ Platform-packaged forms of the same mark:
 - `assets/wordmark/blanc-word-{display,small}-{ink,white}.svg` — the outlined
   “Blanc” word of the Blanc lockup, drawn from Blubird by Rajesh Rajput (the
   font files themselves are not in this repository)
-- `site/public/lockup/` — the lockup's word outlines and the Sunrise exports
-  (`sunrise-mark-{256,2048}.webp`, rendered from `assets/sunrise-mark.svg`) the
-  website pairs them with
+- `docs/design-system/wordmark/` — the Blanc 2.0 wordmark masters: Blanc's
+  custom lettering with the gold Sunrise, horizontal (H3), stacked (S2) and
+  lettering alone (H4), in light and dark
+- `site/public/lockup/` — the lockup's word outlines, the Blanc 2.0 lettering
+  (`blanc-lettering-{ink,white}.svg`, copied unchanged from the H4 masters) and
+  the Sunrise exports (`sunrise-mark-{256,2048}.webp`, rendered from
+  `assets/sunrise-mark.svg`) the website pairs them with
 - `site/public/press/blanc-lockup-{ink,white}{.svg,.png,-480.png,-600.webp,-1200.webp}` —
-  the Blanc lockup as media-kit downloads, previews and the email header, rendered from the two
-  sources above by `site/scripts/render-press-lockup.mjs`
+  the Blanc lockup as media-kit downloads, previews and the email header, rendered from the
+  horizontal (H3) masters by `site/scripts/render-press-lockup.mjs`
 
 Blanc Mail app icon (the Sunrise in a gold envelope; its Icon Composer source
 lives with the Blanc Mail app, outside this repository):
 
 - `site/public/blanc-mail-icon.webp` — website rendering
-- `site/public/press/blanc-mail-icon{,-dark}-1024.png` — media-kit downloads,
-  light and dark appearances
-- `site/public/press/blanc-mail-icon{,-dark}-1024{,-600}.webp` — media-kit
-  previews
+- `assets/wordmark/blanc-mail-word-{display,small}-{ink,white}.svg` — the
+  outlined “Blanc Mail” word of the Blanc Mail lockup, drawn from Blubird by
+  Rajesh Rajput (its source and build live with the Blanc Mail app, in
+  `docs/brand/wordmark/`); copied unchanged into `site/public/lockup/`
+- `site/public/press/blanc-mail-lockup-{ink,white}{.svg,.png,-600.webp,-1200.webp}` —
+  the Blancmail wordmark as media-kit downloads and previews, rendered from
+  `site/public/mail/wordmark/blancmail-wordmark-{light,dark}.svg` by
+  `site/scripts/render-press-lockup.mjs`
+- `site/public/press/blanc-mail-lockup-{ink,white}-480.png` — the earlier
+  Blanc Mail lockup, which Blancmail's emails still show, built with the
+  Blancmail app's `docs/brand/wordmark/source/build.py`
+- `site/public/mail/wordmark/blancmail-{wordmark-light,wordmark-dark,lettering-light}.svg` —
+  the Blancmail wordmark (the Sunrise above the upright Blancmail lettering),
+  approved December 3, 2026 and built by `site/scripts/build-mail-brand.py`;
+  the light and dark wordmarks are copied unchanged into
+  `src/renderer/pages/blancmail-wordmark-{light,dark}.svg` for the Start
+  Page's Blancmail card
 
 A build that replaces these files with its own artwork is unencumbered by this
 statement. Rebuilding Blanc from source without modification reproduces them,
@@ -117,3 +137,14 @@ system sources — is covered by the MIT License. Upstream-licensed components,
 adjacent licence files, and third-party material described above retain their
 own terms; inclusion in this repository is not a claim that Bananify Creative
 owns or can relicense them.
+
+### AI-generated imagery
+
+The Start Page wallpapers `chromium/blanc/island/pages/start-page-{sunrise,day,dusk,night}.jpg`,
+their Android copies in `chromium/blanc/android/pages/start/`, and the approved
+compositions in `docs/design-system/wallpapers/` were generated with Google's
+AI image tools in December 2026 (that folder's README records how and when).
+They are AI-generated images, not photographs, and are never described as
+photographs. To the extent any rights in them belong to Bananify Creative,
+they are covered by the MIT License like other Bananify Creative-owned
+material.

@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<!DOCTYPE translationbundle>
+<translationbundle lang="zh-CN">
+<translation id="4970950628035258848">您通常可以安全地连接到此网站，但目前 Blanc 无法使用安全连接。攻击者可能会试图窃听或篡改您的网络连接。<ph name="LEARN_MORE" /></translation>
+<translation id="8597192634576702508">您通常可以安全地连接到网站，但目前 Blanc 无法使用安全连接。攻击者可能会试图窃听或篡改您的网络连接。<ph name="LEARN_MORE" /></translation>
+<translation id="478394514536897081">此服务器无法证明其所在网域是 <ph name="DOMAIN" />，因为它使用的安全证书不受 Blanc 或您系统的网站流量加密配置所信任。出现此问题的原因可能是配置有误，或是有攻击者拦截您的连接。</translation>
+<translation id="8144044507408815364">要建立安全连接，您的时钟设置必须正确。这是因为，网站用于证明身份的证书仅在特定时间段有效。由于您设备的时钟不正确，因此 Blanc 无法验证这些证书。</translation>
+<translation id="6852432703033655064">当此页面准备就绪时，Blanc 会通知您。&lt;a&gt;取消&lt;/a&gt;</translation>
+<translation id="1595750899109895817">您通常可以安全地连接到网站，但目前 Blanc 无法使用安全连接。攻击者可能会试图对您的网络连接进行窃听或修改。<ph name="BEGIN_LEARN_MORE_LINK" />详细了解此警告<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2478887852680052282">您通常可以安全地连接到此网站，但目前 Blanc 无法使用安全连接。攻击者可能会试图对您的网络连接进行窃听或修改。<ph name="BEGIN_LEARN_MORE_LINK" />详细了解此警告<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2566950978803784372">此问题是由您或他人在您设备上安装的某个证书导致的。该证书已知被用于监控和拦截网络，因此不受 Blanc 信任。尽管某些情况下的监控确实是合理的（例如监控学校网络或公司网络），但 Blanc 想确保您知道自己正被监控，即使您无法改变这一事实。监控可能会发生在已联网的任何浏览器或应用中。</translation>
+<translation id="4188578826354286045">有一款应用正在阻止 Blanc 安全地连接到此网站</translation>
+<translation id="5020743091607744527">您目前无法访问 <ph name="SITE" />，因为此网站发送了 Blanc 无法处理的杂乱凭据。网络错误和攻击通常是暂时的，因此，此网页稍后可能会恢复正常。</translation>
+<translation id="1182193403952659309"><ph name="SITE" /> 通常会使用加密技术来保护您的信息。Blanc 此次尝试连接到 <ph name="SITE" /> 时，此网站发回了异常的错误凭据。这可能是因为有攻击者在试图冒充 <ph name="SITE" />，或 Wi-Fi 登录屏幕中断了此次连接。请放心，您的信息仍然是安全的，因为 Blanc 尚未进行任何数据交换便停止了连接。</translation>
+</translationbundle>

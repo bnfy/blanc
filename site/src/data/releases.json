@@ -1,5 +1,2850 @@
 [
   {
+    "tag": "v1.56.0",
+    "version": "1.56.0",
+    "name": "1.56.0",
+    "publishedAt": "2026-12-08T03:08:23.000Z",
+    "humanDate": "December 7, 2026",
+    "machineDate": "2026-12-07",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.56.0",
+    "anchor": "v1-56-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Swipe between pages."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Swipe left or right with two fingers on a trackpad to go back or forward, as in Safari and Chrome (#1638). A swipe that starts where the page can still scroll sideways scrolls the page. On a Mac it follows System Settings → Trackpad → Swipe between pages."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Restart uBlock Origin."
+                  },
+                  {
+                    "type": "text",
+                    "value": " If the optional uBlock Origin blocker stops working, Site protection and the blocked page both offer Restart uBlock Origin. Reload on a blocked page now tries the site again (#1901)."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Tabs recover after uBlock Origin fails."
+                  },
+                  {
+                    "type": "text",
+                    "value": " When uBlock Origin stopped responding, tabs could stay blocked until Blanc restarted. Blanc now restarts it on its own, tries again a minute later if the quick restarts don't work, and reloads the tabs it blocked while it was down (#1901)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Blancmail card shows beside What's new."
+                  },
+                  {
+                    "type": "text",
+                    "value": " After an update, the Blancmail card and its footer capsule waited until the What's new pill was closed. They now show with it (#1879)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "In the Spaces menu, a row's Edit button no longer moves just as the menu finishes changing size, so clicking it opens the editor (#1881)."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.55.1",
+    "version": "1.55.1",
+    "name": "1.55.1",
+    "publishedAt": "2026-12-05T03:43:29.000Z",
+    "humanDate": "December 4, 2026",
+    "machineDate": "2026-12-04",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.55.1",
+    "anchor": "v1-55-1",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The minimized Blancmail card lives in the footer."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Minimize the Blancmail card and it becomes a small capsule on the left of the Start Page's footer, with the Sunrise before the Blancmail name. Click it to open the card again."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Blancmail card opens on a busy Start Page."
+                  },
+                  {
+                    "type": "text",
+                    "value": " With many shortcuts or a tall clock, the card could fail to appear, show only as its small pill, or not open from the pill. It now opens over the Start Page unless you've minimized it."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Widgets scroll with the Start Page."
+                  },
+                  {
+                    "type": "text",
+                    "value": " On a wide window, the widget columns now move with the clock and shortcuts when the page scrolls, instead of staying where they were."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "In Customize, the outline around a widget you've turned on is no longer cut off on its left side."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.55.0",
+    "version": "1.55.0",
+    "name": "1.55.0",
+    "publishedAt": "2026-12-05T00:47:27.000Z",
+    "humanDate": "December 4, 2026",
+    "machineDate": "2026-12-04",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.55.0",
+    "anchor": "v1-55-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Reserve your Blancmail address from the Start Page."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A card in the Start Page's lower-left corner invites you to reserve your Blancmail address for free. Blancmail is Blanc's coming email service. Minimize the card to a small pill in the same corner, and open it again whenever you like. It never shows in private tabs."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Smoother Island corners."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Island, its open panel and its popovers now have continuous corners that curve gently into their straight edges, instead of plain rounded ones (#1865)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A quieter open Island in dark mode."
+                  },
+                  {
+                    "type": "text",
+                    "value": " In dark mode and private tabs, the open panel and its popovers no longer show a bright line along their top."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Blanc now runs on castLabs' Electron for Content Security 45.5.0, with Chromium 156.0.8078.109, instead of 45.2.1 with Chromium 156.0.8078.75. The optional uBlock Origin blocker remains available on this version."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Reader security update."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Reader view's cleaner now uses DOMPurify 3.5.1, which fixes a published security advisory (#1864)."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.54.0",
+    "version": "1.54.0",
+    "name": "1.54.0",
+    "publishedAt": "2026-11-30T23:27:07.000Z",
+    "humanDate": "November 30, 2026",
+    "machineDate": "2026-11-30",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.54.0",
+    "anchor": "v1-54-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Switch to tabs and Spaces from a mini window."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Type in a mini window's search to find tabs in your other windows and in your Spaces, and your Spaces themselves. Pick one and Blanc takes you there. A mini window you hadn't used yet closes behind you (#1734)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Open links from other apps in a mini window."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Turn it on in Settings → General, and a link you click in another app opens in a mini window instead of your Blanc window. Another link joins it. Links that match one of your link rules still go where the rule says (#1734)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Choose where downloads go."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → General → Browsing → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Save files to"
+                  },
+                  {
+                    "type": "text",
+                    "value": " sets the folder for downloads saved without asking, and Save As opens there too. If that folder goes missing, such as an unplugged drive, Blanc asks where to save each download instead of picking another folder (#1780)."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A calmer closed Island."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Its corners are a little firmer, and its edge now takes on the page beneath it instead of a flat grey line. In dark mode the bright line along its top is gone."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Flickering videos on Windows."
+                  },
+                  {
+                    "type": "text",
+                    "value": " If videos flicker, turn off "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Use hardware video decoding"
+                  },
+                  {
+                    "type": "text",
+                    "value": " in Settings → General → Browsing, then quit and reopen Blanc. The choice stays on this PC."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sites that answer only without HTTPS open again."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Typing "
+                  },
+                  {
+                    "type": "code",
+                    "value": "keurig.com"
+                  },
+                  {
+                    "type": "text",
+                    "value": " or "
+                  },
+                  {
+                    "type": "code",
+                    "value": "https://keurig.com"
+                  },
+                  {
+                    "type": "text",
+                    "value": " showed a connection error, because that site serves its bare address only over plain HTTP to send you to www. Blanc now tries plain HTTP once when a typed address doesn't answer over HTTPS (#1790)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "New space… in a mini window counts the tabs that move."
+                  },
+                  {
+                    "type": "text",
+                    "value": " It said \"0 tabs\" every time (#1734)."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.53.0",
+    "version": "1.53.0",
+    "name": "1.53.0",
+    "publishedAt": "2026-11-28T01:43:49.000Z",
+    "humanDate": "November 27, 2026",
+    "machineDate": "2026-11-27",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.53.0",
+    "anchor": "v1-53-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Move a mini window to a Space."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Click the Spaces button beside "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Open in Blanc"
+                  },
+                  {
+                    "type": "text",
+                    "value": " or choose "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "File → Move to Space"
+                  },
+                  {
+                    "type": "text",
+                    "value": ". Pick an existing Space in the current profile or create a new one. Your tabs, groups, and splits move together, and Blanc brings the destination Space forward. If a tab can’t move, such as a private tab or one playing audio, Blanc explains why and keeps the tabs in the mini window (#1734)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Open local HTML files on Linux."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Choose Blanc from your file manager’s "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Open With"
+                  },
+                  {
+                    "type": "text",
+                    "value": " menu to see an "
+                  },
+                  {
+                    "type": "code",
+                    "value": ".html"
+                  },
+                  {
+                    "type": "text",
+                    "value": " file in a static preview. The preview blocks scripts and network requests (#1630)."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Favorites opens with ⌥⌘B on the Mac again."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Auto-hide the Island now uses ⇧⌘B, and Close Window uses ⇧⌘W. Use ⌘W to close the current tab (#1737)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Ctrl+Y redoes on Windows and Linux."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Use Ctrl+H for History (#1737)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Clearer screen reader labels."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The share picker, tab handoff, Sync settings, Start Page, and Mahjong now give assistive technology more context for their labelled controls and groups (#1748)."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.52.0",
+    "version": "1.52.0",
+    "name": "1.52.0",
+    "publishedAt": "2026-11-21T19:43:11.000Z",
+    "humanDate": "November 21, 2026",
+    "machineDate": "2026-11-21",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.52.0",
+    "anchor": "v1-52-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Spaces across profiles."
+                  },
+                  {
+                    "type": "text",
+                    "value": " With more than one profile, the Spaces menu lists every profile's Spaces. Choose one to open it in a window of its profile, with its own sign-ins. You can also create a Space in another profile."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Open local HTML files on Windows."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Choosing Blanc under "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Open with"
+                  },
+                  {
+                    "type": "text",
+                    "value": " for an "
+                  },
+                  {
+                    "type": "code",
+                    "value": ".html"
+                  },
+                  {
+                    "type": "text",
+                    "value": " file now opens it, as on a Mac, instead of opening Blanc with nothing in it (#1630). The file shows in a separate, static preview window: scripts, network requests and other files on the disk (such as a page's own stylesheets and images) are blocked, so some pages look plainer than they do in other browsers, and files over 8 MB don't open. Blanc is added to the Open with list for HTML files, and making Blanc your default browser doesn't make it the default for them. A preview closes with Blanc's last window."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Pop-up windows close when their page asks first."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A page in a separate pop-up window, such as Proxmox's console while it's connected, can ask before you leave it. Blanc now asks "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Leave"
+                  },
+                  {
+                    "type": "text",
+                    "value": " or "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Stay"
+                  },
+                  {
+                    "type": "text",
+                    "value": ", as it does in a tab; before, the window's close button did nothing (#1477)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "No passkey prompt on page load on Windows."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Many sign-in pages quietly ask the browser for passkeys as they load. On Windows that opened Windows' "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Sign in with a passkey"
+                  },
+                  {
+                    "type": "text",
+                    "value": " dialog on every visit, even with no passkey saved. Blanc now tells those pages it can't list passkeys, so they show their own passkey button; choosing it still opens the dialog."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A local HTML file Blanc can't show now says why."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Before, a file over 8 MB, or one Blanc couldn't read, opened nothing at all on macOS and Windows."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Downloads show with Auto-hide on."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A download saved without asking gave no sign while the Island was auto-hidden, so a download link seemed to do nothing. Now the Island shows for a few seconds when a download starts, with its downloads button filling, and stays up for the check if the file finishes meanwhile. Nothing changes with Auto-hide off or when the Island is already showing."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Start Page wallpaper always finishes fading in."
+                  },
+                  {
+                    "type": "text",
+                    "value": " When the wallpaper changed while the Start Page was open (the time of day moving on, or a new image), the new one could occasionally stay invisible and leave a plain background. It was seen on Linux."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.51.0",
+    "version": "1.51.0",
+    "name": "1.51.0",
+    "publishedAt": "2026-11-18T22:47:13.000Z",
+    "humanDate": "November 18, 2026",
+    "machineDate": "2026-11-18",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.51.0",
+    "anchor": "v1-51-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Favorites gets a page of its own, and you can edit a favorite."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Favorites (Show Favorites, ⌥⌘B or Ctrl+Shift+O, or "
+                  },
+                  {
+                    "type": "code",
+                    "value": "/favorites"
+                  },
+                  {
+                    "type": "text",
+                    "value": ") now opens as a full page in a tab, with your folders on the left and the open folder's favorites in one list. Every favorite has a ⋮ menu: open it in a new tab, edit it, pin it to the Start Page, move it, or remove it. "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Edit…"
+                  },
+                  {
+                    "type": "text",
+                    "value": " changes a favorite's name, address and folder; a pinned favorite stays pinned. Select several to open, move or remove them together. Dragging, search and the keyboard work as before."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Widgets on your Start Page."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Start Page is now one page: the clock, with the week's blocked count under it. Favorites and your other devices' tabs are cards you turn on in "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Customize"
+                  },
+                  {
+                    "type": "text",
+                    "value": ", then drag (or move with the arrow keys) to either side of the page and resize. Choose how many shortcuts show, from 1 to 12. If you used Ledger, Shelf or Tally, your Start Page keeps what it showed. Over your own image, the cards are frosted glass and the small text turns light or dark to stay readable."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Your wallpaper runs behind the Island."
+                  },
+                  {
+                    "type": "text",
+                    "value": " On the Start Page, Sunrise, a color or your own photo now continues up behind the Island instead of stopping at a plain band, and the launch Sunrise plays there too. With vertical tabs, the tab list keeps its own look."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Customize fits the window."
+                  },
+                  {
+                    "type": "text",
+                    "value": " It never covers the clock: while it is open, a tall clock shrinks just enough to make room, and grows back when you close it or open "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Font & color"
+                  },
+                  {
+                    "type": "text",
+                    "value": " to style it. Only on the smallest windows do Customize's options scroll."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.50.0",
+    "version": "1.50.0",
+    "name": "1.50.0",
+    "publishedAt": "2026-11-18T01:49:40.000Z",
+    "humanDate": "November 17, 2026",
+    "machineDate": "2026-11-17",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.50.0",
+    "anchor": "v1-50-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Folders inside folders, in the order you choose."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Favorites (Show Favorites, ⌥⌘B or Ctrl+Shift+O) now opens a manager with your folders in a sidebar. Make folders inside folders, drag favorites and folders where you want them, select several at once, and search every folder. Deleting a folder keeps what was in it. Importing from another browser keeps folders inside folders in the browser's order (empty folders aren't brought over, and very long folder paths are shortened), and one "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Bring my stuff to Blanc"
+                  },
+                  {
+                    "type": "text",
+                    "value": " button now handles importing favorites and open tabs. The Favorites menu shows the same folders, and "
+                  },
+                  {
+                    "type": "code",
+                    "value": "/save"
+                  },
+                  {
+                    "type": "text",
+                    "value": " takes a path, such as "
+                  },
+                  {
+                    "type": "code",
+                    "value": "/save Work > Clients"
+                  },
+                  {
+                    "type": "text",
+                    "value": ". On the iPhone, a folder inside a folder shows as one folder named by its path for now."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Websites ask before reaching your device or local network."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The first time a website tries to connect to an app on this device or to a device on your local network, such as a router or printer, Blanc asks. Your answer is remembered for that site and listed in Settings → Privacy → Site permissions, where you can remove it. Private tabs forget it when Blanc quits."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Downloads save straight to your Downloads folder."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Blanc no longer asks where to save each file you download; a file with the same name as one already there gets a number added. Downloads a page starts without your click, and "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Save Image As…"
+                  },
+                  {
+                    "type": "text",
+                    "value": ", still ask. To be asked every time, turn on "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Ask where to save each file"
+                  },
+                  {
+                    "type": "text",
+                    "value": " in Settings → General (#1591)."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Websites that check for permission before talking to an app on your computer now get Blanc's prompt instead of being told no without one. This is what Okta Verify FastPass sign-in needs (#1585); it hasn't yet been tried with a real Okta Verify."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.49.1",
+    "version": "1.49.1",
+    "name": "1.49.1",
+    "publishedAt": "2026-11-15T18:47:05.000Z",
+    "humanDate": "November 15, 2026",
+    "machineDate": "2026-11-15",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.49.1",
+    "anchor": "v1-49-1",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "New Tab goes to an unused new tab."
+                  },
+                  {
+                    "type": "text",
+                    "value": " When the window already has a new tab you haven't used, ⌘T (Ctrl+T on Windows and Linux) switches to it instead of opening another, and ⌘⇧N does the same for private tabs. Pinned and grouped tabs are left alone. To turn it off, use Settings → General → Browsing → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Switch to an unused new tab"
+                  },
+                  {
+                    "type": "text",
+                    "value": "."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With vertical tabs on a Mac, the current Space's mark has its own row below the window's close, minimize and zoom buttons, so longer Space names fit."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "On a Mac, the Sunrise Spectrum and Sunrise Amber app icons have a muted warm outline in Dark instead of a bright white one."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "A page that fails to load is now named after its site in the Island and the tab list, instead of "
+                  },
+                  {
+                    "type": "code",
+                    "value": "blanc://error"
+                  },
+                  {
+                    "type": "text",
+                    "value": " and \"Page failed to load\"."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "On a Mac, the expanded Island no longer runs under the window's close, minimize and zoom buttons when the window is narrow."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The welcome walkthrough points to "
+                  },
+                  {
+                    "type": "code",
+                    "value": "/allow-ads"
+                  },
+                  {
+                    "type": "text",
+                    "value": ", the command that turns blocking off for a site, and shows the Island at blanc.day."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Settings names the Start Page layouts with capitals, as the Start Page does, and the Theme setting no longer names macOS and Windows on every system."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.49.0",
+    "version": "1.49.0",
+    "name": "1.49.0",
+    "publishedAt": "2026-11-13T18:21:57.000Z",
+    "humanDate": "November 13, 2026",
+    "machineDate": "2026-11-13",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.49.0",
+    "anchor": "v1-49-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A refreshed Mahjong."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Mahjong has a new design in Blanc's Sunrise look, in light and dark mode, with new tile artwork, a simpler setup sheet and a smaller results card. On wide windows the Burst rack sits beside the board."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Mahjong tile sets."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Mahjong now has three tile sets, Porcelain, Carved and Inlay, and moves to the next one after every three boards you clear in a row. A board keeps the set it was dealt in. Starting a new game partway through a board you've played on starts the count again."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Mahjong celebrations."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Matching two tiles draws a short trail between them, and clearing a board plays a short celebration before the results card. A click or any key skips straight to the card. With reduced motion on, matched tiles glow briefly in place instead."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Screen readers now name Mahjong's wind and dragon tiles plainly, such as \"north wind\" or \"red dragon\"."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Mahjong's board-cleared card is smaller and fits its content, and its title says what happened, such as a new personal best, a first clear of a layout or three boards in a row, instead of always reading \"A beautiful finish.\""
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Choose your game"
+                  },
+                  {
+                    "type": "text",
+                    "value": " fits without scrolling at ordinary window sizes. While Daily is selected, a note explains how to pick another layout, and "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "copy current deal"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is now "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "copy board link"
+                  },
+                  {
+                    "type": "text",
+                    "value": " and confirms when it has copied."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The stronger free-tile highlight option is gone from Mahjong's setup."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The Island matches Mahjong's background, as it does on the Start Page."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Long Burst scores shrink to fit the rack beside the board."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The closed Island no longer leads with the current Space's mark, so it stays shorter. Spaces open from the Spaces button in the ⌘L panel's footer, which now shows the current Space's symbol on its color (the planet when the window isn't in a Space). With vertical tabs, the side list still shows the mark at the top."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The Island's address field now reads "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Search or type URL"
+                  },
+                  {
+                    "type": "text",
+                    "value": "."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "After "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Continue"
+                  },
+                  {
+                    "type": "text",
+                    "value": " on a certificate warning for a local or private-network address, windows that page opens on its own, such as Proxmox's separate console, now load and connect too, instead of staying black or white."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.48.0",
+    "version": "1.48.0",
+    "name": "1.48.0",
+    "publishedAt": "2026-11-11T16:14:11.000Z",
+    "humanDate": "November 11, 2026",
+    "machineDate": "2026-11-11",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.48.0",
+    "anchor": "v1-48-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Glance over a split."
+                  },
+                  {
+                    "type": "text",
+                    "value": " With Split View showing, Glance now opens as a floating card over both panes, from a tab's Glance button in the ⌘L panel, a tab's menu, the View menu (⌘⇧G on a Mac, Ctrl+Shift+G on Windows and Linux) or "
+                  },
+                  {
+                    "type": "code",
+                    "value": "/glance"
+                  },
+                  {
+                    "type": "text",
+                    "value": ". Clicking between the two panes keeps the Glance open, and if you close one pane, the other fills the window with the Glance still over it. Before, the Glance button looked available over a split but did nothing. Choosing Glance for one of the split's own two tabs still takes that tab out of the split and floats it over the other, and the card's "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Keep as split"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is hidden while a split is showing."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "After choosing "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Continue"
+                  },
+                  {
+                    "type": "text",
+                    "value": " past a certificate warning on a local or private-network address, the page couldn't open live connections (WebSockets) back to the same address, so consoles and live views such as Proxmox's couldn't connect. They now use the same choice, for that same address and certificate only."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.47.1",
+    "version": "1.47.1",
+    "name": "1.47.1",
+    "publishedAt": "2026-11-09T19:47:15.000Z",
+    "humanDate": "November 9, 2026",
+    "machineDate": "2026-11-09",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.47.1",
+    "anchor": "v1-47-1",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Blanc no longer crashes when a page contains a frame that fails its certificate check. The frame is refused and the rest of the page stays open."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.47.0",
+    "version": "1.47.0",
+    "name": "1.47.0",
+    "publishedAt": "2026-11-07T17:18:21.000Z",
+    "humanDate": "November 7, 2026",
+    "machineDate": "2026-11-07",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.47.0",
+    "anchor": "v1-47-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Default page zoom."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → General → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Default page zoom"
+                  },
+                  {
+                    "type": "text",
+                    "value": " sets the size web pages open at, from 50% to 200%, and open tabs change at once. Zooming in or out on a site (⌘+ and ⌘− on a Mac, Ctrl++ and Ctrl+− on Windows and Linux) saves a size just for that site in the current profile, and every tab on that site follows; ⌘0 or Ctrl+0 forgets it and returns to the default. Settings lists the sites with their own zoom, each with "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Remove"
+                  },
+                  {
+                    "type": "text",
+                    "value": ", plus "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Clear all"
+                  },
+                  {
+                    "type": "text",
+                    "value": ". Private tabs save nothing, and zoom you set in earlier versions carries over. Sign-in popup windows aren't covered yet: they stay at 100%."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Zooming in and out now steps through the same sizes as Chrome (… 75%, 80%, 90%, 100%, 110%, 125% …), so zooming back always lands on 100%."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "On Windows, with Island auto-hide on, the band along the top of the page that drags the window is 10 pixels tall instead of 6, so it's easier to grab. The top few rows of the page under it no longer take clicks while the Island is tucked away. macOS and Linux keep 6 pixels."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Blanc now runs on castLabs' Electron for Content Security 45.2.1, with Chromium 156.0.8078.75, instead of 44.9.3 with Chromium 152. The optional uBlock Origin blocker remains available on this version."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With sync on and a shared Space open or set aside, quitting Blanc while a shared Space was arriving from another device could overwrite the saved windows file with an empty one. Quitting now keeps it."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.46.0",
+    "version": "1.46.0",
+    "name": "1.46.0",
+    "publishedAt": "2026-11-03T02:57:32.000Z",
+    "humanDate": "November 2, 2026",
+    "machineDate": "2026-11-02",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.46.0",
+    "anchor": "v1-46-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Island size."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → General → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Island size"
+                  },
+                  {
+                    "type": "text",
+                    "value": " makes the Island and its buttons bigger: choose Default, Large or Extra large. The site address grows with it, and the page moves down to make room. It's set on each device."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Mini Window."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A small Blanc window for looking something up or opening a link without leaving the app you're in. Open one from File → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "New Mini Window"
+                  },
+                  {
+                    "type": "text",
+                    "value": ", from Blanc's Dock menu on a Mac, or with a shortcut that works in any app while Blanc is running: turn it on in Settings → General → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Mini window shortcut"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (⌥⌘N or ⌃⌥Spacebar on a Mac, Ctrl+Alt+Spacebar or Ctrl+Shift+Spacebar on Windows and Linux). The shortcut is off by default, and Settings says so if it can't be used. A mini window isn't saved, links from other apps never open in it, and it closes after an hour unused unless a page in it is in use or has unsaved changes; closing its last tab closes it too. Choose "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Open in Blanc"
+                  },
+                  {
+                    "type": "text",
+                    "value": " to keep it as an ordinary window."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Ctrl+Tab by most recent use on the Mac."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Ctrl+Tab now goes back through the tabs you used last on macOS too, as it already does on Windows and Linux: hold Ctrl and press Tab, then let go to switch, or press Esc to stay where you are. To go by position instead, choose "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "In the order of the tab list"
+                  },
+                  {
+                    "type": "text",
+                    "value": " in Settings → General → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Switch tabs with Ctrl+Tab"
+                  },
+                  {
+                    "type": "text",
+                    "value": "."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync checks for changes more often."
+                  },
+                  {
+                    "type": "text",
+                    "value": " While a Blanc window is in front, Blanc checks for changes from your other devices every 15 seconds instead of once a minute, and downloads only what changed."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "A cleaner Glance card."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Glance card no longer draws a border or a line around its page; its shadow sets it apart, and its GLANCE label brightens when it has focus."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With Spaces sync on, the "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Choose Spaces"
+                  },
+                  {
+                    "type": "text",
+                    "value": " sheet opens at once instead of waiting behind \"Sync is busy; retrying.\", "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Turn on"
+                  },
+                  {
+                    "type": "text",
+                    "value": " closes it as soon as your choice is saved while the upload carries on in the background, and "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Cancel"
+                  },
+                  {
+                    "type": "text",
+                    "value": " always works."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "A Space you save while Spaces sync is on shares itself and reaches your other devices in seconds, instead of waiting a minute or more, including a Space whose only tab is the New Tab page."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.45.1",
+    "version": "1.45.1",
+    "name": "1.45.1",
+    "publishedAt": "2026-10-29T22:38:24.000Z",
+    "humanDate": "October 29, 2026",
+    "machineDate": "2026-10-29",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.45.1",
+    "anchor": "v1-45-1",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "In the Spaces menu, a shared Space's sync status now sits on its own line under the Space's name, so a long name is no longer cut short."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With Shared Spaces on, the Spaces menu no longer keeps saying \"Sync is busy; retrying.\" or marks shared Spaces \"Waiting to upload\" during routine sync. They now appear only when sync is actually being held back or a Space has changes it hasn't uploaded yet."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Also for links I open in a new tab"
+                  },
+                  {
+                    "type": "text",
+                    "value": " on, a link you open in the background (middle-click, ⌘-click or Ctrl-click) whose rule needs a new window now opens that window behind the one you're using, instead of in front."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.45.0",
+    "version": "1.45.0",
+    "name": "1.45.0",
+    "publishedAt": "2026-10-29T03:55:49.000Z",
+    "humanDate": "October 28, 2026",
+    "machineDate": "2026-10-28",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.45.0",
+    "anchor": "v1-45-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Shared Spaces."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Keep a Space the same on each of your computers. With Sync on, open Settings → Sync, turn on "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Spaces and groups"
+                  },
+                  {
+                    "type": "text",
+                    "value": " under What syncs, and choose which Spaces to share. Their open tabs, tab names, groups and pinned tabs, in the same order, then match on every device that has it turned on, and a change on one appears on the others. Every device that turns it on can change these Spaces. The page you're looking at never changes under you: a close or a new address from another device waits until you leave that tab. The switch is off by default and set on each device; turning it off keeps a copy of your Spaces on that device, and your other devices keep syncing. Shared Spaces is end-to-end encrypted like the rest of Sync and belongs to the Personal profile. Private tabs, internal pages and local files never sync. Up to 25 Spaces can be shared, and a Space you delete still uses sync storage for 30 days. A Space too large to sync says so and asks you to split it."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Recently closed on every device."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A tab you close in a shared Space closes on your other devices too, and their Recently closed lists it with the name of the device it was closed on, so you can bring it back from any of them. Closed tabs still use sync storage for 30 days."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Turn on Sync without a passphrase."
+                  },
+                  {
+                    "type": "text",
+                    "value": " In Settings → Sync, "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Turn on Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " starts syncing this device with nothing to name or remember. To add another device, choose "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Add device"
+                  },
+                  {
+                    "type": "text",
+                    "value": " to show a code, and on the other device choose "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Add this device with a code"
+                  },
+                  {
+                    "type": "text",
+                    "value": " and enter it; the sheet says when the device joined. Because a sync like this has no passphrase, the device that started it offers "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Keep a way back in"
+                  },
+                  {
+                    "type": "text",
+                    "value": ": copy its recovery code into your password manager, since it's the only way to reach your synced data if you ever lose all your devices. Starting with a sync name and passphrase is still there under "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Other ways"
+                  },
+                  {
+                    "type": "text",
+                    "value": "."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Play the Sunrise when Blanc opens."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → Appearance → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Play the Sunrise when Blanc opens"
+                  },
+                  {
+                    "type": "text",
+                    "value": " draws the Sunrise once on the first Start Page after launch, over the page as it already looks. It's off by default and set on each device. Any click or key ends it, and it's skipped when your system reduces motion."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Links you open in a new tab can follow your link rules."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Turn on Settings → Profiles → Open links from other apps → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Also for links I open in a new tab"
+                  },
+                  {
+                    "type": "text",
+                    "value": ", and a link you open in a new tab (a click on a link that opens a new tab, a middle-click, ⌘-click or Ctrl-click, or "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Open Link in New Tab"
+                  },
+                  {
+                    "type": "text",
+                    "value": ") opens where a rule sends it: another profile, another Space or a private tab. It's off by default and set on each device. Links a page opens by itself, such as a sign-in window, and links in private tabs stay where they are."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Connect your iPhone."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Pair Blanc for iPhone, now in a public beta on TestFlight, by scanning a code. In Settings → Sync choose "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Connect your iPhone"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (it's also in the Start Page's "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Finish setup"
+                  },
+                  {
+                    "type": "text",
+                    "value": " list), and on your iPhone open Blanc, choose "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Pair with your Blanc"
+                  },
+                  {
+                    "type": "text",
+                    "value": " and point it at the code. If Sync isn't on yet, Blanc asks before turning it on. When Sync is on, "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Add device"
+                  },
+                  {
+                    "type": "text",
+                    "value": " shows the same scannable code."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Vertical tabs show your Space."
+                  },
+                  {
+                    "type": "text",
+                    "value": " With tabs on the side, the current Space's mark sits in the rail's top row and opens the Spaces menu; with no Spaces yet it offers them. The rail's footer gains a button beside "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "New tab"
+                  },
+                  {
+                    "type": "text",
+                    "value": " that puts the current tab, or the selected tabs, in a new group."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "A tab a site opened in the background (with ⌘-click or Ctrl-click on GitHub or YouTube, for example) no longer stops you from switching Spaces once it has loaded."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Site icons that aren't square, such as a wide logo, keep their shape instead of being stretched."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.44.1",
+    "version": "1.44.1",
+    "name": "1.44.1",
+    "publishedAt": "2026-10-28T02:32:21.000Z",
+    "humanDate": "October 27, 2026",
+    "machineDate": "2026-10-27",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.44.1",
+    "anchor": "v1-44-1",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Reader Mode."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Read an article without the clutter around it. Type "
+                  },
+                  {
+                    "type": "code",
+                    "value": "/reader"
+                  },
+                  {
+                    "type": "text",
+                    "value": ", or choose "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Enter Reader Mode"
+                  },
+                  {
+                    "type": "text",
+                    "value": " when the expanded Island offers it. Blanc lifts the article out of the page you've already loaded, on your computer, and keeps its headings, links, images with captions, tables and code. Choose System, Light, Dark or Sepia, one of four typefaces, a text size from 16 to 28 pixels and one of three widths; Blanc remembers your choice on this device. "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Exit Reader Mode"
+                  },
+                  {
+                    "type": "text",
+                    "value": " returns to the page as you left it, without reloading. Reader Mode is free. Some pages aren't articles, and on those Blanc says so and leaves the page as it was."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Move to Space."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Once you have a space, a tab's menu has "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Move to Space ▸"
+                  },
+                  {
+                    "type": "text",
+                    "value": ": it moves the tab, as it is, to the end of another space without leaving the window you're in. "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "New Space…"
+                  },
+                  {
+                    "type": "text",
+                    "value": " in the same menu makes a space that starts with that tab. A tab group's menu has "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Move Group to Space ▸"
+                  },
+                  {
+                    "type": "text",
+                    "value": ", which moves the whole group with its name and colour, and "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Open Link in Space ▸"
+                  },
+                  {
+                    "type": "text",
+                    "value": " in a link's menu opens the link in another space. Private tabs don't offer these."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Select several tabs."
+                  },
+                  {
+                    "type": "text",
+                    "value": " In the ⌘L panel and in vertical tabs, ⌘-click (Ctrl-click on Windows and Linux) adds or removes a tab, Shift-click selects a range, and Shift with the arrow keys extends the selection. Right-click a selected tab to move, group, pin, mute, reload, quiet, copy the links of or close them all at once. Closing them is one entry in Recently closed."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Send to Device."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Send the page you're on to another of your synced Blanc devices from the tab menu's "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Send to Device ▸"
+                  },
+                  {
+                    "type": "text",
+                    "value": " or with "
+                  },
+                  {
+                    "type": "code",
+                    "value": "/send <device>"
+                  },
+                  {
+                    "type": "text",
+                    "value": ". It waits for you in "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Sent to this device"
+                  },
+                  {
+                    "type": "text",
+                    "value": " at the top of the Other devices drawer and on the Ledger start page; nothing opens by itself. Pages stay up to 7 days. Private tabs and internal pages can't be sent. Sending needs Profile Sync on both devices."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Open links from other apps where they belong."
+                  },
+                  {
+                    "type": "text",
+                    "value": " When another app opens a link in Blanc (a link you click in Slack, Mail or a terminal, say), rules in Settings → Profiles → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Open links from other apps"
+                  },
+                  {
+                    "type": "text",
+                    "value": " decide which profile, and optionally which Space, it opens in. A rule reads \"Links to jira.example.com open in Work\". It matches that domain and its subdomains, or, from the rule's ⋮ menu, any address that contains text you choose. The first matching rule wins. A Space that isn't open opens in a new window of its profile, and a rule can open its links as private tabs. Links no rule matches open where they always have, in the window you used last. The group appears once you have two profiles or a Space. Rules stay on this device and aren't synced."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Make a rule from the page you're on."
+                  },
+                  {
+                    "type": "text",
+                    "value": " With two or more profiles, the shield popover has "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Open links to this site in this profile"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (or "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "…in this Space"
+                  },
+                  {
+                    "type": "text",
+                    "value": " when the window shows one); click it again to remove the rule. "
+                  },
+                  {
+                    "type": "code",
+                    "value": "/route"
+                  },
+                  {
+                    "type": "text",
+                    "value": " in the ⌘L panel does the same for the current page, and "
+                  },
+                  {
+                    "type": "code",
+                    "value": "/route off"
+                  },
+                  {
+                    "type": "text",
+                    "value": " removes its rule. Neither is available in a private tab."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Copy Link (⇧⌘C, Ctrl+Shift+C on Windows and Linux)."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Copies the current page's address without selecting the address first, from the keyboard or Edit → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Copy Link"
+                  },
+                  {
+                    "type": "text",
+                    "value": ". The Island briefly says \"Link copied\". On macOS, ⌥⇧⌘C copies the address without tracking parameters (Edit → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Copy Clean Link"
+                  },
+                  {
+                    "type": "text",
+                    "value": "). Blank and internal pages copy nothing."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "`/copy` and `/copy clean`."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The same two copies from the ⌘L panel, so the clean copy has a keyboard path on Windows and Linux too."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Ctrl+Tab by most recent use (Linux and Windows)."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Ctrl+Tab goes back to the tab you used before, and a second tap comes back. Hold Ctrl and press Tab again to step further back; a row of tab icons under the Island shows where you'll land, and letting go of Ctrl switches there. Esc stays put (on Windows, Ctrl+Esc opens the Start menu, which also leaves you where you were), a click on a tile switches at once, and Ctrl+W closes the picked tab. Ctrl+PageDown and Ctrl+PageUp still go by position. Turn it off in Settings → General → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Switch tabs with Ctrl+Tab"
+                  },
+                  {
+                    "type": "text",
+                    "value": ". On macOS, Ctrl+Tab still goes by position for now."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Vertical tab text size."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → General → Island → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Vertical tab text size"
+                  },
+                  {
+                    "type": "text",
+                    "value": ": Default, Large or Extra large. Titles and group names grow together, in every open window at once."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Site icons on the Island."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Settings → General → Island → "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Show site icons on the Island"
+                  },
+                  {
+                    "type": "text",
+                    "value": " draws each tab on the Island as its site’s icon instead of a dot, so you can tell which tab is which without hovering. A small dot under an icon marks the current tab. Icons take more room, so fewer tabs fit before the rest go into a count. It’s off by default and stays on this device."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Switching spaces says which tab is in the way, and is in the way less often."
+                  },
+                  {
+                    "type": "text",
+                    "value": " When a page has to stay open during a switch, the switch box names up to three of them with the reason (still loading, using your camera, microphone or screen, a pop-up open, or connected to the page that opened it, as during a sign-in) and a "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Show tab"
+                  },
+                  {
+                    "type": "text",
+                    "value": " button. A tab another page opened no longer holds the window once that page has closed, and a page whose ad or chat frame keeps reloading no longer counts as loading."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Settings → Sync shows your devices."
+                  },
+                  {
+                    "type": "text",
+                    "value": " This device comes first, with a name you can edit in place, followed by your other synced devices and their platforms. What syncs is shown as tiles. The recovery code, joining with a code and turning sync off are now under "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "More options"
+                  },
+                  {
+                    "type": "text",
+                    "value": "."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Pinned tabs always lead the Island's dots, including pinned tabs inside a group, and show as rounded squares (on a tile with site icons on). While a pinned tab is active, the Island keeps showing its group, or the last section you were in."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Open in Glance"
+                  },
+                  {
+                    "type": "text",
+                    "value": " in a tab's menu now works on either page of a two-page split: that page leaves the split and floats over the other."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With vertical tabs on Windows and Linux, the main-menu button moves into the rail, so it stays reachable."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.43.1",
+    "version": "1.43.1",
+    "name": "1.43.1",
+    "publishedAt": "2026-10-24T15:21:12.000Z",
+    "humanDate": "October 24, 2026",
+    "machineDate": "2026-10-24",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.43.1",
+    "anchor": "v1-43-1",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Blanc 1.43.0 didn't start on Linux distributions whose C library (glibc) is older than 2.38, such as Ubuntu 22.04 LTS and Debian 12, so Linux updates were held at 1.42.1. Blanc 1.43.1 needs only glibc 2.28 and starts on Ubuntu 22.04 LTS, and Linux updates resume with it. If you downloaded the 1.43.0 AppImage, download 1.43.1 again; 1.43.0 can't start to update itself."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.43.0",
+    "version": "1.43.0",
+    "name": "1.43.0",
+    "publishedAt": "2026-10-24T12:55:30.000Z",
+    "humanDate": "October 24, 2026",
+    "machineDate": "2026-10-24",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.43.0",
+    "anchor": "v1-43-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video playback."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Blanc now plays video and music that sites protect with Widevine DRM (copy protection), on macOS (Apple Silicon and Intel), Windows and Linux. The first time Blanc starts after the update, it downloads the Widevine component from Google's update service in the background, and you can keep browsing meanwhile. "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Protected media"
+                  },
+                  {
+                    "type": "text",
+                    "value": " in Settings → Help shows when the component is ready. On Linux, Blanc asks you to "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Restart Blanc"
+                  },
+                  {
+                    "type": "text",
+                    "value": " once the component is installed, and again after the component updates; on any system the same button appears if setup fails or takes too long. Netflix and Spotify were tried on an Apple Silicon Mac. Whether a particular site plays still depends on that site."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sunrise Spectrum and Sunrise Amber."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Two new macOS app icons: the Sunrise redrawn in glass as a ring sun, rays and water lines inside a white outline. Spectrum is coral and red over royal blue and navy on a gray tile; Amber is gold over bronze on a cream tile. Both tiles turn dark in Dark mode. Choose one in Settings → General → App icon."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Neutral surface style."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A new "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Surface style"
+                  },
+                  {
+                    "type": "text",
+                    "value": " setting in Settings → General swaps the cream and gold of the Start Page and of Favorites, History, Downloads and Settings for plain ink and gray, in Light and Dark. "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Sunrise"
+                  },
+                  {
+                    "type": "text",
+                    "value": " stays the default. Wallpapers, app icons and the Sunrise mark don't change. The choice applies to this device and to the next page that opens."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Pinned tabs can join a Split View."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A split is now pinned or unpinned as a whole. Split a pinned tab with any other tab, or press "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Keep as split"
+                  },
+                  {
+                    "type": "text",
+                    "value": " on a Glance card over a pinned page, and the split is pinned. "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Pin Split"
+                  },
+                  {
+                    "type": "text",
+                    "value": " and "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Unpin Split"
+                  },
+                  {
+                    "type": "text",
+                    "value": " in either tab's menu pin or unpin both tabs. A pinned split is one row under Pinned in the ⌘L panel and in vertical tabs, stays pinned after a relaunch, and comes back pinned with Reopen Closed Tab. Before, pinned tabs couldn't join a split, and pinning a tab took it out of its split."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Blanc now runs on castLabs' Electron for Content Security 44.9.3, a build of Electron that can play Widevine-protected media, instead of Electron 44.8.0. Chromium stays at 152.0.7977.167. The optional uBlock Origin blocker remains available on this version. It includes Electron 44.9.1's security fix that stops trusting compromised eMudhra intermediate certificates."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "On macOS, an HTML file you open from Finder or another app now opens in its own window as a static preview instead of in a Blanc tab. Its scripts don't run, and it can't load anything from the network or from other files, so only what is inside the file itself shows."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Local HTML tabs from earlier versions are kept. A local HTML file's tab, restored from your last session, a Space, a pinned tab or Reopen Closed Tab, keeps its place and title and shows a short explanation instead of the page. The file itself is unchanged: open it in another app, or close the tab."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Tabs that a page opens keep that page's restrictions. These are tabs from a link that opens a new tab, a ⌘-click or Ctrl-click, a middle-click, or a page's own pop-up. Blanc can't rebuild such a tab with those restrictions, so it never goes quiet and can't be duplicated. After a relaunch, or when you reopen it after closing it, it shows "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "This tab can’t be reopened"
+                  },
+                  {
+                    "type": "text",
+                    "value": " and a "
+                  },
+                  {
+                    "type": "strong",
+                    "value": "Copy link"
+                  },
+                  {
+                    "type": "text",
+                    "value": " button instead of loading the page. Tabs you open yourself are unaffected."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "A page you opened while Blanc was still starting could show a \"blocked\" error page even though the page itself had loaded. Blanc holds web pages for a moment at startup until its blocker is ready, then opens them; the error no longer appears over a page that opened normally."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.42.1",
+    "version": "1.42.1",
+    "name": "1.42.1",
+    "publishedAt": "2026-10-22T17:07:27.000Z",
+    "humanDate": "October 22, 2026",
+    "machineDate": "2026-10-22",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.42.1",
+    "anchor": "v1-42-1",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Changed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The floating Glance card stands out more from the page behind it: it casts a deeper shadow, its corners are rounder, and the page inside it sits slightly inset under its header."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "On Windows, with Auto-hide set to Float, the floating Island no longer loses its rounded ends when it gets wider, for example after you open more tabs or visit a site with a longer address."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "v1.42.0",
+    "version": "1.42.0",
+    "name": "1.42.0",
+    "publishedAt": "2026-10-22T14:46:10.000Z",
+    "humanDate": "October 22, 2026",
+    "machineDate": "2026-10-22",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.42.0",
+    "anchor": "v1-42-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Search priority results."
+                  },
+                  {
+                    "type": "text",
+                    "value": " A new setting in Settings → General, under Island, puts search suggestions first as you type: the search for what you typed and your search engine's suggestions come before your tabs, groups, Spaces, Favorites and history, and Enter searches. It is off by default, so the order you know stays the same until you turn it on."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "On Windows and Linux, the first permission prompt in a window no longer keeps the keyboard, so what you type next goes to the page instead of being lost."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With Auto-hide set to Float, the floating Island casts one shadow again, without a second outline along its bottom edge."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "v1.41.0",
     "version": "1.41.0",
     "name": "1.41.0",

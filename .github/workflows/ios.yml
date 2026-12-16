@@ -1,0 +1,233 @@
+name: iOS
+
+# Builds the iOS app (ios/Blanc) and runs its XCTest suite on a simulator. It
+# runs only when something the Xcode project builds from changes: ios/ itself,
+# the desktop's blanc:// pages and the iOS blocklist (bundled folders), the
+# bowserPages contract, and the two generated Swift files ios/Blanc symlinks
+# (settings and tokens). Sources that only feed those generated files, and the
+# Android outputs beside them, don't run it. Keep this list in step with the
+# project's references outside ios/. Simulator builds are unsigned; nothing
+# here touches signing, TestFlight or App Store Connect.
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/ios.yml
+      - ios/**
+      - src/renderer/pages/**
+      - settings-schema/generated/BlancSettings.swift
+      - tokens/generated/Tokens.swift
+      - tokens/generated/visual-themes.css
+      - adblock/generated/**
+      - browser-api/bridges.json
+      - chromium/blanc/android/pages/start/**
+      - chromium/blanc/android/pages/whats-new.js
+  pull_request:
+    paths:
+      - .github/workflows/ios.yml
+      - ios/**
+      - src/renderer/pages/**
+      - settings-schema/generated/BlancSettings.swift
+      - tokens/generated/Tokens.swift
+      - tokens/generated/visual-themes.css
+      - adblock/generated/**
+      - browser-api/bridges.json
+      - chromium/blanc/android/pages/start/**
+      - chromium/blanc/android/pages/whats-new.js
+  # Nightly, so main's full suite, UI tests included, runs every day even when
+  # nothing iOS merged.
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fork-only:
+    # A pull-request push that changes only the Chromium fork (chromium/, its
+    # experiment folder) or docs, since a head of this PR that this workflow
+    # passed on, skips the jobs below: nothing they test changed. Every other event, and any failure here, runs them
+    # (scripts/ci-fork-only-push.sh).
+    runs-on: ubuntu-latest
+    # actions: read lets the classifier check the previous head's run.
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      skip: ${{ steps.classify.outputs.skip }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+      - id: classify
+        name: Classify this push
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_ACTION: ${{ github.event.action }}
+          AFTER: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          GH_TOKEN: ${{ github.token }}
+        run: echo "skip=$(sh scripts/ci-fork-only-push.sh)" >> "$GITHUB_OUTPUT"
+  xctest:
+    needs: fork-only
+    if: ${{ !cancelled() && needs.fork-only.outputs.skip != 'true' }}
+    # Stays on GitHub's runners: on the Mac Studio's iOS 27 Simulator 11 of
+    # these UI tests failed (December 13, 2026) where iOS 26.5 passes them.
+    # Once they pass on iOS 27, route it like xctest-ipad; the Simulator step
+    # below already handles a self-hosted runner.
+    runs-on: macos-26
+    # The build and full suite took 29 minutes on October 29, 2026, after
+    # M17c and the icon picker added UI tests; 30 cancelled runs mid-suite.
+    # By November 3, after the iPad work's Split View, Glance and keyboard
+    # tests, green runs took 34-38 minutes and a run with failing tests ran
+    # past 45.
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The pill's Liquid Glass branch needs at least the iOS 26 SDK, so use
+      # the newest Xcode on the image. The project stays in objectVersion 77
+      # (its preferredProjectObjectVersion) so Xcode 26 can open it; iPhone Duo
+      # work needs Xcode 27.1, which hosted images don't carry yet.
+      - name: Select the newest Xcode
+        # DEVELOPER_DIR, not `sudo xcode-select`: the Mac Studio's runners
+        # have no sudo and keep their Xcode as /Applications/Xcode.app.
+        run: |
+          ls -d /Applications/Xcode*.app
+          xcode=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | sort -V | tail -1)
+          xcode=${xcode:-/Applications/Xcode.app}
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
+      - name: Pick an iPhone simulator
+        id: sim
+        run: |
+          # The Mac Studio runs several runners at once: each gets its own
+          # Simulator there, so two jobs never share one.
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
+            udid=$(python3 scripts/ci-own-simulator.py "iPhone")
+          else
+            udid=$(xcrun simctl list devices available --json \
+              | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; ios=[(r,x) for r,v in d.items() if "iOS" in r for x in v if x["name"].startswith("iPhone")]; ios.sort(key=lambda p: [int(n) for n in p[0].rsplit("iOS-",1)[1].split("-")]); print(ios[-1][1]["udid"])')
+          fi
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      # The UI tests take most of a run's half hour. On a pull request they run
+      # only when the app itself changed (ios/ or this workflow); a pull
+      # request that changes only the shared blanc:// pages, the blocklist, the
+      # bridges contract or the generated Swift runs the unit tests. Pushes to
+      # main, the nightly run and manual runs always run everything.
+      - name: Choose the tests
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          only=""
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE"
+            if ! git diff --name-only "$BASE" HEAD | grep -Eq '^(ios/|\.github/workflows/ios\.yml$)'; then
+              only="-only-testing:BlancTests"
+              echo "Only shared inputs changed: unit tests only."
+            fi
+          fi
+          echo "only=$only" >> "$GITHUB_OUTPUT"
+      # A test that fails runs once more before the job fails: most failures in
+      # October and November 2026 were timing flakes on a busy runner, and
+      # rerunning the job costs most of an hour. Tests that needed the second
+      # try are listed in the job summary and as warnings, so they still get
+      # fixed.
+      - name: Build and test
+        working-directory: ios/Blanc
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Blanc.xcodeproj \
+            -scheme Blanc \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            ${{ steps.scope.outputs.only }} \
+            -retry-tests-on-failure -test-iterations 2 \
+            -resultBundlePath "$RUNNER_TEMP/Blanc.xcresult" \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
+      - name: List tests that failed at first
+        if: ${{ !cancelled() }}
+        run: |
+          log="$RUNNER_TEMP/xcodebuild.log"
+          [ -f "$log" ] || exit 0
+          failed=$(sed -nE "s/^Test Case '-\[([A-Za-z0-9_]+\.[A-Za-z0-9_]+ [A-Za-z0-9_]+)\]' failed.*/\1/p" "$log" | sort -u)
+          [ -n "$failed" ] || exit 0
+          echo "### iOS tests that failed at least once" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r test; do
+            if grep -qF "Test Case '-[$test]' passed" "$log"; then
+              echo "::warning title=Flaky iOS test::$test failed, then passed on its second try"
+              echo "- \`$test\`: failed, then passed on its second try" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- \`$test\`: failed both tries" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done <<< "$failed"
+      # Screenshots, recordings and the UI tree at each failure, for a test
+      # that fails only on CI.
+      - name: Keep the result bundle
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: xctest-result-bundle
+          path: ${{ runner.temp }}/Blanc.xcresult
+          retention-days: 3
+          if-no-files-found: ignore
+      - name: Print app crash reports
+        # A UI test that ends with "application is not running" crashed the
+        # app; the simulator writes the report on the host.
+        if: failure()
+        run: |
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/Blanc* 2>/dev/null | head -3); do
+            echo "::group::$f"; head -c 60000 "$f"; echo "::endgroup::"
+          done
+
+  # The same app on an iPad: the unit tests, and a smoke of what only the wide
+  # layout and iPad windows show. The iPhone job above runs the full UI suite.
+  xctest-ipad:
+    runs-on: ${{ (vars.MAC_RUNNER_LABELS != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.MAC_RUNNER_LABELS) || 'macos-26' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select the newest Xcode
+        # DEVELOPER_DIR, not `sudo xcode-select`: the Mac Studio's runners
+        # have no sudo and keep their Xcode as /Applications/Xcode.app.
+        run: |
+          ls -d /Applications/Xcode*.app
+          xcode=$(ls -d /Applications/Xcode_[0-9]*.app 2>/dev/null | sort -V | tail -1)
+          xcode=${xcode:-/Applications/Xcode.app}
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$xcode/Contents/Developer" xcodebuild -version
+      - name: Pick an iPad simulator
+        id: sim
+        run: |
+          # The Mac Studio runs several runners at once: each gets its own
+          # Simulator there, so two jobs never share one.
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
+            udid=$(python3 scripts/ci-own-simulator.py "iPad Pro 11")
+          else
+            udid=$(xcrun simctl list devices available --json \
+              | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; ios=[(r,x) for r,v in d.items() if "iOS" in r for x in v if x["name"].startswith("iPad Pro 11")]; ios.sort(key=lambda p: [int(n) for n in p[0].rsplit("iOS-",1)[1].split("-")]); print(ios[-1][1]["udid"])')
+          fi
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Build and test
+        working-directory: ios/Blanc
+        run: |
+          xcodebuild test \
+            -project Blanc.xcodeproj \
+            -scheme Blanc \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -only-testing:BlancTests \
+            -only-testing:BlancUITests/IPadWindowUITests \
+            -only-testing:BlancUITests/MultipleWindowsUITests \
+            -only-testing:BlancUITests/DuoUITests \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Print app crash reports
+        if: failure()
+        run: |
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/Blanc* 2>/dev/null | head -3); do
+            echo "::group::$f"; head -c 60000 "$f"; echo "::endgroup::"
+          done

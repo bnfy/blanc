@@ -55,13 +55,17 @@ public enum BlancTabSleepDelay: String, CaseIterable { case off, m30 = "30m", h1
 
 public enum BlancAppIcon: String, CaseIterable {
     case sunrise
-    case sunriseDark
-    case sunriseGold
+    case sunriseDark = "sunrise-dark"
+    case sunriseGold = "sunrise-gold"
+    case sunriseSpectrum = "sunrise-spectrum"
+    case sunriseAmber = "sunrise-amber"
     public var label: String {
         switch self {
         case .sunrise: return "Sunrise"
         case .sunriseDark: return "Sunrise Dark"
         case .sunriseGold: return "Sunrise Gold"
+        case .sunriseSpectrum: return "Sunrise Spectrum"
+        case .sunriseAmber: return "Sunrise Amber"
         }
     }
     public var isSupporterOnly: Bool {
@@ -79,6 +83,7 @@ public struct BlancSettingsDefaults {
     public static let bangsEnabled: Bool = true
     public static let homePage: String = ""
     public static let theme: BlancThemePreference = .system
+    public static let visualTheme: BlancVisualTheme = .champagne
     public static let newtabDynamicWallpaper: Bool = false
     public static let newtabLayout: BlancNewtabLayout = .billboard
     public static let webrtcPolicy: BlancWebrtcPolicy = .standard

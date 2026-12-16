@@ -86,7 +86,25 @@ function verifyPackagedBrowserRole(appPath) {
   return result;
 }
 
+// Blanc Player (spec 2026-11-29) is never a browser: no scheme of any kind,
+// no document type, so LaunchServices never offers it for links or files.
+function verifyNoBrowserRole(info) {
+  const schemes = (info.CFBundleURLTypes ?? []).flatMap((type) => type.CFBundleURLSchemes ?? []);
+  assert.deepEqual(schemes, [], `Blanc Player must claim no URL scheme (claims: ${schemes.join(', ')})`);
+  const documents = (info.CFBundleDocumentTypes ?? []).flatMap((type) => type.LSItemContentTypes ?? []);
+  assert.deepEqual(documents, [], `Blanc Player must claim no document type (claims: ${documents.join(', ')})`);
+  return { schemes, documentUtis: documents };
+}
+
+function verifyPackagedNoBrowserRole(appPath) {
+  const result = verifyNoBrowserRole(readInfoPlist(path.join(appPath, 'Contents', 'Info.plist')));
+  console.log('packaged browser role: none, as Blanc Player requires (no schemes, no document types)');
+  return result;
+}
+
 module.exports = {
+  verifyNoBrowserRole,
+  verifyPackagedNoBrowserRole,
   REQUIRED_SCHEMES,
   REQUIRED_DOCUMENT_UTIS,
   verifyBrowserRole,

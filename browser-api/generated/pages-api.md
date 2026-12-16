@@ -6,14 +6,15 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 
 | Member | Kind | Channel | Hosts | Description |
 | --- | --- | --- | --- | --- |
-| `surface.close` | invoke | `pages:surface:close` | tab-handoff, bookmarks, history, downloads, shortcuts, tab-import, settings | Close the utility sheet hosting this page. |
-| `surface.armEscape` | invoke | `pages:surface:escape-arm` | tab-handoff, bookmarks, history, downloads, shortcuts, tab-import, settings | Tell main that the next Escape belongs to an in-page consumer (an open picker) before the sheet dismisses. |
-| `surface.onEscape` | event | `pages:surface:escape` | tab-handoff, bookmarks, history, downloads, shortcuts, tab-import, settings | Escape was pressed while armed; the page closes its own consumer. |
+| `surface.close` | invoke | `pages:surface:close` | tab-handoff, history, downloads, shortcuts, tab-import, settings | Close the utility sheet hosting this page. |
+| `surface.armEscape` | invoke | `pages:surface:escape-arm` | tab-handoff, history, downloads, shortcuts, tab-import, settings | Tell main that the next Escape belongs to an in-page consumer (an open picker) before the sheet dismisses. |
+| `surface.onEscape` | event | `pages:surface:escape` | tab-handoff, history, downloads, shortcuts, tab-import, settings | Escape was pressed while armed; the page closes its own consumer. |
 | `appVersion` | invoke | `pages:app-version` | newtab | The running app version string. |
 | `pins.list` | invoke | `pages:pins:list` | newtab, bookmarks | List the profile's Start Page pins, each with a locally held icon. |
 | `pins.pin` | invoke | `pages:pins:pin` | newtab, bookmarks | Pin an http(s) page to the Start Page; refused from private start pages and past the cap. |
 | `pins.unpin` | invoke | `pages:pins:unpin` | newtab, bookmarks | Unpin a page from the Start Page; refused from private start pages. |
 | `pins.onChanged` | event | `pages:pins:changed` | newtab, bookmarks | The Start Page pins changed; read them again. |
+| `bookmarks.capabilities` | invoke | `pages:bookmarks:capabilities` | bookmarks | Whether this host permits editing Favorites. |
 | `bookmarks.list` | invoke | `pages:bookmarks:list` | newtab, bookmarks | List Favorites (internal name: bookmarks). |
 | `bookmarks.clearFavicon` | invoke | `pages:bookmarks:clear-favicon` | newtab, bookmarks | Drop a Favorite's cached favicon after it failed to load. |
 | `bookmarks.browserSources` | invoke | `pages:bookmarks:browser-sources` | newtab, bookmarks | List installed browsers Favorites can be imported from. |
@@ -23,11 +24,24 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `bookmarks.setFolder` | invoke | `pages:bookmarks:set-folder` | bookmarks | Move a Favorite into a folder, or out of folders with null. |
 | `bookmarks.renameFolder` | invoke | `pages:bookmarks:rename-folder` | bookmarks | Rename a Favorites folder. |
 | `bookmarks.removeFolder` | invoke | `pages:bookmarks:remove-folder` | bookmarks | Remove a Favorites folder, keeping its Favorites. |
+| `bookmarks.tree` | invoke | `pages:bookmarks:tree` | bookmarks | The Favorites folder tree in display order (Favorites manager). |
+| `bookmarks.createFolder` | invoke | `pages:bookmarks:create-folder` | bookmarks | Create a Favorites folder inside another, or at the top level with null. |
+| `bookmarks.moveFolder` | invoke | `pages:bookmarks:move-folder` | bookmarks | Move a Favorites folder into another, or to the top level with null. |
+| `bookmarks.move` | invoke | `pages:bookmarks:move` | bookmarks | Move Favorites into a folder path, or to the top level with null. |
+| `bookmarks.reorder` | invoke | `pages:bookmarks:reorder` | bookmarks | Save the order chosen for one folder's children. |
+| `bookmarks.removeMany` | invoke | `pages:bookmarks:remove-many` | bookmarks | Remove several Favorites at once. |
+| `bookmarks.edit` | invoke | `pages:bookmarks:edit` | bookmarks | Change one Favorite's name and address. |
+| `bookmarks.onChanged` | event | `pages:bookmarks:changed` | bookmarks | Favorites changed somewhere else; read them again. |
 | `start.data` | invoke | `pages:start:data` | newtab | Everything the Start Page renders at load: groups, top sites, blocked counts, synced devices, onboarding and the shared start status. |
 | `start.topSites` | invoke | `pages:start:top-sites` | newtab | Frequently visited sites for the Start Page. |
 | `start.focusGroup` | invoke | `pages:start:focus-group` | newtab | Focus a tab group picked on the Start Page. |
 | `start.openSpaces` | invoke | `pages:start:open-spaces` | newtab | Open the Spaces menu from the moving-in checklist. |
-| `start.setLayout` | invoke | `pages:start:set-layout` | newtab | Save the Start Page layout. |
+| `start.setWidget` | invoke | `pages:start:set-widget` | newtab | Turn a Start Page widget (favorites or devices) on or off; resolves to the saved widgets, rejects a value the page cannot show. |
+| `start.setShortcutCount` | invoke | `pages:start:set-shortcut-count` | newtab | Save Billboard's shortcut count (1 to 12); resolves to the saved widgets. |
+| `start.setWidgetPlace` | invoke | `pages:start:set-widget-place` | newtab | Save the widget cards' columns; resolves to the saved widgets. |
+| `start.setWidgetSize` | invoke | `pages:start:set-widget-size` | newtab | Save a card's size (240-720, or 0 to fit its column); resolves to the saved widgets. |
+| `start.reportBackdrop` | invoke | `pages:start:backdrop` | newtab | Report the Start Page's wallpaper layers so the Island's band can continue them; resolves to { band }, the band's height above this page (0 where it stands aside). |
+| `start.onBackdropBand` | event | `pages:start:backdrop-band` | newtab | The band above this Start Page changed (0 where it stands aside). |
 | `start.setDynamicWallpaper` | invoke | `pages:start:set-dynamic-wallpaper` | newtab | Turn the dynamic Start Page wallpaper on or off. |
 | `start.wallpaper` | invoke | `pages:start:wallpaper` | newtab | Read this page's Start Page wallpaper state: source, whether an image is stored, and its address. |
 | `start.setWallpaper` | invoke | `pages:start:set-wallpaper` | newtab | Choose the Start Page wallpaper: sunrise, time-of-day or custom. |
@@ -40,7 +54,6 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `start.chooseWallpaper` | invoke | `pages:start:choose-wallpaper` | newtab | Pick an image file for the Start Page wallpaper and show it. |
 | `start.removeWallpaper` | invoke | `pages:start:remove-wallpaper` | newtab | Delete the stored Start Page image and return to Sunrise. |
 | `start.openMahjong` | invoke | `pages:start:open-mahjong` | newtab | Open blanc://mahjong as an ordinary tab. |
-| `start.layoutUsed` | invoke | `pages:start:layout-used` | newtab | Record the once-per-session newtab_layout usage event (subject to telemetry consent). |
 | `start.openIsland` | invoke | `pages:start:open-island` | newtab | Type-to-open: summon the Island panel seeded with the typed character. |
 | `start.retryStartup` | invoke | `pages:start:startup-retry` | newtab | Retry a blocker startup that failed. |
 | `start.continueWithoutBlocking` | invoke | `pages:start:startup-continue` | newtab | Continue browsing after a blocker startup failure, without blocking. |
@@ -49,6 +62,7 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `start.openSettings` | invoke | `pages:start:open-settings` | newtab | Open Settings at a section. |
 | `start.dismissMigrationChecklist` | invoke | `pages:start:migration-checklist-dismiss` | newtab | Dismiss the migration checklist. |
 | `start.dismissPatronCallout` | invoke | `pages:start:patron-callout-dismiss` | newtab | Hide the start page's Patron upgrade pill for 90 days. |
+| `start.setBlancmailPromoMinimized` | invoke | `pages:start:blancmail-promo-minimize` | newtab | Fold the start page's Blancmail card down to its pill, or open it again. It can't be closed. |
 | `start.dismissWhatsNew` | invoke | `pages:start:whats-new-dismiss` | newtab | Hide the start page's What's new pill for the current update. |
 | `start.defaultBrowser` | invoke | `pages:default-browser:get` | newtab | Default-browser status, for onboarding. |
 | `start.setDefaultBrowser` | invoke | `pages:default-browser:set` | newtab | Ask to become the default browser (opens system settings on Windows). |
@@ -57,8 +71,19 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `start.onStatus` | event | `pages:start:status` | newtab | Startup and blocker status changed. |
 | `start.onVisibility` | event | `pages:start:visibility` | newtab | The Start Page became visible or hidden. |
 | `start.onRemoteTabs` | event | `pages:start:remote-tabs` | newtab | Open tabs from other synced devices changed. |
+| `start.openSent` | invoke | `pages:start:open-sent` | newtab | Open a page another device sent here in a new ordinary tab, and hide it on this device. |
+| `start.dismissSent` | invoke | `pages:start:dismiss-sent` | newtab | Hide a page another device sent here without opening it. |
+| `start.onSentItems` | event | `pages:start:sent-items` | newtab | Pages other devices sent here changed. |
 | `mahjong.played` | invoke | `pages:mahjong:played` | mahjong | Record the once-per-session mahjong_play event after the first real move (subject to telemetry consent). |
 | `errorPage.continueUnsafe` | invoke | `pages:error:continue-unsafe` | error | Continue past this tab's certificate warning for the session. Takes no arguments: main reads the tab's own recorded failure and re-checks eligibility. |
+| `errorPage.blockingRestartable` | invoke | `pages:error:blocking-restartable` | error | Whether uBlock Origin has failed in this tab's profile and can be restarted from the page. Takes no arguments: main reads the tab's own profile. |
+| `errorPage.restartBlocking` | invoke | `pages:error:blocking-restart` | error | Restart uBlock Origin for this tab's profile after it failed, then retry the address this error page shows. Resolves to whether uBlock Origin is filtering again. Takes no arguments. |
+| `playerSettings.sites` | invoke | `pages:player-settings:sites` | player-settings | Blanc Player: the recent sites, for Settings → Sites. |
+| `playerSettings.clearSiteData` | invoke | `pages:player-settings:clear-site-data` | player-settings | Blanc Player: clear one site's cookies and storage (signs out of it); the row stays. |
+| `playerHome.list` | invoke | `pages:player-home:list` | player-home | Blanc Player: the recent sites (newest first, no page addresses) and whether Blanc is installed. |
+| `playerHome.open` | invoke | `pages:player-home:open` | player-home | Blanc Player: open a recent site's window at its origin, then close the recent-sites window. |
+| `playerHome.remove` | invoke | `pages:player-home:remove` | player-home | Blanc Player: remove a site from the list (its sign-ins stay). |
+| `playerHome.openBlanc` | invoke | `pages:player-home:open-blanc` | player-home | Blanc Player: bring Blanc forward. |
 | `tabHandoff.get` | invoke | `pages:tab-handoff:get` | tab-handoff | The pending tab handoff to review. |
 | `tabHandoff.accept` | invoke | `pages:tab-handoff:accept` | tab-handoff | Accept the handoff into a destination. |
 | `tabHandoff.cancel` | invoke | `pages:tab-handoff:cancel` | tab-handoff | Cancel the handoff. |
@@ -89,20 +114,27 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `tabImport.arcRead` | invoke | `pages:arc-import:read` | tab-import | Read Arc's Spaces from Arc's own file or a chosen file into an import session. |
 | `tabImport.arcApply` | invoke | `pages:arc-import:apply` | tab-import | Create one Blanc space per selected Arc Space, and optionally import Arc Favorites. |
 | `tabImport.arcCancel` | invoke | `pages:arc-import:cancel` | tab-import | Discard the Arc import session. |
-| `settings.get` | invoke | `pages:settings:get` | settings | Current settings plus derived status for the Settings page. |
-| `settings.set` | invoke | `pages:settings:set` | settings | Write a partial settings update. |
+| `settings.get` | invoke | `pages:settings:get` | settings, player-settings | Current settings plus derived status for the Settings page. |
+| `settings.set` | invoke | `pages:settings:set` | settings, player-settings | Write a partial settings update. |
 | `settings.wallpaper` | invoke | `pages:start:wallpaper` | settings | Read this page's Start Page wallpaper state: source, whether an image is stored, and its address. |
 | `settings.setWallpaper` | invoke | `pages:start:set-wallpaper` | settings | Choose the Start Page wallpaper: sunrise, time-of-day or custom. |
 | `settings.setWallpaperWash` | invoke | `pages:start:set-wallpaper-wash` | settings | Set how strongly the theme wash covers the Start Page image (integer 0–100). |
 | `settings.setWallpaperStyle` | invoke | `pages:start:set-wallpaper-style` | settings | Choose the wash over the Start Page image: auto, light, dark or spotlight. |
 | `settings.chooseWallpaper` | invoke | `pages:start:choose-wallpaper` | settings | Pick an image file for the Start Page wallpaper and show it. |
 | `settings.removeWallpaper` | invoke | `pages:start:remove-wallpaper` | settings | Delete the stored Start Page image and return to Sunrise. |
-| `settings.language` | invoke | `pages:settings:language` | settings | Choose the interface language; optionally relaunch to apply it. |
+| `settings.language` | invoke | `pages:settings:language` | settings, player-settings | Choose the interface language; optionally relaunch to apply it. |
+| `settings.linkTargets` | invoke | `pages:settings:link-targets` | settings | Where link routing rules can point: live profiles and Spaces, ids and names only. |
+| `settings.setLinkRoutes` | invoke | `pages:settings:link-routes:set` | settings | Replace the link routing rules; main validates the whole list and stores all or nothing. |
+| `settings.downloadFolder` | invoke | `pages:settings:download-folder` | settings | Where downloads go now, and whether that folder is there and writable. |
+| `settings.chooseDownloadFolder` | invoke | `pages:settings:download-folder:choose` | settings | Open the folder dialog and store the folder downloads go to; the page never sends a path. |
+| `settings.resetDownloadFolder` | invoke | `pages:settings:download-folder:reset` | settings | Send downloads to the system's Downloads folder again. |
 | `settings.blockingStatus` | invoke | `pages:blocking:status` | settings | Blocking provider status. |
 | `settings.blockingRetry` | invoke | `pages:blocking:retry` | settings | Retry a blocking provider that failed to start. |
 | `settings.blockingOpen` | invoke | `pages:blocking:open` | settings | Open a managed uBlock Origin tool view. |
 | `settings.onBlockingStatus` | event | `pages:blocking:status` | settings | Blocking provider status changed. |
-| `settings.checkForUpdates` | invoke | `pages:settings:check-for-updates` | settings | Check for an app update now. |
+| `settings.drmStatus` | invoke | `pages:settings:drm-status` | settings | Read sanitized ECS protected-media readiness. |
+| `settings.drmRestart` | invoke | `pages:settings:drm-restart` | settings | Restart through the unsaved-work guard only when protected media requires it. |
+| `settings.checkForUpdates` | invoke | `pages:settings:check-for-updates` | settings, player-settings | Check for an app update now. |
 | `settings.onAppearance` | event | `pages:settings:appearance` | settings | Appearance changed outside the page (for example /theme). |
 | `settings.activateSupporter` | invoke | `pages:settings:supporter-activate` | settings | Activate a Patron key. The key stays in main. |
 | `settings.syncGet` | invoke | `pages:settings:sync-get` | settings | Profile Sync status. Never carries keys. |
@@ -112,12 +144,17 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `settings.syncNow` | invoke | `pages:settings:sync-now` | settings | Sync now, then return the new status. |
 | `settings.syncTabsSet` | invoke | `pages:settings:sync-tabs-set` | settings | Turn open-tab sync on or off; main coerces to boolean. |
 | `settings.syncDeviceNameSet` | invoke | `pages:settings:sync-device-name-set` | settings | Name this device as the user's other devices list it, then return the new status. An empty name restores the computer's name; main ignores a non-string. |
+| `settings.syncDevices` | invoke | `pages:settings:sync-devices` | settings | This device's platform and the other devices this sync knows of (devices sharing their open tabs plus Send to Device presence), as names and platforms only. No device ids or keys cross. |
 | `settings.syncPairBegin` | invoke | `pages:settings:sync-pair-begin` | settings | Park this device's wrapped sync secret under a fresh pairing code; returns the code and expiry for display. No key crosses. |
 | `settings.syncPairCancel` | invoke | `pages:settings:sync-pair-cancel` | settings | Retract the current pairing code. |
 | `settings.syncPairState` | invoke | `pages:settings:sync-pair-state` | settings | The live pairing code and expiry, so a reopened Settings page can resume the countdown. |
 | `settings.syncJoinCode` | invoke | `pages:settings:sync-join-code` | settings | Join an existing sync from the off state with a pairing or recovery code; status-only reply. |
 | `settings.syncSwitchCode` | invoke | `pages:settings:sync-switch-code` | settings | Leave the current sync for the one behind a code, optionally erasing the old server copy; status-only reply. |
 | `settings.syncRecoveryCodeCopy` | invoke | `pages:settings:sync-recovery-code-copy` | settings | Copy the recovery code to the clipboard from main behind a native dialog. The reply never carries the code. |
+| `settings.syncStartNew` | invoke | `pages:settings:sync-start-new` | settings | Turn on Sync with a generated account, no name or passphrase; status-only reply with whether the first pass reached the server. |
+| `settings.syncRecoveryPromptDismiss` | invoke | `pages:settings:sync-recovery-prompt-dismiss` | settings | Hide the recovery-code prompt on this device for good. |
+| `settings.syncPairWatch` | invoke | `pages:settings:sync-pair-watch` | settings | Report whether the sheet with a live pairing code is visible, so main watches for the device that takes it. |
+| `settings.onSyncPairJoined` | event | `pages:settings:sync-pair-joined` | settings | The device that took the live pairing code arrived: its name and platform only. |
 | `settings.welcomeTour` | invoke | `pages:settings:welcome-tour` | settings | Replay the welcome tour. |
 | `settings.onePasswordStatus` | invoke | `pages:settings:onepassword-status` | settings | 1Password fill status. Main registers this handler only when 1Password fill is available. |
 | `settings.onePasswordVerify` | invoke | `pages:settings:onepassword-verify` | settings | Verify a 1Password account. Registered only when 1Password fill is available. |
@@ -129,8 +166,11 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `profiles.open` | invoke | `pages:profiles:open` | settings | Open a profile in a new window. |
 | `profiles.rename` | invoke | `pages:profiles:rename` | settings | Rename a named profile. |
 | `profiles.remove` | invoke | `pages:profiles:remove` | settings | Delete a named profile; requires its exact name as confirmation. |
-| `permissions.list` | invoke | `pages:permissions:list` | settings | Remembered site permission decisions. |
-| `permissions.remove` | invoke | `pages:permissions:remove` | settings | Forget one permission decision. |
+| `zoom.list` | invoke | `pages:zoom:list` | settings | The current profile's sites with a saved page zoom. |
+| `zoom.remove` | invoke | `pages:zoom:remove` | settings | Forgets one site's saved page zoom. |
+| `zoom.clear` | invoke | `pages:zoom:clear` | settings | Forgets every saved page zoom in the current profile. |
+| `permissions.list` | invoke | `pages:permissions:list` | settings, player-settings | Remembered site permission decisions. |
+| `permissions.remove` | invoke | `pages:permissions:remove` | settings, player-settings | Forget one permission decision. |
 | `defaultBrowser.get` | invoke | `pages:default-browser:get` | settings | Default-browser status. |
 | `defaultBrowser.set` | invoke | `pages:default-browser:set` | settings | Ask to become the default browser (opens system settings on Windows). |
 | `clearBrowsingData` | invoke | `pages:clear-browsing-data` | settings | Clear cookies, site storage and cache in the browsing sessions of the calling window. |
@@ -138,6 +178,13 @@ Exposed by `src/main/tab-preload.js` to the top-level `blanc://` page on each ho
 | `diagnostics.status` | invoke | `pages:diagnostics:status` | settings | Local diagnostics status. |
 | `diagnostics.export` | invoke | `pages:diagnostics:export` | settings | Export local diagnostics through a native save dialog. |
 | `diagnostics.clear` | invoke | `pages:diagnostics:clear` | settings | Clear local diagnostics. |
+| `settings.sharedSpacesPreview` | invoke | `pages:settings:shared-spaces-preview` | settings | Shared Spaces selection sheet choices; {local: true} answers from this device's saved index without a network fetch. |
+| `settings.sharedSpacesApply` | invoke | `pages:settings:shared-spaces-apply` | settings | Development-only Shared Spaces consent and selection. |
+| `settings.sharedSpacesStatus` | invoke | `pages:settings:shared-spaces-status` | settings | Development-only Shared Spaces consent and selection. |
+| `settings.sharedSpacesOpen` | invoke | `pages:settings:shared-spaces-open` | settings | Development-only Shared Spaces consent and selection. |
+| `settings.sharedSpacesAcknowledge` | invoke | `pages:settings:shared-spaces-acknowledge` | settings | Development-only Shared Spaces consent and selection. |
+| `start.sharedQuestion` | invoke | `pages:start:shared-question` | newtab | Development-only Shared Spaces pairing notice. |
+| `start.sharedQuestionAnswer` | invoke | `pages:start:shared-question-answer` | newtab | Development-only Shared Spaces pairing notice. |
 
 ## Signals
 
@@ -145,7 +192,7 @@ IPC the preload sends without exposing an API to the page.
 
 | Channel | Documents | Description |
 | --- | --- | --- |
-| `page-tint:changed` | https://example.com/, http://example.com/, blanc://newtab/ | Isolated-world invalidation for the strip's page tint: no arguments, no API exposed to the page. |
+| `page-tint:changed` | https://example.com/, http://example.com/, blanc://newtab/, blanc://mahjong/, blanc://bookmarks/ | Isolated-world invalidation for the strip's page tint: no arguments, no API exposed to the page. |
 
 # window.blancFillStatus
 

@@ -1,0 +1,60 @@
+/* Mail captures (MailShot.astro): real iPhone screenshots from preview builds,
+   in a quiet frame, with the "Preview builds" caption. Tokens and Allo come
+   from mail-brand.css; the /mail page itself is styled in mail-home.css. */
+
+.mail-shot { margin: clamp(2.5rem, 5vw, 4rem) auto 0; }
+.mail-shot figcaption {
+  margin-top: 0.75rem;
+  color: var(--mail-ink-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-align: center;
+}
+.mail-devices { position: relative; display: grid; justify-items: center; align-items: end; }
+.mail-device img, .mail-capture-pending { display: block; width: 100%; height: auto; }
+.mail-device-mac { width: 100%; }
+.mail-device-mac img { filter: drop-shadow(0 30px 40px color-mix(in srgb, var(--mail-ink-0) 10%, transparent)); }
+.mail-device-iphone {
+  position: relative;
+  width: min(260px, 62vw);
+  padding: 9px;
+  border-radius: 48px;
+  background: var(--champagne-dark-message-list);
+  box-shadow: inset 0 0 0 1.5px var(--champagne-dark-separator), 0 40px 60px -20px color-mix(in srgb, var(--mail-ink-0) 35%, transparent), 0 12px 24px -12px color-mix(in srgb, var(--mail-ink-0) 25%, transparent);
+}
+.mail-device-iphone :is(img, .mail-capture-pending) { border-radius: 39px; }
+/* A second capture crossfades in over the first and back, 5 seconds each. */
+.mail-device-iphone .mail-shot-next {
+  position: absolute;
+  inset: 9px;
+  width: calc(100% - 18px);
+  height: calc(100% - 18px);
+  opacity: 0;
+  animation: mail-shot-cycle 10s ease-in-out infinite;
+}
+@keyframes mail-shot-cycle {
+  0%, 45% { opacity: 0; }
+  50%, 95% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mail-device-iphone .mail-shot-next { display: none; }
+}
+.mail-device-mac .mail-capture-pending { aspect-ratio: 2200 / 1335; border-radius: 14px; }
+.mail-device-iphone .mail-capture-pending { aspect-ratio: 1206 / 2622; }
+/* A capture to come: a quiet striped frame that says what goes there. */
+.mail-capture-pending {
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  background: repeating-linear-gradient(135deg, var(--mail-paper-2) 0 12px, var(--champagne-selected) 12px 24px);
+  box-shadow: inset 0 0 0 1px var(--mail-rule);
+  color: var(--mail-ink-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+.mail-device-iphone .mail-capture-pending { background: repeating-linear-gradient(135deg, var(--champagne-muted-surface) 0 12px, var(--champagne-selected) 12px 24px); }
+.mail-device-mac .mail-capture-pending { width: calc(100% - 8%); margin: 0 auto; }

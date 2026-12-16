@@ -1,6 +1,7 @@
 const path = require('node:path');
 const APP_ICON_ASSETS = require('./app-icon-assets');
 const { APP_ID } = require('./app-identity');
+const { FLAVOR, isPlayer } = require('./flavor');
 
 const NATIVE_ICON_MIN_MACOS = 26;
 // The app icon compiled into the bundle's Assets.car (`--app-icon` in
@@ -181,8 +182,15 @@ function createDockIconApplier({
   };
 }
 
+// The selectable icon catalog and its Dock switching exist on macOS for Blanc
+// only; Blanc Player has one icon, its bundle's.
+function appIconCatalogEnabled({ platform = process.platform, flavor = FLAVOR } = {}) {
+  return platform === 'darwin' && !isPlayer(flavor);
+}
+
 module.exports = {
   APP_ICON_ASSETS,
+  appIconCatalogEnabled,
   APP_ID,
   BUNDLE_APP_ICON_NAME,
   NATIVE_ICON_MIN_MACOS,

@@ -1,65 +1,133 @@
 ---
-// The Blanc Mail product bar, on every Mail page: the product's name, its six
-// pages and the waitlist, sticky under the site header
-// (docs/superpowers/specs/2026-10-12-mail-pages-redesign-design.md §3).
-// Both popovers use the Popover API, so light dismiss, Escape and returning
-// focus to the button come from the browser.
-import MailIcon from './MailIcon.astro';
-import MailWaitlistForm from './MailWaitlistForm.astro';
+// The Blancmail product bar, on /mail and its Privacy and Terms: the
+// Sunrise and the Blancmail lettering (December 9, 2026; the lettering alone
+// from December 4, the Blancmail lockup before), which leads back to the one Mail page, three
+// links, and the iPhone beta on TestFlight, its one call to action (owner,
+// December 9, 2026; the Mac waitlist before, which stays in /mail's Mac
+// section) (docs/superpowers/specs/2026-10-12-mail-pages-redesign-design.md §3).
+// It is the Mail pages' one bar, at the top, with no site header above it
+// (owner, December 9, 2026). The links are only Compare, Pricing and FAQ
+// (owner, December 9, 2026: "simplify header nav even more"): the page's
+// other sections are reached by scrolling, and the way back to Blanc Browser
+// is the footer. Pricing and FAQ point at /mail#…, so they work from Privacy
+// and Terms too; on /mail the one for the section in view is marked as the
+// current location. At 600px and narrower they move into a menu behind the
+// ≡ button, so none is cut off. The menu uses the Popover API, so light
+// dismiss, Escape and returning focus to the button come from the browser.
+import iphoneBeta from '../data/mail-iphone-beta.json';
+import '../styles/mail-brand.css';
 
-const links = [
-  ['/mail', 'Overview'],
-  ['/mail/pricing', 'Pricing'],
-  ['/mail/download', 'Download'],
-  ['/mail/support', 'Support'],
-  ['/mail/privacy', 'Privacy'],
-  ['/mail/terms', 'Terms'],
+// In navigation order. Section links jump into /mail; Compare opens its own
+// side-by-side page (/mail/compare).
+const pathname = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+const navItems = [
+  { id: 'compare', label: 'Compare', href: '/mail/compare', section: false },
+  { id: 'pricing', label: 'Pricing', href: '/mail#pricing', section: true },
+  { id: 'support', label: 'FAQ', href: '/mail#support', section: true },
 ];
-const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '') || '/';
-const currentLabel = links.find(([href]) => href === path)?.[1] ?? 'Overview';
 ---
 <div class="mail-bar" data-mail-bar>
-  <nav class="mail-bar-inner" aria-label="Blanc Mail">
-    <a class="mail-bar-title" href="/mail"><MailIcon class="mail-bar-icon" decorative /><span>Blanc Mail</span></a>
+  <nav class="mail-bar-inner" aria-label="Blancmail">
+    <!-- The site's Sunrise mark in front of the Blancmail lettering (owner,
+         December 9, 2026: "The header needs sunrise mark in front of
+         wordmark"; the lettering alone from December 4). The lettering's ?v=
+         is the first 8 hex digits of the SVG's SHA-256, so browsers that
+         cached an older file fetch the new one; mail-bar.test.mjs checks it. -->
+    <a class="mail-bar-title" href="/mail"><img class="mail-bar-mark"
+      src="/lockup/sunrise-mark-256.webp" width="256" height="256" alt="" /><img class="mail-bar-wordmark"
+      src="/mail/wordmark/blancmail-lettering-light.svg?v=45bd3238" width="636" height="103" alt="Blancmail" /></a>
     <ul class="mail-bar-links">
-      {links.map(([href, label]) => <li><a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a></li>)}
+      {navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            data-mail-section={item.section ? item.id : undefined}
+            aria-current={!item.section && pathname === item.href ? 'page' : undefined}
+          >{item.label}</a>
+        </li>
+      ))}
     </ul>
-    <button class="mail-bar-pages" type="button" popovertarget="mail-bar-menu">
-      <span class="mail-bar-pages-label">{currentLabel}</span><svg class="mail-bar-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>
+    <button class="mail-bar-sections" type="button" popovertarget="mail-bar-menu" aria-label="Sections">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
     </button>
-    <button class="mail-bar-join" type="button" popovertarget="mail-bar-waitlist">Join<span class="mail-bar-join-tail"> the waitlist</span></button>
+    <a class="mail-bar-join" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join<span class="mail-bar-join-tail"> the beta</span> <span aria-hidden="true">↗</span></a>
   </nav>
-  <div class="mail-bar-pop mail-bar-menu" id="mail-bar-menu" popover data-align="start">
-    <ul>
-      {links.map(([href, label]) => <li><a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a></li>)}
+  <div class="mail-bar-pop mail-bar-menu" id="mail-bar-menu" popover data-align="end">
+    <ul class="mail-bar-menu-links" aria-label="Sections">
+      {navItems.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            data-mail-section={item.section ? item.id : undefined}
+            aria-current={!item.section && pathname === item.href ? 'page' : undefined}
+          >{item.label}</a>
+        </li>
+      ))}
     </ul>
-  </div>
-  <div class="mail-bar-pop mail-bar-waitlist" id="mail-bar-waitlist" popover data-align="end">
-    <MailWaitlistForm id="bar-waitlist" />
   </div>
 </div>
 <script>
-  // The bar sits under the site header, whose height changes with the
-  // viewport, so it reads the real height rather than assuming one.
   const root = document.documentElement;
-  const header = document.querySelector<HTMLElement>('.site-header');
-  const syncHeader = () => root.style.setProperty('--mail-header-h', `${header?.offsetHeight ?? 0}px`);
-  syncHeader();
-  if (header) new ResizeObserver(syncHeader).observe(header);
 
-  // Each popover opens from its button: anchored below it, aligned to the
-  // button's start or end edge, and growing out of that corner.
+  // A hairline under the bar once the page scrolls beneath it.
+  const mailBar = document.querySelector<HTMLElement>('[data-mail-bar]');
+  const edge = () => mailBar?.toggleAttribute('data-scrolled', scrollY > 4);
+  addEventListener('scroll', edge, { passive: true });
+  edge();
+
+  // On /mail, mark the links for the section in view: the last one whose top
+  // has passed under the bar. The signed-off close (#download) ends the last
+  // section once it reaches the same line, or once the page is scrolled to its
+  // end with the close in view (the Blancmail footer is too short to carry it
+  // that high).
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-mail-section]')];
+  const ids = [...new Set(links.map(link => link.dataset.mailSection ?? ''))];
+  const targets = ids.map(id => document.getElementById(id));
+  const end = document.getElementById('download');
+  const bar = document.querySelector<HTMLElement>('[data-mail-bar]');
+  if (targets.every(Boolean) && bar) {
+    let frame = 0;
+    let shown: string | null | undefined;
+    const mark = () => {
+      frame = 0;
+      const line = bar.getBoundingClientRect().bottom + 40;
+      let current: string | null = null;
+      targets.forEach((target, index) => { if (target!.getBoundingClientRect().top <= line) current = ids[index]; });
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      if (end && (end.getBoundingClientRect().top <= line || (atEnd && end.getBoundingClientRect().top < innerHeight))) current = null;
+      if (current === shown) return;
+      shown = current;
+      links.forEach((link) => {
+        if (link.dataset.mailSection === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(mark); };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    mark();
+  }
+
+  // Choosing a link in the menu closes it, so the page shows where it went.
+  document.querySelectorAll<HTMLElement>('.mail-bar-menu').forEach((menu) => {
+    menu.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a')) menu.hidePopover();
+    });
+  });
+
+  // The menu opens from its button: anchored below them, aligned to the
+  // button's end edge, and growing out of that corner. Opening one moves focus
+  // into it, on its first link.
   document.querySelectorAll<HTMLElement>('.mail-bar-pop').forEach((pop) => {
     const invoker = document.querySelector<HTMLElement>(`[popovertarget="${pop.id}"]`);
     pop.addEventListener('beforetoggle', (event) => {
       if ((event as ToggleEvent).newState !== 'open' || !invoker) return;
       const rect = invoker.getBoundingClientRect();
       pop.style.setProperty('--pop-top', `${rect.bottom + 8}px`);
-      pop.style.setProperty('--pop-start', `${Math.max(12, rect.left)}px`);
       pop.style.setProperty('--pop-end', `${Math.max(12, root.clientWidth - rect.right)}px`);
     });
     pop.addEventListener('toggle', (event) => {
-      if ((event as ToggleEvent).newState === 'open') pop.querySelector<HTMLInputElement>('input[type=email]')?.focus();
+      if ((event as ToggleEvent).newState === 'open') pop.querySelector<HTMLElement>('a')?.focus();
     });
   });
 </script>

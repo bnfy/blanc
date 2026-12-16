@@ -64,19 +64,19 @@ test('the masthead is one sticky bar that stays put while the homepage scenes sc
   assert.match(header, /event\.key !== "Escape"/);
 });
 
-test('homepage opens on the Sunrise mark above the headline, with no eyebrow', () => {
+test('the family heading names both apps, and the studio credit uses the Sunrise', () => {
   const homepage = source('site/src/pages/index.astro');
-  assert.match(homepage, /class="sun-mark"[\s\S]*?<div class="sun-copy">\s*<h1[^>]*>A little less browser\.<\/h1>/);
+  assert.match(homepage, /<h1 class="sr-only">Blanc Browser and Blancmail<\/h1>/);
+  assert.match(homepage, /class="family-home studio"[\s\S]*class="sun-mark"[\s\S]*src="\/lockup\/sunrise-mark-256\.webp"/);
   assert.match(homepage, /data-cta-position="hero"[^>]*>Download Blanc Browser<\/a>/);
-  assert.match(homepage, /src="\/lockup\/sunrise-mark-2048\.webp"/);
   assert.doesNotMatch(layout, /jetbrains-mono/);
 });
 
 test('optional measurement uses the selected upper-right toast and stays reopenable', () => {
   assert.match(consent, /Privacy choices/);
-  assert.match(consent, /stay off until you allow them/);
-  assert.match(consent, />Allow<\/button>/);
-  assert.match(consent, />No thanks<\/button>/);
+  assert.match(consent, /on by default/);
+  assert.match(consent, />Turn on<\/button>/);
+  assert.match(consent, />Turn off<\/button>/);
   assert.match(consent, /role="dialog"/);
 
   assert.match(styles, /\.consent \{[^}]*position: fixed;[^}]*inset: max\(12px, env\(safe-area-inset-top, 0px\)\) 16px auto auto;[^}]*width: min\(330px, calc\(100vw - 32px\)\)/s);
@@ -89,5 +89,5 @@ test('optional measurement uses the selected upper-right toast and stays reopena
   assert.match(layout, /\{analytics && <script src="\.\.\/scripts\/site\.js"><\/script>\}/);
   assert.match(siteScript, /querySelectorAll\('\[data-consent-open\]'\)/);
   assert.match(siteScript, /showChoice\(button\)/);
-  assert.match(siteScript, /analytics_storage: 'granted'/);
+  assert.match(siteScript, /if \(readChoice\(\) === 'granted'\)/);
 });

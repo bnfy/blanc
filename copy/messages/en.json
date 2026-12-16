@@ -1,4 +1,32 @@
 {
+  "drm.title": {
+    "message": "Protected media",
+    "note": "ECS-only protected-media status in Settings → Help."
+  },
+  "drm.preparing": {
+    "message": "Preparing the component needed to play protected audio and video. You can keep browsing.",
+    "note": "ECS-only protected-media status in Settings → Help."
+  },
+  "drm.ready": {
+    "message": "The protected-media component is ready. Playback availability depends on the website.",
+    "note": "ECS-only protected-media status in Settings → Help."
+  },
+  "drm.restartRequired": {
+    "message": "Restart Blanc to finish preparing protected audio and video. Your tabs will be restored; unsaved pages may ask before closing.",
+    "note": "ECS-only protected-media status in Settings → Help."
+  },
+  "drm.disabled": {
+    "message": "Protected-media component updates are disabled. Restarting alone may not resolve this.",
+    "note": "ECS-only protected-media status in Settings → Help."
+  },
+  "drm.failed": {
+    "message": "The protected-media component could not be prepared. Check your connection, then restart Blanc to try again.",
+    "note": "ECS-only protected-media status in Settings → Help."
+  },
+  "drm.restartButton": {
+    "message": "Restart Blanc",
+    "note": "ECS-only protected-media status in Settings → Help."
+  },
   "$note": "Source of every Blanc-authored interface string. Edit here, translate in the same PR, run copy:ack for the keys you translated, then copy:build.",
   "slash.favorites.hint": {
     "message": "Open favorites",
@@ -13,7 +41,7 @@
     "note": "Slash command hint shown in the ⌘L palette for /save."
   },
   "slash.save.doc": {
-    "message": "Save this page to favorites, into a folder if you name one",
+    "message": "Save this page to favorites, into a folder if you name one. Put > between folder names to reach a folder inside a folder, as in Work > Clients",
     "note": "Reference description of /save [folder] on blanc://shortcuts and in Help → Slash Commands."
   },
   "slash.history.hint": {
@@ -107,6 +135,14 @@
   "slash.darkSite.hint": {
     "message": "Darken this site, or leave it as drawn",
     "note": "Slash command hint shown in the ⌘L palette for /dark-site."
+  },
+  "slash.route.hint": {
+    "message": "Open links to this site from other apps here — add \"off\" to stop",
+    "note": "Slash command hint shown in the ⌘L palette for /route (F60). \"off\" is the literal argument the user types; keep it untranslated."
+  },
+  "slash.route.doc": {
+    "message": "Open links to this site from other apps in this window's profile or Space; with off, stop",
+    "note": "Reference description of /route [off] on blanc://shortcuts and in Help → Slash Commands. \"off\" is the literal argument; keep it untranslated."
   },
   "slash.1password.hint": {
     "message": "Fill a login from 1Password",
@@ -207,9 +243,39 @@
     "maxLength": 14
   },
   "pill.placeholder": {
-    "message": "Search or type a URL",
-    "note": "Pill label on a blank new tab, inviting the user to open the command bar.",
+    "message": "Search or type URL",
+    "note": "Pill label on a blank new tab, inviting the user to open the command bar. Also the iPhone Island's dimmed label on the Start Page, where it must fit a narrow Island.",
     "maxLength": 28
+  },
+  "pill.notice.cleanLinkCopied": {
+    "message": "Clean link copied",
+    "note": "Brief confirmation shown in the pill's label slot after Copy Clean Link (⌥⇧⌘C on macOS) puts the page address, without tracking parameters, on the clipboard.",
+    "maxLength": 24
+  },
+  "pill.notice.linkCopied": {
+    "message": "Link copied",
+    "note": "Brief confirmation shown in the pill's label slot after Copy Link (⇧⌘C / Ctrl+Shift+C) puts the page address on the clipboard.",
+    "maxLength": 16
+  },
+  "pill.notice.routeOn": {
+    "message": "Links open here",
+    "note": "Brief confirmation in the pill's label slot after /route or the shield switch: links to this site from other apps now open in this window's profile or Space.",
+    "maxLength": 24
+  },
+  "pill.notice.routeOff": {
+    "message": "Link rule removed",
+    "note": "Brief confirmation in the pill's label slot after /route off or the shield switch removes this site's link routing rule.",
+    "maxLength": 24
+  },
+  "pill.notice.routeLimit": {
+    "message": "Rule limit reached",
+    "note": "Brief notice in the pill's label slot when /route can't add a rule because there are already 50.",
+    "maxLength": 24
+  },
+  "pill.notice.routeUnavailable": {
+    "message": "Can’t route this page",
+    "note": "Brief notice in the pill's label slot when /route can't make a rule: a private tab, or a page without a website.",
+    "maxLength": 24
   },
   "pill.commands": {
     "message": "Commands (/)",
@@ -399,6 +465,14 @@
     "message": "Close Glance",
     "note": "Tooltip and accessible name of the Glance close button."
   },
+  "glance.larger": {
+    "message": "Make Glance larger",
+    "note": "iPhone and iPad: VoiceOver action on the Glance card that makes it bigger (the grip that resizes it can't be dragged with VoiceOver)."
+  },
+  "glance.smaller": {
+    "message": "Make Glance smaller",
+    "note": "iPhone and iPad: VoiceOver action on the Glance card that makes it smaller."
+  },
   "resize.hint": {
     "message": "Drag to resize; double-click to reset",
     "note": "Tooltip of resize handles (Glance divider, vertical tabs edge)."
@@ -414,6 +488,14 @@
   "rail.list": {
     "message": "Open tabs",
     "note": "Accessible name of the rail's tab list."
+  },
+  "rail.newGroup": {
+    "message": "Put this tab in a new group",
+    "note": "Rail footer button (icon, tooltip and accessible name) that starts a new group from the current tab, like the tab menu's Move to Group > New Group…."
+  },
+  "rail.newGroupSelection": {
+    "message": "Put the selected tabs in a new group",
+    "note": "Rail footer button's tooltip and accessible name when several tabs are selected: it starts a new group from all of them, like the tab menu's Move to Group > New Group…."
   },
   "rail.resize": {
     "message": "Resize vertical tabs",
@@ -608,6 +690,18 @@
     "message": "<0>{host}</0> wants to show notifications",
     "note": "Permission prompt; <0>{host}</0> is the requesting site's host."
   },
+  "permission.prompt.loopbackNetwork": {
+    "message": "<0>{host}</0> wants to connect to apps on this device",
+    "note": "Permission prompt for Local Network Access to this computer; <0>{host}</0> is the requesting site's host."
+  },
+  "permission.prompt.localNetwork": {
+    "message": "<0>{host}</0> wants to connect to devices on your local network",
+    "note": "Permission prompt for Local Network Access to other devices on the network; <0>{host}</0> is the requesting site's host."
+  },
+  "permission.prompt.localNetworkAccess": {
+    "message": "<0>{host}</0> wants to connect to apps and devices on your local network",
+    "note": "Permission prompt asking for both kinds of Local Network Access at once; <0>{host}</0> is the requesting site's host."
+  },
   "permission.prompt.other": {
     "message": "<0>{host}</0> wants to use “{permission}”",
     "note": "Permission prompt for another permission; {permission} is Chromium's permission name."
@@ -624,6 +718,34 @@
     "message": "OK",
     "note": "Single button of an informational native dialog.",
     "maxLength": 6
+  },
+  "localHtml.refused.message": {
+    "message": "Blanc couldn’t open “{name}”",
+    "note": "Native dialog title when a local HTML file handed to Blanc (Finder, Open with) can’t be shown; {name} is the file name."
+  },
+  "localHtml.refused.messageMany": {
+    "message": "{count, plural, one {Blanc couldn’t open # file} other {Blanc couldn’t open # files}}",
+    "note": "Native dialog title when several local HTML files handed to Blanc can’t be shown; {count} is how many."
+  },
+  "localHtml.refused.line": {
+    "message": "{name}: {reason}",
+    "note": "One line per refused file in that dialog; {name} is the file name, {reason} one of the localHtml.refused reasons."
+  },
+  "localHtml.refused.tooLarge": {
+    "message": "The file is larger than 8 MB. Blanc opens local pages up to 8 MB.",
+    "note": "Why a local HTML file wasn’t shown: over the 8 MB limit of Blanc’s local page preview."
+  },
+  "localHtml.refused.notHtml": {
+    "message": "This file isn’t an HTML page.",
+    "note": "Why a local HTML file wasn’t shown: it turned out not to be an HTML file (for example, a shortcut to another kind of file)."
+  },
+  "localHtml.refused.changed": {
+    "message": "The file changed while Blanc was reading it. Open it again.",
+    "note": "Why a local HTML file wasn’t shown: it changed while Blanc read it."
+  },
+  "localHtml.refused.unreadable": {
+    "message": "Blanc couldn’t read the file. Check that it still exists and that you can open it.",
+    "note": "Why a local HTML file wasn’t shown: it is missing, unreadable or not an ordinary file."
   },
   "fill.setupEnable.title": {
     "message": "Set up 1Password",
@@ -1005,6 +1127,39 @@
     "message": "This window has pages that need to stay open. Open the space in another window, or finish the active page operation and try again.",
     "note": "Shown before switching space when a page in this window is busy (for example uploading or capturing)."
   },
+  "ws.decision.blocked.loading": {
+    "message": "“{title}” is still loading.",
+    "note": "Switch prompt: names a tab that keeps the window from switching space because its page is still loading; {title} is the tab’s name."
+  },
+  "ws.decision.blocked.opener": {
+    "message": "“{title}” is still connected to the page that opened it, as during a sign-in.",
+    "note": "Switch prompt: names a tab opened by another open page (for example a sign-in), which keeps the window from switching space; {title} is the tab’s name."
+  },
+  "ws.decision.blocked.capture": {
+    "message": "“{title}” is using your camera, microphone or screen.",
+    "note": "Switch prompt: names a tab that keeps the window from switching space because it is capturing; {title} is the tab’s name."
+  },
+  "ws.decision.blocked.popup": {
+    "message": "“{title}” has a pop-up window open.",
+    "note": "Switch prompt: names a tab that keeps the window from switching space because a pop-up it opened is still open; {title} is the tab’s name."
+  },
+  "ws.decision.blockedHint": {
+    "message": "{count, plural, one {This page needs to stay open. Finish or close it, or open the space in another window.} other {These pages need to stay open. Finish or close them, or open the space in another window.}}",
+    "note": "Switch prompt shown above the list of tabs that keep the window from switching space."
+  },
+  "ws.decision.blockedMore": {
+    "message": "{count, plural, one {and # more page} other {and # more pages}}",
+    "note": "Switch prompt: counts the blocking tabs not listed by name."
+  },
+  "ws.decision.showTab": {
+    "message": "Show tab",
+    "note": "Switch prompt: button that goes to a tab keeping the window from switching space.",
+    "maxLength": 16
+  },
+  "ws.decision.showTabLabel": {
+    "message": "Show {title}",
+    "note": "Accessible name of the Show tab button; {title} is the tab’s name."
+  },
   "ws.decision.closePrivate": {
     "message": "{count, plural, one {# private tab will close. Page drafts are not saved to disk.} other {# private tabs will close. Page drafts are not saved to disk.}}",
     "note": "Shown before switching space when every tab that would close is private."
@@ -1031,6 +1186,42 @@
     "message": "Show window",
     "note": "Workspace row: the space is open in another window; choosing it brings that window forward. Also part of the row tooltip.",
     "maxLength": 16
+  },
+  "ws.row.titleProfile": {
+    "message": "{count, plural, one {{name} · {profile} · {context} · # tab} other {{name} · {profile} · {context} · # tabs}}",
+    "note": "Tooltip and accessible name of another profile's Space row in the Spaces menu; {name} is the Space, {profile} its profile's name, {context} what choosing it does (ws.row.openInProfile or ws.row.showWindow)."
+  },
+  "ws.row.titleProfileShown": {
+    "message": "{name} · {profile} · {context}",
+    "note": "Tooltip and accessible name of another profile's Space row when a window of that profile already shows it; {context} is ws.row.showWindow."
+  },
+  "ws.editor.profileDisabled": {
+    "message": "{profile} (can’t add Spaces)",
+    "note": "New Space editor: a profile in the Profile choice that can't take a new Space (it's full or its Spaces can't be read); the reason is in its tooltip."
+  },
+  "ws.row.openInProfile": {
+    "message": "Opens in a {profile} window",
+    "note": "Part of another profile's Space row tooltip: choosing it opens the Space in a window of that profile; {profile} is the profile's name."
+  },
+  "ws.profile.unreadable": {
+    "message": "Couldn’t read this profile’s Spaces.",
+    "note": "Spaces menu: shown under another profile's name when its saved Spaces file can't be read."
+  },
+  "ws.editor.profile": {
+    "message": "Profile",
+    "note": "New Space editor: label of the choice of which local profile the new Space belongs to (shown only with two or more profiles)."
+  },
+  "ws.editor.helpOtherProfile": {
+    "message": "Tabs stay in their own profile, so a Space in {profile} starts empty.",
+    "note": "New Space editor help when another profile is chosen; {profile} is that profile's name."
+  },
+  "ws.switcher.profileLabel": {
+    "message": "Space · {profile}",
+    "note": "Quick Switcher result label for a Space in another profile; {profile} is the profile's name."
+  },
+  "ws.error.profileUnavailable": {
+    "message": "That profile is no longer available.",
+    "note": "Spaces menu error when the other profile chosen was deleted or is being deleted."
   },
   "ws.row.retained": {
     "message": "Retained in memory",
@@ -1223,6 +1414,11 @@
     "note": "Visible label of that button.",
     "maxLength": 18
   },
+  "shield.uboRestart": {
+    "message": "Restart uBlock Origin",
+    "note": "Site protection popover: button that restarts uBlock Origin after it stopped; shown only while it has failed.",
+    "maxLength": 28
+  },
   "shield.dark": {
     "message": "Dark website",
     "note": "Label of the per-site dark website switch."
@@ -1234,6 +1430,22 @@
   "shield.darkNote": {
     "message": "Applies while Blanc is dark.",
     "note": "Note under the dark website switch."
+  },
+  "shield.route": {
+    "message": "Open links to this site in this profile",
+    "note": "Label of the shield popover's link routing switch (F60): links to this site from other apps open in this window's profile."
+  },
+  "shield.routeSpace": {
+    "message": "Open links to this site in this Space",
+    "note": "Label of the shield popover's link routing switch (F60) when the window shows a Space: links from other apps open in this Space."
+  },
+  "shield.routeNote": {
+    "message": "For links from other apps.",
+    "note": "Note under the shield popover's link routing switch (F60)."
+  },
+  "shield.routeElsewhere": {
+    "message": "Links from other apps open in {destination} now.",
+    "note": "Note under the shield popover's link routing switch (F60) when a rule sends this site's links elsewhere; {destination} is a profile name, or a profile and a Space."
   },
   "shield.connection": {
     "message": "Connection",
@@ -1678,7 +1890,7 @@
   },
   "menu.nextTab": {
     "message": "Next Tab",
-    "note": "App menu command that switches to the next tab."
+    "note": "App menu command (Ctrl+Tab) that switches to the next tab, in the order chosen in Settings → General → Switch tabs with Ctrl+Tab (most recently used, or the tab list)."
   },
   "menu.previousTab": {
     "message": "Previous Tab",
@@ -1690,7 +1902,7 @@
   },
   "menu.copyCleanLink": {
     "message": "Copy Clean Link",
-    "note": "Context menu command (address bar, tab) that copies the link with tracking parameters removed."
+    "note": "Command in the address bar and tab context menus, and in the Edit menu (⌥⇧⌘C on macOS), that copies the link with tracking parameters removed."
   },
   "menu.undo": {
     "message": "Undo",
@@ -1778,7 +1990,7 @@
   },
   "tabMenu.copyLink": {
     "message": "Copy Link",
-    "note": "Tab context menu command that copies the tab’s address."
+    "note": "Tab context menu command, and the Edit menu command (⇧⌘C / Ctrl+Shift+C), that copies the tab’s address."
   },
   "tabMenu.duplicate": {
     "message": "Duplicate Tab",
@@ -1832,6 +2044,10 @@
     "message": "Move Group to New Window",
     "note": "Item in a tab group’s menu; moves every tab of the group, in order, into a new window."
   },
+  "groupMenu.moveToSpace": {
+    "message": "Move Group to Space",
+    "note": "Item in a tab group’s menu, shown once the profile has a space (Blanc Spaces); opens a menu of spaces, and choosing one moves every tab of the group, in order, into that space as the same group."
+  },
   "deviceMenu.rename": {
     "message": "Rename Device…",
     "note": "Only item in the right-click menu of a synced device's header in the ⌘L panel's Other devices drawer; opens the panel to rename that device on every synced device. Menu items use title case, like Rename Group…."
@@ -1855,6 +2071,14 @@
   "tabMenu.unpin": {
     "message": "Unpin Tab",
     "note": "Tab context menu command."
+  },
+  "tabMenu.pinSplit": {
+    "message": "Pin Split",
+    "note": "Tab context menu command on a Split View tab: pins every tab of the split."
+  },
+  "tabMenu.unpinSplit": {
+    "message": "Unpin Split",
+    "note": "Tab context menu command on a pinned Split View tab: unpins every tab of the split."
   },
   "tabMenu.mute": {
     "message": "Mute Tab",
@@ -1904,13 +2128,13 @@
     "message": "Move to Group",
     "note": "Tab context menu submenu listing tab groups."
   },
+  "tabMenu.moveToSpace": {
+    "message": "Move to Space",
+    "note": "Tab context menu submenu listing this profile's spaces (Blanc Spaces); choosing one moves the tab out of this window into that space."
+  },
   "tabMenu.splitWith": {
     "message": "Split with",
     "note": "Tab context menu: submenu that makes a Split View (F53) of this tab and the chosen one."
-  },
-  "tabMenu.splitPinnedRefused": {
-    "message": "Pinned tabs can't join a split",
-    "note": "Tab context menu: disabled entry explaining why a pinned tab can't make a Split View."
   },
   "tabMenu.removeFromSplit": {
     "message": "Remove from Split",
@@ -2559,6 +2783,14 @@
     "message": "Sync is off.",
     "note": "Profile Sync status when syncing is requested while it is off."
   },
+  "sync.error.accountGone": {
+    "message": "This sync no longer exists. Turn sync off here, then add this phone again from your computer.",
+    "note": "Profile Sync error on iPhone when the sync's data is gone from the server (deleted from desktop); the phone stops instead of recreating it."
+  },
+  "sync.error.accountGone.ipad": {
+    "message": "This sync no longer exists. Turn sync off here, then add this iPad again from your computer.",
+    "note": "iPad: sync.error.accountGone's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
+  },
   "settings.sync.recovery.dialogMessage": {
     "message": "Copy your sync recovery code?",
     "note": "Settings → Sync → Copy recovery code: native dialog title."
@@ -2928,10 +3160,6 @@
     "message": "Glance closed",
     "note": "Screen reader announcement."
   },
-  "split.glanceUnavailable": {
-    "message": "Glance isn't available while a split is showing",
-    "note": "Screen reader announcement and status when Glance is asked to open while a Split View (F53) is showing."
-  },
   "glance.status.openedAsTab": {
     "message": "{title} is now the current tab",
     "note": "Screen reader announcement after Open as tab on the floating Glance card: the Glance page ({title}) became the current tab, full window, and the Glance ended."
@@ -2955,6 +3183,14 @@
   "error.reloadFailed": {
     "message": "The page could not be reloaded",
     "note": "Description on the error page when reloading a page failed."
+  },
+  "error.localFile.title": {
+    "message": "This local file can’t open in this version of Blanc",
+    "note": "Error page title for a local HTML tab kept as a record on a DRM build, which never loads local files."
+  },
+  "error.localFile.detail": {
+    "message": "This version of Blanc plays protected video and keeps local files out of tabs. Blanc kept this tab, and the file itself is unchanged. Open the file in another app, or close this tab.",
+    "note": "Error page explanation for a local HTML tab kept as a record on a DRM build; the tab and the file are preserved and nothing is loaded."
   },
   "arcImport.entry.title": {
     "message": "Arc",
@@ -3405,7 +3641,7 @@
     "note": "Settings → General: setting name."
   },
   "settings.general.theme.hint": {
-    "message": "System follows your macOS/Windows theme",
+    "message": "System follows your computer's light or dark mode",
     "note": "Settings → General: explanation under a setting."
   },
   "settings.general.theme.system": {
@@ -3423,6 +3659,32 @@
     "note": "Settings → General: choice in a dropdown.",
     "maxLength": 12
   },
+  "settings.general.launchSunrise.label": {
+    "message": "Play the Sunrise when Blanc opens",
+    "note": "Settings → General → Appearance: label of the switch that plays the Sunrise animation (the Blanc logo rising, as on the website) on the first start page after launch."
+  },
+  "settings.general.launchSunrise.hint": {
+    "message": "The first start page after launch draws the Sunrise once. Skipped when your system reduces motion.",
+    "note": "Settings → General → Appearance: hint under Play the Sunrise when Blanc opens."
+  },
+  "settings.general.surfaceStyle.label": {
+    "message": "Surface style",
+    "note": "Settings → General: label of the dropdown choosing the palette of Blanc's own pages."
+  },
+  "settings.general.surfaceStyle.hint": {
+    "message": "The look of Blanc’s own pages. Neutral swaps the cream and gold for plain ink and gray.",
+    "note": "Settings → General: hint under the Surface style dropdown."
+  },
+  "settings.general.surfaceStyle.sunrise": {
+    "message": "Sunrise",
+    "note": "Settings → General: choice in the Surface style dropdown; Sunrise is Blanc's warm cream and gold palette.",
+    "maxLength": 12
+  },
+  "settings.general.surfaceStyle.neutral": {
+    "message": "Neutral",
+    "note": "Settings → General: choice in the Surface style dropdown; plain ink and gray, no gold.",
+    "maxLength": 12
+  },
   "settings.general.islandSiteColors.label": {
     "message": "Match site colors",
     "note": "Settings → General: setting name."
@@ -3431,12 +3693,28 @@
     "message": "Tint the Island bar with the color of the page you’re on. Off keeps it on your theme’s background.",
     "note": "Settings → General: explanation under a setting."
   },
+  "settings.general.searchPriorityResults.label": {
+    "message": "Search priority results",
+    "note": "Settings → General: setting name."
+  },
+  "settings.general.searchPriorityResults.hint": {
+    "message": "As you type, show search suggestions above your tabs, groups, Spaces, Favorites and history.",
+    "note": "Settings → General: explanation under a setting."
+  },
   "settings.general.islandHoverOpen.label": {
     "message": "Open the Island on hover",
     "note": "Settings → General: setting name."
   },
   "settings.general.islandHoverOpen.hint": {
     "message": "Rest the pointer on the Island’s address to open it without clicking.",
+    "note": "Settings → General: explanation under a setting."
+  },
+  "settings.general.islandTabIcons.label": {
+    "message": "Show site icons on the Island",
+    "note": "Settings → General: setting name."
+  },
+  "settings.general.islandTabIcons.hint": {
+    "message": "Show each tab’s site icon instead of a dot. Icons take more room, so fewer tabs fit.",
     "note": "Settings → General: explanation under a setting."
   },
   "settings.general.islandAutoHide.label": {
@@ -3493,22 +3771,22 @@
     "note": "Settings → General: explanation under a setting."
   },
   "settings.general.newtabLayout.ledger": {
-    "message": "ledger",
+    "message": "Ledger",
     "note": "Settings → General: start-page layout name (also shown on the start page).",
     "maxLength": 12
   },
   "settings.general.newtabLayout.billboard": {
-    "message": "billboard",
+    "message": "Billboard",
     "note": "Settings → General: start-page layout name (also shown on the start page).",
     "maxLength": 13
   },
   "settings.general.newtabLayout.shelf": {
-    "message": "shelf",
+    "message": "Shelf",
     "note": "Settings → General: start-page layout name (also shown on the start page).",
     "maxLength": 12
   },
   "settings.general.newtabLayout.tally": {
-    "message": "tally",
+    "message": "Tally",
     "note": "Settings → General: start-page layout name (also shown on the start page).",
     "maxLength": 12
   },
@@ -3573,6 +3851,74 @@
     "message": "After 6 hours",
     "note": "Settings → General: choice in a dropdown.",
     "maxLength": 19
+  },
+  "settings.general.tabSwitchOrder.label": {
+    "message": "Switch tabs with Ctrl+Tab",
+    "note": "Settings → General: setting name. Chooses the order Ctrl+Tab goes through tabs."
+  },
+  "switcher.label": {
+    "message": "Tab switcher",
+    "note": "Accessible name of the Ctrl+Tab card: a row of tab icons under the Island while Ctrl is held."
+  },
+  "switcher.opened": {
+    "message": "Switch tabs, {title}, {position} of {count}",
+    "note": "Screen reader announcement when the Ctrl+Tab card opens. {title} is the picked tab's title; {position} and {count} are numbers."
+  },
+  "switcher.step": {
+    "message": "{title}, {position} of {count}",
+    "note": "Screen reader announcement each time Tab moves the pick on the Ctrl+Tab card. {title} is the picked tab's title."
+  },
+  "settings.general.tabSwitchOrder.hint": {
+    "message": "Hold Ctrl and press Tab to go back through the tabs you used last, then let go of Ctrl to switch. Esc stays where you are.",
+    "note": "Settings → General: explanation under a setting."
+  },
+  "settings.general.reuseNewTab.label": {
+    "message": "Switch to an unused new tab",
+    "note": "Settings → General → Browsing: label of the switch (on by default) that makes New Tab and New Private Tab go to a new tab in the current window that hasn't been used yet (still on the start page, never navigated) instead of opening another one."
+  },
+  "settings.general.reuseNewTab.hint": {
+    "message": "New Tab goes to a new tab in this window that you haven't used yet, instead of opening another. New Private Tab does the same for private tabs.",
+    "note": "Settings → General → Browsing: hint under Switch to an unused new tab. New Tab and New Private Tab are the File menu items of the same name."
+  },
+  "settings.general.askWhereToSave.label": {
+    "message": "Ask where to save each file",
+    "note": "Settings → General → Browsing: label of the switch (off by default) that shows a Save As dialog for every download. When it's off, downloads go straight to the Downloads folder."
+  },
+  "settings.general.askWhereToSave.hint": {
+    "message": "When this is off, downloads go straight to the folder above, and a file with the same name gets a number added.",
+    "note": "Settings → General → Browsing: hint under Ask where to save each file. \"The folder above\" is the folder shown in the Save files to row just above this switch."
+  },
+  "settings.general.downloadFolder.label": {
+    "message": "Save files to",
+    "note": "Settings → General → Browsing: label of the row showing the folder downloads go to (#1780), with Change… and Use Downloads buttons. The row's hint is the folder's path."
+  },
+  "settings.general.downloadFolder.change": {
+    "message": "Change…",
+    "note": "Settings → General → Browsing, Save files to: button that opens a folder dialog to choose where downloads go."
+  },
+  "settings.general.downloadFolder.reset": {
+    "message": "Use Downloads",
+    "note": "Settings → General → Browsing, Save files to: button shown when another folder is chosen; sends downloads to the system's Downloads folder again. Use the folder's name on that platform in this language."
+  },
+  "settings.general.downloadFolder.chooseTitle": {
+    "message": "Choose where to save downloads",
+    "note": "Title of the folder dialog opened by Settings → Save files to → Change…."
+  },
+  "settings.general.downloadFolder.missing": {
+    "message": "{path} can't be found right now, so downloads ask where to save until it's back or you choose another folder.",
+    "note": "Settings → General → Browsing: hint under Save files to when the chosen folder is missing (an unplugged drive, a deleted folder). {path} is the folder's path."
+  },
+  "settings.general.downloadFolder.unwritable": {
+    "message": "Blanc can't save to {path}, so downloads ask where to save until it can or you choose another folder.",
+    "note": "Settings → General → Browsing: hint under Save files to when the chosen folder exists but Blanc can't write to it (read-only, or access refused). {path} is the folder's path."
+  },
+  "settings.general.tabSwitchOrder.recent": {
+    "message": "In the order you used them",
+    "note": "Settings → General → Switch tabs with Ctrl+Tab: option (most recently used first; the default)."
+  },
+  "settings.general.tabSwitchOrder.list": {
+    "message": "In the order of the tab list",
+    "note": "Settings → General → Switch tabs with Ctrl+Tab: option (the order tabs appear in the list)."
   },
   "settings.general.tabArchive.label": {
     "message": "Archive inactive tabs",
@@ -3880,10 +4226,6 @@
     "message": "Favorites and settings",
     "note": "Settings → Sync → Set up Sync: text (dt)."
   },
-  "settings.sync.thisDevicesOpenTabs": {
-    "message": "This device’s open tabs",
-    "note": "Settings → Sync → Set up Sync: text (dt)."
-  },
   "settings.sync.lastError": {
     "message": "Last error",
     "note": "Settings → Sync → Set up Sync: text (dt)."
@@ -3894,9 +4236,17 @@
     "maxLength": 24
   },
   "settings.sync.syncDisable": {
-    "message": "Turn off sync",
-    "note": "Settings → Sync → Set up Sync: button.",
+    "message": "Turn off",
+    "note": "Settings → Sync (on): button at the end of the Turn off sync row.",
     "maxLength": 19
+  },
+  "settings.sync.turnOff.title": {
+    "message": "Turn off sync",
+    "note": "Settings → Sync (on): row label for stopping sync on this device."
+  },
+  "settings.sync.turnOff.hint": {
+    "message": "This device stops syncing. Its favorites and settings stay as they are.",
+    "note": "Settings → Sync (on): explanation under Turn off sync."
   },
   "settings.profiles.title": {
     "message": "Profiles",
@@ -4283,12 +4633,8 @@
     "note": "Settings → Privacy & Security → Calls and connections: error shown when the custom DNS address is invalid."
   },
   "settings.sync.syncWipe": {
-    "message": "also delete synced data",
-    "note": "Settings → Sync: checkbox beside Turn off sync that also erases the server copy (lowercase, continues the button)."
-  },
-  "settings.sync.syncTabsShare": {
-    "message": "share this device’s open tabs with your other devices",
-    "note": "Settings → Sync: checkbox that publishes this device’s open tabs to your other devices (lowercase in the original)."
+    "message": "Also delete synced data",
+    "note": "Settings → Sync (on): checkbox under Turn off sync that also erases the server copy."
   },
   "settings.general.newtabDynamicWallpaper.syncedHint": {
     "message": "Wallpaper follows this machine’s local time. The on/off choice syncs across devices.",
@@ -4581,6 +4927,14 @@
     "message": "Notifications",
     "note": "Settings → Privacy → Site permissions: permission name."
   },
+  "settings.permissions.loopbackNetwork": {
+    "message": "Apps on this device",
+    "note": "Settings → Privacy → Site permissions: permission name (connections to apps on this computer)."
+  },
+  "settings.permissions.localNetwork": {
+    "message": "Devices on your local network",
+    "note": "Settings → Privacy → Site permissions: permission name (connections to other devices on the network)."
+  },
   "settings.permissions.audio": {
     "message": "Microphone",
     "note": "Settings → Privacy → Site permissions: permission name."
@@ -4694,6 +5048,174 @@
     "message": "Couldn’t load profiles.",
     "note": "Settings → Profiles: error."
   },
+  "settings.linkRoutes.title": {
+    "message": "Open links from other apps",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): card title."
+  },
+  "settings.linkRoutes.hint": {
+    "message": "When another app opens a link in Blanc, the first rule that matches decides the profile, and optionally the Space, it opens in. Rules stay on this device.",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): explanation under the title."
+  },
+  "settings.linkRoutes.inApp.label": {
+    "message": "Also for links I open in a new tab",
+    "note": "Settings → Profiles → Open links from other apps (F60): switch that also applies the rules to links opened in a new tab from a page inside Blanc (#1199)."
+  },
+  "settings.linkRoutes.inApp.hint": {
+    "message": "A link you open in a new tab from a page follows a rule that points at another profile or Space. Links in private tabs and sign-in pop-ups stay where they are.",
+    "note": "Settings → Profiles → Open links from other apps: hint under Also for links I open in a new tab."
+  },
+  "linkRoutes.announce.opened": {
+    "message": "Link rule: opened in {destination}",
+    "note": "Read out in the window a link left (#1199): a link rule opened it elsewhere. {destination} is where, as Settings names it (a profile, \"profile, Space\", optionally \", as a private tab\")."
+  },
+  "settings.linkRoutes.fallback": {
+    "message": "Everything else: the window you used last",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): fixed last row describing links no rule matches."
+  },
+  "settings.linkRoutes.add": {
+    "message": "Add rule",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): button that adds a rule row."
+  },
+  "settings.linkRoutes.linksTo": {
+    "message": "Links to",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): start of a domain rule row, followed by the domain field."
+  },
+  "settings.linkRoutes.linksContaining": {
+    "message": "Links containing",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): start of a contains rule row, followed by the text field."
+  },
+  "settings.linkRoutes.openIn": {
+    "message": "open in",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): between the rule’s value field and the profile menu."
+  },
+  "settings.linkRoutes.domainLabel": {
+    "message": "Domain",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): accessible name of the domain field."
+  },
+  "settings.linkRoutes.containsLabel": {
+    "message": "Text in the address",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): accessible name of the contains field."
+  },
+  "settings.linkRoutes.domainPlaceholder": {
+    "message": "example.com",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): placeholder of the domain field; keep it a bare domain."
+  },
+  "settings.linkRoutes.containsPlaceholder": {
+    "message": "/teams/design",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): placeholder of the contains field; keep it a URL path."
+  },
+  "settings.linkRoutes.profileLabel": {
+    "message": "Profile",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): accessible name of the profile menu."
+  },
+  "settings.linkRoutes.spaceLabel": {
+    "message": "Space",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): accessible name of the Space menu."
+  },
+  "settings.linkRoutes.anyWindow": {
+    "message": "Any window",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): first choice of the Space menu: the profile’s most recently used window."
+  },
+  "settings.linkRoutes.private": {
+    "message": "Private tab",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): checkbox: open the link as a private tab."
+  },
+  "settings.linkRoutes.profileDeleted": {
+    "message": "Profile deleted",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): shown in place of a rule’s profile that no longer exists."
+  },
+  "settings.linkRoutes.spaceDeleted": {
+    "message": "Space deleted",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): shown in place of a rule’s Space that no longer exists."
+  },
+  "settings.linkRoutes.profileDeletedNote": {
+    "message": "Its profile was deleted, so this rule is skipped.",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): note under a rule whose profile is gone."
+  },
+  "settings.linkRoutes.spaceDeletedNote": {
+    "message": "Its Space was deleted, so this rule is skipped. Undo the deletion or choose another Space.",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): note under a rule whose Space is gone."
+  },
+  "settings.linkRoutes.destinationSpace": {
+    "message": "{profile}, {space}",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): a destination with a Space, inside a rule’s summary."
+  },
+  "settings.linkRoutes.destinationPrivate": {
+    "message": "{destination}, as a private tab",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): a private destination, inside a rule’s summary."
+  },
+  "settings.linkRoutes.summaryDomain": {
+    "message": "Links to {value} open in {destination}",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): accessible name of a domain rule row."
+  },
+  "settings.linkRoutes.summaryContains": {
+    "message": "Links containing {value} open in {destination}",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): accessible name of a contains rule row."
+  },
+  "settings.linkRoutes.summaryNew": {
+    "message": "New rule, opening in {destination}",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): accessible name of a rule row whose value is still empty."
+  },
+  "settings.linkRoutes.more": {
+    "message": "More options for this rule",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): accessible name of a rule’s ⋮ button."
+  },
+  "settings.linkRoutes.moveUp": {
+    "message": "Move up",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): ⋮ menu item."
+  },
+  "settings.linkRoutes.moveDown": {
+    "message": "Move down",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): ⋮ menu item."
+  },
+  "settings.linkRoutes.matchContains": {
+    "message": "Match addresses containing…",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): ⋮ menu item turning a domain rule into a contains rule."
+  },
+  "settings.linkRoutes.matchDomain": {
+    "message": "Match a domain…",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): ⋮ menu item turning a contains rule back into a domain rule."
+  },
+  "settings.linkRoutes.delete": {
+    "message": "Delete",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): ⋮ menu item."
+  },
+  "settings.linkRoutes.deleted": {
+    "message": "Rule deleted.",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): status after deleting a rule."
+  },
+  "settings.linkRoutes.moved": {
+    "message": "Moved to position {position} of {count}.",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): status after moving a rule; {position} and {count} are numbers."
+  },
+  "settings.linkRoutes.invalidDomain": {
+    "message": "Enter a domain such as example.com, without a path or port.",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): error under an invalid domain field."
+  },
+  "settings.linkRoutes.invalidContains": {
+    "message": "This text can’t be matched.",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): error under an invalid contains field."
+  },
+  "settings.linkRoutes.tooLong": {
+    "message": "Use at most 200 characters.",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): error under a field that is too long."
+  },
+  "settings.linkRoutes.keptHost": {
+    "message": "Kept just the domain: {host}",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): hint after a whole URL was pasted into the domain field; {host} is the domain kept."
+  },
+  "settings.linkRoutes.limit": {
+    "message": "You can have up to {count} rules.",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): status when the rule limit is reached; {count} is 50."
+  },
+  "settings.linkRoutes.saveFailed": {
+    "message": "Couldn’t save the rules.",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): status when saving fails."
+  },
+  "settings.linkRoutes.loadFailed": {
+    "message": "Couldn’t load the rules.",
+    "note": "Settings → Profiles → Open links from other apps (F60 link routing): status when loading fails."
+  },
   "settings.sync.lastSynced": {
     "message": "Last synced {when}",
     "note": "Settings → Sync: status row; {when} is a relative time such as “5 minutes ago” or “yesterday”, or a date."
@@ -4701,14 +5223,6 @@
   "settings.sync.notSynced": {
     "message": "Not synced yet",
     "note": "Settings → Sync: status row before the first sync."
-  },
-  "settings.sync.sharing": {
-    "message": "Sharing",
-    "note": "Settings → Sync: status of this device’s open tabs when they are shared."
-  },
-  "settings.sync.notShared": {
-    "message": "Not shared",
-    "note": "Settings → Sync: status of this device’s open tabs when they are not shared."
   },
   "settings.sync.turningOn": {
     "message": "Turning on sync…",
@@ -4782,6 +5296,83 @@
     "message": "Add another device",
     "note": "Settings → Sync (on): button that shows a pairing code for a new device."
   },
+  "settings.sync.what.title": {
+    "message": "What syncs",
+    "note": "Settings → Sync (on): heading over the tiles for each kind of synced data."
+  },
+  "settings.sync.what.favorites": {
+    "message": "Favorites",
+    "note": "Settings → Sync (on) → What syncs: tile for Favorites."
+  },
+  "settings.sync.what.settings": {
+    "message": "Settings",
+    "note": "Settings → Sync (on) → What syncs: tile for Blanc's settings."
+  },
+  "settings.sync.what.always": {
+    "message": "Always on",
+    "note": "Settings → Sync (on) → What syncs: state under Favorites and Settings, which always sync."
+  },
+  "settings.sync.what.tabs": {
+    "message": "Open tabs",
+    "note": "Settings → Sync (on) → What syncs: tile with a switch that shares this device's open tabs."
+  },
+  "settings.sync.what.tabsHint": {
+    "message": "From this device",
+    "note": "Settings → Sync (on) → What syncs: under Open tabs; the switch shares only this device's tabs."
+  },
+  "settings.sync.what.spaces": {
+    "message": "Spaces and groups",
+    "note": "Settings → Sync (on) → What syncs: tile with a switch that keeps Spaces and tab groups in sync on this device."
+  },
+  "settings.sync.what.spacesHint": {
+    "message": "On this device",
+    "note": "Settings → Sync (on) → What syncs: under Spaces and groups; the choice is per device."
+  },
+  "settings.sync.devices.title": {
+    "message": "Devices",
+    "note": "Settings → Sync (on): heading of the list of this sync's devices."
+  },
+  "settings.sync.devices.add": {
+    "message": "Add device",
+    "note": "Settings → Sync (on) → Devices: button that shows a code to add another device.",
+    "maxLength": 24
+  },
+  "settings.sync.devices.thisDevice": {
+    "message": "This device",
+    "note": "Settings → Sync (on) → Devices: badge on the device you are using."
+  },
+  "settings.sync.devices.platform.darwin": {
+    "message": "Mac",
+    "note": "Settings → Sync (on) → Devices: platform under a Mac's name."
+  },
+  "settings.sync.devices.platform.win32": {
+    "message": "Windows",
+    "note": "Settings → Sync (on) → Devices: platform under a Windows PC's name."
+  },
+  "settings.sync.devices.platform.linux": {
+    "message": "Linux",
+    "note": "Settings → Sync (on) → Devices: platform under a Linux computer's name."
+  },
+  "settings.sync.devices.platform.ios": {
+    "message": "iPhone",
+    "note": "Settings → Sync (on) → Devices: platform under an iPhone's name."
+  },
+  "settings.sync.devices.platform.unknown": {
+    "message": "Device",
+    "note": "Settings → Sync (on) → Devices: platform when a device didn't say which it is."
+  },
+  "settings.sync.devices.missing": {
+    "message": "Don’t see a device? Update Blanc on it, or turn on Open tabs there.",
+    "note": "Settings → Sync (on) → Devices: note under the list. Older versions only appear while they share their open tabs."
+  },
+  "settings.sync.more.title": {
+    "message": "More options",
+    "note": "Settings → Sync (on): disclosure row that reveals the rarer sync actions."
+  },
+  "settings.sync.more.hint": {
+    "message": "Recovery code, joining another sync, and turning sync off",
+    "note": "Settings → Sync (on): under More options; lists what it reveals."
+  },
   "settings.sync.pairing.instruction": {
     "message": "On your other device, open Settings → Sync, choose Add this device to my sync, and enter this code.",
     "note": "Settings → Sync → Add another device: instruction above the code."
@@ -4802,9 +5393,142 @@
     "message": "That code expired. Make a new one when you’re ready.",
     "note": "Settings → Sync → Add another device: shown when the ten minutes run out."
   },
+  "settings.sync.sheet.notReady": {
+    "message": "Sync is on, but couldn’t reach the server yet. Blanc will keep trying.",
+    "note": "Settings → Sync → Add a device: Sync is on but its new account hasn't reached the server yet, so no pairing code is shown. Also the 'not-ready' error."
+  },
+  "settings.sync.off.title": {
+    "message": "Sync your Blanc",
+    "note": "Settings → Sync, off state: the card title."
+  },
+  "settings.sync.off.body": {
+    "message": "Favorites, settings and, if you choose, open tabs, end-to-end encrypted.",
+    "note": "Settings → Sync, off state: one line under the title."
+  },
+  "settings.sync.off.turnOn": {
+    "message": "Turn on Sync",
+    "note": "Settings → Sync, off state: the primary button. Turns Sync on with no name or passphrase."
+  },
+  "settings.sync.off.haveCode": {
+    "message": "Already syncing on another device?",
+    "note": "Settings → Sync, off state: the question above the Add with a code card."
+  },
+  "settings.sync.off.addWithCode": {
+    "message": "Add this device with a code",
+    "note": "Settings → Sync, off state: the card that joins this device with a pairing code."
+  },
+  "settings.sync.off.otherWays": {
+    "message": "Other ways",
+    "note": "Settings → Sync, off state: disclosure holding the name-and-passphrase paths."
+  },
+  "settings.sync.off.usePassphrase": {
+    "message": "Use a sync name and passphrase",
+    "note": "Settings → Sync, off state, Other ways: join an existing sync with its name and passphrase."
+  },
+  "settings.sync.off.startWithPassphrase": {
+    "message": "Start with a name and passphrase",
+    "note": "Settings → Sync, off state, Other ways: start a new sync with a chosen name and passphrase."
+  },
+  "settings.sync.defaultName": {
+    "message": "My Blanc",
+    "note": "The name of a sync started without a passphrase. Shown as the sync's name on every device; never used to derive anything."
+  },
+  "settings.sync.startedToast": {
+    "message": "Sync is on. Add your other devices from here.",
+    "note": "Settings → Sync: shown after Turn on Sync succeeds."
+  },
+  "settings.sync.sheet.joined": {
+    "message": "{device} joined.",
+    "note": "Settings → Sync → Add device sheet: the device that took the code arrived. {device} is its name."
+  },
+  "settings.sync.sheet.joinedBody": {
+    "message": "Your favorites and settings are on it now. Its open tabs stay private to it until you choose to share them there.",
+    "note": "Settings → Sync → Add device sheet: under the joined line."
+  },
+  "settings.sync.sheet.yourIphone": {
+    "message": "Your iPhone",
+    "note": "Settings → Sync → Add device sheet: the name used when a joining iPhone has none."
+  },
+  "settings.sync.sheet.yourDevice": {
+    "message": "Your new device",
+    "note": "Settings → Sync → Add device sheet: the name used when a joining device has none."
+  },
+  "settings.sync.sheet.spacesQuestion": {
+    "message": "Keep Spaces and groups in sync with it?",
+    "note": "Settings → Sync → Add device sheet: asks whether this computer turns on Spaces sync now that the device joined (the Spaces pairing question)."
+  },
+  "settings.sync.sheet.done": {
+    "message": "Done",
+    "note": "Settings → Sync → Add device sheet: closes the sheet after a device joined."
+  },
+  "settings.sync.connectIphone": {
+    "message": "Connect your iPhone",
+    "note": "Settings → Sync: the button (Sync off) and the sheet title that pair Blanc for iPhone with this computer. Shown only where iPhone pairing is offered."
+  },
+  "settings.sync.sheet.scanIphone": {
+    "message": "On your iPhone, open Blanc and choose Pair with your Blanc. Point it at this code.",
+    "note": "Settings → Sync → pairing sheet: the instruction under the QR code."
+  },
+  "settings.sync.sheet.orType": {
+    "message": "Or type it in Settings → Sync:",
+    "note": "Settings → Sync → pairing sheet: introduces the typed code under the QR."
+  },
+  "settings.sync.sheet.startBody": {
+    "message": "This turns on Sync for this Mac. You won’t need a name or passphrase.",
+    "note": "Settings → Sync → Connect your iPhone with Sync off, on a Mac: what Continue does."
+  },
+  "settings.sync.sheet.startBodyGeneric": {
+    "message": "This turns on Sync for this computer. You won’t need a name or passphrase.",
+    "note": "Settings → Sync → Connect your iPhone with Sync off, on Windows or Linux: what Continue does."
+  },
+  "settings.sync.sheet.continue": {
+    "message": "Continue",
+    "note": "Settings → Sync → Connect your iPhone with Sync off: turns Sync on and shows the code."
+  },
+  "settings.sync.sheet.makingCode": {
+    "message": "Making a code…",
+    "note": "Settings → Sync → Connect your iPhone: shown while the pairing code is being made."
+  },
+  "settings.sync.sheet.alreadySync": {
+    "message": "Already syncing on another computer?",
+    "note": "Settings → Sync → Connect your iPhone with Sync off: the guard against starting a second sync by accident."
+  },
+  "settings.sync.sheet.addThisFirst": {
+    "message": "Add this Mac with a code first",
+    "note": "Settings → Sync → Connect your iPhone with Sync off, on a Mac: opens the add-with-a-code path instead."
+  },
+  "settings.sync.sheet.addThisFirstGeneric": {
+    "message": "Add this computer with a code first",
+    "note": "Settings → Sync → Connect your iPhone with Sync off, on Windows or Linux: opens the add-with-a-code path instead."
+  },
+  "settings.sync.recoveryPrompt.title": {
+    "message": "Keep a way back in",
+    "note": "Settings → Sync, on state: card shown on the device that started a sync without a passphrase, until its recovery code is saved."
+  },
+  "settings.sync.recoveryPrompt.body": {
+    "message": "This sync has no passphrase. If you ever lose all your devices, its recovery code is the only way to reach your synced data. Save it in your password manager.",
+    "note": "Settings → Sync, on state: the recovery prompt card's text."
+  },
+  "settings.sync.recoveryPrompt.copy": {
+    "message": "Copy recovery code",
+    "note": "Settings → Sync: the recovery prompt's button; opens the recovery-code confirmation."
+  },
+  "settings.sync.recoveryPrompt.notNow": {
+    "message": "Not now",
+    "note": "Settings → Sync: hides the recovery prompt on this device for good."
+  },
   "settings.sync.switch.open": {
     "message": "Connect to a different sync with a code",
     "note": "Settings → Sync (on): opens the panel that moves this device to another sync."
+  },
+  "settings.sync.switch.hint": {
+    "message": "Moves this device to another sync, using a code from one of that sync’s devices.",
+    "note": "Settings → Sync (on): explanation under Connect to a different sync with a code."
+  },
+  "settings.sync.switch.enterCode": {
+    "message": "Enter code",
+    "note": "Settings → Sync (on): button that opens the form for joining a different sync with a code.",
+    "maxLength": 20
   },
   "settings.sync.switch.title": {
     "message": "This device will leave its current sync, “{name}”.",
@@ -4825,6 +5549,19 @@
   "settings.sync.recovery.copy": {
     "message": "Copy recovery code",
     "note": "Settings → Sync (on): copies the recovery code to the clipboard after a native confirmation."
+  },
+  "settings.sync.recovery.title": {
+    "message": "Recovery code",
+    "note": "Settings → Sync (on): row label for the recovery code."
+  },
+  "settings.sync.recovery.hint": {
+    "message": "Lets a device join this sync when none of your other devices is at hand. Keep it in your password manager.",
+    "note": "Settings → Sync (on): explanation under Recovery code."
+  },
+  "settings.sync.recovery.copyShort": {
+    "message": "Copy",
+    "note": "Settings → Sync (on): button in the Recovery code row; copies the code after a native confirmation.",
+    "maxLength": 16
   },
   "settings.sync.recovery.copied": {
     "message": "Copied. Paste it into your password manager.",
@@ -5231,6 +5968,10 @@
     "message": "Set up Sync",
     "note": "Start page footer → “Finish setup” checklist: task that opens Sync setup."
   },
+  "newtab.checklist.iphone": {
+    "message": "Connect your iPhone",
+    "note": "Start page → Finish setup: the task that opens Settings → Sync with the pairing sheet. Shown only where iPhone pairing is offered."
+  },
   "newtab.checklist.tabs": {
     "message": "Bring your tabs",
     "note": "Start page footer → “Finish setup” checklist: task that brings open tabs from another browser."
@@ -5259,6 +6000,33 @@
   "newtab.patron.hide": {
     "message": "Hide the Blanc Patron invitation for 90 days",
     "note": "Start page footer: accessible name of the × on the Patron pill."
+  },
+  "newtab.blancmail.name": {
+    "message": "Blancmail",
+    "note": "Start page Blancmail card: alternative text of the Blancmail wordmark. Blancmail is Blanc's coming email service; one word, never translated."
+  },
+  "newtab.blancmail.title": {
+    "message": "Private email from Blanc is coming.",
+    "note": "Start page Blancmail card: headline, the website banner's wording. Don't call the email end-to-end encrypted.",
+    "maxLength": 48
+  },
+  "newtab.blancmail.body": {
+    "message": "Reserve yours for free {ending}.",
+    "note": "Start page Blancmail card: under the headline; 'yours' is your email address. {ending} is the address ending, such as @inbox.day, shown in bold. 'Free' describes reserving an address only, not the address itself.",
+    "maxLength": 60
+  },
+  "newtab.blancmail.reserve": {
+    "message": "Reserve your address",
+    "note": "Start page Blancmail card: button opening the website page where you reserve a Blancmail address.",
+    "maxLength": 28
+  },
+  "newtab.blancmail.minimize": {
+    "message": "Minimize the Blancmail invitation",
+    "note": "Start page Blancmail card: accessible name of the button that folds the card down to a small pill in the corner. The card can't be closed."
+  },
+  "newtab.blancmail.expand": {
+    "message": "Show the Blancmail invitation",
+    "note": "Start page Blancmail card: accessible name of the small pill the minimized card becomes; it opens the card again."
   },
   "newtab.whatsNew.label": {
     "message": "What’s new in {version}",
@@ -5552,8 +6320,8 @@
     "note": "Start page: announced when pinning is refused because every pin is taken; {count} is the most pins it holds."
   },
   "onboarding.skip": {
-    "message": "skip setup",
-    "note": "Onboarding dialog: button that skips the remaining steps, lowercase by design.",
+    "message": "Skip setup",
+    "note": "Onboarding dialog: button that skips the remaining steps.",
     "maxLength": 16
   },
   "onboarding.stepLabel": {
@@ -5561,28 +6329,28 @@
     "note": "Onboarding dialog: progress above the step, e.g. “2 / 6 — import”; {name} is the step name."
   },
   "onboarding.step.default": {
-    "message": "default browser",
-    "note": "Onboarding dialog: name of step 1, lowercase by design."
+    "message": "Default browser",
+    "note": "Onboarding dialog: name of step 1."
   },
   "onboarding.step.import": {
-    "message": "import",
-    "note": "Onboarding dialog: name of step 2, lowercase by design."
+    "message": "Import",
+    "note": "Onboarding dialog: name of step 2."
   },
   "onboarding.step.island": {
-    "message": "the island",
-    "note": "Onboarding dialog: name of step 3 (the Island), lowercase by design."
+    "message": "The Island",
+    "note": "Onboarding dialog: name of step 3 (the Island)."
   },
   "onboarding.step.blocking": {
-    "message": "ad blocking",
-    "note": "Onboarding dialog: name of step 4, lowercase by design."
+    "message": "Ad blocking",
+    "note": "Onboarding dialog: name of step 4."
   },
   "onboarding.step.privacy": {
-    "message": "privacy",
-    "note": "Onboarding dialog: name of step 5, lowercase by design."
+    "message": "Privacy",
+    "note": "Onboarding dialog: name of step 5."
   },
   "onboarding.step.theme": {
-    "message": "theme",
-    "note": "Onboarding dialog: name of step 6, lowercase by design."
+    "message": "Theme",
+    "note": "Onboarding dialog: name of step 6."
   },
   "onboarding.default.title": {
     "message": "Make Blanc your default",
@@ -5673,7 +6441,7 @@
     "note": "Onboarding → step 2 (import): result when every one was already saved."
   },
   "onboarding.island.title": {
-    "message": "Meet the island",
+    "message": "Meet the Island",
     "note": "Onboarding dialog → step 3: heading; the island is the Island command bar."
   },
   "onboarding.island.body": {
@@ -5709,8 +6477,8 @@
     "note": "Onboarding dialog → step 4: heading."
   },
   "onboarding.blocking.body": {
-    "message": "Blocks known ads and trackers using bundled rules. It cannot stop every tracker. Turn it off per-site with /off-leash.",
-    "note": "Onboarding dialog → step 4: explanation; /off-leash is a command."
+    "message": "Blocks known ads and trackers using bundled rules. It cannot stop every tracker. Turn it off per-site with /allow-ads.",
+    "note": "Onboarding dialog → step 4: explanation; /allow-ads is a command."
   },
   "onboarding.blocking.toggle": {
     "message": "Block ads & trackers",
@@ -5761,12 +6529,12 @@
     "note": "Onboarding dialog → step 6: explanation; /theme is a command."
   },
   "onboarding.theme.light": {
-    "message": "light",
-    "note": "Onboarding dialog → step 6: theme choice, lowercase by design."
+    "message": "Light",
+    "note": "Onboarding dialog → step 6: theme choice."
   },
   "onboarding.theme.dark": {
-    "message": "dark",
-    "note": "Onboarding dialog → step 6: theme choice, lowercase by design."
+    "message": "Dark",
+    "note": "Onboarding dialog → step 6: theme choice."
   },
   "onboarding.back": {
     "message": "Back",
@@ -5806,6 +6574,16 @@
     "note": "Error page: link to Settings when the blocker stopped the page.",
     "maxLength": 24
   },
+  "error.blockingRestart": {
+    "message": "Restart uBlock Origin",
+    "note": "Error page: button that restarts uBlock Origin when it stopped the page; the page loads again once it is back. Shown only while uBlock Origin has failed.",
+    "maxLength": 28
+  },
+  "error.blockingRestarting": {
+    "message": "Restarting uBlock Origin…",
+    "note": "Error page: the same button while uBlock Origin restarts.",
+    "maxLength": 36
+  },
   "error.code": {
     "message": "Error {code}",
     "note": "Error page: detail when only an error number is known."
@@ -5813,6 +6591,24 @@
   "error.crashDetail": {
     "message": "{description} (reason: {reason})",
     "note": "Error page: detail after a crash; {description} is a sentence such as “The page crashed”, {reason} a technical code."
+  },
+  "error.inert.title": {
+    "message": "This tab can’t be reopened",
+    "note": "Explanation page for a tab a page opened, which Blanc can’t load again with the restrictions it was opened under: heading."
+  },
+  "error.inert.detail": {
+    "message": "A page opened this tab, and Blanc can’t reopen it with the restrictions that page set. To visit it again, copy the link and open it in a new tab.",
+    "note": "Same page: explanation under the heading."
+  },
+  "error.inert.copy": {
+    "message": "Copy link",
+    "note": "Same page: button that copies the tab’s address.",
+    "maxLength": 16
+  },
+  "error.inert.copied": {
+    "message": "Link copied",
+    "note": "Same page: the button’s label after copying.",
+    "maxLength": 16
   },
   "error.certificate.title": {
     "message": "Your connection isn’t private",
@@ -5936,6 +6732,18 @@
     "message": "{count, plural, one {Skipped # already saved.} other {Skipped # already saved.}}",
     "note": "Favorites page → import: second sentence of the result; # favorites were already saved."
   },
+  "favorites.import.moved": {
+    "message": "{count, plural, one {Moved # into its folder.} other {Moved # into their folders.}}",
+    "note": "Favorites page → import: sentence of the result; # favorites saved earlier were moved into the nested folders the other browser has them in."
+  },
+  "favorites.import.shortened": {
+    "message": "{count, plural, one {Placed # in a parent folder because its folder path was too long.} other {Placed # in a parent folder because their folder paths were too long.}}",
+    "note": "Favorites page → import: sentence of the result; # favorites went into a parent folder because the full folder path is too long to save."
+  },
+  "favorites.import.orderDropped": {
+    "message": "Some folders are in the default order because the collection is very large.",
+    "note": "Favorites page → import: sentence of the result when the collection is too large to keep the chosen order of every folder."
+  },
   "favorites.import.allSaved": {
     "message": "{count, plural, one {That favorite was already saved.} other {All # favorites were already saved.}}",
     "note": "Favorites page → import: result when every one was already saved."
@@ -6017,6 +6825,192 @@
   "favorites.row.removeLabel": {
     "message": "Remove {title} from Favorites",
     "note": "Favorites page: accessible name of the remove button; {title} is the page’s title."
+  },
+  "favorites.manager.all": {
+    "message": "All favorites",
+    "note": "Favorites manager: the top of the folder tree and of the breadcrumb."
+  },
+  "favorites.manager.tree": {
+    "message": "Folders",
+    "note": "Favorites manager: accessible name of the folder tree."
+  },
+  "favorites.manager.breadcrumb": {
+    "message": "Folder path",
+    "note": "Favorites manager: accessible name of the breadcrumb above the list."
+  },
+  "favorites.manager.chooseFolder": {
+    "message": "Folder",
+    "note": "Favorites manager: accessible name of the folder menu shown instead of the tree in a narrow window."
+  },
+  "favorites.manager.search": {
+    "message": "Search favorites",
+    "note": "Favorites manager: placeholder and accessible name of the search field."
+  },
+  "favorites.manager.newFolder": {
+    "message": "New folder",
+    "note": "Favorites manager: button that adds a folder in the folder that is open."
+  },
+  "favorites.manager.newFolderPlaceholder": {
+    "message": "Folder name",
+    "note": "Favorites manager: placeholder of the name field for a new folder."
+  },
+  "favorites.manager.newFolderInside": {
+    "message": "New folder inside",
+    "note": "Favorites manager: folder menu item."
+  },
+  "favorites.manager.open": {
+    "message": "Open",
+    "note": "Favorites manager: folder menu item that opens the folder."
+  },
+  "favorites.manager.rename": {
+    "message": "Rename",
+    "note": "Favorites manager: folder menu item."
+  },
+  "favorites.manager.moveTo": {
+    "message": "Move to…",
+    "note": "Favorites manager: menu item that lists folders to move into."
+  },
+  "favorites.manager.moveUp": {
+    "message": "Move up",
+    "note": "Favorites manager: menu item that moves a row one place up."
+  },
+  "favorites.manager.moveDown": {
+    "message": "Move down",
+    "note": "Favorites manager: menu item that moves a row one place down."
+  },
+  "favorites.manager.remove": {
+    "message": "Remove",
+    "note": "Favorites manager: menu item and selection button that remove favorites."
+  },
+  "favorites.manager.deleteFolder": {
+    "message": "Delete folder",
+    "note": "Favorites manager: folder menu item. Its favorites move up one level; none are deleted."
+  },
+  "favorites.manager.topLevel": {
+    "message": "Top level",
+    "note": "Favorites manager: first entry of Move to…, outside every folder."
+  },
+  "favorites.manager.more": {
+    "message": "More actions for {title}",
+    "note": "Favorites manager: accessible name of a row’s ⋮ button; {title} is the favorite or folder."
+  },
+  "favorites.manager.items": {
+    "message": "{count, plural, one {# favorite} other {# favorites}}",
+    "note": "Favorites manager: count on a folder row; # favorites are in it and its sub-folders."
+  },
+  "favorites.manager.selected": {
+    "message": "{count, plural, one {# selected} other {# selected}}",
+    "note": "Favorites manager: how many rows are selected."
+  },
+  "favorites.manager.clearSelection": {
+    "message": "Clear selection",
+    "note": "Favorites manager: button that clears the selection."
+  },
+  "favorites.manager.noResults": {
+    "message": "No favorites match.",
+    "note": "Favorites manager: search found nothing."
+  },
+  "favorites.manager.emptyFolder": {
+    "message": "This folder is empty.",
+    "note": "Favorites manager: the open folder has nothing in it."
+  },
+  "favorites.manager.error.tooLong": {
+    "message": "That folder path would be longer than Blanc can sync. Use a shorter name or fewer levels.",
+    "note": "Favorites manager: a rename or move was refused because a folder path would be over 100 characters, the most Sync carries."
+  },
+  "favorites.manager.error.cycle": {
+    "message": "A folder can’t move into itself.",
+    "note": "Favorites manager: a folder was dropped into itself or one of its folders."
+  },
+  "favorites.manager.error.invalid": {
+    "message": "That name can’t be used.",
+    "note": "Favorites manager: a folder name was blank or over 100 characters."
+  },
+  "favorites.manager.error.missing": {
+    "message": "That folder no longer exists.",
+    "note": "Favorites manager: the folder was changed elsewhere (another device, another window) before the edit arrived."
+  },
+  "favorites.manager.edit": {
+    "message": "Edit…",
+    "note": "Favorites page: a favorite's menu item that opens the Edit dialog (name, address and folder).",
+    "maxLength": 16
+  },
+  "favorites.manager.editName": {
+    "message": "Name",
+    "note": "Favorites manager: label of the field holding a favorite's name while it is edited.",
+    "maxLength": 16
+  },
+  "favorites.manager.editAddress": {
+    "message": "Address",
+    "note": "Favorites manager: label of the field holding a favorite's web address while it is edited.",
+    "maxLength": 16
+  },
+  "favorites.manager.editSave": {
+    "message": "Save",
+    "note": "Favorites manager: button that saves a favorite's edited name and address.",
+    "maxLength": 12
+  },
+  "favorites.manager.editCancel": {
+    "message": "Cancel",
+    "note": "Favorites manager: button that closes a favorite's edit without saving.",
+    "maxLength": 12
+  },
+  "favorites.manager.error.exists": {
+    "message": "Another favorite already has that address.",
+    "note": "Favorites manager: an edited address is already saved as another favorite."
+  },
+  "favorites.manager.error.invalidUrl": {
+    "message": "Enter a web address, such as example.com.",
+    "note": "Favorites manager: an edited address isn't a web page (only http and https addresses can be favorites)."
+  },
+  "favorites.manager.error.favoriteMissing": {
+    "message": "That favorite no longer exists.",
+    "note": "Favorites manager: the favorite was removed elsewhere (another device, another window) before its edit arrived."
+  },
+  "favorites.manager.openNewTab": {
+    "message": "Open in new tab",
+    "note": "Favorites page: a favorite's menu item that opens it in a new tab beside the Favorites tab."
+  },
+  "favorites.manager.openAll": {
+    "message": "Open all",
+    "note": "Favorites page: selection bar button that opens every selected favorite in its own new tab."
+  },
+  "favorites.manager.editTitle": {
+    "message": "Edit favorite",
+    "note": "Favorites page: title of the dialog that changes a favorite's name, address and folder."
+  },
+  "favorites.manager.editFolder": {
+    "message": "Folder",
+    "note": "Favorites page: label of the Edit dialog's folder menu.",
+    "maxLength": 16
+  },
+  "favorites.manager.moreShort": {
+    "message": "More actions",
+    "note": "Favorites page: tooltip of the ⋮ menu button on every row."
+  },
+  "favorites.import.menu": {
+    "message": "Bring my stuff to Blanc",
+    "note": "Favorites page: the one button that opens every way to bring things over from another browser."
+  },
+  "favorites.manager.results": {
+    "message": "{count, plural, one {# result} other {# results}}",
+    "note": "Favorites manager: label above search results; # is how many."
+  },
+  "favorites.manager.removeConfirm": {
+    "message": "{count, plural, one {Remove # item?} other {Remove # items?}}",
+    "note": "Favorites manager: asks before removing several selected rows (favorites or folders); # is how many."
+  },
+  "favorites.manager.cancel": {
+    "message": "Cancel",
+    "note": "Favorites manager: keeps the selection instead of removing it."
+  },
+  "favorites.manager.pin": {
+    "message": "Pin",
+    "note": "Favorites manager: row button that pins the favorite to the Start Page."
+  },
+  "favorites.manager.unpin": {
+    "message": "Unpin",
+    "note": "Favorites manager: row button that unpins the favorite from the Start Page."
   },
   "favorites.picker.label": {
     "message": "Move {title} to a folder",
@@ -6953,6 +7947,10 @@
     "message": "layout",
     "note": "Mahjong → Boards (choose your game): text (legend)."
   },
+  "mahjong.setup.dailyLayoutHint": {
+    "message": "Daily plays today’s layout. Switch to Random to pick another.",
+    "note": "Mahjong → Boards (choose your game): shown beside the layout heading while the Daily deal is selected, when the other layouts are dimmed. “Random” is the deal button’s name."
+  },
   "mahjong.layout.turtleDetail": {
     "message": "144 tiles · unhurried",
     "note": "Mahjong → Boards (choose your game): tile count and pace under a board name on a narrow card; keep it short."
@@ -7052,17 +8050,18 @@
     "message": "<0>Zen game</0> Hide time and score, and keep this game out of Records.",
     "note": "Mahjong → Boards (choose your game): text (span)."
   },
-  "mahjong.setup.freeHighlight": {
-    "message": "<0>Stronger free-tile highlight</0> Adds a persistent high-contrast ring to every tile available to play.",
-    "note": "Mahjong → Boards (choose your game): text (span)."
-  },
   "mahjong.setup.replaces": {
     "message": "Starting replaces the board currently on this table.",
     "note": "Mahjong → Boards (choose your game): text (p)."
   },
   "mahjong.setup.copyDeal": {
-    "message": "copy current deal",
-    "note": "Mahjong → Boards (choose your game): button.",
+    "message": "copy board link",
+    "note": "Mahjong → Boards (choose your game): button that copies a link to the board on the table, so someone else can play the same deal.",
+    "maxLength": 24
+  },
+  "mahjong.setup.linkCopied": {
+    "message": "link copied",
+    "note": "Mahjong → Boards: the copy button reads this for a moment after the link is copied.",
     "maxLength": 24
   },
   "mahjong.setup.start": {
@@ -7237,33 +8236,33 @@
     "message": "white dragon, {motif}",
     "note": "Mahjong: accessible tile name; {motif} is the picture on it."
   },
-  "mahjong.tile.motif.sunrise": {
-    "message": "sunrise",
-    "note": "Mahjong: accessible tile name: picture on the east wind tile."
+  "mahjong.tile.windEastPlain": {
+    "message": "east wind",
+    "note": "Mahjong: accessible tile name for the standard tile art, which shows only the wind or dragon itself."
   },
-  "mahjong.tile.motif.sun": {
-    "message": "sun",
-    "note": "Mahjong: accessible tile name: picture on the south wind tile."
+  "mahjong.tile.windSouthPlain": {
+    "message": "south wind",
+    "note": "Mahjong: accessible tile name for the standard tile art, which shows only the wind or dragon itself."
   },
-  "mahjong.tile.motif.moonAndWave": {
-    "message": "moon and wave",
-    "note": "Mahjong: accessible tile name: picture on the west wind tile."
+  "mahjong.tile.windWestPlain": {
+    "message": "west wind",
+    "note": "Mahjong: accessible tile name for the standard tile art, which shows only the wind or dragon itself."
   },
-  "mahjong.tile.motif.mountain": {
-    "message": "mountain",
-    "note": "Mahjong: accessible tile name: picture on the north wind tile."
+  "mahjong.tile.windNorthPlain": {
+    "message": "north wind",
+    "note": "Mahjong: accessible tile name for the standard tile art, which shows only the wind or dragon itself."
+  },
+  "mahjong.tile.dragonRedPlain": {
+    "message": "red dragon",
+    "note": "Mahjong: accessible tile name for the standard tile art, which shows only the wind or dragon itself."
+  },
+  "mahjong.tile.dragonGreenPlain": {
+    "message": "green dragon",
+    "note": "Mahjong: accessible tile name for the standard tile art, which shows only the wind or dragon itself."
   },
   "mahjong.tile.motif.compass": {
     "message": "compass",
     "note": "Mahjong: accessible tile name: picture on the alternative wind tiles."
-  },
-  "mahjong.tile.motif.flame": {
-    "message": "flame",
-    "note": "Mahjong: accessible tile name: picture on the red dragon tile."
-  },
-  "mahjong.tile.motif.flourish": {
-    "message": "flourish",
-    "note": "Mahjong: accessible tile name: picture on the green dragon tile (an ornamental swirl)."
   },
   "mahjong.tile.motif.blancMark": {
     "message": "Blanc mark",
@@ -7480,6 +8479,42 @@
   "mahjong.win.quietTitle": {
     "message": "A quiet finish.",
     "note": "Mahjong → board-cleared card: heading after a Zen game."
+  },
+  "mahjong.win.titleRecord": {
+    "message": "A new personal best.",
+    "note": "Mahjong: board-cleared card title when this clear set a new record."
+  },
+  "mahjong.win.titleFirst": {
+    "message": "First time clearing {layout}.",
+    "note": "Mahjong: board-cleared card title for the first clear of a layout; {layout} is its name, such as Arch."
+  },
+  "mahjong.win.titleStreak": {
+    "message": "{run} in a row. New tiles next.",
+    "note": "Mahjong: board-cleared card title on every third board cleared in a row, when the next deal switches to a new tile set. {run} starts the sentence: a capitalized number word (Three, Six, Nine) or digits above nine."
+  },
+  "mahjong.win.titleDaily": {
+    "message": "Today’s Daily, done.",
+    "note": "Mahjong: board-cleared card title after finishing today’s Daily."
+  },
+  "mahjong.win.titleSweep": {
+    "message": "Clean sweep.",
+    "note": "Mahjong: one of the rotating board-cleared card titles."
+  },
+  "mahjong.win.titleHome": {
+    "message": "Every tile, home.",
+    "note": "Mahjong: one of the rotating board-cleared card titles (every tile has found its pair)."
+  },
+  "mahjong.win.titleLastPair": {
+    "message": "That’s the last pair.",
+    "note": "Mahjong: one of the rotating board-cleared card titles."
+  },
+  "mahjong.win.titleTidy": {
+    "message": "A tidy table.",
+    "note": "Mahjong: one of the rotating board-cleared card titles."
+  },
+  "mahjong.win.titleWellPlayed": {
+    "message": "Well played.",
+    "note": "Mahjong: one of the rotating board-cleared card titles."
   },
   "mahjong.win.rules": {
     "message": "{mode} · {rules}",
@@ -7986,5 +9021,1749 @@
     "message": "Try again",
     "note": "Space editor: button that sends an edit again after it failed to save.",
     "maxLength": 16
+  },
+  "favorites.readOnlyNote": {
+    "message": "Favorites sync from your computer. Edit them there for now.",
+    "note": "iOS M7a capability guidance in the shared Favorites or Sync page."
+  },
+  "favorites.editOnComputer": {
+    "message": "Edit Favorites on your computer for now.",
+    "note": "iOS M7a capability guidance in the shared Favorites or Sync page."
+  },
+  "settings.sync.createOnComputer": {
+    "message": "Start your sync on your computer, then add this phone with a code.",
+    "note": "iOS M7a capability guidance in the shared Favorites or Sync page."
+  },
+  "settings.sync.createOnComputer.ipad": {
+    "message": "Start your sync on your computer, then add this iPad with a code.",
+    "note": "iPad: settings.sync.createOnComputer's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
+  },
+  "settings.sync.enterSyncName": {
+    "message": "Enter your sync name",
+    "note": "Settings → Sync: field label when joining an existing sync; asks for the credential already used on another device, not a new one."
+  },
+  "settings.sync.enterPassphrase": {
+    "message": "Enter your passphrase",
+    "note": "Settings → Sync: field label when joining an existing sync; asks for the credential already used on another device, not a new one."
+  },
+  "tabMenu.sendToDevice": {
+    "message": "Send to Device",
+    "note": "Tab context menu submenu listing the account's other synced devices; sends this tab's page to the chosen one (M7b)."
+  },
+  "sends.none": {
+    "message": "No other devices",
+    "note": "Disabled item in Send to Device ▸, and the /send result, when the sync account has no other device."
+  },
+  "sends.sent": {
+    "message": "Sent to {device}.",
+    "note": "Confirmation after sending a page to another device. {device} is that device's name. Say sent, never delivered: Blanc can't know the other device saw it."
+  },
+  "sends.unavailable": {
+    "message": "Sending isn't available yet.",
+    "note": "Result of sending a page when Blanc's sync server doesn't support sending yet."
+  },
+  "sends.failed": {
+    "message": "Couldn't send. Check your connection and try again.",
+    "note": "Result of sending a page that didn't go: offline, rate limited or a server error."
+  },
+  "sends.section": {
+    "message": "Sent to this device",
+    "note": "Heading of the list of pages other synced devices sent here, in the ⌘L Other devices drawer and on the Start Page."
+  },
+  "sends.from": {
+    "message": "From {device} · {time}",
+    "note": "Second line of a page sent here. {device} is the sending device's name; {time} is a short relative time such as \"5m ago\"."
+  },
+  "sends.dismiss": {
+    "message": "Dismiss",
+    "note": "Accessible name and tooltip of the × that hides a page sent here without opening it."
+  },
+  "sends.noMatch": {
+    "message": "No device named “{name}”.",
+    "note": "/send result when no other synced device has the typed name. {name} is what was typed."
+  },
+  "slash.send.hint": {
+    "message": "Type a space, then a device name — e.g. \"iPhone\"",
+    "note": "Slash command hint shown in the ⌘L palette for /send."
+  },
+  "slash.send.doc": {
+    "message": "Send this tab's page to another synced device",
+    "note": "Reference description of /send <device> on blanc://shortcuts and in Help → Slash Commands."
+  },
+  "sharedSpaces.title": {
+    "message": "Choose Spaces to sync",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.explanation": {
+    "message": "Share these Spaces across devices on this sync account. Open tabs, tab names, groups and pinned tabs will sync.",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.cancel": {
+    "message": "Cancel",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.confirm": {
+    "message": "Turn on",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.count": {
+    "message": "{count} of {limit} shared Spaces",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.tabs": {
+    "message": "{count} tabs",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.rejoin": {
+    "message": "Rejoin",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.copy": {
+    "message": "Add as a copy",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.full": {
+    "message": "This Space is too large to sync. Split it into smaller Spaces first.",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.accountFull": {
+    "message": "Spaces sync storage is full. Delete a Space to free its content storage. A deleted Space keeps a small record in sync storage for 30 days.",
+    "note": "Explains the account-wide encrypted storage quota and a recovery action."
+  },
+  "sharedSpaces.unavailable": {
+    "message": "Spaces sync is unavailable. Favorites, settings, open-tab sharing and Send to device continue.",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.recoveryName": {
+    "message": "{name} · kept on this device",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.shared": {
+    "message": "Shared",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.waiting": {
+    "message": "Waiting to upload",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.notSynced": {
+    "message": "Not synced since {time}",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.fullState": {
+    "message": "Full for sync",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.unavailableState": {
+    "message": "Spaces sync isn’t available",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.closedOn": {
+    "message": "Closed on {device}",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.split": {
+    "message": "Open to split…",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.splitHint": {
+    "message": "Move tabs to another Space, then try sharing again.",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.accountLine": {
+    "message": "Every device that turns this on can change these Spaces.",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.offLine": {
+    "message": "Turning this off keeps a local copy. Your other devices keep syncing.",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.tombstones": {
+    "message": "Closed tabs still use sync space for 30 days.",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.capacity": {
+    "message": "This Space is full for sync. Its local changes are kept.",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.busy": {
+    "message": "Sync is busy; retrying.",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.slowed": {
+    "message": "Checking for changes is slowed by rate limiting.",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.checking": {
+    "message": "Checking your other devices…",
+    "note": "Choose Spaces to sync sheet: quiet line while this device fetches the latest list of shared Spaces. The sheet is already usable."
+  },
+  "sharedSpaces.checkingButton": {
+    "message": "Checking…",
+    "note": "Choose Spaces to sync sheet: the confirm button while it waits for the check of other devices to finish before saving."
+  },
+  "sharedSpaces.share": {
+    "message": "Share",
+    "note": "Choose Spaces to sync sheet, opened while Spaces sync is already on: confirm button that shares the ticked Spaces."
+  },
+  "sharedSpaces.listUpdated": {
+    "message": "The list was updated. Check it, then confirm again.",
+    "note": "Choose Spaces to sync sheet: shown when the check of other devices changed the choices after the person pressed confirm."
+  },
+  "sharedSpaces.uploading": {
+    "message": "Uploading your Spaces. You can keep browsing.",
+    "note": "Settings → Sync, under Spaces and groups: quiet line after Turn on or Share while the chosen Spaces upload in the background. Clears when the upload finishes."
+  },
+  "sharedSpaces.unsyncedTab": {
+    "message": "Not synced",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.pairQuestion": {
+    "message": "{name} joined your sync. Turn on Spaces here?",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.pairDetail": {
+    "message": "Turning this on lets this device change shared Spaces across your sync account.",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.notNow": {
+    "message": "Not now",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "sharedSpaces.recoveryNote": {
+    "message": "A local recovery Space preserves tabs missing from an old shared copy.",
+    "note": "Shared Spaces text in Settings → Sync, the Start Page, the Spaces menu and Recently closed."
+  },
+  "ios.settings.privacy": {
+    "message": "Privacy",
+    "note": "Native iOS Settings sheet: privacy."
+  },
+  "ios.settings.blocker": {
+    "message": "Blanc Blocker",
+    "note": "Native iOS Settings sheet: blocker."
+  },
+  "ios.settings.connected": {
+    "message": "Connected",
+    "note": "Native iOS Settings sheet: connected."
+  },
+  "ios.settings.notConnected": {
+    "message": "Not connected",
+    "note": "Native iOS Settings sheet: notConnected."
+  },
+  "ios.settings.about": {
+    "message": "About",
+    "note": "Native iOS Settings sheet: about."
+  },
+  "ios.settings.version": {
+    "message": "Version",
+    "note": "Native iOS Settings sheet: version."
+  },
+  "ios.settings.website": {
+    "message": "Website",
+    "note": "Native iOS Settings sheet: website."
+  },
+  "ios.settings.privacyPolicy": {
+    "message": "Privacy policy",
+    "note": "Native iOS Settings sheet: privacyPolicy."
+  },
+  "ios.settings.support": {
+    "message": "Support",
+    "note": "Native iOS Settings sheet: support."
+  },
+  "ios.settings.removeSite": {
+    "message": "Remove site",
+    "note": "Native iOS Settings sheet: removeSite."
+  },
+  "ios.settings.site": {
+    "message": "example.com",
+    "note": "Native iOS Settings sheet: site."
+  },
+  "ios.settings.addSite": {
+    "message": "Add site",
+    "note": "Native iOS Settings sheet: addSite."
+  },
+  "ios.settings.exceptions": {
+    "message": "Allowed sites",
+    "note": "Native iOS Settings sheet: exceptions."
+  },
+  "ios.settings.invalidSite": {
+    "message": "Enter a valid website address.",
+    "note": "Native iOS Settings sheet: invalidSite."
+  },
+  "ios.settings.duplicateSite": {
+    "message": "This site is already allowed.",
+    "note": "Native iOS Settings sheet: duplicateSite."
+  },
+  "ios.settings.preview": {
+    "message": "Start Page preview",
+    "note": "Native iOS Settings sheet: preview."
+  },
+  "ios.settings.source": {
+    "message": "Source",
+    "note": "Native iOS Settings sheet: source."
+  },
+  "ios.settings.custom": {
+    "message": "Photo",
+    "note": "Native iOS Settings sheet: custom."
+  },
+  "ios.settings.choosePhoto": {
+    "message": "Choose photo",
+    "note": "Native iOS Settings sheet: choosePhoto."
+  },
+  "ios.settings.removePhoto": {
+    "message": "Remove photo",
+    "note": "Native iOS Settings sheet: removePhoto."
+  },
+  "ios.settings.treatment": {
+    "message": "Treatment",
+    "note": "Native iOS Settings sheet: treatment."
+  },
+  "ios.settings.saved": {
+    "message": "Saved",
+    "note": "Native iOS Settings sheet: saved."
+  },
+  "ios.settings.status": {
+    "message": "Status",
+    "note": "Native iOS Settings sheet: status."
+  },
+  "ios.settings.account": {
+    "message": "Account",
+    "note": "Native iOS Settings sheet: account."
+  },
+  "ios.settings.lastSynced": {
+    "message": "Last synced",
+    "note": "Native iOS Settings sheet: lastSynced."
+  },
+  "ios.settings.pairingCode": {
+    "message": "Pairing or recovery code",
+    "note": "Native iOS Settings sheet: pairingCode."
+  },
+  "ios.settings.switchAccount": {
+    "message": "Switch account",
+    "note": "Native iOS Settings sheet: switchAccount."
+  },
+  "ios.settings.passphrase": {
+    "message": "Passphrase",
+    "note": "Native iOS Settings sheet: passphrase."
+  },
+  "ios.settings.signIn": {
+    "message": "Sign in",
+    "note": "Native iOS Settings sheet: signIn."
+  },
+  "ios.settings.existingAccount": {
+    "message": "Use name and passphrase",
+    "note": "Native iOS Settings sheet: existingAccount."
+  },
+  "ios.settings.deviceName": {
+    "message": "Device name",
+    "note": "Native iOS Settings sheet: deviceName."
+  },
+  "ios.settings.saveName": {
+    "message": "Save name",
+    "note": "Native iOS Settings sheet: saveName."
+  },
+  "ios.settings.shareTabs": {
+    "message": "Share open tabs",
+    "note": "Native iOS Settings sheet: shareTabs."
+  },
+  "ios.settings.disconnect": {
+    "message": "Disconnect",
+    "note": "Native iOS Settings sheet: disconnect."
+  },
+  "ios.settings.working": {
+    "message": "Working",
+    "note": "Native iOS Settings sheet: working."
+  },
+  "ios.settings.expires": {
+    "message": "Time remaining",
+    "note": "Native iOS Settings sheet: expires."
+  },
+  "ios.settings.newCode": {
+    "message": "New code",
+    "note": "Native iOS Settings sheet: newCode."
+  },
+  "ios.settings.blockerHelp": {
+    "message": "Block ads and trackers on websites. Turning this off disables protection on all tabs and reloads web pages.",
+    "note": "Native iOS Settings sheet: blockerHelp."
+  },
+  "ios.settings.exceptionsHelp": {
+    "message": "Blanc Blocker is off on these sites. Adding or removing a site reloads its open pages.",
+    "note": "Native iOS Settings sheet: exceptionsHelp."
+  },
+  "ios.settings.clockHelp": {
+    "message": "Clock choices apply to the Billboard layout. Your choices are saved when you use another layout.",
+    "note": "Native iOS Settings sheet: clockHelp."
+  },
+  "ios.settings.photoHelp": {
+    "message": "Only the photo you choose is shared with Blanc. It stays on this device.",
+    "note": "Native iOS Settings sheet: photoHelp."
+  },
+  "ios.settings.saveFailed": {
+    "message": "Could not save this change. Try again.",
+    "note": "Native iOS Settings sheet: saveFailed."
+  },
+  "ios.settings.glassHelp": {
+    "message": "Glass uses the native effect on iOS 26 and later. Earlier versions and Reduce Transparency use the web fallback.",
+    "note": "Native iOS Settings sheet: glassHelp."
+  },
+  "ios.settings.syncHelp": {
+    "message": "Sync Favorites and supported settings with end-to-end encryption. History, private tabs, and wallpaper photos stay on this device.",
+    "note": "Native iOS Settings sheet: syncHelp."
+  },
+  "ios.settings.pairingHelp": {
+    "message": "On a device that already syncs, open Settings → Sync → Add another device. Enter its code here, or paste your recovery code.",
+    "note": "Native iOS Settings sheet: pairingHelp."
+  },
+  "ios.settings.syncOffTitle": {
+    "message": "Sync with your Blanc",
+    "note": "Native iOS Settings → Sync, off state: title."
+  },
+  "ios.settings.syncOffBody": {
+    "message": "Bring your favorites, settings and open tabs from your computer.",
+    "note": "Native iOS Settings → Sync, off state: one line under the title."
+  },
+  "ios.settings.pairWithBlanc": {
+    "message": "Pair with your Blanc",
+    "note": "Native iOS Settings → Sync, off state: the main button; opens the camera to scan the computer's pairing code."
+  },
+  "ios.settings.otherWays": {
+    "message": "Other ways to join",
+    "note": "Native iOS Settings → Sync, off state: shows the code field and the name-and-passphrase fields."
+  },
+  "ios.settings.enterCode": {
+    "message": "Enter a pairing code",
+    "note": "Native iOS Settings → Sync: header of the field for a pairing or recovery code."
+  },
+  "ios.settings.usePassphrase": {
+    "message": "Use a sync name and passphrase",
+    "note": "Native iOS Settings → Sync: header of the sync name and passphrase fields."
+  },
+  "ios.settings.typeCodeShown": {
+    "message": "Type the code shown on your computer.",
+    "note": "Native iOS Settings → Sync: shown under the code field when the device can't scan."
+  },
+  "ios.pair.scanTitle": {
+    "message": "Point at the code on your computer",
+    "note": "iOS pairing scanner: the sheet's title."
+  },
+  "ios.pair.typeInstead": {
+    "message": "Type the code instead",
+    "note": "iOS pairing scanner: closes the camera and shows the code field."
+  },
+  "ios.pair.notBlanc": {
+    "message": "That’s not a Blanc pairing code.",
+    "note": "iOS pairing scanner: a QR code that isn't a Blanc pairing code was seen."
+  },
+  "ios.pair.connecting": {
+    "message": "Connecting…",
+    "note": "iOS pairing scanner: the code was read and the iPhone is joining."
+  },
+  "ios.pair.cameraOff": {
+    "message": "Camera access is off for Blanc.",
+    "note": "iOS pairing scanner: camera access was denied or is restricted."
+  },
+  "ios.pair.openSettings": {
+    "message": "Open Settings",
+    "note": "iOS pairing scanner: opens iOS Settings for Blanc so the camera can be allowed."
+  },
+  "ios.pair.linkConfirmTitle": {
+    "message": "Pair with the Blanc on your computer?",
+    "note": "iOS: a pairing link arrived from another app (e.g. the Camera app); the sheet's title."
+  },
+  "ios.pair.linkConfirmBody": {
+    "message": "Continue only if you just scanned a code on your own computer.",
+    "note": "iOS: a pairing link arrived from another app; nothing is fetched until Pair."
+  },
+  "ios.pair.pair": {
+    "message": "Pair",
+    "note": "iOS: joins the sync from a pairing link that arrived from another app."
+  },
+  "ios.pair.cameraUsage": {
+    "message": "Blanc uses the camera only to scan the pairing code on your computer.",
+    "note": "iOS camera permission prompt (NSCameraUsageDescription). Generated into ios/Blanc/Blanc/InfoPlist.xcstrings."
+  },
+  "ios.photos.addUsage": {
+    "message": "Blanc saves images to your photo library only when you ask it to.",
+    "note": "iOS permission prompt for saving to Photos (NSPhotoLibraryAddUsageDescription), shown the first time someone saves an image from a page. Add-only: Blanc never reads the library. Generated into ios/Blanc/Blanc/InfoPlist.xcstrings."
+  },
+  "ios.settings.shareTabsHelp": {
+    "message": "Share this phone’s regular open tabs with your other devices. Private tabs are never shared.",
+    "note": "Native iOS Settings sheet: shareTabsHelp."
+  },
+  "ios.settings.shareTabsHelp.ipad": {
+    "message": "Share this iPad’s regular open tabs with your other devices. Private tabs are never shared.",
+    "note": "iPad: ios.settings.shareTabsHelp's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
+  },
+  "ios.settings.disconnectHelp": {
+    "message": "Disconnect this phone? Your local Favorites and settings stay here. Your other devices are not affected.",
+    "note": "Native iOS Settings sheet: disconnectHelp."
+  },
+  "ios.settings.disconnectHelp.ipad": {
+    "message": "Disconnect this iPad? Your local Favorites and settings stay here. Your other devices are not affected.",
+    "note": "iPad: ios.settings.disconnectHelp's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
+  },
+  "ios.settings.switchHelp": {
+    "message": "This phone will leave its current sync. Your local Favorites and settings stay here. Your other devices are not affected.",
+    "note": "Native iOS Settings sheet: switchHelp."
+  },
+  "ios.settings.switchHelp.ipad": {
+    "message": "This iPad will leave its current sync. Your local Favorites and settings stay here. Your other devices are not affected.",
+    "note": "iPad: ios.settings.switchHelp's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
+  },
+  "ios.settings.timeOfDay": {
+    "message": "Time of day",
+    "note": "Native iOS Settings sheet: time-of-day."
+  },
+  "tabs.closedToast": {
+    "message": "Tab closed",
+    "note": "iPhone: banner over the Island for five seconds after a tab closes, beside Undo (menu.undo)."
+  },
+  "tabMenu.newSpace": {
+    "message": "New Space…",
+    "note": "Last item of the tab menu Move to Space submenu; opens the new-space editor."
+  },
+  "ws.new.withTab": {
+    "message": "With this tab",
+    "note": "Fixed start label when creating a space from one tab."
+  },
+  "ws.error.savedNotMoved": {
+    "message": "Saved {name}, but the tab couldn’t move.",
+    "note": "Creation succeeded but moving the tab failed. {name} is the saved space name."
+  },
+  "ws.error.moveFailed": {
+    "message": "Couldn’t move the tab to {name}.",
+    "note": "A single-tab Move to Space action failed. {name} is the destination space name."
+  },
+  "contextMenu.openLinkInSpace": {
+    "message": "Open Link in Space",
+    "note": "Link context submenu for opening in another space.",
+    "maxLength": 48
+  },
+  "ws.announce.openedIn": {
+    "message": "Opened in {space}",
+    "note": "Screen-reader confirmation. {space} is a user-provided space name."
+  },
+  "ws.announce.groupMovedTo": {
+    "message": "Group moved to {space}",
+    "note": "Screen-reader confirmation after Move Group to Space. {space} is a user-provided space name."
+  },
+  "ws.new.withLink": {
+    "message": "With this link",
+    "note": "Fixed start line in the New Space editor opened from a link."
+  },
+  "ws.error.openLinkFailed": {
+    "message": "Couldn’t open the link in {name}.",
+    "note": "Spaces menu error. {name} is the destination space name."
+  },
+  "rail.state.selected": {
+    "message": "selected",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsSelection.count": {
+    "message": "{count, plural, one {# tab selected} other {# tabs selected}}",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsSelection.cleared": {
+    "message": "Selection cleared",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsSelection.failed": {
+    "message": "Couldn’t complete the action for these tabs.",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsSelection.quieted": {
+    "message": "Quieted {count} of {total} tabs.",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsSelection.reloaded": {
+    "message": "Reloaded {count} of {total} tabs.",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsMenu.header": {
+    "message": "{count, plural, one {# tab} other {# tabs}}",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsMenu.newWindow": {
+    "message": "Move Tabs to New Window",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsMenu.pin": {
+    "message": "Pin Tabs",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsMenu.unpin": {
+    "message": "Unpin Tabs",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsMenu.mute": {
+    "message": "Mute Tabs",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsMenu.unmute": {
+    "message": "Unmute Tabs",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsMenu.reload": {
+    "message": "Reload Tabs",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsMenu.quiet": {
+    "message": "Quiet Tabs",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsMenu.copy": {
+    "message": "Copy Links",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "tabsMenu.close": {
+    "message": "Close Tabs",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "ws.new.withTabs": {
+    "message": "With these tabs",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "ws.error.movedPartly": {
+    "message": "Moved {count} tabs to {name}. The other tabs stayed here.",
+    "note": "Several-tab selection and batch actions. count/total are numbers; name is a user-provided space name."
+  },
+  "sync.error.erasurePending": {
+    "message": "The server copy is still being erased. Try again to finish erasing it, or turn off sync without erasing.",
+    "note": "Settings Sync: pending server erasure and its retry action."
+  },
+  "settings.sync.tryAgain": {
+    "message": "Try again",
+    "note": "Settings Sync: pending server erasure and its retry action."
+  },
+  "menu.nextTabInOrder": {
+    "message": "Next Tab in List Order",
+    "note": "App menu command (Ctrl+PageDown) that switches to the next tab in the tab list, whatever order Ctrl+Tab uses."
+  },
+  "menu.previousTabInOrder": {
+    "message": "Previous Tab in List Order",
+    "note": "App menu command (Ctrl+PageUp) that switches to the previous tab in the tab list, whatever order Ctrl+Tab uses."
+  },
+  "slash.copy.hint": {
+    "message": "Copy this page's link — add \"clean\" to drop tracking parameters",
+    "note": "Slash command hint shown in the ⌘L palette for /copy. \"clean\" is the literal argument the user types; keep it untranslated."
+  },
+  "slash.copy.doc": {
+    "message": "Copy this page's link; with clean, without tracking parameters",
+    "note": "Reference description of /copy [clean] on blanc://shortcuts and in Help → Slash Commands. \"clean\" is the literal argument; keep it untranslated."
+  },
+  "reader.title": {
+    "message": "Reader Mode",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.enter": {
+    "message": "Enter Reader Mode",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.exit": {
+    "message": "Exit Reader Mode",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.appearance": {
+    "message": "Appearance",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.theme": {
+    "message": "Theme",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.system": {
+    "message": "System",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.light": {
+    "message": "Light",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.dark": {
+    "message": "Dark",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.sepia": {
+    "message": "Sepia",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.font": {
+    "message": "Font",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.serif": {
+    "message": "Serif",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.sans": {
+    "message": "Sans-serif",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.size": {
+    "message": "Text size",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.width": {
+    "message": "Reading width",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.narrow": {
+    "message": "Narrow",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.comfortable": {
+    "message": "Comfortable",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.wide": {
+    "message": "Wide",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.hint": {
+    "message": "Read this article with adjustable text and fewer distractions",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.unavailable": {
+    "message": "Reader Mode couldn’t find an article on this page.",
+    "note": "Reader Mode controls and article availability."
+  },
+  "slash.reader.hint": {
+    "message": "Read this article with adjustable text and fewer distractions",
+    "note": "Reader Mode controls and article availability."
+  },
+  "reader.inter": {
+    "message": "Inter",
+    "note": "Reader Mode font family name; keep the font name unchanged."
+  },
+  "reader.mono": {
+    "message": "JetBrains Mono",
+    "note": "Reader Mode font family name; keep the font name unchanged."
+  },
+  "settings.general.islandSize.label": {
+    "message": "Island size",
+    "note": "Desktop Settings, General → Island: label of the dropdown that sets the resting Island's size (#1292)."
+  },
+  "settings.general.islandSize.hint": {
+    "message": "Make the Island and its buttons bigger. The page moves down to make room.",
+    "note": "Desktop Settings, General → Island: hint under Island size. The strip grows with the Island, so web pages start lower."
+  },
+  "settings.general.pageZoom.label": {
+    "message": "Default page zoom",
+    "note": "Desktop Settings, General → Appearance: the setting's name."
+  },
+  "settings.general.pageZoom.hint": {
+    "message": "The size web pages open at. Zooming in or out on a site saves a size just for that site.",
+    "note": "Desktop Settings, General → Appearance: hint under Default page zoom."
+  },
+  "settings.general.pageZoom.percent": {
+    "message": "{percent}%",
+    "note": "Desktop Settings: a zoom size in the Default page zoom menu and the saved sites list; {percent} is a whole number from 25 to 500."
+  },
+  "settings.general.siteZoom.hint": {
+    "message": "These sites have their own zoom. Remove one to go back to the default.",
+    "note": "Desktop Settings, General → Appearance: above the list of sites with a saved zoom. Removing one returns it to the Default page zoom."
+  },
+  "settings.general.siteZoom.clearAll": {
+    "message": "Clear all",
+    "note": "Desktop Settings, General → Appearance: button that forgets every saved site zoom in this profile."
+  },
+  "settings.general.islandSize.default": {
+    "message": "Default",
+    "note": "Desktop Settings, General → Island size option."
+  },
+  "settings.general.islandSize.large": {
+    "message": "Large",
+    "note": "Desktop Settings, General → Island size option."
+  },
+  "settings.general.islandSize.extraLarge": {
+    "message": "Extra large",
+    "note": "Desktop Settings, General → Island size option."
+  },
+  "settings.general.verticalTabsTextSize.label": {
+    "message": "Vertical tab text size",
+    "note": "Desktop Settings, General → Island. Vertical-tab sidebar text-size label. Applies on this device; tab titles and group names grow together."
+  },
+  "settings.general.verticalTabsTextSize.hint": {
+    "message": "Make tab titles and group names easier to read in the vertical tab sidebar.",
+    "note": "Desktop Settings, General → Island. Vertical-tab sidebar text-size hint. Applies on this device; tab titles and group names grow together."
+  },
+  "settings.general.verticalTabsTextSize.default": {
+    "message": "Default",
+    "note": "Desktop Settings, General → Island. Vertical-tab sidebar text-size default. Applies on this device; tab titles and group names grow together."
+  },
+  "settings.general.verticalTabsTextSize.large": {
+    "message": "Large",
+    "note": "Desktop Settings, General → Island. Vertical-tab sidebar text-size large. Applies on this device; tab titles and group names grow together."
+  },
+  "settings.general.verticalTabsTextSize.extraLarge": {
+    "message": "Extra large",
+    "note": "Desktop Settings, General → Island. Vertical-tab sidebar text-size extraLarge. Applies on this device; tab titles and group names grow together."
+  },
+  "spaces.thisIPhone": {
+    "message": "This iPhone",
+    "note": "iPhone: the phone's own tabs that are in no Space, first row of the Spaces menu (M17)."
+  },
+  "spaces.thisPhone": {
+    "message": "This phone",
+    "note": "Android: the phone's own tabs that are in no Space, first row of the Spaces menu."
+  },
+  "spaces.thisIPad": {
+    "message": "This iPad",
+    "note": "iPad: the iPad's own tabs that are in no Space, first row of the Spaces menu. spaces.thisIPhone's counterpart on an iPad."
+  },
+  "spaces.menuLabel": {
+    "message": "Spaces",
+    "note": "iPhone: accessible name of the Island's Space mark and the Spaces menu it opens (M17)."
+  },
+  "spaces.menuEdit": {
+    "message": "Edit",
+    "note": "iPhone: footer button of the Spaces menu that turns its rows into editors (M17)."
+  },
+  "tabGroups.tucked": {
+    "message": "{count, plural, one {# tab tucked away} other {# tabs tucked away}}",
+    "note": "iPhone tab grid: the row a folded group shows instead of its tabs (M17)."
+  },
+  "tabGroups.closedToast": {
+    "message": "Group closed",
+    "note": "iPhone: the Undo banner after Close Group (M17)."
+  },
+  "groupMenu.rename": {
+    "message": "Rename…",
+    "note": "iPhone: group header menu item that asks for a new name (M17)."
+  },
+  "tabGroups.create": {
+    "message": "Create",
+    "note": "iPhone: confirms the name of a new tab group (M17)."
+  },
+  "sharedSpaces.switch.iphone": {
+    "message": "Keep Spaces and groups in sync on this iPhone",
+    "note": "iPhone Settings → Sync: the per-device switch for Shared Spaces (M17)."
+  },
+  "sharedSpaces.switch.iphone.ipad": {
+    "message": "Keep Spaces and groups in sync on this iPad",
+    "note": "iPad: sharedSpaces.switch.iphone's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
+  },
+  "sharedSpaces.switch.line.iphone": {
+    "message": "Tabs in your shared Spaces are synced from this iPhone.",
+    "note": "iPhone Settings → Sync: the consent line under the Shared Spaces switch (M17)."
+  },
+  "sharedSpaces.switch.line.iphone.ipad": {
+    "message": "Tabs in your shared Spaces are synced from this iPad.",
+    "note": "iPad: sharedSpaces.switch.line.iphone's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
+  },
+  "sharedSpaces.waitingCount": {
+    "message": "{count, plural, one {# shared Space is waiting} other {# shared Spaces are waiting}}",
+    "note": "iPhone Settings → Sync, with the Spaces switch off: how many shared Spaces the account already has (M17)."
+  },
+  "sharedSpaces.saveThisIPhone": {
+    "message": "Save This iPhone as a Space",
+    "note": "iPhone: first-time Shared Spaces sheet, a row that saves the loose tabs (This iPhone) as a Space before sharing (M17)."
+  },
+  "sharedSpaces.saveThisIPhone.ipad": {
+    "message": "Save This iPad as a Space",
+    "note": "iPad: sharedSpaces.saveThisIPhone's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
+  },
+  "sharedSpaces.recoveryName.iphone": {
+    "message": "{name} · kept on this iPhone",
+    "note": "iPhone: name of the local Space that keeps tabs a long-stale phone could not publish (M17)."
+  },
+  "sharedSpaces.recoveryName.iphone.ipad": {
+    "message": "{name} · kept on this iPad",
+    "note": "iPad: sharedSpaces.recoveryName.iphone's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
+  },
+  "sharedSpaces.deletedEverywhere": {
+    "message": "Deleted everywhere. Undo keeps a copy on this iPhone.",
+    "note": "iPhone: Undo banner after deleting a shared Space; Undo restores only a local copy because the deletion reached every device (M17)."
+  },
+  "sharedSpaces.deletedEverywhere.ipad": {
+    "message": "Deleted everywhere. Undo keeps a copy on this iPad.",
+    "note": "iPad: sharedSpaces.deletedEverywhere's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
+  },
+  "sharedSpaces.deleteEverywhere.title": {
+    "message": "Delete “{name}” on every device?",
+    "note": "iPhone and iPad: title of the confirmation before deleting a shared Space, which removes it from every device; {name} is the Space's name."
+  },
+  "sharedSpaces.deleteEverywhere.message": {
+    "message": "This Space is shared, so deleting it removes it from your other devices too.",
+    "note": "iPhone and iPad: the confirmation's explanation (sharedSpaces.deleteEverywhere.title)."
+  },
+  "sharedSpaces.deleteEverywhere.confirm": {
+    "message": "Delete Everywhere",
+    "note": "iPhone and iPad: the confirmation's destructive button (sharedSpaces.deleteEverywhere.title)."
+  },
+  "spaces.onDevice": {
+    "message": "On {device}",
+    "note": "iPhone Spaces menu: heading above another device's Spaces (M17)."
+  },
+  "bringSpace.action": {
+    "message": "Bring to iPhone",
+    "note": "iPhone: primary button of the Bring a Space review sheet, with the Spaces switch off (M17)."
+  },
+  "bringSpace.action.ipad": {
+    "message": "Bring to iPad",
+    "note": "iPad: bringSpace.action's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
+  },
+  "bringSpace.copyNote": {
+    "message": "This copy won’t change when the Space changes on {device}. Turn on Spaces sync to keep them together.",
+    "note": "iPhone: Bring a Space review sheet, explaining the copy is not linked (M17)."
+  },
+  "ios.island.searchOrSwitch": {
+    "message": "Search or switch tabs, {domain}",
+    "note": "iOS Island: accessible name of the address area; {domain} is the current page's site or \"Start Page\"."
+  },
+  "ios.island.showAllTabs": {
+    "message": "Show all tabs",
+    "note": "iOS Island: accessible name of the tab-count button and the swipe-up action that open the tab grid."
+  },
+  "ios.island.allTabs": {
+    "message": "All Tabs",
+    "note": "iPhone and iPad: the Sunrise menu's entry that opens the tab grid (the same grid a swipe up on the Island opens)."
+  },
+  "ios.island.swipeTip": {
+    "message": "Swipe up on the Island to see all your tabs.",
+    "note": "iPhone and iPad: a one-time notice that teaches the swipe up on the Island, shown once after a few launches."
+  },
+  "ios.favorites.saved": {
+    "message": "Saved to Favorites",
+    "note": "iPhone and iPad: notice after Save to Favorites from the Sunrise menu."
+  },
+  "ios.favorites.removed": {
+    "message": "Removed from Favorites",
+    "note": "iPhone and iPad: notice after Remove from Favorites in the Sunrise menu."
+  },
+  "ios.island.reload": {
+    "message": "Reload page",
+    "note": "iOS Island: accessible name of the reload button."
+  },
+  "ios.settings.islandTuck": {
+    "message": "Hide the Island while scrolling",
+    "note": "iOS Settings → Appearance: switch for the Island tucking away while a page scrolls down. On by default."
+  },
+  "ios.settings.islandHistoryButtons": {
+    "message": "Back and Forward buttons",
+    "note": "iOS Settings → Island: switch that puts Back and Forward on the Island (iPhone and iPad). On by default."
+  },
+  "ios.settings.islandHistoryButtonsHelp": {
+    "message": "Turn them off to show Reload in their place. You can also pull down on a page to reload it.",
+    "note": "iOS Settings → Island: footer under the Back and Forward switch. Applies to every Island, iPhone and iPad."
+  },
+  "ios.settings.islandPosition": {
+    "message": "Position",
+    "note": "iOS Settings → Island: picker for where the Island sits on the screen, under the Island header."
+  },
+  "ios.settings.islandPosition.bottom": {
+    "message": "Bottom",
+    "note": "iOS Settings → Appearance → Island position: along the bottom of the screen (the default)."
+  },
+  "ios.settings.islandPosition.top": {
+    "message": "Top",
+    "note": "iOS Settings → Appearance → Island position: along the top of the screen."
+  },
+  "ios.settings.island": {
+    "message": "Island",
+    "note": "iOS Settings: header over the Island position and hide-while-scrolling rows. The product name Island stays untranslated."
+  },
+  "ios.settings.privacySync": {
+    "message": "Privacy & Sync",
+    "note": "iOS Settings: header over the Blanc Blocker and Sync rows."
+  },
+  "ios.island.stop": {
+    "message": "Stop loading",
+    "note": "iOS Island: accessible name of the reload button while a page loads."
+  },
+  "ios.island.closePrivateTab": {
+    "message": "Close Private Tab",
+    "note": "iOS Island page menu: first item on a private tab; closes it and leaves private browsing"
+  },
+  "ios.island.pageActions": {
+    "message": "Page actions",
+    "note": "iOS Island: accessible name of the leading mark that opens the page menu."
+  },
+  "ios.island.collapse": {
+    "message": "Collapse Island",
+    "note": "iOS palette: accessible name of the button that closes the palette back into the Island."
+  },
+  "ios.palette.placeholder": {
+    "message": "Search, enter URL or / for commands",
+    "note": "iOS palette: placeholder of the address field."
+  },
+  "ios.palette.clear": {
+    "message": "Clear search",
+    "note": "iOS palette: accessible name of the button that empties the address field."
+  },
+  "ios.palette.noCommand": {
+    "message": "No matching command",
+    "note": "iOS palette: shown when what follows / matches no command."
+  },
+  "ios.palette.noMatches": {
+    "message": "No matches. Press Return to open it as an address or search.",
+    "note": "iOS palette: shown when typed text matches no tab, Favorite or history entry; Return is the keyboard's return key."
+  },
+  "ios.palette.editAddress": {
+    "message": "Edit address",
+    "note": "iOS palette: accessible name of the row that shows the current page's full address; tapping it puts the address in the field to edit."
+  },
+  "ios.island.pageZoom": {
+    "message": "Page Zoom",
+    "note": "iOS Sunrise menu: submenu holding Zoom In, Zoom Out and Actual Size for the current page."
+  },
+  "ios.island.desktopSite": {
+    "message": "Request Desktop Website",
+    "note": "iOS Sunrise menu: reloads the page asking the site for its desktop version."
+  },
+  "ios.island.mobileSite": {
+    "message": "Request Mobile Website",
+    "note": "iOS Sunrise menu: shown in place of Request Desktop Website once the desktop version was asked for; reloads the page as a phone again."
+  },
+  "ios.island.allowAds": {
+    "message": "Allow Ads on {site}",
+    "note": "iOS Sunrise menu: shown while Blanc Blocker blocks on the page's site; stops blocking there. {site} is a host without www., such as metmuseum.org. Worded by state instead of a checkmark (owner, 2026-12-13)."
+  },
+  "ios.island.blockAds": {
+    "message": "Block Ads on {site}",
+    "note": "iOS Sunrise menu: shown while ads are allowed on the page's site; blocks them there again. {site} is a host without www., such as metmuseum.org."
+  },
+  "ios.appLink.message": {
+    "message": "This page wants to open another app.",
+    "note": "iOS: message of the alert shown when a tapped link belongs to another app (an App Store or maps link). The alert's title is the site; its buttons are Cancel and Open."
+  },
+  "ios.downloads.failed": {
+    "message": "Couldn’t download {file}",
+    "note": "iOS: notice over the Island when a download fails; {file} is the file name."
+  },
+  "ios.tabs.openTabs": {
+    "message": "Open tabs",
+    "note": "iOS palette and tab grid: heading over the open tabs."
+  },
+  "ios.tabs.switchTo": {
+    "message": "Switch to {title}",
+    "note": "iOS tab grid: accessible name of a tab card; {title} is the tab's title."
+  },
+  "ios.tabs.close": {
+    "message": "Close {title}",
+    "note": "iOS palette and tab grid: accessible name of a tab's close button; {title} is the tab's title."
+  },
+  "ios.tabs.closedUndo": {
+    "message": "Tab closed. Undo is available.",
+    "note": "iPhone and iPad: spoken to VoiceOver when a tab closes and Undo can bring it back (the banner shows tabs.closedToast and Undo)."
+  },
+  "ios.tabs.startPage": {
+    "message": "Start Page",
+    "note": "iOS: the title of a tab showing the start page, on the Island and in the tab list."
+  },
+  "ios.pages.syncUnavailable": {
+    "message": "Sync isn’t available in this build yet.",
+    "note": "iOS: legacy web Settings page message when it asks the app to start a sync."
+  },
+  "ios.pages.supporterUnavailable": {
+    "message": "Supporter activation isn’t available in this build yet.",
+    "note": "iOS: legacy web Settings page message when it asks the app to activate a Patron key."
+  },
+  "ios.settings.backgroundRefreshOff": {
+    "message": "Background App Refresh is off for Blanc, so other devices’ changes arrive when you open it. Turn it on in iOS Settings → Apps → Blanc.",
+    "note": "Native iOS Settings → Sync: shown while iOS has Background App Refresh off for Blanc (M18 §6)."
+  },
+  "ios.welcome.title": {
+    "message": "Sync your devices",
+    "note": "iOS first-minute walkthrough (M18 §3): the Welcome card's heading, under the stacked wordmark and above the line about bringing tabs, Spaces and Favorites from Blanc on a computer. Replaced “Your Blanc, in your pocket.” (owner, December 13, 2026); it names no device, so it has no iPad wording."
+  },
+  "ios.welcome.body": {
+    "message": "Bring the tabs, Spaces and Favorites from Blanc on your computer.",
+    "note": "iOS walkthrough: the Welcome card's line under the heading."
+  },
+  "ios.welcome.browse": {
+    "message": "Browse without pairing",
+    "note": "iOS walkthrough: the quiet second action on the Welcome card; skips pairing."
+  },
+  "ios.welcome.connected": {
+    "message": "Connected to “{name}”",
+    "note": "iOS walkthrough: small heading on the What arrived card; {name} is the sync's name."
+  },
+  "ios.welcome.arrived": {
+    "message": "Here’s what arrived",
+    "note": "iOS walkthrough: the What arrived card's heading, over counts of what came from the computer."
+  },
+  "ios.welcome.tabsOn": {
+    "message": "Open tabs on {device}",
+    "note": "iOS walkthrough: a What arrived row; {device} is a computer's name, the count is beside it."
+  },
+  "ios.welcome.settings": {
+    "message": "Your settings",
+    "note": "iOS walkthrough: a What arrived row with a check mark."
+  },
+  "ios.welcome.spaces": {
+    "message": "Spaces",
+    "note": "iOS walkthrough: a What arrived row; the count of shared Spaces is beside it."
+  },
+  "ios.welcome.spacesLater": {
+    "message": "To bring your Spaces too, turn on Keep Spaces and groups in sync in Settings → Sync on your computer.",
+    "note": "iOS walkthrough: shown on What arrived when the computer doesn't share its Spaces."
+  },
+  "ios.welcome.arriving": {
+    "message": "Bringing them over…",
+    "note": "iOS walkthrough: What arrived while the first sync still runs."
+  },
+  "ios.welcome.continue": {
+    "message": "Continue",
+    "note": "iOS walkthrough: moves to the next card."
+  },
+  "ios.welcome.shareTitle": {
+    "message": "Share from this iPhone",
+    "note": "iOS walkthrough: the Share back card's heading, over two switches that are off by default."
+  },
+  "ios.welcome.shareTitle.ipad": {
+    "message": "Share from this iPad",
+    "note": "iPad: ios.welcome.shareTitle's counterpart on an iPad. SyncCopy uses a key's .ipad sibling there."
+  },
+  "ios.menu.requestMobileSite": {
+    "message": "Request Mobile Website",
+    "note": "iPad Sunrise menu: asks this site for its phone layout, as Safari's item does. iPads get desktop sites by default."
+  },
+  "ios.menu.requestDesktopSite": {
+    "message": "Request Desktop Website",
+    "note": "iPad Sunrise menu: on a site set to its phone layout, goes back to the desktop site."
+  },
+  "menu.focusNextPane": {
+    "message": "Focus Next Pane",
+    "note": "iPad menu bar, Tabs: moves focus to the split's other pane (⌥⌘→)."
+  },
+  "menu.focusPreviousPane": {
+    "message": "Focus Previous Pane",
+    "note": "iPad menu bar, Tabs: moves focus to the split's other pane (⌥⌘←)."
+  },
+  "ios.welcome.shareBody": {
+    "message": "Both stay off until you turn them on. You can change them later in Settings → Sync.",
+    "note": "iOS walkthrough: the Share back card's line under the heading."
+  },
+  "ios.welcome.privacyTitle": {
+    "message": "Your privacy",
+    "note": "iOS walkthrough: the Privacy card's heading."
+  },
+  "ios.welcome.measureUsage": {
+    "message": "Measure usage",
+    "note": "iOS walkthrough and Settings → Privacy: the switch for the anonymous launch count (F21)."
+  },
+  "ios.welcome.measureUsageHelp": {
+    "message": "Each time you open Blanc, it sends one anonymous count: a random ID for this install, the app version and the iOS version. Never what you browse. See blanc.day/privacy.",
+    "note": "iOS walkthrough: under the Measure usage switch; says exactly what the launch ping carries."
+  },
+  "ios.welcome.suggestionsHelp": {
+    "message": "While you type a search, the text goes to your search provider, which sends back suggestions. Never from a private tab, and never an address, pasted text or anything that looks like a password or key.",
+    "note": "iOS walkthrough: under the Search suggestions switch on the privacy card; says what is sent to the chosen search engine and what never is."
+  },
+  "ios.welcome.showAgain": {
+    "message": "Show the welcome again",
+    "note": "iOS Settings → About: replays the first-minute walkthrough."
+  },
+  "ios.defaultBrowser.title": {
+    "message": "Open links in Blanc",
+    "note": "iOS walkthrough: the default-browser card's heading (shown once Apple grants the entitlement)."
+  },
+  "ios.defaultBrowser.body": {
+    "message": "Make Blanc your default browser so links from Messages, Mail and other apps open here.",
+    "note": "iOS walkthrough: the default-browser card's line."
+  },
+  "ios.defaultBrowser.open": {
+    "message": "Open Settings",
+    "note": "iOS: opens iOS's Default Apps screen."
+  },
+  "ios.defaultBrowser.notNow": {
+    "message": "Not now",
+    "note": "iOS walkthrough: skips the default-browser card."
+  },
+  "ios.defaultBrowser.done": {
+    "message": "Blanc is your default browser",
+    "note": "iOS walkthrough and Settings: shown once iOS says Blanc is the default browser."
+  },
+  "ios.defaultBrowser.row": {
+    "message": "Default browser",
+    "note": "iOS Settings → Browsing: the default-browser row."
+  },
+  "ios.defaultBrowser.notBlanc": {
+    "message": "Not Blanc",
+    "note": "iOS Settings: the default-browser row's value when another browser is the default or iOS didn't say."
+  },
+  "menu.newMiniWindow": {
+    "message": "New Mini Window",
+    "note": "Menu command (File menu, macOS Dock menu) that opens a mini window: a small Blanc window that isn't saved and closes after an hour unused. Title case like the other menu commands."
+  },
+  "mini.openInBlanc": {
+    "message": "Open in Blanc",
+    "note": "Button at the front of the Island in a mini window (a small window that isn't saved), and a File menu command there: keeps the mini window as an ordinary Blanc window. Keep \"Blanc\" untranslated.",
+    "maxLength": 18
+  },
+  "mini.openInBlanc.title": {
+    "message": "Keep this mini window as an ordinary Blanc window",
+    "note": "Tooltip of the Island's Open in Blanc button in a mini window."
+  },
+  "mini.moveToSpace.label": {
+    "message": "Move to Space — move this mini window's tabs to a Space",
+    "note": "Accessible name of the Spaces button beside Open in Blanc on a mini window's Island (#1734): moves every tab of the mini window into a Space, then closes it."
+  },
+  "mini.moveToSpace.title": {
+    "message": "Move this mini window's tabs to a Space",
+    "note": "Tooltip of the Spaces button beside Open in Blanc on a mini window's Island (#1734)."
+  },
+  "mini.moveToSpace.menu": {
+    "message": "Move to Space",
+    "note": "File menu submenu in a mini window (#1734): lists the profile's Spaces and New space…; choosing one moves the mini window's tabs there."
+  },
+  "mini.switch.anotherWindow": {
+    "message": "Another window",
+    "note": "Quick Switcher row in a mini window (#1734): where a tab elsewhere is, when its window shows no Space. Shown after the site, e.g. \"example.com · Another window\"."
+  },
+  "mini.switch.gone": {
+    "message": "That tab isn't open anymore.",
+    "note": "Quick Switcher notice in a mini window (#1734): the tab picked closed since the list was built; the panel stays open."
+  },
+  "mini.switch.busy": {
+    "message": "Blanc couldn't open that Space just now. Try again.",
+    "note": "Quick Switcher notice in a mini window (#1734): the picked tab's Space couldn't open now (busy, or its profile unavailable); the row stays for another try."
+  },
+  "ws.moveMode.header": {
+    "message": "Move this window to…",
+    "note": "Heading of the Spaces menu opened from a mini window (#1734): choosing a Space moves the window's tabs there and closes the window."
+  },
+  "ws.error.miniUnmovable": {
+    "message": "A private tab, or a page that's playing sound, using the camera or microphone, sharing the screen or showing a pop-up, can't move to a space. Close or stop it, then try again.",
+    "note": "Spaces menu error in a mini window (#1734): a page that can't go to a Space stops the move; nothing moved."
+  },
+  "mini.openInBlanc.label": {
+    "message": "Open in Blanc — keep this mini window as an ordinary Blanc window",
+    "note": "Accessible name of the Island's Open in Blanc button in a mini window."
+  },
+  "settings.general.miniWindow.label": {
+    "message": "Mini window shortcut",
+    "note": "Settings → General: setting name. A keyboard shortcut that works in every app and opens a mini window (a small Blanc window)."
+  },
+  "settings.general.miniWindow.hint": {
+    "message": "Opens a small Blanc window over the app you're in, while Blanc is running. A mini window isn't saved, and closes after an hour unused. Open in Blanc keeps it.",
+    "note": "Settings → General: explanation under the Mini window shortcut setting. \"Open in Blanc\" is the name of the button in a mini window (mini.openInBlanc)."
+  },
+  "settings.general.miniWindow.unavailable": {
+    "message": "Another app is using this shortcut, or your desktop doesn't allow it. Choose another.",
+    "note": "Settings → General: shown under the Mini window shortcut setting when the chosen shortcut can't be used."
+  },
+  "settings.general.miniWindow.off": {
+    "message": "Off",
+    "note": "Settings → General → Mini window shortcut: option (no shortcut; the default).",
+    "maxLength": 19
+  },
+  "settings.general.miniWindow.shortcut.altCmdN": {
+    "message": "⌥⌘N",
+    "note": "Settings → General → Mini window shortcut: option on macOS, Option-Command-N. Keep the symbols."
+  },
+  "settings.general.miniWindow.shortcut.ctrlAltSpaceMac": {
+    "message": "⌃⌥Spacebar",
+    "note": "Settings → General → Mini window shortcut: option on macOS, Control-Option-Spacebar. Translate only the name of the spacebar key."
+  },
+  "settings.general.miniWindow.shortcut.ctrlAltSpace": {
+    "message": "Ctrl+Alt+Spacebar",
+    "note": "Settings → General → Mini window shortcut: option on Windows and Linux. Use the key names keyboards in your language print (for example Strg in German)."
+  },
+  "settings.general.miniWindow.shortcut.ctrlShiftSpace": {
+    "message": "Ctrl+Shift+Spacebar",
+    "note": "Settings → General → Mini window shortcut: option on Windows and Linux. Use the key names keyboards in your language print (for example Strg and Umschalt in German)."
+  },
+  "settings.general.miniWindowLinks.label": {
+    "message": "Open links from other apps in a mini window",
+    "note": "Settings → General switch (#1734): links from other apps that match no link rule open in a mini window (a small window that isn't saved)."
+  },
+  "settings.general.miniWindowLinks.hint": {
+    "message": "Links that match a rule still go where the rule says.",
+    "note": "Hint under that switch: link rules (Settings → Profiles) still win over the mini window."
+  },
+  "sharedSpaces.switch.android": {
+    "message": "Keep Spaces and groups in sync on this phone",
+    "note": "Blanc for Android: the iPhone string with \"this phone\"."
+  },
+  "sharedSpaces.switch.line.android": {
+    "message": "Tabs in your shared Spaces are synced from this phone.",
+    "note": "Blanc for Android: the iPhone string with \"this phone\"."
+  },
+  "sharedSpaces.saveThisPhone": {
+    "message": "Save This Phone as a Space",
+    "note": "Blanc for Android: the iPhone string with \"this phone\"."
+  },
+  "sharedSpaces.recoveryName.android": {
+    "message": "{name} · kept on this phone",
+    "note": "Blanc for Android: the iPhone string with \"this phone\"."
+  },
+  "sharedSpaces.deletedEverywhere.android": {
+    "message": "Deleted everywhere. Undo keeps a copy on this phone.",
+    "note": "Blanc for Android: the iPhone string with \"this phone\"."
+  },
+  "bringSpace.action.android": {
+    "message": "Bring to this phone",
+    "note": "Blanc for Android: the iPhone string with \"this phone\"."
+  },
+  "android.settings.more": {
+    "message": "More",
+    "note": "Android Settings: heading of the section holding Chromium’s own pages (Site settings, Accessibility, Notifications, Downloads)."
+  },
+  "android.settings.islandPosition": {
+    "message": "Island position",
+    "note": "Android Settings → Appearance: row choosing whether the Island sits at the top or the bottom of the screen."
+  },
+  "android.settings.islandPosition.top": {
+    "message": "Top",
+    "note": "Android Settings → Island position: the Island sits at the top of the screen."
+  },
+  "android.settings.islandPosition.bottom": {
+    "message": "Bottom",
+    "note": "Android Settings → Island position: the Island sits at the bottom of the screen."
+  },
+  "android.settings.autofill.title": {
+    "message": "Autofill passwords",
+    "note": "Label for the switch that lets the Android password manager fill forms in Blanc.",
+    "androidOnly": true
+  },
+  "android.settings.autofill.summary": {
+    "message": "Lets the password manager you choose in Android, like Bitwarden, Proton Pass or 1Password, fill passwords in Blanc, and other forms where it supports them. Google Password Manager doesn't fill in Blanc.",
+    "note": "Text under the autofill switch explaining which Android password managers work in Blanc.",
+    "androidOnly": true
+  },
+  "android.settings.autofill.managed": {
+    "message": "Your organization manages this setting.",
+    "note": "Replaces the switch summary when policy blocks third-party password managers.",
+    "androidOnly": true
+  },
+  "android.settings.autofill.choose": {
+    "message": "Choose password manager",
+    "note": "Opens the Android settings where the person chooses a password manager.",
+    "androidOnly": true
+  },
+  "android.settings.autofill.chooseSummary": {
+    "message": "Takes effect the next time Blanc starts.",
+    "note": "Shown under Choose password manager. Blanc checks the selected Android service at startup.",
+    "androidOnly": true
+  },
+  "android.settings.autofill.restart": {
+    "message": "Restart Blanc to apply",
+    "note": "Brief message shown after someone changes the autofill switch.",
+    "androidOnly": true
+  },
+  "android.settings.openSourceLicenses": {
+    "message": "Open-source licenses",
+    "note": "Android Settings → About: row opening the list of open-source licenses."
+  },
+  "android.welcome.shareTitle": {
+    "message": "Share from this phone",
+    "note": "Blanc for Android walkthrough: the iPhone string ios.welcome.shareTitle with \"this phone\"."
+  },
+  "android.welcome.measureUsageHelp": {
+    "message": "Each time you open Blanc, it sends one anonymous count: a random ID for this install, the app version and the Android version. Never what you browse. See blanc.day/privacy.",
+    "note": "Blanc for Android: under the Measure usage switch in the walkthrough and Settings; ios.welcome.measureUsageHelp with the Android version. Says exactly what the launch ping carries."
+  },
+  "android.defaultBrowser.body": {
+    "message": "Make Blanc your default browser so links from other apps open here.",
+    "note": "Blanc for Android walkthrough: the default-browser step, ios.defaultBrowser.body without iPhone app names."
+  },
+  "android.defaultBrowser.open": {
+    "message": "Set as default",
+    "note": "Blanc for Android walkthrough: the button that asks Android to make Blanc the default browser (Android shows its own confirmation)."
+  },
+  "android.settings.autoRevokeSummary": {
+    "message": "To protect your data, let Blanc remove permissions from sites that you haven’t visited recently",
+    "note": "Android Settings → Site settings: summary under the unused-permissions switch (replaces Chromium’s text, which names Chrome)."
+  },
+  "android.licenses.title": {
+    "message": "Open-source licenses",
+    "note": "Android Settings → About → Open-source licenses. Legal documents remain verbatim; this key is page interface text."
+  },
+  "android.licenses.intro": {
+    "message": "Read Blanc's licenses and notices below. Chromium's credits list its own licenses and third-party components.",
+    "note": "Android Settings → About → Open-source licenses. Legal documents remain verbatim; this key is page interface text."
+  },
+  "android.licenses.chromiumCredits": {
+    "message": "Chromium licenses and credits",
+    "note": "Android Settings → About → Open-source licenses. Legal documents remain verbatim; this key is page interface text."
+  },
+  "android.licenses.license": {
+    "message": "Blanc software license",
+    "note": "Android Settings → About → Open-source licenses. Legal documents remain verbatim; this key is page interface text."
+  },
+  "android.licenses.assetLicense": {
+    "message": "Blanc names, logos and identity assets",
+    "note": "Android Settings → About → Open-source licenses. Legal documents remain verbatim; this key is page interface text."
+  },
+  "android.licenses.thirdPartyNotices": {
+    "message": "Repository third-party notices",
+    "note": "Android Settings → About → Open-source licenses. Legal documents remain verbatim; this key is page interface text."
+  },
+  "android.licenses.chromiumForkNotices": {
+    "message": "Chromium fork notices",
+    "note": "Android Settings → About → Open-source licenses. Legal documents remain verbatim; this key is page interface text."
+  },
+  "android.licenses.loading": {
+    "message": "Loading notice…",
+    "note": "Android Settings → About → Open-source licenses. Legal documents remain verbatim; this key is page interface text."
+  },
+  "android.licenses.loadFailed": {
+    "message": "This notice could not be loaded. Open its title link to read the bundled file.",
+    "note": "Android Settings → About → Open-source licenses. Legal documents remain verbatim; this key is page interface text."
+  },
+  "favorites.import.lede": {
+    "message": "Copy your favorites and open tabs from another browser. Nothing there changes.",
+    "note": "Favorites page → Bring my stuff to Blanc: the line under the dialog title. Opening the dialog looks for other browsers."
+  },
+  "favorites.import.from": {
+    "message": "From",
+    "note": "Favorites page → Bring my stuff to Blanc: label of the menu of browser profiles and a bookmarks file."
+  },
+  "favorites.import.fileOption": {
+    "message": "Bookmarks file (HTML)…",
+    "note": "Favorites page → Bring my stuff to Blanc: last entry of the From menu; Import then opens a file picker."
+  },
+  "favorites.import.what": {
+    "message": "What to bring",
+    "note": "Favorites page → Bring my stuff to Blanc: heading of the checkboxes for what to copy."
+  },
+  "favorites.import.whatTabs": {
+    "message": "Open tabs",
+    "note": "Favorites page → Bring my stuff to Blanc: checkbox; Import then goes on to Bring Your Tabs."
+  },
+  "favorites.import.go": {
+    "message": "Import",
+    "note": "Favorites page → Bring my stuff to Blanc: the button that copies what was chosen."
+  },
+  "favorites.import.cancel": {
+    "message": "Cancel",
+    "note": "Favorites page → Bring my stuff to Blanc: closes the dialog without copying anything."
+  },
+  "favorites.manager.deleteFolderLabel": {
+    "message": "Delete folder {title}",
+    "note": "Favorites manager: accessible name of a folder row’s × button; {title} is the folder. What was in it moves up a level."
+  },
+  "favorites.import.tabsSkipped": {
+    "message": "Open tabs weren’t brought over.",
+    "note": "Favorites page → Bring my stuff to Blanc: added after the result when Open tabs was ticked but the favorites import was cancelled or failed, so Blanc did not go on to Bring Your Tabs."
+  },
+  "start.billboard.blocked": {
+    "message": "{count, plural, one {# ad blocked this week} other {# ads blocked this week}}",
+    "note": "Start Page: the line under the clock, the count alone; lowercase by design."
+  },
+  "start.widgets.heading": {
+    "message": "Widgets",
+    "note": "Start Page → Customize: heading over the widget switches."
+  },
+  "start.widgets.unconfirmed": {
+    "message": "Could not confirm the widget change. Try again.",
+    "note": "Start Page → Customize: shown when a widget change could not be saved."
+  },
+  "start.widgets.move": {
+    "message": "Move {name}",
+    "note": "Start Page: accessible name of a widget card's grip; {name} is the card's title."
+  },
+  "start.widgets.movedLeft": {
+    "message": "{name} is now on the left, position {position}.",
+    "note": "Start Page: announced after a card moves into the left column; {position} counts from 1."
+  },
+  "start.widgets.movedRight": {
+    "message": "{name} is now on the right, position {position}.",
+    "note": "Start Page: announced after a card moves into the right column; {position} counts from 1."
+  },
+  "start.widgets.resize": {
+    "message": "Resize {name}",
+    "note": "Start Page: accessible name of a card's resize edge."
+  },
+  "start.widgets.size": {
+    "message": "Size {size} of {count}",
+    "note": "Start Page: value of a card's resize edge, one of the fixed sizes."
+  },
+  "start.widgets.sizeAuto": {
+    "message": "Fits the column",
+    "note": "Start Page: value of a card's resize edge when it has no fixed size."
+  },
+  "start.widgets.resized": {
+    "message": "{name} is now size {size} of {count}.",
+    "note": "Start Page: announced after a card takes a fixed size."
+  },
+  "start.widgets.resizedAuto": {
+    "message": "{name} fits its column again.",
+    "note": "Start Page: announced after a card goes back to fitting its column."
+  },
+  "start.shortcuts.heading": {
+    "message": "Shortcuts",
+    "note": "Start Page → Customize: heading over the shortcut count stepper."
+  },
+  "start.shortcuts.fewer": {
+    "message": "Fewer shortcuts",
+    "note": "Start Page → Customize: the stepper's minus button."
+  },
+  "start.shortcuts.more": {
+    "message": "More shortcuts",
+    "note": "Start Page → Customize: the stepper's plus button."
+  },
+  "start.shortcuts.count": {
+    "message": "{count} shortcuts",
+    "note": "Start Page → Customize: the stepper's value, read aloud."
+  },
+  "start.shortcuts.sofar": {
+    "message": "{count, plural, one {# site so far.} other {# sites so far.}} More appear as you browse.",
+    "note": "Start Page → Customize: shown when Blanc knows fewer sites than the chosen count."
+  },
+  "start.devices.tabs": {
+    "message": "{count, plural, one {# tab} other {# tabs}}",
+    "note": "Start Page → On your other devices: a device's tab count beside its name."
+  },
+  "start.devices.more": {
+    "message": "{count, plural, one {# more tab} other {# more tabs}}",
+    "note": "Start Page → On your other devices: button showing a device's remaining tabs."
+  },
+  "start.devices.fewer": {
+    "message": "Show fewer",
+    "note": "Start Page → On your other devices: button folding a device's list back to three."
+  },
+  "start.mahjong.play": {
+    "message": "Play Blanc Mahjong",
+    "note": "Start Page footer: the link that opens Blanc Mahjong."
+  },
+  "android.contextMenu.privateTab": {
+    "message": "Open in private tab",
+    "note": "Blanc for Android: Long-press a link to open it in a private tab.",
+    "androidOnly": true
+  },
+  "android.contextMenu.newBlancTab": {
+    "message": "Open in new tab in Blanc",
+    "note": "Blanc for Android: Open a link from a Custom Tab in a new tab in the full Blanc browser.",
+    "androidOnly": true
+  },
+  "settings.general.hardwareVideoDecoding.label": {
+    "message": "Use hardware video decoding",
+    "note": "Windows video playback setting in Settings → General → Browsing."
+  },
+  "settings.general.hardwareVideoDecoding.hint": {
+    "message": "If videos flicker, turn this off. Quit and reopen Blanc to apply the change.",
+    "note": "Windows video playback setting in Settings → General → Browsing."
+  },
+  "player.menu.window": {
+    "message": "Window",
+    "note": "Blanc Player: top-level Window menu name (macOS)."
+  },
+  "player.menu.zoomWindow": {
+    "message": "Zoom",
+    "note": "Blanc Player: Window menu item that zooms the window (macOS), not page zoom."
+  },
+  "player.menu.fullScreen": {
+    "message": "Enter Full Screen",
+    "note": "Blanc Player: View menu item; macOS retitles it while in full screen."
+  },
+  "player.island.brand": {
+    "message": "Blanc Player",
+    "note": "Blanc Player: the app's name at the front of its Island. A product name; keep it as is."
+  },
+  "player.island.blanc": {
+    "message": "Blanc",
+    "note": "Blanc Player: the Island button that switches to Blanc. A product name."
+  },
+  "player.island.blancLabel": {
+    "message": "Switch to Blanc",
+    "note": "Blanc Player: accessible name and tooltip of the Island button that brings Blanc to the front."
+  },
+  "player.notice.firstVisit.lead": {
+    "message": "Blanc Player plays protected video for Blanc.",
+    "note": "Blanc Player: bold first sentence of the line shown under the Island the first time Player opens a page."
+  },
+  "player.notice.firstVisit.body": {
+    "message": "Your tabs, Favorites and Spaces stay in Blanc.",
+    "note": "Blanc Player: second sentence of the first-visit line. Favorites and Spaces are Blanc features."
+  },
+  "player.notice.gotIt": {
+    "message": "Got it",
+    "note": "Blanc Player: button that dismisses the first-visit line for good."
+  },
+  "player.notice.saved": {
+    "message": "Saved to Downloads",
+    "note": "Blanc Player: line under the Island after a download finishes."
+  },
+  "player.notice.show": {
+    "message": "Show",
+    "note": "Blanc Player: button on the download line that shows the file in its folder."
+  },
+  "player.notice.updateReady": {
+    "message": "A Blanc Player update is ready.",
+    "note": "Blanc Player: line under the Island when an update has downloaded."
+  },
+  "player.notice.restart": {
+    "message": "Restart to Update",
+    "note": "Blanc Player: button on the update line that restarts Player to install the update."
+  },
+  "player.home.subtitle": {
+    "message": "Plays protected video for Blanc. Sites open here when Blanc sends them.",
+    "note": "Blanc Player: line under the name in the window shown when Player is opened directly."
+  },
+  "player.home.empty": {
+    "message": "Open a protected video in Blanc and it will play here.",
+    "note": "Blanc Player: shown in the recent-sites window before Player has played any site."
+  },
+  "player.home.openBlanc": {
+    "message": "Open Blanc",
+    "note": "Blanc Player: button in the recent-sites window that brings Blanc to the front."
+  },
+  "player.home.list": {
+    "message": "Recent sites",
+    "note": "Blanc Player: accessible name of the list of sites Player has played; also the Window menu item that opens that window."
+  },
+  "player.home.remove": {
+    "message": "Remove {site} from the list",
+    "note": "Blanc Player: accessible name of the ✕ button on a recent site's row; {site} is a domain such as netflix.com."
+  },
+  "player.menu.recentSites": {
+    "message": "Recent Sites",
+    "note": "Blanc Player: Window menu and Dock menu item that opens the recent-sites window."
+  },
+  "player.settings.sites": {
+    "message": "Sites",
+    "note": "Blanc Player Settings: section of the sites Player has played."
+  },
+  "player.settings.sitesHint": {
+    "message": "Clearing a site's data signs you out of it in Blanc Player.",
+    "note": "Blanc Player Settings: hint under the Sites section."
+  },
+  "player.settings.clearData": {
+    "message": "Clear Site Data",
+    "note": "Blanc Player Settings: button on a site's row that clears its cookies and storage."
+  },
+  "player.settings.cleared": {
+    "message": "Cleared",
+    "note": "Blanc Player Settings: shown on a site's row after its data was cleared."
+  },
+  "player.settings.noSites": {
+    "message": "No sites yet.",
+    "note": "Blanc Player Settings: the Sites section before Player has played any site."
+  },
+  "player.settings.blockAds": {
+    "message": "Block ads and trackers",
+    "note": "Blanc Player Settings: switch for Blanc Blocker."
+  },
+  "player.settings.allowedSites": {
+    "message": "Sites allowed to show ads",
+    "note": "Blanc Player Settings: list under the blocker switch."
+  },
+  "player.settings.noneAllowed": {
+    "message": "None.",
+    "note": "Blanc Player Settings: empty list of sites allowed to show ads, or of saved permissions."
+  },
+  "player.settings.permissions": {
+    "message": "Permissions",
+    "note": "Blanc Player Settings: section of remembered camera, microphone, notification and local-network choices."
+  },
+  "player.settings.onePasswordFill": {
+    "message": "Fill logins from 1Password",
+    "note": "Blanc Player Settings: switch for 1Password fill."
+  },
+  "player.settings.onePasswordAccount": {
+    "message": "1Password account",
+    "note": "Blanc Player Settings: field for the 1Password account to use (its sign-in address or name)."
+  },
+  "player.settings.languageHint": {
+    "message": "Applies the next time Blanc Player opens.",
+    "note": "Blanc Player Settings: hint under the language menu."
+  },
+  "player.settings.about": {
+    "message": "About",
+    "note": "Blanc Player Settings: last section, with the version and Check for Updates."
+  },
+  "player.settings.version": {
+    "message": "Version {version}",
+    "note": "Blanc Player Settings: the running version, such as 1.54.0."
+  },
+  "player.menu.allowAds": {
+    "message": "Allow Ads on {site}",
+    "note": "Blanc Player: View menu item that stops blocking on the page's site; {site} is a host such as www.netflix.com."
+  },
+  "player.menu.blockAds": {
+    "message": "Block Ads on {site}",
+    "note": "Blanc Player: View menu item that blocks ads on the page's site again; {site} is a host such as www.netflix.com."
+  },
+  "player.menu.openLinkInBlanc": {
+    "message": "Open Link in Blanc",
+    "note": "Blanc Player: page context menu item on a link; opens it in Blanc."
+  },
+  "android.favorites.sort": {
+    "message": "Sort",
+    "note": "Android Favorites page: the title bar button that opens the sort menu.",
+    "androidOnly": true
+  },
+  "android.favorites.sort.newest": {
+    "message": "Newest",
+    "note": "Android Favorites page → sort menu: newest saved first.",
+    "androidOnly": true
+  },
+  "android.favorites.sort.oldest": {
+    "message": "Oldest",
+    "note": "Android Favorites page → sort menu: oldest saved first.",
+    "androidOnly": true
+  },
+  "android.favorites.sort.az": {
+    "message": "A to Z",
+    "note": "Android Favorites page → sort menu: by name, A to Z.",
+    "androidOnly": true
+  },
+  "android.favorites.sort.za": {
+    "message": "Z to A",
+    "note": "Android Favorites page → sort menu: by name, Z to A.",
+    "androidOnly": true
+  },
+  "android.favorites.searchClose": {
+    "message": "Close search",
+    "note": "Android Favorites page: button that closes the search field.",
+    "androidOnly": true
+  },
+  "android.favorites.select": {
+    "message": "Select",
+    "note": "Android Favorites page → the ⋮ menu: start choosing several favorites to move or remove.",
+    "androidOnly": true
+  },
+  "android.favorites.empty": {
+    "message": "No favorites yet. Pages you save to Favorites appear here.",
+    "note": "Android Favorites page: shown when there are no favorites at all.",
+    "androidOnly": true
+  },
+  "android.favorites.create": {
+    "message": "Create",
+    "note": "Android Favorites page → New folder dialog: the button that makes the folder.",
+    "androidOnly": true
+  },
+  "android.favorites.moveHere": {
+    "message": "Move to {folder}",
+    "note": "Android Favorites page → Move to…: the button that moves the chosen items into {folder}, the folder open in the picker.",
+    "androidOnly": true
+  },
+  "android.favorites.newFolderHere": {
+    "message": "New folder here",
+    "note": "Android Favorites page → Move to…: makes a folder inside the folder open in the picker.",
+    "androidOnly": true
+  },
+  "android.favorites.removed": {
+    "message": "{count, plural, one {Removed # favorite} other {Removed # favorites}}",
+    "note": "Android Favorites page: the bar shown after removing favorites, beside Undo.",
+    "androidOnly": true
+  },
+  "android.favorites.folderDeleted": {
+    "message": "Deleted {folder}. What was inside moved up a level.",
+    "note": "Android Favorites page: the bar shown after deleting a folder, beside Undo. Deleting a folder keeps its favorites and folders, one level up.",
+    "androidOnly": true
+  },
+  "android.favorites.undoFailed": {
+    "message": "Couldn’t undo. Favorites changed since.",
+    "note": "Android Favorites page: shown when Undo can’t run because something changed after the action.",
+    "androidOnly": true
+  },
+  "android.favorites.error.fixed": {
+    "message": "Favorites can’t be added to this folder.",
+    "note": "Android Favorites page: refusal for a folder from another browser (Bookmarks bar, Other bookmarks), which can be emptied but not added to.",
+    "androidOnly": true
+  },
+  "android.favorites.error.failed": {
+    "message": "That didn’t work. Try again.",
+    "note": "Android Favorites page: a change failed for a reason with no message of its own.",
+    "androidOnly": true
+  },
+  "android.favorites.folderRow": {
+    "message": "{name}, folder",
+    "note": "Android Favorites page: what a screen reader says for a folder row; {name} is the folder’s name.",
+    "androidOnly": true
   }
 }

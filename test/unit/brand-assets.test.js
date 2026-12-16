@@ -21,7 +21,10 @@ test('packaged UI excludes retired B app icons and keeps Sunrise and Mahjong til
   const icons = fs.readdirSync(pages).filter((name) => /^icon-.*\.png$/.test(name));
   for (const name of ['icon.svg', ...icons]) {
     const file = path.join(pages, name);
-    const current = ['icon-sunrise.png', 'icon-sunrise-dark.png', 'icon-sunrise-gold.png', 'icon-sunrise-gold-dark.png'].includes(name);
+    const current = [
+      'icon-sunrise.png', 'icon-sunrise-dark.png', 'icon-sunrise-gold.png', 'icon-sunrise-gold-dark.png',
+      'icon-sunrise-spectrum.png', 'icon-sunrise-spectrum-dark.png', 'icon-sunrise-amber.png', 'icon-sunrise-amber-dark.png',
+    ].includes(name);
     assert.equal(filter(file, fs.statSync(file)), current, `${name}: shipped only for current Sunrise variants`);
   }
   for (const name of fs.readdirSync(pages).filter((name) => name.startsWith('mahjong-'))) {
@@ -107,12 +110,10 @@ test('current and archived icon artwork retain their canonical identity sources'
   const platformSource = fs.readFileSync(path.join(ROOT, 'assets/sunrise-app-icon.png'));
   const platformIcon = fs.readFileSync(path.join(ROOT, 'build/icon.png'));
   assert.deepEqual(platformIcon, platformSource);
-  assert.deepEqual(
-    fs.readFileSync(path.join(ROOT, 'ios/Blanc/Blanc/Assets.xcassets/AppIcon.appiconset/icon-sunrise.png')),
-    platformIcon,
-  );
-  const appIconCatalog = JSON.parse(source('ios/Blanc/Blanc/Assets.xcassets/AppIcon.appiconset/Contents.json'));
-  assert.equal(appIconCatalog.images[0].filename, 'icon-sunrise.png');
+  // The iPhone icon is the Icon Composer package (ios-app-icons.test.js); the
+  // flat asset-catalog icon it replaced must not come back beside it.
+  assert.equal(fs.existsSync(path.join(ROOT, 'ios/Blanc/Blanc/Assets.xcassets/AppIcon.appiconset')), false);
+  assert.equal(fs.existsSync(path.join(ROOT, 'ios/Blanc/Blanc/AppIcons/AppIcon.icon/icon.json')), true);
   assert.ok(fs.statSync(path.join(ROOT, 'build/windows-icons/icon-sunrise.ico')).size > 10_000);
 });
 
@@ -199,62 +200,101 @@ async function regionBounds(relativePath, region, predicate) {
 
 const isInk = (r, g, b, a) => a > 24 && ((r + g + b) / 3) < 128;
 
-test('the website brand component paints the Sunrise silhouette in currentColor', () => {
-  const component = source('site/src/components/BrandMark.astro');
-  assert.match(component, /data:image\/png;base64,/, 'embeds the raster silhouette');
-  assert.match(component, /mask/, 'paints through the alpha as a mask');
-  assert.match(component, /currentColor/, 'takes the page ink');
-  assert.doesNotMatch(component, new RegExp(NEW_GEOMETRY.replace('.', '\\.')), 'drops the retired B');
-  assert.doesNotMatch(component, /blanc-cutout/);
+test('no website page paints the retired ink Sunrise', () => {
+  // December 13, 2026: every Sunrise on the site is the gold artwork. The
+  // last ink one, the Media page's floating bar, uses the gold lockup mark.
+  assert.equal(fs.existsSync(path.join(ROOT, 'site/src/components/BrandMark.astro')), false, 'the ink BrandMark component is gone');
+  const media = source('site/src/pages/media.astro');
+  assert.match(media, /<img class="media-index-mark" src="\/lockup\/sunrise-mark-256\.webp"/);
+  const files = [];
+  (function walk(dir) {
+    for (const name of fs.readdirSync(dir)) {
+      const full = path.join(dir, name);
+      if (fs.statSync(full).isDirectory()) walk(full);
+      else if (/\.(astro|css|js|mjs)$/.test(name)) files.push(full);
+    }
+  })(path.join(ROOT, 'site/src'));
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /BrandMark|blanc-mark--small/, path.relative(ROOT, file));
+  }
 });
 
-test('the website favicon carries the Sunrise silhouette on the white tile', () => {
+test('the website favicon is the gold Sunrise with no tile, downsampled from the artwork', async () => {
+  // Owner's pick, December 13, 2026: the full gold mark sits like other sites'
+  // icons in tabs and in the Island's pinned tiles, in light and dark.
   const favicon = source('site/public/favicon.svg');
-  assert.match(favicon, /<rect width="256" height="256" rx="48" fill="#fff"\/>/, 'keeps the rounded white tile');
-  assert.match(favicon, /<image [^>]*href="data:image\/png;base64,/, 'embeds the raster silhouette');
+  assert.doesNotMatch(favicon, /<rect/, 'no tile behind the mark');
+  const embedded = favicon.match(/<image [^>]*href="data:image\/png;base64,([^"]+)"/);
+  assert.ok(embedded, 'embeds the raster artwork');
+  assert.ok(Buffer.from(embedded[1], 'base64').equals(fs.readFileSync(path.join(ROOT, 'site/public/sunrise-hero-mark.png'))),
+    'embeds the same gold mark as sunrise-hero-mark.png');
   assert.doesNotMatch(favicon, new RegExp(NEW_GEOMETRY.replace('.', '\\.')), 'drops the retired B');
+
+  const ico = fs.readFileSync(path.join(ROOT, 'site/public/favicon.ico'));
+  const sizes = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico[6 + i * 16] || 256);
+  assert.deepEqual(sizes, [16, 20, 24, 32, 40, 48, 64], 'carries a frame for each tab and tile size');
+  for (const file of ['favicon-16x16.png', 'favicon-32x32.png']) {
+    const { data, info } = await sharp(path.join(ROOT, 'site/public', file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.equal(data[3], 0, `${file} has a transparent corner, not a tile`);
+    let gold = 0;
+    for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && data[i] > data[i + 2] + 40) gold += 1;
+    assert.ok(gold > info.width, `${file} draws the gold mark`);
+  }
 });
 
-test('logo.png keeps the press-kit geometry with the square Sunrise mark', async () => {
-  const mark = await boundsOf(path.join(ROOT, 'site/public/logo.png'), isInk);
-  assert.ok(mark.height >= 805 && mark.height <= 830, `mark height is ${mark.height}px (80% of 1024, soft edges)`);
+test('logo.png keeps the press-kit geometry with the gold Sunrise mark', async () => {
+  const file = path.join(ROOT, 'site/public/logo.png');
+  const mark = await boundsOf(file, (r, g, b, a) => a > 24 && Math.min(r, g, b) < 230);
+  assert.ok(mark.height >= 756 && mark.height <= 764, `mark height is ${mark.height}px (approved aspect ratio at the 824px width)`);
   assert.ok(mark.width >= 780, `Sunrise is near-square; the B was ~697px wide, got ${mark.width}px`);
+  // Gold since December 13, 2026, as on the favicon: most of the mark is gold.
+  const { data, info } = await sharp(file).raw().toBuffer({ resolveWithObject: true });
+  let marked = 0;
+  let gold = 0;
+  for (let i = 0; i < data.length; i += info.channels) {
+    if (Math.min(data[i], data[i + 1], data[i + 2]) >= 230) continue;
+    marked += 1;
+    if (data[i] - data[i + 2] > 70) gold += 1;
+  }
+  assert.ok(gold > marked / 2, `logo.png draws the gold mark (${gold} of ${marked})`);
 });
 
 test('the launch cards carry the square Sunrise mark at the old placements', async () => {
   const v2 = await regionBounds('site/public/press/blanc-1.0-launch-card-v2.png', { left: 121, top: 110, width: 62, height: 72 }, isInk);
-  assert.ok(v2.height >= 60 && v2.height <= 64, `v2 mark height ${v2.height}px`);
+  assert.ok(v2.height >= 56 && v2.height <= 58, `v2 mark height ${v2.height}px`);
   assert.ok(v2.width >= 58, `v2 mark is near-square, got ${v2.width}px wide`);
   const v3 = await regionBounds('site/public/press/blanc-1.0-launch-card-v3.png', { left: 111, top: 93, width: 36, height: 43 }, isInk);
-  assert.ok(v3.height >= 34 && v3.height <= 38, `v3 mark height ${v3.height}px`);
+  assert.ok(v3.height >= 32 && v3.height <= 34, `v3 mark height ${v3.height}px`);
   assert.ok(v3.width >= 33, `v3 mark is near-square, got ${v3.width}px wide`);
 });
 
-test('the site lockups keep the Sunrise square and place it by the lockup construction', () => {
+test('the site lockups draw the Blanc 2.0 masters at their own geometry', () => {
   const css = source('site/src/styles/revamp.css') + source('site/src/styles/media.css');
   assert.match(css, /\.media-index-mark \{ display: block; width: 18px; height: 18px;/);
   for (const [, body] of css.matchAll(/\.media-index-mark \{([^}]*)\}/g)) {
     assert.equal(body.match(/width: (\d+)px/)?.[1], body.match(/height: (\d+)px/)?.[1], `.media-index-mark is square, got ${body.trim()}`);
   }
-  // Construction C (docs/brand-usage.md): the mark is 1.15x the l, centred on
-  // the B, 0.3x the B height away. The mark file keeps its 1024 canvas, so its
-  // box overhangs the lockup by the same share at every size.
-  const placements = {
-    small: ['90px', '22px', ['-3.588%', '-13.802%', '31.404%'], ['30.117%', '3.623%', '69.883%']],
-    display: ['155px', '40px', ['-3.784%', '-13.802%', '33.116%'], ['31.932%', '4.735%', '68.068%']],
-  };
-  for (const [size, [width, height, mark, word]] of Object.entries(placements)) {
-    assert.match(css, new RegExp(`\\.site-lockup--${size} \\{\\s*width: ${width};\\s*height: ${height};`), `${size} lockup box`);
-    assert.match(css, new RegExp(`\\.site-lockup--${size} \\.site-lockup-mark \\{\\s*left: ${mark[0]};\\s*top: ${mark[1]};\\s*width: ${mark[2]};`), `${size} mark`);
-    assert.match(css, new RegExp(`\\.site-lockup--${size} \\.site-lockup-word \\{\\s*left: ${word[0]};\\s*top: ${word[1]};\\s*width: ${word[2]};`), `${size} word`);
+  // BlancLockup.astro places the Sunrise and the H4 lettering exactly as the
+  // horizontal (H3) and stacked (S2) masters do (docs/design-system/wordmark/).
+  const lockup = source('site/src/components/BlancLockup.astro');
+  for (const [layout, file] of [['horizontal', 'horizontal'], ['stacked', 'stacked']]) {
+    const master = source(`docs/design-system/wordmark/blanc-wordmark-${file}-light.svg`);
+    const [, w, h] = master.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+    const image = master.match(/<image x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)"/);
+    const word = master.match(/<g[^>]*transform="translate\(([\d.]+) ([\d.]+)\)"/);
+    const row = lockup.match(new RegExp(`${layout}: \\{ width: ([\\d.]+), height: ([\\d.]+), sunrise: \\[([-\\d., ]+)\\], word: \\[([\\d., ]+)\\] \\}`));
+    assert.ok(row, `${layout} geometry`);
+    assert.equal(Number(row[1]), Number(w), `${layout} width`);
+    assert.equal(Number(row[2]), Number(h), `${layout} height`);
+    assert.deepEqual(row[3].split(',').map(Number), [Number(image[1]), Number(image[2]), Number(image[3])], `${layout} Sunrise`);
+    assert.deepEqual(row[4].split(',').map(Number), [Number(word[1]), Number(word[2])], `${layout} lettering`);
   }
-  // The header uses the Text-cut word (about 32px tall and under) and the
-  // footer the Display cut, each beside the square 256px mark.
-  const header = source('site/src/components/Header.astro');
-  const footer = source('site/src/components/Footer.astro');
-  for (const markup of [header, footer]) assert.match(markup, /src="\/lockup\/sunrise-mark-256\.webp"\s+width="256"\s+height="256"/);
-  assert.match(header, /site-lockup--small[\s\S]*src="\/lockup\/blanc-word-small-ink\.svg"/);
-  assert.match(footer, /site-lockup--display[\s\S]*src="\/lockup\/blanc-word-display-white\.svg"/);
+  // The masthead's small lockup and the footer's larger one; the footer's
+  // ink turns Blanc White on the homepage's dark footer.
+  assert.match(source('site/src/components/Header.astro'), /<BlancLockup class="site-lockup site-lockup--small" \/>/);
+  assert.match(source('site/src/components/Footer.astro'), /<BlancLockup class="site-lockup site-lockup--display" \/>/);
+  assert.match(css, /\.website-footer--dark \.site-lockup \{\s*color: var\(--site-wordmark-white\);\s*\}/);
 });
 
 test('the demo island hides the favicon slot on internal pages like the shipped app', () => {
@@ -264,6 +304,45 @@ test('the demo island hides the favicon slot on internal pages like the shipped 
   assert.match(art, /'#islandPill #pillFavicon\.internal'/);
   assert.match(art, /class="favicon internal"/);
   assert.match(source('src/renderer/styles.css'), /#islandPill #pillFavicon\.internal \{\s*display: none;/);
+});
+
+test('the touch icon is the light Dock icon, full bleed: the gold mark on its cream field', async () => {
+  const { data, info } = await sharp(path.join(ROOT, 'site/public/apple-touch-icon.png')).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  assert.equal(info.width, 180);
+  const at = (x, y) => data.subarray((y * info.width + x) * 4, (y * info.width + x) * 4 + 4);
+  for (const [x, y] of [[0, 0], [179, 0], [0, 179], [179, 179]]) {
+    const [r, g, b, a] = at(x, y);
+    assert.equal(a, 255, 'opaque corner: iOS fills a transparent icon with black');
+    assert.ok(r > 230 && g > 220 && b > 205 && r - b < 30, `cream corner at ${x},${y}: ${r},${g},${b}`);
+  }
+  let gold = 0;
+  for (let i = 0; i < data.length; i += 4) if (data[i] - data[i + 2] > 70) gold += 1;
+  assert.ok(gold > 2000, 'draws the gold mark');
+});
+
+test('the email signature images are the gold Sunrise on a transparent field', async () => {
+  for (const [file, size] of [
+    ['blanc-signature.png', 48],
+    ['blanc-signature-hires.png', 1024],
+    ['blanc-email-signature.png', 96],
+    ['blanc-email-signature-48.png', 48],
+  ]) {
+    const { data, info } = await sharp(path.join(ROOT, 'site/public', file)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    assert.equal(info.width, size, file);
+    assert.equal(data[3], 0, `${file} has a transparent margin`);
+    let opaque = 0;
+    let gold = 0;
+    let white = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 200) continue;
+      opaque += 1;
+      if (data[i] - data[i + 2] > 70) gold += 1;
+      if (data[i] > 245 && data[i + 1] > 245 && data[i + 2] > 245) white += 1;
+    }
+    assert.ok(gold > opaque / 2, `${file} draws the gold mark`);
+    // The ink versions had a white outline; the gold's own highlights are a sliver.
+    assert.ok(white < opaque * 0.02, `${file} carries no white edging (${white} of ${opaque})`);
+  }
 });
 
 test('the site icon links carry a version query so cached favicons refetch after a mark change', () => {
@@ -287,6 +366,12 @@ test('brand checks treat one-level platform rounding as current but catch real p
     'a two-level colour change is a real change');
   assert.equal(await pngsEquivalent(base, await png([247, 240, 229, 255, 14, 14, 14, 254])), true,
     'alpha rounding gets the same one-level allowance');
+  assert.equal(await pngsEquivalent(await png([255, 0, 0, 1, 14, 14, 14, 255]), await png([0, 0, 0, 1, 14, 14, 14, 255])), true,
+    'a nearly clear pixel whose stored colour swings with premultiplied rounding draws the same');
+  assert.equal(await pngsEquivalent(await png([255, 0, 0, 128, 14, 14, 14, 255]), await png([0, 0, 0, 128, 14, 14, 14, 255])), false,
+    'a visible translucent colour change is a real change');
+  assert.equal(await pngsEquivalent(base, await png([247, 240, 229, 128, 14, 14, 14, 255])), false,
+    'an opacity change is a real change');
   assert.equal(await pngsEquivalent(base, await png([247, 240, 229, 255], 1)), false,
     'different dimensions never match');
   assert.equal(await pngsEquivalent(Buffer.from('<svg/>'), Buffer.from('<svg/>')), false,

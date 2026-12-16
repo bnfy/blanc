@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Electron's V8 runtime requires these under the hardened runtime. -->
+  <key>com.apple.security.cs.allow-jit</key>
+  <true/>
+  <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+  <true/>
+  <!-- Web media remains subject to Blanc's per-site prompt and macOS TCC.
+       These only let the hardened runtime reach the native devices after
+       both decisions allow it. -->
+  <key>com.apple.security.device.audio-input</key>
+  <true/>
+  <key>com.apple.security.device.camera</key>
+  <true/>
+  <!-- Blanc Player has no Touch ID passkeys: keychain-access-groups and the
+       application identifier need a provisioning profile tied to the bundle
+       ID, and Player embeds none (spec 2026-11-29 Blanc Player identity). -->
+</dict>
+</plist>

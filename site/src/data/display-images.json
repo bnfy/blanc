@@ -196,46 +196,95 @@
     "height": 900
   },
   {
-    "source": "mail/screens/main.webp",
-    "sourceSha256": "12c2cb9b8bb151151c6c81536b420c146896fea2fea8fc787e452ae32c57499f",
-    "output": "mail/screens/main-1100.webp",
+    "source": "mail/screens/rule-editor.webp",
+    "sourceSha256": "e189b25fac0acf528fc224326bf825744a0feef15772253d11891c4d587358a9",
+    "output": "mail/screens/rule-editor-1100.webp",
     "width": 1100,
-    "height": 671
+    "height": 585
   },
   {
-    "source": "mail/screens/dark.webp",
-    "sourceSha256": "b0f98676697ab32f7cb72a04d456b8dac301c86b9a65c4c7892cd640e0ebf859",
-    "output": "mail/screens/dark-1100.webp",
+    "source": "mail/screens/hero-light.webp",
+    "sourceSha256": "4b7b25a6e73ec63fb76bbe6095803511cd5d8868093dbe9112c0d864e2e9bfcd",
+    "output": "mail/screens/hero-light-1100.webp",
     "width": 1100,
-    "height": 671
+    "height": 728
   },
   {
-    "source": "mail/screens/island.webp",
-    "sourceSha256": "7f05afc44c73c6a14cc5d0a8aaf26a9724b5730e977bcbcbd379812eb431fa3d",
-    "output": "mail/screens/island-1100.webp",
+    "source": "mail/screens/hero-dark.webp",
+    "sourceSha256": "903bb2aa851c32205ad25f1b7d26f5b19c6b7df4acb688086133c873e3f26228",
+    "output": "mail/screens/hero-dark-1100.webp",
     "width": 1100,
-    "height": 671
+    "height": 668
   },
   {
-    "source": "mail/screens/zero.webp",
-    "sourceSha256": "cccc587f530582d70b77629e813859091d5761b275cca766c2297f516f95dbe4",
-    "output": "mail/screens/zero-1100.webp",
+    "source": "mail/screens/mac-hero-light.webp",
+    "sourceSha256": "16c7d3e28bb1792a4d3b6b3ef95715d261d2752051aa58f9076cdf6204217e61",
+    "output": "mail/screens/mac-hero-light-1100.webp",
     "width": 1100,
-    "height": 671
+    "height": 636
   },
   {
-    "source": "mail/screens/zero-night.webp",
-    "sourceSha256": "131b4bc40c0cc5c16e0ea7be5d0b4a54020e1c1c449bb1ce4fcf0cd03a84fee5",
-    "output": "mail/screens/zero-night-1100.webp",
-    "width": 1100,
-    "height": 671
+    "source": "mail/screens/iphone-inbox.webp",
+    "sourceSha256": "f04b4cd4ead823f9a15c6947579f3d6b9893c91cff2ad75380282805a7d85362",
+    "output": "mail/screens/iphone-inbox-640.webp",
+    "width": 640,
+    "height": 1391
   },
   {
-    "source": "mail/screens/rules.webp",
-    "sourceSha256": "24a22112599864c2fadaad4028608ef3ede950c86cac08ba1cb413e33f7b291b",
-    "output": "mail/screens/rules-1100.webp",
-    "width": 1100,
-    "height": 982
+    "source": "mail/screens/iphone-welcome.webp",
+    "sourceSha256": "1235ca83a150c004eb0e3a001ea1307e43f3562d767dd798a9b1e4d945546d68",
+    "output": "mail/screens/iphone-welcome-640.webp",
+    "width": 640,
+    "height": 1391
+  },
+  {
+    "source": "mail/screens/iphone-inbox-light.webp",
+    "sourceSha256": "0c63616de069e95c01ebc3b131eacfba51c73ca03603b7fcb22be4cbbbf703f1",
+    "output": "mail/screens/iphone-inbox-light-640.webp",
+    "width": 640,
+    "height": 1391
+  },
+  {
+    "source": "mail/screens/iphone-welcome-dark.webp",
+    "sourceSha256": "7d1b18322ad7d7f44724baa3c0457dd53dc9ee46d7ff1f70bb21cdb8ab0abb14",
+    "output": "mail/screens/iphone-welcome-dark-640.webp",
+    "width": 640,
+    "height": 1391
+  },
+  {
+    "source": "mail/screens/iphone-mailboxes-dark.webp",
+    "sourceSha256": "ffc70f2c31e4b874fcc9252333386f021f1e70fd49366855ef61dcc43f75c823",
+    "output": "mail/screens/iphone-mailboxes-dark-640.webp",
+    "width": 640,
+    "height": 1391
+  },
+  {
+    "source": "mail/screens/iphone-spaces-light.webp",
+    "sourceSha256": "37a62da4156a2d9da0c0b5ddb5c4953df86ab6568908e7fab6e0f03e10866985",
+    "output": "mail/screens/iphone-spaces-light-640.webp",
+    "width": 640,
+    "height": 1391
+  },
+  {
+    "source": "mail/teasers/address-offer.webp",
+    "sourceSha256": "f479caa4b690060faed24b27213a2ac04f91270232e33fb7ff39483693921b04",
+    "output": "mail/teasers/address-offer-512.webp",
+    "width": 512,
+    "height": 570
+  },
+  {
+    "source": "mail/teasers/address-choose.webp",
+    "sourceSha256": "c8b000ba395285962a79358561d5790b1254b405ee0289243ed6bd3e236455bf",
+    "output": "mail/teasers/address-choose-512.webp",
+    "width": 512,
+    "height": 570
+  },
+  {
+    "source": "mail/teasers/address-ready.webp",
+    "sourceSha256": "c90665f3806ea77f55a71730806d5b1e1043826fbff05a8f27572efae291f2b5",
+    "output": "mail/teasers/address-ready-512.webp",
+    "width": 512,
+    "height": 570
   },
   {
     "source": "feature-captures/float-island-hidden-v1.40.0.png",

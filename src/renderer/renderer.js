@@ -133,6 +133,14 @@
       window.blancRailGroupMenu?.open(groupHeader.dataset.groupId);
       return;
     }
+    // The Space mark in the rail's first row opens the Spaces menu, as a
+    // click does; on the Island it is part of the pill and its menu.
+    const railSpaceMark = e.target.closest('.vertical-tabs-toolbar #pillSpace');
+    if (railSpaceMark) {
+      e.preventDefault();
+      railSpaceMark.click();
+      return;
+    }
     if (!e.target.closest('#islandPill') && window.__blancCtxRowTabId == null) {
       e.preventDefault();
     }
@@ -148,6 +156,12 @@
   const pillDomain = document.getElementById('pillDomain');
   const pillSlash = document.getElementById('pillSlash');
   const pillShortcuts = document.getElementById('pillShortcuts');
+  // Blanc Player (spec 2026-11-30-blanc-player-reduced-role).
+  const pillPlayerBrand = document.getElementById('pillPlayerBrand');
+  const pillBlanc = document.getElementById('pillBlanc');
+  const playerNotice = document.getElementById('playerNotice');
+  const playerNoticeText = document.getElementById('playerNoticeText');
+  const playerNoticeAction = document.getElementById('playerNoticeAction');
   const pillFillHint = document.getElementById('pillFillHint');
   const fillHintLabel = blancI18n.t('pill.fillHint', {
     shortcut: isMac ? '⌥⌘P' : `${blancI18n.t('key.ctrl')}+${blancI18n.t('key.shift')}+P`,
@@ -166,6 +180,8 @@
   const pillInsecure = document.getElementById('pillInsecure');
   const pillPrivateChip = document.getElementById('pillPrivateChip');
   const pillSourceChip = document.getElementById('pillSourceChip');
+  const pillMiniOpen = document.getElementById('pillMiniOpen');
+  const pillMiniSpaces = document.getElementById('pillMiniSpaces');
   const windowControls = document.getElementById('windowControls');
   const mainMenuButton = document.getElementById('mainMenuButton');
   const glanceCard = document.getElementById('glanceCard');
@@ -176,6 +192,7 @@
   const glanceIdentity = document.querySelector('#glanceHeader .glance-tab-identity');
   let shownGlanceTabId = null;
   const glanceOpenAsTab = document.getElementById('glanceOpenAsTab');
+  const glanceKeepSplit = document.getElementById('glanceKeepSplit');
   const glanceChange = document.getElementById('glanceChange');
   const glanceClose = document.getElementById('glanceClose');
   const glanceBack = document.getElementById('glanceBack');
@@ -461,13 +478,18 @@
 
   // The download-complete sequence, per the design handoff's PORT-CHECKLIST:
   // the waves still at a full vessel, a check pops out of a solid accent disc
-  // for ~3s, and then the vessel stays *held full* until the downloads page is
-  // opened — it does not fall back to the idle glyph. Without this the level,
-  // being derived from in-flight bytes, dropped to zero the instant `active`
-  // emptied, so finishing a download drained the vessel.
+  // for ~3s, and then the vessel stays *held full* — it does not fall back to
+  // the idle glyph. Without this the level, being derived from in-flight
+  // bytes, dropped to zero the instant `active` emptied, so finishing a
+  // download drained the vessel. The held vessel then fades out by itself
+  // (owner, 2026-12-14: it shouldn't need a click to clear), DL_HOLD_MS after
+  // it first held, by acknowledging the downloads as opening them would.
   const DL_CHECK_MS = 3000;
+  const DL_HOLD_MS = 8000;
+  const DL_FADE_MS = 240;
   let lastCompletionSeen = null;
   let checkTimer = null;
+  let holdTimer = null;
 
   // A check knocked out of the disc: the disc paints --accent and sets its own
   // color to --surface-raised, so the stroke reads as a hole in it.
@@ -506,10 +528,20 @@
     }
 
     // Held full is the resting state for an unacknowledged completed download,
-    // so it keys off hasRecent rather than a timer — main clears that when the
-    // downloads page opens, which is exactly step 4 of the sequence.
+    // so it keys off hasRecent — main clears that when the downloads page
+    // opens, or when the hold below runs out.
     const heldFull = hasRecent && active === 0;
     downloadsBtn.classList.toggle('dl-done', heldFull);
+    if (heldFull && !holdTimer) {
+      holdTimer = setTimeout(() => {
+        downloadsBtn.classList.add('dl-leaving');
+        holdTimer = setTimeout(() => window.browserAPI.acknowledgeDownloads(), DL_FADE_MS);
+      }, DL_HOLD_MS);
+    } else if (!heldFull) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+      downloadsBtn.classList.remove('dl-leaving');
+    }
     if (!heldFull && checkTimer) {
       clearTimeout(checkTimer);
       checkTimer = null;
@@ -582,13 +614,7 @@
   /** Short label for a tab's location: host for web pages, page name for
    * internal ones, empty for a blank new tab. */
   function tabDomain(tab) {
-    if (!tab?.url || tab.url.startsWith('blanc://newtab')) return '';
-    try {
-      const u = new URL(viewSourceTarget(tab.url) ?? tab.url);
-      return u.protocol === 'blanc:' ? `blanc://${u.host}` : u.host;
-    } catch {
-      return tab.url;
-    }
+    return TabSections.locationLabel(tab?.url);
   }
 
 
@@ -596,6 +622,36 @@
   function pillLabelMode(tab) {
     if (tab?.isLoading) return 'loading';
     return tabDomain(tab) ? 'domain' : 'placeholder';
+  }
+
+  // A brief confirmation ("Link copied") shown in the label's place, over
+  // whatever mode the tab is in. It outlives the ~10/s tabs:updated renders
+  // through this flag rather than a DOM state, and the timer re-renders the
+  // real label when it ends.
+  const PILL_NOTICE_KEYS = {
+    'link-copied': 'pill.notice.linkCopied',
+    'clean-link-copied': 'pill.notice.cleanLinkCopied',
+    'route-on': 'pill.notice.routeOn',
+    'route-off': 'pill.notice.routeOff',
+    'route-limit': 'pill.notice.routeLimit',
+    'route-unavailable': 'pill.notice.routeUnavailable',
+  };
+  const PILL_NOTICE_MS = 1600;
+  let pillNoticeKey = null;
+  let lastActiveTab = null;
+  let pillNoticeTimer = null;
+  function showPillNotice(kind) {
+    const key = PILL_NOTICE_KEYS[kind];
+    if (!key) return;
+    pillNoticeKey = key;
+    clearTimeout(pillNoticeTimer);
+    pillNoticeTimer = setTimeout(() => {
+      pillNoticeKey = null;
+      pillNoticeTimer = null;
+      renderPillLabel(lastActiveTab);
+    }, PILL_NOTICE_MS);
+    renderPillLabel(lastActiveTab);
+    glanceStatus.textContent = blancI18n.t(key);
   }
 
   // No transition guard here, deliberately. The placeholder's motion is a CSS
@@ -607,14 +663,17 @@
   // touch the animation. classList.toggle with an unchanged force value is a
   // no-op, so the class does not churn either.
   function renderPillLabel(tab) {
-    const next = pillLabelMode(tab);
-    pillDomain.textContent = next === 'loading' ? blancI18n.t('tab.loading')
-      : next === 'domain' ? tabDomain(tab)
-        : blancI18n.t('pill.placeholder');
+    lastActiveTab = tab;
+    const next = pillNoticeKey ? 'notice' : pillLabelMode(tab);
+    pillDomain.textContent = next === 'notice' ? blancI18n.t(pillNoticeKey)
+      : next === 'loading' ? blancI18n.t('tab.loading')
+        : next === 'domain' ? tabDomain(tab)
+          : blancI18n.t('pill.placeholder');
     // A host name is page data, not interface copy (pseudo-locale sweep).
     pillDomain.toggleAttribute('data-i18n-ignore', next === 'domain');
     pillDomain.classList.toggle('dim', next === 'loading');
     pillDomain.classList.toggle('placeholder', next === 'placeholder');
+    pillDomain.classList.toggle('notice', next === 'notice');
     pillSlash.hidden = next !== 'placeholder';
   }
 
@@ -710,6 +769,8 @@
       floatSurface ? root.style.getPropertyValue('--float-stage-width') : window.innerWidth,
       root.dataset.platform, state.tabLayout, root.style.getPropertyValue('--vertical-tabs-w'),
       shown, state.tabs.length, state.activeTabId, pillDomain.textContent,
+      // Site icons are wider than dots, so switching starts a fresh fit.
+      state.islandTabIcons === true,
     ].join('|');
   }
 
@@ -731,6 +792,7 @@
     const dotsSig = dotsSignature();
     if (dotsSig !== lastDotsSig) {
       lastDotsSig = dotsSig;
+      pillDots.classList.toggle('icons', state.islandTabIcons === true);
       pillDots.replaceChildren(...islandDots());
     }
   }
@@ -762,11 +824,13 @@
       return;
     }
 
-    // The view is the card plus its resize ring; the card sits inside it.
-    const { chrome, header } = glanceLayout.card;
+    // The view is the card plus its resize ring; the card sits inside it. The
+    // ring above shrinks when the card meets the top of the page area.
+    const { chrome, frame } = glanceLayout.card;
     const root = document.documentElement;
-    root.style.setProperty('--glance-card-w', `${header.width}px`);
-    root.style.setProperty('--glance-card-h', `${chrome.height - (header.x - chrome.x) * 2}px`);
+    root.style.setProperty('--glance-card-w', `${frame.width}px`);
+    root.style.setProperty('--glance-card-h', `${frame.height}px`);
+    root.style.setProperty('--glance-ring-top', `${frame.y - chrome.y}px`);
     glanceCard.classList.toggle('private', !!tab.private);
     glanceCard.classList.toggle('focused', glanceLayout.focusedPane === 'glance');
     glanceHeader.classList.toggle('private', !!tab.private);
@@ -781,6 +845,9 @@
     shownGlanceTabId = tab.id;
     setFavicon(glanceFavicon, tab);
     glancePrivate.hidden = !tab.private;
+    // Over a split (#1441) there's no split to make: splits hold two tabs,
+    // and the panes already are one.
+    glanceKeepSplit.hidden = (state.splits ?? []).some((split) => split.tabIds.includes(state.activeTabId));
     glanceBack.disabled = !tab.canGoBack;
     const glanceReloadMode = tab.isLoading ? 'stop' : 'reload';
     if (glanceReload.dataset.mode !== glanceReloadMode) {
@@ -808,7 +875,7 @@
   const GLANCE_HOST_FLOOR = 64;
   let glanceHeaderFitKey = '';
   function fitGlanceHeader() {
-    const key = glanceHeader.hidden ? '' : [glanceTitle.textContent, glanceLayout?.card?.header.width ?? ''].join('|');
+    const key = glanceHeader.hidden ? '' : [glanceTitle.textContent, glanceLayout?.card?.header.width ?? '', glanceKeepSplit.hidden].join('|');
     if (key === glanceHeaderFitKey) return;
     glanceHeaderFitKey = key;
     glanceHeader.classList.remove(...GLANCE_HEADER_STEPS);
@@ -889,54 +956,73 @@
    * narrow for its controls (fitIslandDots). */
   let dotBudget = DOT_CAP;
   let dotFitKey = '';
+  /** The last non-pinned tab that was active, so an active pin can keep
+   * showing the section the person came from (#1174). */
+  let lastSectionTabId = null;
 
   /** The resting Island is current context, not a false total-tab map:
-   * standalone pins stay globally reachable, followed by the active section
-   * (named group, loose tabs, or the pinned shelf itself). Every node remains
-   * one real tab. A window-wide +N accounts for everything not directly shown.
+   * every pinned tab stays reachable, grouped or not, in tab order, followed
+   * by the active section (named group or loose tabs) without its pins, so
+   * no tab is drawn twice. With a pin active, the section is its own group
+   * when that has other tabs, else the section the person was last on.
+   * Every node remains one real tab. A window-wide +N accounts for
+   * everything not directly shown.
    *
    * Eight is a hard total budget. When pins + the active section exceed it,
-   * retain the active tab, then as many standalone pins as fit, then use the
-   * remaining slots for an active-containing window of the current section.
-   * Quiet state is deliberately irrelevant: discarding a renderer must not
-   * make its tab disappear, move, or churn the dot DOM. */
+   * retain the active tab, then as many pins as fit, then use the remaining
+   * slots for an active-containing window of the current section. Quiet
+   * state is deliberately irrelevant: discarding a renderer must not make
+   * its tab disappear, move, or churn the dot DOM. */
   function islandTabPresentation() {
     const tab = activeTab();
     if (!tab) return { pinned: [], section: [], shown: [], hidden: 0 };
 
-    const standalonePins = state.tabs.filter((t) => t.pinned && !t.groupId);
-    const activeIsStandalonePin = tab.pinned && !tab.groupId;
+    // Every pin, grouped or not, leads the Island; a pin keeps its group's
+    // tint, so its group stays recognizable there.
+    const pins = state.tabs.filter((t) => t.pinned);
 
-    const activeWindow = (members, capacity) => {
+    const activeWindow = (members, capacity, focus = tab) => {
       if (members.length <= capacity) return members;
-      const activeIdx = Math.max(0, members.indexOf(tab));
+      const activeIdx = Math.max(0, members.indexOf(focus));
       const start = activeIdx < capacity
         ? 0
         : Math.min(activeIdx - (capacity - 1), members.length - capacity);
       return members.slice(start, start + capacity);
     };
 
-    // The pinned shelf is already the active section in this case. Return it
-    // as one set so no artificial section gap or duplicate active dot appears.
-    if (activeIsStandalonePin) {
-      const pinned = activeWindow(standalonePins, dotBudget);
+    const byId = new Map(state.tabs.map((t) => [t.id, t]));
+    // A section's tabs without its pins, which the shelf already shows.
+    const membersOf = (entry) => entry.tabIds.map((id) => byId.get(id)).filter((t) => t && !t.pinned);
+    const sections = TabSections.sectionsOf(state.tabs).filter((entry) => membersOf(entry).length);
+
+    // An active pin keeps the pins and a section, so a pinned tab doesn't
+    // push every other tab into +N: its own group when that has other tabs,
+    // else the section the person was last on (the first when none is known
+    // yet). With only pins, the shelf is the whole set: no section gap and
+    // no duplicate active dot.
+    if (tab.pinned) {
+      const entry = (tab.groupId && sections.find((e) => e.groupId === tab.groupId))
+        ?? sections.find((e) => e.tabIds.includes(lastSectionTabId)) ?? sections[0];
+      const pinned = activeWindow(pins, entry ? Math.max(1, dotBudget - 1) : dotBudget);
+      const members = entry ? membersOf(entry) : [];
+      const anchor = members.find((t) => t.id === lastSectionTabId) ?? members[0];
+      const section = entry ? activeWindow(members, dotBudget - pinned.length, anchor) : [];
+      const shown = [...pinned, ...section];
       return {
         pinned,
-        section: [],
-        shown: pinned,
-        hidden: Math.max(0, state.tabs.length - pinned.length),
+        section,
+        shown,
+        hidden: Math.max(0, state.tabs.length - shown.length),
       };
     }
+    lastSectionTabId = tab.id;
 
     // Reserve one slot for the active tab before applying pinned-first
-    // priority. Any additional standalone pins remain included in +N.
-    const pinned = standalonePins.slice(0, Math.max(0, dotBudget - 1));
+    // priority. Any additional pins remain included in +N.
+    const pinned = pins.slice(0, Math.max(0, dotBudget - 1));
     // The active tab's group, or its run of ungrouped tabs (tab-sections.js:
     // ungrouped tabs between groups form separate runs, spec 2026-10-17).
-    const byId = new Map(state.tabs.map((t) => [t.id, t]));
-    const sectionMembers = (TabSections.sectionsOf(state.tabs)
-      .find((entry) => entry.tabIds.includes(tab.id))?.tabIds ?? [tab.id])
-      .map((id) => byId.get(id));
+    const sectionMembers = membersOf(sections.find((entry) => entry.tabIds.includes(tab.id)) ?? { tabIds: [tab.id] });
     const section = activeWindow(sectionMembers, dotBudget - pinned.length);
     const shown = [...pinned, ...section];
     return {
@@ -972,6 +1058,7 @@
   function dotsSignature() {
     const { pinned, shown, hidden } = islandTabPresentation();
     return JSON.stringify({
+      icons: state.islandTabIcons === true,
       // The first active-section dot gains spacing after the pinned set, so a
       // pin/group move can change the DOM even if the visible ids do not.
       pinnedCount: pinned.length,
@@ -1008,7 +1095,9 @@
       'island-dot' +
       (t.id === state.activeTabId ? ' active' : '') +
       (t.isLoading ? ' loading' : '') +
-      (t.private ? ' private' : '');
+      (t.private ? ' private' : '') +
+      // A pinned tab's dot is a rounded square (#1176), wherever it sits.
+      (t.pinned ? ' pinned' : '');
     TabSections.paintGroup(dot, dotGroup, 'dot-group-colored');
     const dotTitle = t.title || blancI18n.t('tab.untitled');
     dot.dataset.tooltip = dotTitle;
@@ -1020,10 +1109,11 @@
     // Hover/focus peek: the dot blooms into its tab's favicon so you can tell
     // which site it holds before switching. Reuses the pill favicon rendering
     // (has-icon / internal / loading / fallback); the native title tooltip
-    // still carries the exact page title a beat later.
-    const peek = document.createElement('span');
-    setFavicon(peek, t, 'dot-peek favicon');
-    dot.appendChild(peek);
+    // still carries the exact page title a beat later. With site icons on
+    // (#1175) the icon is drawn at rest instead, so there is nothing to peek.
+    const icon = document.createElement('span');
+    setFavicon(icon, t, state.islandTabIcons === true ? 'dot-icon favicon' : 'dot-peek favicon');
+    dot.appendChild(icon);
     dot.addEventListener('click', (e) => {
       e.stopPropagation(); // switch without expanding
       window.browserAPI.switchTab(t.id);
@@ -1033,9 +1123,11 @@
 
   // ---- Blanc Spaces mark (F41) ----
   // The strip reads the same projection as the Spaces menu and only draws the
-  // current space's mark: its symbol and name on its colour, the grey Spaces
-  // planet (SpaceIdentity.SPACES_GLYPH) when this window is in no space,
-  // nothing before the first space exists.
+  // current space's mark: its symbol and name on its colour, or the grey
+  // Spaces planet (SpaceIdentity.SPACES_GLYPH) when this window is in no
+  // space. The resting Island never shows it (owner, November 11, 2026: the
+  // closed Island keeps its room, and Spaces live in the open Island's ⌘L
+  // footer); it is drawn only in the vertical tabs rail's first row.
   let spaces = { items: [], tint: 'mark' };
   let markedSpace = { id: null, index: -1 };
   let spaceMarkPainted = false;
@@ -1054,19 +1146,33 @@
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   // The menu lines up with the mark but hangs from the Island's bottom edge,
-  // so it never covers the Island (spec D18).
+  // so it never covers the Island (spec D18). In the vertical tabs rail's header
+  // (vertical-tabs.js placeSpaceMark; on macOS its second row, under the traffic
+  // lights) it hangs from whichever is lower, the mark or the Island, so it
+  // covers neither. With the mark hidden (it is
+  // never shown on the Island) the menu lines up with the Island instead.
   function spacesAnchor() {
-    return { left: stageRect(pillSpace).left, bottom: stageRect(islandPill).bottom };
+    const anchor = !pillMiniSpaces.hidden ? pillMiniSpaces : pillSpace.hidden ? islandPill : pillSpace;
+    const bottom = Math.max(stageRect(anchor).bottom, stageRect(islandPill).bottom);
+    return { left: stageRect(anchor).left, bottom };
   }
+  const spaceMarkOnIsland = () => islandPill.contains(pillSpace);
+  // The mark keeps its place in the Island's markup (vertical-tabs.js moves it
+  // back there when tabs leave the rail), but the resting Island never shows
+  // it. In the rail's first row it always shows (with no Spaces, the Spaces
+  // glyph offers them). vertical-tabs.js calls placed() whenever it moves it.
+  function placeSpaceMarkState() {
+    pillSpace.hidden = spaceMarkOnIsland();
+  }
+  window.blancSpaceMark = Object.freeze({ placed: placeSpaceMarkState });
   function renderSpaceMark() {
     const items = Array.isArray(spaces.items) ? spaces.items : [];
     const index = items.findIndex((w) => w.active);
     const bound = index >= 0 ? items[index] : null;
     const state = bound ? 'space' : items.length ? 'neutral' : 'none';
     const widthBefore = pillSpace.hidden ? 0 : pillSpace.getBoundingClientRect().width;
-    pillSpace.hidden = state === 'none';
     pillSpace.dataset.state = state;
-    islandPill.classList.toggle('has-space', state === 'space');
+    placeSpaceMarkState();
     document.documentElement.dataset.spaceTint = spaces.tint || 'mark';
     if (bound) {
       // The quiet mark: the space's exact colour fills the square behind its
@@ -1099,8 +1205,8 @@
     spaceMarkPainted = true;
   }
   // A switch slides the new mark in from the side it comes from in the list
-  // (moving down the list, content moves up) while the page cluster follows
-  // and the mark settles to its new width — critically damped, no overshoot.
+  // (moving down the list, content moves up) while the mark settles to its
+  // new width — critically damped, no overshoot.
   // Reduce Motion keeps only a cross-fade.
   function animateSpaceSwitch(fromIndex, toIndex, widthBefore) {
     const easing = 'cubic-bezier(.2, .9, .25, 1)';
@@ -1111,9 +1217,6 @@
     const dir = toIndex > fromIndex ? 1 : -1;
     for (const node of [pillSpaceSymbol, pillSpaceName]) {
       node.animate([{ transform: `translateY(${7 * dir}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing });
-    }
-    for (const node of [pillDots, pillFavicon, pillDomain]) {
-      node.animate([{ transform: `translateX(${10 * dir}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing });
     }
     const widthAfter = pillSpace.hidden ? 0 : pillSpace.getBoundingClientRect().width;
     if (widthBefore && widthAfter && widthBefore !== widthAfter) {
@@ -1139,7 +1242,70 @@
     window.browserAPI.openSpacesMenu({ ...spacesAnchor(), closing });
   });
 
+  // Blanc Player's Island: its name first, Back, Forward and Reload, the
+  // site, and the Blanc button; everything else hides (styles.css
+  // :root[data-flavor="player"]), and the pill opens nothing. The line under
+  // it never takes focus, so the page keeps the keyboard.
+  const PLAYER_NOTICES = {
+    'first-visit': { lead: 'player.notice.firstVisit.lead', body: 'player.notice.firstVisit.body', action: 'player.notice.gotIt' },
+    download: { body: 'player.notice.saved', action: 'player.notice.show' },
+    update: { body: 'player.notice.updateReady', action: 'player.notice.restart' },
+  };
+  let playerNoticeKey = null;
+  function renderPlayer(player) {
+    const root = document.documentElement;
+    if (!player) {
+      if (root.dataset.flavor === 'player') delete root.dataset.flavor;
+      pillPlayerBrand.hidden = true;
+      pillBlanc.hidden = true;
+      playerNotice.hidden = true;
+      return;
+    }
+    if (root.dataset.flavor !== 'player') {
+      root.dataset.flavor = 'player';
+      // A video window's Island is a title, not a button.
+      islandPill.setAttribute('role', 'group');
+      islandPill.setAttribute('tabindex', '-1');
+      islandPill.setAttribute('aria-label', blancI18n.t('player.island.brand'));
+      islandPill.removeAttribute('data-tooltip');
+    }
+    if (reloadBtn.parentElement !== pillNav) pillNav.append(reloadBtn);
+    pillPlayerBrand.hidden = false;
+    pillBlanc.hidden = !player.blancAvailable;
+    const notice = player.notice && PLAYER_NOTICES[player.notice.kind];
+    playerNotice.hidden = !notice;
+    const key = notice ? player.notice.kind : null;
+    if (!notice || key === playerNoticeKey) { playerNoticeKey = key; return; }
+    playerNoticeKey = key;
+    playerNoticeText.replaceChildren();
+    if (notice.lead) {
+      const lead = document.createElement('strong');
+      lead.textContent = blancI18n.t(notice.lead);
+      playerNoticeText.append(lead, ' ');
+    }
+    playerNoticeText.append(blancI18n.t(notice.body));
+    playerNoticeAction.textContent = blancI18n.t(notice.action);
+  }
+  pillBlanc.addEventListener('mousedown', (e) => e.preventDefault());
+  pillBlanc.addEventListener('click', (e) => {
+    e.stopPropagation(); // the pill's own click opens nothing in Player
+    window.browserAPI.switchToBlanc();
+  });
+  playerNoticeAction.addEventListener('mousedown', (e) => e.preventDefault());
+  playerNoticeAction.addEventListener('click', () => {
+    if (playerNoticeKey === 'first-visit') window.browserAPI.dismissPlayerNotice();
+    else window.browserAPI.runPlayerNoticeAction();
+  });
+
   function render() {
+    renderPlayer(state.player ?? null);
+    // Mini Window (#1138): Open in Blanc leads the Island, and the rail's
+    // Space mark hides (CSS), since a mini window holds no Space.
+    const miniWindow = state.miniWindow === true;
+    document.documentElement.toggleAttribute('data-mini-window', miniWindow);
+    pillMiniOpen.hidden = !miniWindow;
+    pillMiniSpaces.hidden = !miniWindow;
+    pillMiniSpaces.disabled = !state.miniWindowCanMove;
     requestAnimationFrame(() => reportIslandRect());
     // Split View headers follow their pages (title, Back, loading).
     // The rail is a presentation of this same trusted payload, not another
@@ -1254,6 +1420,21 @@
   // Quick exit: either chip closes the active tab — the private chip leaves
   // private mode, the source chip is the way back out of a page-source tab
   // (whose Back is dead). One shared handler so the two can't drift apart.
+  pillMiniOpen.addEventListener('click', (e) => {
+    e.stopPropagation();
+    window.browserAPI.keepMiniWindow();
+  });
+  // Move to Space (#1734): the Spaces menu, in its move mode. A press while
+  // the menu is open closes it, as the Space mark's does.
+  let miniSpacesPressedWhileOpen = false;
+  pillMiniSpaces.addEventListener('pointerdown', () => { miniSpacesPressedWhileOpen = pillMiniSpaces.getAttribute('aria-expanded') === 'true'; });
+  pillMiniSpaces.addEventListener('mousedown', (e) => e.preventDefault());
+  pillMiniSpaces.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const closing = miniSpacesPressedWhileOpen; miniSpacesPressedWhileOpen = false;
+    window.browserAPI.openSpacesMenu({ ...spacesAnchor(), closing });
+  });
+
   for (const chip of [pillPrivateChip, pillSourceChip]) {
     chip.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1312,7 +1493,7 @@
     if (glanceReload.dataset.mode === 'stop') window.browserAPI.stop(state.glanceTabId);
     else window.browserAPI.reload(state.glanceTabId);
   });
-  document.getElementById('glanceKeepSplit').addEventListener('click', (event) => {
+  glanceKeepSplit.addEventListener('click', (event) => {
     event.stopPropagation();
     window.browserAPI.keepGlanceAsSplit();
   });
@@ -1342,10 +1523,8 @@
     schedule: (fn) => requestAnimationFrame(fn),
   });
   const cardFrameOfLayout = () => {
-    const card = glanceLayout?.card;
-    if (!card) return null;
-    const ring = card.header.x - card.chrome.x;
-    return { x: card.header.x, y: card.header.y, width: card.header.width, height: card.chrome.height - 2 * ring };
+    const frame = glanceLayout?.card?.frame;
+    return frame ? { ...frame } : null;
   };
   function startCardDrag(event, edge) {
     const frame = cardFrameOfLayout();
@@ -1424,7 +1603,9 @@
     edge.addEventListener('pointercancel', endCardDrag);
   }
 
-  islandPill.addEventListener('click', () => window.browserAPI.openIsland());
+  islandPill.addEventListener('click', () => {
+    if (document.documentElement.dataset.flavor !== 'player') window.browserAPI.openIsland();
+  });
   islandPill.addEventListener('keydown', (e) => {
     // Only when the pill itself is focused — a focused child button (tab
     // dot, folded group capsule) must keep its own Enter/Space activation.
@@ -1465,9 +1646,27 @@
   // (permission.html/permission.js) — the strip no longer hosts them.
 
   // --- State sync ---
+  // Island size (#1292): CSS scales the pill and the strip; the strip's
+  // ResizeObserver then reports the new height to main. Main starts a new
+  // window at the saved size's height, so the strip reports nothing until it
+  // has drawn at that size, or the page would jump on every launch.
+  let islandSizeApplied = false;
+  const applyIslandSize = (size) => {
+    const next = size || 'default';
+    if (document.documentElement.dataset.islandSize !== next) document.documentElement.dataset.islandSize = next;
+    if (!islandSizeApplied) {
+      islandSizeApplied = true;
+      requestAnimationFrame(() => reportLayout());
+    }
+  };
+
   window.browserAPI.onTabsUpdated((payload) => {
     state = payload;
+    applyIslandSize(state.islandSize);
     render();
+    // A tab switch hides the last Start Page's wallpaper at once; main sends
+    // the new active tab's (or null) right after.
+    paintBandBackdrop(bandBackdropSpec);
   });
   window.browserAPI.onPageTint(({ id, color }) => {
     const tab = activeTab();
@@ -1475,6 +1674,58 @@
     if (!tab || tab.id !== id || !/^#[0-9a-f]{6}$/i.test(color)) return;
     tab.pageBg = color;
     applyStripTint(tab);
+  });
+  // The active Start Page's wallpaper behind the band (main decides when; it
+  // sends null where the band keeps its sampled color). Only the active tab's
+  // spec paints; the strip under it stays transparent while it shows.
+  const bandBackdrop = document.getElementById('bandBackdrop');
+  const bandBox = bandBackdrop?.firstElementChild;
+  const bandLayers = bandBox ? [...bandBox.children] : [];
+  // The launch Sunrise's sky (pages.css): 2.6s after a 0.15s delay.
+  const bandSunrise = bandBackdrop?.querySelector('.band-sunrise');
+  const SUNRISE_DELAY_MS = 150, SUNRISE_MS = 2600;
+  let bandSunriseAt = null;
+  function paintBandSunrise(at) {
+    if (!bandSunrise || at === bandSunriseAt) return;
+    bandSunriseAt = at;
+    const elapsed = Number.isFinite(at) ? Date.now() - at : Infinity;
+    if (elapsed >= SUNRISE_DELAY_MS + SUNRISE_MS || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      bandSunrise.hidden = true;
+      return;
+    }
+    // Start the same animation where the page's is now.
+    bandSunrise.hidden = true;
+    bandSunrise.style.animationDelay = `${(SUNRISE_DELAY_MS - elapsed) / 1000}s`;
+    void bandSunrise.offsetWidth;
+    bandSunrise.hidden = false;
+  }
+  function paintBandBackdrop(spec) {
+    const shown = !!(spec && bandBox && spec.id === activeTab()?.id && !copySurface);
+    bandBackdrop?.toggleAttribute('hidden', !shown);
+    stripEl.classList.toggle('band-backdrop', shown);
+    paintBandSunrise(shown ? spec.sunriseAt ?? null : null);
+    if (!shown) return;
+    const zoom = Number(spec.zoom) || 1;
+    bandBox.style.zoom = String(zoom);
+    bandBox.style.width = `${Number(spec.width) || 0}px`;
+    bandBox.style.height = `${(Number(spec.height) || 0) + (Number(spec.band) || 0) / zoom}px`;
+    bandLayers.forEach((element, index) => {
+      const layer = spec.layers?.[index];
+      element.hidden = !layer;
+      if (!layer) return;
+      element.classList.toggle('fade', layer.fade === true);
+      element.style.backgroundColor = layer.color;
+      element.style.backgroundImage = layer.image;
+      element.style.backgroundSize = layer.size;
+      element.style.backgroundPosition = layer.position;
+      element.style.backgroundRepeat = layer.repeat;
+      element.style.opacity = String(layer.opacity);
+    });
+  }
+  let bandBackdropSpec = null;
+  window.browserAPI.onPageBackdrop((spec) => {
+    bandBackdropSpec = spec ?? null;
+    paintBandBackdrop(bandBackdropSpec);
   });
   window.browserAPI.onGlanceLayout((layout) => {
     // A newer card (closed, reopened or changed) ends a drag begun on the old one.
@@ -1497,6 +1748,7 @@
   window.browserAPI.onGlanceStatus((message) => {
     glanceStatus.textContent = message;
   });
+  window.browserAPI.onPillNotice(showPillNotice);
   // The panel expanded in place ('panel') covers the pill, so the pill hides,
   // but only once main reports that the overlay has actually drawn the panel
   // over it. The two are separate views painting on their own schedules:
@@ -1558,6 +1810,7 @@
     islandPill.classList.toggle('shield-open', shieldOpen && !nativePopup);
     pillShield.setAttribute('aria-expanded', String(shieldOpen && trigger === 'shield'));
     pillSpace.setAttribute('aria-expanded', String(mode === 'spaces'));
+    pillMiniSpaces.setAttribute('aria-expanded', String(mode === 'spaces'));
     islandPill.classList.toggle('spaces-open', mode === 'spaces');
     pillInsecure.setAttribute('aria-expanded', String(shieldOpen && trigger === 'insecure'));
     pillCapture.setAttribute('aria-expanded', String(mode === 'capture'));
@@ -1572,7 +1825,8 @@
     // focus() here lands in a focused document and paints the ring.
     if (restoreTrigger === 'shield') pillShield.focus();
     else if (restoreTrigger === 'insecure') pillInsecure.focus();
-    if (restoreTrigger === 'spaces') pillSpace.focus();
+    // The resting Island hides the mark, so focus goes back to the Island.
+    if (restoreTrigger === 'spaces') (pillSpace.hidden ? islandPill : pillSpace).focus();
     // The side list's group menu closed: its header row forgets the open
     // state, and Escape hands focus back to that header's ⋮.
     if (mode === null && typeof trigger === 'string' && trigger.startsWith('group-menu:')) {
@@ -1586,14 +1840,15 @@
   });
   window.browserAPI.getAllTabs().then((payload) => {
     state = payload;
+    applyIslandSize(state.islandSize);
     render();
   });
 
   // --- Report strip height so main can size tab views below it. ---
-  const reportLayout = () => {
-    if (copySurface) return;
+  function reportLayout() {
+    if (copySurface || !islandSizeApplied) return;
     window.browserAPI.reportChromeLayout(chromeEl.getBoundingClientRect().height);
-  };
+  }
   new ResizeObserver(reportLayout).observe(chromeEl);
   requestAnimationFrame(reportLayout);
 
@@ -1644,7 +1899,9 @@
     // Windows and Linux: where the window controls and the main-menu button
     // sit, so a floating Island can draw its copies of them in place.
     const controlsBox = isMac ? null : boxOf(windowControls);
-    // With vertical tabs the rail covers the strip's menu button: never float it.
+    // With vertical tabs the menu button lives in the rail's first row, which
+    // the page never covers (vertical-tabs.js placeMainMenuButton): never
+    // float it.
     const menuBox = isMac || state.tabLayout === 'vertical' ? null : boxOf(mainMenuButton);
     const rect = {
       x: (r.left + r.width / 2) - width / 2,

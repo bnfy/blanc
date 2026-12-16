@@ -1,20 +1,22 @@
 #!/usr/bin/env node
 
 const crypto = require('node:crypto');
+const { execFileSync } = require('node:child_process');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const sharp = require('sharp');
 const { createIco } = require('./build-windows-icons');
 const { pngsEquivalent } = require('./png-equivalence');
+const { colorwaySources } = require('./app-icon-colorways');
+const { iosAppIconFiles } = require('./ios-app-icons');
+const { androidAppIconFiles } = require('./android-app-icons');
+const { distributionAssets } = require('./brand-distribution-assets');
 
 const ROOT = path.join(__dirname, '..');
 const SOURCE = path.join(ROOT, 'assets/blanc-mark.svg');
-// The Sunrise mark's source is the vector assets/sunrise-mark.svg. It is
-// rendered once to a 4096px master PNG (on the macOS icon layer's 1024 canvas,
-// scaled 4x) and every Sunrise surface is cut and resized from that master.
-// librsvg renders the SVG slightly differently on each platform, so --check
-// never re-renders it: writing records both files' sha256 in
-// assets/sunrise-mark.lock.json and --check requires them to match.
+// The approved vector geometry and original textured gold master share the
+// native 1024-point canvas. Keep the master independent of SVG renderer rounding.
+const { goldVector } = require('./sunrise-geometry');
 const SUNRISE_SVG = 'assets/sunrise-mark.svg';
 const SUNRISE_MASTER = 'assets/sunrise-mark-4096.png';
 const SUNRISE_LOCK = 'assets/sunrise-mark.lock.json';
@@ -49,15 +51,10 @@ const ICON_MARK_HEIGHT = 544;
 const ICON_MARK_CENTER = { x: 535.5, y: 511.5 };
 const ICON_ERASE_REGION = { left: 296, top: 226, width: 480, height: 572 };
 const SQUARE_EXPORT_BOX = { left: 170, top: 170, width: 684, height: 684 };
-// Regions of the 4096 master: the whole mark (the native layer's 845px box at
-// 89px on the 1024 canvas), and for the 14px internal-page favicon only the
-// rays and half-sun, whose water lines collapse into noise at that scale.
-const SUNRISE_CROP = { left: 356, top: 356, width: 3380, height: 3380 };
-const SUNRISE_FAVICON_CROP = { left: 356, top: 356, width: 3380, height: 2265 };
-// The static "enhanced" Sunrise icons (Windows, Linux, iOS, the media kit and
-// the square exports): the gold mark edge to edge on a solid field, its
-// bounding box at these fractions of the canvas.
-const SUNRISE_ENHANCED_BOX = { left: 0.1357, top: 0.0990, right: 0.8652, bottom: 0.8380 };
+// Centered region large enough for the full mark. The tiny favicon ends at
+// the upper edge of the horizon and keeps the disc and all seven rays.
+const SUNRISE_CROP = { left: 356, top: 356, width: 3384, height: 3384 };
+const SUNRISE_FAVICON_CROP = { left: 356, top: 356, width: 3384, height: 2147 };
 const SUNRISE_ENHANCED_FIELDS = { light: [247, 240, 229], dark: [28, 26, 22] };
 // The SVG leaves a hairline (7 to 12 master px) between the disc and the top
 // horizon bar. It reads as a highlight in gold, but as a crack in a flat ink
@@ -86,8 +83,6 @@ function closeVerticalSeams(data, width, height, limit) {
 }
 const SUNRISE_FLAT_SIZE = 680;
 const SUNRISE_FLAT_POSITION = 172;
-const SUNRISE_NATIVE_SIZE = 845;
-const SUNRISE_NATIVE_POSITION = 89;
 
 const check = process.argv.includes('--check');
 const changed = [];
@@ -134,42 +129,6 @@ function standaloneMarkSvg(artwork) {
     </mask>
   </defs>
   <rect class="blanc-mark" width="${SOURCE_WIDTH}" height="${SOURCE_HEIGHT}" mask="url(#blanc-mark)" />
-</svg>
-`;
-}
-
-function siteBrandComponent(marks) {
-  // The site's in-page mark. Sunrise is raster (see buildSunriseAssets), so the
-  // component paints currentColor through the silhouette's alpha — the same
-  // construction the app chrome uses for blanc:// favicons — with both masks
-  // embedded so nothing is fetched at runtime. `small` swaps in the rays-only
-  // crop for ≤16px placements, where the water lines collapse into noise.
-  return `---
-const { class: className, ariaLabel, small = false } = Astro.props;
----
-<span class:list={['blanc-mark', { 'blanc-mark--small': small }, className]} role={ariaLabel ? 'img' : undefined} aria-label={ariaLabel} aria-hidden={ariaLabel ? undefined : 'true'}></span>
-<style>
-  .blanc-mark {
-    display: block;
-    background: currentColor;
-    -webkit-mask: url("${marks.full}") center / contain no-repeat;
-    mask: url("${marks.full}") center / contain no-repeat;
-  }
-  .blanc-mark--small {
-    -webkit-mask-image: url("${marks.small}");
-    mask-image: url("${marks.small}");
-  }
-</style>
-`;
-}
-
-function tileSvg(dataUri) {
-  // The 256 favicon tile keeps the B-era geometry: white, rx 48, mark at 66%.
-  const markSize = 169.32;
-  const offset = ((256 - markSize) / 2).toFixed(2);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <rect width="256" height="256" rx="48" fill="#fff"/>
-  <image href="${dataUri}" x="${offset}" y="${offset}" width="${markSize}" height="${markSize}"/>
 </svg>
 `;
 }
@@ -279,42 +238,21 @@ function sunriseTileSvg({ dark }) {
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
 async function sunriseMaster() {
-  const svg = await fs.readFile(path.join(ROOT, SUNRISE_SVG));
-  if (!check) {
-    const master = await sharp(svg, { density: (72 * SUNRISE_MASTER_SIZE) / ICON_CANVAS })
-      .resize(SUNRISE_MASTER_SIZE, SUNRISE_MASTER_SIZE)
-      .png({ compressionLevel: 9, adaptiveFiltering: true })
-      .toBuffer();
-    await emit(SUNRISE_MASTER, master);
-    const lock = { svg: { file: SUNRISE_SVG, sha256: sha256(svg) }, master: { file: SUNRISE_MASTER, sha256: sha256(master) } };
-    await emit(SUNRISE_LOCK, `${JSON.stringify(lock, null, 2)}\n`);
-  }
   const master = await fs.readFile(path.join(ROOT, SUNRISE_MASTER));
-  const lock = JSON.parse(await fs.readFile(path.join(ROOT, SUNRISE_LOCK), 'utf8').catch(() => '{}'));
-  if (lock.svg?.sha256 !== sha256(svg) || lock.master?.sha256 !== sha256(master)) {
-    stale.push(`${SUNRISE_MASTER} (does not match ${SUNRISE_SVG} and ${SUNRISE_LOCK})`);
+  const material = await fs.readFile(path.join(ROOT, 'assets/sunrise-gold-material.svg'), 'utf8');
+  const svg = Buffer.from(goldVector(material));
+  await emit(SUNRISE_SVG, svg);
+  const lock = JSON.parse(await fs.readFile(path.join(ROOT, SUNRISE_LOCK), 'utf8'));
+  if (lock.svg.sha256 !== sha256(svg) || lock.master.sha256 !== sha256(master)) {
+    throw new Error('The Sunrise artwork differs from the approved brand lock.');
   }
   return master;
 }
 
-// The enhanced icon: the master's mark scaled into SUNRISE_ENHANCED_BOX on a
-// solid field, as an opaque square PNG.
 async function enhancedSunrise(master, size, field) {
-  const tight = await sharp(master).trim({ threshold: 8 }).png().toBuffer();
-  const box = {
-    left: Math.round(SUNRISE_ENHANCED_BOX.left * size),
-    top: Math.round(SUNRISE_ENHANCED_BOX.top * size),
-    width: Math.round((SUNRISE_ENHANCED_BOX.right - SUNRISE_ENHANCED_BOX.left) * size),
-    height: Math.round((SUNRISE_ENHANCED_BOX.bottom - SUNRISE_ENHANCED_BOX.top) * size),
-  };
-  const mark = await sharp(tight)
-    .resize(box.width, box.height, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 })
-    .png()
-    .toBuffer();
-  return sharp({ create: { width: size, height: size, channels: 3, background: { r: field[0], g: field[1], b: field[2] } } })
-    .composite([{ input: mark, left: box.left, top: box.top }])
-    .png({ compressionLevel: 9, adaptiveFiltering: true })
-    .toBuffer();
+  return sharp(master).resize(size, size).flatten({
+    background: { r: field[0], g: field[1], b: field[2] },
+  }).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
 }
 
 async function buildSunriseAssets(master) {
@@ -342,6 +280,12 @@ async function buildSunriseAssets(master) {
     })
     .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toBuffer();
+  // The gold artwork at master resolution, for gold placements larger than
+  // the flat motif (the 1024px email signature).
+  const goldMaster = await sharp(await sharp(cleaned, sourceOptions).extract(SUNRISE_CROP).png().toBuffer())
+    .trim({ threshold: 8 })
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toBuffer();
   const inked = Buffer.from(cleaned);
   closeVerticalSeams(inked, info.width, info.height, SUNRISE_INK_SEAM);
   const flatMotif = (buffer, crop) => sharp(buffer, sourceOptions)
@@ -354,7 +298,6 @@ async function buildSunriseAssets(master) {
     .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toBuffer();
   const inkMotif = await flatMotif(inked, SUNRISE_CROP);
-  const inkFaviconMotif = await flatMotif(inked, SUNRISE_FAVICON_CROP);
   const faviconMotif = await sharp(cleaned, sourceOptions)
     .extract(SUNRISE_FAVICON_CROP)
     .resize(SUNRISE_FLAT_SIZE, SUNRISE_FLAT_SIZE, {
@@ -366,27 +309,8 @@ async function buildSunriseAssets(master) {
     .toBuffer();
   // The mark at the Icon Composer layer's size and position on a 1024 canvas.
   const nativeLayerOf = async (buffer) => {
-    const motif = await sharp(buffer, sourceOptions)
-      .extract(SUNRISE_CROP)
-      .resize(SUNRISE_NATIVE_SIZE, SUNRISE_NATIVE_SIZE, {
-        fit: 'contain',
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-        kernel: sharp.kernel.lanczos3,
-      })
-      .png({ compressionLevel: 9, adaptiveFiltering: true })
-      .toBuffer();
-    return sharp({
-      create: {
-        width: ICON_CANVAS,
-        height: ICON_CANVAS,
-        channels: 4,
-        background: { r: 0, g: 0, b: 0, alpha: 0 },
-      },
-    }).composite([{
-      input: motif,
-      left: SUNRISE_NATIVE_POSITION,
-      top: SUNRISE_NATIVE_POSITION,
-    }]).png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
+    return sharp(buffer, sourceOptions).resize(ICON_CANVAS, ICON_CANVAS)
+      .png({ compressionLevel: 9, adaptiveFiltering: true }).toBuffer();
   };
   const nativeLayer = await nativeLayerOf(cleaned);
   const inkNativeLayer = await nativeLayerOf(inked);
@@ -409,9 +333,9 @@ async function buildSunriseAssets(master) {
     faviconMotif,
     motif,
     inkMotif,
-    inkFaviconMotif,
     nativeLayer,
     inkNativeLayer,
+    goldMaster,
   };
 }
 
@@ -591,14 +515,9 @@ async function patchStaticBrandMark(relativePath, motif, placement) {
 
 async function buildSiteAssets(sunrise) {
   const ink = [14, 14, 14];
-  const marks = {
-    full: pngDataUri(await silhouettePng(sunrise.inkMotif, 256, ink)),
-    small: pngDataUri(await silhouettePng(sunrise.inkFaviconMotif, 128, ink)),
-  };
-  await emit('site/src/components/BrandMark.astro', siteBrandComponent(marks));
 
-  // The homepage's one-shot gold-to-ink reveal uses the same crop and alpha
-  // as BrandMark, so its artwork never shifts while the gold fades away.
+  // The gold mark, trimmed to its artwork: the favicons, the touch icon and
+  // every gold placement below are cut from it.
   const heroMotif = await sharp(sunrise.motif).trim({ threshold: 8 }).png().toBuffer();
   const heroMark = await sharp(heroMotif)
     .resize(256, 256, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 })
@@ -611,46 +530,82 @@ async function buildSiteAssets(sunrise) {
   // The tab connector plugin's icon is the same gold mark.
   await emit('plugins/blanc-tab-import/assets/sunrise-mark.png', heroMark);
 
-  // Email signature: the ink silhouette on a transparent field with a small
-  // margin, at its native 48px and at 1024px for resizing in an email editor.
-  for (const [relativePath, size, inner] of [
-    ['site/public/blanc-signature.png', 48, 43],
-    ['site/public/blanc-signature-hires.png', 1024, 917],
-  ]) {
-    const silhouette = await silhouettePng(sunrise.inkMotif, inner, ink);
+  // Email signature (owner, December 13, 2026): the gold Sunrise, as on the
+  // favicon, on a transparent field with a small margin. Gold reads on light
+  // and dark message backgrounds, so the older URLs (still embedded in sent
+  // email) no longer carry the white edging the ink mark needed.
+  const signatureAt = async (size, inner) => {
+    const mark = await sharp(sunrise.goldMaster)
+      .resize(inner, inner, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 })
+      .png()
+      .toBuffer();
     const offset = Math.round((size - inner) / 2);
-    await emit(relativePath, await sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-      .composite([{ input: silhouette, left: offset, top: offset }])
+    return sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([{ input: mark, left: offset, top: offset }])
       .png({ compressionLevel: 9, adaptiveFiltering: true })
-      .toBuffer());
-  }
+      .toBuffer();
+  };
+  await emit('site/public/blanc-signature.png', await signatureAt(48, 43));
+  await emit('site/public/blanc-signature-hires.png', await signatureAt(1024, 917));
+  await emit('site/public/blanc-email-signature.png', await signatureAt(96, 86));
+  await emit('site/public/blanc-email-signature-48.png', await signatureAt(48, 43));
 
-  // Favicons carry the rays-only crop (the app's own ≤16px rule); the 180px
-  // touch icon has room for the full mark.
-  const favicon = tileSvg(pngDataUri(await silhouettePng(sunrise.inkFaviconMotif, 256, ink)));
-  await emit('site/public/favicon.svg', favicon);
-  const favicon16 = await raster(favicon, 16);
-  const favicon32 = await raster(favicon, 32);
-  const favicon48 = await raster(favicon, 48);
-  await emit('site/public/favicon-16x16.png', favicon16);
-  await emit('site/public/favicon-32x32.png', favicon32);
-  await emit('site/public/apple-touch-icon.png', await raster(tileSvg(marks.full), 180));
-  await emit('site/public/favicon.ico', createIco([
-    { size: 16, png: favicon16 },
-    { size: 32, png: favicon32 },
-    { size: 48, png: favicon48 },
-  ]));
+  // The Arc welcome page shows the light macOS Spectrum tile edge to edge.
+  const spectrumDock = path.join(ROOT, 'chromium/blanc/branding/beta/dock/SunriseSpectrum-light.png');
+  const spectrumTile = await sharp(spectrumDock).extract({ left: 100, top: 100, width: 824, height: 824 })
+    .resize(520, 520).webp({ quality: 95, alphaQuality: 100, effort: 6 }).toBuffer();
+  await emit('site/public/arc/sunrise-spectrum-icon.webp', spectrumTile);
 
-  // Press-kit mark: white 1024 square, mark at 80% height (unchanged geometry).
-  const logoMark = await silhouettePng(sunrise.inkMotif, 824, ink);
-  const siteLogo = await sharp({ create: { width: 1024, height: 1024, channels: 3, background: '#ffffff' } })
-    .composite([{ input: logoMark, left: 100, top: 100 }])
+  // Favicons (owner's pick, December 13, 2026): the full gold Sunrise with no
+  // tile, so it sits like other sites' icons in tabs and in the Island's pinned
+  // tiles in light and dark. Every size is downsampled from the artwork, never
+  // redrawn. The 180px touch icon is the light Dock icon's composition, full
+  // bleed: the gold mark at 80% of the width on its cream field (sampled from
+  // src/renderer/pages/icon-sunrise.png), since iOS fills a transparent icon
+  // with black and rounds the corners itself.
+  const faviconAt = (size) => sharp(heroMotif)
+    .resize(size, size, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 })
     .png({ compressionLevel: 9, adaptiveFiltering: true })
     .toBuffer();
-  await emit('site/public/logo.png', siteLogo);
+  await emit('site/public/favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <image href="${pngDataUri(heroMark)}" width="256" height="256"/>
+</svg>
+`);
+  const faviconSizes = [16, 20, 24, 32, 40, 48, 64];
+  const faviconFrames = await Promise.all(faviconSizes.map(async (size) => ({ size, png: await faviconAt(size) })));
+  const frame = (size) => faviconFrames.find((item) => item.size === size).png;
+  await emit('site/public/favicon-16x16.png', frame(16));
+  await emit('site/public/favicon-32x32.png', frame(32));
+  const touchMark = await sharp(heroMotif)
+    .resize(144, 144, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 })
+    .png()
+    .toBuffer();
+  const touchField = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180">
+  <defs><linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FEF9F0"/><stop offset="1" stop-color="#EEE5D6"/></linearGradient></defs>
+  <rect width="180" height="180" fill="url(#field)"/>
+</svg>`);
+  await emit('site/public/apple-touch-icon.png', await sharp(touchField)
+    .composite([{ input: touchMark, left: 18, top: 18 }])
+    .flatten({ background: '#F7F0E5' })
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toBuffer());
+  await emit('site/public/favicon.ico', createIco(faviconFrames));
+
+  // Press-kit mark: white 1024 square, mark in the centered 824px box
+  // (unchanged geometry). Gold since December 13, 2026, as on the favicon.
+  const logoOn = async (mark) => sharp({ create: { width: 1024, height: 1024, channels: 3, background: '#ffffff' } })
+    .composite([{ input: mark, left: 100, top: 100 }])
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toBuffer();
+  await emit('site/public/logo.png', await logoOn(await sharp(sunrise.goldMaster)
+    .resize(824, 824, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: sharp.kernel.lanczos3 })
+    .png()
+    .toBuffer()));
+  // The Product Hunt thumbnail records what that launch used: the ink mark.
   await emit(
     'docs/superpowers/plans/assets/product-hunt/thumbnail-240x240.png',
-    await sharp(siteLogo).resize(240, 240, { kernel: sharp.kernel.lanczos3 }).png({ compressionLevel: 9 }).toBuffer(),
+    await sharp(await logoOn(await silhouettePng(sunrise.inkMotif, 824, ink)))
+      .resize(240, 240, { kernel: sharp.kernel.lanczos3 }).png({ compressionLevel: 9 }).toBuffer(),
   );
 
   await patchStaticBrandMark('site/public/press/blanc-1.0-launch-card-v2.png', sunrise.inkMotif, {
@@ -675,7 +630,7 @@ async function main() {
   const master = await sunriseMaster();
 
   // The enhanced Sunrise icons. The light 1024px one is the static icon for
-  // Windows, Linux and iOS; the 4096px ones are the media kit's masters.
+  // Windows and Linux; the 4096px ones are the media kit's masters.
   const enhanced = {};
   for (const [id, field] of Object.entries(SUNRISE_ENHANCED_FIELDS)) {
     enhanced[id] = {
@@ -718,7 +673,6 @@ async function main() {
   }
 
   await emit('build/icon.png', platformIcon);
-  await emit('ios/Blanc/Blanc/Assets.xcassets/AppIcon.appiconset/icon-sunrise.png', platformIcon);
   await emit('src/renderer/pages/icon.svg', standaloneMarkSvg(artwork));
   await emit('src/renderer/pages/sunrise-favicon-mark.png', sunrise.faviconMotif);
   await emit('src/renderer/pages/sunrise-mark.png', sunrise.motif);
@@ -744,7 +698,25 @@ async function main() {
   await emit('build/app-icons/colorways/gold-tile-dark.png', gold.darkTile);
   await emit('src/renderer/pages/icon-sunrise-gold-dark.png', gold.flatDark);
 
+  for (const [file, source] of Object.entries(colorwaySources())) {
+    await emit(file, await raster(source, ICON_CANVAS));
+  }
+
+  // The iPhone's Icon Composer packages, after the Mac layers they reuse.
+  for (const [file, contents] of Object.entries(await iosAppIconFiles())) {
+    await emit(file, contents);
+  }
+
+  // Blanc for Android's launcher icon, in the fork's canonical source.
+  for (const [file, contents] of Object.entries(await androidAppIconFiles(master, sunrise.inkMotif))) {
+    await emit(file, contents);
+  }
+
   await buildSiteAssets(sunrise);
+  await distributionAssets(emit, master, platformIcon);
+
+  // Keep the installer's cross-architecture Sharp settings in its own process.
+  execFileSync(process.execPath, [path.join(ROOT, 'chromium/linux/generate-icons.mjs'), ...(check ? ['--check'] : [])], { stdio: 'inherit' });
 
   if (stale.length) {
     throw new Error(`Brand assets are stale:\n  ${stale.join('\n  ')}\nRun npm run brand:build and commit the generated files.`);

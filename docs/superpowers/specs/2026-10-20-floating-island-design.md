@@ -109,9 +109,11 @@ page.
   soft shadow (the pill's existing surface, the shadow from the overlay's
   popovers) rather than relying on the strip's page tint. The `tint-dark`
   adaptation does not apply to them.
-- **Drag band height: 6px.** Thin enough to cost the page almost nothing.
-  The pill's 12px top margin keeps it clear of the pill. The builder may
-  tune it after hand testing on each platform.
+- **Drag band height: 6px, 10px on Windows.** Thin enough to cost the page
+  almost nothing. The pill's 12px top margin keeps it clear of the pill.
+  Windows is taller after hand testing (bnfy/blanc#1369): its top 5 rows are
+  the resize border, so 6px left one row that dragged. It stays within the
+  10px reveal edge.
 - **No new menu item or slash command** for float versus push. The choice
   lives in Settings only.
 
@@ -323,6 +325,8 @@ fallback; other failures must be resolved before merge.
    document's own region, so the fallback view is not needed. Double-click
    maximises on Linux but not on Windows (the fallback view is no better
    there; recorded as a known limit in the 2026-10-19 spec and D29).
+   Corrected 2026-11-06 (bnfy/blanc#1369): the Windows rows measured here
+   were the window's resize border, not the band. See D29.
 2. **Tight transparent views.** Composite with their shadow, take clicks only
    inside their bounds, and keep drawing across tab switches on all three
    (the drawing check passes 22 of 22 on xvfb and Wayland). On Linux in float
@@ -330,7 +334,10 @@ fallback; other failures must be resolved before merge.
    stops tracking resizes, so after a maximise the views are placed from a
    stale island-rect report and the controls' clicks miss. Fixed in
    bnfy/blanc#999: on Linux a covered strip keeps one row uncovered, and
-   all four controls then land on X11 and Wayland.
+   all four controls then land on X11 and Wayland. Windows turned out the
+   same (2026-10-22, reported on v1.42.0): a pill that grew while covered
+   lost its ends to a stale view, so bnfy/blanc#1052 keeps one row there
+   too.
 3. **Native Wayland reveal.** Pointing 7–10px inside the edge or resting
    30px down reveals the pill with the band in place.
 

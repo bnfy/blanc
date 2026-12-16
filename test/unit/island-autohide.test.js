@@ -9,11 +9,12 @@ const {
   easeOutCubic, slidingBounds, SLIDE_IN_MS, SLIDE_OUT_MS,
   REVEAL_DWELL_BAND_PX, REVEAL_DWELL_MS, REVEAL_DWELL_DRIFT_PX, revealDwellStep,
   AUTO_HIDE_STYLES, normalizeAutoHideStyle,
-  DRAG_BAND_PX, FLOAT_SIDE_PX, FLOAT_BOTTOM_PX, FLOAT_CHROME_PAD_PX,
+  DRAG_BAND_PX, WINDOWS_DRAG_BAND_PX, dragBandHeight, FLOAT_SIDE_PX, FLOAT_BOTTOM_PX, FLOAT_CHROME_PAD_PX,
   floatingLayout, floatViewsWanted, floatViewsShown, floatViewBounds,
   COVERED_STRIP_ROW_PX, coveredStripHeight,
 } = require('../../src/main/island-autohide');
 const { calculateChromeLayout } = require('../../src/main/chrome-layout');
+const { inputMatchesAccelerator, menuAccelerator } = require('../../src/main/menu-accelerators');
 
 const ROOT = path.join(__dirname, '..', '..');
 const main = fs.readFileSync(path.join(ROOT, 'src/main/main.js'), 'utf8');
@@ -102,7 +103,11 @@ test('hover-open never fires on a hidden pill and macOS hides its traffic lights
 });
 
 test('View menu toggle and shortcut', () => {
-  assert.match(main, /label: t\('menu\.autoHideIsland'\),\s+type: 'checkbox',\s+checked: islandAutoHide,\s+accelerator: 'CmdOrCtrl\+Alt\+B'/);
+  assert.match(main, /label: t\('menu\.autoHideIsland'\),\s+type: 'checkbox',\s+checked: islandAutoHide,\s+accelerator: menuAccelerator\('toggle-island-autohide'\)/);
+  // ⌥⌘B is Favorites on the Mac, so Auto-hide is ⇧⌘B there.
+  assert.equal(menuAccelerator('toggle-island-autohide', 'darwin'), 'Cmd+Shift+B');
+  assert.equal(menuAccelerator('toggle-island-autohide', 'win32'), 'Ctrl+Alt+B');
+  assert.equal(menuAccelerator('toggle-island-autohide', 'linux'), 'Ctrl+Alt+B');
   assert.match(main, /installIslandAutoHideShortcut\(webContents, owner\);/);
 });
 
@@ -305,8 +310,14 @@ test('a closed window forgets what its strip was told (macOS Dock reopen gets a 
 
 test('the auto-hide shortcut matches the physical key only on macOS, where Option changes the key value', () => {
   const shortcut = main.slice(main.indexOf('function installIslandAutoHideShortcut('), main.indexOf('// Windows/Linux only: macOS keeps its native menu key equivalent.'));
-  assert.match(shortcut, /String\(input\.key\)\.toLowerCase\(\) === 'b'\s*\|\| \(process\.platform === 'darwin' && input\.code === 'KeyB'\)/);
-  assert.doesNotMatch(shortcut, /input\.code !== 'KeyB'/);
+  assert.match(shortcut, /inputMatchesAccelerator\(input, menuAccelerator\('toggle-island-autohide'\)\)/);
+  const key = (platform, input) => inputMatchesAccelerator({ type: 'keyDown', ...input }, menuAccelerator('toggle-island-autohide', platform), platform);
+  assert.equal(key('darwin', { key: 'B', code: 'KeyB', meta: true, shift: true }), true);
+  assert.equal(key('darwin', { key: '∫', code: 'KeyB', meta: true, alt: true }), false, '⌥⌘B is Favorites');
+  assert.equal(key('win32', { key: 'b', code: 'KeyB', control: true, alt: true }), true);
+  // AltGr+B types { on a Hungarian layout: only the letter counts off the Mac.
+  assert.equal(key('linux', { key: '{', code: 'KeyB', control: true, alt: true }), false);
+  assert.equal(key('darwin', { key: 'B', code: 'KeyB', meta: true, shift: true, type: 'keyUp' }), false);
 });
 
 test('normalizeAutoHideStyle keeps push and turns anything else into float', () => {
@@ -317,9 +328,21 @@ test('normalizeAutoHideStyle keeps push and turns anything else into float', () 
 
 test('floating Island constants', () => {
   assert.equal(DRAG_BAND_PX, 6);
+  assert.equal(WINDOWS_DRAG_BAND_PX, 10);
   assert.equal(FLOAT_SIDE_PX, 20);
   assert.equal(FLOAT_BOTTOM_PX, 24);
   assert.equal(FLOAT_CHROME_PAD_PX, 8);
+});
+
+test('dragBandHeight: taller on Windows only (#1369)', () => {
+  assert.equal(dragBandHeight('win32'), WINDOWS_DRAG_BAND_PX);
+  for (const platform of ['darwin', 'linux', undefined]) assert.equal(dragBandHeight(platform), DRAG_BAND_PX);
+});
+
+test('reaching for the drag band still reveals the Island on every platform', () => {
+  for (const platform of ['darwin', 'linux', 'win32']) {
+    assert.ok(dragBandHeight(platform) <= REVEAL_EDGE_PX, `${platform} band within the reveal edge`);
+  }
 });
 
 test('floatingLayout: only auto-hide with float, Glance or not', () => {
@@ -364,17 +387,18 @@ test('floatViewBounds wraps the rect with shadow room, from the window top, clam
   assert.equal(floatViewBounds({ x: NaN, y: 0, width: 10, height: 44 }, { ...win, side: 20, bottom: 24 }), null);
 });
 
-test('on Linux a covered strip keeps one row uncovered so Chromium keeps laying it out', () => {
-  // Chromium on Linux treats the window document as occluded once a page view
-  // covers it whole: it reports visibilityState 'hidden' and stops syncing
-  // its size, so the island-rect and window-controls reports the float views
-  // are placed from go stale after a resize (2026-10-20 VM check). One row
-  // of the strip left showing keeps it visible. macOS and Windows keep a
-  // fully covered document visible, so they give the page everything.
+test('on Linux and Windows a covered strip keeps one row uncovered so Chromium keeps laying it out', () => {
+  // Chromium on Linux and Windows treats the window document as occluded once
+  // a page view covers it whole: it reports visibilityState 'hidden' and stops
+  // syncing its size, so the island-rect and window-controls reports the float
+  // views are placed from go stale after a resize (2026-10-20 Linux VM check)
+  // or as the pill grows (2026-10-22 Windows VM check: the floating pill's
+  // ends were cut off). One row of the strip left showing keeps it visible.
+  // macOS keeps a fully covered document visible, so it gives the page all.
   assert.equal(COVERED_STRIP_ROW_PX, 1);
   assert.equal(coveredStripHeight('linux'), 1);
   assert.equal(coveredStripHeight('darwin'), 0);
-  assert.equal(coveredStripHeight('win32'), 0);
+  assert.equal(coveredStripHeight('win32'), 1);
   assert.equal(coveredStripHeight(undefined), 0);
   const layout = calculateChromeLayout({ width: 1280, height: 800, chromeHeight: coveredStripHeight('linux'), islandHeight: 0 });
   assert.equal(layout.pageBounds.y, 1);
@@ -389,12 +413,14 @@ test('the strip learns it is covered whenever the page covers it, hidden or floa
   assert.match(main, /function applyIslandAutoHideStyle\(next\) \{[\s\S]*?scheduleMenuRebuild\(\);/);
 });
 
-test('the strip document draws a 6px drag band while the page covers it', () => {
+test('the strip document draws the drag band while the page covers it', () => {
   const html = fs.readFileSync(path.join(ROOT, 'src/renderer/index.html'), 'utf8');
   const css = fs.readFileSync(path.join(ROOT, 'src/renderer/styles.css'), 'utf8');
   const renderer = fs.readFileSync(path.join(ROOT, 'src/renderer/renderer.js'), 'utf8');
   assert.match(html, /<div id="strip">\s*<div id="dragBand" aria-hidden="true"><\/div>/);
-  assert.match(css, /#dragBand \{[^}]*display: none;[^}]*height: 6px;[^}]*-webkit-app-region: drag;/);
+  assert.match(css, /#dragBand \{[^}]*display: none;[^}]*height: var\(--drag-band-h\);[^}]*-webkit-app-region: drag;/);
+  assert.match(css, new RegExp(`:root:not\\(\\[data-platform="win32"\\]\\) \\{ --drag-band-h: ${dragBandHeight('darwin')}px; \\}`));
+  assert.match(css, new RegExp(`:root\\[data-platform="win32"\\] \\{ --drag-band-h: ${dragBandHeight('win32')}px; \\}`));
   assert.match(css, /#strip\.strip-hidden #dragBand \{ display: block; \}/);
   assert.match(css, /#strip\.drag-suspended #dragBand \{ -webkit-app-region: no-drag; \}/);
   assert.match(css, /:root\[data-tab-layout="vertical"\] #dragBand \{ left: var\(--vertical-tabs-w\); \}/);

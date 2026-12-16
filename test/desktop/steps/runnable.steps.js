@@ -60,6 +60,16 @@ Given('a group {string} with {int} tabs', async function (name, count) {
   }
 });
 
+// F3-34: a pin inside a group stays on the Island whichever section is active.
+Given('the first tab in group {string} is pinned', async function (name) {
+  const id = ctx.groupMembers?.[name]?.[0];
+  assert.ok(id, `group ${name} should have a test member`);
+  await this.call('pinTab', id);
+  await this.waitForState((state) => state.tabs.some((t) => t.id === id && t.pinned && t.groupId));
+  ctx.groupPinnedTabId ??= {};
+  ctx.groupPinnedTabId[name] = id;
+});
+
 Given('history has at least one entry', async function () { await this.call('seedHistory'); });
 
 Given('there is no active supporter license', async function () { await this.call('clearSupporter'); });
@@ -88,6 +98,71 @@ When('I activate a tab in group {string}', async function (name) {
   assert.ok(id, `group ${name} should have a test member`);
   await this.call('activateTab', id);
   await this.waitForState((state) => state.activeTabId === id);
+});
+
+When('I activate the standalone pinned tab', async function () {
+  const id = ctx.standalonePinnedTabId;
+  assert.ok(id, 'the scenario should have a standalone pinned tab');
+  await this.call('activateTab', id);
+  await this.waitForState((state) => state.activeTabId === id);
+});
+
+When('I activate an unpinned tab in group {string}', async function (name) {
+  const id = ctx.groupMembers?.[name]?.find((member) => member !== ctx.groupPinnedTabId?.[name]);
+  assert.ok(id, `group ${name} should have an unpinned test member`);
+  await this.call('activateTab', id);
+  await this.waitForState((state) => state.activeTabId === id);
+});
+
+When('I activate the pinned tab in group {string}', async function (name) {
+  const id = ctx.groupPinnedTabId?.[name];
+  assert.ok(id, `group ${name} should have a pinned tab`);
+  await this.call('activateTab', id);
+  await this.waitForState((state) => state.activeTabId === id);
+});
+
+// ---- F3-35: Island size (#1292) ----
+
+When('I set the Island size to {string}', async function (size) {
+  assert.equal(await this.call('setIslandSize', size), size);
+});
+
+Then('the Island is {int}px tall in a {int}px strip, with the page just below', async function (pill, strip) {
+  const { chromePage } = require('../support/tab-drag');
+  const page = await chromePage();
+  const measure = async () => ({
+    ...await page.evaluate(() => ({
+      pill: Math.round(document.getElementById('islandPill').getBoundingClientRect().height),
+      strip: Math.round(document.getElementById('strip').getBoundingClientRect().height),
+    })),
+    pageTop: (await this.call('activeGuestBounds'))?.y ?? null,
+  });
+  const got = await waitForValue(measure, (value) => value.pill === pill && value.strip === strip && value.pageTop === strip,
+    `a ${pill}px Island in a ${strip}px strip`);
+  assert.deepEqual(got, { pill, strip, pageTop: strip });
+});
+
+// ---- F3-33: site icons instead of dots (#1175) ----
+
+for (const [word, on] of [['on', true], ['off', false]]) {
+  When(`I turn ${word} site icons on the Island`, async function () {
+    assert.equal(await this.call('setIslandTabIcons', on), on);
+    await waitForValue(() => this.call('islandDotsState'), (dots) => dots?.iconsMode === on, `Island icons ${word}`);
+  });
+}
+
+Then('every direct tab shows its site icon', async function () {
+  const dots = await this.call('islandDotsState');
+  assert.equal(dots.iconsMode, true, JSON.stringify(dots));
+  assert.equal(dots.iconCount, dots.directCount, JSON.stringify(dots));
+  assert.equal(dots.peekCount, 0, 'an icon at rest needs no hover peek');
+});
+
+Then('the direct tabs are dots again', async function () {
+  const dots = await this.call('islandDotsState');
+  assert.equal(dots.iconsMode, false, JSON.stringify(dots));
+  assert.equal(dots.iconCount, 0, JSON.stringify(dots));
+  assert.equal(dots.peekCount, dots.directCount, JSON.stringify(dots));
 });
 
 // ---- F2-6: group close is one undo step ----
@@ -291,6 +366,14 @@ Then('the island shows {int} more tabs', async function (count) {
   const dots = await this.call('islandDotsState');
   assert.strictEqual(dots.overflowText, `+${count}`, JSON.stringify(dots));
   assert.match(dots.overflowLabel, new RegExp(`^${count} more tabs? — open the list$`));
+});
+
+Then('the island shows the pinned tab in group {string} first, once', async function (name) {
+  const id = ctx.groupPinnedTabId?.[name];
+  assert.ok(id, `group ${name} should have a pinned tab`);
+  const dots = await this.call('islandDotsState');
+  assert.strictEqual(dots.directIds[0], id, JSON.stringify(dots));
+  assert.strictEqual(dots.directIds.filter((tabId) => tabId === id).length, 1, JSON.stringify(dots));
 });
 
 Then('{string} is shown inside the group {string}', async function (tabName, groupName) {
@@ -518,9 +601,12 @@ Given('a favorite for {string} exists', async function (host) {
   await this.call('seedFavorite', `https://${host}/`, host);
 });
 
-Given('the favorites page is open in the utility sheet', async function () {
+// Favorites is a page in a tab of its own (owner, November 18, 2026).
+const activeUrl = (s) => s.tabs.find((t) => t.id === s.activeTabId)?.url ?? '';
+
+Given('the favorites page is open', async function () {
   await this.call('openFavoritesSheet');
-  await untilSurface(this, (s) => s.visible && s.ready, 'favorites sheet to open');
+  await waitForValue(() => this.call('favoritesPageReady'), Boolean, 'the Favorites tab to load');
   this.tabStateBefore = await this.call('state');
 });
 
@@ -528,7 +614,20 @@ When('I follow its {string} navigation link', async function (label) {
   assert.strictEqual(label, 'Favorites', 'the ledger has exactly one nav link');
   this.tabStateBefore = await this.call('state');
   await this.call('followNewtabFavoritesLink');
-  await untilSurface(this, (s) => s.visible && s.ready, 'sheet to open from ledger link');
+  await this.waitForState((s) => activeUrl(s).startsWith('blanc://bookmarks/'));
+});
+
+Then('the favorites page opens in the active tab under the blanc scheme', async function () {
+  const now = await this.call('state');
+  assert.ok(activeUrl(now).startsWith('blanc://bookmarks/'), `active tab is on ${activeUrl(now)}`);
+  assert.strictEqual(await this.call('utilitySurface').then((s) => !!s?.visible).catch(() => false), false,
+    'Favorites never opens the utility sheet');
+});
+
+Then('the Favorites tab now shows {string}', async function (host) {
+  const now = await this.waitForState((s) => activeUrl(s).includes(host));
+  assert.strictEqual(now.tabs.length, this.tabStateBefore.tabs.length, 'no new tab');
+  assert.strictEqual(now.activeTabId, this.tabStateBefore.activeTabId, 'the same tab');
 });
 
 When('I open the downloads page', async function () {
@@ -539,7 +638,9 @@ When('I open the downloads page', async function () {
 
 When('I activate that favorite', async function () {
   await this.call('clickFirstSheetLink');
-  await this.waitForState((s) => s.tabs.length === this.tabStateBefore.tabs.length + 1);
+  // The tab leaves Favorites; a test address that doesn't resolve shows
+  // Blanc's error page for it, which still names the address.
+  await this.waitForState((s) => !activeUrl(s).startsWith('blanc://bookmarks/'));
 });
 
 When('the utility sheet contents are destroyed', async function () {

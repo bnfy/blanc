@@ -1173,12 +1173,12 @@ function iconFixture(size) {
   return `data:image/png;base64,${header.toString('base64')}`;
 }
 
-// history.js and bookmarks.js keep their data in a JsonStore, which needs
-// Electron. Load fresh copies of both against an in-memory store, run them,
+// history.js and bookmarks.js (with the Favorites layout store it writes
+// through) keep their data in a JsonStore, which needs Electron. Load fresh copies of both against an in-memory store, run them,
 // and leave the module cache as it was.
 function withMemoryStore(run) {
   const storePath = requireMain.resolve('./store');
-  const modules = ['./history', './bookmarks'].map((m) => requireMain.resolve(m));
+  const modules = ['./history', './bookmarks', './favorites-layout'].map((m) => requireMain.resolve(m));
   const cache = requireMain.cache;
   const saved = [storePath, ...modules].map((key) => [key, cache[key]]);
   class MemoryStore {
@@ -1324,6 +1324,20 @@ export function payloadFixtures() {
     }
   }
 
+  // The real link routing switch (F60) over each rule and window shape.
+  const { siteRouteSwitchModel } = requireMain('./link-routes');
+  const routeRule = (profileId, spaceId = null) => [{ id: 'r1', match: { kind: 'domain', value: 'example.com' }, destination: { profileId, spaceId, private: false } }];
+  const siteRoutes = [];
+  for (const routes of [[], routeRule('work'), routeRule('work', 'space-1'), routeRule('default')]) {
+    for (const here of [{ profileId: 'work', spaceId: null }, { profileId: 'work', spaceId: 'space-1' }]) {
+      for (const liveProfileCount of [1, 2]) {
+        siteRoutes.push((url, privateTab) => siteRouteSwitchModel({
+          routes, url, here, privateTab, liveProfileCount, nameFor: ({ profileId }) => (profileId === 'default' ? 'Personal' : null),
+        }));
+      }
+    }
+  }
+
   const urls = ['https://example.com/a', 'http://example.com/', 'http://localhost:3000/', 'blanc://newtab/', 'file:///tmp/x.html', 'not a url', ''];
   const cert = sanitizeCertificate({ subjectName: 'example.com', issuerName: 'Example CA', validStart: 1700000000, validExpiry: 1800000000, fingerprint: 'sha256/abc' });
   const statuses = [
@@ -1346,8 +1360,12 @@ export function payloadFixtures() {
             for (const privateTab of [false, true]) {
               const model = shieldPopoverModel({ url, blockedCount, excepted, adblockEnabled, provider, readiness, connection: connectionFor({ url, isLoading: false }), t });
               if (model) {
-                for (const darkSite of darkSites) {
-                  add(`shieldPopover(${url}, ${provider}, ${readiness})`, 'ShieldPopover', { ...model, controls: shieldProviderModel(status, privateTab, t), darkSite: darkSite(url, privateTab) });
+                darkSites.forEach((darkSite, index) => {
+                  const route = siteRoutes[index % siteRoutes.length](url, privateTab);
+                  add(`shieldPopover(${url}, ${provider}, ${readiness})`, 'ShieldPopover', { ...model, controls: shieldProviderModel(status, privateTab, t), darkSite: darkSite(url, privateTab), route });
+                });
+                for (const siteRoute of siteRoutes) {
+                  add(`shieldPopover(${url}, ${provider}, ${readiness}, route)`, 'ShieldPopover', { ...model, controls: shieldProviderModel(status, privateTab, t), darkSite: darkSites[0](url, privateTab), route: siteRoute(url, privateTab) });
                 }
               }
             }
@@ -1398,6 +1416,14 @@ export function payloadFixtures() {
     }
   }
   add('splitLayoutPayload(null)', 'SplitLayout | null', splitLayoutPayload('split-1', null, [], 0));
+  const { normalizeBackdrop, backdropPayload } = requireMain('./start-backdrop');
+  const backdrop = normalizeBackdrop({ zoom: 1, width: 1280, height: 732, layers: [
+    { color: 'rgb(250, 247, 242)', image: 'none', size: 'auto', position: '0% 0%', repeat: 'repeat', opacity: 1, fade: false },
+    { color: 'rgba(0, 0, 0, 0)', image: 'url("blanc://newtab/start-page-day.png")', size: 'cover', position: '50% 50%', repeat: 'no-repeat', opacity: 1, fade: true },
+  ] });
+  add('backdropPayload(Sunrise, 68)', 'PageBackdrop | null', backdropPayload('t1', backdrop, 68));
+  add('backdropPayload(standing aside)', 'PageBackdrop | null', backdropPayload('t1', backdrop, 0));
+  add('backdropPayload(launch Sunrise)', 'PageBackdrop | null', backdropPayload('t1', { ...backdrop, sunriseAt: 1800000000000 }, 68));
   cases.push(...workspaceControllerFixtures(), ...listFixtures());
   return cases;
 }

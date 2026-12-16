@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <title>Stillwater Play</title>
+  <rect width="32" height="32" fill="#272624"/>
+  <g transform="translate(1 1)">
+  <path d="M10 7 Q10 4 12.5 5.5 L25 12.5 Q28 14 25 16 L12.5 23 Q10 24.5 10 21.5Z" fill="#937042"/>
+  <path d="M10 7 Q10 4 12.5 5.5 L25 12.5 Q27.5 14 25 15.5 L12.5 22.5 Q10 24 10 21Z" fill="#e8c68a"/>
+  <path d="M8 25 Q15.5 23.5 24 25 Q16 26.5 8 25Z" fill="#ddbc80"/>
+  <path d="M11.5 27.5 Q16 26.5 20.5 27.5 Q16 28.5 11.5 27.5Z" fill="#b69966"/>
+  </g>
+</svg>

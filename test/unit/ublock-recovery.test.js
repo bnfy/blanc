@@ -38,8 +38,22 @@ test('the budget allows three attempts per rolling window with growing delays', 
   assert.deepEqual(budget.take(), { allowed: false });
 });
 
+test('the budget says when it next allows an attempt', () => {
+  let now = 1000;
+  const budget = recovery.createRecoveryBudget({ limit: 2, now: () => now });
+  assert.equal(budget.nextAllowedIn(), 0);
+  budget.take();
+  now += 5000;
+  budget.take();
+  assert.equal(budget.nextAllowedIn(), 600000 - 5000, 'when the oldest attempt ages out');
+  now = 1000 + 600000;
+  assert.equal(budget.nextAllowedIn(), 0);
+  assert.equal(recovery.createRecoveryBudget({ limit: 0 }).nextAllowedIn(), Infinity);
+});
+
 test('constants match the approved spec', () => {
   assert.equal(recovery.RECOVERY_DEADLINE_MS, 30000);
+  assert.equal(recovery.LATER_RECOVERY_MIN_MS, 60000);
   assert.equal(recovery.HOLD_CAPACITY, 512);
   assert.equal(recovery.DRAIN_RESERVE, 32);
   assert.equal(recovery.OUTAGE_CLAIM_MS, 10000);

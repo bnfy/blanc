@@ -16,13 +16,21 @@ The single custom command surface that replaces a traditional tab strip +
 toolbar (Bowser Design System "Island Chrome").
 
 - **Resting pill** shows, left→right: back/forward (desktop; mobile uses edge-swipe
-  gestures per D7), direct dots for standalone pinned tabs followed by the
-  active section (named group, loose tabs, or pinned shelf), capped at 8 total,
+  gestures per D7), direct dots for every pinned tab, grouped or not, followed
+  by the active section without its pins (named group or loose tabs; with a pin
+  active, its own group when that has other tabs, else the section last
+  visited), capped at 8 total,
   with a quiet window-wide `+N` for every omitted tab that opens the panel; on
   a pointer platform, hovering/focusing a dot reveals that tab's favicon so it
-  can be identified before switching), favicon,
+  can be identified before switching; a device-local setting, off by default,
+  draws each direct tab as its site icon instead, and fewer fit before `+N`;
+  a pinned tab's dot is a rounded square), favicon,
   domain, shield count (F12), a private chip when private (F4), and a trailing
-  action cluster (reload / favorite / close tab / downloads). The resting pill
+  action cluster (reload / favorite / close tab / downloads). On desktop,
+  Settings → General → **Island size** (Default, Large, Extra large;
+  device-local, never synced) scales the resting pill and everything in it,
+  and the strip that holds it grows with it, so pages start lower. The
+  expanded panel keeps its size. The resting pill
   carries **no group name** — group identity is named in full in the panel
   (F3). Each dot always represents one tab; making a tab quiet (F31) never
   removes, moves, or restyles its dot. In
@@ -113,12 +121,17 @@ toolbar (Bowser Design System "Island Chrome").
   before its name, and the Island's dots take it. Right-clicking a group header
   or its ⋮ opens the group menu: the name, the colors, New Tab in Group, Move
   Group to New Window, Ungroup and Close Group.
-- The pill's direct dots show standalone pins followed by the active section:
-  the active named group, the active tab's run of ungrouped tabs, or the
-  pinned shelf itself.
+- The pill's direct dots show every pinned tab, grouped or not, in tab order,
+  followed by the active section: the active named group or the active tab's
+  run of ungrouped tabs, without its pins, so no tab is drawn twice. A pinned
+  dot keeps its group's color. When a pin is active, the section is its own
+  group if that has other tabs, else the one the person was last on (the first
+  section if none is known yet), so a pinned tab never hides every other tab
+  behind `+N`; with only pins, the shelf is the whole set.
   They share an eight-dot budget, always retain the active tab, and use `+N` to
-  count every other tab in the window. A group's pinned tabs stay inside it and
-  lead its rows/dots; only ungrouped pins use the standalone pinned section.
+  count every other tab in the window. In the panel, a group's pinned tabs stay
+  inside it and lead its rows; only ungrouped pins use the standalone pinned
+  section.
   Other groups live in the palette panel (per-group headers, foldable;
   collapsed group shows an "N tabs tucked away" row).
 - The Quick Switcher (F6) matches group names, ranked above tabs; picking a group
@@ -148,8 +161,16 @@ toolbar (Bowser Design System "Island Chrome").
   over page content does nothing and gives the page no data.
 - **Acceptance:** With one standalone pin, 2 tabs in `work`, and 3 tabs in
   `play`, activating `work` shows 3 direct dots and `+3`; activating `play`
-  shows 4 direct dots and `+2`. Collapse `work` → its tabs show as "N tabs
+  shows 4 direct dots and `+2`. Pin the first tab of a 3-tab `work` beside a
+  2-tab `play` → that pin leads the dots once whichever of `work`, `play` or the
+  pin itself is active (3 dots, `+3`). Collapse `work` → its tabs show as "N tabs
   tucked away" in the panel. Delete the last tab in `play` → `play` disappears.
+
+- **iOS (M17, unreleased):** groups are sections of the tab grid (colour dot,
+  name, count, fold, ⋯ menu) and of the palette's tab list, with the same
+  naming, colour and empty-group rules; a tab's long-press menu moves it into
+  or out of a group. With Spaces sync on, a shared Space's groups sync as
+  records. Dragging tabs into groups is after M17.
 
 ## F4 — Private tabs
 
@@ -263,6 +284,8 @@ Typed into the command bar. Names + hints are the shared-copy contract below;
   appear on the newtab ledger (F16) and the favorites page.
 - **Acceptance:** Favoriting the active page marks the heart filled and the page
   appears on newtab and the favorites list.
+- Nested folders and a chosen order are F63 (desktop); other clients show a
+  nested folder as one flat folder named by its path (D40).
 
 ## F10 — History
 
@@ -332,9 +355,19 @@ Typed into the command bar. Names + hints are the shared-copy contract below;
   any surface holds the microphone or camera, the chrome shows a capture
   indicator with per-surface stop controls (desktop draws its own chip; mobile
   defers to the OS indicator — D24).
+- Local Network Access: a website's requests to apps on this device
+  (`localhost`, loopback addresses) or to devices on the local network (private
+  and link-local addresses, and `.local`, `.home.arpa` and `.internal` names) need that site's permission, asked
+  once per site in the same prompt and revocable in Settings; private tabs keep
+  the answer in memory. Main-frame navigations aren't gated, and frames from
+  another site are refused without a prompt. `navigator.permissions.query`
+  reports the stored state, `prompt` while undecided (desktop design:
+  `docs/superpowers/specs/2026-11-17-local-network-access-design.md`).
 - **Acceptance:** A site requesting geolocation raises the Blanc permission prompt
   with the shared copy; deny persists for that origin. A site capturing the mic
-  lights the capture indicator; stopping it from the indicator ends capture.
+  lights the capture indicator; stopping it from the indicator ends capture. A
+  public site fetching `localhost` raises the prompt; Allow lets it through and
+  the query reads `granted`, Block refuses it and persists.
 
 ## F14 — Settings
 
@@ -351,6 +384,7 @@ From the desktop `DEFAULTS`:
 | `theme` | `system` | system/light/dark |
 | `tabLayout` | `island` | desktop-only `island`/`vertical`; device-local, never synced (F28/D19) |
 | `verticalTabsWidth` | `248` | desktop-only preferred rail width, clamped to 200–360px; device-local, never synced (F28/D19) |
+| `verticalTabsTextSize` | `default` | desktop-only `default`/`large`/`extra-large`; device-local, never synced (F28/D19) |
 | `appIcon` | `sunrise` | one of `sunrise`/`sunrise-dark`/`paper`/`ink`; device-local |
 | `adblockExceptions` | `[]` | lowercased hostnames, no scheme/path/`www.` |
 | `darkWebsites` | `false` | desktop-only boolean; device-local, never synced (F42) |
@@ -359,6 +393,7 @@ From the desktop `DEFAULTS`:
 | `onePasswordAccount` | `""` | desktop-only account name/id, trimmed and capped at 200 characters; device-local, never synced (F38/D26) |
 | `migrationChecklistDismissed` | `false` | desktop-only boolean set when the moving-in checklist is hidden; device-local, never synced |
 | `patronCalloutDismissedAt` | `0` | desktop-only time (ms) the start page's Patron pill was last closed; it stays hidden for 90 days; device-local, never synced |
+| `blancmailPromoMinimized` | `false` | desktop-only boolean: the start page's Blancmail card is folded down to its small pill (minimizing it or following its Reserve link); it can't be closed; device-local, never synced |
 | `lastRunVersion` | `''` | desktop-only: the app version that last launched on this device, used to notice an update; device-local, never synced |
 | `whatsNewVersion` | `''` | desktop-only: the update whose start-page What's new pill is showing (`''` for none); cleared when the pill is opened or closed; device-local, never synced |
 | `whatsNewSince` | `0` | desktop-only time (ms) that update first launched; the pill shows for 7 days from it; device-local, never synced |
@@ -394,11 +429,15 @@ From the desktop `DEFAULTS`:
 
 - Pages: **newtab** (the "ledger" start page), **favorites** (`blanc://bookmarks/`),
   **history**, **downloads**, **settings**, **shortcuts**, **error**.
-- **Presentation split:** the five *utility* pages (favorites, history, downloads,
-  settings, shortcuts) present as a **transient chrome surface** — on desktop a
+- **Presentation split:** the *utility* pages (history, downloads, settings,
+  shortcuts) present as a **transient chrome surface** — on desktop a
   sheet over a scrim — **never as tabs**; `newtab` and `error` remain tab content.
-  Outbound activations (a history entry, a favorite) open
-  real tabs and dismiss the surface. This is platform-neutral and maps to native
+  Favorites left the set on November 18, 2026 (owner's pick): on desktop it is
+  a full page in a tab of its own, like Chrome's bookmark manager; iPhone
+  already showed it as a page.
+  Outbound activations (a history entry) open
+  real tabs and dismiss the surface; on the Favorites page a favorite opens in
+  that tab, or in a new one from its menu. This is platform-neutral and maps to native
   sheet presentation on mobile — no divergence entry needed. Utility pages share
   one nav (Settings, Favorites, History, Downloads, in that order) and wear the
   `sunrise-*` palette (F15).
@@ -415,16 +454,23 @@ From the desktop `DEFAULTS`:
 
 ## F17 — Patron & app icons
 
-- macOS Settings offers three Dock colorways: `sunrise` (default, follows the
-  system appearance), `sunrise-dark`, and `sunrise-gold` (soft gold in Light,
-  polished gold in Dark). Older ids, including the monogram `gold`, are retired; any
-  stale or hand-set retired id falls back to `sunrise`.
+- macOS Settings offers five Dock colorways: `sunrise` (default, follows the
+  system appearance), `sunrise-dark`, `sunrise-gold` (soft gold in Light,
+  polished gold in Dark), `sunrise-spectrum` (a glass ring sun, rays and water
+  lines in coral over blue) and `sunrise-amber` (the same in gold and bronze); the last two sit
+  on a light tile (Arc's graded gray for Spectrum, cream for Amber) that darkens in Dark. Older ids, including the monogram `gold`, are
+  retired; any stale or hand-set retired id falls back to `sunrise`.
+- iPhone Settings → Appearance → App icon offers those five plus
+  `sunrise-amber-glass` (Sunrise Amber Glass),
+  `sunrise-bronze` (Sunrise Bronze) and `sunrise-dawn` (Sunrise Dawn). All eight are
+  Icon Composer packages, and iOS itself remembers the choice (D33).
 - Patron is optional support and unlocks nothing: Blanc Spaces (F41) is free
   for everyone, and icon variants were never a Patron benefit. Renderers only
   ever see a derived `patronActive` boolean; the entitlement record stays in
   main.
 - **Diverges:** purchase rails (D5 — Apple IAP / Play Billing, not Polar, on mobile)
-  and icon-switching mechanism (D6 — clean on iOS, limited on Android).
+  and icon-switching mechanism (D6 — clean on iOS, limited on Android); the
+  iPhone's catalog and standard icon (D33).
 - **Acceptance:** A current colorway can be selected; a retired id is rejected
   even when Patron is active.
 
@@ -458,11 +504,23 @@ From the desktop `DEFAULTS`:
   and **Paste and Go** (clipboard text through the full typed-address pipeline —
   OS hand-off, search-vs-URL heuristic, utility-sheet routing — then the island
   closes).
+- **Copy Link shortcut (desktop only — D7):** ⇧⌘C (Ctrl+Shift+C on
+  Windows and Linux) and Edit → **Copy Link** copy the current page's exact
+  address without opening the command bar, for web and `file:` pages (nothing
+  for a blank or internal page, as in the tab menu); the pill says **Link
+  copied** for a moment. Chrome gives this chord to DevTools' element picker,
+  so no page expects it. Edit → **Copy Clean Link** (⌥⇧⌘C on macOS) copies
+  it without tracking parameters (the exact address when there is nothing to
+  strip); the pill says **Clean link copied**. Windows and Linux get the menu
+  item without a chord, because Ctrl+Alt is AltGr on international layouts.
 - **Acceptance:** Long-press/right-click a link → "open in background tab" opens it
   without switching away, ungrouped even when the opener is in a group.
 - **Acceptance (desktop):** Copy Clean Link on a URL with `utm_*`/click-id
   params yields the URL without them, other params intact; Paste and Go with a
   URL on the clipboard navigates the active tab and closes the island.
+- **Acceptance (desktop):** Copy Link on a web page puts its address on the
+  clipboard; on a blank tab the clipboard is unchanged
+  (`test/desktop/browser-shortcuts-smoke.mjs`).
 
 ## F20 — HTTP authentication policy
 
@@ -626,6 +684,12 @@ From the desktop `DEFAULTS`:
   Renaming A on B shows the new name in B's drawer, Quick Switcher and start
   page; renaming it to empty shows A's published name again.
 
+- **iOS (M17, unreleased):** the phone's snapshot publishes its groups, and,
+  with Spaces sync on, its `shared` sidecar bound to the snapshot it publishes
+  (a membership change gives the snapshot a fresh clock). Another device's
+  tabs bound to a shared Space the phone holds are left out of Other devices,
+  the start page and the Quick Switcher; a stale binding hides nothing.
+
 ## F28 — Vertical tabs
 
 - On desktop, `tabLayout` selects `island` or `vertical`. It defaults to
@@ -651,10 +715,19 @@ From the desktop `DEFAULTS`:
   supported 640×480 minimum, the pane is 392px wide and the visible find
   capsule fits within 368px of it without touching the rail. The expanded
   Island footer has an accessible two-way vertical-tabs toggle, while the
-  rail's unlabeled top bar contains a single accessible sidebar icon that turns
-  vertical tabs off. The top bar and group labels use spacing instead of
+  rail's top bar holds the current Space's mark (the only place it shows; the
+  resting Island never does), opening the Spaces menu below it; with no Spaces
+  yet it shows the Spaces glyph) and, at its far end, an accessible sidebar icon that turns vertical
+  tabs off. On Windows and Linux the main-menu button leads the row. The rail's
+  footer has **New tab** and, beside it, **New group**, which starts a group
+  from the current tab (or every selected tab) like the tab menu's Move to
+  Group → New Group…. The top bar and group labels use spacing instead of
   divider rules. `⌘⌥V` on macOS / `Ctrl+Alt+V` elsewhere toggles the layout
   from anywhere.
+- Settings → General → Island offers **Vertical tab text size**: Default
+  (12.5px), Large (15px), and Extra large (18px). Tab titles and group labels
+  grow together, with taller rows to fit. The device-local choice applies to
+  all open windows immediately and survives restart; it never syncs.
 - The rail renders local tabs from the canonical tab order: ungrouped pins,
   then named groups (group pins first) and runs of ungrouped tabs in tab order,
   followed by the new-tab action. As in the island, each group is a tinted
@@ -694,7 +767,10 @@ From the desktop `DEFAULTS`:
   itself user-initiated:** Blanc never reads another browser's profile
   directory until the person asks it to look, so opening the Favorites sheet or
   reaching the first-run walkthrough's import step (F36) touches nothing on its
-  own. The existing universal
+  own. On desktop the Favorites sheet's ask is opening its **Bring my stuff to
+  Blanc** dialog, which lists the profiles it finds in its From menu (owner,
+  November 16, 2026; before then a separate Look for other browsers button
+  was the ask). The existing universal
   bookmarks-HTML import remains the fallback for browsers or platforms whose
   live profile format cannot be read directly.
 - Desktop directly supports Google Chrome, Microsoft Edge, Brave, Chromium, and
@@ -817,6 +893,9 @@ From the desktop `DEFAULTS`:
   incomplete cleanup retries during the run and at the next launch.
 - Local profiles rely on the desktop multi-window/session model and are N/A on
   the phone ports (D25).
+- The Spaces menu and Quick Switcher can open a Space in a window of its own
+  profile. The New Space editor can create an empty Space in another profile
+  (F41).
 - **Acceptance:** the scenarios in
   [`acceptance/local-profiles.feature`](./acceptance/local-profiles.feature)
   exercise Settings creation, per-profile Favorites, normal/private partition
@@ -833,7 +912,8 @@ From the desktop `DEFAULTS`:
   1,100 px or 80% of the page area wide), drawn like a Split View pane:
   rounded corners, a 1 px border (darker while it has focus) and a soft shadow.
   The page behind stays visible and usable: clicking or scrolling it never
-  closes the card. (Design: `docs/superpowers/specs/2026-10-20-floating-glance-design.md`.)
+  closes the card. Over a visible Split View (F53) the card floats over every
+  pane. (Design: `docs/superpowers/specs/2026-10-20-floating-glance-design.md`.)
 - A person chooses the exact tab from a dedicated local-tab picker that excludes
   search, history, Favorites, commands, and remote tabs. The native View menu
   exposes **Open Glance… / Close Glance** with `Cmd/Ctrl+Shift+G`, so the
@@ -903,20 +983,41 @@ From the desktop `DEFAULTS`:
   Back, Reload and menu address it, that picker rows read like the panel's,
   and that `/glance` and **Open Link in Glance** reach the picker and the card.
 
-## F35 — Start page layouts
+## F35 — Start page and its widgets
 
-- The start page offers four layouts: **ledger** (the original column),
-  **billboard** (a live clock over locally ranked frequent-site tiles), **shelf** (a favorites grid
-  whose column count follows the favorites so every row is full, with the
-  group and blocked-count cards filling one row of the same grid), **tally**
-  (favorites and groups beside a week-of-blocking bar chart, as two balanced
-  columns that stack data-first on narrow windows). Ledger, shelf, and tally draw the Favorites feed. Billboard instead
-  derives up to six hostname-level sites from the active local profile's
+- The Start Page is **Billboard**: a live clock, the week's blocked count on
+  the line under it ("121 ads blocked this week", the count alone), the
+  person's tab groups, and locally ranked frequent-site tiles. The earlier
+  Ledger, Shelf and Tally layouts are retired (desktop, after v1.50.0; from the fork's
+  V24 and V26 of 2026-11-13); what they showed comes back as optional
+  **widgets**, cards switched on in Customize: **Favorites** (up to eight in
+  columns, or every favorite in a sized card) and **On your other devices**
+  (tabs grouped under each device, three a device then "N more tabs").
+  **Sent to this device** is an inbox card that shows whenever something
+  waits. On a window 1200 px or wider the cards sit in a column on each side
+  of the page, clear of the header and footer; narrower, the two columns sit
+  side by side under the clock, and they also go there when fewer than three
+  shortcut tiles would fit beside them. Each card has a grip: drag it, or use
+  its arrow keys (Up/Down within a column, Left/Right across, announced).
+  Favorites and other devices resize by their bottom edge onto 240, 360, 480,
+  600 or 720 px. Customize sets the **shortcut count** with a − / + stepper
+  from 1 to 12 (default 6); Billboard draws the sites it has, in centered rows
+  of at most six, and Customize says "N sites so far. More appear as you
+  browse." when it has fewer. Over the person's own image or a Color fill the
+  cards are glass, small text over the image takes whichever ink stands out
+  more against the image behind it, and the footer sits in a fade; tray and
+  footer inks keep 4.5:1 over pure black and pure white. The widget choice
+  (`newtabWidgets`) is device-local, never synced; a profile that never stored
+  one gets it once from its synced `newtabLayout`: Ledger → Favorites and
+  other devices, Tally → Favorites, Shelf → Favorites and twelve shortcuts,
+  Billboard → none. `newtabLayout` itself stays stored and synced for older
+  builds. Billboard
+  derives up to the shortcut count of hostname-level sites from the active local profile's
   on-device history, ranked by visit count with recency as the tie-breaker. A
   short site name labels each tile: the bounded local title's first segment
   when it is 20 characters or fewer, otherwise the domain's first label. The
-  full title stays the tile's tooltip and accessible name. The row never
-  wraps; the narrowest windows show the first four sites. A bounded
+  full title stays the tile's tooltip and accessible name. The tiles wrap into
+  centered rows of at most six, fewer where widget columns sit beside them. A bounded
   profile-local cache reuses sanitized 32 px favicon pixels captured during
   normal visits;
   rendering the row never starts a favicon request. A
@@ -924,20 +1025,19 @@ From the desktop `DEFAULTS`:
   profile's `blanc://newtab` localStorage; it does not delete history, sync,
   emit telemetry, or contact a favicon service. Clearing history also clears
   its cached Billboard artwork. Private Billboard tabs receive
-  no history-derived sites. All four re-ink under the light, dark, and
+  no history-derived sites. The page re-inks under the light, dark, and
   private themes.
-- **Start Page pins.** Up to eight pages can be pinned to the front of every
-  layout, from four places: a Billboard tile's pin (on the corner opposite its
+- **Start Page pins.** Up to eight pages can be pinned to the front of the
+  shortcuts and the Favorites card, from four places: a Billboard tile's pin (on the corner opposite its
   ×, which pins the page the tile opens, the site's page visited last, under
   its title), a
-  favorite's pin on Ledger, Shelf or Tally (at the end of a row, in a Shelf
-  card's corner), the Favorites page's **pin**/**unpin** row action, and the
+  favorite's pin in the Favorites card (at the end of a row), the Favorites page's **pin**/**unpin** row action, and the
   tab right-click menu's **Pin to Start Page**/**Unpin from Start Page** (web
   pages in non-private tabs only, like **Save to Favorites**, and unavailable
-  for a new pin once all eight are taken). Every layout draws the pins first,
-  newest first, so a fresh pin always shows, as far as it has room (Billboard and Ledger
-  six, Shelf eight, Tally five); Billboard follows them with the ranked sites
-  whose site isn't already pinned and Ledger, Shelf and Tally with the
+  for a new pin once all eight are taken). Billboard and the Favorites card draw the pins first,
+  newest first, so a fresh pin always shows, as far as each has room (the
+  shortcut count; eight in the Favorites card); Billboard follows them with the ranked sites
+  whose site isn't already pinned and the Favorites card with the
   Favorites that aren't pinned, in Favorites order. A pin's button stays on
   show, filled; a pinned Billboard tile can be unpinned but not hidden. The
   Favorites page marks a pinned favorite beside its date. A pin is an http(s)
@@ -952,7 +1052,7 @@ From the desktop `DEFAULTS`:
   Start Page and the Favorites page reach it (`pages:pins:*`), and open
   copies of both redraw when it changes. Private start pages draw the pins
   but never change them.
-- All four start-page layouts use **Inter** for text that previously used the
+- The Start Page uses **Inter** for text that previously used the
   shared JetBrains Mono role, including the shared footer and onboarding. This
   override is local to the new-tab and standalone Mahjong documents; other
   internal pages and browser chrome retain their existing typography. The one
@@ -960,17 +1060,14 @@ From the desktop `DEFAULTS`:
   badge letters are game artwork and keep the bundled JetBrains Mono (at its
   ExtraBold weight), while the game's meters, sheets, and dock labels use
   Inter. Desktop
-  acceptance exercises every layout at the default and minimum supported
+  acceptance exercises the page, with each widget setup, at the default and minimum supported
   sizes and on both sides of its responsive breakpoints, with realistic long
   Billboard titles, and rejects horizontal overflow, unreachable text, or
   unintended clipping.
-- The choice is a synced setting (`newtabLayout`, default `billboard`), changeable
-  instantly from the start page's footer Customize popover and from Settings; a
-  change made anywhere reaches every open start page. It travels with the
-  profile the way the theme does.
-- Every layout footer has a separate Mahjong link, beside the Customize
+- A widget change made in Customize reaches every open Start Page at once.
+- The footer has a separate **Play Blanc Mahjong** link, beside the Customize
   button. It opens `blanc://mahjong/` in a new managed tab and leaves the
-  start page and selected layout intact. Private tabs open
+  Start Page intact. Private tabs open
   `blanc://mahjong/?private=1` in the private session. Direct game URLs remain
   valid. A stored `newtabLayout: mahjong` migrates once to Billboard with a
   fresh Sync clock; later Mahjong values from old clients are rejected. Saved
@@ -981,29 +1078,37 @@ From the desktop `DEFAULTS`:
   on by default and persists only in the Mahjong page's `localStorage`; private
   tabs keep that preference ephemeral with the rest of their page storage.
 - When F21 is enabled, the first real free-tile move in an app session reports
-  the fixed `mahjong_play` metric, and every layout that actually renders reports
-  its fixed `newtab_layout` value once that session. No game state is reported,
-  and private tabs report neither metric.
-- The tally chart tells the truth: every bar — today's included — is
-  normalized to the busiest day, colour alone marks today, and a week that
-  blocked nothing draws no bars. Its data is the blocker's per-day counts,
-  tracked locally alongside the existing weekly total.
-- No layout may ever scroll horizontally, at any window width; narrow windows
-  compact insets, wrap rows, and stack the tally columns rather than overflow.
+  the fixed `mahjong_play` metric. Desktop after v1.50.0 stops reporting `newtab_layout`
+  (there is no layout left to choose); the Worker still accepts it from older
+  builds. No game state is reported, and private tabs report nothing.
+- The Start Page may never scroll horizontally, at any window width; narrow
+  windows compact insets, wrap rows, and stack the widget columns rather than overflow.
   At supported browser zoom levels, Mahjong's standalone controls and board
   remain reachable through vertical scrolling.
   Empty feeds remove their section — row, label, and card — except
-  Favorites: ledger, shelf, and tally show "Favorite a page with ♥ to pin it
+  Favorites: the Favorites card shows "Favorite a page with ♥ to pin it
   here" when there are none. Billboard, which shows recent sites, shows no
   hint. Private start pages show no Patron pill and no blocked counts.
+- **Play the Sunrise when Blanc opens** (desktop, Settings → Appearance; off
+  by default, device-local, never synced). When on, the first visible,
+  non-private Start Page within 30 seconds of launch draws the website's
+  opening Sunrise once over its finished layout: the sky warms, the horizon
+  draws in, the disc rises and the rays open, then the scene fades onto the
+  page (about 2.7 seconds). It is cut from the app's own Sunrise mark and
+  never uses the website's files or wordmark font. Its sky fades in from and
+  back out to the page itself, wallpaper included. It takes no pointer
+  input, ends at the first click or the first key the page receives
+  (browser shortcuts such as ⌘L go to the browser and let it finish), never
+  delays startup or a link opened at launch, and is skipped entirely when
+  the system asks for reduced motion.
 - Billboard centres whatever it shows (clock, blocked line, groups, recent
   sites) vertically between the window top and the footer; on a short window
   it stops just below the brand row rather than sliding under it.
 - Non-Patron, non-private start pages show one "Become a Blanc Patron" pill
-  at the end of the footer's left group, on every layout. The × at its end
+  at the end of the footer's left group, whatever the widgets. The × at its end
   hides it on that device for 90 days, after which it returns.
 - After first run, Personal non-private start pages show one moving-in
-  checklist on ledger, billboard, shelf, and tally: a "Finish setup" pill in
+  checklist, whatever the widgets: a "Finish setup" pill in
   the footer's left group, after the version, whose popover opens upward with
   the full list and its 0/2 progress. Customize stays alone in the centre. Living in the footer, it never covers content, at
   any window size. It tracks the device-local, once-completed states of Sync
@@ -1012,10 +1117,12 @@ From the desktop `DEFAULTS`:
   opening the popover on its own. The standalone game omits it.
 - **Acceptance:**
   [`acceptance/newtab-layouts.feature`](./acceptance/newtab-layouts.feature)
-  renders the saved layout on a new tab, persists a footer switch, verifies
+  turns each old layout into its widgets, shares a widget switch across open
+  Start Pages, steps the shortcut count, moves a card by keyboard clear of the
+  shortcuts and footer, verifies
   Billboard's local frequency ranking, dismissal and pinning, pins from a
-  favorite tile, the tab menu and the Favorites page leading the favorites
-  layouts, and confirms that each
+  favorite tile, the tab menu and the Favorites page leading the
+  Favorites card, and confirms that the
   footer opens a standalone, playable 144-tile Mahjong deal.
 
 ## F36 — First-run onboarding
@@ -1128,6 +1235,14 @@ From the desktop `DEFAULTS`:
 - A page loaded after continuing reports **Not secure** until that document is
   replaced, even if the choice is later withdrawn; **Stop allowing** withdraws
   it.
+- A frame with an invalid certificate is refused without replacing the page
+  around it.
+- A page loaded after continuing can open WebSockets to that same origin and
+  certificate; a WebSocket never offers or records a choice of its own.
+- A pop-up window a page opens (such as a separate console window) uses the
+  choice made in its tab for that origin and certificate, for its page and its
+  WebSockets. A pop-up never offers or records a choice of its own, so any
+  other certificate failure in it is refused.
 - This does not reproduce Chromium's HSTS refusal: platforms that cannot read
   the engine's HSTS state must not claim it.
 - **Acceptance:** [`acceptance/site-certificate-safety.feature`](./acceptance/site-certificate-safety.feature).
@@ -1164,6 +1279,14 @@ existing certificate-safety scenario; historical PR evidence retains its old IDs
   opaque renderer projection, transactional apply, ownership/cancellation,
   onboarding, and the separate workspace handoff.
 
+- **iOS (M17, unreleased): Bring a Space.** The phone has no other browser
+  to read; F40 there means bringing another device's Space. With Spaces sync
+  off, the Spaces menu and Quick Switcher list the library's Spaces under the
+  device that made each; a review sheet (one read, never merged or saved)
+  shows its groups and tabs, and **Bring to iPhone** copies it as an unlinked
+  local Space with quiet tabs. With Spaces sync on, every library Space is
+  already on the phone.
+
 ## F41 — Blanc Spaces (desktop)
 
 - A **space** is a named, saved set of one window's tabs and groups in the
@@ -1174,13 +1297,14 @@ existing certificate-safety scenario; historical PR evidence retains its old IDs
   and symbol in list order, written once on load. The drawn ink is derived so
   the symbol and name reach 4.5:1 against every surface they sit on and their
   own wash, in light, dark and private; the stored hex is never changed.
-- The Island shows the current space as a **mark** at its leading edge
-  (symbol and name on its colour); a window in no space shows a quiet grey
-  mark once any space exists; before the first space nothing is shown. The
-  mark opens the **Spaces menu**, lined up under it and hanging just below the
-  Island; the ⌘L footer's icon-only Spaces button opens the same menu below
-  the Island (neither ever covers it), and the Quick Switcher matches space
-  names.
+- The resting Island shows no space mark, so the closed Island stays short
+  (owner decision, November 11, 2026); the ⌘L footer's icon-only Spaces
+  button (the current space's tile, or the planet in no space) opens the
+  **Spaces menu** below the Island (never covering it), and
+  the Quick Switcher matches space names. With vertical tabs, the rail's top
+  bar shows the current space as a **mark** (symbol and name on its colour; a
+  window in no space shows the quiet grey Spaces glyph), which opens the same
+  menu, lined up under it and hanging just below the mark and the Island.
 - The menu edits in place (name validated as you type, preset and custom
   colours, symbols; changes apply live), deletes immediately with **Undo**
   (which also puts the window back in the space), reorders by drag or
@@ -1196,15 +1320,67 @@ existing certificate-safety scenario; historical PR evidence retains its old IDs
   switching back keeps their pages as they were.
 - Deleted spaces stay in Recently deleted for 7 days, where they can be
   restored or forgotten.
+- A tab's menu has **Move to Space ▸** once the profile has a space, listing
+  every space with the window's own checked. Choosing another moves that one
+  tab, live, to the end of the space, ungrouped; the window stays where it
+  is. A space open nowhere is set aside to receive it. Private tabs never get
+  the item; it is disabled for a window's only tab, a page using the camera
+  or microphone, playing sound or sharing its screen, one with a popup open,
+  or one being quieted, and a space whose window is closing or mid switch is
+  a disabled row (#1060). The space's record is written, with the tab, and
+  checked before the tab leaves its window; a failed write moves nothing.
+  **New Space…** at the end of the submenu opens the name, colour and symbol
+  editor with a fixed **With this tab** start. Creation saves the tab in the
+  new space before moving it live, without switching this window. It remains
+  available when the current space is the only one; creation is disabled at
+  25 spaces. Cancel creates nothing, and a failed save keeps the editor open.
+- A tab group's menu has **Move Group to Space ▸** once the profile has a
+  space: the same spaces and New Space… in a native menu. Every member moves,
+  live and in order, to the end of the space as the same group, with its name
+  and colour; if the space already has a group of that name (in any case),
+  the tabs join it instead, keeping that group's name and colour. It is
+  disabled when any member couldn't move on its own; moving a window's every
+  tab leaves a blank start page. The same write-first rule applies (D8 of
+  `docs/superpowers/specs/2026-10-24-move-to-space-follow-ups-design.md`).
 - Entry points: the ⌘L panel footer's Spaces button, `/space` (alias
   `/workspace`), Bring Your Tabs (F40) and the Arc Spaces import (F45).
-- Spaces are device-local and profile-scoped; they never sync.
+- Spaces are profile-scoped. On each desktop device, **Keep Spaces and groups
+  in sync on this device** is off by default. When enabled it synchronizes the
+  chosen Spaces through end-to-end-encrypted Profile Sync (F57); private tabs,
+  internal pages, local files and document-policy-restricted pages never enter
+  the encrypted records.
+  - On Electron desktop, the Spaces menu groups Spaces by profile, with the
+    current window's profile first. Choosing another profile's Space brings
+    its window forward or opens a new window of that profile, preserving all
+    open tabs. The New Space editor can create an empty Space in another
+    profile, and the Quick Switcher can find and open its Spaces. Editing,
+    ordering, moving tabs, and Shared Spaces sync marks stay within their
+    own profile. The cross-profile controls are N/A on phones (D25).
+- If a shared tab navigates to an internal page, local file, or another
+  unshareable page, its shared record stays at the last shareable HTTP(S) page.
+  Other devices keep showing that page. Only actually closing the tab publishes
+  its final deletion; returning to HTTP(S) updates the same record.
 - **Acceptance:**
   [`acceptance/F41-named-workspaces.feature`](./acceptance/F41-named-workspaces.feature)
   (`@workspace`, bound in `test/desktop/steps/named-workspaces.steps.js`,
-  `test/desktop/steps/workspace-lifecycle.steps.js` and
-  `test/desktop/steps/spaces-redesign.steps.js`);
+  `test/desktop/steps/workspace-lifecycle.steps.js`,
+  `test/desktop/steps/spaces-redesign.steps.js`,
+  `test/desktop/steps/move-to-space.steps.js`,
+  `test/desktop/steps/group-space.steps.js`, and
+  `test/desktop/steps/spaces-across-profiles.steps.js`);
   `test/unit/workspace*.test.js`, `test/unit/space*.test.js`.
+
+- **Open Link in Space:** the page link menu offers other spaces and New Space… for normal web links. A space shown in another window loads a background tab there; a set-aside space receives a quiet tab; a closed space receives only a saved record. Deferred writes are checked before adding a tab. New Space fixes its start to “With this link” and saves without loading. Private tabs and non-web links do not offer it. Failures open the existing Spaces error surface; success is announced to screen readers. F41-51–57 cover destinations, restart, write failures and quiet-tab rollback.
+
+- **Several-tab selection (desktop):** ⌘/Ctrl-click toggles rows, Shift-click selects a visible range, and Shift-arrow extends from a focused row in the panel or side list. Splits are selected whole. The current row joins a new selection; plain activation, Escape and a space switch clear it. Selection is owned by main and never saved or synced. The separate menu moves, groups, pins, mutes, reloads, quiets, copies or closes selected tabs. Space moves write the full capture first and retain unmoved tabs after partial failure; other placement edits apply in one pass. Close Tabs records one batch, including split layouts. A drag still moves only its starting row.
+
+- **iOS (M17, unreleased):** the phone's tabs outside any Space are **This
+  iPhone**; local Spaces, the Spaces card, Move to Space, delete with Undo
+  and Recently deleted (7 days) follow desktop. As on desktop, the resting
+  Island shows no Space mark: the palette's footer has a Spaces button (the
+  shown Space's tile, or the quiet Spaces glyph) once a Space exists. A shared
+  Space deleted on the phone is deleted everywhere at once; Undo keeps a copy
+  on the phone.
 
 ## F42 — Dark websites
 
@@ -1521,8 +1697,8 @@ that survives relaunch and Spaces (spec
 step: **Keep as split** in its header turns the current Glance into a split.
 
 - **Making one.** Keep as split (from Glance), or a tab's **Split with ▸**
-  menu. Pinned tabs never join a split. The initiating tab's group wins: every
-  other tab moves into it, or out of its group (D1).
+  menu. A pinned tab can join, and the split is then pinned. The initiating
+  tab's group wins: every other tab moves into it, or out of its group (D1).
 - **Layout.** Two or three columns; four panes are a 2×2 grid with one shared
   cross. Narrow windows fall back in a fixed order (rows, then focus only;
   for four panes, four columns first). Fallbacks are never saved (D3).
@@ -1534,14 +1710,19 @@ step: **Keep as split** in its header turns the current Glance into a split.
 - **In the tab list.** One row per split in the ⌘L panel and the rail; its
   tabs stay real tabs. ⌘1–9 count a split once (D4).
 - **Leaving.** Remove from Split lands the tab directly below the split's row
-  (D8); a split left with one tab dissolves. Pinning a split tab removes it
-  first (D7). Close Split is one Recently closed entry that reopens it whole.
+  (D8); a split left with one tab dissolves. A split is pinned as a whole:
+  Pin Split on any pane pins every pane (D7). Close Split is one Recently
+  closed entry that reopens it whole.
 - **Persistence.** Saved in `session.json` v2 windows and in Spaces
   (`splits`, `splitIds`), never in the flat rollback mirror, never synced.
   Private tabs are never saved; a split with fewer than two saved tabs is
   written as plain tabs (D2).
 - **Other features.** Visible panes never go quiet; split tabs are never
-  archived (F52); Glance is unavailable while a split shows.
+  archived (F52). A Glance floats over the whole split (F34): focus moving
+  between the panes keeps it, a pane closing or leaving hands the window to
+  the remaining pane under it, and its Keep as split is hidden while a split
+  shows. Glance on a pane of a two-pane split takes that pane out of the
+  split instead.
 - **Portability.** `src/main/split-model.js` and `src/main/split-layout.js`
   hold every decision without an Electron dependency. A desktop window-model
   capability (D11); phones are N/A.
@@ -1592,3 +1773,304 @@ made.
 - **Acceptance:** `test/desktop/billboard-clock-smoke.mjs`,
   `test/unit/start-clock-style.test.js`, `test/unit/clock-art.test.js` and
   `test/unit/clock-font.test.js`.
+
+## F55 — Send to device
+
+A person sends the page they're on to one of their other synced Blanc devices,
+where it waits in a short **Sent to this device** list until they open or
+dismiss it; nothing opens by itself
+(`docs/superpowers/specs/2026-10-24-ios-m7b-send-to-device-design.md`).
+
+- **Sending.** Desktop: the tab menu's **Send to Device ▸** and
+  `/send <device>` (device names match without regard to case). iPhone: a
+  **Send** menu on the pill. Private tabs, internal pages and inert
+  page-opened tabs can't be sent, and the controls don't appear for them.
+- **Targets.** Every other device of the sync account that publishes
+  presence in the `sends` store or a tab list, named as the Other devices
+  drawer names it. With none, the menu item says **No other devices**.
+- **Result.** "Sent to {device}." — never "delivered" — or "Sending isn't
+  available yet." when the sync Worker doesn't serve the store, or
+  "Couldn't send. Check your connection and try again." A page that didn't go
+  is taken back.
+- **Receiving.** At most 20 pages per sender, each kept 7 days. Desktop shows
+  them first in the ⌘L Other devices drawer (whose button then counts them)
+  and above Other devices on the Start Page; the phone at the top of
+  the palette. Opening one opens a new ordinary tab; opening or dismissing it
+  hides it on that device only.
+- **Sync.** A new optional store, `sends`, end-to-end encrypted like the
+  others; each device writes only its own entry. Presence alone never creates
+  it, and leaving a sync publishes a retraction. Pulled with the focus refresh
+  (no new timer).
+- **Portability.** `src/main/sends-model.js` (no Electron dependency) holds
+  every rule; the iOS port is checked against vectors generated from it.
+
+## F56 — Tab gestures (iPhone)
+
+Two gestures Arc's iPhone users rely on, asked for on r/ArcBrowser
+(2026-10-24; `docs/superpowers/specs/2026-10-23-ios-user-feedback-plan.md` §7).
+
+- **Switch tabs from the pill.** A sideways swipe on the resting pill moves to
+  the previous or next tab in the order the pill's dots show (the active tab's
+  group or run of ungrouped tabs), the page following the finger; the pill
+  resists at either end. A tap still opens the palette. Back and forward stay
+  the page-edge gestures (D7).
+- **Flick up to close.** The palette's resting switcher is a horizontal strip
+  of page cards, groups as labeled runs; a card closes when flicked up, like
+  the iOS app switcher, and reopens like a tab closed with `/close`.
+- **Pull to refresh.** Pulling a page down from its top reloads it, as
+  the Sunrise menu's Reload does (desktop's ⌘R, D7), as Safari does. The system spinner, in
+  its light or dark style, whichever shows against the page, stays until the
+  reload finishes or fails, and Stop ends it. A page scrolled down scrolls back up first. Not on the Start
+  Page, in Reader (its own view, the page beneath untouched), or on a quiet tab
+  until it wakes. Added on 2026-11-02 at the owner's request.
+- **Equivalents.** VoiceOver actions (Next tab, Previous tab, Close) and
+  `/close`; Reduce Motion replaces the slide with a cross-fade.
+- **Desktop.** Not applicable: trackpad and keyboard tab switching already
+  exist, and the Island has no bottom bar.
+
+## F57 — Shared Spaces sync (desktop)
+
+Each desktop device may opt selected Blanc Spaces into Profile Sync. The
+encrypted records contain shareable HTTP(S) addresses, titles, custom names,
+pins, groups, ordering and final close tombstones; they never contain page
+content, history, private tabs, internal pages, local files, permissions or
+document-policy-restricted pages. Active and visible tabs defer remote closes
+and navigations until they are no longer protected.
+
+Moving a bound tab to an internal page, local file or other excluded page does
+not delete its shared record: other devices retain the last shareable web page.
+Only an actual close publishes deletion. The switch is off by default and is
+local to each device. See `acceptance/shared-spaces.feature` and the M16 design.
+
+**Unreleased (owner, 2026-10-31):** the selection sheet opens at once from the
+device's saved index and checks other devices in the background, with no "Sync
+is busy" at that moment. While the switch is on, **Choose Spaces to sync** adds
+more Spaces without switching it off, and a Space saved while it is on is
+shared by itself. A Space left unticked in a sheet stays on the device.
+
+Shipped in public v1.45.0 (October 29, 2026), Personal profile only, up to 25
+shared Spaces, after the Gate D device rerun passed Mac↔Windows and Mac↔Linux
+(`docs/reviews/2026-10-28-shared-spaces-gate-d-1.45.0.md`); evidence in
+`docs/release-incidents/2026-10-29-v1.45.0.md`.
+
+**iOS (M17c, unreleased):** Settings → Sync → **Keep Spaces and groups in
+sync on this iPhone** (off by default) with the same first-time sheet,
+dormant copies, Rejoin / Add as a copy, sync marks, full-Space dot, status
+lines and "kept on this iPhone" recovery Spaces. The selected tab defers
+remote closes and navigations; a deferred change applies at the next cold
+start while every tab is still quiet. The palette's Recently closed band
+merges the phone's closes with other devices' ("Closed on {device}"); with
+the switch off it is the phone's own, kept 24 hours. While Blanc is open
+with the switch on, the phone checks for changes every minute, as desktop
+does. A Space's name, colour, symbol and order are written when changed on
+the phone, never by comparison at sync time. The two-device check against
+the deployed Worker passed on October 29, 2026 (desktop v1.45.0 on macOS
+and an iPhone Air on iOS 27.2).
+
+**iOS, unreleased (owner, 2026-10-31; parity with desktop's change of that
+date):** while the switch is on, a Space made on the phone is shared by
+itself about 1.5 s after the change settles. A Space the person saw in a
+Choose Spaces sheet and left unticked stays on the phone until they choose
+it; one that can't be shared (too many tabs, too large, no room) stays on
+the phone and is offered in the sheet. The phone keeps the Spaces already
+offered as `knownWorkspaceIds` in `shared-spaces.json`, as desktop does; a
+phone switched on by an older build counts the Spaces it holds as already
+offered, so the update shares nothing on its own.
+
+## F58 — Reader Mode (desktop and iOS candidate)
+
+Free, manually activated article reading, implemented on the candidate branch;
+not shipped in public v1.43.1. `/reader` always permits a manual attempt. A
+suitability hint offers Enter Reader Mode in the expanded Island (desktop) or
+palette (iOS); the active reader has Exit Reader Mode and appearance controls.
+
+- Extract the already-loaded main-frame article locally, retaining its source
+  view for return without reloading. No pre-load transformation or speed claim.
+- Shared Source Serif 4, Instrument Sans, Inter, and JetBrains Mono fonts;
+  System/Light/Dark/Sepia, 16–28px text, and three widths;
+  remember appearance locally, with private changes confined to memory.
+- Retain headings, available metadata, links, figures/captions, tables, and code;
+  sanitize untrusted markup and preserve language/direction. Failure retains
+  the source and explains that no article was found.
+- Keep source identity for history, Favorites, sharing, and restore. Never save
+  or sync reader article content or reader-active state.
+- Desktop uses a sandboxed companion, blocker-checked cookie-free image broker,
+  and reader-aware Find/Print/zoom/focus/Glance/Split View. iOS uses a separate
+  nonpersistent WKWebView and already-loaded, canvas-readable images (D31).
+- See `docs/reader-mode.md`, `browser-api/reader.json`, and F58 acceptance tests.
+  Automatic activation, speech, AI, annotations, offline saving, and pre-load
+  simplification are outside this version.
+
+## F59 — Switch tabs in the order you used them (desktop)
+
+Ctrl+Tab goes back through the window's tabs in the order they were last used,
+as Firefox and Arc do (asked for on r/ArcBrowser, 2026-10-24). Design:
+`docs/superpowers/specs/2026-10-24-mru-tab-switcher-design.md`. Implemented on
+the candidate branch; not shipped in public v1.43.1.
+
+- **Keys.** A tap of Ctrl+Tab goes to the previous tab, and a second tap comes
+  back. Holding Ctrl and pressing Tab again steps further back; letting go of
+  Ctrl switches to the pick. Ctrl+Shift+Tab steps the other way. Esc, a click,
+  any other key or the window losing focus cancels and stays put. Nothing
+  changes until Ctrl is released: stepping never moves focus or wakes a quiet
+  tab.
+- **Order.** The current tab, then the window's tabs newest-first by
+  activation, then tabs never activated in list order. A split is one entry.
+- **Setting.** Settings → General → Switch tabs with Ctrl+Tab: in the order
+  you used them (default) or in the order of the tab list. Device-local, never
+  synced. Ctrl+PageDown / Ctrl+PageUp always go by list position.
+- **Platforms.** Recent order needs Blanc to see the Ctrl release; it ships
+  only where that has been proven with real keys (Linux, Windows and macOS).
+  Elsewhere Ctrl+Tab keeps going by position and the setting is hidden. On
+  Windows, Ctrl+Esc is the Start menu, so Esc can't cancel; Blanc losing focus
+  cancels the switch. On macOS, where ⌘W closes tabs, Ctrl+W during a switch
+  cancels like any other key.
+- **Card.** From the second step (or 150 ms into a held Ctrl), a row of
+  favicon tiles under the Island shows the pick raised, with its title and
+  host. It never takes focus; a click on a tile switches at once; Ctrl+W closes
+  the picked tab and the pick moves one step older. Screen readers hear
+  "Switch tabs, {title}, {n} of {count}" and each step. With another Island
+  surface open the switch works without the card.
+- **Mobile.** Not applicable: phones have no Ctrl key.
+
+## F60 — Open links from other apps where they belong (desktop)
+
+A short, ordered list of rules sends a link another app hands Blanc to the
+profile, and optionally the Space, it belongs in, like Arc's Air Traffic
+Control (asked for on r/ArcBrowser, 2026-10-24). Design:
+`docs/superpowers/specs/2026-10-26-link-routing-design.md`. Implemented on the
+candidate branch (PR 1); not shipped in public v1.43.1.
+
+- **What is routed.** Only web URLs the OS hands Blanc: macOS `open-url`, and
+  http(s) URLs on the command line at startup or through a second launch.
+  Local HTML files, tab handoff, links clicked inside Blanc and typed
+  addresses are never routed, except as below.
+- **Links opened in a new tab from a page** (#1199, opt-in: *Also for links I
+  open in a new tab*, off by default, device-local). With it on, a link the
+  person activates in a tab's own top-level page that opens a new tab (a
+  `target=_blank` or modified click, a middle-click) or Open Link in New Tab
+  follows a rule that points at another profile, a Space this window isn't
+  showing, or a private tab, and opens there like a link from another app.
+  A link in a sandboxed frame, a page's own `window.open`, a featureful pop-up
+  (OAuth, payments, which keep their opener), a form post, a private tab and
+  a same-tab click never route, and a rule pointing where the link already is
+  changes nothing, so nothing loops. A background open never brings a window
+  forward. The window the link left reads out where it went. Rules can't
+  match by the sending app: Electron passes only the URL (spec §3.8).
+- **Rules.** *Links to example.com open in Work*: a `domain` rule matches the
+  URL's parsed host (ASCII, lowercase, a leading `www.` dropped from the rule)
+  and its subdomains; IP addresses match only exactly; userinfo never counts,
+  so `https://work.example.com@evil.test/` matches `evil.test`. *Match
+  addresses containing…* is a case-insensitive substring of the whole URL. The
+  first matching rule wins. At most 50 rules, each value at most 200
+  characters, no regular expressions.
+- **Destinations.** A profile: its most recently focused window, else a new
+  window of that profile holding just the link. A profile and Space: the
+  window showing that Space, else the Space opens in a new window (never by
+  switching the current one); if that is refused or fails, a new window of
+  the profile. Optionally as a private tab. The receiving window comes to the
+  front; a multi-URL handoff routes each URL, keeps their order per window
+  and selects only the last.
+- **Deleted targets.** Deleting a profile removes its rules. A rule whose
+  Space was deleted is kept, marked "Space deleted" and skipped, because
+  Spaces have Undo. A skipped rule lets the link fall through.
+- **Unmatched links** open exactly as before: in the window used last.
+- **Settings.** Settings → Profiles → Open links from other apps, shown with
+  at least two profiles or one Space. Rules are device-local, never synced and
+  never visible to websites.
+- **Making a rule from where you are.** With two or more profiles, the
+  shield popover has *Open links to this site in this profile* (*…in this
+  Space* when the window shows one): it writes or replaces the domain rule
+  for the page's host, pointing at this window's profile and Space, and a
+  second click removes it. A new rule goes first, so a broader rule further
+  down can't shadow it. When a rule sends the site elsewhere, the row says
+  where. `/route` does the same for the active tab and `/route off` removes
+  the rule for its host. Neither is offered in a private tab, which would
+  write its host to settings; the pill says so.
+- **Mobile.** Not applicable until a mobile Blanc has profiles to route
+  between (D32).
+
+## F61 — Mini Window (desktop)
+
+A small Blanc window opened over the app the person is in, to look something
+up or open a link without going back to the Blanc window (#1138). Design:
+`docs/superpowers/specs/2026-11-02-mini-window-design.md`. Implemented on the
+candidate branch (PR 1); not in a public release.
+
+- **Opening one.** File → New Mini Window, the macOS Dock menu, or an opt-in
+  shortcut that works in any app while Blanc runs (Settings → General → Mini
+  window shortcut; off by default, device-local). The choices are ⌥⌘N or ⌃⌥Space
+  on macOS, and Ctrl+Alt+Space or Ctrl+Shift+Space on Windows and Linux. A
+  chord that can't be used is reported in Settings.
+- **The window.** 760 × 600 on the display under the pointer, a new tab with
+  the Island's search focused. Otherwise an ordinary window: the same Island,
+  blocking and permissions.
+- **Ephemeral.** Never saved with the session, never where a link from
+  another app or a link rule opens, and holds no Space. Closes by itself after
+  an hour without focus, unless a page in it is in use or has unsaved work.
+  Its pages stay in History. Closing its last tab (⌘W) closes the window
+  rather than leaving a blank tab.
+- **Open in Blanc.** The Island's leading button (and a File menu item) keeps
+  it as an ordinary window: a new window's size, saved from then on.
+- **Move to Space** (#1734, `docs/superpowers/specs/2026-11-25-mini-window-move-to-space-design.md`).
+  A Spaces button beside Open in Blanc (and File → Move to Space ▸) lists the
+  profile's Spaces and New space…. Choosing one moves every tab into that
+  Space, closes the mini window, and brings the Space's window forward or
+  opens it. An unused start page stays behind. If any page can't go to a
+  Space (a private tab, sound, camera or microphone, screen sharing, a pop-up),
+  nothing moves and the menu says why.
+- **Switch to tabs and Spaces** (#1734 part 2, `docs/superpowers/specs/2026-11-28-mini-window-switch-design.md`).
+  A mini window's search also finds the profile's tabs in its other windows
+  and in its Spaces set aside (held or saved), each saying where it is, and
+  offers Spaces again. Picking a tab brings its window forward, or opens its
+  Space, with that tab selected; picking a Space goes to it. Nothing moves. An
+  untouched mini window then closes; one holding pages stays. Private tabs,
+  other mini windows and other profiles' tabs are never listed.
+- **Links from other apps** (#1734 part 3, `docs/superpowers/specs/2026-11-28-mini-window-links-design.md`).
+  With Settings → General → Open links from other apps in a mini window on
+  (off by default, device-local), a link from another app that no link rule
+  claims opens in a mini window: the open one of its profile, as a new tab,
+  or a new one with the link as its only tab. Link rules still win.
+- **Mobile.** Not applicable.
+- **Acceptance:** `spec/acceptance/mini-window.feature`.
+
+## F62 — Default page zoom (desktop)
+
+- **Default page zoom.** Settings → General → Appearance sets the size web pages
+  open at, from 50% to 200%. A change reaches open tabs at once. Blanc's own
+  pages stay at 100%; PDFs keep the viewer's zoom; sign-in popup windows are not
+  covered.
+- **Per-site zoom.** ⌘+ and ⌘− save a size for that site in the current profile,
+  and every tab on the site follows. ⌘0 forgets it and returns to the default. A
+  site can stay at 100% under another default. Steps follow Chrome's list, so
+  100% is always reachable. Settings lists saved sites with Remove and Clear all.
+- **Privacy.** Saved sites stay on the device, are never synced, and stay when
+  history is cleared. Private tabs read them and write nothing: their own zoom
+  lasts until quit. Browsing leaves no list of visited sites in Chromium's files.
+- **Mobile.** Not applicable: pages use native pinch-zoom and reflow (F23, D10).
+- **Acceptance:** `spec/acceptance/page-zoom.feature`.
+
+## F63 — Favorites manager (desktop)
+
+- **Nested folders.** A folder can hold folders. A folder's path is its names
+  joined by ` › ` and stored whole in the favorite's existing `folder` field, so
+  clients that know only flat folders keep it intact. A name never holds `›`; a
+  whole path is at most 100 characters. Folder identity ignores case.
+- **A chosen order.** The person orders folders and favorites inside any folder.
+  Order and empty folders live in a per-profile layout record that syncs inside
+  the settings payload as `favoritesLayout`. A profile nobody has reordered
+  shows folders A–Z, then favorites newest first, as before.
+- **The manager.** The Favorites sheet shows a folder tree beside the open
+  folder's contents: search across every folder, several selected at once, drag
+  and drop, and a keyboard path for every action (menus with Move to…, Move up
+  and Move down). Deleting a folder moves what was in it up one level; nothing is
+  deleted with it. A folder stays after its last favorite leaves.
+- **Other surfaces.** The Favorites menu nests folders as submenus in the same
+  order. `/save <folder>` takes a path typed with `>` or `›`: an existing full
+  path first, then a folder with that name if exactly one exists, otherwise the
+  path from the top level. Import keeps a source's full folder paths in its
+  order. The Start Page does not change.
+- **Older clients.** No favorite or folder is lost when an older desktop, the
+  iPhone or the fork syncs. Their folder edits act on one flat folder (D40).
+- **Acceptance:** `spec/acceptance/find-favorites-history.feature` (`@F63`) and
+  `npm run test:favorites-manager:desktop`.
