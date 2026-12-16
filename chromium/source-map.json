@@ -1264,7 +1264,7 @@
     "chrome/browser/resources/settings/appearance_page/appearance_page.html.ts": "65ffe4ea7e094e7940f860da0a13d20600cf0916c25bb5307aff3246078563cc",
     "chrome/browser/resources/settings/appearance_page/appearance_page.ts": "27cae6f8334bc7f1cfc0374386a7510d753e7e85012581f11c79be942cc6635a",
     "chrome/browser/resources/settings/autofill_page/autofill_page.html.ts": "ea6dca26d5acbe4fdf26c6d32d8ba4b7ee8702ebdd5682b3dd5f4f3679eeb14e",
-    "chrome/browser/resources/settings/blanc_settings_proxy.ts": "7e4dfd242c2f8783255f8c02c3a7fec5e3ad7cac74916a7882fdf84f7e6183c7",
+    "chrome/browser/resources/settings/blanc_settings_proxy.ts": "53790f526f24734c74d3be4d2cecb6ced8769675673133ed0b21bddbfb26870c",
     "chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.css": "8de2ee8b8fc310eadd3a4b44870012d40e5bb0b22217e938522549dbc8f90c24",
     "chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html": "456fe2f160821c967ca4f58ab09ed169516c19dd95c54531a1d3ce564e65b97f",
     "chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts": "b7b01e72fd0eedd3cec5a6488d922dda4fd79d9ed37ae9902a5a85fc2f4818e0",

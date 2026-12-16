@@ -32,6 +32,17 @@ hardware stays pending.
   **161.0.8219.4** (`3dacba29`, branch 8219): six patches conflicted, 0017 and 0137 were fixed
   for 161 renames, the same approved clang package, checks pass (unit suite 2149/0/16).
 
+- **2026-12-16 — Settings rows no longer hover in the page color.**
+  The owner saw a hovered row in a Settings card turn the page color, like a
+  hole in the card: patch 0139 mapped `--cr-hover-background-color` to the
+  palette's accentDim, which is nearly the page color in every theme
+  (Champagne light: `#F6EFE0` on a `#F5EFE1` page). It is now halfway from
+  the card to the page, as the Island's own `--row-hover` is (Champagne:
+  about `#FAF7F0` light, `#1A150C` dark). Chromium's actionable rows read
+  that one variable. 0139 keeps its paths and hunks. Checked by patch
+  reconstruction and `settings-hover.test.mjs`; not yet built, because the
+  Studio and the build server are moving to Chromium 161.
+
 - **2026-12-16 — Settings keeps its flat sheet under Mac glass (owner decision).**
   After trying it on the MacBook Pro, the owner turned down Settings' tabs
   and Close floating on glass above the card (`5c23dd174`, their option 1

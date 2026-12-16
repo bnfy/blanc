@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index 113ecff..7108748 100644
+index 780d32a..a828ea8 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
 @@ -10,6 +10,7 @@
@@ -10,7 +10,7 @@ index 113ecff..7108748 100644
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
  #include "build/chromeos_buildflags.h"
-@@ -260,6 +261,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -261,6 +262,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        {"blanc.island.site_colors", settings_api::PrefType::kBoolean},
        {"blanc.island.search_priority_results",
         settings_api::PrefType::kBoolean},
@@ -18,7 +18,7 @@ index 113ecff..7108748 100644
        {"blanc.appearance.surface_style", settings_api::PrefType::kString},
        {"blanc.webrtc.audio_buffer", settings_api::PrefType::kString},
  
-@@ -1500,7 +1502,11 @@ settings_private::SetPrefResult PrefsUtil::SetPref(const std::string& pref_name,
+@@ -1503,7 +1505,11 @@ settings_private::SetPrefResult PrefsUtil::SetPref(const std::string& pref_name,
          }
        }
  
@@ -32,10 +32,10 @@ index 113ecff..7108748 100644
      }
      default:
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 9f4abbf..48e3525 100644
+index 2ae23b3..ededbfa 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2345,7 +2345,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2405,7 +2405,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    // results (S1.7), with shipping's defaults.
    registry->RegisterBooleanPref("blanc.island.site_colors", true);
    registry->RegisterBooleanPref("blanc.island.search_priority_results", false);
@@ -512,7 +512,7 @@ index 2cc6d55..30216f7 100644
  
    protected onZoomLevelChange_() {
 diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
-index 902a7f3..30b0890 100644
+index 902a7f3..e9c1000 100644
 --- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
 +++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
 @@ -29,7 +29,7 @@ export interface BlancSettingsState {
@@ -698,7 +698,17 @@ index 902a7f3..30b0890 100644
  
  function blancTokens(p: BlancPalette): Record<string, string> {
    return {
-@@ -229,9 +276,9 @@ function blancTokens(p: BlancPalette): Record<string, string> {
+@@ -223,15 +270,18 @@ function blancTokens(p: BlancPalette): Record<string, string> {
+     '--color-toggle-button-thumb-on': p.onAccent,
+     '--color-sys-tonal-container': p.accentDim,
+     '--color-sys-on-tonal-container': p.text,
+-    '--cr-hover-background-color': p.accentDim,
++    // Halfway from the card to the page, as the Island's --row-hover is.
++    // accentDim is nearly the page color, so a hovered row in a card read
++    // as a hole in it.
++    '--cr-hover-background-color': `color-mix(in srgb, ${p.bg} 50%, ${p.raised})`,
+     '--color-sys-divider': p.border,
+     '--color-sys-neutral-outline': p.border,
      '--color-sys-tonal-outline': p.border,
      '--cr-separator-line': `1px solid ${p.border}`,
      '--blanc-separator-color': p.border,
@@ -710,7 +720,7 @@ index 902a7f3..30b0890 100644
      // Dialogs are Blanc's cards too, not Chromium's cool gray in Dark.
      '--cr-dialog-background-color': p.raised,
      '--cr-dialog-border-radius': '14px',
-@@ -264,6 +311,7 @@ function blancTokens(p: BlancPalette): Record<string, string> {
+@@ -264,6 +314,7 @@ function blancTokens(p: BlancPalette): Record<string, string> {
      '--cr-centered-card-width-percentage': '1',
      '--cr-centered-card-min-width': '0',
      '--color-radio-button-foreground-checked': p.accent,
@@ -718,7 +728,7 @@ index 902a7f3..30b0890 100644
      '--blanc-raised': p.raised,
      '--blanc-accent-ring': p.accentDim,
      '--blanc-select-chevron':
-@@ -276,26 +324,26 @@ function blancTokens(p: BlancPalette): Record<string, string> {
+@@ -276,26 +327,26 @@ function blancTokens(p: BlancPalette): Record<string, string> {
    };
  }
  
@@ -752,7 +762,7 @@ index 902a7f3..30b0890 100644
    // Chromium sets its own system-ui stack on body, which every shadow tree
    // inherits, so the face and the body size go there too.
    document.body.style.fontFamily = root.style.fontFamily;
-@@ -309,7 +357,7 @@ async function loadBlancFont() {
+@@ -309,7 +360,7 @@ async function loadBlancFont() {
      return;
    }
    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
@@ -761,7 +771,7 @@ index 902a7f3..30b0890 100644
    document.fonts.add(await face.load());
  }
  
-@@ -321,15 +369,15 @@ function applyBlancZoom(zoom: number) {
+@@ -321,15 +372,15 @@ function applyBlancZoom(zoom: number) {
  }
  
  blancSettings.get().then(state => {
