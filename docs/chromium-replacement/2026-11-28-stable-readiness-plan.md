@@ -7,33 +7,35 @@ work with one owner each, so the first stable fork release can replace the
 Electron builds. It changes no gate and records no decision; every decision
 below stays the owner's until they make it.
 
-## Where things stand (December 15, 2026)
+## Where things stand (December 16, 2026)
 
 Updated December 1 and 2, 2026 (owner: "Yes, update it"), and again on
 December 15, 2026 at the owner's request, after the betas moved to Chromium
 160 and the owner settled the upgrade schedule
-(`docs/chromium-upgrade-schedule.md`, bnfy/blanc#1996).
+(`docs/chromium-upgrade-schedule.md`, bnfy/blanc#1996). Updated again on
+December 16, 2026, once a Mac night passed with the Liquid Glass fixes
+(owner: "update the readiness plan when the next Mac night passes").
 
 - **Public betas on Chromium 160**, all on one pin, 160.0.8195.19 (Chrome
-  Beta, December 9), all published December 14:
-  - Mac: 2.0.0-beta.20 (from `b7b957b09`).
-  - Windows: 160.0.8195.952 (from `211075ef7`).
-  - Linux: 160.0.8195.951 (from `7d0ade4f5`; 950 proof only).
+  Beta, December 9):
+  - Mac: 2.0.0-beta.23 (from `3ca52b543`, December 16), after beta.21
+    (`33d131e56`) and beta.22 (`e92423467`) on December 15.
+  - Windows: 160.0.8195.952 (from `211075ef7`, December 14).
+  - Linux: 160.0.8195.951 (from `7d0ade4f5`, December 14; 950 proof only).
 - **The betas move to Chromium 161 by December 23, and that is their last
   move.** Chrome 161's first beta is due December 16. Blanc Beta ends when
   Blanc 2.0 ships, and 2.0.0 ships on 161 (owner, December 15, 2026; see
   G8 and "The release candidate").
 - **Suite (latest passing full runs on 160).**
-  - Mac: night `20261214-1307` (`b7b957b09`), 638 pass, 0 fail, 29
-    excluded, none rerun.
+  - Mac: night `20261216-1154` (`3ca52b543`, beta.23's source), 638 pass,
+    0 fail, 29 excluded, none rerun.
   - Windows: night `20261214-0400` (`211075ef7`), all 636 judged cases on
     the first try.
   - Linux x64 and arm64: night `20261214-0400` (`211075ef7`), 637 pass on
     each, none rerun.
-  - **Open until the next Mac night passes:** the Mac night `20261215-0700`
-    at `63fa96b7a`
-    (the December 14 download-button, Extensions and Liquid Glass changes),
-    failed 10 cases:
+  - **Resolved December 15: the Liquid Glass failures.** The Mac night
+    `20261215-0700` at `63fa96b7a` (the December 14 download-button,
+    Extensions and Liquid Glass changes) failed 10 cases:
     - find-favorites-history :7;
     - glance :73;
     - island-and-commands :107 and :295;
@@ -53,8 +55,16 @@ December 15, 2026 at the owner's request, after the betas moved to Chromium
 
     **Fixes:** `654ada2a4` (the Island keeps working in its own glass window)
     and `6a6f19cb8` (`focusWindow` brings the browser window forward under
-    glass). Both landed on `chromium/next` on December 15, after that night
-    ran. The next Mac night will show whether they hold.
+    glass), both on December 15. **They held:** every Mac night since
+    carries them.
+    - `20261215-1800` (`33d131e56`, beta.21) and `20261215-2029`
+      (`e92423467`, beta.22) passed all 638 cases with Liquid Glass on,
+      none rerun.
+    - `20261216-0700` (`e4bff360f`) passed, with vertical-tabs :34 passing
+      only on its rerun.
+    - `20261216-1045` (`3ca52b543`, Liquid Glass off again) failed
+      island-and-commands :49 alone. The night started again at the same
+      commit, `20261216-1154`, and passed all 638.
 
     Mac nights at `4eb95ec45` (December 12), `42525a494` (December 13) and
     `430956515` (December 14) also failed. Each was followed by a passing
@@ -121,10 +131,13 @@ December 15, 2026 at the owner's request, after the betas moved to Chromium
     (December 11–12).
   - The wordmark on About, and a stable Mac icon catalog (December 12).
   - A setting for the closed Island's tab icons (December 13).
-  - **Liquid Glass is on by default** (owner, December 14, 2026; this
-    replaces "non-blocking behind its flag" in G9). It applies on macOS 26
-    or later with Reduce transparency off. The owner decided not to check
-    macOS 26 itself, because both Macs run 27.3.
+  - **Liquid Glass is off by default again** from beta.23 (owner,
+    December 16, 2026: "it's not ready yet"; `3ca52b543`), so G9's
+    "non-blocking behind its flag" holds again;
+    `--enable-features=BlancMacLiquidGlass` turns it on. It was on by
+    default in beta.21 and beta.22 (owner, December 14, `95dab044c`). It
+    applies on macOS 26 or later with Reduce transparency off. The owner
+    decided not to check macOS 26 itself, because both Macs run 27.3.
   - Still open for Liquid Glass: the light gray capsule on dark pages, and
     the Champagne and Muted Blues accents at 2.8:1 on mid-gray.
 - **Blanc Player**, the Electron build as the protected-video companion, is
@@ -428,7 +441,9 @@ bnfy/blanc#1996).
    cutover) in 2.0.0, keep Phase 4 Liquid Glass non-blocking behind its flag,
    and unpin `island-renderer.json` from Electron `v1.49.1` before Phase 2.
    On December 14, 2026, after the Phase 4 go/no-go checks, the owner turned
-   Liquid Glass on by default for 2.0 (`95dab044c`).
+   Liquid Glass on by default for 2.0 (`95dab044c`). On December 16 they
+   turned it off again ("it's not ready yet"; `3ca52b543`), so it is back
+   behind its flag.
 7. ~~2.0.0's Chromium version and the future of Blanc Beta (G4, G6, G8).~~
    Decided December 15, 2026: 2.0.0 ships on Chromium 161; 161 is the betas'
    last milestone move (by December 23); Blanc Beta ends when 2.0 ships; Blanc
