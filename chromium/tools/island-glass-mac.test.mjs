@@ -14,7 +14,7 @@ const css = read('island/prototype.css');
 const hostCss = read('island/host.css');
 
 test('only an opted-in Mac Island main frame creates or updates glass', () => {
-  assert.match(ui, /#if BUILDFLAG\(IS_MAC\)\s+(?:\/\/[^\n]*\n\s*)*BASE_FEATURE\(kBlancMacLiquidGlass, base::FEATURE_ENABLED_BY_DEFAULT\);\s+#endif/);
+  assert.match(ui, /#if BUILDFLAG\(IS_MAC\)\s+(?:\/\/[^\n]*\n\s*)*BASE_FEATURE\(kBlancMacLiquidGlass, base::FEATURE_DISABLED_BY_DEFAULT\);\s+#endif/);
   const mac = [...ui.matchAll(/^#if BUILDFLAG\(IS_MAC\)\n([^]*?)^#endif/gm)].map(m => m[1]).join('\n');
   assert.match(mac, /!base::FeatureList::IsEnabled\(kBlancMacLiquidGlass\) \|\| !IsIslandHost\(\) \|\|\s+web_ui\(\)->GetRenderFrameHost\(\) != contents->GetPrimaryMainFrame\(\)\)\s+return;[^]*?owner->glass_changed =[^]*?CreateIslandGlass\(owner\)/);
   // Glass only in the Island's own window, on macOS 26 with the switch on.
@@ -131,7 +131,10 @@ test('the band drags the browser window, and focus moves the key window', () => 
 test('nothing assumes the Island sits in the browser view', () => {
   const lookups = [...ui.matchAll(/GetViewByID\(kIslandViewId\)/g)].length;
   assert.equal(lookups, 2);  // IslandViewIn's two searches.
-  assert.doesNotMatch(ui, /owner->view->parent\(\)|island->parent\(\)|const_cast<views::View\*>\(parent\(\)\)\)/);
+  // IslandHolder is the one place that asks, for pages drawn on its surfaces.
+  const holder = /views::View\* IslandHolder\(Owner\* owner\) \{\n  return owner && owner->view \? owner->view->parent\(\) : nullptr;\n\}/;
+  assert.match(ui, holder);
+  assert.doesNotMatch(ui.replace(holder, ''), /owner->view->parent\(\)|island->parent\(\)|const_cast<views::View\*>\(parent\(\)\)\)/);
   for (const file of ['island_autohide_controller.inc', 'island_proximity_controller.inc'])
     assert.doesNotMatch(read('browser/ui/' + file), /ConvertPointToTarget\(contents/);
   // The Island's unhandled shortcuts belong to the browser window.
@@ -430,4 +433,23 @@ test("the Island's window clips to the browser window's corners", () => {
   const ctor = native.slice(native.indexOf('  IslandGlass(NSWindow* window,'));
   assert.match(ctor.slice(0, ctor.indexOf('\n  }\n')), /ClipCorners\(\)/);
   assert.match(native, /#import <QuartzCore\/QuartzCore\.h>/);
+});
+
+// Settings drew nothing with glass on (beta.21 and beta.22, 2026-12-16): its
+// page joined the browser window while the Island, which draws the sheet's
+// card, sits in its own window above it. The page joins the Island's parent,
+// above the Island, so it is in the card's window whichever window that is.
+test('the Settings sheet lives in the Island window, above the card', () => {
+  const show = ui.match(/void ShowSettingsSheet\(Owner\* owner, const GURL& url, const gfx::Rect& in_island\) \{([^]*?)\n\}/)[1];
+  assert.match(show, /auto\* parent = IslandHolder\(owner\);/);
+  assert.doesNotMatch(show, /BrowserViewFor\(owner\)/);
+  // A sheet opened before the Island moved windows follows it.
+  assert.match(show, /view->parent\(\) != parent[^]*?parent->AddChildView\(view->parent\(\)->RemoveChildViewT\(view\)\)/);
+  // Its window takes the keys, so the search field and Escape work.
+  assert.match(show, /ActivateIslandWindow\(owner\);/);
+  assert.doesNotMatch(show, /ActivateBrowserWindow\(owner\);/);
+  // The test hook's "above" means above the Island in the same parent.
+  assert.match(ui, /state\.Set\("above", view->parent\(\) == IslandHolder\(owner\) &&/);
+  const pages = fs.readFileSync(new URL('../tests/adapters/pages.mjs', import.meta.url), 'utf8');
+  assert.match(pages, /visible:native\.visible===true&&native\.above===true/);
 });

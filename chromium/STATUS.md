@@ -21,6 +21,16 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-16 — Liquid Glass off by default again (owner decision).**
+  The owner turned the Island's native glass back off for beta.23: "it's not
+  ready yet". `kBlancMacLiquidGlass` is `FEATURE_DISABLED_BY_DEFAULT` again
+  (`blanc_prototype_ui.cc`, guarded by `island-glass-mac.test.mjs`);
+  `--enable-features=BlancMacLiquidGlass` turns it on. It was on in beta.21
+  and beta.22, where the open Island's top edge looked cool gray (cause not
+  found) and Settings opened as an empty card (fixed in `7940b9d80`, which
+  stays in: Settings now joins whatever holds the Island). Glass controls for
+  the Settings sheet (the owner's pick, option 1) are set aside with it.
+
 - **2026-12-15 — The Island's puzzle button shows when an extension needs attention.**
   The button and dialog share the same visibility and reason checks on the
   original profile. An amber Views dot and a localized notice in the accessible
