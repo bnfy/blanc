@@ -482,6 +482,9 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #endif
 #if BUILDFLAG(IS_MAC)
 #include "base/mac/mac_util.h"
+#include "content/public/browser/page.h"
+#include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/gfx/geometry/rect_conversions.h"
 #include "ui/views/background.h"
 #include "ui/views/widget/widget_delegate.h"
@@ -1943,6 +1946,8 @@ class Owner : public base::SupportsUserData::Data,
   std::unique_ptr<blanc::IslandGlassMac> glass;
   base::RepeatingCallback<void(bool)> glass_changed;
   std::vector<gfx::RectF> glass_buttons;
+  bool glass_enabled = false;
+  views::ViewTracker band_wallpaper;
   views::ViewTracker band_under;
   std::optional<SkColor> band_under_color;
 #endif
@@ -7508,8 +7513,11 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     CreateIslandGlass(owner);
   }
   void SendGlassState(bool enabled) {
-    if (!enabled)
-      SetIslandGlassTone(GetOwner(web_ui()->GetWebContents()), std::nullopt);
+    if (auto* owner = GetOwner(web_ui()->GetWebContents())) {
+      if (!enabled) SetIslandGlassTone(owner, std::nullopt);
+      owner->glass_enabled = enabled;
+      if (auto* browser = BrowserViewFor(owner)) browser->InvalidateLayout();
+    }
     if (!IsJavascriptAllowed() || !IsIslandHost()) return;
     web_ui()->CallJavascriptFunctionUnsafe("blancPrototypeEvent",
         base::Value("nativeGlass"), base::Value(enabled));
@@ -7593,6 +7601,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
 #if BUILDFLAG(IS_MAC)
       if (owner->glass && web_ui()->GetRenderFrameHost() ==
                               web_ui()->GetWebContents()->GetPrimaryMainFrame()) {
+        owner->glass_enabled = false;
         SetIslandGlassTone(owner, std::nullopt);
         owner->glass.reset();
       }
@@ -16935,6 +16944,21 @@ int RailWidth(views::View* parent) {
   return owner && owner->vertical ? std::min(owner->rail_width, std::max(0, parent->width() - 392)) : 0;
 }
 
+#if BUILDFLAG(IS_MAC)
+namespace {
+bool UsesIslandWindow();
+
+// Retain the already validated Start Page layers with their document, so
+// switching tabs restores the right crop and navigating drops it. A plain
+// fill needs only the solid view that already backs the window buttons.
+constexpr char kGlassBandSpecKey[] = "blanc.glass.band";
+struct GlassBandSpec : base::SupportsUserData::Data {
+  explicit GlassBandSpec(const std::string& json) : json(json) {}
+  std::string json;
+};
+}  // namespace
+#endif
+
 void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int* band, int* rail) {
   *band = *rail = 0;
   if (!tab || tab->GetBrowserContext()->IsOffTheRecord()) return;
@@ -16972,6 +16996,21 @@ void IslandBackdrop(content::WebContents* tab, const base::DictValue* spec, int*
     forwarded.Set("rail", *rail);
     json = base::WriteJson(forwarded).value_or("null");
   }
+#if BUILDFLAG(IS_MAC)
+  if (UsesIslandWindow()) {
+    auto& page = tab->GetPrimaryPage();
+    const auto* layers = spec ? spec->FindList("layers") : nullptr;
+    const bool has_image = layers && std::ranges::any_of(*layers, [](const base::Value& layer) {
+      const auto* image = layer.GetDict().FindString("image");
+      return image && *image != "none";
+    });
+    if (json != "null" && (has_image || spec->contains("sunriseAt")))
+      page.SetUserData(kGlassBandSpecKey, std::make_unique<GlassBandSpec>(json));
+    else
+      page.RemoveUserData(kGlassBandSpecKey);
+    if (tab == model->GetActiveWebContents()) parent->InvalidateLayout();
+  }
+#endif
   frame->ExecuteJavaScript(
       base::UTF8ToUTF16(base::StringPrintf("window.BlancPrototypeHost?.pageBackdrop(%d, %s)",
           sessions::SessionTabHelper::IdForTab(tab).id(), json.c_str())), base::NullCallback());
@@ -17344,6 +17383,50 @@ void IslandWindow::OnWidgetDestroying(views::Widget* widget) {
   auto node = IslandWindows().extract(widget);
 }
 
+// The Island window draws above AppKit's rim and drop shadow. Put the
+// wallpaper in the browser's band instead, below the entire glass view.
+// This small, inert WebUI uses the host's painter without loading the
+// Island or receiving its bridge. Reuse it across Start Pages in a window.
+class GlassBandWallpaper final : public views::WebView {
+  METADATA_HEADER(GlassBandWallpaper, views::WebView)
+
+ public:
+  explicit GlassBandWallpaper(Profile* profile) : views::WebView(profile) {
+    SetCanProcessEventsWithinSubtree(false);
+    GetViewAccessibility().SetIsIgnored(true);
+    const GURL url("chrome://blanc-prototype/glass-band.html");
+    GetWebContents(url)->SetPageBaseBackgroundColor(SK_ColorTRANSPARENT);
+    LoadInitialURL(url);
+  }
+
+  FocusBehavior GetFocusBehavior() const override { return FocusBehavior::NEVER; }
+
+  void SetBackdrop(const std::string& json) {
+    if (json_ == json) return;
+    json_ = json;
+    if (GetWebContents()->IsDocumentOnLoadCompletedInPrimaryMainFrame())
+      PaintBackdrop();
+  }
+
+ private:
+  void DocumentOnLoadCompletedInPrimaryMainFrame() override { PaintBackdrop(); }
+
+  void PaintBackdrop() {
+    auto* frame = GetWebContents()->GetPrimaryMainFrame();
+    if (json_.empty() || !frame || !frame->IsRenderFrameLive() || frame->IsErrorDocument() ||
+        frame->GetLastCommittedURL() != GURL("chrome://blanc-prototype/glass-band.html") ||
+        !content::ChildProcessSecurityPolicy::GetInstance()->HasWebUIBindings(
+            frame->GetProcess()->GetID())) return;
+    frame->ExecuteJavaScript(base::UTF8ToUTF16("window.BlancBandBackdrop.paint(" + json_ + ")"),
+                             base::NullCallback());
+  }
+
+  std::string json_;
+};
+
+BEGIN_METADATA(GlassBandWallpaper)
+END_METADATA
+
 bool UsesIslandWindow() {
   return base::FeatureList::IsEnabled(kBlancMacLiquidGlass) &&
          base::mac::MacOSMajorVersion() >= 26;
@@ -17556,6 +17639,28 @@ void LayoutIsland(views::View* parent, int top) {
       owner->band_under_color = owner->band_color;
       band->SetBackground(views::CreateSolidBackground(*owner->band_color));
     }
+    // Only the active Start Page can continue into the reserved strip.
+    // An installed theme supplies its own frame, as in host.js paintBackdrop.
+    auto* active = owner->browser->GetTabStripModel()->GetActiveWebContents();
+    const GlassBandSpec* backdrop = nullptr;
+    if (owner->glass_enabled && band->GetVisible() && active &&
+        IsRegularStartPage(active->GetPrimaryMainFrame()->GetLastCommittedURL())) {
+      auto* theme = ThemeServiceFactory::GetForProfile(owner->browser->GetProfile());
+      if (!theme || !theme->UsingExtensionTheme())
+        backdrop = static_cast<const GlassBandSpec*>(
+            active->GetPrimaryPage().GetUserData(kGlassBandSpecKey));
+    }
+    auto* wallpaper = static_cast<GlassBandWallpaper*>(owner->band_wallpaper.view());
+    if (backdrop) {
+      if (!wallpaper) {
+        wallpaper = band->AddChildView(std::make_unique<GlassBandWallpaper>(
+            owner->browser->GetProfile()));
+        owner->band_wallpaper.SetView(wallpaper);
+      }
+      wallpaper->SetBoundsRect(band->GetLocalBounds());
+      wallpaper->SetBackdrop(backdrop->json);
+    }
+    if (wallpaper) wallpaper->SetVisible(backdrop != nullptr);
   }
 #endif
   if (!owner) return;

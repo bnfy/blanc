@@ -23,7 +23,7 @@ test('the band plays the page\'s own Sunrise keyframes, with its timing', () => 
   // 2.6s after 0.15s, with the same curve; the host sets the delay itself.
   assert.match(page, /animation-duration: 2\.6s;\s*animation-delay: 0\.15s;\s*animation-timing-function: cubic-bezier\(0\.33, 0, 0\.2, 1\);/);
   assert.match(host, /#bandSunrise \{[^}]*animation-duration: 2\.6s;[^}]*animation-timing-function: cubic-bezier\(0\.33, 0, 0\.2, 1\);/);
-  assert.match(read('host.js'), /const SUNRISE_DELAY_MS = 150, SUNRISE_MS = 2600;/);
+  assert.match(read('band-backdrop.js'), /const SUNRISE_DELAY_MS = 150, SUNRISE_MS = 2600;/);
 });
 
 test('the page marks the Sunrise\'s start and end, and the adapter reports it', () => {
@@ -52,7 +52,7 @@ test('the band continues each timed layer with the wash and crop computed by the
   assert.match(adapter, /let image = style\.backgroundImage;/);
   assert.match(adapter, /for \(const layer of document\.querySelectorAll\('\.start-wallpaper-layer'\)\) \{\s*const style = getComputedStyle\(layer\);[^}]*layers\.push\(painter\(style,/);
   assert.match(adapter, /observer\.observe\(layer, [^;]*'data-wallpaper-phase'/);
-  const host = read('host.js');
+  const host = read('band-backdrop.js');
   assert.match(host, /element\.style\.backgroundImage = backdropImage\(layer\.image\);/);
   assert.match(host, /element\.style\.backgroundPosition = typeof layer\.position === 'string' \? layer\.position/);
 });

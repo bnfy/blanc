@@ -1,5 +1,6 @@
 adapter.js
 address-input.js
+band-backdrop.js
 browser-api-codec.js
 browser-api.js
 clean-link.js
@@ -7,6 +8,7 @@ extensions.css
 extensions.js
 glance-card-drag.js
 glance-card.js
+glass-band.html
 host.css
 host.html
 host.js
