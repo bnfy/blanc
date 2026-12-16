@@ -3838,8 +3838,16 @@
           // A closing panel fades as it shrinks; its glass must fade with
           // it, or it lingers as an empty capsule. Whole surfaces send none.
           const opacity = Math.round(parseFloat(style.opacity) * 100) / 100;
-          surfaces.push({ x: box.x + (offset?.x ?? 0), y: box.y + (offset?.y ?? 0),
-            width: box.width, height: box.height, radius, ...(opacity < 1 && { opacity }) });
+          const surface = { x: box.x + (offset?.x ?? 0), y: box.y + (offset?.y ?? 0),
+            width: box.width, height: box.height, radius, ...(opacity < 1 && { opacity }) };
+          // Over the reserved strip the panel sees the browser's solid
+          // band. A floating Island must keep sampling the page throughout.
+          if (node === panel && bandColorSent && surface.y >= 0 && surface.y < stripH() &&
+              !hostRoot.hasAttribute('data-strip-covered') && !hostRoot.hasAttribute('data-strip-hidden')) {
+            surface.bandRGB = parseInt(bandColorSent.slice(1), 16);
+            surface.bandDepth = Math.min(stripH() - surface.y, box.height);
+          }
+          surfaces.push(surface);
         }
 
         // During both halves of the morph the panel replaces the pill. A

@@ -204,7 +204,7 @@ function harness() {
   const settingsSheetTabs = node(210, 88, 343, 34), settingsSheetClose = node(1038, 89, 32, 32);
   settingsSheetTabs.visible = settingsSheetClose.visible = false;
   const context = {
-    hostRoot, strip, floatPill, overlay, settingsSheet: excluded.settingsSheet,
+    hostRoot, strip, floatPill, overlay, settingsSheet: excluded.settingsSheet, bandColorSent: '',
     darkScheme: node(), devicePixelRatio: 2, innerWidth: 1000,
     document: {getElementById: key => ({headerBackdrop, extensionsPanel, settingsSheetTabs, settingsSheetClose, ...excluded})[key]},
     stripH: () => 68, getComputedStyle: () => ({getPropertyValue: () => color}),
@@ -239,6 +239,7 @@ function harness() {
   return {...context, panel, pill, shield, spaces, switcher, chrome, floating, extensionsPanel,
     settingsSheetTabs, settingsSheetClose,
     headerBackdrop, excluded, callbacks, messages, turn, dirty, tint: v => { color = v; dirty(); },
+    band: value => { context.bandColorSent = value; dirty(); },
     last: () => messages.at(-1)[0]};
 }
 
@@ -327,6 +328,41 @@ test('the band clears the native rim on both sides of the open panel', () => {
   // the push animation when the browser has hidden its band.
   assert.match(hostCss, /:root\[data-native-glass="on"\]:not\(\[data-band-backdrop\], \[data-strip-hidden\]\) #headerBackdrop\s*\{[^}]*background: transparent/);
   assert.match(host, /toggleAttribute\('data-strip-hidden', state\?\.stripHidden === true\)/);
+});
+
+test('only the open panel over a reserved band isolates its top from outside the window', () => {
+  const h = harness();
+  h.setNativeGlass(true);
+  h.band('#f5efe1');
+  h.turn();
+  assert.equal(h.last()[0].bandDepth, undefined, 'closed pill');
+  Object.assign(h.panel, {visible: true, height: 139.625});
+  h.dirty(); h.turn();
+  assert.equal(h.last()[0].bandDepth, 68 - 12);
+  assert.equal(h.last()[0].bandRGB, 0xf5efe1);
+  h.band('#111318'); h.turn();
+  assert.equal(h.last()[0].bandRGB, 0x111318);
+  h.panel.height = 44;
+  h.dirty(); h.turn();
+  assert.equal(h.last()[0].bandDepth, 44, 'no taller than the morph');
+  for (const attr of ['data-strip-covered', 'data-strip-hidden']) {
+    h.hostRoot.toggleAttribute(attr, true);
+    h.dirty(); h.turn();
+    assert.equal(h.last()[0].bandDepth, undefined, attr);
+    h.hostRoot.toggleAttribute(attr, false);
+    h.dirty(); h.turn();
+  }
+  h.panel.visible = false;
+  h.shield.visible = true;
+  h.dirty(); h.turn();
+  assert.ok(h.last().every(box => !('bandRGB' in box)));
+  // Only the band is rendered locally. The primary effect must still
+  // sample the page, and a reused view must lose the band.
+  assert.match(native, /band\.layer\.shouldRasterize = YES/);
+  assert.match(native, /band\.layer\.rasterizationScale = self\.window\.backingScaleFactor/);
+  assert.doesNotMatch(native, /effect\.layer\.shouldRasterize|NSGlassEffectViewStyleClear/);
+  assert.match(native, /std::clamp\(number\("bandDepth"\), 0\.0, height\)/);
+  assert.match(native, /effect\.contentView = nil/);
 });
 
 test('open, retract, attached cards and float transformations use current-frame boxes', () => {
