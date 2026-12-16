@@ -140,8 +140,9 @@ December 16, 2026, once a Mac night passed with the Liquid Glass fixes
     decided not to check macOS 26 itself, because both Macs run 27.3.
   - Fixed on `chromium/next` on December 16 (glass still off by default):
     the cool gray top of the open Island (the glass sampled what sits
-    behind the window), its smudged side edges above the band, and Settings'
-    tabs and Close, now on glass above the card. The dark capsule on dark
+    behind the window) and its smudged side edges above the band. Settings
+    keeps the same flat sheet with glass on as with it off (the owner turned
+    down its tabs and Close floating on glass the same day). The dark capsule on dark
     pages was confirmed in pixels. The same day the Extensions icon on dark
     glass (1.18:1, now 8.12:1) and the address text on mid-gray pages
     (3.29:1 and 3.69:1, now 7.76:1 and 7.44:1) were fixed, measured on flat

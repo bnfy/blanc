@@ -117,7 +117,6 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 }
 #settingsSheet[hidden] { display: none; }
 .settings-sheet-card {
-  --sheet-head-height: 62px;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -136,7 +135,7 @@ iframe { position: absolute; inset: 0; width: 100%; border: 0; }
 }
 /* Shipping's sheet header: the four pages, then Close, over a hairline. */
 .settings-sheet-head {
-  flex: 0 0 var(--sheet-head-height);
+  flex: 0 0 62px;
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -219,37 +218,6 @@ svg[data-hl] { stroke-linecap: round; stroke-linejoin: round; }
    Keep the sliding strip while the browser hides its own band. */
 :root[data-native-glass="on"]:not([data-strip-hidden]) #headerBackdrop { display: none; }
 :root[data-native-glass="on"] #headerBackdrop { clip-path: var(--glass-band, none); }
-/* The glass samples the browser behind this window. Float the controls
-   above the opaque card, using the same header space. Keep the inner
-   corner radius as padding above the square top of chrome://settings
-   so its native bounds stay the same, including on a live glass toggle. */
-:root[data-native-glass="on"] .settings-sheet-card {
-  --sheet-inner-radius: 19px;
-  position: relative;
-  overflow: visible;
-  margin-top: calc(var(--sheet-head-height) - var(--sheet-inner-radius));
-  padding-top: var(--sheet-inner-radius);
-  height: calc(100% - var(--sheet-head-height));
-}
-:root[data-native-glass="on"] .settings-sheet-head {
-  position: absolute;
-  bottom: 100%;
-  left: 0;
-  right: 0;
-  height: var(--sheet-head-height);
-  border-bottom: 0;
-}
-:root[data-native-glass="on"] #settingsSheetTabs,
-:root[data-native-glass="on"] #settingsSheetClose {
-  background: transparent;
-  --sheet-ink: var(--ink);
-  --sheet-dim: color-mix(in srgb, var(--ink) 55%, var(--secondary));
-  --sheet-raised: var(--surface);
-  --sheet-hover: var(--subtle-fill);
-}
-:root[data-native-glass="on"] #settingsSheetClose:hover {
-  background-color: var(--subtle-fill);
-}
 :root[data-native-glass="on"] {
   --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));
   --glass-accent: var(--accent);

@@ -21,6 +21,14 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-16 — Settings keeps its flat sheet under Mac glass (owner decision).**
+  After trying it on the MacBook Pro, the owner turned down Settings' tabs
+  and Close floating on glass above the card (`5c23dd174`, their option 1
+  earlier that day): "We should keep the same flat design we use when liquid
+  glass is off". That commit is reverted, so the sheet is the same with glass
+  on and off, and `island-glass-mac.test.mjs` fails if a glass-only rule
+  restyles it again.
+
 - **2026-12-16 — The open Island's shadow continues over the Start Page band (Mac glass).**
   On the Start Page the host drew its copy of the wallpaper in front of the
   native glass, cut only 1.5pt around it, so AppKit's shadow stopped at the
