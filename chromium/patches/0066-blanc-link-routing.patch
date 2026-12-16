@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
-index 16d6d21..e6f7e1a 100644
+index 558a19a..a6a7c63 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
-@@ -2129,6 +2129,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -2170,6 +2170,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
      }
    }
  
@@ -11,10 +11,10 @@ index 16d6d21..e6f7e1a 100644
      [self openStartupTabsReplacingNTP:std::move(startupTabs)];
    }
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 01121c4..cf96c16 100644
+index 1ab0911..b2e38b8 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1925,6 +1925,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1985,6 +1985,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    // Interface language (F44): "system" or a selectable language, read once
    // per launch (blanc/browser/ui/ui_language.h).
    registry->RegisterStringPref("blanc.ui_language", "system");
@@ -107,7 +107,7 @@ index 0b0d98a..ac11f43 100644
      ${this.signinAllowed_ ? html`
        <cr-link-row id="manage-google-account" label="$i18n{manageGoogleAccount}"
 diff --git a/chrome/browser/resources/settings/people_page/people_page.ts b/chrome/browser/resources/settings/people_page/people_page.ts
-index 0ff2d9b..4814cc7 100644
+index cd15b99..044bb8b 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.ts
 @@ -46,7 +46,8 @@ import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
@@ -225,7 +225,7 @@ index 0ff2d9b..4814cc7 100644
 +  private moveBlancRoute_(index: number, offset: number) {
 +    const rows=[...this.blancRouteDrafts_], to=index+offset;
 +    if (to<0 || to>=rows.length) return;
-+    const [row]=rows.splice(index,1);rows.splice(to,0,row);this.blancRouteDrafts_=rows;this.queueBlancRoutes_();
++    const [row]=rows.splice(index,1);if (!row) return;rows.splice(to,0,row);this.blancRouteDrafts_=rows;this.queueBlancRoutes_();
 +  }
 +  protected async onBlancRouteInAppChange_(event: Event) {
 +    const on=(event.target as HTMLInputElement).checked;
@@ -316,7 +316,7 @@ index 2946833..dfa5be0 100644
    // This method is called from WebContentsImpl::CreateNewWindow() for a created
    // `new_contents`. This occurs before ownership of `new_contents` is
 diff --git a/chrome/browser/ui/navigator/browser_navigator.cc b/chrome/browser/ui/navigator/browser_navigator.cc
-index 2ed72cc..98cae88 100644
+index a050a58..954ba51 100644
 --- a/chrome/browser/ui/navigator/browser_navigator.cc
 +++ b/chrome/browser/ui/navigator/browser_navigator.cc
 @@ -5,6 +5,7 @@
@@ -327,7 +327,7 @@ index 2ed72cc..98cae88 100644
  
  #include <algorithm>
  #include <memory>
-@@ -843,6 +844,8 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
+@@ -845,6 +846,8 @@ base::WeakPtr<content::NavigationHandle> NavigateImpl(
    }
  #endif  // BUILDFLAG(IS_CHROMEOS)
  
@@ -337,10 +337,10 @@ index 2ed72cc..98cae88 100644
    // TODO(crbug.com/40136163): Remove this code after we integrate with intent
    // handling.
 diff --git a/content/renderer/render_frame_impl.cc b/content/renderer/render_frame_impl.cc
-index 177dbc3..77b4f64 100644
+index bf01266..cbc9053 100644
 --- a/content/renderer/render_frame_impl.cc
 +++ b/content/renderer/render_frame_impl.cc
-@@ -6430,6 +6430,7 @@ WebView* RenderFrameImpl::CreateNewWindow(
+@@ -6428,6 +6428,7 @@ WebView* RenderFrameImpl::CreateNewWindow(
          request.GetReferrerPolicy());
    }
    params->features = ConvertWebWindowFeaturesToMojoWindowFeatures(features);
@@ -377,10 +377,10 @@ index fa85c23..0d2f3ec 100644
    bool explicit_opener = false;
    bool noreferrer = false;
 diff --git a/third_party/blink/renderer/core/page/chrome_client_impl.cc b/third_party/blink/renderer/core/page/chrome_client_impl.cc
-index 486cef1..c3bd730 100644
+index b6d8cb5..dbbdff4 100644
 --- a/third_party/blink/renderer/core/page/chrome_client_impl.cc
 +++ b/third_party/blink/renderer/core/page/chrome_client_impl.cc
-@@ -438,9 +438,15 @@ Page* ChromeClientImpl::CreateWindowDelegate(
+@@ -445,9 +445,15 @@ Page* ChromeClientImpl::CreateWindowDelegate(
    NotifyPopupOpeningObservers();
    const AtomicString& frame_name =
        !EqualIgnoringAsciiCase(name, "_blank") ? name : g_empty_atom;

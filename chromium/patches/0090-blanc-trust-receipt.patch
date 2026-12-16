@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 694ba51..8a67e5a 100644
+index d717435..81f2266 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1932,6 +1932,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1992,6 +1992,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    // shipping's are. The preview channel never sends.
    registry->RegisterDoublePref("blanc.first_run.completed_at", 0);
    registry->RegisterBooleanPref("blanc.telemetry.usage_ping", true);
@@ -12,7 +12,7 @@ index 694ba51..8a67e5a 100644
    registry->RegisterDictionaryPref("blanc.glance.frame");
    // The moving-in checklist (N11), device-wide as in shipping.
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
-index eaa2731..db5dc11 100644
+index eaa2731..6931ea7 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
 @@ -93,6 +93,11 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
@@ -52,8 +52,8 @@ index eaa2731..db5dc11 100644
 +    let text = loadTimeData.getString(name);
 +    const plural = /^\{(\w+), plural, (.*)\}$/s.exec(text);
 +    if (plural) {
-+      const count = Number(values[plural[1]]);
-+      const forms = new Map([...plural[2].matchAll(/(\w+) \{([^{}]*)\}/g)].map(m => [m[1], m[2]]));
++      const count = Number(values[plural[1]!]);
++      const forms = new Map([...plural[2]!.matchAll(/(\w+) \{([^{}]*)\}/g)].map(m => [m[1], m[2]]));
 +      const form = new Intl.PluralRules(document.documentElement.lang || 'en').select(count);
 +      text = (forms.get(form) ?? forms.get('other') ?? '').replaceAll('#', String(count));
 +    }

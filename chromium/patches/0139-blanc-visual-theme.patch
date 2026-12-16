@@ -512,7 +512,7 @@ index 2cc6d55..30216f7 100644
  
    protected onZoomLevelChange_() {
 diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
-index 902a7f3..e9c1000 100644
+index 902a7f3..4e72532 100644
 --- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
 +++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
 @@ -29,7 +29,7 @@ export interface BlancSettingsState {
@@ -693,7 +693,7 @@ index 902a7f3..e9c1000 100644
 +type BlancPalette = typeof blancThemes[number]['light'];
 +
 +export function blancPalette(id: string|undefined) {
-+  return blancThemes.find(theme => theme.id === id) ?? blancThemes[0];
++  return blancThemes.find(theme => theme.id === id) ?? blancThemes[0]!;
 +}
  
  function blancTokens(p: BlancPalette): Record<string, string> {
