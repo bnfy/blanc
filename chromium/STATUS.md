@@ -32,6 +32,29 @@ hardware stays pending.
   **161.0.8219.4** (`3dacba29`, branch 8219): six patches conflicted, 0017 and 0137 were fixed
   for 161 renames, the same approved clang package, checks pass (unit suite 2149/0/16).
 
+- **2026-12-16 — Settings keeps its flat sheet under Mac glass (owner decision).**
+  After trying it on the MacBook Pro, the owner turned down Settings' tabs
+  and Close floating on glass above the card (`5c23dd174`, their option 1
+  earlier that day): "We should keep the same flat design we use when liquid
+  glass is off". That commit is reverted, so the sheet is the same with glass
+  on and off, and `island-glass-mac.test.mjs` fails if a glass-only rule
+  restyles it again.
+
+- **2026-12-16 — The open Island's shadow continues over the Start Page band (Mac glass).**
+  On the Start Page the host drew its copy of the wallpaper in front of the
+  native glass, cut only 1.5pt around it, so AppKit's shadow stopped at the
+  strip and the bare rim read as a harder border in dark mode (owner's
+  report from the MacBook Pro). The browser now paints that slice of the
+  wallpaper behind the glass, in one inert, reusable WebView per window
+  (`chrome://blanc-prototype/glass-band.html`), made only for a Start Page
+  with an image or the launch Sunrise while glass is on; plain colors use the
+  existing solid band (`fba307329`). On the Mac Studio (1x) the shadow's
+  alpha matched above and below the strip's edge at all 30 distances
+  checked, on plain, gradient and photo wallpapers. The owner confirmed on
+  the MacBook Pro (macOS 27.4, 2x) on December 16 that a dev build of
+  `51e9f697c` with glass on resolved the visual glass issues; the MacBook Neo,
+  where the smudged edges were seen, is still unchecked.
+
 - **2026-12-16 — Address contrast on Mac Liquid Glass.**
   The Island uses relative luminance to choose the glass tone. It shades
   bright dark glass inside the pill and open panel, keeping the surrounding

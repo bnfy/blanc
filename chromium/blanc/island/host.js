@@ -309,75 +309,7 @@
   // the page. Only Blanc's own page images and your photo are drawn; the
   // photo is read from the Start Page's storage (this origin's) by its key.
   const backdrops = new Map();
-  const bandBackdrop = document.createElement('div');
-  bandBackdrop.id = 'bandBackdrop';
-  bandBackdrop.hidden = true;
-  document.getElementById('headerBackdrop')?.append(bandBackdrop);
-  const bandLayers = [0, 1, 2, 3].map(() => bandBackdrop.appendChild(document.createElement('div')));
-  // The launch Sunrise's sky (newtab-prototype.css): 2.6s after a 0.15s
-  // delay, over the band (not the page-sized, zoomed layers above).
-  const bandSunrise = document.createElement('div');
-  bandSunrise.id = 'bandSunrise';
-  bandSunrise.hidden = true;
-  document.getElementById('headerBackdrop')?.append(bandSunrise);
-  const SUNRISE_DELAY_MS = 150, SUNRISE_MS = 2600;
-  let bandSunriseAt = null;
-  function paintBandSunrise(at) {
-    if (at === bandSunriseAt) return;
-    bandSunriseAt = at;
-    const elapsed = Number.isFinite(at) ? Date.now() - at : Infinity;
-    if (elapsed >= SUNRISE_DELAY_MS + SUNRISE_MS || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      bandSunrise.hidden = true;
-      return;
-    }
-    // Start the same animation where the page's is now.
-    bandSunrise.hidden = true;
-    bandSunrise.style.animationDelay = `${(SUNRISE_DELAY_MS - elapsed) / 1000}s`;
-    void bandSunrise.offsetWidth;
-    bandSunrise.hidden = false;
-  }
-  const PHOTO = /^blanc-wallpaper:([0-9a-f-]{36})$/;
-  const PAGE_IMAGE = /^chrome:\/\/blanc-prototype\/pages\/[\w.-]+$/;
-  let photo = { key: null, url: null, loading: null };
-  function loadPhoto(key) {
-    if (photo.loading === key) return;
-    photo.loading = key;
-    new Promise((resolve, reject) => {
-      const open = indexedDB.open('blanc.prototype.wallpaper.v1', 1);
-      open.onupgradeneeded = () => open.result.createObjectStore('images');
-      open.onerror = () => reject(open.error);
-      open.onsuccess = () => {
-        const db = open.result;
-        try {
-          const get = db.transaction('images', 'readonly').objectStore('images').get(key);
-          get.onsuccess = () => { db.close(); resolve(get.result); };
-          get.onerror = () => { db.close(); reject(get.error); };
-        } catch (error) { db.close(); reject(error); }
-      };
-    }).then((blob) => {
-      if (photo.loading !== key) return;
-      const previous = photo.url;
-      // A missing photo is remembered as such, so painting doesn't re-read it.
-      photo = { key, url: blob instanceof Blob && blob.type === 'image/jpeg' ? URL.createObjectURL(blob) : null, loading: null };
-      if (previous) setTimeout(() => URL.revokeObjectURL(previous), 5000);
-      paintBackdrop();
-    }, () => { if (photo.loading === key) photo = { key, url: null, loading: null }; });
-  }
-  // A layer's background-image as this document may draw it, or 'none'.
-  function backdropImage(image) {
-    if (typeof image !== 'string' || image.length > 4096 || image.includes('\\')) return 'none';
-    let key = null;
-    for (const [, raw] of image.matchAll(/url\(([^)]*)\)/g)) {
-      const href = /^"([^"]*)"$/.exec(raw)?.[1];
-      if (href == null) return 'none';
-      const match = PHOTO.exec(href);
-      if (match) key = match[1];
-      else if (!PAGE_IMAGE.test(href)) return 'none';
-    }
-    if (!key) return image;
-    if (photo.key !== key) { loadPhoto(key); return 'none'; }
-    return photo.url ? image.replaceAll(`blanc-wallpaper:${key}`, photo.url) : 'none';
-  }
+  let backdropColor = '';
   function pageBackdrop(nativeTabId, spec) {
     const id = String(nativeTabId);
     if (spec && typeof spec === 'object' && Array.isArray(spec.layers)) backdrops.set(id, spec);
@@ -394,28 +326,15 @@
       !snapshot?.installedTheme?.id ? backdrops.get(active.id) : null;
     const shown = !!spec;
     document.documentElement.toggleAttribute('data-band-backdrop', shown);
+    hostRoot.toggleAttribute('data-band-image', shown && (Number.isFinite(spec.sunriseAt) ||
+      spec.layers.some(layer => layer.image && layer.image !== 'none')));
     strip.contentDocument?.documentElement?.toggleAttribute('data-band-backdrop', shown);
-    bandBackdrop.hidden = !shown;
-    paintBandSunrise(shown && Number.isFinite(spec.sunriseAt) ? spec.sunriseAt : null);
-    if (!shown) { syncBandColor(); return; }
-    const zoom = Number(spec.zoom) || 1;
-    const band = Number(spec.band) || 0;
-    const rail = Number(spec.rail) || 0;
-    bandBackdrop.style.zoom = String(zoom);
-    bandBackdrop.style.width = `${(Number(spec.width) || 0) + rail / zoom}px`;
-    bandBackdrop.style.height = `${(Number(spec.height) || 0) + band / zoom}px`;
-    bandLayers.forEach((element, index) => {
-      const layer = spec.layers[index];
-      element.hidden = !layer;
-      if (!layer) return;
-      element.classList.toggle('fade', layer.fade === true);
-      element.style.backgroundColor = typeof layer.color === 'string' ? layer.color : '';
-      element.style.backgroundImage = backdropImage(layer.image);
-      element.style.backgroundSize = typeof layer.size === 'string' ? layer.size : '';
-      element.style.backgroundPosition = typeof layer.position === 'string' ? layer.position : '';
-      element.style.backgroundRepeat = typeof layer.repeat === 'string' ? layer.repeat : '';
-      element.style.opacity = String(Math.min(1, Math.max(0, Number(layer.opacity) || 0)));
-    });
+    // The browser paints this same spec under the glass, including the
+    // space around the rim. Keep the base color for tone and infobars,
+    // but don't load a second photo in the transparent Island window.
+    backdropColor = spec?.layers[0]?.color ?? '';
+    const behind = hostRoot.dataset.nativeGlass === 'on' && !hostRoot.hasAttribute('data-strip-hidden');
+    window.BlancBandBackdrop.paint(behind ? null : spec);
     syncBandColor();
   }
 
@@ -425,9 +344,7 @@
   function syncBandColor() {
     const color = document.documentElement.style.getPropertyValue('--page-bg').trim();
     const hex = value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : '';
-    const layer = document.documentElement.hasAttribute('data-band-backdrop')
-      ? bandLayers.find(element => !element.hidden && element.style.backgroundColor) : null;
-    const rgb = layer?.style.backgroundColor.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+    const rgb = backdropColor.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
     const fromLayer = rgb ? '#' + rgb.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('') : '';
     const next = fromLayer || hex(color) || hex(getComputedStyle(hostRoot).getPropertyValue('--canvas').trim())
       || (darkScheme.matches ? '#0e0e0e' : '#ffffff');
@@ -3777,7 +3694,6 @@
     const frames = [strip, floatPill, overlay];
     const header = document.getElementById('headerBackdrop');
     const extensions = document.getElementById('extensionsPanel');
-    const settingsControls = ['settingsSheetTabs', 'settingsSheetClose'].map(id => document.getElementById(id));
     const mark = node => {
       if (!node) return;
       if (enabled) node.dataset.nativeGlass = 'on';
@@ -3786,6 +3702,7 @@
       node.removeAttribute('data-glass-covered');
     };
     mark(hostRoot);
+    paintBackdrop();
 
     let stopWatching;
     function bindFrames() {
@@ -3795,7 +3712,7 @@
       const cards = panel ? [panel, ...popovers] : [];
       pills.forEach(mark);
       if (cards.length) mark(overlay.contentDocument.documentElement);
-      const toned = [...pills, ...cards, extensions, ...settingsControls].filter(Boolean);
+      const toned = [...pills, ...cards, extensions].filter(Boolean);
       toned.forEach(node => node.removeAttribute('data-glass-dark'));
       const shaded = [...pills, panel].filter(Boolean);
       shaded.forEach(node => node.style.removeProperty('--glass-shade'));
@@ -3819,11 +3736,10 @@
         if (raf) return;
         raf = requestAnimationFrame(() => { raf = 0; invalidate(); });
       }
-      const watched = [...frames, ...toned, settingsSheet];
-      for (const node of watched) {
+      for (const node of [...frames, extensions, ...pills, ...cards].filter(Boolean)) {
         sizes.observe(node, { box: 'border-box' });
       }
-      for (const node of [hostRoot, ...watched,
+      for (const node of [hostRoot, ...frames, extensions, ...pills, ...cards,
           overlay.contentDocument?.getElementById('panelAnchor'), overlay.contentDocument?.body,
           ...frames.map(frame => frame.contentDocument?.documentElement),
           strip.contentDocument?.getElementById('strip')].filter(Boolean)) {
@@ -3863,12 +3779,15 @@
           const opacity = Math.round(parseFloat(style.opacity) * 100) / 100;
           const surface = { x: box.x + (offset?.x ?? 0), y: box.y + (offset?.y ?? 0),
             width: box.width, height: box.height, radius, ...(opacity < 1 && { opacity }) };
-          // Over the reserved strip the panel sees the browser's solid
-          // band. A floating Island must keep sampling the page throughout.
-          if (node === panel && bandColorSent && surface.y >= 0 && surface.y < stripH() &&
+          // The panel's top and the ink in a wallpaper-backed pill rely
+          // on the band's base color. Let the shadow fall on the actual
+          // image. A floating Island keeps sampling the page throughout.
+          const wallpaperPill = node === pills[0] && hostRoot.hasAttribute('data-band-image');
+          if ((node === panel || wallpaperPill) && bandColorSent && surface.y >= 0 && surface.y < stripH() &&
               !hostRoot.hasAttribute('data-strip-covered') && !hostRoot.hasAttribute('data-strip-hidden')) {
             surface.bandRGB = parseInt(bandColorSent.slice(1), 16);
             surface.bandDepth = Math.min(stripH() - surface.y, box.height);
+            if (wallpaperPill) surface.bandPill = true;
           }
           surfaces.push(surface);
         }
@@ -3883,9 +3802,6 @@
           if (!covered && (i || !hostRoot.hasAttribute('data-strip-covered'))) add(pill, frames[i]);
         }
         for (const card of popovers) add(card, overlay);
-        // Settings keeps the pill above it. Only its two floating controls
-        // get material, never the card or the native page inside it.
-        for (const control of settingsControls) add(control);
         if (moving.some(node => node.getAnimations().some(a => a.playState === 'running'))) schedule();
 
         const surface = getComputedStyle(hostRoot).getPropertyValue('--surface').trim();
@@ -3919,7 +3835,8 @@
     };
   }
 
-  // The wallpaper copy sits between the glass and the controls.
+  // During a push the browser hides its band. The sliding copy still
+  // needs holes for the controls and glass until the strip is reserved.
   function glassBandClip(surfaces) {
     const h = stripH();
     let path = `M0 0H${innerWidth}V${h}H0Z`;
@@ -4046,7 +3963,9 @@
   function syncFloat() {
     const state = snapshot?.islandAutoHide;
     const root = document.documentElement;
+    const wasHidden = root.hasAttribute('data-strip-hidden');
     root.toggleAttribute('data-strip-hidden', state?.stripHidden === true);
+    if (wasHidden !== root.hasAttribute('data-strip-hidden') && root.dataset.nativeGlass === 'on') paintBackdrop();
     root.toggleAttribute('data-strip-covered', state?.floating === true || (layout === 'vertical' && state?.stripHidden === true));
     root.style.setProperty('--rail-w', layout === 'vertical' ? `${effectiveRailWidth()}px` : '0px');
     const wanted = AutoHide.floatViewsWanted({ autoHide: state?.enabled === true, style: state?.style, platform: floatPlatform }).pill;

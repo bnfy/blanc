@@ -32,17 +32,18 @@ API_AVAILABLE(macos(26.0))
 
 // Regular glass samples beyond the window, even through a fully opaque
 // browser band. A blue window above Blanc turned the top of the panel blue.
-// Render just the band portion of the same material against its real solid
-// background in a separate layer. Fade back to the live glass before the
-// page starts so the page still refracts as it scrolls.
+// Render the band portion of the same material against its base color in
+// a separate layer. Fade back to live glass before the page starts. Over a
+// wallpaper, keep the base behind the pill's ink all the way to the bottom.
 API_AVAILABLE(macos(26.0))
 @interface BlancIslandGlassBand : NSView
-- (void)setDepth:(CGFloat)depth radius:(CGFloat)radius color:(NSColor*)color;
+- (void)setDepth:(CGFloat)depth radius:(CGFloat)radius color:(NSColor*)color pill:(BOOL)pill;
 @end
 
 @implementation BlancIslandGlassBand {
   NSView* _band;
   BlancIslandGlassSurface* _material;
+  CAGradientLayer* _fade;
   CGFloat _depth;
 }
 
@@ -53,15 +54,13 @@ API_AVAILABLE(macos(26.0))
   _band.wantsLayer = YES;
   _band.layer.masksToBounds = YES;
   _band.layer.cornerCurve = kCACornerCurveContinuous;
-  _band.layer.maskedCorners = kCALayerMinXMaxYCorner | kCALayerMaxXMaxYCorner;
   _band.layer.shouldRasterize = YES;
-  CAGradientLayer* fade = [CAGradientLayer layer];
-  fade.startPoint = CGPointMake(0.5, 1);
-  fade.endPoint = CGPointMake(0.5, 0);
-  fade.colors = @[ (__bridge id)NSColor.blackColor.CGColor,
-                   (__bridge id)NSColor.clearColor.CGColor ];
-  fade.locations = @[ @0.28, @0.95 ];
-  _band.layer.mask = fade;
+  _fade = [CAGradientLayer layer];
+  _fade.startPoint = CGPointMake(0.5, 1);
+  _fade.endPoint = CGPointMake(0.5, 0);
+  _fade.colors = @[ (__bridge id)NSColor.blackColor.CGColor,
+                    (__bridge id)NSColor.clearColor.CGColor ];
+  _fade.locations = @[ @0.28, @0.95 ];
   [self addSubview:_band];
   if (@available(macOS 26, *)) {
     _material = [[BlancIslandGlassSurface alloc] initWithFrame:frame];
@@ -71,8 +70,11 @@ API_AVAILABLE(macos(26.0))
   return self;
 }
 
-- (void)setDepth:(CGFloat)depth radius:(CGFloat)radius color:(NSColor*)color {
+- (void)setDepth:(CGFloat)depth radius:(CGFloat)radius color:(NSColor*)color pill:(BOOL)pill {
   _depth = depth;
+  _band.layer.mask = pill ? nil : _fade;
+  _band.layer.maskedCorners = kCALayerMinXMaxYCorner | kCALayerMaxXMaxYCorner |
+      (pill ? kCALayerMinXMinYCorner | kCALayerMaxXMinYCorner : 0);
   _band.layer.backgroundColor = color.CGColor;
   _band.layer.cornerRadius = radius;
   _material.cornerRadius = radius;
@@ -230,7 +232,8 @@ class IslandGlass final : public IslandGlassMac {
                                                green:((*rgb >> 8) & 255) / 255.0
                                                 blue:(*rgb & 255) / 255.0
                                                alpha:1];
-          [band setDepth:depth radius:radius color:color];
+          [band setDepth:depth radius:radius color:color
+                    pill:rect->FindBool("bandPill").value_or(false)];
         } else if (effect.contentView) {
           effect.contentView = nil;
         }
