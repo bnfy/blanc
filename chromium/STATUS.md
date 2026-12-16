@@ -21,6 +21,18 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-16 — The open Island's shadow continues over the Start Page band (Mac glass).**
+  On the Start Page the host drew its copy of the wallpaper in front of the
+  native glass, cut only 1.5pt around it, so AppKit's shadow stopped at the
+  strip and the bare rim read as a harder border in dark mode (owner's
+  report from the MacBook Pro). The browser now paints that slice of the
+  wallpaper behind the glass, in one inert, reusable WebView per window
+  (`chrome://blanc-prototype/glass-band.html`), made only for a Start Page
+  with an image or the launch Sunrise while glass is on; plain colors use the
+  existing solid band (`fba307329`). On the Mac Studio (1x) the shadow's
+  alpha matched above and below the strip's edge at all 30 distances
+  checked, on plain, gradient and photo wallpapers; not yet checked at 2x.
+
 - **2026-12-16 — Address contrast on Mac Liquid Glass.**
   The Island uses relative luminance to choose the glass tone. It shades
   bright dark glass inside the pill and open panel, keeping the surrounding
