@@ -21,6 +21,178 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-15 — The Island's puzzle button shows when an extension needs attention.**
+  The button and dialog share the same visibility and reason checks on the
+  original profile. An amber Views dot and a localized notice in the accessible
+  description and tooltip follow registry and preference changes. The Island keeps its
+  slot when the last action stops. Patch 0124 now touches 3 paths in 17
+  hunks. The 136 incremental desktop patches cover 434 text paths in 1131
+  hunks (467 paths in 1320 hunks with the foundation baseline).
+
+- **2026-12-15 — `focusWindow` brings the browser window itself forward under glass.**
+  After `fd7ccecd4` the snapshot's `windowActive` counts the Island's own
+  window, so the adapter's `focusWindow` stopped falling back to the page
+  when only the Island's window was key, and `native-extension-open-popup.mjs`
+  failed (`chrome.action.openPopup` needs the browser window,
+  kOpenPopupInactiveWindow). The snapshot also reports `browserWindowActive`
+  and `islandWindow`, and `focusWindow` uses the first and no longer brings
+  the Island's host over a browser window already in front, which took the
+  key from a focused Glance page. On the Mac Studio Prototype (glass on) the
+  check passes in all four modes, and last night's 11 cases pass 11 of 11.
+- **2026-12-15 — The first Mac night with Liquid Glass on: its failures fixed (V37).**
+  Night `20261215-0700`, the first with glass on by default, failed 10
+  scenarios that pass with `--disable-features=BlancMacLiquidGlass`. The
+  Island lives in its own window under glass, and these paths still looked
+  for it in the browser window: the permission prompt found the Island by
+  view id, so Chromium's own bubble showed instead (it uses `IslandViewIn`
+  now); Glance's focus listener watched the Island window's focus manager,
+  not the pages' (`PagesFocusManager`); the stacking and click test hooks
+  (`islandAbovePages`, `hitTarget`, `raiseTabView`, the Glance stack) read
+  the Island's place among the browser view's children, and `raiseTabView`
+  crashed the browser on it (`IslandStackIndex`, `IslandTakesClick`); the
+  snapshot's `windowActive` and auto-hide's reveal took the Island window
+  being key for the window going inactive, which stopped hover-open and the
+  floating pill (`WindowActive` counts both windows); and pinning a split
+  runs Chromium's tab context-menu command, which activates the browser
+  window first (`MaybeActivateBrowserWindow`), so the open ⌘L panel lost
+  focus and closed (`IslandTabCommand` hands the key back, and the host
+  waits out the bounce for `togglePinned` and `batchTabsAction`).
+  `tools/island-window-glass.test.mjs` guards each. **V37:** shipping's "a
+  pane's view is raised above everything" expects the pane above the
+  Island, but under glass the Island's window is above every view in the
+  browser window, so the step checks the Island above the raised pane when
+  `raiseTabView` reports `islandWindow` (`fork-steps/divergences.mjs`). On a
+  Mac Studio Prototype with glass on, 10 of the night's 11 failing cases
+  pass; island-and-commands:49 fails the same way with glass off, with the
+  Studio's real pointer resting inside the test window. Not built for
+  Windows or Linux; the shared changes do nothing different there.
+- **2026-12-15 — Closing a window crashed Windows and Linux at quit (`1ccc3fb8b`).**
+  The Windows and Linux nights of December 15 (builds 955 and 957) failed
+  their launch checks and suites on a dangling pointer when the last window
+  closed: `IslandToolbarProvider` kept the downloads wrapper from
+  `c8217779e` until the toolbar said it was going, but the toolbar frees its
+  pinned-actions container first. The provider now also watches that
+  container and drops the wrapper with it
+  (`tools/download-popup-anchor.test.mjs`). On the Mac Studio,
+  `native-download-popup.mjs` and `native-download-clears.mjs` still pass.
+- **2026-12-14 — The finished-download button clears by itself.**
+  The owner didn't want to have to click the Island's finished-download
+  button to clear it. After the 3-second check the held vessel now stays
+  8 seconds from when it first held, fades over 240 ms and acknowledges the
+  downloads as opening them would (`island/renderer.js`, `DL_HOLD_MS`); a new
+  download or a click first cancels it, and reduced motion drops only the
+  fade. `tests/native-download-clears.mjs` on a Mac Studio Prototype
+  (candidate macos-ba422e346f025ae2): a real download held the button full,
+  it was still there 5 s on, and it cleared by itself 8.2 s after holding;
+  `native-download-popup.mjs` and `native-downloads-extensions.mjs` still
+  pass. Not run on Windows or Linux.
+- **2026-12-14 — The Island's Extensions button takes the theme's colors, and dims on glass.**
+  The owner saw the Extensions button gray beside the Island's theme-inked
+  buttons (#6B6B6B against Midnight's #2E3C52). Chromium draws it natively,
+  and patch 0124 still overrode the baseline's fixed neutral grays from
+  before the 2.0 themes. It now reads the palette the fork gives Chromium's
+  views (`blanc_color_mixer.cc`): the glyph ink at rest, the accent on
+  hover and the secondary ink at 45% when dimmed, as `.pill-btn` draws
+  them, with glass's deeper accent (light only) and dim ink inside the
+  Island's own window. The new check also found the dimmed state never
+  showed on macOS glass: `ToolbarButton::SetVectorIcon` redraws only under
+  a theme provider, which the Island's top-level glass window lacks, so the
+  Island's branch of `UpdateState` now redraws the button itself.
+  `tests/native-extensions-button-ink.mjs` reads the colors the button drew
+  (test hook `extensionsButtonInk`) and compares them with what the
+  Island's CSS resolves to: 16 of 16 with glass and 16 of 16 with
+  `GLASS=off` (Champagne, Midnight, Monochrome and Muted Blues, light and
+  dark, an ordinary site and `chrome://version` with a test extension), on
+  a Mac Studio Prototype (candidate macos-74095aaa24a4e58d). Windows and
+  Linux draw the glass-off path; not run on those systems.
+- **2026-12-14 — Reading Mode's menu items and a Web Store install checked; a crash on closing a window after Reading Mode fixed.**
+  Two items the 2.0 release-notes draft marked to verify, on a Mac Studio
+  Prototype built from this commit (macOS 26 or later, glass on; candidate
+  macos-ef1a9babc05abe75). `tests/native-reading-mode-entries.mjs`: the
+  page's right-click menu offers "Open in Reading Mode" and it opens Reading
+  Mode with the article and its seven controls (play/pause, previous and
+  next sentence, voice speed, font size, Settings, Close), /reader closes
+  it, and a page with no article opens Reading Mode with what text the page
+  has (title and links) and closes again. Chromium's app menu has "Reading
+  mode" (under More tools), which Windows and Linux open from the Island's
+  menu button; the Mac menu bar has no item. `tests/native-webstore-install.mjs`
+  (needs the internet; a throwaway profile): 1Password's real Store listing
+  shows "Add to Blanc", one trusted click opens Chromium's install dialog
+  (448 by 336) inside the browser window, Add becomes enabled after
+  Chromium's short delay, and pressing it installs and enables 1Password.
+  The Store draws its button disabled, enables it once it knows the
+  extension's status and can push it down as the page fills in, and a fresh
+  profile can get a Google account callout over it; the check waits for an
+  enabled, still button and sets the callout aside. Test-only hooks:
+  `readingModeEntries`, `extensionInstallDialog`, `extensionInstalled`.
+  Fixed on the way: since Liquid Glass gave the Island its own window, that
+  window closed (and freed Chromium's Extensions container, which the Island
+  holds) before BrowserView's cleanup put the container back in the
+  toolbar, and that cleanup only looked in the browser view. After Reading
+  Mode, closing the window then stopped on a dangling-pointer report
+  (SIGTRAP; F58's own check failed the same way). `IslandWindow::OnWidgetDestroying`
+  now calls `RestoreExtensions` first, which takes the container back from
+  wherever it is (`tools/island-glass-mac.test.mjs`); F58 and both new
+  checks close cleanly. Release builds don't stop on dangling pointers, so
+  published betas weren't seen to crash, and no beta has shipped glass on.
+  Built incrementally (6 steps).
+- **2026-12-14 — Chromium's download popup opens under the Island (owner decision, patch 0145).**
+  Chromium's partial download view still opened after every finished
+  download, at the page's top right (upstream's place for a window without a
+  toolbar), and its start animation flashed a 64 px arrow by the window's
+  corner, aimed at the hidden toolbar button. The owner chose to keep the
+  popup and attach it to the Island. The host reports the strip's downloads
+  button (`downloadsButtonBounds`), native code keeps an anchor view over it
+  that draws nothing, takes no input and is left out of the accessibility
+  tree, and `IslandPinnedActions` answers Chromium's anchor request for
+  `kActionShowDownloads` with it, waiting up to a second for a download that
+  finishes before the Island has shown the button; every other action, and
+  the hidden button itself (its icon state and screen-reader alerts), stays
+  Chromium's. Patch 0145 skips the start animation while the toolbar isn't
+  showing. Checked on the Mac Studio's Prototype by real link clicks on this
+  MacBook Pro: from two fresh profiles a 3 MB file that finished at once,
+  and a second download with the button already showing, each opened the
+  popup with its right edge on the button's and its top on the button's
+  bottom, and no other window appeared. Not checked: Windows and Linux
+  (the same code; the anchor's pass-through of clicks matters there),
+  vertical tabs and auto-hide, which fall back to Chromium's place.
+  Patch 0145 touches 1 path in 1 hunk. The desktop lane has 136 incremental
+  patches covering 434 paths and 1117 hunks (467 paths and 1306 hunks with
+  the foundation baseline).
+
+- **2026-12-14 — Liquid Glass on by default (owner decision).**
+  After the go/no-go checks, the owner chose to ship the Island's native
+  Liquid Glass on in 2.0: `kBlancMacLiquidGlass` is now
+  `FEATURE_ENABLED_BY_DEFAULT` (`blanc_prototype_ui.cc`, guarded by
+  `island-glass-mac.test.mjs`). It still applies only on macOS 26 or later
+  and with Reduce transparency off, and `--disable-features=BlancMacLiquidGlass`
+  turns it off. The next Mac night is the first to run the whole suite with
+  it on. Both issues open with it were fixed the same day: over a dark band
+  a light Island's glass and ink turn dark (`data-glass-dark`, the glass
+  views take the Dark Aqua appearance; checked through DevTools on the
+  Studio over dark, white and mid-gray pages, not yet seen in pixels), and
+  the 2.8:1 accents were the raw light accents, while light glass draws
+  them half ink, 4.76:1 or more in every theme (`island-glass-mac.test.mjs`
+  now measures that, with no exceptions).
+
+- **2026-12-14 — Liquid Glass checks on the Mac Studio (macOS 27.3, not 26).**
+  The Studio runs macOS 27.3, the MacBook Pro's version, so neither Mac
+  covers macOS 26 itself, the oldest version the glass supports; the gate's
+  "macOS 26 Mac Studio" predates the update. On the Studio's night Prototype
+  (`20261214-1307`, `b7b957b09`, with the close fix), M5 Max, a 4K display at
+  2x and 60 Hz, run over SSH through DevTools with
+  `--enable-features=BlancMacLiquidGlass` and a glass-off control: with glass
+  on the host reports native glass and the Island's glass window sits exactly
+  on the browser window; the page scrolled at 60 fps with the panel closed and
+  open (240 frames each, none over 17.5 ms), the same as glass off; four open
+  and close rounds kept both windows in place, and at 900 × 700, 1500 × 900,
+  700 × 600 and 1280 × 800 the glass window followed the browser exactly.
+  With glass off there is one window. Not checked there: anything needing
+  pixels or a real pointer (the colors under the panel, the close fade, real
+  clicks, Reduce transparency), because macOS refuses screen captures and
+  synthetic input over SSH on the Studio. The owner chose the same day to
+  skip a separate macOS 26 check, in a VM or otherwise.
+
 - **2026-12-13 — Liquid Glass go/no-go checks on macOS 27.3 (MacBook Pro); closing ⌘L fixed (8cf1f751b).**
   Ran the four Phase 4 checks with `--enable-features=BlancMacLiquidGlass`
   on Prototype builds from the Mac Studio, by window captures and the

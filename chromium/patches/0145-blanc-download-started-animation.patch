@@ -1,0 +1,18 @@
+diff --git a/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc b/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
+index cbc88d3..d8fad4d 100644
+--- a/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
++++ b/chrome/browser/ui/views/download/bubble/download_toolbar_ui_controller.cc
+@@ -534,8 +534,11 @@ void DownloadToolbarUIController::ShowPendingDownloadStartedAnimation() {
+       !platform_util::IsVisible(web_contents->GetNativeView())) {
+     return;
+   }
+-  // Animation cleans itself up after it's done.
+-  if (auto* button = GetDownloadsButton(browser_view_)) {
++  // Animation cleans itself up after it's done. Blanc: never toward a
++  // toolbar that isn't showing; the Island hides it, and the arrow would fly
++  // at the window's corner.
++  auto* button = GetDownloadsButton(browser_view_);
++  if (button && browser_view_->IsToolbarVisible()) {
+     new DownloadBubbleStartedAnimationViews(
+         web_contents, button->GetBoundsInScreen(),
+         button->GetColor(kColorDownloadToolbarButtonAnimationForeground),

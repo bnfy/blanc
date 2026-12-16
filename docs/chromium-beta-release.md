@@ -745,7 +745,8 @@ can't show what a beta contacts on its own. The beta variant runs the app as
 a person does: `setup.sh --refresh --beta APP CONFIG` copies the beta to
 `/Users/Shared/blanc-outbound/beta`; `sudo root.sh start` loads the owner-
 approved pf anchor (2026-10-31: every packet the `blanc-test` user sends off
-the Mac is dropped and logged); in the `blanc-test` session,
+the Mac is dropped and logged); as `blanc-test` (since 2026-12-14 in the
+owner's window-server session, see below),
 `Run beta outbound check.command` (`beta-user.sh`) runs the negative controls,
 then `beta-scenarios.mjs` (startup and three minutes idle on a loopback page,
 a relaunch, a private window, about six minutes, each with Chromium's
@@ -963,9 +964,59 @@ in that background session still report `hidden` and draw no frames unless
 started with Chromium's anti-occlusion flags, the same on 159, which is why
 `controls.mjs` passes them. `beta-root-remote.sh` now runs
 `session-check.mjs` in the `blanc-test` session before the pf rule goes on
-and stops, with the rule off, when a browser takes 10 s or more to start:
-log `blanc-test` out and back in (Screen Sharing), switch the screen back to
-the owner's account, and run it again.
+and stops, with the rule off, when a browser takes 10 s or more to start.
+Since 2026-12-14 the run no longer uses a `blanc-test` login session at all
+(next section), so this remedy is gone.
+
+**`blanc-test` needs no login of its own (2026-12-14).** Every Mac Studio
+restart ended the `blanc-test` login session, and the release then stopped
+at "blanc-test isn't logged in on this Mac" until the owner logged it in at
+the Studio's screen (fast user switching) and switched back to their own
+account. The owner asked for a way without that. `beta-root-remote.sh` now
+starts the test user's half with `launchctl asuser <the sudo caller's uid>
+sudo -u blanc-test`: its processes are still uid `blanc-test`, so the
+owner-approved pf anchor (`user = blanc-test`) blocks and logs every packet
+they send, but they draw in the owner's window-server session, which the
+nightlies already need. What changed with it:
+
+- The run gets a keychain of its own (`beta-user.sh`): `blanc-test`'s login
+  keychain is locked without a login, and the beta would ask to unlock it on
+  the owner's screen. A new, empty, unlocked keychain with a random password
+  that lives only in the script's shell becomes `blanc-test`'s default for
+  the run and is deleted afterwards, which also makes every run start like a
+  new install.
+- A process watch (`process-uids.txt` beside `pflog.txt`, every second): the
+  pf rule covers `blanc-test`'s sockets only, and in the owner's session the
+  owner's launchd would start an XPC service of the app (Sparkle ships
+  `Downloader.xpc` and `Installer.xpc`, unused while the Info.plist doesn't
+  enable them) as the owner. `analyze-beta.mjs` fails the run if any process
+  of the tested apps ran as another user, or if the watch didn't run.
+- The browser controls run on the beta itself over plain DevTools
+  (`controls.mjs --browser`, `release-browser.mjs`). The owner's font service
+  lists the owner's own fonts (Segoe UI among them, in a folder `blanc-test`
+  can't read), and the Prototype, a build with DCHECKs on, stopped every
+  renderer on `CanLoadInProcess(ct_font)`. The beta's pages then draw those
+  families with a fallback, which changes nothing on the network.
+- `blanc-test`'s own background services no longer run during the check
+  when it is logged out (the release run of beta.20 recorded Apple's
+  `cloudd` and others as background), though some of its agents outlive a
+  logout (OneDrive Sync was still blocked and recorded as background).
+
+The trial on beta.20's candidate (2026-12-14, `blanc-test` logged out,
+started by the owner with `sudo` over SSH) passed: a browser started in
+307 ms as `blanc-test` in the owner's session, all 20 controls (the node ones
+and the beta's direct HTTPS, QUIC and STUN) were in the pf log (the IPv6 one
+has no route), the process watch ran and saw no process of the tested apps
+outside `blanc-test`, the three network logs named only localhost and the
+probe (the same counts as beta.20's release run that morning), nothing
+blocked during the run but multicast, no blocked attempt to the update feed,
+and no keychain or other prompt appeared (`results/beta-20261214T150801Z`).
+The first trial that day (`beta-20261214T145248Z`) found the Prototype's
+font DCHECK; apart from its browser controls it passed the same way. No pf,
+sudoers or LaunchDaemon change was needed: the release still asks for the
+Mac Studio password once for `sudo`, and the owner's own login on the Studio
+(needed for the nightlies anyway) is the only session it needs. A restart
+therefore needs only the owner's own login, as before.
 
 ### Runbook for the next beta: lessons from beta.2 (2026-11-14)
 
@@ -1126,10 +1177,12 @@ the MacBook Pro that connects over SSH. Each item says what went wrong first.
    Safe Browsing off by default. Adobe Creative Cloud in the `blanc-test`
    session is built on Chromium too: it resolves names itself and updates from
    Google, so its blocked packets can't be told from the beta's.
-   `tests/outbound/beta-root-remote.sh` quits it for the run, and starts the
-   test user's half through `launchctl asuser` in its existing login session,
-   so both users must stay logged in. A run takes about 8 minutes and is done
-   only when its window says Done.
+   `tests/outbound/beta-root-remote.sh` quits it for the run. It started the
+   test user's half through `launchctl asuser` in that user's existing login
+   session, so both users had to stay logged in; since 2026-12-14 it starts it
+   as `blanc-test` in the owner's session instead, and `blanc-test` needs no
+   login. A run takes about 10 minutes and is done only when its window says
+   Done.
 6. **Evidence tools never overwrite** (`wx`). After a rebuild, move the old
    candidate's evidence aside first, or the run stops with "unexpected error".
 7. **Rebuilding mid-release.** `apply.py` may meet a tree whose files come from

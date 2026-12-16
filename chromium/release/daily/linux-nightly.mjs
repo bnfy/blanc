@@ -156,7 +156,11 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
           if (item.kind !== 'prototype') uploadedBetas.push(item.asset);
         }
       });
-    } catch { stopWith({...base, status: 'fail', reason: 'the tarballs could not be uploaded to the Linux draft'}); }
+    } catch (error) {
+      // The reason stays fixed text; what went wrong is kept beside it.
+      stopWith({...base, status: 'fail', reason: 'the tarballs could not be uploaded to the Linux draft',
+        detail: String(error?.detail ?? error?.message ?? 'unknown').slice(0, 600)});
+    }
     for (const local of localTars) io.remove(local);
     localTars.length = 0;
 

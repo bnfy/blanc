@@ -10,6 +10,8 @@ template("blanc_ui") {
 source_set(target_name) {
   forward_variables_from(invoker, "*")
   sources = [ "//blanc/browser/ui/blanc_prototype_ui.cc", "//blanc/browser/ui/blanc_tab_name_rules.h",
+              "//blanc/browser/ui/island_extension_attention.cc",
+              "//blanc/browser/ui/island_extension_attention.h",
               "//blanc/browser/ui/player_install.cc", "//blanc/browser/ui/player_install.h",
               "//blanc/browser/ui/player_install_rules.cc", "//blanc/browser/ui/player_install_rules.h",
               "//blanc/browser/ui/player_install_file.cc", "//blanc/browser/ui/player_install_file.h",
@@ -153,6 +155,7 @@ source_set(target_name) {
     "//chrome/browser/ui/color:color_headers",
     "//chrome/browser/ui/dialogs:browser_dialogs",
     "//chrome/browser/ui/exclusive_access",
+    "//chrome/browser/ui/extensions",
     "//chrome/browser/ui/find_bar",
     "//chrome/browser/ui/focus",
     "//chrome/browser/ui/fullscreen",
@@ -276,6 +279,7 @@ source_set(target_name) {
     "//components/web_modal",
     "//content/public/browser",
     "//content/public/common",
+    "//extensions/browser",
     "//extensions/common",
     "//media/capture:capture_switches",
     "//third_party/blink/public/common:headers",
@@ -286,6 +290,7 @@ source_set(target_name) {
     "//ui/base:features",
     "//ui/base:hit_test",
     "//ui/base:types",
+    "//ui/base/interaction",
     "//ui/base/metadata",
     "//ui/base/mojom:ui_base_types",
     "//ui/color:color_headers",

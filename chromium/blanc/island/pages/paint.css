@@ -1,15 +1,17 @@
-/* Neutral editing surfaces follow Blanc's light/dark choice, independently
-   of the profile accent. Paper and pigment colors belong to the document. */
+/* Editing surfaces take the visual theme (Blanc 2.0 rebrand), in Light and
+   Dark, like Blanc's other pages. The selected state stays inverted, in the
+   theme's ink rather than its accent. Paper and pigment colors belong to the
+   document. */
 .paint-body {
-  --pt-bg: light-dark(#eceef0, #191a1c);
-  --pt-surface: light-dark(#fff, #26272a);
-  --pt-surface-soft: light-dark(#f4f5f6, #313236);
-  --pt-border: light-dark(#dedfe2, #3c3d41);
-  --pt-text: light-dark(#242528, #f2f2f3);
-  --pt-text-dim: light-dark(#60636a, #b7b9bf);
-  --pt-accent: light-dark(#292a2e, #e8e9eb);
-  --pt-on-accent: light-dark(#fff, #191a1c);
-  --pt-accent-soft: light-dark(#e6e8eb, #44464c);
+  --pt-bg: var(--canvas);
+  --pt-surface: var(--surface);
+  --pt-surface-soft: var(--muted-surface);
+  --pt-border: var(--separator);
+  --pt-text: var(--ink);
+  --pt-text-dim: var(--secondary);
+  --pt-accent: var(--ink);
+  --pt-on-accent: var(--surface);
+  --pt-accent-soft: color-mix(in srgb, var(--ink) 12%, var(--surface));
   --pt-pop-shadow: 0 8px 30px rgb(0 0 0 / 14%), 0 1px 4px rgb(0 0 0 / 6%);
   --pt-paper-shadow: 0 2px 8px rgb(0 0 0 / 8%), 0 1px 2px rgb(0 0 0 / 5%);
   --pt-dog-body: var(--pt-surface-soft);

@@ -3,7 +3,9 @@
 // analyze.mjs requires each to appear in the pf log, or the run is invalid.
 // Node tries direct TCP, QUIC-shaped UDP, DNS, DoH, DoT, STUN and IPv6; a
 // browser launched without the proxy tries direct HTTPS, QUIC and WebRTC STUN
-// from a fixture page.
+// from a fixture page: the Prototype through its test hooks, or with
+// --browser APP a packaged release build over plain DevTools
+// (release-browser.mjs; beta-user.sh passes the beta, 2026-12-14).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,9 +13,11 @@ import net from 'node:net';
 import dgram from 'node:dgram';
 import {NativeFixture} from '../lib/fixture.mjs';
 import {connect} from '../lib/cdp.mjs';
+import {ReleaseBrowser} from './release-browser.mjs';
 
-const [configPath, outFile] = process.argv.slice(2);
-if (!configPath || !outFile) throw Error('Usage: controls.mjs runtime-config.json result.json');
+const [configPath, outFile, ...rest] = process.argv.slice(2);
+const releaseApp = rest[0] === '--browser' ? rest[1] : null;
+if (!configPath || !outFile || (rest.length && !releaseApp)) throw Error('Usage: controls.mjs runtime-config.json result.json [--browser APP]');
 const config = JSON.parse(fs.readFileSync(configPath));
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 const controls = [];
@@ -60,11 +64,12 @@ let fixture;
 let browserError = null;
 try {
   for (let attempt = 1; ; attempt++) {
-    fixture = new NativeFixture();
+    const flags = ['--enable-quic', '--origin-to-force-quic-on=1.0.0.1:443',
+      '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'];
+    fixture = releaseApp ? new ReleaseBrowser() : new NativeFixture();
     try {
-      await fixture.launch(config, fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-controls-')) + '/case',
-        {diskAssets: false, direct: ['--enable-quic', '--origin-to-force-quic-on=1.0.0.1:443',
-          '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-background-timer-throttling']});
+      if (releaseApp) await fixture.launch(releaseApp, flags);
+      else await fixture.launch(config, fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-controls-')) + '/case', {diskAssets: false, direct: flags});
       break;
     } catch (e) {
       if (attempt === 3) throw e;
@@ -117,5 +122,6 @@ try {
 } finally {
   await fixture.close().catch(() => {});
 }
-fs.writeFileSync(outFile, JSON.stringify({candidate: config.candidate, user: os.userInfo().username, controls, launchFailures, browserError}, null, 2) + '\n');
+fs.writeFileSync(outFile, JSON.stringify({candidate: config.candidate, user: os.userInfo().username,
+  browser: releaseApp ? path.basename(releaseApp) : 'prototype', controls, launchFailures, browserError}, null, 2) + '\n');
 console.log(JSON.stringify({controls: controls.map(c => `${c.name}: ${c.outcome}`), browserError: browserError?.split('\n')[0] ?? null}));

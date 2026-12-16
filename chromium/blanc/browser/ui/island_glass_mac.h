@@ -31,10 +31,12 @@ class IslandGlassMac {
   virtual ~IslandGlassMac() = default;
 
   virtual void Layout(bool page_fullscreen) = 0;
-  // Fractional Island CSS pixels, RGB (-1 for no tint), CSS-to-DIP scale, and
-  // the Island view's origin in its window (DIP).
+  // Fractional Island CSS pixels, RGB (-1 for no tint), whether the glass is
+  // dark whatever the Mac's appearance (a dark band behind a light Island),
+  // CSS-to-DIP scale, and the Island view's origin in its window (DIP).
   virtual void SetSurfaces(const base::ListValue& surfaces,
                            int tint,
+                           bool dark,
                            double zoom,
                            const gfx::Vector2d& origin) = 0;
   // Rechecks which window takes the mouse at the pointer's current place.

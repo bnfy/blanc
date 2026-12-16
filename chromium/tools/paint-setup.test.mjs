@@ -45,3 +45,16 @@ test('every image a Blanc page stylesheet names is a served file', () => {
   }
   assert.deepEqual(missing, []);
 });
+
+test('Canvas takes the visual theme instead of a palette of its own', () => {
+  // Blanc 2.0 rebrand: Canvas's dark toolbar was a fixed cool gray beside
+  // Champagne Dark's warm surfaces (owner, December 14, 2026).
+  const css = fs.readFileSync(path.join(PAGES, 'paint.css'), 'utf8');
+  const body = css.slice(css.indexOf('.paint-body {'), css.indexOf('}', css.indexOf('.paint-body {')));
+  const palette = [...body.matchAll(/--pt-(bg|surface|surface-soft|border|text|text-dim|accent|on-accent|accent-soft):\s*([^;]+);/g)];
+  assert.equal(palette.length, 9);
+  for (const [, name, value] of palette) {
+    assert.doesNotMatch(value, /#[0-9a-f]{3,8}\b|light-dark\(|rgb\(/i, `--pt-${name} names a color of its own`);
+    assert.match(value, /var\(--(canvas|surface|muted-surface|separator|ink|secondary)\)/, `--pt-${name} follows the theme`);
+  }
+});

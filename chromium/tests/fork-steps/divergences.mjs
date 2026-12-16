@@ -34,6 +34,20 @@ async function directionD(world, pinned) {
 }
 
 export const DIVERGENCES = new Map([
+  // V37 (owner, 2026-12-14: Liquid Glass on by default on macOS 26). The
+  // Island lives in its own window over the browser window, so no page view
+  // can cover it and there is nothing for layout to repair: the raised pane
+  // stays under the Island. Without glass, shipping's check stands.
+  ["a pane's view is raised above everything", {divergence: 'V37', async run() {
+    const raised = await this.call('raiseTabView', this.splitB);
+    if (raised.islandWindow) {
+      assert.ok(raised.paneIndex >= 0 && raised.pillIndex > raised.paneIndex,
+        `in its own window the Island stays above the raised pane: ${JSON.stringify(raised)}`);
+      return;
+    }
+    assert.ok(raised.pillIndex >= 0 && raised.paneIndex > raised.pillIndex,
+      `the raised pane covers the floating pill before layout repairs it: ${JSON.stringify(raised)}`);
+  }}],
   ['I turn on site icons on the Island', {divergence: 'V36', async run() {
     assert.equal(await this.call('hasIslandTabIconsSwitch'), false, 'Appearance no longer offers a style switch');
   }}],

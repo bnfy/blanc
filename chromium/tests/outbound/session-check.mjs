@@ -1,7 +1,7 @@
-// Is the blanc-test login session fit for the outbound check? Run as
-// blanc-test in its GUI session (beta-root-remote.sh does, before the pf rule
-// goes on):
-//   node session-check.mjs BROWSER_EXECUTABLE
+// Is the window-server session fit for the outbound check? Run as blanc-test
+// in the session the run will use (beta-root-remote.sh does, before the pf
+// rule goes on, in the owner's session since 2026-12-14):
+//   node session-check.mjs BROWSER_EXECUTABLE [SESSION_USER]
 // It starts the browser once with a throwaway profile and times how long
 // Chromium takes to write DevToolsActivePort, then quits it.
 //
@@ -20,11 +20,15 @@ import {pathToFileURL} from 'node:url';
 export const SLOW_MS = 10000;
 export const GIVE_UP_MS = 45000;
 
-export function verdict(ms) {
-  if (ms !== null && ms < SLOW_MS) return {ok: true, message: `A browser starts in ${ms} ms in the blanc-test session.`};
+// sessionUser: whose window-server session the run uses (blanc-test's own
+// when it's left out, as before 2026-12-14).
+export function verdict(ms, sessionUser = null) {
+  const where = sessionUser ? `as blanc-test in ${sessionUser}'s session` : 'in the blanc-test session';
+  if (ms !== null && ms < SLOW_MS) return {ok: true, message: `A browser starts in ${ms} ms ${where}.`};
   const took = ms === null ? `didn't start within ${GIVE_UP_MS / 1000} s` : `took ${(ms / 1000).toFixed(1)} s to start`;
-  return {ok: false, message: `A browser ${took} in the blanc-test session (a fresh session takes under 3 s). ` +
-    'Log blanc-test out and back in (Screen Sharing works), switch the screen back to your account, then run this again.'};
+  return {ok: false, message: `A browser ${took} ${where} (a healthy session takes under 3 s). ` + (sessionUser
+    ? `Check that ${sessionUser} is logged in on the Mac Studio's screen and the nightly suites draw there, then run this again; tell Claude if it stays slow.`
+    : 'Log blanc-test out and back in (Screen Sharing works), switch the screen back to your account, then run this again.')};
 }
 
 async function timeLaunch(exe) {
@@ -49,8 +53,8 @@ async function timeLaunch(exe) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) {
   const exe = process.argv[2];
-  if (!exe || !fs.existsSync(exe)) { console.error('Usage: node session-check.mjs BROWSER_EXECUTABLE'); process.exit(2); }
-  const result = verdict(await timeLaunch(exe));
+  if (!exe || !fs.existsSync(exe)) { console.error('Usage: node session-check.mjs BROWSER_EXECUTABLE [SESSION_USER]'); process.exit(2); }
+  const result = verdict(await timeLaunch(exe), process.argv[3] || null);
   (result.ok ? console.log : console.error)(result.message);
   process.exit(result.ok ? 0 : 1);
 }

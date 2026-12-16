@@ -14,7 +14,7 @@ const css = read('island/prototype.css');
 const hostCss = read('island/host.css');
 
 test('only an opted-in Mac Island main frame creates or updates glass', () => {
-  assert.match(ui, /#if BUILDFLAG\(IS_MAC\)\s+BASE_FEATURE\(kBlancMacLiquidGlass, base::FEATURE_DISABLED_BY_DEFAULT\);\s+#endif/);
+  assert.match(ui, /#if BUILDFLAG\(IS_MAC\)\s+(?:\/\/[^\n]*\n\s*)*BASE_FEATURE\(kBlancMacLiquidGlass, base::FEATURE_ENABLED_BY_DEFAULT\);\s+#endif/);
   const mac = [...ui.matchAll(/^#if BUILDFLAG\(IS_MAC\)\n([^]*?)^#endif/gm)].map(m => m[1]).join('\n');
   assert.match(mac, /!base::FeatureList::IsEnabled\(kBlancMacLiquidGlass\) \|\| !IsIslandHost\(\) \|\|\s+web_ui\(\)->GetRenderFrameHost\(\) != contents->GetPrimaryMainFrame\(\)\)\s+return;[^]*?owner->glass_changed =[^]*?CreateIslandGlass\(owner\)/);
   // Glass only in the Island's own window, on macOS 26 with the switch on.
@@ -35,6 +35,22 @@ test('only an opted-in Mac Island main frame creates or updates glass', () => {
 // Chromium draws a window's pages and Views in one layer beneath every native
 // view, so glass in the browser window covered the Island (2026-12-12). The
 // Island gets its own see-through window, with glass beneath its drawing.
+// The Island takes Chromium's Extensions container into its own window, and
+// that window closes with the browser window before BrowserView's own
+// cleanup runs. The container goes back to the toolbar first, from wherever
+// it is, or the toolbar is left pointing at a freed view (2026-12-14).
+test('the Extensions container goes back to the toolbar before the Island window closes', () => {
+  const destroying = ui.slice(ui.indexOf('void IslandWindow::OnWidgetDestroying('));
+  const body = destroying.slice(0, destroying.indexOf('\n}\n'));
+  assert.ok(body.includes('RestoreExtensions(browser_view_') &&
+            body.indexOf('RestoreExtensions(') < body.indexOf('IslandWindows().extract('),
+            'RestoreExtensions runs before the Island window is removed');
+  const restore = ui.slice(ui.indexOf('void RestoreExtensions('));
+  const restoreBody = restore.slice(0, restore.indexOf('\n}\n'));
+  assert.match(restoreBody, /extensions->parent\(\) != toolbar/);
+  assert.doesNotMatch(restoreBody, /extensions->parent\(\) == parent/);
+});
+
 test('the Island has its own window, with glass beneath its drawing', () => {
   assert.match(ui, /class IslandWindow : public views::WidgetObserver/);
   assert.match(ui, /params\.opacity = views::Widget::InitParams::WindowOpacity::kTranslucent/);
@@ -77,6 +93,21 @@ test('the Island window takes the mouse only over what the Island draws', () => 
   // Under those circles the browser window paints the band's color.
   assert.match(ui, /band->SetBackground\(views::CreateSolidBackground\(\*owner->band_color\)\)/);
   assert.match(ui, /band->SetVisible\(owner->band_color\.has_value\(\) && !StripHiddenFor\(owner\) && !IslandFloating\(owner\)\)/);
+});
+
+test('a dialog action hands focus to the tab before the popup and recovers a lost key window on close', () => {
+  const launch = ui.split('if ((method == "extensionAction" || method == "extensionContextMenu")')[1]
+    .split('// Rail hover previews')[0];
+  assert.match(launch, /ConsumeTransientUserActivation\(\)[^]*?if \(method == "extensionAction"\) \{[^]*?ActivateBrowserWindow\(owner\);[^]*?active->Focus\(\);[^]*?action->ExecuteUserAction\(/);
+  assert.match(launch, /const bool popup_was_open = weak_owner && weak_owner->extension_popup;[^]*?action->ExecuteUserAction\([^;]+;[^]*?if \(!popup_was_open && weak_owner && weak_owner->extension_popup\)\s+weak_owner->extension_popup_return_tab = weak_tab;/);
+  const close = ui.split('void ExtensionPopupChanged(')[1].split('if (!AutoHideApplies(owner))')[0];
+  assert.match(close, /if \(!open && owner->extension_popup_return_tab\)[^]*?PostTask\([^]*?RestoreExtensionPopupFocus, owner->GetWeakPtr\(\),\s*std::move\(owner->extension_popup_return_tab\)/);
+  const restore = ui.split('void RestoreExtensionPopupFocus(')[1].split('\n}')[0];
+  assert.match(restore, /owner->extension_popup \|\| owner->height > owner->strip_height/);
+  assert.match(restore, /GetActiveWebContents\(\) != tab.get\(\)[^]*?!browser->IsActive\(\)[^]*?RestoreKeyAfterExtensionPopup/);
+  const mac = read('browser/ui/window_buttons_mac.mm').split('void RestoreKeyAfterExtensionPopup(')[1].split('\n}')[0];
+  assert.match(mac, /!\[NSApp isActive\][^]*?window.attachedSheet[^]*?key && key != island.GetNativeNSWindow\(\)[^]*?return;\s*\[window makeKeyWindow\]/);
+  assert.doesNotMatch(mac, /makeKeyAndOrderFront|activateIgnoringOtherApps/);
 });
 
 test('the band drags the browser window, and focus moves the key window', () => {
@@ -152,7 +183,7 @@ function harness() {
   const frame = (x, y, nodes) => Object.assign(node(x, y, 800, 600), {
     contentDocument: {documentElement: node(), getElementById: key => nodes[key]}, contentWindow: {},
   });
-  const hostRoot = node(), headerBackdrop = node(), extensionsPanel = node(50, 10, 620, 420, 18);
+  const hostRoot = node(), headerBackdrop = node(), extensionsPanel = node(60, 48, 880, 640, 18);
   const pill = node(50.5, 12), floating = node(8, -25), chrome = node();
   const strip = frame(2, 1, {islandPill: pill}), floatPill = frame(102, 0, {islandPill: floating, chrome});
   const overlay = frame(25, 9, {}), panel = node(50, 3, 400, 44, 22);
@@ -272,7 +303,7 @@ test('open, retract, attached cards and float transformations use current-frame 
   h.overlay.visible = false;
   h.extensionsPanel.visible = true;
   h.dirty(); h.turn();
-  assert.deepEqual(h.last(), [{x: 50, y: 10, width: 620, height: 420, radius: 18}]);
+  assert.deepEqual(h.last(), [{x: 60, y: 48, width: 880, height: 640, radius: 18}]);
   h.extensionsPanel.visible = false;
   h.hostRoot.toggleAttribute('data-strip-covered', true);
   h.floatPill.visible = h.chrome.moving = true;
@@ -295,6 +326,34 @@ test('a closing panel fades its glass with it, and a whole surface sends no opac
     h.turn(() => { h.panel.opacity = opacity; h.dirty(); });
     assert.equal(h.last()[0].opacity, sent);
   }
+});
+
+test('over a dark band in light mode, the glass and its ink turn dark', () => {
+  // The glass follows the Mac's appearance, so over a dark site it was a
+  // light gray capsule with dark ink. The band's tone decides instead.
+  const h = harness();
+  h.setNativeGlass(true);
+  h.turn();
+  const pillDark = () => h.pill.hasAttribute('data-glass-dark');
+  assert.equal(h.messages.at(-1)[2], false);
+  assert.equal(pillDark(), false);
+  h.hostRoot.dataset.bandTone = 'dark';
+  h.dirty(); h.turn();
+  assert.equal(h.messages.at(-1)[2], true, 'native glass is told to go dark');
+  assert.equal(pillDark(), true, 'the pill takes dark ink');
+  h.panel.visible = true;
+  h.dirty(); h.turn();
+  assert.equal(h.panel.hasAttribute('data-glass-dark'), true, 'so does the open panel');
+  h.hostRoot.dataset.bandTone = 'light';
+  h.dirty(); h.turn();
+  assert.equal(h.messages.at(-1)[2], false);
+  assert.equal(h.panel.hasAttribute('data-glass-dark'), false);
+  // Reduce Transparency: the solid Island keeps the theme's own palette.
+  h.hostRoot.dataset.bandTone = 'dark';
+  h.dirty(); h.turn();
+  h.setNativeGlass(false);
+  assert.equal(pillDark(), false);
+  assert.equal(h.panel.hasAttribute('data-glass-dark'), false);
 });
 
 test('starting with Reduce Transparency needs no geometry, and motionless changes need no animation loop', () => {
@@ -333,6 +392,7 @@ test('theme ink meets contrast targets on representative light and dark material
   }
   // Apple's glass alone: no fill of the Island's own over it.
   for (const source of [css, hostCss]) {
+    assert.ok(source.includes('--glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));'));
     assert.ok(!source.includes('var(--surface) 22%'));
     assert.ok(source.includes('color-mix(in srgb, var(--ink) 55%, var(--secondary))'));
   }
@@ -344,9 +404,30 @@ test('theme ink meets contrast targets on representative light and dark material
       assert.ok(ratio(rgb(p.ink), background) >= 4.5, name + ' primary');
       assert.ok(ratio(mix(rgb(p.ink), rgb(p.secondary), .55), background) >= 4.5, name + ' secondary');
       assert.ok(ratio(rgb(p.glyph), background) >= 3, name + ' icons');
-      // Open on bare light glass (spike, Dec 12): to check against captures.
-      const accentOpen = p === light && ['champagne', 'muted-blues'].includes(name);
-      assert.ok(ratio(rgb(p.accent), background) >= (accentOpen ? 2.75 : 3), name + ' controls');
+      // On light glass the accent drawn is half ink (--glass-accent in
+      // prototype.css and host.css); the raw light accent fell to 2.8:1 here.
+      const accent = p === light ? mix(rgb(p.ink), rgb(p.accent), .5) : rgb(p.accent);
+      assert.ok(ratio(accent, background) >= 3, name + ' controls');
     }
   }
+});
+
+// The Island's window lies over the whole browser view but is a window of its
+// own, so macOS never rounded it with the browser window: the Island's band
+// drew square top corners over the window's round ones (beta.21, 2026-12-15).
+// It clips to the browser window's corners, 20 points and continuous on macOS
+// 26 (Chromium's -_getCachedWindowCornerRadius), and to none in full screen,
+// on every layout.
+test("the Island's window clips to the browser window's corners", () => {
+  assert.match(native, /kBrowserWindowCornerRadius = 20\.0/);
+  const clip = native.slice(native.indexOf('void ClipCorners()'));
+  const body = clip.slice(0, clip.indexOf('\n  }\n'));
+  assert.match(body, /parentWindow\.styleMask & NSWindowStyleMaskFullScreen/);
+  assert.match(body, /cornerCurve = kCACornerCurveContinuous/);
+  assert.match(body, /masksToBounds = YES/);
+  const layout = native.slice(native.indexOf('void Layout(bool page_fullscreen)'));
+  assert.match(layout.slice(0, layout.indexOf('\n  }\n')), /ClipCorners\(\)/);
+  const ctor = native.slice(native.indexOf('  IslandGlass(NSWindow* window,'));
+  assert.match(ctor.slice(0, ctor.indexOf('\n  }\n')), /ClipCorners\(\)/);
+  assert.match(native, /#import <QuartzCore\/QuartzCore\.h>/);
 });
