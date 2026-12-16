@@ -2026,7 +2026,7 @@ class Owner : public base::SupportsUserData::Data,
     StartSpacesMirror();
     InitializeMiniShortcut();
 #if BUILDFLAG(IS_MAC)
-    blanc::InstallMiniWindowMenu();
+    blanc::InstallAppMenus();
 #endif
     Live().insert(this);
 #if BUILDFLAG(IS_MAC)
@@ -16618,6 +16618,15 @@ void FocusDockActiveWindow() {
     return;
   }
   ReopenHeldWindow();
+#endif
+}
+
+void ShowShortcutsFromMenu() {
+#if BUILDFLAG(IS_MAC)
+  FocusDockActiveWindow();
+  if (auto* browser = DockFrontWindow()) {
+    RunBlancShortcut(browser->GetWindow()->GetNativeWindow(), "show-shortcuts", /*repeat=*/false);
+  }
 #endif
 }
 

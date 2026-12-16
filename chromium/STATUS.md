@@ -21,6 +21,17 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-16 — Help → Keyboard Shortcuts on the Mac.**
+  The submenu above Chromium Help lists Electron's common shortcuts in order
+  and ends the reference list with ⌘1–9. The fork answers 18 of the 19
+  common keys on Mac, leaving out 1Password fill. `menu-strings.mjs` pairs
+  the sheet's Mac keys with the six shipping catalogs. Show All Shortcuts…
+  brings the front Island window forward and uses the same handler as ⌘/.
+  `mac-shortcuts-menu.test.mjs` checks the generated rows against Electron,
+  the menu tags and the path to the sheet. The Mac build and hand checks
+  are pending the Chromium 161 move, including menu rebuilds, window focus
+  and a single sheet opening per keypress.
+
 - **2026-12-15 — Desktop lane to Chromium 161 (plan `docs/superpowers/plans/2026-12-15-desktop-fork-chromium-161.md`, branch `chromium/rebase-161`).**
   Owner decisions of 2026-12-15: the three desktop betas move to 161 by 2026-12-23, their last
   milestone move. Stage 1 ran against the 161 branch head (161.0.8212.2, `d4c01893`), a day

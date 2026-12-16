@@ -7,18 +7,41 @@
 
 #include "base/strings/sys_string_conversions.h"
 #include "blanc/browser/ui/blanc_prototype_ui.h"
+#include "blanc/browser/ui/blanc_shortcuts.h"
 #include "blanc/common/menu_strings.h"
 #include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/browser_process.h"
 #include "net/base/apple/url_conversions.h"
 #include "url/gurl.h"
-#include "chrome/browser/browser_process.h"
 
-@interface BlancMiniWindowMenuTarget : NSObject
+@interface BlancAppMenuTarget : NSObject
 - (void)openMiniWindow:(id)sender;
 - (void)checkForUpdates:(id)sender;
 - (void)focusActiveWindow:(id)sender;
+- (void)showAllShortcuts:(id)sender;
+- (void)menuDidBeginTracking:(NSNotification*)notification;
 @end
-@implementation BlancMiniWindowMenuTarget
+@implementation BlancAppMenuTarget
+- (instancetype)init {
+  self = [super init];
+  if (self) {
+    // One observer on the process-wide target. Chromium can replace the
+    // menu bar without creating another Island window.
+    [NSNotificationCenter.defaultCenter addObserver:self
+                                           selector:@selector(menuDidBeginTracking:)
+                                               name:NSMenuDidBeginTrackingNotification
+                                             object:nil];
+  }
+  return self;
+}
+- (void)menuDidBeginTracking:(NSNotification*)notification {
+  if (notification.object == NSApp.mainMenu || notification.object == NSApp.helpMenu)
+    blanc::InstallAppMenus();
+}
+- (void)showAllShortcuts:(id)sender {
+  [NSApp activateIgnoringOtherApps:YES];
+  blanc_prototype::ShowShortcutsFromMenu();
+}
 - (void)checkForUpdates:(id)sender {
   [NSApp activateIgnoringOtherApps:YES];
   blanc_prototype::CheckForUpdatesFromMenu();
@@ -36,8 +59,8 @@
 namespace blanc {
 
 namespace {
-BlancMiniWindowMenuTarget* MenuTarget() {
-  static BlancMiniWindowMenuTarget* target = [[BlancMiniWindowMenuTarget alloc] init];
+BlancAppMenuTarget* MenuTarget() {
+  static BlancAppMenuTarget* target = [[BlancAppMenuTarget alloc] init];
   return target;
 }
 
@@ -52,6 +75,42 @@ void InstallCheckForUpdates() {
       action:@selector(checkForUpdates:) keyEquivalent:@""];
   item.target = MenuTarget(); item.tag = 65042;
   [app insertItem:item atIndex:about + 1];
+}
+
+void InstallKeyboardShortcutsMenu() {
+  constexpr NSInteger kKeyboardShortcutsTag = 65043;
+  NSMenu* help = NSApp.helpMenu;
+  if (!help || [help itemWithTag:kKeyboardShortcutsTag]) return;
+  // Leave AppKit's Search above the reference section and Chromium Help below.
+  const NSInteger at = [help indexOfItemWithTag:IDC_HELP_PAGE_VIA_MENU];
+  if (at == -1) return;
+
+  const auto& labels = menu::ForLocale(g_browser_process->GetApplicationLocale());
+  NSString* title = base::SysUTF16ToNSString(labels.keyboard_shortcuts);
+  NSMenu* submenu = [[NSMenu alloc] initWithTitle:title];
+  // AppKit would dim the actionless reference rows during menu validation.
+  submenu.autoenablesItems = NO;
+  for (const auto& row : labels.shortcut_rows) {
+    NSMenuItem* reference = [submenu addItemWithTitle:base::SysUTF16ToNSString(row)
+                                              action:nil
+                                       keyEquivalent:@""];
+    reference.enabled = YES;
+  }
+  [submenu addItem:[NSMenuItem separatorItem]];
+  // The local key monitor consumes a handled press before AppKit looks up
+  // this equivalent. A menu selection goes straight to the same runner.
+  NSMenuItem* show = [[NSMenuItem alloc] initWithTitle:base::SysUTF16ToNSString(labels.show_all_shortcuts)
+                                               action:@selector(showAllShortcuts:)
+                                        keyEquivalent:@""];
+  SetShortcutKeyEquivalent(show, "show-shortcuts");
+  show.target = MenuTarget();
+  [submenu addItem:show];
+
+  NSMenuItem* item = [[NSMenuItem alloc] initWithTitle:title action:nil keyEquivalent:@""];
+  item.tag = kKeyboardShortcutsTag;
+  item.submenu = submenu;
+  [help insertItem:item atIndex:at];
+  [help insertItem:[NSMenuItem separatorItem] atIndex:at + 1];
 }
 }  // namespace
 
@@ -70,11 +129,14 @@ void AddDockActiveTab(NSMenu* menu) {
   [menu addItem:[NSMenuItem separatorItem]];
 }
 
-void InstallMiniWindowMenu() {
+void InstallAppMenus() {
+  // Start watching even if this first window predates the menu bar.
+  auto* target = MenuTarget();
+  if (!g_browser_process || !NSApp.mainMenu.numberOfItems) return;
   InstallCheckForUpdates();
+  InstallKeyboardShortcutsMenu();
   NSMenu* file = [NSApp.mainMenu itemWithTag:IDC_FILE_MENU].submenu;
   if (!file || [file itemWithTag:65040]) return;
-  BlancMiniWindowMenuTarget* target = MenuTarget();
   NSMenuItem* item = [[NSMenuItem alloc] initWithTitle:base::SysUTF16ToNSString(
       menu::ForLocale(g_browser_process->GetApplicationLocale()).new_mini_window)
       action:@selector(openMiniWindow:) keyEquivalent:@""];

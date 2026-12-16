@@ -261,6 +261,8 @@ struct DockTab {
 DockTab DockActiveTab();
 // That row chosen: the window comes forward (the held one is shown again).
 void FocusDockActiveWindow();
+// Help → Keyboard Shortcuts → Show All Shortcuts… uses the front window's ⌘/.
+void ShowShortcutsFromMenu();
 // The app menu's Check for Updates…: Blanc Beta's updater checks now; a build
 // with no updater opens About, where the version is.
 void CheckForUpdatesFromMenu();
