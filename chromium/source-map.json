@@ -621,7 +621,7 @@
     "blanc/browser/ui/island_extension_attention.cc": "ac2a9337934be2c331b6236b0e9c000a88a401760d61a47f7acc71953ddfe98d",
     "blanc/browser/ui/island_extension_attention.h": "a3d60d951b3d0e05620f364d9998913cb428ac8f27c83b2be94a29d2030acff4",
     "blanc/browser/ui/island_glass_mac.h": "1b83617c7e8bcbf5ebf9b94bb61b58c62a6b773cf53e52ad7c93290f9fb11f4b",
-    "blanc/browser/ui/island_glass_mac.mm": "df9ef470886ef48d84952d7b7741f5d6c4db21acfa8748c3cb287f0124093d7c",
+    "blanc/browser/ui/island_glass_mac.mm": "f3fb7045fb7c34bd0987e8d7ca2e445b403c88eed39f3634966ca7d58f7414af",
     "blanc/browser/ui/island_permission_prompt.h": "050012601b31573167182f23d8b818f5841c97f8cb8ae222eb33741b6118c686",
     "blanc/browser/ui/island_proximity.h": "ebab76ccbc1b2762282638dc0fa9ef97847f098d3747180395198349019d1b17",
     "blanc/browser/ui/island_proximity_controller.inc": "5782a83398cd08b4d2ff472b8b788aa4bb705d5bb794c64d58b63cc662151b84",

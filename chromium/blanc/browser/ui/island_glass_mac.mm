@@ -219,7 +219,9 @@ class IslandGlass final : public IslandGlassMac {
         const auto rgb = rect->FindInt("bandRGB");
         const double depth = std::clamp(number("bandDepth"), 0.0, height);
         if (rgb && *rgb >= 0 && *rgb <= 0xffffff && depth > 0) {
-          auto* band = static_cast<BlancIslandGlassBand*>(effect.contentView);
+          BlancIslandGlassBand* band = nil;
+          if ([effect.contentView isKindOfClass:[BlancIslandGlassBand class]])
+            band = static_cast<BlancIslandGlassBand*>(effect.contentView);
           if (!band) {
             band = [[BlancIslandGlassBand alloc] initWithFrame:effect.bounds];
             effect.contentView = band;

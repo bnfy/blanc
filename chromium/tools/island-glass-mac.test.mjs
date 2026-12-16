@@ -363,6 +363,8 @@ test('only the open panel over a reserved band isolates its top from outside the
   assert.doesNotMatch(native, /effect\.layer\.shouldRasterize|NSGlassEffectViewStyleClear/);
   assert.match(native, /std::clamp\(number\("bandDepth"\), 0\.0, height\)/);
   assert.match(native, /effect\.contentView = nil/);
+  // Never treat another content view as the band layer.
+  assert.match(native, /isKindOfClass:\[BlancIslandGlassBand class\]/);
 });
 
 test('open, retract, attached cards and float transformations use current-frame boxes', () => {
