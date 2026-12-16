@@ -87,7 +87,7 @@ const macAccounts = [
 
 // What the Mac app adds when it follows the iPhone beta.
 const macFeatures = [
-  ['Gmail and Proton Mail', 'Each in its own color, in one calm inbox.'],
+  ['Gmail and Proton Mail', 'Each in its own color, in one calm inbox. Proton Mail is a preview and connects through Proton Mail Bridge on a paid Proton plan.'],
   ['Move from Proton', 'Preview what fits, then copy your messages, folders and labels from a paid Proton plan via Bridge—pausing anytime.'],
   ['One Collection across accounts', 'File a Proton flight confirmation and a Gmail hotel booking into one Trip Collection.'],
 ];
@@ -112,7 +112,7 @@ const everything = [
   { icon: 'map-pin', title: 'Photos without geotags', text: 'Attached photos lose their GPS location and camera details before they go out.' },
   { icon: 'monitor', title: 'Webmail at inbox.day', text: 'Read and write from any browser, end-to-end encryption included.' },
   { icon: 'link', title: 'Your own domain', text: 'A custom domain with up to 10 addresses on it.', plan: true },
-  { icon: 'mails', title: 'Gmail and Proton Mail', text: 'Each in its own color, beside your Blanc address in one inbox.', mac: true },
+  { icon: 'mails', title: 'Gmail and Proton Mail', text: 'Each in its own color, beside your Blanc address in one inbox. Proton Mail is a preview, through Proton Mail Bridge.', mac: true },
   { icon: 'download', title: 'Move from Proton', text: 'Copy your messages, folders and labels from a paid Proton plan, and pause anytime.', mac: true },
   { icon: 'list-filter', title: 'Rules that read like sentences', text: '“When a message is from northwind.example, label it receipts.”', mac: true },
   { icon: 'ghost', title: 'Ghost Mode', text: 'Hide a conversation, then unlock it with Touch ID or your password.', mac: true },
@@ -143,6 +143,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
             {reservationsOpen && <a class="mail-link" href="/mail/reserve">Reserve your address</a>}
           </div>
           <p class="mail-note">Free while Blancmail is in beta, for iPhone with {iphoneBeta.minimumOS} or later, and on the web at inbox.day.</p>
+          <p class="mail-note">Already in the beta? <a href="/mail/beta-survey">Take the two-minute survey</a>.</p>
           {survey.open && <p class="mail-note"><a href="/mail/survey">Help shape Blancmail: tell us what you’d want, anonymously.</a></p>}
         </div>
       </div>
@@ -656,6 +657,7 @@ const faq = faqIds.map((id) => questions.find((question) => question.id === id))
       <a class="mail-button" href={iphoneBeta.joinUrl} target="_blank" rel="noopener">Join the beta on TestFlight <span aria-hidden="true">↗</span></a>
       <nav class="mail-signoff-links" aria-label="More about Blancmail">
         {reservationsOpen && <a href="/mail/reserve">Reserve your address</a>}
+        <a href="/mail/beta-survey">Beta survey</a>
         <a href="/mail/privacy">Privacy</a>
         <a href="/mail/terms">Terms</a>
         <!--email_off--><a href="mailto:support@blanc.day">support@blanc.day</a><!--/email_off-->

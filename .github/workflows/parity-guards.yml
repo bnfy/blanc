@@ -217,6 +217,15 @@ jobs:
       - name: Downloads save without asking (Windows)
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: npm run test:save-downloads:desktop
+      # The Island's finished-download button clears by itself, no click.
+      - name: Finished download button clears (Linux)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          bash scripts/ci-enable-linux-sandbox.sh
+          xvfb-run -a npm run test:download-button-clears:desktop
+      - name: Finished download button clears (Windows)
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: npm run test:download-button-clears:desktop
 
   tab-handoff:
     needs: changes
