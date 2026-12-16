@@ -4010,10 +4010,20 @@ void NotifyStartSheet(Owner* owner, bool visible) {
   tab->GetPrimaryMainFrame()->ExecuteJavaScript(
       visible ? u"window.blancUtilitySheetVisibility?.(true)" : u"window.blancUtilitySheetVisibility?.(false)", base::NullCallback());
 }
+// Whatever holds the Island: the browser view, or with Liquid Glass the
+// Island's own window, which sits above the browser window. A page drawn on
+// one of the Island's surfaces joins it, or the surface covers the page.
+views::View* IslandHolder(Owner* owner) {
+  return owner && owner->view ? owner->view->parent() : nullptr;
+}
 void ShowSettingsSheet(Owner* owner, const GURL& url, const gfx::Rect& in_island) {
-  auto* parent = owner && owner->view ? BrowserViewFor(owner) : nullptr;
+  // The Island draws the card; its window takes the card's clicks and keys.
+  auto* parent = IslandHolder(owner);
   if (!parent) return;
   auto* view = SettingsSheetView(owner);
+  // A sheet opened before the Island moved windows follows it.
+  if (view && view->parent() != parent)
+    parent->AddChildView(view->parent()->RemoveChildViewT(view));
   if (!view) {
     auto created = std::make_unique<views::WebView>(owner->browser->GetProfile()->GetOriginalProfile());
     created->SetID(kSettingsSheetViewId);
@@ -4034,7 +4044,7 @@ void ShowSettingsSheet(Owner* owner, const GURL& url, const gfx::Rect& in_island
   }
   view->SetVisible(true);
   PlaceSettingsSheet(owner, in_island);
-  ActivateBrowserWindow(owner);
+  ActivateIslandWindow(owner);
   view->RequestFocus();
   view->GetWebContents()->Focus();
   NotifyStartSheet(owner, true);
@@ -9621,7 +9631,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
         state.Set("visible", view->GetVisible());
         state.Set("url", view->GetWebContents()->GetVisibleURL().spec());
         state.Set("focused", view->HasFocus());
-        state.Set("above", view->parent()->GetIndexOf(view) > view->parent()->GetIndexOf(owner->view.get()));
+        state.Set("above", view->parent() == IslandHolder(owner) &&
+            view->parent()->GetIndexOf(view) > view->parent()->GetIndexOf(owner->view.get()));
         state.Set("bounds", base::DictValue().Set("x", b.x()).Set("y", b.y()).Set("width", b.width()).Set("height", b.height()));
       }
       Reply(id, true, base::Value(std::move(state)));
