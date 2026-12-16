@@ -21,6 +21,15 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-16 — Address contrast on Mac Liquid Glass.**
+  The Island uses relative luminance to choose the glass tone. It shades
+  bright dark glass inside the pill and open panel, keeping the surrounding
+  band and native rim clear. On the 1x Studio with light Champagne, the
+  address went from 3.29:1 to 7.76:1 on #808080 and from 3.69:1 to 7.44:1
+  on #6b7280. White, #111318 and #f5efe1 kept their capsule colors. The
+  New tab shortcut on glass also gets stronger ink. The shade estimates
+  AppKit's lift from flat pages. Liquid Glass remains off by default.
+
 - **2026-12-16 — The Extensions button follows the Island's glass tone.**
   The button and attention dot use the child widget's theme with a dark
   color mode on dark glass. The WebUI keeps its own appearance. On the Mac

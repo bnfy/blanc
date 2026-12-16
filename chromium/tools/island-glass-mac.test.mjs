@@ -177,7 +177,7 @@ function harness() {
   let id = 0, sizes, changes, color = '#221C11';
   const node = (x = 0, y = 0, width = 400, height = 44, radius = 999) => ({
     x, y, width, height, radius, dataset: {}, attributes: new Set(), events: new Map(), visible: true,
-    style: {setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; }},
+    style: {getPropertyValue(k) { return this[k] ?? ''; }, setProperty(k, v) { this[k] = v; }, removeProperty(k) { delete this[k]; }},
     addEventListener(k, v) { this.events.set(k, v); },
     removeEventListener(k) { this.events.delete(k); },
     toggleAttribute(k, v) { if (v) this.attributes.add(k); else this.attributes.delete(k); },
@@ -204,9 +204,9 @@ function harness() {
   const settingsSheetTabs = node(210, 88, 343, 34), settingsSheetClose = node(1038, 89, 32, 32);
   settingsSheetTabs.visible = settingsSheetClose.visible = false;
   const context = {
-    hostRoot, strip, floatPill, overlay, settingsSheet: excluded.settingsSheet, bandColorSent: '',
+    hostRoot, strip, floatPill, overlay, settingsSheet: excluded.settingsSheet, bandColorSent: '', bandShade: 0,
     darkScheme: node(), devicePixelRatio: 2, innerWidth: 1000,
-    document: {getElementById: key => ({headerBackdrop, extensionsPanel, settingsSheetTabs, settingsSheetClose, ...excluded})[key]},
+    document: {documentElement: hostRoot, getElementById: key => ({headerBackdrop, extensionsPanel, settingsSheetTabs, settingsSheetClose, ...excluded})[key]},
     stripH: () => 68, getComputedStyle: () => ({getPropertyValue: () => color}),
     DOMMatrixReadOnly: class { constructor(scale) { this.a = +scale; } },
     requestAnimationFrame(fn) { callbacks.set(++id, fn); return id; },
@@ -223,10 +223,12 @@ function harness() {
       disconnect() { changes = null; }
     },
     async request(name, args) {
+      if (name === 'bandColor') return;
       assert.equal(name, 'glassSurfaces');
       messages.push(JSON.parse(JSON.stringify(args)));
     },
   };
+  vm.runInNewContext(host.slice(host.indexOf('  function syncBandColor()'), host.indexOf('  let splitHeaderKey')), context);
   vm.runInNewContext(host.slice(host.indexOf('  let stopGlass;'), host.indexOf('  window.blancPrototypeEvent =')), context);
   function turn(write) {
     const jobs = [...callbacks.values()];
@@ -239,7 +241,7 @@ function harness() {
   return {...context, panel, pill, shield, spaces, switcher, chrome, floating, extensionsPanel,
     settingsSheetTabs, settingsSheetClose,
     headerBackdrop, excluded, callbacks, messages, turn, dirty, tint: v => { color = v; dirty(); },
-    band: value => { context.bandColorSent = value; dirty(); },
+    band: value => { hostRoot.style.setProperty('--page-bg', value); context.syncBandColor(); dirty(); },
     last: () => messages.at(-1)[0]};
 }
 
@@ -478,18 +480,22 @@ test('starting with Reduce Transparency needs no geometry, and motionless change
   assert.equal(h.callbacks.size, 0);
 });
 
+const rgb = hex => hex.replace(/^#/, '').match(/../g).map(channel => parseInt(channel, 16));
+const luminance = channels => channels.reduce((sum, v, i) => {
+  const s = v / 255;
+  return sum + [.2126, .7152, .0722][i] * (s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4);
+}, 0);
+
+const mix = (a, b, weight) => a.map((v, i) => weight * v + (1 - weight) * b[i]);
+function ratio(a, b) {
+  const l = luminance(a), r = luminance(b);
+  return (Math.max(l, r) + .05) / (Math.min(l, r) + .05);
+}
+
 test('theme ink meets contrast targets on representative light and dark material samples', () => {
   // Deliberately synthetic. AppKit determines the real backgrounds at runtime.
   const {visualThemes} = JSON.parse(read('../../tokens/tokens.json'));
-  const rgb = hex => hex.slice(1).match(/../g).map(v => parseInt(v, 16));
-  const mix = (a, b, weight) => a.map((v, i) => weight * v + (1 - weight) * b[i]);
-  const luminance = c => c.map(v => v / 255).reduce((sum, n, i) =>
-    sum + [.2126, .7152, .0722][i] * (n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4), 0);
-  function ratio(a, b) {
-    const l = luminance(a), r = luminance(b);
-    return (Math.max(l, r) + .05) / (Math.min(l, r) + .05);
-  }
-  // Apple's glass alone: no fill of the Island's own over it.
+  // No general wash of the theme color on the native material.
   for (const source of [css, hostCss]) {
     assert.ok(source.includes('--glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));'));
     assert.ok(!source.includes('var(--surface) 22%'));
@@ -548,4 +554,83 @@ test('the Settings sheet lives in the Island window, above the card', () => {
   assert.match(ui, /state\.Set\("above", view->parent\(\) == IslandHolder\(owner\) &&/);
   const pages = fs.readFileSync(new URL('../tests/adapters/pages.mjs', import.meta.url), 'utf8');
   assert.match(pages, /visible:native\.visible===true&&native\.above===true/);
+});
+
+test('the pill and panel shade bright dark glass, leaving the page and ordinary glass alone', () => {
+  const h = harness();
+  const shade = node => Number(node.style.getPropertyValue('--glass-shade') || 0);
+  h.setNativeGlass(true);
+  h.band('#111318'); h.turn();
+  assert.equal(shade(h.pill), 0);
+  assert.equal(h.messages.at(-1)[2], true);
+  h.band('#6b7280'); h.turn();
+  assert.ok(shade(h.pill) > 0, 'blue-gray needs darker material');
+  assert.equal(shade(h.panel), shade(h.pill));
+  h.panel.visible = true;
+  h.band('#808080'); h.turn();
+  assert.equal(h.last()[0].bandRGB, 0x808080, 'keep the original band behind the material');
+  assert.ok(shade(h.panel) > 0);
+  assert.equal(shade(h.shield), 0);
+  for (const color of ['#999999', '#b3b3b3', '#ffffff', '#f5efe1']) {
+    h.band(color); h.turn();
+    assert.equal(h.messages.at(-1)[2], false, color);
+    assert.equal(shade(h.panel), 0, color);
+  }
+  h.darkScheme.matches = true;
+  h.dirty(); h.turn();
+  assert.ok(shade(h.panel) > 0, 'a dark Island keeps light ink even over a light site');
+  h.setNativeGlass(false);
+  assert.equal(shade(h.pill), 0);
+  assert.equal(shade(h.panel), 0);
+  assert.match(css, /rgb\(0 0 0 \/ var\(--glass-shade, 0\)\)/);
+});
+
+test('primary and secondary text clear 4.5 on measured glass samples', () => {
+  // Untreated sRGB samples from paired window captures on the 1x Mac Studio.
+  // Model the WebUI composite only. AppKit still needs a real display check.
+  const samples = [
+    // page, closed glass, open glass, dark material
+    ['111318', '303239', '2d2f35', true], ['333333', '4f4f4f', '494949', true],
+    ['555555', '696969', '626262', true], ['6b7280', '767e8d', '6c7483', true],
+    ['808080', '868686', '7b7b7b', true], ['3a7bd5', '3e87ec', '387cda', true],
+    ['ff0000', 'ff0f0f', 'ff0d0d', true], ['999999', 'c3c3c3', 'cacaca', false],
+    ['b3b3b3', 'd2d2d2', 'd9d9d9', false], ['ffffff', 'fdfdfd', 'fefefe', false],
+    ['f5efe1', 'fbf4e4', 'fef7e7', false],
+  ];
+  const {visualThemes} = JSON.parse(read('../../tokens/tokens.json'));
+  const h = harness();
+  h.setNativeGlass(true);
+  for (const [page, closed, open, dark] of samples) {
+    h.band('#' + page); h.turn();
+    assert.equal(h.messages.at(-1)[2], dark, page);
+    for (const [node, material] of [[h.pill, closed], [h.panel, open]]) {
+      const shade = Number(node.style.getPropertyValue('--glass-shade') || 0);
+      const bg = rgb(material).map(v => Math.round(v * (1 - shade)));
+      for (const [name, palette] of Object.entries(visualThemes)) {
+        const {ink, secondary} = dark ? palette.dark : palette.light;
+        const label = name + ' over #' + page;
+        assert.ok(ratio(rgb(ink), bg) >= 4.5, label + ' primary');
+        assert.ok(ratio(mix(rgb(ink), rgb(secondary), .55), bg) >= 4.5, label + ' secondary');
+      }
+    }
+  }
+});
+
+test('the New tab shortcut on the glass panel clears 4.5 on the dark accent', () => {
+  const {visualThemes} = JSON.parse(read('../../tokens/tokens.json'));
+  const opacity = Number((css.match(/:root\[data-native-glass="on"\] \.footer-new:not\(\.devices\) \.footer-kbd\s*\{\s*opacity: ([.\d]+)/) ??
+    read('island/styles.css').match(/\.footer-kbd\s*\{[^}]*opacity: ([.\d]+)/))[1]);
+  for (const [name, {dark}] of Object.entries(visualThemes)) {
+    const bg = rgb(dark.accent);
+    const ink = mix(rgb(dark.onAccent), bg, opacity);
+    assert.ok(ratio(ink, bg) >= 4.5, name + ' New tab shortcut');
+  }
+});
+
+test('the shade follows the native circular radius even while the panel morphs', () => {
+  // The WebUI panel normally uses a squircle. Its corners extend outside
+  // the native glass curve, most visibly on gray pages.
+  const shade = css.match(/#islandPill\[data-native-glass="on"\]::after,\s*:root\[data-native-glass="on"\] #islandPanel \{([^}]*--glass-shade[^}]*)\}/);
+  assert.ok(shade);
+  assert.match(shade[1], /corner-shape: round !important;/);
 });

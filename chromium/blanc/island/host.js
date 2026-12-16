@@ -252,6 +252,7 @@
   // icons with a Dark image, as shipping reapplies it.
   const darkScheme = matchMedia('(prefers-color-scheme: dark)');
   let bandColorSent = '';  // syncBandColor
+  let bandShade = 0;
   let dockIconKey = '';
   function syncDockIcon() {
     const key = snapshot?.appIcon ? `${snapshot.appIcon}:${darkScheme.matches}` : '';
@@ -430,13 +431,32 @@
     const fromLayer = rgb ? '#' + rgb.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('') : '';
     const next = fromLayer || hex(color) || hex(getComputedStyle(hostRoot).getPropertyValue('--canvas').trim())
       || (darkScheme.matches ? '#0e0e0e' : '#ffffff');
-    // Native glass takes its tone from the band behind it (setNativeGlass).
-    const [r, g, b] = [1, 3, 5].map(i => parseInt(next.slice(i, i + 2), 16));
-    const tone = 0.299 * r + 0.587 * g + 0.114 * b < 128 ? 'dark' : 'light';
-    if (hostRoot.dataset.bandTone !== tone) hostRoot.dataset.bandTone = tone;
     if (next === bandColorSent) return;
     bandColorSent = next;
+    const { tone, shade } = glassBandContrast(next);
+    bandShade = shade;
+    if (hostRoot.dataset.bandTone !== tone) hostRoot.dataset.bandTone = tone;
     request('bandColor', [next]).catch(() => {});
+  }
+
+  // The Mac's Regular material lifts dark colors. On the Studio, #555555
+  // became #696969 and white under Dark Aqua reached #b9b9b9. Allow .05
+  // for the lift in relative luminance, up to .50. Aim for .085 under
+  // light ink to leave room for secondary text as well as the address.
+  function glassBandContrast(hex) {
+    const [r, g, b] = [1, 3, 5].map(i => {
+      const s = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
+    });
+    const luminance = .2126 * r + .7152 * g + .0722 * b;
+    // Aqua lifts grays more than saturated colors. Keep the latter on
+    // dark glass until even secondary ink can use the lighter material.
+    const tone = luminance < .30 ? 'dark' : 'light';
+    const material = Math.min(.50, luminance + .05);
+    // Black over sRGB glass scales its channels. A square root gives
+    // a conservative approximation to the inverse transfer curve.
+    const shade = Math.max(0, 1 - Math.sqrt(.085 / material));
+    return { tone, shade };
   }
 
   let splitHeaderKey = '';
@@ -3777,10 +3797,13 @@
       if (cards.length) mark(overlay.contentDocument.documentElement);
       const toned = [...pills, ...cards, extensions, ...settingsControls].filter(Boolean);
       toned.forEach(node => node.removeAttribute('data-glass-dark'));
+      const shaded = [...pills, panel].filter(Boolean);
+      shaded.forEach(node => node.style.removeProperty('--glass-shade'));
       if (!enabled) return;
 
       let raf = 0;
       let last = '';
+      let lastShade = 0;
       const moving = [strip, floatPill.contentDocument?.getElementById('chrome'), ...cards].filter(Boolean);
       // A parent rAF can run BEFORE the overlay's morph step. Read once at
       // layout, after all frames' rAF writes but before paint. Re-observing
@@ -3873,6 +3896,13 @@
         const islandDark = hostRoot.dataset.theme ? hostRoot.dataset.theme !== 'light' : !!darkScheme.matches;
         const dark = !islandDark && hostRoot.dataset.bandTone === 'dark';
         toned.forEach(node => node.toggleAttribute('data-glass-dark', dark));
+        // Keep the band and the native rim intact. Only the pill and the
+        // panel need this extra contrast, including in a dark Island.
+        const shade = islandDark || dark ? bandShade : 0;
+        if (shade !== lastShade) {
+          lastShade = shade;
+          shaded.forEach(node => node.style.setProperty('--glass-shade', String(shade)));
+        }
         const next = JSON.stringify([surfaces, tint, dark, innerWidth, stripH(), devicePixelRatio, glassButtons]);
         if (last === next) return;
         last = next;
