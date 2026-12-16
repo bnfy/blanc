@@ -25,6 +25,9 @@
   --surface: #f7f7f7;
   --surface-raised: #ffffff;
   --island-resting-surface: rgba(255,255,255,.94);
+  /* The resting Island's edge: a translucent ink, so it picks up the page
+     beneath rather than drawing a flat grey line. */
+  --island-resting-edge: rgba(14,14,14,.10);
   --border: #dedede;
   --text: #0e0e0e;
   --text-dim: #6b6b6b;
@@ -81,8 +84,8 @@
      fits the card's 12/20/28 px ring (glance-card.js CARD_RING). */
   --shadow-glance-card: 0 1px 3px rgba(14,14,14,.12), 0 8px 18px -6px rgba(14,14,14,.32);
   --island-resting-height: 44px;
-  --island-resting-radius: 17px;
-  --island-panel-radius: 18px;
+  --island-resting-radius: 20px;
+  --island-panel-radius: 26px;
   --strip-h: 68px;
   --radius: 6px;
   --radius-sm: 8px;
@@ -93,7 +96,8 @@
   /* The resting pill's proportional scale-up (see #islandPill). Lives here so
      counter-scaled children (#pillDomain's font, #pillFavicon's pixel-grid
      snap) stay coupled to the one factor. Fixed outer geometry below is also
-     counter-scaled so the rendered island remains exactly 44px × 17px. */
+     counter-scaled so the rendered island remains exactly 44px tall with
+     14px corners. */
   --pill-zoom: 1.15;
 }
 
@@ -104,13 +108,19 @@
     --surface: #171717;
     --surface-raised: #1f1f1f;
     --island-resting-surface: rgba(31,31,31,.94);
+    --island-resting-edge: rgba(245,245,245,.10);
     --border: #2e2e2e;
     --text: #f5f5f5;
     --text-dim: #9c9c9c;
     --accent: #f5f5f5;
     --accent-dim: rgba(245, 245, 245, 0.12);
-    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24);
-    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.72), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28);
+    /* The top catch-light dims to a faint line on the dark surface, where
+       light mode's bright edge reads as a glare; the drop shadow takes a
+       deeper ink so it still shows on a near-black page. */
+    --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 5px 18px -12px rgba(0,0,0,.5);
+    --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.2), 0 6px 20px -6px rgba(0,0,0,.5);
+    /* The open Island and every popover take the same faint line. */
+    --shadow-popover: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);
     --shadow-glance-card: 0 1px 3px rgba(0,0,0,.3), 0 8px 18px -6px rgba(0,0,0,.42);
     --sunrise-bg: #17130f;
     --sunrise-surface: #2d251d;
@@ -134,15 +144,17 @@
   --surface: #131313;
   --surface-raised: #191919;
   --island-resting-surface: rgba(25,25,25,.94);
+  --island-resting-edge: rgba(245,245,245,.10);
   --border: #333333;
   --text: #f5f5f5;
   --text-dim: #9c9c9c;
   --accent: #f5f5f5;
   --accent-dim: rgba(245, 245, 245, 0.12);
   /* The Island's top catch-light, toned down to a hairline on the deeper
-     private ink, where the light themes' bright edge reads as a glare. */
+     private ink, as in dark mode. */
   --shadow-island-resting: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 5px 18px -12px rgba(14,14,14,.24);
   --shadow-island-float: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(14,14,14,.035), 0 6px 20px -6px rgba(14,14,14,.28);
+  --shadow-popover: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -6px 10px -8px rgba(14,14,14,0.12), inset 0 -1px 0 rgba(14,14,14,0.035), 0 10px 44px -4px rgba(14,14,14,0.12);
   --shadow-glance-card: 0 1px 3px rgba(0,0,0,.3), 0 8px 18px -6px rgba(0,0,0,.42);
   --sunrise-bg: #100d0b;
   --sunrise-surface: #251d17;
@@ -247,14 +259,18 @@ button svg {
    drag the window. */
 #strip.strip-hidden { -webkit-app-region: no-drag; }
 /* While the page covers the strip, a thin band along the page pane's top edge
-   is the window's only drag handle (a click there never reaches the page). */
+   is the window's only drag handle (a click there never reaches the page).
+   Its height is dragBandHeight() in island-autohide.js. Declared off :root {}
+   so tokens:check stays desktop-only. */
+:root:not([data-platform="win32"]) { --drag-band-h: 6px; }
+:root[data-platform="win32"] { --drag-band-h: 10px; }
 #dragBand {
   display: none;
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 6px;
+  height: var(--drag-band-h);
   -webkit-app-region: drag;
 }
 #strip.strip-hidden #dragBand { display: block; }
@@ -375,6 +391,7 @@ html { --stage-w: 100vw; }
   color: var(--text-dim);
 }
 .glance-action { gap: 5px; padding: 0 8px; font-size: 11.5px; }
+.glance-header button[hidden] { display: none; }
 .glance-action svg,
 .glance-move svg { width: 14px; height: 14px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 .glance-close { width: 30px; padding: 0; }
@@ -663,10 +680,11 @@ html { --stage-w: 100vw; }
 }
 .vertical-tabs-toolbar .vertical-tabs-layout-button { margin-left: auto; }
 
-/* The Island's Space mark, moved into this row while tabs are vertical
-   (vertical-tabs.js placeSpaceMark). It names the Space and opens the Spaces
+/* The Space mark, moved into this row while tabs are vertical
+   (vertical-tabs.js placeSpaceMark); the resting Island never shows it. It names the Space and opens the Spaces
    menu. It takes the room the row has and shrinks before anything else, its
    name ending in an ellipsis, so the layout toggle always stays in the rail.
+   On macOS it has a row of its own under the traffic lights (below).
    With no Spaces yet it shows the neutral Spaces glyph (renderer.js keeps it
    visible here), so the row always offers them. */
 .vertical-tabs-toolbar #pillSpace {
@@ -686,12 +704,25 @@ html { --stage-w: 100vw; }
 }
 
 /* The rail background owns the entire left edge. On macOS its first row also
-   acts as the title-bar safe area: content starts after the native traffic
-   lights, while the main pane's sampled website gutter remains independent. */
+   acts as the title-bar safe area: the native traffic lights share it only
+   with the layout toggle, centered on them, while the main pane's sampled
+   website gutter remains independent. The Space mark takes a second row
+   beneath, across the rail's whole width and in line with the tab rows, so a
+   long Space name has room and never runs into the traffic lights; at the
+   narrowest rail it still ends in an ellipsis. 16px between the rows keeps the
+   name clear of the lights (owner, November 14, 2026), so the header runs
+   below the strip and the Spaces menu hangs from the mark there (main.js
+   spacesAnchorLimit). */
 body.mac .vertical-tabs-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 28px 28px;
+  row-gap: 16px;
   min-height: var(--strip-h);
-  padding: 8px 10px 7px 103px;
+  padding: 11px 10px 1px 14px;
 }
+body.mac .vertical-tabs-toolbar .vertical-tabs-layout-button { grid-row: 1; grid-column: 2; margin-left: 0; }
+body.mac .vertical-tabs-toolbar #pillSpace { grid-row: 2; grid-column: 1 / -1; justify-self: start; max-width: 100%; }
 
 /* Windows and Linux: with vertical tabs the main-menu button moves out of the
    strip into this row (vertical-tabs.js placeMainMenuButton), leading it as
@@ -1246,7 +1277,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   /* The address grows with the Island: 1.3 / 1.15 (14.1px). */
   --island-text-scale: 1.1304;
   --island-resting-height: 50px;
-  --island-resting-radius: 19px;
+  --island-resting-radius: 23px;
   --strip-h: 76px;
 }
 :root[data-island-size="extra-large"] {
@@ -1254,7 +1285,7 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   /* 1.45 / 1.15 (15.8px). */
   --island-text-scale: 1.2609;
   --island-resting-height: 56px;
-  --island-resting-radius: 21px;
+  --island-resting-radius: 26px;
   --strip-h: 84px;
 }
 
@@ -1287,7 +1318,12 @@ body > .tab-drag-ghost[aria-hidden="true"] {
      ::after. The resting pill has no transform, which keeps the URL and
      glyphs as crisp as the website until the unified proximity response. */
   border: 1px solid transparent;
+  /* Continuous (squircle) corners, like the system's own surfaces. A squircle
+     reads tighter than a round corner of the same radius, which is why the
+     Island's radii (20px closed, 26px open) are larger than the 14px and 18px
+     round corners they replaced: the corners keep about the same size. */
   border-radius: calc(var(--island-resting-radius) / var(--pill-zoom));
+  corner-shape: squircle;
   white-space: nowrap;
   cursor: pointer;
 
@@ -1323,8 +1359,9 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   z-index: -1;
   pointer-events: none;
   background: var(--island-resting-surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--island-resting-edge);
   border-radius: inherit;
+  corner-shape: inherit;
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow: var(--shadow-island-resting);
@@ -1418,10 +1455,13 @@ body > .tab-drag-ghost[aria-hidden="true"] {
 /* Download-complete sequence (design handoff PORT-CHECKLIST, added 2026-08-09):
    the waves still over ~400ms at a full vessel, a check pops out of a solid
    accent disc for ~3s, and the vessel then stays held full until the downloads
-   page is opened. .dl-done repeats .active's colour and glyph size because the
+   page is opened or, a few seconds on, it fades out by itself. .dl-done repeats .active's colour and glyph size because the
    download is no longer active by then — without it the glyph snaps back to
    full size against a still-full vessel. */
 .pill-download.dl-done { color: var(--accent); }
+/* The held vessel fades out by itself before the button hides (renderer.js,
+   DL_HOLD_MS and DL_FADE_MS). */
+.pill-download.dl-leaving { opacity: 0; transition: opacity 240ms ease; }
 .pill-download.dl-done .dl-wave,
 .pill-download.dl-done .dl-wave.w2 {
   animation-play-state: paused;
@@ -1633,8 +1673,10 @@ body > .tab-drag-ghost[aria-hidden="true"] {
 
 /* Mini Window (#1138): Open in Blanc leads the Island in a mini window, in
    the place the Space mark takes in an ordinary one (a mini window holds no
-   Space, so the mark and the panel's Spaces button are hidden there). */
-#pillMiniOpen {
+   Space, so the mark and the panel's Spaces button are hidden there). Its
+   Spaces button beside it moves the window's tabs to a Space (#1734). */
+#pillMiniOpen,
+#pillMiniSpaces {
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -1654,11 +1696,20 @@ body > .tab-drag-ghost[aria-hidden="true"] {
   flex: 0 0 auto;
   transition: background-color 120ms ease, border-color 120ms ease;
 }
-#pillMiniOpen svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#pillMiniOpen svg,
+#pillMiniSpaces svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 #pillMiniOpen:hover,
-#pillMiniOpen:focus-visible { background: var(--accent-dim); border-color: transparent; }
-#pillMiniOpen:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-#pillMiniOpen[hidden] { display: none; }
+#pillMiniOpen:focus-visible,
+#pillMiniSpaces:enabled:hover,
+#pillMiniSpaces:focus-visible,
+#pillMiniSpaces[aria-expanded="true"] { background: var(--accent-dim); border-color: transparent; }
+#pillMiniOpen:focus-visible,
+#pillMiniSpaces:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#pillMiniOpen[hidden],
+#pillMiniSpaces[hidden] { display: none; }
+#pillMiniSpaces { padding: 0; width: 22px; justify-content: center; }
+#pillMiniSpaces svg { width: 13px; height: 13px; stroke-width: 1.8; }
+#pillMiniSpaces:disabled { opacity: 0.45; cursor: default; }
 :root[data-mini-window] #pillSpace,
 :root[data-mini-window] #footerWorkspace { display: none !important; }
 
@@ -2196,6 +2247,7 @@ body.overlay-body { background: transparent; }
   padding: 24px;
   border: 1px solid var(--border);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   background: var(--surface-raised);
   box-shadow: var(--shadow-popover);
   -webkit-app-region: no-drag;
@@ -2275,7 +2327,10 @@ body[data-mode="palette"] #backdrop {
   pointer-events: auto;
   position: relative;
   width: 620px;
-  max-width: calc(100vw - 24px);
+  /* 12px a side by default. In a narrow macOS window main widens the margin
+     (overlay:show panelSideClearance) so the panel never runs under the
+     window buttons, which macOS draws above every view. */
+  max-width: calc(100vw - 2 * var(--panel-side-clear, 12px));
   /* Never grow past the window edge. With enough open tabs the panel used to
      run off the bottom (measured 843px tall in an 800px window at 19 tabs),
      putting rows somewhere no click could reach. Cap it and let the tab list
@@ -2287,6 +2342,7 @@ body[data-mode="palette"] #backdrop {
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-popover);
   padding: 10px 12px 8px;
 }
@@ -2298,8 +2354,8 @@ body[data-mode="palette"] #backdrop {
    SIZE, not transform scale. Scaling warps the corners — a round corner under
    a non-uniform scale renders as an ellipse, and pre-compensating the radius
    can only ever approximate it, because the radius interpolates linearly and
-   the scale doesn't. The panel's corner (18px) and the pill's (~19px) are
-   nearly the same, so the corner should barely move; with real width and
+   the scale doesn't. The panel's corner (26px) and the pill's (20px) are
+   close, so the corner should barely move; with real width and
    height it doesn't. It also means the contents are revealed as the box grows
    rather than squashed and rubbering back out. */
 #islandPanel.morph-start,
@@ -2351,6 +2407,7 @@ body[data-mode=""] #backdrop, #backdrop[hidden] { animation: none; }
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-popover);
   /* The Spaces menu's enter and exit, growing out of the top centre; the
      Change picker grows out of the Change caret instead (below). While
@@ -3423,11 +3480,15 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 }
 
 /* The Spaces button is icon-only like the other footer acts; the space's name
-   is in its tooltip. A --surface fill marks a window that is in a space. */
+   is in its tooltip. A --surface fill marks a window that is in a space, and
+   the space's own tile (workspace-ui.js) stands in for the planet there: the
+   resting Island carries no Space mark, so this says which space it is. */
 .footer-act.ws.bound {
   background: var(--surface);
   color: var(--text);
 }
+#footerWorkspace .ws-trigger-tile { width: 18px; height: 18px; border-radius: 5px; }
+#footerWorkspace .ws-trigger-tile svg { width: 11px; height: 11px; stroke-width: 1.7; }
 .footer-act.ws.bound:focus-visible {
   outline: none;
   background: var(--accent-dim);
@@ -3574,6 +3635,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
   background: var(--surface-raised);
   border: 1px solid var(--border);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   /* Keep the shadow inside this native view's 10px top / 12px side
      gutters. The shared 44px popover blur clips to a visible rectangle. */
   box-shadow: 0 4px 12px -6px rgba(14,14,14,0.12);
@@ -3599,7 +3661,8 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 .shield-pop-nav:hover { background: var(--accent-dim); color: var(--text); }
 .shield-pop-nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .shield-pop-provider-summary { margin-top: 14px; }
-.shield-pop-provider-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* A grid, so the status line wraps in the name's column and never runs under Change. */
+.shield-pop-provider-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; }
 .shield-pop-provider-row > div { min-width: 0; }
 .shield-pop-eyebrow { margin: 0 0 4px; color: var(--text-dim); }
 #shieldPopCurrentProvider { display: block; font-weight: 600; overflow-wrap: anywhere; }
@@ -3671,7 +3734,7 @@ body.split-tab-surface.focused { --split-tab-border: var(--split-pane-focused-bo
 }
 .shield-pop-change:hover:enabled { color: var(--accent); }
 .shield-pop-change:disabled { cursor: default; opacity: 0.45; }
-#shieldPopProviderStatus { margin: 3px 0 0; font-size: 13px; color: var(--text-dim); }
+#shieldPopProviderStatus { grid-column: 1; margin: 3px 0 0; font-size: 13px; color: var(--text-dim); }
 #shieldPop[data-restart-pending="true"] #shieldPopProviderStatus { border-left: 2px solid var(--accent); padding-left: 9px; color: var(--text); }
 .shield-pop-ubo {
   display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;
@@ -4022,6 +4085,7 @@ body.fill-status-surface { background: transparent; }
   .island-row.tab-row .row-tag,
   .island-row.tab-row .row-remote-pin { transition: none; }
   .pill-download .dl-wave { animation: none; }
+  .pill-download.dl-leaving { transition: none; }
   /* The completion state still reads without its pulse: the vessel is full and
      the glyph inverted for the same beat, so the information survives while the
      decoration goes. */
@@ -4058,6 +4122,7 @@ body.fill-status-surface { background: transparent; }
   background: var(--surface-raised);
   border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-popover);
   pointer-events: auto;
   transform-origin: var(--ws-origin, 85% 100%);
@@ -4156,7 +4221,8 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
   cursor: pointer;
 }
 .ws-row:hover .ws-row-more, .ws-row:focus-within .ws-row-more { opacity: 1; }
-.ws-row:hover .ws-row-count, .ws-row:focus-within .ws-row-count,
+/* Another profile's row has no ••• to make room for, so it keeps its count. */
+.ws-row:not(.ws-row-elsewhere):hover .ws-row-count, .ws-row:not(.ws-row-elsewhere):focus-within .ws-row-count,
 .ws-row:hover .ws-row-main.on::after, .ws-row:focus-within .ws-row-main.on::after { visibility: hidden; }
 .ws-row-more:hover, .ws-row-more:focus-visible { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); outline: none; }
 .ws-row.dragging { z-index: 2; transform: translateY(var(--drag-y, 0)); transition: none; background: var(--surface-raised); box-shadow: 0 8px 24px -10px color-mix(in srgb, var(--text) 35%, transparent); }
@@ -4180,6 +4246,10 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 .ws-cmd:hover, .ws-cmd:focus-visible { background: var(--surface); outline: none; }
 .ws-cmd.quiet { color: var(--text-dim); font-size: 12px; }
 .ws-empty { margin: 8px 10px 4px; color: var(--text-dim); font: 12.5px/1.45 var(--font-text); }
+/* Spaces across profiles: the profile names over each group of rows, in the
+   menu's quiet label style; never a button, so the arrow keys pass over it. */
+.ws-profile-heading { margin: 12px 10px 6px; color: var(--text-dim); font: 550 11.5px/1 var(--font-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-profile-heading:first-child { margin-top: 4px; }
 .ws-undo { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 12px; border-radius: 11px; background: var(--surface); font: 12.5px/1.3 var(--font-text); }
 .ws-undo-text { flex: 1; min-width: 0; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -4202,6 +4272,9 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 .ws-name { flex: 1; min-width: 0; height: 36px; padding: 0 11px; border: 1px solid transparent; border-radius: var(--radius-md); background: var(--surface); color: var(--text); font: 14px/1 var(--font-text); }
 .ws-name::placeholder { color: var(--text-dim); }
 .ws-name:focus { outline: none; background: var(--surface-raised); border-color: var(--border); }
+/* The New Space editor's Profile choice (two or more profiles), drawn like the name field. */
+.ws-select { width: 100%; height: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-md); background: var(--surface); color: var(--text); font: 13px/1 var(--font-text); }
+.ws-select:focus { outline: none; background: var(--surface-raised); border-color: var(--border); }
 .ws-name[aria-invalid="true"] { border-color: var(--danger); }
 .ws-editor-status { display: flex; align-items: center; gap: 8px; min-height: 16px; margin: 4px 2px 0 50px; }
 .ws-editor-status .ws-error { flex: 1; min-width: 0; margin: 0; color: var(--danger); font: 12px/1.35 var(--font-text); }
@@ -4295,11 +4368,12 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 }
 
 /* ---- Blanc Spaces mark (strip) -------------------------------------------
-   The current space at the Island's leading edge, quietly: its exact colour
-   fills a small square behind its symbol (white or black on it, from
-   space-identity.js), and its name is the Island's ordinary text. Authored
-   inside #islandPill's zoom, so 24px renders at ~28px. Neutral = in no space
-   yet: the grey Spaces planet. */
+   The current space, quietly: its exact colour fills a small square behind
+   its symbol (white or black on it, from space-identity.js), and its name is
+   ordinary text. Neutral = in no space yet: the grey Spaces planet. Since
+   November 11, 2026 the resting Island never shows it (renderer.js hides it
+   there, so the closed Island stays short and Spaces live in the ⌘L footer);
+   it is drawn only in the vertical tabs rail's first row. */
 .space-mark {
   flex: none;
   display: inline-flex;
@@ -4343,7 +4417,6 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 .space-mark:is([data-state="neutral"], .vertical-tabs-toolbar [data-state="none"]) { width: 24px; padding: 0; justify-content: center; color: var(--text-dim); background: color-mix(in srgb, var(--text) 6%, transparent); }
 .space-mark:is([data-state="neutral"], .vertical-tabs-toolbar [data-state="none"]) .space-mark-name { display: none; }
 .space-mark:is([data-state="neutral"], .vertical-tabs-toolbar [data-state="none"]) .space-mark-symbol svg { width: 16px; height: 16px; stroke-width: 2; } /* the Spaces planet, as the ⌘L footer's */
-#islandPill:has(> .space-mark:not([hidden])) { padding-left: 7px; }
 .island-row .row-space-tile { width: 20px; height: 20px; border-radius: 6px; }
 .island-row .row-space-tile .ws-symbol { width: 12px; height: 12px; }
 
@@ -4357,9 +4430,6 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
 
 /* Dev-only comparison of how strongly a space tints the chrome (spec §11,
    BLANC_SPACE_TINT in an unpackaged build). 'mark' — the chip alone — ships. */
-:root[data-space-tint="island"] #islandPill.has-space::after {
-  background: linear-gradient(var(--space-band-wash), var(--space-band-wash)), var(--island-resting-surface);
-}
 :root[data-space-tint="island"] .space-mark[data-state="space"] { color: var(--space-on); background: var(--space-fill); padding: 0; width: 24px; justify-content: center; }
 :root[data-space-tint="island"] .space-mark[data-state="space"] .space-mark-symbol { background: none; box-shadow: none; }
 :root[data-space-tint="island"] .space-mark[data-state="space"] .space-mark-name { display: none; }
@@ -4384,6 +4454,7 @@ body:is([data-mode="spaces"], [data-closing="spaces"]) #workspaceSwitcher.ws-swi
   background: var(--surface-raised);
   border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
   border-radius: var(--island-panel-radius);
+  corner-shape: squircle;
   box-shadow: var(--shadow-popover);
   pointer-events: auto;
 }
@@ -4700,3 +4771,158 @@ html[data-surface="glance"] .glance-header {
   .switcher-card { animation: none; }
   .switcher-tile { transition: none; }
 }
+
+/* ---------- The Start Page's wallpaper behind the band ----------
+   renderer.js paints the active Start Page's layers here (the page reports
+   them; main checks them, start-backdrop.js). The box is the page's size plus
+   the band, laid out from the band's top above the page (beside the vertical
+   tabs rail, which keeps its own surface), and only the band shows it. It
+   sits before #strip with no z-index: a negative one would paint it under
+   body's own background. */
+#bandBackdrop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--strip-h);
+  overflow: hidden;
+  pointer-events: none;
+}
+:root[data-tab-layout="vertical"] #bandBackdrop { left: var(--vertical-tabs-w); }
+#bandBackdrop[hidden] { display: none; }
+.band-backdrop-box { position: absolute; left: 0; top: 0; }
+.band-backdrop-box > div { position: absolute; inset: 0; }
+.band-backdrop-box > div.fade { transition: opacity 2s ease; }
+@media (prefers-reduced-motion: reduce) { .band-backdrop-box > div.fade { transition: none; } }
+/* Over a Space's frame wash too: the band is the page's own wallpaper. */
+:root #strip.band-backdrop,
+:root[data-space-tint] #strip.band-backdrop { background: transparent; }
+/* The launch Sunrise's sky over the band, in step with the page's
+   (pages.css .launch-sunrise-sky and .launch-sunrise; the same keyframes, so
+   keep them equal). renderer.js sets the delay from when the page began. */
+.band-sunrise {
+  position: absolute;
+  inset: 0;
+  animation-name: band-sunrise-sky, band-sunrise-out;
+  animation-duration: 2.6s;
+  animation-timing-function: cubic-bezier(0.33, 0, 0.2, 1);
+  animation-fill-mode: both;
+}
+.band-sunrise[hidden] { display: none; }
+@keyframes band-sunrise-sky { 0% { background-color: rgb(11 10 9 / 0); } 10%, 20% { background-color: #0b0a09; } 48% { background-color: #3a2a17; } 76% { background-color: #a9814f; } 100% { background-color: rgb(248 242 232 / 0); } }
+@keyframes band-sunrise-out { 0%, 96% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- Blanc Player (spec 2026-11-30-blanc-player-reduced-role) ----------
+   A video window: the Picture Reel's warm black and gold on Blanc's Island,
+   always dark whatever the system appearance (pages keep their own colors).
+   renderer.js sets data-flavor="player" from the tabs payload. Only the name,
+   Back, Forward, Reload, the site and the Blanc button show; everything else
+   on the Island is a Blanc feature Player doesn't have. Text on the face is
+   checked at 4.5:1 by test/unit/player-island-contrast.test.js. */
+.player-brand, .player-brand-sep, .player-blanc-sep, .player-blanc { display: none; }
+
+:root[data-flavor="player"] {
+  color-scheme: dark;
+  --player-face-top: #2a2725;
+  --player-face: #1c1b19;
+  --player-edge: rgba(214, 176, 104, 0.30);
+  --player-text: #f3ead9;
+  --player-text-dim: #b9ab95;
+  --player-accent: #f1d9a6;
+  --player-accent-tint: rgba(214, 176, 104, 0.16);
+  --island-resting-surface: linear-gradient(180deg, var(--player-face-top), var(--player-face));
+  --island-resting-edge: var(--player-edge);
+  --shadow-island-resting: inset 0 1px 0 rgba(255, 235, 200, 0.10), 0 5px 18px -12px rgba(0, 0, 0, 0.6);
+  --text: var(--player-text);
+  --text-dim: var(--player-text-dim);
+  --border: rgba(243, 234, 217, 0.16);
+  --bg: #121110;
+}
+
+:root[data-flavor="player"] :is(#pillSpace, #pillMiniOpen, #pillMiniSpaces, #pillDots, #pillInsecure,
+  #pillShortcuts, #pillPrivateChip, #pillSourceChip, #pillCapture, #pillDisplayShare, #pillFillHint,
+  #pillShield, #pillActions, #islandPill > .pill-sep:not(.player-brand-sep, .player-blanc-sep)) {
+  display: none !important;
+}
+
+:root[data-flavor="player"] #islandPill { color: var(--player-text); cursor: default; }
+
+:root[data-flavor="player"] .player-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+:root[data-flavor="player"] .player-brand[hidden] { display: none; }
+
+.player-brand-mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: url("pages/player-mark.png") center / cover no-repeat;
+  flex: 0 0 auto;
+}
+
+:root[data-flavor="player"] .player-brand-sep { display: block; }
+:root[data-flavor="player"] .player-blanc-sep:has(+ #pillBlanc:not([hidden])) { display: block; }
+
+:root[data-flavor="player"] .player-blanc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px 5px 7px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--player-accent-tint);
+  color: var(--player-accent);
+  font: inherit;
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+:root[data-flavor="player"] .player-blanc[hidden] { display: none; }
+:root[data-flavor="player"] .player-blanc:hover { background: rgba(214, 176, 104, 0.26); }
+:root[data-flavor="player"] .player-blanc:focus-visible { outline: 2px solid var(--player-accent); outline-offset: 1px; }
+
+.player-blanc-mark {
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
+  mask: url("pages/sunrise-favicon-mark.png") center / contain no-repeat;
+}
+
+/* One line under the Island, part of the chrome band (the page sits below it
+   while it shows). */
+.player-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 32px));
+  margin: 0 auto 8px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--player-edge);
+  border-radius: 12px;
+  background: var(--player-face);
+  color: var(--player-text);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.player-notice[hidden] { display: none; }
+.player-notice-text strong { font-weight: 650; }
+.player-notice-action {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(243, 234, 217, 0.10);
+  color: var(--player-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.player-notice-action:hover { background: rgba(243, 234, 217, 0.16); }

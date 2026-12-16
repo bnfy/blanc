@@ -14,23 +14,61 @@ final class TabModel: Identifiable {
     /// Whether the web view has committed a page yet. Until then it would show
     /// WebKit's blank white, so the page area keeps the theme's background.
     var hasCommitted = false
+    /// What went wrong with a load that left this tab with no page at all.
+    /// The tab shows it, with Try again, where the page would be.
+    var loadFailure: LoadFailure?
+    /// A tab a page opened (`window.open`, a link with a target), which that
+    /// page may also close.
+    @ObservationIgnored var openedByPage = false
+    /// Request Desktop Website: this tab asks sites for what they give a Mac,
+    /// until it's closed or asked for the phone's again.
+    @ObservationIgnored var wantsDesktopSite = false
+    /// How far the page's load has got, 0 to 1, for the Island's hairline.
+    var loadProgress: Double = 0
+    @ObservationIgnored private var progressObservation: NSKeyValueObservation?
     var pageTitle = ""
+    /// Whether the document on screen is the Start Page. Unlike `currentURL`,
+    /// which follows WebKit's address as soon as a load starts, it changes when
+    /// the next page commits: until then the Start Page is still what shows, and
+    /// keeps its edge-to-edge insets (`WebView.configureInsets`), or it would be
+    /// laid out again, shorter, while the tapped site loads.
+    var showsStartPage = false
     /// Never saved, synced or recorded in History; its web data lives only in
     /// memory (`TabsManager.privateDataStore`).
     let isPrivate: Bool
     var thumbnail: UIImage?
+    /// The whole page, for growing out of its card. Kept apart from `thumbnail`
+    /// so a new picture never redraws the grid.
+    @ObservationIgnored var pagePicture: UIImage?
+    /// How far down the page's content began in that picture: off screen, a
+    /// web view has no safe area to clear.
+    @ObservationIgnored var pagePictureTop: CGFloat = 0
     /// The group this tab belongs to (M17), nil when ungrouped.
     var groupId: String?
     var pinned = false
     /// The shared record's id while this tab is in a shared Space (M17c).
     var sharedTabId: String?
-    var reader: ReaderController?
+    var reader: ReaderController? {
+        didSet {
+            readerPinch = reader.map { PagePinchWatcher(webView: $0.webView) { [weak self] in self?.onPagePinch?($0) } }
+        }
+    }
     var readerAvailable = false
     var readerGeneration = 0
     var readerAllowed = true
     var readerBusy = false
     @ObservationIgnored private var readerURLObservation: NSKeyValueObservation?
     @ObservationIgnored private var titleObservation: NSKeyValueObservation?
+    @ObservationIgnored private var historyObservations: [NSKeyValueObservation] = []
+    /// Off once the person clears their history or site data: a live web view
+    /// can't forget its list, so it just never goes to disk.
+    @ObservationIgnored var savesHistory = true
+    /// Which saved Back and Forward list is this tab's; kept across a relaunch.
+    @ObservationIgnored var historyId = UUID().uuidString
+    /// A pinch in on the page, which moves it into the tab grid.
+    @ObservationIgnored var onPagePinch: ((PagePinchUpdate) -> Void)?
+    @ObservationIgnored private var pagePinch: PagePinchWatcher?
+    @ObservationIgnored private var readerPinch: PagePinchWatcher?
     @ObservationIgnored private var pageColorObservation: NSKeyValueObservation?
     @ObservationIgnored private var scrollObservation: NSKeyValueObservation?
     /// Whether the Island has tucked away for this page's scrolling. Changed
@@ -50,6 +88,8 @@ final class TabModel: Identifiable {
     /// The web view if this tab has made one. Lookups across every tab use
     /// this, so they never make one for a quiet tab.
     var existingWebView: WKWebView? { storage }
+    /// The scripts this tab's pages start with, before its web view exists (a quiet tab's) too.
+    var userContentController: WKUserContentController { configuration.userContentController }
     /// The tab's web view, made on first use (without loading anything).
     var webView: WKWebView {
         if let storage { return storage }
@@ -68,6 +108,7 @@ final class TabModel: Identifiable {
          quiet: Bool = false, load: Bool = true) {
         self.isPrivate = isPrivate
         self.currentURL = url
+        self.showsStartPage = StartPageBridge.isStartPage(url)
         self.addressText = url.absoluteString
         self.pageTitle = title
         self.configuration = configuration
@@ -80,11 +121,12 @@ final class TabModel: Identifiable {
         }
     }
 
-    /// Loads a quiet tab's page; nothing for a tab that is already live.
-    func wake() {
+    /// Loads a quiet tab's page, with its saved Back and Forward list if it has
+    /// one; nothing for a tab that is already live.
+    func wake(history: Data? = nil) {
         guard isQuiet else { return }
         isQuiet = false
-        navigationDelegate.wake(currentURL, in: webView)
+        navigationDelegate.wake(currentURL, in: webView, history: history)
     }
 
     private func makeWebView() -> WKWebView {
@@ -93,12 +135,15 @@ final class TabModel: Identifiable {
         webView.isFindInteractionEnabled = true
         webView.navigationDelegate = navigationDelegate
         webView.uiDelegate = uiDelegate
+        pagePinch = PagePinchWatcher(webView: webView) { [weak self] in self?.onPagePinch?($0) }
         // pushState/replaceState and fragment changes do not consistently
         // produce a finished navigation. Invalidate stale reader snapshots
         // from WebKit's actual document URL as well as delegate callbacks.
         readerURLObservation = webView.observe(\.url, options: [.new]) { [weak self] webView, _ in
             Task { @MainActor [weak self, weak webView] in
-                guard let self, let url = webView?.url else { return }
+                // A failed load from the Start Page puts its address back;
+                // the tab keeps the one that failed (`LoadFailureView`).
+                guard let self, let url = webView?.url, self.loadFailure == nil else { return }
                 self.navigationDelegate.applyURL(url, to: self)
             }
         }
@@ -107,6 +152,25 @@ final class TabModel: Identifiable {
             Task { @MainActor [weak self, weak webView] in
                 guard let self, let title = webView?.title else { return }
                 self.navigationDelegate.applyTitle(title)
+            }
+        }
+        // Sites that change pages with pushState finish no navigation, so Back
+        // and Forward follow WebKit directly.
+        historyObservations = [
+            webView.observe(\.canGoBack, options: [.new]) { [weak self] webView, _ in
+                Task { @MainActor [weak self, weak webView] in
+                    if let webView { self?.canGoBack = webView.canGoBack }
+                }
+            },
+            webView.observe(\.canGoForward, options: [.new]) { [weak self] webView, _ in
+                Task { @MainActor [weak self, weak webView] in
+                    if let webView { self?.canGoForward = webView.canGoForward }
+                }
+            },
+        ]
+        progressObservation = webView.observe(\.estimatedProgress, options: [.new]) { [weak self] webView, _ in
+            Task { @MainActor [weak self, weak webView] in
+                if let webView { self?.loadProgress = webView.estimatedProgress }
             }
         }
         // The pull's spinner and the Island take the style that shows against
@@ -145,13 +209,18 @@ final class TabModel: Identifiable {
         navigationDelegate.load(dest, in: webView)
     }
 
+    /// Twice the detail for an iPad-sized page, whose cards are drawn bigger.
+    static func thumbnailSide(_ page: CGSize) -> CGFloat { min(page.width, page.height) >= 600 ? 640 : 320 }
+
     /// In-memory square preview of the last visible page, including native glass.
     /// Never mount or load background tabs just to produce a thumbnail.
     @MainActor
-    func captureThumbnail(allowCovered: Bool = false) {
+    func captureThumbnail(allowCovered: Bool = false, afterScreenUpdates: Bool = true) {
+        // A load that failed left the web view empty: its card names the site.
+        guard loadFailure == nil else { return forgetPictures() }
         guard let webView = storage, let window = webView.window, allowCovered || window.rootViewController?.presentedViewController == nil,
               webView.bounds.width > 0, webView.bounds.height > 0 else { return }
-        let side: CGFloat = 320
+        let side = Self.thumbnailSide(webView.bounds.size)
         let scale = side / min(webView.bounds.width, webView.bounds.height)
         let size = CGSize(width: webView.bounds.width * scale, height: webView.bounds.height * scale)
         let rect = CGRect(x: (side - size.width) / 2, y: currentURL.scheme == "blanc" ? (side - size.height) / 2 : 0, width: size.width, height: size.height)
@@ -161,9 +230,11 @@ final class TabModel: Identifiable {
         // hierarchy rect. Capture at its real size, then crop/downsample.
         var drawn = false
         let full = UIGraphicsImageRenderer(bounds: webView.bounds, format: format).image { _ in
-            drawn = webView.drawHierarchy(in: webView.bounds, afterScreenUpdates: true)
+            drawn = webView.drawHierarchy(in: webView.bounds, afterScreenUpdates: afterScreenUpdates)
         }
         guard drawn else { return }
+        pagePicture = full
+        pagePictureTop = webView.safeAreaInsets.top
         thumbnail = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
             full.draw(in: rect)
         }
@@ -172,23 +243,34 @@ final class TabModel: Identifiable {
     @MainActor
     func capturePreparedThumbnail() async {
         let url = currentURL
+        guard loadFailure == nil else { return forgetPictures() }
         guard let webView = storage else { return }
         if url.scheme == "blanc" {
             captureThumbnail(allowCovered: true)
             return
         }
         let configuration = WKSnapshotConfiguration()
-        configuration.snapshotWidth = 320
+        // The side is the page's short one: a page wider than tall would otherwise be scaled up.
+        let bounds = webView.bounds.size
+        configuration.snapshotWidth = NSNumber(value: Double(Self.thumbnailSide(bounds) * max(1, bounds.width / max(bounds.height, 1))))
         guard let full = try? await webView.takeSnapshot(configuration: configuration),
               currentURL == url, !Task.isCancelled, full.size.width > 0, full.size.height > 0 else { return }
-        let side: CGFloat = 320
+        let side = Self.thumbnailSide(webView.bounds.size)
         let factor = side / min(full.size.width, full.size.height)
         let size = CGSize(width: full.size.width * factor, height: full.size.height * factor)
         let format = UIGraphicsImageRendererFormat()
+        format.scale = 2
+        pagePicture = UIGraphicsImageRenderer(size: full.size, format: format).image { _ in full.draw(at: .zero) }
+        pagePictureTop = webView.safeAreaInsets.top
         format.scale = 1
         thumbnail = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
             full.draw(in: CGRect(x: (side - size.width) / 2, y: 0, width: size.width, height: size.height))
         }
+    }
+
+    private func forgetPictures() {
+        if thumbnail != nil { thumbnail = nil }
+        pagePicture = nil
     }
 
     /// The Start Page keeps its Island: it's the page's own address bar.
@@ -216,7 +298,19 @@ final class TabModel: Identifiable {
 
     func goBack() { storage?.goBack() }
     func goForward() { storage?.goForward() }
-    func reload() { storage?.reload() }
+    /// With no page to reload, a failed load's address is tried once more.
+    func reload() {
+        if loadFailure != nil { retryFailedLoad() } else { storage?.reload() }
+    }
+    /// Asks the site for its desktop or phone version and loads the page again.
+    func setDesktopSite(_ desktop: Bool) {
+        wantsDesktopSite = desktop
+        reload()
+    }
+    func retryFailedLoad() {
+        guard let failure = loadFailure else { return }
+        navigationDelegate.retry(failure.url ?? currentURL, in: webView)
+    }
     func stop() {
         storage?.stopLoading()
         endPullToRefresh()

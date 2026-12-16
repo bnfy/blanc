@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 @testable import Blanc
 
 final class SettingsStoreTests: XCTestCase {
@@ -29,6 +30,41 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(store.adblockEnabled, false)
     }
 
+    func testVisualThemeDefaultsToChampagne() {
+        XCTAssertEqual(SettingsStore(directory: tmpDir()).visualTheme, .champagne)
+        XCTAssertEqual(BlancSettingsDefaults.visualTheme, .champagne)
+    }
+
+    func testVisualThemeSurvivesRelaunch() throws {
+        let dir = tmpDir()
+        let store = SettingsStore(directory: dir)
+        store.update(visualTheme: .sage)
+        store.flush()
+        XCTAssertEqual(SettingsStore(directory: dir).visualTheme, .sage)
+        let data = try Data(contentsOf: store.testFileURL)
+        let dict = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(dict["visualTheme"] as? String, "sage")
+    }
+
+    /// A theme this build doesn't know (a newer app wrote it) stays on disk
+    /// and isn't applied, until the person picks one here.
+    func testUnknownStoredVisualThemeIsKeptNotApplied() throws {
+        let dir = tmpDir()
+        writeJSON(["visualTheme": "aurora"], to: dir)
+        let store = SettingsStore(directory: dir)
+        XCTAssertEqual(store.visualTheme, .champagne)
+        store.update(adblockEnabled: false)
+        store.flush()
+        let data = try Data(contentsOf: store.testFileURL)
+        let dict = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(dict["visualTheme"] as? String, "aurora")
+        store.update(visualTheme: .midnight)
+        store.flush()
+        let data2 = try Data(contentsOf: store.testFileURL)
+        let dict2 = try XCTUnwrap(JSONSerialization.jsonObject(with: data2) as? [String: Any])
+        XCTAssertEqual(dict2["visualTheme"] as? String, "midnight")
+    }
+
     func testRoundTrip() {
         let dir = tmpDir()
         let store = SettingsStore(directory: dir)
@@ -50,6 +86,34 @@ final class SettingsStoreTests: XCTestCase {
         store.update(islandTucksOnScroll: false)
         store.flush()
         XCTAssertFalse(SettingsStore(directory: dir).islandTucksOnScroll)
+    }
+
+    /// Back and Forward are always on the Island now, so the old switch's saved
+    /// value goes at the next save, while keys from a newer build still stay.
+    /// Back and Forward are on the iPhone Island until the person turns them
+    /// off; the choice survives a relaunch.
+    func testIslandBackForwardIsOnByDefaultAndPersistsWhenOff() {
+        let dir = tmpDir()
+        let store = SettingsStore(directory: dir)
+        XCTAssertTrue(store.islandBackForward)
+        store.update(islandBackForward: false)
+        store.flush()
+        XCTAssertFalse(SettingsStore(directory: dir).islandBackForward)
+    }
+
+    /// The old switch was off by default and saved that way, so its value is
+    /// dropped rather than carried over: those phones get the arrows too.
+    func testTheRetiredBackAndForwardSwitchIsDroppedOnSave() throws {
+        let dir = tmpDir()
+        writeJSON(["islandHistoryButtons": false, "aNewerKey": 1], to: dir)
+        let store = SettingsStore(directory: dir)
+        XCTAssertTrue(store.islandBackForward)
+        store.update(islandTucksOnScroll: false)
+        store.flush()
+        let data = try Data(contentsOf: dir.appendingPathComponent("settings.json"))
+        let saved = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertNil(saved["islandHistoryButtons"])
+        XCTAssertEqual(saved["aNewerKey"] as? Int, 1)
     }
 
     /// The Island sits along the bottom unless the person moves it to the top;
@@ -110,5 +174,32 @@ final class SettingsStoreTests: XCTestCase {
         let store = SettingsStore(directory: dir)
         XCTAssertEqual(store.theme, BlancSettingsDefaults.theme)
         XCTAssertEqual(store.searchEngine, BlancSettingsDefaults.searchEngine)
+    }
+}
+
+final class LaunchPlaceholderTests: XCTestCase {
+    func testChosenDarkOnALightSystemIsDark() {
+        let style = launchPlaceholderStyle(preference: .dark, visualTheme: .sage, systemScheme: .light)
+        XCTAssertEqual(style.scheme, .dark)
+        XCTAssertEqual(style.background, BrowserStyle(scheme: .dark, visualTheme: .sage).background)
+    }
+
+    func testChosenLightOnADarkSystemIsLight() {
+        XCTAssertEqual(launchPlaceholderStyle(preference: .light, visualTheme: .champagne, systemScheme: .dark).scheme, .light)
+    }
+
+    func testSystemFollowsTheSystem() {
+        XCTAssertEqual(launchPlaceholderStyle(preference: .system, visualTheme: .champagne, systemScheme: .dark).scheme, .dark)
+        XCTAssertEqual(launchPlaceholderStyle(preference: .system, visualTheme: .champagne, systemScheme: .light).scheme, .light)
+    }
+
+    func testSavedAppearanceReadsTheFileWithoutAStore() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("Launch-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try Data(#"{"theme":"dark","visualTheme":"sage"}"#.utf8).write(to: dir.appendingPathComponent("settings.json"))
+        let saved = SettingsStore.savedAppearance(directory: dir)
+        XCTAssertEqual(saved.theme, .dark)
+        XCTAssertEqual(saved.visualTheme, .sage)
+        XCTAssertEqual(SettingsStore.savedAppearance(directory: dir.appendingPathComponent("none")).theme, BlancSettingsDefaults.theme)
     }
 }

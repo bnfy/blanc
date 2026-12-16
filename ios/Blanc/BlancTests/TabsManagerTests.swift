@@ -412,6 +412,21 @@ final class TabsManagerTests: XCTestCase {
         XCTAssertEqual(m.settingsStore.theme, .dark)
     }
 
+    func testAliasIsAppliedAsCanonical() {
+        let m = makeManager()
+        m.applySettingsPatch(["visualTheme": "neutral"])
+        XCTAssertEqual(m.settingsStore.visualTheme, .monochrome)
+        m.applySettingsPatch(["visualTheme": "sunrise"])
+        XCTAssertEqual(m.settingsStore.visualTheme, .champagne)
+    }
+
+    func testUnknownSyncedThemeIsNotApplied() {
+        let m = makeManager()
+        m.applySettingsPatch(["visualTheme": "sage"])
+        m.applySettingsPatch(["visualTheme": "aurora"])
+        XCTAssertEqual(m.settingsStore.visualTheme, .sage)
+    }
+
     func testPatchSearchEngineUpdatesNormalizer() {
         let m = makeManager()
         m.applySettingsPatch(["searchEngine": "google"])

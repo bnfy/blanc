@@ -20,7 +20,14 @@ final class DuoUITests: XCTestCase {
     let site = app.buttons["pill.palette"]
     let back = app.buttons["pill.back"], forward = app.buttons["pill.forward"]
     XCTAssertTrue(back.waitForExistence(timeout: 5))
-    XCTAssertFalse(forward.isEnabled, "nowhere to go forward yet")
+    XCTAssertFalse(forward.exists, "nowhere to go forward yet")
+    // Stop stands in New tab's place while the first page loads, which on
+    // a slow runner can take a while.
+    let plus = app.buttons["New tab"]
+    XCTAssertTrue(plus.waitForExistence(timeout: 30), "New tab, once the page has loaded")
+    XCTAssertLessThanOrEqual(back.frame.maxX, site.frame.minX)
+    XCTAssertGreaterThan(plus.frame.midX, site.frame.maxX)
+    XCTAssertFalse(app.buttons["Reload page"].exists)
 
     site.tap()
     let input = app.textFields["island.address"]
@@ -34,15 +41,17 @@ final class DuoUITests: XCTestCase {
     back.tap()
     let com = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "example.com"), object: site)
     XCTAssertEqual(XCTWaiter().wait(for: [com], timeout: 15), .completed, site.label)
+    XCTAssertTrue(forward.waitForExistence(timeout: 5))
     XCTAssertTrue(forward.isEnabled)
   }
 
   func testThePaletteGrowsFromTheIsland() throws {
     let app = try launch()
     let site = app.buttons["pill.palette"]
-    // The Island ends with its 44 pt New tab button, which reports only its icon.
-    let newTab = app.buttons["New tab"].firstMatch.frame
-    let islandEnd = newTab.midX + 22
+    // Stop stands in New tab's place while the first page loads.
+    let plus = app.buttons["New tab"]
+    XCTAssertTrue(plus.waitForExistence(timeout: 30), "New tab, once the page has loaded")
+    let restingWidth = plus.frame.maxX - app.buttons["pill.back"].frame.minX
     site.tap()
 
     let panel = app.otherElements["palette.panel"]
@@ -50,7 +59,8 @@ final class DuoUITests: XCTestCase {
     let input = app.textFields["island.address"]
     XCTAssertTrue(input.waitForExistence(timeout: 5))
     XCTAssertTrue(input.frame.minY > panel.frame.midY, "the address row is at the panel's bottom")
-    XCTAssertLessThan(abs(panel.frame.maxX - islandEnd), 1, "in the Island's place: panel \(panel.frame), New tab \(newTab), window \(app.windows.firstMatch.frame)")
+    XCTAssertGreaterThan(panel.frame.width, restingWidth)
+    XCTAssertEqual(panel.frame.midX, app.windows.firstMatch.frame.midX, accuracy: 2)
     XCTAssertLessThanOrEqual(panel.frame.width, 600)
     attach(app, "palette panel")
 

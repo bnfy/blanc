@@ -8,6 +8,8 @@
     "it": "Informal tu throughout (standard Italian software convention); sentence case; typographic quotes «…» or “…”; elide articles and prepositions before vowels (l’, dell’)."
   },
   "fixed": [
+    "Blancmail",
+    "Blanc Player",
     "Blanc",
     "Blanc Blocker",
     "Blanc Patron",
@@ -167,7 +169,9 @@
   },
   "sameAsSource": {
     "de": [
+      "favorites.manager.editName",
       "about.chromium",
+      "onboarding.step.import",
       "settings.language.system",
       "glance.eyebrow",
       "pill.downloads",
@@ -243,7 +247,9 @@
       "settings.sync.devices.platform.linux",
       "settings.sync.devices.platform.ios",
       "settings.general.miniWindow.shortcut.altCmdN",
-      "ios.settings.islandPosition"
+      "ios.settings.islandPosition",
+      "start.widgets.heading",
+      "player.settings.version"
     ],
     "es": [
       "about.chromium",
@@ -300,7 +306,9 @@
       "settings.sync.devices.platform.win32",
       "settings.sync.devices.platform.linux",
       "settings.sync.devices.platform.ios",
-      "settings.general.miniWindow.shortcut.altCmdN"
+      "settings.general.miniWindow.shortcut.altCmdN",
+      "start.widgets.heading",
+      "player.menu.zoomWindow"
     ],
     "fr": [
       "about.chromium",
@@ -367,7 +375,10 @@
       "settings.sync.devices.platform.linux",
       "settings.sync.devices.platform.ios",
       "settings.general.miniWindow.shortcut.altCmdN",
-      "ios.settings.islandPosition"
+      "ios.settings.islandPosition",
+      "start.widgets.heading",
+      "player.settings.sites",
+      "player.settings.version"
     ],
     "pt-BR": [
       "about.chromium",
@@ -423,7 +434,10 @@
       "settings.sync.devices.platform.win32",
       "settings.sync.devices.platform.linux",
       "settings.sync.devices.platform.ios",
-      "settings.general.miniWindow.shortcut.altCmdN"
+      "settings.general.miniWindow.shortcut.altCmdN",
+      "start.widgets.heading",
+      "player.menu.zoomWindow",
+      "player.settings.sites"
     ],
     "it": [
       "about.chromium",
@@ -492,7 +506,8 @@
       "settings.sync.devices.platform.win32",
       "settings.sync.devices.platform.linux",
       "settings.sync.devices.platform.ios",
-      "settings.general.miniWindow.shortcut.altCmdN"
+      "settings.general.miniWindow.shortcut.altCmdN",
+      "player.menu.zoomWindow"
     ]
   }
 }

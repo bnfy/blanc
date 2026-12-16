@@ -47,6 +47,7 @@
   const shieldPopProviderScope = document.getElementById('shieldPopProviderScope');
   const shieldPopAvailability = document.getElementById('shieldPopAvailability');
   const shieldPopUblock = document.getElementById('shieldPopUblock');
+  const shieldPopRestartUblock = document.getElementById('shieldPopRestartUblock');
   const shieldPopTitle = document.getElementById('shieldPopTitle');
   const shieldPopSummary = document.getElementById('shieldPopSummary');
   const shieldPopChooser = document.getElementById('shieldPopChooser');
@@ -57,6 +58,7 @@
   let shieldChoosing = false;
   let shieldDraft = null;
   let shieldSaving = false;
+  let shieldRestartingUblock = false;
   let shieldSaveGeneration = 0;
   const capturePop = document.getElementById('capturePop');
   const capturePopHead = document.getElementById('capturePopHead');
@@ -169,6 +171,11 @@
   let historyEntries = [];
   // F52: the profile's archived tabs (projected rows; never private).
   let archivedEntries = [];
+  // A mini window's switcher also lists the profile's tabs elsewhere (#1734
+  // part 2): other windows and Spaces set aside; a pick that finds its tab
+  // gone leaves a notice until the input changes.
+  let elsewhereTabs = [];
+  let elsewhereNotice = '';
   // Spec D6: the one-time first-archive notice ({count}), or null.
   let archiveNotice = null;
   // Other devices' tab snapshots (tab sync). Renderer-local fold state —
@@ -246,6 +253,9 @@
   // a pull-once list would keep showing a stale "active" row after a switch
   // that happened elsewhere (another window, or this window's own command).
   let wsWorkspaces = [];
+  // Other local profiles' Spaces (spec 2026-11-19-spaces-across-profiles):
+  // id, name, colour, symbol and tab count only.
+  let wsOtherProfiles = [];
   let workspaceSwitcherOpen = false;
   let pendingPostImportWorkspacePrompt = false;
   // The theme space colours are drawn for: the private chrome is its own surface.
@@ -263,11 +273,13 @@
     placement: () => (mode === 'spaces' ? 'view' : 'anchored'),
     onOpenChange(open) {
       workspaceSwitcherOpen = open; window.browserAPI.setWorkspaceSwitcherOpen(open);
-      // Opened from the Island's space mark the menu is the whole overlay, so
-      // closing it closes the overlay and focus returns to the mark.
+      // Opened as its own overlay (the rail's space mark, or a command) the
+      // menu is the whole overlay, so closing it closes the overlay and focus
+      // returns to the mark, or the Island when the mark is hidden.
       if (!open && mode === 'spaces') window.browserAPI.closeOverlay('cancel');
     },
   });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => workspaceUI.repaintTrigger());
 
   // --- Drag to reorder (tab-drag.js; spec 2026-10-07) ---
   const dragApi = window.blancTabDrag;
@@ -505,28 +517,11 @@
   }
 
 
-  /** The page URL behind a `view-source:` URL, else null. Chromium's
-   * view-source: is a non-special scheme, so `new URL(...).host` is '' and
-   * the row would fall back to the literal "new tab".
-   * (Keep in sync with renderer.js.) */
-  function viewSourceTarget(url) {
-    if (!url?.startsWith('view-source:')) return null;
-    // A bare "view-source:" has no page behind it — null, not '', so callers
-    // can trust a truthy result to be a URL worth parsing.
-    return url.slice('view-source:'.length) || null;
-  }
-
   /** Short label for a tab's location: host for web pages (sans the noise
    * "www." carries in a list this dense), page name for internal ones,
    * empty for a blank new tab. */
   function tabDomain(tab) {
-    if (!tab?.url || tab.url.startsWith('blanc://newtab')) return '';
-    try {
-      const u = new URL(viewSourceTarget(tab.url) ?? tab.url);
-      return u.protocol === 'blanc:' ? `blanc://${u.host}` : u.host.replace(/^www\./, '');
-    } catch {
-      return tab.url;
-    }
+    return TabSections.locationLabel(tab?.url, { stripWww: true });
   }
 
   // `base` kept for parity with renderer.js's twin (the dot-peek reuses it
@@ -561,8 +556,13 @@
   // --- Dedicated Glance tab picker ---------------------------------------
 
   function eligibleGlanceTabs() {
+    // Pages already on screen can't be chosen: the main page, the current
+    // Glance, and the panes of a visible split, which Glance floats over
+    // (#1441). Taking a pane out of its split stays a tab-menu choice.
+    const shownSplit = (state.splits ?? []).find((s) => s.tabIds.includes(state.activeTabId));
     return state.tabs.filter((tab) =>
       tab.id !== state.activeTabId && tab.id !== state.glanceTabId
+      && !shownSplit?.tabIds.includes(tab.id)
     );
   }
 
@@ -882,7 +882,11 @@
       row.append(mute);
     }
 
-    if (tab.id !== state.activeTabId) {
+    // Glance floats over the page or over a whole visible split (#1441). A
+    // pane of a two-pane split leaves it for Glance (main's openTabMenuGlance,
+    // like the tab menu); a larger split's panes can't, so they get no button.
+    const shownSplit = (state.splits ?? []).find((s) => s.tabIds.includes(state.activeTabId));
+    if (tab.id !== state.activeTabId && !(shownSplit?.tabIds.includes(tab.id) && shownSplit.tabIds.length !== 2)) {
       const glance = document.createElement('button');
       const isGlance = tab.id === state.glanceTabId;
       glance.className = 'row-glance' + (isGlance ? ' on' : '');
@@ -944,6 +948,7 @@
   // provider name instead).
   const RESULT_TAGS = {
     tab: blancI18n.t('result.tag.tab'),
+    elsewhere: blancI18n.t('result.tag.tab'),
     favorite: blancI18n.t('result.tag.favorite'),
     history: blancI18n.t('result.tag.history'),
     group: blancI18n.t('result.tag.group'),
@@ -1242,6 +1247,7 @@
 
   function commitWorkspacesPayload(payload) {
     wsWorkspaces = Array.isArray(payload?.items) ? payload.items : [];
+    wsOtherProfiles = Array.isArray(payload?.otherProfiles) ? payload.otherProfiles : [];
     workspaceUI.apply({ ...payload, items: wsWorkspaces });
   }
   function applyWorkspacesPayload(payload) {
@@ -1869,14 +1875,30 @@
     return /^(?!\.)[^\s./?#:]+(?:\.[^\s./?#:]+)+(?::\d+)?([/?#][^\s]*)?$/u.test(trimmed);
   }
 
+  // Move to Space (#1734): the tabs a mini window's move would take, for the
+  // New space… editor. The payload lists this window's tabs; an unused start
+  // page (no history either way, as main's newTabPageUsed) stays behind.
+  function movingTabCount(payload) {
+    return (payload.tabs ?? []).filter((tab) => !(tab.url === 'blanc://newtab/' && !tab.canGoBack && !tab.canGoForward)).length;
+  }
+
   function switcherResults(query) {
     const results = [];
     // Spaces rank with groups: typing a space's name switches to it. The
-    // current space is already here, so it never appears.
+    // current space is already here, so it never appears. In a mini window
+    // a Space picked here is gone to; nothing moves (#1734 part 2).
     for (const w of wsWorkspaces) {
       if (w.active) continue;
       const s = matchScore(query, w.name);
       if (s) results.push({ kind: 'space', title: w.name, sub: blancI18n.t('result.groupCount', { count: w.tabCount }), workspace: w, score: s + 0.3 });
+    }
+    // Other profiles' Spaces open in a window of their profile; they rank
+    // just below this profile's.
+    for (const profile of wsOtherProfiles) {
+      for (const w of profile.items ?? []) {
+        const s = matchScore(query, w.name);
+        if (s) results.push({ kind: 'space', title: w.name, sub: blancI18n.t('ws.switcher.profileLabel', { profile: profile.name }), workspace: { ...w, profileId: profile.id, profileName: profile.name }, score: s + 0.2 });
+      }
     }
     // Group names rank above their member tabs — "wor" jumps to the whole
     // work cluster, not one tab in it.
@@ -1892,6 +1914,22 @@
       // and rail). The switcher sub is just the tab's domain.
       const sub = tabDomain(t);
       if (s) results.push({ kind: 'tab', title: t.title || blancI18n.t('tab.untitled'), sub, tab: t, score: s + 0.2 });
+    }
+    // A mini window's tabs elsewhere (#1734 part 2) rank just below its own
+    // tabs and above Favorites, saying which Space or window holds them.
+    if (state.miniWindow === true) {
+      for (const e of elsewhereTabs) {
+        const s = matchScore(query, matchableText(e.title, e.url));
+        if (s) results.push({
+          kind: 'elsewhere',
+          title: e.title,
+          sub: `${hostOfUrl(e.url)} · ${e.place ?? blancI18n.t('mini.switch.anotherWindow')}`,
+          url: e.url,
+          tab: { url: e.url, favicon: e.favicon },
+          key: e.key,
+          score: s + 0.15,
+        });
+      }
     }
     for (const f of favorites) {
       const s = matchScore(query, matchableText(f.title, f.url));
@@ -1934,7 +1972,7 @@
     return results
       .sort((a, b) => b.score - a.score)
       .filter((r) => {
-        const key = r.kind === 'tab' ? `tab:${r.tab.id}` : r.kind === 'group' ? `group:${r.group.id}` : r.kind === 'space' ? `space:${r.workspace.id}` : r.url;
+        const key = r.kind === 'tab' ? `tab:${r.tab.id}` : r.kind === 'group' ? `group:${r.group.id}` : r.kind === 'space' ? `space:${r.workspace.profileId ?? ''}:${r.workspace.id}` : r.kind === 'elsewhere' ? `elsewhere:${r.key}` : r.url;
         if (seen.has(key)) return false;
         seen.add(key);
         return true;
@@ -2002,8 +2040,9 @@
   function resultKey(result) {
     if (!result) return '';
     if (result.kind === 'group') return `group:${result.group.id}`;
-    if (result.kind === 'space') return `space:${result.workspace.id}`;
+    if (result.kind === 'space') return result.workspace.profileId ? `space:${result.workspace.profileId}:${result.workspace.id}` : `space:${result.workspace.id}`;
     if (result.kind === 'tab') return `tab:${result.tab.id}`;
+    if (result.kind === 'elsewhere') return `elsewhere:${result.key}`;
     if (result.kind === 'search') return `search:${result.query.toLowerCase()}`;
     if (result.kind === 'bang') return `bang:${result.code}:${result.query}`;
     if (result.kind === 'bangPick') return `bangPick:${result.code}`;
@@ -2020,6 +2059,22 @@
     if (result.kind === 'bang') {
       if (state.activeTabId) window.browserAPI.navigate(state.activeTabId, result.text);
       window.browserAPI.closeOverlay();
+      return;
+    }
+    // A tab elsewhere (#1734 part 2): main brings its window forward or opens
+    // its Space; the panel waits, and stays with a notice if it has gone.
+    if (result.kind === 'elsewhere') {
+      Promise.resolve(window.browserAPI.goToMiniSwitchTab(result.key)).then((reply) => {
+        if (reply?.ok) { window.browserAPI.closeOverlay(); return; }
+        // A tab that has gone leaves the list; a Space that couldn't open just
+        // now keeps its row for another try.
+        if (reply?.error === 'busy') elsewhereNotice = blancI18n.t('mini.switch.busy');
+        else {
+          elsewhereTabs = elsewhereTabs.filter((e) => e.key !== result.key);
+          elsewhereNotice = blancI18n.t('mini.switch.gone');
+        }
+        renderList();
+      }, () => {});
       return;
     }
     if (result.kind === 'group') window.browserAPI.focusGroup(result.group.id);
@@ -2642,6 +2697,11 @@
           ? visibleResults.map((r, i) => resultRow(r, i === activeIndex, i === enterIndex))
           : [emptyRow(blancI18n.t('list.noMatches'))])
       );
+      if (elsewhereNotice) {
+        const notice = emptyRow(elsewhereNotice);
+        notice.classList.add('command-notice');
+        islandList.prepend(notice);
+      }
     } else {
       selectedResultIndex = -1;
       const pinned = state.tabs.filter((t) => t.pinned && !t.groupId);
@@ -2755,6 +2815,8 @@
     // The private theme scope follows the active tab.
     if (activeTab()?.private) document.documentElement.dataset.theme = 'private';
     else delete document.documentElement.dataset.theme;
+    // The footer's Spaces button draws the space's tile for that theme.
+    workspaceUI.repaintTrigger();
     renderPanelChrome();
     renderList();
   }
@@ -3042,6 +3104,10 @@
         // From Move Group to Space ▸ the editor names the group (user data).
         workspaceUI.begin('new', null, { start: 'tabs', tabId: purpose.newSpaceTabIds,
           tabTitle: typeof purpose.newSpaceGroupName === 'string' ? purpose.newSpaceGroupName : blancI18n.t('tabsMenu.header', { count: purpose.newSpaceTabIds.length }) });
+      } else if (purpose?.miniNewSpace) {
+        // File → Move to Space ▸ → New space… in a mini window (#1734).
+        workspaceUI.begin('new', null, { start: 'mini', thisProfile: true,
+          tabTitle: blancI18n.t('tabsMenu.header', { count: movingTabCount(state) }) });
       } else if (purpose?.newSpaceTabId != null) {
         const tab = state.tabs.find((item) => item.id === purpose.newSpaceTabId);
         workspaceUI.begin('new', null, { start: 'tab', tabId: purpose.newSpaceTabId, tabTitle: tab?.customTitle || tab?.title || tab?.url || '' });
@@ -3254,6 +3320,8 @@
     shieldPopAvailability.textContent = controls.availability;
     shieldPopAvailability.hidden = !controls.availability;
     shieldPopUblock.hidden = !controls.canOpenUblock;
+    shieldPopRestartUblock.hidden = !controls.canRestartUblock;
+    shieldPopRestartUblock.disabled = shieldRestartingUblock;
     shieldPopToggle.hidden = v.variant !== 'site';
     shieldPopToggle.classList.toggle('on', v.on);
     shieldPopToggle.setAttribute('aria-checked', String(v.on));
@@ -3365,6 +3433,24 @@
   shieldPopUblock.addEventListener('click', () => {
     window.browserAPI.openBlockingPopup().catch(() => {});
   });
+  // Settings' Retry, one click from where the failure shows. The provider's
+  // state broadcast hides the button once uBO is starting again.
+  shieldPopRestartUblock.addEventListener('click', async () => {
+    if (shieldRestartingUblock) return;
+    shieldRestartingUblock = true;
+    renderShieldPop();
+    let restarted = false;
+    try {
+      restarted = await window.browserAPI.retryBlocking();
+    } catch {
+      // The status line reports a failure that remains.
+    }
+    shieldRestartingUblock = false;
+    // After a restart the provider's broadcast decides; until it lands the
+    // button stays hidden rather than offering a second, refused click.
+    if (restarted) shieldPopRestartUblock.hidden = true;
+    else if (mode === 'shield') renderShieldPop();
+  });
   document.getElementById('shieldPopClose').addEventListener('click', () => window.browserAPI.closeOverlay('escape'));
   shieldPopSettings.addEventListener('click', () => {
     window.browserAPI.closeOverlay();
@@ -3448,9 +3534,9 @@
     // Scaling warps the corners: a round corner under a non-uniform scale
     // renders as an ellipse, and no amount of pre-compensating the radius
     // holds it steady, because the radius interpolates linearly while the
-    // scale does not. The panel moves from the resting island's canonical
-    // 17px corner to its own 18px corner, so the corner barely moves at all —
-    // and with real width and height it doesn't.
+    // scale does not. The panel moves from the resting island's 14px corner
+    // to its own 18px corner, a small ease that real width and height keep
+    // round all the way.
     //
     // It also means the contents are revealed rather than squashed, so they
     // never rubber out on the way in.
@@ -3562,6 +3648,11 @@
   window.browserAPI.onOverlayShow((show) => {
     const { mode: next, prefill, purpose, pillRect } = show;
     searchPriorityResults = show.searchPriorityResults === true;
+    // The panel's side margin (styles.css #islandPanel): main widens it where
+    // the macOS window buttons sit beside the panel.
+    if (Number.isFinite(show.panelSideClearance)) {
+      document.documentElement.style.setProperty('--panel-side-clear', `${show.panelSideClearance}px`);
+    }
     stepHoverLeave({ type: 'open', hoverOpened: next === 'panel' && purpose?.hoverOpened === true });
     const wasOpen = mode === next;
     endOverlayExit();
@@ -3848,6 +3939,7 @@
     renderList();
   });
   addressInput.addEventListener('input', (e) => {
+    elsewhereNotice = '';
     // Typing switches the list out of its resting mode: end any drag first.
     islandDrag.cancel();
     siteInfoOpen = false;
@@ -4005,7 +4097,7 @@
   // --- State sync ---
 
   async function refreshSwitcherData() {
-    const [favoritesList, historyList, remoteList, workspacesPayload, bangsPayload, archivedList, notice, sentList] = await Promise.all([
+    const [favoritesList, historyList, remoteList, workspacesPayload, bangsPayload, archivedList, notice, sentList, elsewhereList] = await Promise.all([
       window.browserAPI.listFavorites(),
       window.browserAPI.listHistory({ limit: 300 }),
       window.browserAPI.listRemoteTabs(),
@@ -4014,7 +4106,11 @@
       window.browserAPI.archiveList(),
       window.browserAPI.archiveNotice(),
       window.browserAPI.listSentToThisDevice(),
+      // Main answers [] outside a mini window; asking always also covers a
+      // first panel that opens before the tabs payload says it is one.
+      window.browserAPI.listMiniSwitchTabs(),
     ]);
+    elsewhereTabs = Array.isArray(elsewhereList) ? elsewhereList : [];
     favorites = favoritesList;
     historyEntries = historyList;
     archivedEntries = Array.isArray(archivedList) ? archivedList : [];
@@ -4038,6 +4134,8 @@
     applyIslandSize(payload.islandSize);
     // Mini Window (#1138): no Spaces button in a mini window (CSS).
     document.documentElement.toggleAttribute('data-mini-window', payload.miniWindow === true);
+    // Move to Space (#1734): from a mini window the Spaces menu moves its tabs.
+    workspaceUI.setMoveMode(payload.miniWindow === true, { tabCount: movingTabCount(payload) });
     const activeTabChanged = payload.activeTabId !== state.activeTabId;
     if (JSON.stringify(payload.selectedTabIds ?? []) !== JSON.stringify(state.selectedTabIds ?? [])) {
       const count = payload.selectedTabIds?.length ?? 0;
@@ -4101,6 +4199,8 @@
     state = payload;
     applyIslandSize(payload.islandSize);
     document.documentElement.toggleAttribute('data-mini-window', payload.miniWindow === true);
+    // Move to Space (#1734): from a mini window the Spaces menu moves its tabs.
+    workspaceUI.setMoveMode(payload.miniWindow === true, { tabCount: movingTabCount(payload) });
     if (mode === 'glance') renderGlancePicker();
   });
 

@@ -4,6 +4,9 @@ const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
 const bookmarks = require('./bookmarks');
+const { isPlayer } = require('./flavor');
+const { allowsChannel, playerSettingsPatch } = require('./player-surface');
+const { pageIds, pageKeys, pagePath, pageEdit } = require('./favorites-page-args');
 const { parseNetscapeBookmarks } = require('./bookmark-import');
 const { createBrowserDataImportService } = require('./browser-data-import');
 
@@ -22,6 +25,7 @@ const RESTYLE_SCRIPT = `(() => {
   old.after(next);
 })()`;
 const history = require('./history');
+const StartWidgets = require('./start-widgets');
 const archive = require('./archive');
 const downloads = require('./downloads');
 const settings = require('./settings');
@@ -43,6 +47,7 @@ const { isTrustedPagesEvent } = require('./pages-ipc-trust');
 const { developmentBrandAssetPath } = require('./development-brand-preview');
 const { ublockBrandResourcePath } = require('./ublock-brand-resource');
 const { buildTrustReceipt, inspectLocalSignature } = require('./trust-receipt');
+const { downloadFolderState, checkDownloadFolder } = require('./download-folder');
 
 function trustLinksForVersion(version) {
   const release = encodeURIComponent(String(version));
@@ -203,6 +208,8 @@ function setupPages(hooks = {}) {
   const handle = (channel, hosts, fn) => {
     const expectedHosts = new Set(Array.isArray(hosts) ? hosts : [hosts]);
     ipcMain.handle(channel, (event, ...args) => {
+      // Blanc Player keeps only its own pages' calls (player-surface.js).
+      if (!allowsChannel(channel)) throw new Error(`${channel}: not in Blanc Player`);
       const trusted = isTrustedPagesEvent(event, {
         hosts: expectedHosts,
         sessions: expectedSessions,
@@ -218,6 +225,8 @@ function setupPages(hooks = {}) {
   const handleEvent = (channel, hosts, fn) => {
     const expectedHosts = new Set(Array.isArray(hosts) ? hosts : [hosts]);
     ipcMain.handle(channel, (event, ...args) => {
+      // Blanc Player keeps only its own pages' calls (player-surface.js).
+      if (!allowsChannel(channel)) throw new Error(`${channel}: not in Blanc Player`);
       const trusted = isTrustedPagesEvent(event, {
         hosts: expectedHosts,
         sessions: expectedSessions,
@@ -240,6 +249,14 @@ function setupPages(hooks = {}) {
 
   // The relay review is a distinct surface from Bring Your Tabs. The latter
   // owns blanc://tab-import/ and its richer local-session organizer.
+  // Blanc Player's Settings: its recent sites, and clearing one site's data.
+  handle('pages:player-settings:sites', 'player-settings', () => hooks.playerHome?.list()?.sites ?? []);
+  handle('pages:player-settings:clear-site-data', 'player-settings', (site) => hooks.playerSettings?.clearSiteData(String(site)) ?? false);
+  // Blanc Player's recent-sites window (spec 2026-11-30-blanc-player-reduced-role).
+  handle('pages:player-home:list', 'player-home', () => hooks.playerHome?.list() ?? { sites: [], blancAvailable: false });
+  handle('pages:player-home:open', 'player-home', (site) => hooks.playerHome?.open(String(site)) ?? false);
+  handle('pages:player-home:remove', 'player-home', (site) => hooks.playerHome?.remove(String(site)) ?? false);
+  handle('pages:player-home:open-blanc', 'player-home', () => hooks.playerHome?.openBlanc() ?? false);
   handle('pages:tab-handoff:get', 'tab-handoff', () =>
     hooks.tabHandoff?.get?.() ?? { state: 'empty' });
   handle('pages:tab-handoff:accept', 'tab-handoff', (destination) =>
@@ -247,7 +264,11 @@ function setupPages(hooks = {}) {
   handle('pages:tab-handoff:cancel', 'tab-handoff', () =>
     hooks.tabHandoff?.cancel?.() ?? { ok: true });
 
-  handle('pages:bookmarks:capabilities', 'bookmarks', () => ({ editable: true }));
+  // A private tab can show Favorites (typed, or the private Start Page's
+  // link) but never pins, so it offers no Pin.
+  handleEvent('pages:bookmarks:capabilities', 'bookmarks', (event) => (hooks.isPrivateSender?.(event.sender)
+    ? { editable: true, tree: true, pins: false }
+    : { editable: true, tree: true }));
   handle('pages:bookmarks:list', ['bookmarks', 'newtab'], () => bookmarks.listBookmarks());
   // Start Page pins (start-page-pins.js): one device-local list that the
   // Start Page and the Favorites page read and change; main tells both when it
@@ -282,9 +303,9 @@ function setupPages(hooks = {}) {
       const html = await file.readFile('utf8');
       const entries = parseNetscapeBookmarks(html);
       if (!entries.length) return { error: 'empty' };
-      const { added, skipped } = bookmarks.importBookmarks(entries);
+      const counts = bookmarks.importBookmarks(entries);
       hooks.onDataChanged?.();
-      return { added, skipped };
+      return counts;
     } catch {
       return { error: 'unreadable' };
     } finally {
@@ -295,9 +316,9 @@ function setupPages(hooks = {}) {
   handle('pages:bookmarks:import-browser', ['bookmarks', 'newtab'], async (id) => {
     const read = await browserImport.readSource(String(id ?? ''));
     if (read.error) return { error: read.error };
-    const { added, skipped } = bookmarks.importBookmarks(read.entries);
+    const counts = bookmarks.importBookmarks(read.entries);
     hooks.onDataChanged?.();
-    return { added, skipped, source: read.source };
+    return { ...counts, source: read.source };
   });
 
   // Bring Your Tabs gets a separate, exact-host surface from F30 Favorites
@@ -375,13 +396,41 @@ function setupPages(hooks = {}) {
     bookmarks.setBookmarkFolder(id, folder);
     hooks.onDataChanged?.();
   });
-  handle('pages:bookmarks:rename-folder', 'bookmarks', (oldName, newName) => {
-    bookmarks.renameFolder(oldName, newName);
-    hooks.onDataChanged?.();
+  handle('pages:bookmarks:rename-folder', 'bookmarks', (path, newName) => {
+    const result = bookmarks.renameFolder(pagePath(path), String(newName ?? '').slice(0, 200));
+    if (result?.ok) hooks.onDataChanged?.();
+    return result;
   });
   handle('pages:bookmarks:remove-folder', 'bookmarks', (name) => {
-    bookmarks.removeFolder(name);
-    hooks.onDataChanged?.();
+    const result = bookmarks.removeFolder(pagePath(name));
+    if (result?.ok) hooks.onDataChanged?.();
+    return result;
+  });
+
+  // The Favorites manager (F63): the folder tree, and edits to it. Each answers
+  // { ok: true, path? } or { ok: false, error }.
+  handle('pages:bookmarks:tree', 'bookmarks', () => bookmarks.getTree());
+  // An edit that changed something refreshes the heart and the Favorites menu.
+  const edited = (result) => {
+    if (result?.ok) hooks.onDataChanged?.();
+    return result;
+  };
+  handle('pages:bookmarks:create-folder', 'bookmarks', (parentPath, name) =>
+    edited(bookmarks.createFolder(pagePath(parentPath), String(name ?? '').slice(0, 200))));
+  handle('pages:bookmarks:move-folder', 'bookmarks', (path, newParentPath) =>
+    edited(bookmarks.moveFolder(pagePath(path), pagePath(newParentPath))));
+  handle('pages:bookmarks:move', 'bookmarks', (ids, path) =>
+    edited(bookmarks.moveFavorites(pageIds(ids), pagePath(path))));
+  handle('pages:bookmarks:reorder', 'bookmarks', (path, keys) =>
+    edited(bookmarks.reorderFolder(pagePath(path), pageKeys(keys))));
+  handle('pages:bookmarks:remove-many', 'bookmarks', (ids) =>
+    edited(bookmarks.removeBookmarks(pageIds(ids))));
+  // A favorite's name and address. A pinned favorite's Start Page pin
+  // follows. The page gets back only the row's new key.
+  handle('pages:bookmarks:edit', 'bookmarks', (id, changes) => {
+    const result = edited(bookmarks.editFavorite(...pageEdit(id, changes)));
+    if (result?.edited) hooks.startPins?.replace?.(result.edited.from.url, result.edited.to);
+    return result?.ok ? { ok: true, key: result.key } : result;
   });
 
   handle('pages:history:list', 'history', (opts) => history.listHistory(opts ?? {}));
@@ -430,6 +479,8 @@ function setupPages(hooks = {}) {
       deviceNames,
       // Which bangs were used is the Island's business, not the page's.
       recentBangs: _recentBangs,
+      // A path: the page gets downloadFolder's own projection below.
+      downloadFolder: _downloadFolder,
       ...rest
     } = settings.getSettings();
     return {
@@ -441,7 +492,9 @@ function setupPages(hooks = {}) {
     };
   };
 
-  handle('pages:settings:get', 'settings', () => ({
+  // Blanc's Settings, and Blanc Player's own short Settings page, share the
+  // calls listed with both hosts (spec 2026-11-30-blanc-player-reduced-role).
+  handle('pages:settings:get', ['settings', 'player-settings'], () => ({
     settings: clientSettings(),
     // Only non-secret metadata from this running process, never paths,
     // environment variables, account details or persisted settings.
@@ -460,17 +513,55 @@ function setupPages(hooks = {}) {
     searchEngines: Object.fromEntries(
       Object.entries(settings.SEARCH_ENGINES).map(([key, { label }]) => [key, label])
     ),
-    appIcons: settings.APP_ICON_LABELS,
+    // Blanc Player has one icon and no catalog to choose from.
+    appIcons: isPlayer() ? {} : settings.APP_ICON_LABELS,
     languages: hooks.i18n?.languagesInfo() ?? { active: 'en', system: 'en', options: [] },
+    downloadFolder: settingsDownloadFolder(),
   }));
-  handle('pages:settings:check-for-updates', 'settings', () => hooks.checkForUpdates());
+  // #1780: where downloads go. The page never sends a path: Change… opens
+  // the folder dialog here, and Use Downloads stores '' (the system folder).
+  function downloadFolderReply() {
+    return downloadFolderState(settings.getSettings().downloadFolder, app.getPath('downloads'),
+      (folder) => checkDownloadFolder(fs, folder));
+  }
+  // Settings must open even if the folder can't be read: the row then says so.
+  function settingsDownloadFolder() {
+    try {
+      return downloadFolderReply();
+    } catch {
+      return downloadFolderState(settings.getSettings().downloadFolder, '', () => 'missing');
+    }
+  }
+  handle('pages:settings:download-folder', 'settings', () => settingsDownloadFolder());
+  // One folder dialog at a time: a second Change… gets the open one's answer.
+  let choosingDownloadFolder = null;
+  handle('pages:settings:download-folder:choose', 'settings', () => {
+    choosingDownloadFolder ??= (async () => {
+      const current = downloadFolderReply();
+      const picked = await dialog.showOpenDialog(hooks.getMainWindow?.() ?? undefined, {
+        title: t('settings.general.downloadFolder.chooseTitle'),
+        defaultPath: current.missing ? app.getPath('downloads') : current.path,
+        properties: ['openDirectory', 'createDirectory'],
+      });
+      if (picked.canceled || !picked.filePaths.length) return { cancelled: true, folder: current };
+      settings.setDownloadFolder(picked.filePaths[0], app.getPath('downloads'));
+      return { folder: downloadFolderReply() };
+    })().finally(() => { choosingDownloadFolder = null; });
+    return choosingDownloadFolder;
+  });
+  handle('pages:settings:download-folder:reset', 'settings', () => {
+    settings.setDownloadFolder('', app.getPath('downloads'));
+    return { folder: downloadFolderReply() };
+  });
+  handle('pages:settings:check-for-updates', ['settings', 'player-settings'], () => hooks.checkForUpdates());
   handle('pages:settings:drm-status', 'settings', () => hooks.drm?.status() ?? { enabled: false, state: 'unsupported', version: null, canRestart: false });
   handle('pages:settings:drm-restart', 'settings', () => hooks.drm?.restart() ?? false);
   handle('pages:blocking:status', 'settings', () => hooks.blocking?.status() ?? null);
   handle('pages:blocking:retry', 'settings', () => hooks.blocking?.retry() ?? false);
   handle('pages:blocking:open', 'settings', (tool) => hooks.blocking?.open(tool) ?? false);
-  handle('pages:settings:set', 'settings', (partial) => {
-    const next = partial && typeof partial === 'object' ? { ...partial } : {};
+  handle('pages:settings:set', ['settings', 'player-settings'], (partial) => {
+    // Blanc Player writes only its own keys (player-surface.js).
+    const next = playerSettingsPatch(partial);
     if (!onePasswordAvailable()) {
       delete next.onePasswordEnabled;
       delete next.onePasswordAccount;
@@ -483,7 +574,7 @@ function setupPages(hooks = {}) {
   });
   // The only renderer write path for uiLanguage: sanitize() has no entry for
   // it, so pages:settings:set drops it like any unknown key.
-  handle('pages:settings:language', 'settings', (code, restart) =>
+  handle('pages:settings:language', ['settings', 'player-settings'], (code, restart) =>
     hooks.i18n?.changeUiLanguage(code, { restart }) ?? false);
   // F60 link routing. Targets are names and opaque ids only; the rules'
   // only write path is settings.setLinkRoutes(), which validates the list.
@@ -672,13 +763,22 @@ function setupPages(hooks = {}) {
       event.sender,
       options && typeof options === 'object' ? options : {},
     ) ?? []);
-  // The footer layout switcher. The value is enum-validated by setSettings,
-  // so an unknown name is a no-op rather than an error.
-  handle(
-    'pages:start:set-layout',
-    'newtab',
-    (name) => hooks.startPage?.setLayout?.(String(name ?? '')),
-  );
+  // The Start Page's widgets (start-widgets.js). Each write goes through the
+  // rules, is saved device-local by setNewtabWidgets() (which pushes the new
+  // status to every open Start Page) and resolves to what the page may see.
+  // A value the page cannot show rejects, so the page re-reads the saved one.
+  const saveWidgets = (next) => {
+    if (!next) throw new Error('Start Page widgets: value refused');
+    return StartWidgets.pageWidgets(settings.setNewtabWidgets(next));
+  };
+  handle('pages:start:set-widget', 'newtab', (name, on) =>
+    saveWidgets(StartWidgets.withWidget(settings.getNewtabWidgets(), name, on)));
+  handle('pages:start:set-shortcut-count', 'newtab', (count) =>
+    saveWidgets(StartWidgets.withShortcutCount(settings.getNewtabWidgets(), count)));
+  handle('pages:start:set-widget-place', 'newtab', (left, right) =>
+    saveWidgets(StartWidgets.withPlace(settings.getNewtabWidgets(), left, right)));
+  handle('pages:start:set-widget-size', 'newtab', (card, size) =>
+    saveWidgets(StartWidgets.withSize(settings.getNewtabWidgets(), card, size)));
   // A narrow footer capability: persist only this boolean and return only
   // its effective state. Never expose the settings or entitlement records.
   handle('pages:start:set-dynamic-wallpaper', 'newtab', (enabled) => {
@@ -748,12 +848,13 @@ function setupPages(hooks = {}) {
     hooks.startPage?.wallpaperChanged?.();
     return wallpaperReply(event);
   });
+  // The Island's band continues this page's wallpaper (start-backdrop.js):
+  // the page reports its layers; main answers with the band above it (0
+  // where the band stands aside) and paints the strip's copy itself.
+  handleEvent('pages:start:backdrop', 'newtab', (event, spec) =>
+    hooks.startPage?.backdrop?.(event.sender, spec) ?? { band: 0 });
   handleEvent('pages:start:open-mahjong', 'newtab', (event, background) =>
     hooks.startPage?.openMahjong?.(event.sender, background === true) === true);
-  handleEvent('pages:start:layout-used', 'newtab', (event, name) => {
-    if (!settings.NEWTAB_LAYOUTS.includes(name)) return false;
-    return hooks.telemetry?.newtabLayoutUsed?.(event.sender, name) === true;
-  });
   handle(
     'pages:start:focus-group',
     'newtab',
@@ -804,6 +905,9 @@ function setupPages(hooks = {}) {
   handle('pages:start:migration-checklist-dismiss', 'newtab', () => hooks.startPage?.dismissMigrationChecklist?.() === true);
   // Patron upgrade pill: closing it snoozes it for 90 days (main owns the clock).
   handle('pages:start:patron-callout-dismiss', 'newtab', () => hooks.startPage?.dismissPatronCallout?.() === true);
+  // Blancmail card: it folds down to its pill and opens again; it can't be closed.
+  handle('pages:start:blancmail-promo-minimize', 'newtab', (minimized) =>
+    hooks.startPage?.setBlancmailPromoMinimized?.(minimized === true) === true);
   handle('pages:start:whats-new-dismiss', 'newtab', () => hooks.startPage?.dismissWhatsNew?.() === true);
 
   // Standalone games invoke from their exact top-level document.
@@ -814,6 +918,11 @@ function setupPages(hooks = {}) {
   // its recorded certificate failure (certificate spec §4.4).
   handleEvent('pages:error:continue-unsafe', ['error'], (event) =>
     hooks.errorPage?.continueUnsafe?.(event.sender) ?? { ok: false, error: 'no-certificate-error' });
+  // Argument-free like the above: main resolves this tab and its profile.
+  handleEvent('pages:error:blocking-restartable', ['error'], (event) =>
+    hooks.errorPage?.blockingRestartable?.(event.sender) ?? false);
+  handleEvent('pages:error:blocking-restart', ['error'], (event) =>
+    hooks.errorPage?.restartBlocking?.(event.sender) ?? false);
 
   // Shared with the first-day default-browser signal (default-browser-status.js).
   const defaultBrowserStatus = createDefaultBrowserStatus({ app, platform: process.platform, execFileSync });
@@ -845,8 +954,12 @@ function setupPages(hooks = {}) {
   // renderer-side location.href could never open it.
   handle('pages:settings:welcome-tour', 'settings', () => hooks.startPage?.openWelcomeTour?.());
 
-  handle('pages:permissions:list', 'settings', () => listDecisions());
-  handle('pages:permissions:remove', 'settings', (key) => removeDecision(String(key)));
+  handle('pages:permissions:list', ['settings', 'player-settings'], () => listDecisions());
+  handle('pages:permissions:remove', ['settings', 'player-settings'], (key) => removeDecision(String(key)));
+
+  handle('pages:zoom:list', 'settings', () => hooks.pageZoom?.list() ?? []);
+  handle('pages:zoom:remove', 'settings', (site) => hooks.pageZoom?.remove(String(site)));
+  handle('pages:zoom:clear', 'settings', () => hooks.pageZoom?.clear());
 
   // Privacy reset for the usage ping's per-install id (see telemetry.js) —
   // from the next ping on, this install counts as brand new.

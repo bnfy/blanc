@@ -28,18 +28,26 @@ static int is_cdm(int argc, char **argv) {
   return type == 1 && subtype == 1 && sandbox == 1 && seatbelt == 1;
 }
 
+// The app whose helpers this dispatcher sits among: Blanc by default, or
+// Blanc Player when ecs-production-packaging.cjs builds Player (owner,
+// 2026-11-29). Only the names change; the routing rule does not.
+#ifndef BLANC_APP_NAME
+#define BLANC_APP_NAME "Blanc"
+#endif
+#define BLANC_HELPER BLANC_APP_NAME " Helper"
+
 int main(int argc, char **argv) {
   if (argc < 1 || !argv) return 126;
   char raw[PATH_MAX], source[PATH_MAX], destination[PATH_MAX];
   uint32_t size = sizeof(raw);
   if (_NSGetExecutablePath(raw, &size) || !realpath(raw, source)) return 126;
-  const char suffix[] = "/Blanc Helper.app/Contents/MacOS/Blanc Helper";
+  const char suffix[] = "/" BLANC_HELPER ".app/Contents/MacOS/" BLANC_HELPER;
   size_t length = strlen(source), tail = strlen(suffix);
   if (length <= tail || strcmp(source + length - tail, suffix)) return 126;
   source[length - tail] = '\0';
   const char *target = is_cdm(argc, argv)
-    ? "/Blanc Helper (Plugin).app/Contents/MacOS/Blanc Helper (Plugin)"
-    : "/Blanc Helper.app/Contents/MacOS/Blanc Core Helper";
+    ? "/" BLANC_HELPER " (Plugin).app/Contents/MacOS/" BLANC_HELPER " (Plugin)"
+    : "/" BLANC_HELPER ".app/Contents/MacOS/" BLANC_APP_NAME " Core Helper";
   if (snprintf(destination, sizeof(destination), "%s%s", source, target) >= (int)sizeof(destination)) return 126;
   argv[0] = destination;
   execv(destination, argv);

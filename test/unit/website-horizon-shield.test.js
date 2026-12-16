@@ -242,7 +242,13 @@ test('provider copy resolves to the verified public release with bronze display 
   // lead and the blocker grid, started by home.js.
   assert.match(privacy, /class="lead privacy-lead"[\s\S]*<HorizonShield variant="blocker" \/>[\s\S]*class="privacy-grid/);
   assert.match(read('site/src/scripts/home.js'), /initHorizonShield\(document\.querySelector\("\.horizon-study"\)/);
+  // The first-launch heading left the homepage. Still verify the release
+  // hashes for it below, and check its replacement in the family introduction.
+  const family = JSON.parse(read('docs/website-family-homepage-claims.json'));
+  assert.match(home, /Ad and tracker blocking is built in\./);
   for (const claim of ledger.claims) {
+    if (family.retired.some(item => item.source === (claim.source || ledger.source)
+      && item.exactWording === claim.exactWording)) continue;
     const source = read(claim.source || ledger.source).replace(/<br\s*\/?>/g, ' ').replace(/\s+/g, ' ');
     assert.ok(source.includes(claim.exactWording), claim.exactWording);
   }

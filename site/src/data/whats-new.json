@@ -1,9 +1,257 @@
 {
   "firstRelease": "1.36",
   "noPage": [
-    "1.42"
+    "1.42",
+    "1.47",
+    "1.48",
+    "1.55",
+    "1.56"
   ],
   "pages": [
+    {
+      "release": "1.54",
+      "highlights": [
+        {
+          "id": "mini-window-switch",
+          "tile": "Mini Window",
+          "title": "Switch to tabs and Spaces from a mini window",
+          "body": "Search in a mini window finds tabs in your other windows and in your Spaces, and the Spaces themselves. Pick one and Blanc takes you there. A mini window you hadn’t used yet closes behind you.",
+          "steps": [
+            "In a mini window, press `⌘L`, or `Ctrl+L` on Windows and Linux.",
+            "Type part of a tab’s title or a Space’s name, and pick it."
+          ],
+          "note": "To send links from other apps to a mini window, turn on Open links from other apps in a mini window in Settings → General. Links that match one of your link rules still go where the rule says.",
+          "learnMore": "/features/workspaces",
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/mini-window-switch-v1.54.0.webp",
+            "width": 1440,
+            "height": 1137,
+            "alt": "A Blanc mini window searching for van gogh, listing the Van Gogh Space and two of The Met’s Van Gogh pages open in another window."
+          }
+        },
+        {
+          "id": "download-folder",
+          "tile": "Downloads",
+          "title": "Choose where downloads go",
+          "body": "Pick the folder Blanc saves downloads to. Save As opens there too.",
+          "steps": [
+            "Open Settings → General → Browsing.",
+            "Next to Save files to, click Change… and choose a folder."
+          ],
+          "note": "If that folder goes missing, such as on an unplugged drive, Blanc asks where to save each download until it’s back. Use Downloads goes back to your Downloads folder.",
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/download-folder-v1.54.0.webp",
+            "width": 1440,
+            "height": 1080,
+            "alt": "Blanc’s Settings, General → Browsing, with Save files to set to a Blanc Downloads folder and Use Downloads and Change… beside it, above Ask where to save each file."
+          }
+        }
+      ]
+    },
+    {
+      "release": "1.53",
+      "highlights": [
+        {
+          "id": "move-a-mini-window-to-a-space",
+          "tile": "Mini Window",
+          "title": "Move a mini window to a Space",
+          "body": "Keep the tabs you opened in a mini window by moving them together into a Space. Blanc brings that Space forward with your tabs, groups, and splits.",
+          "steps": [
+            "Click the Spaces button beside Open in Blanc, or choose File → Move to Space.",
+            "Pick a Space in your current profile or choose New space…"
+          ],
+          "note": "If a tab can’t move, such as a private tab or one playing audio, all the tabs stay in the mini window and Blanc explains why.",
+          "learnMore": "/features/workspaces",
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/mini-window-move-to-space-v1.53.0.webp",
+            "width": 1440,
+            "height": 1137,
+            "alt": "A Blanc mini window shows the Move this window to menu with Reading, Projects, and New space over The Met’s page for Van Gogh’s Wheat Field with Cypresses."
+          }
+        },
+        {
+          "id": "favorites-and-redo-shortcuts",
+          "tile": "Keyboard shortcuts",
+          "title": "Favorites and Redo shortcuts",
+          "body": "On Mac, press `⌥⌘B` to open Favorites. Auto-hide the Island now uses `⇧⌘B`, and Close Window uses `⇧⌘W`.",
+          "note": "On Windows and Linux, `Ctrl+Y` redoes an edit, and `Ctrl+H` opens History.",
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/favorites-shortcut-v1.53.0.webp",
+            "width": 1440,
+            "height": 900,
+            "alt": "Blanc’s Favorites page on Mac with Art & design selected and four saved sites listed."
+          }
+        }
+      ]
+    },
+    {
+      "release": "1.52",
+      "highlights": [
+        {
+          "id": "spaces-across-profiles",
+          "tile": "Spaces",
+          "title": "Spaces across profiles",
+          "body": "With more than one profile, the Spaces menu lists every profile’s Spaces under its name. Choose one to open it in a window of its profile, with that profile’s own sign-ins, or make a new Space in another profile.",
+          "steps": [
+            "Press `⌘L`, or `Ctrl+L` on Windows and Linux.",
+            "Click the Spaces button at the bottom of the panel."
+          ],
+          "note": "With one profile, the menu looks as it did before.",
+          "learnMore": "/features/workspaces",
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/spaces-across-profiles-v1.52.0.webp",
+            "width": 1440,
+            "height": 900,
+            "alt": "Blanc’s Spaces menu open below the Island over The Met’s page for Monet’s Bridge over a Pond of Water Lilies, listing Reading and Home under Personal and Sprint and Clients under Work."
+          }
+        },
+        {
+          "id": "download-peek",
+          "tile": "Downloads",
+          "title": "See your download start, even with Auto-hide on",
+          "body": "Blanc saves a clicked download to your Downloads folder without asking. With Auto-hide on, the Island now shows for a few seconds when a download starts, its downloads button filling as the file arrives, so a download link no longer seems to do nothing.",
+          "steps": [
+            "Turn on Auto-hide the Island in Settings → General.",
+            "Click a download link on any page."
+          ],
+          "learnMore": "/features/island",
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/download-peek-v1.52.0.webp",
+            "width": 960,
+            "height": 600,
+            "alt": "The Island floating over The Met’s page for Vermeer’s Young Woman with a Water Pitcher just after a download started, its downloads button at the right half filled."
+          }
+        }
+      ]
+    },
+    {
+      "release": "1.51",
+      "highlights": [
+        {
+          "id": "start-widgets",
+          "tile": "Start Page",
+          "title": "Widgets on one Start Page",
+          "body": "The Start Page is now one page: the clock, with the week’s blocked count under it. Favorites and your other devices’ tabs are cards you turn on in Customize, drag to either side and resize. Over your own image the cards turn to frosted glass, and the image runs up behind the Island.",
+          "steps": [
+            "Open a new tab with `⌘T`, or `Ctrl+T` on Windows and Linux.",
+            "Click Customize and turn on Favorites or On your other devices."
+          ],
+          "note": "If you used Ledger, Shelf or Tally, your Start Page keeps what it showed.",
+          "learnMore": "/features/start-page",
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/start-widgets-v1.51.0.webp",
+            "width": 1440,
+            "height": 900,
+            "alt": "Blanc’s Start Page over Van Gogh’s Wheat Field with Cypresses, the painting running up behind the Island. A frosted Favorites card on the left lists nine favorites, and the clock reads 4:14 above 328 ads blocked this week and six shortcuts."
+          }
+        },
+        {
+          "id": "favorites-page",
+          "tile": "Favorites",
+          "title": "Favorites gets a page of its own",
+          "body": "Favorites now opens as a full page in a tab, with your folders on the left. Every favorite has a `⋮` menu to open, pin, move or remove it, and Edit… changes its name, address and folder. A pinned favorite stays pinned.",
+          "steps": [
+            "Type `/favorites` in the Island, or press `Ctrl+Shift+O` on Windows and Linux.",
+            "Click `⋮` beside a favorite, then Edit…"
+          ],
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/favorites-page-v1.51.0.webp",
+            "width": 1440,
+            "height": 900,
+            "alt": "Blanc’s Favorites page in a tab with the Work folder open, listing Clients, GitHub, Figma and Linear, and the Edit favorite dialog open on Linear with its name, address and folder."
+          }
+        }
+      ]
+    },
+    {
+      "release": "1.50",
+      "highlights": [
+        {
+          "id": "favorites-manager",
+          "tile": "Favorites",
+          "title": "Folders inside folders, in your order",
+          "body": "Favorites now opens a manager with your folders in a sidebar. Make folders inside folders, drag favorites and folders where you want them, select several at once, and search every folder. Deleting a folder keeps what was in it. One Bring my stuff to Blanc button imports favorites and open tabs from another browser, keeping its folders and their order.",
+          "steps": [
+            "Type `/favorites` in the Island, or press `Ctrl+Shift+O` on Windows and Linux.",
+            "Click New folder, or drag a favorite onto a folder in the sidebar."
+          ],
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/favorites-manager-v1.50.0.webp",
+            "width": 1440,
+            "height": 900,
+            "alt": "Blanc’s Favorites manager open over The Met’s page for Van Gogh’s Wheat Field with Cypresses. The sidebar shows Home and Work, with Clients and Research inside Work, and the Work folder lists Clients, Research and three favorites."
+          }
+        },
+        {
+          "id": "save-downloads",
+          "tile": "Downloads",
+          "title": "Downloads go straight to your Downloads folder",
+          "body": "Blanc no longer asks where to save each file you download. It goes to your Downloads folder, and a file with the same name as one already there gets a number added. A download a page starts without your click, and Save Image As…, still ask.",
+          "steps": [
+            "To be asked every time, open Settings → General.",
+            "Turn on Ask where to save each file."
+          ],
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/save-downloads-v1.50.0.webp",
+            "width": 1440,
+            "height": 900,
+            "alt": "Blanc’s Settings open to General over The Met’s page, with the Ask where to save each file switch turned off."
+          }
+        }
+      ]
+    },
+    {
+      "release": "1.49",
+      "highlights": [
+        {
+          "id": "mahjong-refresh",
+          "tile": "New Mahjong",
+          "title": "Mahjong, redesigned",
+          "body": "Mahjong now has Blanc’s Sunrise look in light and dark mode, with a simpler setup, a smaller results card and new tile artwork in three sets: Porcelain, Carved and Inlay. Clear three boards in a row and your next deal moves to the next set. On a wide window, the Burst rack sits beside the board.",
+          "steps": [
+            "On the Start Page, choose Mahjong at the bottom."
+          ],
+          "learnMore": "/features/start-page",
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/mahjong-refresh-v1.49.0.webp",
+            "width": 1440,
+            "height": 900,
+            "alt": "Mahjong in Blanc on the Turtle board in Burst mode, with cream tiles on a pale sunrise background and the Burst rack in a column beside the board."
+          },
+          "note": "A board keeps the set it was dealt in. Starting a new game partway through a board you’ve played on starts the count again."
+        },
+        {
+          "id": "spaces-button",
+          "tile": "Spaces",
+          "title": "Your Space, one click from ⌘L",
+          "body": "The closed Island no longer shows your Space’s mark, so it stays shorter. Open the panel, and the Spaces button at its bottom shows the Space you’re in, with its symbol and color. Click it to switch Spaces or start a new one.",
+          "steps": [
+            "Press `⌘L`, or `Ctrl+L` on Windows and Linux.",
+            "Click the Spaces button at the bottom right of the panel."
+          ],
+          "note": "With vertical tabs, your Space’s mark stays at the top of the side list.",
+          "learnMore": "/features/workspaces",
+          "media": {
+            "kind": "image",
+            "src": "/feature-captures/spaces-button-v1.49.0.webp",
+            "width": 1440,
+            "height": 900,
+            "alt": "Blanc’s ⌘L panel open over The Met’s page for Van Gogh’s Wheat Field with Cypresses. Its Spaces button shows a purple tile, and the Spaces menu below lists Work, Home, Painting class (checked) and Lisbon trip."
+          }
+        }
+      ]
+    },
     {
       "release": "1.46",
       "highlights": [
@@ -392,7 +640,7 @@
           "body": "Turn on Auto-hide the Island, and the page fills the window to its top edge. The Island slides back when you point at the top edge, rest the pointer near the top, or press `⌘L`.",
           "steps": [
             "Open Settings → General.",
-            "Turn on Auto-hide the Island, or press `⌘⌥B` (`Ctrl+Alt+B` on Windows and Linux)."
+            "Turn on Auto-hide the Island, or press `⇧⌘B` on Mac (`Ctrl+Alt+B` on Windows and Linux)."
           ],
           "note": "It’s off by default.",
           "learnMore": "/features/island",

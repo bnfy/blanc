@@ -9,6 +9,7 @@
     recentTabOrderAvailable,
     miniWindow,
     languages,
+    downloadFolder,
   } =
     await window.bowserPages.settings.get();
 
@@ -22,6 +23,8 @@
   // abort this whole IIFE, and removing a container first makes its children
   // un-findable by id (getElementById → null → `.addEventListener` throws).
   const { t } = blancI18n;
+  // The Default page zoom choices; page-zoom.js holds the same list.
+  const PAGE_ZOOM_OPTIONS = [50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200];
   const cap = capabilities ? new Set(capabilities) : null;
   const supports = (feature) => !cap || cap.has(feature);
 
@@ -32,7 +35,7 @@
   // Removals run one at a time and each reads the saved list afresh, so two
   // quick clicks can never write back a site the first one removed.
   let siteRemovals = Promise.resolve();
-  function renderSiteList({ list, input, hostnames, emptyKey, onRemove }) {
+  function renderSiteList({ list, input, hostnames, emptyKey, onRemove, detailOf }) {
     list.replaceChildren();
     if (hostnames.length === 0) {
       const empty = document.createElement('div');
@@ -61,7 +64,14 @@
         const buttons = list.querySelectorAll('.site-row-remove');
         (buttons[Math.min(index, buttons.length - 1)] ?? input).focus();
       });
-      row.append(name, remove);
+      row.append(name);
+      if (detailOf) {
+        const detail = document.createElement('span');
+        detail.className = 'site-row-detail';
+        detail.textContent = detailOf(hostname);
+        row.append(detail);
+      }
+      row.append(remove);
       list.append(row);
     });
   }
@@ -194,7 +204,6 @@
 
   // --- Core: theme / search engine / adblock (always supported) ---
   const theme = document.getElementById('theme');
-  const newtabLayout = document.getElementById('newtabLayout');
   const showWelcomeTour = document.getElementById('showWelcomeTour');
   const searchEngine = document.getElementById('searchEngine');
   const searchSuggestions = document.getElementById('searchSuggestions');
@@ -282,7 +291,6 @@
     searchEngine.append(opt);
   }
   theme.value = settings.theme ?? 'system';
-  newtabLayout.value = settings.newtabLayout ?? 'billboard';
   searchSuggestions.checked = settings.searchSuggestions ?? false;
   adblockEnabled.checked = settings.adblockEnabled;
 
@@ -317,8 +325,6 @@
       window.bowserPages.settings.get().then(({ settings: saved }) => showSurfaceStyle(saved.surfaceStyle), () => {});
     }
   });
-  newtabLayout.addEventListener('change', () =>
-    window.bowserPages.settings.set({ newtabLayout: newtabLayout.value }));
   if (supports('launchSunrise')) {
     const launchSunrise = document.getElementById('launchSunrise');
     launchSunrise.checked = settings.launchSunrise === true;
@@ -606,6 +612,46 @@
     islandAutoHideStyleSetting?.remove();
   }
 
+  // --- Default page zoom, and the sites with a zoom of their own ---
+  if (supports('pageZoom')) {
+    const percentLabel = (percent) => t('settings.general.pageZoom.percent', { percent });
+    const pageZoom = document.getElementById('pageZoom');
+    pageZoom.replaceChildren(...PAGE_ZOOM_OPTIONS.map((percent) => new Option(percentLabel(percent), String(percent))));
+    pageZoom.value = String(settings.pageZoom ?? 100);
+    pageZoom.addEventListener('change', async () => {
+      const saved = await window.bowserPages.settings.set({ pageZoom: Number(pageZoom.value) });
+      pageZoom.value = String(saved.pageZoom);
+    });
+
+    const siteZoomBlock = document.getElementById('siteZoomBlock');
+    const siteZoomList = document.getElementById('siteZoomList');
+    const renderSiteZoom = async () => {
+      const sites = await window.bowserPages.zoom.list();
+      const percents = new Map(sites.map(({ site, percent }) => [site, percent]));
+      siteZoomBlock.hidden = sites.length === 0;
+      if (!sites.length) return;
+      renderSiteList({
+        list: siteZoomList,
+        input: pageZoom,
+        hostnames: [...percents.keys()],
+        detailOf: (site) => percentLabel(percents.get(site)),
+        onRemove: async (site) => {
+          await window.bowserPages.zoom.remove(site);
+          await renderSiteZoom();
+        },
+      });
+    };
+    document.getElementById('siteZoomClear').addEventListener('click', async () => {
+      await window.bowserPages.zoom.clear();
+      await renderSiteZoom();
+      pageZoom.focus();
+    });
+    renderSiteZoom().catch((error) => console.error(error));
+  } else {
+    document.getElementById('pageZoomSetting')?.remove();
+    document.getElementById('siteZoomBlock')?.remove();
+  }
+
   // --- Quiet Tabs idle delay (device-local memory policy) ---
   // Device-local: the Island strip's site-color tint. Off leaves it on the
   // theme background (near-black in Dark).
@@ -726,6 +772,79 @@
     document.getElementById('tabSwitchOrderSetting')?.remove();
   }
 
+  // #1505: New Tab goes to an unused new tab in the window. On by default.
+  if (supports('reuseNewTab')) {
+    const reuseNewTab = document.getElementById('reuseNewTab');
+    reuseNewTab.checked = settings.reuseNewTab !== false;
+    reuseNewTab.addEventListener('change', async () => {
+      try {
+        const saved = await window.bowserPages.settings.set({ reuseNewTab: reuseNewTab.checked });
+        reuseNewTab.checked = saved.reuseNewTab !== false;
+      } catch {
+        window.bowserPages.settings.get().then(({ settings: saved }) => {
+          reuseNewTab.checked = saved.reuseNewTab !== false;
+        }, () => {});
+      }
+    });
+  } else {
+    document.getElementById('reuseNewTabSetting')?.remove();
+  }
+
+  // #1780: the folder downloads go to. The page never sends a path: main
+  // opens the folder dialog and answers with { path, name, custom, missing }.
+  const downloadFolderChoose = document.getElementById('downloadFolderChoose');
+  if (downloadFolderChoose && window.bowserPages.settings.chooseDownloadFolder && downloadFolder) {
+    const hint = document.getElementById('downloadFolderHint');
+    const reset = document.getElementById('downloadFolderReset');
+    const render = (folder) => {
+      if (!folder || typeof folder !== 'object') return;
+      hint.textContent = folder.missing
+        ? t('settings.general.downloadFolder.missing', { path: folder.path })
+        : folder.unwritable
+          ? t('settings.general.downloadFolder.unwritable', { path: folder.path })
+          : folder.path;
+      hint.title = folder.path;
+      reset.hidden = folder.custom !== true;
+    };
+    render(downloadFolder);
+    // A drive can be unplugged or plugged back in while Settings is open.
+    const refresh = async () => {
+      if (document.visibilityState !== 'visible' || !window.bowserPages.settings.downloadFolder) return;
+      render(await window.bowserPages.settings.downloadFolder().catch(() => null));
+    };
+    window.addEventListener('focus', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    downloadFolderChoose.addEventListener('click', async () => {
+      const reply = await window.bowserPages.settings.chooseDownloadFolder().catch(() => null);
+      render(reply?.folder);
+    });
+    reset.addEventListener('click', async () => {
+      const reply = await window.bowserPages.settings.resetDownloadFolder().catch(() => null);
+      render(reply?.folder);
+      downloadFolderChoose.focus();
+    });
+  } else {
+    document.getElementById('downloadFolderSetting')?.remove();
+  }
+
+  // #1591: show Save As for every download. Off by default.
+  if (supports('askWhereToSave')) {
+    const askWhereToSave = document.getElementById('askWhereToSave');
+    askWhereToSave.checked = settings.askWhereToSave === true;
+    askWhereToSave.addEventListener('change', async () => {
+      try {
+        const saved = await window.bowserPages.settings.set({ askWhereToSave: askWhereToSave.checked });
+        askWhereToSave.checked = saved.askWhereToSave === true;
+      } catch {
+        window.bowserPages.settings.get().then(({ settings: saved }) => {
+          askWhereToSave.checked = saved.askWhereToSave === true;
+        }, () => {});
+      }
+    });
+  } else {
+    document.getElementById('askWhereToSaveSetting')?.remove();
+  }
+
   // Mini Window (#1138): the global shortcut, from the choices this platform
   // offers (mini-window.js). Off by default; the status line says when the
   // chosen chord can't be used.
@@ -759,6 +878,44 @@
     });
   } else {
     document.getElementById('miniWindowSetting')?.remove();
+  }
+
+  if (appInfo?.platform === 'win32' && supports('hardwareVideoDecoding')) {
+    const toggle = document.getElementById('hardwareVideoDecoding');
+    toggle.checked = settings.hardwareVideoDecoding !== false;
+    document.getElementById('hardwareVideoDecodingSetting').hidden = false;
+    toggle.addEventListener('change', async () => {
+      toggle.disabled = true;
+      const requested = toggle.checked;
+      try {
+        const saved = await window.bowserPages.settings.set({ hardwareVideoDecoding: requested });
+        toggle.checked = saved.hardwareVideoDecoding !== false;
+      } catch {
+        toggle.checked = !requested;
+      } finally {
+        toggle.disabled = false;
+      }
+    });
+  } else {
+    document.getElementById('hardwareVideoDecodingSetting')?.remove();
+  }
+
+  // #1734 part 3: links from other apps open in a mini window. Off by default.
+  if (supports('miniWindowForLinks')) {
+    const miniWindowForLinks = document.getElementById('miniWindowForLinks');
+    miniWindowForLinks.checked = settings.miniWindowForLinks === true;
+    miniWindowForLinks.addEventListener('change', async () => {
+      try {
+        const saved = await window.bowserPages.settings.set({ miniWindowForLinks: miniWindowForLinks.checked });
+        miniWindowForLinks.checked = saved.miniWindowForLinks === true;
+      } catch {
+        window.bowserPages.settings.get().then(({ settings: saved }) => {
+          miniWindowForLinks.checked = saved.miniWindowForLinks === true;
+        }, () => {});
+      }
+    });
+  } else {
+    document.getElementById('miniWindowForLinksSetting')?.remove();
   }
 
   if (supports('tabSleep')) {
@@ -1250,7 +1407,7 @@
 
   const appIconPlatform = navigator.platform;
   const supportsNativeAppIcon = appIconPlatform.startsWith('Mac');
-  if (!supports('appIcon') || !supportsNativeAppIcon) {
+  if (!supports('appIcon') || !supportsNativeAppIcon || !Object.keys(appIcons ?? {}).length) {
     appIconSetting.remove();
   } else {
     document.getElementById('appIconHint').textContent =
@@ -1847,6 +2004,8 @@
       media: t('settings.permissions.media'),
       geolocation: t('settings.permissions.geolocation'),
       notifications: t('settings.permissions.notifications'),
+      'loopback-network': t('settings.permissions.loopbackNetwork'),
+      'local-network': t('settings.permissions.localNetwork'),
     };
     const MEDIA_LABELS = { audio: t('settings.permissions.audio'), video: t('settings.permissions.video') };
 
@@ -2695,7 +2854,8 @@
     function renderDiagnostics(value) {
       const count = Number.isInteger(value?.count) ? value.count : 0;
       summary.textContent = count === 0 ? t('settings.diagnostics.none') : t('settings.diagnostics.count', { count });
-      clearButton.disabled = count === 0;
+      const stored = Number.isInteger(value?.stored) ? value.stored : count;
+      clearButton.disabled = stored === 0;
     }
 
     exportButton.addEventListener('click', async () => {

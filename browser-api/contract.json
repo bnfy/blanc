@@ -62,8 +62,8 @@
       "doc": "How an invite left Blanc: opened in the person's mail app, or copied to the clipboard because no mail app opened."
     },
     "CreateTabOptions": {
-      "ts": "{ private?: boolean }",
-      "doc": "Options for a new tab. Only `private` is read by main today."
+      "ts": "{ private?: boolean, focusAddress?: boolean }",
+      "doc": "Options for a new tab. `private` opens a private tab; `focusAddress` says whether the address field takes focus (by default only for a plain new tab)."
     },
     "TabMoveTarget": {
       "doc": "Where a dragged or keyboard-moved tab should land. The pinned state never changes.",
@@ -91,12 +91,22 @@
           "doc": "Open in a new window instead of this one.",
           "optional": true
         },
+        "move": {
+          "type": "boolean",
+          "doc": "From a mini window's Spaces menu (#1734): move the window's tabs into the Space and close it. Without it a mini window refuses.",
+          "optional": true
+        },
         "color": {
           "type": "string",
           "optional": true
         },
         "symbol": {
           "type": "string",
+          "optional": true
+        },
+        "profileId": {
+          "type": "string",
+          "doc": "Another local profile whose Space this is (spec 2026-11-19-spaces-across-profiles): opens or creates it in a window of that profile. Omitted, or this window’s own profile, keeps today’s path.",
           "optional": true
         }
       }
@@ -452,6 +462,9 @@
         "canOpenUblock": {
           "type": "boolean"
         },
+        "canRestartUblock": {
+          "type": "boolean"
+        },
         "detail": {
           "type": "string"
         },
@@ -657,6 +670,14 @@
           "type": "boolean",
           "doc": "This window is a mini window (#1138): small, never saved, with Open in Blanc on the Island."
         },
+        "miniWindowCanMove": {
+          "type": "boolean",
+          "doc": "A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable."
+        },
+        "player": {
+          "type": "PlayerIsland | null",
+          "doc": "Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window."
+        },
         "islandSize": {
           "type": "string",
           "doc": "The resting Island's size: default, large or extra-large (device-local setting, #1292)."
@@ -723,6 +744,14 @@
         "miniWindow": {
           "type": "boolean",
           "doc": "This window is a mini window (#1138): small, never saved, with Open in Blanc on the Island."
+        },
+        "miniWindowCanMove": {
+          "type": "boolean",
+          "doc": "A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable."
+        },
+        "player": {
+          "type": "PlayerIsland | null",
+          "doc": "Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window."
         },
         "islandSize": {
           "type": "string",
@@ -1068,6 +1097,16 @@
         "recoveryNotice": {
           "type": "boolean | null",
           "optional": true
+        },
+        "otherProfiles": {
+          "type": "OtherProfileSpaces[] | undefined",
+          "doc": "Every other live profile, only with two or more live profiles.",
+          "optional": true
+        },
+        "profileName": {
+          "type": "string | undefined",
+          "doc": "This window’s profile name, beside otherProfiles.",
+          "optional": true
         }
       }
     },
@@ -1158,6 +1197,11 @@
         "searchPriorityResults": {
           "type": "boolean",
           "doc": "Settings → Search priority results: search suggestions lead typed results."
+        },
+        "panelSideClearance": {
+          "type": "number",
+          "doc": "The margin the centered panel keeps from each side of the overlay view, wider on macOS where the window buttons sit beside it; absent for the switcher card.",
+          "optional": true
         }
       }
     },
@@ -1198,7 +1242,7 @@
       }
     },
     "WorkspaceErrorCode": {
-      "ts": "'activation-failed' | 'busy' | 'duplicate-name' | 'future-format' | 'invalid-name' | 'invalid-color' | 'invalid-symbol' | 'invalid-index' | 'invalid-record' | 'limit' | 'not-found' | 'protected-pages' | 'read-failed' | 'repair-failed' | 'saved-not-opened' | 'storage-failed' | 'unsaved-scratch' | 'saved-not-moved'",
+      "ts": "'activation-failed' | 'busy' | 'duplicate-name' | 'future-format' | 'invalid-name' | 'invalid-color' | 'invalid-symbol' | 'invalid-index' | 'invalid-record' | 'limit' | 'not-found' | 'protected-pages' | 'read-failed' | 'repair-failed' | 'saved-not-opened' | 'storage-failed' | 'unsaved-scratch' | 'saved-not-moved' | 'profile-unavailable'",
       "doc": "Every error code a Named Workspace action can report, from workspace-controller.js, workspaces.js, workspaces-model.js and the workspace functions in main.js."
     },
     "WorkspaceProtectionReason": {
@@ -1309,6 +1353,16 @@
         },
         "recoveryNotice": {
           "type": "boolean | null",
+          "optional": true
+        },
+        "otherProfiles": {
+          "type": "OtherProfileSpaces[] | undefined",
+          "doc": "Every other live profile, only with two or more live profiles.",
+          "optional": true
+        },
+        "profileName": {
+          "type": "string | undefined",
+          "doc": "This window’s profile name, beside otherProfiles.",
           "optional": true
         }
       }
@@ -1913,6 +1967,170 @@
           "doc": "The generation from the last chrome:glance-layout applied."
         }
       }
+    },
+    "BackdropLayer": {
+      "doc": "One Start Page wallpaper layer's computed background (start-backdrop.js checks it).",
+      "fields": {
+        "color": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "position": {
+          "type": "string"
+        },
+        "repeat": {
+          "type": "string"
+        },
+        "opacity": {
+          "type": "number"
+        },
+        "fade": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PageBackdrop": {
+      "doc": "The active Start Page's wallpaper for the Island's band to continue: the page's size and zoom, its layers, and the band's height above it.",
+      "fields": {
+        "id": {
+          "type": "TabId"
+        },
+        "zoom": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "layers": {
+          "type": "BackdropLayer[]"
+        },
+        "band": {
+          "type": "number"
+        },
+        "sunriseAt": {
+          "type": "number",
+          "optional": true
+        }
+      }
+    },
+    "OtherProfileSpace": {
+      "doc": "Another profile’s Space, limited to the fields allowed to cross profiles (spaces-across-profiles.js).",
+      "fields": {
+        "id": {
+          "type": "WorkspaceId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "tabCount": {
+          "type": "number"
+        },
+        "openElsewhere": {
+          "type": "boolean",
+          "doc": "A window of that profile shows it."
+        }
+      }
+    },
+    "OtherProfileSpaces": {
+      "doc": "One other live local profile and its Spaces.",
+      "fields": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "WorkspaceSaveStatus"
+        },
+        "full": {
+          "type": "boolean",
+          "doc": "The profile holds the most Spaces it can."
+        },
+        "items": {
+          "type": "OtherProfileSpace[]"
+        }
+      }
+    },
+    "MiniSwitchRow": {
+      "doc": "A tab elsewhere in a mini window's Quick Switcher (#1734 part 2), from miniSwitchRows() in mini-switch.js: display data and an opaque key main resolves again when it is picked.",
+      "fields": {
+        "key": {
+          "type": "string",
+          "doc": "Opaque: t:<tabId>[:<spaceId>] for a live tab (with its Space, if any), s:<spaceId>:<index> for a tab in a saved Space."
+        },
+        "title": {
+          "type": "string",
+          "doc": "The tab's name, else its address."
+        },
+        "url": {
+          "type": "string"
+        },
+        "favicon": {
+          "type": "string | null",
+          "doc": "A PNG data URL, or null."
+        },
+        "place": {
+          "type": "string | null",
+          "doc": "The Space's name, or null for a window in no Space."
+        }
+      }
+    },
+    "MiniSwitchResult": {
+      "doc": "Result of goToMiniSwitchTab, built by goToMiniSwitchTab() in main.js.",
+      "fields": {
+        "ok": {
+          "type": "boolean"
+        },
+        "error": {
+          "type": "'gone' | 'busy'",
+          "doc": "Present when ok is false: the tab or its Space is gone, or the Space couldn't open now.",
+          "optional": true
+        }
+      }
+    },
+    "PlayerIsland": {
+      "doc": "A Blanc Player window's Island.",
+      "fields": {
+        "site": {
+          "type": "string",
+          "doc": "The window's site: a registrable domain, or the host when there is none."
+        },
+        "blancAvailable": {
+          "type": "boolean",
+          "doc": "Blanc or Blanc Beta is installed, so the Blanc button shows."
+        },
+        "notice": {
+          "type": "PlayerNotice | null"
+        }
+      }
+    },
+    "PlayerNotice": {
+      "doc": "The line under a Blanc Player Island.",
+      "fields": {
+        "kind": {
+          "type": "string",
+          "doc": "first-visit, download or update."
+        },
+        "action": {
+          "type": "string",
+          "doc": "dismiss, show or restart: what its button does."
+        }
+      }
     }
   },
   "members": [
@@ -1942,7 +2160,7 @@
         }
       ],
       "returns": "TabId",
-      "doc": "Open a new tab. A plain new tab is always ungrouped. Resolves to the new tab id."
+      "doc": "Open a new tab. A plain new tab (no url) is always ungrouped, and when the reuseNewTab setting is on it switches to an unused New Tab page of the same kind already in the window (#1505). Resolves to the new or reused tab id."
     },
     {
       "name": "closeTab",
@@ -2959,6 +3177,15 @@
       "doc": "Open the active blocking provider's popup."
     },
     {
+      "name": "retryBlocking",
+      "group": "blocking",
+      "kind": "invoke",
+      "channel": "chrome:blocking-retry",
+      "params": [],
+      "returns": "boolean",
+      "doc": "Restart uBlock Origin for the active tab's profile after it failed, from the shield popover. Resolves to whether it is filtering again."
+    },
+    {
       "name": "openCapturePopover",
       "group": "capture",
       "kind": "send",
@@ -3731,6 +3958,53 @@
       "doc": "Open in Blanc (#1138): keep this mini window as an ordinary, saved Blanc window. Resolves to false when this window isn't a mini window."
     },
     {
+      "name": "switchToBlanc",
+      "group": "island",
+      "kind": "send",
+      "channel": "chrome:player-blanc",
+      "params": [],
+      "doc": "Blanc Player: bring Blanc (or Blanc Beta) forward, opening it if needed; the page stays in Player."
+    },
+    {
+      "name": "dismissPlayerNotice",
+      "group": "island",
+      "kind": "send",
+      "channel": "chrome:player-notice-dismiss",
+      "params": [],
+      "doc": "Blanc Player: dismiss the line under the Island (Got it on the first-visit line ends it for good)."
+    },
+    {
+      "name": "runPlayerNoticeAction",
+      "group": "island",
+      "kind": "send",
+      "channel": "chrome:player-notice-action",
+      "params": [],
+      "doc": "Blanc Player: the action of the line under the Island (Show a download, Restart to Update)."
+    },
+    {
+      "name": "listMiniSwitchTabs",
+      "group": "island",
+      "kind": "invoke",
+      "channel": "chrome:mini-switch-tabs",
+      "params": [],
+      "returns": "MiniSwitchRow[]",
+      "doc": "In a mini window (#1734 part 2): the profile's tabs in its other windows and in its Spaces set aside or saved, never private ones or other mini windows'. Empty in an ordinary window or while the active tab is private."
+    },
+    {
+      "name": "goToMiniSwitchTab",
+      "group": "island",
+      "kind": "invoke",
+      "channel": "chrome:mini-switch-go",
+      "params": [
+        {
+          "name": "key",
+          "type": "string"
+        }
+      ],
+      "returns": "MiniSwitchResult",
+      "doc": "Go to a tab listMiniSwitchTabs listed: bring its window forward, or open its Space, with the tab selected; an untouched mini window then closes."
+    },
+    {
       "name": "inviteFriend",
       "group": "island",
       "kind": "invoke",
@@ -3816,6 +4090,15 @@
       "channel": "chrome:page-tint",
       "payload": "PageTint",
       "doc": "The active page's tint changed."
+    },
+    {
+      "name": "onPageBackdrop",
+      "group": "appearance",
+      "kind": "event",
+      "channel": "chrome:page-backdrop",
+      "payload": "PageBackdrop | null",
+      "doc": "The active Start Page's wallpaper for the band, or null where the band keeps its sampled color.",
+      "payloadCheck": "fixtures"
     },
     {
       "name": "onDownloadsActivity",

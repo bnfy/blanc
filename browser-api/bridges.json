@@ -14,7 +14,9 @@
       "settings",
       "shortcuts",
       "tab-import",
-      "tab-handoff"
+      "tab-handoff",
+      "player-home",
+      "player-settings"
     ],
     "unexposedHosts": [],
     "signals": [
@@ -23,7 +25,9 @@
         "documents": [
           "https://example.com/",
           "http://example.com/",
-          "blanc://newtab/"
+          "blanc://newtab/",
+          "blanc://mahjong/",
+          "blanc://bookmarks/"
         ],
         "doc": "Isolated-world invalidation for the strip's page tint: no arguments, no API exposed to the page."
       }
@@ -35,7 +39,6 @@
         "channel": "pages:surface:close",
         "hosts": [
           "tab-handoff",
-          "bookmarks",
           "history",
           "downloads",
           "shortcuts",
@@ -52,7 +55,6 @@
         "channel": "pages:surface:escape-arm",
         "hosts": [
           "tab-handoff",
-          "bookmarks",
           "history",
           "downloads",
           "shortcuts",
@@ -77,7 +79,6 @@
         "channel": "pages:surface:escape",
         "hosts": [
           "tab-handoff",
-          "bookmarks",
           "history",
           "downloads",
           "shortcuts",
@@ -315,6 +316,144 @@
         "doc": "Remove a Favorites folder, keeping its Favorites."
       },
       {
+        "name": "bookmarks.tree",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:tree",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "The Favorites folder tree in display order (Favorites manager)."
+      },
+      {
+        "name": "bookmarks.createFolder",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:create-folder",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [
+          {
+            "name": "parentPath",
+            "type": "unknown"
+          },
+          {
+            "name": "name",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Create a Favorites folder inside another, or at the top level with null."
+      },
+      {
+        "name": "bookmarks.moveFolder",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:move-folder",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [
+          {
+            "name": "path",
+            "type": "unknown"
+          },
+          {
+            "name": "newParentPath",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Move a Favorites folder into another, or to the top level with null."
+      },
+      {
+        "name": "bookmarks.move",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:move",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [
+          {
+            "name": "ids",
+            "type": "unknown"
+          },
+          {
+            "name": "path",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Move Favorites into a folder path, or to the top level with null."
+      },
+      {
+        "name": "bookmarks.reorder",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:reorder",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [
+          {
+            "name": "path",
+            "type": "unknown"
+          },
+          {
+            "name": "orderKeys",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Save the order chosen for one folder's children."
+      },
+      {
+        "name": "bookmarks.removeMany",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:remove-many",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [
+          {
+            "name": "ids",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Remove several Favorites at once."
+      },
+      {
+        "name": "bookmarks.edit",
+        "kind": "invoke",
+        "channel": "pages:bookmarks:edit",
+        "hosts": [
+          "bookmarks"
+        ],
+        "params": [
+          {
+            "name": "id",
+            "type": "unknown"
+          },
+          {
+            "name": "changes",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Change one Favorite's name and address."
+      },
+      {
+        "name": "bookmarks.onChanged",
+        "kind": "event",
+        "channel": "pages:bookmarks:changed",
+        "hosts": [
+          "bookmarks"
+        ],
+        "payload": null,
+        "doc": "Favorites changed somewhere else; read them again.",
+        "unsubscribe": false
+      },
+      {
         "name": "start.data",
         "kind": "invoke",
         "channel": "pages:start:data",
@@ -369,9 +508,9 @@
         "doc": "Open the Spaces menu from the moving-in checklist."
       },
       {
-        "name": "start.setLayout",
+        "name": "start.setWidget",
         "kind": "invoke",
-        "channel": "pages:start:set-layout",
+        "channel": "pages:start:set-widget",
         "hosts": [
           "newtab"
         ],
@@ -379,10 +518,97 @@
           {
             "name": "name",
             "type": "unknown"
+          },
+          {
+            "name": "on",
+            "type": "unknown"
           }
         ],
         "returns": "unknown",
-        "doc": "Save the Start Page layout."
+        "doc": "Turn a Start Page widget (favorites or devices) on or off; resolves to the saved widgets, rejects a value the page cannot show."
+      },
+      {
+        "name": "start.setShortcutCount",
+        "kind": "invoke",
+        "channel": "pages:start:set-shortcut-count",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "count",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Save Billboard's shortcut count (1 to 12); resolves to the saved widgets."
+      },
+      {
+        "name": "start.setWidgetPlace",
+        "kind": "invoke",
+        "channel": "pages:start:set-widget-place",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "left",
+            "type": "unknown"
+          },
+          {
+            "name": "right",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Save the widget cards' columns; resolves to the saved widgets."
+      },
+      {
+        "name": "start.setWidgetSize",
+        "kind": "invoke",
+        "channel": "pages:start:set-widget-size",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "card",
+            "type": "unknown"
+          },
+          {
+            "name": "size",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Save a card's size (240-720, or 0 to fit its column); resolves to the saved widgets."
+      },
+      {
+        "name": "start.reportBackdrop",
+        "kind": "invoke",
+        "channel": "pages:start:backdrop",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "spec",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Report the Start Page's wallpaper layers so the Island's band can continue them; resolves to { band }, the band's height above this page (0 where it stands aside)."
+      },
+      {
+        "name": "start.onBackdropBand",
+        "kind": "event",
+        "channel": "pages:start:backdrop-band",
+        "hosts": [
+          "newtab"
+        ],
+        "payload": "unknown",
+        "doc": "The band above this Start Page changed (0 where it stands aside).",
+        "unsubscribe": false
       },
       {
         "name": "start.setDynamicWallpaper",
@@ -441,7 +667,7 @@
           }
         ],
         "returns": "unknown",
-        "doc": "Set how strongly the theme wash covers the Start Page image (integer 0\u2013100)."
+        "doc": "Set how strongly the theme wash covers the Start Page image (integer 0–100)."
       },
       {
         "name": "start.setWallpaperStyle",
@@ -567,22 +793,6 @@
         ]
       },
       {
-        "name": "start.layoutUsed",
-        "kind": "invoke",
-        "channel": "pages:start:layout-used",
-        "hosts": [
-          "newtab"
-        ],
-        "params": [
-          {
-            "name": "name",
-            "type": "unknown"
-          }
-        ],
-        "returns": "unknown",
-        "doc": "Record the once-per-session newtab_layout usage event (subject to telemetry consent)."
-      },
-      {
         "name": "start.openIsland",
         "kind": "invoke",
         "channel": "pages:start:open-island",
@@ -689,6 +899,22 @@
         "params": [],
         "returns": "unknown",
         "doc": "Hide the start page's Patron upgrade pill for 90 days."
+      },
+      {
+        "name": "start.setBlancmailPromoMinimized",
+        "kind": "invoke",
+        "channel": "pages:start:blancmail-promo-minimize",
+        "hosts": [
+          "newtab"
+        ],
+        "params": [
+          {
+            "name": "minimized",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Fold the start page's Blancmail card down to its pill, or open it again. It can't be closed."
       },
       {
         "name": "start.dismissWhatsNew",
@@ -848,6 +1074,109 @@
         "params": [],
         "returns": "unknown",
         "doc": "Continue past this tab's certificate warning for the session. Takes no arguments: main reads the tab's own recorded failure and re-checks eligibility."
+      },
+      {
+        "name": "errorPage.blockingRestartable",
+        "kind": "invoke",
+        "channel": "pages:error:blocking-restartable",
+        "hosts": [
+          "error"
+        ],
+        "params": [],
+        "returns": "boolean",
+        "doc": "Whether uBlock Origin has failed in this tab's profile and can be restarted from the page. Takes no arguments: main reads the tab's own profile."
+      },
+      {
+        "name": "errorPage.restartBlocking",
+        "kind": "invoke",
+        "channel": "pages:error:blocking-restart",
+        "hosts": [
+          "error"
+        ],
+        "params": [],
+        "returns": "boolean",
+        "doc": "Restart uBlock Origin for this tab's profile after it failed, then retry the address this error page shows. Resolves to whether uBlock Origin is filtering again. Takes no arguments."
+      },
+      {
+        "name": "playerSettings.sites",
+        "kind": "invoke",
+        "channel": "pages:player-settings:sites",
+        "hosts": [
+          "player-settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Blanc Player: the recent sites, for Settings → Sites."
+      },
+      {
+        "name": "playerSettings.clearSiteData",
+        "kind": "invoke",
+        "channel": "pages:player-settings:clear-site-data",
+        "hosts": [
+          "player-settings"
+        ],
+        "params": [
+          {
+            "name": "site",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Blanc Player: clear one site's cookies and storage (signs out of it); the row stays."
+      },
+      {
+        "name": "playerHome.list",
+        "kind": "invoke",
+        "channel": "pages:player-home:list",
+        "hosts": [
+          "player-home"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Blanc Player: the recent sites (newest first, no page addresses) and whether Blanc is installed."
+      },
+      {
+        "name": "playerHome.open",
+        "kind": "invoke",
+        "channel": "pages:player-home:open",
+        "hosts": [
+          "player-home"
+        ],
+        "params": [
+          {
+            "name": "site",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Blanc Player: open a recent site's window at its origin, then close the recent-sites window."
+      },
+      {
+        "name": "playerHome.remove",
+        "kind": "invoke",
+        "channel": "pages:player-home:remove",
+        "hosts": [
+          "player-home"
+        ],
+        "params": [
+          {
+            "name": "site",
+            "type": "string"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Blanc Player: remove a site from the list (its sign-ins stay)."
+      },
+      {
+        "name": "playerHome.openBlanc",
+        "kind": "invoke",
+        "channel": "pages:player-home:open-blanc",
+        "hosts": [
+          "player-home"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Blanc Player: bring Blanc forward."
       },
       {
         "name": "tabHandoff.get",
@@ -1317,7 +1646,8 @@
         "kind": "invoke",
         "channel": "pages:settings:get",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [],
         "returns": "unknown",
@@ -1328,7 +1658,8 @@
         "kind": "invoke",
         "channel": "pages:settings:set",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [
           {
@@ -1380,7 +1711,7 @@
           }
         ],
         "returns": "unknown",
-        "doc": "Set how strongly the theme wash covers the Start Page image (integer 0\u2013100)."
+        "doc": "Set how strongly the theme wash covers the Start Page image (integer 0–100)."
       },
       {
         "name": "settings.setWallpaperStyle",
@@ -1425,7 +1756,8 @@
         "kind": "invoke",
         "channel": "pages:settings:language",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [
           {
@@ -1466,6 +1798,39 @@
         ],
         "returns": "unknown",
         "doc": "Replace the link routing rules; main validates the whole list and stores all or nothing."
+      },
+      {
+        "name": "settings.downloadFolder",
+        "kind": "invoke",
+        "channel": "pages:settings:download-folder",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Where downloads go now, and whether that folder is there and writable."
+      },
+      {
+        "name": "settings.chooseDownloadFolder",
+        "kind": "invoke",
+        "channel": "pages:settings:download-folder:choose",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Open the folder dialog and store the folder downloads go to; the page never sends a path."
+      },
+      {
+        "name": "settings.resetDownloadFolder",
+        "kind": "invoke",
+        "channel": "pages:settings:download-folder:reset",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Send downloads to the system's Downloads folder again."
       },
       {
         "name": "settings.blockingStatus",
@@ -1543,7 +1908,8 @@
         "kind": "invoke",
         "channel": "pages:settings:check-for-updates",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [],
         "returns": "unknown",
@@ -1974,11 +2340,50 @@
         "doc": "Delete a named profile; requires its exact name as confirmation."
       },
       {
+        "name": "zoom.list",
+        "kind": "invoke",
+        "channel": "pages:zoom:list",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "The current profile's sites with a saved page zoom."
+      },
+      {
+        "name": "zoom.remove",
+        "kind": "invoke",
+        "channel": "pages:zoom:remove",
+        "hosts": [
+          "settings"
+        ],
+        "params": [
+          {
+            "name": "site",
+            "type": "unknown"
+          }
+        ],
+        "returns": "unknown",
+        "doc": "Forgets one site's saved page zoom."
+      },
+      {
+        "name": "zoom.clear",
+        "kind": "invoke",
+        "channel": "pages:zoom:clear",
+        "hosts": [
+          "settings"
+        ],
+        "params": [],
+        "returns": "unknown",
+        "doc": "Forgets every saved page zoom in the current profile."
+      },
+      {
         "name": "permissions.list",
         "kind": "invoke",
         "channel": "pages:permissions:list",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [],
         "returns": "unknown",
@@ -1989,7 +2394,8 @@
         "kind": "invoke",
         "channel": "pages:permissions:remove",
         "hosts": [
-          "settings"
+          "settings",
+          "player-settings"
         ],
         "params": [
           {

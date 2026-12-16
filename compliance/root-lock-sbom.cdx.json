@@ -5,9 +5,9 @@
   "metadata": {
     "component": {
       "type": "application",
-      "bom-ref": "application:root:blanc@1.46.0",
+      "bom-ref": "application:root:blanc@1.56.0",
       "name": "blanc dependency lock",
-      "version": "1.46.0",
+      "version": "1.56.0",
       "description": "Complete root npm supply-chain inventory, including development and optional packages."
     },
     "properties": [
@@ -1010,14 +1010,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40electron/asar@4.3.1",
+      "bom-ref": "pkg:npm/%40electron/asar@4.3.4",
       "name": "@electron/asar",
-      "version": "4.3.1",
+      "version": "4.3.4",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "ea923ae33fed31206451364b405621b3662207b7d2f6c280ea0cbbff69c7d49bbb186c13df650fb23e0cc6cc2ce4d326b51e82d3361d5d5c4453fac6a8944224"
+          "content": "c0ca815b9f6b9571649d58b6f64a19a29bca9470443b2da6e3c9076a08ce195fa843caf13231e63ef7dd4556f427ee63e9e447b285345a8b5a04d09a7a954b20"
         }
       ],
       "licenses": [
@@ -1027,7 +1027,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40electron/asar@4.3.1",
+      "purl": "pkg:npm/%40electron/asar@4.3.4",
       "properties": [
         {
           "name": "blanc:development",
@@ -1049,7 +1049,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@electron/asar/-/asar-4.3.1.tgz"
+          "url": "https://registry.npmjs.org/@electron/asar/-/asar-4.3.4.tgz"
         }
       ]
     },
@@ -1550,14 +1550,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40eslint/config-array@0.23.5",
+      "bom-ref": "pkg:npm/%40eslint/config-array@0.23.7",
       "name": "@eslint/config-array",
-      "version": "0.23.5",
+      "version": "0.23.7",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "63790a2ef0b576f4ce4fea0696a350d572ea2ba0f51d4d985cf739d8d98094965b30c583cc66173223d127c4d80f7f66b83fce4e395998d27889beddbd2acc04"
+          "content": "231d6d9998c0eff3a613b44e01f3917bcde1567aa50f32e96551c58c742de66bcb9b5534dea31ec696b12aa1482f7eb6415df64a83da66a98a42bded76a158db"
         }
       ],
       "licenses": [
@@ -1567,7 +1567,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40eslint/config-array@0.23.5",
+      "purl": "pkg:npm/%40eslint/config-array@0.23.7",
       "properties": [
         {
           "name": "blanc:development",
@@ -1589,7 +1589,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.5.tgz"
+          "url": "https://registry.npmjs.org/@eslint/config-array/-/config-array-0.23.7.tgz"
         }
       ]
     },
@@ -1820,14 +1820,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker-content@2.20.1",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker-content@2.20.3",
       "name": "@ghostery/adblocker-content",
-      "version": "2.20.1",
+      "version": "2.20.3",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "d6f043cc4ce88b8644f718cbdda9009f43e2200d8a21e4352b4242a512233cf5b2f06a2a375b1a57631dda345264fb97bfd88434c2913e7d537ad104d0c6d45f"
+          "content": "b6e5784f9c0f6df55d718e9d9ccd5d7da5d26b3a52b71ed9239e1b77697dafddf23d97d9a15b074755317ff03c11304c5c93d0f7624c0d0ce657c84e829caafb"
         }
       ],
       "licenses": [
@@ -1837,7 +1837,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40ghostery/adblocker-content@2.20.1",
+      "purl": "pkg:npm/%40ghostery/adblocker-content@2.20.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -1859,20 +1859,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@ghostery/adblocker-content/-/adblocker-content-2.20.1.tgz"
+          "url": "https://registry.npmjs.org/@ghostery/adblocker-content/-/adblocker-content-2.20.3.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.1",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.3",
       "name": "@ghostery/adblocker-electron-preload",
-      "version": "2.20.1",
+      "version": "2.20.3",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "8b369ac1510489f9b5f9d2f5c9470ea0e85e860e85064096264a13b287ed22afbe662eb5c0c40861c80a6a59c1ed242b9d57d205f9687bd53d8b26547ad16152"
+          "content": "dfbe14b55ec1f57b8deb1f338497f43aa150fc960901978b16eb10f1d6a7be481fedfcfa624056321af781fc4e0c50915c673df5e6216e8879408caf3c88277c"
         }
       ],
       "licenses": [
@@ -1882,7 +1882,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.1",
+      "purl": "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -1904,20 +1904,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@ghostery/adblocker-electron-preload/-/adblocker-electron-preload-2.20.1.tgz"
+          "url": "https://registry.npmjs.org/@ghostery/adblocker-electron-preload/-/adblocker-electron-preload-2.20.3.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker-electron@2.20.1",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker-electron@2.20.3",
       "name": "@ghostery/adblocker-electron",
-      "version": "2.20.1",
+      "version": "2.20.3",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "e6abf4317b72db2d05825c8b57863dd515e1399b1d953da70422ab9b8bf97891bad08067808bf6c5448ecf9a03f6bef8ce901ece5403e08def3273b67fcc3468"
+          "content": "33cf7111487a3eb491674614440ed16ba5b3f49aeb35924841cadf981dcd7e97499f5aaf7b71b295c1ecb5ce768aa260caabced31903d3705cb7231d4d1592ec"
         }
       ],
       "licenses": [
@@ -1927,7 +1927,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40ghostery/adblocker-electron@2.20.1",
+      "purl": "pkg:npm/%40ghostery/adblocker-electron@2.20.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -1949,20 +1949,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@ghostery/adblocker-electron/-/adblocker-electron-2.20.1.tgz"
+          "url": "https://registry.npmjs.org/@ghostery/adblocker-electron/-/adblocker-electron-2.20.3.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.1",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.3",
       "name": "@ghostery/adblocker-extended-selectors",
-      "version": "2.20.1",
+      "version": "2.20.3",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3c29c42dd228ca5490f21b115d05248929dc87a5b01d3358c6ef2202d8666ce0fee385a85e79a347e65f81dbaddcb877c54666befd6ea23b25348858ac95fdac"
+          "content": "7309687bc1970a888ba2bebce5f382b31dcfc8316fb159d87423bf30c0326780ebe6af1c8121e28eaa98494d9f5a0a167f3d4585f7a98fb9866d09ebbd4477ef"
         }
       ],
       "licenses": [
@@ -1972,7 +1972,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.1",
+      "purl": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -1994,20 +1994,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@ghostery/adblocker-extended-selectors/-/adblocker-extended-selectors-2.20.1.tgz"
+          "url": "https://registry.npmjs.org/@ghostery/adblocker-extended-selectors/-/adblocker-extended-selectors-2.20.3.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40ghostery/adblocker@2.20.1",
+      "bom-ref": "pkg:npm/%40ghostery/adblocker@2.20.3",
       "name": "@ghostery/adblocker",
-      "version": "2.20.1",
+      "version": "2.20.3",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "d60842acc9d645ffc2590e4f330ed9c4be16d14dfdd209a4a3c90f5e1c26ef38bee060ce478f4994756f98291ef74136842a4122835d4b98ed36520a6a5a765b"
+          "content": "5b1bfe462a9f0fec585628fd824b9d53a9c36fe7aa6dfbb6ae80d96b4aeda95c36a889b4202c449e4aec814c9f670efe2fedcf7c8d8fb331d941ea02911d42b8"
         }
       ],
       "licenses": [
@@ -2017,7 +2017,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40ghostery/adblocker@2.20.1",
+      "purl": "pkg:npm/%40ghostery/adblocker@2.20.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -2039,7 +2039,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@ghostery/adblocker/-/adblocker-2.20.1.tgz"
+          "url": "https://registry.npmjs.org/@ghostery/adblocker/-/adblocker-2.20.3.tgz"
         }
       ]
     },
@@ -2360,14 +2360,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-darwin-arm64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-darwin-arm64@0.35.6",
       "name": "@img/sharp-darwin-arm64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "411525150d16c6f756caaa86fd6b48de2ba97c3e6b0739821d749d3ec63dd6c02d56d4e8ed0e1c6facce71c67782a12a92bd1fd40b357a12ea984a43b117fe96"
+          "content": "29800349bee4fee101b07e2a44e4ededddcacb0ffa12127b53771f0274b794d2da85e94c5a92e408d92461011c0b47efa36079bf8cdb452fa236f70044a4b9ec"
         }
       ],
       "licenses": [
@@ -2377,7 +2377,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-darwin-arm64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-darwin-arm64@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -2407,20 +2407,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-darwin-x64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-darwin-x64@0.35.6",
       "name": "@img/sharp-darwin-x64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f81476e794610e5a72814a4e73f25db759d3e834375c6fc4468e706dc74e7f9437db474ab4f08a3cb4752c9b3d5465d168c6bc975b946b4b6408d397880c5953"
+          "content": "2663ebc8dcd6688315809a74c2d187f429f3836cbd899042874669c9da635fcd46aeb27a4d5e5f759da2a98ff8d5dcd764d8bbcd47cd0ab3843bf832c5bf56cc"
         }
       ],
       "licenses": [
@@ -2430,7 +2430,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-darwin-x64@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -2460,20 +2460,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.6",
       "name": "@img/sharp-freebsd-wasm32",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "63fcfdd67119e2e2015f95f79df4e8be353d94734a1586cbda5a4708b54d99740ad3754866f5c106dd0ac5b3c6a7649d19217eda6414e1efa141a58eb7cea203"
+          "content": "2c92895cfcc412874f9bfb31a2318cdc7cb0f9944b13288659bee46c548aa78e4ccaee73e8dcfc02d5ef3f144f60baaba2f7f9edf571daf3098e9f10a722b593"
         }
       ],
       "licenses": [
@@ -2483,7 +2483,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.6",
       "properties": [
         {
           "name": "blanc:development",
@@ -2509,20 +2509,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-freebsd-wasm32/-/sharp-freebsd-wasm32-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-freebsd-wasm32/-/sharp-freebsd-wasm32-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5",
       "name": "@img/sharp-libvips-darwin-arm64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "e51f3d9c162245d5254962713e13be195b5a5f35d2c4a9d1bbfc6a327dca4c0dcbf4407d3b2fcff8d9f67f6be584fb94772fd9bac6f60daadbc93a4609f103bb"
+          "content": "309886a46e9ccc378cccae94767aeb08b609128b86b4bb6caa26592bc30e9348be18fb8a43e95ca6dec7762dbc8794343cb1a98134a6d40756b40c529fa083f8"
         }
       ],
       "licenses": [
@@ -2532,7 +2532,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -2562,20 +2562,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.3.4.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.3.5.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.5",
       "name": "@img/sharp-libvips-darwin-x64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "891d8e287f34ca2d14f9d529972877ff176916fa6ce98902c2c5de9c8271ab1475bfda3ec6d29319b4bd1fb729b3ed95c6373c0758fdea9ef93664c68c886da5"
+          "content": "8c52716c6616918da1795c23341306ab40b7a7f8973b5f399a74d75c798cb1253efbf81425129169ec8490d5c032ae3f1b94bed30808f5c8098bab8f23e375c7"
         }
       ],
       "licenses": [
@@ -2585,7 +2585,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.5",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -2615,20 +2615,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.3.4.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.3.5.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.5",
       "name": "@img/sharp-libvips-linux-arm",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2e646d4ec387baf336fb094ed836f7eddc7932266107416f4ae9dc8b0e3c62374e919cfd2808916e6f2e8de30e03520daa67a2e4d6a91716042b50f565289d9b"
+          "content": "af1cfad82216de7bbc9d542d8cdccbb31537239f74bc5dcac83e56225180c64151005f124600b1bb0243c4c5031684570e884716e04ef65dca34e058e057cfcd"
         }
       ],
       "licenses": [
@@ -2638,7 +2638,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.5",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -2668,20 +2668,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm/-/sharp-libvips-linux-arm-1.3.4.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm/-/sharp-libvips-linux-arm-1.3.5.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.5",
       "name": "@img/sharp-libvips-linux-arm64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "6377605ffea513642141bf86c72d166717e0f4c126fc90636a66694b622494fef1210a0a378873026eca70c546b5a543b779de13d38a042eef01fa2703f2ebd4"
+          "content": "ba86c5012556e3670a3c16fe57393f212ceaf4f3b327606ead916f66a6a64dcb730717001dcf263818379be931cb01e80da385ce265e4e0eae09c32fdecdef90"
         }
       ],
       "licenses": [
@@ -2691,7 +2691,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.5",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -2721,20 +2721,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.3.4.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.3.5.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.5",
       "name": "@img/sharp-libvips-linux-ppc64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2dee9ba01f136a2d0d8acfa02312292b1ebc50355522a751f138a7e587f5cf62c92502c326f08346a46efa30b6a82a03f9e2289a89e63b0078b26051c5f56961"
+          "content": "186350af15b51a5cd2ac0614d6cd1ee947fcc36e3179f1a7ab175e0b99de6ccabfdef1b9ce19f59de8ef50e12608ff7b2b65bc3a71378e4cfe9898986689d1f6"
         }
       ],
       "licenses": [
@@ -2744,7 +2744,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.5",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -2774,20 +2774,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-ppc64/-/sharp-libvips-linux-ppc64-1.3.4.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-ppc64/-/sharp-libvips-linux-ppc64-1.3.5.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.5",
       "name": "@img/sharp-libvips-linux-riscv64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "6879242041cf45d4047a024ddb430b986b71603f51db042bdc2c2975d9eee7e60a32de94cdac7b4bd879829653a3cc32ac6b994a57d0eb739ebcbe664f2382ed"
+          "content": "18f915929619d125089edab8ad55b9addc3d3036023079d1938ae4ee351bf64c811da2b8859232cda728e5ce2c71b70eae286bc74d23bb69a86085706906fbea"
         }
       ],
       "licenses": [
@@ -2797,7 +2797,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.5",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -2827,20 +2827,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-riscv64/-/sharp-libvips-linux-riscv64-1.3.4.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-riscv64/-/sharp-libvips-linux-riscv64-1.3.5.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.5",
       "name": "@img/sharp-libvips-linux-s390x",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "adafe607a32290448350eed883e322f796c505bf46b0e6d446e8673afdceaa49e319ef6c66b1bcb427bdab4c52206aed2e0be0c3480a9c559c2b86e54a040eb9"
+          "content": "7ae13289802263342c41a3220f6a33747221bfacfbce940043ff8317853eacaf965f93bf1ceb68506e20cc4f510c6dd29c7d787e399bd1da081133a64972179d"
         }
       ],
       "licenses": [
@@ -2850,7 +2850,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.5",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -2880,20 +2880,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-s390x/-/sharp-libvips-linux-s390x-1.3.4.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-s390x/-/sharp-libvips-linux-s390x-1.3.5.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5",
       "name": "@img/sharp-libvips-linux-x64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "189fff4925db9f04837acd36ba60779c324b15c433c3c6b5f15f1fca1aabead579d79b4e10c7489a38f18f502869f311cf9e85dcf1e07ed9e3d5010a494d7393"
+          "content": "dd5183b1118519589dcfa00878b598c4d968eb2662cd5904af43b77607b1eabb0d1ed0a6ea38088fa6ec7927ce6a69fc36afc7730e8967d4f14d3e404a3cbe4a"
         }
       ],
       "licenses": [
@@ -2903,7 +2903,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -2933,20 +2933,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.4.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.5.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.5",
       "name": "@img/sharp-libvips-linuxmusl-arm64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "86fba5170b6351c6a0b22b3a041c47c061705a83598e062650b195ad97327cd6e303c84a20b6d1c46835e7fef0e470f25c75d4a2cfe3e9b6805aa9c2c90d8358"
+          "content": "f472fc0f7a617251deb763bbb580dcda20af5d6c0ae772b602af2f021c913f4b0695a68f90dae33d220707466fef4395fe4d9710e7ccfd1fd339065fe58a93b8"
         }
       ],
       "licenses": [
@@ -2956,7 +2956,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.5",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -2986,20 +2986,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-arm64/-/sharp-libvips-linuxmusl-arm64-1.3.4.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-arm64/-/sharp-libvips-linuxmusl-arm64-1.3.5.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4",
+      "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.5",
       "name": "@img/sharp-libvips-linuxmusl-x64",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "eb35ca784fe9dfd2350260377091b7e5ec8118da8d75d2e75178e1c019ec1a314f5aa7f954a903044a9a1243c3a1312d931c22dafbfc4dcaf6983c8fe12a3b16"
+          "content": "8ea2ae9433d9b9c2c9be71a122d03c878f1e22257c35b379a4f8587efd8a398000ec986e2922c8cab9215dc4a83a97931a9a7a33d00b10f591dd6483d6559316"
         }
       ],
       "licenses": [
@@ -3009,7 +3009,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4",
+      "purl": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.5",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3039,20 +3039,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-x64/-/sharp-libvips-linuxmusl-x64-1.3.4.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-x64/-/sharp-libvips-linuxmusl-x64-1.3.5.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-arm@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-arm@0.35.6",
       "name": "@img/sharp-linux-arm",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2c46972b659d5d52b9ca4730d1bb96c8f32c98b2cbdafa472c3eb2acd496f891842f70593c0e2da4a37a89a31ce00c534c0a1a5ffb14d6b38be7595c233e3c65"
+          "content": "06dfaea49f70cfc53becb445017f89b3c9b8615efbad227341aa6ba22ba35a9fa2b868b1adbe4aedf881e39af8cfa1a0af66cd2adc0e4c0018cff4307cbb468f"
         }
       ],
       "licenses": [
@@ -3062,7 +3062,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-linux-arm@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-arm@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3092,20 +3092,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-linux-arm/-/sharp-linux-arm-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-linux-arm/-/sharp-linux-arm-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-arm64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-arm64@0.35.6",
       "name": "@img/sharp-linux-arm64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2d8571e494ec38cd820739b1ade87e9e5eb8ff71fa5dbd3d8922e49ea1f8ef3d93d83145c437852cfe72e1d2707ba1fbb864251cfc8412d22aca8dc362c47075"
+          "content": "5dc745b9fdd516a0676dee86ccad87255ae6e2ac59163bd5b7b3143b7fa4218daf555b7ddbfe91827165c983ebda320c3188762f4bb7cba0aee755bebe50de5e"
         }
       ],
       "licenses": [
@@ -3115,7 +3115,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-arm64@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3145,20 +3145,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-ppc64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-ppc64@0.35.6",
       "name": "@img/sharp-linux-ppc64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "415c4002af1ebd5448f626b6bea830ae65ae727e437eff89756ce3ef9a43f289872cf48fedff29db43bc8f1ce309cb8211010eb583995265f5864899d2475ebc"
+          "content": "92338bdc3c8d36d319a7fc8c30d8da9391742eb001d2d764236de6ab9bcb06a2816d3ff3e3e5e6dc122de7cf23ff5388ba3dbfcd3dfb07a1eeb8beb928b0d425"
         }
       ],
       "licenses": [
@@ -3168,7 +3168,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-linux-ppc64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-ppc64@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3198,20 +3198,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-linux-ppc64/-/sharp-linux-ppc64-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-linux-ppc64/-/sharp-linux-ppc64-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-riscv64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-riscv64@0.35.6",
       "name": "@img/sharp-linux-riscv64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "2ed76b79782e69abca3833c87f327891f7f1ed436dd689b0b4ad2b721e0405b6d24d73e7c5699849ac9774b270d1f27343dee41edd602ffca1e2dbd4fa70b245"
+          "content": "3f2df19b3c7d29d7e89f5db963c9a1531b72fbc1d3d34d8466f5e93bfe42865054b2c2fbff04ec762a2a7bdd2cb2070a51a701218e973d60c2372de06b7bceee"
         }
       ],
       "licenses": [
@@ -3221,7 +3221,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-linux-riscv64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-riscv64@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3251,20 +3251,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-linux-riscv64/-/sharp-linux-riscv64-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-linux-riscv64/-/sharp-linux-riscv64-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-s390x@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-s390x@0.35.6",
       "name": "@img/sharp-linux-s390x",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "5196ac4ce162633a2d4ec18e0aee3605f5333fa4eee83a3ff78ee2466d51b0b2af965971c06727e11376ecb89b19671e8b1e18f8f9b0de3b274dc0902205a3a8"
+          "content": "cda528c25564c7b04d84b8781704e2477acf2b6e01ce0752df557614175864f54fa828debe55a3f94ca812f023504b1a540201056bc9df2904c4b80c008cffad"
         }
       ],
       "licenses": [
@@ -3274,7 +3274,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-linux-s390x@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-s390x@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3304,20 +3304,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-linux-s390x/-/sharp-linux-s390x-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-linux-s390x/-/sharp-linux-s390x-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linux-x64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linux-x64@0.35.6",
       "name": "@img/sharp-linux-x64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "4b116d2d378922784003d43cdfa92ec76bd935e381404c7ae7caaf6dba1949caf4c08011ca6dc8706996ecaa550f9b1b560d0e8f2fae74541d6b2608672a0da2"
+          "content": "cf7fd3cd5ec75b2d38bb260a27064fa1421b88a7858436427c36e74acf1089d717353f842169b94eabde60246a729377a6b759b06e2ba79f0899d3d95e678a41"
         }
       ],
       "licenses": [
@@ -3327,7 +3327,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linux-x64@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3357,20 +3357,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-linux-x64/-/sharp-linux-x64-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.6",
       "name": "@img/sharp-linuxmusl-arm64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f476cc725988d7394d90546cdf3f7f781b438df0f4b0696b5f5cfa6f5ab09a2158e449432e1e010b42cf05d569ef3d435c588a9487339dff9996cb99ccbc50aa"
+          "content": "d599b5165b3b300ad8e4f6140dbf4d5e39b5da82829a13284f481ddaefa0233cd7511b447b4d19ee204e62680799e48e936be742dd6643bdf0be746858b4f902"
         }
       ],
       "licenses": [
@@ -3380,7 +3380,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3410,20 +3410,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-linuxmusl-arm64/-/sharp-linuxmusl-arm64-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-linuxmusl-arm64/-/sharp-linuxmusl-arm64-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.6",
       "name": "@img/sharp-linuxmusl-x64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "e0a3a986a074df91eb55da8b65f0a0333cc446b4249333b04619783809113b560295d6da163c925cc68ae77e0ca3457e2e776794993eb1b5322de53450bc83d4"
+          "content": "3d6e20892d4472427dc51b2c31aa81ca86a96e2a48947a9e8ac9de171cf231f7ba0f35a6ee5d27ecfffaa585e2b0d2951b46022e91a2d8eed21e56a9d2a9fb16"
         }
       ],
       "licenses": [
@@ -3433,7 +3433,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3463,20 +3463,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-linuxmusl-x64/-/sharp-linuxmusl-x64-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-linuxmusl-x64/-/sharp-linuxmusl-x64-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-wasm32@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-wasm32@0.35.6",
       "name": "@img/sharp-wasm32",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3edb206b5b2ee2d431f8b2c5d44092f54ea7cf9926ad72a8e9755bb51e3c29edd9471c6069606eec80ed11ed6aba8f218aea709ba585ab15655da49fec820d19"
+          "content": "ac79e495741125bcaa71b4972ba98a49ea7d33d5ccef4c6d89841fc26960ce5583817badcef0d744bf128b695895ebb2a56d5510da99a2ea6c88a244692d248e"
         }
       ],
       "licenses": [
@@ -3484,7 +3484,7 @@
           "expression": "Apache-2.0 AND LGPL-3.0-or-later AND MIT"
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-wasm32@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-wasm32@0.35.6",
       "properties": [
         {
           "name": "blanc:development",
@@ -3506,20 +3506,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.6",
       "name": "@img/sharp-webcontainers-wasm32",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "85f845fc59a84324d4900d1b20a14eb70e77e8141278131ee8117a4325a5acfc53ef9e3e4c52da67bb0a2937efbccd322602a06984f09c508867f1ae0f0e5250"
+          "content": "37b070e7c335c293462dd5bb8b43d0efd32ba7d6ed15e3c911e7baf240f5b9cc4170c6c4c1b4071abcc296a0d9d52ede3432b92ee4aab3aeb55705bd2e294094"
         }
       ],
       "licenses": [
@@ -3529,7 +3529,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3555,20 +3555,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-webcontainers-wasm32/-/sharp-webcontainers-wasm32-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-webcontainers-wasm32/-/sharp-webcontainers-wasm32-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-win32-arm64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-win32-arm64@0.35.6",
       "name": "@img/sharp-win32-arm64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "5f8b7b83eed90390ca6e50811171a352aa9e9a3e2f73320d1bfe6f885c002fc878377a987b28f0742bd12c78b811d39423ed99ed4165a7554cfa9fc0b84b66e9"
+          "content": "2a9cc686a5be82b8b80d0236a9635258596e5f25fa01db3ef48fb302f7d3cc12463d5efb33c7f1ee9352aedfd4f4b898a604302c5c48365d10a4a724603e61dc"
         }
       ],
       "licenses": [
@@ -3576,7 +3576,7 @@
           "expression": "Apache-2.0 AND LGPL-3.0-or-later"
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-win32-arm64@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3606,20 +3606,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-win32-arm64/-/sharp-win32-arm64-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-win32-arm64/-/sharp-win32-arm64-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-win32-ia32@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-win32-ia32@0.35.6",
       "name": "@img/sharp-win32-ia32",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "e599bcd8ba01738de78703726d9946ed8d4a3bffd986c9f7d3a7d0976f593ae4ad1cb193a370562fcdeaddcce75f4a68c5200cb982f53a7fc11c1c6405e2abe8"
+          "content": "73feb2972eac4036340b87fde5627bf7c2baa64cd511332bc42a1679a6404bb1bf18a750020257659e35d0a85395ed31b265589f500f2608ae4844512205f815"
         }
       ],
       "licenses": [
@@ -3627,7 +3627,7 @@
           "expression": "Apache-2.0 AND LGPL-3.0-or-later"
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-win32-ia32@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-win32-ia32@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3657,20 +3657,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-win32-ia32/-/sharp-win32-ia32-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-win32-ia32/-/sharp-win32-ia32-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40img/sharp-win32-x64@0.35.5",
+      "bom-ref": "pkg:npm/%40img/sharp-win32-x64@0.35.6",
       "name": "@img/sharp-win32-x64",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c7be9e1f4bc488795c310bbc63c21e9e7b5a002b5d7694fa5b4c265ed5ab9ca727288ecc1390dd82a8400fa48458e125d6fdb30ef9190e1140f4a9d4470a5faa"
+          "content": "1148036e6a2baf82d8c065c7c618a855a7771e40aede4155bae0f3210a842ab93a5f0382c5710882a41c84c759a737dbd6b9d62dafe30e50b664b539873eb335"
         }
       ],
       "licenses": [
@@ -3678,7 +3678,7 @@
           "expression": "Apache-2.0 AND LGPL-3.0-or-later"
         }
       ],
-      "purl": "pkg:npm/%40img/sharp-win32-x64@0.35.5",
+      "purl": "pkg:npm/%40img/sharp-win32-x64@0.35.6",
       "properties": [
         {
           "name": "blanc:cpu",
@@ -3708,30 +3708,30 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.6.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40isaacs/fs-minipass@4.0.1",
-      "name": "@isaacs/fs-minipass",
-      "version": "4.0.1",
+      "bom-ref": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
+      "name": "@isaacs/nonrecursive-glob-match",
+      "version": "1.1.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c209bd1219768e97aa3f7cf0ffb9a8de4447169e4c10386a01dc32d5f4c69070309e418e56c829bd084bf01e67d6a95bd358d5de7fdb23465f669e65580d64e3"
+          "content": "18f9bf0dbbe4e512e68519f15c86bb9d3a4ad31b65e04d308f432c96cb8d889d45211394fb6fbd960502fdd805ec4cb84025a17c4b20c6294c44c09d1cf7c37f"
         }
       ],
       "licenses": [
         {
           "license": {
-            "id": "ISC"
+            "id": "BlueOak-1.0.0"
           }
         }
       ],
-      "purl": "pkg:npm/%40isaacs/fs-minipass@4.0.1",
+      "purl": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -3739,7 +3739,7 @@
         },
         {
           "name": "blanc:lockPath",
-          "value": "node_modules/@isaacs/fs-minipass"
+          "value": "node_modules/@isaacs/nonrecursive-glob-match"
         },
         {
           "name": "blanc:optional",
@@ -3753,7 +3753,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@isaacs/fs-minipass/-/fs-minipass-4.0.1.tgz"
+          "url": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz"
         }
       ]
     },
@@ -4009,7 +4009,7 @@
         },
         {
           "name": "blanc:lockPath",
-          "value": "node_modules/@noble/hashes"
+          "value": "node_modules/pkijs/node_modules/@noble/hashes"
         },
         {
           "name": "blanc:optional",
@@ -4029,14 +4029,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40peculiar/asn1-schema@2.10.0",
-      "name": "@peculiar/asn1-schema",
-      "version": "2.10.0",
+      "bom-ref": "pkg:npm/%40noble/hashes@1.8.2",
+      "name": "@noble/hashes",
+      "version": "1.8.2",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "1a1a240f8d65578810aeb2d89b7c029077c13a726b9e10cc82de1778c5bc8337c4d54749a88b92c2c13e8207fcd97063517449ca5726f8a2064056b8bad2152f"
+          "content": "562915c88c9dcd38258de46fdb84e6ddd0ba3a553357d99acfa58db5780db175ea496b0b8206794a25518e720eb8f22c702c6957ff0fb33bd15b69a9b1580a04"
         }
       ],
       "licenses": [
@@ -4046,7 +4046,52 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40peculiar/asn1-schema@2.10.0",
+      "purl": "pkg:npm/%40noble/hashes@1.8.2",
+      "properties": [
+        {
+          "name": "blanc:development",
+          "value": "true"
+        },
+        {
+          "name": "blanc:lockPath",
+          "value": "node_modules/@noble/hashes"
+        },
+        {
+          "name": "blanc:optional",
+          "value": "false"
+        },
+        {
+          "name": "blanc:workspace",
+          "value": "root"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@noble/hashes/-/hashes-1.8.2.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/%40peculiar/asn1-schema@2.11.1",
+      "name": "@peculiar/asn1-schema",
+      "version": "2.11.1",
+      "scope": "optional",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "8da53d39a09c6d951dc97c7d84c113641f71a0d9b14c68ce185a9dddc3b02859292a7c8a77d5b1177baa8f83ef5f873238c3fd6d274783963230bdaab71fddfe"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40peculiar/asn1-schema@2.11.1",
       "properties": [
         {
           "name": "blanc:development",
@@ -4068,7 +4113,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@peculiar/asn1-schema/-/asn1-schema-2.10.0.tgz"
+          "url": "https://registry.npmjs.org/@peculiar/asn1-schema/-/asn1-schema-2.11.1.tgz"
         }
       ]
     },
@@ -4164,14 +4209,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40peculiar/webcrypto@1.7.1",
+      "bom-ref": "pkg:npm/%40peculiar/webcrypto@1.7.2",
       "name": "@peculiar/webcrypto",
-      "version": "1.7.1",
+      "version": "1.7.2",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3833a8bf4b0630931fde33e89ce9201aa3e49d3b2ef83750ee40fefa0cfc688f9a14c38c1c56d6000dad6aa5d755374ff8e4ce411ff39c6bd2a6691e23459361"
+          "content": "92d4d2002449e567697e31e3153d845894103da706bf570f0837c46dd9a90073b1745898a8f7b895f9d7180dc3f0383dff49073d84afc91960ba320e5654ddbd"
         }
       ],
       "licenses": [
@@ -4181,7 +4226,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40peculiar/webcrypto@1.7.1",
+      "purl": "pkg:npm/%40peculiar/webcrypto@1.7.2",
       "properties": [
         {
           "name": "blanc:development",
@@ -4203,7 +4248,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@peculiar/webcrypto/-/webcrypto-1.7.1.tgz"
+          "url": "https://registry.npmjs.org/@peculiar/webcrypto/-/webcrypto-1.7.2.tgz"
         }
       ]
     },
@@ -4704,59 +4749,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/%40types/esrecurse@4.3.1",
-      "name": "@types/esrecurse",
-      "version": "4.3.1",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "c490406c389fa398697df0c1b8797463ccb0b306e2029fd68bb63f1ad0204a5672200069a72babc55b9e38f13c2d440ec5d9608ba66a71eeeea04a6a3537a253"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40types/esrecurse@4.3.1",
-      "properties": [
-        {
-          "name": "blanc:development",
-          "value": "true"
-        },
-        {
-          "name": "blanc:lockPath",
-          "value": "node_modules/@types/esrecurse"
-        },
-        {
-          "name": "blanc:optional",
-          "value": "false"
-        },
-        {
-          "name": "blanc:workspace",
-          "value": "root"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/@types/esrecurse/-/esrecurse-4.3.1.tgz"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/%40types/estree@1.0.9",
+      "bom-ref": "pkg:npm/%40types/estree@1.0.11",
       "name": "@types/estree",
-      "version": "1.0.9",
+      "version": "1.0.11",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "1a174f832d5e978fc898fd395f4e54c38730dbf33ddc10949a712f599352b650b310a304e05924f98a680393a21cd426a12ec269f6fc5dadcfc9af26d50af37a"
+          "content": "60174d7b925c8d8474b0f8495b54087910a6235d58858bda46e182b3df9609e4d36fe6216f6044d9731ee7fc00a85d7414ae60dfeab53c38500017d3eda5f482"
         }
       ],
       "licenses": [
@@ -4766,7 +4766,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40types/estree@1.0.9",
+      "purl": "pkg:npm/%40types/estree@1.0.11",
       "properties": [
         {
           "name": "blanc:development",
@@ -4788,7 +4788,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@types/estree/-/estree-1.0.9.tgz"
+          "url": "https://registry.npmjs.org/@types/estree/-/estree-1.0.11.tgz"
         }
       ]
     },
@@ -5649,14 +5649,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/app-builder-lib@26.17.0",
+      "bom-ref": "pkg:npm/app-builder-lib@26.18.0",
       "name": "app-builder-lib",
-      "version": "26.17.0",
+      "version": "26.18.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c1f2fb121ba3b8e0c35b7b8c483f113dcaff30bce64f4766a557d6574c055165c8d2b21d6ae933009ec41544b21d73a9c6e059a9a206950b7a55e421b4785eb7"
+          "content": "971f8a92e09264771b1027f8477200702f55385934f9c314c258ceeb7b39cbccaa4b52f0d2c4469a33da5ac3f03f7cefde885961b32152f8d77a24175d98495c"
         }
       ],
       "licenses": [
@@ -5666,7 +5666,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/app-builder-lib@26.17.0",
+      "purl": "pkg:npm/app-builder-lib@26.18.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -5688,7 +5688,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/app-builder-lib/-/app-builder-lib-26.17.0.tgz"
+          "url": "https://registry.npmjs.org/app-builder-lib/-/app-builder-lib-26.18.0.tgz"
         }
       ]
     },
@@ -5739,14 +5739,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/asn1js@3.0.10",
+      "bom-ref": "pkg:npm/asn1js@3.1.0",
       "name": "asn1js",
-      "version": "3.0.10",
+      "version": "3.1.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "4b6b3768ecad88a74545dba5c36a8f139d4cce3cd53a2b29a5c56fee354547e2b0d24c70bc5ac371803487b35da9b9a3d0790c2176166a88fb7e58bc920c757a"
+          "content": "1d6622d531e43aa82e0a23bebf08f4f59910143da4284b1e8d81c0602b57d03f345957680e7bd173d22e9175ff8de6f44fd3515899d1b6ac1d6c796d9c58f05c"
         }
       ],
       "licenses": [
@@ -5756,7 +5756,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/asn1js@3.0.10",
+      "purl": "pkg:npm/asn1js@3.1.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -5778,7 +5778,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/asn1js/-/asn1js-3.0.10.tgz"
+          "url": "https://registry.npmjs.org/asn1js/-/asn1js-3.1.0.tgz"
         }
       ]
     },
@@ -6079,7 +6079,7 @@
         },
         {
           "name": "blanc:lockPaths",
-          "value": "node_modules/@electron/universal/node_modules/balanced-match,node_modules/app-builder-lib/node_modules/balanced-match,node_modules/dir-compare/node_modules/balanced-match,node_modules/electron-winstaller/node_modules/balanced-match,node_modules/filelist/node_modules/balanced-match,node_modules/glob/node_modules/balanced-match"
+          "value": "node_modules/@electron/universal/node_modules/balanced-match,node_modules/app-builder-lib/node_modules/balanced-match,node_modules/dir-compare/node_modules/balanced-match,node_modules/electron-winstaller/node_modules/balanced-match,node_modules/filelist/node_modules/balanced-match,node_modules/rimraf/node_modules/balanced-match"
         },
         {
           "name": "blanc:optional",
@@ -6279,14 +6279,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/brace-expansion@1.1.21",
+      "bom-ref": "pkg:npm/brace-expansion@1.1.22",
       "name": "brace-expansion",
-      "version": "1.1.21",
+      "version": "1.1.22",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f73780f8a2d934dce0945d933ca450103cb1e986f2edd68092ecbc3223f3a573ec6035a2fc344cf239b0503c689108d8a81a6fe4380f8b00f88786594b2d548f"
+          "content": "08a2c34ee4ac374fabd5384cd16933cc123b7673c8eb11067dafc99d56082bd24d040d4dd4dc8fc17547a2bfff34a0ffcb7b03c69efae2c65d2e114aee91fc5d"
         }
       ],
       "licenses": [
@@ -6296,7 +6296,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/brace-expansion@1.1.21",
+      "purl": "pkg:npm/brace-expansion@1.1.22",
       "properties": [
         {
           "name": "blanc:development",
@@ -6304,7 +6304,7 @@
         },
         {
           "name": "blanc:lockPaths",
-          "value": "node_modules/@electron/universal/node_modules/@electron/asar/node_modules/brace-expansion,node_modules/app-builder-lib/node_modules/brace-expansion,node_modules/dir-compare/node_modules/brace-expansion,node_modules/electron-winstaller/node_modules/brace-expansion,node_modules/glob/node_modules/brace-expansion"
+          "value": "node_modules/@electron/universal/node_modules/@electron/asar/node_modules/brace-expansion,node_modules/@electron/universal/node_modules/glob/node_modules/brace-expansion,node_modules/app-builder-lib/node_modules/@electron/asar/node_modules/brace-expansion,node_modules/app-builder-lib/node_modules/glob/node_modules/brace-expansion,node_modules/dir-compare/node_modules/brace-expansion,node_modules/electron-winstaller/node_modules/brace-expansion,node_modules/rimraf/node_modules/brace-expansion"
         },
         {
           "name": "blanc:optional",
@@ -6318,20 +6318,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-1.1.21.tgz"
+          "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-1.1.22.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/brace-expansion@2.1.7",
+      "bom-ref": "pkg:npm/brace-expansion@2.1.8",
       "name": "brace-expansion",
-      "version": "2.1.7",
+      "version": "2.1.8",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "b996dec3536a7663c34cc27c6a1d72f9bfbd40426b7e45c593745c4d0c375f48d6ff1454bc52ac83509f41d49819d4db5d9584c6d53727771cc6d9dfc35162d2"
+          "content": "067943cc3610a29953b194af3e2f3a08dce66dc6f4ed7f2e7d1f1f935ce2bda8842655c9922ab5310c830959a559cb166e3e9a597a879ebc307af6eb9bf49a8a"
         }
       ],
       "licenses": [
@@ -6341,7 +6341,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/brace-expansion@2.1.7",
+      "purl": "pkg:npm/brace-expansion@2.1.8",
       "properties": [
         {
           "name": "blanc:development",
@@ -6363,20 +6363,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-2.1.7.tgz"
+          "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-2.1.8.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/brace-expansion@5.0.12",
+      "bom-ref": "pkg:npm/brace-expansion@5.1.4",
       "name": "brace-expansion",
-      "version": "5.0.12",
+      "version": "5.1.4",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "628bd0debce168b308ac38cd0cc90d4b4d6d79af77aa11211b9c72f1febe47497e770dca8bee6c0a822823de368ae2d94c75a881692d830543854d3d88d12299"
+          "content": "ebbc5b0661ec2d4c9bc14b15dc66a4cc3abf21c684edb770aa3dc155ab1fe3b464c6d8474bc8d65130d5c9da0e0c68885096ec82a0e5208f5200803cdd895f1d"
         }
       ],
       "licenses": [
@@ -6386,7 +6386,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/brace-expansion@5.0.12",
+      "purl": "pkg:npm/brace-expansion@5.1.4",
       "properties": [
         {
           "name": "blanc:development",
@@ -6408,7 +6408,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.0.12.tgz"
+          "url": "https://registry.npmjs.org/brace-expansion/-/brace-expansion-5.1.4.tgz"
         }
       ]
     },
@@ -6814,51 +6814,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/chalk/-/chalk-4.1.2.tgz"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/chownr@3.0.0",
-      "name": "chownr",
-      "version": "3.0.0",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "f88c7363d05939077f5ee60f466aef1158c5fe7aa3e64813e2412aed5a1fac3a0cd4cc6846311692b082dc4b4b8b9f5355ac314c09fea2b27015072ba84375fa"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "BlueOak-1.0.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/chownr@3.0.0",
-      "properties": [
-        {
-          "name": "blanc:development",
-          "value": "true"
-        },
-        {
-          "name": "blanc:lockPath",
-          "value": "node_modules/chownr"
-        },
-        {
-          "name": "blanc:optional",
-          "value": "false"
-        },
-        {
-          "name": "blanc:workspace",
-          "value": "root"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/chownr/-/chownr-3.0.0.tgz"
         }
       ]
     },
@@ -7584,14 +7539,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/cross-spawn@7.0.6",
+      "bom-ref": "pkg:npm/cross-spawn@7.1.2",
       "name": "cross-spawn",
-      "version": "7.0.6",
+      "version": "7.1.2",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "b95d903963f69d6ceccb668ca7c69189b862f5d9731791e0879487681f4e893184c834e2249cb1d2ecb9d505ddc966ed00736e6b85c9cd429c6b73b3294777bc"
+          "content": "f013cadabfac2960bcb038a74702f0ac532ada55d3041c33618101f4b882ce77ccbab3a2e053af41f96add738b186f873dd3125697be93fb3debe02d0c43a03e"
         }
       ],
       "licenses": [
@@ -7601,7 +7556,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/cross-spawn@7.0.6",
+      "purl": "pkg:npm/cross-spawn@7.1.2",
       "properties": [
         {
           "name": "blanc:development",
@@ -7623,7 +7578,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz"
+          "url": "https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz"
         }
       ]
     },
@@ -8124,14 +8079,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/dmg-builder@26.17.0",
+      "bom-ref": "pkg:npm/dmg-builder@26.18.0",
       "name": "dmg-builder",
-      "version": "26.17.0",
+      "version": "26.18.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "100c357f68869080a652f01504e8e6eefe66c49741efff8e652c9c1c584a0629a24e4097b6f9020bac012b31e8ed94188b9f02d8c9b02257916e046744e94ad9"
+          "content": "a330860b9e308b60b54644b6bfaf72f65431be84350a887e893f029968b263ccb566e38a56fb8db289f61ddf8710eb3df8464d36c3816f32a0419e1236a59dd3"
         }
       ],
       "licenses": [
@@ -8141,7 +8096,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/dmg-builder@26.17.0",
+      "purl": "pkg:npm/dmg-builder@26.18.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -8163,20 +8118,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/dmg-builder/-/dmg-builder-26.17.0.tgz"
+          "url": "https://registry.npmjs.org/dmg-builder/-/dmg-builder-26.18.0.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/dompurify@3.4.17",
+      "bom-ref": "pkg:npm/dompurify@3.5.1",
       "name": "dompurify",
-      "version": "3.4.17",
+      "version": "3.5.1",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "07fa52958547439f24a88483ff20e3b89d727f3237e26d60178940a1dd9bc1246188de0ae429771fc01fee1a81d8f9932fdd75b5d12e7679d79f9167851a33d3"
+          "content": "f5f45333440985a483cd1db2e189b9f405b7277c2f348b10ac54260e2942b04c4403f0da92cdade545e1ef9b44dfc3c1eeff12dbfdfe24fd544fcf59a3d62f12"
         }
       ],
       "licenses": [
@@ -8184,7 +8139,7 @@
           "expression": "(MPL-2.0 OR Apache-2.0)"
         }
       ],
-      "purl": "pkg:npm/dompurify@3.4.17",
+      "purl": "pkg:npm/dompurify@3.5.1",
       "properties": [
         {
           "name": "blanc:development",
@@ -8206,7 +8161,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.4.17.tgz"
+          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.1.tgz"
         }
       ]
     },
@@ -8437,14 +8392,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/electron-builder-squirrel-windows@26.17.0",
+      "bom-ref": "pkg:npm/electron-builder-squirrel-windows@26.18.0",
       "name": "electron-builder-squirrel-windows",
-      "version": "26.17.0",
+      "version": "26.18.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "bb287e0fe0749b5daa091a7d73feddc018ab1d387b25cbc0ce3e5e4c46dbe1d5cf3c602160fc759e8cf36eed5f0ba01d50b7dab7a64daa05a18a94c5a5bf3695"
+          "content": "6b67a58138a96e85cd22cc6a4b51ce987306a783dddcb26021939d2054ceb240526b0bf12b265661643577b28a0380ad20d49c85809810ace1c51aa22997aff5"
         }
       ],
       "licenses": [
@@ -8454,7 +8409,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/electron-builder-squirrel-windows@26.17.0",
+      "purl": "pkg:npm/electron-builder-squirrel-windows@26.18.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -8476,20 +8431,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/electron-builder-squirrel-windows/-/electron-builder-squirrel-windows-26.17.0.tgz"
+          "url": "https://registry.npmjs.org/electron-builder-squirrel-windows/-/electron-builder-squirrel-windows-26.18.0.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/electron-builder@26.17.0",
+      "bom-ref": "pkg:npm/electron-builder@26.18.0",
       "name": "electron-builder",
-      "version": "26.17.0",
+      "version": "26.18.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "8981c14626a04bdb0321b671d590f5d777f9ac4190beda6f4ef1dfef4a2f1ca27c991bf1c089165fb242c1f995426552e1e5fbdf9a7b4d99a8c479c13f0177bc"
+          "content": "012808b909ceab846e0fc8cc852f612342d2dc43114f523f33947abadaa27c1fc11cdf3421c0a305db7e0c40fe36634fbe606012dae51315d98ad35d03b9173a"
         }
       ],
       "licenses": [
@@ -8499,7 +8454,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/electron-builder@26.17.0",
+      "purl": "pkg:npm/electron-builder@26.18.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -8521,20 +8476,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/electron-builder/-/electron-builder-26.17.0.tgz"
+          "url": "https://registry.npmjs.org/electron-builder/-/electron-builder-26.18.0.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/electron-publish@26.16.0",
+      "bom-ref": "pkg:npm/electron-publish@26.18.0",
       "name": "electron-publish",
-      "version": "26.16.0",
+      "version": "26.18.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "56ddcacd0222c3d0489af34e62d9dd83d323922fad978fb5b10882ffe1b98fc92159a10d389156a1d881fac525eb2c87c2d777edabde86c91db4fc3b7fccbff9"
+          "content": "31a827a9a65200b4968dc74abb91c4561614643ff60432f7abb5f3aea5b0b9bea07ff51f0f722d3209ad8550eff70e72f44d201f50b7256a8a697c1fe9fe113a"
         }
       ],
       "licenses": [
@@ -8544,7 +8499,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/electron-publish@26.16.0",
+      "purl": "pkg:npm/electron-publish@26.18.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -8566,20 +8521,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/electron-publish/-/electron-publish-26.16.0.tgz"
+          "url": "https://registry.npmjs.org/electron-publish/-/electron-publish-26.18.0.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/electron-updater@6.8.9",
+      "bom-ref": "pkg:npm/electron-updater@6.8.11",
       "name": "electron-updater",
-      "version": "6.8.9",
+      "version": "6.8.11",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "66157133d88638d52964623517174c4602635055e2ec060655ae4fc0a94ed6d575ff8cc3c5099f2a95ce1d5ced2ab77a2fdacb7058c446f8b531fdafc724e48a"
+          "content": "d7653f99bcda20a412dd0e78dda43b0e3c8064c5de549cb55a9bb4a9dab99dee115e92100e95989b6e734638179e0028a3ab3032b9b80b8a301b28888a97a5b2"
         }
       ],
       "licenses": [
@@ -8589,7 +8544,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/electron-updater@6.8.9",
+      "purl": "pkg:npm/electron-updater@6.8.11",
       "properties": [
         {
           "name": "blanc:development",
@@ -8611,7 +8566,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/electron-updater/-/electron-updater-6.8.9.tgz"
+          "url": "https://registry.npmjs.org/electron-updater/-/electron-updater-6.8.11.tgz"
         }
       ]
     },
@@ -8662,14 +8617,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/electron@44.9.3",
+      "bom-ref": "pkg:npm/electron@45.5.0",
       "name": "electron",
-      "version": "44.9.3",
+      "version": "45.5.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "0aff7fc8c9d9c4d5ac32521ef13e2ffff34a1dd52f6deca84c9a17137048711c6eb3699e78568ef61fcfdf30797787015ee9b9d4880062b4f6423a480d62a924"
+          "content": "ac14340b3bb542bb6bb3a17282aed0b5f720921a6defd4b294c91a15bd4086d5c8b5dc61d16ab71114283df05810261ff85c69b4089728267ba7e1ffdfd09620"
         }
       ],
       "licenses": [
@@ -8679,7 +8634,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/electron@44.9.3",
+      "purl": "pkg:npm/electron@45.5.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -8701,7 +8656,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/electron/-/electron-44.9.3.tgz"
+          "url": "https://registry.npmjs.org/electron/-/electron-45.5.0.tgz"
         }
       ]
     },
@@ -9292,14 +9247,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/eslint-scope@9.1.2",
+      "bom-ref": "pkg:npm/eslint-scope@9.1.3",
       "name": "eslint-scope",
-      "version": "9.1.2",
+      "version": "9.1.3",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "c52f741f9d5c2b0d2396dc66be61f2d886a2d4b22aadf6f0e7b6fbf70fc9ecc7ef0df90890567e923eb30b7063b54c21d79d07b1249dc5765cb2ebfbda688315"
+          "content": "db1729c21666d3adc64de8adc058d033d0177c214235525531bbc298d6c5b351fe43c453c7f5641f71ef7ef0e60c0be0df18938524ea67b5dc4ccb0bb077e2b5"
         }
       ],
       "licenses": [
@@ -9309,7 +9264,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/eslint-scope@9.1.2",
+      "purl": "pkg:npm/eslint-scope@9.1.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -9331,7 +9286,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/eslint-scope/-/eslint-scope-9.1.2.tgz"
+          "url": "https://registry.npmjs.org/eslint-scope/-/eslint-scope-9.1.3.tgz"
         }
       ]
     },
@@ -9427,14 +9382,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/eslint@10.12.0",
+      "bom-ref": "pkg:npm/eslint@10.17.0",
       "name": "eslint",
-      "version": "10.12.0",
+      "version": "10.17.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "9e91e3ac76f6a387a11f7984f98bb100147ed20c9bd1a556088a258090c0af00a21c422ca27066dd92a37a5e5bd14e7e6be31b12f232442182cc3dde28a2b634"
+          "content": "4753fcd5b000389eaa15b3877a309572b4cd4982645c62de09b97952fea7094989c19e55842329ffaf5a15ead5c452deda17c3d78bee74c16c23d25e2e6a0c81"
         }
       ],
       "licenses": [
@@ -9444,7 +9399,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/eslint@10.12.0",
+      "purl": "pkg:npm/eslint@10.17.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -9466,7 +9421,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/eslint/-/eslint-10.12.0.tgz"
+          "url": "https://registry.npmjs.org/eslint/-/eslint-10.17.0.tgz"
         }
       ]
     },
@@ -9557,51 +9512,6 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/esquery/-/esquery-1.7.0.tgz"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:npm/esrecurse@4.3.0",
-      "name": "esrecurse",
-      "version": "4.3.0",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "2a67ca2f76fa1be457bcff0dd6faf74ead642ffa021609f63585c4b6a3fcfcbde929aa540381bc70555aa05dd2537db7083e17ca947f7df8a81e692d8bafd36a"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "BSD-2-Clause"
-          }
-        }
-      ],
-      "purl": "pkg:npm/esrecurse@4.3.0",
-      "properties": [
-        {
-          "name": "blanc:development",
-          "value": "true"
-        },
-        {
-          "name": "blanc:lockPath",
-          "value": "node_modules/esrecurse"
-        },
-        {
-          "name": "blanc:optional",
-          "value": "false"
-        },
-        {
-          "name": "blanc:workspace",
-          "value": "root"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/esrecurse/-/esrecurse-4.3.0.tgz"
         }
       ]
     },
@@ -9877,14 +9787,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/fast-uri@3.1.8",
+      "bom-ref": "pkg:npm/fast-uri@3.1.9",
       "name": "fast-uri",
-      "version": "3.1.8",
+      "version": "3.1.9",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "19932d6544cd4693952040a85f02cd652e7150613e99535b4c1f21ffb4708764c559c05088fcd3832662d39045f543192a42c9bfc5c14494e553bce0f3e65f32"
+          "content": "852ff45addd86b4e37a0a5ecd2c231acca4a4084d784c2c8ad500a2978b8828cc60bdbfb6115959d7219ce334f4ced3633d05dc4b096a8ad7245780dce257225"
         }
       ],
       "licenses": [
@@ -9894,7 +9804,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/fast-uri@3.1.8",
+      "purl": "pkg:npm/fast-uri@3.1.9",
       "properties": [
         {
           "name": "blanc:development",
@@ -9916,7 +9826,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.8.tgz"
+          "url": "https://registry.npmjs.org/fast-uri/-/fast-uri-3.1.9.tgz"
         }
       ]
     },
@@ -10282,14 +10192,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/form-data@4.0.6",
+      "bom-ref": "pkg:npm/form-data@4.0.7",
       "name": "form-data",
-      "version": "4.0.6",
+      "version": "4.0.7",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "bca6ad021e129557e06eff98b66862463844309b18a6c1b5636acc42d47e49549bcadb120f5606cc321cac026674579cf3cbbff95a069b19e5fbcd202f5b5109"
+          "content": "8a1d6685428eebb65489a745cd19d59afb7ef86e61fc2bf3dbe34152bc41f6597ccfcf49dec4e7bf14561573cdb6d094134f976149d69bcceb071db127cf49e6"
         }
       ],
       "licenses": [
@@ -10299,7 +10209,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/form-data@4.0.6",
+      "purl": "pkg:npm/form-data@4.0.7",
       "properties": [
         {
           "name": "blanc:development",
@@ -10321,7 +10231,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/form-data/-/form-data-4.0.6.tgz"
+          "url": "https://registry.npmjs.org/form-data/-/form-data-4.0.7.tgz"
         }
       ]
     },
@@ -10912,14 +10822,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/glob@13.0.6",
+      "bom-ref": "pkg:npm/glob@14.0.9",
       "name": "glob",
-      "version": "13.0.6",
+      "version": "14.0.9",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "5a3972ae89669bcb83a66fe8806c976576f567e09ad81f0d6c9c2a0558346b12bd19b05ea12ef2195eaf8d79d87469ba5f9de27a112ec716f288aa7c42637857"
+          "content": "6ffe969e9e3861a0d612382c51db8f78eab65ffd7f66f851a523b0288e7e4290ad2ca1a90b274c5ee4037268aa14e568b133a823e83bbd7c19ae6a73f5b53d2f"
         }
       ],
       "licenses": [
@@ -10929,7 +10839,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/glob@13.0.6",
+      "purl": "pkg:npm/glob@14.0.9",
       "properties": [
         {
           "name": "blanc:development",
@@ -10937,7 +10847,7 @@
         },
         {
           "name": "blanc:lockPath",
-          "value": "node_modules/@electron/asar/node_modules/glob"
+          "value": "node_modules/glob"
         },
         {
           "name": "blanc:optional",
@@ -10951,7 +10861,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/glob/-/glob-13.0.6.tgz"
+          "url": "https://registry.npmjs.org/glob/-/glob-14.0.9.tgz"
         }
       ]
     },
@@ -10981,8 +10891,8 @@
           "value": "true"
         },
         {
-          "name": "blanc:lockPath",
-          "value": "node_modules/glob"
+          "name": "blanc:lockPaths",
+          "value": "node_modules/@electron/universal/node_modules/glob,node_modules/app-builder-lib/node_modules/glob,node_modules/electron-winstaller/node_modules/glob,node_modules/rimraf/node_modules/glob"
         },
         {
           "name": "blanc:optional",
@@ -11092,14 +11002,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/globals@17.13.0",
+      "bom-ref": "pkg:npm/globals@17.15.0",
       "name": "globals",
-      "version": "17.13.0",
+      "version": "17.15.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "4703130bad6eee1ac6dd924c91940e2b824b26b292f10b684e28badc4996bc55c7ab2718f4539b0494026ec2f148ef248ca856139915d460be55bd60dd123466"
+          "content": "3b204e74f9f3bbd076945a6e9acf7fe30732347c7885a0316365f93e03bd2ea0af5c980a60c32bff5cb84d4ee89bfbd3cb8798a91b157acd594c910960a6a9f1"
         }
       ],
       "licenses": [
@@ -11109,7 +11019,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/globals@17.13.0",
+      "purl": "pkg:npm/globals@17.15.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -11131,7 +11041,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/globals/-/globals-17.13.0.tgz"
+          "url": "https://registry.npmjs.org/globals/-/globals-17.15.0.tgz"
         }
       ]
     },
@@ -13996,8 +13906,8 @@
           "value": "true"
         },
         {
-          "name": "blanc:lockPaths",
-          "value": "node_modules/normalize-package-data/node_modules/lru-cache,node_modules/path-scurry/node_modules/lru-cache"
+          "name": "blanc:lockPath",
+          "value": "node_modules/normalize-package-data/node_modules/lru-cache"
         },
         {
           "name": "blanc:optional",
@@ -14012,6 +13922,51 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.5.2.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/lru-cache@11.6.0",
+      "name": "lru-cache",
+      "version": "11.6.0",
+      "scope": "optional",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "624cc197b99fea52674321bbde1420fdc3f849c3d59dede0948e4c5a50517476b0a6e82894d1d2404ea1410f7c26148b95d88ca42d090b7f0352066c2aa5eb0d"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BlueOak-1.0.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/lru-cache@11.6.0",
+      "properties": [
+        {
+          "name": "blanc:development",
+          "value": "true"
+        },
+        {
+          "name": "blanc:lockPath",
+          "value": "node_modules/path-scurry/node_modules/lru-cache"
+        },
+        {
+          "name": "blanc:optional",
+          "value": "false"
+        },
+        {
+          "name": "blanc:workspace",
+          "value": "root"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.6.0.tgz"
         }
       ]
     },
@@ -14467,14 +14422,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/minimatch@10.2.5",
+      "bom-ref": "pkg:npm/minimatch@10.2.6",
       "name": "minimatch",
-      "version": "10.2.5",
+      "version": "10.2.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3142e454b7ca1980c561e8cfd3b40ebab0cb2d0a5c8e4ec5c3eee35d2d91d9ccd1433479eb21d1bde5393432443af887fa111364a4a4224e5cf93db71a315432"
+          "content": "be92d012cf952c2af59d4d015d2d3b99a628170943007d209e042ebadb71230bad0c510c1ead9b957fbcbe98310dd2b72753f08c22627a9efb3a2b536782e5d4"
         }
       ],
       "licenses": [
@@ -14484,7 +14439,52 @@
           }
         }
       ],
-      "purl": "pkg:npm/minimatch@10.2.5",
+      "purl": "pkg:npm/minimatch@10.2.6",
+      "properties": [
+        {
+          "name": "blanc:development",
+          "value": "true"
+        },
+        {
+          "name": "blanc:lockPath",
+          "value": "node_modules/app-builder-lib/node_modules/minimatch"
+        },
+        {
+          "name": "blanc:optional",
+          "value": "false"
+        },
+        {
+          "name": "blanc:workspace",
+          "value": "root"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/minimatch/-/minimatch-10.2.6.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:npm/minimatch@11.0.13",
+      "name": "minimatch",
+      "version": "11.0.13",
+      "scope": "optional",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "4d67009649a1da8c273691891f8efa4070083e0e0e39ffeda7546c192eb1b2f75cf719ab851bc898e65a9aa4eb716eb3db67bf0c0b8c9c6c063d2d25a0813cf3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BlueOak-1.0.0"
+          }
+        }
+      ],
+      "purl": "pkg:npm/minimatch@11.0.13",
       "properties": [
         {
           "name": "blanc:development",
@@ -14506,7 +14506,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/minimatch/-/minimatch-10.2.5.tgz"
+          "url": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.13.tgz"
         }
       ]
     },
@@ -14537,7 +14537,7 @@
         },
         {
           "name": "blanc:lockPaths",
-          "value": "node_modules/@electron/universal/node_modules/@electron/asar/node_modules/minimatch,node_modules/app-builder-lib/node_modules/@electron/asar/node_modules/minimatch,node_modules/dir-compare/node_modules/minimatch,node_modules/electron-winstaller/node_modules/minimatch,node_modules/glob/node_modules/minimatch"
+          "value": "node_modules/@electron/universal/node_modules/@electron/asar/node_modules/minimatch,node_modules/@electron/universal/node_modules/glob/node_modules/minimatch,node_modules/app-builder-lib/node_modules/@electron/asar/node_modules/minimatch,node_modules/app-builder-lib/node_modules/glob/node_modules/minimatch,node_modules/dir-compare/node_modules/minimatch,node_modules/electron-winstaller/node_modules/minimatch,node_modules/rimraf/node_modules/minimatch"
         },
         {
           "name": "blanc:optional",
@@ -14737,51 +14737,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/minizlib@3.1.0",
-      "name": "minizlib",
-      "version": "3.1.0",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "299c58a350549160f64d514baf4310a0cf2f5148a0583dcb943f376bfef906a0bee2a1341dbd55a39bf516071f68d5ef7d7cebfb912143a8a783f09a0628d397"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:npm/minizlib@3.1.0",
-      "properties": [
-        {
-          "name": "blanc:development",
-          "value": "true"
-        },
-        {
-          "name": "blanc:lockPath",
-          "value": "node_modules/minizlib"
-        },
-        {
-          "name": "blanc:optional",
-          "value": "false"
-        },
-        {
-          "name": "blanc:workspace",
-          "value": "root"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/minizlib/-/minizlib-3.1.0.tgz"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/mkdirp@0.5.6",
       "name": "mkdirp",
       "version": "0.5.6",
@@ -14917,14 +14872,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/node-abi@4.37.0",
+      "bom-ref": "pkg:npm/node-abi@4.43.0",
       "name": "node-abi",
-      "version": "4.37.0",
+      "version": "4.43.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3bd5d73172de44742dbe1e373426a1df2f4dd4aebdb5e70e9aef18e69d9acb8897beda5b42bd156aba0917d126455a77be47688f7aa7e0815f5fe658b42f787f"
+          "content": "b1ecb95cfa0627654109cc2d1e1bf049b30c918bd7caf6649fe1631eca058a3ddb7168c944de3edd9b7b1ac64e92067c27499a245096b18b6b6a564325542772"
         }
       ],
       "licenses": [
@@ -14934,7 +14889,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/node-abi@4.37.0",
+      "purl": "pkg:npm/node-abi@4.43.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -14956,7 +14911,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/node-abi/-/node-abi-4.37.0.tgz"
+          "url": "https://registry.npmjs.org/node-abi/-/node-abi-4.43.0.tgz"
         }
       ]
     },
@@ -15727,14 +15682,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/path-scurry@2.0.2",
+      "bom-ref": "pkg:npm/path-scurry@3.0.3",
       "name": "path-scurry",
-      "version": "2.0.2",
+      "version": "3.0.3",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "dcefe2555b0900fb0e9e9c1621e0fe77acffecf9aa029c9078f52d0a77636ad8fff48e4bca51efb79aa5b856814f7239877af57a37d1d39e9cf850aff8d9cd5e"
+          "content": "21eddcdc5fbb5893940abd2bf15f2e12e9d8e528f83c6143a0166f170ec998726cffe1f91992be1ac20cf2d1cc719cbb736ed98fe53534e715cea942eed049a6"
         }
       ],
       "licenses": [
@@ -15744,7 +15699,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/path-scurry@2.0.2",
+      "purl": "pkg:npm/path-scurry@3.0.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -15766,7 +15721,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/path-scurry/-/path-scurry-2.0.2.tgz"
+          "url": "https://registry.npmjs.org/path-scurry/-/path-scurry-3.0.3.tgz"
         }
       ]
     },
@@ -15907,14 +15862,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/pkijs@3.4.1",
+      "bom-ref": "pkg:npm/pkijs@3.4.3",
       "name": "pkijs",
-      "version": "3.4.1",
+      "version": "3.4.3",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3a8fcd65c49671cabc2b2a06ee02c4f5f9e5b601e7b3ea4d0a3080a7f5a68ec5324a2fac5fbcb8cf85eabb87d56f8d820c7cd13e5df77e3cd3d79575c2f73284"
+          "content": "57d90ecda22dc0382a96bca15f2b10b005d410a8b93bb92a59468fddd5c8ecc2ef90fa9658c6f8c156f5400b6610308a23e5c800836c66834a30517bb196f57a"
         }
       ],
       "licenses": [
@@ -15924,7 +15879,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/pkijs@3.4.1",
+      "purl": "pkg:npm/pkijs@3.4.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -15946,20 +15901,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/pkijs/-/pkijs-3.4.1.tgz"
+          "url": "https://registry.npmjs.org/pkijs/-/pkijs-3.4.3.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/playwright-core@1.64.1",
+      "bom-ref": "pkg:npm/playwright-core@1.66.0",
       "name": "playwright-core",
-      "version": "1.64.1",
+      "version": "1.66.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "042e2cf32e9211503a435ad2c594eda3c848d4a508df15e51c6660bc6a8fe08a8f748fdae855fd1f6f480cdcfbbcaa3d976d5be8b7d8a2c49c3cbe8cdf1c720d"
+          "content": "56302d9afa08d04e6835879ab3b978b153726ebd90d1f5baed82d019d5d0818bc6e185760e2bed48345a2a756e26e45886a13a941b3f31babb0741442eea528c"
         }
       ],
       "licenses": [
@@ -15969,7 +15924,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/playwright-core@1.64.1",
+      "purl": "pkg:npm/playwright-core@1.66.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -15991,20 +15946,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.64.1.tgz"
+          "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.0.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/playwright@1.64.1",
+      "bom-ref": "pkg:npm/playwright@1.66.0",
       "name": "playwright",
-      "version": "1.64.1",
+      "version": "1.66.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "1c2ad5847af9410bb0628b301141936fb806a79db6c9f95bbff493f27178b05586b8b8d00add7b43f12e6e918648d2989f5b6c4c23d9c6a1e11c27d5511bbb50"
+          "content": "186d7d8dfb6679e7d08b5e1efa8befe3140ff99499b9ba95ed931cb33bcfdbbbc4f4a7b6497fd1970993a07beaf885824d99e2747b845a0746de3f2daa0c137e"
         }
       ],
       "licenses": [
@@ -16014,7 +15969,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/playwright@1.64.1",
+      "purl": "pkg:npm/playwright@1.66.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -16036,7 +15991,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/playwright/-/playwright-1.64.1.tgz"
+          "url": "https://registry.npmjs.org/playwright/-/playwright-1.66.0.tgz"
         }
       ]
     },
@@ -17437,14 +17392,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/sanitize-filename@1.6.4",
+      "bom-ref": "pkg:npm/sanitize-filename@1.6.5",
       "name": "sanitize-filename",
-      "version": "1.6.4",
+      "version": "1.6.5",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "f59c88d3c3ecbdd425dabfdb0481ae6e955d477451f6c63a44389614fade036d42fc41654219a0a36d1466536364c31936e6eeb0b840428ce403439de49db512"
+          "content": "f9d540a6de3afe80055913f42814a760d2d1c35a5e63ba3f6f5dad9a99653cd1698dfc243ee66eb75f8388a683f73631e6bd921f073e5cc2d205a0e2c94270de"
         }
       ],
       "licenses": [
@@ -17452,7 +17407,7 @@
           "expression": "WTFPL OR ISC"
         }
       ],
-      "purl": "pkg:npm/sanitize-filename@1.6.4",
+      "purl": "pkg:npm/sanitize-filename@1.6.5",
       "properties": [
         {
           "name": "blanc:development",
@@ -17474,7 +17429,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/sanitize-filename/-/sanitize-filename-1.6.4.tgz"
+          "url": "https://registry.npmjs.org/sanitize-filename/-/sanitize-filename-1.6.5.tgz"
         }
       ]
     },
@@ -17615,14 +17570,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/semver@5.7.2",
+      "bom-ref": "pkg:npm/semver@5.7.3",
       "name": "semver",
-      "version": "5.7.2",
+      "version": "5.7.3",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "701ce79d0f4a8c9a94ebb079d91302eb908c6ab2b6eb4d161676e471a8b05aadf1cbfe61685265b21827a63a2f31527e1df7f8f5df06127d1bf3b0b9a43435d2"
+          "content": "90cd7c04f3aa4e2d3e4c1ebcef4dff18946900c2f931ef880d0b11d49dba601dc414a28d1321c8559b960d7efe58a401ded1f00f0824db805f85da5651bcadbd"
         }
       ],
       "licenses": [
@@ -17632,7 +17587,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/semver@5.7.2",
+      "purl": "pkg:npm/semver@5.7.3",
       "properties": [
         {
           "name": "blanc:development",
@@ -17654,20 +17609,20 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/semver/-/semver-5.7.2.tgz"
+          "url": "https://registry.npmjs.org/semver/-/semver-5.7.3.tgz"
         }
       ]
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/semver@6.3.1",
+      "bom-ref": "pkg:npm/semver@6.3.2",
       "name": "semver",
-      "version": "6.3.1",
+      "version": "6.3.2",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "051ed5bc30951cefaadb10445ac9314ba0c9135a919dbec3c7352ba206fbd425a849f89c07162c88019df8a9749a6abf329ac6f7202b464cab4314cee978cccc"
+          "content": "198ac2003c29bbac95e4e02f721910dbb679c3033158010c83934d5a3c8787fe436e8145a9b75bbd8348bd9a2e429c57c9e30fa133a1d2f74f60a95fd19b3075"
         }
       ],
       "licenses": [
@@ -17677,7 +17632,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/semver@6.3.1",
+      "purl": "pkg:npm/semver@6.3.2",
       "properties": [
         {
           "name": "blanc:development",
@@ -17699,7 +17654,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/semver/-/semver-6.3.1.tgz"
+          "url": "https://registry.npmjs.org/semver/-/semver-6.3.2.tgz"
         }
       ]
     },
@@ -17795,6 +17750,51 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:npm/semver@7.8.6",
+      "name": "semver",
+      "version": "7.8.6",
+      "scope": "optional",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f65a52494e0c972de6aedaeec0bb3578b2bafa0cdbcea78117044d8c88c4fbd2ee0e959d61cb6b4254377a3d489608bb8249e9b134673e82cff03a421ea1c827"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "ISC"
+          }
+        }
+      ],
+      "purl": "pkg:npm/semver@7.8.6",
+      "properties": [
+        {
+          "name": "blanc:development",
+          "value": "true"
+        },
+        {
+          "name": "blanc:lockPath",
+          "value": "node_modules/sharp/node_modules/semver"
+        },
+        {
+          "name": "blanc:optional",
+          "value": "false"
+        },
+        {
+          "name": "blanc:workspace",
+          "value": "root"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/semver/-/semver-7.8.6.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:npm/serialize-error@7.0.1",
       "name": "serialize-error",
       "version": "7.0.1",
@@ -17840,14 +17840,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/sharp@0.35.5",
+      "bom-ref": "pkg:npm/sharp@0.35.6",
       "name": "sharp",
-      "version": "0.35.5",
+      "version": "0.35.6",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "6309f83a7cc6ba4a7b08332ba74f11439d182a6bb01b8edbad980854f4ef05a6807d095197282b46a4abc5d0a22fd33e2e5ccb06227af0847542abf31f28c2ee"
+          "content": "e8c4f1dbf0622ad288aa6606e3d468be36b0f694a4fc233cc380f2ea03023c52b0f99a4afe2730209427106964233091f874b86ab501cf134ceac13d0a037278"
         }
       ],
       "licenses": [
@@ -17857,7 +17857,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/sharp@0.35.5",
+      "purl": "pkg:npm/sharp@0.35.6",
       "properties": [
         {
           "name": "blanc:development",
@@ -17879,7 +17879,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/sharp/-/sharp-0.35.5.tgz"
+          "url": "https://registry.npmjs.org/sharp/-/sharp-0.35.6.tgz"
         }
       ]
     },
@@ -18830,14 +18830,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tar@7.5.22",
+      "bom-ref": "pkg:npm/tar@8.1.8",
       "name": "tar",
-      "version": "7.5.22",
+      "version": "8.1.8",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "3053bf433bed00e9896e484e6824ef6c670537d2fd6fe26e9c8b03c1a2a58d239d70b31e6b7349d64f54b33feb8dd7d25d3ab875fcdf792ed6e29e1838000778"
+          "content": "5571d278db73cedf3655323b59e18a702b47d4a89861870693a6a085f269565225ab1ccce9357da08edc80979d7b78043a450c0c75c1419f2f9efafbcedbd22f"
         }
       ],
       "licenses": [
@@ -18847,7 +18847,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/tar@7.5.22",
+      "purl": "pkg:npm/tar@8.1.8",
       "properties": [
         {
           "name": "blanc:development",
@@ -18869,7 +18869,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/tar/-/tar-7.5.22.tgz"
+          "url": "https://registry.npmjs.org/tar/-/tar-8.1.8.tgz"
         }
       ]
     },
@@ -19415,14 +19415,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/tslib@2.8.1",
+      "bom-ref": "pkg:npm/tslib@2.9.1",
       "name": "tslib",
-      "version": "2.8.1",
+      "version": "2.9.1",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "a0916ef781d06fe29576e49440bef09e99aa9df98bb0e03f9c087a6fa107d30084a0ad3f98f79753a737c0a0d5f373243ae1cf447b525ca294f7d2016b34bfdb"
+          "content": "6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758"
         }
       ],
       "licenses": [
@@ -19432,7 +19432,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/tslib@2.8.1",
+      "purl": "pkg:npm/tslib@2.9.1",
       "properties": [
         {
           "name": "blanc:development",
@@ -19454,7 +19454,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/tslib/-/tslib-2.8.1.tgz"
+          "url": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz"
         }
       ]
     },
@@ -19722,14 +19722,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/undici@6.29.1",
+      "bom-ref": "pkg:npm/undici@6.29.2",
       "name": "undici",
-      "version": "6.29.1",
+      "version": "6.29.2",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "12f46552dfd0a8012f5dd41e44c6147f0390b1fce90f3b7292b1b6a3018413fac1381a18bfdb85dfd673b0d0e1e254c51e14ebd973998ca91882e783d7666618"
+          "content": "0be5268f28485fa93d32daf756dc683d4e859b1578e0c4845ffcbf4d2246ebb3a400061dac253205ff55f561867a38a72a6ff1def8fd098093985e4d57472adb"
         }
       ],
       "licenses": [
@@ -19739,7 +19739,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/undici@6.29.1",
+      "purl": "pkg:npm/undici@6.29.2",
       "properties": [
         {
           "name": "blanc:development",
@@ -19761,7 +19761,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/undici/-/undici-6.29.1.tgz"
+          "url": "https://registry.npmjs.org/undici/-/undici-6.29.2.tgz"
         }
       ]
     },
@@ -20665,51 +20665,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/yallist@5.0.0",
-      "name": "yallist",
-      "version": "5.0.0",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "620bd44dfc2ac9ced45d532b07e4889ac5584a64d2f17fed4abb5d35930898cfa7efe413ae2457c978a6d2606b4d735eab3545d0a5868073de8b2562145acd0f"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "BlueOak-1.0.0"
-          }
-        }
-      ],
-      "purl": "pkg:npm/yallist@5.0.0",
-      "properties": [
-        {
-          "name": "blanc:development",
-          "value": "true"
-        },
-        {
-          "name": "blanc:lockPath",
-          "value": "node_modules/tar/node_modules/yallist"
-        },
-        {
-          "name": "blanc:optional",
-          "value": "false"
-        },
-        {
-          "name": "blanc:workspace",
-          "value": "root"
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/yallist/-/yallist-5.0.0.tgz"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "pkg:npm/yaml@2.9.0",
       "name": "yaml",
       "version": "2.9.0",
@@ -20936,23 +20891,24 @@
   ],
   "dependencies": [
     {
-      "ref": "application:root:blanc@1.46.0",
+      "ref": "application:root:blanc@1.56.0",
       "dependsOn": [
         "pkg:npm/%401password/sdk@0.5.0",
         "pkg:npm/%40cucumber/cucumber@13.3.0",
-        "pkg:npm/%40electron/asar@4.3.1",
+        "pkg:npm/%40electron/asar@4.3.4",
         "pkg:npm/%40eslint/js@10.0.1",
-        "pkg:npm/%40ghostery/adblocker-electron@2.20.1",
-        "pkg:npm/%40ghostery/adblocker@2.20.1",
+        "pkg:npm/%40ghostery/adblocker-electron@2.20.3",
+        "pkg:npm/%40ghostery/adblocker@2.20.3",
         "pkg:npm/%40mozilla/readability@0.6.0",
-        "pkg:npm/dompurify@3.4.17",
-        "pkg:npm/electron-builder@26.17.0",
-        "pkg:npm/electron-updater@6.8.9",
-        "pkg:npm/electron@44.9.3",
-        "pkg:npm/eslint@10.12.0",
-        "pkg:npm/globals@17.13.0",
-        "pkg:npm/playwright@1.64.1",
-        "pkg:npm/sharp@0.35.5"
+        "pkg:npm/dompurify@3.5.1",
+        "pkg:npm/electron-builder@26.18.0",
+        "pkg:npm/electron-updater@6.8.11",
+        "pkg:npm/electron@45.5.0",
+        "pkg:npm/eslint@10.17.0",
+        "pkg:npm/globals@17.15.0",
+        "pkg:npm/playwright@1.66.0",
+        "pkg:npm/sharp@0.35.6",
+        "pkg:npm/tldts-experimental@7.4.10"
       ]
     },
     {
@@ -21121,10 +21077,10 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40electron/asar@4.3.1",
+      "ref": "pkg:npm/%40electron/asar@4.3.4",
       "dependsOn": [
-        "pkg:npm/glob@13.0.6",
-        "pkg:npm/minimatch@10.2.5"
+        "pkg:npm/glob@14.0.9",
+        "pkg:npm/minimatch@11.0.13"
       ]
     },
     {
@@ -21144,7 +21100,7 @@
         "pkg:npm/global-agent@3.0.0",
         "pkg:npm/got@11.8.6",
         "pkg:npm/progress@2.0.3",
-        "pkg:npm/semver@6.3.1",
+        "pkg:npm/semver@6.3.2",
         "pkg:npm/sumchecker@3.0.1"
       ]
     },
@@ -21184,7 +21140,7 @@
       "dependsOn": [
         "pkg:npm/%40malept/cross-spawn-promise@2.0.0",
         "pkg:npm/debug@4.4.3",
-        "pkg:npm/node-abi@4.37.0",
+        "pkg:npm/node-abi@4.43.0",
         "pkg:npm/node-api-version@0.2.1",
         "pkg:npm/node-gyp@12.4.0",
         "pkg:npm/read-binary-file-arch@1.0.6"
@@ -21215,7 +21171,7 @@
     {
       "ref": "pkg:npm/%40emnapi/runtime@1.11.3",
       "dependsOn": [
-        "pkg:npm/tslib@2.8.1"
+        "pkg:npm/tslib@2.9.1"
       ]
     },
     {
@@ -21229,11 +21185,11 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40eslint/config-array@0.23.5",
+      "ref": "pkg:npm/%40eslint/config-array@0.23.7",
       "dependsOn": [
         "pkg:npm/%40eslint/object-schema@3.0.5",
         "pkg:npm/debug@4.4.3",
-        "pkg:npm/minimatch@10.2.5"
+        "pkg:npm/minimatch@11.0.13"
       ]
     },
     {
@@ -21264,34 +21220,34 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40ghostery/adblocker-content@2.20.1",
+      "ref": "pkg:npm/%40ghostery/adblocker-content@2.20.3",
       "dependsOn": [
-        "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.1"
+        "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.3"
       ]
     },
     {
-      "ref": "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.1",
+      "ref": "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.3",
       "dependsOn": [
-        "pkg:npm/%40ghostery/adblocker-content@2.20.1"
+        "pkg:npm/%40ghostery/adblocker-content@2.20.3"
       ]
     },
     {
-      "ref": "pkg:npm/%40ghostery/adblocker-electron@2.20.1",
+      "ref": "pkg:npm/%40ghostery/adblocker-electron@2.20.3",
       "dependsOn": [
-        "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.1",
-        "pkg:npm/%40ghostery/adblocker@2.20.1",
+        "pkg:npm/%40ghostery/adblocker-electron-preload@2.20.3",
+        "pkg:npm/%40ghostery/adblocker@2.20.3",
         "pkg:npm/tldts-experimental@7.4.10"
       ]
     },
     {
-      "ref": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.1",
+      "ref": "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.3",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40ghostery/adblocker@2.20.1",
+      "ref": "pkg:npm/%40ghostery/adblocker@2.20.3",
       "dependsOn": [
-        "pkg:npm/%40ghostery/adblocker-content@2.20.1",
-        "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.1",
+        "pkg:npm/%40ghostery/adblocker-content@2.20.3",
+        "pkg:npm/%40ghostery/adblocker-extended-selectors@2.20.3",
         "pkg:npm/%40ghostery/url-parser@1.3.1",
         "pkg:npm/%40remusao/guess-url-type@2.1.0",
         "pkg:npm/%40remusao/small@2.1.0",
@@ -21336,140 +21292,138 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-darwin-arm64@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-darwin-arm64@0.35.6",
       "dependsOn": [
-        "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4"
+        "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-darwin-x64@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-darwin-x64@0.35.6",
       "dependsOn": [
-        "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4"
+        "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.5"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.6",
       "dependsOn": [
-        "pkg:npm/%40img/sharp-wasm32@0.35.5"
+        "pkg:npm/%40img/sharp-wasm32@0.35.6"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4",
+      "ref": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4",
+      "ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.5",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.4",
+      "ref": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.5",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4",
+      "ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.5",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.4",
+      "ref": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.5",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.4",
+      "ref": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.5",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.4",
+      "ref": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.5",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4",
+      "ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4",
+      "ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.5",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4",
+      "ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.5",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-linux-arm@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-linux-arm@0.35.6",
       "dependsOn": [
-        "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.4"
+        "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.5"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-linux-arm64@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-linux-arm64@0.35.6",
       "dependsOn": [
-        "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4"
+        "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.5"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-linux-ppc64@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-linux-ppc64@0.35.6",
       "dependsOn": [
-        "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.4"
+        "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.5"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-linux-riscv64@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-linux-riscv64@0.35.6",
       "dependsOn": [
-        "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.4"
+        "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.5"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-linux-s390x@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-linux-s390x@0.35.6",
       "dependsOn": [
-        "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.4"
+        "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.5"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-linux-x64@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-linux-x64@0.35.6",
       "dependsOn": [
-        "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4"
+        "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.6",
       "dependsOn": [
-        "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4"
+        "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.5"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.6",
       "dependsOn": [
-        "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4"
+        "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.5"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-wasm32@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-wasm32@0.35.6",
       "dependsOn": [
         "pkg:npm/%40emnapi/runtime@1.11.3"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.6",
       "dependsOn": [
-        "pkg:npm/%40img/sharp-wasm32@0.35.5"
+        "pkg:npm/%40img/sharp-wasm32@0.35.6"
       ]
     },
     {
-      "ref": "pkg:npm/%40img/sharp-win32-arm64@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-win32-arm64@0.35.6",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-win32-ia32@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-win32-ia32@0.35.6",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40img/sharp-win32-x64@0.35.5",
+      "ref": "pkg:npm/%40img/sharp-win32-x64@0.35.6",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40isaacs/fs-minipass@4.0.1",
-      "dependsOn": [
-        "pkg:npm/minipass@7.1.3"
-      ]
+      "ref": "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
+      "dependsOn": []
     },
     {
       "ref": "pkg:npm/%40keyv/bigmap@1.3.1",
@@ -21485,7 +21439,7 @@
     {
       "ref": "pkg:npm/%40malept/cross-spawn-promise@2.0.0",
       "dependsOn": [
-        "pkg:npm/cross-spawn@7.0.6"
+        "pkg:npm/cross-spawn@7.1.2"
       ]
     },
     {
@@ -21506,32 +21460,36 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/%40peculiar/asn1-schema@2.10.0",
+      "ref": "pkg:npm/%40noble/hashes@1.8.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/%40peculiar/asn1-schema@2.11.1",
       "dependsOn": [
         "pkg:npm/%40peculiar/utils@2.0.3",
-        "pkg:npm/asn1js@3.0.10",
-        "pkg:npm/tslib@2.8.1"
+        "pkg:npm/asn1js@3.1.0",
+        "pkg:npm/tslib@2.9.1"
       ]
     },
     {
       "ref": "pkg:npm/%40peculiar/json-schema@1.1.12",
       "dependsOn": [
-        "pkg:npm/tslib@2.8.1"
+        "pkg:npm/tslib@2.9.1"
       ]
     },
     {
       "ref": "pkg:npm/%40peculiar/utils@2.0.3",
       "dependsOn": [
-        "pkg:npm/tslib@2.8.1"
+        "pkg:npm/tslib@2.9.1"
       ]
     },
     {
-      "ref": "pkg:npm/%40peculiar/webcrypto@1.7.1",
+      "ref": "pkg:npm/%40peculiar/webcrypto@1.7.2",
       "dependsOn": [
-        "pkg:npm/%40peculiar/asn1-schema@2.10.0",
+        "pkg:npm/%40peculiar/asn1-schema@2.11.1",
         "pkg:npm/%40peculiar/json-schema@1.1.12",
         "pkg:npm/%40peculiar/utils@2.0.3",
-        "pkg:npm/tslib@2.8.1",
+        "pkg:npm/tslib@2.9.1",
         "pkg:npm/webcrypto-core@1.9.2"
       ]
     },
@@ -21594,11 +21552,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/%40types/esrecurse@4.3.1",
-      "dependsOn": []
-    },
-    {
-      "ref": "pkg:npm/%40types/estree@1.0.9",
+      "ref": "pkg:npm/%40types/estree@1.0.11",
       "dependsOn": []
     },
     {
@@ -21678,7 +21632,7 @@
       "ref": "pkg:npm/ajv@8.20.0",
       "dependsOn": [
         "pkg:npm/fast-deep-equal@3.1.3",
-        "pkg:npm/fast-uri@3.1.8",
+        "pkg:npm/fast-uri@3.1.9",
         "pkg:npm/json-schema-traverse@1.0.0",
         "pkg:npm/require-from-string@2.0.2"
       ]
@@ -21698,7 +21652,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/app-builder-lib@26.17.0",
+      "ref": "pkg:npm/app-builder-lib@26.18.0",
       "dependsOn": [
         "pkg:npm/%40electron/asar@3.4.1",
         "pkg:npm/%40electron/fuses@1.8.0",
@@ -21708,11 +21662,11 @@
         "pkg:npm/%40electron/rebuild@4.2.1",
         "pkg:npm/%40electron/universal@2.0.3",
         "pkg:npm/%40malept/flatpak-bundler@0.4.0",
-        "pkg:npm/%40noble/hashes@1.8.0",
-        "pkg:npm/%40peculiar/webcrypto@1.7.1",
+        "pkg:npm/%40noble/hashes@1.8.2",
+        "pkg:npm/%40peculiar/webcrypto@1.7.2",
         "pkg:npm/%40types/fs-extra@9.0.13",
         "pkg:npm/ajv@8.20.0",
-        "pkg:npm/asn1js@3.0.10",
+        "pkg:npm/asn1js@3.1.0",
         "pkg:npm/async-exit-hook@2.0.1",
         "pkg:npm/builder-util-runtime@9.7.0",
         "pkg:npm/builder-util@26.16.0",
@@ -21722,7 +21676,7 @@
         "pkg:npm/dotenv-expand@11.0.7",
         "pkg:npm/dotenv@16.6.1",
         "pkg:npm/ejs@3.1.10",
-        "pkg:npm/electron-publish@26.16.0",
+        "pkg:npm/electron-publish@26.18.0",
         "pkg:npm/fs-extra@10.1.0",
         "pkg:npm/hosted-git-info@4.1.0",
         "pkg:npm/isbinaryfile@5.0.7",
@@ -21730,13 +21684,13 @@
         "pkg:npm/js-yaml@4.3.2",
         "pkg:npm/json5@2.2.3",
         "pkg:npm/lazy-val@1.0.5",
-        "pkg:npm/minimatch@10.2.5",
-        "pkg:npm/pkijs@3.4.1",
+        "pkg:npm/minimatch@10.2.6",
+        "pkg:npm/pkijs@3.4.3",
         "pkg:npm/plist@3.1.0",
         "pkg:npm/proper-lockfile@4.1.2",
         "pkg:npm/resedit@1.7.2",
         "pkg:npm/semver@7.7.4",
-        "pkg:npm/tar@7.5.22",
+        "pkg:npm/tar@8.1.8",
         "pkg:npm/temp-file@3.4.0",
         "pkg:npm/tiny-async-pool@1.3.0",
         "pkg:npm/unzipper@0.12.5",
@@ -21748,11 +21702,11 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/asn1js@3.0.10",
+      "ref": "pkg:npm/asn1js@3.1.0",
       "dependsOn": [
         "pkg:npm/pvtsutils@1.3.6",
         "pkg:npm/pvutils@1.2.0",
-        "pkg:npm/tslib@2.8.1"
+        "pkg:npm/tslib@2.9.1"
       ]
     },
     {
@@ -21804,20 +21758,20 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/brace-expansion@1.1.21",
+      "ref": "pkg:npm/brace-expansion@1.1.22",
       "dependsOn": [
         "pkg:npm/balanced-match@1.0.2",
         "pkg:npm/concat-map@0.0.1"
       ]
     },
     {
-      "ref": "pkg:npm/brace-expansion@2.1.7",
+      "ref": "pkg:npm/brace-expansion@2.1.8",
       "dependsOn": [
         "pkg:npm/balanced-match@1.0.2"
       ]
     },
     {
-      "ref": "pkg:npm/brace-expansion@5.0.12",
+      "ref": "pkg:npm/brace-expansion@5.1.4",
       "dependsOn": [
         "pkg:npm/balanced-match@4.0.4"
       ]
@@ -21839,13 +21793,13 @@
         "pkg:npm/%40types/debug@4.1.13",
         "pkg:npm/builder-util-runtime@9.7.0",
         "pkg:npm/chalk@4.1.2",
-        "pkg:npm/cross-spawn@7.0.6",
+        "pkg:npm/cross-spawn@7.1.2",
         "pkg:npm/debug@4.4.3",
         "pkg:npm/fs-extra@10.1.0",
         "pkg:npm/http-proxy-agent@7.0.2",
         "pkg:npm/https-proxy-agent@7.0.6",
         "pkg:npm/js-yaml@4.3.2",
-        "pkg:npm/sanitize-filename@1.6.4",
+        "pkg:npm/sanitize-filename@1.6.5",
         "pkg:npm/source-map-support@0.5.21",
         "pkg:npm/stat-mode@1.0.0",
         "pkg:npm/temp-file@3.4.0",
@@ -21895,10 +21849,6 @@
         "pkg:npm/ansi-styles@4.3.0",
         "pkg:npm/supports-color@7.2.0"
       ]
-    },
-    {
-      "ref": "pkg:npm/chownr@3.0.0",
-      "dependsOn": []
     },
     {
       "ref": "pkg:npm/chromium-pickle-js@0.2.0",
@@ -21978,7 +21928,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/cross-spawn@7.0.6",
+      "ref": "pkg:npm/cross-spawn@7.1.2",
       "dependsOn": [
         "pkg:npm/path-key@3.1.1",
         "pkg:npm/shebang-command@2.0.0",
@@ -22045,16 +21995,16 @@
       ]
     },
     {
-      "ref": "pkg:npm/dmg-builder@26.17.0",
+      "ref": "pkg:npm/dmg-builder@26.18.0",
       "dependsOn": [
-        "pkg:npm/app-builder-lib@26.17.0",
+        "pkg:npm/app-builder-lib@26.18.0",
         "pkg:npm/builder-util@26.16.0",
         "pkg:npm/fs-extra@10.1.0",
         "pkg:npm/js-yaml@4.3.2"
       ]
     },
     {
-      "ref": "pkg:npm/dompurify@3.4.17",
+      "ref": "pkg:npm/dompurify@3.5.1",
       "dependsOn": [
         "pkg:npm/%40types/trusted-types@2.0.7"
       ]
@@ -22090,22 +22040,22 @@
       ]
     },
     {
-      "ref": "pkg:npm/electron-builder-squirrel-windows@26.17.0",
+      "ref": "pkg:npm/electron-builder-squirrel-windows@26.18.0",
       "dependsOn": [
-        "pkg:npm/app-builder-lib@26.17.0",
+        "pkg:npm/app-builder-lib@26.18.0",
         "pkg:npm/builder-util@26.16.0",
         "pkg:npm/electron-winstaller@5.4.0"
       ]
     },
     {
-      "ref": "pkg:npm/electron-builder@26.17.0",
+      "ref": "pkg:npm/electron-builder@26.18.0",
       "dependsOn": [
-        "pkg:npm/app-builder-lib@26.17.0",
+        "pkg:npm/app-builder-lib@26.18.0",
         "pkg:npm/builder-util-runtime@9.7.0",
         "pkg:npm/builder-util@26.16.0",
         "pkg:npm/chalk@4.1.2",
         "pkg:npm/ci-info@4.4.0",
-        "pkg:npm/dmg-builder@26.17.0",
+        "pkg:npm/dmg-builder@26.18.0",
         "pkg:npm/fs-extra@10.1.0",
         "pkg:npm/lazy-val@1.0.5",
         "pkg:npm/simple-update-notifier@2.0.0",
@@ -22113,21 +22063,21 @@
       ]
     },
     {
-      "ref": "pkg:npm/electron-publish@26.16.0",
+      "ref": "pkg:npm/electron-publish@26.18.0",
       "dependsOn": [
         "pkg:npm/%40types/fs-extra@9.0.13",
         "pkg:npm/aws4@1.13.2",
         "pkg:npm/builder-util-runtime@9.7.0",
         "pkg:npm/builder-util@26.16.0",
         "pkg:npm/chalk@4.1.2",
-        "pkg:npm/form-data@4.0.6",
+        "pkg:npm/form-data@4.0.7",
         "pkg:npm/fs-extra@10.1.0",
         "pkg:npm/lazy-val@1.0.5",
         "pkg:npm/mime@2.6.0"
       ]
     },
     {
-      "ref": "pkg:npm/electron-updater@6.8.9",
+      "ref": "pkg:npm/electron-updater@6.8.11",
       "dependsOn": [
         "pkg:npm/builder-util-runtime@9.7.0",
         "pkg:npm/fs-extra@10.1.0",
@@ -22151,7 +22101,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/electron@44.9.3",
+      "ref": "pkg:npm/electron@45.5.0",
       "dependsOn": [
         "pkg:npm/%40electron-internal/extract-zip@1.0.4",
         "pkg:npm/%40electron/get@5.0.0",
@@ -22222,11 +22172,9 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/eslint-scope@9.1.2",
+      "ref": "pkg:npm/eslint-scope@9.1.3",
       "dependsOn": [
-        "pkg:npm/%40types/esrecurse@4.3.1",
-        "pkg:npm/%40types/estree@1.0.9",
-        "pkg:npm/esrecurse@4.3.0",
+        "pkg:npm/%40types/estree@1.0.11",
         "pkg:npm/estraverse@5.3.0"
       ]
     },
@@ -22239,23 +22187,23 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/eslint@10.12.0",
+      "ref": "pkg:npm/eslint@10.17.0",
       "dependsOn": [
         "pkg:npm/%40eslint-community/eslint-utils@4.10.1",
         "pkg:npm/%40eslint-community/regexpp@4.12.2",
-        "pkg:npm/%40eslint/config-array@0.23.5",
+        "pkg:npm/%40eslint/config-array@0.23.7",
         "pkg:npm/%40eslint/config-helpers@0.7.0",
         "pkg:npm/%40eslint/core@1.2.1",
         "pkg:npm/%40eslint/plugin-kit@0.7.3",
         "pkg:npm/%40humanfs/node@0.16.8",
         "pkg:npm/%40humanwhocodes/module-importer@1.0.1",
         "pkg:npm/%40humanwhocodes/retry@0.4.3",
-        "pkg:npm/%40types/estree@1.0.9",
+        "pkg:npm/%40types/estree@1.0.11",
         "pkg:npm/ajv@6.15.0",
-        "pkg:npm/cross-spawn@7.0.6",
+        "pkg:npm/cross-spawn@7.1.2",
         "pkg:npm/debug@4.4.3",
         "pkg:npm/escape-string-regexp@4.0.0",
-        "pkg:npm/eslint-scope@9.1.2",
+        "pkg:npm/eslint-scope@9.1.3",
         "pkg:npm/eslint-visitor-keys@5.0.1",
         "pkg:npm/espree@11.2.0",
         "pkg:npm/esquery@1.7.0",
@@ -22268,7 +22216,7 @@
         "pkg:npm/imurmurhash@0.1.4",
         "pkg:npm/is-glob@4.0.3",
         "pkg:npm/json-stable-stringify-without-jsonify@1.0.1",
-        "pkg:npm/minimatch@10.2.5",
+        "pkg:npm/minimatch@11.0.13",
         "pkg:npm/natural-compare@1.4.0",
         "pkg:npm/optionator@0.9.4"
       ]
@@ -22283,12 +22231,6 @@
     },
     {
       "ref": "pkg:npm/esquery@1.7.0",
-      "dependsOn": [
-        "pkg:npm/estraverse@5.3.0"
-      ]
-    },
-    {
-      "ref": "pkg:npm/esrecurse@4.3.0",
       "dependsOn": [
         "pkg:npm/estraverse@5.3.0"
       ]
@@ -22318,7 +22260,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/fast-uri@3.1.8",
+      "ref": "pkg:npm/fast-uri@3.1.9",
       "dependsOn": []
     },
     {
@@ -22367,7 +22309,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/form-data@4.0.6",
+      "ref": "pkg:npm/form-data@4.0.7",
       "dependsOn": [
         "pkg:npm/asynckit@0.4.0",
         "pkg:npm/combined-stream@1.0.8",
@@ -22472,11 +22414,11 @@
       ]
     },
     {
-      "ref": "pkg:npm/glob@13.0.6",
+      "ref": "pkg:npm/glob@14.0.9",
       "dependsOn": [
-        "pkg:npm/minimatch@10.2.5",
+        "pkg:npm/minimatch@11.0.13",
         "pkg:npm/minipass@7.1.3",
-        "pkg:npm/path-scurry@2.0.2"
+        "pkg:npm/path-scurry@3.0.3"
       ]
     },
     {
@@ -22508,7 +22450,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/globals@17.13.0",
+      "ref": "pkg:npm/globals@17.15.0",
       "dependsOn": []
     },
     {
@@ -22836,6 +22778,10 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:npm/lru-cache@11.6.0",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:npm/lru-cache@6.0.0",
       "dependsOn": [
         "pkg:npm/yallist@4.0.0"
@@ -22882,27 +22828,34 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/minimatch@10.2.5",
+      "ref": "pkg:npm/minimatch@10.2.6",
       "dependsOn": [
-        "pkg:npm/brace-expansion@5.0.12"
+        "pkg:npm/brace-expansion@5.1.4"
+      ]
+    },
+    {
+      "ref": "pkg:npm/minimatch@11.0.13",
+      "dependsOn": [
+        "pkg:npm/%40isaacs/nonrecursive-glob-match@1.1.0",
+        "pkg:npm/brace-expansion@5.1.4"
       ]
     },
     {
       "ref": "pkg:npm/minimatch@3.1.5",
       "dependsOn": [
-        "pkg:npm/brace-expansion@1.1.21"
+        "pkg:npm/brace-expansion@1.1.22"
       ]
     },
     {
       "ref": "pkg:npm/minimatch@5.1.9",
       "dependsOn": [
-        "pkg:npm/brace-expansion@2.1.7"
+        "pkg:npm/brace-expansion@2.1.8"
       ]
     },
     {
       "ref": "pkg:npm/minimatch@9.0.9",
       "dependsOn": [
-        "pkg:npm/brace-expansion@2.1.7"
+        "pkg:npm/brace-expansion@2.1.8"
       ]
     },
     {
@@ -22912,12 +22865,6 @@
     {
       "ref": "pkg:npm/minipass@7.1.3",
       "dependsOn": []
-    },
-    {
-      "ref": "pkg:npm/minizlib@3.1.0",
-      "dependsOn": [
-        "pkg:npm/minipass@7.1.3"
-      ]
     },
     {
       "ref": "pkg:npm/mkdirp@0.5.6",
@@ -22934,7 +22881,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/node-abi@4.37.0",
+      "ref": "pkg:npm/node-abi@4.43.0",
       "dependsOn": [
         "pkg:npm/semver@7.8.5"
       ]
@@ -22954,9 +22901,9 @@
         "pkg:npm/nopt@9.0.0",
         "pkg:npm/proc-log@6.1.0",
         "pkg:npm/semver@7.8.5",
-        "pkg:npm/tar@7.5.22",
+        "pkg:npm/tar@8.1.8",
         "pkg:npm/tinyglobby@0.2.17",
-        "pkg:npm/undici@6.29.1",
+        "pkg:npm/undici@6.29.2",
         "pkg:npm/which@6.0.1"
       ]
     },
@@ -23046,9 +22993,9 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/path-scurry@2.0.2",
+      "ref": "pkg:npm/path-scurry@3.0.3",
       "dependsOn": [
-        "pkg:npm/lru-cache@11.5.2",
+        "pkg:npm/lru-cache@11.6.0",
         "pkg:npm/minipass@7.1.3"
       ]
     },
@@ -23065,24 +23012,24 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/pkijs@3.4.1",
+      "ref": "pkg:npm/pkijs@3.4.3",
       "dependsOn": [
         "pkg:npm/%40noble/hashes@1.8.0",
-        "pkg:npm/asn1js@3.0.10",
+        "pkg:npm/asn1js@3.1.0",
         "pkg:npm/bytestreamjs@2.0.1",
         "pkg:npm/pvtsutils@1.3.6",
         "pkg:npm/pvutils@1.2.0",
-        "pkg:npm/tslib@2.8.1"
+        "pkg:npm/tslib@2.9.1"
       ]
     },
     {
-      "ref": "pkg:npm/playwright-core@1.64.1",
+      "ref": "pkg:npm/playwright-core@1.66.0",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/playwright@1.64.1",
+      "ref": "pkg:npm/playwright@1.66.0",
       "dependsOn": [
-        "pkg:npm/playwright-core@1.64.1"
+        "pkg:npm/playwright-core@1.66.0"
       ]
     },
     {
@@ -23148,7 +23095,7 @@
     {
       "ref": "pkg:npm/pvtsutils@1.3.6",
       "dependsOn": [
-        "pkg:npm/tslib@2.8.1"
+        "pkg:npm/tslib@2.9.1"
       ]
     },
     {
@@ -23265,7 +23212,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/sanitize-filename@1.6.4",
+      "ref": "pkg:npm/sanitize-filename@1.6.5",
       "dependsOn": [
         "pkg:npm/truncate-utf8-bytes@1.0.2"
       ]
@@ -23283,11 +23230,11 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/semver@5.7.2",
+      "ref": "pkg:npm/semver@5.7.3",
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/semver@6.3.1",
+      "ref": "pkg:npm/semver@6.3.2",
       "dependsOn": []
     },
     {
@@ -23299,42 +23246,46 @@
       "dependsOn": []
     },
     {
+      "ref": "pkg:npm/semver@7.8.6",
+      "dependsOn": []
+    },
+    {
       "ref": "pkg:npm/serialize-error@7.0.1",
       "dependsOn": [
         "pkg:npm/type-fest@0.13.1"
       ]
     },
     {
-      "ref": "pkg:npm/sharp@0.35.5",
+      "ref": "pkg:npm/sharp@0.35.6",
       "dependsOn": [
         "pkg:npm/%40img/colour@1.1.0",
-        "pkg:npm/%40img/sharp-darwin-arm64@0.35.5",
-        "pkg:npm/%40img/sharp-darwin-x64@0.35.5",
-        "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.5",
-        "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.4",
-        "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.4",
-        "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.4",
-        "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.4",
-        "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.4",
-        "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.4",
-        "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.4",
-        "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.4",
-        "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.4",
-        "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.4",
-        "pkg:npm/%40img/sharp-linux-arm64@0.35.5",
-        "pkg:npm/%40img/sharp-linux-arm@0.35.5",
-        "pkg:npm/%40img/sharp-linux-ppc64@0.35.5",
-        "pkg:npm/%40img/sharp-linux-riscv64@0.35.5",
-        "pkg:npm/%40img/sharp-linux-s390x@0.35.5",
-        "pkg:npm/%40img/sharp-linux-x64@0.35.5",
-        "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.5",
-        "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.5",
-        "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.5",
-        "pkg:npm/%40img/sharp-win32-arm64@0.35.5",
-        "pkg:npm/%40img/sharp-win32-ia32@0.35.5",
-        "pkg:npm/%40img/sharp-win32-x64@0.35.5",
+        "pkg:npm/%40img/sharp-darwin-arm64@0.35.6",
+        "pkg:npm/%40img/sharp-darwin-x64@0.35.6",
+        "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.6",
+        "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5",
+        "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.5",
+        "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.5",
+        "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.5",
+        "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.5",
+        "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.5",
+        "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.5",
+        "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5",
+        "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.5",
+        "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.5",
+        "pkg:npm/%40img/sharp-linux-arm64@0.35.6",
+        "pkg:npm/%40img/sharp-linux-arm@0.35.6",
+        "pkg:npm/%40img/sharp-linux-ppc64@0.35.6",
+        "pkg:npm/%40img/sharp-linux-riscv64@0.35.6",
+        "pkg:npm/%40img/sharp-linux-s390x@0.35.6",
+        "pkg:npm/%40img/sharp-linux-x64@0.35.6",
+        "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.6",
+        "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.6",
+        "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.6",
+        "pkg:npm/%40img/sharp-win32-arm64@0.35.6",
+        "pkg:npm/%40img/sharp-win32-ia32@0.35.6",
+        "pkg:npm/%40img/sharp-win32-x64@0.35.6",
         "pkg:npm/detect-libc@2.1.2",
-        "pkg:npm/semver@7.8.5"
+        "pkg:npm/semver@7.8.6"
       ]
     },
     {
@@ -23447,14 +23398,8 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/tar@7.5.22",
-      "dependsOn": [
-        "pkg:npm/%40isaacs/fs-minipass@4.0.1",
-        "pkg:npm/chownr@3.0.0",
-        "pkg:npm/minipass@7.1.3",
-        "pkg:npm/minizlib@3.1.0",
-        "pkg:npm/yallist@5.0.0"
-      ]
+      "ref": "pkg:npm/tar@8.1.8",
+      "dependsOn": []
     },
     {
       "ref": "pkg:npm/temp-file@3.4.0",
@@ -23473,7 +23418,7 @@
     {
       "ref": "pkg:npm/tiny-async-pool@1.3.0",
       "dependsOn": [
-        "pkg:npm/semver@5.7.2"
+        "pkg:npm/semver@5.7.3"
       ]
     },
     {
@@ -23522,7 +23467,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/tslib@2.8.1",
+      "ref": "pkg:npm/tslib@2.9.1",
       "dependsOn": []
     },
     {
@@ -23554,7 +23499,7 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/undici@6.29.1",
+      "ref": "pkg:npm/undici@6.29.2",
       "dependsOn": []
     },
     {
@@ -23611,11 +23556,11 @@
     {
       "ref": "pkg:npm/webcrypto-core@1.9.2",
       "dependsOn": [
-        "pkg:npm/%40peculiar/asn1-schema@2.10.0",
+        "pkg:npm/%40peculiar/asn1-schema@2.11.1",
         "pkg:npm/%40peculiar/json-schema@1.1.12",
         "pkg:npm/%40peculiar/utils@2.0.3",
-        "pkg:npm/asn1js@3.0.10",
-        "pkg:npm/tslib@2.8.1"
+        "pkg:npm/asn1js@3.1.0",
+        "pkg:npm/tslib@2.9.1"
       ]
     },
     {
@@ -23662,10 +23607,6 @@
     },
     {
       "ref": "pkg:npm/yallist@4.0.0",
-      "dependsOn": []
-    },
-    {
-      "ref": "pkg:npm/yallist@5.0.0",
       "dependsOn": []
     },
     {

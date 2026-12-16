@@ -12,7 +12,8 @@ function candidatePaths(app) {
   const publicRelease = metadata.blancRuntime === 'ecs'
     && metadata.blancEcsUblockQualification === undefined && metadata.blancUblockInternalValidation === undefined
     && metadata.blancEcsRuntime === require('../../build/ecs-runtime.json').version
-    && metadata.name === require('../../package.json').name;
+    && (metadata.name === require('../../package.json').name
+      || (metadata.name === 'blanc-player' && metadata.blancFlavor === 'player' && metadata.productName === 'Blanc Player'));
   const production = qualification || publicRelease;
   const full = production || (metadata.blancEcsFullCandidate === true && metadata.name === 'blanc-ecs-full-candidate');
   if (!full && metadata.name !== 'blanc-ecs-drm-candidate') throw Error('Refusing to test a non-candidate app');

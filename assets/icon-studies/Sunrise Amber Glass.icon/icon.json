@@ -1,0 +1,163 @@
+{
+  "fill": {
+    "automatic-gradient": "extended-srgb:0.69804,0.48235,0.21176,1.00000"
+  },
+  "groups": [
+    {
+      "name": "Water",
+      "layers": [
+        {
+          "name": "Horizon",
+          "image-name": "Horizon.svg",
+          "glass": false,
+          "opacity": 1
+        }
+      ],
+      "lighting": "individual",
+      "specular": false,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.05
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.1
+      }
+    },
+    {
+      "name": "Reflections",
+      "layers": [
+        {
+          "name": "Reflection 1",
+          "image-name": "Reflection 1.svg",
+          "glass": false,
+          "opacity": 0.91
+        },
+        {
+          "name": "Reflection 2",
+          "image-name": "Reflection 2.svg",
+          "glass": false,
+          "opacity": 0.76
+        },
+        {
+          "name": "Reflection 3",
+          "image-name": "Reflection 3.svg",
+          "glass": false,
+          "opacity": 0.55
+        },
+        {
+          "name": "Reflection 4",
+          "image-name": "Reflection 4.svg",
+          "glass": false,
+          "opacity": 0.34
+        },
+        {
+          "name": "Reflection 5",
+          "image-name": "Reflection 5.svg",
+          "glass": false,
+          "opacity": 0.23
+        }
+      ],
+      "lighting": "individual",
+      "specular": false,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    },
+    {
+      "name": "Pearl",
+      "layers": [
+        {
+          "name": "Seven rays",
+          "image-name": "Rays.svg",
+          "glass": true
+        },
+        {
+          "name": "Rising sun",
+          "image-name": "Sun.svg",
+          "glass": false
+        }
+      ],
+      "lighting": "individual",
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.1
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.12
+      }
+    },
+    {
+      "name": "Amber and light",
+      "layers": [
+        {
+          "name": "Ray shadows",
+          "image-name": "Ray shadows.png",
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ],
+          "opacity": 0.58
+        },
+        {
+          "name": "Sunlight",
+          "image-name": "Sunlight.png",
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "Polished rim",
+          "image-name": "Polished rim.png",
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ]
+        },
+        {
+          "name": "Amber",
+          "image-name": "Amber.png",
+          "glass": false,
+          "hidden-specializations": [
+            {
+              "appearance": "tinted",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "lighting": "individual",
+      "specular": false,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "macOS"
+    ]
+  }
+}

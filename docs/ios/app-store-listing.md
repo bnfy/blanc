@@ -10,9 +10,9 @@ is checked against TestFlight build **0.1.0 (202610292048)**, uploaded from
 work merged after that build (or still in review) and must be checked again
 in the 1.0 build before this text goes live. Follow
 [`docs/marketing-claims.md`](../marketing-claims.md): no AI wording, blocking
-isn't the pitch, and nothing about default browser or passkeys until Apple
-grants the entitlement (request `P2X5BCD4C9`) and both are verified on a real
-iPhone.
+isn't the pitch, and nothing about default browser or passkeys until both
+are verified on a real iPhone in a released build (Apple granted the
+entitlement on 2026-11-04).
 
 ## Fields
 
@@ -54,9 +54,10 @@ iPhone.
 > pages sent to you waiting on your iPhone.
 >
 > ONE BAR, THE ISLAND
-> The Island at the bottom of the screen holds the page's address and your
-> tabs. Swipe it to switch tabs, or open the palette to search your tabs,
-> Favorites and History, or type a slash command such as /private or /find.
+> The Island at the bottom of the screen is only as wide as it needs to be:
+> Back, the site you're on and New Tab. Swipe it to switch tabs, or tap it
+> and it grows into a panel where you can search your tabs, Favorites and
+> History, or type a slash command such as /private or /find.
 >
 > BROWSING, THE WAY YOU EXPECT
 > Private tabs that keep no history, Favorites, History, Recently closed,
@@ -75,6 +76,31 @@ iPhone.
 **Support URL:** https://blanc.day/support
 
 **Marketing URL:** https://blanc.day
+
+**What's New in 1.2** (release notes; owner-approved 2026-12-13, "your
+iPhone" changed to "your device" because the same text shows on iPad):
+
+> Blanc has a new look: a new typeface, new icons, and eight themes to
+> choose from in Settings, from Champagne to Midnight, in Light, Dark or
+> matching your device. Settings is easier to read, and the page menu now
+> says Allow Ads or Block Ads for the site you're on.
+
+**What's New in 1.1.1** (release notes; owner-approved 2026-12-11):
+
+> • Ad and tracker blocking is updated with the latest EasyList and
+> EasyPrivacy filter lists.
+> • Blanc now removes its old copy of the blocking rules after an update,
+> freeing about 50 MB.
+
+**What's New in 1.1** (release notes; owner-approved 2026-11-21, with the
+Island section above):
+
+> • A new Island: smaller, shaped like Blanc's Island on the Mac, and only as
+> wide as what's in it: Back, the site's icon and the site, and New Tab.
+> • Tap the site and the Island grows into a panel just above the keyboard. It
+> starts with the page's address: tap it to edit, hold it to copy the link.
+> • In a private tab the Island turns dark, and Close Private Tab is first in
+> the page menu.
 
 **What's New in 1.0** (release notes):
 
@@ -99,7 +125,7 @@ iPhone.
 | Open source under MIT; the name and logo stay Bananify Creative's | Blanc | `LICENSE`, `ASSET-LICENSE.md` | Never describe the whole repository as blanket MIT | verified |
 | Companion to Blanc for Mac, Windows and Linux | Blanc | Current public desktop release v1.45.0 on all three | none | verified |
 
-**Left out on purpose:** the default browser and passkeys (waiting on Apple),
+**Left out on purpose:** the default browser and passkeys (not in the 1.0 build),
 the walkthrough, six languages, Background App Refresh and the share sheet
 (M18, merged or in review after build 202610292048: add them only once the
 1.0 build has them and they're checked), memory or speed claims, and any
@@ -110,20 +136,42 @@ comparison with another browser.
 Six screenshots, designed on the Claude Design canvas **Blanc for iPhone App
 Store Screenshots** (<https://claude.ai/artifact/Axk4cZzuRm1ywRbrnxUbhk>,
 private) in direction C, "dawn to day", which the owner chose on November 2,
-2026: each shot is a step later in one sunrise, headlines in Blubird Display,
+2026: each shot is a step later in one sunrise, headlines in Allo Display (Blubird until December 12, 2026),
 the real app in a plain dark frame. The canvas's files are copied in
 `docs/ios/app-store/design/` (see its README for changing them).
 
 `npm run ios:app-store-screenshots` captures every phone screen from the real
 app (`AppStoreScreenshotsUITests`, from the `-BlancUITestAppStore` seed) on an
-iPhone 17 Pro Max simulator, iOS 26.5, light, English, then composes the set
-(`scripts/ios-app-store-compose.mjs`) at Apple's 6.9" size, 1320 × 2868, in
-`docs/ios/app-store/6.9/`, and the same design at 6.3", 1206 × 2622, in
-`docs/ios/app-store/6.3/`. The captures are in `docs/ios/app-store/captures/`.
+iPhone 17 Pro Max simulator, iOS 26.5 by default (27.2+ when that runtime
+isn't installed), light, English, then
+composes the set (`scripts/ios-app-store-compose.mjs`) at Apple's 6.9" size,
+1320 × 2868, in `docs/ios/app-store/6.9/`, and the same design at 6.3",
+1206 × 2622, in `docs/ios/app-store/6.3/`. The captures are in
+`docs/ios/app-store/captures/`; the script clears only that folder, never
+`captures/duo-closed/` or `captures/duo-open/`, which are captured and
+composed separately (see iPhone Duo screenshots below).
+
+Re-captured for **1.0.1** on 2026-11-07 against build 202611070455
+(`c4d9df3b7`, iOS 27.2, device AB83F495-4C93-4FCE-A5FA-EF8BE662B58F),
+after #1402 removed the grid header, Done button and card focus border
+(screenshot 5 and the app preview). The iPhone Duo set (below) still shows
+the old grid and needs a manual re-capture.
+
+Re-captured for **1.1** on 2026-11-21, every set and the app preview, from
+`main` at `f631010dd` (the Island redesign #1682, the address pill #1691 and
+the Duo centering #1695), owner-approved the same day. The first screenshot's
+Start Page shows the sunrise artwork with the clock solid black and
+stretched (owner: the marketing clock is always solid black and stretched),
+and no shortcuts or Sent to this device card: the `-BlancUITestAppStore` seed
+hands the page the bundled `start-page-sunrise.png` as its photo
+(`StartAppearanceStore.seedAppStorePhoto`) and its Start Page answers no top
+sites or sent pages (`StartPageBridge`, DEBUG only). The scripts now reinstall
+the app before capturing, so an earlier run's Start Page never leaks in, and
+skip an on-the-hour status bar time, which `simctl status_bar` refuses.
 
 | # | Headline | Subtitle | The capture |
 |---|---|---|---|
-| 1 | A little less browser. | Blanc for iPhone keeps your address and tabs in one bar at the bottom of the screen: the Island. | The Start Page (the time over a sunrise) with the Island |
+| 1 | Everything in one bar | Blanc for iPhone keeps your address and tabs in one bar at the bottom of the screen: the Island. | The Start Page (the time over a sunrise) with the Island |
 | 2 | Your computer’s tabs, on your iPhone | Pair with Blanc on your Mac or PC to open its tabs here and get the pages it sends you. | The palette: two pages a MacBook Pro sent, and the MacBook Pro's open tabs |
 | 3 | A Space for each part of your day | Keep Work and Trip tabs apart, and share a Space to keep it the same on your computer. | The Spaces menu over a Van Gogh: This iPhone, Work, and Trip shared |
 | 4 | Slash commands in the Island | Type / for commands like /private and /history, or type anything to search your tabs, Favorites and History. | The palette listing slash commands |
@@ -144,7 +192,7 @@ default browser, website passkeys, or Blanc for iPhone being on the App Store.
 
 | Claim | Evidence | Qualification that travels | Verdict |
 |---|---|---|---|
-| “A little less browser.” | The approved tagline (`docs/marketing-claims.md`) | none | verified |
+| “Everything in one bar” (replaced the retired tagline, owner, December 12, 2026) | The Island holds the address and tabs, below | none | verified |
 | The Island holds the address and tabs, at the bottom | `ContentView.swift` Island (`pill.palette`, `pill.tabs`), `IslandSwipe.swift` | none | verified |
 | Pair with Blanc on a Mac or PC; open its tabs; get the pages it sends | Table above: pairing, other devices' tabs, Send a tab | The computer needs Blanc 1.45+ for the QR code and its tab sharing on | qualified |
 | Keep Work and Trip apart; share a Space so it stays the same on the computer | Spaces (M17), Shared Spaces (#1247, desktop v1.45.0) | Shared Spaces is off until turned on; Blanc 1.45+ on the computer | qualified |
@@ -162,10 +210,13 @@ by `npm run ios:app-store-preview`: `AppStorePreviewUITests` plays a tour of
 the real app on the same simulator while `simctl` records it, and
 `scripts/ios-app-store-preview-cut.mjs` cuts it, speeding it up evenly only
 if it runs past 29 s, and sets the captions in
-`docs/ios/app-store/preview/captions.json` over it in Blubird. The tour: the
+`docs/ios/app-store/preview/captions.json` over it in Allo Display. The tour: the
 Island on a Van Gogh, swiping it between tabs, pull to refresh, the tab
 grid, switching to the Trip Space, the MacBook Pro's tabs and sent pages, and
-the Start Page. Its poster frame is `blanc-preview-poster.png`.
+the Start Page. Its poster frame is `blanc-preview-poster.png`. Re-recorded
+for 1.0.1 on 2026-11-07, same build and device as the screenshots above;
+`previewFrameTimeCode` was kept at `00:00:05:01` for the App Store Connect
+thumbnail.
 
 ## iPhone Duo screenshots
 
@@ -180,18 +231,82 @@ them with the rest, sorting each artboard into a set by its size. The captures a
 `docs/ios/app-store/captures/duo-closed/` (from `AppStoreScreenshotsUITests`
 on an iPhone Duo simulator) and `duo-open/`. XCUITest screenshots of the
 unfolded inner display come out black, so those were taken with Device Hub's
-Screenshot button while the test waited (`BLANC_SHOTS_BY_HAND=1`). The
+Screenshot button while the test waited (`BLANC_SHOTS_BY_HAND=1`); for 1.1
+the Claude Code iOS Simulator tool's screenshot, which captures the inner
+display at 2853 × 2007, stood in for Device Hub. The
 unfolded "your computer's tabs" shot is left out: the test can't yet scroll
 the unfolded palette panel to the MacBook Pro's tabs.
 
 The App Store header and search-results art (`blanc-app-store-header-5244x2950.png`)
 was removed from the listing on November 3, 2026, at the owner's request.
 
+## iPad screenshots
+
+Seven 13" iPad screenshots (Apple's `APP_IPAD_PRO_3GEN_129` set, landscape
+2752 × 2064), for the first App Store version that supports iPad. App Store
+Connect accepts an iPad build for review only with these, and once a version
+supports iPad no later version can drop it. The owner chose the layout on
+November 12, 2026 (layout C of three mockups: landscape, the caption
+centered above a large iPad) and asked for the Start Page clock in solid
+color rather than Liquid Glass, which the App Store seed now sets. Same
+direction as the iPhone set: dawn to day across the seven, Allo captions,
+the real app in a plain dark frame.
+
+`npm run ios:app-store-screenshots -- --ipad` captures every screen from the
+real app (`AppStoreIPadScreenshotsUITests`, from `-BlancUITestAppStoreIPad`:
+the iPhone seed plus three more paintings loose before the group, so the
+wider grid fills a row) on its own "Blanc App Store iPad 13" simulator (iPad
+Pro 13-inch (M5), iOS 27.2) set to Full Screen Apps, turned to landscape,
+light, English, then composes the canvas copy's iPad artboards
+(`docs/ios/app-store/design/project/IPad*.dc.html`) alone into
+`docs/ios/app-store/ipad-13/`; the iPhone and Duo sets are not touched. The
+captures are in `docs/ios/app-store/captures/ipad-13/`.
+
+| # | Headline | Subtitle | The capture |
+|---|---|---|---|
+| 1 | Everything in one bar | Blanc for iPad keeps your address and tabs in one bar at the bottom of the screen: the Island. | The Start Page (the time in solid color over a sunrise) with the Island |
+| 2 | Two tabs, side by side | Split View shows two pages at once and keeps them together as one. | Split View: Wheat Field with Cypresses beside Under the Wave off Kanagawa |
+| 3 | Look without leaving the page | Glance opens another tab in a card over the one you’re on. | Sunflowers in a Glance card over Wheat Field with Cypresses |
+| 4 | Your computer’s tabs, on your iPad | Pair with Blanc on your Mac or PC to open its tabs here and get the pages it sends you. | The palette panel: this iPad's tabs and the MacBook Pro's open tabs |
+| 5 | Every tab, in named groups | See your tabs as cards, and keep the ones that belong together in a group, like Museum day. | The tab grid: eight paintings from The Met, three in a "Museum day" group |
+| 6 | A Space for each part of your day | Keep Work and Trip tabs apart, and share a Space to keep it the same on your computer. | The Spaces menu over a Van Gogh: This iPad, Work, and Trip shared |
+| 7 | Private tabs keep no history | And ads and trackers are blocked by default, in private tabs too. | A private tab, the Island's menu showing Ad & tracker blocking on |
+
+**Pages in the shots:** as for the iPhone set (The Met's public-domain
+paintings, blanc.day; never Wikipedia), plus The Harvesters, The Dance Class
+and The Card Players, each public domain in The Met's collection API on
+November 12, 2026. The private tab shows noddingoffapp.com, as on the
+iPhone.
+
+### iPad caption claims
+
+Captions 1 and 4 to 7 are the iPhone set's, with "iPad" for "iPhone"; their
+evidence and qualifications are in the iPhone table above. New for iPad,
+checked against Blanc for iPad (bnfy/blanc#1479, main at `65428e44a`), which
+1.0.3 ships:
+
+| Claim | Evidence | Qualification that travels | Verdict |
+|---|---|---|---|
+| Split View shows two pages at once and keeps them together as one | `SplitModel.swift` ("two tabs side by side, kept as one item"), `SplitViewUITests` | Wide layouts only (an iPad, the Duo's inner display); two panes | verified |
+| Glance opens another tab in a card over the current page | `GlanceCard.swift`, `GlanceUITests` | Wide layouts only | verified |
+| The Island holds the address and tabs at the bottom, on iPad | `IslandLayout.swift` (the iPad Island matches the iPhone's since #1479) | none | verified |
+| The palette shows a paired computer's tabs on iPad | `AppStoreIPadScreenshotsUITests.test4Palette` | As on iPhone: Blanc 1.45+ on the computer, its tab sharing on | qualified |
+
+None mentions the default browser, website passkeys, or an App Store release
+of Blanc for iPad.
+
+**Sign-off:** the owner approved this set of seven, as committed in
+`docs/ios/app-store/ipad-13/`, on November 12, 2026 ("Approve the set"), for
+iPhone/iPad 1.0.3, the first version with iPad support. Captured that day on
+iOS 27.2 (24B8117) from `claude/ios-ipad-support` at `4db9ce32e` (#1479's
+last commit) plus this set's seed changes; #1480, merged after it, changes
+only the left and right page insets, which are zero on iPad. Not uploaded to App Store Connect from here.
+
 ## Custom product pages
 
 Three custom product pages, each for a place that sends people to the App
 Store, so the first screenshots they see answer what brought them. Each page
-keeps the default page's design (dawn to day, Blubird captions, the real app
+keeps the default page's design (dawn to day, Allo captions, the real app
 in a plain dark frame) and the same captures, in a different order with
 captions for that audience. They're on the screenshots canvas, one canvas
 page each ("Custom page · …"), and render into
@@ -219,10 +334,10 @@ which works only once the page is approved and 1.0 is released.
 | # | Blanc on your computer | Spaces and groups | Private browsing |
 |---|---|---|---|
 | 1 | Pair with Blanc on your computer (desktop Connect your iPhone + your computer's tabs) | A Space for each part of your day (Spaces) | Private tabs keep no history (private tab) |
-| 2 | Share a Space with your computer (Spaces) | Tabs that belong together, in a group (tab grid) | A little less browser. (Start Page) |
-| 3 | A little less browser. (Start Page) | Your computer’s tabs, on your iPhone | A private tab is a /private away (slash commands) |
+| 2 | Share a Space with your computer (Spaces) | Tabs that belong together, in a group (tab grid) | Everything in one bar (Start Page) |
+| 3 | Everything in one bar (Start Page) | Your computer’s tabs, on your iPhone | A private tab is a /private away (slash commands) |
 | 4 | Slash commands in the Island | Slash commands in the Island | Every tab at a glance, in named groups |
-| 5 | Every tab at a glance, in named groups | A little less browser. | A Space for each part of your day |
+| 5 | Every tab at a glance, in named groups | Everything in one bar | A Space for each part of your day |
 | 6 | Private tabs keep no history | Private tabs keep no history | Sync that Blanc can’t read (your computer's tabs) |
 
 The first shot of "Blanc on your computer" sets the desktop's own capture of
@@ -269,3 +384,23 @@ submission waits for the owner.
    (`https://apps.apple.com/app/id6828027794?ppid=<page id>`); add a
    campaign token (`&ct=<channel>`) per place it's posted, so App Analytics
    can tell blanc.day, the desktop app and Reddit apart.
+
+**Version 2, for 1.1 (November 22, 2026).** Once 1.1 was on sale, each page got
+a new version through the API with its promotional text unchanged: the 1.1
+renders of its own 6.9" and 6.3" sets (#1698, in file order) and 1.1's ten Duo
+shots. 1.1 supports iPad, so App Review now requires a 13" iPad set on each
+page too; none exists per page, so each takes the default page's seven
+(`ipad-13/`), its own subject first (my call): Your computer's tabs, Private
+tabs, Spaces, then the rest in file order. Every upload was checked against
+the local files by checksum and order, and the three were submitted together
+on November 22, 2026 (review submission
+`19db3167-a1f8-4255-a191-95e82026eda6`). App Review approved all three by
+November 23, 2026, as the owner reported that day: each version 2 reads
+Approved and each version 1 Replaced with New Version, and all three pages are
+visible.
+
+| Page | Version 2 id |
+|---|---|
+| Blanc on your computer | `ccef8cc3-123b-40c3-903f-7c05e005adc4` |
+| Private browsing | `de92ade8-7977-45b2-b5b4-8cd3a1d4ff2d` |
+| Spaces and groups | `ac4e9552-87ef-4305-b432-575a7ee549eb` |

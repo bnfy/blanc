@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<!DOCTYPE translationbundle>
+<translationbundle lang="zh-TW">
+<translation id="4970950628035258848">你通常可以透過安全連線前往這個網站，但 Blanc 目前無法使用安全連線。攻擊者可能會試圖竊聽或修改你的網路連線。<ph name="LEARN_MORE" /></translation>
+<translation id="8597192634576702508">你通常可以透過安全連線前往網站，但 Blanc 目前無法使用安全連線。攻擊者可能會試圖竊聽或修改你的網路連線。<ph name="LEARN_MORE" /></translation>
+<translation id="478394514536897081">這個伺服器的安全憑證未取得 Blanc 或系統網路流量加密設定的信任，因此無法證明其屬於「<ph name="DOMAIN" />」網域。這可能是因為設定錯誤，或是有攻擊者攔截連線。</translation>
+<translation id="8144044507408815364">你必須正確設定時鐘，才能建立安全連線。這是因為網站驗證身分時所使用的憑證僅於特定一段時間內有效。由於你裝置的時鐘不正確，因此 Blanc 無法驗證這些憑證。</translation>
+<translation id="6852432703033655064">Blanc 會在網頁就緒後通知你。&lt;a&gt;取消&lt;/a&gt;</translation>
+<translation id="1595750899109895817">你通常可以經由安全連線前往網站，但 Blanc 目前無法使用安全連線。攻擊者可能會試圖竊聽或修改你的網路連線。<ph name="BEGIN_LEARN_MORE_LINK" />進一步瞭解這項警告<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2478887852680052282">你通常可以經由安全連線前往這個網站，但 Blanc 目前無法使用安全連線。攻擊者可能會試圖竊聽或修改你的網路連線。<ph name="BEGIN_LEARN_MORE_LINK" />進一步瞭解這項警告<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2566950978803784372">發生這個問題是因為你或其他人在裝置上安裝了具有風險的憑證。已知這個憑證是用於監控及攔截網路資訊，且不受 Blanc 信任。雖然有部分監控活動屬於正當行為 (例如學校或公司網路上的監控機制)，Blanc 仍想確保你知曉此一情況，即使你無法阻止這類監控活動。任何存取網路的瀏覽器或應用程式都可能受到監控。</translation>
+<translation id="4188578826354286045">有應用程式阻止 Blanc 建立這個網站的安全連線</translation>
+<translation id="5020743091607744527"><ph name="SITE" /> 傳送的憑證受到干擾，造成 Blanc 無法處理，因此你目前無法造訪該網站。網路錯誤和攻擊通常是暫時性狀態，因此這個網頁可能稍後就會恢復正常運作。</translation>
+<translation id="1182193403952659309"><ph name="SITE" /> 通常使用加密方式保護您的資訊。但 Blanc 這次嘗試連線到 <ph name="SITE" /> 時，該網站傳回了異常且錯誤的憑證。這可能是因為有攻擊者企圖偽裝成 <ph name="SITE" />，或是受到 Wi-Fi 登入畫面影響而造成連線中斷。不過請放心，Blanc 已及時停止連線，並未傳輸任何資料，因此您的資訊仍然安全無虞。</translation>
+</translationbundle>

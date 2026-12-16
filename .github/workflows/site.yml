@@ -5,7 +5,7 @@ name: Site
 # drift. Root package.json is a build input (JSON-LD softwareVersion) and
 # provides Playwright; the changelog generator is part of the releases.json
 # contract; the wordmark outlines and the Sunrise artwork are the sources of
-# the site's lockup assets.
+# the site's lockup assets; the apt mirror script runs before Playwright.
 on:
   push:
     branches: [main]
@@ -13,19 +13,15 @@ on:
       - 'site/**'
       - 'test/site/**'
       - 'package.json'
+      - 'package-lock.json'
       - 'scripts/generate-site-changelog.mjs'
+      - 'scripts/ci-apt-mirror.sh'
       - 'assets/wordmark/**'
       - 'assets/sunrise-mark.svg'
       - '.github/workflows/site.yml'
-  pull_request:
-    paths:
-      - 'site/**'
-      - 'test/site/**'
-      - 'package.json'
-      - 'scripts/generate-site-changelog.mjs'
-      - 'assets/wordmark/**'
-      - 'assets/sunrise-mark.svg'
-      - '.github/workflows/site.yml'
+      - '.github/workflows/unit-tests.yml'
+      - 'scripts/ci-website-paths.sh'
+  workflow_call:
 
 # A new push to a pull request cancels that PR's older run. Pushes to main,
 # schedules and manual dispatches each get their own group (run_id), so
@@ -54,29 +50,18 @@ jobs:
       - run: npm ci
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - run: npx playwright install --with-deps chromium
+      # Chromium's system libraries come through apt, so point apt off
+      # the runner's default mirror first (scripts/ci-apt-mirror.sh): that
+      # mirror stopped resolving on November 11, 2026.
+      - run: bash scripts/ci-apt-mirror.sh && npx playwright install --with-deps chromium
       - run: npm ci
         working-directory: site
-      # The condensed Newsreader headings are derived from the pinned fontsource
-      # files. Rebuild them with the hash-locked tools and fail if the committed
-      # fonts differ, so a fontsource bump can't ship without its rebuild.
-      - name: Check the condensed Newsreader fonts are current
-        run: |
-          python3 -m venv "$RUNNER_TEMP/fontenv"
-          "$RUNNER_TEMP/fontenv/bin/pip" install --disable-pip-version-check --require-hashes \
-            -r site/scripts/build-condensed-newsreader.requirements.txt
-          "$RUNNER_TEMP/fontenv/bin/python" site/scripts/build-condensed-newsreader.py
-          if [ -n "$(git status --porcelain -- site/src/fonts)" ]; then
-            git status --short -- site/src/fonts
-            echo "::error::site/src/fonts is stale. Run site/scripts/build-condensed-newsreader.py and commit the result."
-            exit 1
-          fi
       # The header and footer lockups are generated from the committed wordmark
       # outlines and the app's Sunrise artwork (sharp comes from the root).
       - name: Check the lockup assets are current
         run: node site/scripts/build-lockup-assets.mjs --check
-      # Blubird's licence keeps its font files out of this public repository,
-      # so CI builds and tests the site with the Inter fallback.
+      # The site's Allo faces are committed (SIL OFL 1.1), so CI builds and
+      # tests with the same type as production.
       - run: npm run build
         working-directory: site
       - name: Run the site browser suites

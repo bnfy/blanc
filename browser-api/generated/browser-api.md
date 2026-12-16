@@ -2,7 +2,7 @@
 
 # browserAPI reference
 
-157 members, exposed only to `blanc-chrome://index/`, `blanc-chrome://overlay/`, `blanc-chrome://permission/`, `blanc-chrome://float/`, `blanc-chrome://glance/`.
+164 members, exposed only to `blanc-chrome://index/`, `blanc-chrome://overlay/`, `blanc-chrome://permission/`, `blanc-chrome://float/`, `blanc-chrome://glance/`.
 
 | Member | Group | Kind | Channel | Signature | Platforms |
 | --- | --- | --- | --- | --- | --- |
@@ -82,6 +82,7 @@
 | `openShieldPopover` | blocking | send | `chrome:open-shield` | `(anchor: ShieldAnchor)` | all |
 | `selectBlockingProvider` | blocking | invoke | `chrome:blocking-provider` | `(provider: string, restart?: boolean) => Promise<boolean>` | all |
 | `openBlockingPopup` | blocking | invoke | `chrome:blocking-popup` | `() => Promise<boolean>` | all |
+| `retryBlocking` | blocking | invoke | `chrome:blocking-retry` | `() => Promise<boolean>` | all |
 | `openCapturePopover` | capture | send | `chrome:open-capture` | `(anchor: CaptureAnchor)` | all |
 | `openSpacesMenu` | workspaces | send | `chrome:open-spaces` | `(anchor: SpacesAnchor)` | all |
 | `openGroupMenu` | groups | send | `chrome:open-group-menu` | `(groupId: GroupId, anchor: GroupMenuAnchor)` | all |
@@ -142,6 +143,11 @@
 | `siteInfoForgetCertificateException` | island | invoke | `chrome:site-info-forget-certificate-exception` | `() => Promise<boolean>` | all |
 | `sleepBackgroundTabs` | tabs | invoke | `chrome:sleep-background-tabs` | `() => Promise<TabId[]>` | all |
 | `keepMiniWindow` | island | invoke | `chrome:mini-keep` | `() => Promise<boolean>` | all |
+| `switchToBlanc` | island | send | `chrome:player-blanc` | `()` | all |
+| `dismissPlayerNotice` | island | send | `chrome:player-notice-dismiss` | `()` | all |
+| `runPlayerNoticeAction` | island | send | `chrome:player-notice-action` | `()` | all |
+| `listMiniSwitchTabs` | island | invoke | `chrome:mini-switch-tabs` | `() => Promise<MiniSwitchRow[]>` | all |
+| `goToMiniSwitchTab` | island | invoke | `chrome:mini-switch-go` | `(key: string) => Promise<MiniSwitchResult>` | all |
 | `inviteFriend` | island | invoke | `chrome:invite-friend` | `() => Promise<InviteFriendResult>` | all |
 | `fillLoginFromOnePassword` | passwords | invoke | `chrome:onepassword-fill` | `() => Promise<FillLoginSuccess \| FillLoginFailure \| false>` | darwin, win32, linux |
 | `cycleTheme` | appearance | invoke | `chrome:cycle-theme` | `(theme?: ThemePreference) => Promise<ThemePreference>` | all |
@@ -151,6 +157,7 @@
 | `closeWindow` | window | send | `window:close` | `()` | all |
 | `onTabsUpdated` | tabs | event | `tabs:updated` | `(payload: TabsUpdatedPayload) => void` | all |
 | `onPageTint` | appearance | event | `chrome:page-tint` | `(payload: PageTint) => void` | all |
+| `onPageBackdrop` | appearance | event | `chrome:page-backdrop` | `(payload: PageBackdrop \| null) => void` | all |
 | `onDownloadsActivity` | downloads | event | `chrome:downloads` | `(payload: DownloadsActivity) => void` | all |
 | `acknowledgeDownloads` | downloads | send | `chrome:downloads-ack` | `()` | all |
 | `onOverlayShow` | overlay | event | `overlay:show` | `(payload: OverlayShowPayload) => void` | all |
@@ -246,9 +253,9 @@ How an invite left Blanc: opened in the person's mail app, or copied to the clip
 
 ### `CreateTabOptions`
 
-Options for a new tab. Only `private` is read by main today.
+Options for a new tab. `private` opens a private tab; `focusAddress` says whether the address field takes focus (by default only for a plain new tab).
 
-`{ private?: boolean }`
+`{ private?: boolean, focusAddress?: boolean }`
 
 ### `TabMoveTarget`
 
@@ -267,8 +274,10 @@ Options for opening or creating a workspace; creation also takes a colour and sy
 | --- | --- | --- |
 | `decision?` | `string` | The token from an unsaved-scratch result, confirming "discard and switch". |
 | `newWindow?` | `boolean` | Open in a new window instead of this one. |
+| `move?` | `boolean` | From a mini window's Spaces menu (#1734): move the window's tabs into the Space and close it. Without it a mini window refuses. |
 | `color?` | `string` |  |
 | `symbol?` | `string` |  |
+| `profileId?` | `string` | Another local profile whose Space this is (spec 2026-11-19-spaces-across-profiles): opens or creates it in a window of that profile. Omitted, or this window’s own profile, keeps today’s path. |
 
 ### `Point`
 
@@ -451,6 +460,7 @@ Blocking provider controls, from shieldProviderModel() in shield-model.js.
 | `activeLabel` | `'Off' \| 'Active' \| 'Starting' \| 'Unavailable'` |  |
 | `ublockAvailable` | `boolean` |  |
 | `canOpenUblock` | `boolean` |  |
+| `canRestartUblock` | `boolean` |  |
 | `detail` | `string` |  |
 | `availability` | `string` |  |
 | `scope` | `string` |  |
@@ -570,6 +580,8 @@ Result of getAllTabs, built by the tabs:get-all handler in main.js.
 | `verticalTabsTextSize` | `string` |  |
 | `islandTabIcons` | `boolean` | Draw each direct tab on the Island as its site icon instead of a dot (device-local setting). |
 | `miniWindow` | `boolean` | This window is a mini window (#1138): small, never saved, with Open in Blanc on the Island. |
+| `miniWindowCanMove` | `boolean` | A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable. |
+| `player` | `PlayerIsland \| null` | Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window. |
 | `islandSize` | `string` | The resting Island's size: default, large or extra-large (device-local setting, #1292). |
 | `verticalTabsWidth` | `number` |  |
 | `verticalTabsPreferredWidth` | `number` |  |
@@ -596,6 +608,8 @@ The tabs:updated broadcast, built by currentTabsPayload() in main.js.
 | `verticalTabsTextSize` | `string` |  |
 | `islandTabIcons` | `boolean` | Draw each direct tab on the Island as its site icon instead of a dot (device-local setting). |
 | `miniWindow` | `boolean` | This window is a mini window (#1138): small, never saved, with Open in Blanc on the Island. |
+| `miniWindowCanMove` | `boolean` | A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable. |
+| `player` | `PlayerIsland \| null` | Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window. |
 | `islandSize` | `string` | The resting Island's size: default, large or extra-large (device-local setting, #1292). |
 | `adblockEnabled` | `boolean` |  |
 | `shieldPopover` | `ShieldPopover \| null` |  |
@@ -784,6 +798,8 @@ Named Workspaces projection, from workspacesProjection() in main.js.
 | `tint` | `SpaceTint` |  |
 | `sharedSync?` | `SharedSpaceLibraryStatus \| undefined` |  |
 | `recoveryNotice?` | `boolean \| null` |  |
+| `otherProfiles?` | `OtherProfileSpaces[] \| undefined` | Every other live profile, only with two or more live profiles. |
+| `profileName?` | `string \| undefined` | This window’s profile name, beside otherProfiles. |
 
 ### `ThemeAppearance`
 
@@ -856,6 +872,7 @@ Sent when main shows the overlay.
 | `purpose` | `unknown` | Mode-specific: a string for Glance, an object for panel flows, a model for screen sharing. |
 | `pillRect?` | `Rect \| null` | The resting pill in the overlay's coordinates; absent when replayed after the overlay loads. |
 | `searchPriorityResults` | `boolean` | Settings → Search priority results: search suggestions lead typed results. |
+| `panelSideClearance?` | `number` | The margin the centered panel keeps from each side of the overlay view, wider on macOS where the window buttons sit beside it; absent for the switcher card. |
 
 ### `OverlayHidePayload`
 
@@ -888,7 +905,7 @@ Find-in-page counts for the active tab, sent from tab-view.js.
 
 Every error code a Named Workspace action can report, from workspace-controller.js, workspaces.js, workspaces-model.js and the workspace functions in main.js.
 
-`'activation-failed' \| 'busy' \| 'duplicate-name' \| 'future-format' \| 'invalid-name' \| 'invalid-color' \| 'invalid-symbol' \| 'invalid-index' \| 'invalid-record' \| 'limit' \| 'not-found' \| 'protected-pages' \| 'read-failed' \| 'repair-failed' \| 'saved-not-opened' \| 'storage-failed' \| 'unsaved-scratch' \| 'saved-not-moved'`
+`'activation-failed' \| 'busy' \| 'duplicate-name' \| 'future-format' \| 'invalid-name' \| 'invalid-color' \| 'invalid-symbol' \| 'invalid-index' \| 'invalid-record' \| 'limit' \| 'not-found' \| 'protected-pages' \| 'read-failed' \| 'repair-failed' \| 'saved-not-opened' \| 'storage-failed' \| 'unsaved-scratch' \| 'saved-not-moved' \| 'profile-unavailable'`
 
 ### `WorkspaceProtectionReason`
 
@@ -937,6 +954,8 @@ Result of every Named Workspace action. Successes carry the refreshed workspace 
 | `tint?` | `SpaceTint` |  |
 | `sharedSync?` | `SharedSpaceLibraryStatus \| undefined` |  |
 | `recoveryNotice?` | `boolean \| null` |  |
+| `otherProfiles?` | `OtherProfileSpaces[] \| undefined` | Every other live profile, only with two or more live profiles. |
+| `profileName?` | `string \| undefined` | This window’s profile name, beside otherProfiles. |
 
 ### `SearchEngineId`
 
@@ -1301,3 +1320,96 @@ A reset of the floating Glance card (glance-card-controller.js).
 | Field | Type | Notes |
 | --- | --- | --- |
 | `generation` | `number` | The generation from the last chrome:glance-layout applied. |
+
+### `BackdropLayer`
+
+One Start Page wallpaper layer's computed background (start-backdrop.js checks it).
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `color` | `string` |  |
+| `image` | `string` |  |
+| `size` | `string` |  |
+| `position` | `string` |  |
+| `repeat` | `string` |  |
+| `opacity` | `number` |  |
+| `fade` | `boolean` |  |
+
+### `PageBackdrop`
+
+The active Start Page's wallpaper for the Island's band to continue: the page's size and zoom, its layers, and the band's height above it.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | `TabId` |  |
+| `zoom` | `number` |  |
+| `width` | `number` |  |
+| `height` | `number` |  |
+| `layers` | `BackdropLayer[]` |  |
+| `band` | `number` |  |
+| `sunriseAt?` | `number` |  |
+
+### `OtherProfileSpace`
+
+Another profile’s Space, limited to the fields allowed to cross profiles (spaces-across-profiles.js).
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | `WorkspaceId` |  |
+| `name` | `string` |  |
+| `color` | `string` |  |
+| `symbol` | `string` |  |
+| `tabCount` | `number` |  |
+| `openElsewhere` | `boolean` | A window of that profile shows it. |
+
+### `OtherProfileSpaces`
+
+One other live local profile and its Spaces.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `id` | `string` |  |
+| `name` | `string` |  |
+| `status` | `WorkspaceSaveStatus` |  |
+| `full` | `boolean` | The profile holds the most Spaces it can. |
+| `items` | `OtherProfileSpace[]` |  |
+
+### `MiniSwitchRow`
+
+A tab elsewhere in a mini window's Quick Switcher (#1734 part 2), from miniSwitchRows() in mini-switch.js: display data and an opaque key main resolves again when it is picked.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `key` | `string` | Opaque: t:<tabId>[:<spaceId>] for a live tab (with its Space, if any), s:<spaceId>:<index> for a tab in a saved Space. |
+| `title` | `string` | The tab's name, else its address. |
+| `url` | `string` |  |
+| `favicon` | `string \| null` | A PNG data URL, or null. |
+| `place` | `string \| null` | The Space's name, or null for a window in no Space. |
+
+### `MiniSwitchResult`
+
+Result of goToMiniSwitchTab, built by goToMiniSwitchTab() in main.js.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `ok` | `boolean` |  |
+| `error?` | `'gone' \| 'busy'` | Present when ok is false: the tab or its Space is gone, or the Space couldn't open now. |
+
+### `PlayerIsland`
+
+A Blanc Player window's Island.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `site` | `string` | The window's site: a registrable domain, or the host when there is none. |
+| `blancAvailable` | `boolean` | Blanc or Blanc Beta is installed, so the Blanc button shows. |
+| `notice` | `PlayerNotice \| null` |  |
+
+### `PlayerNotice`
+
+The line under a Blanc Player Island.
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `kind` | `string` | first-visit, download or update. |
+| `action` | `string` | dismiss, show or restart: what its button does. |

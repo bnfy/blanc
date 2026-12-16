@@ -16,8 +16,13 @@ final class BrowserServices {
     let historyStore: HistoryStore
     let readerPreferences: ReaderPreferences
     let startAppearance: StartAppearanceStore
+    /// The Start Page's widgets and pinned shortcuts.
+    let startPage: StartPageStore
+    /// Sites' icons for the Start Page (never from a private tab).
+    let siteIcons: SiteIcons
     let schemeHandler: BlancSchemeHandler
     let sessionStore: SessionStore
+    let tabHistory: TabHistoryStore
     let contentBlocker = ContentBlocker()
     /// The web store normal tabs share; tests pass their own.
     let siteDataStore: WKWebsiteDataStore
@@ -33,14 +38,34 @@ final class BrowserServices {
         let sessionDirectory = UITestSeed.settings ? UITestSeed.settingsDirectory : sessionDirectory
         #endif
         syncDirectory = settingsDirectory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        #if DEBUG
+        UITestSeed.seedSyncFiles(into: syncDirectory)
+        #endif
         readerPreferences = ReaderPreferences(directory: settingsDirectory)
         let appearance = StartAppearanceStore(directory: settingsDirectory)
         startAppearance = appearance
         schemeHandler = BlancSchemeHandler(wallpaperURL: appearance.imageURL, wallpaperVersion: { [weak appearance] in
-            appearance?.values["imageVersion"] as? String
+            appearance?.migratedToForkPage == false ? appearance?.legacyPhotoVersion : nil
         })
+        startPage = StartPageStore(directory: settingsDirectory)
+        siteIcons = SiteIcons(directory: settingsDirectory)
         settingsStore = SettingsStore(directory: settingsDirectory)
+        #if DEBUG
+        // The App Store images show the Island without Back and Forward
+        // (owner, 2026-11-11), and the Start Page clock in solid color, which
+        // reads more strongly in a screenshot than Liquid Glass (2026-11-12),
+        // over the sunrise wallpaper (2026-11-21).
+        if UITestSeed.appStore {
+            settingsStore.update(islandBackForward: false)
+            _ = try? appearance.writeClock(["newtabClockStyle": "solid"])
+            if let sunrise = Bundle.main.url(forResource: "start-page-sunrise", withExtension: "jpg", subdirectory: "start"),
+               let data = try? Data(contentsOf: sunrise) {
+                try? appearance.seedAppStorePhoto(data)
+            }
+        }
+        #endif
         sessionStore = SessionStore(directory: sessionDirectory)
+        tabHistory = TabHistoryStore(directory: sessionDirectory)
         historyStore = HistoryStore(directory: settingsDirectory)
         contentBlocker.enabled = settingsStore.adblockEnabled
         // Always compile the blocklist, even when disabled — `enabled` gates only
@@ -53,8 +78,65 @@ final class BrowserServices {
         // Every UI test starts with an empty Recently closed.
         if ProcessInfo.processInfo.arguments.contains(where: { $0.hasPrefix("-BlancUITest") }) {
             try? FileManager.default.removeItem(at: syncDirectory.appendingPathComponent("recently-closed.json"))
+            if !UITestSeed.settings { tabHistory.removeAll() }
         }
         #endif
+        // The Start Page's state is written for each page, and its ranked
+        // shortcuts follow History.
+        schemeHandler.startState = { [weak self] isPrivate in
+            MainActor.assumeIsolated { self?.startPageState(isPrivate: isPrivate) ?? "" }
+        }
+        historyStore.onChange = { [weak self] in self?.historyChanged() }
+        siteIcons.onChange = { [weak self] in self?.historyChanged() }
+        memoryObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.releaseThumbnails() }
+        }
+    }
+
+    deinit {
+        if let memoryObserver { NotificationCenter.default.removeObserver(memoryObserver) }
+    }
+
+    private var memoryObserver: Any?
+
+    /// On a memory warning: every tab's picture but the pages on screen. The
+    /// grid takes them again, for tabs still loaded, when it next opens.
+    @MainActor func releaseThumbnails() {
+        for window in windows {
+            let shown = Set((window.activeSplit?.tabIds ?? []) + [window.activeTabId].compactMap { $0 })
+            for tab in window.tabs where !shown.contains(tab.id) {
+                tab.thumbnail = nil
+                tab.pagePicture = nil
+            }
+        }
+    }
+
+    // MARK: The Start Page
+
+    /// `ios-start-state.js` for a Start Page about to load.
+    @MainActor func startPageState(isPrivate: Bool) -> String {
+        StartPageBridge.stateScript(islandTop: settingsStore.islandPosition == .top,
+                                    migration: isPrivate ? nil : startAppearance.forkMigration,
+                                    preferences: isPrivate ? startPage.preferences : nil)
+    }
+
+    /// Open Start Pages rank History again, and draw new site icons, once a
+    /// burst of visits settles.
+    private var historyBroadcast: DispatchWorkItem?
+    @MainActor private func historyChanged() {
+        historyBroadcast?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated { ["topSites", "pins", "bookmarks"].forEach { self?.broadcastStartPage($0) } }
+        }
+        historyBroadcast = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: work)
+    }
+
+    /// Tells every window's open Start Pages that `kind` changed.
+    @MainActor func broadcastStartPage(_ kind: String, except: WKWebView? = nil) {
+        StartPageBridge.broadcast(kind, to: windows.flatMap(\.tabs), except: except)
     }
 
     // MARK: Windows
@@ -113,6 +195,24 @@ final class BrowserServices {
         let urls = saved.isEmpty ? [TabsManager.newTabURL.absoluteString] : saved.map { $0.currentURL.absoluteString }
         let active = saved.firstIndex(where: { $0.id == front.activeTabId }) ?? 0
         sessionStore.save(urls: urls, activeIndex: active, state: library.state(shown: front.shownSetId, windows: savedWindows))
+    }
+
+    // MARK: Back and Forward across a relaunch
+
+    /// When Blanc leaves the screen: saves what's open and drops what no tab,
+    /// window or Space shows any more.
+    func saveTabHistories() {
+        windows.forEach { $0.saveTabHistories() }
+        let saved = [library.iphoneSet] + library.spaces.map(\.set) + savedWindows.compactMap(\.set)
+        let open = windows.flatMap(\.tabs).filter { !$0.isPrivate }.map(\.historyId)
+        tabHistory.keepOnly(Set(saved.flatMap { $0.tabs.compactMap(\.historyId) } + open))
+    }
+
+    /// With the person's history or site data: nothing saved stays, and pages
+    /// open now keep their list only in memory.
+    func forgetTabHistories() {
+        tabHistory.removeAll()
+        windows.forEach { $0.stopSavingTabHistories() }
     }
 
     // MARK: Opening, closing and moving between windows
@@ -223,6 +323,7 @@ final class BrowserServices {
     /// are ignored.
     func applySettingsPatch(_ patch: [String: Any]) {
         let themeUpdate = (patch["theme"] as? String).flatMap(BlancThemePreference.init(rawValue:))
+        let visualThemeUpdate = (patch["visualTheme"] as? String).flatMap(BlancVisualTheme.init(syncValue:))
         let engineUpdate = (patch["searchEngine"] as? String).flatMap(BlancSearchEngine.init(rawValue:))
         let adblockUpdate = patch["adblockEnabled"] as? Bool
         if let engineUpdate { for window in windows { window.normalizer.searchEngine = engineUpdate } }
@@ -234,14 +335,17 @@ final class BrowserServices {
         }
         // One validated mutation that also schedules the debounced save.
         let oldTheme = settingsStore.theme
+        let oldVisualTheme = settingsStore.visualTheme
         let oldEngine = settingsStore.searchEngine
         let oldBlocking = settingsStore.adblockEnabled
-        settingsStore.update(theme: themeUpdate, searchEngine: engineUpdate, adblockEnabled: adblockUpdate)
-        if oldTheme != settingsStore.theme || oldEngine != settingsStore.searchEngine || oldBlocking != settingsStore.adblockEnabled {
+        settingsStore.update(theme: themeUpdate, visualTheme: visualThemeUpdate, searchEngine: engineUpdate, adblockEnabled: adblockUpdate)
+        if oldTheme != settingsStore.theme || oldVisualTheme != settingsStore.visualTheme || oldEngine != settingsStore.searchEngine || oldBlocking != settingsStore.adblockEnabled {
             for window in windows { window.settingsDidChange() }
         }
         if !applyingRemoteSettings {
             if let themeUpdate, themeUpdate != oldTheme { syncEngine.localSettingChanged(key: "theme", value: .string(themeUpdate.rawValue)) }
+            // Only the canonical id goes out: the desktop fork rejects an alias.
+            if let visualThemeUpdate, visualThemeUpdate != oldVisualTheme { syncEngine.localSettingChanged(key: "visualTheme", value: .string(visualThemeUpdate.rawValue)) }
             if let engineUpdate, engineUpdate != oldEngine { syncEngine.localSettingChanged(key: "searchEngine", value: .string(engineUpdate.rawValue)) }
             if let adblockUpdate, adblockUpdate != oldBlocking { syncEngine.localSettingChanged(key: "adblockEnabled", value: .bool(adblockUpdate)) }
         }
@@ -296,6 +400,7 @@ final class BrowserServices {
                 let values = settings.payload()["values"]
                 var patch: [String: Any] = [:]
                 if let theme = values?["theme"]?.text { patch["theme"] = theme }
+                if let visualTheme = values?["visualTheme"]?.text { patch["visualTheme"] = visualTheme }
                 if let search = values?["searchEngine"]?.text { patch["searchEngine"] = search }
                 if let enabled = values?["adblockEnabled"]?.boolean { patch["adblockEnabled"] = enabled }
                 self.applySettingsPatch(patch)

@@ -28,46 +28,47 @@ permissions:
 
 jobs:
   changes:
-    # Decides whether this change can affect the desktop app. Pull requests that
-    # touch only website and documentation paths skip the Electron jobs below;
-    # every other change, every push to main and any failure here runs them all.
+    # Skip Electron on website-only PRs and pushes to main. Documentation
+    # PRs and verified fork-only updates also skip the desktop jobs.
     # Gated jobs use `if:` (not workflow `paths`), so a required check that is
     # skipped still reports, as "skipped", and never leaves the PR blocked.
     # The unit suite, lint and drift guards in `substrate` always run: unit tests
     # also guard the website's claims ledgers and read site/ and docs/ files.
     runs-on: ubuntu-latest
+    # actions: read lets the classifier check the previous head's run.
+    permissions:
+      contents: read
+      actions: read
     outputs:
       app: ${{ steps.classify.outputs.app }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event_name == 'pull_request'
         with:
-          fetch-depth: 2 # The PR merge commit and its base parent.
+          fetch-depth: 2 # Merge commit and base, or the two newest push commits.
       - id: classify
         name: Classify changed paths
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_ACTION: ${{ github.event.action }}
+          AFTER: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          app=true
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git rev-parse --verify -q HEAD^2 >/dev/null; then
-            # Old and new paths of every rename count, compared with the base.
-            git diff --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changed.txt"
-            app=false
-            [ -s "$RUNNER_TEMP/changed.txt" ] || app=true
-            while IFS= read -r f; do
-              case "$f" in
-                site/*|test/site/*|docs/*) ;;
-                # Packaged into app.asar and checked by the compliance gates.
-                THIRD-PARTY-NOTICES.md|ASSET-LICENSE.md) app=true; echo "app: $f" ;;
-                */*) app=true; echo "app: $f" ;;
-                *.md) ;;
-                *) app=true; echo "app: $f" ;;
-              esac
-            done < "$RUNNER_TEMP/changed.txt"
-          fi
-          echo "app=$app" >> "$GITHUB_OUTPUT"
-          if [ "$app" = true ]; then
-            echo "Desktop app jobs run for this change." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$(sh scripts/ci-fork-only-push.sh)" = true ]; then
+            echo "app=false" >> "$GITHUB_OUTPUT"
+            echo "Fork-only push." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "Website and documentation only: desktop app jobs are skipped on purpose." >> "$GITHUB_STEP_SUMMARY"
+            bash scripts/ci-website-paths.sh --event >> "$GITHUB_OUTPUT"
+          fi
+      - name: Report desktop coverage
+        env:
+          APP: ${{ steps.classify.outputs.app }}
+        run: |
+          if [ "$APP" = false ]; then
+            echo "No desktop changes detected. Electron jobs skipped." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Desktop app jobs run for this change." >> "$GITHUB_STEP_SUMMARY"
           fi
 
   substrate:
@@ -77,8 +78,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Website claim guards verify evidence against immutable public tags.
+          # Keep tags and ancestry for release checks. 1.5 MiB includes the
+          # historical Horizon shield used in tests, deferring larger old assets.
           fetch-depth: 0
+          filter: blob:limit=1536k
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
@@ -137,7 +140,6 @@ jobs:
 
   oauth-compatibility:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     # A deterministic, two-origin OAuth fixture exercises the real Electron
     # popup/tab policies, trusted user activation, opener callback, Chrome
@@ -157,18 +159,21 @@ jobs:
       - run: npm ci
       - name: Google OAuth compatibility contract
         run: xvfb-run -a npm run test:oauth:desktop
-      - name: Favorites folder picker layering and interaction regression
-        run: xvfb-run -a npm run test:favorites-picker:desktop
+      - name: Favorites manager (F63) folders, order and menus
+        run: xvfb-run -a npm run test:favorites-manager:desktop
       - name: Local-clock dynamic wallpaper regression
         run: xvfb-run -a npm run test:wallpaper:desktop
       - name: Custom Start Page wallpaper (F49)
         run: xvfb-run -a npm run test:custom-wallpaper:desktop
       - name: Billboard clock Font & color (F54)
         run: xvfb-run -a npm run test:billboard-clock:desktop
+      - name: Start Page widget cards (F35, V24)
+        run: xvfb-run -a npm run test:start-widgets:desktop
+      - name: Start Page wallpaper behind the Island's band
+        run: xvfb-run -a npm run test:start-backdrop:desktop
 
   modified-link-clicks:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     # Electron can defer WebContents creation for Ctrl/Cmd-click and middle-click.
     # Exercise the native input path on both platforms reported in #468.
@@ -202,10 +207,28 @@ jobs:
       - name: Several command-line URLs after -- (Windows)
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: npm run test:command-line-urls
+      # #1591: clicked downloads save to Downloads under a free name; a
+      # page-started download and "Ask where to save each file" still ask.
+      - name: Downloads save without asking (Linux)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          bash scripts/ci-enable-linux-sandbox.sh
+          xvfb-run -a npm run test:save-downloads:desktop
+      - name: Downloads save without asking (Windows)
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: npm run test:save-downloads:desktop
+      # The Island's finished-download button clears by itself, no click.
+      - name: Finished download button clears (Linux)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          bash scripts/ci-enable-linux-sandbox.sh
+          xvfb-run -a npm run test:download-button-clears:desktop
+      - name: Finished download button clears (Windows)
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        run: npm run test:download-button-clears:desktop
 
   tab-handoff:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     # Separate from deployment/signing: use the real local Workers runtime,
     # synthetic tab metadata, and an isolated Electron profile. No credentials.
@@ -244,7 +267,6 @@ jobs:
 
   workspace-regressions:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     strategy:
       fail-fast: false
@@ -254,11 +276,7 @@ jobs:
         # would queue three more jobs for it. docs/ci-self-hosted-macos-runner.md
         os: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '["ubuntu-latest", "windows-latest", "macos-latest"]' || '["ubuntu-latest", "windows-latest"]') }}
     runs-on: ${{ (matrix.os == 'macos-latest' && vars.MAC_RUNNER_LABELS != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.MAC_RUNNER_LABELS) || matrix.os }}
-    # Shared Spaces includes two real clients and hard restarts while obeying
-    # the real 10-GET/60-second window (about 26 minutes on its own on Linux),
-    # and its keyring apt-get install can take several minutes; preserve time
-    # for the ordinary smokes.
-    timeout-minutes: 50
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
@@ -274,17 +292,6 @@ jobs:
       - name: Workspace preservation and opener families (Windows/macOS)
         if: runner.os != 'Linux'
         run: npm run test:workspaces:desktop
-      - name: Shared Spaces window and consent acceptance (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gnome-keyring dbus-x11 libsecret-1-0
-          bash scripts/ci-enable-linux-sandbox.sh
-          dbus-run-session -- bash -c '
-            set -euo pipefail
-            printf "%s\n" "blanc-ci-fixture" | gnome-keyring-daemon --unlock --components=secrets
-            BLANC_TEST_SECURE_STORAGE=1 XDG_CURRENT_DESKTOP=GNOME xvfb-run -a npx cucumber-js -c test/desktop/cucumber.mjs -p runnable --tags @F57
-          '
       # Linux runs the same smoke in the tab-handoff job.
       - name: Closing the last window quits Blanc and keeps its tabs (Windows)
         if: ${{ !cancelled() && runner.os == 'Windows' }}
@@ -299,9 +306,46 @@ jobs:
         if: ${{ !cancelled() && runner.os == 'Windows' }}
         run: npm run test:window-close-primary
 
+  shared-spaces:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    # The two-client scenario waits for scheduled sync across several real
+    # 10-GET/60-second windows. Run it alone while the other two jobs split
+    # the remaining scenarios, so adding tests never queues them behind it.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Shared Spaces window and consent acceptance
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          bash scripts/ci-apt-mirror.sh
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnome-keyring dbus-x11 libsecret-1-0
+          bash scripts/ci-enable-linux-sandbox.sh
+          dbus-run-session -- bash <<'BASH'
+            set -euo pipefail
+            printf "%s\n" "blanc-ci-fixture" | gnome-keyring-daemon --unlock --components=secrets
+            if [[ "$SHARD" == 3 ]]; then
+              selection=(--tags "@F57 and @two-clients")
+            else
+              selection=(--tags "@F57 and not @two-clients" --shard "$SHARD/2")
+            fi
+            BLANC_TEST_SECURE_STORAGE=1 XDG_CURRENT_DESKTOP=GNOME xvfb-run -a npx cucumber-js -c test/desktop/cucumber.mjs -p runnable "${selection[@]}"
+          BASH
+
   favorites-import:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     # F30 Favorites import from other browsers' profiles (F30-1 to F30-5),
     # through the real Favorites sheet and first-run setup. Each platform
@@ -333,7 +377,6 @@ jobs:
 
   quiet-tabs:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     # Linux and Windows: the nightly job already covers macOS, and the Linux
     # renderer-discard path only differs there (see renderer-discard.js).
     # The tab-view drawing smoke runs without Playwright, whose focus emulation
@@ -360,6 +403,12 @@ jobs:
       - name: Quiet Tabs (Windows)
         if: runner.os != 'Linux'
         run: npm run test:quiet-tabs:desktop
+      - name: Page zoom (Linux)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: xvfb-run -a npm run test:page-zoom:desktop
+      - name: Page zoom (Windows)
+        if: ${{ !cancelled() && runner.os != 'Linux' }}
+        run: npm run test:page-zoom:desktop
       - name: Tab views keep drawing (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: xvfb-run -a npm run test:tab-view-drawing:desktop
@@ -381,7 +430,6 @@ jobs:
 
   browser-shortcuts:
     needs: changes
-    # Runs unless `changes` proved a website/docs-only PR (also runs if it failed).
     if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     strategy:
       fail-fast: false
@@ -405,7 +453,7 @@ jobs:
       # the Control release arrives (docs/superpowers/specs/2026-10-24-mru-tab-switcher-design.md §8).
       - name: Install xdotool (Linux)
         if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -y -q xdotool
+        run: bash scripts/ci-apt-mirror.sh && sudo apt-get update -q && sudo apt-get install -y -q xdotool
       - name: Browser commands and Settings (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -437,6 +485,13 @@ jobs:
       - name: PDFs render with each blocker (Windows/macOS)
         if: ${{ !cancelled() && runner.os != 'Linux' }}
         run: npm run test:pdf-viewer:desktop
+      # #1638: a two-finger swipe at a page's edge goes Back or Forward.
+      - name: Swipe between pages (Linux)
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: xvfb-run -a npm run test:swipe-navigation:desktop
+      - name: Swipe between pages (Windows/macOS)
+        if: ${{ !cancelled() && runner.os != 'Linux' }}
+        run: npm run test:swipe-navigation:desktop
       - name: Reader Mode lifecycle and pane routing (Linux)
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: xvfb-run -a npm run test:reader:desktop

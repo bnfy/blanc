@@ -74,11 +74,12 @@
           ]
         },
         {
-          "label": "opts = {\"private\":true}",
+          "label": "opts = {\"private\":true,\"focusAddress\":true}",
           "args": [
             "https://example.com/",
             {
-              "private": true
+              "private": true,
+              "focusAddress": true
             }
           ],
           "sends": [
@@ -88,7 +89,8 @@
               "args": [
                 "https://example.com/",
                 {
-                  "private": true
+                  "private": true,
+                  "focusAddress": true
                 }
               ]
             }
@@ -1621,6 +1623,15 @@
           "verticalTabsTextSize": "tabs-snapshot-1",
           "islandTabIcons": true,
           "miniWindow": true,
+          "miniWindowCanMove": true,
+          "player": {
+            "site": "player-island-1",
+            "blancAvailable": true,
+            "notice": {
+              "kind": "player-notice-1",
+              "action": "player-notice-1"
+            }
+          },
           "islandSize": "tabs-snapshot-1",
           "verticalTabsWidth": 1,
           "verticalTabsPreferredWidth": 1,
@@ -1715,6 +1726,15 @@
           "verticalTabsTextSize": "tabs-snapshot-1",
           "islandTabIcons": true,
           "miniWindow": true,
+          "miniWindowCanMove": true,
+          "player": {
+            "site": "player-island-1",
+            "blancAvailable": true,
+            "notice": {
+              "kind": "player-notice-1",
+              "action": "player-notice-1"
+            }
+          },
           "islandSize": "tabs-snapshot-1",
           "verticalTabsWidth": 1,
           "verticalTabsPreferredWidth": 1,
@@ -3247,6 +3267,32 @@
         false
       ]
     },
+    "retryBlocking": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:blocking-retry",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:blocking-retry",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "replies": [
+        true,
+        false
+      ]
+    },
     "openCapturePopover": {
       "kind": "send",
       "platforms": [
@@ -4365,7 +4411,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspaces-payload-1"
         }
       ]
     },
@@ -4484,7 +4549,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -4630,7 +4714,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -4806,7 +4909,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -4943,7 +5065,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -4980,8 +5121,10 @@
             {
               "decision": "open-workspace-options-1",
               "newWindow": true,
+              "move": true,
               "color": "open-workspace-options-1",
-              "symbol": "open-workspace-options-1"
+              "symbol": "open-workspace-options-1",
+              "profileId": "open-workspace-options-1"
             }
           ],
           "sends": [
@@ -4993,8 +5136,10 @@
                 {
                   "decision": "open-workspace-options-1",
                   "newWindow": true,
+                  "move": true,
                   "color": "open-workspace-options-1",
-                  "symbol": "open-workspace-options-1"
+                  "symbol": "open-workspace-options-1",
+                  "profileId": "open-workspace-options-1"
                 }
               ]
             }
@@ -5084,7 +5229,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -5121,8 +5285,10 @@
             {
               "decision": "open-workspace-options-1",
               "newWindow": true,
+              "move": true,
               "color": "open-workspace-options-1",
-              "symbol": "open-workspace-options-1"
+              "symbol": "open-workspace-options-1",
+              "profileId": "open-workspace-options-1"
             }
           ],
           "sends": [
@@ -5134,8 +5300,10 @@
                 {
                   "decision": "open-workspace-options-1",
                   "newWindow": true,
+                  "move": true,
                   "color": "open-workspace-options-1",
-                  "symbol": "open-workspace-options-1"
+                  "symbol": "open-workspace-options-1",
+                  "profileId": "open-workspace-options-1"
                 }
               ]
             }
@@ -5225,7 +5393,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -5319,7 +5506,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -5413,7 +5619,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -5507,7 +5732,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -5630,7 +5874,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -5726,7 +5989,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -5820,7 +6102,26 @@
             "busy": true,
             "slowed": true
           },
-          "recoveryNotice": true
+          "recoveryNotice": true,
+          "otherProfiles": [
+            {
+              "id": "other-profile-spaces-1",
+              "name": "other-profile-spaces-1",
+              "status": "saved",
+              "full": true,
+              "items": [
+                {
+                  "id": "workspace-id-1",
+                  "name": "other-profile-space-1",
+                  "color": "other-profile-space-1",
+                  "symbol": "other-profile-space-1",
+                  "tabCount": 1,
+                  "openElsewhere": true
+                }
+              ]
+            }
+          ],
+          "profileName": "workspace-action-result-1"
         }
       ]
     },
@@ -6248,7 +6549,26 @@
                 "busy": true,
                 "slowed": true
               },
-              "recoveryNotice": true
+              "recoveryNotice": true,
+              "otherProfiles": [
+                {
+                  "id": "other-profile-spaces-1",
+                  "name": "other-profile-spaces-1",
+                  "status": "saved",
+                  "full": true,
+                  "items": [
+                    {
+                      "id": "workspace-id-1",
+                      "name": "other-profile-space-1",
+                      "color": "other-profile-space-1",
+                      "symbol": "other-profile-space-1",
+                      "tabCount": 1,
+                      "openElsewhere": true
+                    }
+                  ]
+                }
+              ],
+              "profileName": "workspaces-payload-1"
             }
           ],
           "callbacks": [
@@ -6296,7 +6616,26 @@
                   "busy": true,
                   "slowed": true
                 },
-                "recoveryNotice": true
+                "recoveryNotice": true,
+                "otherProfiles": [
+                  {
+                    "id": "other-profile-spaces-1",
+                    "name": "other-profile-spaces-1",
+                    "status": "saved",
+                    "full": true,
+                    "items": [
+                      {
+                        "id": "workspace-id-1",
+                        "name": "other-profile-space-1",
+                        "color": "other-profile-space-1",
+                        "symbol": "other-profile-space-1",
+                        "tabCount": 1,
+                        "openElsewhere": true
+                      }
+                    ]
+                  }
+                ],
+                "profileName": "workspaces-payload-1"
               }
             ]
           ]
@@ -6599,6 +6938,141 @@
         false
       ]
     },
+    "switchToBlanc": {
+      "kind": "send",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:player-blanc",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:player-blanc",
+              "args": []
+            }
+          ]
+        }
+      ]
+    },
+    "dismissPlayerNotice": {
+      "kind": "send",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:player-notice-dismiss",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:player-notice-dismiss",
+              "args": []
+            }
+          ]
+        }
+      ]
+    },
+    "runPlayerNoticeAction": {
+      "kind": "send",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:player-notice-action",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "send",
+              "channel": "chrome:player-notice-action",
+              "args": []
+            }
+          ]
+        }
+      ]
+    },
+    "listMiniSwitchTabs": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:mini-switch-tabs",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:mini-switch-tabs",
+              "args": []
+            }
+          ]
+        }
+      ],
+      "replies": [
+        [],
+        [
+          {
+            "key": "mini-switch-row-1",
+            "title": "mini-switch-row-1",
+            "url": "mini-switch-row-1",
+            "favicon": "mini-switch-row-1",
+            "place": "mini-switch-row-1"
+          }
+        ]
+      ]
+    },
+    "goToMiniSwitchTab": {
+      "kind": "invoke",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:mini-switch-go",
+      "calls": [
+        {
+          "label": "typical",
+          "args": [
+            "example"
+          ],
+          "sends": [
+            {
+              "kind": "invoke",
+              "channel": "chrome:mini-switch-go",
+              "args": [
+                "example"
+              ]
+            }
+          ]
+        }
+      ],
+      "replies": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true,
+          "error": "gone"
+        }
+      ]
+    },
     "inviteFriend": {
       "kind": "invoke",
       "platforms": [
@@ -6866,6 +7340,15 @@
               "verticalTabsTextSize": "tabs-updated-payload-1",
               "islandTabIcons": true,
               "miniWindow": true,
+              "miniWindowCanMove": true,
+              "player": {
+                "site": "player-island-1",
+                "blancAvailable": true,
+                "notice": {
+                  "kind": "player-notice-1",
+                  "action": "player-notice-1"
+                }
+              },
               "islandSize": "tabs-updated-payload-1",
               "adblockEnabled": true,
               "shieldPopover": {
@@ -6884,6 +7367,7 @@
                   "activeLabel": "Off",
                   "ublockAvailable": true,
                   "canOpenUblock": true,
+                  "canRestartUblock": true,
                   "detail": "shield-provider-controls-1",
                   "availability": "shield-provider-controls-1",
                   "scope": "shield-provider-controls-1"
@@ -6929,6 +7413,15 @@
                 "verticalTabsTextSize": "tabs-updated-payload-1",
                 "islandTabIcons": true,
                 "miniWindow": true,
+                "miniWindowCanMove": true,
+                "player": {
+                  "site": "player-island-1",
+                  "blancAvailable": true,
+                  "notice": {
+                    "kind": "player-notice-1",
+                    "action": "player-notice-1"
+                  }
+                },
                 "islandSize": "tabs-updated-payload-1",
                 "adblockEnabled": true,
                 "shieldPopover": {
@@ -6947,6 +7440,7 @@
                     "activeLabel": "Off",
                     "ublockAvailable": true,
                     "canOpenUblock": true,
+                    "canRestartUblock": true,
                     "detail": "shield-provider-controls-1",
                     "availability": "shield-provider-controls-1",
                     "scope": "shield-provider-controls-1"
@@ -7067,6 +7561,15 @@
               "verticalTabsTextSize": "tabs-updated-payload-1",
               "islandTabIcons": true,
               "miniWindow": true,
+              "miniWindowCanMove": true,
+              "player": {
+                "site": "player-island-1",
+                "blancAvailable": true,
+                "notice": {
+                  "kind": "player-notice-1",
+                  "action": "player-notice-1"
+                }
+              },
               "islandSize": "tabs-updated-payload-1",
               "adblockEnabled": true,
               "shieldPopover": {
@@ -7085,6 +7588,7 @@
                   "activeLabel": "Off",
                   "ublockAvailable": true,
                   "canOpenUblock": true,
+                  "canRestartUblock": true,
                   "detail": "shield-provider-controls-1",
                   "availability": "shield-provider-controls-1",
                   "scope": "shield-provider-controls-1"
@@ -7237,6 +7741,15 @@
                 "verticalTabsTextSize": "tabs-updated-payload-1",
                 "islandTabIcons": true,
                 "miniWindow": true,
+                "miniWindowCanMove": true,
+                "player": {
+                  "site": "player-island-1",
+                  "blancAvailable": true,
+                  "notice": {
+                    "kind": "player-notice-1",
+                    "action": "player-notice-1"
+                  }
+                },
                 "islandSize": "tabs-updated-payload-1",
                 "adblockEnabled": true,
                 "shieldPopover": {
@@ -7255,6 +7768,7 @@
                     "activeLabel": "Off",
                     "ublockAvailable": true,
                     "canOpenUblock": true,
+                    "canRestartUblock": true,
                     "detail": "shield-provider-controls-1",
                     "availability": "shield-provider-controls-1",
                     "scope": "shield-provider-controls-1"
@@ -7345,6 +7859,97 @@
                 "id": "tab-id-1",
                 "color": "page-tint-1"
               }
+            ]
+          ]
+        }
+      ]
+    },
+    "onPageBackdrop": {
+      "kind": "event",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "channel": "chrome:page-backdrop",
+      "deliveries": [
+        {
+          "emit": [
+            {
+              "id": "tab-id-1",
+              "zoom": 1,
+              "width": 1,
+              "height": 1,
+              "layers": [],
+              "band": 1
+            }
+          ],
+          "callbacks": [
+            [
+              {
+                "id": "tab-id-1",
+                "zoom": 1,
+                "width": 1,
+                "height": 1,
+                "layers": [],
+                "band": 1
+              }
+            ]
+          ]
+        },
+        {
+          "emit": [
+            {
+              "id": "tab-id-1",
+              "zoom": 1,
+              "width": 1,
+              "height": 1,
+              "layers": [
+                {
+                  "color": "backdrop-layer-1",
+                  "image": "backdrop-layer-1",
+                  "size": "backdrop-layer-1",
+                  "position": "backdrop-layer-1",
+                  "repeat": "backdrop-layer-1",
+                  "opacity": 1,
+                  "fade": true
+                }
+              ],
+              "band": 1,
+              "sunriseAt": 1
+            }
+          ],
+          "callbacks": [
+            [
+              {
+                "id": "tab-id-1",
+                "zoom": 1,
+                "width": 1,
+                "height": 1,
+                "layers": [
+                  {
+                    "color": "backdrop-layer-1",
+                    "image": "backdrop-layer-1",
+                    "size": "backdrop-layer-1",
+                    "position": "backdrop-layer-1",
+                    "repeat": "backdrop-layer-1",
+                    "opacity": 1,
+                    "fade": true
+                  }
+                ],
+                "band": 1,
+                "sunriseAt": 1
+              }
+            ]
+          ]
+        },
+        {
+          "emit": [
+            null
+          ],
+          "callbacks": [
+            [
+              null
             ]
           ]
         }
@@ -7446,7 +8051,8 @@
                 "width": 1,
                 "height": 1
               },
-              "searchPriorityResults": true
+              "searchPriorityResults": true,
+              "panelSideClearance": 1
             }
           ],
           "callbacks": [
@@ -7461,7 +8067,8 @@
                   "width": 1,
                   "height": 1
                 },
-                "searchPriorityResults": true
+                "searchPriorityResults": true,
+                "panelSideClearance": 1
               }
             ]
           ]

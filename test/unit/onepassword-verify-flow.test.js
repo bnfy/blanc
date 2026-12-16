@@ -66,7 +66,8 @@ test('broker failures map through the fixed error kinds with only ok/kind/accoun
 
 test('the settings bridge exposes exactly the three new 1Password methods', () => {
   const source = fs.readFileSync(path.resolve(__dirname, '../../src/main/tab-preload.js'), 'utf8');
-  const group = source.match(/settings: \{[\s\S]*?\n {6}\}/)?.[0];
+  // Blanc's Settings bridge (Blanc Player's short Settings has no 1Password verify).
+  const group = source.slice(source.indexOf("} else if (host === 'settings') {")).match(/settings: \{[\s\S]*?\n {6}\}/)?.[0];
   assert.ok(group, 'settings bridge group not found — fail loud, never silently pass');
   assert.match(group, /onePasswordStatus: \(\) => invoke\('pages:settings:onepassword-status'\)/);
   assert.match(group, /onePasswordVerify: \(account\) => invoke\('pages:settings:onepassword-verify', account\)/);

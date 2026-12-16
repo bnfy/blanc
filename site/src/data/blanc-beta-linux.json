@@ -1,0 +1,58 @@
+{
+  "version": "160.0.8195.951",
+  "build": 951,
+  "tag": "chromium-beta-linux-160.0.8195.951",
+  "published": "2026-12-14",
+  "publishedAt": "2026-12-14T14:08:23Z",
+  "releaseUrl": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-linux-160.0.8195.951",
+  "packages": [
+    {
+      "arch": "x64",
+      "format": "deb",
+      "name": "blanc-beta_160.0.8195.951-1_amd64.deb",
+      "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-160.0.8195.951/blanc-beta_160.0.8195.951-1_amd64.deb",
+      "bytes": 159382300,
+      "sha256": "3a666bc4f437cea1dab35a6ad11ee8c397d498723a05294945567cf53e268407"
+    },
+    {
+      "arch": "x64",
+      "format": "rpm",
+      "name": "blanc-beta-160.0.8195.951-1.x86_64.rpm",
+      "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-160.0.8195.951/blanc-beta-160.0.8195.951-1.x86_64.rpm",
+      "bytes": 161032105,
+      "sha256": "12efefa448297d36ab53270dd44ef6d68a20062044aad59f33f7bfcc6134dfa7"
+    },
+    {
+      "arch": "arm64",
+      "format": "deb",
+      "name": "blanc-beta_160.0.8195.951-1_arm64.deb",
+      "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-160.0.8195.951/blanc-beta_160.0.8195.951-1_arm64.deb",
+      "bytes": 139709868,
+      "sha256": "f3cff5a6386c9078fed0a030c31bb29b893d038467bed604e77db70a557610ee"
+    },
+    {
+      "arch": "arm64",
+      "format": "rpm",
+      "name": "blanc-beta-160.0.8195.951-1.aarch64.rpm",
+      "url": "https://github.com/bnfy/blanc/releases/download/chromium-beta-linux-160.0.8195.951/blanc-beta-160.0.8195.951-1.aarch64.rpm",
+      "bytes": 140918469,
+      "sha256": "70b7be9ffc664475cfac15500ba64601e437f5db74cea9bec81abac41d5a9465"
+    }
+  ],
+  "requirement": "Debian, Ubuntu and Fedora · x64 and arm64",
+  "chromium": "160.0.8195.19",
+  "repository": {
+    "url": "https://pkg.blanc.day",
+    "key": "https://pkg.blanc.day/blanc-repository.asc",
+    "fingerprint": "50D3 6197 4F47 7C8C 87E1 17BD 95AE 97AB CACF EE6C"
+  },
+  "manualSetup": {
+    "source": "chromium/linux/manual-repository.md",
+    "commit": "07f74ae01db4cdf0947c3236315dc1ee893dc111",
+    "guideUrl": "https://github.com/bnfy/blanc/blob/chromium/next/chromium/linux/manual-repository.md",
+    "optOut": "sudo tee -a /etc/default/blanc-beta >/dev/null <<'DEFAULTS'\n\nrepo_add_once=\"false\"\nrepo_managed=\"false\"\nDEFAULTS",
+    "key": "(\n  set -eu\n  work=$(mktemp -d)\n  trap 'rm -rf \"$work\"' EXIT\n  curl --fail --silent --show-error https://pkg.blanc.day/blanc-repository.asc -o \"$work/key.asc\"\n  fingerprint=$(gpg --batch --with-colons --show-keys \"$work/key.asc\" |\n    awk -F: '$1 == \"pub\" { primary=1 } $1 == \"fpr\" && primary { print $10; primary=0 }')\n  if [ \"$fingerprint\" != \"50D361974F477C8C87E117BD95AE97ABCACFEE6C\" ]; then\n    echo 'Unexpected Blanc repository signing key' >&2\n    exit 1\n  fi\n  sudo install -d -m 0755 /usr/share/keyrings\n  sudo install -m 0644 \"$work/key.asc\" /usr/share/keyrings/blanc-beta.asc\n)",
+    "deb": "(\n  set -eu\n  work=$(mktemp -d)\n  trap 'rm -rf \"$work\"' EXIT\n  gpg --dearmor --output \"$work/key.gpg\" /usr/share/keyrings/blanc-beta.asc\n  sudo install -m 0644 \"$work/key.gpg\" /usr/share/keyrings/blanc-beta.gpg\n  printf 'deb [arch=%s signed-by=/usr/share/keyrings/blanc-beta.gpg] https://pkg.blanc.day/deb stable main\\n' \\\n    \"$(dpkg --print-architecture)\" | sudo tee /etc/apt/sources.list.d/blanc-beta.list >/dev/null\n  sudo apt-get update\n)",
+    "rpm": "(\n  set -eu\n  sudo rpm --import /usr/share/keyrings/blanc-beta.asc\n  sudo tee /etc/yum.repos.d/blanc-beta.repo >/dev/null <<'REPO'\n[blanc-beta]\nname=Blanc Beta\nmirrorlist=https://pkg.blanc.day/rpm/stable/$basearch/mirrorlist\nenabled=1\ngpgcheck=1\nrepo_gpgcheck=1\ngpgkey=file:///usr/share/keyrings/blanc-beta.asc\nREPO\n  sudo dnf --repo=blanc-beta --refresh -y makecache\n)"
+  }
+}

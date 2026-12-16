@@ -18,6 +18,14 @@ final class NativeCopyTests: XCTestCase {
         for key in Self.keys { XCTAssertNotEqual(SyncCopy.text(key), key, key) }
     }
 
+    func testAnIPadUsesItsOwnWordingWhereThereIsOne() {
+        let messages = ["welcome": "In your pocket.", "welcome.ipad": "On your iPad.", "done": "Done"]
+        XCTAssertEqual(SyncCopy.message("welcome", in: messages, onPad: true), "On your iPad.")
+        XCTAssertEqual(SyncCopy.message("welcome", in: messages, onPad: false), "In your pocket.")
+        XCTAssertEqual(SyncCopy.message("done", in: messages, onPad: true), "Done", "no iPad wording: the shared one")
+        XCTAssertEqual(SyncCopy.message("gone", in: messages, onPad: true), "gone")
+    }
+
     func testParametersAreFilled() {
         XCTAssertEqual(SyncCopy.text("ios.tabs.close", ["title": "Example"]), "Close Example")
         XCTAssertEqual(SyncCopy.plural("tabsMenu.header", count: 3), "3 tabs")
@@ -36,6 +44,14 @@ final class NativeCopyTests: XCTestCase {
         for command in SlashCommand.available {
             XCTAssertFalse(command.hint.isEmpty, command.command)
             XCTAssertFalse(command.hint.hasPrefix("slash."), command.command)
+        }
+    }
+
+    func testEveryOfferedCommandHasItsOwnHairlineIcon() {
+        let icons = SlashCommand.available.map(\.icon)
+        XCTAssertEqual(Set(icons).count, icons.count, "each command reads apart from the others")
+        for command in SlashCommand.available {
+            XCTAssertNotNil(HairlineIcons.bySystemName[command.icon], command.command)
         }
     }
 

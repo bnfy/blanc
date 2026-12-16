@@ -22,7 +22,8 @@ feature's row in [`../parity-matrix.md`](../parity-matrix.md) shouldn't reach
 | Drag to reorder | `tab-drag.feature` | F3, F28 |
 | Private tabs | `private-tabs.feature` | F4 |
 | Navigation & context menu | `navigation-and-context-menu.feature` | F5, F19 |
-| Find / favorites / history | `find-favorites-history.feature` | F8, F9, F10 |
+| Find / favorites / history | `find-favorites-history.feature` | F8, F9, F10, F63 (D40) |
+| Blanc Player (desktop companion) | `player.feature` | F64 |
 | Downloads | `downloads.feature` | F11 |
 | Ad/tracker blocking | `ad-blocking.feature` | F12 |
 | Settings & theming | `settings-and-theming.feature` | F14, F15, F42 |
@@ -34,6 +35,7 @@ feature's row in [`../parity-matrix.md`](../parity-matrix.md) shouldn't reach
 | Vertical tabs | `vertical-tabs.feature` | F28 (D19) |
 | Browser migration | `browser-migration.feature` | F30 (D22) |
 | Quiet Tabs | `quiet-tabs.feature` | F31 (D8, D23) |
+| Tab gestures | `tab-gestures.feature` | F56 (D7) |
 | Tab Archive | `tab-archive.feature` | F52 |
 | Split View | `split-view.feature` | F53 (D11) |
 | Independent windows | `multi-window.feature` | F32 (D11) |
@@ -197,6 +199,7 @@ feature's row in [`../parity-matrix.md`](../parity-matrix.md) shouldn't reach
 | F28-17 | Overflow-only tab-title hover scrolling | D19 | ✅ | ➖ | ➖ |
 | F28-18 | Vertical tab text size, live updates and persistence | D19 | ✅ | ➖ | ➖ |
 | F28-19 | Windows/Linux main-menu button moves into the rail | D19 | ✅ | ➖ | ➖ |
+| F28-21 | A long Space name in the rail clears the window controls | D19 | ✅ | ➖ | ➖ |
 | F30-1 | Direct profile import preserves supported Favorites and folders | D22 | ✅ | ⬜ | ⬜ |
 | F30-2 | Repeated browser import is idempotent | D22 | ✅ | ⬜ | ⬜ |
 | F30-3 | Fresh first run offers Favorites migration | D22 | ✅ | ⬜ | ⬜ |
@@ -212,6 +215,7 @@ feature's row in [`../parity-matrix.md`](../parity-matrix.md) shouldn't reach
 | F31-8 | A private tab wakes inside the private session | D8 | ✅ | ⬜ | ⬜ |
 | F31-9 | Page state never escapes snapshots into persistence, sync, or renderer IPC | D8 | ✅ | ⬜ | ⬜ |
 | F31-10 | Quieting a tab releases a real renderer process, and waking brings one back | D8 | ✅ | ⬜ | ⬜ |
+| F31-11 | A phone's background tab goes quiet and comes back with its page and history | D8 | ➖ | ⬜ | ⬜ |
 | F32-1 | A secondary window owns and discards its own workspace | D11 | ✅ | ➖ | ➖ |
 | F32-2 | Independent window workspaces restore separately | D11 | ✅ | ➖ | ➖ |
 | F33-1 | Settings creates a profile with isolated records and sessions | D25 | ✅ | ➖ | ➖ |
@@ -296,6 +300,9 @@ feature's row in [`../parity-matrix.md`](../parity-matrix.md) shouldn't reach
 | F46-8 | Choosing `/rename` without a name asks for one | — | ✅ | ➖ | ➖ |
 | F46-9 | Enter on an untouched rename prompt keeps the page title after the page retitles | — | ✅ | ➖ | ➖ |
 | F46-10 | A renamed tab keeps its name in the command panel while it loads | — | ✅ | ➖ | ➖ |
+| F56-1 | A sideways swipe on the Island moves to the next and previous tab | D7 | ➖ | ⬜ | ⬜ |
+| F56-2 | A tab grid card closes with a swipe and Undo brings it back | D7 | ➖ | ⬜ | ⬜ |
+| F56-3 | Pulling a web page down reloads it, and Blanc's pages don't | D7 | ➖ | ⬜ | ⬜ |
 | F60-1 | The link routing group is offered only when there is somewhere to route to | — | ✅ | ➖ | ➖ |
 | F60-2 | A rule added in Settings sends a domain's links to its profile | — | ✅ | ➖ | ➖ |
 | F60-3 | Deleting a profile removes its rules and its links fall through | — | ✅ | ➖ | ➖ |
@@ -306,6 +313,39 @@ feature's row in [`../parity-matrix.md`](../parity-matrix.md) shouldn't reach
 | F61-3 | A link from another app never opens in a mini window | — | ✅ | ➖ | ➖ |
 | F61-4 | The mini window shortcut is off until chosen | — | ✅ | ➖ | ➖ |
 | F61-5 | Closing a mini window's last tab closes the window | — | ✅ | ➖ | ➖ |
+| F61-6 | Moving a mini window to a Space closes it and shows the Space | — | ✅ | ➖ | ➖ |
+| F61-7 | A mini window moves to a new Space, unless a page in it can't move | — | ✅ | ➖ | ➖ |
+| F61-8 | Moving a mini window to a Space already on screen brings that window forward | — | ✅ | ➖ | ➖ |
+| F61-9 | A mini window's search goes to a tab in another window | — | ✅ | ➖ | ➖ |
+| F61-10 | A mini window's search opens a Space set aside at the tab picked | — | ✅ | ➖ | ➖ |
+| F61-11 | Going to a Space by name leaves a mini window that holds a page | — | ✅ | ➖ | ➖ |
+| F61-12 | With the setting on, links from other apps open in a mini window | — | ✅ | ➖ | ➖ |
+| F61-13 | A link rule still wins over the mini window | — | ✅ | ➖ | ➖ |
+| F63-1 | The Favorites menu shows nested folders as submenus | D40 | ✅ | ⬜ | ⬜ |
+| F63-2 | /save files the page into a nested folder by its name or by a path | D40 | ✅ | ⬜ | ⬜ |
+| F63-3 | Editing a favorite changes its name and address, and its Start Page pin follows | D40 | ✅ | ⬜ | ⬜ |
+| F64-1 | A handoff opens a site window | — | ✅ | ➖ | ➖ |
+| F64-2 | A second handoff for the same site reuses its window; another site opens a second | — | ✅ | ➖ | ➖ |
+| F64-3 | A handoff restores a minimized site window | — | ✅ | ➖ | ➖ |
+| F64-4 | A cold launch with an address opens the site | — | ✅ | ➖ | ➖ |
+| F64-5 | Player saves no session | — | ✅ | ➖ | ➖ |
+| F64-6 | A clicked link to another site opens in Blanc | — | ✅ | ➖ | ➖ |
+| F64-7 | A page's own move to another site stays in Player | — | ✅ | ➖ | ➖ |
+| F64-8 | A pop-up opens; a same-site new-tab link loads in the window | — | ✅ | ➖ | ➖ |
+| F64-9 | The Island is Player's | — | ✅ | ➖ | ➖ |
+| F64-10 | The Blanc button brings Blanc forward, and hides without Blanc | — | ✅ | ➖ | ➖ |
+| F64-11 | The first-visit line shows once | — | ✅ | ➖ | ➖ |
+| F64-12 | Player's menus have none of Blanc's browsing keys | — | ✅ | ➖ | ➖ |
+| F64-13 | Opened directly, Player lists the sites it has played | — | ✅ | ➖ | ➖ |
+| F64-14 | A recent site opens its window and closes the list | — | ✅ | ➖ | ➖ |
+| F64-15 | Removing a recent site | — | ✅ | ➖ | ➖ |
+| F64-16 | Before any site, the list explains itself | — | ✅ | ➖ | ➖ |
+| F64-17 | Player quits with its last window | — | ✅ | ➖ | ➖ |
+| F64-18 | Player's Settings shows only Player's sections, in its own window | — | ✅ | ➖ | ➖ |
+| F64-19 | Clear Site Data signs out of a site | — | ✅ | ➖ | ➖ |
+| F64-20 | Ads are allowed on a site from the View menu | — | ✅ | ➖ | ➖ |
+| F64-21 | A finished download shows a short line with Show | — | ✅ | ➖ | ➖ |
+| F64-22 | A downloaded update offers Restart to Update | — | ✅ | ➖ | ➖ |
 
 > **M0–M1 note (2026-07-08):** F5 (address/search + OS hand-off) and F1 (minimal
 > address surface) are implemented and unit-tested on iOS, but the iOS acceptance

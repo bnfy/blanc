@@ -38,9 +38,17 @@ const ecsCandidate = process.env.BLANC_ECS_UPDATE_CANDIDATE === '1';
 if (ecsCandidate && process.env.BLANC_ECS_DISPOSABLE_HOST !== '1') {
   throw new Error('ECS replacement rehearsal requires a disposable account or host; the public macOS updater uses an account-wide cache');
 }
+// Blanc Player (spec 2026-11-29) runs this same smoke: the copy keeps the
+// source bundle's own name and executable. With BLANC_EXPECT_UPDATE_REFUSED=1
+// the feed holds the other app's update, which Squirrel.Mac must refuse
+// (designated-requirement check): the app keeps its identity and version.
+const expectRefused = process.env.BLANC_EXPECT_UPDATE_REFUSED === '1';
+const plistValue = (app, key) => execFileSync('/usr/bin/plutil', [
+  '-extract', key, 'raw', path.join(app, 'Contents', 'Info.plist'),
+], { encoding: 'utf8' }).trim();
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-n-minus-one-update-'));
-const appPath = path.join(tempDir, 'Blanc.app');
-const executablePath = path.join(appPath, 'Contents', 'MacOS', 'Blanc');
+const appPath = path.join(tempDir, path.basename(path.resolve(sourceApp)));
+const executablePath = path.join(appPath, 'Contents', 'MacOS', plistValue(sourceApp, 'CFBundleExecutable'));
 const userDataDir = path.join(tempDir, 'profile');
 const statusFile = path.join(tempDir, 'updater-status.json');
 // Explicit test-harness opt-in only: the production source ignores this
@@ -161,6 +169,7 @@ try {
   fs.mkdirSync(userDataDir, { recursive: true });
   if (ecsCandidate) fs.writeFileSync(path.join(userDataDir, 'ecs-candidate-profile.json'), JSON.stringify({ candidate: true }), { flag: 'wx', mode: 0o600 });
   const oldVersion = appVersion();
+  const oldBundleId = plistValue(appPath, 'CFBundleIdentifier');
   assert.notEqual(oldVersion, expectedVersion, 'N-1 app already has the feed version');
   server = await serveFeed(path.resolve(feedDir));
   const feedUrl = `http://127.0.0.1:${server.address().port}/`;
@@ -183,6 +192,51 @@ try {
     'exit',
     (code, signal) => resolve({ code, signal }),
   ));
+  if (expectRefused) {
+    // The other app's update is refused for one of two reasons only: the
+    // app's own check (update-flavor.js) reports it not available for this
+    // very version, or Squirrel.Mac's code-signature requirement rejects it.
+    // Any other error (a 404, a bad checksum, no network) fails the smoke,
+    // because it proves nothing about refusal.
+    const SIGNATURE_REFUSAL = /code signature|designated requirement|did not pass validation|code failed to satisfy/i;
+    // Squirrel first looks in the download for a bundle with the running
+    // app's own identifier; the other app's update has none.
+    const escaped = oldBundleId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const IDENTITY_REFUSAL = new RegExp(`^Could not locate update bundle for ${escaped} within `);
+    let refused = false;
+    await waitFor(
+      () => fs.existsSync(statusFile) ? JSON.parse(fs.readFileSync(statusFile, 'utf8')) : null,
+      (status) => {
+        if (status?.phase === 'not-available' && status.updateVersion === expectedVersion) { refused = 'app'; return true; }
+        if (status?.phase === 'error') {
+          const message = String(status.error ?? '');
+          if (IDENTITY_REFUSAL.test(message)) { refused = 'identity'; return true; }
+          if (!SIGNATURE_REFUSAL.test(message)) throw new Error(`the update failed for an unrelated reason: ${status.error}`);
+          refused = 'signature';
+          return true;
+        }
+        // An app without the flavor check (Blanc 1.53.0 and earlier) downloads
+        // the update and asks Squirrel to install it; Squirrel's signature
+        // check then refuses it, which arrives as the error above.
+        return false;
+      },
+      'the app did not refuse the other app\'s update',
+    );
+    await new Promise((resolve) => setTimeout(resolve, 15_000));
+    assert.equal(plistValue(appPath, 'CFBundleIdentifier'), oldBundleId, 'the app was replaced by the other app');
+    assert.equal(appVersion(), oldVersion, 'the app\'s version changed');
+    execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', appPath]);
+    if (packagedApp) await packagedApp.close().catch(() => {});
+    packagedApp = await launchPackagedOverCdp({
+      executablePath,
+      args: [`--user-data-dir=${userDataDir}`],
+      env: { ...process.env, ...ecsEnvironment, BLANC_TEST: '0', BLANC_UPDATE_CHANNEL: 'smoke-complete' },
+    });
+    await waitFor(() => runningVersion(packagedApp), (version) => version === oldVersion,
+      'the app did not relaunch as itself after refusing the update', 30_000);
+    console.log(`packaged-update-staging-smoke OK: ${oldBundleId} ${oldVersion} refused ${expectedVersion} (${{ app: 'by its own check', identity: 'by Squirrel: no bundle with its identifier', signature: 'by the code-signature requirement' }[refused]})`);
+  } else {
+  // An update of this same app: it downloads, installs and relaunches.
   await waitFor(
     () => fs.existsSync(statusFile) ? JSON.parse(fs.readFileSync(statusFile, 'utf8')) : null,
     (status) => {
@@ -234,6 +288,7 @@ try {
     relaunchExit,
   ]);
   console.log(`packaged-update-staging-smoke OK: ${oldVersion} -> ${expectedVersion}`);
+  }
 } finally {
   if (packagedApp) await packagedApp.close().catch(() => {});
   if (server) await new Promise((resolve) => server.close(resolve));

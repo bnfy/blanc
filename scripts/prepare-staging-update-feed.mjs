@@ -77,7 +77,22 @@ export function inspectUpdateMetadata(text) {
   return { version, assets: [...assets] };
 }
 
-export function prepareStagingFeed({ sourceDir, outputDir, platform, expectedVersion }) {
+// Blanc Player (spec 2026-11-29) updates from its own feed: its artifacts are
+// named Blanc-Player-*, and a feed for one app never carries the other's.
+const PLAYER_ASSET = /^Blanc-Player-/;
+function checkFlavor(assets, flavor) {
+  if (flavor === 'player') {
+    const foreign = assets.filter((asset) => !PLAYER_ASSET.test(asset));
+    if (foreign.length) throw new Error(`artifacts are not Blanc Player's: ${foreign.join(', ')}`);
+  } else if (flavor === 'blanc') {
+    const player = assets.filter((asset) => PLAYER_ASSET.test(asset));
+    if (player.length) throw new Error(`artifacts are Blanc Player's; prepare them with --flavor player: ${player.join(', ')}`);
+  } else {
+    throw new Error(`unknown flavor ${flavor}; use blanc or player`);
+  }
+}
+
+export function prepareStagingFeed({ sourceDir, outputDir, platform, expectedVersion, flavor = 'blanc' }) {
   const names = PLATFORM_METADATA[platform];
   if (!names) throw new Error(`unknown platform ${platform}; use mac, windows, or linux`);
   const source = path.resolve(sourceDir);
@@ -104,6 +119,7 @@ export function prepareStagingFeed({ sourceDir, outputDir, platform, expectedVer
   if (expectedVersion && inspected.version !== expectedVersion) {
     throw new Error(`metadata version ${inspected.version} does not match expected ${expectedVersion}`);
   }
+  checkFlavor(inspected.assets, flavor);
   fs.mkdirSync(output, { recursive: true });
   const copied = [];
   try {
@@ -152,6 +168,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       outputDir,
       platform: option('--platform') || defaultPlatform,
       expectedVersion: option('--version') || null,
+      flavor: option('--flavor') || 'blanc',
     });
     console.log(`staging update feed ready: ${result.version} (${result.metadata}, ${result.assets.length} artifacts) at ${result.outputDir}`);
   } catch (error) {

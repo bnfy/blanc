@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// Settings → Appearance → App icon: the six icons, each with Icon Composer's
+/// Settings → Appearance → App icon: the available icons, each with Icon Composer's
 /// own preview, and a checkmark on the one iOS shows now.
 struct AppIconSettingsView: View {
     @ObservedObject var model: AppIconModel
 
     var body: some View {
-        Form {
+        SettingsForm {
             Section {
                 ForEach(AppIconChoice.allCases) { choice in
                     let selected = choice == model.current
@@ -19,7 +19,7 @@ struct AppIconSettingsView: View {
                             Text(choice.label)
                             Spacer()
                             if selected {
-                                Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold))
+                                Image(icon: "checkmark").font(.system(size: 14, weight: .semibold))
                             }
                         }
                         .contentShape(Rectangle())
@@ -29,7 +29,7 @@ struct AppIconSettingsView: View {
                     .accessibilityLabel(choice.label)
                     .accessibilityAddTraits(selected ? .isSelected : [])
                 }
-            } footer: { Text(SettingsCopy.text("appIconHint")) }
+            } footer: { SettingsFooter(SettingsCopy.text("appIconHint")) }
         }
         .settingsFormStyle().settingsTitle(SettingsCopy.text("appIcon"))
         .onAppear { model.refresh() }

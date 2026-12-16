@@ -23,6 +23,8 @@ const { migrateSupporter, downgradeMirror, isRecordActive } = require('./patron-
 const { DEFAULT_MAPPING, mappingOrDefault, validMapping } = require('./mouse-gestures');
 const { normalizeDeviceNames, setDeviceNameEntry, mergeDeviceNames, deviceNamesEqual } = require('./device-names');
 const { normalizeLinkRoutes, validateLinkRoutes } = require('./link-routes');
+const { normalizeWidgets, migrateFromLayout } = require('./start-widgets');
+const { normalizeDownloadFolder } = require('./download-folder');
 const {
   isValidSearchTemplate,
   searchUrlFromTemplate,
@@ -52,6 +54,7 @@ const VERTICAL_TABS_TEXT_SIZES = ['default', 'large', 'extra-large'];
 const { MINI_WINDOW_SHORTCUT_IDS } = require('./mini-window');
 // The resting Island's size (#1292); the strip grows with it.
 const { ISLAND_SIZES } = require('./island-size');
+const { DEFAULT_ZOOM_OPTIONS, normalizePageZoom } = require('./page-zoom');
 // Start-page layouts (Bowser Design System, "New tab v2" handoff). Same class
 // of preference as the theme — it describes the browser you want, so it syncs.
 const NEWTAB_LAYOUTS = ['ledger', 'billboard', 'shelf', 'tally'];
@@ -262,6 +265,18 @@ const DEFAULTS = {
   // the tab list's order ('list'). Device-local: a habit of the keyboard in
   // front of you. Only Linux offers 'recent' so far (tab-switcher.js).
   tabSwitchOrder: 'recent',
+  // #1505: ⌘T switches to an unused New Tab page in the window instead of
+  // opening another. Device-local, on by default.
+  reuseNewTab: true,
+  // #1591: show Save As for every download. Off by default, so downloads go
+  // straight to the Downloads folder. Device-local.
+  askWhereToSave: false,
+  // Device-local. Windows reads this once before Chromium starts its GPU process.
+  hardwareVideoDecoding: true,
+  // #1780: the folder downloads go to, '' for the system's Downloads folder.
+  // Device-local (a path means nothing on another device), never in
+  // SYNCED_KEYS, written ONLY by setDownloadFolder() (download-folder.js).
+  downloadFolder: '',
   // Palette of the internal pages; device-local, not Profile Synced.
   surfaceStyle: 'sunrise',
   // Floating Glance: the card's remembered size and place, as fractions of
@@ -272,6 +287,12 @@ const DEFAULTS = {
   // profile/Space (link-routes.js). Device-local like the profile and Space
   // ids it names, never in SYNCED_KEYS, written ONLY by setLinkRoutes().
   linkRoutes: [],
+  // The Start Page's widgets (start-widgets.js): which cards show, where,
+  // their sizes and the shortcut count. Device-local, never in SYNCED_KEYS,
+  // written ONLY by setNewtabWidgets(). null until the load path fills it
+  // once from the synced newtabLayout (Ledger, Shelf and Tally were retired
+  // for one Billboard page with widgets).
+  newtabWidgets: null,
   // Also route links opened in a new tab from a page inside Blanc (#1199).
   // Off by default; device-local like linkRoutes.
   linkRoutesInApp: false,
@@ -283,8 +304,14 @@ const DEFAULTS = {
   // default: a global shortcut takes the chord from every other app.
   // Device-local, not Profile Synced (chords differ by platform).
   miniWindowShortcut: 'off',
+  // Links from other apps that no rule claims open in a mini window (#1734
+  // part 3). Device-local, like the shortcut; off by default.
+  miniWindowForLinks: false,
   // The resting Island's size (#1292). Device-local, not Profile Synced.
   islandSize: 'default',
+  // Default page zoom in percent. Device-local, not Profile Synced; each
+  // site's own zoom lives in site-zoom.js.
+  pageZoom: 100,
   // 'off' disables automatic quieting; the manual /sleep command still works.
   tabSleep: '1h',
   tabArchive: 'off',
@@ -354,6 +381,10 @@ const DEFAULTS = {
   // epoch; 0 = never). It stays hidden for 90 days (patron-callout.js).
   // Device-local, never Profile Synced.
   patronCalloutDismissedAt: 0,
+  // The start page's Blancmail card is folded down to its small pill. It can
+  // be minimized but not closed (owner, 2026-12-04). Device-local, never
+  // Profile Synced.
+  blancmailPromoMinimized: false,
   // The start page's What's new pill after an update (whats-new.js): the
   // version that last launched on this device, the update whose pill is
   // showing ('' for none), and when that update first launched (ms since the
@@ -506,6 +537,12 @@ function ensureStore() {
         data._syncTieBreakers.newtabLayout = crypto.randomUUID();
       });
     }
+    // The one Start Page (spec 2026-11-18-start-page-widgets-…): a profile
+    // that has never stored its widgets gets the ones its old layout showed,
+    // once. newtabLayout itself stays as it is, synced, for older builds.
+    if (!store.data.newtabWidgets || typeof store.data.newtabWidgets !== 'object') {
+      store.updateAndFlush((data) => { data.newtabWidgets = migrateFromLayout(data.newtabLayout); });
+    }
     // A legacy settings.json carrying only `supporter` gains the equivalent
     // `patron` record on next launch. Mutates the persisted store directly
     // (not a getSettings() copy) so the migration survives every future
@@ -539,6 +576,7 @@ function getSettings() {
   if (!Number.isFinite(data.patronCalloutDismissedAt) || data.patronCalloutDismissedAt < 0) {
     data.patronCalloutDismissedAt = DEFAULTS.patronCalloutDismissedAt;
   }
+  if (typeof data.blancmailPromoMinimized !== 'boolean') data.blancmailPromoMinimized = DEFAULTS.blancmailPromoMinimized;
   for (const key of ['lastRunVersion', 'whatsNewVersion', 'whatsNewPageVersion']) {
     if (typeof data[key] !== 'string' || (data[key] && !APP_VERSION_RE.test(data[key]))) data[key] = DEFAULTS[key];
   }
@@ -561,7 +599,12 @@ function getSettings() {
   if (!SURFACE_STYLES.includes(data.surfaceStyle)) data.surfaceStyle = DEFAULTS.surfaceStyle;
   if (!isGlanceFrame(data.glanceFrame)) data.glanceFrame = null;
   data.linkRoutes = normalizeLinkRoutes(data.linkRoutes);
+  data.newtabWidgets = normalizeWidgets(data.newtabWidgets);
   if (typeof data.linkRoutesInApp !== 'boolean') data.linkRoutesInApp = DEFAULTS.linkRoutesInApp;
+  if (typeof data.reuseNewTab !== 'boolean') data.reuseNewTab = DEFAULTS.reuseNewTab;
+  if (typeof data.hardwareVideoDecoding !== 'boolean') data.hardwareVideoDecoding = DEFAULTS.hardwareVideoDecoding;
+  if (typeof data.askWhereToSave !== 'boolean') data.askWhereToSave = DEFAULTS.askWhereToSave;
+  data.downloadFolder = normalizeDownloadFolder(data.downloadFolder, null);
   if (typeof data.darkWebsites !== 'boolean') data.darkWebsites = DEFAULTS.darkWebsites;
   data.darkWebsitesExceptions = normalizeHostnameList(data.darkWebsitesExceptions);
   if (typeof data.newtabDynamicWallpaper !== 'boolean') data.newtabDynamicWallpaper = false;
@@ -600,7 +643,9 @@ function getSettings() {
   data.verticalTabsWidth = normalizeVerticalTabsWidth(data.verticalTabsWidth);
   if (!VERTICAL_TABS_TEXT_SIZES.includes(data.verticalTabsTextSize)) data.verticalTabsTextSize = DEFAULTS.verticalTabsTextSize;
   if (!MINI_WINDOW_SHORTCUT_IDS.includes(data.miniWindowShortcut)) data.miniWindowShortcut = DEFAULTS.miniWindowShortcut;
+  if (typeof data.miniWindowForLinks !== 'boolean') data.miniWindowForLinks = DEFAULTS.miniWindowForLinks;
   if (!ISLAND_SIZES.includes(data.islandSize)) data.islandSize = DEFAULTS.islandSize;
+  data.pageZoom = normalizePageZoom(data.pageZoom);
   if (!isAppIconAllowed(data.appIcon)) data.appIcon = DEFAULTS.appIcon;
   // Read coercion for a corrupted stored state (hand-edited settings.json): custom
   // without a valid template reads back as the default, never as plaintext-capable
@@ -652,6 +697,7 @@ function sanitize(partial) {
   if (Number.isFinite(partial.patronCalloutDismissedAt) && partial.patronCalloutDismissedAt >= 0) {
     clean.patronCalloutDismissedAt = partial.patronCalloutDismissedAt;
   }
+  if (typeof partial.blancmailPromoMinimized === 'boolean') clean.blancmailPromoMinimized = partial.blancmailPromoMinimized;
   for (const key of ['lastRunVersion', 'whatsNewVersion', 'whatsNewPageVersion']) {
     if (typeof partial[key] === 'string' && (partial[key] === '' || APP_VERSION_RE.test(partial[key]))) clean[key] = partial[key];
   }
@@ -683,11 +729,16 @@ function sanitize(partial) {
   if (TAB_LAYOUTS.includes(partial.tabLayout)) clean.tabLayout = partial.tabLayout;
   if (VERTICAL_TABS_TEXT_SIZES.includes(partial.verticalTabsTextSize)) clean.verticalTabsTextSize = partial.verticalTabsTextSize;
   if (MINI_WINDOW_SHORTCUT_IDS.includes(partial.miniWindowShortcut)) clean.miniWindowShortcut = partial.miniWindowShortcut;
+  if (typeof partial.miniWindowForLinks === 'boolean') clean.miniWindowForLinks = partial.miniWindowForLinks;
   if (ISLAND_SIZES.includes(partial.islandSize)) clean.islandSize = partial.islandSize;
+  if (DEFAULT_ZOOM_OPTIONS.includes(partial.pageZoom)) clean.pageZoom = partial.pageZoom;
   if (typeof partial.islandSiteColors === 'boolean') clean.islandSiteColors = partial.islandSiteColors;
   if (typeof partial.islandHoverOpen === 'boolean') clean.islandHoverOpen = partial.islandHoverOpen;
   if (typeof partial.islandTabIcons === 'boolean') clean.islandTabIcons = partial.islandTabIcons;
   if (typeof partial.linkRoutesInApp === 'boolean') clean.linkRoutesInApp = partial.linkRoutesInApp;
+  if (typeof partial.reuseNewTab === 'boolean') clean.reuseNewTab = partial.reuseNewTab;
+  if (typeof partial.hardwareVideoDecoding === 'boolean') clean.hardwareVideoDecoding = partial.hardwareVideoDecoding;
+  if (typeof partial.askWhereToSave === 'boolean') clean.askWhereToSave = partial.askWhereToSave;
   if (typeof partial.launchSunrise === 'boolean') clean.launchSunrise = partial.launchSunrise;
   if (typeof partial.searchPriorityResults === 'boolean') clean.searchPriorityResults = partial.searchPriorityResults;
   if (typeof partial.islandAutoHide === 'boolean') clean.islandAutoHide = partial.islandAutoHide;
@@ -919,6 +970,31 @@ function setLinkRoutes(routes) {
   ensureStore().update((data) => { data.linkRoutes = result.routes; });
   for (const fn of listeners) fn(getSettings());
   return { ok: true, routes: structuredClone(result.routes) };
+}
+
+/** The download folder's private write path (#1780); setSettings()'s
+ * whitelist has no downloadFolder, so a page can't name a path. Main passes a
+ * folder the person picked in a dialog, or '' for the system's Downloads
+ * folder. Returns the stored value. */
+function setDownloadFolder(folder, systemFolder) {
+  const next = normalizeDownloadFolder(folder, systemFolder);
+  ensureStore().update((data) => { data.downloadFolder = next; });
+  for (const fn of listeners) fn(getSettings());
+  return next;
+}
+
+/** The Start Page's widgets, cleaned (start-widgets.js). */
+function getNewtabWidgets() {
+  return normalizeWidgets(ensureStore().data.newtabWidgets);
+}
+
+/** The widgets' private write path; setSettings()'s whitelist has no
+ * newtabWidgets. Stores the cleaned value and returns it. */
+function setNewtabWidgets(widgets) {
+  const next = normalizeWidgets(widgets);
+  ensureStore().update((data) => { data.newtabWidgets = next; });
+  for (const fn of listeners) fn(getSettings());
+  return normalizeWidgets(next);
 }
 
 function isDynamicWallpaperEnabled() {
@@ -1155,6 +1231,9 @@ module.exports = {
   setUiLanguage,
   setGlanceFrame,
   setLinkRoutes,
+  setDownloadFolder,
+  getNewtabWidgets,
+  setNewtabWidgets,
   isPatronActive,
   isDynamicWallpaperEnabled,
   setPatron,

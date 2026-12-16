@@ -1,0 +1,87 @@
+---
+// Keep your beta address: the page behind the personal link in the early opt-in
+// email (Blancmail repo spec 2026-12-09-early-opt-in-design.md). The token is in
+// the URL's hash, so it never reaches a server log or a Referer; opening the page
+// does nothing, and the token is posted only when the tester presses Continue.
+// The Worker answers with a Polar checkout that bills nothing until the beta ends, or
+// 409 already_kept once a purchase through this link has been paid.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MailBar from '../../components/MailBar.astro';
+import '../../styles/mail.css';
+const apiBase = import.meta.env.PUBLIC_MAIL_API_BASE ?? '';
+---
+<BaseLayout title="Keep your Blancmail address" description="Keep your Blancmail beta address after the beta: choose a plan now, and nothing is charged until the beta ends." path="/mail/keep" header="legal" analytics={false} social="none" robots="noindex,nofollow">
+  <MailBar />
+  <main id="main-content" class="mail-page mail-doc mail-type">
+    <header class="mail-page-head">
+      <p class="mail-eyebrow">Blancmail · Beta</p><h1>Keep your address.</h1>
+    </header>
+    <form class="mail-keep" data-mail-keep data-api={apiBase}>
+      <p data-state="ask">Choose a plan. You won’t be charged until the beta ends, and we’ll give you at least 30 days’ notice of the date. Your mailbox goes up to 15 GB straight away.</p>
+      <p data-state="missing" hidden>This link is incomplete. Open the link from your email again.</p>
+      <fieldset class="mail-keep-plans" data-state="ask">
+        <legend class="mail-keep-legend">Plan</legend>
+        <label class="mail-keep-plan">
+          <input type="radio" name="plan" value="annual" checked>
+          <span class="mail-keep-plan-name">Annual <span class="mail-keep-badge">Recommended</span></span>
+          <span class="mail-keep-plan-price">$34.99 for the first year once per Polar account, then $49.99 a year</span>
+        </label>
+        <label class="mail-keep-plan">
+          <input type="radio" name="plan" value="monthly">
+          <span class="mail-keep-plan-name">Monthly</span>
+          <span class="mail-keep-plan-price">$5.99 a month</span>
+        </label>
+      </fieldset>
+      <button class="mail-keep-button" type="submit" data-state="ask" disabled>Continue to checkout</button>
+      <p class="mail-keep-status" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+</BaseLayout>
+<script>
+  const MESSAGES: Record<string, string> = {
+    gone: 'This link has expired or has already been used. Email support@blanc.day for a new one.',
+    already_kept: 'You’ve already kept this address. Check your email for the confirmation.',
+    discount_unavailable: 'The $34.99 first year isn’t available right now. Email support@blanc.day.',
+    busy: 'One moment, your checkout is being prepared.',
+    unavailable: 'Polar isn’t answering. Try again in a minute.',
+    other: 'We couldn’t start checkout just now. Try again in a minute.',
+  };
+  document.querySelectorAll<HTMLFormElement>('form[data-mail-keep]').forEach((form) => {
+    const token = new URLSearchParams(location.hash.slice(1)).get('t') ?? '';
+    const button = form.querySelector<HTMLButtonElement>('.mail-keep-button')!;
+    const status = form.querySelector('.mail-keep-status')!;
+    const show = (state: string) => form.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => { el.hidden = el.dataset.state !== state; });
+    if (!token) { show('missing'); return; }
+    button.disabled = false;
+    const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    async function start(plan: string, retried: boolean): Promise<void> {
+      let res: Response;
+      try {
+        res = await fetch(`${form.dataset.api}/mail/api/v1/mailbox/beta/keep`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, plan }),
+        });
+      } catch { status.textContent = MESSAGES.unavailable; return; }
+      const body = await res.json().catch(() => ({}));
+      if (res.ok && typeof body.url === 'string') { location.href = body.url; return; }
+      if (res.status === 409 && body.error === 'busy') {
+        status.textContent = MESSAGES.busy;
+        if (!retried) { await sleep(3000); return start(plan, true); }
+        status.textContent = MESSAGES.other;
+        return;
+      }
+      if (res.status === 404) status.textContent = MESSAGES.gone;
+      else if (res.status === 409 && body.error === 'already_kept') status.textContent = MESSAGES.already_kept;
+      else if (res.status === 409 && body.error === 'discount_unavailable') status.textContent = MESSAGES.discount_unavailable;
+      else if (res.status === 503) status.textContent = MESSAGES.unavailable;
+      else status.textContent = MESSAGES.other;
+    }
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      status.textContent = '';
+      button.disabled = true;
+      const plan = (new FormData(form).get('plan') as string) ?? 'annual';
+      await start(plan, false);
+      button.disabled = false;
+    });
+  });
+</script>

@@ -27,8 +27,11 @@ const PRELOAD_FLAGS = ['-shared', '-fPIC', '-O2', '-Wall', '-Wextra', '-Werror',
   '-Wl,-z,relro,-z,now'];
 
 /** Build the fully static launcher with the host compiler. */
-function buildLauncher(source, output, { exec = execFileSync } = {}) {
-  exec('c++', [...LAUNCHER_FLAGS, source, '-o', output], { stdio: 'inherit' });
+// appName/executableName: Blanc Player's own (owner, 2026-11-29); Blanc passes
+// none and keeps the launcher's defaults, blanc and ~/.config/Blanc.
+function buildLauncher(source, output, { exec = execFileSync, appName, executableName } = {}) {
+  const names = appName ? [`-DBLANC_ECS_CORE=${JSON.stringify(executableName)}`, `-DBLANC_ECS_PROFILE=${JSON.stringify(appName)}`] : [];
+  exec('c++', [...LAUNCHER_FLAGS, ...names, source, '-o', output], { stdio: 'inherit' });
   return output;
 }
 

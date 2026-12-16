@@ -41,8 +41,8 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 /** How an invite left Blanc: opened in the person's mail app, or copied to the clipboard because no mail app opened. */
 export type InviteFriendResult = 'mail' | 'copied';
 
-/** Options for a new tab. Only `private` is read by main today. */
-export type CreateTabOptions = { private?: boolean };
+/** Options for a new tab. `private` opens a private tab; `focusAddress` says whether the address field takes focus (by default only for a plain new tab). */
+export type CreateTabOptions = { private?: boolean, focusAddress?: boolean };
 
 /** Where a dragged or keyboard-moved tab should land. The pinned state never changes. */
 export interface TabMoveTarget {
@@ -58,8 +58,12 @@ export interface OpenWorkspaceOptions {
   decision?: string;
   /** Open in a new window instead of this one. */
   newWindow?: boolean;
+  /** From a mini window's Spaces menu (#1734): move the window's tabs into the Space and close it. Without it a mini window refuses. */
+  move?: boolean;
   color?: string;
   symbol?: string;
+  /** Another local profile whose Space this is (spec 2026-11-19-spaces-across-profiles): opens or creates it in a window of that profile. Omitted, or this window’s own profile, keeps today’s path. */
+  profileId?: string;
 }
 
 /** A point in window coordinates. */
@@ -225,6 +229,7 @@ export interface ShieldProviderControls {
   activeLabel: 'Off' | 'Active' | 'Starting' | 'Unavailable';
   ublockAvailable: boolean;
   canOpenUblock: boolean;
+  canRestartUblock: boolean;
   detail: string;
   availability: string;
   scope: string;
@@ -318,6 +323,10 @@ export interface TabsSnapshot {
   islandTabIcons: boolean;
   /** This window is a mini window (#1138): small, never saved, with Open in Blanc on the Island. */
   miniWindow: boolean;
+  /** A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable. */
+  miniWindowCanMove: boolean;
+  /** Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window. */
+  player: PlayerIsland | null;
   /** The resting Island's size: default, large or extra-large (device-local setting, #1292). */
   islandSize: string;
   verticalTabsWidth: number;
@@ -346,6 +355,10 @@ export interface TabsUpdatedPayload {
   islandTabIcons: boolean;
   /** This window is a mini window (#1138): small, never saved, with Open in Blanc on the Island. */
   miniWindow: boolean;
+  /** A mini window whose tabs can move to a Space now (#1734): something besides an unused start page, and every page movable. */
+  miniWindowCanMove: boolean;
+  /** Blanc Player's site window (spec 2026-11-30-blanc-player-reduced-role): its site, whether Blanc can be brought forward, and the line under the Island. Null in Blanc and in Player's hidden startup window. */
+  player: PlayerIsland | null;
   /** The resting Island's size: default, large or extra-large (device-local setting, #1292). */
   islandSize: string;
   adblockEnabled: boolean;
@@ -504,6 +517,10 @@ export interface WorkspacesPayload {
   tint: SpaceTint;
   sharedSync?: SharedSpaceLibraryStatus | undefined;
   recoveryNotice?: boolean | null;
+  /** Every other live profile, only with two or more live profiles. */
+  otherProfiles?: OtherProfileSpaces[] | undefined;
+  /** This window’s profile name, beside otherProfiles. */
+  profileName?: string | undefined;
 }
 
 /** The chrome's effective appearance; pending while a system theme is still resolving. */
@@ -556,6 +573,8 @@ export interface OverlayShowPayload {
   pillRect?: Rect | null;
   /** Settings → Search priority results: search suggestions lead typed results. */
   searchPriorityResults: boolean;
+  /** The margin the centered panel keeps from each side of the overlay view, wider on macOS where the window buttons sit beside it; absent for the switcher card. */
+  panelSideClearance?: number;
 }
 
 /** Sent when main hides the overlay. */
@@ -579,7 +598,7 @@ export interface FindResult {
 }
 
 /** Every error code a Named Workspace action can report, from workspace-controller.js, workspaces.js, workspaces-model.js and the workspace functions in main.js. */
-export type WorkspaceErrorCode = 'activation-failed' | 'busy' | 'duplicate-name' | 'future-format' | 'invalid-name' | 'invalid-color' | 'invalid-symbol' | 'invalid-index' | 'invalid-record' | 'limit' | 'not-found' | 'protected-pages' | 'read-failed' | 'repair-failed' | 'saved-not-opened' | 'storage-failed' | 'unsaved-scratch' | 'saved-not-moved';
+export type WorkspaceErrorCode = 'activation-failed' | 'busy' | 'duplicate-name' | 'future-format' | 'invalid-name' | 'invalid-color' | 'invalid-symbol' | 'invalid-index' | 'invalid-record' | 'limit' | 'not-found' | 'protected-pages' | 'read-failed' | 'repair-failed' | 'saved-not-opened' | 'storage-failed' | 'unsaved-scratch' | 'saved-not-moved' | 'profile-unavailable';
 
 /** Why a window may not switch workspaces right now, from workspaceProtection() in main.js. */
 export type WorkspaceProtectionReason = 'permission-or-transition' | 'active-page';
@@ -625,6 +644,10 @@ export interface WorkspaceActionResult {
   tint?: SpaceTint;
   sharedSync?: SharedSpaceLibraryStatus | undefined;
   recoveryNotice?: boolean | null;
+  /** Every other live profile, only with two or more live profiles. */
+  otherProfiles?: OtherProfileSpaces[] | undefined;
+  /** This window’s profile name, beside otherProfiles. */
+  profileName?: string | undefined;
 }
 
 /** A search engine id. Must match the searchEngines ids in settings-schema/schema.json. */
@@ -943,13 +966,93 @@ export interface GlanceCardReset {
   generation: number;
 }
 
+/** One Start Page wallpaper layer's computed background (start-backdrop.js checks it). */
+export interface BackdropLayer {
+  color: string;
+  image: string;
+  size: string;
+  position: string;
+  repeat: string;
+  opacity: number;
+  fade: boolean;
+}
+
+/** The active Start Page's wallpaper for the Island's band to continue: the page's size and zoom, its layers, and the band's height above it. */
+export interface PageBackdrop {
+  id: TabId;
+  zoom: number;
+  width: number;
+  height: number;
+  layers: BackdropLayer[];
+  band: number;
+  sunriseAt?: number;
+}
+
+/** Another profile’s Space, limited to the fields allowed to cross profiles (spaces-across-profiles.js). */
+export interface OtherProfileSpace {
+  id: WorkspaceId;
+  name: string;
+  color: string;
+  symbol: string;
+  tabCount: number;
+  /** A window of that profile shows it. */
+  openElsewhere: boolean;
+}
+
+/** One other live local profile and its Spaces. */
+export interface OtherProfileSpaces {
+  id: string;
+  name: string;
+  status: WorkspaceSaveStatus;
+  /** The profile holds the most Spaces it can. */
+  full: boolean;
+  items: OtherProfileSpace[];
+}
+
+/** A tab elsewhere in a mini window's Quick Switcher (#1734 part 2), from miniSwitchRows() in mini-switch.js: display data and an opaque key main resolves again when it is picked. */
+export interface MiniSwitchRow {
+  /** Opaque: t:<tabId>[:<spaceId>] for a live tab (with its Space, if any), s:<spaceId>:<index> for a tab in a saved Space. */
+  key: string;
+  /** The tab's name, else its address. */
+  title: string;
+  url: string;
+  /** A PNG data URL, or null. */
+  favicon: string | null;
+  /** The Space's name, or null for a window in no Space. */
+  place: string | null;
+}
+
+/** Result of goToMiniSwitchTab, built by goToMiniSwitchTab() in main.js. */
+export interface MiniSwitchResult {
+  ok: boolean;
+  /** Present when ok is false: the tab or its Space is gone, or the Space couldn't open now. */
+  error?: 'gone' | 'busy';
+}
+
+/** A Blanc Player window's Island. */
+export interface PlayerIsland {
+  /** The window's site: a registrable domain, or the host when there is none. */
+  site: string;
+  /** Blanc or Blanc Beta is installed, so the Blanc button shows. */
+  blancAvailable: boolean;
+  notice: PlayerNotice | null;
+}
+
+/** The line under a Blanc Player Island. */
+export interface PlayerNotice {
+  /** first-visit, download or update. */
+  kind: string;
+  /** dismiss, show or restart: what its button does. */
+  action: string;
+}
+
 export interface BlancBrowserAPI {
   /**
    * The host OS as Electron's sandboxed process reports it.
    */
   readonly platform: Platform;
   /**
-   * Open a new tab. A plain new tab is always ungrouped. Resolves to the new tab id.
+   * Open a new tab. A plain new tab (no url) is always ungrouped, and when the reuseNewTab setting is on it switches to an unused New Tab page of the same kind already in the window (#1505). Resolves to the new or reused tab id.
    * IPC: invoke `tabs:create`.
    */
   createTab(url?: string, opts?: CreateTabOptions): Promise<TabId>;
@@ -1328,6 +1431,11 @@ export interface BlancBrowserAPI {
    */
   openBlockingPopup(): Promise<boolean>;
   /**
+   * Restart uBlock Origin for the active tab's profile after it failed, from the shield popover. Resolves to whether it is filtering again.
+   * IPC: invoke `chrome:blocking-retry`.
+   */
+  retryBlocking(): Promise<boolean>;
+  /**
    * Open the capture indicator popover.
    * IPC: send `chrome:open-capture`.
    */
@@ -1628,6 +1736,31 @@ export interface BlancBrowserAPI {
    */
   keepMiniWindow(): Promise<boolean>;
   /**
+   * Blanc Player: bring Blanc (or Blanc Beta) forward, opening it if needed; the page stays in Player.
+   * IPC: send `chrome:player-blanc`.
+   */
+  switchToBlanc(): void;
+  /**
+   * Blanc Player: dismiss the line under the Island (Got it on the first-visit line ends it for good).
+   * IPC: send `chrome:player-notice-dismiss`.
+   */
+  dismissPlayerNotice(): void;
+  /**
+   * Blanc Player: the action of the line under the Island (Show a download, Restart to Update).
+   * IPC: send `chrome:player-notice-action`.
+   */
+  runPlayerNoticeAction(): void;
+  /**
+   * In a mini window (#1734 part 2): the profile's tabs in its other windows and in its Spaces set aside or saved, never private ones or other mini windows'. Empty in an ordinary window or while the active tab is private.
+   * IPC: invoke `chrome:mini-switch-tabs`.
+   */
+  listMiniSwitchTabs(): Promise<MiniSwitchRow[]>;
+  /**
+   * Go to a tab listMiniSwitchTabs listed: bring its window forward, or open its Space, with the tab selected; an untouched mini window then closes.
+   * IPC: invoke `chrome:mini-switch-go`.
+   */
+  goToMiniSwitchTab(key: string): Promise<MiniSwitchResult>;
+  /**
    * Open a prefilled invite email in the person's own mail app (/invite). Blanc sends nothing; without a mail app the invite is copied instead.
    * IPC: invoke `chrome:invite-friend`.
    */
@@ -1673,6 +1806,11 @@ export interface BlancBrowserAPI {
    * IPC: event `chrome:page-tint`.
    */
   onPageTint(callback: (payload: PageTint) => void): () => void;
+  /**
+   * The active Start Page's wallpaper for the band, or null where the band keeps its sampled color.
+   * IPC: event `chrome:page-backdrop`.
+   */
+  onPageBackdrop(callback: (payload: PageBackdrop | null) => void): () => void;
   /**
    * Download activity for the strip indicator.
    * IPC: event `chrome:downloads`.

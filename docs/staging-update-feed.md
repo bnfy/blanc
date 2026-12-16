@@ -154,3 +154,14 @@ stable feed.
   feed's request log, the prompt window, and `updater.log` instead.
 - Details and limits are in
   [`linux-appimage-sandbox-2026-09-29.md`](linux-appimage-sandbox-2026-09-29.md).
+
+## Blanc Player
+
+Blanc Player (spec `docs/superpowers/specs/2026-11-29-blanc-player-identity-design.md`)
+uses the same seam with its own artifacts. Prepare its feed with
+`--flavor player`; the preparer refuses Blanc's artifacts for a Player feed
+and Player's for a Blanc feed. The smoke copies whichever app
+`BLANC_N_MINUS_ONE_APP` names under its own bundle name. With
+`BLANC_EXPECT_UPDATE_REFUSED=1` and a feed holding the other app's update, it
+passes only when Squirrel.Mac refuses that update and the app relaunches as
+itself, with its bundle ID and version unchanged.

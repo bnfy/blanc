@@ -11,26 +11,36 @@ const packageDir = (icon) => path.join(ROOT, IOS_APP_ICON_DIR, `${icon.nativeNam
 const iconDocument = (icon) => JSON.parse(fs.readFileSync(path.join(packageDir(icon), 'icon.json'), 'utf8'));
 const byName = (name) => IOS_APP_ICONS.find((icon) => icon.nativeName === name);
 
-test('the iPhone catalog is Gold (the standard icon) first, then Dawn, then the Mac icons', () => {
+const IPHONE_ONLY = ['sunrise-amber-glass', 'sunrise-bronze', 'sunrise-dawn'];
+const AUTHORED = 'SunriseAmberGlass';
+
+test('Sunrise is the primary iOS icon and Sunrise Amber Glass is a named alternate', () => {
   assert.deepEqual(IOS_APP_ICONS.map((icon) => icon.id), [
-    'sunrise-gold', 'sunrise-dawn', 'sunrise', 'sunrise-dark', 'sunrise-spectrum', 'sunrise-amber',
+    'sunrise', 'sunrise-amber-glass', 'sunrise-bronze', 'sunrise-gold', 'sunrise-dawn', 'sunrise-dark', 'sunrise-spectrum', 'sunrise-amber',
   ]);
   assert.deepEqual(IOS_APP_ICONS.map((icon) => icon.nativeName), [
-    'AppIcon', 'SunriseDawn', 'Sunrise', 'SunriseDark', 'SunriseSpectrum', 'SunriseAmber',
+    'AppIcon', 'SunriseAmberGlass', 'SunriseBronze', 'SunriseGold', 'SunriseDawn', 'SunriseDark', 'SunriseSpectrum', 'SunriseAmber',
   ]);
-  assert.equal(IOS_APP_ICONS[1].label, 'Sunrise Dawn');
+  assert.equal(byName('AppIcon').label, 'Sunrise');
+  assert.equal(byName('SunriseAmberGlass').label, 'Sunrise Amber Glass');
+  assert.equal(byName('SunriseBronze').label, 'Sunrise Bronze');
+  assert.equal(byName('SunriseDawn').label, 'Sunrise Dawn');
   const schema = JSON.parse(fs.readFileSync(path.join(ROOT, 'settings-schema/schema.json'), 'utf8'));
   const labels = new Map(schema.appIcons.map((icon) => [icon.id, icon.label]));
-  for (const icon of IOS_APP_ICONS.filter((icon) => icon.id !== 'sunrise-dawn')) {
+  for (const icon of IOS_APP_ICONS.filter((icon) => !IPHONE_ONLY.includes(icon.id))) {
     assert.equal(icon.label, labels.get(icon.id), icon.id);
   }
-  assert.equal(labels.has('sunrise-dawn'), false, 'Dawn is iPhone-only and stays out of the shared schema');
+  for (const id of IPHONE_ONLY) {
+    assert.equal(labels.has(id), false, `${id} is iPhone-only and stays out of the shared schema`);
+  }
 });
 
 test('every package exists and names only images it contains', () => {
   for (const icon of IOS_APP_ICONS) {
     const doc = iconDocument(icon);
-    assert.deepEqual(doc['supported-platforms'], SHARED_PLATFORMS, icon.nativeName);
+    // Amber Glass is authored in Icon Composer and kept as it was made.
+    const platforms = icon.nativeName === AUTHORED ? { squares: ['iOS'] } : SHARED_PLATFORMS;
+    assert.deepEqual(doc['supported-platforms'], platforms, icon.nativeName);
     assert.ok(doc.groups.length >= 1 && doc.groups.length <= 4, `${icon.nativeName} has 1–4 groups`);
     const named = doc.groups.flatMap((group) => group.layers.map((layer) => layer['image-name'])).sort();
     const present = fs.readdirSync(path.join(packageDir(icon), 'Assets')).filter((name) => !name.startsWith('.')).sort();
@@ -38,19 +48,21 @@ test('every package exists and names only images it contains', () => {
   }
 });
 
-test('Dawn and Gold glass groups match the spec appendix', () => {
+test('Bronze, Dawn and Gold glass groups match the spec appendix', () => {
   const layerNames = (doc) => doc.groups.map((group) => group.layers.map((layer) => layer.name));
   const dawn = iconDocument(byName('SunriseDawn'));
   assert.deepEqual(layerNames(dawn), [['Water'], ['Sun'], ['Rays'], ['Glow', 'Night', 'Sky']]);
   assert.deepEqual(dawn.groups[0].translucency, { enabled: true, value: 0.35 });
   assert.equal(dawn.groups[0]['blur-material'], 0.6);
-  const gold = iconDocument(byName('AppIcon'));
+  const gold = iconDocument(byName('SunriseGold'));
   assert.deepEqual(layerNames(gold), [['Water'], ['Sun'], ['Rays'], ['Reflection', 'Glow', 'Tile']]);
+  const bronze = iconDocument(byName('SunriseBronze'));
+  assert.deepEqual(layerNames(bronze), [['Water'], ['Sun'], ['Rays'], ['Reflection', 'Glow', 'Tile']]);
 });
 
-test('Dawn and Gold glass layers are silhouettes of the mark, not full-canvas paint', async () => {
+test('Bronze, Dawn and Gold glass layers are silhouettes of the mark, not full-canvas paint', async () => {
   const sharp = require('sharp');
-  for (const name of ['AppIcon', 'SunriseDawn']) {
+  for (const name of ['SunriseBronze', 'SunriseGold', 'SunriseDawn']) {
     const doc = iconDocument(byName(name));
     for (const layer of doc.groups.flatMap((group) => group.layers).filter((layer) => layer.glass)) {
       const file = path.join(packageDir(byName(name)), 'Assets', layer['image-name']);
@@ -99,7 +111,7 @@ test('the previews lock matches every package', () => {
 test('reused packages match their Mac layers byte for byte', () => {
   const same = (packaged, source) => assert.deepEqual(
     fs.readFileSync(packaged), fs.readFileSync(path.join(ROOT, source)), path.relative(ROOT, packaged));
-  for (const name of ['Sunrise', 'SunriseDark']) {
+  for (const name of ['AppIcon', 'SunriseDark']) {
     same(path.join(packageDir(byName(name)), 'Assets/sunrise-mark.png'), 'build/app-icons/Icon.icon/Assets/sunrise-mark.png');
   }
   for (const name of ['SunriseSpectrum', 'SunriseAmber']) {
@@ -123,13 +135,16 @@ test('the Swift catalog and Xcode settings match the brand catalog', () => {
   assert.equal(count('ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;'), 2);
 });
 
-test('the iPhone icons are cut from the committed native layer, not an in-memory copy', () => {
-  // brand:check tolerates one level of platform rounding in the native layer;
-  // the grow ramp would multiply that into a stale iPhone package on Linux.
+test('the brand build generates every package but the authored Amber Glass', async () => {
   const { iosAppIconFiles } = require('../../scripts/ios-app-icons');
+  const files = await iosAppIconFiles();
+  const packages = Object.keys(files).filter((file) => file.endsWith('/icon.json')).sort();
+  const generated = IOS_APP_ICONS.filter(({ nativeName }) => nativeName !== AUTHORED)
+    .map(({ nativeName }) => `${IOS_APP_ICON_DIR}/${nativeName}.icon/icon.json`).sort();
+  assert.deepEqual(packages, generated);
   assert.equal(iosAppIconFiles.length, 0, 'iosAppIconFiles takes no layer argument');
   assert.match(fs.readFileSync(path.join(ROOT, 'scripts/ios-app-icons.js'), 'utf8'),
-    /build\/app-icons\/Icon\.icon\/Assets\/sunrise-mark\.png/);
+    /classicParts\(\)/);
   assert.match(fs.readFileSync(path.join(ROOT, 'scripts/build-brand-assets.js'), 'utf8'), /iosAppIconFiles\(\)/);
 });
 
@@ -144,7 +159,7 @@ test('package digests ignore dotfiles such as Finder\'s .DS_Store', () => {
   const os = require('node:os');
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-icon-digest-'));
   try {
-    fs.cpSync(packageDir(byName('Sunrise')), copy, { recursive: true });
+    fs.cpSync(packageDir(byName('AppIcon')), copy, { recursive: true });
     const before = packageDigest(copy);
     fs.writeFileSync(path.join(copy, '.DS_Store'), 'finder');
     fs.writeFileSync(path.join(copy, 'Assets', '.DS_Store'), 'finder');

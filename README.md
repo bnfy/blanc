@@ -27,7 +27,7 @@ blocker count close at hand, then expands when you need more.
 
 ## Watch Blanc in action
 
-[![Watch Blanc Browser — A little less browser. (v1.16.2)](docs/superpowers/plans/assets/island-demo.gif)](docs/superpowers/plans/assets/island-demo.mp4)
+[![Watch Blanc Browser (v1.16.2)](docs/superpowers/plans/assets/island-demo.gif)](docs/superpowers/plans/assets/island-demo.mp4)
 
 [Watch the 22-second v1.16.2 tour.](docs/superpowers/plans/assets/island-demo.mp4)
 
@@ -356,7 +356,7 @@ entirely.
 | `Cmd/Ctrl+1…9` | jump to tab (9 = last) |
 | `Cmd/Ctrl+D` | add to favorites |
 | `Cmd+Alt+B` / `Ctrl+Shift+O` | favorites |
-| `Cmd/Ctrl+Y` | history |
+| `Cmd+Y` / `Ctrl+H` | history |
 | `Cmd/Ctrl+Shift+J` | downloads |
 | `Cmd/Ctrl+Shift+G` | open / close Glance |
 | `Cmd/Ctrl+,` | settings |

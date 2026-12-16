@@ -113,6 +113,10 @@ relaxed on iOS accordingly.
 
 ## Android backend — `WebView` + `shouldInterceptRequest`
 
+> **Superseded (2026-11-05).** Android is built on the Chromium fork and uses the
+> fork's blocker, shared with desktop, not a `WebView` (D1, milestone A3). This
+> section and the table's Android column record the earlier design.
+
 **Model:** programmatic, and comparably powerful to desktop. A custom
 `WebViewClient.shouldInterceptRequest(view, request)` fires for **every** resource
 request (on a background thread) and returns either a blocking
@@ -205,3 +209,11 @@ remote-config machinery lands at M15.
 > minimal single-list scope; M15 resolves it via the value-ordered partition plus the
 > `ignore-previous-rules` allowlist above, which together preserve exemptions instead
 > of dropping them.
+>
+> Since December 13, 2026 the converter maps `$xmlhttprequest`, `$ping`,
+> `$websocket` and `$other` to WebKit's `fetch`, `ping`, `websocket` and `other`
+> resource types (iOS 17+; the app needs 18.4), so the 150-odd exceptions carrying
+> them survive. One was EasyPrivacy's `@@||adobedtm.com^*/launch-$script,xmlhttprequest`:
+> without it `||adobedtm.com^$third-party` blocked Adobe Launch and wegmans.com never
+> drew its main content. Exceptions with `$subdocument`, `$document` or `$object` are
+> still dropped.

@@ -36,8 +36,11 @@ final class NativeClockOverlay {
         // The regular system material adapts its edges for narrow glyph
         // counters; clear glass produces harsh dark refractions there.
         let content = AnyView(Color.clear.glassEffect(.regular.tint(tint), in: shape)
-            .shadow(color: .black.opacity(0.32), radius: max(2, size * 0.025), x: 0, y: max(1, size * 0.012))
-            .shadow(color: .black.opacity(0.18), radius: max(5, size * 0.07), x: 0, y: max(2, size * 0.025))
+            // A light, close lift off the page, not a gray halo (owner,
+            // 2026-11-11: opacity halved from 0.32 and 0.18, blur and drop
+            // halved from 0.025/0.012 and 0.07/0.025 of the type size).
+            .shadow(color: .black.opacity(0.16), radius: max(1, size * 0.0125), x: 0, y: max(0.5, size * 0.006))
+            .shadow(color: .black.opacity(0.08), radius: max(2.5, size * 0.035), x: 0, y: max(1, size * 0.0125))
             .accessibilityHidden(true).allowsHitTesting(false))
         if host == nil {
             host = UIHostingController(rootView: content)
@@ -51,20 +54,33 @@ final class NativeClockOverlay {
         return true
     }
 
-    static func glyphPath(text: String, fontID: String, size: Double, weight: Double, stretch: Double, spacing: Double) -> CGPath? {
+    /// The clock's face as the fork's page sets it. Allo: ROND 50, proportional
+    /// figures, no ligatures or contextual alternates (clock-art.js `makeFace`),
+    /// optical size following the type size as CSS does, and no width axis, so
+    /// Height never changes it (newtab.js draws Allo at factor 1). Roboto Flex
+    /// takes the width the page sends.
+    static func clockFont(fontID: String, size: Double, weight: Double, stretch: Double) -> CTFont? {
         let file: String
         switch fontID {
-        case "instrument", "condensed": file = "ClockInstrument"
-        case "inter": file = "ClockInter"
+        case "allo": file = "AlloVariable"
         case "flex": file = "ClockFlex"
         default: return nil
         }
         guard let url = Bundle.main.url(forResource: file, withExtension: "ttf", subdirectory: "Fonts") ?? Bundle.main.url(forResource: file, withExtension: "ttf"),
               let descriptors = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
               let descriptor = descriptors.first else { return nil }
-        let axes: [NSNumber: NSNumber] = [0x77676874: NSNumber(value: weight), 0x77647468: NSNumber(value: stretch)]
-        let final = CTFontDescriptorCreateCopyWithAttributes(descriptor, [kCTFontVariationAttribute: axes] as CFDictionary)
-        let font = CTFontCreateWithFontDescriptor(final, CGFloat(size), nil)
+        let attributes: [CFString: Any]
+        if fontID == "allo" {
+            attributes = AlloFont.attributes(size: size, weight: weight, features: [("pnum", 1), ("clig", 0), ("calt", 0)])
+        } else {
+            attributes = [kCTFontVariationAttribute: [NSNumber(value: AlloFont.wght): NSNumber(value: weight), NSNumber(value: 0x77647468): NSNumber(value: stretch)]]  // wght, wdth
+        }
+        let final = CTFontDescriptorCreateCopyWithAttributes(descriptor, attributes as CFDictionary)
+        return CTFontCreateWithFontDescriptor(final, CGFloat(size), nil)
+    }
+
+    static func glyphPath(text: String, fontID: String, size: Double, weight: Double, stretch: Double, spacing: Double) -> CGPath? {
+        guard let font = clockFont(fontID: fontID, size: size, weight: weight, stretch: stretch) else { return nil }
         let string = NSAttributedString(string: text, attributes: [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
             NSAttributedString.Key(kCTKernAttributeName as String): spacing,

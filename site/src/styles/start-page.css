@@ -31,7 +31,7 @@ html:has(.start-page-showcase) { overflow-x: clip; }
 .sp-stage .breadcrumb, .sp-stage .breadcrumb a { color: var(--stage-dim); }
 .sp-stage .breadcrumb a:hover { color: var(--stage-text); }
 .sp-stage-copy { position: relative; z-index: 2; width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
-.sp-stage h1 { max-width: 20ch; margin: 0 auto; color: var(--stage-text); font-family: var(--site-font-display); font-weight: 400; letter-spacing: 0; font-size: clamp(38px, 4.8vw, 70px); line-height: 1.02; text-wrap: balance; }
+.sp-stage h1 { max-width: 20ch; margin: 0 auto; color: var(--stage-text); font-family: var(--site-font-display); font-weight: 900; letter-spacing: 0; font-size: clamp(38px, 4.8vw, 70px); line-height: 1.02; text-wrap: balance; }
 .sp-stage-copy p { max-width: 60ch; margin: 20px auto 0; color: var(--stage-dim); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
 
 /* The fan on the stage: larger cards, a reflection under each, deep

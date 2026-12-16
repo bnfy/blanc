@@ -51,10 +51,33 @@ const jobs = [
     output: `feature-captures/${name}-v1.35.0.webp`,
   })),
   { source: 'feature-captures/mahjong-v1.21.0.png', output: 'feature-captures/mahjong-v1.21.0.webp' },
-  // The Blanc Mail rule editor, dark, from the Mail repository's
+  // The Blancmail rule editor, dark, from the Mail repository's
   // capture-public-shots.sh (scene rule-editor, bnfy/blanc-mail#147): a 1100px
   // copy for MailShot's srcset; the 1400px capture stays as taken.
   { source: 'mail/screens/rule-editor.webp', output: 'mail/screens/rule-editor-1100.webp', width: 1100 },
+  // The earlier light Mac capture, the current dark Mac preview, and the iPhone
+  // Inbox and welcome screen that MailShot crossfades between.
+  { source: 'mail/screens/hero-light.webp', output: 'mail/screens/hero-light-1100.webp', width: 1100 },
+  { source: 'mail/screens/hero-dark.webp', output: 'mail/screens/hero-dark-1100.webp', width: 1100 },
+  // The /mail hero's light Mac (owner, December 9, 2026), from
+  // capture-public-shots.sh's website-hero-light scene.
+  { source: 'mail/screens/mac-hero-light.webp', output: 'mail/screens/mac-hero-light-1100.webp', width: 1100 },
+  { source: 'mail/screens/iphone-inbox.webp', output: 'mail/screens/iphone-inbox-640.webp', width: 640 },
+  { source: 'mail/screens/iphone-welcome.webp', output: 'mail/screens/iphone-welcome-640.webp', width: 640 },
+  // The iPhone shots /mail shows (December 4, 2026): mira@inbox.day's sample
+  // mailbox, varied between light and dark and the Ink and Floating tab bars,
+  // and the dark welcome screen the hero crossfades to.
+  ...['iphone-inbox-light', 'iphone-welcome-dark', 'iphone-mailboxes-dark', 'iphone-spaces-light'].map(name => ({
+    source: `mail/screens/${name}.webp`,
+    output: `mail/screens/${name}-640.webp`,
+    width: 640,
+  })),
+  // Address setup dialogs rendered on transparency, shown at up to 512 CSS pixels.
+  ...['address-offer', 'address-choose', 'address-ready'].map(name => ({
+    source: `mail/teasers/${name}.webp`,
+    output: `mail/teasers/${name}-512.webp`,
+    width: 512,
+  })),
   // The homepage's first screen: the floating Island from public v1.40.0
   // (docs/website-captures-float-island-v1.40.0.json). The hidden capture is
   // the window; the macOS buttons are cut from the revealed one at their

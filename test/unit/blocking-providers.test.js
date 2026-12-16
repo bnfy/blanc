@@ -18,7 +18,7 @@ test('unrelated settings preserve the one-broadcast batch boundary while provide
       if (name === './adblock') return builtin;
       if (name === './ublock-provider') return {};
       if (name === './ublock-platforms.json') return { electron: '44.5.1', ublock: '1.75.0', platforms: { 'darwin-arm64': { enabled: true } } };
-      return require(name);
+      return require(name.startsWith('./') ? '../../src/main/' + name.slice(2) : name);
     },
   });
   const providers = module.exports.createBlockingProviders({ settings: { getSettings: () => preferences }, hooks: { startupStatus: () => startup }, onStateChange: () => changes++ });
@@ -78,7 +78,7 @@ test('profile deletion after switching to Blanc erases the prior native principa
       if (name === './adblock') return { detachAdBlockerFromSession() {}, coordinator: { setProvider() {} } };
       if (name === './ublock-provider') return { createUblockProvider: options => { assert.equal(options.session, owned.normal); assert.equal(options.profileId, 'profile_to_delete'); return provider; } };
       if (name === './ublock-platforms.json') return { electron: '44.5.1', ublock: '1.75.0', platforms: { 'darwin-arm64': { enabled: true } } };
-      return require(name);
+      return require(name.startsWith('./') ? '../../src/main/' + name.slice(2) : name);
     },
   });
   const manager = module.exports.createBlockingProviders({ settings: { getSettings: () => ({ adblockProvider: 'blanc', adblockEnabled: true }) }, hooks: {} });
@@ -289,7 +289,7 @@ test('a public ECS build enables uBO only through its own reviewed runtime recor
         if (name === './adblock') return { setAdBlockEnabled() {} };
         if (name === './ublock-provider') return {};
         if (name === './ublock-platforms.json') return matrix;
-        return require(name);
+        return require(name.startsWith('./') ? '../../src/main/' + name.slice(2) : name);
       },
     });
     const preferences = { adblockProvider: 'ublock-origin', adblockEnabled: true };

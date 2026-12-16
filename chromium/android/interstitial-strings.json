@@ -1,0 +1,35 @@
+{
+  "note": "Chromium messages on Android's warning and error pages that name Chrome or Chromium. chromium/tools/android-interstitial-strings.py rewrites each one's Android variant to name Blanc (patch 0130) and carries Chromium's own translations over with the name swapped (blanc/android/interstitial_strings/). Run it again after every Chromium rebase of the Android lane.",
+  "grd": "components/components_strings.grd",
+  "files": [
+    "components/security_interstitials_strings.grdp",
+    "components/ssl_errors_strings.grdp",
+    "components/error_page_strings.grdp"
+  ],
+  "messages": [
+    "IDS_ABH_PROMPT_SITE_ENGAGEMENT_PRIMARY_PARAGRAPH",
+    "IDS_ABH_PROMPT_TYPICALLY_SECURE_BROWSING_PRIMARY_PARAGRAPH",
+    "IDS_CERT_ERROR_AUTHORITY_INVALID_DETAILS_V2",
+    "IDS_CLOCK_ERROR_EXPLANATION",
+    "IDS_ERRORPAGES_CANCEL_SAVE_PAGE_BUTTON",
+    "IDS_HTTPS_ONLY_MODE_FOR_TYPICALLY_SECURE_BROWSING_PRIMARY_PARAGRAPH",
+    "IDS_HTTPS_ONLY_MODE_WITH_SITE_ENGAGEMENT_PRIMARY_PARAGRAPH",
+    "IDS_KNOWN_INTERCEPTION_BODY2",
+    "IDS_MITM_SOFTWARE_HEADING",
+    "IDS_SSL_NONOVERRIDABLE_INVALID",
+    "IDS_SSL_NONOVERRIDABLE_MORE"
+  ],
+  "notChanged": {
+    "IDS_MALWARE_V3_PRIMARY_PARAGRAPH": "Safe Browsing is off in Blanc (A6 ruling S1), so its warnings never show; their text also credits Google Safe Browsing, which Blanc doesn't use.",
+    "IDS_MALWARE_V3_EXPLANATION_PARAGRAPH": "Safe Browsing, as above.",
+    "IDS_HARMFUL_V3_PRIMARY_PARAGRAPH": "Safe Browsing, as above.",
+    "IDS_HARMFUL_V3_EXPLANATION_PARAGRAPH": "Safe Browsing, as above.",
+    "IDS_PHISHING_V4_PRIMARY_PARAGRAPH": "Safe Browsing, as above.",
+    "IDS_PHISHING_V4_EXPLANATION_PARAGRAPH": "Safe Browsing, as above.",
+    "IDS_SAFE_BROWSING_ENHANCED_PROTECTION_MESSAGE": "Safe Browsing, as above; patch 0128 also keeps it off certificate warnings.",
+    "IDS_SAFE_BROWSING_HATS_CUSTOM_INVITATION": "A Google survey after a Safe Browsing warning; never shown.",
+    "IDS_CONNECTION_HELP_CONNECTION_NOT_PRIVATE_DETAILS": "chrome://connection-help is a desktop page about Chrome extensions and Windows antivirus; Android doesn't show it.",
+    "IDS_CONNECTION_HELP_MITM_SOFTWARE_TITLE": "Windows only.",
+    "IDS_CONNECTION_HELP_MITM_SOFTWARE_DETAILS": "chrome://connection-help, as above."
+  }
+}

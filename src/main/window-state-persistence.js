@@ -35,8 +35,11 @@ function windowStatePersistenceOptions(runtimeId) {
  * - 'mini': a mini window (#1138). It was never saved, so closing it writes
  *   nothing; `otherOpenWindows` never counts one, so closing the last
  *   ordinary Windows or Linux window still quits. */
-function windowCloseSessionEffect({ platform, isPrimaryWindow, otherOpenWindows, isMiniWindow = false }) {
+function windowCloseSessionEffect({ platform, isPrimaryWindow, otherOpenWindows, isMiniWindow = false, isPlayerWindow = false }) {
   if (isMiniWindow) return 'mini';
+  // Blanc Player saves no session and has no Dock reopen: a closed window
+  // goes, with its page (spec 2026-11-30-blanc-player-reduced-role).
+  if (isPlayerWindow) return 'remove';
   if (platform === 'darwin') return isPrimaryWindow ? 'dock' : 'remove';
   return otherOpenWindows > 0 ? 'remove' : 'quit';
 }
@@ -47,7 +50,8 @@ function windowCloseSessionEffect({ platform, isPrimaryWindow, otherOpenWindows,
  * session. On Windows and Linux that includes the primary: there is no Dock
  * reopen to keep it for. Kept pure so the lifecycle policy is covered without
  * loading Electron or matching main.js source text. */
-function shouldClearPersistedWindowState({ platform, isQuitting, isPrimaryWindow, closeEffect = null }) {
+function shouldClearPersistedWindowState({ platform, isQuitting, isPrimaryWindow, closeEffect = null, isPlayerWindow = false }) {
+  if (isPlayerWindow) return true;
   if (isQuitting || closeEffect === 'quit') return false;
   return !(isPrimaryWindow && platform === 'darwin');
 }

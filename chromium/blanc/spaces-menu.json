@@ -1,0 +1,24 @@
+{
+  "note": "Spaces across profiles (bnfy/blanc#1642, #1658) and mini window move mode (#1734, #1763). This commit pins the messages for tools/interface-strings.mjs and the reference for spaces-across-profiles.test.mjs. The listed files use these messages and are edited directly in blanc/island/.",
+  "commit": "870c400deee96f1a25c2ba8bc0edb5227ae9c583",
+  "files": [
+    "workspace-ui.js",
+    "overlay.js"
+  ],
+  "messages": [
+    "ws.row.titleProfile",
+    "ws.row.titleProfileShown",
+    "ws.row.openInProfile",
+    "ws.profile.unreadable",
+    "ws.editor.profile",
+    "ws.editor.profileDisabled",
+    "ws.editor.helpOtherProfile",
+    "ws.switcher.profileLabel",
+    "ws.error.profileUnavailable",
+    "mini.moveToSpace.label",
+    "mini.moveToSpace.title",
+    "mini.moveToSpace.menu",
+    "ws.moveMode.header",
+    "ws.error.miniUnmovable"
+  ]
+}

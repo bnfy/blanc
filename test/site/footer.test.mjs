@@ -30,12 +30,12 @@ async function openPage(width = 1440, path = '/', scale = 1) {
 // with the Bananify credit, legal links, privacy choices (only where the page
 // runs measurement) and social links.
 const groups = {
-  'Explore Blanc': [['Feature guides', '/features'], ['Download', '/download'], ['What’s new', '/changelog'], ['Feature roadmap', '/roadmap'], ['Blanc Patron', '/patron'], ['Switching from Arc', '/arc-alternative'], ['Compare browsers', '/compare'], ['Blanc Mail', '/mail']],
+  'Explore Blanc': [['Feature guides', '/features'], ['Download', '/download'], ['What’s new', '/changelog'], ['Feature roadmap', '/roadmap'], ['Blanc Patron', '/patron'], ['Switching from Arc', '/arc-alternative'], ['Compare browsers', '/compare'], ['Blancmail', '/mail']],
   'Blanc resources': [['Support', '/support'], ['Security guide', '/features/security'], ['Privacy & Security', '/trust'], ['Source code', 'https://github.com/bnfy/blanc'], ['Contact', 'mailto:support@blanc.day']],
   'About Blanc': [['About', '/about'], ['Media', '/media'], ['Ambassadors', '/ambassadors']],
 };
 const social = [
-  'https://blancbrowser.substack.com/', 'https://www.instagram.com/blancbrowser/', 'https://www.threads.net/@blancbrowser',
+  'https://blancbrowser.substack.com/', 'https://x.com/ablancday', 'https://www.instagram.com/ablancday/', 'https://www.threads.com/@appsbyblanc',
   'https://www.facebook.com/blancbrowser/', 'https://www.tiktok.com/@blancbrowser', 'https://www.reddit.com/r/blancbrowser/',
 ];
 
@@ -54,7 +54,8 @@ test('footer groups, legal links and conditional privacy choices render on every
       assert.deepEqual(await footer.locator('nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => a.getAttribute('href'))), social, path);
       assert.equal(await footer.locator('a[href="https://bnfy.me"]').textContent(), 'Bananify', path);
       assert.equal(await footer.locator('a[aria-label="Blanc home"]').getAttribute('href'), '/#opening', path);
-      assert.equal((await footer.locator('.website-footer-identity p').textContent()).trim(), 'A little less browser.', path);
+      // The tagline was retired on December 12, 2026 (owner).
+      assert.equal(await footer.locator('.website-footer-identity p').count(), 0, `${path}: no tagline`);
       assert.equal(await footer.getByRole('button', { name: 'Privacy choices' }).count(), privacy ? 1 : 0, `${path}: privacy choices`);
       if (privacy) {
         await footer.getByRole('button', { name: 'Privacy choices' }).click();
@@ -124,9 +125,104 @@ test('a gold horizon rule marks the footer seam on every page profile without ov
         assert.match(seam.glow, /radial-gradient/, `${message}: glow`);
         assert.equal(seam.glowEndsAtSeam, true, `${message}: the glow rises above the seam`);
         assert.ok(seam.glowHeight >= 96, `${message}: glow height ${seam.glowHeight}`);
-        assert.match(seam.line, /linear-gradient\(90deg, .*rgb\(212, 173, 102\) 30%/, `${message}: gold line`);
+        assert.match(seam.line, /linear-gradient\(90deg, .*rgb\(229, 197, 123\) 30%/, `${message}: gold line`);
         assert.equal(seam.lineHeight, '1px', `${message}: the line is a hairline`);
         assert.equal(seam.overflow, false, `${message}: no sideways scroll`);
+      }
+    }
+  } finally { await page.close(); }
+});
+
+// The homepage now ends with the studio credit and the shared light footer.
+test('footer text meets AA contrast on its band, including the light homepage', async () => {
+  const page = await openPage();
+  try {
+    for (const [path, band, word] of [
+      // Blanc's footers draw the H3 lockup inline (BlancLockup.astro); its
+      // lettering takes the wordmark ink, including the homepage.
+      ['/', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
+      ['/features/island', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
+      ['/privacy', 'rgb(255, 255, 255)', 'blanc-lockup rgb(36, 33, 31)'],
+      // The Mail pages' own footer carries the Blancmail lettering (December 9, 2026).
+      ['/mail', 'rgb(255, 255, 255)', '/mail/wordmark/blancmail-lettering-light.svg'],
+    ]) {
+      await page.goto(`${baseURL}${path}`);
+      const result = await page.locator('#site-footer').evaluate(footer => {
+        const rgb = value => value.match(/[\d.]+/g).slice(0, 3).map(Number);
+        const luminance = ([r, g, b]) => [r, g, b].map(c => {
+          c /= 255;
+          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        }).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+        // Each piece of text against the nearest painted background behind it
+        // (the Subscribe pill paints its own).
+        const behind = el => {
+          for (let node = el; node; node = node.parentElement) {
+            const color = getComputedStyle(node).backgroundColor;
+            if (!/rgba\(.*, 0\)$|transparent/.test(color)) return color;
+          }
+          return 'rgb(255, 255, 255)';
+        };
+        const background = getComputedStyle(footer).backgroundColor;
+        const low = [...footer.querySelectorAll('a, h2, p, li, button, .foot-news-status')]
+          .filter(el => !el.closest('.foot-news-hp'))
+          .map(el => {
+            const base = luminance(rgb(behind(el)));
+            const text = luminance(rgb(getComputedStyle(el).color));
+            const ratio = (Math.max(base, text) + 0.05) / (Math.min(base, text) + 0.05);
+            return { text: (el.textContent || el.className).trim().slice(0, 40), ratio };
+          })
+          .filter(item => item.ratio < 4.5);
+        const mailWord = footer.querySelector('.mail-footer-wordmark');
+        const lockup = footer.querySelector('svg.blanc-lockup');
+        const lockupWord = mailWord
+          ? mailWord.getAttribute('src').replace(/\?.*$/, '')
+          : lockup && `blanc-lockup ${getComputedStyle(lockup).color}`;
+        return { background, low, lockupWord };
+      });
+      assert.equal(result.background, band, `${path}: footer band`);
+      assert.equal(result.lockupWord, word, `${path}: lockup word`);
+      assert.deepEqual(result.low, [], `${path}: text below 4.5:1`);
+    }
+  } finally { await page.close(); }
+});
+
+// Column links sit closer with a mouse or trackpad; touch screens keep the
+// rows they had before the white band (9px padding, about 36px).
+test('footer column links sit closer with a mouse and keep their rows on touch screens', async () => {
+  const rowHeights = async page => {
+    await page.route('**/*', route => new URL(route.request().url()).origin === new URL(baseURL).origin
+      ? route.continue() : route.abort());
+    await page.goto(`${baseURL}/features/island`);
+    await page.evaluate(() => document.fonts.ready);
+    return page.locator('.website-footer-grid nav a').evaluateAll(links => links.map(a => a.getBoundingClientRect().height));
+  };
+  const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+  try {
+    const fine = await rowHeights(desktop);
+    const coarse = await rowHeights(await touch.newPage());
+    assert.ok(fine.length > 0 && coarse.length === fine.length);
+    for (const height of fine) assert.ok(height <= 31, `mouse row height ${height}`);
+    for (const height of coarse) assert.ok(height >= 36, `touch row height ${height}`);
+  } finally { await desktop.close(); await touch.close(); }
+});
+
+// The social row is icons (Simple Icons, CC0): each link is named for screen
+// readers, shows a glyph and no visible text, and keeps a 36 × 44px target.
+test('social links are named icons with room to tap', async () => {
+  const page = await openPage();
+  try {
+    for (const path of ['/', '/features/island']) {
+      await page.goto(`${baseURL}${path}`);
+      const links = await page.locator('#site-footer nav[aria-label="Follow Blanc"] a').evaluateAll(as => as.map(a => {
+        const box = a.getBoundingClientRect();
+        return { label: a.getAttribute('aria-label'), text: a.textContent.trim(), glyph: !!a.querySelector('svg[aria-hidden="true"] path'), width: box.width, height: box.height };
+      }));
+      assert.deepEqual(links.map(link => link.label), ['Substack', 'X', 'Instagram', 'Threads', 'Facebook', 'TikTok', 'Reddit'].map(name => `Blanc on ${name}`), path);
+      for (const link of links) {
+        assert.equal(link.text, '', `${path}: ${link.label} shows no text`);
+        assert.equal(link.glyph, true, `${path}: ${link.label} glyph`);
+        assert.ok(link.width >= 36 && link.height >= 44, `${path}: ${link.label} target ${link.width}×${link.height}`);
       }
     }
   } finally { await page.close(); }

@@ -49,6 +49,28 @@ function shouldPresentTabLoadFailure(wc, code, url) {
     !/^blanc:\/\/error(?:[/?#]|$)/i.test(url);
 }
 
+// Reloading Blanc's error page would only show the same error again: Reload
+// there retries the address that failed, as the page's own Try again link
+// does. Never for an inert tab's explanation or a kept local-file record,
+// which offer no way to load the page; only http(s) addresses.
+function errorPageRetryTarget(currentUrl) {
+  let parsed;
+  try { parsed = new URL(currentUrl); } catch { return null; }
+  if (parsed.protocol !== 'blanc:' || parsed.hostname !== 'error') return null;
+  const params = parsed.searchParams;
+  if (params.get('kind') === 'inert' || params.get('code') === 'local-file') return null;
+  const url = params.get('url') || '';
+  return /^https?:\/\//i.test(url) ? url : null;
+}
+
+// Reload, or on an error page retry the failed address. Returns nothing.
+function reloadOrRetry(wc, bypassCache = false) {
+  const retry = errorPageRetryTarget(wc.getURL());
+  if (retry) wc.loadURL(retry).catch(() => {}); // did-fail-load owns presentation
+  else if (bypassCache) wc.reloadIgnoringCache();
+  else wc.reload();
+}
+
 function reloadContents(wc, bypassCache = false) {
   return new Promise(resolve => {
     const finish = () => {
@@ -57,12 +79,11 @@ function reloadContents(wc, bypassCache = false) {
     };
     for (const name of ['did-stop-loading', 'destroyed', 'will-prevent-unload']) wc.once(name, finish);
     try {
-      if (bypassCache) wc.reloadIgnoringCache();
-      else wc.reload();
+      reloadOrRetry(wc, bypassCache);
     } catch {
       finish();
     }
   });
 }
 
-module.exports = { queueTabNavigation, shouldPresentTabLoadFailure, reloadContents };
+module.exports = { queueTabNavigation, shouldPresentTabLoadFailure, reloadContents, reloadOrRetry, errorPageRetryTarget };

@@ -114,9 +114,7 @@ final class AppStoreScreenshotsUITests: XCTestCase {
 
   func test3Spaces() throws {
     launch()
-    let mark = app.buttons["island.space"]
-    XCTAssertTrue(mark.waitForExistence(timeout: 5))
-    mark.tap()
+    app.openSpacesCard()
     XCTAssertTrue(app.buttons["spaces.row.Trip"].waitForExistence(timeout: 5))
     try shoot("3-spaces", settle: 4)
   }
@@ -132,16 +130,15 @@ final class AppStoreScreenshotsUITests: XCTestCase {
 
   func test5TabGrid() throws {
     launch()
-    let tabs = app.buttons["pill.tabs"]
     let cards = app.buttons.matching(identifier: "tab.card")
     // Visit each tab once so its card shows the page, not a placeholder.
     for index in [1, 2, 3, 4, 0] {
-      tabs.tap()
+      app.openTabGrid()
       XCTAssertTrue(cards.element(boundBy: index).waitForExistence(timeout: 5))
       cards.element(boundBy: index).tap()
       sleep(7)
     }
-    if !cards.firstMatch.waitForExistence(timeout: 2) { tabs.tap() }
+    if !cards.firstMatch.waitForExistence(timeout: 2) { app.openTabGrid() }
     XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 5))
     try shoot("5-grid", settle: 3)
   }
@@ -152,13 +149,15 @@ final class AppStoreScreenshotsUITests: XCTestCase {
     let item = app.buttons["New Private Tab"]
     XCTAssertTrue(item.waitForExistence(timeout: 5))
     item.tap()
-    XCTAssertTrue(app.buttons["pill.private"].waitForExistence(timeout: 10))
-    run("https://www.metmuseum.org/art/collection/search/436524")
-    waitForSite("metmuseum.org")
+    let privateMenu = app.buttons.matching(identifier: "island.menu").matching(NSPredicate(format: "value == %@", "Private tab"))
+    XCTAssertTrue(privateMenu.firstMatch.waitForExistence(timeout: 10))
+    // A dark page suits the private theme (owner's choice, 2026-11-11).
+    run("https://noddingoffapp.com")
+    waitForSite("noddingoffapp.com")
     sleep(8)
-    // The menu shows Ad & tracker blocking on, in a private tab too.
+    // The menu shows blocking on, in a private tab too: it offers to allow ads.
     app.openIslandMenu()
-    XCTAssertTrue(app.buttons["Ad & tracker blocking"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["Allow Ads on noddingoffapp.com"].waitForExistence(timeout: 5))
     try shoot("6-private", settle: 2)
   }
 }

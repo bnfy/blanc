@@ -1,0 +1,323 @@
+/* The prototype exposes only controls backed by its native bridge. The pill
+   and panel hearts and the Favorites/History footer buttons are backed by
+   Chromium's bookmark and history services; the row pin and mute controls and
+   drag-to-reorder by TabStripModel; the warning badge by the host's siteInfo
+   (S1.6); the sharing chip by Chromium's capture indicator (N3). Glance has
+   no native counterpart yet. */
+#pillFillHint,
+#panelSiteInfo {
+  display: none !important;
+}
+/* Private windows have no Favorites (Electron: private tabs never populate
+   them). The copied renderers set this theme from the active tab's `private`. */
+:root[data-theme="private"] #pillHeart,
+:root[data-theme="private"] #heartBtn {
+  display: none !important;
+}
+
+/* Native Chromium extension views occupy this measured slot in the pill.
+   Everything else in the resting pill keeps shipping's exact spacing, button
+   sizes, corners and shadow (owner, 2026-11-13): no overrides here. */
+#nativeExtensions { display: inline-block; flex: 0 0 auto; width: calc(26px / var(--pill-zoom)); height: calc(26px / var(--pill-zoom)); }
+
+/* A narrow window's panel stays clear of the macOS window buttons through
+   shipping's own side margin (v1.49.1, overlay:show panelSideClearance, sent
+   by host.js). The fork's earlier rule, which dropped the panel 48px below
+   800px wide, is gone: both together cost the tab list its room (F27-12). */
+
+.prototype-tab-menu {position:fixed; z-index:2000; min-width:180px; padding:5px;
+ background:var(--surface); color:var(--ink); border:var(--panel-edge); border-radius:10px; box-shadow:var(--shadow-popover);}
+.prototype-tab-menu button {display:block; width:100%; border:0; border-radius:5px; padding:7px 10px;
+ background:transparent; color:inherit; text-align:left; font-size:12px;}
+.prototype-tab-menu button:enabled:hover,.prototype-tab-menu button:focus-visible {background:var(--row-hover); outline:none;}
+/* An item that can't act here reads as unavailable, as a native menu's does. */
+.prototype-tab-menu button:disabled {opacity:.45; cursor:default;}
+
+/* The reviewed rail already reserves the header in its own top padding.
+   Keep its original top:0; offsetting it again doubles that reservation. */
+
+/* The embedded strip extends to the window bottom in rail mode. Its root
+   must stay transparent so only the rail and header cover native page content. */
+html, body { background: transparent; }
+
+.prototype-tab-menu { max-height:calc(100vh - 16px); overflow-y:auto; }
+.prototype-tab-menu-header { padding:6px 10px 3px; font-size:11px; opacity:.65; }
+.prototype-tab-menu-separator { border:0; border-top:1px solid var(--border, rgba(127,127,127,.25)); margin:4px 6px; }
+.prototype-tab-menu button[aria-checked="true"]::after { content:" ✓"; opacity:.7; }
+
+/* PR993 clustered Split View rail row. */
+.vertical-split-icons { display: flex; flex: none; gap: 3px; }
+.vertical-split-icons .vertical-tab-favicon { width: 14px; height: 14px; }
+.vertical-split-row .vertical-tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Image-based Store themes paint their toolbar artwork on the resting Island. */
+:root[data-store-toolbar] #islandPill:not([data-native-glass="on"], [data-glass-solid]) {
+  --text: var(--theme-toolbar-text);
+  --glyph: var(--theme-toolbar-text);
+  --text-dim: var(--theme-toolbar-text);
+  --accent: var(--theme-toolbar-text);
+  --border: color-mix(in srgb, var(--theme-toolbar-text) 35%, transparent);
+  --hairline: var(--border);
+  color: var(--theme-toolbar-text);
+}
+:root[data-store-toolbar] #islandPill:not([data-native-glass="on"], [data-glass-solid])::after {
+  background-image: var(--theme-toolbar-image);
+  background-position: center;
+  background-size: cover;
+}
+
+:root[data-extensions-page] #pillFavicon.has-icon { filter: var(--theme-icon-filter, brightness(0)); }
+:root[data-store-toolbar][data-extensions-page] #islandPill:not([data-native-glass="on"], [data-glass-solid]) #pillFavicon.has-icon { filter: var(--theme-toolbar-icon-filter); }
+
+/* While the band shows the Start Page's wallpaper (host.js paintBackdrop),
+   the strip lets the host's band through instead of painting its tint. */
+:root[data-band-backdrop] #strip { background: transparent !important; transition: none; }
+
+/* Windows draws its own caption buttons over the strip's top-right corner
+   (owner decision, 2026-11-17), as the Mac draws its traffic lights: the
+   Island draws none there. Their width is Chromium's, in DIPs: three buttons
+   of 45 with 1 between (WindowFrameUtil::kWindowsCaptionButtonWidth). */
+:root[data-platform="win32"] #windowControls { display: none; }
+:root[data-platform="win32"] { --window-controls-w: 137px; }
+
+/* GTK allows either cluster, including a single Close button. Keep the pill
+   centered within the page pane, including when the left rail owns the menu. */
+:root[data-platform="linux"] #windowControls { display: none; }
+:root[data-platform="linux"] #pillRestartToUpdate {
+  background: var(--accent-dim);
+}
+:root[data-platform="linux"] #pillRestartToUpdate:hover { border-color: var(--accent); }
+:root[data-platform="linux"] {
+  --window-controls-leading-w: 0px;
+  --window-controls-w: 0px;
+  --linux-leading-clearance: calc(var(--window-controls-leading-w) + 50px);
+  --pill-window-clearance: calc(2 * max(var(--linux-leading-clearance), var(--window-controls-w) + 8px));
+}
+:root[data-platform="linux"][data-tab-layout="vertical"] {
+  --linux-leading-clearance: max(8px, calc(var(--window-controls-leading-w) + 8px - var(--vertical-tabs-w)));
+}
+/* Center the unmodified pill whenever both sides fit. On a narrow pane
+   reserve each GTK cluster only on the side where it is actually drawn. */
+:root[data-platform="linux"][data-tab-layout="vertical"]:not([data-surface="glance"]) #strip {
+  --linux-trailing-clearance: calc(var(--window-controls-w) + 8px);
+  --pill-window-clearance: calc(var(--linux-leading-clearance) + var(--linux-trailing-clearance));
+  display: grid;
+  grid-template-columns: minmax(var(--linux-leading-clearance), 1fr) minmax(0, max-content)
+                         minmax(var(--linux-trailing-clearance), 1fr);
+}
+:root[data-platform="linux"][data-tab-layout="vertical"]:not([data-surface="glance"]) #islandPill {
+  grid-column: 2;
+}
+:root[data-platform="linux"] .vertical-tabs-toolbar {
+  padding-top: calc(8px + var(--window-controls-leading-h, 0px));
+}
+
+/* At the smallest pane widths the panel uses the row below the GTK buttons. */
+:root[data-linux-panel-below-controls] #panelAnchor { top: var(--linux-panel-top); }
+:root[data-linux-panel-below-controls] #islandPanel {
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - var(--linux-panel-top) - 12px);
+}
+
+/* Pinned tiles (fork, #1915, owner's pick of direction A on 2026-12-10): the
+   Pinned section of the side list and of the ⌘L panel draws its tabs as a grid
+   of site icons, as Arc's Essentials do. Pins inside a group stay rows, and a
+   Pinned section holding a split stays a list (vertical-tabs.js, overlay.js). The section's heading stays for screen readers only; each
+   tile names its tab in a tooltip (the rail's own title or hover card, the
+   panel's data-tooltip). The title, pin and close controls stay in the DOM,
+   hidden, so the row's tab state and accessible name are unchanged. */
+[data-tiles][data-drag-section="pinned"] {
+  display: grid;
+  gap: 6px;
+  padding: 2px 0 6px;
+}
+.vertical-tabs-section[data-tiles] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+.island-drag-section[data-tiles] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+[data-tiles] > .vertical-tabs-section-heading,
+[data-tiles] > .island-ghead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-tiles] > .vertical-tab-row,
+[data-tiles] > .island-row.tab-row,
+.tab-drag-ghost.tab-drag-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  height: 48px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  background: var(--muted-surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+}
+/* Only the docked rail sits directly on canvas. */
+[data-tiles] > .vertical-tab-row {
+  background: light-dark(
+    color-mix(in srgb, var(--surface) 64%, var(--muted-surface)),
+    color-mix(in srgb, var(--surface) 78%, var(--muted-surface)));
+}
+[data-tiles] > .vertical-tab-row:hover,
+[data-tiles] > .island-row.tab-row:hover { background: var(--row-hover); }
+[data-tiles] > .vertical-tab-row.active {
+  background: var(--surface);
+  border-color: var(--raised-edge);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+[data-tiles] > .island-row.tab-row.active {
+  background: var(--surface-raised);
+  border-color: var(--border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+/* Selection keeps its row's fill (styles.css), and a private tab its outline,
+   so a selected private tile shows both. The panel marks privacy with its
+   .row-private label, which a tile hides. */
+[data-tiles] > .vertical-tab-row.selected,
+[data-tiles] > .island-row.tab-row.selected,
+[data-tiles] > .island-row.tab-row.selected:hover { background: var(--row-selected); color: var(--text); }
+[data-tiles] > .vertical-tab-row.private,
+[data-tiles] > .island-row.tab-row:has(.row-private) { border: 1px dashed var(--raised-edge); }
+
+[data-tiles] > .vertical-tab-row .vertical-tab-primary,
+[data-tiles] > .island-row.tab-row .row-primary,
+.tab-drag-ghost.tab-drag-tile .vertical-tab-primary,
+.tab-drag-ghost.tab-drag-tile .row-primary {
+  position: static;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  gap: 0;
+  justify-content: center;
+}
+[data-tiles] > .vertical-tab-row .vertical-tab-favicon,
+[data-tiles] > .island-row.tab-row .row-favicon-wrap > :first-child,
+.tab-drag-ghost.tab-drag-tile .vertical-tab-favicon,
+.tab-drag-ghost.tab-drag-tile .row-favicon-wrap > :first-child {
+  width: 20px;
+  height: 20px;
+  background-size: 20px 20px;
+}
+[data-tiles] > .vertical-tab-row :is(.vertical-tab-title, .vertical-tab-pin, .vertical-tab-private),
+[data-tiles] > .island-row.tab-row :is(.row-title, .row-private, .row-pin, .row-glance, .row-close, .row-mute-badge, .sync-not-synced),
+.tab-drag-ghost.tab-drag-tile :is(.vertical-tab-title, .vertical-tab-pin, .vertical-tab-private, .vertical-tab-close, .vertical-tab-audio,
+  .row-title, .row-pin, .row-glance, .row-close, .row-mute, .row-mute-badge, .sync-not-synced) { display: none; }
+
+/* Sound: a small badge in the tile's corner. In the panel it is the row's own
+   mute button, so a click still mutes; while sound plays it shows the
+   speaker the side list's marker shows, and the crossed speaker once muted. */
+[data-tiles] > .vertical-tab-row .vertical-tab-audio,
+[data-tiles] > .island-row.tab-row .row-mute {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 1px var(--border);
+  opacity: 1;
+}
+[data-tiles] > .vertical-tab-row .vertical-tab-audio {
+  color: var(--glyph);
+  box-shadow: 0 0 0 1px var(--hairline);
+}
+[data-tiles] > .vertical-tab-row .vertical-tab-audio.muted { color: var(--secondary); }
+[data-tiles] > .vertical-tab-row .vertical-tab-audio svg,
+[data-tiles] > .island-row.tab-row .row-mute svg { width: 11px; height: 11px; }
+[data-tiles] > .island-row.tab-row .row-mute:not(.on) svg { display: none; }
+[data-tiles] > .island-row.tab-row .row-mute:not(.on)::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg data-hl='16' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.14 5.75 L4.27 5.75 A0.68 0.68 0 0 0 4.73 5.58 L6.39 4.15 A1.1 1.1 0 0 1 8.25 4.98 L8.25 11.01 A1.1 1.1 0 0 1 6.39 11.84 L4.73 10.42 A0.68 0.68 0 0 0 4.27 10.25 L3.14 10.25 A1.36 1.36 0 0 1 1.75 8.9 L1.75 7.1 A1.36 1.36 0 0 1 3.14 5.75 Z'/%3E%3Cpath d='M10.75 5.52 A3.42 3.42 0 0 1 10.75 10.47 M12.76 3.51 A6.38 6.38 0 0 1 12.76 12.48'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* The rail's close button stays reachable from the keyboard (ArrowRight on a
+   tile): unseen and unclickable at rest, a corner badge while it has focus. */
+[data-tiles] > .vertical-tab-row .vertical-tab-close {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: var(--surface-raised);
+  box-shadow: 0 0 0 1px var(--border);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-tiles] > .vertical-tab-row .vertical-tab-close:focus-visible { opacity: 1; pointer-events: auto; }
+[data-tiles] > .vertical-tab-row .vertical-tab-close svg { width: 9px; height: 9px; }
+
+/* Dropping among the tiles: a short upright line between two tiles. */
+.tab-drag-line.tab-drag-vline { height: var(--drag-height); }
+
+/* The rail shares index.html with the pill. Keep its document and palette
+   untouched. The host paints the band, with an opening over the effect. */
+#strip:has(#islandPill[data-native-glass="on"]) {
+  background: transparent !important;
+  transition: none;
+}
+#islandPill[data-native-glass="on"][data-glass-covered] { opacity: 0; }
+
+/* Regular glass supplies the material, its edge and its shadow: nothing of
+   the Island's own fill, border or shadow sits on top. Strengthen secondary
+   ink over it, keeping the panel's animated radius. */
+:root[data-native-glass="on"], :root:has(#islandPill[data-native-glass="on"]) {
+  --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));
+  --glass-accent: var(--accent);
+}
+/* Light accents fall to about 2.8:1 over a mid-gray page under bare glass;
+   half ink brings every theme's to 4.5:1 there (owner, December 13, 2026:
+   deeper accents on glass rather than a tinted glass). */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]):is([data-native-glass="on"], :has(#islandPill[data-native-glass="on"])) {
+    --glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));
+  }
+}
+:root[data-theme="light"]:is([data-native-glass="on"], :has(#islandPill[data-native-glass="on"])) {
+  --glass-accent: color-mix(in srgb, var(--ink) 50%, var(--accent));
+}
+#islandPill[data-native-glass="on"],
+:root[data-native-glass="on"] :is(#islandPanel, #shieldPop, #workspaceSwitcher, #switcherCard) {
+  --secondary: var(--glass-secondary);
+  --text-dim: var(--glass-secondary);
+  --accent: var(--glass-accent);
+}
+#islandPill[data-native-glass="on"]::after,
+:root[data-native-glass="on"] :is(#islandPanel, #shieldPop, #shieldPopPointer, #workspaceSwitcher, #switcherCard) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Native opt-in with Reduce Transparency. The ordinary unflagged Island
+   keeps its existing material, including on older Macs. */
+#islandPill[data-glass-solid]::after,
+:root[data-glass-solid] :is(#islandPanel, #shieldPop, #shieldPopPointer, #workspaceSwitcher, #switcherCard) {
+  background: var(--surface) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: var(--raised-edge);
+}
+@media (prefers-contrast: more) {
+  #islandPill:is([data-native-glass="on"], [data-glass-solid])::after,
+  :root:is([data-native-glass="on"], [data-glass-solid]) :is(#islandPanel, #shieldPop, #workspaceSwitcher, #switcherCard) {
+    border: 1.5px solid var(--ink);
+  }
+}

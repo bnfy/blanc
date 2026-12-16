@@ -710,6 +710,18 @@ bound to their own token; POST is never replayed. Startup failures, private
 tabs and security-posture failures are unchanged. Design:
 `docs/superpowers/specs/2026-10-06-ubo-automatic-recovery-design.md`.
 
+## Tabs after an outage (2026-12-07)
+
+After a user report of tabs left unusable by a uBO outage: Reload on an error
+page now retries the failed address; main-frame GET loads cancelled while uBO
+is down (not only during an automatic episode) reload once it is back; after
+automatic restarts run out, uBO tries again once the 3-per-10-minutes budget
+allows, at least 60 s later; Restart uBlock Origin is offered in the shield
+popover and on the blocked page; and the crash ledger records uBO outages
+(codes only, at most 20 of its 50 entries). Still fail closed, never
+substituted. Design:
+`docs/superpowers/specs/2026-12-07-ubo-outage-tab-recovery-design.md`.
+
 ## Decision-deadline grace (2026-10-06)
 
 A critical uBO decision whose timeout callback runs at least 100 ms late,

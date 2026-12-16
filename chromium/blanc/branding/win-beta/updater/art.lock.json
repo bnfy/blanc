@@ -1,0 +1,13 @@
+{
+  "source": "65bea87624bb99b9af856db7d07397ed1d09eb3772cacc1ccb1783d0921e0e84",
+  "wordmark": "4d7d0f17c67713db04f223fa0e283455c7202c0f22e55e8a210e7f6361d3d75a",
+  "files": {
+    "blanc/branding/win-beta/updater/background_light.bmp": "3b96bfbaf98cf85a3c8092f83218bdb98b082644e777c005d27cdc934d532065",
+    "blanc/branding/win-beta/updater/background_dark.bmp": "c48d60022af2dbd35b81b0dc11a1953bf46a867ca6bfabbcb9ee4035994cbef0",
+    "blanc/branding/win-beta/updater/error.bmp": "7b32fa01e91b49d3f54cf4e146a207ae1f8553c4dc9e401f2ef056b959ea4788",
+    "blanc/branding/win-beta/updater/error_dark.bmp": "502d4f727bc1b1c42d10bce2860198a42ca048a26dd66533b47768e894488c55",
+    "blanc/branding/win-beta/updater/splash.bmp": "129cc23f519d47574c91f6d99593a97ad30197f561d60c44957ad3cda9c17a75",
+    "../cloudflare/update-worker/assets/logo_light.bmp": "4f25d47c2642cca070650cfd14203bba729e6168bfad230ccdb92923b010cb07",
+    "../cloudflare/update-worker/assets/logo_dark.bmp": "f3980a412a0ed9b2441a829b70d18885edea8edd60903a5387a13060e18a31e8"
+  }
+}

@@ -134,3 +134,11 @@ test('cancels safely when Touch ID setup or account selection fails', async () =
     console.warn = originalWarn;
   }
 });
+
+test('Blanc Player sets up no passkeys: it has no keychain group to keep them in', () => {
+  const configured = [];
+  const app = { configureWebAuthn: (options) => configured.push(options) };
+  const session = { on: () => {} };
+  assert.equal(setupWebAuthn({ app, session, dialog: {}, t: (k) => k, platform: 'darwin', flavor: 'player' }), false);
+  assert.deepEqual(configured, []);
+});

@@ -107,17 +107,19 @@ test('main routes only a reported link to exactly this URL, once, from the tab\'
 test('the page\'s window-open handler and context menu ask before opening a tab', () => {
   const view = read('src/main/tab-view.js');
   assert.match(view, /setWindowOpenHandler\(boundToTab\(\(\{ url: targetUrl, disposition, referrer, postBody \}\) => \{/);
-  assert.match(view, /if \(!managedExtension && deps\.routeInAppLink\?\.\(tab, targetWc, targetUrl, disposition, \{ postBody \}\)\) return \{ action: 'deny' \};\s*if \(disposition === 'new-window'\)/);
+  assert.match(view, /if \(!managedExtension && deps\.routeInAppLink\?\.\(tab, targetWc, targetUrl, disposition, \{ postBody \}\)\) return \{ action: 'deny' \};\s*(?:\/\/[^\n]*\n\s*)*(?:const playerDecision = [^\n]*\n\s*if \(playerDecision === 'blanc'[^\n]*\n\s*)?if \(disposition === 'new-window'(?: \|\| playerDecision === 'popup')?\)/);
   assert.match(view, /if \(deps\.routeInAppLink\?\.\(tab, null, targetUrl, 'background-tab', \{ fromMenu: true \}\)\) return;\s*createTab\(targetUrl, \{ private: tab\.private \}\);/);
   assert.match(view, /if \(deps\.routeInAppLink\?\.\(tab, null, targetUrl, 'foreground-tab', \{ fromMenu: true \}\)\) return;/);
 });
 
 test('a background routed link shows a window it must open without focusing it', () => {
   const main = read('src/main/main.js');
-  assert.match(main, /ensureWindow: \(runtime, \{ background = false \} = \{\}\) => createMainWindow\(runtime, \{ ensureStartTab: true, inactive: background \}\),/);
-  assert.match(main, /openSpace: \(target\) => openSpaceForRoutedLink\(target, \{ background \}\),\s*openProfileWindow: \(profileId\) => newRoutedProfileRuntime\(profileId, \{ background \}\),/);
+  // A mini window made for a link opens without a start tab (#1734 part 3).
+  assert.match(main, /ensureWindow: \(runtime, \{ background = false \} = \{\}\) => \{[\s\S]*?createMainWindow\(runtime, \{ ensureStartTab: !fresh, inactive: background \}\);/);
+  assert.match(main, /openSpace: \(target\) => openSpaceInProfile\(target, \{ background \}\)\.runtime \?\? null,\s*openProfileWindow: \(profileId\) => newRoutedProfileRuntime\(profileId, \{ background \}\),/);
   assert.match(main, /createMainWindow\(target, \{ inactive: background \}\);/);
   assert.match(main, /createMainWindow\(runtime, \{ ensureStartTab: false, inactive: background \}\);/);
-  assert.match(main, /show: !inactive,/);
+  // Blanc Player's startup window also stays hidden until a handoff claims it.
+  assert.match(main, /show: !inactive && !\(isPlayer\(\) && !runtime\.player\),/);
   assert.match(main, /if \(inactive\) newWindow\.showInactive\(\);/);
 });

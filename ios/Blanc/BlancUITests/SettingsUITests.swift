@@ -28,6 +28,12 @@ final class SettingsUITests: XCTestCase {
         XCTAssertTrue(app.reveal(element), id)
         element.tap()
     }
+    /// Light, System or Dark, from the segmented Appearance control.
+    private func chooseAppearance(_ name: String) {
+        let control = app.segmentedControls["settings.appearanceMode"]
+        XCTAssertTrue(app.reveal(control), "settings.appearanceMode")
+        control.buttons[name].tap()
+    }
     private func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name; attachment.lifetime = .keepAlways; add(attachment)
@@ -47,35 +53,34 @@ final class SettingsUITests: XCTestCase {
         tap("settings.done")
         XCTAssertEqual(pill.label, initialLabel)
     }
+    /// The Sunrise menu's last entry opens Settings.
+    func testSunriseMenuOpensSettings() {
+        app.openIslandMenu()
+        let item = app.buttons["Settings"]
+        XCTAssertTrue(item.waitForExistence(timeout: 5))
+        item.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
+    }
     func testSearchAndThemePersist() {
         open()
         tap("settings.searchEngine"); app.buttons["Kagi"].tap()
-        tap("settings.theme"); app.buttons["Dark"].tap()
+        chooseAppearance("Dark")
         capture("Native Settings — dark")
         tap("settings.done")
         app.terminate(); launch(reset: false)
         open()
         XCTAssertTrue(app.staticTexts["Kagi"].exists)
-        XCTAssertTrue(app.staticTexts["Dark"].exists)
+        let control = app.segmentedControls["settings.appearanceMode"]
+        XCTAssertTrue(app.reveal(control))
+        XCTAssertTrue(control.buttons["Dark"].isSelected)
     }
-    func testStartPageControlsAndPhotoCancellation() {
+    /// The Start Page's choices live in its Customize, as on Android: the
+    /// Settings row closes Settings and opens Customize on a Start Page.
+    func testStartPageRowOpensCustomize() {
         open(); tap("settings.startPage")
-        XCTAssertTrue(app.navigationBars["Start Page"].waitForExistence(timeout: 5))
-        capture("Native Settings — Start Page")
-        tap("settings.layout"); app.buttons["Ledger"].tap()
-        tap("settings.clock")
-        tap("settings.clockFont"); app.buttons["Roboto Flex"].tap()
-        let height = app.sliders["settings.height"]
-        XCTAssertTrue(height.exists); height.adjust(toNormalizedSliderPosition: 0.7)
-        capture("Native Settings — clock")
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        tap("settings.wallpaper")
-        tap("settings.wallpaperSource"); app.buttons["Color"].tap()
-        capture("Native Settings — wallpaper")
-        tap("settings.choosePhoto")
-        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 5))
-        app.buttons["Cancel"].tap()
-        XCTAssertTrue(app.navigationBars["Wallpaper"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.webViews.staticTexts["Widgets"].waitForExistence(timeout: 10), "Customize opened")
+        XCTAssertFalse(app.buttons["settings.done"].exists, "Settings closed")
+        capture("Start Page Customize from Settings")
     }
     func testBlockingExceptions() {
         open(); tap("settings.privacy")
@@ -126,6 +131,8 @@ final class SettingsUITests: XCTestCase {
     func testSyncPairingAndDisconnectConfirmation() {
         open("/sync")
         tap("settings.otherWays")
+        // The code field is built after "Other ways" opens; wait before asking what kind it is.
+        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].waitForExistence(timeout: 5))
         let code = app.textViews["settings.syncCode"]
         // TextField(axis: .vertical) is exposed as a text view on current iOS.
         let input = code.exists ? code : app.textFields["settings.syncCode"]
@@ -190,6 +197,8 @@ final class SettingsUITests: XCTestCase {
         app.terminate(); launch(reset: true, extra: ["-BlancUITestSettingsOffline"])
         open("/sync")
         tap("settings.otherWays")
+        // The code field is built after "Other ways" opens; wait before asking what kind it is.
+        XCTAssertTrue(app.descendants(matching: .any)["settings.syncCode"].waitForExistence(timeout: 5))
         let code = app.textViews["settings.syncCode"]
         let input = code.exists ? code : app.textFields["settings.syncCode"]
         input.tap(); input.typeText("K7MR-4PX2")
@@ -216,23 +225,71 @@ final class SettingsUITests: XCTestCase {
         XCTFail("iOS did not confirm the icon change")
     }
     private func appIcon(_ id: String) -> XCUIElement { app.buttons["appIcon.\(id)"] }
+    /// A dropdown's value and a switch stay readable when the theme changes with
+    /// Settings open. Dark then Light: one of them differs from the system's.
+    func testControlsStayReadableAfterAThemeChange() {
+        open()
+        for theme in ["Dark", "Light"] {
+            chooseAppearance(theme)
+            sleep(2)
+            let value = app.descendants(matching: .any)["settings.searchEngine"].screenshot().image
+            XCTAssertGreaterThan(value.contrast(inRightFraction: 0.45), 0.35, "\(theme): the search engine's value")
+        }
+        chooseAppearance("Dark")
+        sleep(2)
+        let toggle = app.descendants(matching: .any)["settings.islandTuck"].screenshot().image
+        XCTAssertGreaterThan(toggle.saturation(inRightFraction: 0.2), 0.12, "a switch that's on isn't white on white")
+    }
     func testAppIconPicker() {
-        let ids = ["sunrise-gold", "sunrise-dawn", "sunrise", "sunrise-dark", "sunrise-spectrum", "sunrise-amber"]
+        let ids = ["sunrise", "sunrise-amber-glass", "sunrise-bronze", "sunrise-gold", "sunrise-dawn", "sunrise-dark", "sunrise-spectrum",
+                   "sunrise-amber"]
         open()
         tap("settings.appIcon")
         for id in ids { XCTAssertTrue(appIcon(id).waitForExistence(timeout: 5), id) }
-        XCTAssertEqual(ids.filter { appIcon($0).isSelected }, ["sunrise-gold"])
+        XCTAssertEqual(ids.filter { appIcon($0).isSelected }, ["sunrise"])
         capture("Native Settings — App icon")
-        appIcon("sunrise-dawn").tap()
-        dismissIconChangedNotice("sunrise-dawn")
-        XCTAssertTrue(appIcon("sunrise-dawn").waitForSelection(timeout: 15))
+        appIcon("sunrise-amber-glass").tap()
+        dismissIconChangedNotice("sunrise-amber-glass")
+        XCTAssertTrue(appIcon("sunrise-amber-glass").waitForSelection(timeout: 15))
         app.terminate(); launch(reset: false)
         open(); tap("settings.appIcon")
-        XCTAssertTrue(appIcon("sunrise-dawn").waitForSelection(), "the choice survives a relaunch")
-        appIcon("sunrise-gold").tap()
-        dismissIconChangedNotice("sunrise-gold")
-        XCTAssertTrue(appIcon("sunrise-gold").waitForSelection(timeout: 15))
-        XCTAssertFalse(appIcon("sunrise-dawn").isSelected)
+        XCTAssertTrue(appIcon("sunrise-amber-glass").waitForSelection(), "the choice survives a relaunch")
+        appIcon("sunrise").tap()
+        dismissIconChangedNotice("sunrise")
+        XCTAssertTrue(appIcon("sunrise").waitForSelection(timeout: 15))
+        XCTAssertFalse(appIcon("sunrise-amber-glass").isSelected)
+    }
+}
+
+private extension UIImage {
+    /// RGB values, 0 to 1, of the image's right-hand part.
+    private func pixels(inRightFraction fraction: CGFloat) -> [(r: Double, g: Double, b: Double)] {
+        guard let image = cgImage else { return [] }
+        let width = image.width, height = image.height
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        let context = CGContext(data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        context?.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var result: [(r: Double, g: Double, b: Double)] = []
+        for y in stride(from: 0, to: height, by: 2) {
+            for x in stride(from: Int(CGFloat(width) * (1 - fraction)), to: width, by: 2) {
+                let i = (y * width + x) * 4
+                result.append((Double(bytes[i]) / 255, Double(bytes[i + 1]) / 255, Double(bytes[i + 2]) / 255))
+            }
+        }
+        return result
+    }
+
+    /// How far apart the lightest and darkest pixels are.
+    func contrast(inRightFraction fraction: CGFloat) -> Double {
+        let luma = pixels(inRightFraction: fraction).map { 0.2126 * $0.r + 0.7152 * $0.g + 0.0722 * $0.b }
+        return (luma.max() ?? 0) - (luma.min() ?? 0)
+    }
+
+    /// The most colorful pixel: 0 for gray.
+    func saturation(inRightFraction fraction: CGFloat) -> Double {
+        pixels(inRightFraction: fraction).map { max($0.r, $0.g, $0.b) - min($0.r, $0.g, $0.b) }.max() ?? 0
     }
 }
 

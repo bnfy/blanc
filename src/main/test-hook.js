@@ -13,9 +13,13 @@ const sync = require('./sync');
 const history = require('./history');
 const archive = require('./archive');
 const bookmarks = require('./bookmarks');
+const favoritesLayout = require('./favorites-layout');
 const startPagePins = require('./start-page-pins');
 const path = require('node:path');
-const { app, BrowserWindow, Menu, clipboard, nativeImage, powerMonitor, webContents } = require('electron');
+const fs = require('node:fs');
+const { app, BrowserWindow, Menu, clipboard, nativeImage, powerMonitor, session, webContents } = require('electron');
+const siteZoom = require('./site-zoom');
+const { levelToPercent } = require('./page-zoom');
 // A 1×1 PNG the bang icon server stub answers with (stubBangIconServer).
 const TEST_BANG_ICON_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
 const { buildAddressMenu } = require('./address-menu-model');
@@ -65,6 +69,7 @@ function install(refs) {
     bindRoot,
     rearmLaunchSunrise,
     miniWindowTest,
+    playerTest,
     pairingProtectedWindow,
     bangIcons,
     clearRecentBangsAndIcons,
@@ -185,6 +190,7 @@ function install(refs) {
     hideUtilitySheet,
     getUtilitySheetState,
     getUtilitySheetWebContents,
+    zoomActiveTab,
     getOverlayWebContents,
     getChromeWebContents,
     setWindowContentSize,
@@ -261,6 +267,19 @@ function install(refs) {
   // Regression checks for "did this page really load" must use this.
   const committedUrlOf = (t) => { try { return t.view.webContents.getURL(); } catch { return ''; } };
   const isLoadingOf = (t) => { try { return t.view.webContents.isLoadingMainFrame(); } catch { return false; } };
+  // The Favorites page is a tab (November 18, 2026): the active tab when it
+  // shows Favorites, else any Favorites tab.
+  const favoritesPageWebContents = () => {
+    const isFavorites = (t) => !!t && committedUrlOf(t).startsWith('blanc://bookmarks/');
+    const active = tabs.get(getActiveTabId());
+    const tab = isFavorites(active) ? active : [...tabs.values()].find(isFavorites);
+    const wc = tab?.view?.webContents;
+    return wc && !wc.isDestroyed() ? wc : null;
+  };
+  // A page in the showing sheet, else the Favorites page: a hidden sheet's
+  // contents can outlive it, and Favorites is never in the sheet now.
+  const sheetOrFavoritesWebContents = () => (getUtilitySheetState()?.visible
+    ? getUtilitySheetWebContents() : favoritesPageWebContents());
   const sessionPersistentOf = (t) => { try { return t.view.webContents.session.isPersistent(); } catch { return null; } };
   const titleOf = (t) => { try { return t.view.webContents.getTitle(); } catch { return ''; } };
   let focusObservation = null;
@@ -535,6 +554,8 @@ function install(refs) {
     };
   }
 
+  // The settings setCrowdedStartPage() replaced, until the reset restores them.
+  let crowdedStartPageSaved = null;
   globalThis.__blanc = {
     blockingStatus() { return refs.blockingStatus(); },
     blockingStatusInWindow(id) { return refs.runInWindowRuntime(id, () => refs.blockingStatus()); },
@@ -859,6 +880,7 @@ function install(refs) {
     reopenClosedInWindow(runtimeId) { return reopenClosedTabInWindow(String(runtimeId)); },
     groupActiveByName(name) { groupTabByName(getActiveTabId(), name); },
     groupTabByName(id, name) { groupTabByName(id, name); },
+    groupTabInWindow(runtimeId, id, name) { return refs.runInWindowRuntime(String(runtimeId), () => groupTabByName(id, name)); },
     renameTab(id, name) { renameTab(id, name); },
     beginRenameTab(id) { beginRenameTab(id); },
     beginRenameDeviceByName(name) {
@@ -919,6 +941,30 @@ function install(refs) {
       return (focused ?? webContents.getFocusedWebContents())?.id ?? null;
     },
     zoomLevel(tabId) { return liveContents(tabs.get(tabId))?.getZoomLevel() ?? null; },
+    zoomMode(tabId) { return liveContents(tabs.get(tabId))?.getZoomMode() ?? null; },
+    zoomPercent(tabId) {
+      const level = liveContents(tabs.get(tabId))?.getZoomLevel();
+      return typeof level === 'number' ? levelToPercent(level) : null;
+    },
+    /** What the page is really drawn at, not what Electron reports: in manual
+     * mode a level reads back without the page changing. */
+    async drawnZoomPercent(tabId) {
+      const tab = tabs.get(tabId);
+      const wc = liveContents(tab);
+      if (!wc) return null;
+      return Math.round(100 * tab.view.getBounds().width / await wc.executeJavaScript('innerWidth'));
+    },
+    tabUrl(tabId) { return liveContents(tabs.get(tabId))?.getURL() ?? null; },
+    pageZoom() { return settings.getSettings().pageZoom; },
+    setPageZoom(percent) { return settings.setSettings({ pageZoom: percent }).pageZoom; },
+    siteZoomSites() { return siteZoom.sites(); },
+    clearSiteZoom() { siteZoom.clearSites(); },
+    /** Hosts in Chromium's saved per-host zoom for the Personal session. */
+    chromiumZoomHosts() {
+      const file = path.join(session.defaultSession.getStoragePath(), 'Preferences');
+      const partitions = JSON.parse(fs.readFileSync(file, 'utf8')).partition?.per_host_zoom_levels ?? {};
+      return Object.values(partitions).flatMap((hosts) => Object.keys(hosts));
+    },
     // A real mouse click on an element of a tab's page, so the page's own
     // target=_blank / modifier handling decides the window-open disposition.
     async clickInTab(tabId, selector, modifiers = []) {
@@ -955,6 +1001,7 @@ function install(refs) {
         reload: ['R', ['control']], 'hard-reload': ['R', ['control', 'shift']],
         'close-tab': ['W', ['control']], find: ['F', ['control']],
         back: ['Left', ['alt']], forward: ['Right', ['alt']], 'new-tab': ['T', ['control']],
+        'new-private-tab': ['N', ['control', 'shift']],
       };
       if (!keys[commandId]) throw new Error(`no key for ${commandId}`);
       const [keyCode, modifiers] = keys[commandId];
@@ -1102,6 +1149,17 @@ function install(refs) {
     bookmarkRecords() {
       return bookmarks.listBookmarks().map(({ url, title, folder }) => ({ url, title, folder }));
     },
+    saveFavoriteTo(url, title, folder) { return bookmarks.saveFavorite(url, title, null, folder); },
+    /** The native Favorites menu as labels, '—' for a separator and
+     * { label: [...] } for a submenu; null until the menu is built. */
+    favoritesMenuOutline() {
+      const show = Menu.getApplicationMenu()?.getMenuItemById('favorites-show');
+      const outline = (menu) => (menu?.items ?? []).map((item) => {
+        if (item.type === 'separator') return '—';
+        return item.submenu ? { [item.label]: outline(item.submenu) } : item.label;
+      });
+      return show ? outline(show.menu) : null;
+    },
 
     // ---- history store ----
     seedHistory() { history.addVisit('http://seed.local/', 'Seed'); },
@@ -1167,15 +1225,44 @@ function install(refs) {
     setAdblock(on) { settings.setSettings({ adblockEnabled: !!on }); },
     setIslandTabIcons(on) { return settings.setSettings({ islandTabIcons: !!on }).islandTabIcons; },
     // Mini Window (#1138).
+    playerWindows() { return playerTest.windows(); },
+    playerMinimize(id) { return playerTest.minimize(id); },
+    playerClose(id) { return playerTest.close(id); },
+    playerSessionFile() { return playerTest.sessionFile(); },
+    playerSetBlancApps(apps) { return playerTest.setBlancApps(apps); },
+    playerBlancRequests() { return playerTest.blancRequests(); },
+    playerResetFirstVisit() { return playerTest.resetFirstVisit(); },
+    playerArmQuit() { return playerTest.armQuit(); },
+    playerHomeState() { return playerTest.home(); },
+    playerHomeScript(script) { return playerTest.homeScript(script); },
+    playerCloseHome() { return playerTest.closeHome(); },
+    playerOpenSettings() { return playerTest.openSettings(); },
+    playerMenuItem(id, options) { return playerTest.menuItem(id, options); },
+    playerAdExceptions() { return playerTest.adExceptions(); },
+    playerCanGoBack(site) { return playerTest.canGoBack(site); },
+    playerLivePages() { return playerTest.livePages(); },
+    playerDownloadFinished(site) { return playerTest.downloadFinished(site); },
+    playerUpdateReady() { return playerTest.updateReady(); },
+    playerRestartRequests() { return playerTest.restartRequests(); },
+    playerSettingsScript(script) { return playerTest.settingsScript(script); },
+    playerSheetShown() { return playerTest.sheetShown(); },
+    playerRecentSites() { return playerTest.recentSites(); },
+    playerResetRecentSites() { return playerTest.resetRecentSites(); },
+    playerMenuAccelerators() { return playerTest.menuAccelerators(); },
+    playerIsland(site, options) { return playerTest.island(site, options); },
     openMiniWindow() { return miniWindowTest.open(); },
     keepMiniWindow(id) { return miniWindowTest.keep(id); },
     expireMiniWindow(id) { return miniWindowTest.expire(id); },
     miniWindowState(id) { return miniWindowTest.state(id); },
     miniWindowChip(id, options) { return miniWindowTest.chip(id, options); },
+    miniWindowSpaces(id, options) { return miniWindowTest.spaces(id, options); },
+    miniWindowOverlay(id, script) { return miniWindowTest.overlay(id, script); },
+    miniWindowOverlayMode(id) { return miniWindowTest.overlayMode(id); },
     setMiniWindowShortcut(id) {
       const saved = settings.setSettings({ miniWindowShortcut: id }).miniWindowShortcut;
       return { saved, status: miniWindowTest.shortcutStatus() };
     },
+    setMiniWindowForLinks(on) { return settings.setSettings({ miniWindowForLinks: !!on }).miniWindowForLinks; },
     setIslandSize(size) { return settings.setSettings({ islandSize: size }).islandSize; },
     // The launch Sunrise plays once per launch; acceptance rearms that launch.
     setLaunchSunrise(on) {
@@ -1184,6 +1271,7 @@ function install(refs) {
       return saved;
     },
     setTabSwitchOrder(order) { settings.setSettings({ tabSwitchOrder: order }); return settings.getSettings().tabSwitchOrder; },
+    setReuseNewTab(on) { settings.setSettings({ reuseNewTab: !!on }); return settings.getSettings().reuseNewTab; },
     async probeOnePasswordUtilityProcess() {
       const result = await probeOnePasswordPackage();
       return {
@@ -1254,6 +1342,14 @@ function install(refs) {
     setNewtabDynamicWallpaper(on) { return settings.setSettings({ newtabDynamicWallpaper: !!on }).newtabDynamicWallpaper; },
     newtabLayout() { return settings.getSettings().newtabLayout; },
     setNewtabLayout(layout) { return settings.setSettings({ newtabLayout: layout }).newtabLayout; },
+    // The one Start Page (V24): an old layout's name stands for the widgets
+    // it migrates to, so a scenario can draw what that layout showed.
+    newtabWidgets() { return settings.getNewtabWidgets(); },
+    setNewtabWidgets(widgets) { return settings.setNewtabWidgets(widgets); },
+    setNewtabWidgetsLike(layout) {
+      settings.setNewtabWidgets(require('./start-widgets').migrateFromLayout(layout));
+      return layout;
+    },
     readNewtabLayoutDom() {
       const tab = tabs.get(getActiveTabId());
       if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return null;
@@ -1530,6 +1626,119 @@ function install(refs) {
       return settings.getSettings().patronCalloutDismissedAt;
     },
     patronCalloutDismissedAt() { return settings.getSettings().patronCalloutDismissedAt; },
+    // The Blancmail card (2026-12-04). The scenario reset turns it off so
+    // other Start Page scenarios keep their corner; F35-20/21 turn it on.
+    setBlancmailPromoState({ minimized = false, enabled = true } = {}) {
+      globalThis.__blancTestBlancmailPromoOff = enabled !== true;
+      settings.setSettings({ blancmailPromoMinimized: minimized === true });
+      return { minimized: settings.getSettings().blancmailPromoMinimized, enabled: enabled === true };
+    },
+    blancmailPromoState() {
+      return { minimized: settings.getSettings().blancmailPromoMinimized };
+    },
+    // The footer's What's new pill, as the first launch after an update shows
+    // it (F35-23). The scenario reset takes it away again.
+    showWhatsNewPill() {
+      settings.setSettings({ whatsNewVersion: app.getVersion(), whatsNewSince: Date.now() });
+      return settings.getSettings().whatsNewVersion;
+    },
+    // A Start Page as crowded as a real one (#1870 follow-up): twelve
+    // shortcuts, the tallest clock and a narrower window put the shortcut grid
+    // under the Blancmail corner. The reset puts both settings back.
+    setCrowdedStartPage() {
+      if (!crowdedStartPageSaved) {
+        const saved = settings.getSettings();
+        crowdedStartPageSaved = {
+          widgets: settings.getNewtabWidgets(),
+          font: saved.newtabClockFont,
+          height: saved.newtabClockHeight,
+        };
+      }
+      history.clearHistory();
+      for (let index = 0; index < 12; index++) {
+        const key = `crowded-${String(index).padStart(2, '0')}.example`;
+        for (let visit = 0; visit < 12 - index; visit++) history.addVisit(`https://${key}/${visit}`, `Crowded ${index}`);
+      }
+      settings.setNewtabWidgets({ ...settings.getNewtabWidgets(), shortcutCount: 12 });
+      settings.setSettings({ newtabClockFont: 'flex', newtabClockHeight: 200 });
+      setWindowContentSize(1180, 820);
+      return true;
+    },
+    readBlancmailPromo() {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return null;
+      return wc.executeJavaScript(`(() => {
+        const rect = (el) => {
+          if (!el) return null;
+          const r = el.getBoundingClientRect();
+          return r.width && r.height ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+        };
+        const settledEl = (el) => !!el && !el.hidden && !el.classList.contains('is-leaving') &&
+          getComputedStyle(el).opacity === '1';
+        const card = document.getElementById('blancmailPromo');
+        const pill = document.getElementById('blancmailPromoPill');
+        const patron = document.getElementById('patronCallout');
+        return {
+          private: document.documentElement.dataset.theme === 'private',
+          visible: settledEl(card),
+          pillVisible: settledEl(pill),
+          pillExpanded: pill?.getAttribute('aria-expanded') || '',
+          card: card && !card.hidden ? rect(card) : null,
+          pill: pill && !pill.hidden ? rect(pill) : null,
+          closeButtons: card ? card.querySelectorAll('[aria-label*="Hide"], [aria-label*="Close"]').length : 0,
+          footer: rect(document.getElementById('layoutFooter')),
+          footerLeft: rect(document.querySelector('#layoutFooter .footer-left')),
+          pillInFooterLeft: !!pill && pill.parentElement?.classList.contains('footer-left') === true,
+          pillMarks: pill ? [...pill.querySelectorAll('img')].map((img) => img.getAttribute('src')) : [],
+          // The visible footer item before the pill (shipping's version, the
+          // fork's Mahjong pill), which the pill lines up with.
+          pillBefore: (() => {
+            for (let el = pill?.previousElementSibling; el; el = el.previousElementSibling) {
+              const r = rect(el);
+              if (r) return r;
+            }
+            return null;
+          })(),
+          title: document.getElementById('blancmailPromoTitle')?.textContent || '',
+          reserveHref: document.getElementById('blancmailPromoReserve')?.href || '',
+          reserveText: document.getElementById('blancmailPromoReserve')?.textContent || '',
+          patronVisible: !!patron && !patron.hidden && !!rect(patron),
+          whatsNew: (() => {
+            const el = document.getElementById('whatsNew');
+            return el && !el.hidden ? rect(el) : null;
+          })(),
+          viewportWidth: innerWidth,
+          shortcuts: [...document.querySelectorAll('#bbFavorites .bb-site')].map(rect).filter(Boolean),
+        };
+      })()`);
+    },
+    clickBlancmailPromoButton(id) {
+      if (id !== 'blancmailPromoMinimize' && id !== 'blancmailPromoPill') return false;
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const btn = document.getElementById(${JSON.stringify(id)});
+        if (!btn || btn.hidden || btn.closest('[hidden]')) return false;
+        btn.click();
+        return true;
+      })()`);
+    },
+    // Follows the Reserve link without leaving for the website: the page's own
+    // handler runs on the link, then a document listener cancels navigation.
+    clickBlancmailPromoReserve() {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const link = document.getElementById('blancmailPromoReserve');
+        if (!link || link.closest('[hidden]')) return false;
+        document.addEventListener('click', (event) => event.preventDefault(), { once: true });
+        link.click();
+        return true;
+      })()`);
+    },
     clickPatronCalloutClose() {
       const tab = tabs.get(getActiveTabId());
       const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
@@ -1569,8 +1778,8 @@ function install(refs) {
         ]).catch(() => []);
         const selectors = [
           '.start-brand-date', '.ledger-label', '.bb-clock',
-          '.bb-blocked', '.shelf-label', '.shelf-count', '.tally-count',
-          '.tally-caption', '.ledger-footer', '.layout-switcher button',
+          '.bb-blocked', '.shelf-label', '.shelf-count', '.ledger-footer',
+          '.widget-tile', '.customize-row-label',
           '.ob-step-label', '.ob-content p'
         ];
         if (selectors.some((selector) => !document.querySelector(selector))) return null;
@@ -1710,33 +1919,71 @@ function install(refs) {
       return startPagePins.listPins().length === 0;
     },
     startPagePins() { return startPagePins.listPins(); },
-    // The Favorites page's rows and their Start Page pins.
+    /** Edit a favorite on the Favorites page as a person does: F2 on its row
+     * opens the Edit dialog; type a name and an address, Enter. False when
+     * the row or the dialog never showed. */
+    async editFavoriteInSheet(title, newTitle, newUrl) {
+      const wc = favoritesPageWebContents();
+      if (!wc) return false;
+      return wc.executeJavaScript(`(async () => {
+        const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+        const row = [...document.querySelectorAll('.fav-row[data-url]')]
+          .find((candidate) => candidate.querySelector('.title')?.textContent === ${JSON.stringify(String(title))});
+        if (!row) return false;
+        row.focus();
+        row.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true }));
+        await settle();
+        const edit = document.querySelector('.fav-edit-dialog[open]');
+        const name = edit?.querySelector('[data-field="title"]');
+        const address = edit?.querySelector('[data-field="url"]');
+        if (!name || !address || document.activeElement !== name) return false;
+        const type = (input, text) => { input.value = text; input.dispatchEvent(new Event('input', { bubbles: true })); };
+        type(name, ${JSON.stringify(String(newTitle))});
+        type(address, ${JSON.stringify(String(newUrl))});
+        edit.querySelector('form').requestSubmit();
+        return true;
+      })()`);
+    },
+    /** The Favorites page's rows as drawn: name, address, and whether an edit is open. */
+    favoritesSheetRows() {
+      const wc = favoritesPageWebContents();
+      if (!wc) return null;
+      return wc.executeJavaScript(`(() => ({
+        editing: !!document.querySelector('.fav-edit-dialog[open]'),
+        status: document.getElementById('importStatus')?.textContent ?? '',
+        rows: [...document.querySelectorAll('.fav-row[data-url]')]
+          .map((row) => ({ title: row.querySelector('.title')?.textContent, url: row.dataset.url })),
+      }))()`);
+    },
+    // The Favorites page's rows and their Start Page pins. A row shows only
+    // the pin mark; Pin and Unpin are in its ⋮ menu.
     readFavoritesSheetPins() {
-      const wc = getUtilitySheetWebContents();
-      if (!wc || wc.isDestroyed()) return null;
+      const wc = favoritesPageWebContents();
+      if (!wc) return null;
       return wc.executeJavaScript(`(() => {
         if (location.host !== 'bookmarks') return null;
-        return [...document.querySelectorAll('#list .row[data-url]')].map((row) => ({
+        return [...document.querySelectorAll('#list .row[data-url], #manager .fav-row[data-url]')].map((row) => ({
           url: row.dataset.url,
           title: row.querySelector('.title')?.textContent ?? '',
           pinned: row.classList.contains('start-pinned'),
           mark: row.querySelector('.row-pin-mark')?.getAttribute('aria-label') ?? null,
-          button: row.querySelector('.pin-toggle')?.textContent ?? null,
-          buttonLabel: row.querySelector('.pin-toggle')?.getAttribute('aria-label') ?? null,
-          focused: document.activeElement === row.querySelector('.pin-toggle'),
+          focused: document.activeElement === row,
         }));
       })()`);
     },
+    /** Pin or unpin a favorite from its row's ⋮ menu, as a person does. */
     toggleFavoritesSheetPin(title) {
-      const wc = getUtilitySheetWebContents();
-      if (!wc || wc.isDestroyed()) return false;
-      return wc.executeJavaScript(`(() => {
-        const row = [...document.querySelectorAll('#list .row[data-url]')]
+      const wc = favoritesPageWebContents();
+      if (!wc) return false;
+      return wc.executeJavaScript(`(async () => {
+        const row = [...document.querySelectorAll('#manager .fav-row[data-url]')]
           .find((candidate) => candidate.querySelector('.title')?.textContent === ${JSON.stringify(String(title))});
-        const button = row?.querySelector('.pin-toggle');
-        if (!button || button.disabled) return false;
-        button.focus();
-        button.click();
+        row?.querySelector('.fav-more')?.click();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        const labels = [blancI18n.t('favorites.manager.pin'), blancI18n.t('favorites.manager.unpin')];
+        const item = [...document.querySelectorAll('.fav-menu-item')].find((b) => labels.includes(b.textContent));
+        if (!item || item.disabled) return false;
+        item.click();
         return true;
       })()`);
     },
@@ -1746,7 +1993,7 @@ function install(refs) {
       if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return null;
       return tab.view.webContents.executeJavaScript(`(() => {
         const layout = document.body.dataset.layout;
-        const list = { ledger: 'favoritesList', shelf: 'shFavorites', tally: 'tlFavorites' }[layout];
+        const list = { billboard: 'favoritesList', ledger: 'favoritesList', shelf: 'shFavorites', tally: 'tlFavorites' }[layout];
         const items = list ? [...document.getElementById(list).querySelectorAll('[data-favorite-url]')] : [];
         return {
           layout,
@@ -1772,7 +2019,7 @@ function install(refs) {
       const tab = tabs.get(getActiveTabId());
       if (!tab || !urlOf(tab).startsWith('blanc://newtab')) return false;
       return tab.view.webContents.executeJavaScript(`(() => {
-        const list = { ledger: 'favoritesList', shelf: 'shFavorites', tally: 'tlFavorites' }[document.body.dataset.layout];
+        const list = { billboard: 'favoritesList', ledger: 'favoritesList', shelf: 'shFavorites', tally: 'tlFavorites' }[document.body.dataset.layout];
         const item = list && [...document.getElementById(list).querySelectorAll('[data-favorite-url]')]
           .find((candidate) => candidate.querySelector('.name')?.textContent === ${JSON.stringify(String(title))});
         const button = item?.querySelector('.fav-pin');
@@ -1831,6 +2078,15 @@ function install(refs) {
           const frameRect = document.querySelector('.mj-board-frame')?.getBoundingClientRect();
           const wrapRect = document.getElementById('mjBoardWrap')?.getBoundingClientRect();
           const boardRect = document.getElementById('mjBoard')?.getBoundingClientRect();
+          const wrapStyles = document.getElementById('mjBoardWrap')
+            ? getComputedStyle(document.getElementById('mjBoardWrap')) : null;
+          const safe = (name) => Math.max(0, Number.parseFloat(wrapStyles?.getPropertyValue(name)) || 0);
+          const boardSafeOffsetX = (safe('--mj-board-safe-left') - safe('--mj-board-safe-right')) / 2;
+          const tileRects = [...document.querySelectorAll('.mj-tile:not([hidden])')].map((tile) => tile.getBoundingClientRect());
+          const tilesRect = tileRects.length ? {
+            left: Math.min(...tileRects.map((r) => r.left)),
+            right: Math.max(...tileRects.map((r) => r.right)),
+          } : null;
           const dockRect = document.querySelector('.mj-dock')?.getBoundingClientRect();
           const dockButtons = [...document.querySelectorAll('.mj-dock > button')]
             .map((button) => button.getBoundingClientRect());
@@ -1848,8 +2104,15 @@ function install(refs) {
             tileHeight: tileRect?.height ?? 0,
             boardFrameHeight: frameRect?.height ?? 0,
             boardWrapWidth: wrapRect?.width ?? 0,
-            boardCenterDeltaX: boardRect && frameRect
-              ? Math.abs((boardRect.left + boardRect.right - frameRect.left - frameRect.right) / 2)
+            // The visible tiles centre in the frame's space beside the dock:
+            // since #931 the wrap keeps a safe area on the left for the dock
+            // rail (--mj-board-safe-left/right) and fitBoard() shifts the board
+            // by half the difference. Measured on the tiles, not the board's
+            // box, which fitBoard() also offsets so the tiles of each layout
+            // (Daily changes every day) sit centred.
+            boardCenterDeltaX: tilesRect && frameRect
+              ? Math.abs((tilesRect.left + tilesRect.right - frameRect.left - frameRect.right) / 2
+                - boardSafeOffsetX)
               : Infinity,
             boardFrameLeft: frameRect?.left ?? 0,
             boardFrameRight: frameRect?.right ?? 0,
@@ -1873,7 +2136,25 @@ function install(refs) {
               .filter((element) => getComputedStyle(element).fontFamily.includes('Instrument Sans'))
               .slice(0, 20)
               .map((element) => element.id || element.className || element.tagName),
-            tileFaceFamily: getComputedStyle(document.querySelector('.mj-face text')).fontFamily,
+            // Text that still falls back to Inter anywhere in its font stack
+            // (the game's labels never do since #1489); tile art is excluded.
+            interText: [...document.querySelectorAll('body, body *')]
+              .filter((element) => !element.closest('.mj-face')
+                && /(^|,)\\s*"?Inter"?\\s*(,|$)/.test(getComputedStyle(element).fontFamily))
+              .slice(0, 20)
+              .map((element) => element.id || element.className || element.tagName),
+            // Tile faces are the shipped art since #931: SVG images, no glyphs.
+            tileFaces: (() => {
+              const faces = [...document.querySelectorAll('.mj-tile .mj-face')];
+              const hrefs = faces.flatMap((face) => [...face.querySelectorAll('image')]
+                .map((image) => image.getAttribute('href') ?? ''));
+              return {
+                count: faces.length,
+                withArt: faces.filter((face) => face.querySelector('image')).length,
+                glyphs: faces.reduce((total, face) => total + face.querySelectorAll('text').length, 0),
+                hrefs: [...new Set(hrefs)],
+              };
+            })(),
             viewportWidth: innerWidth,
             viewportHeight: innerHeight,
           };
@@ -2298,7 +2579,89 @@ function install(refs) {
         expanded: document.getElementById('customizeButton')?.getAttribute('aria-expanded') ?? null,
         focusedId: document.activeElement?.id ?? null,
         pressed: [...document.querySelectorAll('[data-layout-pick][aria-pressed="true"]')].map((b) => b.dataset.layoutPick),
+        switchedOn: [...document.querySelectorAll('[data-widget-pick][aria-checked="true"]')].map((b) => b.dataset.widgetPick),
       }))()`);
+    },
+    // The one Start Page with widgets (V24): what it draws, where, and what
+    // Customize says. Rects are viewport CSS pixels; a hidden card has none.
+    readStartWidgets() {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return null;
+      return wc.executeJavaScript(`(() => {
+        const rect = (el) => {
+          if (!el || el.hidden || getComputedStyle(el).display === 'none') return null;
+          const r = el.getBoundingClientRect();
+          return r.width && r.height ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null;
+        };
+        const card = (name) => document.querySelector('.bb-widget[data-card="' + name + '"]');
+        const rail = (side) => [...document.getElementById(side === 'left' ? 'bbRailLeft' : 'bbRailRight').children]
+          .filter((el) => el.matches('.bb-widget')).map((el) => el.dataset.card);
+        const hint = document.getElementById('shortcutsHint');
+        return {
+          root: document.body.dataset.layout ?? null,
+          visibleRoots: ['Ledger', 'Billboard', 'Shelf', 'Tally']
+            .filter((name) => getComputedStyle(document.getElementById('layout' + name)).display !== 'none'),
+          widgets: state.widgets ? { favorites: state.widgets.favorites, devices: state.widgets.devices,
+            shortcutCount: state.widgets.shortcutCount } : null,
+          switches: Object.fromEntries([...document.querySelectorAll('[data-widget-pick]')]
+            .map((b) => [b.dataset.widgetPick, b.getAttribute('aria-checked') === 'true'])),
+          shown: { favorites: !!rect(card('favorites')), devices: !!rect(card('devices')), sent: !!rect(card('sent')) },
+          cards: { favorites: rect(card('favorites')), devices: rect(card('devices')), sent: rect(card('sent')) },
+          place: { left: rail('left'), right: rail('right') },
+          tileLimit: billboardSiteCount(),
+          tiles: [...document.querySelectorAll('#bbFavorites > *')].map(rect).filter(Boolean),
+          chips: [...document.querySelectorAll('#bbGroups .group-chip')].map(rect).filter(Boolean),
+          footer: rect(document.getElementById('layoutFooter')),
+          blockedLine: document.getElementById('bbBlocked')?.textContent.trim() ?? null,
+          stepperValue: document.getElementById('shortcutCount')?.textContent.trim() ?? null,
+          focusedId: document.activeElement?.id ?? null,
+          hint: hint && !hint.hidden ? hint.textContent.trim() : null,
+          moveStatus: document.getElementById('widgetMoveStatus')?.textContent.trim() ?? '',
+          saveStatus: (() => { const el = document.getElementById('widgetSaveStatus'); return el && !el.hidden ? el.textContent.trim() : null; })(),
+        };
+      })()`);
+    },
+    clickStartWidgetSwitch(name) {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const popover = document.getElementById('customizePopover');
+        if (!popover.matches(':popover-open')) document.getElementById('customizeButton').click();
+        const button = popover.querySelector('[data-widget-pick="${String(name).replace(/[^a-z]/g, '')}"]');
+        if (!button) return false;
+        button.focus();
+        button.click();
+        return true;
+      })()`);
+    },
+    // Presses the shortcut stepper's minus or plus, focused, as a person would.
+    clickShortcutStep(direction, times = 1) {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      const id = direction === 'fewer' ? 'shortcutFewer' : 'shortcutMore';
+      return wc.executeJavaScript(`(() => {
+        const popover = document.getElementById('customizePopover');
+        if (!popover.matches(':popover-open')) document.getElementById('customizeButton').click();
+        const button = document.getElementById('${id}');
+        if (!button) return false;
+        for (let i = 0; i < ${Math.max(1, Math.min(24, Number(times) | 0))}; i += 1) { button.focus(); button.click(); }
+        return true;
+      })()`);
+    },
+    focusStartCardGrip(card) {
+      const tab = tabs.get(getActiveTabId());
+      const wc = tab && urlOf(tab).startsWith('blanc://newtab') ? liveContents(tab) : null;
+      if (!wc) return false;
+      wc.focus();
+      return wc.executeJavaScript(`(() => {
+        const grip = document.querySelector('.bb-widget[data-card="${String(card).replace(/[^a-z]/g, '')}"] > .bb-widget-grip');
+        if (!grip) return false;
+        grip.focus();
+        return document.activeElement === grip;
+      })()`);
     },
     pressStartPageKey(keyCode) {
       const tab = tabs.get(getActiveTabId());
@@ -2317,7 +2680,7 @@ function install(refs) {
         href: document.getElementById('mahjongLink')?.href ?? null,
         target: document.getElementById('mahjongLink')?.target ?? null,
         layout: document.body.dataset.layout,
-        switcherCount: document.querySelectorAll('[data-layout-pick]').length,
+        switcherCount: document.querySelectorAll('[data-widget-pick]').length,
         frameCount: document.querySelectorAll('iframe').length,
       }))()`);
     },
@@ -2804,6 +3167,8 @@ function install(refs) {
           const parts = [document.getElementById('pillSpaceSymbol'), document.getElementById('pillSpaceName')];
           return {
             hidden: mark.hidden,
+            inIsland: !!mark.closest('#islandPill'),
+            inRail: !!mark.closest('.vertical-tabs-toolbar'),
             state: mark.dataset.state,
             name: parts[1].textContent,
             label: mark.getAttribute('aria-label'),
@@ -2978,6 +3343,43 @@ function install(refs) {
         return true;
       })()`);
     },
+    /** ⌘+ in one window, whichever window the OS has focused. */
+    zoomInWindow(id) { return refs.runInWindowRuntime(String(id), () => zoomActiveTab(1)); },
+    openSettingsInWindow(id) { return refs.runInWindowRuntime(String(id), () => openInternalPage('blanc://settings/')); },
+    async settingsSiteZoomRowsInWindow(id) {
+      return refs.runInWindowRuntime(String(id), () => getUtilitySheetWebContents()?.executeJavaScript(
+        `[...document.querySelectorAll('#siteZoomList .site-row-name')].map((name) => name.textContent)`) ?? []);
+    },
+    closeUtilitySurfaceInWindow(id) { return refs.runInWindowRuntime(String(id), () => hideUtilitySheet()); },
+    async settingsChoosePageZoom(percent) {
+      const wc = getUtilitySheetWebContents();
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const select = document.getElementById('pageZoom');
+        if (!select?.options.length) return false;
+        select.value = ${JSON.stringify(String(percent))};
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+        return true;
+      })()`);
+    },
+    async settingsSiteZoomRows() {
+      const wc = getUtilitySheetWebContents();
+      if (!wc) return [];
+      return wc.executeJavaScript(`[...document.querySelectorAll('#siteZoomList .site-row')].map((row) => ({
+        name: row.querySelector('.site-row-name')?.textContent ?? '',
+        detail: row.querySelector('.site-row-detail')?.textContent ?? '',
+      }))`);
+    },
+    async settingsRemoveSiteZoom(site) {
+      const wc = getUtilitySheetWebContents();
+      if (!wc) return false;
+      return wc.executeJavaScript(`(() => {
+        const row = [...document.querySelectorAll('#siteZoomList .site-row')]
+          .find((candidate) => candidate.querySelector('.site-row-name')?.textContent === ${JSON.stringify(String(site))});
+        row?.querySelector('.site-row-remove').click();
+        return !!row;
+      })()`);
+    },
     async settingsProfileRows() {
       const wc = getUtilitySheetWebContents();
       if (!wc) return [];
@@ -3012,9 +3414,9 @@ function install(refs) {
       }))()`);
     },
     async utilitySheetRowIcons() {
-      const wc = getUtilitySheetWebContents();
+      const wc = sheetOrFavoritesWebContents();
       if (!wc) return null;
-      return wc.executeJavaScript(`[...document.querySelectorAll('.row')].map((row) => {
+      return wc.executeJavaScript(`[...document.querySelectorAll('.row, .fav-row[data-url]')].map((row) => {
         const icon = row.querySelector('.row-icon');
         return { image: !!icon?.querySelector('img'), letter: icon?.classList.contains('fallback') ? icon.textContent : '' };
       })`);
@@ -3587,6 +3989,8 @@ function install(refs) {
                 return {
                   title: row.querySelector('.name')?.textContent ?? '',
                   host: row.querySelector('.host')?.textContent ?? '',
+                  // Rows are grouped under each device (V24); the device is the row's own.
+                  device: row.dataset.device ?? null,
                   href: row.href,
                   tileLetter: tile ? tile.textContent : '',
                   faviconHasIcon: !!(tile && tile.classList.contains('has-icon')),
@@ -3611,7 +4015,13 @@ function install(refs) {
       visit(Menu.getApplicationMenu());
       return labels;
     },
+    // Favorites is a page in a tab (November 18, 2026); the old name stays
+    // for the steps that call it.
     openFavoritesSheet() { openInternalPage('blanc://bookmarks/'); },
+    favoritesPageReady() {
+      const wc = favoritesPageWebContents();
+      return !!wc && !wc.isLoading() && wc.getURL().startsWith('blanc://bookmarks/');
+    },
     openTabImport() { openInternalPage('blanc://tab-import/'); },
     readTabImportDom,
     getTabImportSessionProjection() { return projectRootTabImportSession(); },
@@ -3804,32 +4214,42 @@ function install(refs) {
       return true;
     },
     readBrowserImportDom() {
-      const wc = getUtilitySheetWebContents();
+      const wc = favoritesPageWebContents();
       if (!wc) return null;
-      return wc.executeJavaScript(`(() => ({
-        options: [...document.querySelectorAll('#browserSource option')].map((o) => ({
-          value: o.value,
-          label: o.textContent,
-        })),
-        buttonHidden: document.getElementById('browserImportBtn')?.hidden ?? true,
-        findHidden: document.getElementById('browserFindBtn')?.hidden ?? true,
-        status: document.getElementById('importStatus')?.textContent ?? '',
-      }))()`);
+      // "Bring my stuff to Blanc" is one dialog: opening it looks for
+      // browsers. buttonHidden: no detected profile can be imported yet (the
+      // dialog is closed, still looking, or found none); findHidden: the
+      // button that opens the dialog is not offered.
+      return wc.executeJavaScript(`(() => {
+        const dialog = document.getElementById('importDialog');
+        const options = [...document.querySelectorAll('#browserSource option')];
+        const profiles = options.filter((o) => !o.disabled && o.value && o.value !== 'file');
+        const go = document.getElementById('browserImportBtn');
+        return {
+          dialogOpen: dialog?.open ?? false,
+          options: options.map((o) => ({ value: o.value, label: o.textContent })),
+          buttonHidden: !(dialog?.open && profiles.length && go && !go.disabled),
+          findHidden: document.getElementById('importMenuBtn')?.closest('[hidden]') !== null,
+          status: document.getElementById('importStatus')?.textContent
+            || document.getElementById('importDialogNote')?.textContent || '',
+        };
+      })()`);
     },
     clickBrowserFind() {
-      const wc = getUtilitySheetWebContents();
+      const wc = favoritesPageWebContents();
       if (!wc) return false;
       return wc.executeJavaScript(`(() => {
-        const button = document.getElementById('browserFindBtn');
-        if (!button || button.hidden) return false;
-        button.click();
+        // Opening "Bring my stuff to Blanc" is the ask to look (F30, D22).
+        const button = document.getElementById('importMenuBtn');
+        if (!button || button.closest('[hidden]') || button.disabled) return false;
+        if (!document.getElementById('importDialog')?.open) button.click();
         return true;
       })()`);
     },
     // Chooses a detected profile by its visible label, as picking it from the
     // Favorites page's profile menu would.
     selectBrowserSource(label) {
-      const wc = getUtilitySheetWebContents();
+      const wc = favoritesPageWebContents();
       if (!wc) return false;
       return wc.executeJavaScript(`((label) => {
         const select = document.getElementById('browserSource');
@@ -3841,11 +4261,11 @@ function install(refs) {
       })(${JSON.stringify(String(label))})`);
     },
     clickBrowserImport() {
-      const wc = getUtilitySheetWebContents();
+      const wc = favoritesPageWebContents();
       if (!wc) return false;
       return wc.executeJavaScript(`(() => {
         const button = document.getElementById('browserImportBtn');
-        if (!button || button.hidden) return false;
+        if (!button || button.disabled || !document.getElementById('importDialog')?.open) return false;
         button.click();
         return true;
       })()`);
@@ -3968,10 +4388,17 @@ function install(refs) {
       if (ran !== true) throw new Error('window.open attempt did not execute');
     },
     async clickFirstSheetLink() {
-      const wc = getUtilitySheetWebContents();
+      const wc = sheetOrFavoritesWebContents();
       if (!wc) throw new Error('sheet not open');
-      const clicked = await wc.executeJavaScript(
-        `(() => { const a = document.querySelector('a[href^="https"], a[href^="http"]'); if (a) a.click(); return !!a; })()`);
+      // The Favorites page draws its rows after it loads; wait for a link.
+      const clicked = await wc.executeJavaScript(`(async () => {
+        for (let i = 0; i < 50; i += 1) {
+          const a = document.querySelector('a[href^="https"], a[href^="http"]');
+          if (a) { a.click(); return true; }
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        }
+        return false;
+      })()`);
       if (!clicked) throw new Error('no outbound link rendered in sheet');
     },
     async clickPatronCheckout() {
@@ -4176,6 +4603,8 @@ function install(refs) {
       setArchiveGraceUntil(0);
       refs.setFirstRunPendingForTest(false);
       for (const b of bookmarks.listBookmarks()) bookmarks.removeBookmark(b.id);
+      // Folders the removals emptied, and any order a scenario chose.
+      favoritesLayout.resetForTests();
       settings.setSettings({
         searchEngine: 'duckduckgo',
         searchEngineTemplate: '',
@@ -4188,6 +4617,7 @@ function install(refs) {
         verticalTabsWidth: 248,
         verticalTabsTextSize: 'default',
         miniWindowShortcut: 'off',
+        miniWindowForLinks: false,
         islandSize: 'default',
         appIcon: 'sunrise',
         adblockExceptions: [],
@@ -4201,6 +4631,18 @@ function install(refs) {
         islandTabIcons: false,
         launchSunrise: false,
         linkRoutesInApp: false,
+        // Off between scenarios (#1505): each reset leaves one unused New Tab
+        // page, which reuse would hand back to /new, ⌘T and the rail's New Tab
+        // in scenarios that expect a new tab (F7-2, F28-8). The reuse scenarios
+        // turn it on in their Before hook (support/hooks.js).
+        reuseNewTab: false,
+        // The Blancmail card would take the Start Page's lower-left corner
+        // and the Patron pill's turn in every scenario: it is switched off
+        // below (globalThis), and F35-20/21 bring it back.
+        blancmailPromoMinimized: false,
+        // F35-23 shows the What's new pill; no other scenario expects it.
+        whatsNewVersion: '',
+        whatsNewSince: 0,
         islandAutoHide: false,
         islandAutoHideStyle: 'float',
         surfaceStyle: 'sunrise',
@@ -4209,6 +4651,12 @@ function install(refs) {
         // leak that seed into later scenarios.
         usagePing: false,
       });
+      globalThis.__blancTestBlancmailPromoOff = true;
+      if (crowdedStartPageSaved) {
+        settings.setNewtabWidgets(crowdedStartPageSaved.widgets);
+        settings.setSettings({ newtabClockFont: crowdedStartPageSaved.font, newtabClockHeight: crowdedStartPageSaved.height });
+        crowdedStartPageSaved = null;
+      }
       settings.setPatron(null);
       clearRecentBangsAndIcons();
       bangIcons.resetForTest();

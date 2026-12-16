@@ -86,6 +86,16 @@
       "homepage": "https://github.com/Instrument/instrument-sans"
     },
     {
+      "id": "allo-font",
+      "name": "Allo Latin variable webfont (Blancmail)",
+      "version": "1.2.3",
+      "type": "file",
+      "file": "src/renderer/pages/allo-variable-latin.woff2",
+      "license": "OFL-1.1",
+      "licenseFile": "src/renderer/pages/allo-OFL.txt",
+      "homepage": "https://github.com/joshpuckett/allo"
+    },
+    {
       "id": "roboto-flex-clock-font",
       "name": "Roboto Flex clock subset (variable webfont)",
       "version": "5.3.0",

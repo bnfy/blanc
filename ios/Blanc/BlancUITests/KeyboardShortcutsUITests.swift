@@ -10,16 +10,18 @@ final class KeyboardShortcutsUITests: XCTestCase {
     try XCTSkipUnless(ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27,
                       "hardware-keyboard shortcuts didn't reach the app on iOS 26 in CI")
     let app = XCUIApplication()
-    app.launchArguments = ["-BlancUITestTwoTabs"]
+    // Default settings: the search test expects DuckDuckGo, whatever engine
+    // this simulator was set to.
+    app.launchArguments = ["-BlancUITestTwoTabs", "-BlancUITestSettings", "-BlancUITestSettingsReset"]
     app.launch()
-    XCTAssertTrue(app.buttons["pill.tabs"].waitForExistence(timeout: 15))
+    XCTAssertTrue(app.buttons["pill.palette"].waitForExistence(timeout: 15))
     return app
   }
 
   private func tabCount(_ app: XCUIApplication, is count: Int) {
     let label = count == 1 ? "1 tab" : "\(count) tabs"
-    let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", label), object: app.buttons["pill.tabs"])
-    XCTAssertEqual(XCTWaiter().wait(for: [shown], timeout: 5), .completed, app.buttons["pill.tabs"].value as? String ?? "")
+    let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", label), object: app.buttons["pill.palette"])
+    XCTAssertEqual(XCTWaiter().wait(for: [shown], timeout: 5), .completed, app.buttons["pill.palette"].value as? String ?? "")
   }
 
   func testNewCloseAndReopenTabs() throws {
@@ -51,5 +53,39 @@ final class KeyboardShortcutsUITests: XCTestCase {
     let app = try launch()
     app.typeKey("l", modifierFlags: .command)
     XCTAssertTrue(app.textFields["island.address"].waitForExistence(timeout: 5))
+  }
+
+  /// The first ↓ lands on the first row, the next on the second, and Return
+  /// opens it.
+  func testArrowKeysChooseAPaletteRow() throws {
+    let app = try launch()
+    app.typeKey("l", modifierFlags: .command)
+    let input = app.textFields["island.address"]
+    XCTAssertTrue(input.waitForExistence(timeout: 5))
+    sleep(1)
+    app.typeKey(XCUIKeyboardKey.downArrow, modifierFlags: [])
+    app.typeKey(XCUIKeyboardKey.downArrow, modifierFlags: [])
+    input.typeText("\n")
+    let site = app.buttons["pill.palette"]
+    let org = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "example.org"), object: site)
+    XCTAssertEqual(XCTWaiter().wait(for: [org], timeout: 5), .completed, site.label)
+  }
+
+  /// Typed text: the arrow keys walk the rows in the order they're drawn. "eog"
+  /// matches example.org only loosely (e…o…g), so the search comes first and
+  /// ↓ then Return runs it rather than opening that tab.
+  func testArrowKeysFollowTheDrawnOrderOfResults() throws {
+    let app = try launch()
+    app.typeKey("l", modifierFlags: .command)
+    let input = app.textFields["island.address"]
+    XCTAssertTrue(input.waitForExistence(timeout: 5))
+    input.typeText("eog")
+    XCTAssertTrue(app.buttons["palette.search"].waitForExistence(timeout: 5))
+    sleep(1)
+    app.typeKey(XCUIKeyboardKey.downArrow, modifierFlags: [])
+    input.typeText("\n")
+    let site = app.buttons["pill.palette"]
+    let searched = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label CONTAINS %@", "duckduckgo"), object: site)
+    XCTAssertEqual(XCTWaiter().wait(for: [searched], timeout: 15), .completed, site.label)
   }
 }

@@ -74,7 +74,7 @@ async function closeApp(electronApp) {
   return text;
 }
 
-async function launchApp(extraEnv = {}, { recoveryChoice = null, profileDir = userDataDir } = {}) {
+async function launchApp(extraEnv = {}, { recoveryChoice = null, profileDir = userDataDir, extraArgs = [] } = {}) {
   // Cursor/VS Code agent shells inherit ELECTRON_RUN_AS_NODE=1 so their own
   // Electron host can spawn Node helpers. That makes the app binary reject
   // Playwright's --remote-debugging-port as a "bad option" and exit before
@@ -98,6 +98,9 @@ async function launchApp(extraEnv = {}, { recoveryChoice = null, profileDir = us
       // Chromium's scoped testing flag, not a blanket ignore. Every other
       // certificate error keeps its normal handling.
       `--ignore-certificate-errors-spki-list=${secureSpkiHash},${localTrustedSpkiHash}`,
+      // Addresses handed over on the command line, as another app launching
+      // Blanc (or Blanc Player) would.
+      ...extraArgs,
     ],
     env: {
       ...cleanEnv,
@@ -382,7 +385,7 @@ BeforeAll({ timeout: 120_000 }, async () => {
   // new device would start (Shared Spaces: the sync request budget persists in
   // the profile, so reusing one made each scenario wait out the last one's).
   // Any relaunch removes temporary profiles no longer in use.
-  ctx.relaunch = async (extraEnv = {}, { freshProfile = false } = {}) => {
+  ctx.relaunch = async (extraEnv = {}, { freshProfile = false, extraArgs = [] } = {}) => {
     if (ctx.app) await closeApp(ctx.app);
     relaunchEnv = extraEnv;
     ctx.profileDir = freshProfile
@@ -390,7 +393,7 @@ BeforeAll({ timeout: 120_000 }, async () => {
       : userDataDir;
     if (freshProfile) tempProfileDirs.add(ctx.profileDir);
     removeUnusedTempProfiles();
-    ctx.app = await launchApp(extraEnv, { profileDir: ctx.profileDir });
+    ctx.app = await launchApp(extraEnv, { profileDir: ctx.profileDir, extraArgs });
   };
   ctx.launchPeerApp = async (extraEnv = {}) => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-shared-peer-'));
@@ -557,9 +560,27 @@ After({ tags: '@test-platform-linux' }, async function () {
   await ctx.relaunch();
 });
 
+// Scenarios tagged @test-flavor-player run the development app as Blanc Player
+// (spec 2026-11-30-blanc-player-reduced-role; flavor.js honours
+// BLANC_TEST_FLAVOR only in an unpackaged test run), then Blanc comes back.
+Before({ tags: '@test-flavor-player' }, async function () {
+  await ctx.relaunch({ BLANC_TEST_FLAVOR: 'player' });
+  await callTestHook(ctx.app, 'reset');
+});
+
+After({ tags: '@test-flavor-player' }, async function () {
+  await ctx.relaunch();
+});
+
+// The New Tab reuse scenarios (#1505) need the setting on; the reset turns it
+// off so every other scenario's New Tab opens a tab. F37-8 turns it off itself.
+Before({ tags: '@F37-5 or @F37-6 or @F37-7 or @F37-9' }, async function () {
+  await callTestHook(ctx.app, 'setReuseNewTab', [true]);
+});
+
 // F39 local-certificate scenarios share one fixture server and one exception
 // store: start each from certificate A and no remembered choices.
-Before({ tags: '@F39-2 or @F39-3 or @F39-4 or @F39-5 or @F39-6 or @F39-7' }, async function () {
+Before({ tags: '@F39-2 or @F39-3 or @F39-4 or @F39-5 or @F39-6 or @F39-7 or @F39-9 or @F39-10 or @F39-11 or @F39-12' }, async function () {
   ctx.localFixtures.handle.setCertificate(ctx.localFixtures.certA);
   await callTestHook(ctx.app, 'resetCertificateExceptionsForTest');
 });

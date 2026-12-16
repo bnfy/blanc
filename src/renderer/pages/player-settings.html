@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self' data:;" />
+  <script src="strings.js"></script>
+  <script src="i18n.js"></script>
+  <title data-i18n="menu.settings">Settings</title>
+  <link rel="stylesheet" href="pages.css" />
+  <link rel="stylesheet" href="player-home.css" />
+  <link rel="stylesheet" href="player-settings.css" />
+</head>
+<!-- Blanc Player's Settings (spec
+     docs/superpowers/specs/2026-11-30-blanc-player-reduced-role-design.md):
+     only what Player keeps. Blanc's Settings page is Blanc's. -->
+<body class="player-home player-settings">
+  <main class="player-settings-page">
+    <h1 data-i18n="menu.settings">Settings</h1>
+
+    <section id="sectionSites" class="player-settings-section" aria-labelledby="sitesTitle">
+      <h2 id="sitesTitle" data-i18n="player.settings.sites">Sites</h2>
+      <p class="player-settings-hint" data-i18n="player.settings.sitesHint">Clearing a site's data signs you out of it in Blanc Player.</p>
+      <ul id="sites" class="player-settings-list"></ul>
+    </section>
+
+    <section id="sectionBlocking" class="player-settings-section" aria-labelledby="blockingTitle">
+      <h2 id="blockingTitle" data-i18n="settings.privacy.blocking.title">Blocking</h2>
+      <label class="player-settings-switch"><input id="adblockEnabled" type="checkbox" /> <span data-i18n="player.settings.blockAds">Block ads and trackers</span></label>
+      <h3 data-i18n="player.settings.allowedSites">Sites allowed to show ads</h3>
+      <ul id="allowedSites" class="player-settings-list"></ul>
+    </section>
+
+    <section id="sectionPermissions" class="player-settings-section" aria-labelledby="permissionsTitle">
+      <h2 id="permissionsTitle" data-i18n="player.settings.permissions">Permissions</h2>
+      <ul id="permissions" class="player-settings-list"></ul>
+    </section>
+
+    <section id="sectionOnePassword" class="player-settings-section" aria-labelledby="onePasswordTitle" hidden>
+      <h2 id="onePasswordTitle" data-i18n-ignore>1Password</h2>
+      <label class="player-settings-switch"><input id="onePasswordEnabled" type="checkbox" /> <span data-i18n="player.settings.onePasswordFill">Fill logins from 1Password</span></label>
+      <label class="player-settings-field"><span data-i18n="player.settings.onePasswordAccount">1Password account</span> <input id="onePasswordAccount" type="text" autocomplete="off" spellcheck="false" /></label>
+    </section>
+
+    <section id="sectionLanguage" class="player-settings-section" aria-labelledby="languageTitle">
+      <h2 id="languageTitle" data-i18n="settings.language.label">Language</h2>
+      <select id="language" aria-labelledby="languageTitle"></select>
+      <p class="player-settings-hint" data-i18n="player.settings.languageHint">Applies the next time Blanc Player opens.</p>
+    </section>
+
+    <section id="sectionAbout" class="player-settings-section" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle" data-i18n="player.settings.about">About</h2>
+      <p id="version" class="player-settings-hint"></p>
+      <button id="checkForUpdates" type="button" class="player-settings-button" data-i18n="menu.checkForUpdates">Check for Updates…</button>
+    </section>
+  </main>
+  <script src="player-settings.js"></script>
+</body>
+</html>

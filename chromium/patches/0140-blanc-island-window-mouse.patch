@@ -1,0 +1,56 @@
+diff -ruN a/chrome/browser/renderer_host/chrome_render_widget_host_view_mac_delegate.mm b/chrome/browser/renderer_host/chrome_render_widget_host_view_mac_delegate.mm
+--- a/chrome/browser/renderer_host/chrome_render_widget_host_view_mac_delegate.mm
++++ b/chrome/browser/renderer_host/chrome_render_widget_host_view_mac_delegate.mm
+@@ -35,6 +35,7 @@
+ #include "mojo/public/cpp/bindings/remote.h"
+ #include "services/service_manager/public/cpp/interface_provider.h"
+ #include "ui/base/mojom/window_open_disposition.mojom.h"
++#include "url/gurl.h"  // Blanc: the Island host check.
+ 
+ @interface ChromeRenderWidgetHostViewMacDelegate () <HistorySwiperDelegate>
+ 
+@@ -414,8 +415,13 @@
+   // For Top Chrome WebUIs, allows inactive windows to accept
+   // mouse events as long as the application is active. This
+   // mimics the behavior of views UI.
++  // Blanc: the Island host is Top Chrome UI too. With native Liquid Glass on
++  // macOS it has its own window beside the browser window's, never the key
++  // window while the page has focus.
+   if (IsTopChromeWebUIURL(webContents->GetVisibleURL()) ||
+-      IsTopChromeUntrustedWebUIURL(webContents->GetVisibleURL())) {
++      IsTopChromeUntrustedWebUIURL(webContents->GetVisibleURL()) ||
++      webContents->GetVisibleURL() ==
++          GURL("chrome://blanc-prototype/host.html")) {
+     return AcceptMouseEvents::kWhenInActiveApp;
+   }
+ 
+@@ -444,8 +450,13 @@
+ 
+   // For Top Chrome WebUIs, allows non-key windows to accept
+   // tooltip events.
++  // Blanc: the Island host is Top Chrome UI too. With native Liquid Glass on
++  // macOS it has its own window beside the browser window's, never the key
++  // window while the page has focus.
+   if (IsTopChromeWebUIURL(webContents->GetVisibleURL()) ||
+-      IsTopChromeUntrustedWebUIURL(webContents->GetVisibleURL())) {
++      IsTopChromeUntrustedWebUIURL(webContents->GetVisibleURL()) ||
++      webContents->GetVisibleURL() ==
++          GURL("chrome://blanc-prototype/host.html")) {
+     return AcceptTooltipEvents::kWhenInActiveApp;
+   }
+ 
+@@ -459,8 +470,13 @@
+   }
+ 
+   // For Top Chrome WebUIs, allow right click to make the view first responder.
++  // Blanc: the Island host is Top Chrome UI too. With native Liquid Glass on
++  // macOS it has its own window beside the browser window's, never the key
++  // window while the page has focus.
+   if (IsTopChromeWebUIURL(webContents->GetVisibleURL()) ||
+-      IsTopChromeUntrustedWebUIURL(webContents->GetVisibleURL())) {
++      IsTopChromeUntrustedWebUIURL(webContents->GetVisibleURL()) ||
++      webContents->GetVisibleURL() ==
++          GURL("chrome://blanc-prototype/host.html")) {
+     return YES;
+   }
+ 

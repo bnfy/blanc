@@ -86,7 +86,7 @@ test('controls use the site\'s own button, link and capture styles', async () =>
   assert.equal(await section.locator('a.text-link.wn-learn-more').count(), 1, 'Learn more is a text link');
   assert.equal(await section.locator('figure.product-capture.released-capture').count(), 1, 'captures sit in the site frame');
   const ink = await section.locator('.wn-next').evaluate((el) => getComputedStyle(el).backgroundColor);
-  assert.equal(ink, 'rgb(17, 17, 17)', 'the shared --site-accent ink');
+  assert.equal(ink, 'rgb(35, 28, 17)', 'the shared --site-accent ink');
   assert.equal(await page.locator('[data-color]').count(), 0, 'no Spaces colors on website chrome');
   await context.close();
 });
@@ -97,7 +97,7 @@ test('tiles, Next and arrow keys move between highlights and Next wraps', async 
   assert.deepEqual(await visibleSections(page), [ids[1]]);
   assert.equal(await page.locator('.wn-tile').nth(1).getAttribute('aria-current'), 'true');
   const selected = await page.locator('.wn-tile').nth(1).evaluate((el) => getComputedStyle(el).borderTopColor);
-  assert.equal(selected, 'rgb(14, 14, 14)', 'the selected card is outlined in the site ink, not gold');
+  assert.equal(selected, 'rgb(35, 28, 17)', 'the selected card is outlined in the site ink, not gold');
   assert.equal(new URL(page.url()).hash, `#${ids[1]}`);
   await page.locator(`#${ids[1]} .wn-next`).click();
   assert.deepEqual(await visibleSections(page), [ids[2]]);

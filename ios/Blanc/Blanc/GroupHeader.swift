@@ -11,38 +11,42 @@ struct GroupHeader: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            GroupDot(color: group.color, style: style)
-            Text(group.name).font(BrowserStyle.font(17, semibold: true)).lineLimit(1)
-            Text("\(count)").font(.system(size: 14)).foregroundStyle(style.secondary)
-            Spacer(minLength: 0)
+            // The whole row folds the group; the arrow sits with its name.
             Button {
                 withAnimation { manager.setGroupCollapsed(group.id, !group.collapsed) }
             } label: {
-                Image(systemName: group.collapsed ? "chevron.right" : "chevron.down")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(style.secondary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+                HStack(spacing: 8) {
+                    GroupDot(color: group.color, style: style)
+                    Text(group.name).blancFont(17, semibold: true).lineLimit(1)
+                    Text("\(count)").blancNumeric(14).foregroundStyle(style.secondary)
+                    Image(icon: group.collapsed ? "chevron.right" : "chevron.down")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(style.secondary)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            .accessibilityLabel(SyncCopy.text(group.collapsed ? "group.unfold" : "group.fold"))
+            .accessibilityLabel(group.name)
+            .accessibilityValue("\(count)")
+            .accessibilityHint(SyncCopy.text(group.collapsed ? "group.unfold" : "group.fold"))
             .accessibilityIdentifier("group.fold")
             Menu {
-                Button(SyncCopy.text("groupMenu.rename"), systemImage: "pencil", action: rename)
+                Button(SyncCopy.text("groupMenu.rename"), icon: "pencil", action: rename)
                 Menu(SyncCopy.text("groupMenu.colorLabel")) {
                     Button(SyncCopy.text("groupMenu.colorNone")) { manager.setGroupColor(group.id, nil) }
                     ForEach(SpaceIdentity.presets, id: \.hex) { preset in
                         Button(SyncCopy.text("spaces.color.\(preset.id)")) { manager.setGroupColor(group.id, preset.hex) }
                     }
                 }
-                Button(SyncCopy.text("groupMenu.newTab"), systemImage: "plus") { manager.newTab(inGroup: group.id) }
-                Button(SyncCopy.text("groupMenu.ungroup"), systemImage: "rectangle.stack.badge.minus") {
+                Button(SyncCopy.text("groupMenu.newTab"), icon: "plus") { manager.newTab(inGroup: group.id) }
+                Button(SyncCopy.text("groupMenu.ungroup"), icon: "rectangle.stack.badge.minus") {
                     withAnimation { manager.ungroup(group.id) }
                 }
-                Button(SyncCopy.text("groupMenu.close"), systemImage: "xmark", role: .destructive) {
+                Button(SyncCopy.text("groupMenu.close"), icon: "xmark", role: .destructive) {
                     withAnimation { manager.closeGroup(group.id) }
                 }
             } label: {
-                Image(systemName: "ellipsis")
+                Image(icon: "ellipsis")
                     .font(.system(size: 15, weight: .semibold))
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())

@@ -10,17 +10,46 @@ import Foundation
 /// All start with one tab on example.com.
 enum UITestSeed {
   static var sends: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestSends") }
-  static var favorites: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestFavorites") }
+  static var longHost: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestLongHost") }
+  static var favorites: Bool { longHost || ProcessInfo.processInfo.arguments.contains("-BlancUITestFavorites") }
   static var privateTab: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestPrivate") }
+  /// `-BlancUITestReduceMotion`: as if Reduce Motion were on.
+  static var reduceMotion: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestReduceMotion") }
+  /// `-BlancUITestNoTabDrag`: tabs can't be dragged. On an iPad a long press on a draggable tab starts a
+  /// drag lift beside its menu, and XCTest then waits 60 s for the app to stop animating at every step.
+  static var noTabDrag: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestNoTabDrag") }
+  /// `-BlancUITestPageGeometry`: reports the page's frame and safe area.
+  static var pageGeometry: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestPageGeometry") }
+  /// `-BlancUITestTapPage`: sync off, one local page titled "tapped" once tapped.
+  static var tapPage: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestTapPage") }
+  static let tapPageURL = URL(string: "data:text/html,%3Ctitle%3Eready%3C/title%3E%3Cbody%20style=%22height:100vh;margin:0%22%20onclick=%22document.title='tapped'%22%3E")!
   /// `-BlancUITestStartPage`: sync off, one tab on the Start Page.
   static var startPage: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestStartPage") }
   /// `-BlancUITestTwoTabs`: sync off, example.com (current) and example.org.
-  static var twoTabs: Bool { glance || ProcessInfo.processInfo.arguments.contains("-BlancUITestTwoTabs") }
+  static var twoTabs: Bool { glance || formPage || ProcessInfo.processInfo.arguments.contains("-BlancUITestTwoTabs") }
+  /// `-BlancUITestFormPage`: two tabs, the first a local page with a text
+  /// field, a count of its loads and its own ⌘Y (no network needed).
+  static var formPage: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestFormPage") }
+  static let formPageHTML = """
+    <title>Form</title><meta name="viewport" content="width=device-width">
+    <body style="font: 20px sans-serif; padding: 80px 24px">
+    <input aria-label="Note" style="font-size: 20px"><p id="loads"></p><p id="key">No key yet</p><p id="mode"></p>
+    <script>
+    const loads = Number(sessionStorage.loads || 0) + 1;
+    sessionStorage.loads = loads;
+    document.getElementById('loads').textContent = 'Loaded ' + loads;
+    document.getElementById('mode').textContent = /Mobile/.test(navigator.userAgent) ? 'Phone layout' : 'Desktop layout';
+    addEventListener('keydown', (e) => {
+      if (e.metaKey && e.key === 'y') { e.preventDefault(); document.getElementById('key').textContent = 'Page kept it'; }
+    });
+    </script>
+    """
   /// The second of two tabs in a Glance card over the first (F34).
   static var glance: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestGlance") }
   /// Two tabs side by side (F53), restored from the session as at a relaunch.
   static var split: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestSplit") }
-  static let pageURL = URL(string: "https://example.com/")!
+  static let pageURL = URL(string: longHost
+    ? "https://a-very-long-subdomain-name-that-keeps-going.example.com/" : "https://example.com/")!
   /// `-BlancUITestGroups`: sync off; This iPhone has example.com and
   /// example.org loose and a "Research" group of two example.net pages, and
   /// a "Work" Space holds example.edu (M17).
@@ -41,7 +70,10 @@ enum UITestSeed {
   /// `-BlancUITestAppStore`: the App Store screenshots' and preview's state
   /// (`scripts/ios-app-store-screenshots.sh`); built below, beside the
   /// Shared Spaces seeds it shares a fake Worker with.
-  static var appStore: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestAppStore") }
+  static var appStore: Bool { appStoreIPad || ProcessInfo.processInfo.arguments.contains("-BlancUITestAppStore") }
+  /// `-BlancUITestAppStoreIPad`: the same, with three more paintings loose
+  /// before the group, so the iPad's wider tab grid fills a row.
+  static var appStoreIPad: Bool { ProcessInfo.processInfo.arguments.contains("-BlancUITestAppStoreIPad") }
 
   static func seedSends(into directory: URL) {
     let now = Int64(Date().timeIntervalSince1970 * 1000)
@@ -55,6 +87,19 @@ enum UITestSeed {
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     try? Data(state.utf8).write(to: directory.appendingPathComponent("sync.json"))
     try? Data(sends.utf8).write(to: directory.appendingPathComponent("sync-sends.json"))
+  }
+
+  /// Writes the seeds' sync files, in the order the seeds used to apply them.
+  /// BrowserServices calls this before anything can build the sync engine,
+  /// which reads sync.json once: a file written later reached the walkthrough,
+  /// which reads it again, but not the engine, so after a test that synced the
+  /// walkthrough offered pairing and the pairing view drew no rows.
+  static func seedSyncFiles(into directory: URL) {
+    if groups { seedFavorites(into: directory) }
+    if sharedSeed { seedSharedSpaces(into: directory) }
+    if appStore { seedAppStore(into: directory) }
+    if sends { seedSends(into: directory) }
+    if twoTabs || startPage || tapPage || favorites || privateTab { seedFavorites(into: directory) }
   }
 
   static func seedFavorites(into directory: URL) {
@@ -297,9 +342,15 @@ extension UITestSeed {
 
     static func appStoreState() -> SessionState {
         let museum = TabGroup(id: hex(0xe1), name: "Museum day", color: "#815c02")
+        let iPadOnly = appStoreIPad ? [
+            SavedTab(url: met(435809), title: "The Harvesters"),
+            SavedTab(url: met(438817), title: "The Dance Class"),
+            SavedTab(url: met(435868), title: "The Card Players"),
+        ] : []
         let iphone = SavedSet(tabs: [
             SavedTab(url: met(436535), title: "Wheat Field with Cypresses"),
             SavedTab(url: met(45434), title: "Under the Wave off Kanagawa"),
+        ] + iPadOnly + [
             SavedTab(url: met(437127), title: "Bridge over a Pond of Water Lilies", groupId: museum.id),
             SavedTab(url: met(436524), title: "Sunflowers", groupId: museum.id),
             SavedTab(url: met(437881), title: "Young Woman with a Water Pitcher", groupId: museum.id),

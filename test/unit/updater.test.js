@@ -252,3 +252,11 @@ test('verification start disarms the download stall watchdog (slow verify is not
   assert.equal(delegated, true, 'and it still delegates to the real verifier');
   assert.equal(result, null);
 });
+
+test('the updater treats the other app\'s update as not supported, keeping any built-in check', async () => {
+  assert.equal(typeof autoUpdater.isUpdateSupported, 'function');
+  const blanc = { version: '1.6.0', files: [{ url: 'Blanc-1.6.0-arm64-mac.zip' }], path: 'Blanc-1.6.0-arm64-mac.zip' };
+  const player = { version: '1.6.0', files: [{ url: 'Blanc-Player-1.6.0-arm64-mac.zip' }], path: 'Blanc-Player-1.6.0-arm64-mac.zip' };
+  assert.equal(await autoUpdater.isUpdateSupported(blanc), true, 'this test runs as Blanc');
+  assert.equal(await autoUpdater.isUpdateSupported(player), false, 'Blanc never downloads Player');
+});

@@ -143,6 +143,7 @@ if (TRUSTED_CHROME_DOCUMENTS.has(window.location.href)) {
   openShieldPopover: (anchor) => ipcRenderer.send('chrome:open-shield', anchor),
   selectBlockingProvider: (provider, restart = false) => ipcRenderer.invoke('chrome:blocking-provider', provider, restart),
   openBlockingPopup: () => ipcRenderer.invoke('chrome:blocking-popup'),
+  retryBlocking: () => ipcRenderer.invoke('chrome:blocking-retry'),
   openCapturePopover: (anchor) => ipcRenderer.send('chrome:open-capture', anchor),
   openSpacesMenu: (anchor) => ipcRenderer.send('chrome:open-spaces', anchor),
   openGroupMenu: (groupId, anchor) => ipcRenderer.send('chrome:open-group-menu', groupId, anchor),
@@ -239,6 +240,14 @@ if (TRUSTED_CHROME_DOCUMENTS.has(window.location.href)) {
   siteInfoForgetCertificateException: () => ipcRenderer.invoke('chrome:site-info-forget-certificate-exception'),
   sleepBackgroundTabs: () => ipcRenderer.invoke('chrome:sleep-background-tabs'),
   keepMiniWindow: () => ipcRenderer.invoke('chrome:mini-keep'),
+  // Blanc Player's Island: bring Blanc forward; dismiss or act on the line
+  // under the Island (spec 2026-11-30-blanc-player-reduced-role).
+  switchToBlanc: () => ipcRenderer.send('chrome:player-blanc'),
+  dismissPlayerNotice: () => ipcRenderer.send('chrome:player-notice-dismiss'),
+  runPlayerNoticeAction: () => ipcRenderer.send('chrome:player-notice-action'),
+  // Switch to tabs elsewhere from a mini window (#1734 part 2).
+  listMiniSwitchTabs: () => ipcRenderer.invoke('chrome:mini-switch-tabs'),
+  goToMiniSwitchTab: (key) => ipcRenderer.invoke('chrome:mini-switch-go', key),
   inviteFriend: () => ipcRenderer.invoke('chrome:invite-friend'),
   ...(ONE_PASSWORD_AVAILABLE ? {
     fillLoginFromOnePassword: () => ipcRenderer.invoke('chrome:onepassword-fill'),
@@ -263,6 +272,11 @@ if (TRUSTED_CHROME_DOCUMENTS.has(window.location.href)) {
     const listener = (_e, payload) => callback(payload);
     ipcRenderer.on('chrome:page-tint', listener);
     return () => ipcRenderer.removeListener('chrome:page-tint', listener);
+  },
+  onPageBackdrop: (callback) => {
+    const listener = (_e, payload) => callback(payload);
+    ipcRenderer.on('chrome:page-backdrop', listener);
+    return () => ipcRenderer.removeListener('chrome:page-backdrop', listener);
   },
   onDownloadsActivity: (callback) => {
     const listener = (_e, payload) => callback(payload);

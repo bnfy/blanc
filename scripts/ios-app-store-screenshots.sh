@@ -10,16 +10,25 @@
 #    so the two clocks agree. Writes docs/ios/app-store/captures/.
 # 2. Compose: scripts/ios-app-store-compose.mjs frames each capture with its
 #    caption, from the design in docs/ios/app-store/design/ (the Claude Design
-#    canvas), into docs/ios/app-store/6.9/ and 6.3/. Needs the licensed
-#    Blubird fonts (npm run site:fonts), which are never committed.
+#    canvas), into docs/ios/app-store/6.9/ and 6.3/.
 #
 # Mac only; touches no signing, TestFlight or App Store Connect.
 #
 #   npm run ios:app-store-screenshots              # capture, then compose
 #   npm run ios:app-store-screenshots -- --compose # compose the committed captures
+#
+# With --ipad, the same two steps make the 13" iPad set instead: the
+# captures (AppStoreIPadScreenshotsUITests) on an iPad Pro 13-inch (M5)
+# simulator on iOS 27.2 or later, into captures/ipad-13/, and the iPad
+# artboards alone into docs/ios/app-store/ipad-13/; the iPhone and Duo sets
+# are left as they are.
+#
+#   npm run ios:app-store-screenshots -- --ipad
+#   npm run ios:app-store-screenshots -- --ipad --compose
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+if [ "${1:-}" = "--ipad" ]; then exec bash "$root/scripts/ios-app-store-screenshots-ipad.sh" "${@:2}"; fi
 if [ "${1:-}" = "--compose" ]; then exec node "$root/scripts/ios-app-store-compose.mjs"; fi
 out="$root/docs/ios/app-store/captures"
 name="Blanc App Store 6.9"
@@ -44,10 +53,18 @@ cd "$root/ios/Blanc"
 xcodebuild build-for-testing -project Blanc.xcodeproj -scheme Blanc -destination "id=$udid" \
   -derivedDataPath "$derived" CODE_SIGNING_ALLOWED=NO -quiet
 shot_time="$(date -v+1M +%-I:%M)"
+# simctl refuses a status bar time on the hour ("5:00"); take the minute after.
+case "$shot_time" in *:00) shot_time="$(date -v+2M +%-I:%M)" ;; esac
 xcrun simctl status_bar "$udid" override --time "$shot_time" --dataNetwork wifi --wifiBars 3 \
   --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
 
-rm -rf "$out" && mkdir -p "$out"
+# A fresh install each time, so the seed's Start Page (the sunrise wallpaper,
+# the solid clock) is what the page starts from, not an earlier run's.
+xcrun simctl uninstall "$udid" me.bnfy.blanc 2>/dev/null || true
+xcrun simctl install "$udid" "$derived/Build/Products/Debug-iphonesimulator/Blanc.app"
+
+# Only the phone captures; duo-closed/ and duo-open/ are taken separately.
+mkdir -p "$out" && rm -f "$out"/*.png
 TEST_RUNNER_BLANC_SHOTS_DIR="$out" TEST_RUNNER_BLANC_SHOT_TIME="$shot_time" xcodebuild test-without-building \
   -project Blanc.xcodeproj -scheme Blanc -destination "id=$udid" -derivedDataPath "$derived" \
   -only-testing:BlancUITests/AppStoreScreenshotsUITests \

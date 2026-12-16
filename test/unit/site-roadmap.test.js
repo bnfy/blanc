@@ -12,7 +12,7 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const roadmap = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/src/data/roadmap.json'), 'utf8'));
-const PRODUCTS = new Set(['Blanc Browser', 'Blanc Mail', 'Mobile']);
+const PRODUCTS = new Set(['Blanc Browser', 'Blancmail', 'Mobile']);
 
 test('roadmap keeps the Now, Next and Later stages in order', () => {
   assert.deepEqual(roadmap.stages.map((stage) => stage.id), ['now', 'next', 'later']);

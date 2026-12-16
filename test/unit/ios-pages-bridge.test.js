@@ -54,7 +54,7 @@ function shimFor(host) {
 const lookup = (api, name) => name.split('.').reduce((obj, key) => obj?.[key], api);
 
 test('the iOS shim exposes every member the contract grants a host, and no others', () => {
-  for (const host of ['newtab', 'settings', 'history', 'bookmarks', 'downloads', 'error', 'shortcuts', 'mahjong']) {
+  for (const host of ['settings', 'history', 'bookmarks', 'downloads', 'error', 'shortcuts', 'mahjong']) {
     const { api } = shimFor(host);
     for (const member of BRIDGES.bowserPages.members) {
       const fn = lookup(api, member.name);
@@ -64,18 +64,26 @@ test('the iOS shim exposes every member the contract grants a host, and no other
   }
 });
 
+// The Start Page is the desktop fork's page, which asks native code over its
+// own channel (ios/Blanc/Blanc/StartPageBridge.swift, as Android's
+// blanc_pages_ui.cc answers it); its adapter builds window.bowserPages itself.
+test('the iOS shim leaves the Start Page to the fork page\'s adapter', () => {
+  assert.equal(shimFor('newtab').api, undefined);
+});
+
 test('the iOS shim posts invokes with positional args and delivers events', async () => {
-  const { api, window, posted } = shimFor('newtab');
-  const pending = api.start.focusGroup('g1');
-  assert.deepEqual(JSON.parse(JSON.stringify(posted)), [{ id: 1, group: 'start', method: 'focusGroup', args: ['g1'] }]);
+  const { api, window, posted } = shimFor('history');
+  const pending = api.history.remove('https://example.com/', 5);
+  assert.deepEqual(JSON.parse(JSON.stringify(posted)), [{ id: 1, group: 'history', method: 'remove', args: ['https://example.com/', 5] }]);
   window.__blancResolve(1, true, null);
   assert.equal(await pending, null);
 
+  const settings = shimFor('settings');
   const seen = [];
-  const off = api.start.onVisibility((v) => seen.push(v));
-  window.__blancEmit('start.onVisibility', true);
+  const off = settings.api.settings.onAppearance((v) => seen.push(v));
+  settings.window.__blancEmit('settings.onAppearance', true);
   off();
-  window.__blancEmit('start.onVisibility', false);
+  settings.window.__blancEmit('settings.onAppearance', false);
   assert.deepEqual(seen, [true]);
 });
 
@@ -106,11 +114,60 @@ test('the iOS shim marks only the utility pages as phone pages', () => {
 });
 
 test('every phone page rule is scoped to the iOS mark, so none reaches desktop', () => {
-  const css = read('src/renderer/pages/ios-pages.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = read('src/renderer/pages/ios-pages.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import[^;]*;/g, '');
   const selectors = [...css.matchAll(/([^{}]+)\{/g)].flatMap((m) => m[1].split(','));
   assert.ok(selectors.length > 10);
   for (const selector of selectors) assert.match(selector.trim(), /^:root\[data-platform="ios"\]/, selector);
   for (const file of ['pages.css', 'history.html', 'bookmarks.html', 'shortcuts.html']) {
     assert.ok(!read(`src/renderer/pages/${file}`).includes('ios-pages.css'), `${file} must not load it`);
   }
+});
+
+// Blanc 2.0 on the iPhone: the phone pages draw the eight themes and Allo
+// (docs/superpowers/specs/2026-12-13-ios-blanc-2-0-rebrand-design.md, Pages).
+// The Electron app ships the same src/renderer/pages folder but never loads
+// ios-pages.css, so none of this reaches it.
+const IOS_PAGES_CSS = read('src/renderer/pages/ios-pages.css').replace(/\/\*[\s\S]*?\*\//g, '');
+const VISUAL_THEMES = read('tokens/generated/visual-themes.css');
+
+test('ios-pages.css imports the generated themes before any rule', () => {
+  assert.match(IOS_PAGES_CSS.trim(), /^@import "visual-themes\.css";/);
+  // Served from the bundle's root (BlancPageResolver), the generated file itself.
+  assert.match(SCHEME_HANDLER, /"visual-themes\.css"/);
+  assert.match(read('ios/Blanc/Blanc.xcodeproj/project.pbxproj'), /path = "?\.\.\/\.\.\/tokens\/generated\/visual-themes\.css"?;/);
+  // The Electron app's pages neither carry nor load it.
+  assert.equal(fs.existsSync(path.join(ROOT, 'src/renderer/pages/visual-themes.css')), false);
+  for (const file of fs.readdirSync(path.join(ROOT, 'src/renderer/pages'))) {
+    if (file === 'ios-pages.css' || !/\.(html|css|js)$/.test(file)) continue;
+    assert.ok(!read(`src/renderer/pages/${file}`).includes('visual-themes.css'), `${file} must not load it`);
+  }
+});
+
+function declarations(css, selector) {
+  const out = new Map();
+  for (const block of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (block[1].replace(/@import[^;]*;/g, '').trim() !== selector) continue;
+    for (const decl of block[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out.set(decl[1], decl[2].trim());
+  }
+  return out;
+}
+
+test('the phone pages map their colors to the theme as the fork\'s pages do', () => {
+  // The generated aliases (--bg is the canvas, --text the ink, ...) sit on a
+  // bare :root, which pages.css's own :root, loaded after, would override; the
+  // phone pages restate them under the iOS mark.
+  const generated = [...VISUAL_THEMES.matchAll(/^:root \{([^}]*)\}/gm)][0][1];
+  const aliases = [...generated.matchAll(/(--[\w-]+):\s*(var\(--[\w-]+\));/g)];
+  assert.ok(aliases.length >= 10);
+  const ios = declarations(IOS_PAGES_CSS, ':root[data-platform="ios"]');
+  for (const [, name, value] of aliases) assert.equal(ios.get(name), value, name);
+});
+
+test('the phone pages are set in Allo', () => {
+  const ios = declarations(IOS_PAGES_CSS, ':root[data-platform="ios"]');
+  assert.match(ios.get('--font-text') || '', /^"Allo",/);
+  assert.equal(ios.get('--font-ui'), 'var(--font-text)');
+  // Allo comes from the pages' own copy, already in the folder for the Start
+  // Page's Blancmail card: nothing new for the Electron package.
+  assert.match(read('src/renderer/pages/pages.css'), /font-family: "Allo";\s*src: url\("allo-variable-latin\.woff2"\)/);
 });

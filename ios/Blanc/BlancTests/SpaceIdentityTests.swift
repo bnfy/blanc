@@ -25,24 +25,15 @@ final class SpaceIdentityTests: XCTestCase {
         }
     }
 
-    func testEverySymbolDrawsInsideItsBox() {
+    func testEverySymbolHasTheForksHairlineDrawing() {
         XCTAssertEqual(SpaceIdentity.presets.count, 8)
         XCTAssertEqual(SpaceIdentity.symbolIds.count, 16)
-        let box = CGRect(x: 0, y: 0, width: 24, height: 24)
+        XCTAssertEqual(Set(HairlineIcons.bySpaceSymbol.keys), Set(SpaceIdentity.symbolIds))
         for id in SpaceIdentity.symbolIds {
-            let bounds = SpaceIdentity.symbolPath(id, in: box).boundingRect
-            XCTAssertGreaterThan(bounds.width, 4, id)
-            XCTAssertGreaterThan(bounds.height, 4, id)
-            XCTAssertTrue(box.insetBy(dx: -1, dy: -1).contains(bounds), "\(id) \(bounds)")
+            XCTAssertTrue(SpaceIdentity.isSymbol(id), id)
+            XCTAssertNotNil(UIImage(named: HairlineIcons.bySpaceSymbol[id] ?? ""), id)
         }
-        XCTAssertFalse(SpaceIdentity.glyphPath(in: box).isEmpty)
-    }
-
-    func testArcCommandDrawsAQuarterCircle() {
-        let bounds = SVGPath.parse("M0 10a10 10 0 0 1 10-10").boundingRect
-        XCTAssertEqual(bounds.minX, 0, accuracy: 0.01)
-        XCTAssertEqual(bounds.minY, 0, accuracy: 0.01)
-        XCTAssertEqual(bounds.maxX, 10, accuracy: 0.01)
-        XCTAssertEqual(bounds.maxY, 10, accuracy: 0.01)
+        XCTAssertFalse(SpaceIdentity.isSymbol("planet"))
+        XCTAssertNotNil(UIImage(named: HairlineIcons.spacesGlyph))
     }
 }

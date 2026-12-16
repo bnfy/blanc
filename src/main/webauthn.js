@@ -8,6 +8,7 @@
 // wired via build.mac.provisioningProfile). Main app only: helpers can't
 // carry a profile, so the inherit entitlements must never list the group.
 const { APP_ID: BUNDLE_ID } = require('./app-identity');
+const { FLAVOR } = require('./flavor');
 
 const APPLE_TEAM_ID = 'XYGUCY4498';
 const WEBAUTHN_KEYCHAIN_ACCESS_GROUP = `${APPLE_TEAM_ID}.${BUNDLE_ID}`;
@@ -64,7 +65,11 @@ async function chooseWebAuthnAccount({ dialog, getParentWindow, details, t }) {
  * The access group itself is app-global — Electron offers no per-session
  * opt-out, so private-tab ceremonies can't be selectively disabled.
  */
-function setupWebAuthn({ app, session, dialog, getParentWindow, t, platform = process.platform }) {
+function setupWebAuthn({ app, session, dialog, getParentWindow, t, platform = process.platform, flavor = FLAVOR }) {
+  // Blanc Player carries no keychain-access-groups entitlement and offers no
+  // passkeys (spec 2026-11-29); configuring Touch ID there could advertise an
+  // authenticator whose ceremonies then fail.
+  if (flavor !== 'blanc') return false;
   if (platform !== 'darwin' || typeof app?.configureWebAuthn !== 'function') return false;
 
   try {

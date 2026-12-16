@@ -65,8 +65,13 @@ real fused Electron executable, not the native entrypoint wrapper. See
 for the current evidence and open blockers.
 
 Keep production entitlement restrictions unchanged unless a separate change is
-explicitly reviewed and approved. Missing security/native evidence blocks
-release absent an explicit recorded owner waiver. A vendor email response is
+explicitly reviewed and approved. Every new ECS pin must pass the runtime
+provenance review (R2, revised December 4, 2026, in
+[the ECS runtime security review](ecs-runtime-security-review-2026-10-23.md)):
+matching digests, the same upstream Electron release, the same file set and
+versions on every target, no added notices, and Electron's release notes read.
+Missing security/native evidence blocks release absent an explicit recorded
+owner waiver. A vendor email response is
 not itself a release prerequisite. See [ECS native qualification](ecs-native-qualification.md)
 for the isolated validation workflow, signing limitations and staging-only
 updater boundary; its successful tests do not authorize publication.

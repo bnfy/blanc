@@ -156,6 +156,12 @@
   const pillDomain = document.getElementById('pillDomain');
   const pillSlash = document.getElementById('pillSlash');
   const pillShortcuts = document.getElementById('pillShortcuts');
+  // Blanc Player (spec 2026-11-30-blanc-player-reduced-role).
+  const pillPlayerBrand = document.getElementById('pillPlayerBrand');
+  const pillBlanc = document.getElementById('pillBlanc');
+  const playerNotice = document.getElementById('playerNotice');
+  const playerNoticeText = document.getElementById('playerNoticeText');
+  const playerNoticeAction = document.getElementById('playerNoticeAction');
   const pillFillHint = document.getElementById('pillFillHint');
   const fillHintLabel = blancI18n.t('pill.fillHint', {
     shortcut: isMac ? '⌥⌘P' : `${blancI18n.t('key.ctrl')}+${blancI18n.t('key.shift')}+P`,
@@ -175,6 +181,7 @@
   const pillPrivateChip = document.getElementById('pillPrivateChip');
   const pillSourceChip = document.getElementById('pillSourceChip');
   const pillMiniOpen = document.getElementById('pillMiniOpen');
+  const pillMiniSpaces = document.getElementById('pillMiniSpaces');
   const windowControls = document.getElementById('windowControls');
   const mainMenuButton = document.getElementById('mainMenuButton');
   const glanceCard = document.getElementById('glanceCard');
@@ -185,6 +192,7 @@
   const glanceIdentity = document.querySelector('#glanceHeader .glance-tab-identity');
   let shownGlanceTabId = null;
   const glanceOpenAsTab = document.getElementById('glanceOpenAsTab');
+  const glanceKeepSplit = document.getElementById('glanceKeepSplit');
   const glanceChange = document.getElementById('glanceChange');
   const glanceClose = document.getElementById('glanceClose');
   const glanceBack = document.getElementById('glanceBack');
@@ -470,13 +478,18 @@
 
   // The download-complete sequence, per the design handoff's PORT-CHECKLIST:
   // the waves still at a full vessel, a check pops out of a solid accent disc
-  // for ~3s, and then the vessel stays *held full* until the downloads page is
-  // opened — it does not fall back to the idle glyph. Without this the level,
-  // being derived from in-flight bytes, dropped to zero the instant `active`
-  // emptied, so finishing a download drained the vessel.
+  // for ~3s, and then the vessel stays *held full* — it does not fall back to
+  // the idle glyph. Without this the level, being derived from in-flight
+  // bytes, dropped to zero the instant `active` emptied, so finishing a
+  // download drained the vessel. The held vessel then fades out by itself
+  // (owner, 2026-12-14: it shouldn't need a click to clear), DL_HOLD_MS after
+  // it first held, by acknowledging the downloads as opening them would.
   const DL_CHECK_MS = 3000;
+  const DL_HOLD_MS = 8000;
+  const DL_FADE_MS = 240;
   let lastCompletionSeen = null;
   let checkTimer = null;
+  let holdTimer = null;
 
   // A check knocked out of the disc: the disc paints --accent and sets its own
   // color to --surface-raised, so the stroke reads as a hole in it.
@@ -515,10 +528,20 @@
     }
 
     // Held full is the resting state for an unacknowledged completed download,
-    // so it keys off hasRecent rather than a timer — main clears that when the
-    // downloads page opens, which is exactly step 4 of the sequence.
+    // so it keys off hasRecent — main clears that when the downloads page
+    // opens, or when the hold below runs out.
     const heldFull = hasRecent && active === 0;
     downloadsBtn.classList.toggle('dl-done', heldFull);
+    if (heldFull && !holdTimer) {
+      holdTimer = setTimeout(() => {
+        downloadsBtn.classList.add('dl-leaving');
+        holdTimer = setTimeout(() => window.browserAPI.acknowledgeDownloads(), DL_FADE_MS);
+      }, DL_HOLD_MS);
+    } else if (!heldFull) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+      downloadsBtn.classList.remove('dl-leaving');
+    }
     if (!heldFull && checkTimer) {
       clearTimeout(checkTimer);
       checkTimer = null;
@@ -591,13 +614,7 @@
   /** Short label for a tab's location: host for web pages, page name for
    * internal ones, empty for a blank new tab. */
   function tabDomain(tab) {
-    if (!tab?.url || tab.url.startsWith('blanc://newtab')) return '';
-    try {
-      const u = new URL(viewSourceTarget(tab.url) ?? tab.url);
-      return u.protocol === 'blanc:' ? `blanc://${u.host}` : u.host;
-    } catch {
-      return tab.url;
-    }
+    return TabSections.locationLabel(tab?.url);
   }
 
 
@@ -828,6 +845,9 @@
     shownGlanceTabId = tab.id;
     setFavicon(glanceFavicon, tab);
     glancePrivate.hidden = !tab.private;
+    // Over a split (#1441) there's no split to make: splits hold two tabs,
+    // and the panes already are one.
+    glanceKeepSplit.hidden = (state.splits ?? []).some((split) => split.tabIds.includes(state.activeTabId));
     glanceBack.disabled = !tab.canGoBack;
     const glanceReloadMode = tab.isLoading ? 'stop' : 'reload';
     if (glanceReload.dataset.mode !== glanceReloadMode) {
@@ -855,7 +875,7 @@
   const GLANCE_HOST_FLOOR = 64;
   let glanceHeaderFitKey = '';
   function fitGlanceHeader() {
-    const key = glanceHeader.hidden ? '' : [glanceTitle.textContent, glanceLayout?.card?.header.width ?? ''].join('|');
+    const key = glanceHeader.hidden ? '' : [glanceTitle.textContent, glanceLayout?.card?.header.width ?? '', glanceKeepSplit.hidden].join('|');
     if (key === glanceHeaderFitKey) return;
     glanceHeaderFitKey = key;
     glanceHeader.classList.remove(...GLANCE_HEADER_STEPS);
@@ -1103,9 +1123,11 @@
 
   // ---- Blanc Spaces mark (F41) ----
   // The strip reads the same projection as the Spaces menu and only draws the
-  // current space's mark: its symbol and name on its colour, the grey Spaces
-  // planet (SpaceIdentity.SPACES_GLYPH) when this window is in no space,
-  // nothing before the first space exists.
+  // current space's mark: its symbol and name on its colour, or the grey
+  // Spaces planet (SpaceIdentity.SPACES_GLYPH) when this window is in no
+  // space. The resting Island never shows it (owner, November 11, 2026: the
+  // closed Island keeps its room, and Spaces live in the open Island's ⌘L
+  // footer); it is drawn only in the vertical tabs rail's first row.
   let spaces = { items: [], tint: 'mark' };
   let markedSpace = { id: null, index: -1 };
   let spaceMarkPainted = false;
@@ -1124,22 +1146,23 @@
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   // The menu lines up with the mark but hangs from the Island's bottom edge,
-  // so it never covers the Island (spec D18). In the vertical tabs rail's first
-  // row (vertical-tabs.js placeSpaceMark) it hangs from whichever is lower, the
-  // mark or the Island, so it covers neither.
+  // so it never covers the Island (spec D18). In the vertical tabs rail's header
+  // (vertical-tabs.js placeSpaceMark; on macOS its second row, under the traffic
+  // lights) it hangs from whichever is lower, the mark or the Island, so it
+  // covers neither. With the mark hidden (it is
+  // never shown on the Island) the menu lines up with the Island instead.
   function spacesAnchor() {
-    const bottom = Math.max(stageRect(pillSpace).bottom, stageRect(islandPill).bottom);
-    return { left: stageRect(pillSpace).left, bottom };
+    const anchor = !pillMiniSpaces.hidden ? pillMiniSpaces : pillSpace.hidden ? islandPill : pillSpace;
+    const bottom = Math.max(stageRect(anchor).bottom, stageRect(islandPill).bottom);
+    return { left: stageRect(anchor).left, bottom };
   }
   const spaceMarkOnIsland = () => islandPill.contains(pillSpace);
-  // What depends on where the mark is. On the Island it hides with no Spaces
-  // and marks the Island as carrying one; in the rail's first row it always
-  // shows (with no Spaces, the Spaces glyph offers them) and leaves the Island
-  // alone. vertical-tabs.js calls placed() whenever it moves the mark.
+  // The mark keeps its place in the Island's markup (vertical-tabs.js moves it
+  // back there when tabs leave the rail), but the resting Island never shows
+  // it. In the rail's first row it always shows (with no Spaces, the Spaces
+  // glyph offers them). vertical-tabs.js calls placed() whenever it moves it.
   function placeSpaceMarkState() {
-    const state = pillSpace.dataset.state || 'none';
-    pillSpace.hidden = state === 'none' && spaceMarkOnIsland();
-    islandPill.classList.toggle('has-space', state === 'space' && spaceMarkOnIsland());
+    pillSpace.hidden = spaceMarkOnIsland();
   }
   window.blancSpaceMark = Object.freeze({ placed: placeSpaceMarkState });
   function renderSpaceMark() {
@@ -1182,8 +1205,8 @@
     spaceMarkPainted = true;
   }
   // A switch slides the new mark in from the side it comes from in the list
-  // (moving down the list, content moves up) while the page cluster follows
-  // and the mark settles to its new width — critically damped, no overshoot.
+  // (moving down the list, content moves up) while the mark settles to its
+  // new width — critically damped, no overshoot.
   // Reduce Motion keeps only a cross-fade.
   function animateSpaceSwitch(fromIndex, toIndex, widthBefore) {
     const easing = 'cubic-bezier(.2, .9, .25, 1)';
@@ -1194,12 +1217,6 @@
     const dir = toIndex > fromIndex ? 1 : -1;
     for (const node of [pillSpaceSymbol, pillSpaceName]) {
       node.animate([{ transform: `translateY(${7 * dir}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing });
-    }
-    // The Island's page cluster follows the mark only when the mark is on it.
-    if (spaceMarkOnIsland()) {
-      for (const node of [pillDots, pillFavicon, pillDomain]) {
-        node.animate([{ transform: `translateX(${10 * dir}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing });
-      }
     }
     const widthAfter = pillSpace.hidden ? 0 : pillSpace.getBoundingClientRect().width;
     if (widthBefore && widthAfter && widthBefore !== widthAfter) {
@@ -1225,12 +1242,70 @@
     window.browserAPI.openSpacesMenu({ ...spacesAnchor(), closing });
   });
 
+  // Blanc Player's Island: its name first, Back, Forward and Reload, the
+  // site, and the Blanc button; everything else hides (styles.css
+  // :root[data-flavor="player"]), and the pill opens nothing. The line under
+  // it never takes focus, so the page keeps the keyboard.
+  const PLAYER_NOTICES = {
+    'first-visit': { lead: 'player.notice.firstVisit.lead', body: 'player.notice.firstVisit.body', action: 'player.notice.gotIt' },
+    download: { body: 'player.notice.saved', action: 'player.notice.show' },
+    update: { body: 'player.notice.updateReady', action: 'player.notice.restart' },
+  };
+  let playerNoticeKey = null;
+  function renderPlayer(player) {
+    const root = document.documentElement;
+    if (!player) {
+      if (root.dataset.flavor === 'player') delete root.dataset.flavor;
+      pillPlayerBrand.hidden = true;
+      pillBlanc.hidden = true;
+      playerNotice.hidden = true;
+      return;
+    }
+    if (root.dataset.flavor !== 'player') {
+      root.dataset.flavor = 'player';
+      // A video window's Island is a title, not a button.
+      islandPill.setAttribute('role', 'group');
+      islandPill.setAttribute('tabindex', '-1');
+      islandPill.setAttribute('aria-label', blancI18n.t('player.island.brand'));
+      islandPill.removeAttribute('data-tooltip');
+    }
+    if (reloadBtn.parentElement !== pillNav) pillNav.append(reloadBtn);
+    pillPlayerBrand.hidden = false;
+    pillBlanc.hidden = !player.blancAvailable;
+    const notice = player.notice && PLAYER_NOTICES[player.notice.kind];
+    playerNotice.hidden = !notice;
+    const key = notice ? player.notice.kind : null;
+    if (!notice || key === playerNoticeKey) { playerNoticeKey = key; return; }
+    playerNoticeKey = key;
+    playerNoticeText.replaceChildren();
+    if (notice.lead) {
+      const lead = document.createElement('strong');
+      lead.textContent = blancI18n.t(notice.lead);
+      playerNoticeText.append(lead, ' ');
+    }
+    playerNoticeText.append(blancI18n.t(notice.body));
+    playerNoticeAction.textContent = blancI18n.t(notice.action);
+  }
+  pillBlanc.addEventListener('mousedown', (e) => e.preventDefault());
+  pillBlanc.addEventListener('click', (e) => {
+    e.stopPropagation(); // the pill's own click opens nothing in Player
+    window.browserAPI.switchToBlanc();
+  });
+  playerNoticeAction.addEventListener('mousedown', (e) => e.preventDefault());
+  playerNoticeAction.addEventListener('click', () => {
+    if (playerNoticeKey === 'first-visit') window.browserAPI.dismissPlayerNotice();
+    else window.browserAPI.runPlayerNoticeAction();
+  });
+
   function render() {
-    // Mini Window (#1138): Open in Blanc leads the Island, and the Space mark
-    // hides (CSS), since a mini window holds no Space.
+    renderPlayer(state.player ?? null);
+    // Mini Window (#1138): Open in Blanc leads the Island, and the rail's
+    // Space mark hides (CSS), since a mini window holds no Space.
     const miniWindow = state.miniWindow === true;
     document.documentElement.toggleAttribute('data-mini-window', miniWindow);
     pillMiniOpen.hidden = !miniWindow;
+    pillMiniSpaces.hidden = !miniWindow;
+    pillMiniSpaces.disabled = !state.miniWindowCanMove;
     requestAnimationFrame(() => reportIslandRect());
     // Split View headers follow their pages (title, Back, loading).
     // The rail is a presentation of this same trusted payload, not another
@@ -1349,6 +1424,16 @@
     e.stopPropagation();
     window.browserAPI.keepMiniWindow();
   });
+  // Move to Space (#1734): the Spaces menu, in its move mode. A press while
+  // the menu is open closes it, as the Space mark's does.
+  let miniSpacesPressedWhileOpen = false;
+  pillMiniSpaces.addEventListener('pointerdown', () => { miniSpacesPressedWhileOpen = pillMiniSpaces.getAttribute('aria-expanded') === 'true'; });
+  pillMiniSpaces.addEventListener('mousedown', (e) => e.preventDefault());
+  pillMiniSpaces.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const closing = miniSpacesPressedWhileOpen; miniSpacesPressedWhileOpen = false;
+    window.browserAPI.openSpacesMenu({ ...spacesAnchor(), closing });
+  });
 
   for (const chip of [pillPrivateChip, pillSourceChip]) {
     chip.addEventListener('click', (e) => {
@@ -1408,7 +1493,7 @@
     if (glanceReload.dataset.mode === 'stop') window.browserAPI.stop(state.glanceTabId);
     else window.browserAPI.reload(state.glanceTabId);
   });
-  document.getElementById('glanceKeepSplit').addEventListener('click', (event) => {
+  glanceKeepSplit.addEventListener('click', (event) => {
     event.stopPropagation();
     window.browserAPI.keepGlanceAsSplit();
   });
@@ -1518,7 +1603,9 @@
     edge.addEventListener('pointercancel', endCardDrag);
   }
 
-  islandPill.addEventListener('click', () => window.browserAPI.openIsland());
+  islandPill.addEventListener('click', () => {
+    if (document.documentElement.dataset.flavor !== 'player') window.browserAPI.openIsland();
+  });
   islandPill.addEventListener('keydown', (e) => {
     // Only when the pill itself is focused — a focused child button (tab
     // dot, folded group capsule) must keep its own Enter/Space activation.
@@ -1577,6 +1664,9 @@
     state = payload;
     applyIslandSize(state.islandSize);
     render();
+    // A tab switch hides the last Start Page's wallpaper at once; main sends
+    // the new active tab's (or null) right after.
+    paintBandBackdrop(bandBackdropSpec);
   });
   window.browserAPI.onPageTint(({ id, color }) => {
     const tab = activeTab();
@@ -1584,6 +1674,58 @@
     if (!tab || tab.id !== id || !/^#[0-9a-f]{6}$/i.test(color)) return;
     tab.pageBg = color;
     applyStripTint(tab);
+  });
+  // The active Start Page's wallpaper behind the band (main decides when; it
+  // sends null where the band keeps its sampled color). Only the active tab's
+  // spec paints; the strip under it stays transparent while it shows.
+  const bandBackdrop = document.getElementById('bandBackdrop');
+  const bandBox = bandBackdrop?.firstElementChild;
+  const bandLayers = bandBox ? [...bandBox.children] : [];
+  // The launch Sunrise's sky (pages.css): 2.6s after a 0.15s delay.
+  const bandSunrise = bandBackdrop?.querySelector('.band-sunrise');
+  const SUNRISE_DELAY_MS = 150, SUNRISE_MS = 2600;
+  let bandSunriseAt = null;
+  function paintBandSunrise(at) {
+    if (!bandSunrise || at === bandSunriseAt) return;
+    bandSunriseAt = at;
+    const elapsed = Number.isFinite(at) ? Date.now() - at : Infinity;
+    if (elapsed >= SUNRISE_DELAY_MS + SUNRISE_MS || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      bandSunrise.hidden = true;
+      return;
+    }
+    // Start the same animation where the page's is now.
+    bandSunrise.hidden = true;
+    bandSunrise.style.animationDelay = `${(SUNRISE_DELAY_MS - elapsed) / 1000}s`;
+    void bandSunrise.offsetWidth;
+    bandSunrise.hidden = false;
+  }
+  function paintBandBackdrop(spec) {
+    const shown = !!(spec && bandBox && spec.id === activeTab()?.id && !copySurface);
+    bandBackdrop?.toggleAttribute('hidden', !shown);
+    stripEl.classList.toggle('band-backdrop', shown);
+    paintBandSunrise(shown ? spec.sunriseAt ?? null : null);
+    if (!shown) return;
+    const zoom = Number(spec.zoom) || 1;
+    bandBox.style.zoom = String(zoom);
+    bandBox.style.width = `${Number(spec.width) || 0}px`;
+    bandBox.style.height = `${(Number(spec.height) || 0) + (Number(spec.band) || 0) / zoom}px`;
+    bandLayers.forEach((element, index) => {
+      const layer = spec.layers?.[index];
+      element.hidden = !layer;
+      if (!layer) return;
+      element.classList.toggle('fade', layer.fade === true);
+      element.style.backgroundColor = layer.color;
+      element.style.backgroundImage = layer.image;
+      element.style.backgroundSize = layer.size;
+      element.style.backgroundPosition = layer.position;
+      element.style.backgroundRepeat = layer.repeat;
+      element.style.opacity = String(layer.opacity);
+    });
+  }
+  let bandBackdropSpec = null;
+  window.browserAPI.onPageBackdrop((spec) => {
+    bandBackdropSpec = spec ?? null;
+    paintBandBackdrop(bandBackdropSpec);
   });
   window.browserAPI.onGlanceLayout((layout) => {
     // A newer card (closed, reopened or changed) ends a drag begun on the old one.
@@ -1668,6 +1810,7 @@
     islandPill.classList.toggle('shield-open', shieldOpen && !nativePopup);
     pillShield.setAttribute('aria-expanded', String(shieldOpen && trigger === 'shield'));
     pillSpace.setAttribute('aria-expanded', String(mode === 'spaces'));
+    pillMiniSpaces.setAttribute('aria-expanded', String(mode === 'spaces'));
     islandPill.classList.toggle('spaces-open', mode === 'spaces');
     pillInsecure.setAttribute('aria-expanded', String(shieldOpen && trigger === 'insecure'));
     pillCapture.setAttribute('aria-expanded', String(mode === 'capture'));
@@ -1682,7 +1825,8 @@
     // focus() here lands in a focused document and paints the ring.
     if (restoreTrigger === 'shield') pillShield.focus();
     else if (restoreTrigger === 'insecure') pillInsecure.focus();
-    if (restoreTrigger === 'spaces') pillSpace.focus();
+    // The resting Island hides the mark, so focus goes back to the Island.
+    if (restoreTrigger === 'spaces') (pillSpace.hidden ? islandPill : pillSpace).focus();
     // The side list's group menu closed: its header row forgets the open
     // state, and Escape hands focus back to that header's ⋮.
     if (mode === null && typeof trigger === 'string' && trigger.startsWith('group-menu:')) {

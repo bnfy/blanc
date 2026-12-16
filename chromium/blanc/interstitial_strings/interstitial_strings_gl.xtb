@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<!DOCTYPE translationbundle>
+<translationbundle lang="gl">
+<translation id="4970950628035258848">Adoitas conectarte a este sitio de maneira segura, pero desta vez Blanc non puido usar unha conexión segura. É posible que un atacante estea tentando espiar ou modificar a túa conexión de rede. <ph name="LEARN_MORE" /></translation>
+<translation id="8597192634576702508">Adoitas conectarte a este sitio web de maneira segura, pero desta vez Blanc non puido usar unha conexión segura. É posible que un atacante estea tentando espiar ou modificar a túa conexión de rede. <ph name="LEARN_MORE" /></translation>
+<translation id="6724786711000016096">Este servidor non puido demostrar que é <ph name="DOMAIN" /> porque utiliza un certificado de seguranza no que Blanc ou a configuración do sistema para a encriptación de tráfico web non confían. Isto pode deberse a un erro de configuración ou a que un atacante interceptase a túa conexión. <ph name="BEGIN_VIEW_CERTIFICATE_LINK" />Ver o certificado<ph name="END_VIEW_CERTIFICATE_LINK" /></translation>
+<translation id="8144044507408815364">Para establecer unha conexión segura, é necesario axustar o reloxo correctamente. Isto débese a que os certificados que utilizan os sitios web para identificarse só son válidos durante períodos de tempo específicos. Debido a que o reloxo do dispositivo non está correctamente axustado, Blanc non pode verificar estes certificados.</translation>
+<translation id="7159535524348136013">&lt;h4&gt;Paso 1: Inicia sesión no portal&lt;/h4&gt;
+    &lt;p&gt;Para utilizar redes wifi de lugares como cafeterías ou aeroportos, é necesario iniciar sesión. Para ver a páxina de inicio de sesión, accede a unha páxina que utilice &lt;code&gt;http://&lt;/code&gt;.&lt;/p&gt;
+    &lt;ol&gt;
+    &lt;li&gt;Accede a calquera sitio web que comece por &lt;code&gt;http://&lt;/code&gt;, como &lt;a href="http://example.com" target="_blank"&gt;http://example.com&lt;/a&gt;.&lt;/li&gt;
+    &lt;li&gt;Inicia sesión na páxina de inicio de sesión que se abre para poder utilizar Internet.&lt;/li&gt;
+    &lt;/ol&gt;
+    &lt;h4&gt;Paso 2: Abre a páxina nunha ventá do modo de incógnito (só en ordenadores)&lt;/h4&gt;
+    &lt;p&gt;Nunha ventá do modo de incógnito, abre a páxina que estabas a visitar.&lt;/p&gt;
+    &lt;p&gt;Se a páxina se abre, unha extensión de Blanc non funciona correctamente. Para solucionar o erro, desactiva a extensión.&lt;/p&gt;
+    &lt;h4&gt;Paso 3: Actualiza o sistema operativo&lt;/h4&gt;
+    &lt;p&gt;Asegúrate de que o dispositivo estea actualizado.&lt;/p&gt;
+    &lt;h4&gt;Paso 4: Desactiva temporalmente o antivirus&lt;/h4&gt;
+    &lt;p&gt;Verás este erro se tes un software de antivirus que proporciona "Protección HTTPS" ou "Análise de HTTPS". Este software evita que Blanc ofreza seguranza.&lt;/p&gt;
+    &lt;p&gt;Para solucionar o problema, desactiva o software de antivirus. Se a páxina funciona despois de desactivalo, desactívao cando navegues por sitios seguros.&lt;/p&gt;
+    &lt;p&gt;Lembra volver activar o programa de antivirus cando remates.&lt;/p&gt;
+    &lt;h4&gt;Paso 5: Recibe axuda adicional&lt;/h4&gt;
+    &lt;p&gt;Se aínda ves este erro, contacta co propietario do sitio web.&lt;/p&gt;</translation>
+<translation id="6709140504347798527">&lt;p&gt;Verás este erro se tes o software Superfish no teu ordenador Windows.&lt;/p&gt;
+      &lt;p&gt;Sigue estes pasos para desactivar temporalmente o software e poder acceder á web. Precisarás privilexios de administrador.&lt;/p&gt;
+      &lt;ol&gt;
+      &lt;li&gt;Fai clic en &lt;strong&gt;Inicio&lt;/strong&gt; e, a continuación, busca e selecciona &lt;strong&gt;Consultar servizos locais&lt;/strong&gt;
+      &lt;li&gt;Selecciona &lt;strong&gt;VisualDiscovery&lt;/strong&gt;
+      &lt;li&gt;En &lt;strong&gt;Tipo de inicio&lt;/strong&gt;, selecciona &lt;strong&gt;Desactivado&lt;/strong&gt;
+      &lt;li&gt;En &lt;strong&gt;Estado do servizo&lt;/strong&gt;, fai clic en &lt;strong&gt;Parar&lt;/strong&gt;
+      &lt;li&gt;Fai clic en &lt;strong&gt;Aplicar&lt;/strong&gt; e, a continuación, fai clic en &lt;strong&gt;Aceptar&lt;/strong&gt;
+      &lt;li&gt;Accede ao &lt;a href="https://support.google.com/chrome/answer/6098869"&gt;Centro de axuda de Blanc&lt;/a&gt; para obter información sobre como eliminar permanentemente o software do ordenador
+      &lt;/ol&gt;</translation>
+<translation id="3723878031728873525">"Hai software no teu ordenador que está evitando que Blanc se conecte de forma segura á web" (só para ordenadores con Windows)</translation>
+<translation id="6277940714055287001">Blanc inclúe funcións de seguranza para protexerte cando navegas, como, por exemplo, Navegación segura de Google, que <ph name="BEGIN_LINK" />detectou hai pouco software daniño<ph name="END_LINK" /> no sitio ao que tentaches acceder.</translation>
+<translation id="6101813002199347308">Os atacantes do sitio que tentaches visitar poderían enganarte para que instales software daniño que afecte á túa navegación (por exemplo, que cambie a túa páxina de inicio ou mostre máis anuncios nos sitios aos que accedas). Blanc recoméndache encarecidamente volver a un sitio seguro para evitar danos. <ph name="BEGIN_LEARN_MORE_LINK" />Máis información sobre esta advertencia<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1595750899109895817">Adoitas conectarte a este sitio web de maneira segura, pero desta vez Blanc non puido usar unha conexión segura. É posible que un atacante estea tentando espiar ou modificar a túa conexión de rede. <ph name="BEGIN_LEARN_MORE_LINK" />Máis información sobre esta advertencia<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2478887852680052282">Adoitas conectarte a este sitio web de maneira segura, pero desta vez Blanc non puido usar unha conexión segura. É posible que un atacante estea tentando espiar ou modificar a túa conexión de rede. <ph name="BEGIN_LEARN_MORE_LINK" />Máis información sobre esta advertencia<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="2566950978803784372">Este problema prodúcese por causa dun certificado instalado por ti ou por outra persoa no teu dispositivo. Sábese que este certificado se utiliza para supervisar e interceptar redes, e Blanc non confía nel. Aínda que existen algunhas situacións lexítimas para a supervisión, como no caso de redes de empresas ou de centros educativos, Blanc quere asegurarse de que sexas consciente do que acontece, inda que non poidas facer nada ao respecto. A supervisión pode levarse a cabo en calquera navegador ou aplicación que acceda á Web.</translation>
+<translation id="5465799373566729312">Blanc inclúe funcións de seguranza para protexerte cando navegas, como, por exemplo, Navegación segura de Google, que <ph name="BEGIN_LINK" />detectou hai pouco software malicioso<ph name="END_LINK" /> no sitio ao que tentaches acceder.</translation>
+<translation id="179953318248952746">Os atacantes do sitio que tentaches visitar poderían instalar software daniño que roube ou elimine contido como os teus contrasinais, fotos, mensaxes ou números de tarxetas de crédito. Blanc recoméndache encarecidamente volver a un sitio seguro. <ph name="BEGIN_LEARN_MORE_LINK" />Máis información sobre esta advertencia<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="4188578826354286045">Unha aplicación está evitando que Blanc se conecte de forma segura a este sitio</translation>
+<translation id="9215893682428464876">Blanc inclúe funcións de seguranza para protexerte cando navegas, como, por exemplo, Navegación segura de Google, que <ph name="BEGIN_LINK" />detectou hai pouco phishing<ph name="END_LINK" /> no sitio ao que tentaches acceder. Os sitios de phishing fanse pasar por outros sitios para enganarte.<ph name="NEW_LINE" />Ás veces, mesmo os sitios que adoitan ser seguros poden verse vulnerados por atacantes. <ph name="BEGIN_ERROR_LINK" />Infórmanos<ph name="END_ERROR_LINK" /> se consideras que se cometeu un erro e que o sitio non representa ningún perigo.</translation>
+<translation id="161192476529020096">Os atacantes do sitio que tentaches visitar poderían enganarte para que instales software ou reveles información como os teus contrasinais, números de teléfono ou tarxetas de crédito. Blanc recoméndache encarecidamente volver a un sitio seguro. <ph name="BEGIN_LEARN_MORE_LINK" />Máis información sobre esta advertencia<ph name="END_LEARN_MORE_LINK" /></translation>
+<translation id="1276041929512448348"><ph name="BEGIN_ENHANCED_PROTECTION_LINK" />Activa a protección mellorada<ph name="END_ENHANCED_PROTECTION_LINK" /> para dispor do máximo nivel de seguranza de Blanc</translation>
+<translation id="5020743091607744527">Non se pode visitar <ph name="SITE" /> nestes momentos porque o sitio web enviou credenciais codificadas que Blanc non pode procesar. Os erros e ataques da rede normalmente son temporais, polo que é probable que esta páxina funcione máis tarde.</translation>
+<translation id="1182193403952659309">Normalmente, <ph name="SITE" /> encripta a túa información para protexela. Nesta ocasión, cando Blanc tentou conectar con <ph name="SITE" />, o sitio web devolveu credenciais estrañas e incorrectas. É posible que un atacante tentase facerse pasar por <ph name="SITE" /> ou que a pantalla de inicio de sesión de wifi interrompese a conexión. Non obstante, a túa información segue a salvo porque Blanc detivo a conexión antes de intercambiar datos.</translation>
+</translationbundle>
