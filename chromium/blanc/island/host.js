@@ -3757,6 +3757,7 @@
     const frames = [strip, floatPill, overlay];
     const header = document.getElementById('headerBackdrop');
     const extensions = document.getElementById('extensionsPanel');
+    const settingsControls = ['settingsSheetTabs', 'settingsSheetClose'].map(id => document.getElementById(id));
     const mark = node => {
       if (!node) return;
       if (enabled) node.dataset.nativeGlass = 'on';
@@ -3774,7 +3775,7 @@
       const cards = panel ? [panel, ...popovers] : [];
       pills.forEach(mark);
       if (cards.length) mark(overlay.contentDocument.documentElement);
-      const toned = [...pills, ...cards, extensions].filter(Boolean);
+      const toned = [...pills, ...cards, extensions, ...settingsControls].filter(Boolean);
       toned.forEach(node => node.removeAttribute('data-glass-dark'));
       if (!enabled) return;
 
@@ -3795,10 +3796,11 @@
         if (raf) return;
         raf = requestAnimationFrame(() => { raf = 0; invalidate(); });
       }
-      for (const node of [...frames, extensions, ...pills, ...cards].filter(Boolean)) {
+      const watched = [...frames, ...toned, settingsSheet];
+      for (const node of watched) {
         sizes.observe(node, { box: 'border-box' });
       }
-      for (const node of [hostRoot, ...frames, extensions, ...pills, ...cards,
+      for (const node of [hostRoot, ...watched,
           overlay.contentDocument?.getElementById('panelAnchor'), overlay.contentDocument?.body,
           ...frames.map(frame => frame.contentDocument?.documentElement),
           strip.contentDocument?.getElementById('strip')].filter(Boolean)) {
@@ -3850,6 +3852,9 @@
           if (!covered && (i || !hostRoot.hasAttribute('data-strip-covered'))) add(pill, frames[i]);
         }
         for (const card of popovers) add(card, overlay);
+        // Settings keeps the pill above it. Only its two floating controls
+        // get material, never the card or the native page inside it.
+        for (const control of settingsControls) add(control);
         if (moving.some(node => node.getAnimations().some(a => a.playState === 'running'))) schedule();
 
         const surface = getComputedStyle(hostRoot).getPropertyValue('--surface').trim();

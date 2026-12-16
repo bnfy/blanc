@@ -145,10 +145,16 @@ test('nothing assumes the Island sits in the browser view', () => {
 test('only floating faces lose fill and blur, with opaque surfaces for Reduce Transparency', () => {
   for (const [source, start] of [[css, '#strip:has('], [hostCss, ':root[data-native-glass']]) {
     const rules = source.slice(source.indexOf(start)).replace(/\/\*[^]*?\*\//g, '');
-    assert.doesNotMatch(rules, /vertical|rail|settings|sheet|newtab|glance|findBar|capturePop/i);
+    assert.doesNotMatch(rules, /vertical|rail|newtab|glance|findBar|capturePop/i);
+    if (source === css) assert.doesNotMatch(rules, /settings|sheet/i);
     const paints = [...rules.matchAll(/([^{}]+)\{([^{}]*background:[^{}]*)\}/g)];
     assert.ok(paints.length >= 2);
     for (const [, selector, body] of paints) {
+      if (/settings|sheet/i.test(selector)) {
+        for (const part of selector.trim().split(',')) {
+          assert.match(part.trim(), /^:root\[data-native-glass="on"\] #settingsSheet(Tabs|Close)$/);
+        }
+      }
       if (/background: var\(--surface\)/.test(body)) {
         assert.ok(selector.includes('[data-glass-solid]'));
       } else {
@@ -195,9 +201,12 @@ function harness() {
   overlay.contentWindow.blancGlassSurfaces = {panel, popovers: [shield, spaces, switcher]};
   for (const n of [panel, shield, spaces, switcher, extensionsPanel, floatPill]) n.visible = false;
   const excluded = {verticalTabsRail: node(), settingsSheet: node(), sheet: node(), newtab: node()};
+  const settingsSheetTabs = node(210, 88, 343, 34), settingsSheetClose = node(1038, 89, 32, 32);
+  settingsSheetTabs.visible = settingsSheetClose.visible = false;
   const context = {
-    hostRoot, strip, floatPill, overlay, darkScheme: node(), devicePixelRatio: 2, innerWidth: 1000,
-    document: {getElementById: key => ({headerBackdrop, extensionsPanel, ...excluded})[key]},
+    hostRoot, strip, floatPill, overlay, settingsSheet: excluded.settingsSheet,
+    darkScheme: node(), devicePixelRatio: 2, innerWidth: 1000,
+    document: {getElementById: key => ({headerBackdrop, extensionsPanel, settingsSheetTabs, settingsSheetClose, ...excluded})[key]},
     stripH: () => 68, getComputedStyle: () => ({getPropertyValue: () => color}),
     DOMMatrixReadOnly: class { constructor(scale) { this.a = +scale; } },
     requestAnimationFrame(fn) { callbacks.set(++id, fn); return id; },
@@ -228,9 +237,40 @@ function harness() {
   }
   const dirty = () => changes?.([{attributeName: 'style'}]);
   return {...context, panel, pill, shield, spaces, switcher, chrome, floating, extensionsPanel,
+    settingsSheetTabs, settingsSheetClose,
     headerBackdrop, excluded, callbacks, messages, turn, dirty, tint: v => { color = v; dirty(); },
     last: () => messages.at(-1)[0]};
 }
+
+test('Settings floats only the switcher and Close above the opaque card', () => {
+  const h = harness();
+  h.setNativeGlass(true);
+  h.turn();
+  const [pill] = h.last();
+  const tabs = h.settingsSheetTabs, close = h.settingsSheetClose;
+  tabs.visible = close.visible = true;
+  h.dirty(); h.turn();
+  assert.deepEqual(h.last(), [pill,
+    {x: 210, y: 88, width: 343, height: 34, radius: 17},
+    {x: 1038, y: 89, width: 32, height: 32, radius: 16}]);
+  assert.ok(!h.pill.hasAttribute('data-glass-covered'));
+  close.x = 610;
+  tabs.width = 301;
+  h.hostRoot.dataset.bandTone = 'dark';
+  h.dirty(); h.turn();
+  assert.equal(h.last()[2].x, 610);
+  assert.equal(h.last()[1].width, 301);
+  assert.ok([tabs, close].every(n => n.hasAttribute('data-glass-dark')));
+  assert.ok(!h.settingsSheet.hasAttribute('data-glass-dark'));
+  tabs.visible = close.visible = false;
+  h.dirty(); h.turn();
+  assert.deepEqual(h.last(), [pill]);
+  h.setNativeGlass(false);
+  assert.ok([tabs, close].every(n => !n.hasAttribute('data-glass-dark')));
+  assert.match(hostCss, /\.settings-sheet-card\s*\{[^}]*background: var\(--canvas\)/);
+  assert.match(hostCss, /:root\[data-native-glass="on"\] \.settings-sheet-head\s*\{[^}]*bottom: 100%/);
+  assert.match(hostCss, /:root\[data-native-glass="on"\] #settingsSheetTabs,\s*:root\[data-native-glass="on"\] #settingsSheetClose\s*\{[^}]*background: transparent/);
+});
 
 test('off stays silent, late frames inherit the opt-in and a live disable cancels pending frames', () => {
   const h = harness();
