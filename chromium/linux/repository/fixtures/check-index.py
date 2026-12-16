@@ -74,6 +74,16 @@ class IndexCheck(unittest.TestCase):
                 popen.return_value.wait.return_value = 0
                 self.assertEqual(metadata.deb_appdata(Path(tmp) / 'p.deb'), self.APPDATA)
                 self.assertEqual(popen.call_args.args[0][:2], ['dpkg-deb', '--fsys-tarfile'])
+            # Chromium 160 packages install it under metainfo/.
+            payload = io.BytesIO()
+            with tarfile.open(fileobj=payload, mode='w') as tar:
+                for name, data in [('./usr/share/metainfo/blanc-beta.metainfo.xml', self.APPDATA)]:
+                    info = tarfile.TarInfo(name); info.size = len(data)
+                    tar.addfile(info, io.BytesIO(data))
+            with patch('subprocess.Popen') as popen:
+                popen.return_value.stdout = io.BytesIO(payload.getvalue())
+                popen.return_value.wait.return_value = 0
+                self.assertEqual(metadata.deb_appdata(Path(tmp) / 'p.deb'), self.APPDATA)
             empty = io.BytesIO()
             tarfile.open(fileobj=empty, mode='w').close()
             with patch('subprocess.Popen') as popen:

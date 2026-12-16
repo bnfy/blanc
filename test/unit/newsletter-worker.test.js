@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync } = require('node:fs');
+const { existsSync, readFileSync } = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
@@ -166,7 +166,7 @@ test('an address enters the list only after confirmation and can self-unsubscrib
   // The HTML part is the branded layout and carries the same link.
   assert.ok(mail.html.includes(`href="${confirmationUrl}"`), 'HTML button links to the confirmation URL');
   assert.ok(mail.html.includes('src="https://blanc.day/press/blanc-lockup-ink-480.png"'), 'HTML shows the Blanc lockup');
-  assert.match(mail.html, /background-color:#F8F2E8/, 'HTML sits on Blanc White');
+  assert.match(mail.html, /background-color:#F5EFE1/, 'HTML sits on Champagne');
 
   const confirmed = await worker.fetch(new Request(confirmationUrl), env);
   assert.equal(confirmed.status, 200);
@@ -774,20 +774,23 @@ test('missing Worker configuration is logged by name only', async (t) => {
 });
 
 test('the branded email layout escapes text and keeps the lockup PNG served by the site', async () => {
-  const { renderEmail, LOCKUP_URL, FONT_URL } = await import(pathToFileURL(path.resolve(__dirname, '../../cloudflare/newsletter-worker/src/email.js')));
+  const { renderEmail, LOCKUP_URL, FONT_URL, DISPLAY_FONT_URL } = await import(pathToFileURL(path.resolve(__dirname, '../../cloudflare/newsletter-worker/src/email.js')));
   const html = renderEmail({ heading: 'A <b> & "c"', paragraphs: ['x < y', { lead: 'L&', text: '<i>' }], action: { label: 'Go', url: 'https://blanc.day/?a=1&b=2' } });
   assert.ok(html.includes('A &lt;b&gt; &amp; &quot;c&quot;'));
   assert.ok(html.includes('x &lt; y'));
   assert.ok(html.includes('L&amp;</strong> &lt;i&gt;'));
   assert.ok(html.includes('href="https://blanc.day/?a=1&amp;b=2"'));
   assert.ok(!/<svg|\.webp/.test(html), 'no SVG or WebP, which email clients drop');
-  // The only <style> declares the web font; everything else is inline.
-  assert.deepEqual(html.match(/<style>[^<]*<\/style>/g), [`<style>@font-face{font-family:'Instrument Sans';src:url(${FONT_URL}) format('woff2');font-weight:400 700;font-stretch:75% 100%;font-style:normal;}</style>`]);
-  assert.ok(!/Newsreader|Inter,/.test(html), 'emails no longer use Newsreader or Inter');
-  const fontFile = readFileSync(path.resolve(__dirname, '../../site/public', `.${new URL(FONT_URL).pathname}`));
-  assert.deepEqual(fontFile, readFileSync(path.resolve(__dirname, '../../src/renderer/pages/instrument-sans-latin-wdth-normal.woff2')), 'site serves the app\'s own Instrument Sans file');
+  // The only <style> declares the website's two Allo faces; everything else is inline.
+  assert.deepEqual(html.match(/<style>[^<]*<\/style>/g), [`<style>@font-face{font-family:'Allo Text';src:url(${FONT_URL}) format('woff2');font-weight:400 700;font-style:normal;}@font-face{font-family:'Allo Display';src:url(${DISPLAY_FONT_URL}) format('woff2');font-weight:900;font-style:normal;}</style>`]);
+  assert.ok(!/Newsreader|Inter,|Instrument Sans/.test(html), 'emails use neither Newsreader, Inter nor Instrument Sans');
+  // The tagline was retired on December 12, 2026 (owner).
+  assert.ok(!/little less browser/i.test(html), 'no tagline');
+  for (const url of [FONT_URL, DISPLAY_FONT_URL]) {
+    assert.ok(existsSync(path.resolve(__dirname, '../../site/public', `.${new URL(url).pathname}`)), `site serves ${url}`);
+  }
   const headers = readFileSync(SITE_HEADERS_PATH, 'utf8');
-  assert.match(headers, /\/fonts\/instrument-sans\/\*\n  ! Cross-Origin-Resource-Policy\n  Access-Control-Allow-Origin: \*/, 'mail apps on other origins may load the font');
+  assert.match(headers, /\/fonts\/allo\/\*\n  ! Cross-Origin-Resource-Policy\n  Access-Control-Allow-Origin: \*/, 'mail apps on other origins may load the fonts');
   assert.match(headers, /\/press\/blanc-lockup-ink-480\.png\n  ! Cross-Origin-Resource-Policy/, 'mail apps on other origins may load the lockup');
   assert.match(headers, /\/press\/blanc-mail-lockup-ink-480\.png\n  ! Cross-Origin-Resource-Policy/, 'mail apps on other origins may load the Blanc Mail lockup');
   assert.match(headers, /\/email\/\*\n  ! Cross-Origin-Resource-Policy/, 'mail apps on other origins may load broadcast images');
@@ -795,7 +798,8 @@ test('the branded email layout escapes text and keeps the lockup PNG served by t
   assert.deepEqual([mailLockup.readUInt32BE(16), mailLockup.readUInt32BE(20)], [480, 93], 'Blanc Mail lockup PNG is 480 × 93, drawn at 220 × 43 by Blanc Mail\'s emails');
   const published = new URL(LOCKUP_URL).pathname;
   const file = readFileSync(path.resolve(__dirname, '../../site/public', `.${published}`));
-  assert.deepEqual([file.readUInt32BE(16), file.readUInt32BE(20)], [480, 138], 'lockup PNG is 480 × 138, drawn at 160 × 46');
+  assert.deepEqual([file.readUInt32BE(16), file.readUInt32BE(20)], [480, 142], 'lockup PNG is 480 × 142, drawn at 160 × 47');
+  assert.ok(html.includes('width="160" height="47"'), 'the lockup keeps its shape');
 });
 
 const SYNC_PATH = path.resolve(__dirname, '../../cloudflare/newsletter-worker/src/resend-sync.js');

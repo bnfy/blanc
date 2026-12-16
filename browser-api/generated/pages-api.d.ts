@@ -133,6 +133,10 @@ export interface ErrorPagesAPI {
   errorPage: {
     /** Continue past this tab's certificate warning for the session. Takes no arguments: main reads the tab's own recorded failure and re-checks eligibility. IPC: invoke `pages:error:continue-unsafe`. */
     continueUnsafe: () => Promise<unknown>;
+    /** Whether uBlock Origin has failed in this tab's profile and can be restarted from the page. Takes no arguments: main reads the tab's own profile. IPC: invoke `pages:error:blocking-restartable`. */
+    blockingRestartable: () => Promise<boolean>;
+    /** Restart uBlock Origin for this tab's profile after it failed, then retry the address this error page shows. Resolves to whether uBlock Origin is filtering again. Takes no arguments. IPC: invoke `pages:error:blocking-restart`. */
+    restartBlocking: () => Promise<boolean>;
   };
 }
 

@@ -19,7 +19,7 @@ on:
           - release
           - validation
       tag:
-        description: "Release tag to build and upload to (required in release mode)"
+        description: "Release tag to build (required in release mode): vX.Y.Z for Blanc, player-vX.Y.Z for Blanc Player"
         required: false
       runtime:
         description: "Runtime: official Electron, or castLabs ECS with Widevine (public package)"
@@ -53,7 +53,7 @@ on:
         default: false
         type: boolean
       flavor:
-        description: "Which app: Blanc, or Blanc Player (private ECS validation builds only)"
+        description: "Which app: Blanc, or Blanc Player (ECS only; a Player release hands its files to scripts/release-player.sh)"
         required: false
         default: blanc
         type: choice
@@ -94,10 +94,14 @@ jobs:
         run: |
           case "$RELEASE_RUNTIME" in official|ecs) ;; *) echo "Unknown release runtime" >&2; exit 1 ;; esac
           case "${RELEASE_FLAVOR:-blanc}" in blanc|player) ;; *) echo "Unknown flavor" >&2; exit 1 ;; esac
-          # Blanc Player (spec 2026-11-29): a private ECS validation build only.
-          # It never reaches a release, a tag or a candidate/qualification job.
-          if [ "$RELEASE_FLAVOR" = player ] && { [ "$RELEASE_MODE" != validation ] || [ "$RELEASE_RUNTIME" != ecs ]; }; then
-            echo "Blanc Player builds only as private ECS validation artifacts" >&2
+          # Blanc Player (specs 2026-11-29 and 2026-12-13): ECS only, never a
+          # candidate/qualification job (the ECS rule below refuses those). A
+          # Player release builds its player-vX.Y.Z source tag and hands the
+          # signed files back as Actions artifacts: scripts/release-player.sh
+          # publishes them to bnfy/blanc-player. This repository's releases,
+          # which Blanc's updater reads, never receive a Player file.
+          if [ "$RELEASE_FLAVOR" = player ] && [ "$RELEASE_RUNTIME" != ecs ]; then
+            echo "Blanc Player builds only on the ECS runtime" >&2
             exit 1
           fi
           # Public ECS packages: release mode uploads to the draft; validation
@@ -132,7 +136,12 @@ jobs:
           fi
           case "$RELEASE_MODE" in release|validation) ;; *) exit 1 ;; esac
           case "$RELEASE_PLATFORM" in all|windows|linux) ;; *) exit 1 ;; esac
-          if [ "$RELEASE_MODE" = release ]; then
+          if [ "$RELEASE_MODE" = release ] && [ "$RELEASE_FLAVOR" = player ]; then
+            [[ "$RELEASE_TAG" =~ ^player-v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+              echo "A Blanc Player release tag must be a stable version such as player-v1.56.0" >&2
+              exit 1
+            }
+          elif [ "$RELEASE_MODE" = release ]; then
             [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([+-][0-9A-Za-z.-]+)?$ ]] || {
               echo "Release tag must be a version such as v1.17.0" >&2
               exit 1
@@ -1397,12 +1406,16 @@ jobs:
           retention-days: 3
 
   # Blanc Player (spec docs/superpowers/specs/2026-11-29-blanc-player-identity-design.md):
-  # this source built under Player's identity on the ECS runtime, as private
-  # three-day validation artifacts only. validate-inputs refuses a Player
-  # release, so these jobs hold no release, attestation or write grants.
+  # this source built under Player's identity on the ECS runtime. Validation
+  # runs keep three-day private artifacts; a release run (spec
+  # 2026-12-13-blanc-player-first-release-design.md) builds the player-vX.Y.Z
+  # tag and keeps its signed files as seven-day artifacts for
+  # scripts/release-player.sh, which verifies and publishes them to
+  # bnfy/blanc-player. These jobs hold no write grant of any kind; provenance
+  # comes from player-attest, which never sees a signing credential.
   player-windows:
     needs: validate-inputs
-    if: ${{ inputs.flavor == 'player' && inputs.mode == 'validation' && (inputs.platform == 'all' || inputs.platform == 'windows') }}
+    if: ${{ inputs.flavor == 'player' && (inputs.mode == 'validation' || inputs.mode == 'release') && (inputs.platform == 'all' || inputs.platform == 'windows') }}
     runs-on: windows-latest
     # VMP signing needs the protected EVS account; its reviewer approves each run.
     environment: ecs-signing
@@ -1419,7 +1432,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ inputs.mode == 'release' && inputs.tag || github.ref }}
 
       - name: Bind the build to the exact approved source commit
         shell: bash
@@ -1436,6 +1449,18 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+
+      - name: Verify the Player source tag names this version
+        if: ${{ inputs.mode == 'release' }}
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          [ "player-v$VERSION" = "$RELEASE_TAG" ] || {
+            echo "Tag/version mismatch: $RELEASE_TAG vs package $VERSION" >&2
+            exit 1
+          }
 
       - name: Require uBlock distribution clearance
         run: npm run ublock:distribution
@@ -1464,6 +1489,7 @@ jobs:
       - name: Build Player
         shell: bash
         env:
+          RELEASE_MODE: ${{ inputs.mode }}
           AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
           AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
           AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
@@ -1477,6 +1503,11 @@ jobs:
           BLANC_ECS_RELEASE_PIPELINE=1 node scripts/build-ecs-production.cjs --release --flavor player --win --x64
           VERSION=$(node -p "require('./package.json').version")
           [ -f "dist/Blanc-Player-Setup-$VERSION.exe" ] || { echo "Player installer missing" >&2; exit 1; }
+          if [ "$RELEASE_MODE" = release ]; then
+            for f in "dist/Blanc-Player-Setup-$VERSION.exe.blockmap" dist/latest.yml; do
+              [ -f "$f" ] || { echo "Expected release file missing: $f" >&2; exit 1; }
+            done
+          fi
 
       - name: Remove EVS credentials after signing
         if: ${{ always() }}
@@ -1528,6 +1559,32 @@ jobs:
             timestampAuthority = $installerSignature.TimeStamperCertificate.Subject
           } | ConvertTo-Json | Set-Content -Encoding utf8NoBOM dist/windows-signature.json
 
+      # Release runs build the player-vX.Y.Z tag, which may predate this
+      # smoke; it comes from the workflow commit, as Blanc's smoke harness does.
+      - name: Load the Player playback smoke from the workflow commit
+        shell: bash
+        env:
+          VERIFICATION_SHA: ${{ github.sha }}
+        run: |
+          git fetch --no-tags origin "$VERIFICATION_SHA"
+          git show "$VERIFICATION_SHA:test/desktop/player-drm-smoke.mjs" > test/desktop/player-drm-smoke.mjs
+
+      - name: Verify protected playback after a handoff
+        shell: pwsh
+        run: |
+          $env:BLANC_PACKAGED_EXECUTABLE = (Resolve-Path 'dist/win-unpacked/Blanc Player.exe').Path
+          node test/desktop/player-drm-smoke.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'Blanc Player protected playback failed' }
+
+      - name: Preserve Player playback evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Blanc-Player-Windows-${{ github.run_id }}-playback-evidence
+          if-no-files-found: warn
+          retention-days: 7
+          path: output/ecs-production/player-drm-*.json
+
       # Installs the latest public Blanc first, so the check sees Player beside
       # a real Blanc: Blanc's registration and the user's choice must not move.
       - name: Verify Player never registers as a browser beside an installed Blanc
@@ -1549,6 +1606,7 @@ jobs:
             -BlancInstaller $blancInstaller[0].FullName
 
       - name: Upload private Player validation artifact
+        if: ${{ inputs.mode == 'validation' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: Blanc-Player-Windows-${{ github.run_id }}-validation
@@ -1558,20 +1616,35 @@ jobs:
             dist/Blanc-Player-Setup-*.exe
             dist/windows-signature.json
 
+      # Release runs: the signed files for scripts/release-player.sh, which
+      # checks every byte against latest.yml, the manifest and this run's
+      # provenance before anything is published.
+      - name: Keep the signed Player release files for publication
+        if: ${{ inputs.mode == 'release' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Blanc-Player-Windows-${{ github.run_id }}-release
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            dist/Blanc-Player-Setup-*.exe
+            dist/Blanc-Player-Setup-*.exe.blockmap
+            dist/windows-signature.json
+            dist/latest.yml
+
   player-linux:
     needs: validate-inputs
-    if: ${{ inputs.flavor == 'player' && inputs.mode == 'validation' && (inputs.platform == 'all' || inputs.platform == 'linux') }}
+    if: ${{ inputs.flavor == 'player' && (inputs.mode == 'validation' || inputs.mode == 'release') && (inputs.platform == 'all' || inputs.platform == 'linux') }}
     runs-on: ubuntu-24.04
     env:
       RELEASE_RUNTIME: ecs
-      BLANC_ECS_PACKAGE_ROOT: ${{ format('{0}/dist/linux-unpacked', github.workspace) }}
       BLANC_UPDATE_CHANNEL: ecs-qualification-disabled
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ inputs.mode == 'release' && inputs.tag || github.ref }}
 
       - name: Bind the build to the exact approved source commit
         env:
@@ -1588,6 +1661,18 @@ jobs:
           node-version: 22
       - run: npm ci
 
+      - name: Verify the Player source tag names this version
+        if: ${{ inputs.mode == 'release' }}
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          [ "player-v$VERSION" = "$RELEASE_TAG" ] || {
+            echo "Tag/version mismatch: $RELEASE_TAG vs package $VERSION" >&2
+            exit 1
+          }
+
       - name: Require uBlock distribution clearance
         run: npm run ublock:distribution
       - name: Verify managed uBlock inputs and adaptation
@@ -1597,11 +1682,37 @@ jobs:
       - name: Verify packaged blocker inputs
         run: npm run adblock:check
 
+      - name: Install Linux packaging tools
+        run: |
+          # Inline like the release steps (#1449, #1452): this job can run on an older ref.
+          if [ -f /etc/apt/apt-mirrors.txt ]; then
+            printf '%s\n' http://mirrors.edge.kernel.org/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+          fi
+          for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            if [ -f "$file" ]; then
+              sudo sed -E -i 's#https?://azure\.archive\.ubuntu\.com/ubuntu/?#http://mirrors.edge.kernel.org/ubuntu/#g' "$file"
+            fi
+          done
+          if grep -rqs 'azure\.archive\.ubuntu\.com' /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d; then
+            echo "azure.archive.ubuntu.com is still configured" >&2
+            exit 1
+          fi
+          echo 'Acquire::Retries "5";' | sudo tee /etc/apt/apt.conf.d/80-blanc-retries >/dev/null
+          sudo apt-get update
+          sudo apt-get install -y rpm apparmor apparmor-utils
+
       - name: Build Player
+        shell: bash
         run: |
           BLANC_ECS_RELEASE_PIPELINE=1 node scripts/build-ecs-production.cjs --release --flavor player --linux --x64
           VERSION=$(node -p "require('./package.json').version")
-          [ -f "dist/Blanc-Player-$VERSION.AppImage" ] || { echo "Player AppImage missing" >&2; exit 1; }
+          deb="dist/blanc-player_${VERSION}_amd64.deb"
+          rpm="dist/blanc-player-$VERSION.x86_64.rpm"
+          test -s "$deb" && test -s "$rpm" || { echo "Missing Player package" >&2; exit 1; }
+          if compgen -G 'dist/*.AppImage' >/dev/null; then echo "Unexpected AppImage" >&2; exit 1; fi
+          packages=(dist/*.deb dist/*.rpm)
+          test "${#packages[@]}" = 2
+          node scripts/verify-linux-desktop-entry.js --player-package "$deb"
 
       - name: Verify ECS release identity and archive pin
         run: node scripts/verify-ecs-production-package.cjs --release dist/linux-unpacked
@@ -1615,24 +1726,174 @@ jobs:
       - name: Verify hardened Electron fuses
         run: node scripts/verify-electron-fuses.mjs --ecs dist/linux-unpacked/blanc-player
 
-      - name: Verify the AppImage desktop entry is not a browser
+      - name: Install Player with Ubuntu sandbox restrictions enabled
         run: |
-          VERSION=$(node -p "require('./package.json').version")
-          APPIMAGE="$PWD/dist/Blanc-Player-$VERSION.AppImage"
-          EXTRACT_DIR="$RUNNER_TEMP/player-appimage"
-          mkdir -p "$EXTRACT_DIR"
-          chmod +x "$APPIMAGE"
-          cd "$EXTRACT_DIR"
-          "$APPIMAGE" --appimage-extract >/dev/null
-          DESKTOP_ENTRY=$(find squashfs-root -maxdepth 1 -type f -name '*.desktop' -print -quit)
-          [ -n "$DESKTOP_ENTRY" ] || { echo "AppImage desktop entry missing" >&2; exit 1; }
-          node "$GITHUB_WORKSPACE/scripts/verify-linux-desktop-entry.js" --player "$DESKTOP_ENTRY"
+          # Inline like the release steps (#1449, #1452); the mirror test checks each apt step.
+          if [ -f /etc/apt/apt-mirrors.txt ]; then
+            printf '%s\n' http://mirrors.edge.kernel.org/ubuntu/ | sudo tee /etc/apt/apt-mirrors.txt >/dev/null
+          fi
+          for file in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources; do
+            if [ -f "$file" ]; then
+              sudo sed -E -i 's#https?://azure\.archive\.ubuntu\.com/ubuntu/?#http://mirrors.edge.kernel.org/ubuntu/#g' "$file"
+            fi
+          done
+          if grep -rqs 'azure\.archive\.ubuntu\.com' /etc/apt/apt-mirrors.txt /etc/apt/sources.list /etc/apt/sources.list.d; then
+            echo "azure.archive.ubuntu.com is still configured" >&2
+            exit 1
+          fi
+          test "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns)" = 1
+          sudo apt-get install -y ./dist/blanc-player_*_amd64.deb
+          test "$(cat '/opt/Blanc Player/resources/package-type')" = deb
+          test "$(readlink -f /usr/bin/blanc-player)" = '/opt/Blanc Player/blanc-ecs-launcher'
+          sudo grep -Fq '"/opt/Blanc Player/blanc-player"' /etc/apparmor.d/blanc-player
+          sudo grep -q 'userns,' /etc/apparmor.d/blanc-player
+          sudo aa-status | grep -q blanc-player
+
+      # Release runs build the player-vX.Y.Z tag, which may predate this
+      # smoke; it comes from the workflow commit, as Blanc's smoke harness does.
+      - name: Load the Player playback smoke from the workflow commit
+        shell: bash
+        env:
+          VERIFICATION_SHA: ${{ github.sha }}
+        run: |
+          git fetch --no-tags origin "$VERIFICATION_SHA"
+          git show "$VERIFICATION_SHA:test/desktop/player-drm-smoke.mjs" > test/desktop/player-drm-smoke.mjs
+
+      - name: Verify protected playback after a handoff
+        run: |
+          export BLANC_PLAYER_LAUNCHER='/opt/Blanc Player/blanc-ecs-launcher'
+          dbus-run-session -- xvfb-run -a node test/desktop/player-drm-smoke.mjs
+
+      - name: Check package sources and removal on Debian and Fedora
+        shell: bash
+        run: |
+          for image in debian:12 fedora:45; do
+            docker run --rm -i -v "$PWD/dist:/dist:ro" "$image" bash -euo pipefail <<'CONTAINER'
+          if [ -f /etc/debian_version ]; then
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update
+            install_player() { apt-get install -y /dist/blanc-player_*_amd64.deb; }
+            remove_player() { dpkg --purge blanc-player; }
+            source_file=/etc/apt/sources.list.d/blanc-beta.list
+            key=/usr/share/keyrings/blanc-beta.gpg
+            type=deb
+          else
+            dnf install -y diffutils
+            install_player() {
+              local repos=()
+              if [ -f "$source_file" ]; then repos+=(--disablerepo=blanc-beta); fi
+              dnf install -y --nogpgcheck "${repos[@]}" /dist/blanc-player-*.x86_64.rpm
+            }
+            remove_player() { rpm -e blanc-player; }
+            source_file=/etc/yum.repos.d/blanc-beta.repo
+            key=/etc/pki/rpm-gpg/RPM-GPG-KEY-blanc
+            type=rpm
+          fi
+          assert_source() {
+            test -s "$key"
+            test "$(grep -rhF 'https://pkg.blanc.day/' "$(dirname "$source_file")" | wc -l)" -eq 1
+            if [ "$type" = deb ]; then
+              grep -Fxq 'deb [arch=amd64 signed-by=/usr/share/keyrings/blanc-beta.gpg] https://pkg.blanc.day/deb stable main' "$source_file"
+            else
+              grep -Fxq 'gpgcheck=1' "$source_file"
+              grep -Fxq 'repo_gpgcheck=1' "$source_file"
+              grep -Fxq 'gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-blanc' "$source_file"
+            fi
+          }
+
+          install_player
+          test "$(cat '/opt/Blanc Player/resources/package-type')" = "$type"
+          test "$(readlink -f /usr/bin/blanc-player)" = '/opt/Blanc Player/blanc-ecs-launcher'
+          test -x /usr/bin/blanc-player
+          test -s /usr/lib/blanc-player/blanc-cdm-preload.so
+          test -s /usr/share/metainfo/blanc-player.metainfo.xml
+          grep -Fxq 'Exec="/opt/Blanc Player/blanc-ecs-launcher" %U' /usr/share/applications/blanc-player.desktop
+          assert_source
+          cp "$source_file" /tmp/source
+          cp "$key" /tmp/key
+          remove_player
+          test ! -e "$source_file" && test ! -e "$key" || exit 1
+          test ! -L /usr/bin/blanc-player
+
+          # Reinstall beside Beta's existing source, then simulate its removal.
+          if [ "$type" = rpm ]; then
+            sed -i 's|^gpgkey=.*|gpgkey=file:///opt/bnfy/blanc-beta/blanc-repository.asc|' /tmp/source
+          fi
+          install -Dm644 /tmp/source "$source_file"
+          install -Dm644 /tmp/key "$key"
+          install_player
+          cmp /tmp/source "$source_file"
+          cmp /tmp/key "$key"
+          test "$(grep -rhF 'https://pkg.blanc.day/' "$(dirname "$source_file")" | wc -l)" -eq 1
+          rm "$source_file" "$key"
+          /etc/cron.daily/blanc-player
+          assert_source
+          remove_player
+
+          mkdir -p /etc/default
+          echo repo_add=false > /etc/default/blanc-player
+          install_player
+          /etc/cron.daily/blanc-player
+          test ! -e "$source_file"
+          test ! -e "$key"
+          remove_player
+          CONTAINER
+          done
+
+      - name: Preserve Player playback evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Blanc-Player-Linux-${{ github.run_id }}-playback-evidence
+          if-no-files-found: warn
+          retention-days: 7
+          path: output/ecs-production/player-drm-*.json
 
       - name: Upload private Player validation artifact
+        if: ${{ inputs.mode == 'validation' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: Blanc-Player-Linux-${{ github.run_id }}-validation
           if-no-files-found: error
           retention-days: 3
           path: |
-            dist/Blanc-Player-*.AppImage
+            dist/blanc-player_*_amd64.deb
+            dist/blanc-player-*.x86_64.rpm
+
+      - name: Keep the Player release files for publication
+        if: ${{ inputs.mode == 'release' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: Blanc-Player-Linux-${{ github.run_id }}-release
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            dist/blanc-player_*_amd64.deb
+            dist/blanc-player-*.x86_64.rpm
+
+  # Build provenance for a Player release's Windows and Linux files, attested in
+  # this repository (gh attestation verify --repo bnfy/blanc), from the exact
+  # artifacts the build jobs kept. It holds no signing credential and no
+  # contents write grant; it runs only when every selected build job passed.
+  player-attest:
+    needs: [player-windows, player-linux]
+    if: ${{ !cancelled() && inputs.flavor == 'player' && inputs.mode == 'release' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && contains(needs.*.result, 'success') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download the Player release files built in this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: Blanc-Player-*-${{ github.run_id }}-release
+          merge-multiple: true
+          path: player-release
+
+      - name: Attest the Player release files
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          # Every file the build jobs kept (installer, blockmap, signature
+          # record, Linux packages, updater metadata), whichever platforms ran.
+          subject-path: player-release/*

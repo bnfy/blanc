@@ -23,7 +23,7 @@ html[data-store-theme] .start-wallpaper-layer { display:none !important; }
 .preview-notice-button { border:0; padding:5px 0; background:none; color:inherit; font:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .preview-notice-button:focus-visible { outline:2px solid var(--accent,#8a6530); outline-offset:3px; border-radius:4px; }
 #previewStatusLink { display:block; width:100%; margin-top:10px; padding:9px 0 0; border-top:1px solid var(--border,#7775); font-size:12px; }
-.preview-notice { box-sizing:border-box; width:min(600px,calc(100vw / var(--blanc-page-zoom, 1) - 32px)); max-height:calc(100dvh / var(--blanc-page-zoom, 1) - 32px); margin:auto; padding:24px; overflow:auto; border:1px solid var(--border,#7775); border-radius:14px; background:var(--surface-raised,#fffdf8); background:rgb(from var(--surface,#fffdf8) r g b / 1); color:var(--text,#24211d); box-shadow:0 14px 60px #0005; font-family:var(--font-text,'Instrument Sans',sans-serif); font-size:14px; line-height:1.5; }
+.preview-notice { box-sizing:border-box; width:min(600px,calc(100vw / var(--blanc-page-zoom, 1) - 32px)); max-height:calc(100dvh / var(--blanc-page-zoom, 1) - 32px); margin:auto; padding:24px; overflow:auto; border:var(--panel-edge); border-radius:14px; background:var(--surface-raised); color:var(--text,#24211d); box-shadow:0 14px 60px #0005; font-family:var(--font-text); font-size:14px; line-height:1.5; }
 .preview-notice::backdrop { background:#0008; }
 .preview-notice-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
 .preview-notice-heading h2 { margin:0; font-size:24px; line-height:1.2; }
@@ -44,7 +44,7 @@ html[data-store-theme] .start-wallpaper-layer { display:none !important; }
 .preview-notice-button { border:0; padding:5px 0; background:none; color:inherit; font:inherit; text-align:left; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .preview-notice-button:focus-visible { outline:2px solid var(--accent,#8a6530); outline-offset:3px; border-radius:4px; }
 #previewStatusLink { display:block; width:100%; margin-top:10px; padding:9px 0 0; border-top:1px solid var(--border,#7775); font-size:12px; }
-.preview-notice { box-sizing:border-box; width:min(600px,calc(100vw / var(--blanc-page-zoom, 1) - 32px)); max-height:calc(100dvh / var(--blanc-page-zoom, 1) - 32px); margin:auto; padding:24px; overflow:auto; border:1px solid var(--border,#7775); border-radius:14px; background:var(--surface-raised,#fffdf8); background:rgb(from var(--surface,#fffdf8) r g b / 1); color:var(--text,#24211d); box-shadow:0 14px 60px #0005; font-family:var(--font-text,'Instrument Sans',sans-serif); font-size:14px; line-height:1.5; }
+.preview-notice { box-sizing:border-box; width:min(600px,calc(100vw / var(--blanc-page-zoom, 1) - 32px)); max-height:calc(100dvh / var(--blanc-page-zoom, 1) - 32px); margin:auto; padding:24px; overflow:auto; border:var(--panel-edge); border-radius:14px; background:var(--surface-raised); color:var(--text,#24211d); box-shadow:0 14px 60px #0005; font-family:var(--font-text); font-size:14px; line-height:1.5; }
 .preview-notice::backdrop { background:#0008; }
 .preview-notice-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
 .preview-notice-heading h2 { margin:0; font-size:24px; line-height:1.2; }
@@ -146,7 +146,7 @@ html[data-store-theme] .start-wallpaper-layer { display:none !important; }
   padding: 0 8px;
 }
 .migration-checklist-heading h2 {
-  font: 600 13px/1.3 var(--font-text);
+  font-size: 13px; font-weight: 600; line-height: 1.3;
   letter-spacing: 0.01em;
 }
 .migration-checklist-heading h2::first-letter { text-transform: uppercase; }
@@ -157,7 +157,7 @@ html[data-store-theme] .start-wallpaper-layer { display:none !important; }
   border: 0;
   border-radius: 0;
   color: var(--text-dim);
-  font: 500 11.5px/1 var(--font-ui);
+  font-size: 11.5px; font-weight: 500; line-height: 1;
 }
 .migration-checklist-tasks { gap: 0; margin: 8px 0 0; }
 .migration-task {
@@ -199,11 +199,12 @@ html[data-store-theme] .start-wallpaper-layer { display:none !important; }
 .bb-rail[data-empty="true"] { display: none; }
 body.widget-dragging .bb-rail { display: flex; min-height: 96px; }
 /* ...and one each side of the Start Page on a wide one, beside the clock,
-   level with each other, clear of the header and the footer. */
+   level with each other, clear of the header and the footer. They belong to
+   the page, so they scroll with its clock and shortcuts (owner, 2026-12-04). */
 @media (min-width: 1200px) {
   .bb-widgets { display: contents; }
   .bb-rail {
-    position: fixed; z-index: 2;
+    position: absolute; z-index: 2;
     top: calc(var(--start-header-h, 96px) + 24px);
     width: clamp(240px, 20vw, 300px);
     max-height: calc(100vh - var(--start-header-h, 96px) - var(--start-footer-h, 64px) - 48px);
@@ -231,6 +232,11 @@ body.widget-dragging .bb-rail { display: flex; min-height: 96px; }
     max-height: calc(100vh - var(--rail-top) - var(--start-footer-h, 64px) - 24px);
   }
   body.widget-dragging .bb-rail[data-side="right"] { min-height: calc(100vh - var(--rail-top) - var(--start-footer-h, 64px) - 24px); }
+  /* The left column ends above the Blancmail card or its pill (pages.css;
+     newtab.js publishes --start-promo-h), as in shipping. */
+  .bb-rail[data-side="left"] {
+    max-height: calc(100vh - var(--start-header-h, 96px) - var(--start-footer-h, 64px) - var(--start-promo-h, 0px) - 48px);
+  }
 }
 /* Shortcuts wrap into centered rows; newtab.js sets how many fit in a row
    (shipping's single row never wraps, at most six tiles there). */
@@ -303,6 +309,9 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .customize-cols {
   display: grid; grid-template-columns: min(300px, calc(100vw - 64px)); gap: 0;
   flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  /* Scrolling clips at the padding edge, so leave room for the rings drawn
+     outside a control (a chosen widget's 3px ring) without moving the content. */
+  padding-inline: 4px; margin-inline: -4px;
 }
 .customize-cols[data-fade-end="true"] { mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
 .customize-cols[data-fade-start="true"] { mask-image: linear-gradient(to bottom, transparent, #000 28px); }
@@ -322,7 +331,7 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .widget-switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 2px; }
 .widget-tile {
   display: flex; flex-direction: column; align-items: stretch; gap: 7px; min-width: 0; padding: 0;
-  border: 0; background: none; color: var(--text-dim); font: 500 12px/1.3 var(--font-text); text-align: start;
+  border: 0; background: none; color: var(--text-dim); font-size: 12px; font-weight: 500; line-height: 1.3; text-align: start;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .widget-tile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 120ms ease-out; }
@@ -356,7 +365,7 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .widget-thumb[data-thumb="devices"] i:nth-of-type(3) { width: 80%; }
 /* A row: a label at the start, its control at the end. */
 .customize-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
-.customize-row-label { color: var(--text); font: 500 13px/1.3 var(--font-text); }
+.customize-row-label { color: var(--text); font-size: 13px; font-weight: 500; line-height: 1.3; }
 /* The stepper: minus, the count, plus, in one pill. */
 .shortcut-stepper { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px;
   background: color-mix(in srgb, var(--text) 7%, transparent); }
@@ -366,7 +375,7 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .shortcut-step:active:not([aria-disabled="true"]) { transform: scale(0.92); }
 .shortcut-step[aria-disabled="true"] { color: color-mix(in srgb, var(--text-dim) 45%, transparent); cursor: default; }
 .shortcut-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.shortcut-count { min-width: 24px; text-align: center; color: var(--text); font: 600 13px/1 var(--font-text); font-variant-numeric: tabular-nums; }
+.shortcut-count { min-width: 24px; text-align: center; color: var(--text); font-size: 13px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 @media (prefers-reduced-motion: reduce) {
   .widget-thumb, .widget-tile-name, .shortcut-step { transition: none; }
   .widget-tile:active .widget-thumb, .shortcut-step:active:not([aria-disabled="true"]) { transform: none; }
@@ -381,43 +390,11 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
    follows the page's light or dark ink.
    ------------------------------------------------------------------------- */
 .ledger-body {
-  --start-tray: rgba(255, 255, 255, 0.72);
-  --start-tray-edge: rgba(255, 255, 255, 0.6);
-  --start-tray-rule: rgba(18, 16, 11, 0.1);
-  --start-tray-ink: #12100b;
-  --start-tray-ink-dim: #4d463d;
-  --start-tray-accent: #533a12;
-  --start-footer-fade: 250 247 242;
-}
-@media (prefers-color-scheme: dark) {
-  .ledger-body {
-    --start-tray: rgba(24, 20, 16, 0.78);
-    --start-tray-edge: rgba(255, 255, 255, 0.1);
-    --start-tray-rule: rgba(247, 240, 229, 0.12);
-    --start-tray-ink: #f7f0e5;
-    --start-tray-ink-dim: #cdbfae;
-    --start-tray-accent: #e0bd7a;
-    --start-footer-fade: 24 20 16;
-  }
-}
-.ledger-body[data-wallpaper-style="light"] {
-  --start-tray: rgba(255, 255, 255, 0.72);
-  --start-tray-edge: rgba(255, 255, 255, 0.6);
-  --start-tray-rule: rgba(18, 16, 11, 0.1);
-  --start-tray-ink: #12100b;
-  --start-tray-ink-dim: #4d463d;
-  --start-tray-accent: #533a12;
-  --start-footer-fade: 250 247 242;
-}
-.ledger-body[data-wallpaper-style="dark"],
-:root[data-theme="private"] .ledger-body {
-  --start-tray: rgba(24, 20, 16, 0.78);
-  --start-tray-edge: rgba(255, 255, 255, 0.1);
-  --start-tray-rule: rgba(247, 240, 229, 0.12);
-  --start-tray-ink: #f7f0e5;
-  --start-tray-ink-dim: #cdbfae;
-  --start-tray-accent: #e0bd7a;
-  --start-footer-fade: 24 20 16;
+  --start-tray: color-mix(in srgb, var(--surface-raised) 90%, transparent);
+  --start-tray-ink: var(--ink);
+  --start-tray-ink-dim: color-mix(in srgb, var(--secondary) 70%, var(--ink));
+  --start-tray-accent: var(--accent);
+  --start-footer-fade: var(--paper);
 }
 
 /* Each widget card is glass in the Island's material family (its panel
@@ -428,11 +405,11 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
   --accent: var(--start-tray-accent);
   color: var(--start-tray-ink);
   background: var(--start-tray);
-  border: 0;
+  border: var(--private-edge, 1px solid var(--card-border));
   border-radius: 18px;
   -webkit-backdrop-filter: blur(28px) saturate(1.5);
   backdrop-filter: blur(28px) saturate(1.5);
-  box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.4);
+  box-shadow: var(--card-shadow);
 }
 
 /* Small text over an image: no backing and no wash. newtab-adapter.js reads
@@ -467,9 +444,9 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
   content: ""; position: absolute; inset: auto 0 0 0; z-index: -1; pointer-events: none;
   height: calc(var(--start-footer-h, 64px) + 96px);
   background: linear-gradient(to top,
-    rgb(var(--start-footer-fade) / 0.9) 0,
-    rgb(var(--start-footer-fade) / 0.82) var(--start-footer-h, 64px),
-    rgb(var(--start-footer-fade) / 0) 100%);
+    rgb(from var(--start-footer-fade) r g b / 0.9) 0,
+    rgb(from var(--start-footer-fade) r g b / 0.82) var(--start-footer-h, 64px),
+    rgb(from var(--start-footer-fade) r g b / 0) 100%);
 }
 
 /* V25 (owner, 2026-11-13): Patron leaves the Start Page (Settings offers it),
@@ -493,6 +470,8 @@ body:not(.widget-dragging) .bb-widgets:not(:has(> .bb-rail[data-empty="false"]))
 .mahjong-pill:has(> a:active) { transform: translateY(1px); }
 .mahjong-pill-mark { flex: 0 0 auto; fill: none; stroke: var(--patron-gold); stroke-width: 1.3; }
 .mahjong-pill-mark rect:last-child { fill: color-mix(in srgb, var(--patron-gold) 18%, transparent); }
+.paint-pill-mark { stroke-linecap: round; stroke-linejoin: round; }
+.paint-pill-mark path:last-child { fill: color-mix(in srgb, var(--patron-gold) 18%, transparent); }
 @media (prefers-reduced-motion: reduce) { .mahjong-pill, .mahjong-pill:has(> a:active) { transition: none; transform: none; } }
 
 /* The clock centred on its ink (newtab.js sets --clock-optical). */
@@ -540,7 +519,7 @@ body.customize-clock-easing #bbBlocked { transition: transform 240ms var(--start
 .remote-device { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .remote-device-head {
   display: flex; align-items: center; gap: 7px; padding: 0 8px 4px;
-  color: var(--text-dim); font: 600 11.5px/1.2 var(--font-text); letter-spacing: 0.01em;
+  color: var(--text-dim); font-size: 11.5px; font-weight: 600; line-height: 1.2; letter-spacing: 0.01em;
 }
 .remote-device-glyph {
   width: 14px; height: 14px; flex: none;
@@ -567,7 +546,7 @@ body.customize-clock-easing #bbBlocked { transition: transform 240ms var(--start
 #remoteList .remote-tab .host { font-size: 12px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
 .remote-device-more {
   align-self: flex-start; margin: 2px 0 0 39px; padding: 3px 8px; border: 0; border-radius: 999px;
-  background: transparent; color: var(--accent); font: 500 12px/1.3 var(--font-text); cursor: pointer;
+  background: transparent; color: var(--accent); font-size: 12px; font-weight: 500; line-height: 1.3; cursor: pointer;
 }
 .remote-device-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 /* A touchscreen: rows and the more link grow to finger-sized targets, and
@@ -644,7 +623,7 @@ body.widget-resizing, body.widget-resizing * { cursor: ns-resize !important; use
 
 /* Shortcuts in Customize: the Wallpaper section's segmented control, two
    choices, and a quiet note when Billboard has fewer sites than chosen. */
-.customize-hint { margin: 8px 2px 0; font: 400 12px/1.4 var(--font-text); color: var(--text-dim); text-wrap: pretty; }
+.customize-hint { margin: 8px 2px 0; font-size: 12px; font-weight: 400; line-height: 1.4; color: var(--text-dim); text-wrap: pretty; }
 
 
 /* The Island's band continues the wallpaper (owner, 2026-11-13). While native

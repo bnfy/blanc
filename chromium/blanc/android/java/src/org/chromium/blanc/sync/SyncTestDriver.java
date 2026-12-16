@@ -63,6 +63,11 @@ public final class SyncTestDriver {
                             Log.w(TAG, "result " + id + " {\"ok\":" + loseKey() + ",\"value\":null}");
                             return;
                         }
+                        if ("test.favoritesSeed".equals(intent.getStringExtra("method"))) {
+                            boolean ok = SyncBridge.favoritesSeed(String.valueOf(intent.getStringExtra("args")));
+                            Log.w(TAG, "result " + id + " {\"ok\":" + ok + ",\"value\":null}");
+                            return;
+                        }
                         if ("test.favorites".equals(intent.getStringExtra("method"))) {
                             Log.w(TAG, "result " + id + " {\"ok\":true,\"value\":" + SyncBridge.favoritesList() + "}");
                             return;

@@ -1,0 +1,117 @@
+diff --git a/chrome/browser/resources/settings/about_page/about_page.css b/chrome/browser/resources/settings/about_page/about_page.css
+index 36b3ca2..ba756fb 100644
+--- a/chrome/browser/resources/settings/about_page/about_page.css
++++ b/chrome/browser/resources/settings/about_page/about_page.css
+@@ -59,6 +59,24 @@
+   }
+ }
+ 
++/* Blanc 2.0: the horizontal wordmark (H3), 40px tall, then the channel's
++ * name (Beta) in the secondary color. */
++#blancWordmark {
++  display: flex;
++  margin-block: auto;
++}
++
++#blancWordmark img {
++  display: block;
++  height: 40px;
++  width: auto;
++}
++
++.product-title.blanc-channel {
++  color: var(--cr-secondary-text-color);
++  margin-inline-start: 12px;
++}
++
+ .product-title {
+   font-size: 153.85%;  /* 20px / 13px */
+   font-weight: 400;
+diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
+index 20981af..10ad4eb 100644
+--- a/chrome/browser/resources/settings/about_page/about_page.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
+@@ -27,11 +27,23 @@ export function getHtml(this: SettingsAboutPageElement) {
+     </div>` : ''}
+   ${!this.settingsRefresh2026Enabled_ ? html`
+     <div class="cr-row two-line first">
+-      <img id="productLogo" @click="${this.onProductLogoClick_}"
+-          srcset="chrome://theme/current-channel-logo@1x 1x,
+-                chrome://theme/current-channel-logo@2x 2x"
+-          alt="$i18n{aboutProductLogoAlt}" role="presentation">
+-      <div class="product-title">$i18n{aboutProductTitle}</div>
++      ${this.blancWordmark_ ? html`
++        <!-- Blanc 2.0: the horizontal wordmark (H3) names the product. -->
++        <picture id="blancWordmark">
++          <source media="(prefers-color-scheme: dark)"
++              srcset="${this.blancWordmark_.dark}">
++          <img src="${this.blancWordmark_.light}" alt="$i18n{aboutProductTitle}">
++        </picture>
++        ${this.blancChannelName_() ? html`
++          <div class="product-title blanc-channel">${this.blancChannelName_()}</div>
++        ` : ''}
++      ` : html`
++        <img id="productLogo" @click="${this.onProductLogoClick_}"
++            srcset="chrome://theme/current-channel-logo@1x 1x,
++                  chrome://theme/current-channel-logo@2x 2x"
++            alt="$i18n{aboutProductLogoAlt}" role="presentation">
++        <div class="product-title">$i18n{aboutProductTitle}</div>
++      `}
+     </div>
+   ` : ''}
+   <div
+diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
+index febb90a..afa59af 100644
+--- a/chrome/browser/resources/settings/about_page/about_page.ts
++++ b/chrome/browser/resources/settings/about_page/about_page.ts
+@@ -93,6 +93,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+       blancCrashDumps_: {type: Number},
+       blancDiagnosticsSummary_: {type: String},
+       blancDiagnosticsStatus_: {type: String},
++      blancWordmark_: {type: Object},
+       managedByIcon_: {type: String},
+ 
+       // <if expr="_google_chrome and is_macosx">
+@@ -181,12 +182,29 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
+   private aboutBrowserProxy_: AboutPageBrowserProxy =
+       AboutPageBrowserProxyImpl.getInstance();
+ 
++  // Blanc 2.0: the horizontal wordmark (H3) heads About. Until it arrives,
++  // or if it can't be read, the Sunrise and product name stay.
++  protected accessor blancWordmark_: {light: string, dark: string}|null = null;
++  private async loadBlancWordmark_() {
++    const files = await blancSettings.wordmark().catch(() => null);
++    if (files) {
++      this.blancWordmark_ = {light: `data:image/svg+xml;base64,${files.light}`,
++                             dark: `data:image/svg+xml;base64,${files.dark}`};
++    }
++  }
++  // What the product name adds after Blanc, such as Beta.
++  protected blancChannelName_(): string {
++    const title = loadTimeData.getString('aboutProductTitle');
++    return title.startsWith('Blanc') ? title.slice('Blanc'.length).trim() : title;
++  }
++
+   override connectedCallback() {
+     super.connectedCallback();
+ 
+     this.aboutBrowserProxy_.pageReady();
+     void this.resumeBlancImport_();
+     void this.loadBlancTrust_();
++    void this.loadBlancWordmark_();
+     void this.refreshBetaUpdater_().catch(() => { this.betaUpdateState_ = null; });
+     if (this.betaBuild_ && this.betaUpdaterTimer_ === null) {
+       this.betaUpdaterTimer_ = window.setInterval(() => {
+diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+index 0665443..c5d0131 100644
+--- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
++++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+@@ -106,6 +106,8 @@ export const blancSettings = {
+   openWelcomeTour: () => sendWithPromise<boolean>('blancSettingsWelcomeTour'),
+   openPreviewNotice: () => sendWithPromise<boolean>('blancSettingsPreviewNotice'),
+   font: () => sendWithPromise<string|null>('blancSettingsFont'),
++  // The horizontal Blanc wordmark (H3), base64 SVG for each appearance.
++  wordmark: () => sendWithPromise<{light: string, dark: string}|null>('blancSettingsWordmark'),
+   capture: (showing: boolean) => sendWithPromise('blancSyncCapture', showing),
+   listen: (callback: (state: BlancSettingsState) => void): WebUiListener =>
+       addWebUiListener('blanc-settings-changed', callback),

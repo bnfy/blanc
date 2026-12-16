@@ -179,6 +179,34 @@ test('the workflow compares case-sensitively', () => {
   assert.match(validate, /CASE_LIST_ASSET -cne 'nightly-rerun\.json'/);
   assert.match(step(candidateJob, 'Verify and unpack it'), /\$built -cne \$env:SOURCE_COMMIT/);
 });
+// Since Chromium 160 the renderer is its own chrome_renderer.dll beside chrome.dll;
+// a candidate that records it binds the installed renderer too.
+test('a candidate with a renderer DLL binds the installed renderer, signed copies included', () => {
+  const exe = pe('exe'), dll = pe('dll'), renderer = pe('renderer');
+  const candidate = {exeSha256: sha256(exe), dllSha256: sha256(dll), rendererSha256: sha256(renderer)};
+  const files = {'i/exe': exe, 'i/dll': dll, 'i/r': renderer, 'c/exe': exe, 'c/dll': dll, 'c/r': renderer,
+    's/exe': sign(exe), 's/dll': sign(dll), 's/r': sign(renderer), 'o/r': pe('old')};
+  const read = name => files[name];
+  const paths = {installedExe: 'i/exe', installedDll: 'i/dll', installedRenderer: 'i/r', originalExe: 'c/exe', originalDll: 'c/dll', originalRenderer: 'c/r'};
+  const unsigned = installedMatches(candidate, paths, {signed: false, read, sha256});
+  assert.equal(unsigned.match, true);
+  assert.deepEqual(unsigned.sha256, {exe: candidate.exeSha256, dll: candidate.dllSha256, renderer: candidate.rendererSha256});
+  assert.equal(installedMatches(candidate, {...paths, installedRenderer: 'o/r'}, {signed: false, read, sha256}).match, false, 'an older renderer');
+  assert.throws(() => installedMatches(candidate, {...paths, installedRenderer: undefined}, {signed: false, read, sha256}), /renderer/);
+  const signedPaths = {...paths, installedExe: 's/exe', installedDll: 's/dll', installedRenderer: 's/r'};
+  const all = new Set([sha256(files['s/exe']), sha256(files['s/dll']), sha256(files['s/r'])]);
+  assert.equal(installedMatches(candidate, signedPaths, {signed: true, read, sha256, signedHashes: all}).match, true);
+  const withoutRenderer = new Set([sha256(files['s/exe']), sha256(files['s/dll'])]);
+  assert.equal(installedMatches(candidate, signedPaths, {signed: true, read, sha256, signedHashes: withoutRenderer}).match, false, 'the signing record must list the renderer');
+  assert.equal(installedMatches(candidate, {...signedPaths, installedRenderer: 'i/r'}, {signed: true, read, sha256, signedHashes: all}).match, false, 'an unsigned renderer in a signed install');
+});
+test('the install check binds and names the renderer DLL when the candidate has one', () => {
+  const install = fs.readFileSync(file('chromium/tests/windows-install.mjs'), 'utf8');
+  assert.match(install, /installedRenderer:/);
+  assert.match(install, /chrome_renderer\.dll/);
+  const pack = fs.readFileSync(file('chromium/windows/package-candidate.mjs'), 'utf8');
+  assert.match(pack, /rendererSha256/);
+});
 test('a signed install must also match the signing record', () => {
   const exe = pe('exe'), dll = pe('dll');
   const candidate = {exeSha256: sha256(exe), dllSha256: sha256(dll)};

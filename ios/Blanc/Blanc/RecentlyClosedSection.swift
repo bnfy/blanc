@@ -24,11 +24,11 @@ struct RecentlyClosedSection: View {
                             onOpen()
                         } label: {
                             HStack(spacing: 10) {
-                                Image(systemName: "clock.arrow.circlepath").font(.system(size: 16))
+                                Image(icon: "clock.arrow.circlepath").font(.system(size: 16))
                                     .foregroundStyle(style.secondary).frame(width: 24)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(row.title.isEmpty ? row.url : row.title).font(BrowserStyle.font(15)).lineLimit(1)
-                                    Text(subtitle(row)).font(BrowserStyle.font(11)).foregroundStyle(style.secondary).lineLimit(1)
+                                    Text(row.title.isEmpty ? row.url : row.title).blancFont(15).lineLimit(1)
+                                    Text(subtitle(row)).blancFont(11).foregroundStyle(style.secondary).lineLimit(1)
                                 }
                                 Spacer(minLength: 4)
                             }
@@ -55,20 +55,20 @@ struct RecentlyClosedSection: View {
                     // keeps its own place at the end.
                     Button { withAnimation { open.toggle() } } label: {
                         HStack(spacing: 6) {
-                            Text(SyncCopy.text("closed.header")).font(BrowserStyle.font(11, semibold: true))
-                            Text("\(rows.count + windows.count)").font(.system(size: 11))
-                            Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .semibold))
+                            Text(SyncCopy.text("closed.header")).blancFont(11, semibold: true)
+                            Text("\(rows.count + windows.count)").blancNumeric(11)
+                            Image(icon: open ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .semibold))
                             Spacer(minLength: 0)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                     }
                     .accessibilityHint(SyncCopy.text(open ? "closed.fold" : "closed.unfold"))
                     .accessibilityIdentifier("closed.toggle")
                     if open {
                         Button(SyncCopy.text("closed.clear")) { manager.clearClosedBand() }
-                            .font(BrowserStyle.font(11, semibold: true))
-                            .frame(minWidth: 44, minHeight: 32)
+                            .blancFont(11, semibold: true)
+                            .frame(minWidth: 44, minHeight: 44)
                             .contentShape(Rectangle())
                             .accessibilityLabel(SyncCopy.text("closed.clearAll"))
                             .accessibilityIdentifier("closed.clearAll")
@@ -100,9 +100,9 @@ struct RecentlyClosedSection: View {
             onOpen()
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: "macwindow").font(.system(size: 16))
+                Image(icon: "macwindow").font(.system(size: 16))
                     .foregroundStyle(style.secondary).frame(width: 24)
-                Text(title).font(BrowserStyle.font(15)).lineLimit(1)
+                Text(title).blancFont(15).lineLimit(1)
                 Spacer(minLength: 4)
             }
             .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)

@@ -14,6 +14,7 @@ import {checkInstallEvidence} from '../linux-release.mjs';
 import {claimedBuilds} from './desktop-nightly-rules.mjs';
 import {REPO} from '../../windows/draft-hold.mjs';
 import {CHROME_VERSION} from '../policy.mjs';
+import {serverResult, downloadResults, lostResultsReason} from './night-transport.mjs';
 
 const WORKFLOW = 'chromium-linux-candidate.yml';
 const SERVER_EVIDENCE = '~/blanc-evidence/linux';
@@ -108,9 +109,8 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
     if (!fingerprint) stopWith({...base, status: 'fail', reason: 'the repository key fingerprint could not be read'});
 
     const server = ssh(`bash -s -- ${commit} ${build} ${stamp} linux`, {input: io.read(paths.bootstrap)});
-    let built;
-    try { built = JSON.parse(server.stdout.trim().split('\n').at(-1)); } catch { built = null; }
-    if (!built) stopWith({...base, status: 'fail', reason: 'the build server gave no result'});
+    const built = serverResult({first: server, ssh, exec, evidence: `${SERVER_EVIDENCE}/nightly-${stamp}`});
+    if (!built) stopWith({...base, status: 'fail', reason: 'the build server gave no result', serverExit: server.status});
     serverRan = built.status === 'built' || built.phase === 'build';
     if (built.status === 'busy') stopWith({...base, status: 'skipped', reason: built.reason});
     if (built.status !== 'built') stopWith({...base, status: 'fail', reason: `server: ${built.reason ?? 'stopped'}`});
@@ -156,7 +156,11 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
           if (item.kind !== 'prototype') uploadedBetas.push(item.asset);
         }
       });
-    } catch { stopWith({...base, status: 'fail', reason: 'the tarballs could not be uploaded to the Linux draft'}); }
+    } catch (error) {
+      // The reason stays fixed text; what went wrong is kept beside it.
+      stopWith({...base, status: 'fail', reason: 'the tarballs could not be uploaded to the Linux draft',
+        detail: String(error?.detail ?? error?.message ?? 'unknown').slice(0, 600)});
+    }
     for (const local of localTars) io.remove(local);
     localTars.length = 0;
 
@@ -183,7 +187,8 @@ export function* linuxNight({io, paths, token, night: shared = {}}) {
       if (conclusion === null) throw new Error(`Run ${id} did not complete.`);
       finished.add(id);
       const dir = path.join(nightDir, 'runs', id);
-      exec('gh', ['run', 'download', id, '--repo', REPO, '--dir', dir]);
+      if (!downloadResults({io, exec, args: ['run', 'download', id, '--repo', REPO], dir}))
+        stopWith({...base, status: 'fail', reason: lostResultsReason(conclusion), runs});
       return {conclusion, dir, files: io.list(dir)};
     };
     const baselineIn = run => {

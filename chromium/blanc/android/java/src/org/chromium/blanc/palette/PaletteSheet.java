@@ -1007,11 +1007,13 @@ public final class PaletteSheet extends Dialog {
         view.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         view.setTextDirection(View.TEXT_DIRECTION_LTR);
         view.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        view.setPadding(dp(10), 0, dp(10), 0);
         GradientDrawable capsule = new GradientDrawable();
         capsule.setCornerRadius(dp(15));
         capsule.setColor((mStyle.text & 0x00FFFFFF) | 0x0F000000);
         view.setBackground(new InsetDrawable(capsule, 0, dp(7), 0, dp(7)));
+        // After the background: setBackground takes the InsetDrawable's insets as the padding, which
+        // left the address touching both ends of its capsule.
+        view.setPadding(dp(10), 0, dp(10), 0);
         view.setOnClickListener(v -> editAddress());
         view.setOnLongClickListener(v -> {
             PopupMenu menu = new PopupMenu(mActivity, v);

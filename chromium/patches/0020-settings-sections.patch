@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/page_visibility.ts b/chrome/browser/resources/settings/page_visibility.ts
-index feff9bd..617cf97 100644
+index dc95893..b08a321 100644
 --- a/chrome/browser/resources/settings/page_visibility.ts
 +++ b/chrome/browser/resources/settings/page_visibility.ts
-@@ -44,7 +44,9 @@ export interface PrivacyPageVisibility {
+@@ -46,7 +46,9 @@ export interface PrivacyPageVisibility {
  
  function createPageVisibility(): PageVisibility|undefined {
    if (!loadTimeData.getBoolean('isGuest')) {

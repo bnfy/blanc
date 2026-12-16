@@ -173,6 +173,36 @@ async function main(argv) {
       return new Set(kept).has('https://saved.example/') ? [] : [kept.join()];
     });
 
+    // Folder paths travel whole (" › " inside one folder string), so the peer here, on the shared bundle
+    // that predates nested folders, stands in for an older desktop too.
+    await check('nested folders and renames cross both ways', async () => {
+      const S = ' › ', ACME = 'https://acme.example/';
+      const folderOf = (list, url) => list.find(item => item.url === url)?.folder ?? null;
+      const device = await startedPeer('Folders');
+      device.module('bookmarks').saveFavorite(ACME, 'Acme', '', `Work${S}Clients`);
+      await device.pass();
+      const {code} = await device.sync.beginPairing();
+      await value('sync.joinWithCode', [code]);
+      await until(async () => folderOf(await value('test.favorites'), ACME) === `Work${S}Clients`, 'Work › Clients on the phone', 120);
+      device.module('bookmarks').renameFolder(`Work${S}Clients`, `Work${S}Accounts`);
+      await device.pass();
+      sleep(61);
+      await value('sync.resetRequestWindowForTest');
+      await value('sync.syncNow', [], 120);
+      await until(async () => folderOf(await value('test.favorites'), ACME) === `Work${S}Accounts`, 'the peer\'s rename on the phone', 60);
+      // The phone renames through its Favorites page, as a person's tap does.
+      await d.page(`location.assign('chrome://blanc/bookmarks.html')`);
+      await d.waitForUrl('chrome://blanc/bookmarks.html');
+      const renamed = await d.page(`window.bowserPages.bookmarks.renameFolder('Work', 'Office')`);
+      if (!renamed?.ok) return [`the phone's rename: ${JSON.stringify(renamed)}`];
+      sleep(61);
+      await value('sync.resetRequestWindowForTest');
+      await value('sync.syncNow', [], 120);
+      await device.pass();
+      const there = folderOf(device.module('bookmarks').listBookmarks(), ACME);
+      return there === `Office${S}Accounts` ? [] : [`the peer has ${JSON.stringify(there)}`];
+    });
+
     await check('a setting a newer desktop added survives a phone edit and a restart', async () => {
       const device = await startedPeer('Newer');
       const settings = device.module('settings');

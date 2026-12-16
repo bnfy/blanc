@@ -255,3 +255,21 @@ test('a changed remote choice requires renewed consent before a Shared Spaces sa
  answer({ok:true,choices:[{...choice,mode:'rejoin'}]});await saving;
  assert.match(el.spacesError_,/confirm again/);assert.equal(calls.some(c=>c.method==='desktop.spaces.apply'),false);
 });
+
+// The Sync page runs on Windows and Linux too: "this Mac" only where it is one
+// (Kevin's report on Windows 941, December 10, 2026).
+test('Sync copy names this Mac only on the Mac and this computer elsewhere',()=>{
+ const cc=read(path.join(staging,'chrome/browser/ui/webui/settings/settings_ui.cc'));
+ const html=read(path.join(web,'blanc_sync_page/blanc_sync_page.html'));
+ assert.doesNotMatch(html,/this Mac/);
+ for(const key of ['blancSyncFirstUploadTitle','blancSyncFirstUploadBody','blancSyncPairingTurnsOnHere','blancSyncPairingAddThisFirst']){
+  const branch=cc.match(new RegExp(`#if BUILDFLAG\\(IS_MAC\\)\\n((?:.*\\n)*?)#else\\n((?:.*\\n)*?)#endif`,'g'))?.find(b=>b.includes(`"${key}"`));
+  assert.ok(branch,`${key} has a Mac and an other-platform string`);
+  const [,mac,other]=branch.match(/#if BUILDFLAG\(IS_MAC\)\n([\s\S]*?)#else\n([\s\S]*?)#endif/);
+  const line=text=>text.split('\n').find(l=>l.includes(`"${key}"`));
+  assert.match(line(mac),/this Mac/,`${key} on the Mac`);
+  assert.match(line(other),/this computer/,`${key} elsewhere`);
+  assert.doesNotMatch(line(other),/\bMac\b/,`${key} elsewhere`);
+  if(key.startsWith('blancSyncPairing'))assert.match(html,new RegExp(`\\$i18n\\{${key}\\}`));
+ }
+});

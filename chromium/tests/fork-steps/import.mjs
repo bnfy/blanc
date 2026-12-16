@@ -55,8 +55,10 @@ export async function applyLinuxImportBatch(w,session,selection) {
    error => {globalThis.__linuxImportBatch = {error:String(error)};});
   return true;`);
  assert.equal(started,true,'large import started from the sheet');
+ // Hosted arm64 runners vary about fourfold: the same build imported in 34 s
+ // on one and needed over 120 s on another (December 2026).
  const reply=await w.waitFor(()=>w.hostEval('globalThis.__linuxImportBatch'),Boolean,
-  '500-tab native import to finish',120000);
+  '500-tab native import to finish',300000);
  if (reply.error) throw Error(reply.error);
  return reply.result;
 }

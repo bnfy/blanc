@@ -47,7 +47,9 @@ test('the homepage keeps the live demos in the redesign, each working without th
 test('the tools grid carries a wide Bangs card after 1Password that links to /bangs', () => {
   const tools = home.slice(home.indexOf('id="tools"'), home.indexOf('id="compare"'));
   const at = tools.indexOf('<h3>Bangs</h3>');
-  assert.ok(at > tools.indexOf('<h3>1Password</h3>') && at < tools.indexOf('<h3>Mouse gestures</h3>'), 'Bangs sits between 1Password and Mouse gestures');
+  const more = tools.indexOf('<details class="extra-tools">');
+  assert.ok(more > tools.indexOf('<h3>Mouse gestures</h3>'), 'gesture demo is visible on arrival');
+  assert.ok(at > tools.indexOf('<h3>1Password</h3>') && at > more && at < tools.indexOf('</details>'));
   const card = tools.slice(tools.lastIndexOf('<article', at), tools.indexOf('</article>', at));
   assert.match(card, /^<article class="tool-card tool-card-wide rise">\s*<div class="tool-media tool-illustration bang-scene" role="img" aria-label="[^"]+">/);
   // The drawing keeps .tool-illustration's Instrument Sans, and the selected
@@ -154,11 +156,11 @@ test('homepage titles are phrases without a closing period; section headlines ke
   const pin = home.split('id="island"')[1].split('</section>')[0];
   for (const [, lead] of pin.matchAll(/<strong>([^<]+)<\/strong>/g)) assert.doesNotMatch(lead, /\.$/, lead);
   assert.match(css, /\.pin-media figcaption strong \{\s*display: block;/);
-  assert.match(home, /<h1 id="opening-title">A little less browser\.<\/h1>/);
-  // The one section headline without a period: the Patron section's name
-  // (owner, November 23, 2026).
-  assert.match(home, /<h2 class="patron-title" id="patron-title">Blanc Patron<\/h2>/);
-  // The first screen: the device tour below Download, opening on the
-  // floating Island window.
-  assert.match(home, /<FloatingIslandWindow lights=\{false\} \/>/);
+  assert.match(home, /<h2>A minimal browser, built around one bar\.<\/h2>/);
+  assert.match(home, /<h2>Private email that keeps work and personal apart\.<\/h2>/);
+  assert.match(home, /<h2 id="island-title">Tabs, search and commands\. One Island\.<\/h2>/);
+  // Each headline says something new: the opening never repeats the Island's.
+  const headlines = [...home.matchAll(/<h2[^>]*>([^<]+)<\/h2>/g)].map(([, text]) => text.trim());
+  assert.equal(new Set(headlines).size, headlines.length, 'no headline appears twice');
+  assert.doesNotMatch(home, /colour/, 'US spelling');
 });

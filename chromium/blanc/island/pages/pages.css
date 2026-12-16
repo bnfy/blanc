@@ -1,76 +1,21 @@
-/* Token roles mirror styles.css: neutral monochrome — pure paper/ink with
-   graphite grays, no hue (matches the website redesign). Theme
-   follows nativeTheme via prefers-color-scheme. */
-@font-face {
-  font-family: "Inter";
-  src: url("inter-latin.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-}
-/* UI text: Instrument Sans (SIL OFL 1.1, instrument-sans-OFL.txt), the
-   fontsource 5.3.0 Latin variable file with weight and width axes. */
-@font-face {
-  font-family: "Instrument Sans";
-  src: url("instrument-sans-latin-wdth-normal.woff2") format("woff2");
-  font-weight: 400 700;
-  font-stretch: 75% 100%;
-  font-style: normal;
-  font-display: swap;
-}
+@import "typography.css";
+@import "appearance.css";
+
 @font-face {
   font-family: "JetBrains Mono";
   src: url("jetbrains-mono-latin.woff2") format("woff2");
   font-style: normal;
-  /* The subset carries the full wght 400–800 axis; declaring less would
-     silently clamp heavier requests (the Mahjong tile numerals use 800). */
   font-weight: 400 800;
   font-display: swap;
 }
-@font-face {
-  font-family: "Caveat";
-  src: url("caveat-latin.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
 :root {
-  --bg: #ffffff;
-  --surface: #f7f7f7;
-  --surface-raised: #ffffff;
-  --border: #dedede;
-  --text: #0e0e0e;
-  --text-dim: #6b6b6b;
-  --accent: #111111;
-  --row-selected: #728ca6;
-  --accent-dim: rgba(17, 17, 17, 0.08);
-  --danger: #ff3b30;
-  --on-danger: #ffffff;
-  /* Patron's own gold. Blanc's warm surfaces use the --sunrise-* palette. */
   --patron-gold: #d4ad66;
-  --sunrise-bg: #f8f2e8;
-  --sunrise-surface: #f2eade;
-  --sunrise-surface-raised: #ffffff;
-  --sunrise-border: #e1d7c9;
-  --sunrise-text: #12100b;
-  --sunrise-text-dim: #6b6257;
-  --sunrise-accent: #805d28;
-  --sunrise-accent-dim: rgba(128, 93, 40, 0.16);
-
-  --font-ui: "Inter", -apple-system, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  --font-text: "Instrument Sans", "Inter", -apple-system, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
-  /* UI text runs slightly narrow (width 98) with a touch of tracking. Inter
-     rules (figures, keys) and Mahjong opt out. */
-  --text-word-spacing: normal;
-  --text-tracking: 0.01em;
-  --text-width: 98;
   --type-body-size: 13px;
-  --type-page-title-size: 24px;
-  --type-page-title-weight: 650;
-  --type-page-title-tracking: -0.015em;
-  --type-section-title-size: 15px;
-  --type-section-title-weight: 650;
+  --type-page-title-size: 26px;
+  --type-page-title-weight: 900;
+  --type-page-title-tracking: -0.02em;
+  --type-section-title-size: 18px;
+  --type-section-title-weight: 700;
   --type-card-title-size: 12px;
   --type-card-title-weight: 600;
   --type-sheet-title-size: 30px;
@@ -87,62 +32,13 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --row-selected: #536f8b;
-    --bg: #0e0e0e;
-    --surface: #171717;
-    --surface-raised: #1f1f1f;
-    --border: #2e2e2e;
-    --text: #f5f5f5;
-    --text-dim: #9c9c9c;
-    --accent: #f5f5f5;
-    --accent-dim: rgba(245, 245, 245, 0.12);
-    --danger: #ff453a;
-    --on-danger: #0e0e0e;
-    --sunrise-bg: #17130f;
-    --sunrise-surface: #2d251d;
-    --sunrise-surface-raised: #221d17;
-    --sunrise-border: #4a3e31;
-    --sunrise-text: #f7f0e5;
-    --sunrise-text-dim: #b8aa98;
-    --sunrise-accent: #d4ad66;
-    --sunrise-accent-dim: rgba(212, 173, 102, 0.2);
-    --select-caret: url("select-caret-dark.svg");
-  }
+  :root:not([data-theme]) { --select-caret: url("select-caret-dark.svg"); }
 }
-
-/* Private mode — same neutral ink, deeper than dark mode; told apart by
-   that depth and a "private" chip, not a color cast. Applied by pages
-   loaded in a private tab (keep in sync with styles.css). */
-:root[data-theme="private"] {
-  --row-selected: #596c83;
-  --bg: #0a0a0a;
-  --surface: #131313;
-  --surface-raised: #191919;
-  --border: #333333;
-  --text: #f5f5f5;
-  --text-dim: #9c9c9c;
-  --accent: #f5f5f5;
-  --accent-dim: rgba(245, 245, 245, 0.12);
-  --danger: #ff453a;
-  --on-danger: #0a0a0a;
-  --sunrise-bg: #100d0b;
-  --sunrise-surface: #251d17;
-  --sunrise-surface-raised: #1a1511;
-  --sunrise-border: #594a39;
-  --sunrise-text: #f8f0e4;
-  --sunrise-text-dim: #b5a38f;
-  --sunrise-accent: #d4ad66;
-  --sunrise-accent-dim: rgba(212, 173, 102, 0.2);
+:root:is([data-theme="dark"], [data-theme="private"]) {
   --select-caret: url("select-caret-dark.svg");
 }
 
 * { box-sizing: border-box; }
-/* Instrument Sans at one width. Form controls do not inherit
-   font-variation-settings and every `font:` shorthand resets it, so it is
-   pinned here. Inter and the Display file have no wdth axis, so this changes
-   nothing else. */
-*, *::before, *::after { font-variation-settings: "wdth" var(--text-width) !important; }
 /* A plain class selector with display:flex/grid outranks the UA [hidden]
    rule, so any hidden flex/grid child would otherwise still render as a
    box (found via #defaultBrowserState and .toolbar-row both needing this).
@@ -159,14 +55,7 @@ html, body {
   letter-spacing: var(--text-tracking);
   font-size: 13px;
 }
-/* Chromium's own stylesheet resets letter- and word-spacing on form controls;
-   without this, button text (rows, sheet buttons) never gets the page spacing. */
-button, input, select, textarea {
-  letter-spacing: inherit;
-  word-spacing: inherit;
-}
-/* Inter rules keep Inter's own spacing. */
-.settings-content #patronKey,
+/* Tabular figures for counts, timestamps and shortcut keys. */
 .migration-progress-ring,
 .folder-count,
 .shelf-count,
@@ -177,6 +66,7 @@ body.sheet .row .url,
 body.sheet kbd,
 .shortcut-row kbd,
 .ob-kbd {
+  font-variant-numeric: tabular-nums;
   letter-spacing: normal;
   word-spacing: normal;
 }
@@ -252,7 +142,6 @@ body.sheet .page-nav a.current {
 
 h1 {
   font-size: 20px;
-  font-weight: 600;
   margin: 0 0 20px;
 }
 
@@ -272,7 +161,7 @@ body.sheet .history-views > button[type="button"] {
   border-radius: 999px;
   background: transparent;
   color: var(--text-dim);
-  font: 500 11.5px/1.2 var(--font-text);
+  font-size: 11.5px; font-weight: 500; line-height: 1.2;
 }
 body.sheet .history-views > button[type="button"]:hover { color: var(--text); }
 body.sheet .history-views > button[aria-pressed="true"] {
@@ -490,8 +379,7 @@ body .link-route-menu[role="menu"] > button.danger { color: var(--danger); }
   padding: 9px 10px;
   border-radius: var(--radius);
 }
-.row:hover { background: var(--surface); }
-.row:focus-within { background: var(--surface); }
+.row:hover, .row:focus-within { background: var(--row-hover); }
 
 .row .main {
   flex: 1 1 auto;
@@ -514,7 +402,7 @@ body .link-route-menu[role="menu"] > button.danger { color: var(--danger); }
 .row-icon.fallback {
   background: var(--surface);
   color: var(--text-dim);
-  font: 600 9px/1 var(--font-text);
+  font-size: 9px; font-weight: 600; line-height: 1;
 }
 /* Lists whose columns line up across rows. Rows join the list's grid through
    subgrid, so the widest meta and action cells set each column and a row with
@@ -613,7 +501,7 @@ body.sheet .row:has(.row-icon) .actions {
   background: none;
 }
 body.sheet .row:has(.row-icon):is(:hover, :focus-within) .actions {
-  background: linear-gradient(90deg, transparent, var(--surface) 16px);
+  background: linear-gradient(90deg, transparent, var(--row-hover) 16px);
 }
 body.sheet .row:has(.row-icon):is(:hover, :focus-within) .meta { visibility: hidden; }
 body.sheet .day-heading {
@@ -926,7 +814,7 @@ body.sheet .toggle .track::after {
   background: var(--text-dim);
   box-shadow: 0 1px 2px rgba(18, 16, 11, 0.2);
 }
-body.sheet .toggle input:checked + .track { background: var(--accent); border-color: var(--accent); }
+body.sheet .toggle input:checked + .track { background: var(--toggle-on); border-color: var(--toggle-on); }
 body.sheet .toggle input:checked + .track::after { background: var(--surface-raised); }
 
 .section-title {
@@ -983,11 +871,10 @@ body.sheet .settings-nav a {
   letter-spacing: 0;
   text-transform: none;
 }
-body.sheet .settings-nav a.current { color: var(--text); background: var(--accent-dim); }
+body.sheet .settings-nav a.current { color: var(--text); background: var(--selected); }
 
 .settings-content { flex: 1 1 auto; min-width: 0; }
 
-/* Settings fields use the same Inter face as the rest of Blanc. */
 .settings-content input[type="text"],
 .settings-content input[type="url"],
 .settings-content input[type="password"],
@@ -1108,11 +995,11 @@ body.sheet .settings-nav a.current { color: var(--text); background: var(--accen
 .settings-select-option.is-active,
 .settings-select-option:focus {
   background: var(--accent);
-  color: var(--surface-raised);
+  color: var(--on-accent);
 }
 .settings-select-option.is-active.is-selected::before,
 .settings-select-option:focus.is-selected::before {
-  color: var(--surface-raised);
+  color: var(--on-accent);
 }
 
 .settings-group + .settings-group { margin-top: 40px; }
@@ -1145,14 +1032,14 @@ body.sheet .shortcut-section .section-title { margin-top: 26px; }
 
 .settings-card {
   background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: var(--private-edge, 1px solid var(--card-border));
   border-radius: var(--radius);
   padding: 12px 20px;
 }
 body.sheet .settings-card {
   padding: 6px 20px;
   border-radius: var(--radius-lg);
-  box-shadow: 0 1px 2px rgba(18, 16, 11, 0.04);
+  box-shadow: var(--card-shadow);
 }
 /* Setting rows supply their own vertical padding. Prose, forms, and actions
    need a separate rhythm inside the same card shape. */
@@ -1600,7 +1487,7 @@ a.ledger-label:hover { color: var(--accent); }
   border: 4px solid var(--border);
   border-radius: 50%;
   color: var(--text);
-  font: 600 12px/1 var(--font-ui);
+  font-size: 12px; font-weight: 600; line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .migration-checklist-tasks {
@@ -1693,7 +1580,6 @@ a.ledger-label:hover { color: var(--accent); }
   user-select: none;
 }
 .ledger-version { opacity: 0.6; font-size: 11px; }
-/* The footer shortcut uses the product's Inter face. */
 #goAnywhere { font-family: var(--font-text); }
 
 @media (max-width: 720px) {
@@ -1763,7 +1649,7 @@ a.ledger-label:hover { color: var(--accent); }
   text-decoration: none;
   font-size: 12px;
 }
-.newtab-links a:first-child { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.newtab-links a:first-child { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .newtab-links a:hover { border-color: var(--text-dim); background: var(--surface); }
 .newtab-links a:first-child:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
 .newtab-links .advanced-toggle {
@@ -1857,7 +1743,7 @@ body.fav-manager-page #importStatus:empty { display: none; }
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-raised) no-repeat 11px center / 14px 14px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3.25 3.25'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg data-hl='16' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6.87' cy='6.87' r='5.61'/%3E%3Cpath d='M11.14 11.14 L14.06 14.06'/%3E%3C/svg%3E");
   color: var(--text);
   font-family: var(--font-text);
   font-size: 13px;
@@ -1929,13 +1815,13 @@ body.fav-manager-page #importStatus:empty { display: none; }
 .fav-glyph { width: 15px; height: 15px; }
 .fav-glyph-folder,
 .fav-row-folder::before {
-  --fav-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M1.75 4.25c0-.69.56-1.25 1.25-1.25h3l1.5 1.75H13c.69 0 1.25.56 1.25 1.25v6c0 .69-.56 1.25-1.25 1.25H3c-.69 0-1.25-.56-1.25-1.25z'/%3E%3C/svg%3E");
+  --fav-glyph: url("data:image/svg+xml,%3Csvg data-hl='16' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.75 9.31 L1.75 5.44 C1.75 3.55 2.04 3.25 3.83 3.25 L4.88 3.25 C5.77 3.25 6.02 3.35 6.64 4 L6.64 4 C7.27 4.64 7.52 4.75 8.40 4.75 L10.81 4.75 C13.76 4.75 14.25 5.29 14.25 8.49 L14.25 9.31 C14.25 12.69 13.7 13.25 10.37 13.25 L5.62 13.25 C2.3 13.25 1.75 12.69 1.75 9.31 Z'/%3E%3Cpath d='M9.66 7.75 L11.75 7.75'/%3E%3C/svg%3E");
 }
 .fav-glyph-heart {
-  --fav-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linejoin='round'%3E%3Cpath d='M8 13.5s-5.25-3.1-5.25-6.9A2.85 2.85 0 0 1 8 4.9a2.85 2.85 0 0 1 5.25 1.7C13.25 10.4 8 13.5 8 13.5z'/%3E%3C/svg%3E");
+  --fav-glyph: url("data:image/svg+xml,%3Csvg data-hl='16' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 14.17 C7.73 14.17 7.47 14.09 7.25 13.91 C4.11 11.48 1.6 9.28 1.6 6.23 C1.6 4.16 3.18 2.48 5.26 2.48 C6.41 2.48 7.42 3.05 8 3.93 C8.57 3.05 9.58 2.48 10.73 2.48 C12.81 2.48 14.4 4.16 14.4 6.23 C14.4 9.28 11.88 11.48 8.75 13.91 C8.53 14.09 8.26 14.17 8 14.17 Z'/%3E%3C/svg%3E");
 }
 .fav-glyph-new-folder {
-  --fav-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.75 4.25c0-.69.56-1.25 1.25-1.25h3l1.5 1.75H13c.69 0 1.25.56 1.25 1.25v6c0 .69-.56 1.25-1.25 1.25H3c-.69 0-1.25-.56-1.25-1.25zM8 7v4M6 9h4'/%3E%3C/svg%3E");
+  --fav-glyph: url("data:image/svg+xml,%3Csvg data-hl='16' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.75 8.95 L1.75 5.36 C1.75 3.55 2.05 3.25 3.91 3.25 L5.01 3.25 C5.93 3.25 6.19 3.35 6.84 4 L6.84 4 C7.49 4.64 7.75 4.75 8.64 4.75 L10.95 4.75 C13.78 4.75 14.25 5.23 14.25 8.13 L14.25 8.95 C14.25 12.64 13.72 13.25 10.53 13.25 L5.78 13.25 C2.32 13.25 1.75 12.64 1.75 8.95 Z'/%3E%3Cpath d='M8.25 7.21 L8.25 10.48 M6.62 8.75 L9.75 8.75'/%3E%3C/svg%3E");
 }
 .fav-glyph-folder { background-color: var(--accent); }
 .fav-tree-row.current .fav-glyph { background-color: var(--accent); }
@@ -2220,7 +2106,7 @@ body.fav-page .fav-menu-item.danger:is(:hover, :focus-visible) { color: var(--da
 .import-trigger .import-glyph { width: 15px; height: 15px; }
 .import-glyph::before { width: 100%; height: 100%; background-color: currentColor; }
 .import-glyph-arrive::before {
-  --fav-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v8m-3.25-3.25L8 10l3.25-3.25M2.75 11.5v1.25c0 .55.45 1 1 1h8.5c.55 0 1-.45 1-1V11.5'/%3E%3C/svg%3E");
+  --fav-glyph: url("data:image/svg+xml,%3Csvg data-hl='16' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.25 1.48 L8.25 8.93 M4.53 6.04 L6.93 8.4 C7.66 9.11 8.79 9.11 9.46 8.4 L11.67 6.04'/%3E%3Cpath d='M1.75 9.69 L1.75 11.97 A2.28 2.28 0 0 0 4.07 14.25 L12.10 14.25 A2.28 2.28 0 0 0 14.25 11.97 L14.25 9.69'/%3E%3C/svg%3E");
 }
 .import-dialog,
 .fav-edit-dialog {
@@ -2422,8 +2308,8 @@ body.fav-page .fav-top .import-actions[hidden] { display: none; }
   width: 15px;
   height: 15px;
   background-color: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3.25 3.25'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='4.75'/%3E%3Cpath d='m10.5 10.5 3.25 3.25'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg data-hl='16' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6.87' cy='6.87' r='5.61'/%3E%3Cpath d='M11.14 11.14 L14.06 14.06'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg data-hl='16' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6.87' cy='6.87' r='5.61'/%3E%3Cpath d='M11.14 11.14 L14.06 14.06'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 body.fav-page .fav-search {
   flex: 1 1 auto;
@@ -2468,8 +2354,8 @@ body.fav-page .fav-selection-clear:hover { background: var(--accent-dim); }
   width: 12px;
   height: 12px;
   background-color: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='m2.5 2.5 7 7m0-7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='m2.5 2.5 7 7m0-7-7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg data-hl='16' xmlns='http://www.w3.org/2000/svg' viewBox='2.44 2.44 11.12 11.12' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg data-hl='16' xmlns='http://www.w3.org/2000/svg' viewBox='2.44 2.44 11.12 11.12' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 /* The tree sits below the header, sticky as the list scrolls. */
 body.fav-page .fav-manager { grid-template-columns: 230px minmax(0, 1fr); gap: 32px; }
@@ -2567,6 +2453,17 @@ body.fav-page .fav-edit-save:disabled { opacity: 0.5; }
 }
 
 /* End shipping's Favorites manager rules. */
+
+body.fav-page .fav-edit-save, body.fav-page .import-go { color: var(--on-accent); }
+body.fav-page :is(.fav-tree-row, .fav-row):hover { background: var(--row-hover); }
+body.fav-page .fav-tree-row.current,
+body.fav-page .fav-row.selected,
+body.fav-page .fav-row.selected:hover { background: var(--selected); }
+body.fav-page .fav-edit-dialog { border: var(--panel-edge); color-scheme: inherit; }
+
+/* Keep the pinned manager block intact when updating its page. */
+body.fav-page .fav-top h1 { font-size: 26px; font-weight: 900; }
+body.fav-page .import-dialog h2, .fav-edit-title { font-size: 18px; font-weight: 700; }
 
 .shortcut-row kbd {
   font-family: var(--font-ui);
@@ -2728,18 +2625,9 @@ body.fav-page .fav-edit-save:disabled { opacity: 0.5; }
    stay usable at the 640×480 window minimum. */
 html:has(body.sheet) { background: transparent; }
 body.sheet {
-  /* Sunrise pages, ink frame (spec 2026-09-26 §5.1): the sheet remaps the
-     semantic tokens to the shared Sunrise palette — the Start Page's
-     .ledger-body technique — so component rules stay theme-agnostic. The
-     page is the ivory canvas; grouped cards sit raised on it. */
-  --bg: var(--sunrise-bg);
-  --surface: var(--sunrise-surface);
-  --surface-raised: var(--sunrise-surface-raised);
-  --border: var(--sunrise-border);
-  --text: var(--sunrise-text);
-  --text-dim: var(--sunrise-text-dim);
-  --accent: var(--sunrise-accent);
-  --accent-dim: var(--sunrise-accent-dim);
+  /* Older sheet rules use surface for inset controls. Raised cards
+     inherit the root's surface through --surface-raised. */
+  --surface: var(--muted-surface);
   --radius: var(--radius-md);
   background: rgba(18, 16, 11, 0.18);
   height: 100vh;
@@ -2766,17 +2654,14 @@ body.sheet .page {
      own intentional horizontal scrollport inside `.icon-grid`. */
   overflow-x: hidden;
   overflow-y: auto;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: var(--canvas);
+  border: var(--panel-edge);
   border-radius: var(--radius-xl);
   box-shadow: 0 30px 90px rgba(18, 16, 11, 0.22), 0 2px 10px rgba(18, 16, 11, 0.08);
 }
 body.sheet .page h1 {
   font-family: var(--font-text);
-  letter-spacing: 0;
   font-size: var(--type-sheet-title-size);
-  font-weight: 500;
-  line-height: 1.1;
 }
 body.sheet .page-nav {
   /* Preserves the original 32px breathing room while making the nav's opaque
@@ -3157,7 +3042,7 @@ body.sheet .tab-import-panel h2:focus { outline: none; }
   color: var(--text);
   cursor: pointer;
 }
-.tab-import-folder-row:hover { background: var(--surface); }
+.tab-import-folder-row:hover { background: var(--row-hover); }
 .tab-import-folder-row.selected {
   background: var(--surface);
   font-weight: 600;
@@ -3289,7 +3174,7 @@ body.sheet .tab-import-review-group .row { border-radius: 0; }
 .tab-import-window .row + .row,
 .tab-import-review-group .row + .row { border-top: 1px solid var(--border); }
 body.sheet .tab-import-window .tab-import-preview-row { padding: 11px 14px; }
-.tab-import-window .tab-import-preview-row:hover { background: var(--surface); }
+.tab-import-window .tab-import-preview-row:hover { background: var(--row-hover); }
 /* Every tab starts selected, so selection is the plain state and a tab left
    behind is the one that recedes, rather than tinting the whole list. */
 .tab-import-window .tab-import-preview-row:has(.tab-import-row-check:not(:checked)) .main { opacity: 0.5; }
@@ -3338,7 +3223,7 @@ body.sheet .tab-import-review-group .row-list:not(:empty) {
 .tab-import-group-name {
   min-width: 0;
   flex: 1 1 180px;
-  font: 600 var(--type-card-title-size)/1.25 var(--font-text);
+  font-size: var(--type-card-title-size); font-weight: 600; line-height: 1.25;
   color: var(--text);
   background: transparent;
   border: 1px solid transparent;
@@ -3630,10 +3515,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
   transform: scale(0.88);
   transition: opacity 120ms ease, transform 120ms ease, border-color 120ms ease;
 }
-/* Both glyphs are drawn inline in the text color, so they read in light, dark
-   and private alike. The start page follows prefers-color-scheme and never
-   sets data-theme="dark", which left an inverted <img> × black on a dark
-   badge. */
+/* Both glyphs follow the text color in light, dark and private. */
 .bb-site-dismiss { color: var(--text); }
 /* The pin mirrors the × on the tile's other corner. Pinned, it stays on show
    and fills, so the row says which sites hold their place. */
@@ -3850,23 +3732,12 @@ body:not([data-layout="ledger"]) .ledger-footer {
    The four information layouts share one calm landscape, one compact brand
    header, and one footer rail. Content and behavior stay layout-specific. */
 .ledger-body {
-  --bg: #f8f2e8;
-  --surface: rgba(242, 234, 222, 0.78);
-  --surface-raised: rgba(255, 255, 255, 0.88);
-  --onboarding-surface: #ffffff;
-  --border: #e1d7c9;
-  --text: #12100b;
-  --text-dim: #6b6257;
-  --accent: #805d28;
-  --accent-dim: rgba(128, 93, 40, 0.16);
-  /* Footer tints: each wallpaper's bottom fog under this theme's overlay,
-     moved only as far as the footer ink needs to reach 5:1. */
-  --start-footer-tint-sunrise: #f8ede2;
-  --start-footer-tint-day: #f4f1ee;
-  --start-footer-tint-dusk: #bca6ae;
-  --start-footer-tint-night: #9fabc3;
-  --start-footer-ink-day: #6b6257;
-  --start-footer-ink-evening: #3f3830;
+  --surface: var(--muted-surface);
+  --onboarding-surface: var(--surface-raised);
+  /* The static Sunrise and a person's photo keep their original fades. */
+  --start-static-tint: #f8ede2;
+  --start-photo-tint: #f4f1ee;
+  --start-base-footer-ink: #6b6257;
   isolation: isolate;
   position: relative;
   min-height: 100vh;
@@ -3874,14 +3745,13 @@ body:not([data-layout="ledger"]) .ledger-footer {
   padding: 0 0 var(--start-footer-h, 72px);
   overflow-x: hidden;
   background-color: var(--bg);
-  --start-wallpaper-evening-overlay: linear-gradient(180deg, rgba(247, 240, 229, 0.94) 0%, rgba(247, 240, 229, 0.84) 60%, rgba(247, 240, 229, 0.35) 100%);
   --start-wallpaper-overlay: linear-gradient(180deg, rgba(247, 240, 229, 0.76) 0%, rgba(247, 240, 229, 0.28) 49%, rgba(247, 240, 229, 0.04) 100%);
   /* A photo has no calm band behind the text, so it gets an even wash,
      scaled by the Fade slider (--start-wallpaper-wash, 0–1, set by newtab.js). */
   --start-wallpaper-custom-overlay: linear-gradient(180deg, rgba(247, 240, 229, calc(0.78 * var(--start-wallpaper-wash, 1))) 0%, rgba(247, 240, 229, calc(0.66 * var(--start-wallpaper-wash, 1))) 55%, rgba(247, 240, 229, calc(0.5 * var(--start-wallpaper-wash, 1))) 100%);
   /* Spotlight: the wash only behind the content and the header. */
   --start-wallpaper-spotlight-overlay: radial-gradient(ellipse 62% 52% at 50% 46%, rgba(247, 240, 229, calc(0.82 * var(--start-wallpaper-wash, 1))) 0%, rgba(247, 240, 229, calc(0.6 * var(--start-wallpaper-wash, 1))) 45%, rgba(247, 240, 229, 0) 100%), linear-gradient(180deg, rgba(247, 240, 229, calc(0.7 * var(--start-wallpaper-wash, 1))) 0, rgba(247, 240, 229, 0) 180px);
-  background-image: var(--start-wallpaper-scrim-image), var(--start-wallpaper-overlay), url("start-page-sunrise.png");
+  background-image: var(--start-wallpaper-scrim-image), var(--start-wallpaper-overlay), url("start-page-sunrise.jpg");
   background-position: center, center, center bottom;
   background-repeat: no-repeat;
   background-size: cover, cover, cover;
@@ -3891,54 +3761,26 @@ body:not([data-layout="ledger"]) .ledger-footer {
 
 @media (prefers-color-scheme: dark) {
   .ledger-body {
-    --bg: #17130f;
-    --surface: rgba(45, 37, 29, 0.78);
-    --surface-raised: rgba(34, 29, 23, 0.9);
-    --onboarding-surface: #221d17;
-    --border: #4a3e31;
-    --text: #f7f0e5;
-    --text-dim: #b8aa98;
-    --accent: #d4ad66;
-    --accent-dim: rgba(212, 173, 102, 0.2);
-    --start-footer-tint-sunrise: #4f4944;
-    --start-footer-tint-day: #4d4a46;
-    --start-footer-tint-dusk: #3a2c31;
-    --start-footer-tint-night: #262d3d;
-    --start-footer-ink-day: #cfc2b0;
-    --start-footer-ink-evening: #cfc2b0;
-    --start-wallpaper-evening-overlay: linear-gradient(180deg, rgba(18, 15, 12, 0.84) 0%, rgba(24, 19, 15, 0.72) 50%, rgba(18, 15, 12, 0.66) 100%);
+    --start-static-tint: #4f4944;
+    --start-photo-tint: #4d4a46;
+    --start-base-footer-ink: #cfc2b0;
     --start-wallpaper-overlay: linear-gradient(180deg, rgba(18, 15, 12, 0.84) 0%, rgba(24, 19, 15, 0.72) 50%, rgba(18, 15, 12, 0.66) 100%);
     --start-wallpaper-custom-overlay: linear-gradient(180deg, rgba(18, 15, 12, calc(0.84 * var(--start-wallpaper-wash, 1))) 0%, rgba(24, 19, 15, calc(0.72 * var(--start-wallpaper-wash, 1))) 50%, rgba(18, 15, 12, calc(0.66 * var(--start-wallpaper-wash, 1))) 100%);
     --start-wallpaper-spotlight-overlay: radial-gradient(ellipse 62% 52% at 50% 46%, rgba(18, 15, 12, calc(0.86 * var(--start-wallpaper-wash, 1))) 0%, rgba(18, 15, 12, calc(0.66 * var(--start-wallpaper-wash, 1))) 45%, rgba(18, 15, 12, 0) 100%), linear-gradient(180deg, rgba(18, 15, 12, calc(0.74 * var(--start-wallpaper-wash, 1))) 0, rgba(18, 15, 12, 0) 180px);
-  background-image: var(--start-wallpaper-scrim-image), var(--start-wallpaper-overlay), url("start-page-sunrise.png");
+  background-image: var(--start-wallpaper-scrim-image), var(--start-wallpaper-overlay), url("start-page-sunrise.jpg");
   }
 }
 
 :root[data-theme="private"] .ledger-body {
-  --bg: #100d0b;
-  --surface: rgba(37, 29, 23, 0.82);
-  --surface-raised: rgba(26, 21, 17, 0.94);
-  --onboarding-surface: #1a1511;
-  --border: #594a39;
-  --text: #f8f0e4;
-  --text-dim: #b5a38f;
-  --accent: #d4ad66;
-  --accent-dim: rgba(212, 173, 102, 0.2);
-  --start-footer-tint-sunrise: #3e3a37;
-  --start-footer-tint-day: #3d3b3a;
-  --start-footer-tint-dusk: #261c20;
-  --start-footer-tint-night: #191d28;
-  --start-footer-ink-day: #ccbba6;
-  --start-footer-ink-evening: #ccbba6;
-  --start-wallpaper-evening-overlay: linear-gradient(180deg, rgba(12, 10, 8, 0.9) 0%, rgba(19, 15, 12, 0.8) 52%, rgba(10, 8, 7, 0.78) 100%);
+  --start-static-tint: #3e3a37;
+  --start-photo-tint: #3d3b3a;
+  --start-base-footer-ink: #ccbba6;
   --start-wallpaper-overlay: linear-gradient(180deg, rgba(12, 10, 8, 0.9) 0%, rgba(19, 15, 12, 0.8) 52%, rgba(10, 8, 7, 0.78) 100%);
   --start-wallpaper-custom-overlay: linear-gradient(180deg, rgba(12, 10, 8, calc(0.9 * var(--start-wallpaper-wash, 1))) 0%, rgba(19, 15, 12, calc(0.8 * var(--start-wallpaper-wash, 1))) 52%, rgba(10, 8, 7, calc(0.78 * var(--start-wallpaper-wash, 1))) 100%);
-  background-image: var(--start-wallpaper-scrim-image), var(--start-wallpaper-overlay), url("start-page-sunrise.png");
+  background-image: var(--start-wallpaper-scrim-image), var(--start-wallpaper-overlay), url("start-page-sunrise.jpg");
 }
 
-/* The footer sits on the wallpaper itself: each paint shades its own bottom
-   with that artwork's tint, so the scrim crossfades with the artwork. The
-   footer's own tint and ink follow the phase over the same 2 s. */
+/* Each layer shades its own bottom so the scrim crossfades with the artwork. */
 @property --start-footer-tint {
   syntax: '<color>';
   inherits: true;
@@ -3950,9 +3792,9 @@ body:not([data-layout="ledger"]) .ledger-footer {
   initial-value: #6b6257;
 }
 .ledger-body {
-  --start-wallpaper-scrim: var(--start-footer-tint-sunrise);
-  --start-footer-tint: var(--start-footer-tint-sunrise);
-  --start-footer-ink: var(--start-footer-ink-day);
+  --start-wallpaper-scrim: var(--start-static-tint);
+  --start-footer-tint: var(--start-static-tint);
+  --start-footer-ink: var(--start-base-footer-ink);
   transition: --start-footer-tint 2s ease, --start-footer-ink 2s ease;
 }
 .ledger-body,
@@ -3962,22 +3804,39 @@ body:not([data-layout="ledger"]) .ledger-footer {
     var(--start-wallpaper-scrim) calc(var(--start-footer-h, 72px) * 0.5),
     transparent calc(var(--start-footer-h, 72px) + 120px));
 }
-.ledger-body[data-wallpaper-phase="day"] {
-  --start-footer-tint: var(--start-footer-tint-day);
-  --start-footer-ink: var(--start-footer-ink-day);
+/* Pure Open Sea (wallpaper-studio-2026-12.html). Resolve the tints in the
+   page's effective scheme, including dark glass at Dusk and Night. */
+.ledger-body {
+  --start-footer-tint-sunrise: light-dark(#efe4d4, #241d15);
+  --start-footer-tint-day: light-dark(#e3e4e0, #1c2126);
+  --start-footer-tint-dusk: light-dark(#c8b2a4, #271b17);
+  --start-footer-tint-night: light-dark(#9aa5b6, #131922);
 }
-.ledger-body[data-wallpaper-phase="dusk"] {
-  --start-footer-tint: var(--start-footer-tint-dusk);
-  --start-footer-ink: var(--start-footer-ink-evening);
-}
-.ledger-body[data-wallpaper-phase="night"] {
-  --start-footer-tint: var(--start-footer-tint-night);
-  --start-footer-ink: var(--start-footer-ink-evening);
+.ledger-body[data-wallpaper-phase="dawn"] { --start-footer-tint: var(--start-footer-tint-sunrise); }
+.ledger-body[data-wallpaper-phase="day"] { --start-footer-tint: var(--start-footer-tint-day); }
+.ledger-body[data-wallpaper-phase="dusk"] { --start-footer-tint: var(--start-footer-tint-dusk); }
+.ledger-body[data-wallpaper-phase="night"] { --start-footer-tint: var(--start-footer-tint-night); }
+
+/* Only the built-in timed frames. A photo or store image can still be
+   loading when its own controls and wash have already taken over. */
+.ledger-body[data-wallpaper-phase]:not([data-wallpaper-phase="custom"], [data-wallpaper-style]) {
+  --text: light-dark(#1a1713, #f8f2e8);
+  /* Over open sky the dim white needs full opacity for 4.6:1 at Dusk.
+     Inside the frosted cards it can use the studio's quieter 76%. */
+  --text-dim: light-dark(rgba(26, 23, 19, 0.66), var(--text));
+  --start-tray-ink: var(--text);
+  --start-tray-ink-dim: light-dark(var(--text-dim), rgba(248, 242, 232, 0.76));
+  --start-tray: light-dark(rgba(255, 253, 248, 0.70), rgba(24, 20, 16, 0.54));
+  --card-border: light-dark(rgba(45, 36, 20, 0.11), rgba(248, 238, 220, 0.16));
+  /* Slightly deeper than the studio's brown for 5:1 on light Night too. */
+  --start-footer-ink: light-dark(#383129, #ede4d6);
+  /* Never interpolate through gray when the ink changes polarity. */
+  transition: none;
+  & .bb-blocked { font-size: 13px; }
 }
 /* A photo has no tint of its own, so its footer takes the neutral day fog. */
 .ledger-body[data-wallpaper-phase="custom"] {
-  --start-footer-tint: var(--start-footer-tint-day);
-  --start-footer-ink: var(--start-footer-ink-day);
+  --start-footer-tint: var(--start-photo-tint);
 }
 @media (prefers-reduced-motion: reduce) {
   .ledger-body { transition: none; }
@@ -4059,7 +3918,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
 .tally-days { font-family: var(--font-text); }
 .tally-caption { font-family: var(--font-ui); }
 
-/* Migration checklist: an Instrument Sans title over the same controls. The
+/* Migration checklist: an Allo title over the same controls. The
    former handwritten underline is intentionally gone. */
 .migration-checklist-heading { gap: 14px; }
 .migration-checklist-heading h2 {
@@ -4169,7 +4028,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
   border-radius: 999px;
   background: transparent;
   color: var(--text-dim);
-  font: 500 11px/1.2 var(--font-text);
+  font-size: 11px; font-weight: 500; line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -4187,15 +4046,15 @@ body:not([data-layout="ledger"]) .ledger-footer {
   margin-top: 10px;
   overflow: hidden;
   border-radius: 10px;
-  background: var(--surface-raised) url("start-page-sunrise.png") center / cover no-repeat;
+  background: var(--surface-raised) url("start-page-sunrise.jpg") center / cover no-repeat;
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
 }
 /* Under Sunrise the preview follows the time-of-day phase on screen, and
    keeps the horizon in view as the Start Page does. */
 .wallpaper-cover[data-source="sunrise"] { background-position: center bottom; }
-.ledger-body[data-wallpaper-phase="day"] .wallpaper-cover[data-source="sunrise"] { background-image: url("start-page-day.png"); }
-.ledger-body[data-wallpaper-phase="dusk"] .wallpaper-cover[data-source="sunrise"] { background-image: url("start-page-dusk.png"); }
-.ledger-body[data-wallpaper-phase="night"] .wallpaper-cover[data-source="sunrise"] { background-image: url("start-page-night.png"); }
+.ledger-body[data-wallpaper-phase="day"] .wallpaper-cover[data-source="sunrise"] { background-image: url("start-page-day.jpg"); }
+.ledger-body[data-wallpaper-phase="dusk"] .wallpaper-cover[data-source="sunrise"] { background-image: url("start-page-dusk.jpg"); }
+.ledger-body[data-wallpaper-phase="night"] .wallpaper-cover[data-source="sunrise"] { background-image: url("start-page-night.jpg"); }
 .wallpaper-cover[data-source="custom"] { background-image: var(--wallpaper-thumb); }
 .wallpaper-caption {
   display: flex;
@@ -4209,7 +4068,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
   border: 0;
   background: transparent;
   color: var(--text);
-  font: 500 12px/1.25 var(--font-text);
+  font-size: 12px; font-weight: 500; line-height: 1.25;
   cursor: pointer;
 }
 .wallpaper-caption-quiet { color: var(--text-dim); }
@@ -4231,7 +4090,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
   flex: none;
   width: 36px;
   color: var(--text-dim);
-  font: 500 11px/1.2 var(--font-text);
+  font-size: 11px; font-weight: 500; line-height: 1.2;
 }
 .wallpaper-seg-fill { flex: 1; }
 .wallpaper-fade {
@@ -4243,7 +4102,7 @@ body:not([data-layout="ledger"]) .ledger-footer {
 .wallpaper-fade-value {
   min-width: 30px;
   color: var(--text-dim);
-  font: 500 11px/1 var(--font-text);
+  font-size: 11px; font-weight: 500; line-height: 1;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -4319,8 +4178,8 @@ body:not([data-layout="ledger"]) .ledger-footer {
   --start-edge: clamp(24px, 4vw, 58px);
   --start-ease: cubic-bezier(0.2, 0, 0, 1);
   --start-shadow-icon: 0 7px 22px -17px rgba(18, 16, 11, 0.65);
-  --start-shadow-card: 0 14px 36px -30px rgba(18, 16, 11, 0.68);
-  --start-shadow-float: 0 24px 60px -32px rgba(18, 16, 11, 0.7);
+  --start-shadow-card: var(--card-shadow);
+  --start-shadow-float: var(--shadow-popover);
   --start-card-fill: color-mix(in srgb, var(--surface-raised) 80%, transparent);
   --start-float-fill: color-mix(in srgb, var(--surface-raised) 94%, transparent);
   --start-card-highlight: inset 0 1px 0 rgb(255 255 255 / 0.55);
@@ -4475,7 +4334,7 @@ body[data-layout="tally"] #layoutTally { display: grid; }
 .start-empty-hint {
   margin: 0;
   color: var(--text-dim);
-  font: 400 12px/1.45 var(--font-text);
+  font-size: 12px; font-weight: 400; line-height: 1.45;
   letter-spacing: 0.005em;
 }
 .shelf-grid > .start-empty-hint { grid-column: 1 / -1; }
@@ -4509,7 +4368,7 @@ body[data-layout="tally"] #layoutTally { display: grid; }
   width: max-content;
   max-width: calc(100vw - 32px);
   padding: 14px 14px 12px;
-  border: 1px solid color-mix(in srgb, var(--border) 74%, transparent);
+  border: var(--panel-edge);
   border-radius: 14px;
   background: var(--start-float-fill);
   backdrop-filter: blur(20px) saturate(140%);
@@ -4520,7 +4379,7 @@ body[data-layout="tally"] #layoutTally { display: grid; }
 .customize-label {
   margin: 0 0 8px;
   color: var(--text-dim);
-  font: 600 12px/1.3 var(--font-text);
+  font-size: 12px; font-weight: 600; line-height: 1.3;
   letter-spacing: 0.005em;
 }
 .layout-switcher { display: flex; gap: 6px; }
@@ -4535,7 +4394,7 @@ body[data-layout="tally"] #layoutTally { display: grid; }
   border-radius: 10px;
   background: transparent;
   color: var(--text-dim);
-  font: 500 11px/1.3 var(--font-text);
+  font-size: 11px; font-weight: 500; line-height: 1.3;
   letter-spacing: 0.005em;
   cursor: pointer;
 }
@@ -4583,12 +4442,12 @@ body[data-layout="tally"] #layoutTally { display: grid; }
 .ledger-label,
 .shelf-label {
   color: var(--text-dim);
-  font: 600 12px/1.3 var(--font-text);
+  font-size: 12px; font-weight: 600; line-height: 1.3;
   letter-spacing: 0.005em;
   text-transform: none;
 }
 .start-brand-date {
-  font: 500 12px/1.3 var(--font-text);
+  font-size: 12px; font-weight: 500; line-height: 1.3;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -4872,7 +4731,7 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
   overflow-y: auto;
   /* Start-page cards are translucent; a modal must fully cover the page. */
   background: var(--onboarding-surface, var(--surface-raised));
-  border: 1px solid var(--border);
+  border: var(--panel-edge);
   border-radius: 18px;
   box-shadow: var(--shadow-popover);
   z-index: 41;
@@ -4895,10 +4754,7 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
 .ob-content h1 {
   margin: 8px 0 0;
   font-family: var(--font-text);
-  letter-spacing: 0;
-  font-size: 22px;
-  font-weight: 400;
-  line-height: 1.15;
+  font-size: 26px;
   text-wrap: balance;
 }
 .ob-content h1:focus-visible { outline-offset: 4px; }
@@ -4954,13 +4810,13 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
   border-radius: 6px;
   cursor: pointer;
 }
-.ob-btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--surface-raised); }
+.ob-btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
 .ob-btn-secondary { border: 1px solid var(--border); background: var(--surface-raised); color: var(--text); }
 /* pages.css's generic `button:hover` (element+pseudo) outranks these single
    classes on hover and paints --text over the accent fill — unreadable. Pin
    every hover: primaries keep their inverse text (the prototype gives them
    no hover change); secondaries brighten the border only. */
-.ob-btn-primary:hover { color: var(--surface-raised); border-color: var(--accent); }
+.ob-btn-primary:hover { color: var(--on-accent); border-color: var(--accent); }
 .ob-btn-secondary:hover { color: var(--text); border-color: var(--text-dim); }
 /* The set-default CTA flips primary -> confirmed-secondary via variables. */
 .ob-btn-default {
@@ -5011,7 +4867,8 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
   margin-bottom: 6px;
 }
 .ob-src-unavailable-hint { display: block; }
-.ob-src-row:hover, .ob-src-row.selected { background: var(--accent-dim); }
+.ob-src-row:hover { background: var(--row-hover); }
+.ob-src-row.selected { background: var(--selected); }
 .ob-radio {
   width: 14px;
   height: 14px;
@@ -5063,7 +4920,7 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
   transition: background 140ms ease;
   flex: 0 0 auto;
 }
-.ob-toggle[aria-checked="true"] { background: var(--accent); }
+.ob-toggle[aria-checked="true"] { background: var(--toggle-on); }
 .ob-knob {
   position: absolute;
   top: 2px;
@@ -5282,7 +5139,7 @@ body[data-layout="shelf"] #layoutShelf { display: grid; }
 .sync-icon-word {
   fill: currentColor;
   stroke: none;
-  font-family: "Caveat", cursive;
+  font-family: var(--font-text);
   font-size: 13px;
 }
 .sync-field,
@@ -5584,7 +5441,7 @@ body.sheet .sync-device-list input.sync-device-name:focus { border-color: var(--
   from { opacity: 0; transform: translateY(8px) scale(0.97); }
 }
 .sync-pairing { display: grid; gap: 14px; }
-.sync-sheet .sync-pairing-code { padding: 16px 0; border: 0; background: var(--surface); font-size: 36px; }
+.sync-sheet .sync-pairing-code { padding: 16px 0; border: 0; background: var(--surface); font-size: 16px; }
 .sync-sheet-title { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
 @media (prefers-reduced-motion: reduce) {
   .sync-sheet[open] { animation: sync-sheet-fade 160ms ease; }
@@ -5594,10 +5451,8 @@ body.sheet .sync-device-list input.sync-device-name:focus { border-color: var(--
 }
 @keyframes sync-sheet-fade { from { opacity: 0; } }
 .sync-code-input {
-  font-family: "Inter", var(--font-text);
-  font-variant-numeric: tabular-nums;
-  font-size: 18px;
-  letter-spacing: 0.12em;
+  font-family: var(--font-text);
+  font-size: 16px;
   text-transform: none;
 }
 @media (max-width: 600px) {
@@ -5623,11 +5478,8 @@ body.sheet .sync-device-list input.sync-device-name:focus { border-color: var(--
 .sync-panel-notice { margin: 0; color: var(--text-dim); font-size: 12px; }
 .sync-panel-notice:empty { display: none; }
 .sync-pairing-code {
-  font-family: "Inter", var(--font-text);
-  font-variant-numeric: tabular-nums;
-  font-size: 34px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-family: var(--font-text);
+  font-size: 16px;
   text-align: center;
   padding: 12px 0;
   border: 1px solid var(--border);
@@ -5683,6 +5535,7 @@ body.sheet .sync-panel button.quiet:hover { color: var(--text); background-color
 /* Local artwork shares the existing theme/private overlay, footer scrim and
    crop. */
 .start-wallpaper-layer {
+  --start-wash-color: var(--canvas);
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -5699,21 +5552,69 @@ body.sheet .sync-panel button.quiet:hover { color: var(--text); background-color
   .start-wallpaper-layer.is-fading { transition: none; }
 }
 
-.start-wallpaper-layer[data-wallpaper-phase="dusk"],
-.start-wallpaper-layer[data-wallpaper-phase="night"] {
-  --start-wallpaper-overlay: var(--start-wallpaper-evening-overlay);
+/* Keep each wash on its own image through the crossfade. The Island
+   continues these same computed background images above the page. */
+.start-wallpaper-layer[data-wallpaper-phase]:not([data-wallpaper-phase="custom"]) {
+  /* Keep the tint solid behind both lines of a wrapped footer and lift
+     the fade with the footer when Android's Island is below it. */
+  --start-rail-top: calc(var(--start-footer-h, 72px) + var(--android-island-below, 0px) + env(safe-area-inset-bottom, 0px));
+  --start-wallpaper-scrim-image: linear-gradient(to top,
+    var(--start-wallpaper-scrim) var(--start-rail-top),
+    transparent calc(var(--start-rail-top) + 80px));
+}
+.start-wallpaper-layer[data-wallpaper-phase="dawn"] {
+  --start-wallpaper-scrim: var(--start-footer-tint-sunrise);
+  --start-veil: 0.72;
 }
 .start-wallpaper-layer[data-wallpaper-phase="day"] {
   --start-wallpaper-scrim: var(--start-footer-tint-day);
+  --start-veil: 0.80;
+}
+.start-wallpaper-layer:is([data-wallpaper-phase="dawn"], [data-wallpaper-phase="day"]) {
+  --start-wallpaper-overlay: linear-gradient(180deg,
+    rgb(from var(--start-wash-color) r g b / var(--start-veil)) 0%,
+    rgb(from var(--start-wash-color) r g b / calc(var(--start-veil) * 0.82)) 54%,
+    rgb(from var(--start-wash-color) r g b / calc(var(--start-veil) * 0.64)) 100%);
 }
 .start-wallpaper-layer[data-wallpaper-phase="dusk"] {
   --start-wallpaper-scrim: var(--start-footer-tint-dusk);
+  --start-wallpaper-overlay: linear-gradient(180deg,
+    rgba(28, 20, 22, 0.50) 0%, rgba(28, 20, 22, 0.38) 52%,
+    rgba(28, 20, 22, 0.04) 82%, transparent 100%);
 }
 .start-wallpaper-layer[data-wallpaper-phase="night"] {
   --start-wallpaper-scrim: var(--start-footer-tint-night);
+  --start-veil: 0.16;
+  --start-wallpaper-overlay: linear-gradient(180deg,
+    rgb(from var(--start-wash-color) r g b / var(--start-veil)) 0%,
+    rgb(from var(--start-wash-color) r g b / calc(var(--start-veil) * 0.5)) 60%,
+    rgba(0, 0, 0, 0.08) 100%);
+}
+:root[data-theme="private"] .start-wallpaper-layer { --start-wash-color: #0e0b08; }
+:root[data-theme="private"] .start-wallpaper-layer[data-wallpaper-phase="dawn"] { --start-veil: 0.80; }
+:root[data-theme="private"] .start-wallpaper-layer[data-wallpaper-phase="night"] { --start-veil: 0.36; }
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="private"]) .start-wallpaper-layer[data-wallpaper-phase="dawn"] {
+    --start-wallpaper-overlay: linear-gradient(180deg,
+      rgb(from var(--canvas) r g b / 0.28) 0%,
+      rgb(from var(--canvas) r g b / 0.10) 50%,
+      rgb(from var(--canvas) r g b / 0.02) 100%);
+  }
+  :root:not([data-theme="private"]) .start-wallpaper-layer[data-wallpaper-phase="day"] {
+    --start-wallpaper-overlay: linear-gradient(180deg,
+      rgb(from var(--canvas) r g b / 0.34) 0%,
+      rgb(from var(--canvas) r g b / 0.14) 50%,
+      rgb(from var(--canvas) r g b / 0.02) 100%);
+  }
+  :root:not([data-theme="private"]) .start-wallpaper-layer[data-wallpaper-phase="night"] {
+    --start-wallpaper-overlay: linear-gradient(180deg,
+      rgba(12, 18, 30, 0.14) 0%, rgba(12, 18, 30, 0.08) 52%,
+      rgba(12, 18, 30, 0.04) 82%, transparent 100%);
+  }
 }
 .start-wallpaper-layer[data-wallpaper-phase="custom"] {
-  --start-wallpaper-scrim: var(--start-footer-tint-day);
+  --start-wallpaper-scrim: var(--start-photo-tint);
   --start-wallpaper-overlay: var(--start-wallpaper-custom-overlay);
   background-position: center;
 }
@@ -5728,17 +5629,8 @@ body.sheet .sync-panel button.quiet:hover { color: var(--text); background-color
 .ledger-body[data-wallpaper-fill="solid"][data-wallpaper-ink="dark"],
 .ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink="dark"] {
   color-scheme: light;
-  --bg: #f8f2e8;
-  --surface: rgba(242, 234, 222, 0.78);
-  --surface-raised: rgba(255, 255, 255, 0.88);
-  --onboarding-surface: #ffffff;
-  --border: #e1d7c9;
-  --text: #12100b;
-  --text-dim: #6b6257;
-  --accent: #805d28;
-  --accent-dim: rgba(128, 93, 40, 0.16);
-  --start-footer-tint-day: #f4f1ee;
-  --start-footer-ink-day: #6b6257;
+  --start-photo-tint: #f4f1ee;
+  --start-base-footer-ink: #6b6257;
   --start-card-highlight: inset 0 1px 0 rgb(255 255 255 / 0.55);
   --start-wallpaper-custom-overlay: linear-gradient(180deg, rgba(247, 240, 229, calc(0.78 * var(--start-wallpaper-wash, 1))) 0%, rgba(247, 240, 229, calc(0.66 * var(--start-wallpaper-wash, 1))) 55%, rgba(247, 240, 229, calc(0.5 * var(--start-wallpaper-wash, 1))) 100%);
 }
@@ -5746,17 +5638,8 @@ body.sheet .sync-panel button.quiet:hover { color: var(--text); background-color
 .ledger-body[data-wallpaper-fill="solid"][data-wallpaper-ink="light"],
 .ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink="light"] {
   color-scheme: dark;
-  --bg: #17130f;
-  --surface: rgba(45, 37, 29, 0.78);
-  --surface-raised: rgba(34, 29, 23, 0.9);
-  --onboarding-surface: #221d17;
-  --border: #4a3e31;
-  --text: #f7f0e5;
-  --text-dim: #b8aa98;
-  --accent: #d4ad66;
-  --accent-dim: rgba(212, 173, 102, 0.2);
-  --start-footer-tint-day: #4d4a46;
-  --start-footer-ink-day: #cfc2b0;
+  --start-photo-tint: #4d4a46;
+  --start-base-footer-ink: #cfc2b0;
   --start-card-highlight: inset 0 0 0 transparent;
   --start-wallpaper-custom-overlay: linear-gradient(180deg, rgba(18, 15, 12, calc(0.84 * var(--start-wallpaper-wash, 1))) 0%, rgba(24, 19, 15, calc(0.72 * var(--start-wallpaper-wash, 1))) 50%, rgba(18, 15, 12, calc(0.66 * var(--start-wallpaper-wash, 1))) 100%);
 }
@@ -5772,7 +5655,7 @@ body.ledger-body[data-wallpaper-fill="solid"][data-wallpaper-ink],
 body.ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink] {
   --text: var(--start-color-ink);
   --text-dim: var(--start-color-dim);
-  --start-footer-ink-day: var(--start-color-dim);
+  --start-base-footer-ink: var(--start-color-dim);
   background-color: var(--start-color-base);
 }
 .ledger-body[data-wallpaper-fill="gradient"],
@@ -5828,7 +5711,7 @@ body.ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink] {
 .wallpaper-follow-hint {
   margin: 2px 0 0 28px;
   color: var(--text-dim);
-  font: 400 11px/1.35 var(--font-text);
+  font-size: 11px; font-weight: 400; line-height: 1.35;
 }
 
 .about-build-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 0 0 20px; }
@@ -5865,20 +5748,10 @@ body.ledger-body[data-wallpaper-fill="gradient"][data-wallpaper-ink] {
 .bb-clock-row { position: relative; anchor-name: --bb-clock; }
 .bb-clock[data-font] {
   font-weight: var(--clock-weight, 500);
-  /* The face's width: the interface's own for Instrument Sans, set wider or
-     narrower by the clock's Height (newtab.js). The universal wdth pin is
-     !important, so this must be too. */
-  --clock-wdth: var(--text-width);
-  font-variation-settings: "wdth" var(--clock-wdth) !important;
 }
-.bb-clock[data-font="condensed"] { --clock-wdth: 75; }
-.clock-font[data-clock-font-pick="condensed"] > span { font-variation-settings: "wdth" 75 !important; }
-.bb-clock[data-font="inter"],
-.clock-font[data-clock-font-pick="inter"] > span { font-family: "Inter", var(--font-text); letter-spacing: -0.035em; }
 .bb-clock[data-font="flex"],
 .clock-font[data-clock-font-pick="flex"] > span { font-family: "Blanc Clock Flex", var(--font-text); letter-spacing: -0.01em; }
-.bb-clock[data-font="flex"] { --clock-wdth: 100; }
-.clock-font[data-clock-font-pick="flex"] > span { font-variation-settings: "wdth" 100 !important; }
+.bb-clock[data-font="flex"] { font-variation-settings: "wdth" var(--clock-wdth, 100); }
 .bb-clock[data-ink] { color: var(--clock-ink); }
 /* Glass: the typeset clock keeps its size and voice for the drawing to
    measure and for screen readers, out of sight. */
@@ -5948,9 +5821,7 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
   line-height: 1;
   letter-spacing: -0.02em;
 }
-.customize-clock-sample[data-font="condensed"] > span { font-variation-settings: "wdth" 75 !important; }
-.customize-clock-sample[data-font="inter"] > span { font-family: "Inter", var(--font-text); }
-.customize-clock-sample[data-font="flex"] > span { font-family: "Blanc Clock Flex", var(--font-text); font-variation-settings: "wdth" 100 !important; }
+.customize-clock-sample[data-font="flex"] > span { font-family: "Blanc Clock Flex", var(--font-text); }
 /* Glass, in miniature: a lit, translucent figure. */
 .customize-clock-sample[data-style="glass"] > span {
   color: transparent;
@@ -5963,11 +5834,11 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
   -webkit-text-stroke: 0.5px color-mix(in oklab, var(--clock-ink, var(--text)) 40%, transparent);
 }
 .customize-clock-text { display: grid; gap: 2px; min-width: 0; }
-.customize-clock-title { font: 600 13px/1.25 var(--font-text); }
+.customize-clock-title { font-size: 13px; font-weight: 600; line-height: 1.25; }
 .customize-clock-summary {
   overflow: hidden;
   color: var(--text-dim);
-  font: 500 11.5px/1.3 var(--font-text);
+  font-size: 11.5px; font-weight: 500; line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -5992,7 +5863,7 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
   width: 380px;
   max-width: calc(100vw - 32px);
   padding: 18px var(--clock-sheet-pad) var(--clock-sheet-pad);
-  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border: var(--panel-edge);
   border-radius: 28px;
   background: var(--start-float-fill);
   backdrop-filter: blur(24px) saturate(160%);
@@ -6010,8 +5881,7 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 .clock-popover-title {
   margin: 0;
   color: var(--text);
-  font: 600 15px/1.3 var(--font-text);
-  letter-spacing: -0.005em;
+  font-size: 18px;
   text-align: center;
 }
 .clock-popover-back {
@@ -6032,7 +5902,7 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 .clock-popover-back:focus-visible { outline: 1px solid var(--text-dim); outline-offset: 2px; }
 .clock-fonts {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 8px;
 }
 /* A sample is chosen by a thin outline alone, as on the Lock Screen. */
@@ -6152,7 +6022,7 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 }
 .clock-swatches + .clock-slider-row { margin-top: 14px; }
 .clock-styles { margin-top: 16px; padding: 3px; }
-.clock-styles > button { min-height: 34px; font: 500 13px/1.2 var(--font-text); }
+.clock-styles > button { min-height: 34px; font-size: 13px; font-weight: 500; line-height: 1.2; }
 
 /* Press feedback on pointer-down; release eases back. */
 .clock-font,
@@ -6195,3 +6065,184 @@ body:not([data-layout="billboard"]) .customize-clock-section { display: none; }
 
 .shared-spaces-notice { position: fixed; inset: auto 24px 24px auto; max-width: 28rem; padding: 1rem; border-radius: 16px; background: var(--surface, #fff); color: var(--text, #222); box-shadow: 0 8px 32px #0003; z-index: 100; }
 .shared-spaces-notice button { margin-inline-end: .5rem; }
+
+/* The Blancmail card (owner, 2026-12-04), in the Blancmail brand of
+   blanc.day/mail (site/src/styles/mail-brand.css): warm paper, the wordmark,
+   Allo (headings Black at ROND 10 with ss01 and ss05, text at ROND 50) and the
+   ink pill button. It rises out of the lower-left corner above the footer's
+   first items, settles without overshoot and leaves the way it came.
+   Minimized, it becomes a small paper capsule in the footer's left group
+   (the fork's follows its Mahjong pill there), the Sunrise before the
+   Blancmail lettering, which opens it again (it can't
+   be closed, owner 2026-12-04); newtab.js publishes the card's height as
+   --start-promo-h so the left widget column ends above it. */
+.blancmail-promo {
+  --bm-paper: var(--paper);
+  --bm-ink-0: var(--ink);
+  --bm-ink-1: var(--secondary);
+  --bm-rule: var(--separator);
+  --bm-button: var(--ink);
+  --bm-button-hover: var(--glyph);
+  --bm-button-ink: var(--paper);
+  position: fixed;
+  z-index: 13;
+  left: var(--start-edge);
+  bottom: calc(var(--start-footer-h, 64px) + 12px);
+  display: grid;
+  justify-items: start;
+  box-sizing: border-box;
+  width: min(304px, calc(100vw - 2 * var(--start-edge)));
+  padding: 18px 20px 20px;
+  color: var(--bm-ink-0);
+  background: var(--bm-paper);
+  border: var(--private-edge, 1px solid var(--bm-rule));
+  border-radius: 22px;
+  box-shadow: 0 24px 56px -28px rgb(36 33 31 / 0.42), 0 2px 8px -4px rgb(36 33 31 / 0.14);
+  font-family: "Allo", var(--font-text);
+  font-variation-settings: "ROND" 50;
+  font-feature-settings: "clig" 0, "calt" 0;
+  letter-spacing: 0;
+  transform-origin: bottom left;
+  transition:
+    opacity 380ms var(--start-ease),
+    transform 380ms var(--start-ease),
+    filter 380ms var(--start-ease);
+}
+/* Explicit wallpaper contrast can differ from the system picture source. */
+:root[data-theme="light"] .blancmail-promo-wordmark img { content: url("blancmail-wordmark-light.svg"); }
+:root[data-theme="light"] .blancmail-promo-pill-mark img { content: url("blancmail-lettering-light.svg"); }
+:root[data-theme="dark"] .blancmail-promo-wordmark img { content: url("blancmail-wordmark-dark.svg"); }
+:root[data-theme="dark"] .blancmail-promo-pill-mark img { content: url("blancmail-lettering-dark.svg"); }
+.blancmail-promo[hidden] { display: none; }
+@starting-style {
+  .blancmail-promo { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(6px); }
+}
+.blancmail-promo.is-leaving {
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  filter: blur(6px);
+  pointer-events: none;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 1, 1);
+}
+.blancmail-promo-minimize {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bm-ink-1);
+  cursor: pointer;
+}
+.blancmail-promo-minimize:hover { background: color-mix(in srgb, var(--bm-ink-0) 8%, transparent); color: var(--bm-ink-0); }
+.blancmail-promo-minimize:focus-visible { outline: 1px solid var(--bm-ink-1); outline-offset: 0; }
+.blancmail-promo-minimize svg,
+.blancmail-promo-pill svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* One centred column: wordmark, headline and line (owner, 2026-12-04). */
+.blancmail-promo-wordmark { display: block; justify-self: stretch; margin: 4px 0 16px; }
+.blancmail-promo-wordmark img { display: block; width: 156px; height: auto; margin: 0 auto; }
+.blancmail-promo-pill {
+  /* A footer item, not an overlay: it sits in the footer's row. */
+  position: static;
+  z-index: auto;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  min-height: 28px;
+  padding: 0 10px 0 7px;
+  border-radius: 999px;
+  color: var(--bm-ink-1);
+  box-shadow: 0 6px 16px -10px rgb(36 33 31 / 0.35);
+  cursor: pointer;
+  transform-origin: center;
+  transition:
+    opacity 380ms var(--start-ease),
+    transform 380ms var(--start-ease),
+    filter 380ms var(--start-ease),
+    background-color 120ms ease;
+}
+@starting-style {
+  .blancmail-promo-pill { opacity: 0; transform: scale(0.94); filter: blur(4px); }
+}
+.blancmail-promo-pill.is-leaving { transform: scale(0.94); filter: blur(4px); }
+/* Keep the paper edge: the page's generic button:hover would darken it. */
+.blancmail-promo-pill:hover { color: var(--bm-ink-0); background: color-mix(in srgb, var(--bm-paper) 94%, var(--bm-ink-0)); border-color: var(--bm-rule); }
+.blancmail-promo-pill:active { transform: scale(0.97); transition-duration: 0ms; }
+.blancmail-promo-pill:focus-visible { outline: 1px solid var(--bm-ink-1); outline-offset: 2px; }
+.blancmail-promo-pill-sunrise { display: block; width: 16px; height: 16px; flex: none; object-fit: contain; }
+.blancmail-promo-pill-mark,
+.blancmail-promo-pill-mark img { display: block; width: auto; height: 12px; }
+.blancmail-promo-title {
+  justify-self: stretch;
+  margin: 0;
+  text-align: center;
+  color: var(--bm-ink-0);
+  font-size: 18px;
+  font-weight: 900;
+  font-optical-sizing: auto;
+  font-variation-settings: "ROND" 10;
+  font-feature-settings: "ss01", "ss05", "clig" 0, "calt" 0;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.blancmail-promo-body {
+  justify-self: stretch;
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--bm-ink-1);
+  font-size: 14px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.blancmail-promo-address { color: var(--bm-ink-0); font-weight: 700; white-space: nowrap; }
+.blancmail-promo-reserve {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: stretch;
+  min-height: 40px;
+  margin-top: 16px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--bm-button);
+  color: var(--bm-button-ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 120ms var(--start-ease), background-color 120ms ease;
+}
+.blancmail-promo-reserve:hover { background: var(--bm-button-hover); }
+.blancmail-promo-reserve:active { transform: scale(0.97); transition-duration: 0ms; }
+.blancmail-promo-reserve:focus-visible { outline: 1px solid var(--bm-ink-1); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .blancmail-promo,
+  .blancmail-promo.is-leaving { transform: none; filter: none; transition: opacity 150ms linear; }
+  .blancmail-promo-reserve:active,
+  .blancmail-promo-pill:active { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .blancmail-promo { transform: none; filter: none; }
+  }
+}
+@media (prefers-contrast: more) {
+  .blancmail-promo { border-color: var(--bm-ink-1); }
+}
+
+/* Begin Hairline weight (tools/hairline.mjs --apply). */
+/* Hairline Icons (fork, tools/hairline.mjs): the line weight of Blancmail's
+   Mac and iPhone apps, whatever a rule above gives the icon it replaced. */
+svg[data-hl="16"], svg[data-hl="16"] * { stroke-width: 1.4 !important; }
+svg[data-hl="20"], svg[data-hl="20"] * { stroke-width: 1.75 !important; }
+svg[data-hl] { stroke-linecap: round; stroke-linejoin: round; }
+/* End Hairline weight. */

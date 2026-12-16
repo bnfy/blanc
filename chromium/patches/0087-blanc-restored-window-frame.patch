@@ -1,7 +1,8 @@
 diff --git a/components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm b/components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
+index e8ae750..15772f6 100644
 --- a/components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
 +++ b/components/remote_cocoa/app_shim/native_widget_ns_window_bridge.mm
-@@ -977,7 +977,17 @@
+@@ -929,7 +929,17 @@ void NativeWidgetNSWindowBridge::SetVisibilityState(
        }];
      }
  

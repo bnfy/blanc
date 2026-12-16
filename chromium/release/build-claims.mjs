@@ -20,7 +20,8 @@ function validateEntry({build, sourceCommit, platforms, purpose}) {
   check(typeof sourceCommit === 'string' && commitId.test(sourceCommit), 'claim needs a full source commit');
   check(Array.isArray(platforms) && platforms.length && new Set(platforms).size === platforms.length &&
     platforms.every(p => p === 'windows' || p === 'linux'), 'claim platforms must name Windows or Linux');
-  check(purpose === 'release' || purpose === 'proof', 'claim purpose must be release or proof');
+  check(['release', 'proof', 'repository'].includes(purpose), 'claim purpose must be release, proof or repository');
+  if (purpose === 'repository') check(platforms.length === 1 && platforms[0] === 'linux', 'repository claims are Linux only');
 }
 
 function entries(claims) {
@@ -41,6 +42,7 @@ export function nextBuild({ledgers, claims = null}) {
 // platform has since claimed a higher number. Windows relies on these messages.
 export function claimProblem(claims, {build, sourceCommit, platform}) {
   const rows = claims?.sequences?.[sequence] ?? [];
+  if (rows.some(e => e.build === build && e.purpose === 'repository')) return 'reserved for a repository publication';
   const own = rows.findIndex(e => e.build === build && e.sourceCommit === sourceCommit && (e.platforms ?? []).includes(platform));
   if (own < 0) return 'no claim names this build, its source commit and ' + platform;
   for (const earlier of rows.slice(0, own)) {
@@ -107,10 +109,24 @@ export function claimsAtTip(options = {}) {
   return withFetchedTip(options, ({read, tip}) => read(tip));
 }
 
+export function nextRepositoryBuild(floor, options = {}) {
+  return withFetchedTip(options, ({tip, read, checked}) => {
+    const ledgers = ['windows', 'linux'].map(platform => {
+      const ledger = JSON.parse(checked(['show', tip + ':chromium/release/' + platform + '-ledger.json'],
+        'could not read desktop ledger'));
+      check(ledger.schema === 1 && Array.isArray(ledger.builds), 'invalid desktop ledger');
+      return ledger.builds.map(e => e.build);
+    });
+    return nextBuild({claims: read(tip), ledgers: [...ledgers, [floor]]});
+  });
+}
+
 export function claimExact({build, sourceCommit, platforms, purpose}, options = {}) {
   const row = {build, sourceCommit, platforms, purpose};
   validateEntry(row);
-  const conflicts = e => e.build > build || (e.build === build && e.sourceCommit !== sourceCommit);
+  const repository = purpose === 'repository';
+  const conflicts = e => e.build > build || (e.build === build &&
+    (repository || e.purpose === 'repository' || e.sourceCommit !== sourceCommit));
   return withFetchedTip(options, ({tip, fetchTip, read, target, remote, checked, run}) => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-claim-'));
     const index = {env: {...process.env, GIT_INDEX_FILE: path.join(dir, 'index')}};
@@ -118,7 +134,10 @@ export function claimExact({build, sourceCommit, platforms, purpose}, options = 
       for (;;) {
         const claims = read(tip) ?? {schema: 1, sequences: {[sequence]: []}};
         const rows = claims.sequences[sequence];
-        if (platforms.every(platform => claimProblem(claims, {build, sourceCommit, platform}) === null)) {
+        const retry = repository
+          ? rows.some(e => e.build === build && e.sourceCommit === sourceCommit && e.purpose === purpose)
+          : platforms.every(platform => claimProblem(claims, {build, sourceCommit, platform}) === null);
+        if (retry) {
           return {commit: tip, created: false};
         }
         if (rows.some(conflicts)) {

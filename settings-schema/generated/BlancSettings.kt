@@ -59,6 +59,7 @@ object BlancSettingsDefaults {
     const val bangsEnabled = true
     const val homePage = ""
     val theme = BlancThemePreference.SYSTEM
+    const val visualTheme = "champagne"
     const val newtabDynamicWallpaper = false
     val newtabLayout = BlancNewtabLayout.BILLBOARD
     val webrtcPolicy = BlancWebrtcPolicy.STANDARD

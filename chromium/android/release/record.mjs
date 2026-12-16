@@ -92,7 +92,7 @@ export function applyToCheckout({ clone, previous, exported, attempt, src, home,
   const tools = path.join(exported, 'chromium/tools');
   run('python3', [path.join(tools, 'apply.py'), '--lane', 'android', '--src', src, '--previous-map', previousMap, '--apply', '--backup', path.join(attempt, 'backup')], { stdio: 'inherit' });
   fs.writeFileSync(appliedFile(home), commit + '\n');
-  for (const [asset, destination] of [['zxing/core-3.5.3.jar', 'blanc/android/zxing/core-3.5.3.jar'], ['blocker/engine.js', 'blanc/android/blocker_assets/engine.js']]) {
+  for (const [asset, destination] of [['zxing/core-3.5.3.jar', 'blanc/android/zxing/core-3.5.3.jar'], ['blocker-20261212/engine.js', 'blanc/android/blocker_assets/engine.js']]) {
     const target = path.join(src, destination);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.copyFileSync(path.join(home, 'blanc-assets', asset), target);
@@ -140,7 +140,9 @@ function main() {
   const clone = path.join(home, 'blanc-release');
   const src = path.join(home, 'chromium-android/src');
   const evidence = path.join(home, 'blanc-evidence/android/release', tag);
-  check(!competingBuild(run('ps', processListArgs())), 'A Siso build is already running; no shared checkout was changed');
+  // build.mjs realpaths its tree, so a running build's -C is canonical: compare against the same.
+  const canonicalSrc = fs.existsSync(src) ? fs.realpathSync(src) : src;
+  check(!competingBuild(run('ps', processListArgs()), canonicalSrc), 'A Siso build is already running in the shared checkout; nothing was changed');
   // The nightly moves the shared checkout too: the previous map must be the commit applied last.
   let applied = null;
   try { applied = fs.readFileSync(appliedFile(home), 'utf8').trim(); }

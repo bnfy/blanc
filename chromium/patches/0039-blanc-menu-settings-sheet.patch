@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
-index 728d4d9f3af6edc3454a6db541dcdba758f58310..ec488b43bdf57566bc2c85bcdce0462a0e5806f4 100644
+index 0367eb4..e58f01b 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
-@@ -2122,6 +2122,11 @@ - (IBAction)showPreferencesForProfile:(Profile*)profile {
+@@ -2131,6 +2131,11 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
    }
    // Re-use an existing browser, or create a new one.
    if (BrowserWindowInterface* browser = ActivateBrowser(profile)) {

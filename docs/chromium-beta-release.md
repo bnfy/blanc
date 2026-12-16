@@ -6,7 +6,7 @@ This beta is a separate application alongside shipping Electron Blanc, updates w
 
 ## 1. Inputs and immutable version ledger
 
-Start from `chromium/lanes/desktop.json`, `chromium/upstream/manifest.json` and `chromium/source-map.json`. On `chromium/migration` at `6875f564` (this tooling was first written against `ed162e36` on the S3 branch and rebased), the desktop lane has 38 ordered patches and 142 pristine upstream files. Recount before relying on these figures. The pinned upstream was then **681cd621e82e606d7536eae8ea2576afb3c7d65c**, version **158.0.8127.2**; the current pin is the lane file's (159.0.8154.33 at `ab2e5d8ad16c` since 2026-11-25). Preserve the order, the reconstructed hashes, canonical `chromium/blanc/` source and asset manifest. `python3 chromium/tools/check-patches.py --lane desktop` reconstructs those inputs without a Chromium checkout.
+Start from `chromium/lanes/desktop.json`, `chromium/upstream/manifest.json` and `chromium/source-map.json`. On `chromium/migration` at `6875f564` (this tooling was first written against `ed162e36` on the S3 branch and rebased), the desktop lane has 38 ordered patches and 142 pristine upstream files. Recount before relying on these figures. The pinned upstream was then **681cd621e82e606d7536eae8ea2576afb3c7d65c**, version **158.0.8127.2**; the current pin is the lane file's (160.0.8195.7 at `1247e6224261` since 2026-12-06). Preserve the order, the reconstructed hashes, canonical `chromium/blanc/` source and asset manifest. `python3 chromium/tools/check-patches.py --lane desktop` reconstructs those inputs without a Chromium checkout.
 
 Create a real `release.json` outside the repository from the *schema* in `chromium/release/fixtures/release.json`; its zero digests, keys and candidate IDs are test data, never release inputs. It must include:
 
@@ -23,8 +23,8 @@ Approved beta version mapping (owner decision, 2026-11-10):
 | Git tag | `chromium-beta-2.0.0-beta.1` | `chromium-beta-2.0.0-beta.2` |
 | Outer `CFBundleShortVersionString` and Sparkle `sparkle:shortVersionString` | `2.0.0-beta.1` | `2.0.0-beta.2` |
 | Outer `CFBundleVersion` / Sparkle `sparkle:version` | `1` | `2` |
-| Chromium `chrome/VERSION` | `159.0.8154.33` (the lane pin) | unchanged until a reviewed upstream update |
-| Chromium framework directory/version | `159.0.8154.33` (the lane pin) | follows Chromium, not Sparkle |
+| Chromium `chrome/VERSION` | `160.0.8195.7` (the lane pin) | unchanged until a reviewed upstream update |
+| Chromium framework directory/version | `160.0.8195.7` (the lane pin) | follows Chromium, not Sparkle |
 
 The policy accepts integer builds 1–9999 and fails at exhaustion; review an extension before then. Beta sequence and build are distinct: private qualification attempts also consume build numbers. Never reset the build at a Chromium milestone change. Chromium's [mac plist generator](https://chromium.googlesource.com/chromium/src/+/681cd621e82e606d7536eae8ea2576afb3c7d65c/build/apple/tweak_info_plist.py) normally makes the outer short version `158.0.8127.2` and bundle version `8127.2`. A beta-only packaging action must override **only the outer app's two keys before signing**, set the short version to the full beta version (`2.0.0-beta.N`, the owner's choice on November 10, 2026, so About and the update prompt name the same version the feed does), and preserve framework/dylib/helper versions. Apple documents `CFBundleShortVersionString` as three period-separated integers; a suffixed string is common outside the App Store, but confirm on the first real build that notarization, Gatekeeper and Sparkle accept it. Do not rewrite `chrome/VERSION` to a three-part Blanc semver: Chromium depends on its four integers. The signing sanity check in `signing/parts.py::_sanity_check_version_keys` skips the Keystone comparison when `KSVersion` is absent; do not introduce Keystone keys to solve this.
 
@@ -108,6 +108,11 @@ These identity decisions are approved by the owner (2026-11-10) and enforced by 
 | WebAuthn keychain group | `XYGUCY4498.me.bnfy.blanc.beta.webauthn` |
 | External direct-launch URL scheme | `blanc-beta` |
 | Web/file scheme handlers | `http`, `https`, `file`, registered to this app only |
+
+Chromium 160 stopped building the four Aperitif helpers, so the signing plan
+(`parts()` in `chromium/release/verify.mjs`) lists them only for Chromium 159
+and earlier; beta.16's first sign stage stopped on the missing helper
+(December 7, 2026).
 
 Use the Sunrise mark and visibly label the app Beta. Never select `chromium/blanc/branding/release/BRANDING` unchanged: it explicitly sets `MAC_BUNDLE_ID=me.bnfy.bowser`. Add beta branding, don't change the preserved Electron identity. Chromium's [chrome_paths_mac.mm](https://chromium.googlesource.com/chromium/src/+/681cd621e82e606d7536eae8ea2576afb3c7d65c/chrome/common/chrome_paths_mac.mm) reads `CrProductDirName` and derives a separate cache path. This verifies a default-path mechanism, not runtime isolation. Add a beta startup guard that rejects any resolved/symlinked `--user-data-dir` or migration/import source inside shipping Blanc's profile. Do not import, migrate, open or write shipping data during beta startup. Private tabs must stay out of disk/session/Sync evidence.
 
@@ -740,7 +745,8 @@ can't show what a beta contacts on its own. The beta variant runs the app as
 a person does: `setup.sh --refresh --beta APP CONFIG` copies the beta to
 `/Users/Shared/blanc-outbound/beta`; `sudo root.sh start` loads the owner-
 approved pf anchor (2026-10-31: every packet the `blanc-test` user sends off
-the Mac is dropped and logged); in the `blanc-test` session,
+the Mac is dropped and logged); as `blanc-test` (since 2026-12-14 in the
+owner's window-server session, see below),
 `Run beta outbound check.command` (`beta-user.sh`) runs the negative controls,
 then `beta-scenarios.mjs` (startup and three minutes idle on a loopback page,
 a relaunch, a private window, about six minutes, each with Chromium's
@@ -943,6 +949,75 @@ went to the Blanc Beta already running (the relaunch doesn't keep
 `--user-data-dir`, so Chromium hands it to the default profile's process);
 started again by hand, the copy opened as beta.4.
 
+**A stale `blanc-test` session voids the run (2026-12-06).** During the
+Chromium 160 move the browser controls failed in four runs and the beta's
+scenarios finished in one, which first looked like a 160 regression. It
+wasn't: `blanc-test` had stayed logged in since the Mac Studio's restart five
+days earlier, and in that session every app, Blanc Beta 159 included, waited
+about 30 s for its first window-server connection (`NSApplication` init, in
+SkyLight's session-port lookup), past the controls' 20 s launch limit. After
+the owner logged `blanc-test` out and back in, the same builds started in 0.2
+to 2 s and the full run on the 160 candidate passed
+(`results/beta-20261206T194300Z`: all 20 controls blocked, only localhost and
+the probe in the network logs, no blocked attempt to the update feed). Pages
+in that background session still report `hidden` and draw no frames unless
+started with Chromium's anti-occlusion flags, the same on 159, which is why
+`controls.mjs` passes them. `beta-root-remote.sh` now runs
+`session-check.mjs` in the `blanc-test` session before the pf rule goes on
+and stops, with the rule off, when a browser takes 10 s or more to start.
+Since 2026-12-14 the run no longer uses a `blanc-test` login session at all
+(next section), so this remedy is gone.
+
+**`blanc-test` needs no login of its own (2026-12-14).** Every Mac Studio
+restart ended the `blanc-test` login session, and the release then stopped
+at "blanc-test isn't logged in on this Mac" until the owner logged it in at
+the Studio's screen (fast user switching) and switched back to their own
+account. The owner asked for a way without that. `beta-root-remote.sh` now
+starts the test user's half with `launchctl asuser <the sudo caller's uid>
+sudo -u blanc-test`: its processes are still uid `blanc-test`, so the
+owner-approved pf anchor (`user = blanc-test`) blocks and logs every packet
+they send, but they draw in the owner's window-server session, which the
+nightlies already need. What changed with it:
+
+- The run gets a keychain of its own (`beta-user.sh`): `blanc-test`'s login
+  keychain is locked without a login, and the beta would ask to unlock it on
+  the owner's screen. A new, empty, unlocked keychain with a random password
+  that lives only in the script's shell becomes `blanc-test`'s default for
+  the run and is deleted afterwards, which also makes every run start like a
+  new install.
+- A process watch (`process-uids.txt` beside `pflog.txt`, every second): the
+  pf rule covers `blanc-test`'s sockets only, and in the owner's session the
+  owner's launchd would start an XPC service of the app (Sparkle ships
+  `Downloader.xpc` and `Installer.xpc`, unused while the Info.plist doesn't
+  enable them) as the owner. `analyze-beta.mjs` fails the run if any process
+  of the tested apps ran as another user, or if the watch didn't run.
+- The browser controls run on the beta itself over plain DevTools
+  (`controls.mjs --browser`, `release-browser.mjs`). The owner's font service
+  lists the owner's own fonts (Segoe UI among them, in a folder `blanc-test`
+  can't read), and the Prototype, a build with DCHECKs on, stopped every
+  renderer on `CanLoadInProcess(ct_font)`. The beta's pages then draw those
+  families with a fallback, which changes nothing on the network.
+- `blanc-test`'s own background services no longer run during the check
+  when it is logged out (the release run of beta.20 recorded Apple's
+  `cloudd` and others as background), though some of its agents outlive a
+  logout (OneDrive Sync was still blocked and recorded as background).
+
+The trial on beta.20's candidate (2026-12-14, `blanc-test` logged out,
+started by the owner with `sudo` over SSH) passed: a browser started in
+307 ms as `blanc-test` in the owner's session, all 20 controls (the node ones
+and the beta's direct HTTPS, QUIC and STUN) were in the pf log (the IPv6 one
+has no route), the process watch ran and saw no process of the tested apps
+outside `blanc-test`, the three network logs named only localhost and the
+probe (the same counts as beta.20's release run that morning), nothing
+blocked during the run but multicast, no blocked attempt to the update feed,
+and no keychain or other prompt appeared (`results/beta-20261214T150801Z`).
+The first trial that day (`beta-20261214T145248Z`) found the Prototype's
+font DCHECK; apart from its browser controls it passed the same way. No pf,
+sudoers or LaunchDaemon change was needed: the release still asks for the
+Mac Studio password once for `sudo`, and the owner's own login on the Studio
+(needed for the nightlies anyway) is the only session it needs. A restart
+therefore needs only the owner's own login, as before.
+
 ### Runbook for the next beta: lessons from beta.2 (2026-11-14)
 
 Beta.2 shipped, but cost hours on things that are now known. Do the next beta
@@ -1102,10 +1177,12 @@ the MacBook Pro that connects over SSH. Each item says what went wrong first.
    Safe Browsing off by default. Adobe Creative Cloud in the `blanc-test`
    session is built on Chromium too: it resolves names itself and updates from
    Google, so its blocked packets can't be told from the beta's.
-   `tests/outbound/beta-root-remote.sh` quits it for the run, and starts the
-   test user's half through `launchctl asuser` in its existing login session,
-   so both users must stay logged in. A run takes about 8 minutes and is done
-   only when its window says Done.
+   `tests/outbound/beta-root-remote.sh` quits it for the run. It started the
+   test user's half through `launchctl asuser` in that user's existing login
+   session, so both users had to stay logged in; since 2026-12-14 it starts it
+   as `blanc-test` in the owner's session instead, and `blanc-test` needs no
+   login. A run takes about 10 minutes and is done only when its window says
+   Done.
 6. **Evidence tools never overwrite** (`wx`). After a rebuild, move the old
    candidate's evidence aside first, or the run stops with "unexpected error".
 7. **Rebuilding mid-release.** `apply.py` may meet a tree whose files come from
@@ -1479,6 +1556,13 @@ as before (build-check, sign, staging, update-proof, hand-check, …). The night
 already ran `beta-install` on all four tarballs, so build-check should pass;
 it runs its own anyway.
 
+After Player ships, Beta's sign stage copies Player's two packages from the
+production release folder on the Mac. It checks each copy against the signed
+production inventory and includes both in the approval. Keep the signed tree
+and the approval directory named in Beta's `signing-receipt.json` or Player's
+`approved/` folder. The staging proofs include both packages in the tree
+digest.
+
 **Hold commands.** Windows (`chromium/windows/draft-hold.mjs`, from the
 MacBook Pro; each takes `--draft fork-windows-candidate-rehearsal` for a
 rehearsal): `status` shows who holds the draft and since when;
@@ -1524,3 +1608,49 @@ drafts, the Windows `LAST-PASS` and `build-reservations.json` matched their
 snapshots from before it (the Linux draft's only changes were the 921 release's
 own), and `linux-beta-prep.mjs` in rehearsal mode on the MacBook Pro wrote a
 valid 924 work folder (previous build 921) and claimed nothing.
+
+### Publishing Blanc Player for Linux
+
+Use the registered owner's Mac with a clean checkout of `chromium/next`.
+Read the [repository setup and record requirements](../chromium/linux/repository.md#blanc-player).
+Keep Beta and Player publications separate while they use the same private
+draft. The Player release process calls the following before making its checksums.
+The output must be a new path.
+
+```sh
+chromium/linux/owner/player-sign-rpm.command "$UNSIGNED_RPM" "$SIGNED_RPM"
+```
+
+Wait for the public Player release on `bnfy/blanc-player`. Run the following
+once per stage, replacing the example version with the released version.
+The first command advances one stage. The second prints the next stage.
+
+```sh
+version=1.56.0
+chromium/linux/owner/player-repository.command "$version"
+node chromium/release/player-linux-release.mjs status "$HOME/Projects/Blanc/records/player-linux-release/$version"
+```
+
+1. `preflight` downloads both public packages and the checksum files without
+   credentials. It checks the pinned Sigstore identity, checksums and RPM
+   signature, records the production pointer and verifies the signed inventory.
+2. `claim` reserves the next desktop number for Linux with purpose `repository`.
+   This writes a reservation to `chromium/next`. Keep that number for retries.
+3. `approve` copies both Beta builds from the production release's local
+   approval folder and combines them with the verified Player files.
+   The owner signs a new approval. No package is signed again.
+4. `metadata` transfers the files to the private candidate draft, runs
+   `repo-metadata` and downloads the indexes. `sign` checks and signs the tree.
+5. `staging` publishes the signed tree to `pkg-staging.blanc.day`. `proof`
+   runs `player-proof` on Ubuntu 24.04, Debian 12 and Fedora 45. Each system
+   installs Player with PackageKit alongside Beta and separately with apt or
+   dnf using the manual source. Both paths check one source and the launcher.
+6. Review all six reports before confirming `publish`. The uploader checks
+   the saved production pointer under its lock. `verify-public` repeats the
+   installs against `pkg.blanc.day`.
+
+If a stage stops, inspect `journal.json` and rerun the same command. An
+interrupted production write may resume only at the original predecessor
+or the exact new pointer including its history. If a different publication
+won the race, preserve the work folder under a different name and start
+again from preflight. Never edit the journal to skip a failed check.

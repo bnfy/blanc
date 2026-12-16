@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index d969373..4faec47 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1732,6 +1732,9 @@
+@@ -1842,6 +1842,9 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    registry->RegisterBooleanPref("blanc.telemetry.usage_ping", true);
    // N16: at most 50 crash events (time, process type, reason); never a page.
    registry->RegisterListPref("blanc.crash_ledger");

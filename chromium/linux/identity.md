@@ -1,6 +1,6 @@
 # Linux browser identity
 
-These names belong to the Chromium desktop lane (159.0.8154.33 since 2026-11-25; first written at 158.0.8127.2). Patch 0113
+These names belong to the Chromium desktop lane (160.0.8195.7 since 2026-12-06; first written at 158.0.8127.2). Patch 0113
 selects the preview identity. The beta values are reserved for L3. Task 4
 will install the launcher, desktop entry and icon and set the package metadata.
 Blanc has never distributed a Linux build, and every L0 run used a throwaway `--user-data-dir`, so there are no existing L0 profiles to migrate.
@@ -41,7 +41,8 @@ uses the same value through these calls.
    Patch 0113 returns Blanc’s exact package basename before the X11 conversion.
 2. For an ordinary browser window, the Wayland app id starts as the class.
    An installed per-profile desktop entry can replace the X11 instance and
-   Wayland id. Private windows use their original profile here. Web apps have
+   Wayland id, and since 160 the X11 class too (`--class` still wins for the
+   class and the Wayland id). Private windows use their original profile here. Web apps have
    their own instance and app id. `GetWidgetParams` copies these values into
    the widget parameters. `DesktopWindowTreeHostLinux::AddAdditionalInitProperties`
    copies them to Ozone’s platform-window properties.

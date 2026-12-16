@@ -48,7 +48,9 @@ test('Settings Patron CTA is a same-frame link to the production Polar checkout'
 });
 
 test('the Settings checkout URL matches the live marketing-site Polar link', () => {
-  assert.match(siteIndex, new RegExp(POLAR_CHECKOUT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  assert.match(siteIndex, /href="\/patron"/);
+  const patron = fs.readFileSync(path.join(__dirname, '../../site/src/pages/patron.astro'), 'utf8');
+  assert.match(patron, new RegExp(POLAR_CHECKOUT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
 });
 
 test('Patron activation stays available on every platform; the icon picker remains macOS-gated', () => {

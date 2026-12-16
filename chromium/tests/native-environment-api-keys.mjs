@@ -38,12 +38,19 @@ function executableOf(target) {
   return path.join(macos, names[0]);
 }
 
+// Since Chromium 160, api_key_cache.cc logs a key as RedactKeyValue() gives
+// it: its first and last four characters and its length for a printable value
+// of 16 or more ("blan...rker (len=25)"). The markers then never appear whole,
+// so the "from environment variable" lines are what catch an override.
+const redacted = value => `${value.slice(0, 4)}...${value.slice(-4)} (len=${value.length})`;
+
 /** What the browser log says about where keys came from. */
 export function keySources(log) {
   return {
-    control: log.includes(`Overriding API key GOOGLE_API_KEY_HATS with value ${CONTROL} from gaia config.`),
+    control: [CONTROL, redacted(CONTROL)].some(value =>
+      log.includes(`Overriding API key GOOGLE_API_KEY_HATS with value ${value} from gaia config.`)),
     fromEnvironment: log.split('\n').filter(line => /from environment variable/.test(line)),
-    markers: [ENV_KEY, ENV_CLIENT].filter(marker => log.includes(marker)),
+    markers: [ENV_KEY, ENV_CLIENT].flatMap(marker => [marker, redacted(marker)]).filter(marker => log.includes(marker)),
   };
 }
 

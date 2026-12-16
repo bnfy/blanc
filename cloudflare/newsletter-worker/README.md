@@ -94,8 +94,8 @@ op run --env-file=../.env.1password -- npx wrangler secret put RESEND_WEBHOOK_SE
 
 ## Blanc for Android beta list
 
-- `POST /android-beta` (the form at `blanc.day/android-beta`,
-  `site/src/components/AndroidBetaForm.astro`) runs the same double opt-in
+- `POST /android-beta` (the form that was at `blanc.day/android-beta` until
+  the open beta on December 9, 2026; the page now links to Google Play) runs the same double opt-in
   against its own KV prefixes (`androidbeta:`, `androidbeta-pending:`,
   `androidbeta-sent:`, `androidbeta-hp:`, `androidbeta-leave:`) and its own
   per-IP rate-limit scope. No list's prefix begins with another list's, so the

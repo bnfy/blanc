@@ -17,7 +17,8 @@ struct PaletteSheet: View {
     /// The panel puts its search and actions on the Island's side.
     var islandAtTop = false
     @Environment(\.colorScheme) private var colorScheme
-    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme) }
+    @Environment(\.blancVisualTheme) private var visualTheme
+    private var style: BrowserStyle { BrowserStyle(scheme: colorScheme, visualTheme: visualTheme) }
     /// Kept by the manager, so the sheet and the panel share it (Duo-1).
     private var input: String {
         get { manager.paletteDraft }
@@ -29,6 +30,7 @@ struct PaletteSheet: View {
     @State private var newSpaceTab: UUID?
     /// The tab row whose trash button a swipe has left showing.
     @State private var swipedTab: UUID?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The row the arrow keys are on, by its place in the list.
     @State private var keyRow: Int?
@@ -83,7 +85,7 @@ struct PaletteSheet: View {
                 actionsRow
             }
         }
-        .font(BrowserStyle.font(15))
+        .blancFont(15)
         .tracking(0.15)
         .foregroundStyle(style.text)
         .tint(style.text)
@@ -165,12 +167,14 @@ struct PaletteSheet: View {
             // aside for it.
             TextField(showsUrlPill ? "" : SyncCopy.text("ios.palette.placeholder"),
                       text: Binding(get: { input }, set: { input = $0 }))
-                .font(BrowserStyle.font(17))
+                .blancFont(17)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .keyboardType(.webSearch)
                 .submitLabel(.go)
                 .focused($inputFocused)
+                // The placeholder steps aside for the URL pill, which left VoiceOver saying only "text field".
+                .accessibilityLabel(SyncCopy.text("ios.palette.placeholder"))
                 .onSubmit { handleSubmit() }
                 .onChange(of: input) { keyRow = nil }
                 .onKeyPress(keys: [.upArrow, .downArrow], phases: [.down, .repeat]) { press in
@@ -191,13 +195,13 @@ struct PaletteSheet: View {
                 .accessibilityIdentifier("island.address")
             if !input.isEmpty {
                 Button { input = "" } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(style.secondary)
+                    Image(icon: "xmark.circle.fill").foregroundStyle(style.secondary)
                         .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(SyncCopy.text("ios.palette.clear"))
             }
             Button { close() } label: {
-                Image(systemName: islandAtTop ? "chevron.up" : "chevron.down")
+                Image(icon: islandAtTop ? "chevron.up" : "chevron.down")
                     .font(.system(size: 14, weight: .medium))
                     .frame(width: 44, height: 44)
             }
@@ -208,6 +212,9 @@ struct PaletteSheet: View {
         .padding(.leading, 22)
         .padding(.trailing, 12)
         .padding(.vertical, 8)
+        // Capped as Safari caps its address bar: at the largest sizes an address
+        // showed a dozen letters and took the room the rows need above the keyboard.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .contentShape(Rectangle())
         .simultaneousGesture(panelDrag, isEnabled: placement == .panel)
     }
@@ -242,7 +249,7 @@ struct PaletteSheet: View {
                     .pointerHighlight(cornerRadius: 15)
             }
             .contextMenu {
-                Button(SyncCopy.text("tabMenu.copyLink"), systemImage: "doc.on.doc") {
+                Button(SyncCopy.text("tabMenu.copyLink"), icon: "doc.on.doc") {
                     manager.copyLink(tab)
                     close()
                 }
@@ -275,7 +282,7 @@ struct PaletteSheet: View {
                 tab?.goBack()
                 close()
             } label: {
-                Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                Image(icon: "chevron.left").font(.system(size: 17)).frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .disabled(tab?.canGoBack != true)
@@ -285,7 +292,7 @@ struct PaletteSheet: View {
                 manager.createTab()
                 close()
             } label: {
-                Image(systemName: "plus").frame(width: 44, height: 44)
+                Image(icon: "plus").font(.system(size: 17)).frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }
             .accessibilityLabel(SyncCopy.text("tab.new"))
@@ -293,7 +300,9 @@ struct PaletteSheet: View {
             SpacesButton(manager: manager, style: style)
             if manager.activeTab?.readerAvailable == true || manager.activeTab?.reader != nil {
                 Button { close(); manager.toggleReaderMode() } label: {
-                    Image(systemName: "doc.text").frame(width: 44, height: 44)
+                    // Fixed like the row's other glyphs: at the largest text sizes
+                    // body-sized ones outgrew their 44pt buttons.
+                    Image(icon: "doc.text").font(.system(size: 17)).frame(width: 44, height: 44)
                 }
                 .accessibilityLabel(ReaderCopy.text(manager.activeTab?.reader != nil ? "reader.exit" : "reader.enter"))
                 .accessibilityIdentifier("palette.reader")
@@ -311,10 +320,10 @@ struct PaletteSheet: View {
 
     private func pageShortcut(_ label: String, icon: String, page: String) -> some View {
         Button {
-            manager.createTab(url: URL(string: "blanc://\(page)/")!)
+            manager.showBlancPage(page)
             close()
         } label: {
-            Image(systemName: icon).font(.system(size: 16)).frame(width: 44, height: 44)
+            Image(icon: icon).font(.system(size: 16)).frame(width: 44, height: 44)
                 .contentShape(Rectangle())
                 .pointerHighlight()
         }
@@ -333,7 +342,10 @@ struct PaletteSheet: View {
                 manager.setActive(tab.id)
                 close()
             } label: {
+                // The site's own icon where Blanc has one: a column of globes
+                // told the tabs apart only by their titles.
                 row(icon: tab.currentURL.scheme == "blanc" ? "sun.horizon" : "globe",
+                    favicon: siteIcon(tab.currentURL),
                     title: TabTitle.display(tab),
                     subtitle: tab.currentURL.scheme == "blanc" ? "Blanc" : tab.currentURL.host ?? tab.currentURL.absoluteString)
                     .padding(.trailing, 10)
@@ -349,7 +361,7 @@ struct PaletteSheet: View {
         .contextMenu {
             TabMoveMenu(manager: manager, tab: tab, newGroup: { newGroupTab = NewGroupTab(id: tab.id) }, newSpace: { newSpaceTab = tab.id }, close: close)
             Divider()
-            Button(SyncCopy.text("menu.closeTab"), systemImage: "xmark", role: .destructive) { manager.closeTab(tab.id) }
+            Button(SyncCopy.text("menu.closeTab"), icon: "xmark", role: .destructive) { manager.closeTab(tab.id) }
         }
         .tabDrag(tab)
         .listRowSeparator(.hidden)
@@ -380,8 +392,8 @@ struct PaletteSheet: View {
     /// left it almost at the panel's edge.
     private func groupHeading(_ title: String, count: Int? = nil) -> some View {
         HStack(spacing: 6) {
-            Text(title).font(BrowserStyle.font(11, semibold: true))
-            if let count { Text("\(count)").font(.system(size: 11)) }
+            Text(title).blancFont(11, semibold: true)
+            if let count { Text("\(count)").blancNumeric(11) }
             Spacer()
         }
         .foregroundStyle(style.secondary)
@@ -399,19 +411,37 @@ struct PaletteSheet: View {
 
     /// The current tab is shown by its row's highlight (and VoiceOver's
     /// Selected), not a trailing dot, which said the same thing twice.
-    private func row(icon: String, title: String, subtitle: String) -> some View {
+    private func row(icon: String, favicon: UIImage? = nil, title: String, subtitle: String) -> some View {
         HStack(spacing: 10) {
-            Image(systemName: icon).font(.system(size: 16, weight: .regular))
-                .foregroundStyle(style.secondary).frame(width: 24)
+            Group {
+                if let favicon {
+                    Image(uiImage: favicon).resizable().scaledToFit()
+                        .frame(width: 18, height: 18)
+                        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                } else {
+                    Image(icon: icon).font(.system(size: 16, weight: .regular))
+                        .foregroundStyle(style.secondary)
+                }
+            }
+            .frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(BrowserStyle.font(15)).lineLimit(1)
-                Text(subtitle).font(BrowserStyle.font(11)).foregroundStyle(style.secondary).lineLimit(1)
+                // At the accessibility sizes one line held two words: the title
+                // takes two, and the site under it (often the same words) goes,
+                // so the rows above the keyboard still show more than a couple.
+                Text(title).blancFont(15).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                if !typeSize.isAccessibilitySize {
+                    Text(subtitle).blancFont(11).foregroundStyle(style.secondary).lineLimit(1)
+                }
             }
             Spacer(minLength: 4)
         }
         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         .contentShape(Rectangle())
         .pointerHighlight()
+    }
+
+    private func siteIcon(_ url: URL) -> UIImage? {
+        url.scheme == "blanc" ? nil : manager.services.siteIcons.image(for: url)
     }
 
     @ViewBuilder
@@ -449,14 +479,14 @@ struct PaletteSheet: View {
                                 // The dot sits in the tabs' icon column and the chevron in
                                 // their close column, so the block's contents line up.
                                 GroupDot(color: group.color, style: style).frame(width: 24).padding(.trailing, 2)
-                                Text(group.name).font(BrowserStyle.font(13, semibold: true)).lineLimit(1)
-                                Text("\(section.tabs.count)").font(.system(size: 12)).foregroundStyle(style.secondary)
+                                Text(group.name).blancFont(13, semibold: true).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                                Text("\(section.tabs.count)").blancNumeric(12).foregroundStyle(style.secondary)
                                 Spacer()
-                                Image(systemName: group.collapsed ? "chevron.right" : "chevron.down")
+                                Image(icon: group.collapsed ? "chevron.right" : "chevron.down")
                                     .font(.system(size: 11, weight: .semibold)).foregroundStyle(style.secondary)
                                     .frame(width: 44)
                             }
-                            .frame(minHeight: 36)
+                            .frame(minHeight: 44)
                             .contentShape(Rectangle())
                         }
                         .accessibilityLabel(group.name)
@@ -512,7 +542,7 @@ struct PaletteSheet: View {
                                 Button {
                                     if let url = URL(string: tab.url) { manager.createTab(url: url); close() }
                                 } label: {
-                                    row(icon: "globe", title: tab.title.isEmpty ? tab.url : tab.title, subtitle: tab.url)
+                                    row(icon: "globe", favicon: URL(string: tab.url).flatMap(siteIcon), title: tab.title.isEmpty ? tab.url : tab.title, subtitle: tab.url)
                                 }
                                 // A disclosure group's rows take the list's
                                 // roomy defaults unless set here, row by row;
@@ -524,13 +554,13 @@ struct PaletteSheet: View {
                         } label: {
                             // A cloud marks a device's tabs as synced, not open here.
                             HStack(spacing: 10) {
-                                Image(systemName: "cloud").font(.system(size: 16, weight: .regular))
+                                Image(icon: "cloud").font(.system(size: 16, weight: .regular))
                                     .foregroundStyle(style.secondary).frame(width: 24)
                                     .accessibilityHidden(true)
                                 Text("\(device.name) (\(device.tabs.count))")
                             }
                         }
-                        .font(BrowserStyle.font(13))
+                        .blancFont(13)
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                         // The cloud in the rows' icon column, the disclosure
@@ -555,7 +585,7 @@ struct PaletteSheet: View {
             } else {
                 ForEach(Array(matches.enumerated()), id: \.element.id) { index, cmd in
                     Button { run(cmd) } label: {
-                        row(icon: "command", title: cmd.command, subtitle: cmd.hint)
+                        row(icon: cmd.icon, title: cmd.command, subtitle: cmd.hint)
                     }
                     .overlay { keyHighlight(index).allowsHitTesting(false) }
                     .listRowInsets(EdgeInsets(top: 15, leading: 20, bottom: 15, trailing: 20))
@@ -837,7 +867,8 @@ private struct FadingAddress: View {
     @State private var fullWidth: CGFloat = 0
     @State private var shownWidth: CGFloat = 0
 
-    private var label: Text { Text(address).font(BrowserStyle.font(14)) }
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var label: Text { Text(address).font(BrowserStyle.font(14, typeSize: typeSize)) }
 
     var body: some View {
         label.lineLimit(1)
@@ -851,7 +882,7 @@ private struct FadingAddress: View {
             .clipped()
             .mask {
                 HStack(spacing: 0) {
-                    Color.black
+                    Rectangle() // alpha mask for the fade, never painted
                     if fullWidth > shownWidth + 0.5 {
                         LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
                             .frame(width: 28)

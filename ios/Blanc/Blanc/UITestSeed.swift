@@ -89,6 +89,19 @@ enum UITestSeed {
     try? Data(sends.utf8).write(to: directory.appendingPathComponent("sync-sends.json"))
   }
 
+  /// Writes the seeds' sync files, in the order the seeds used to apply them.
+  /// BrowserServices calls this before anything can build the sync engine,
+  /// which reads sync.json once: a file written later reached the walkthrough,
+  /// which reads it again, but not the engine, so after a test that synced the
+  /// walkthrough offered pairing and the pairing view drew no rows.
+  static func seedSyncFiles(into directory: URL) {
+    if groups { seedFavorites(into: directory) }
+    if sharedSeed { seedSharedSpaces(into: directory) }
+    if appStore { seedAppStore(into: directory) }
+    if sends { seedSends(into: directory) }
+    if twoTabs || startPage || tapPage || favorites || privateTab { seedFavorites(into: directory) }
+  }
+
   static func seedFavorites(into directory: URL) {
     let state = #"{"enabled":false,"deviceId":"phone-test","syncTabs":false}"#
     try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

@@ -14,7 +14,6 @@ import products from "../data/support-products.json";
 import { mailQuestions, mailSupportTopics } from "../data/mail-questions.mjs";
 import "../styles/reference.css";
 import "../styles/support.css";
-import { CRISP_WEBSITE_ID } from "../lib/crisp.mjs";
 
 const answers = new Map(questions.map((question) => [question.id, question]));
 const mail = new Map([...mailQuestions, ...mailSupportTopics].map((item) => [item.id, item]));
@@ -29,7 +28,6 @@ const productIcons = {
 };
 
 const supportEmail = "support@blanc.day";
-const crispWebsiteId = CRISP_WEBSITE_ID;
 const mailto = (subject, body) =>
   `mailto:${supportEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 const supportMail = mailto("Blanc support", "Blanc version:\nOperating system:\nWhat happened:\n");
@@ -37,13 +35,6 @@ const contactGroups = [
   {
     title: "Talk to us",
     items: [
-      crispWebsiteId && {
-        title: "Live chat",
-        icon: ["M5 5h14v10h-8l-4 4v-4H5z", "M9 10h.01M12 10h.01M15 10h.01"],
-        hint: "A real person",
-        href: supportMail,
-        chat: true,
-      },
       {
         title: "Email Support",
         icon: ["M4 6h16v12H4z", "m4 7 8 6 8-6"],
@@ -283,12 +274,9 @@ const popular = [
           <div>
             <h3>{title}</h3>
             <ul>
-              {items.map(({ title, icon, hint, href, chat }) => (
+              {items.map(({ title, icon, hint, href }) => (
                 <li>
-                  <a
-                    href={href}
-                    data-live-chat={chat ? crispWebsiteId : undefined}
-                  >
+                  <a href={href}>
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"

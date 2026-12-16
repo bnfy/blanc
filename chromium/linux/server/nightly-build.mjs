@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {applyDesktopLane, Stop, stop, guardReason, GUARD_FLAGS, realIO} from '../../windows/server/nightly-build.mjs';
+import {applyDesktopLane, Stop, stop, guardReason, GUARD_FLAGS, realIO, reportNightBuild} from '../../windows/server/nightly-build.mjs';
 import {guardNamesOnlyArgs} from '../../release/daily/desktop-nightly-rules.mjs';
 import {betaArgsFor, argsDrift} from '../../release/beta-args.mjs';
 
@@ -122,6 +122,7 @@ export function runLinuxNightBuild({commit, build, stamp, io, paths, token}) {
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const [commit, build, stamp] = process.argv.slice(2);
-  console.log(JSON.stringify(runLinuxNightBuild({commit, build: Number(build), stamp, io: realIO(), paths: defaultLinuxPaths(stamp),
-    token: process.env.BLANC_CHECKOUT_LOCK_OWNER})));
+  const paths = defaultLinuxPaths(stamp);
+  const result = runLinuxNightBuild({commit, build: Number(build), stamp, io: realIO(), paths, token: process.env.BLANC_CHECKOUT_LOCK_OWNER});
+  console.log(/^[0-9]{8}-[0-9]{4}$/.test(stamp ?? '') ? reportNightBuild(result, paths.evidence) : JSON.stringify(result));
 }

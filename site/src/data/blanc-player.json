@@ -1,0 +1,17 @@
+{
+  "_note": "Blanc Player's download page (blanc.day/player) builds only once release names a published GitHub release of bnfy/blanc-player, or with BLANC_SITE_PLAYER_PREVIEW=1 for review. Fill release from the published release (docs/blanc-player-release.md, After it publishes). Include release.installFiles for the Mac zip and Windows installer. handoff stays false until a published Blanc Beta offers Get Blanc Player (kBlancPlayerPublic on chromium/next). Claims: docs/website-blanc-player-1.56.0-claims.json.",
+  "release": null,
+  "handoff": false,
+  "preview": {
+    "version": "1.56.0",
+    "tag": "v1.56.0",
+    "publishedAt": null,
+    "releaseUrl": "https://github.com/bnfy/blanc-player/releases/tag/v1.56.0",
+    "downloads": [
+      { "platform": "mac", "name": "Blanc-Player-1.56.0-arm64.dmg", "url": "https://github.com/bnfy/blanc-player/releases/download/v1.56.0/Blanc-Player-1.56.0-arm64.dmg" },
+      { "platform": "windows", "name": "Blanc-Player-Setup-1.56.0.exe", "url": "https://github.com/bnfy/blanc-player/releases/download/v1.56.0/Blanc-Player-Setup-1.56.0.exe" },
+      { "platform": "linux-deb", "name": "blanc-player_1.56.0_amd64.deb", "url": "https://github.com/bnfy/blanc-player/releases/download/v1.56.0/blanc-player_1.56.0_amd64.deb" },
+      { "platform": "linux-rpm", "name": "blanc-player-1.56.0.x86_64.rpm", "url": "https://github.com/bnfy/blanc-player/releases/download/v1.56.0/blanc-player-1.56.0.x86_64.rpm" }
+    ]
+  }
+}

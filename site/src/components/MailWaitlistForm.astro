@@ -14,7 +14,7 @@ import survey from '../data/mail-survey.json';
 const { id = 'waitlist' } = Astro.props;
 ---
 <form class="mail-waitlist" id={id} method="post" data-mail-waitlist>
-  <label class="mail-waitlist-label" for={`${id}Email`}>Get an email when Blancmail is ready</label>
+  <label class="mail-waitlist-label" for={`${id}Email`}>Get an email when Blancmail for Mac is ready</label>
   <span class="mail-waitlist-controls">
     <input id={`${id}Email`} name="email" type="email" required maxlength="254" placeholder="you@example.com" autocomplete="email" aria-describedby={`${id}Note`}>
     <input class="mail-waitlist-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">

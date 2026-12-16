@@ -19,6 +19,9 @@ enum IslandMenuItem: Equatable {
     /// The page's whole address, which the Island shows only the site of.
     case copyLink
     case find
+    /// Enter or Exit Reader Mode, when the page has an article. The panel's
+    /// footer offers it too, but only as a small glyph.
+    case reader(on: Bool)
     /// iPad only: Request Mobile Website, or Request Desktop Website on a
     /// site already asked for its phone layout.
     case requestSite(mobile: Bool)
@@ -31,6 +34,9 @@ enum IslandMenuItem: Equatable {
     case glance
     case closeGlance
     case newTab
+    /// The tab grid, which otherwise only a swipe up or a pinch opens. The
+    /// Island shows no tab count (owner decision), so this is its visible way in.
+    case allTabs
     case newPrivateTab
     /// Blanc's Settings, always last.
     case settings
@@ -52,14 +58,16 @@ enum IslandMenu {
                 items.append(.favorite(saved: manager.isFavorite(tab)))
             }
             if manager.canSend(tab), !manager.syncEngine.sendTargets.isEmpty { items.append(.send) }
-            items.append(contentsOf: [.reload, .share, .copyLink, .find, .pageZoom])
+            items.append(contentsOf: [.reload, .share, .copyLink, .find])
+            if tab.readerAvailable || tab.reader != nil { items.append(.reader(on: tab.reader != nil)) }
+            items.append(.pageZoom)
             if onPad { items.append(.requestSite(mobile: !manager.wantsMobileSite(tab.currentURL, isPrivate: tab.isPrivate))) }
             else { items.append(.desktopSite(on: tab.wantsDesktopSite)) }
         }
         if manager.glanceTab != nil { items.append(.closeGlance) }
         else if manager.canOpenGlance, !manager.glanceCandidates.isEmpty { items.append(.glance) }
         if tab?.isLoading == true { items.append(.newTab) }
-        items.append(contentsOf: [.newPrivateTab, .settings])
+        items.append(contentsOf: [.allTabs, .newPrivateTab, .settings])
         return items
     }
 }

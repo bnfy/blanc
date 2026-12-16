@@ -4,8 +4,12 @@
 // controls, beta-scenarios.json and each launch's Chromium network log.
 //
 // Valid only if every negative control appears in the pf log, nettop saw
-// connections, and every network log names the probe host (so the logs were
-// read). Passes only if no pf block during the run, outside a control, could
+// connections, every network log names the probe host (so the logs were
+// read), and the process watch ran (process-uids.txt beside the pf log). The
+// pf rule matches the test user's sockets only, so the run also fails if a
+// process of the tested apps ran as anyone else (2026-12-14: the run now uses
+// the owner's window-server session, whose launchd would start an XPC service
+// of the app as the owner). Passes only if no pf block during the run, outside a control, could
 // have come from a Blanc process, and no network log names an outside host
 // other than the probe and the destinations the beta is meant to contact.
 // A local-qualification beta has none: its update feed is on loopback and a
@@ -19,7 +23,7 @@
 // process on that very address (owner, 2026-11-15, after beta.5's run: beta.3
 // and beta.4 passed only because the test account's check wasn't due).
 //
-//   node analyze-beta.mjs RESULTS [--allow HOST ...] [--feed URL] > report.json
+//   node analyze-beta.mjs RESULTS [--allow HOST ...] [--feed URL] [--waive-browser-controls REASON] > report.json
 import dns from 'node:dns/promises';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -59,8 +63,26 @@ export function dnsQuestion(line = '') {
   return /\.53: \d+\+?(?: \[[^\]]*\])? [A-Za-z0-9]+\? (\S+?)\.? \(/.exec(line)?.[1]?.toLowerCase() ?? null;
 }
 
-export function judgeBeta({controls, pflog, owners, run, scenarios, netlogs, allow = [], feed = null}) {
+// beta-root-remote.sh's process watch: a "# started" line, then one line per
+// sample of a tested app's process that wasn't the test user's
+// ("TIME UID PID PATH").
+export function parseProcessWatch(text) {
+  const lines = text.split('\n').filter(line => line.trim());
+  return {started: lines.some(line => line.startsWith('# started ')), foreign: lines.filter(line => !line.startsWith('#'))};
+}
+
+export function judgeBeta({controls, pflog, owners, run, scenarios, netlogs, processWatch, allow = [], feed = null}) {
   const problems = [], windows = [], missingRoute = [];
+  if (!processWatch?.started) problems.push('the process watch did not run: the run is invalid');
+  else {
+    const seen = new Map();
+    for (const line of processWatch.foreign) {
+      const [, uid, , ...exe] = line.trim().split(/\s+/);
+      const key = `${exe.join(' ')} as uid ${uid}`;
+      seen.set(key, (seen.get(key) ?? 0) + 1);
+    }
+    for (const [key, count] of seen) problems.push(`a process of a tested app ran outside the test user, so outside the pf rule: ${key} (${count} sample(s))`);
+  }
   for (const c of controls) {
     if (/ENETUNREACH|EHOSTUNREACH|EADDRNOTAVAIL/.test(c.outcome)) { missingRoute.push(c.name); continue; }
     const from = Date.parse(c.started) - 1000, to = Date.parse(c.finished) + 2000;
@@ -101,10 +123,28 @@ export function judgeBeta({controls, pflog, owners, run, scenarios, netlogs, all
     for (const [host, count] of seen) if (!allowed.has(host)) problems.push(`${s.name}: the beta tried to reach ${host} (${count} network log entries)`);
   }
   return {verdict: problems.length ? 'fail' : 'pass', problems, missingRoute, controls: controls.length, probeLookups,
-    pflogLines: pflog.length,
+    pflogLines: pflog.length, processWatch: processWatch ? {started: processWatch.started, foreignSamples: processWatch.foreign.length} : null,
     ...(feed ? {updateFeed: {url: feed.url, addresses: [...feedAddresses], blockedAttempts: feedAttempts}} : {}),
     backgroundDuringRun: Object.fromEntries(background), netlogHosts: hosts,
     allowed: [...allowed], coverage: 'Chromium network stack via its network log; everything else (Sparkle, macOS frameworks) via the pf log only'};
+}
+
+// The controls of both runs. A run whose browser controls didn't start fails
+// the check, unless the owner waived those controls for this beta (standing.json
+// partWaivers, passed as --waive-browser-controls REASON): then the node-level
+// controls it did run still count, each still has to show up blocked, and the
+// report names the waiver and what failed.
+export function readControls(files, waiveReason = null) {
+  const errors = [];
+  const controls = files.flatMap(([name, data]) => {
+    if (data.browserError) {
+      if (!waiveReason) throw Error(`${name}: the browser controls did not run: ${data.browserError}`);
+      if (!data.controls?.some(c => c.name.startsWith('node-'))) throw Error(`${name}: no controls ran`);
+      errors.push(`${name}: ${String(data.browserError).split('\n')[0]}`);
+    }
+    return data.controls;
+  });
+  return {controls, waived: errors.length ? {browserControls: {reason: waiveReason, errors}} : null};
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -119,11 +159,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     feed = {url: url.href, addresses: (await dns.lookup(url.hostname, {all: true})).map(a => a.address)};
   }
   const read = name => fs.readFileSync(path.join(results, name), 'utf8');
-  const controls = ['controls-before.json', 'controls-after.json'].flatMap(name => {
-    const data = JSON.parse(read(name));
-    if (data.browserError) throw Error(`${name}: the browser controls did not run: ${data.browserError}`);
-    return data.controls;
-  });
+  const waiveBrowser = rest.find((v, i) => rest[i - 1] === '--waive-browser-controls') ?? null;
+  const {controls, waived} = readControls(['controls-before.json', 'controls-after.json'].map(name => [name, JSON.parse(read(name))]), waiveBrowser);
   const steps = [...read('user.log').matchAll(/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ) (.*)$/gm)];
   const run = steps.length > 1 ? {start: Date.parse(steps[0][1]), end: Date.parse(steps.at(-1)[1])} : null;
   const {scenarios} = JSON.parse(read('beta-scenarios.json'));
@@ -131,7 +168,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // root.sh writes the pf log into results/, the beta run's parent folder.
   const pflogFile = [path.join(results, 'pflog.txt'), path.join(results, '..', 'pflog.txt')].find(f => fs.existsSync(f));
   if (!pflogFile) throw Error('no pf log (pflog.txt) beside the results');
-  const report = judgeBeta({controls, pflog: parsePflog(fs.readFileSync(pflogFile, 'utf8')), owners: parseNettop(read('nettop.csv')), run, scenarios, netlogs, allow, feed});
+  // beta-root-remote.sh writes the process watch beside the pf log.
+  const watchFile = path.join(path.dirname(pflogFile), 'process-uids.txt');
+  const processWatch = fs.existsSync(watchFile) ? parseProcessWatch(fs.readFileSync(watchFile, 'utf8')) : null;
+  const report = judgeBeta({controls, pflog: parsePflog(fs.readFileSync(pflogFile, 'utf8')), owners: parseNettop(read('nettop.csv')), run, scenarios, netlogs, processWatch, allow, feed});
+  if (waived) report.waived = waived;
   console.log(JSON.stringify(report, null, 2));
   if (report.verdict !== 'pass') process.exitCode = 1;
 }

@@ -179,13 +179,12 @@
     "id": "iphone-get",
     "q": "How do I get Blanc for iPhone and iPad?",
     "a": [
-      "Blanc for iPhone and iPad is free on the App Store. It needs iOS or iPadOS 18.4 or later.",
-      "Blanc for iPhone and iPad is available on Apple’s App Store, and as a beta through Apple’s TestFlight, where new builds arrive first."
+      "Blanc for iPhone and iPad is free on the App Store. It needs iOS or iPadOS 18.4 or later."
     ],
     "links": [
       {
         "href": "/download#iphone",
-        "text": "Get the app or join the beta →"
+        "text": "Get the app →"
       }
     ]
   },

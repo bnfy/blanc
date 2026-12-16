@@ -17,8 +17,8 @@ const FEATURE_TOPICS = JSON.parse(await readFile(new URL('../src/data/guide-topi
 const RETAINED_FEATURE_ROUTES = ['/features', ...FEATURE_TOPICS.map(topic => `/features/${topic.id}`)];
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const DIST_ROOT = path.resolve(DIST);
-const NO_SOCIAL_ROUTES = new Set(['/404', '/whats-new', '/privacy', '/terms', '/mail/privacy', '/mail/terms', '/mail/survey', '/mail/reserve/release', '/import-tabs', '/pair']);
-const NOINDEX_ROUTES = new Set(['/404', '/import-tabs', '/pair', '/mail/survey', '/mail/reserve/release', '/android-beta', '/whats-new', ...UPCOMING_WHATS_NEW, ...Object.keys(LEGACY_ROUTES)]);
+const NO_SOCIAL_ROUTES = new Set(['/404', '/whats-new', '/privacy', '/terms', '/mail/privacy', '/mail/terms', '/mail/survey', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/import-tabs', '/pair']);
+const NOINDEX_ROUTES = new Set(['/404', '/import-tabs', '/pair', '/mail/survey', '/mail/reserve/release', '/mail/keep', '/mail/keep/done', '/android-beta', '/player', '/whats-new', ...UPCOMING_WHATS_NEW, ...Object.keys(LEGACY_ROUTES)]);
 const OG_ASPECT_RATIO = 1200 / 630;
 const VERSIONED_SOCIAL_ASSET = /(?:^|[-_/])v?\d+\.\d+(?:\.\d+)?(?=[-_.\/]|$)/i;
 const htmlFiles = [];
@@ -234,8 +234,9 @@ for (const file of htmlFiles) {
     const clean = target.split(/[?#]/)[0] || '/';
     const normalized = clean.length > 1 ? clean.replace(/\/$/, '') : clean;
     const isAsset = /\.[a-z0-9]+$/i.test(normalized);
-    const isDownloadRoute = normalized.startsWith('/dl/');
-    if (!isAsset && !isDownloadRoute) {
+    // The download and iPhone beta survey Workers serve these outside Astro.
+    const isWorkerRoute = normalized.startsWith('/dl/') || normalized === '/mail/beta-survey';
+    if (!isAsset && !isWorkerRoute) {
       const sources = internalRouteLinks.get(normalized) ?? new Set();
       sources.add(route);
       internalRouteLinks.set(normalized, sources);

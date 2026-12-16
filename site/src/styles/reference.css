@@ -8,7 +8,7 @@
   margin-bottom: 48px;
 }
 .reference-heading h1 {
-  font: 400 clamp(48px, 7vw, 88px) / 1.02 var(--site-font-display);
+  font: 900 clamp(48px, 7vw, 88px) / 1.02 var(--site-font-display);
   letter-spacing: 0;
   margin: 18px 0 24px;
 }
@@ -28,7 +28,7 @@
 }
 .answer-group > h2,
 .reference-section-title {
-  font: 400 38px/1.1 var(--site-font-display);
+  font: 900 38px/1.1 var(--site-font-display);
   letter-spacing: 0;
   margin: 0 0 24px;
 }
@@ -152,7 +152,7 @@
   max-width: 740px;
 }
 .reference-contact h2 {
-  font: 400 38px/1.1 var(--site-font-display);
+  font: 900 38px/1.1 var(--site-font-display);
   letter-spacing: 0;
   margin: 0 0 18px;
 }

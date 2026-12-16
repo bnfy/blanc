@@ -67,7 +67,8 @@ test('quieting a tab on the Mac still releases every page', async () => {
 test('Windows moves off a hover-opened panel only after it settles', () => {
   assert.equal(windowLayoutSteps('win32').get('I move the pointer off the panel'), moveOffSettledPanel);
   assert.equal(windowLayoutSteps('linux').get('I move the pointer off the panel'), moveOffSettledPanel);
-  assert.equal(windowLayoutSteps('darwin').has('I move the pointer off the panel'), false);
+  // macOS too, since the panel opens height first (December 10, 2026).
+  assert.equal(windowLayoutSteps('darwin').get('I move the pointer off the panel'), moveOffSettledPanel);
   // The Space-editor steps wait for the editor to settle on Windows too
   // (nights 20261124 to 20261127, F41:133 and :152).
   assert.ok(windowLayoutSteps('win32').has('I open the color picker for {string}'));

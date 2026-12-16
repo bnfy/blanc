@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-index 423951a..124680c 100644
+index 507f867..47f5ec3 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-@@ -76,6 +76,7 @@
+@@ -77,6 +77,7 @@
  #include "url/gurl.h"
  #include "url/origin.h"
  #include "blanc/common/island_mode.h"
@@ -10,7 +10,7 @@ index 423951a..124680c 100644
  
  #if BUILDFLAG(IS_LINUX)
  #include "base/nix/xdg_util.h"
-@@ -500,6 +501,23 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -501,6 +502,23 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
    return browser;
  }
  
@@ -34,7 +34,7 @@ index 423951a..124680c 100644
  void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
      chrome::startup::IsProcessStartup process_startup,
      bool restore_tabbed_browser) {
-@@ -548,6 +566,21 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
+@@ -549,6 +567,21 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
  
    const bool whats_new_enabled =
        whats_new::ShouldShowForState(local_state, promotions_enabled);
@@ -56,7 +56,7 @@ index 423951a..124680c 100644
  
    auto result = DetermineStartupTabs(
        StartupTabProviderImpl(), process_startup, is_incognito_or_guest,
-@@ -674,6 +707,11 @@ StartupBrowserCreatorImpl::DetermineStartupTabs(
+@@ -675,6 +708,11 @@ StartupBrowserCreatorImpl::DetermineStartupTabs(
      bool whats_new_enabled) {
    StartupTabs tabs =
        provider.GetCommandLineTabs(*command_line_, cur_dir_, profile_);

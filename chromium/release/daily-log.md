@@ -15,3 +15,12 @@ runbook and `ledger.json`.
 - 2026-11-28 2.0.0-beta.12 (build 12) from `27abddc59`, candidate `macos-2ab2d0924aa45035`, DMG `02a7b00448b8…`; checks run again: none.
 - 2026-11-30 2.0.0-beta.13 (build 13) from `9a80a47b9`, candidate `macos-c5218f8a78e79d07`, DMG `cfe4e416d5ad…`; checks run again: no-drm-handoff.
 - 2026-12-01 2.0.0-beta.14 (build 14) from `624dee881`, candidate `macos-558cdbbd2ab947ff`, DMG `934fa02a87dd…`; checks run again: no-drm-handoff.
+- 2026-12-02 2.0.0-beta.15 (build 15) from `8e287a0ad`, candidate `macos-8ef365ca51ff296f`, DMG `4060fa96b880…`; checks run again: none.
+- 2026-12-07 2.0.0-beta.16 (build 16) from `5e91c956a`, candidate `macos-2f565459e7ccfaea`, DMG `d1b76a840104…`; checks run again: sparkle-N-to-N+1, desktop-sync, no-drm-handoff.
+- 2026-12-10 2.0.0-beta.17 (build 17) from `89d16c59a`, candidate `macos-5d5d940f2b3318fa`, DMG `f649520b59a2…`; checks run again: sparkle-N-to-N+1, desktop-sync, no-drm-handoff.
+- 2026-12-11 2.0.0-beta.18 (build 18) from `dbe3e8b97`, candidate `macos-9fd37db5195e690f`, DMG `6d99b33c7835…`; checks run again: desktop-sync.
+- 2026-12-13 2.0.0-beta.19 (build 19) from `1d2bd92cd`, candidate `macos-727bdf80788c57ba`, DMG `3944d5781ef5…`; checks run again: sparkle-N-to-N+1, desktop-sync, no-drm-handoff.
+- 2026-12-14 2.0.0-beta.20 (build 20) from `b7b957b09`, candidate `macos-3394e53d954f35e4`, DMG `e11e0cd83640…`; checks run again: no-drm-handoff.
+- 2026-12-15 2.0.0-beta.21 (build 21) from `33d131e56`, candidate `macos-7049ac617eef4157`, DMG `0309d6109612…`; checks run again: none.
+- 2026-12-15 2.0.0-beta.22 (build 22) from `e92423467`, candidate `macos-c700bd93a34c25e9`, DMG `a4db0fff6953…`; checks run again: none.
+- 2026-12-16 2.0.0-beta.23 (build 23) from `3ca52b543`, candidate `macos-27b391a368e38404`, DMG `4c602f34292f…`; checks run again: none.

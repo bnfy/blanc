@@ -319,7 +319,7 @@ test('release authentication uses an explicit interactive operator, 1Password de
     assert.match(instructions, /gh auth status/);
     assert.match(instructions, /before asking the user to reauthenticate|Do not ask the user to run `gh auth login`/);
   }
-  assert.ok(releaseScript.includes('${BLANC_MIGRATION_BASE_VERSION:-1.55.1}'));
+  assert.ok(releaseScript.includes('${BLANC_MIGRATION_BASE_VERSION:-1.56.0}'));
   assert.ok(releaseScript.includes('${BLANC_COSIGN_REDIRECT_PORT:-49197}'));
   assert.ok(releaseScript.includes('http://127.0.0.1:$COSIGN_REDIRECT_PORT/auth/callback'));
   assert.match(releaseScript, /Sigstore callback port \$COSIGN_REDIRECT_PORT is already in use/);
@@ -431,4 +431,93 @@ test('every packaged check in an ECS release launches with updates disabled, als
   const exportAt = releaseScript.indexOf('if [ "$RELEASE_RUNTIME" = ecs ]; then export BLANC_UPDATE_CHANNEL=ecs-qualification-disabled; fi');
   assert(exportAt > releaseScript.indexOf('> "$BUILD_STAMP"'), 'after the build branch, so resumes set it too');
   assert(exportAt < releaseScript.indexOf('if should_run fuses; then'));
+});
+
+// Blanc Player (spec docs/superpowers/specs/2026-12-13-blanc-player-first-release-design.md):
+// the same checks under Player's own artifact names, Apple Silicon only.
+const playerVersion = '1.56.0';
+const playerFiles = [
+  'latest-mac.yml',
+  `Blanc-Player-${playerVersion}-arm64-mac.zip`,
+  `Blanc-Player-${playerVersion}-arm64-mac.zip.blockmap`,
+  `Blanc-Player-${playerVersion}-arm64.dmg`,
+  `Blanc-Player-${playerVersion}-arm64.dmg.blockmap`,
+  `Blanc-Player-Setup-${playerVersion}.exe`,
+  `Blanc-Player-Setup-${playerVersion}.exe.blockmap`,
+  'latest.yml',
+  'windows-signature.json',
+  `blanc-player_${playerVersion}_amd64.deb`,
+  `blanc-player-${playerVersion}.x86_64.rpm`,
+];
+
+function playerFixture(files = playerFiles) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-player-manifest-'));
+  for (const file of files) fs.writeFileSync(path.join(dir, file), `fixture:${file}`);
+  const installer = `Blanc-Player-Setup-${playerVersion}.exe`;
+  if (files.includes('windows-signature.json') && files.includes(installer)) {
+    fs.writeFileSync(path.join(dir, 'windows-signature.json'), JSON.stringify({
+      schemaVersion: 1, artifact: installer, signed: true, status: 'Valid',
+      sha256: require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(dir, installer))).digest('hex'),
+      publisher: 'CN=Bananify Creative', signerThumbprint: '00', timestampAuthority: 'CN=Timestamp Authority',
+    }));
+  }
+  return dir;
+}
+const playerArgs = (dir, extra = []) => ['--flavor', 'player', '--dir', dir, '--version', playerVersion,
+  '--platforms', 'mac,windows,linux', '--mac-arches', 'arm64', ...extra];
+
+test('a Blanc Player release verifies under Player\'s names, with its SBOM, checksums and Sigstore bundle', () => {
+  const dir = playerFixture();
+  assert.equal(run(verify, playerArgs(dir)).status, 0, 'staged set before the manifest');
+  fs.writeFileSync(path.join(dir, `Blanc-Player-${playerVersion}.cdx.json`), JSON.stringify({
+    bomFormat: 'CycloneDX', specVersion: '1.6', metadata: { component: { name: 'Blanc', version: playerVersion } },
+    components: [{ type: 'library', name: 'fixture', version: '1.0.0' }],
+  }));
+  fs.writeFileSync(path.join(dir, 'SHA256SUMS.sigstore.json'), '{}');
+  assert.equal(run(checksums, [dir]).status, 0);
+  const result = run(verify, playerArgs(dir));
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Blanc Player release manifest OK/);
+  fs.appendFileSync(path.join(dir, `blanc-player-${playerVersion}.x86_64.rpm`), 'tampered');
+  assert.notEqual(run(verify, playerArgs(dir)).status, 0, 'tampering fails');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a Blanc Player release refuses Blanc\'s files, Intel Macs and an unknown flavor', () => {
+  const blancNamed = playerFixture(playerFiles.map((name) => name.replace('Blanc-Player-', 'Blanc-')));
+  assert.notEqual(run(verify, playerArgs(blancNamed)).status, 0, 'Blanc\'s artifact names');
+  fs.rmSync(blancNamed, { recursive: true, force: true });
+
+  const withBlanc = playerFixture([...playerFiles, `Blanc-${playerVersion}-arm64.dmg`]);
+  assert.notEqual(run(verify, playerArgs(withBlanc)).status, 0, 'a Blanc file mixed in');
+  fs.rmSync(withBlanc, { recursive: true, force: true });
+
+  const dir = playerFixture();
+  for (const arches of ['arm64,x64', 'x64']) {
+    const result = run(verify, ['--flavor', 'player', '--dir', dir, '--version', playerVersion, '--platforms', 'mac', '--mac-arches', arches]);
+    assert.notEqual(result.status, 0, arches);
+  }
+  assert.notEqual(run(verify, [...playerArgs(dir)].map((arg) => (arg === 'player' ? 'beta' : arg))).status, 0, 'unknown flavor');
+  // The Windows signature record must name Player's installer.
+  const record = JSON.parse(fs.readFileSync(path.join(dir, 'windows-signature.json'), 'utf8'));
+  fs.writeFileSync(path.join(dir, 'windows-signature.json'), JSON.stringify({ ...record, artifact: `Blanc-Setup-${playerVersion}.exe` }));
+  assert.notEqual(run(verify, playerArgs(dir)).status, 0, 'signature record for Blanc\'s installer');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a Linux Player release requires both packages and refuses legacy Linux assets', () => {
+  for (const name of playerFiles.slice(-2)) {
+    const dir = playerFixture(playerFiles.filter(file => file !== name));
+    const result = run(verify, playerArgs(dir));
+    assert.notEqual(result.status, 0);
+    assert.ok(result.stderr.includes(name));
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  for (const name of [`Blanc-Player-${playerVersion}.AppImage`, 'latest-linux.yml']) {
+    const dir = playerFixture([...playerFiles, name]);
+    const result = run(verify, playerArgs(dir));
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /unexpected artifacts/);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

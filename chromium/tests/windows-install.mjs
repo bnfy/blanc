@@ -19,7 +19,7 @@ import {execFileSync,spawnSync,spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {pause} from './lib/cdp.mjs';
 import crypto from 'node:crypto';
-import {channelNames,installedMatches} from '../windows/candidate.mjs';
+import {channelNames,installedMatches,RENDERER_DLL} from '../windows/candidate.mjs';
 
 const [candidateFolder,resultsFolder,shippingInstaller,...installOptions]=process.argv.slice(2);
 const installerOption=installOptions.find(o=>o.startsWith('--installer='))?.slice('--installer='.length)??null;
@@ -100,8 +100,10 @@ try{
  // The installed files are this candidate's (a night reuses its build number
  // until it ships, so the version alone can name an older payload).
  if(record.checks.installed){
+  // From Chromium 160 the renderer is chrome_renderer.dll, which the candidate binds too.
+  const renderer=candidate.rendererSha256===undefined?{}:{installedRenderer:path.join(application,candidate.version,RENDERER_DLL),originalRenderer:path.join(directory,RENDERER_DLL)};
   const bytes=installedMatches(candidate,{installedExe:exe,installedDll:path.join(application,candidate.version,'chrome.dll'),
-   originalExe:path.join(directory,'chrome.exe'),originalDll:path.join(directory,'chrome.dll')},
+   originalExe:path.join(directory,'chrome.exe'),originalDll:path.join(directory,'chrome.dll'),...renderer},
    {signed,signedHashes,read:f=>fs.readFileSync(f),sha256:b=>crypto.createHash('sha256').update(b).digest('hex')});
   record.details.installedSha256=bytes.sha256;
   record.checks.installedMatchesCandidate=bytes.match;
@@ -114,13 +116,15 @@ try{
  record.checks.startMenuShortcut=fs.existsSync(startMenu);
  // The version resources name Bananify Creative and the preview, in every
  // file the installer brings and in the installer itself (W2 A1).
- const versioned=[exe,path.join(application,candidate.version,'chrome.dll'),path.join(application,candidate.version,'Installer','setup.exe'),installer];
+ // The browser's files carry the product's name; setup.exe and the installer, its installer's.
+ const browserFiles=[exe,path.join(application,candidate.version,'chrome.dll'),...(candidate.rendererSha256===undefined?[]:[path.join(application,candidate.version,RENDERER_DLL)])];
+ const versioned=[...browserFiles,path.join(application,candidate.version,'Installer','setup.exe'),installer];
  const info=spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
   `$f=@(${versioned.map(f=>`'${f.replace(/'/g,"''")}'`).join(',')});$f|ForEach-Object{$v=(Get-Item -LiteralPath $_).VersionInfo;[pscustomobject]@{file=$_;company=$v.CompanyName;product=$v.ProductName}}|ConvertTo-Json -Compress`],{encoding:'utf8'});
  const resources=info.status===0?[JSON.parse(info.stdout)].flat():[];
  record.details.versionResources=resources;
  // The installer and setup.exe are the product's installer.
- record.checks.versionResources=resources.length===versioned.length&&resources.every((r,i)=>r.company==='Bananify Creative'&&r.product===(i<2?appName:`${appName} Installer`));
+ record.checks.versionResources=resources.length===versioned.length&&resources.every((r,i)=>r.company==='Bananify Creative'&&r.product===(i<browserFiles.length?appName:`${appName} Installer`));
  for(const name of ['installer','setup'])for(const f of [path.join(os.tmpdir(),`chromium_installer.log`),path.join(os.tmpdir(),`${name}.log`)])if(fs.existsSync(f))fs.copyFileSync(f,path.join(out,path.basename(f)));
 
  // 3. Registration under its own names (Chromium's ShellUtil, per user).

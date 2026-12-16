@@ -152,11 +152,28 @@ test('Android preparation rejects incorrect additional artifact bytes', async t 
 test('Android SBOM rejects omitted known shipped provenance before signing', async t => {
   const mod = await api(), w = fixture(t, mod);
   const all = w.inputs.additions;
-  for (const name of ['ZXing core', '@ghostery/adblocker', 'Inter Latin webfont']) {
+  // Every font the Android Start Page ships must keep its provenance: the
+  // Electron app's reviewed file (JetBrains Mono, Roboto Flex) or the fork's
+  // own reviewed build (Allo, sbom-extra.json since December 11, 2026).
+  const fonts = ['JetBrains Mono Latin webfont', 'Roboto Flex clock subset (variable webfont)', 'Allo Latin variable webfont'];
+  for (const name of fonts) assert.ok(all.some(c => c.name === name && c.dir.startsWith('blanc/android/pages/start/')), `Android records ${name}`);
+  for (const name of ['ZXing core', '@ghostery/adblocker', ...fonts]) {
     w.inputs.additions = all.filter(c => c.name !== name); w.saveInputs();
     assert.throws(() => mod.attest(w.work, pins, w.run), /missing.*Android|inventory/);
   }
   assert.equal(w.calls.filter(c => c.command === 'cosign').length, 0);
+});
+test('Android review refuses a Start Page font whose bytes have no reviewed provenance', async t => {
+  const mod = await api(), w = fixture(t, mod);
+  const replace = (target, stdout) => (command, args, options) =>
+    command === 'git' && args.at(-1).endsWith(`:${target}`) ? {status: 0, stdout} : w.run(command, args, options);
+  // A copy that is no longer the Island's reviewed Allo, and a font that
+  // neither compliance/policy.json nor sbom-extra.json reviews.
+  assert.throws(() => mod.reviewTemplate(w.record, replace('chromium/blanc/android/pages/start/allo-variable-latin.woff2', Buffer.from('other allo'))), /differs from the Island's reviewed Allo/);
+  const pages = JSON.parse(fs.readFileSync(path.join(repo, 'chromium/blanc/android/pages.json')));
+  pages.start.files.push('unreviewed.woff2');
+  const withFont = (command, args, options) => command === 'git' && args.at(-1).endsWith(':chromium/blanc/android/pages/start/unreviewed.woff2') ? {status: 0, stdout: Buffer.from('font')} : replace('chromium/blanc/android/pages.json', JSON.stringify(pages))(command, args, options);
+  assert.throws(() => mod.reviewTemplate(w.record, withFont), /font has no reviewed provenance: blanc\/android\/pages\/start\/unreviewed\.woff2/);
 });
 test('Android attestation retries identical artifacts by verifying the existing signature', async t => {
   const mod = await api(), w = fixture(t, mod);
@@ -192,23 +209,38 @@ test('Android SBOM validates the scanner inventory before adding Blanc component
   w.inputs.scanSha256 = sha256(JSON.stringify(w.scan)); w.saveInputs();
   assert.throws(() => mod.attest(w.work, pins, w.run), /too few/);
 });
-test('Android SBOM refuses omitted Lucide geometry even when the inventory claims completeness', async t => {
+test('Android SBOM refuses omitted Hairline geometry even when the inventory claims completeness', async t => {
   const mod = await api(), w = fixture(t, mod);
-  w.inputs.additions = w.inputs.additions.filter(c => !c.name.startsWith('Lucide')); w.saveInputs();
-  assert.throws(() => mod.attest(w.work, pins, w.run), /missing known Android inventory component: Lucide/);
+  w.inputs.additions = w.inputs.additions.filter(c => !c.name.startsWith('Hairline')); w.saveInputs();
+  assert.throws(() => mod.attest(w.work, pins, w.run), /missing known Android inventory component: Hairline/);
   assert.equal(w.calls.filter(c => c.command === 'cosign').length, 0);
 });
-test('Android Lucide provenance binds native and Start Page artifacts to the source commit and ISC text', async t => {
+test('Android icon provenance binds native and Start Page artifacts to the source commit and their licence texts', async t => {
   const mod = await api(), w = fixture(t, mod);
   const additions = mod.reviewTemplate(w.record, w.run).additions;
-  for (const file of ['island/res/drawable/blanc_space_book.xml', 'pages/start/space-identity.js']) {
+  for (const [file, set, license, licenseFile] of [
+    ['island/res/drawable/blanc_space_book.xml', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
+    ['island/res/drawable/blanc_palette_close.xml', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
+    ['pages/start/space-identity.js', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
+    ['pages/start/start-pins.js', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
+    ['pages/start/newtab.html', 'Hairline Icons', 'MIT', 'chromium/blanc/hairline/LICENSE'],
+  ]) {
     const c = additions.find(c => c.artifactFile === `blanc/android/${file}`);
-    assert.ok(c, `Lucide artifact recorded: ${file}`);
-    assert.equal(c.license, 'ISC'); assert.equal(c.version, null, 'no invented Lucide version');
+    assert.ok(c, `${set} artifact recorded: ${file}`);
+    assert.equal(c.name, `${set} geometry (Android)`);
+    assert.equal(c.license, license); assert.equal(c.version, null, `no invented ${set} version`);
     assert.equal(c.artifactSha256, sha256(fs.readFileSync(path.join(repo, 'chromium/blanc/android', file))));
-    assert.ok(c.licenseFiles.some(f => f.sha256 === sha256(fs.readFileSync(path.join(repo, 'src/renderer/ublock-popup-icons/lucide-LICENSE.txt')))));
+    assert.ok(c.licenseFiles.some(f => f.sha256 === sha256(fs.readFileSync(path.join(repo, licenseFile)))));
   }
   fs.rmSync(path.join(w.work, 'sbom-inputs.json'));
   fs.appendFileSync(path.join(w.src, 'blanc/android/island/res/drawable/blanc_space_book.xml'), 'changed');
-  assert.throws(() => mod.prepareInputs(w.work, w.src, {...w.inputs.review, upstream, chromiumVersion: w.inputs.chromiumVersion, additions: w.inputs.additions, reviewedSkips: {}}, w.run), /artifact digest mismatch: Lucide/);
+  assert.throws(() => mod.prepareInputs(w.work, w.src, {...w.inputs.review, upstream, chromiumVersion: w.inputs.chromiumVersion, additions: w.inputs.additions, reviewedSkips: {}}, w.run), /artifact digest mismatch: Hairline/);
+});
+test('Android icon provenance records no Lucide and refuses an artifact that still draws it', async t => {
+  const mod = await api(), w = fixture(t, mod);
+  assert.ok(!mod.reviewTemplate(w.record, w.run).additions.some(c => /Lucide/i.test(c.name)));
+  const book = 'chromium/blanc/android/island/res/drawable/blanc_space_book.xml';
+  const run = (command, args, options) => (command === 'git' && args.at(-1) === `${commit}:${book}`
+    ? {status: 0, stdout: Buffer.from('<!-- Lucide "book" (ISC) -->')} : w.run(command, args, options));
+  assert.throws(() => mod.reviewTemplate(w.record, run), /still draws Lucide geometry: blanc\/android\/island\/res\/drawable\/blanc_space_book\.xml/);
 });

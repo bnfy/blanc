@@ -13,7 +13,7 @@ import crypto from 'node:crypto';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { ASSET_NAME, candidateId, runtimeFiles, keepingFile, channelOfOutput, windowsVersion } from './candidate.mjs';
+import { ASSET_NAME, RENDERER_DLL, candidateId, runtimeFiles, keepingFile, channelOfOutput, windowsVersion } from './candidate.mjs';
 
 const sha256 = file => {
   const hash = crypto.createHash('sha256'), fd = fs.openSync(file, 'r'), chunk = Buffer.alloc(1 << 20);
@@ -35,7 +35,7 @@ function main() {
   if (execFileSync('git', ['-C', src, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim() !== lane.upstream) throw new Error('The checkout is not at the desktop lane\'s pin.');
   // The pinned blocker engine, the same bytes the browser itself insists on.
   const pinned = /kBlancBlockerBundleSha256\[\] = "([0-9a-f]{64})"/.exec(fs.readFileSync(path.join(tree, 'blanc/services/blocker/bundle_hash.h'), 'utf8'))?.[1];
-  const engine = path.join(os.homedir(), 'blanc-assets/blocker/engine.js');
+  const engine = path.join(os.homedir(), 'blanc-assets/blocker-20261212/engine.js');
   if (!pinned || sha256(engine) !== pinned) throw new Error(`${engine} is not the pinned blocker engine.`);
 
   // `gn desc` rewrites the output's gn_logs.txt, which the build treats as an
@@ -45,13 +45,16 @@ function main() {
   const files = runtimeFiles(keepingFile(path.join(out, 'gn_logs.txt'), () =>
     execFileSync(gn, ['desc', out, '//chrome:chrome', 'runtime_deps'], { cwd: src, encoding: 'utf8', maxBuffer: 64 << 20 })).split('\n'));
   const dllSha256 = sha256(path.join(out, 'chrome.dll')), exeSha256 = sha256(path.join(out, 'chrome.exe'));
+  // Since Chromium 160 the renderer is its own DLL (enable_separate_renderer_binary);
+  // the candidate binds it beside chrome.exe and chrome.dll.
+  const renderer = files.includes(RENDERER_DLL) ? {rendererSha256: sha256(path.join(out, RENDERER_DLL))} : {};
   // A beta installs as its own version (patch 0103); the build must have made it.
   const betaBuild = Number(/^blanc_beta_build = (\d+)$/m.exec(fs.readFileSync(path.join(out, 'args.gn'), 'utf8'))?.[1]);
   const version = windowsVersion(lane.version, channel, channel === 'beta' ? betaBuild : undefined);
   if (!fs.existsSync(path.join(out, `${version}.manifest`))) throw new Error(`The build in ${outName} is not version ${version}.`);
   const candidate = {
     id: candidateId(dllSha256), platform: 'windows', arch: 'x64', version, chromiumVersion: lane.version, upstream: lane.upstream,
-    exeSha256, dllSha256, argsSha256: built.inputs.argsSha256, builtAt: built.completedAt,
+    exeSha256, dllSha256, ...renderer, argsSha256: built.inputs.argsSha256, builtAt: built.completedAt,
     treeCommit: execFileSync('git', ['-C', tree, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
     channel,
     qualification: channel === 'preview' ? 'cross-compiled preview with test hooks; never distributable'

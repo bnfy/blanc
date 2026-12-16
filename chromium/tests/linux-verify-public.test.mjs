@@ -6,6 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import YAML from 'yaml';
 import {packageNames} from '../linux/candidate.mjs';
+import {tarballFolder, tarballName} from '../linux/tarball.mjs';
 import {CHROME_VERSION as PINNED_CHROME} from '../release/policy.mjs';
 // The pinned Chromium's first three numbers; a build is the last.
 const PIN = PINNED_CHROME.split('.').slice(0, 3).join('.');
@@ -29,6 +30,7 @@ function releaseFixture(t, mutate = {}) {
   const files = {};
   for (const arch of ['x64', 'arm64']) {
     for (const name of Object.values(packageNames(version, arch, 'beta'))) files[name] = 'fixture ' + name;
+    files[tarballName(version, arch)] = 'fixture tarball ' + arch;
   }
   files['blanc-repository.asc'] = 'fixture public key';
   files['NOTICES.txt'] = 'fixture notices';
@@ -169,6 +171,14 @@ function installFixture(t, system, arch, changes = {}) {
         calls.push('listing');
         return {stdout: changes.listing ?? (rpm ? 'blanc-beta ' + version + '-1 ' + native :
           ' blanc-beta | ' + version + '-1 | ' + repo + '/deb stable/main ' + native + ' Packages'), stderr: ''};
+      } else if (command === 'tar') {
+        assert.ok(!rpm, 'only the deb legs unpack the tarball');
+        assert.deepEqual(args.slice(0, 2), ['-xzf', path.resolve(assets, tarballName(version, arch))]);
+        calls.push('tarball');
+      } else if (command.endsWith('/chrome')) {
+        assert.ok(command.includes('/' + tarballFolder(version, arch) + '/'), 'runs the unpacked browser');
+        assert.deepEqual(args, ['--version']);
+        return {stdout: changes.tarballVersion ?? 'Blanc Beta ' + version + ' beta\n', stderr: ''};
       } else {
         assert.equal(command, 'xvfb-run');
         const index = args.findIndex(a => a.endsWith('/linux-beta-smoke.mjs'));
@@ -192,7 +202,7 @@ for (const system of ['ubuntu', 'debian', 'fedora']) for (const arch of ['x64', 
     const {verifyPublicInstall} = await import('./linux-verify-public.mjs');
     const f = installFixture(t, system, arch);
     verifyPublicInstall(f.options, f.io);
-    assert.deepEqual(f.calls, ['install', 'refresh', 'listing', 'smoke']);
+    assert.deepEqual(f.calls, ['install', 'refresh', 'listing', ...(system === 'fedora' ? [] : ['tarball']), 'smoke']);
     assert.deepEqual(JSON.parse(read(f.report)), {system, arch, version, pass: true});
   });
 }
@@ -235,7 +245,8 @@ for (const [system, why, change] of [
   ['fedora', 'smoke from another distro', {smoke: {system: 'debian'}}],
   ['debian', 'wrong installed version', {smoke: {version: `${PIN}.905`}}],
   ['debian', 'smoke from another arch', {smoke: {arch: 'arm64'}}],
-  ['ubuntu', 'missing blocker evidence', {smoke: {blockedError: null}}]
+  ['ubuntu', 'missing blocker evidence', {smoke: {blockedError: null}}],
+  ['debian', 'a tarball reporting another version', {tarballVersion: `Blanc Beta ${PIN}.905 beta`}]
 ]) test(system + ' withholds the pass report for ' + why, async t => {
   const {verifyPublicInstall} = await import('./linux-verify-public.mjs');
   const f = installFixture(t, system, 'x64', change);

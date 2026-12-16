@@ -14,8 +14,9 @@ async function resize(width, height) {
  }
 }
 // Browser.setWindowBounds can finish before Views lays out the split and
-// the Island polls it. A drag uses the Island's cached page area.
-export async function waitForLinuxGlanceResize(w,width,height) {
+// the Island polls it. A drag uses the Island's cached page area (Linux, then
+// Windows from night 20261203-0929 and the Mac from night 20261205-0416).
+export async function waitForGlanceResize(w,width,height) {
  await w.waitFor(()=>w.hostEval('window.BlancPrototypeHost.refresh().then(()=>window.BlancPrototypeHost.api.getAllTabs())'),s=>{
   if (s.glanceTabId == null) return true;
   const area=s.glanceArea??s.splitGeometry?.pageArea;
@@ -24,13 +25,17 @@ export async function waitForLinuxGlanceResize(w,width,height) {
  }, 'Glance layout after resize');
 }
 // Opening the editor changes the popup height and moves its scroll area, so
-// the next click waits for the editor to settle (Windows and Linux). A case
+// the next click waits for the editor to settle (every platform). A case
 // whose editor never opens carries the menu's evidence (lib/spaces-evidence.mjs).
 export async function openSpaceEditor(name) {
  const page=this.frame('overlay');
  const {items}=await this.call('workspaceAction','list');
  const space=items.find(s=>s.name===name);
  assert.ok(space,'Space to edit: '+name);
+ // The menu also morphs as it opens: on Linux under Chromium 160 a press
+ // ~300ms in, mid-morph, landed on the row's open button instead of Edit,
+ // switching Space and closing the menu (F41-named-workspaces:16's evidence).
+ await page.waitForSelector('#workspaceSwitcher[data-view="list"]:not(.morphing)');
  await page.click(`[data-focus-key="edit:${space.id}"]`);
  await page.waitForSelector('#workspaceSwitcher[data-view="edit"]:not(.morphing)');
  return page;
@@ -81,12 +86,54 @@ export async function moveWithinIslandUntilOpen() {
  if(opened)assert.ok(gap<HOVER_DWELL_MS,`a ${gap} ms gap between moves is as long as the hover dwell`);
  this.hoverOpenedDuringMotion=opened;
 }
-// Linux and Windows both measure the panel mid-morph without the settled
-// step (the first Windows nightly's island-and-commands:115).
+// The Island swells 2% as the real pointer nears it (styles.css, --island-k),
+// and an unattended Mac night can't keep the owner's pointer away: on night
+// 20261207-1419 it rested inside the 250 px range and the default Island
+// measured 44.8 px. Divide the swell back out, as reportIslandRect and
+// pillWidth do; an open shield or Spaces menu draws none.
+export function restingPillHeight({height,k,open}) {
+ return open ? height : height/(1+0.02*(Number(k)||0));
+}
+async function islandAtRest(pill,strip) {
+ const measure=async()=>({
+  ...await this.frame('strip').evaluate(()=>{
+   const el=document.getElementById('islandPill');
+   const style=getComputedStyle(el),rect=el.getBoundingClientRect();
+   const ends=[el.querySelector('#pillNav button'),el.querySelector('.pill-close')];
+   const padding=[style.paddingLeft,style.paddingRight].map(n=>parseFloat(n)*Number(style.zoom));
+   return {radius:parseFloat(style.borderTopLeftRadius)*Number(style.zoom),shape:style.cornerTopLeftShape,
+    padding,controls:ends.map(button=>button.getBoundingClientRect().width/rect.height),
+    space:el.querySelector('#pillSpace')?.getBoundingClientRect().width||0,
+    height:rect.height,k:el.style.getPropertyValue('--island-k'),
+    open:el.classList.contains('shield-open')||el.classList.contains('spaces-open'),
+    strip:document.getElementById('strip').getBoundingClientRect().height};
+  }),
+  pageTop:(await this.call('activeGuestBounds'))?.y??null,
+ });
+ const geometry=await this.waitFor(measure,
+  m=>Math.round(restingPillHeight(m))===pill&&Math.round(m.strip)===strip&&m.pageTop===strip,
+  `a ${pill}px Island in a ${strip}px strip`);
+ assert.deepEqual([Math.round(restingPillHeight(geometry)),Math.round(geometry.strip),geometry.pageTop],[pill,strip,strip]);
+ // The iPhone Island's corners: 0.4432 of the height, superellipse(1.25).
+ assert.equal(geometry.shape,'superellipse(1.25)');
+ assert.ok(Math.abs(geometry.radius-pill*0.4432)<0.05,JSON.stringify(geometry));
+ assert.equal(geometry.space,0);
+ const scale=pill===44?1:pill===50?1.3/1.15:1.45/1.15;
+ for(const padding of geometry.padding)assert.ok(Math.abs(padding-10*scale)<0.1,JSON.stringify(geometry));
+ for(const ratio of geometry.controls)assert.ok(Math.abs(ratio*pill-26*scale)<0.1,JSON.stringify(geometry));
+}
+// Every platform measures the panel mid-morph without the settled step:
+// Linux and Windows first (the first Windows nightly's
+// island-and-commands:115), macOS since the panel opens height first and its
+// width follows (December 10, 2026), when the first rectangle is near the
+// pill's width and 60px left of it can still be on the finished card.
 export function windowLayoutSteps(platform=process.platform) {
  return new Map([
- ...(platform!=='darwin'?[['I move the pointer off the panel',moveOffSettledPanel],
+ ['I move the pointer off the panel',moveOffSettledPanel],
+ // Every platform clicks inside the Space editor only once its opening
+ // morph has settled: Windows and Linux first, macOS since Chromium 160.
  ['I open the color picker for {string}',openLinuxSpacePicker],
+ ['the Island is {int}px tall in a {int}px strip, with the page just below',islandAtRest],
  ['I edit {string} to the color {string} and the symbol {string}',async function(name,color,symbol){
   const page=await openSpaceEditor.call(this,name);
   await page.click(`[data-focus-key="color:${color}"]`);
@@ -100,13 +147,12 @@ export function windowLayoutSteps(platform=process.platform) {
   const page=await openSpaceEditor.call(this,name);
   await page.click('[data-focus-key="delete"]');
   await page.waitForSelector('[data-focus-key="undo"]');
- }]]:[]),
+ }],
  ...(platform==='win32'?[['I move within the Island every 50 milliseconds',moveWithinIslandUntilOpen]]:[]),
- ...(platform==='linux'?[
  ["the window's page is {int} by {int}",async function(width,height){
   await resize.call(this,width,height);
-  await waitForLinuxGlanceResize(this,width,height);
- }]]:[]),
+  await waitForGlanceResize(this,width,height);
+ }],
  ['the window is 640 by 480 with the Island at 125%', async function(){await resize.call(this,640,480);}],
  ['the tab list keeps at least two rows and the footer stays in the window', async function(){
   const page=this.frame('overlay');await this.native('setIslandZoomFactor',[1.25]);

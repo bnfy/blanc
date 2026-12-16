@@ -48,6 +48,7 @@
     "bangsEnabled": true,
     "homePage": "",
     "theme": "system",
+    "visualTheme": "champagne",
     "newtabLayout": "billboard",
     "newtabDynamicWallpaper": false,
     "newtabColorWallpaper": false,

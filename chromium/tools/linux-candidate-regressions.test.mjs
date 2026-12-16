@@ -139,7 +139,7 @@ test('the suite verifies a writable unlocked Secret Service before running cases
 test('unpacked F0 and the installed suite both install the keyring and its probe', () => {
   const workflow = YAML.parse(fs.readFileSync(new URL('../../.github/workflows/chromium-linux-candidate.yml', import.meta.url), 'utf8'));
   for (const job of [workflow.jobs.candidate, workflow.jobs.suite]) {
-    const install = job.steps.map(step => step.run ?? '').join('\n').split('\n').filter(line => line.includes('apt-get install')).join('\n');
+    const install = job.steps.map(step => step.run ?? '').join('\n').split('\n').filter(line => (line.includes('apt-get install') || line.includes('ci-apt-install.sh '))).join('\n');
     for (const dependency of ['dbus', 'gnome-keyring', 'libsecret-tools']) assert.ok(install.includes(dependency), dependency);
   }
 });
@@ -160,14 +160,14 @@ test('quieting a different Linux tab preserves the held loading response', async
   assert.equal(pages[0].cdp, null);
 });
 
-test('the Linux Spaces color and deletion steps wait for the editor before the next click', async t => {
+test('the Linux Spaces color and deletion steps wait for the menu, then the editor, before each click', async t => {
   linuxHost(t);
   const {WINDOW_LAYOUT_STEPS} = await import('../tests/fork-steps/window-layout.mjs?linux');
   const actions = [];
   const page = {click: s => actions.push(s), waitForSelector: s => actions.push(s),
     fill: (s, hex) => actions.push([s, hex]), evaluate: async () => {}};
   const world = {frame: () => page, call: () => ({items: [{id: 'w', name: 'Work'}]})};
-  const editor = ['[data-focus-key="edit:w"]', '#workspaceSwitcher[data-view="edit"]:not(.morphing)'];
+  const editor = ['#workspaceSwitcher[data-view="list"]:not(.morphing)', '[data-focus-key="edit:w"]', '#workspaceSwitcher[data-view="edit"]:not(.morphing)'];
   await WINDOW_LAYOUT_STEPS.get('I give {string} the custom color {string}').call(world, 'Work', '#F5E663');
   assert.deepEqual(actions, [...editor, '[data-focus-key="color:custom"]', '.space-picker-hex', ['.space-picker-hex', '#F5E663']]);
   actions.length = 0;

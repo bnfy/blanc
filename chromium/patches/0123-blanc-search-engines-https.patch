@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/search_engines/BUILD.gn b/chrome/browser/ui/search_engines/BUILD.gn
-index a6cd224..5069b9f 100644
+index 52faa66..4e1228c 100644
 --- a/chrome/browser/ui/search_engines/BUILD.gn
 +++ b/chrome/browser/ui/search_engines/BUILD.gn
 @@ -39,6 +39,7 @@ source_set("search_engines") {

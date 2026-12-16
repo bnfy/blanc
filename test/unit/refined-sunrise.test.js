@@ -7,7 +7,7 @@ const { cx, cy, rx, ry, rays, rayWidth, water } = require('../../scripts/sunrise
 
 const root = path.resolve(__dirname, '../..');
 const classic = path.join(root, 'build/app-icons/Icon.icon/Assets');
-const amber = path.join(root, 'ios/Blanc/Blanc/AppIcons/AppIcon.icon');
+const amber = path.join(root, 'ios/Blanc/Blanc/AppIcons/SunriseAmberGlass.icon');
 const alpha = image => sharp(image).ensureAlpha().extractChannel('alpha').raw().toBuffer();
 
 test('Classic, Amber Glass and the flat master share the approved ray tips and reflection spacing', async () => {

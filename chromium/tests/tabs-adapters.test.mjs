@@ -35,3 +35,22 @@ test('New Space for a group resolves its native ID and enters the real host UI',
  assert.equal(await tabs.beginNewSpaceForGroupByName(w,'missing'),false);
  assert.equal(calls.length,1);
 });
+// Mac night 20261205-0416 (ad-blocking:77): the click was aimed at the shield
+// in a pill the strip had not yet repainted for the loaded page; the address
+// then widened the centered pill and moved the shield 25px, so the press and
+// release landed on the pill and opened the panel. The click now waits for
+// the host to carry the native state to the strip first.
+test('the shield click waits for the strip to paint the current state before aiming', async () => {
+ const calls = [];
+ const locator = {click:async () => { calls.push('click'); }};
+ const w = {
+  hostEval:async expression => {
+   if (expression.includes('BlancPrototypeHost.refresh()')) { calls.push('refresh'); return; }
+   return expression.includes("getElementById('overlay')") ? calls.filter(c => c === 'click').length > 0 : undefined;
+  },
+  frame:() => ({locator:() => locator}),
+  call:async () => 'shield',
+ };
+ await tabs.clickPillShield(w);
+ assert.deepEqual(calls.slice(0, 2), ['refresh', 'click']);
+});

@@ -77,6 +77,14 @@ export function judge(expect, {requests, cookieSaved}, {window} = {}) {
   return {expect, pass, pageLoaded: page, allowedLoaded: allowed, leaked, ...(window ? {window, cookieSaved} : {})};
 }
 
+// The beta's arguments: a throwaway profile, loopback only, and Chromium's mock
+// keychain, so a new build's ad hoc code hash never stops on a macOS prompt for
+// the login keychain's Safe Storage item (night 20261206-2227).
+export function launchArgs(profile, rules, port, extraArgs = []) {
+  return [`--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--use-mock-keychain',
+    `--host-resolver-rules=${rules}`, ...extraArgs, `http://localhost:${port}/`];
+}
+
 // Launches APP on a throwaway profile at the probe page and returns the
 // server's request log. Loopback only; the browser is always killed.
 export async function launch(app, extraArgs = [], {settle = 5000, timeout = 45000} = {}) {
@@ -92,8 +100,7 @@ export async function launch(app, extraArgs = [], {settle = 5000, timeout = 4500
   const port = server.address().port;
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'blanc-blocker-evidence-'));
   const rules = [...PROBES.map(p => `MAP ${p.host} 127.0.0.1`), 'MAP * ~NOTFOUND', 'EXCLUDE localhost', 'EXCLUDE 127.0.0.1'].join(', ');
-  const browser = spawn(path.join(app, 'Contents/MacOS', PRODUCT), [`--user-data-dir=${profile}`, '--no-first-run',
-    '--no-default-browser-check', `--host-resolver-rules=${rules}`, ...extraArgs, `http://localhost:${port}/`], {stdio: 'ignore'});
+  const browser = spawn(path.join(app, 'Contents/MacOS', PRODUCT), launchArgs(profile, rules, port, extraArgs), {stdio: 'ignore'});
   try {
     const until = Date.now() + timeout;
     while (Date.now() < until && !requests.some(r => r.endsWith(ALLOWED))) await new Promise(r => setTimeout(r, 500));
@@ -142,7 +149,7 @@ export async function collect(r, app, {root = ROOT, run = launch, makeVariant = 
     release: {version: r.version, build: r.build, sourceCommit: r.sourceCommit, inputDigest: r.inputDigest},
     app: {name: path.basename(app), bundleVersion: statics.bundleVersion, executableSHA256: statics.executableSHA256},
     blocker: {engineSHA256: statics.engineSHA256, pinnedSHA256: statics.pinnedSHA256, engineVersion: statics.engineVersion, filtersSHA256: statics.filtersSHA256},
-    method: {switches: 'none (no --blanc-blocker-assets, no disk assets)', network: 'loopback only; every other host resolves to nothing',
+    method: {switches: 'none (no --blanc-blocker-assets, no disk assets)', network: 'loopback only; every other host resolves to nothing', keychain: 'Chromium mock keychain',
       probes: PROBES.map(p => ({host: p.host, rule: p.rule})), failureCopies: 'APFS clones of the ad-hoc signed candidate'},
     scenarios};
 }

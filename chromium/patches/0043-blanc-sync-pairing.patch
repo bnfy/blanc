@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index 773b60d..1b726ea 100644
+index 462c841..d23fdd7 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1731,6 +1731,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1841,6 +1841,7 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    registry->RegisterDictionaryPref("blanc.glance.frame");
    // The moving-in checklist (N11), device-wide as in shipping.
    registry->RegisterBooleanPref("blanc.checklist.dismissed", false);
@@ -11,10 +11,10 @@ index 773b60d..1b726ea 100644
    // What's New (F51): shipping's five device-local settings.
    registry->RegisterDictionaryPref("blanc.whats_new");
 diff --git a/chrome/browser/resources/settings/BUILD.gn b/chrome/browser/resources/settings/BUILD.gn
-index 87db570..f2c9e02 100644
+index 11ee5bf..7b78259 100644
 --- a/chrome/browser/resources/settings/BUILD.gn
 +++ b/chrome/browser/resources/settings/BUILD.gn
-@@ -156,6 +156,8 @@ build_webui("build") {
+@@ -127,6 +127,8 @@ build_webui("build") {
    # -----------------ts_files start ----------------------------
  
    ts_files = [
@@ -87,7 +87,7 @@ index 3301ecb..75fdfec 100644
 +  letter-spacing: .15em;
 +}
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
-index a6988ac..988e101 100644
+index 00a5052..f260bcc 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.html
 @@ -13,6 +13,8 @@
@@ -112,12 +112,12 @@ index a6988ac..988e101 100644
 +      <dialog id="syncPairingDialog" aria-labelledby="syncPairingTitle" @cancel="${this.onPairCancel_}">
 +        <h2 id="syncPairingTitle">${this.pair_.viaIphone ? 'Connect your iPhone' : 'Add another device'}</h2>
 +        <div id="syncPairingStart" ?hidden="${!this.pairView_().startShown && !this.pairView_().notReadyShown}">
-+          <p ?hidden="${this.pairView_().notReadyShown}">This turns on Sync for this Mac. You won’t need a name or passphrase.</p>
++          <p ?hidden="${this.pairView_().notReadyShown}">$i18n{blancSyncPairingTurnsOnHere}</p>
 +          <p ?hidden="${!this.pairView_().notReadyShown}">Sync is on, but couldn’t reach the server yet. Blanc will keep trying.</p>
 +          <cr-button id="syncPairingContinue" ?hidden="${this.pairView_().notReadyShown}"
 +              ?disabled="${this.pairView_().startBusy}" @click="${this.onPairContinueClick_}">Continue</cr-button>
 +          <cr-button id="syncPairingRetry" ?hidden="${!this.pairView_().notReadyShown}" @click="${this.onPairRetryClick_}">Try again</cr-button>
-+          <cr-button id="syncPairingAddThisFirst" ?hidden="${this.pairView_().notReadyShown}" @click="${this.onAddThisFirstClick_}">Add this Mac with a code first</cr-button>
++          <cr-button id="syncPairingAddThisFirst" ?hidden="${this.pairView_().notReadyShown}" @click="${this.onAddThisFirstClick_}">$i18n{blancSyncPairingAddThisFirst}</cr-button>
 +        </div>
 +        <p ?hidden="${!this.pairView_().makingCode}">Making a code…</p>
 +        <div id="syncPairing" ?hidden="${!this.pairView_().showing}">
@@ -137,7 +137,7 @@ index a6988ac..988e101 100644
            ?hidden="${!this.state_?.status?.enabled || !this.state_?.pendingFirstUpload}">
          <h2 id="syncFirstUploadTitle">$i18n{blancSyncFirstUploadTitle}</h2>
 diff --git a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
-index 6069988..ed07448 100644
+index 5c8253c..c1d0cc9 100644
 --- a/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 +++ b/chrome/browser/resources/settings/blanc_sync_page/blanc_sync_page.ts
 @@ -14,6 +14,8 @@ import type {SettingsPlugin} from '../settings_main/settings_plugin.js';
@@ -163,7 +163,7 @@ index 6069988..ed07448 100644
    protected accessor credentialsValid_: boolean = false;
    protected accessor confirming_: boolean = false;
 +  protected accessor pair_ = pairing.createPairingModel();
-+  protected accessor pairNow_: number = Date.now();
++  private accessor pairNow_: number = Date.now();
 +  private pairTimer_: number|null = null;
 +  private pairReading_ = false;
 +  private pairRevision_ = 0;
@@ -290,7 +290,7 @@ index 6069988..ed07448 100644
    async searchContents(query: string) {
      const request = await getSearchManager().search(query, this);
      return request.getSearchResult();
-@@ -107,6 +215,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+@@ -117,6 +225,7 @@ export class BlancSyncPageElement extends CrLitElement implements
        this.notice_ = this.errorText_(String(event.value));
        this.confirming_ = false;
      }
@@ -298,7 +298,7 @@ index 6069988..ed07448 100644
      if (status?.enabled) {
        this.path_ = '';
        this.clearCredentials_();
-@@ -171,6 +280,7 @@ export class BlancSyncPageElement extends CrLitElement implements
+@@ -181,6 +290,7 @@ export class BlancSyncPageElement extends CrLitElement implements
  
    protected errorText_(error: string): string {
      const names: Record<string, string> = {
@@ -758,14 +758,21 @@ index 0000000..ea326ad
 +  return { encode, svgPath, viewBoxSize };
 +})();
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 7930580..51792c5 100644
+index 5cdbe1a..f307ca4 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -322,6 +322,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -315,6 +315,14 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    html_source->AddString("blancSyncRecoveryTitle", u"Keep a way back in");
    html_source->AddString("blancSyncRecoveryBody", u"This sync has no passphrase. If you ever lose all your devices, its recovery code is the only way to reach your synced data. Save it in your password manager.");
    html_source->AddString("blancSyncOff", u"Sync is off.");
 +  html_source->AddString("blancSyncNotReady", u"Sync is on, but couldn’t reach the server yet. Blanc will keep trying.");
++#if BUILDFLAG(IS_MAC)
++  html_source->AddString("blancSyncPairingTurnsOnHere", u"This turns on Sync for this Mac. You won’t need a name or passphrase.");
++  html_source->AddString("blancSyncPairingAddThisFirst", u"Add this Mac with a code first");
++#else
++  html_source->AddString("blancSyncPairingTurnsOnHere", u"This turns on Sync for this computer. You won’t need a name or passphrase.");
++  html_source->AddString("blancSyncPairingAddThisFirst", u"Add this computer with a code first");
++#endif
    html_source->AddString("blancSyncPairInvalid", u"That doesn’t look like a code. Check it and try again.");
    html_source->AddString("blancSyncPairNotFound", u"That code isn’t valid any more. Make a new one on your other device.");
    html_source->AddString("blancSyncPairUnavailable", u"Pairing isn’t available right now. You can still connect with your sync name and passphrase.");

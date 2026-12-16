@@ -94,3 +94,47 @@ export const GLANCE_STEPS = new Map([
   assert.equal(await main.evaluate(()=>document.hasFocus()),true,'main page owns keyboard focus');
  }],
 ]);
+
+// The Island fits its dots after a resize on its own schedule; a state counts
+// only once it reads back the same several times in a row.
+export async function settled(read,{interval=100,reads=4,timeout=4000}={}) {
+ const deadline=Date.now()+timeout;let last,same=0;
+ for(;;){
+  const value=await read();const key=JSON.stringify(value);
+  same=key===last?same+1:1;last=key;
+  if(same>=reads)return value;
+  if(Date.now()>deadline)throw Error(`the Island did not settle; last: ${key}`);
+  await new Promise(resolve=>setTimeout(resolve,interval));
+ }
+}
+// Shipping's own measure of the resting Island (glance.steps.js islandState at the reference).
+function islandState(strip) {
+ return strip.evaluate(()=>{
+  const pill=document.getElementById('islandPill').getBoundingClientRect();
+  const outside=[...document.querySelectorAll('#islandPill button, #islandPill .favicon')]
+   .map(element=>element.getBoundingClientRect())
+   .filter(rect=>rect.width>0&&(rect.left<pill.left-0.5||rect.right>pill.right+0.5)).length;
+  const domain=document.getElementById('pillDomain');
+  return {
+   dots:document.querySelectorAll('#pillDots .island-dot').length,
+   slim:document.getElementById('islandPill').classList.contains('slim'),
+   downloads:!document.querySelector('#pillActions .pill-download').hidden,
+   addressCut:domain.scrollWidth>domain.clientWidth+1,
+   outside,
+  };
+ });
+}
+// Steps that run shipping's definition and then finish its work in the fork.
+export const GLANCE_WRAPPED = new Map([
+ // Shipping picks the width 150 ms after each resize, which on Chromium 160
+ // can be before the Island has fitted, and then compares later states with
+ // that half-fitted one. Take the state the Island settles at instead, and keep
+ // shipping's rule for a width where a new chip must take a dot.
+ ['twelve ordinary tabs in a narrow window',shipping=>async function(...args){
+  await shipping.apply(this,args);
+  const state=await settled(()=>islandState(this.frame('strip')));
+  assert.ok(!state.downloads&&state.outside===0&&!state.addressCut&&state.dots>=2&&state.dots<8,
+   `the chosen width did not settle partly reduced: ${JSON.stringify(state)}`);
+  this.islandBefore=state;
+ }],
+]);

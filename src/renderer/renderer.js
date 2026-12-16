@@ -478,13 +478,18 @@
 
   // The download-complete sequence, per the design handoff's PORT-CHECKLIST:
   // the waves still at a full vessel, a check pops out of a solid accent disc
-  // for ~3s, and then the vessel stays *held full* until the downloads page is
-  // opened — it does not fall back to the idle glyph. Without this the level,
-  // being derived from in-flight bytes, dropped to zero the instant `active`
-  // emptied, so finishing a download drained the vessel.
+  // for ~3s, and then the vessel stays *held full* — it does not fall back to
+  // the idle glyph. Without this the level, being derived from in-flight
+  // bytes, dropped to zero the instant `active` emptied, so finishing a
+  // download drained the vessel. The held vessel then fades out by itself
+  // (owner, 2026-12-14: it shouldn't need a click to clear), DL_HOLD_MS after
+  // it first held, by acknowledging the downloads as opening them would.
   const DL_CHECK_MS = 3000;
+  const DL_HOLD_MS = 8000;
+  const DL_FADE_MS = 240;
   let lastCompletionSeen = null;
   let checkTimer = null;
+  let holdTimer = null;
 
   // A check knocked out of the disc: the disc paints --accent and sets its own
   // color to --surface-raised, so the stroke reads as a hole in it.
@@ -523,10 +528,20 @@
     }
 
     // Held full is the resting state for an unacknowledged completed download,
-    // so it keys off hasRecent rather than a timer — main clears that when the
-    // downloads page opens, which is exactly step 4 of the sequence.
+    // so it keys off hasRecent — main clears that when the downloads page
+    // opens, or when the hold below runs out.
     const heldFull = hasRecent && active === 0;
     downloadsBtn.classList.toggle('dl-done', heldFull);
+    if (heldFull && !holdTimer) {
+      holdTimer = setTimeout(() => {
+        downloadsBtn.classList.add('dl-leaving');
+        holdTimer = setTimeout(() => window.browserAPI.acknowledgeDownloads(), DL_FADE_MS);
+      }, DL_HOLD_MS);
+    } else if (!heldFull) {
+      clearTimeout(holdTimer);
+      holdTimer = null;
+      downloadsBtn.classList.remove('dl-leaving');
+    }
     if (!heldFull && checkTimer) {
       clearTimeout(checkTimer);
       checkTimer = null;

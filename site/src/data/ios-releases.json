@@ -1,5 +1,51 @@
 [
   {
+    "tag": "ios-1.1.1",
+    "product": "ios",
+    "devices": [
+      "iphone",
+      "ipad"
+    ],
+    "version": "1.1.1",
+    "name": "1.1.1",
+    "publishedAt": "2026-12-13T17:00:00.000Z",
+    "humanDate": "December 13, 2026",
+    "machineDate": "2026-12-13",
+    "url": "https://apps.apple.com/app/id6828027794",
+    "anchor": "ios-1-1-1",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": null,
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Ad and tracker blocking is updated with the latest EasyList and EasyPrivacy filter lists."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Blanc now removes its old copy of the blocking rules after an update, freeing about 50 MB."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "ios-1.1",
     "product": "ios",
     "devices": [

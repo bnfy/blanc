@@ -1,6 +1,8 @@
+diff --git a/chrome/browser/web_applications/sampling_metrics_provider.cc b/chrome/browser/web_applications/sampling_metrics_provider.cc
+index 983ebfc..d86ff84 100644
 --- a/chrome/browser/web_applications/sampling_metrics_provider.cc
 +++ b/chrome/browser/web_applications/sampling_metrics_provider.cc
-@@ -238,6 +238,11 @@
+@@ -236,6 +236,11 @@ void SamplingMetricsProvider::EmitMetrics() {
        for (tabs::TabInterface* tab : browser->GetAllTabInterfaces()) {
          auto* web_app_helper =
              web_app::WebAppTabHelper::FromWebContents(tab->GetContents());

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index b8fa6d4..28d96bc 100644
+index 9b8baf6..0f30f44 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1723,6 +1723,15 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
+@@ -1833,6 +1833,15 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    // Interface language (F44): "system" or a selectable language, read once
    // per launch (blanc/browser/ui/ui_language.h).
    registry->RegisterStringPref("blanc.ui_language", "system");
@@ -18,7 +18,7 @@ index b8fa6d4..28d96bc 100644
  #endif
    // Call outs to individual subsystems that register Local State (browser-wide)
    // prefs en masse. See RegisterProfilePrefs for per-profile prefs. Please
-@@ -2083,6 +2092,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2185,6 +2194,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    // hover, auto-hide it, and how a hidden Island comes back.
    // Shipping's islandSize (#1292): default, large or extra-large.
    registry->RegisterStringPref("blanc.island.size", "default");

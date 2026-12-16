@@ -11,7 +11,7 @@
 // public and lives there too; its secret is the Worker's TURNSTILE_SECRET. The privacy page's
 // "Blancmail address reservations" section describes this contract — change them together.
 import reservations from '../data/mail-reservations.json';
-import { priceFor } from '../data/mail-commerce.mjs';
+import { priceFor, reserverFirstYearPrice } from '../data/mail-commerce.mjs';
 import '../styles/gold-ring.css';
 const siteKey = reservations.open ? reservations.turnstileSiteKey : '';
 const apiBase = import.meta.env.PUBLIC_MAIL_API_BASE ?? '';
@@ -37,7 +37,7 @@ const ending = endings[0];
       <input class="mail-reserve-input" id="mailReserveEmail" name="email" type="email" required maxlength="254" placeholder="you@example.com" autocomplete="email" aria-describedby="mailReserveEmailHint">
       <div class="mail-reserve-turnstile" data-turnstile></div>
       <button class="mail-reserve-button" type="submit" aria-describedby="mailReservePricing" disabled>Reserve</button>
-      <p class="mail-reserve-hint mail-reserve-pricing" id="mailReservePricing"><strong>Free to reserve.</strong> Claiming requires <span class="mail-reserve-plan">Blancmail + Address at {priceFor('mail-address-annual')}/year</span> or <span class="mail-reserve-plan">Blanc Bundle at {priceFor('suite-monthly')}/month</span>. <a href="/mail#pricing">Compare plans</a></p>
+      <p class="mail-reserve-hint mail-reserve-pricing" id="mailReservePricing"><strong>Free to reserve.</strong> Claiming requires Blancmail at <span class="mail-reserve-plan">{priceFor('annual')}/year</span> or <span class="mail-reserve-plan">{priceFor('monthly')}/month</span>. Reservers pay <span class="mail-reserve-plan">{reserverFirstYearPrice()}</span> for their first year. <a href="/mail#pricing">See pricing</a></p>
     </div>
 
     <div class="mail-reserve-step" data-step="code" hidden>

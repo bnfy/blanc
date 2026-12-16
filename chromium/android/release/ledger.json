@@ -130,6 +130,40 @@
           "editId": "16712800036281283646"
         }
       ]
+    },
+    {
+      "versionCode": 11,
+      "versionName": "1.0.0",
+      "tag": "android-v1.0.0-11",
+      "commit": "d47f327d8c4e705750d5fcabf06bbdfc8a87cad7",
+      "state": "uploaded",
+      "date": "2026-12-10T04:43:51.279Z",
+      "note": "Verified local Android handoff; release/device evidence pending.",
+      "published": [
+        {
+          "track": "production",
+          "status": "completed",
+          "date": "2026-12-10T12:50:16.477Z",
+          "editId": "00862076806678562842"
+        }
+      ]
+    },
+    {
+      "versionCode": 12,
+      "versionName": "1.0.1",
+      "tag": "android-v1.0.1-12",
+      "commit": "149b2291eff2b75bdd6799d5ef7e86048f0bb4d7",
+      "state": "uploaded",
+      "date": "2026-12-11T00:21:41.300Z",
+      "note": "Verified local Android handoff; release/device evidence pending.",
+      "published": [
+        {
+          "track": "production",
+          "status": "completed",
+          "date": "2026-12-11T04:11:45.117Z",
+          "editId": "16777272401051760282"
+        }
+      ]
     }
   ]
 }

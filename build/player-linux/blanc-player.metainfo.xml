@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>blanc-player.desktop</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Blanc Player</name>
+  <summary>Watch protected video on the web</summary>
+  <description>
+    <p>Open a streaming site in Blanc Player to watch video that requires Widevine.</p>
+  </description>
+  <launchable type="desktop-id">blanc-player.desktop</launchable>
+  <url type="homepage">https://blanc.day/player</url>
+  <categories><category>AudioVideo</category><category>Network</category></categories>
+</component>

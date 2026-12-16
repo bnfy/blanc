@@ -35,16 +35,17 @@ test('only /mail shows native app previews, every one a real capture or a labell
       assert.equal(shots.length, 0, file);
       continue;
     }
-    // The hero, and one stage per feature chapter (owner, December 4, 2026).
-    assert.deepEqual(shots, ['<MailShot variant="hero" shots={heroShots} />', '<MailShot shots={chapter.shots} />']);
-    const page = read(file);
-    // iPhone first, with no Mac visuals for now (owner, December 4, 2026).
-    assert.doesNotMatch(page, /device: 'mac'|\.\.\.MAC\b/, 'no Mac capture on /mail for now');
-    assert.match(page, /const heroShots = \[\s*\{ \.\.\.IPHONE, priority: true,/);
-    // A capture is either a named file with alt text, or pending with what it will show.
-    for (const [, body] of page.matchAll(/\{ \.\.\.(?:MAC|IPHONE), ([^}]*)\}/g)) {
+    // Day and night (owner, December 9, 2026: option C, replacing the
+    // December 4 iPhone-only hero): the Mac (light since that night) between two iPhones.
+    assert.deepEqual(shots, ['<MailShot variant="band" shots={heroShots} />']);
+    const source = read(file);
+    const hero = source.match(/const heroShots = \[([\s\S]*?)\n\];/)?.[1] ?? '';
+    const rows = hero.split('\n').filter(line => line.trim().startsWith('{'));
+    assert.deepEqual(rows.map(row => /device: 'mac'/.test(row) ? 'mac' : /\.\.\.IPHONE/.test(row) ? 'iphone' : '?'), ['mac', 'iphone', 'iphone']);
+    for (const body of rows) {
       assert.ok(/pending: '[^']{8,}'/.test(body) || (/name: '[a-z-]+'/.test(body) && /alt: '[^']{20,}'/.test(body)), body);
     }
+    assert.match(source, /const heroShots = \[\s*\{ device: 'mac',[^\n]*priority: true,/);
   }
   const shot = read('src/components/MailShot.astro');
   assert.match(shot, /aria-label=\{`Screenshot to come: \$\{pending\}`\}/);

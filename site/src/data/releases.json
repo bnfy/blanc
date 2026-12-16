@@ -1,5 +1,99 @@
 [
   {
+    "tag": "v1.56.0",
+    "version": "1.56.0",
+    "name": "1.56.0",
+    "publishedAt": "2026-12-08T03:08:23.000Z",
+    "humanDate": "December 7, 2026",
+    "machineDate": "2026-12-07",
+    "url": "https://github.com/bnfy/blanc/releases/tag/v1.56.0",
+    "anchor": "v1-56-0",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Added",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Swipe between pages."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Swipe left or right with two fingers on a trackpad to go back or forward, as in Safari and Chrome (#1638). A swipe that starts where the page can still scroll sideways scrolls the page. On a Mac it follows System Settings → Trackpad → Swipe between pages."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Restart uBlock Origin."
+                  },
+                  {
+                    "type": "text",
+                    "value": " If the optional uBlock Origin blocker stops working, Site protection and the blocked page both offer Restart uBlock Origin. Reload on a blocked page now tries the site again (#1901)."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Tabs recover after uBlock Origin fails."
+                  },
+                  {
+                    "type": "text",
+                    "value": " When uBlock Origin stopped responding, tabs could stay blocked until Blanc restarted. Blanc now restarts it on its own, tries again a minute later if the quick restarts don't work, and reloads the tabs it blocked while it was down (#1901)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "The Blancmail card shows beside What's new."
+                  },
+                  {
+                    "type": "text",
+                    "value": " After an update, the Blancmail card and its footer capsule waited until the What's new pill was closed. They now show with it (#1879)."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "In the Spaces menu, a row's Edit button no longer moves just as the menu finishes changing size, so clicking it opens the editor (#1881)."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "v1.55.1",
     "version": "1.55.1",
     "name": "1.55.1",

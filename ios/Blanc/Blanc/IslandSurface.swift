@@ -28,6 +28,16 @@ extension View {
     }
 }
 
+extension BrowserStyle {
+    /// The accent for text or marks on the Island's glass: the deeper glass
+    /// accent on iOS 26, where the Island is glass; the plain accent on the
+    /// raised surface before that.
+    var islandAccent: Color {
+        if #available(iOS 26, *) { return glassAccent }
+        return accent
+    }
+}
+
 extension EnvironmentValues {
     /// A color laid into the Island's glass (iOS 26). A private tab's Island
     /// is dark, but dark glass over a light page still shows the page through
@@ -37,6 +47,8 @@ extension EnvironmentValues {
 }
 
 extension BrowserStyle {
-    /// The private Island's glass tint: the dark raised surface, nearly opaque.
-    static let privateGlassTint = BrowserStyle(scheme: .dark).raised.opacity(0.85)
+    /// The private Island's glass tint: the private raised surface, nearly opaque.
+    static func privateGlassTint(_ visualTheme: BlancVisualTheme) -> Color {
+        BrowserStyle(scheme: .dark, visualTheme: visualTheme, isPrivate: true).raised.opacity(0.85)
+    }
 }

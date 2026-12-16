@@ -16,6 +16,12 @@ func resolvedTheme(preference: BlancThemePreference, systemScheme: ColorScheme, 
 @Observable
 final class SettingsStore {
     private(set) var theme: BlancThemePreference = BlancSettingsDefaults.theme
+    /// The Blanc 2.0 palette (Champagne, Golden, …), synced as `visualTheme`.
+    /// Separate from `theme`, which is Light, Dark or System.
+    private(set) var visualTheme: BlancVisualTheme = BlancSettingsDefaults.visualTheme
+    /// A stored theme id this build doesn't know (a newer app wrote it): kept
+    /// as written until the person picks one here, and never applied.
+    private var unrecognizedVisualTheme: String?
     private(set) var searchEngine: BlancSearchEngine = BlancSettingsDefaults.searchEngine
     private(set) var adblockEnabled: Bool = BlancSettingsDefaults.adblockEnabled
     /// Sites where Blanc Blocker is off (desktop's `adblockExceptions`).
@@ -42,6 +48,10 @@ final class SettingsStore {
     /// The Island along the bottom of the screen (the default) or the top.
     /// iPhone-only and device-local, never synced (D11).
     private(set) var islandPosition: IslandPosition = .bottom
+    /// Launches counted toward the one-time tip that teaches the Island's swipe
+    /// up to the tab grid; -1 once it was shown or the grid was opened first.
+    /// Device-local, never synced.
+    private(set) var tabGridTipLaunches = 0
 
     /// Search suggestions in the palette (F5), device-local and never synced.
     /// Like `usagePing`, `nil` until the person saves or skips the
@@ -59,6 +69,16 @@ final class SettingsStore {
     @ObservationIgnored private var unknownKeys: [String: Any] = [:]
     @ObservationIgnored private var saveWork: DispatchWorkItem?
     @ObservationIgnored private var backgroundObserver: Any?
+
+    /// The saved appearance, read without making a store (a store saves on
+    /// backgrounding), for the launch frame before the window's manager exists.
+    static func savedAppearance(directory: URL? = nil) -> (theme: BlancThemePreference, visualTheme: BlancVisualTheme) {
+        let dir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let dict = (try? Data(contentsOf: dir.appendingPathComponent("settings.json")))
+            .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
+        return ((dict["theme"] as? String).flatMap(BlancThemePreference.init(rawValue:)) ?? BlancSettingsDefaults.theme,
+                (dict["visualTheme"] as? String).flatMap(BlancVisualTheme.init(syncValue:)) ?? BlancSettingsDefaults.visualTheme)
+    }
 
     init(directory: URL? = nil) {
         let dir = directory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -84,6 +104,7 @@ final class SettingsStore {
     /// without persisting it. Properties stay `private(set)` so SwiftUI can
     /// still observe reads.
     func update(theme: BlancThemePreference? = nil,
+                visualTheme: BlancVisualTheme? = nil,
                 searchEngine: BlancSearchEngine? = nil,
                 adblockEnabled: Bool? = nil,
                 adblockExceptions: [String]? = nil,
@@ -93,8 +114,10 @@ final class SettingsStore {
                 islandTucksOnScroll: Bool? = nil,
                 islandBackForward: Bool? = nil,
                 islandPosition: IslandPosition? = nil,
-                searchSuggestions: Bool? = nil) {
+                searchSuggestions: Bool? = nil,
+                tabGridTipLaunches: Int? = nil) {
         if let theme { self.theme = theme }
+        if let visualTheme { self.visualTheme = visualTheme; unrecognizedVisualTheme = nil }
         if let searchEngine { self.searchEngine = searchEngine }
         if let adblockEnabled { self.adblockEnabled = adblockEnabled }
         if let adblockExceptions {
@@ -108,6 +131,7 @@ final class SettingsStore {
         if let islandBackForward { self.islandBackForward = islandBackForward }
         if let islandPosition { self.islandPosition = islandPosition }
         if let searchSuggestions { self.searchSuggestions = searchSuggestions }
+        if let tabGridTipLaunches { self.tabGridTipLaunches = tabGridTipLaunches }
         scheduleSave()
     }
 
@@ -127,6 +151,9 @@ final class SettingsStore {
 
         if let raw = dict["theme"] as? String, let v = BlancThemePreference(rawValue: raw) {
             theme = v
+        }
+        if let raw = dict["visualTheme"] as? String {
+            if let v = BlancVisualTheme(syncValue: raw) { visualTheme = v } else { unrecognizedVisualTheme = raw }
         }
         if let raw = dict["searchEngine"] as? String, let v = BlancSearchEngine(rawValue: raw) {
             searchEngine = v
@@ -150,13 +177,15 @@ final class SettingsStore {
         if let list = dict["mobileSites"] as? [String] { mobileSites = list.compactMap(AdblockExceptions.normalize) }
         if let raw = dict["islandPosition"] as? String, let v = IslandPosition(rawValue: raw) { islandPosition = v }
         if let v = dict["searchSuggestions"] as? Bool { searchSuggestions = v }
+        if let v = dict["tabGridTipLaunches"] as? Int { tabGridTipLaunches = v }
 
         // `islandHistoryButtons` (off by default) is retired for
         // `islandBackForward` (on by default), so a phone that never touched the
         // old switch gets the arrows; listing it here drops it at the next save.
-        let knownKeys: Set<String> = ["theme", "searchEngine", "adblockEnabled", "adblockExceptions", "newtabLayout",
+        let knownKeys: Set<String> = ["theme", "visualTheme", "searchEngine", "adblockEnabled", "adblockExceptions", "newtabLayout",
                                       "usagePing", "walkthroughCompletedVersion", "islandTucksOnScroll", "islandPosition",
-                                      "searchSuggestions", "islandBackForward", "islandHistoryButtons", "mobileSites"]
+                                      "searchSuggestions", "islandBackForward", "islandHistoryButtons", "mobileSites",
+                                      "tabGridTipLaunches"]
         for (key, value) in dict where !knownKeys.contains(key) {
             unknownKeys[key] = value
         }
@@ -191,6 +220,7 @@ final class SettingsStore {
         var dict: [String: Any] = unknownKeys
         dict["newtabLayout"] = newtabLayout.rawValue
         dict["theme"] = theme.rawValue
+        dict["visualTheme"] = unrecognizedVisualTheme ?? visualTheme.rawValue
         dict["searchEngine"] = searchEngine.rawValue
         dict["adblockEnabled"] = adblockEnabled
         dict["adblockExceptions"] = adblockExceptions
@@ -201,6 +231,7 @@ final class SettingsStore {
         dict["mobileSites"] = mobileSites
         dict["islandPosition"] = islandPosition.rawValue
         if let searchSuggestions { dict["searchSuggestions"] = searchSuggestions }
+        dict["tabGridTipLaunches"] = tabGridTipLaunches
 
         guard let data = try? JSONSerialization.data(withJSONObject: dict, options: [.sortedKeys]) else { return }
         // `.atomic` writes to a sibling temp file and renames it into place —

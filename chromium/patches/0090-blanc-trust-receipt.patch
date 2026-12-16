@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index c524531..d969373 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -1730,6 +1730,8 @@
+@@ -1840,6 +1840,8 @@ void RegisterLocalState(PrefRegistrySimple* registry) {
    // shipping's are. The preview channel never sends.
    registry->RegisterDoublePref("blanc.first_run.completed_at", 0);
    registry->RegisterBooleanPref("blanc.telemetry.usage_ping", true);
@@ -10,51 +11,11 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
    registry->RegisterDictionaryPref("blanc.telemetry.install");
    registry->RegisterDictionaryPref("blanc.glance.frame");
    // The moving-in checklist (N11), device-wide as in shipping.
-diff --git a/chrome/browser/resources/settings/about_page/about_page.html.ts b/chrome/browser/resources/settings/about_page/about_page.html.ts
---- a/chrome/browser/resources/settings/about_page/about_page.html.ts
-+++ b/chrome/browser/resources/settings/about_page/about_page.html.ts
-@@ -109,6 +109,37 @@
-   <cr-link-row class="hr" id="blancWelcomeTour" @click="${this.onBlancWelcomeTourClick_}"
-       label="$i18n{blancWelcomeTour}" sub-label="$i18n{blancWelcomeTourHint}">
-   </cr-link-row>
-+  <!-- Blanc (N16): the trust receipt, as shipping's About & Trust: facts
-+       checked on this device, with no network request. -->
-+  <div class="cr-row" id="blancTrust">
-+    <div class="flex cr-padded-text">
-+      <div>$i18n{blancTrustFacts}</div>
-+      <div class="secondary" id="blancTrustStatus" aria-live="polite">${this.blancTrustStatus_}</div>
-+    </div>
-+  </div>
-+  ${this.blancTrust_.map(row => html`
-+    <div class="cr-row blanc-trust-row" data-fact="${row.id}">
-+      <div class="flex cr-padded-text">${row.label}</div>
-+      <div class="secondary blanc-trust-value">${row.value}</div>
-+    </div>`)}
-+  <!-- Chromium's own crash dump files, kept on this device and never sent
-+       (Blanc builds have no upload address): their count, on Chromium's page. -->
-+  <cr-link-row class="hr" id="blancCrashDumps" @click="${this.onBlancCrashDumpsClick_}"
-+      label="chrome://crashes" .subLabel="${String(this.blancCrashDumps_)}">
-+  </cr-link-row>
-+  <div class="cr-row" id="blancDiagnostics">
-+    <div class="flex cr-padded-text">
-+      <div>$i18n{blancDiagnosticsHint}</div>
-+      <div class="secondary" id="blancDiagnosticsSummary" role="status">${this.blancDiagnosticsSummary_}</div>
-+      <div class="secondary" id="blancDiagnosticsStatus" role="status">${this.blancDiagnosticsStatus_}</div>
-+    </div>
-+    <cr-button id="blancDiagnosticsExport" @click="${this.onBlancDiagnosticsExportClick_}">
-+      $i18n{blancDiagnosticsExport}
-+    </cr-button>
-+    <cr-button id="blancDiagnosticsClear" @click="${this.onBlancDiagnosticsClearClick_}">
-+      $i18n{blancDiagnosticsClear}
-+    </cr-button>
-+  </div>
-   <!-- Blanc: the preview's build details, status and support. -->
-   <cr-link-row class="hr" id="blancPreviewNotice" @click="${this.onBlancPreviewNoticeClick_}"
-       label="Version &amp; security" sub-label="Preview build details, status and how to report a problem">
 diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome/browser/resources/settings/about_page/about_page.ts
+index 8c96930..f1f23c6 100644
 --- a/chrome/browser/resources/settings/about_page/about_page.ts
 +++ b/chrome/browser/resources/settings/about_page/about_page.ts
-@@ -82,6 +82,11 @@
+@@ -83,6 +83,11 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      return {
        currentUpdateStatusEvent_: {type: Object},
        betaUpdateState_: {type: Object},
@@ -63,10 +24,10 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
 +      blancCrashDumps_: {type: Number},
 +      blancDiagnosticsSummary_: {type: String},
 +      blancDiagnosticsStatus_: {type: String},
-       isManaged_: {type: Boolean},
        managedByIcon_: {type: String},
  
-@@ -152,6 +157,7 @@
+       // <if expr="_google_chrome and is_macosx">
+@@ -163,6 +168,7 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
      super.connectedCallback();
  
      this.aboutBrowserProxy_.pageReady();
@@ -74,12 +35,10 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
      void this.refreshBetaUpdater_().catch(() => { this.betaUpdateState_ = null; });
      if (this.betaBuild_ && this.betaUpdaterTimer_ === null) {
        this.betaUpdaterTimer_ = window.setInterval(() => {
-@@ -258,8 +264,118 @@
-   protected onBlancPatronClick_() {
-     BlancOpenWindow.getInstance().openUrl(
+@@ -273,6 +279,116 @@ export class SettingsAboutPageElement extends SettingsAboutPageElementBase
          'https://buy.polar.sh/polar_cl_auwRq39Q2hIVLJwANEqFWgWuZ8DGjdJmEI4mE0JaNDf');
-+  }
-+
+   }
+ 
 +  // Blanc (N16): the trust receipt and Diagnostics.
 +  protected accessor blancTrust_: Array<{id: string, label: string, value: string}> = [];
 +  protected accessor blancTrustStatus_: string = loadTimeData.getString('blancTrustChecking');
@@ -100,8 +59,8 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
 +    }
 +    for (const [key, value] of Object.entries(values)) text = text.replaceAll('{' + key + '}', String(value));
 +    return text;
-   }
- 
++  }
++
 +  private blancDiagnosticsCount_(count: number) {
 +    this.blancDiagnosticsSummary_ = count === 0 ? this.blancText_('blancDiagnosticsNone')
 +        : this.blancText_('blancDiagnosticsCount', {count});
@@ -193,10 +152,53 @@ diff --git a/chrome/browser/resources/settings/about_page/about_page.ts b/chrome
    protected onBlancWelcomeTourClick_() {
      blancSettings.openWelcomeTour();
    }
+diff --git a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+index 8e63185..97e7713 100644
+--- a/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
++++ b/chrome/browser/resources/settings/about_page/about_page_action_rows.html.ts
+@@ -40,6 +40,37 @@ ${!this.promoteUpdaterStatus_.hidden ? html`
+ <cr-link-row class="hr" id="blancWelcomeTour" @click="${this.onBlancWelcomeTourClick_}"
+     label="$i18n{blancWelcomeTour}" sub-label="$i18n{blancWelcomeTourHint}">
+ </cr-link-row>
++<!-- Blanc (N16): the trust receipt, as shipping's About & Trust: facts
++     checked on this device, with no network request. -->
++<div class="cr-row" id="blancTrust">
++  <div class="flex cr-padded-text">
++    <div>$i18n{blancTrustFacts}</div>
++    <div class="secondary" id="blancTrustStatus" aria-live="polite">${this.blancTrustStatus_}</div>
++  </div>
++</div>
++${this.blancTrust_.map(item => html`
++  <div class="cr-row blanc-trust-row" data-fact="${item.id}">
++    <div class="flex cr-padded-text">${item.label}</div>
++    <div class="secondary blanc-trust-value">${item.value}</div>
++  </div>`)}
++<!-- Chromium's own crash dump files, kept on this device and never sent
++     (Blanc builds have no upload address): their count, on Chromium's page. -->
++<cr-link-row class="hr" id="blancCrashDumps" @click="${this.onBlancCrashDumpsClick_}"
++    label="chrome://crashes" .subLabel="${String(this.blancCrashDumps_)}">
++</cr-link-row>
++<div class="cr-row" id="blancDiagnostics">
++  <div class="flex cr-padded-text">
++    <div>$i18n{blancDiagnosticsHint}</div>
++    <div class="secondary" id="blancDiagnosticsSummary" role="status">${this.blancDiagnosticsSummary_}</div>
++    <div class="secondary" id="blancDiagnosticsStatus" role="status">${this.blancDiagnosticsStatus_}</div>
++  </div>
++  <cr-button id="blancDiagnosticsExport" @click="${this.onBlancDiagnosticsExportClick_}">
++    $i18n{blancDiagnosticsExport}
++  </cr-button>
++  <cr-button id="blancDiagnosticsClear" @click="${this.onBlancDiagnosticsClearClick_}">
++    $i18n{blancDiagnosticsClear}
++  </cr-button>
++</div>
+ <!-- Blanc: the preview's build details, status and support. -->
+ <cr-link-row class="hr" id="blancPreviewNotice" @click="${this.onBlancPreviewNoticeClick_}"
+     label="Version &amp; security" sub-label="Preview build details, status and how to report a problem">
 diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+index 43bd412..dec4087 100644
 --- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
 +++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
-@@ -54,7 +54,20 @@
+@@ -54,7 +54,20 @@ export interface BlancRouteState {
  }
  export interface BlancRouteDraft {route:BlancLinkRoute,valid:boolean,note:string,error:string;}
  

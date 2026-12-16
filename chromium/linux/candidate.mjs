@@ -54,6 +54,17 @@ export function packageNames(version, arch, channel = 'preview') {
   };
 }
 
+// The out folder's file for a package: since Chromium 160 a non-official
+// build (every prototype) leaves the version out of its package names, and
+// an official one (every beta) keeps it. Candidates keep the versioned name.
+export function builtPackageName(name, channel = 'preview') {
+  if (channel === 'beta') return name;
+  const built = name.replace(/_\d+(?:\.\d+){3}-1_(amd64|arm64)\.deb$/, '_$1.deb')
+    .replace(/-\d+(?:\.\d+){3}-1\.(x86_64|aarch64)\.rpm$/, '.$1.rpm');
+  if (built === name) throw new Error(`Not a versioned package name: ${name}`);
+  return built;
+}
+
 export function candidateId(exeSha256, arch = 'x64') {
   checkArch(arch);
   if (typeof exeSha256 !== 'string' || !/^[0-9a-f]{64}$/.test(exeSha256)) {

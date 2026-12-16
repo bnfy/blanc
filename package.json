@@ -1,7 +1,7 @@
 {
   "name": "blanc",
   "productName": "Blanc",
-  "version": "1.55.1",
+  "version": "1.56.0",
   "description": "Minimal Electron browser shell: custom chrome UI + built-in ad/tracker blocking, no extension-store dependency.",
   "main": "src/main/main.js",
   "type": "commonjs",
@@ -19,6 +19,7 @@
     "dist:ecs": "node scripts/build-ecs-production.cjs",
     "dist:ecs:dir": "node scripts/build-ecs-production.cjs --dir",
     "release": "scripts/release.sh",
+    "release:player": "scripts/release-player.sh",
     "site:changelog": "node scripts/generate-site-changelog.mjs",
     "site:changelog:check": "node scripts/generate-site-changelog.mjs --check",
     "site:ios-changelog": "op run --env-file=ios/.env.1password --no-masking -- node scripts/ios-changelog.mjs",
@@ -29,8 +30,7 @@
     "site:features-ledger": "node scripts/build-features-bento-ledger.mjs",
     "site:dev": "npm --prefix site run dev",
     "site:build": "npm run brand:check && node site/scripts/build-lockup-assets.mjs --check && npm --prefix site run build",
-    "site:fonts": "node site/scripts/blubird-fonts.mjs install",
-    "site:deploy": "npm run site:changelog:check && npm run site:build && node site/scripts/blubird-fonts.mjs check --dist && node site/scripts/check-mail-captures.mjs && npx wrangler pages deploy site/dist --project-name=blancbrowser --branch=main",
+    "site:deploy": "npm run site:changelog:check && npm run site:build && node site/scripts/check-mail-captures.mjs && npx wrangler pages deploy site/dist --project-name=blancbrowser --branch=main",
     "test:unit": "node --test test/unit/*.test.js",
     "test:shield-provider:desktop": "node test/desktop/shield-provider.mjs",
     "test:ublock:desktop": "node test/desktop/ublock-origin.mjs",
@@ -94,6 +94,7 @@
     "test:window-close-quit": "node test/desktop/window-close-quit-smoke.mjs",
     "test:command-line-urls": "node test/desktop/command-line-urls-smoke.mjs",
     "test:save-downloads:desktop": "node test/desktop/save-downloads-smoke.mjs",
+    "test:download-button-clears:desktop": "node test/desktop/download-button-clears-smoke.mjs",
     "test:window-close-primary": "node test/desktop/window-close-primary-smoke.mjs",
     "test:packaged:external-links": "node test/desktop/packaged-external-links-smoke.mjs",
     "test:packaged:first-run": "node test/desktop/packaged-first-run-smoke.mjs",
@@ -138,7 +139,7 @@
     "copy:ack": "node copy/build.mjs --ack",
     "browser-api:build": "node browser-api/build.mjs",
     "browser-api:check": "node browser-api/build.mjs --check",
-    "substrate:check": "npm run brand:check && npm run tokens:check && npm run settings:check && npm run copy:check && npm run browser-api:check && npm run adblock:check && npm run darkreader:check && npm run ublock:check && npm run compliance:check && npm run compatibility:check && npm run audit-inventory:check && npm run bangs:check && npm run reader:check && npm run ios:space-identity:check",
+    "substrate:check": "npm run brand:check && npm run tokens:check && npm run settings:check && npm run copy:check && npm run browser-api:check && npm run adblock:check && npm run darkreader:check && npm run ublock:check && npm run compliance:check && npm run compatibility:check && npm run audit-inventory:check && npm run bangs:check && npm run reader:check && npm run ios:space-identity:check && npm run ios:hairline:check",
     "lint": "eslint \"src/**/*.js\" \"cloudflare/**/src/**/*.js\" --max-warnings 0",
     "ci:queue": "node scripts/ci-queue-report.mjs",
     "test:ublock-dashboard:desktop": "node test/desktop/ublock-dashboard.mjs",
@@ -178,6 +179,7 @@
     "pretest:window-close-quit": "npm run runtime:check",
     "pretest:command-line-urls": "npm run runtime:check",
     "pretest:save-downloads:desktop": "npm run runtime:check",
+    "pretest:download-button-clears:desktop": "npm run runtime:check",
     "pretest:window-close-primary": "npm run runtime:check",
     "pretest:packaged:external-links": "npm run runtime:check",
     "pretest:packaged:first-run": "npm run runtime:check",
@@ -204,6 +206,9 @@
     "ios:app-store-preview": "bash scripts/ios-app-store-preview.sh",
     "ios:space-identity:build": "node scripts/build-ios-space-identity.cjs",
     "ios:space-identity:check": "node scripts/build-ios-space-identity.cjs --check",
+    "ios:hairline:vendor": "node scripts/build-ios-hairline-icons.mjs --vendor",
+    "ios:hairline:build": "node scripts/build-ios-hairline-icons.mjs --write",
+    "ios:hairline:check": "node scripts/build-ios-hairline-icons.mjs --check",
     "reader:build": "node scripts/build-reader.cjs",
     "reader:check": "node scripts/build-reader.cjs --check",
     "test:reader:desktop": "node test/desktop/reader-mode-smoke.mjs"
@@ -216,15 +221,15 @@
   "private": true,
   "devDependencies": {
     "@cucumber/cucumber": "^13.3.0",
-    "@electron/asar": "4.3.1",
+    "@electron/asar": "4.3.4",
     "@eslint/js": "10.0.1",
     "@ghostery/adblocker": "^2.18.2",
     "electron": "^45.5.0",
-    "electron-builder": "^26.15.3",
-    "eslint": "10.12.0",
-    "globals": "17.13.0",
-    "playwright": "^1.64.1",
-    "sharp": "^0.35.5"
+    "electron-builder": "^26.18.0",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "playwright": "^1.66.0",
+    "sharp": "^0.35.6"
   },
   "dependencies": {
     "@1password/sdk": "0.5.0",
@@ -290,7 +295,7 @@
     "beforePack": "scripts/before-pack.js",
     "afterSign": "scripts/after-sign-verify.js",
     "mac": {
-      "bundleVersion": "1551",
+      "bundleVersion": "1560",
       "category": "public.app-category.productivity",
       "icon": "build/app-icons/Icon.icon",
       "hardenedRuntime": true,
@@ -351,6 +356,6 @@
     }
   },
   "overrides": {
-    "tar": "8.0.5"
+    "tar": "8.1.8"
   }
 }

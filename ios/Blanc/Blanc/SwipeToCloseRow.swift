@@ -21,6 +21,8 @@ struct SwipeToCloseRow<Content: View>: View {
     @State private var width: CGFloat = 0
     @State private var pastFullSwipe = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.blancVisualTheme) private var visualTheme
 
     /// The trash button's width once the row rests open.
     static var actionWidth: CGFloat { 76 }
@@ -87,12 +89,21 @@ struct SwipeToCloseRow<Content: View>: View {
     }
 
     private var trash: some View {
-        Button(action: closeTab) {
-            Image(systemName: "trash")
+        let style = BrowserStyle(scheme: scheme, visualTheme: visualTheme)
+        return trashButton(style)
+    }
+
+    private func trashButton(_ style: BrowserStyle) -> some View {
+        Button {
+            // The full swipe already tapped as it crossed the line; a tap on the trash taps here.
+            Feedback.tap()
+            closeTab()
+        } label: {
+            Image(icon: "trash")
                 .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(style.background)
                 .frame(width: Self.actionWidth - 12, height: 40)
-                .background(Color(.systemGray), in: Capsule())
+                .background(style.secondary, in: Capsule())
                 .frame(width: max(Self.actionWidth, -offset), alignment: .center)
                 .frame(maxHeight: .infinity)
                 .contentShape(Rectangle())

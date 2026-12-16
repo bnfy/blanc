@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc b/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc
-index 6f872ee..ad3dfd4 100644
+index c0f5f4c..480fb76 100644
 --- a/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc
 +++ b/chrome/browser/resource_coordinator/tab_lifecycle_unit.cc
 @@ -4,6 +4,8 @@
@@ -22,10 +22,10 @@ index 6f872ee..ad3dfd4 100644
        content::WebContents::Create(create_params);
    content::WebContents* raw_null_contents = null_contents.get();
 diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
-index d6b53bf..fa446c2 100644
+index 204ba46..c23f8b9 100644
 --- a/chrome/browser/sessions/session_service_base.cc
 +++ b/chrome/browser/sessions/session_service_base.cc
-@@ -635,6 +635,10 @@ void SessionServiceBase::BuildCommandsForTab(
+@@ -694,6 +694,10 @@ void SessionServiceBase::BuildCommandsForTab(
    if (!tab_identity.empty()) command_storage_manager()->AppendRebuildCommand(
        sessions::CreateAddTabExtraDataCommand(session_id,
            blanc_prototype::kTabIdentityKey, tab_identity));
@@ -37,10 +37,10 @@ index d6b53bf..fa446c2 100644
      command_storage_manager()->AppendRebuildCommand(
          sessions::CreateAddTabExtraDataCommand(session_id,
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index 7f4a5fb..5b2fec5 100644
+index 3945ca6..bed782e 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -1776,7 +1776,8 @@ bool CanDuplicateTabAt(const BrowserWindowInterface* browser, int index) {
+@@ -1837,7 +1837,8 @@ bool CanDuplicateTabAt(const BrowserWindowInterface* browser, int index) {
      return false;
    }
    WebContents* contents = browser->GetTabStripModel()->GetWebContentsAt(index);
@@ -49,12 +49,12 @@ index 7f4a5fb..5b2fec5 100644
 +  return contents && !blanc_prototype::HasInheritedSandbox(contents);
  }
  
- void MoveTabsToExistingWindow(BrowserWindowInterface* source,
+ void MoveTabsToExistingWindow(
 diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
-index 81712ff..52f691c 100644
+index e1ad384..02b542d 100644
 --- a/chrome/browser/ui/browser_live_tab_context.cc
 +++ b/chrome/browser/ui/browser_live_tab_context.cc
-@@ -208,6 +208,8 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
+@@ -209,6 +209,8 @@ std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
  
    const auto name = blanc_prototype::PersistentTabName(tab_strip_model_->GetWebContentsAt(index));
    if (!name.empty()) extra_data[blanc_prototype::kTabNameKey] = name;
@@ -64,7 +64,7 @@ index 81712ff..52f691c 100644
    glic::PopulateGlicExtraData(tab, &extra_data);
    if (auto* contextual_tasks_controller =
 diff --git a/chrome/browser/ui/browser_tabrestore.cc b/chrome/browser/ui/browser_tabrestore.cc
-index f2a9542..8a74fa6 100644
+index 359b914..2fd15d1 100644
 --- a/chrome/browser/ui/browser_tabrestore.cc
 +++ b/chrome/browser/ui/browser_tabrestore.cc
 @@ -4,6 +4,8 @@
@@ -92,10 +92,10 @@ index f2a9542..8a74fa6 100644
                                 extension_app_id);
  
 diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser/web_contents/web_contents_impl.cc
-index 788df9d..74e4c7c 100644
+index 81664ac..6c94f1c 100644
 --- a/content/browser/web_contents/web_contents_impl.cc
 +++ b/content/browser/web_contents/web_contents_impl.cc
-@@ -807,7 +807,12 @@ std::unique_ptr<WebContents> WebContents::CreateWithSessionStorage(
+@@ -806,7 +806,12 @@ std::unique_ptr<WebContents> WebContents::CreateWithSessionStorage(
          params.guest_delegate->GetOwnerWebContents());
    }
  

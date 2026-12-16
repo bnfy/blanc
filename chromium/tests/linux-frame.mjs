@@ -289,7 +289,9 @@ try {
         result.gtk = configureGtk(path.join(scratch, name + '-config'), layout);
         fixture.extraArgs = ['--ozone-platform=' + display, '--gtk-version=3', '--window-size=900,560'];
         if (display === 'x11') fixture.extraArgs.push('--force-device-scale-factor=' + scale, '--window-position=80,80');
-        await fixture.launch(config, path.join(scratch, name), { testHooks: true, diskAssets: config.diskAssets });
+        // The first layout's window-size check needs no Chromium bar between
+        // the Island and the page, so it launches without the resolver map.
+        await fixture.launch(config, path.join(scratch, name), { testHooks: true, diskAssets: config.diskAssets, resolverMap: i !== 0 });
         await installDriver(fixture.host);
         await assertRendering(expr => fixture.host.eval(expr));
         // Compare the suite's CDP correction with the two rendered views on

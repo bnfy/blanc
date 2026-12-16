@@ -28,10 +28,10 @@ interface Shot {
   priority?: boolean;
   sizes: string;
 }
-interface Props { shots: Shot[]; variant?: 'hero' | 'stage' }
+interface Props { shots: Shot[]; variant?: 'hero' | 'stage' | 'band' | 'family' }
 const { shots, variant = 'stage' } = Astro.props;
 ---
-<figure class:list={['mail-shot', `mail-shot-${variant}`]}>
+<figure class:list={['mail-shot', `mail-shot-${variant}`, { 'product-shot': variant === 'family' }]}>
   <div class="mail-devices">
     {shots.map(({ device, name, alt, pending, nextName, nextAlt, width, height, displayWidth = device === 'iphone' ? 640 : 1100, priority, sizes }) => (
       <div class={`mail-device mail-device-${device}`} data-device={device}>
@@ -39,6 +39,8 @@ const { shots, variant = 'stage' } = Astro.props;
           <div class="mail-capture-pending" role="img" aria-label={`Screenshot to come: ${pending}`}>
             <span>{pending}</span>
           </div>
+        ) : name === 'shelf' ? (
+          <img src="/mail/stories/shelf.webp" width={width} height={height} alt={alt} decoding="async" />
         ) : (
           [[name, alt], ...(nextName ? [[nextName, nextAlt]] : [])].map(([file, text], index) => (
             <img

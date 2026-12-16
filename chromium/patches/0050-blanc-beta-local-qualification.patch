@@ -1,6 +1,8 @@
+diff --git a/chrome/BUILD.gn b/chrome/BUILD.gn
+index 4212d11..dd725df 100644
 --- a/chrome/BUILD.gn
 +++ b/chrome/BUILD.gn
-@@ -546,7 +546,8 @@
+@@ -561,7 +561,8 @@ if (is_win) {
      assert(mac_deployment_target == "13.0" && mac_min_system_version == "13.0")
      _beta_updater_config_path = "$target_gen_dir/blanc_beta_updater.json"
      _beta_updater_config = { public_key = blanc_sparkle_public_key

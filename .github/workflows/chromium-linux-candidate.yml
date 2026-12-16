@@ -28,6 +28,7 @@ on:
           - display-share
           - suite
           - repo-metadata
+          - player-proof
       arch:
         description: Linux candidate architecture (one tarball SHA-256 per dispatch)
         required: false
@@ -37,11 +38,11 @@ on:
           - x64
           - arm64
       sha256:
-        description: Candidate tarball SHA-256, or approved-packages.json SHA-256 for repo-metadata (omit for fixtures only)
+        description: Candidate or approval SHA-256 (omit for fixtures only), or tree digest for player-proof
         required: false
         type: string
       version:
-        description: Four-part Linux beta version for beta-install
+        description: Four-part Linux beta version for beta-install or three-part Player version for player-proof
         required: false
         type: string
       sourceCommit:
@@ -57,12 +58,13 @@ on:
         required: false
         type: string
       repository:
-        description: Package repository for update-proof and repo-lifecycle
+        description: Repository for player-proof (Beta proofs require staging)
         required: false
         type: choice
         default: staging
         options:
           - staging
+          - production
       suite:
         description: Suite to run after the two display checks
         required: true
@@ -252,10 +254,9 @@ jobs:
         run: |
           # The x64 CI mirror serves the Ubuntu archive. Arm64 uses Ubuntu Ports.
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb weston
+          bash scripts/ci-apt-install.sh xvfb weston
           if [[ $SUITE == f0 || -n $NATIVE_CHECKS ]]; then
-            sudo apt-get install -y xdotool x11-utils xsel locales dbus-daemon gnome-keyring libsecret-tools
+            bash scripts/ci-apt-install.sh xdotool x11-utils xsel locales dbus-daemon gnome-keyring libsecret-tools
             sudo localedef -i de_DE -f UTF-8 de_DE.UTF-8
             sudo localedef -i en_US -f UTF-8 en_US.UTF-8
           fi
@@ -339,8 +340,7 @@ jobs:
       - name: Install the display servers, Openbox and real input tools
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth openbox xdotool x11-utils weston libgtk-3-bin gsettings-desktop-schemas
+          bash scripts/ci-apt-install.sh xvfb xauth openbox xdotool x11-utils weston libgtk-3-bin gsettings-desktop-schemas
       - *dependencies
       - name: X11 frame input
         run: |
@@ -500,12 +500,8 @@ jobs:
       - name: Install package verification tools
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          # The mirror can be briefly unreachable (run 45069499269); retry.
-          for attempt in 1 2 3; do
-            if sudo apt-get update && sudo apt-get install -y rpm gnupg; then break; fi
-            [[ $attempt == 3 ]] && exit 1
-            sleep 30
-          done
+          # The mirror can be briefly unreachable (run 45069499269); the helper retries.
+          bash scripts/ci-apt-install.sh rpm gnupg
       - name: Check and download the selected archive, signed RPM and authorization
         if: inputs.check == 'install'
         env:
@@ -555,15 +551,11 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           # scripts/ci-apt-mirror.sh ran above for the x64 Ubuntu archive. Arm uses ubuntu-ports.
-          # Refresh the lists first and retry: the mirror can sync between an earlier
-          # step's update and this install, leaving lists that name removed files
-          # (libegl-mesa0, 404, run 45068156832).
-          for attempt in 1 2 3; do
-            if sudo apt-get update && sudo apt-get install -y xvfb xauth xdotool xdg-utils gnome-keyring libsecret-tools dbus-x11 libglib2.0-bin sqlite3 apparmor squashfs-tools \
-              desktop-file-utils libgtk-3-0t64 libasound2t64 libnss3 libgbm1 libxss1; then break; fi
-            [[ $attempt == 3 ]] && exit 1
-            sleep 30
-          done
+          # The helper refreshes the lists before each try: the mirror can sync between
+          # an earlier step's update and this install, leaving lists that name removed
+          # files (libegl-mesa0, 404, run 45068156832).
+          bash scripts/ci-apt-install.sh xvfb xauth xdotool xdg-utils gnome-keyring libsecret-tools dbus-x11 libglib2.0-bin sqlite3 apparmor squashfs-tools \
+            desktop-file-utils libgtk-3-0t64 libasound2t64 libnss3 libgbm1 libxss1
           if [[ $CHECK == beta-install ]]; then
             exec bash chromium/tests/linux-beta-install.sh ubuntu "$VERSION" "$RUNNER_TEMP/input" "$RUNNER_TEMP/results"
           fi
@@ -671,8 +663,7 @@ jobs:
       - name: Install Openbox, X11 input, accessibility and the verified package
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth openbox xdotool x11-utils dbus-daemon at-spi2-core python3-gi gir1.2-atspi-2.0 "$QUIT_DEB"
+          bash scripts/ci-apt-install.sh xvfb xauth openbox xdotool x11-utils dbus-daemon at-spi2-core python3-gi gir1.2-atspi-2.0 "$QUIT_DEB"
       - *dependencies
       - name: Close the last ordinary window under X11
         env:
@@ -721,8 +712,7 @@ jobs:
       - name: Install X11 input tools and the verified package
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth openbox xdotool x11-utils "$QUIT_DEB"
+          bash scripts/ci-apt-install.sh xvfb xauth openbox xdotool x11-utils "$QUIT_DEB"
           jq --arg dir '/opt/bnfy/blanc-prototype' --arg exe "$QUIT_INSTALLED_SHA256" '
             {candidate:.id, executable:($dir + "/chrome"), executableSha256:$exe,
              singleBinary:true, diskAssets:false}
@@ -779,8 +769,7 @@ jobs:
       - name: Install X11 input, accessibility and the verified package
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth openbox xdotool x11-utils dbus-daemon at-spi2-core python3-gi gir1.2-atspi-2.0 "$QUIT_DEB"
+          bash scripts/ci-apt-install.sh xvfb xauth openbox xdotool x11-utils dbus-daemon at-spi2-core python3-gi gir1.2-atspi-2.0 "$QUIT_DEB"
           jq --arg dir '/opt/bnfy/blanc-prototype' --arg exe "$QUIT_INSTALLED_SHA256" '
             {candidate:.id, executable:($dir + "/chrome"), executableSha256:$exe,
              singleBinary:true, diskAssets:false}
@@ -837,8 +826,7 @@ jobs:
       - name: Install the verified package and Linux suite dependencies
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth openbox xdotool x11-utils xsel dbus-x11 locales gnome-keyring libsecret-tools "$QUIT_DEB"
+          bash scripts/ci-apt-install.sh xvfb xauth openbox xdotool x11-utils xsel dbus-x11 locales gnome-keyring libsecret-tools "$QUIT_DEB"
           sudo localedef -i de_DE -f UTF-8 de_DE.UTF-8
           sudo localedef -i en_US -f UTF-8 en_US.UTF-8
           locale -a | grep -ix de_DE.utf8
@@ -924,8 +912,7 @@ jobs:
         if: matrix.system == 'ubuntu'
         run: |
           if [[ $ARCH == x64 ]]; then bash scripts/ci-apt-mirror.sh; fi
-          sudo apt-get update
-          sudo apt-get install -y xvfb xauth xdotool xdg-utils desktop-file-utils dbus-x11 gnome-keyring libsecret-tools \
+          bash scripts/ci-apt-install.sh xvfb xauth xdotool xdg-utils desktop-file-utils dbus-x11 gnome-keyring libsecret-tools \
             apparmor squashfs-tools gnupg curl libgtk-3-0t64 libasound2t64 libnss3 libgbm1 libxss1
           node chromium/tests/linux-update-proof.mjs run "$SYSTEM" "$ARCH" "$FROM" "$TO" "$REPOSITORY" "$RUNNER_TEMP/input" "$RUNNER_TEMP/results"
       - name: Prove the staging update inside the distribution
@@ -1027,6 +1014,92 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  player-proof:
+    if: ${{ inputs.check == 'player-proof' }}
+    name: player-proof (${{ matrix.system }}, ${{ matrix.method }})
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu, debian, fedora]
+        method: [packagekit, manual]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SYSTEM: ${{ matrix.system }}
+      METHOD: ${{ matrix.method }}
+      TARGET: ${{ inputs.repository }}
+      VERSION: ${{ inputs.version }}
+      DIGEST: ${{ inputs.sha256 }}
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install Player on a fresh system
+        run: |
+          set -euo pipefail
+          [[ $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns) == 1 ]]
+          mkdir "$RUNNER_TEMP/results"
+          # This rule lives only on the disposable runner or in its container.
+          cat > "$RUNNER_TEMP/player.rules" <<'RULE'
+          polkit.addRule(function(action, subject) {
+            if (subject.user === "blanc-check" && action.id === "org.freedesktop.packagekit.package-install")
+              return polkit.Result.YES
+          })
+          RULE
+          if [[ $SYSTEM == ubuntu && $METHOD == packagekit ]]; then
+            bash scripts/ci-apt-mirror.sh
+            bash scripts/ci-apt-install.sh packagekit packagekit-tools polkitd xvfb xauth dbus-daemon
+            rule=/etc/polkit-1/rules.d/10-blanc-player.rules
+            trap 'sudo rm -f "$rule"' EXIT
+            sed "s/blanc-check/$(id -un)/" "$RUNNER_TEMP/player.rules" | sudo tee "$rule" >/dev/null
+            node chromium/tests/linux-player-proof.mjs "$SYSTEM" "$METHOD" "$TARGET" "$VERSION" "$DIGEST" "$RUNNER_TEMP/results"
+            exit 0
+          fi
+          case "$SYSTEM" in
+            ubuntu) image=ubuntu:24.04 ;;
+            debian) image=debian:12 ;;
+            fedora) image=registry.fedoraproject.org/fedora:45@sha256:7b6d9048825950573e58b7185631f6bd38f7c24f5c0e68ae902870aedebb86e0 ;;
+          esac
+          docker run --rm --init --shm-size=1g \
+            -v "$GITHUB_WORKSPACE/chromium:/src/chromium:ro" -v "$RUNNER_TEMP/results:/results" \
+            -v "$RUNNER_TEMP/player.rules:/player.rules:ro" -v "$(realpath "$(command -v node)"):/usr/local/bin/node:ro" \
+            -e SYSTEM -e METHOD -e TARGET -e VERSION -e DIGEST -e DEBIAN_FRONTEND -e LC_ALL=C \
+            "$image" bash -euo pipefail -c '
+              if [[ $SYSTEM == fedora ]]; then
+                dnf install -y sudo shadow-utils util-linux ca-certificates gnupg2 dbus-daemon /usr/bin/dbus-uuidgen \
+                  xorg-x11-server-Xvfb xorg-x11-xauth libatomic PackageKit polkit
+              else
+                apt-get update
+                apt-get install -y --no-install-recommends sudo passwd util-linux ca-certificates curl gnupg \
+                  dbus-daemon dbus-bin xvfb xauth libatomic1 packagekit packagekit-tools polkitd
+              fi
+              useradd -m blanc-check
+              echo "blanc-check ALL=(root) NOPASSWD: ALL" > /etc/sudoers.d/blanc-check
+              chmod 0440 /etc/sudoers.d/blanc-check
+              chown blanc-check /results
+              if [[ $METHOD == packagekit ]]; then
+                install -Dm0644 /player.rules /etc/polkit-1/rules.d/10-blanc-player.rules
+                mkdir -p /run/dbus
+                dbus-uuidgen --ensure
+                dbus-daemon --system --fork
+              fi
+              exec runuser -u blanc-check -- /usr/local/bin/node /src/chromium/tests/linux-player-proof.mjs \
+                "$SYSTEM" "$METHOD" "$TARGET" "$VERSION" "$DIGEST" /results
+            '
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: player-proof-${{ matrix.system }}-${{ matrix.method }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/results/
+          if-no-files-found: error
+          retention-days: 14
+
   repo-metadata:
     if: ${{ inputs.check == 'repo-metadata' }}
     runs-on: ubuntu-24.04
@@ -1046,8 +1119,7 @@ jobs:
       - name: Install repository tools
         run: |
           bash scripts/ci-apt-mirror.sh
-          sudo apt-get update
-          sudo apt-get install -y apt-utils createrepo-c dnf rpm gnupg dpkg-dev python3-venv
+          bash scripts/ci-apt-install.sh apt-utils createrepo-c dnf rpm gnupg dpkg-dev python3-venv
           python3 -m venv "$RUNNER_TEMP/repo-verify"
           "$RUNNER_TEMP/repo-verify/bin/pip" install --only-binary=:all: --no-deps rpmrepo-metadata==0.9.1
           echo "$RUNNER_TEMP/repo-verify/bin" >> "$GITHUB_PATH"

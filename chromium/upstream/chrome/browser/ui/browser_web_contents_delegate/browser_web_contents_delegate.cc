@@ -11,6 +11,7 @@
 #include "base/trace_event/trace_event.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/actor/actor_util.h"
+#include "chrome/browser/actor/javascript_dialog_interceptor.h"
 #include "chrome/browser/background/background_contents.h"
 #include "chrome/browser/background/background_contents_service.h"
 #include "chrome/browser/background/background_contents_service_factory.h"
@@ -989,10 +990,11 @@ bool BrowserWebContentsDelegate::ShouldFocusPageAfterCrash(
   return source == browser_->GetTabStripModel()->GetActiveWebContents();
 }
 
-void BrowserWebContentsDelegate::ShowRepostFormWarningDialog(
+bool BrowserWebContentsDelegate::ShowRepostFormWarningDialog(
     content::WebContents* source) {
   TabModalConfirmDialog::Create(
       std::make_unique<RepostFormWarningController>(source), source);
+  return true;
 }
 
 std::unique_ptr<content::EyeDropper> BrowserWebContentsDelegate::OpenEyeDropper(
@@ -1181,6 +1183,10 @@ void BrowserWebContentsDelegate::RendererResponsive(
 content::JavaScriptDialogManager*
 BrowserWebContentsDelegate::GetJavaScriptDialogManager(
     content::WebContents* source) {
+  if (content::JavaScriptDialogManager* interceptor =
+          actor::JavaScriptDialogInterceptor::MaybeGetForWebContents(source)) {
+    return interceptor;
+  }
   return javascript_dialogs::TabModalDialogManager::FromWebContents(source);
 }
 

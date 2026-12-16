@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 23b06ea..5a7a424 100644
+index a9c5cbe..1de5513 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
 @@ -7,6 +7,8 @@
@@ -11,7 +11,7 @@ index 23b06ea..5a7a424 100644
  
  #include <algorithm>
  #include <iterator>
-@@ -7555,6 +7557,12 @@ bool ChromeContentBrowserClient::HandleExternalProtocol(
+@@ -7675,6 +7677,12 @@ bool ChromeContentBrowserClient::HandleExternalProtocol(
      mojo::PendingRemote<network::mojom::URLLoaderFactory>* out_factory) {
    CHECK(content::BrowserThread::CurrentlyOn(content::BrowserThread::UI));
  
@@ -21,6 +21,6 @@ index 23b06ea..5a7a424 100644
 +    return true;
 +  }
 +
+   // Direct launch schemes (google-chrome:, chromium:) are not supported on
+   // Android.
  #if BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || \
-     BUILDFLAG(IS_WIN)
-   // Handle the google-chrome:// scheme (and chromium://).

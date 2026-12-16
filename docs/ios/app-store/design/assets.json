@@ -1,6 +1,4 @@
 {
-  "94d199612bda369249344a32e2d5e7f9": "site/public/fonts/blubird/Blubird-RegularDisplay.woff2",
-  "6926555ca39db09de7588a5c2bb46b73": "site/public/fonts/blubird/Blubird-RegularText.woff2",
   "745cf8f66e1c585df02334091a43e067": "site/public/lockup/sunrise-mark-2048.webp",
   "1246f491fa05fb8a1eeed4864660c5c2": "docs/ios/app-store/captures/1-start.png",
   "a9d4d42e7049cf21fc72a907dce0c6ab": "docs/ios/app-store/captures/2-devices.png",
@@ -25,5 +23,7 @@
   "56f7974db8b6093d09be0b44cfd9d8bf": "docs/ios/app-store/captures/ipad-13/4-palette.png",
   "3cd8a64919ebb30c94f946974eaec3b8": "docs/ios/app-store/captures/ipad-13/5-grid.png",
   "e73b720b80725af00f51ad1ebd73cc6b": "docs/ios/app-store/captures/ipad-13/6-spaces.png",
-  "21b49e62bbe551c638babfc3dafd6e95": "docs/ios/app-store/captures/ipad-13/7-private.png"
+  "21b49e62bbe551c638babfc3dafd6e95": "docs/ios/app-store/captures/ipad-13/7-private.png",
+  "6ac1e435e630f14a47e9e1e3dd0f206a": "site/public/fonts/allo/allo-text-latin.woff2",
+  "bb292160f1dacabca1a4e18aad1db797": "site/public/fonts/allo/allo-display-latin.woff2"
 }

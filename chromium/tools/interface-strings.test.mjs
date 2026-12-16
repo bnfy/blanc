@@ -2,11 +2,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {generate} from './interface-strings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+test('the interface and menu catalog ref resolves to its recorded commit', () => {
+  const {ref, commit} = JSON.parse(fs.readFileSync(path.join(root, 'blanc/interface-strings.json'), 'utf8'));
+  assert.equal(execFileSync('git', ['rev-parse', `${ref}^{commit}`], {cwd: root, encoding: 'utf8'}).trim(), commit);
+});
 
 test('the committed catalogs are the generated ones', () => {
   assert.equal(fs.readFileSync(path.join(root, 'blanc/island/strings.js'), 'utf8'), generate());
@@ -57,4 +63,21 @@ test('the Player notice strings carry six languages and {site}', async () => {
   assert.equal(own['protectedMedia.player.always'].en, 'Always for {site}');
   assert.equal(own['protectedMedia.player.open'].en, 'Open in Blanc Player');
   assert.equal(own['protectedMedia.player.get'].en, 'Get Blanc Player');
+});
+
+test('the install notice uses the six approved labels in every catalog', async () => {
+  const {withForkStrings, catalogs, LANGUAGES} = await import('./interface-strings.mjs');
+  const merged = withForkStrings(catalogs());
+  const labels = {
+    'protectedMedia.player.install': 'Install Blanc Player',
+    'protectedMedia.player.installing': 'Installing Blanc Player…',
+    'protectedMedia.player.failed': "Blanc Player couldn't be installed.",
+    'protectedMedia.player.retry': 'Try again',
+    'protectedMedia.player.website': 'Get it from blanc.day',
+    'common.cancel': 'Cancel'
+  };
+  for (const [key, english] of Object.entries(labels)) {
+    assert.equal(merged.en.messages[key], english);
+    for (const locale of LANGUAGES) assert.ok(merged[locale].messages[key], key + ' ' + locale);
+  }
 });

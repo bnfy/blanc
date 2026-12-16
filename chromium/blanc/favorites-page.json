@@ -1,5 +1,5 @@
 {
-  "note": "The Favorites page (F63), pinned apart from the Island renderer (owner, 2026-11-18). tools/favorites-page.mjs writes and checks it; it never trails blanc/island-renderer.json.",
+  "note": "The Favorites page (F63) has its own pin (owner, 2026-11-18). tools/favorites-page.mjs writes and checks it.",
   "commit": "3f9a3aff0a74d0cc2c304d0def03116a1aeb0275",
   "files": [
     "bookmarks.html",

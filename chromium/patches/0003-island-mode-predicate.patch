@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
-index 2982812..b73a435 100644
+index 5c60639..e712f28 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
 @@ -152,6 +152,7 @@
@@ -10,7 +10,7 @@ index 2982812..b73a435 100644
  
  namespace {
  
-@@ -1303,7 +1304,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -1306,7 +1307,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
  
    [self setUpdateCheckInterval];
  
@@ -41,7 +41,7 @@ index 4e8e285..9a2bedd 100644
  #if BUILDFLAG(IS_CHROMEOS)
    return SessionStartupPref::LAST;
 diff --git a/chrome/browser/search/search.cc b/chrome/browser/search/search.cc
-index 118b8e4..dff9172 100644
+index 78f5bd3..8cd2058 100644
 --- a/chrome/browser/search/search.cc
 +++ b/chrome/browser/search/search.cc
 @@ -39,6 +39,7 @@
@@ -71,10 +71,10 @@ index 118b8e4..dff9172 100644
                                NEW_TAB_URL_VALID);
  
 diff --git a/chrome/browser/ui/startup/startup_browser_creator.cc b/chrome/browser/ui/startup/startup_browser_creator.cc
-index 75d2655..9635694 100644
+index 886c0aa..f475b8e 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator.cc
-@@ -98,6 +98,7 @@
+@@ -102,6 +102,7 @@
  #include "extensions/browser/extension_registry.h"
  #include "extensions/common/switches.h"
  #include "printing/buildflags/buildflags.h"
@@ -82,7 +82,7 @@ index 75d2655..9635694 100644
  
  #if BUILDFLAG(IS_CHROMEOS)
  #include "ash/constants/ash_pref_names.h"
-@@ -978,7 +979,7 @@ SessionStartupPref StartupBrowserCreator::GetSessionStartupPref(
+@@ -1051,7 +1052,7 @@ SessionStartupPref StartupBrowserCreator::GetSessionStartupPref(
    // A fresh Blanc profile has no previous session, including when its
    // controlled launcher suppresses the generic Chromium first-run flow.
    const bool blanc_new_profile =
@@ -92,10 +92,10 @@ index 75d2655..9635694 100644
        SessionStartupPref::TypeIsDefault(prefs)) {
      pref.type = SessionStartupPref::DEFAULT;
 diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-index c537ea1..423951a 100644
+index 0ad1f3c..507f867 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-@@ -75,6 +75,7 @@
+@@ -76,6 +76,7 @@
  #include "ui/base/page_transition_types.h"
  #include "url/gurl.h"
  #include "url/origin.h"
@@ -103,7 +103,7 @@ index c537ea1..423951a 100644
  
  #if BUILDFLAG(IS_LINUX)
  #include "base/nix/xdg_util.h"
-@@ -611,7 +612,7 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
+@@ -612,7 +613,7 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
          }
        }, current_chrome_version_string_for_testing_);
  #if BUILDFLAG(IS_MAC)

@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/browser/resources/settings/blanc_settings_proxy.ts
+index dec4087..67c0438 100644
 --- a/chrome/browser/resources/settings/blanc_settings_proxy.ts
 +++ b/chrome/browser/resources/settings/blanc_settings_proxy.ts
-@@ -33,6 +33,9 @@
+@@ -33,6 +33,9 @@ export interface BlancSettingsState {
    theme: string;
    pageZoom: number;
    usagePing: boolean;
@@ -11,7 +12,7 @@ diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/
  }
  
  export interface BlancResult {
-@@ -64,6 +67,10 @@
+@@ -64,6 +67,10 @@ export interface BlancTrustReceipt {
  }
  
  export const blancSettings = {
@@ -23,9 +24,10 @@ diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/
    trustReceipt: () => sendWithPromise<BlancTrustReceipt>('blancTrustReceipt'),
    diagnosticsReport: () => sendWithPromise<string>('blancDiagnosticsReport'),
 diff --git a/chrome/browser/resources/settings/system_page/system_page.html.ts b/chrome/browser/resources/settings/system_page/system_page.html.ts
+index 60c746e..b4feece 100644
 --- a/chrome/browser/resources/settings/system_page/system_page.html.ts
 +++ b/chrome/browser/resources/settings/system_page/system_page.html.ts
-@@ -28,6 +28,18 @@
+@@ -29,6 +29,18 @@ export function getHtml(this: SettingsSystemPageElement) {
      ` : ''}
    </settings-toggle-button>
  <if expr="is_win">
@@ -42,35 +44,39 @@ diff --git a/chrome/browser/resources/settings/system_page/system_page.html.ts b
 +        @change="${this.onBlancVideoDecodingChange_}"></cr-toggle>
 +  </div>
    ${this.showProcessIsolationSetting_ ? html`
-     <div class="hr"></div>
-     <settings-toggle-button id="isolationState"
+     ${!this.settingsRefresh2026Enabled_ ? html`
+       <div class="hr"></div>
 diff --git a/chrome/browser/resources/settings/system_page/system_page.ts b/chrome/browser/resources/settings/system_page/system_page.ts
+index 23b247f..93deb5a 100644
 --- a/chrome/browser/resources/settings/system_page/system_page.ts
 +++ b/chrome/browser/resources/settings/system_page/system_page.ts
-@@ -15,6 +15,13 @@
- import '../controls/settings_toggle_button.js';
+@@ -16,6 +16,13 @@ import '../controls/settings_toggle_button.js';
  import '../relaunch_confirmation_dialog.js';
  import '../settings_page/settings_section.js';
-+
+ 
 +// <if expr="is_win">
 +import 'chrome://resources/cr_elements/cr_toggle/cr_toggle.js';
 +import type {CrToggleElement} from 'chrome://resources/cr_elements/cr_toggle/cr_toggle.js';
 +import {blancSettings} from '../blanc_settings_proxy.js';
 +import type {BlancSettingsState} from '../blanc_settings_proxy.js';
 +// </if>
- 
++
  import {PrefService} from '/shared/settings/prefs2/pref_service.js';
  import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
-@@ -82,6 +89,8 @@
-       showFeatureNotificationsSetting_: {type: Boolean},
-       // </if>
-       // <if expr="is_win">
+ import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
+@@ -78,6 +85,11 @@ export class SettingsSystemPageElement extends SettingsSystemPageElementBase
+       isProxyDefault_: {type: Boolean},
+       isProxyEnforcedByMultipleSources_: {type: Boolean},
+ 
++      // <if expr="is_win">
 +      blancVideoDecoding_: {type: Boolean},
 +      blancVideoSaving_: {type: Boolean},
-       showProcessIsolationSetting_: {type: Boolean},
-       // </if>
- 
-@@ -103,6 +112,19 @@
++      // </if>
++
+       proxyPref_: {type: Object},
+       proxyOverrideRulesPref_: {type: Object},
+       hardwareAccelerationModeEnabledPref_: {type: Object},
+@@ -97,6 +109,19 @@ export class SettingsSystemPageElement extends SettingsSystemPageElementBase
        loadTimeData.getBoolean('showFeatureNotificationsSetting');
    // </if>
    // <if expr="is_win">
@@ -87,10 +93,10 @@ diff --git a/chrome/browser/resources/settings/system_page/system_page.ts b/chro
 +    }
 +  }
 +
-   protected accessor showProcessIsolationSetting_: boolean =
+   protected readonly showProcessIsolationSetting_: boolean =
        loadTimeData.getBoolean('showProcessIsolationSetting');
    private processIsolationEnabledAtStartup_: boolean|undefined;
-@@ -133,6 +155,11 @@
+@@ -130,6 +155,11 @@ export class SettingsSystemPageElement extends SettingsSystemPageElementBase
      });
  
      // <if expr="is_win">

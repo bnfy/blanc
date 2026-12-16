@@ -104,6 +104,13 @@ final class BlancSchemeHandlerTests: XCTestCase {
         XCTAssertEqual(BlancPageResolver.subdirectory(host: "newtab", filename: "pages.css"), "start")
         XCTAssertNil(BlancPageResolver.subdirectory(host: "newtab", filename: "ios-start.js"))
         XCTAssertEqual(BlancPageResolver.subdirectory(host: "bookmarks", filename: "pages.css"), "pages")
+        // The eight themes: the generated stylesheet at the bundle's root for the
+        // iPhone's own pages, the fork's copy in start/ for the Start Page.
+        XCTAssertNil(BlancPageResolver.subdirectory(host: "history", filename: "visual-themes.css"))
+        XCTAssertNil(BlancPageResolver.subdirectory(host: "bookmarks", filename: "visual-themes.css"))
+        XCTAssertEqual(BlancPageResolver.subdirectory(host: "newtab", filename: "visual-themes.css"), "start")
+        XCTAssertNotNil(Bundle.main.url(forResource: "visual-themes", withExtension: "css"))
+        XCTAssertNotNil(Bundle.main.url(forResource: "allo-variable-latin", withExtension: "woff2", subdirectory: "pages"))
         let html = try String(contentsOf: try XCTUnwrap(
             Bundle.main.url(forResource: "newtab", withExtension: "html", subdirectory: "start")), encoding: .utf8)
         let named = try NSRegularExpression(pattern: ##"(?:src|href)="([^"#:]+)""##)

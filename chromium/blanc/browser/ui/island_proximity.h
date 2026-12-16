@@ -61,9 +61,10 @@ enum class Forward {
 // host arms it too whenever the swell changes without a page move
 // (ArmIslandPointer): the Island's own moves never pass through here.
 inline Forward PageMove(bool& was_near, bool frame_running, Point point, Rect island) {
-  const bool near = Near(point, island);
-  if (!near && !was_near) return Forward::kNone;
-  was_near = near;
+  // Not `near`: <windows.h> defines it as a macro.
+  const bool is_near = Near(point, island);
+  if (!is_near && !was_near) return Forward::kNone;
+  was_near = is_near;
   return frame_running ? Forward::kPark : Forward::kSend;
 }
 

@@ -226,6 +226,7 @@ function renderWhatsNew() {
 function dismissWhatsNew() {
   whatsNew = null;
   renderWhatsNew();
+  renderBlancmailPromo();
   renderPatronCallout();
   window.bowserPages?.start.dismissWhatsNew().catch(() => {});
 }
@@ -235,21 +236,154 @@ whatsNewLink.addEventListener('click', () => {
   window.bowserPages?.start.dismissWhatsNew().catch(() => {});
 });
 function renderPatronCallout() {
-  // One footer invitation at a time: the What's new pill wins while it shows.
-  const hide = patronCallout.active || Date.now() < patronCallout.snoozedUntil || isPrivate || !whatsNewEl.hidden;
+  // One invitation at a time: the What's new pill wins while it shows, and
+  // the Blancmail card (open or minimized) while it shows.
+  const hide = patronCallout.active || Date.now() < patronCallout.snoozedUntil || isPrivate ||
+    !whatsNewEl.hidden || blancmailPromoDue();
   patronCalloutEl.hidden = hide;
 }
+
+// Blancmail card (owner, 2026-12-04). It shows open or minimized to a small
+// pill in the same corner, and can't be closed for now; main remembers
+// which on this device. Never in private tabs, never before first-run setup
+// is done or over the startup card, and never beside the What's new pill.
+// It rises a moment after the page settles, out of the lower-left corner,
+// and folds back into it.
+const blancmailPromoEl = document.getElementById('blancmailPromo');
+const blancmailPromoMinimize = document.getElementById('blancmailPromoMinimize');
+const blancmailPromoPill = document.getElementById('blancmailPromoPill');
+const blancmailPromoReserve = document.getElementById('blancmailPromoReserve');
+const BLANCMAIL_PROMO_DELAY_MS = 600;
+const BLANCMAIL_PROMO_ENDING = '@inbox.day';
+// "Reserve yours for free {ending}." with the ending set bold, as /mail sets
+// addresses. Built from text nodes: a message is never parsed as markup.
+(function renderBlancmailPromoBody() {
+  const body = document.getElementById('blancmailPromoBody');
+  const marker = '\u0000';
+  const [before, after = ''] = t('newtab.blancmail.body', { ending: marker }).split(marker);
+  const address = document.createElement('strong');
+  address.className = 'blancmail-promo-address';
+  address.textContent = BLANCMAIL_PROMO_ENDING;
+  body.replaceChildren(document.createTextNode(before), address, document.createTextNode(after));
+})();
+const blancmailPromo = { known: false, minimized: false, setupPending: false };
+let blancmailPromoTimer = 0;
+// After the first delay the page has settled, and later changes of form show at once.
+let blancmailPromoSettled = false;
+// It shows beside What's new rather than waiting for it to close, because
+// every update opens with What's new (owner, December 4, 2026); only the
+// startup or recovery card, which asks for a choice first, holds it back.
+function blancmailPromoDue() {
+  if (isPrivate || !blancmailPromo.known || blancmailPromo.setupPending) return false;
+  return startupCard.hidden;
+}
+// Which form shows: 'card', 'pill' or 'none'. The card is an overlay above
+// everything else on the Start Page: it starts open and stays open until it
+// is minimized, and nothing on the page changes whether it shows, its size or
+// its place (owner, December 4, 2026). The Finish setup list opens up out of
+// the same corner, so both step aside while it is open.
+function blancmailPromoForm() {
+  if (!blancmailPromoDue() || migrationChecklistOpen()) return 'none';
+  return blancmailPromo.minimized ? 'pill' : 'card';
+}
+function blancmailPromoShown(el) {
+  return !el.hidden && !el.classList.contains('is-leaving');
+}
+function migrationChecklistOpen() {
+  const list = document.getElementById('migrationChecklist');
+  return !!list && list.matches(':popover-open');
+}
+function showBlancmailPromoPart(el) {
+  el.classList.remove('is-leaving');
+  el.hidden = false;
+}
+function hideBlancmailPromoPart(el) {
+  if (!blancmailPromoShown(el)) return;
+  el.classList.add('is-leaving');
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    el.removeEventListener('transitionend', onEnd);
+    if (!el.classList.contains('is-leaving')) return;
+    el.classList.remove('is-leaving');
+    el.hidden = true;
+  };
+  const onEnd = (event) => { if (event.target === el) finish(); };
+  el.addEventListener('transitionend', onEnd);
+  // Reduced motion, or a page in the background, may never end a transition.
+  setTimeout(finish, 320);
+}
+function renderBlancmailPromo() {
+  const form = blancmailPromoForm();
+  const parts = { card: blancmailPromoEl, pill: blancmailPromoPill };
+  for (const [name, el] of Object.entries(parts)) {
+    if (name !== form) hideBlancmailPromoPart(el);
+  }
+  blancmailPromoPill.setAttribute('aria-expanded', String(form === 'card'));
+  if (form === 'none') {
+    clearTimeout(blancmailPromoTimer);
+    blancmailPromoTimer = 0;
+    return;
+  }
+  const target = parts[form];
+  if (blancmailPromoShown(target)) return;
+  // Moving between the card and the pill is immediate; the first appearance
+  // waits for the page to settle.
+  const other = form === 'card' ? blancmailPromoPill : blancmailPromoEl;
+  if (blancmailPromoSettled || target.classList.contains('is-leaving') || !other.hidden) {
+    clearTimeout(blancmailPromoTimer);
+    blancmailPromoTimer = 0;
+    showBlancmailPromoPart(target);
+    return;
+  }
+  if (blancmailPromoTimer) return;
+  blancmailPromoTimer = setTimeout(() => {
+    blancmailPromoTimer = 0;
+    blancmailPromoSettled = true;
+    renderBlancmailPromo();
+  }, BLANCMAIL_PROMO_DELAY_MS);
+}
+function setBlancmailPromoMinimized(minimized) {
+  blancmailPromo.minimized = minimized;
+  renderBlancmailPromo();
+  window.bowserPages?.start.setBlancmailPromoMinimized(minimized).catch(() => {});
+}
+blancmailPromoMinimize.addEventListener('click', () => {
+  setBlancmailPromoMinimized(true);
+  blancmailPromoPill.focus({ preventScroll: true });
+});
+blancmailPromoPill.addEventListener('click', () => {
+  setBlancmailPromoMinimized(false);
+  if (blancmailPromoForm() === 'card') blancmailPromoReserve.focus({ preventScroll: true });
+});
+// Following the link folds the card away for next time; the link still navigates.
+// A link opened in another tab folds it here too.
+blancmailPromoReserve.addEventListener('click', () => {
+  setBlancmailPromoMinimized(true);
+});
+
 function applyPatronStatus(status) {
   if ('patronActive' in status) patronCallout.active = !!status.patronActive;
   if ('patronCalloutSnoozedUntil' in status) patronCallout.snoozedUntil = Number(status.patronCalloutSnoozedUntil) || 0;
   if ('whatsNew' in status) whatsNew = status.whatsNew;
+  if ('blancmailPromoMinimized' in status) {
+    blancmailPromo.known = true;
+    blancmailPromo.minimized = status.blancmailPromoMinimized === true;
+  }
+  if (status.privacy && typeof status.privacy === 'object') {
+    blancmailPromo.setupPending = status.privacy.required === true;
+  }
   renderWhatsNew();
+  renderBlancmailPromo();
   renderPatronCallout();
 }
-// A page left open past the snooze's end shows the pill the next time it is
-// on screen; the 90-day span is too long for a single timer.
+// A page left open past a snooze's end shows its invitation the next time
+// it is on screen; the spans are too long for a single timer.
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) renderPatronCallout();
+  if (document.hidden) return;
+  renderBlancmailPromo();
+  renderPatronCallout();
 });
 patronCalloutHide.addEventListener('click', () => {
   patronCallout.snoozedUntil = Infinity;
@@ -412,6 +546,7 @@ migrationChecklistHide.addEventListener('click', () => {
 });
 migrationChecklist.addEventListener('toggle', (event) => {
   migrationChecklistCompact.setAttribute('aria-expanded', String(event.newState === 'open'));
+  renderBlancmailPromo();
 });
 window.addEventListener('focus', presentPendingMigrationChecklistCompletion);
 document.addEventListener('visibilitychange', () => {
@@ -449,7 +584,11 @@ async function chooseRecovery(choice) {
   recoveryFresh.disabled = true;
   try {
     const result = await window.bowserPages?.start.recoverSession(choice);
-    if (result?.recovery) renderLaunchStatus({ recovery: result.recovery });
+    if (result?.recovery) {
+      renderLaunchStatus({ recovery: result.recovery });
+      renderBlancmailPromo();
+      renderPatronCallout();
+    }
   } finally {
     recoveryRestore.disabled = false;
     recoveryFresh.disabled = false;
@@ -646,11 +785,13 @@ function remoteDeviceGlyph(kind) {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('data-hl', '16');
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('class', 'remote-device-glyph');
   const shapes = kind === 'phone'
-    ? [['rect', { x: 4.5, y: 1.75, width: 7, height: 12.5, rx: 1.8 }], ['path', { d: 'M7 11.9h2' }]]
-    : [['rect', { x: 2.5, y: 3, width: 11, height: 7.5, rx: 1.2 }], ['path', { d: 'M1 13h14' }]];
+    // Hairline Icons (MIT License, Copyright (c) 2026 Hairline UI): smartphone and laptop.
+    ? [['path', { d: 'M8.25 1.85 L8.25 1.85 C11.68 1.85 12.25 2.41 12.25 5.85 L12.25 10.65 C12.25 14.08 11.68 14.65 8.25 14.65 L8.25 14.65 C4.81 14.65 4.25 14.08 4.25 10.65 L4.25 5.85 C4.25 2.41 4.81 1.85 8.25 1.85 Z' }], ['path', { d: 'M7.25 12.25 L9.25 12.25' }]]
+    : [['path', { d: 'M6.19 2.75 L9.80 2.75 C12.76 2.75 13.25 3.22 13.25 6.11 L13.25 6.88 C13.25 9.77 12.76 10.25 9.80 10.25 L6.19 10.25 C3.23 10.25 2.75 9.77 2.75 6.88 L2.75 6.11 C2.75 3.22 3.23 2.75 6.19 2.75 Z' }], ['path', { d: 'M1.35 13.25 L14.65 13.25' }]];
   for (const [tag, attrs] of shapes) {
     const node = document.createElementNS(ns, tag);
     for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
@@ -1153,8 +1294,7 @@ const clockStyleOpen = document.getElementById('clockStyleOpen');
 const clockStyleSample = document.getElementById('clockStyleSample');
 const clockStyleSummary = document.getElementById('clockStyleSummary');
 const CLOCK_FONT_NAMES = {
-  instrument: 'newtab.clock.font.instrument', condensed: 'newtab.clock.font.condensed',
-  inter: 'newtab.clock.font.inter', flex: 'newtab.clock.font.flex',
+  allo: 'newtab.clock.font.allo', flex: 'newtab.clock.font.flex',
 };
 const clockPercent = new Intl.NumberFormat(blancI18n.formatLocale(), { style: 'percent' });
 const clockFontPicks = [...document.querySelectorAll('[data-clock-font-pick]')];
@@ -1202,12 +1342,7 @@ function paintClockInk(ink) {
 // loaded as a canvas face of its own, because canvas fonts can't take
 // font-variation-settings.
 const CLOCK_FACES = {
-  instrument: {
-    url: 'instrument-sans-latin-wdth-normal.woff2', stretch: 98,
-    stretches: [75, 86.5, 98], weights: [400, 550, 700],
-  },
-  condensed: { url: 'instrument-sans-latin-wdth-normal.woff2', stretch: 75 },
-  inter: { url: 'inter-latin.woff2', stretch: 100 },
+  allo: { url: 'allo-variable-latin.woff2', stretch: 100 },
   flex: {
     url: 'roboto-flex-clock.woff2', stretch: 100,
     stretches: [25, 37.5, 50, 62.5, 75, 87.5, 100], weights: [100, 250, 400, 550, 700, 850, 1000],
@@ -1259,7 +1394,7 @@ async function drawClockArt() {
   }
   const art = globalThis.blancClockArt;
   const generation = ++clockDrawGeneration;
-  const face = CLOCK_FACES[clockState.font] ?? CLOCK_FACES.instrument;
+  const face = CLOCK_FACES[clockState.font] ?? CLOCK_FACES.allo;
   const weight = clockWeightPreview ?? clockState.weight;
 
   // Height: the type size the stylesheet gives, times the factor, at the
@@ -1398,6 +1533,9 @@ function watchClockScale() {
 }
 watchClockScale();
 reducedTransparency.addEventListener('change', scheduleClockArt);
+new MutationObserver(scheduleClockArt).observe(document.documentElement, {
+  attributes: true, attributeFilter: ['data-visual-theme', 'data-theme'],
+});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', scheduleClockArt);
 // The rule main uses (clock-ink.js), so the clock follows the tone thumb.
 function previewClockTone(tone) {
@@ -1443,7 +1581,7 @@ function applyClock(clock) {
   clockStyleSample.dataset.font = clock.font;
   clockStyleSample.dataset.style = clock.style;
   const styleName = clock.style === 'glass' ? t('newtab.clock.glass') : t('newtab.clock.solid');
-  const summary = [t(CLOCK_FONT_NAMES[clock.font] ?? CLOCK_FONT_NAMES.instrument)];
+  const summary = [t(CLOCK_FONT_NAMES[clock.font] ?? CLOCK_FONT_NAMES.allo)];
   if ((clock.height ?? 100) > 100) summary.push(clockPercent.format(clock.height / 100));
   summary.push(styleName);
   clockStyleSummary.textContent = summary.join(' · ');
@@ -1465,8 +1603,8 @@ function applyClock(clock) {
   scheduleClockArt();
   // A status broadcast must not yank a thumb out from under a drag.
   if (clockDragging) return;
-  clockWeight.min = String(clock.range?.min ?? 400);
-  clockWeight.max = String(clock.range?.max ?? 700);
+  clockWeight.min = String(clock.range?.min ?? 100);
+  clockWeight.max = String(clock.range?.max ?? 900);
   clockWeight.value = String(clock.weight);
   clockTone.value = String(clock.tone);
   clockHeight.max = String(tallest);
@@ -1632,6 +1770,19 @@ document.getElementById('mahjongLink').addEventListener('auxclick', (event) => {
   event.preventDefault();
   window.bowserPages.start.openMahjong(true).catch(() => {});
 });
+const paintLink = document.getElementById('paintLink');
+if (paintLink) {
+  paintLink.href = isPrivate ? 'blanc://canvas/?private=1' : 'blanc://canvas/';
+  paintLink.addEventListener('click', (event) => {
+    event.preventDefault();
+    window.bowserPages.start.openPaint?.(event.metaKey || event.ctrlKey)?.catch?.(() => {});
+  });
+  paintLink.addEventListener('auxclick', (event) => {
+    if (event.button !== 1) return;
+    event.preventDefault();
+    window.bowserPages.start.openPaint?.(true)?.catch?.(() => {});
+  });
+}
 
 // V24 (fork only): Billboard is the one layout. What Ledger, Shelf and Tally
 // showed comes back as optional widgets (applyWidgets below).
@@ -2368,6 +2519,27 @@ function renderColorControls(color) {
   }
   customWallpaperCover.dataset.fill = paint.fill;
 }
+// A time-of-day frame arrives after its image loads, including on a clock
+// tick with no preference change. Use the page's existing palette override
+// so controls, artwork and the automatic clock follow the visible sky.
+function applyWallpaperTheme() {
+  if (isPrivate) return;
+  const { source, color, style } = wallpaperState;
+  const root = document.documentElement;
+  const phase = document.body.dataset.wallpaperPhase;
+  if (source === 'time-of-day' && (phase === 'dusk' || phase === 'night')) {
+    root.dataset.theme = 'dark';
+  } else if (source === 'color' && ['solid', 'gradient'].includes(color?.paint?.fill)) {
+    root.dataset.theme = color.paint.ink === '#ffffff' ? 'dark' : 'light';
+  } else if ((source === 'custom' || source === 'web-store') && ['light', 'dark'].includes(style)) {
+    root.dataset.theme = style;
+  } else delete root.dataset.theme;
+}
+new MutationObserver(() => {
+  applyWallpaperTheme();
+  scheduleClockArt();
+}).observe(document.body, { attributes: true, attributeFilter: ['data-wallpaper-phase'] });
+
 function renderWallpaperControls() {
   const storeTheme = wallpaperState.source === 'web-store';
   const custom = wallpaperState.source === 'custom';
@@ -2403,6 +2575,7 @@ function renderWallpaperControls() {
   // pages.css keys the forced Light/Dark colors and the Spotlight shape off this.
   if (custom || storeTheme) document.body.dataset.wallpaperStyle = style;
   else delete document.body.dataset.wallpaperStyle;
+  applyWallpaperTheme();
   // A status broadcast must not yank the thumb out from under a drag.
   if (!washDragging && Number.isInteger(wallpaperState.wash)) {
     customWallpaperWash.value = String(wallpaperState.wash);
@@ -2634,12 +2807,17 @@ function publishFrameHeights() {
   const root = document.documentElement.style;
   root.setProperty('--start-header-h', `${startHeader.offsetHeight}px`);
   root.setProperty('--start-footer-h', `${layoutFooter.offsetHeight}px`);
+  // The left widget column ends above the Blancmail card; its pill sits in
+  // the footer, which the column already clears.
+  const promoHeight = !blancmailPromoEl.hidden ? blancmailPromoEl.offsetHeight : 0;
+  root.setProperty('--start-promo-h', promoHeight ? `${promoHeight + 12}px` : '0px');
   observeUnderflow();
 }
 publishFrameHeights();
 const frameHeightObserver = new ResizeObserver(publishFrameHeights);
 frameHeightObserver.observe(startHeader);
 frameHeightObserver.observe(layoutFooter);
+frameHeightObserver.observe(blancmailPromoEl);
 
 // The pill's caret says keystrokes land somewhere. They do: a printable
 // character typed on a blank start page opens the island with that character

@@ -1,8 +1,8 @@
 name: Unit tests
 
 # Pull requests always report a merge gate. Website-only PRs run the Site
-# suite and skip the Windows and macOS matrix. Shared inputs run both. Pushes
-# to main still test merged combinations on both platforms.
+# suite and skip the Windows and macOS matrix. Shared inputs run both. On
+# main, site.yml handles the build and the same diff rules gate the matrix.
 on:
   push:
     branches: [main]
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   changes:
     name: Classify website changes
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
       website: ${{ steps.paths.outputs.website }}
@@ -27,16 +27,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2 # PR merge commit and its base parent.
+          fetch-depth: 2
       - id: paths
-        shell: bash
-        run: |
-          git rev-parse --verify HEAD^2 >/dev/null
-          git diff --name-only -z --no-renames HEAD^1 HEAD | bash scripts/ci-website-paths.sh >> "$GITHUB_OUTPUT"
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: bash scripts/ci-website-paths.sh --event >> "$GITHUB_OUTPUT"
 
   site:
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.website == 'true' }}
+    if: ${{ github.event_name == 'pull_request' && !cancelled() && needs.changes.outputs.website == 'true' }}
     uses: ./.github/workflows/site.yml
 
   unit:
@@ -46,10 +45,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, macos-15]
-    # GitHub-hosted, even with the self-hosted Mac set up: there it waited a
-    # median 24 minutes (up to 72) for one of its two VM slots (October 26,
-    # 2026). docs/ci-self-hosted-macos-runner.md
-    runs-on: ${{ matrix.os }}
+    # The macOS leg runs on the owner's Mac Studio when MAC_RUNNER_LABELS is
+    # set (forks never). It went back to hosted on October 26, 2026, when the
+    # Mac's two VM slots made it wait a median 24 minutes; the Studio's direct
+    # runners have no such limit. docs/ci-self-hosted-macos-runner.md
+    runs-on: ${{ (matrix.os == 'macos-15' && vars.MAC_RUNNER_LABELS != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && fromJSON(vars.MAC_RUNNER_LABELS) || matrix.os }}
     # Windows usually finishes in about 6 minutes, but a slow runner hit 15
     # twice on October 30, 2026 (the sync-pairing tests ran a minute each).
     timeout-minutes: 25
@@ -62,7 +62,10 @@ jobs:
         run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # Unit evidence checks read immutable release tags and commits.
+          # Keep tags and ancestry for release checks. 1.5 MiB includes the
+          # historical Horizon shield used in tests, deferring larger old assets.
+          fetch-depth: 0
+          filter: blob:limit=1536k
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22

@@ -21,6 +21,12 @@ const platforms = new Set((args.platforms ?? 'mac,windows,linux').split(',').fil
 const macArches = new Set((args['mac-arches'] ?? 'arm64,x64').split(',').filter(Boolean));
 const allowedPlatforms = new Set(['mac', 'windows', 'linux']);
 const allowedMacArches = new Set(['arm64', 'x64']);
+// Blanc Player (spec docs/superpowers/specs/2026-11-29-blanc-player-identity-design.md)
+// is the same source under its own names (build/player.config.cjs). Its
+// Linux packages use lowercase names and its Mac build is Apple Silicon only.
+const flavor = args.flavor ?? 'blanc';
+if (flavor !== 'blanc' && flavor !== 'player') throw new Error(`unknown flavor: ${flavor}`);
+const prefix = flavor === 'player' ? 'Blanc-Player' : 'Blanc';
 
 if (!version || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
   throw new Error('a valid --version is required');
@@ -36,13 +42,16 @@ if (!macArches.size) throw new Error('at least one mac architecture is required'
 for (const arch of macArches) {
   if (!allowedMacArches.has(arch)) throw new Error(`unknown mac architecture: ${arch}`);
 }
+if (flavor === 'player' && (macArches.size !== 1 || !macArches.has('arm64'))) {
+  throw new Error('Blanc Player ships Apple Silicon only: --mac-arches must be arm64');
+}
 
 const expected = new Set(['latest-mac.yml']);
 if (macArches.has('arm64')) {
-  expected.add(`Blanc-${version}-arm64-mac.zip`);
-  expected.add(`Blanc-${version}-arm64-mac.zip.blockmap`);
-  expected.add(`Blanc-${version}-arm64.dmg`);
-  expected.add(`Blanc-${version}-arm64.dmg.blockmap`);
+  expected.add(`${prefix}-${version}-arm64-mac.zip`);
+  expected.add(`${prefix}-${version}-arm64-mac.zip.blockmap`);
+  expected.add(`${prefix}-${version}-arm64.dmg`);
+  expected.add(`${prefix}-${version}-arm64.dmg.blockmap`);
 }
 if (macArches.has('x64')) {
   expected.add(`Blanc-${version}-mac.zip`);
@@ -51,19 +60,24 @@ if (macArches.has('x64')) {
   expected.add(`Blanc-${version}.dmg.blockmap`);
 }
 if (platforms.has('windows')) {
-  expected.add(`Blanc-Setup-${version}.exe`);
-  expected.add(`Blanc-Setup-${version}.exe.blockmap`);
+  expected.add(`${prefix}-Setup-${version}.exe`);
+  expected.add(`${prefix}-Setup-${version}.exe.blockmap`);
   expected.add('windows-signature.json');
   expected.add('latest.yml');
 }
 if (platforms.has('linux')) {
-  expected.add(`Blanc-${version}.AppImage`);
-  expected.add('latest-linux.yml');
+  if (flavor === 'player') {
+    expected.add(`blanc-player_${version}_amd64.deb`);
+    expected.add(`blanc-player-${version}.x86_64.rpm`);
+  } else {
+    expected.add(`${prefix}-${version}.AppImage`);
+    expected.add('latest-linux.yml');
+  }
 }
 
 const sumsFile = path.join(directory, 'SHA256SUMS');
 const hasReleaseManifest = fs.existsSync(sumsFile);
-const sbomName = `Blanc-${version}.cdx.json`;
+const sbomName = `${prefix}-${version}.cdx.json`;
 const signatureName = 'SHA256SUMS.sigstore.json';
 if (hasReleaseManifest) {
   expected.add(sbomName);
@@ -91,7 +105,7 @@ if (platforms.has('windows')) {
   const attestation = JSON.parse(
     fs.readFileSync(path.join(directory, 'windows-signature.json'), 'utf8')
   );
-  const installerName = `Blanc-Setup-${version}.exe`;
+  const installerName = `${prefix}-Setup-${version}.exe`;
   const installerDigest = crypto.createHash('sha256')
     .update(fs.readFileSync(path.join(directory, installerName)))
     .digest('hex');
@@ -111,6 +125,8 @@ if (platforms.has('windows')) {
 
 if (fs.existsSync(sumsFile)) {
   const sbom = JSON.parse(fs.readFileSync(path.join(directory, sbomName), 'utf8'));
+  // Player packages the same runtime SBOM as Blanc (one source tree), so its
+  // inventory names the application Blanc too.
   if (
     sbom.bomFormat !== 'CycloneDX'
     || sbom.specVersion !== '1.6'
@@ -139,5 +155,5 @@ if (fs.existsSync(sumsFile)) {
 }
 
 console.log(
-  `release manifest OK — ${expected.size} artifacts for ${[...platforms].join(', ')} (mac: ${[...macArches].join(', ')})`
+  `${flavor === 'player' ? 'Blanc Player ' : ''}release manifest OK — ${expected.size} artifacts for ${[...platforms].join(', ')} (mac: ${[...macArches].join(', ')})`
 );

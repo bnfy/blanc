@@ -20,10 +20,11 @@ const cinemaLedger = JSON.parse(read('docs/website-cinematic-homepage-claims-v1.
 const v140Ledger = JSON.parse(read('docs/website-v1.40-claims.json'));
 const v145Ledger = JSON.parse(read('docs/website-v1.45-claims.json'));
 const arcWelcomeLedger = JSON.parse(read('docs/website-arc-welcome-claims.json'));
-const compareLedger = JSON.parse(read('docs/website-compare-claims-v1.55.0.json'));
+const compareLedger = JSON.parse(read('docs/website-compare-claims-v1.56.0.json'));
 const iphoneLedger = JSON.parse(read('docs/website-iphone-1.0-claims.json'));
 const spacesButtonLedger = JSON.parse(read('docs/website-spaces-button-claims.json'));
 const ipadLedger = JSON.parse(read('docs/website-ipad-1.0.3-claims.json'));
+const familyLedger = JSON.parse(read('docs/website-family-homepage-claims.json'));
 const devicesLedger = JSON.parse(read('docs/website-homepage-devices-claims.json'));
 const entities = { rsquo: '’', lsquo: '‘', amp: '&', ldquo: '“', rdquo: '”' };
 // Compare source text only; consume incomplete tags and decode entities once.
@@ -41,8 +42,44 @@ const v152TrustLedger = JSON.parse(read('docs/website-trust-v1.52-claims.json'))
 // The Features page was brought up to public v1.52.0 the same way
 // (docs/website-features-bento-claims-v1.52.json).
 const v152BentoLedger = JSON.parse(read('docs/website-features-bento-claims-v1.52.json'));
-const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
+// The tagline “A little less browser.” was retired on December 12, 2026
+// (docs/website-tagline-retirement-2026-12-12.json): it leaves these checks
+// for each file it left, and the headings that replace it are labels.
+const taglineLedger = JSON.parse(read('docs/website-tagline-retirement-2026-12-12.json'));
+const taglineLabels = file => taglineLedger.labels.filter(label => label.source === file).map(label => label.exactWording);
+const retiredInFile = new Set([...v152TrustLedger.retired, ...v152BentoLedger.retired, ...taglineLedger.retired, ...familyLedger.retired].map(({ source, exactWording }) => `${source}\n${exactWording}`));
 const live = claims => claims.filter(claim => !retiredWording.has(claim.exactWording) && !retiredInFile.has(`${claim.source}\n${claim.exactWording}`));
+
+// Many claims cite the same immutable release files. Check each revision/path
+// pair once, batching new files per group so failures stay with the citing test.
+const verifiedEvidence = new Set();
+function assertEvidenceFiles(ref, files) {
+  const pending = new Set();
+  for (const file of files) {
+    const spec = `${ref}:${file}`;
+    if (!verifiedEvidence.has(spec)) pending.add(spec);
+  }
+  if (!pending.size) return;
+  const specs = [...pending];
+  // Batch mode exits successfully even for missing paths. Require an answer
+  // for every input before caching any of them.
+  const types = execFileSync('git', ['cat-file', '-z', '--batch-check=%(objecttype)'], {
+    cwd: root, encoding: 'utf8', input: specs.join('\0') + '\0',
+  }).trimEnd().split(/\r?\n/);
+  assert.equal(types.length, specs.length, `incomplete Git evidence results for ${ref}`);
+  for (const [i, spec] of specs.entries()) {
+    assert.equal(types[i], 'blob', `expected an evidence file at ${spec}, got ${types[i]}`);
+  }
+  for (const spec of specs) verifiedEvidence.add(spec);
+}
+
+test('release evidence rejects missing files within a batch and checks each revision separately', () => {
+  const ref = ledger.publicRelease;
+  const missing = 'no-such-evidence-file.md';
+  assert.throws(() => assertEvidenceFiles(ref, ['package.json', missing]), /no-such-evidence-file\.md missing/);
+  assertEvidenceFiles(ref, ['package.json', 'package.json']);
+  assert.throws(() => assertEvidenceFiles('no-such-release', ['package.json']), /no-such-release:package\.json missing/);
+});
 
 test('the public-release claim ledger resolves to verified v1.27.0, including blocking providers', () => {
   assert.equal(ledger.publicRelease, 'v1.27.0');
@@ -59,7 +96,7 @@ test('the public-release claim ledger resolves to verified v1.27.0, including bl
       for (const file of group.evidence) paths.add(file);
     }
   }
-  for (const file of paths) execFileSync('git', ['cat-file', '-e', `${ledger.publicRelease}:${file}`], { cwd: root });
+  assertEvidenceFiles(ledger.publicRelease, paths);
 });
 
 test('current authentication claims link completed evidence rather than the preparation record', () => {
@@ -89,7 +126,7 @@ test('the Privacy & Security page resolves to verified public v1.52.0 evidence',
     for (const key of claim.evidenceGroups) {
       const group = record.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${record.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(record.publicRelease, group.evidence);
     }
   }
   // Retired wording is gone from the page it was on.
@@ -135,14 +172,14 @@ test('search landing pages are fully covered by the exact-wording ledger and lin
   }
 });
 
-test('the compare chart resolves to public v1.55.0 and every other-browser answer to a page it links', () => {
+test('the compare chart resolves to public v1.56.0 and every other-browser answer to a page it links', () => {
   const record = compareLedger;
-  assert.equal(record.publicRelease, 'v1.55.0');
+  assert.equal(record.publicRelease, 'v1.56.0');
   assert.equal(execFileSync('git', ['rev-parse', `${record.publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), record.sourceSha);
   assert.ok(read(record.releaseEvidence).includes(record.sourceSha));
   for (const group of Object.values(record.evidenceGroups)) {
     assert.ok(group.qualification && group.evidence.length);
-    for (const file of group.evidence) execFileSync('git', ['cat-file', '-e', `${record.publicRelease}:${file}`], { cwd: root });
+    assertEvidenceFiles(record.publicRelease, group.evidence);
   }
   const recorded = new Map(record.externalSources.map(source => [source.url, source]));
   for (const source of recorded.values()) assert.ok(source.publisher && source.accessedAt && source.supports, source.url);
@@ -221,7 +258,7 @@ test('Arc page welcome resolves to public v1.43.1 evidence; any owner waiver exp
     } else {
       assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
       for (const key of claim.evidenceGroups) {
-        for (const file of record.evidenceGroups[key].evidence) execFileSync('git', ['cat-file', '-e', `${record.publicRelease}:${file}`], { cwd: root });
+        assertEvidenceFiles(record.publicRelease, record.evidenceGroups[key].evidence);
       }
     }
   }
@@ -239,7 +276,7 @@ test('Arc switching guide and support link resolve to public v1.38.0 evidence', 
     for (const key of claim.evidenceGroups) {
       const group = record.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, claim.id);
-      for (const file of group.evidence) execFileSync('git', ['cat-file', '-e', `${record.publicRelease}:${file}`], { cwd: root });
+      assertEvidenceFiles(record.publicRelease, group.evidence);
     }
   }
   assert.match(read('site/src/pages/support.astro'), /href="\/arc-alternative"/);
@@ -256,7 +293,7 @@ test('drag-to-reorder copy resolves to verified public v1.30.0 evidence', () => 
     for (const key of claim.evidenceGroups) {
       const group = reorder.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: release evidence and qualifications`);
-      for (const file of group.evidence) execFileSync('git', ['cat-file', '-e', `${reorder.publicRelease}:${file}`], { cwd: root });
+      assertEvidenceFiles(reorder.publicRelease, group.evidence);
     }
   }
   // Any sentence on these pages about dragging or keyboard-moving tabs, groups
@@ -283,7 +320,7 @@ test('v1.32.0 Arc import, interface-language and /space copy resolves to verifie
     for (const key of claim.evidenceGroups) {
       const group = v132Ledger.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: release evidence and qualifications`);
-      for (const file of group.evidence) execFileSync('git', ['cat-file', '-e', `${v132Ledger.publicRelease}:${file}`], { cwd: root });
+      assertEvidenceFiles(v132Ledger.publicRelease, group.evidence);
     }
   }
   // Any sentence on these pages about importing from Arc or about Blanc's
@@ -317,7 +354,7 @@ test('v1.33.0 free Blanc Spaces copy resolves to verified public v1.33.0 evidenc
     for (const key of claim.evidenceGroups) {
       const group = v133Ledger.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: release evidence and qualifications`);
-      for (const file of group.evidence) execFileSync('git', ['cat-file', '-e', `${v133Ledger.publicRelease}:${file}`], { cwd: root });
+      assertEvidenceFiles(v133Ledger.publicRelease, group.evidence);
     }
   }
   // Since v1.33.0 Patron unlocks nothing: no page this ledger covers may tie
@@ -340,7 +377,7 @@ test('v1.34.0 Kagi and custom search copy resolves to verified public v1.34.0 ev
     for (const key of claim.evidenceGroups) {
       const group = v134Ledger.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: release evidence and qualifications`);
-      for (const file of group.evidence) execFileSync('git', ['cat-file', '-e', `${v134Ledger.publicRelease}:${file}`], { cwd: root });
+      assertEvidenceFiles(v134Ledger.publicRelease, group.evidence);
     }
   }
   // Kagi needs an account: wherever the site names Kagi as a search engine,
@@ -360,14 +397,14 @@ test('the cinematic homepage copy resolves to public v1.34.0 evidence and dated 
     const source = read(claim.source);
     return !(normalize(source).includes(claim.exactWording) || source.replace(/\s+/g, ' ').includes(claim.exactWording));
   };
-  for (const claim of cinemaLedger.claims) {
+  for (const claim of live(cinemaLedger.claims)) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
     assert.ok(!drifted(claim), `${claim.id}: exact wording drifted`);
     assert.ok(claim.evidenceGroups.length, `${claim.id}: no release evidence`);
     for (const key of claim.evidenceGroups) {
       const group = cinemaLedger.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: release evidence and qualifications`);
-      for (const file of group.evidence) execFileSync('git', ['cat-file', '-e', `${cinemaLedger.publicRelease}:${file}`], { cwd: root });
+      assertEvidenceFiles(cinemaLedger.publicRelease, group.evidence);
     }
   }
   // Claims about Chrome cite Google's own pages, read on a stated date.
@@ -379,21 +416,38 @@ test('the cinematic homepage copy resolves to public v1.34.0 evidence and dated 
   }
 });
 
+test('the family introduction matches the desktop release and Mail beta evidence', () => {
+  const { publicRelease, sourceSha, claims, evidenceGroups, retired } = familyLedger;
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+  assert.equal(git('rev-parse', publicRelease + '^{commit}').trim(), sourceSha);
+  assert.ok(read(evidenceGroups.browser.evidence[0]).includes(sourceSha));
+  assert.match(git('show', publicRelease + ':src/renderer/index.html'), /Search, tabs & commands/);
+  assert.match(git('show', publicRelease + ':src/main/settings.js'), /adblockEnabled: true/);
+  for (const { group, source, exactWording } of claims) {
+    assert.ok(normalize(read(source)).includes(exactWording), exactWording);
+    const entry = evidenceGroups[group];
+    assert.ok(entry.qualification && entry.evidence.length);
+    for (const file of entry.evidence) assert.ok(fs.existsSync(path.join(root, file)), file);
+  }
+  for (const { source, exactWording } of retired) assert.ok(!normalize(read(source)).includes(exactWording), exactWording);
+});
+
 test('every sentence on the homepage is recorded in a claims ledger or named as a label', () => {
   const file = 'site/src/pages/index.astro';
   const source = read(file);
-  const recorded = [cinemaLedger, ledger, v132Ledger, v133Ledger, v134Ledger, JSON.parse(read('docs/website-reorder-claims-v1.30.json')),
-    JSON.parse(read('docs/website-v1.36-claims.json')), JSON.parse(read('docs/website-v1.38-claims.json')), v140Ledger, JSON.parse(read('docs/website-v1.43-claims.json')), v145Ledger, iphoneLedger, ipadLedger, JSON.parse(read('docs/website-homepage-measurement-claims.json')), JSON.parse(read('docs/website-homepage-mail-reservation-claims.json')), JSON.parse(read('docs/website-homepage-start-widgets-claims.json')), devicesLedger]
-    .flatMap(item => [...item.claims, ...(item.externalClaims || [])])
+  const recorded = [familyLedger, cinemaLedger, ledger, v132Ledger, v133Ledger, v134Ledger, JSON.parse(read('docs/website-reorder-claims-v1.30.json')),
+    JSON.parse(read('docs/website-v1.36-claims.json')), JSON.parse(read('docs/website-v1.38-claims.json')), v140Ledger, JSON.parse(read('docs/website-v1.43-claims.json')), v145Ledger, iphoneLedger, ipadLedger, JSON.parse(read('docs/website-homepage-measurement-claims.json')), JSON.parse(read('docs/website-homepage-mail-reservation-claims.json')), JSON.parse(read('docs/website-homepage-start-widgets-claims.json')), devicesLedger, JSON.parse(read('docs/website-android-1.0-2026-12-10-claims.json'))]
+    .flatMap(item => live([...item.claims, ...(item.externalClaims || [])]))
     .filter(claim => claim.source === file)
     .map(claim => claim.exactWording)
-    .concat(cinemaLedger.labels);
+    .concat(cinemaLedger.labels, familyLedger.labels, taglineLabels(file));
   const markup = source.slice(source.indexOf('<BaseLayout'));
   const units = [...markup.matchAll(/<(h[1-6]|p|li|figcaption|caption|strong)\b[^>]*>([\s\S]*?)<\/\1>/g)]
     .map(match => normalize(match[2])).filter(text => text && !text.includes('{'));
   // The switching steps, the comparison and the questions live in the
   // frontmatter as data, so their strings are checked as written there.
-  const data = source.slice(0, source.indexOf('<BaseLayout'));
+  // Start after the preview image names, which are asset paths, not page copy.
+  const data = source.slice(source.indexOf('const structuredData'), source.indexOf('<BaseLayout'));
   for (const [, text] of data.matchAll(/(?:title|body|limit|step|note|label|name): "([^"]+)"/g)) units.push(text);
   for (const match of data.matchAll(/^\s*\["([^"]+)", "([^"]+)"(?:, "([^"]*)", "([^"]+)", "([^"]*)")?\],?$/gm)) {
     for (const text of match.slice(1)) if (text && !['yes', 'no', 'part'].includes(text)) units.push(text);
@@ -429,7 +483,7 @@ test('the homepage device tour resolves to v1.52.0 and App Store version 1.1', (
     for (const key of claim.evidenceGroups) {
       const group = record.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${group.ref}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(group.ref, group.evidence);
       for (const file of group.records || []) assert.ok(fs.existsSync(path.join(root, file)), `${claim.id}: ${file}`);
     }
   }
@@ -456,7 +510,7 @@ test('every sentence in the Blancmail reservation banner is recorded in its ledg
     .replace(/<span[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/span>/g, '')
     .replaceAll('{ending}', ending);
   const sentences = normalize(link).split(/(?<=[.?!])\s+(?=[A-Z“])/);
-  assert.deepEqual(sentences, ['Private email from Blanc is coming.', `Reserve yours for free @${ending}.`, `Get your @${ending} email address.`]);
+  assert.deepEqual(sentences, ['Blancmail is in beta on iPhone.', `Get yours for free @${ending}.`, `Get your @${ending} email address.`]);
   for (const sentence of sentences) assert.ok(recorded.includes(sentence), `banner sentence is not recorded: “${sentence}”`);
 });
 
@@ -491,7 +545,7 @@ test('Features bento copy resolves to verified public v1.30.1 evidence, and ever
     for (const key of claim.evidenceGroups) {
       const group = bento.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: release evidence and qualifications`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${bento.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(bento.publicRelease, group.evidence);
       // Observations of the installed public release: the shown value must be
       // one that was measured, and it must appear in the page's demo and copy.
       for (const measurement of group.measurements ?? []) {
@@ -518,7 +572,7 @@ test('Features bento copy resolves to verified public v1.30.1 evidence, and ever
   // Every text element above the unchanged Patron and download sections is a
   // recorded claim in this ledger, the reorder ledger, or the v1.27 ledger.
   const v135Ledger = JSON.parse(read('docs/website-v1.35-claims.json'));
-  const recorded = [...bento.claims, ...reorder.claims, ...ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...v134Ledger.claims, ...v135Ledger.claims, ...JSON.parse(read('docs/website-v1.36-claims.json')).claims, ...JSON.parse(read('docs/website-v1.38-claims.json')).claims, ...v140Ledger.claims, ...v151StartLedger.claims, ...v152BentoLedger.claims].filter(claim => claim.source === file).map(claim => claim.exactWording);
+  const recorded = [...bento.claims, ...reorder.claims, ...ledger.claims, ...v132Ledger.claims, ...v133Ledger.claims, ...v134Ledger.claims, ...v135Ledger.claims, ...JSON.parse(read('docs/website-v1.36-claims.json')).claims, ...JSON.parse(read('docs/website-v1.38-claims.json')).claims, ...v140Ledger.claims, ...v151StartLedger.claims, ...v152BentoLedger.claims].filter(claim => claim.source === file).map(claim => claim.exactWording).concat(taglineLabels(file));
   const scope = page.slice(page.indexOf('<main'), page.indexOf('class="bento-patron"'));
   for (const [, , text] of scope.matchAll(/<(h[1-6]|p|figcaption|li|button)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
     const wording = normalize(text);
@@ -541,7 +595,7 @@ test('v1.35.0 site copy resolves to verified public v1.35.0 evidence', () => {
     for (const key of claim.evidenceGroups) {
       const group = v135.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${v135.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(v135.publicRelease, group.evidence);
     }
   }
   const notes = execFileSync('git', ['show', `${v135.publicRelease}:docs/press/release-notes/v1.35.0.md`], { cwd: root, encoding: 'utf8' });
@@ -565,7 +619,7 @@ test('v1.37.0 tab group copy resolves to verified public v1.37.0 evidence', () =
     for (const key of claim.evidenceGroups) {
       const group = v137.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${v137.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(v137.publicRelease, group.evidence);
     }
   }
   // The retired wording stays off both pages.
@@ -591,7 +645,7 @@ test('v1.38.0 Start Page wallpaper copy resolves to verified public v1.38.0 evid
     for (const key of claim.evidenceGroups) {
       const group = v138.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${v138.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(v138.publicRelease, group.evidence);
     }
   }
   for (const label of v138.labels) assert.ok(normalize(read(label.source)).includes(label.exactWording), `label drifted: ${label.exactWording}`);
@@ -617,14 +671,14 @@ test('v1.40.0 floating Glance copy resolves to verified public v1.40.0 evidence'
   assert.equal(v140Ledger.publicRelease, 'v1.40.0');
   assert.equal(execFileSync('git', ['rev-parse', `${v140Ledger.publicRelease}^{commit}`], { cwd: root, encoding: 'utf8' }).trim(), v140Ledger.sourceSha);
   assert.ok(read(v140Ledger.releaseEvidence).includes(v140Ledger.sourceSha));
-  for (const claim of v140Ledger.claims) {
+  for (const claim of live(v140Ledger.claims)) {
     assert.ok(['verified', 'qualified'].includes(claim.verdict), claim.id);
     const source = read(claim.source);
     assert.ok(normalize(source).includes(claim.exactWording) || source.includes(claim.exactWording), `${claim.id}: exact wording drifted`);
     for (const key of claim.evidenceGroups) {
       const group = v140Ledger.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${v140Ledger.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(v140Ledger.publicRelease, group.evidence);
     }
   }
   // The side-by-side Glance of v1.35.0 to v1.39.0 is gone from every page that describes Glance.
@@ -696,7 +750,7 @@ test('v1.36.0 bangs copy resolves to verified public v1.36.0 evidence', () => {
     for (const key of claim.evidenceGroups) {
       const group = v136.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${v136.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(v136.publicRelease, group.evidence);
     }
   }
   const notes = execFileSync('git', ['show', `${v136.publicRelease}:docs/press/release-notes/v1.36.0.md`], { cwd: root, encoding: 'utf8' });
@@ -749,7 +803,7 @@ test('v1.43 runtime copy resolves to verified public v1.43.1 evidence', () => {
     for (const key of claim.evidenceGroups) {
       const group = v143.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${v143.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(v143.publicRelease, group.evidence);
     }
   }
   for (const file of ['site/src/components/guides/foundations.astro', 'site/src/data/support-questions.json']) {
@@ -773,7 +827,7 @@ test('v1.45.0 Shared Spaces and Sync copy resolves to verified public v1.45.0 ev
     for (const key of claim.evidenceGroups) {
       const group = v145Ledger.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${v145Ledger.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(v145Ledger.publicRelease, group.evidence);
     }
   }
   for (const file of new Set(v145Ledger.claims.map(claim => claim.source))) {
@@ -805,7 +859,7 @@ test('the Spaces button copy resolves to the public release that ships #1450 and
     for (const key of claim.evidenceGroups) {
       const group = record.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${record.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(record.publicRelease, group.evidence);
     }
   }
   for (const file of new Set(record.claims.map(claim => claim.source))) {
@@ -843,7 +897,7 @@ test('Blanc for iPhone and iPad copy resolves to App Store version 1.0.3 once Ap
     for (const key of claim.evidenceGroups) {
       const group = record.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${group.ref}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(group.ref, group.evidence);
       for (const file of group.records || []) assert.ok(fs.existsSync(path.join(root, file)), `${claim.id}: ${file}`);
     }
   }
@@ -897,7 +951,7 @@ test('Blanc for iPhone App Store copy resolves to the released 1.0 build and its
     for (const key of claim.evidenceGroups) {
       const group = record.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${group.ref}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(group.ref, group.evidence);
       for (const file of group.records || []) assert.ok(fs.existsSync(path.join(root, file)), `${claim.id}: ${file}`);
     }
   }
@@ -921,7 +975,7 @@ test('v1.41.0 Start Page clock copy resolves to verified public v1.41.0 evidence
     for (const key of claim.evidenceGroups) {
       const group = v141.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${v141.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(v141.publicRelease, group.evidence);
     }
   }
   // Every sentence in the clock section is recorded.
@@ -1125,7 +1179,7 @@ test('the Features page’s v1.52.0 tiles resolve to the tagged release, and the
     for (const key of claim.evidenceGroups) {
       const group = record.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${record.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(record.publicRelease, group.evidence);
     }
   }
   for (const { source, exactWording } of record.retired) {
@@ -1144,7 +1198,7 @@ test('v1.51.0 Start Page copy resolves to the tagged release, and its retired la
     for (const key of claim.evidenceGroups) {
       const group = v151StartLedger.evidenceGroups[key];
       assert.ok(group?.qualification && group.evidence.length, `${claim.id}: evidence and qualification`);
-      for (const evidence of group.evidence) execFileSync('git', ['cat-file', '-e', `${v151StartLedger.publicRelease}:${evidence}`], { cwd: root });
+      assertEvidenceFiles(v151StartLedger.publicRelease, group.evidence);
     }
   }
   for (const file of ['site/src/pages/features/start-page.astro', 'site/src/pages/features.astro', 'site/src/pages/index.astro']) {

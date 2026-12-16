@@ -58,7 +58,8 @@ android_library("settings_model_java") {
 }
 
 # Blanc's step over Chromium's Settings root (A5a). //chrome/android:chrome_java depends on this
-# (patch 0110), so it can't depend on chrome_java: it works on AndroidX preferences only.
+# (patch 0110), so it can't depend on chrome_java: it works on AndroidX preferences, plus the
+# component's TextMessagePreference for a group's explanation (chrome_java depends on that too).
 android_library("settings_java") {
   resources_package = "org.chromium.blanc.island"
   sources = [
@@ -69,6 +70,7 @@ android_library("settings_java") {
     ":island_view_resources",
     ":settings_model_java",
     "//build/android:build_java",
+    "//components/browser_ui/settings/android:java",
     "//third_party/androidx:androidx_preference_preference_java",
   ]
 }
@@ -182,10 +184,15 @@ source_set("sync_bridge") {
   if (blanc_enable_test_hooks) {
     defines = [ "BLANC_SYNC_TEST_HOOKS" ]
   }
-  sources = [ "browser/sync_bridge.cc", "browser/sync_start_data.h" ]
+  sources = [
+    "browser/favorite_folder.h",
+    "browser/sync_bridge.cc",
+    "browser/sync_start_data.h",
+  ]
   deps = [
     ":sync_jni",
     "//base",
+    "//blanc/browser/sync:favorite_helpers",
     "//blanc/services/blocker:browser",
     "//blanc/services/sync_runner:browser",
     "//components/bookmarks/browser",
@@ -375,6 +382,7 @@ android_resources("island_view_resources") {
     "island/res/drawable/blanc_palette_sent.xml",
     "island/res/drawable/blanc_palette_settings.xml",
     "island/res/drawable/blanc_palette_trash.xml",
+    "island/res/drawable/blanc_settings_open_elsewhere.xml",
     "island/res/drawable/blanc_island_chevron_left.xml",
     "island/res/drawable/blanc_island_chevron_right.xml",
     "island/res/drawable/blanc_island_stop.xml",
@@ -385,7 +393,9 @@ android_resources("island_view_resources") {
     "island/res/drawable/blanc_walkthrough_primary.xml",
     "island/res/drawable/blanc_walkthrough_sheet.xml",
     "island/res/layout/blanc_island.xml",
+    "island/res/layout/blanc_settings_footer.xml",
     "island/res/layout/blanc_settings_header.xml",
+    "island/res/layout/blanc_settings_open_elsewhere.xml",
     "island/res/layout/blanc_sync_card.xml",
     "island/res/layout/blanc_sync_field.xml",
     "island/res/layout/blanc_sync_heading.xml",
@@ -591,6 +601,7 @@ robolectric_binary("blanc_android_junit_tests") {
     "//chrome/android:chrome_app_java_resources",
     "//chrome/android:chrome_java",
     "//chrome/android/features/tab_ui:java_resources",
+    "//components/browser_ui/settings/android:java",
     "//components/prefs/android:java",
     "//third_party/androidx:androidx_preference_preference_java",
     "//third_party/junit",

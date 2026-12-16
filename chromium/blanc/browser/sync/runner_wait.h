@@ -30,5 +30,12 @@ inline bool ReleaseTimedOutLane(int idle_probes, double held_ms) {
   if (!std::isfinite(held_ms) || held_ms < 0) return false;
   return idle_probes >= 2 || held_ms >= 300000;
 }
+// The runner writes its stores after it answers, so a check can find one not
+// on disk yet; the service retries it 30 s later, and that usually passes.
+// Only five failed checks in a row, about two and a half minutes, are worth
+// telling the person about.
+inline bool ShowRunnerStoreLag(int consecutive) {
+  return consecutive >= 5;
+}
 }
 #endif

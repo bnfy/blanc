@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
-index b5aa7d0..92ecb90 100644
+index e712f28..e51ba12 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
 @@ -152,7 +152,9 @@
@@ -12,7 +12,7 @@ index b5aa7d0..92ecb90 100644
  
  namespace {
  
-@@ -1770,6 +1772,13 @@ - (void)executeCommand:(id)sender withProfile:(Profile*)profile {
+@@ -1777,6 +1779,13 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
                               IDC_FOCUS_SEARCH);
        break;
      case IDC_NEW_INCOGNITO_WINDOW:
@@ -26,7 +26,7 @@ index b5aa7d0..92ecb90 100644
      case IDC_NEW_ISOLATED_WINDOW:
        CreateBrowser(profile->GetPrimaryOTRProfile(/*create_if_needed=*/true));
        break;
-@@ -2179,7 +2188,10 @@ - (NSMenu*)applicationDockMenu:(NSApplication*)sender {
+@@ -2188,7 +2197,10 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
  
    if (IncognitoModePrefs::GetIncognitoModeType(profile) ==
        IncognitoModePrefs::IncognitoModeType::kStandard) {
@@ -38,7 +38,7 @@ index b5aa7d0..92ecb90 100644
      item = [[NSMenuItem alloc] initWithTitle:titleStr
                                        action:@selector(commandFromDock:)
                                 keyEquivalent:@""];
-@@ -2276,6 +2288,11 @@ - (void)setLastProfile:(Profile*)profile {
+@@ -2285,6 +2297,11 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
          sourceItem.keyEquivalentModifierMask = 0;
        }
      }

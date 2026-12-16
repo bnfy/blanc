@@ -98,12 +98,11 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
     assert.equal(await page.locator('#small-details-title').innerText(), 'Smaller details that matter.');
     await page.goto(`${baseURL}/media`);
     // The media kit downloads are native 2x captures of one release, the Blanc
-    // logo in ink and white (each as SVG and a 3000 x 864 PNG), the Blancmail
-    // logo in ink and white (each as SVG and a 3000 x 580 PNG), the Sunrise
-    // mark as a transparent SVG and as gold and black PNGs, and the Blancmail app icon in
-    // its light and dark appearances.
+    // logo in ink and white (each as SVG and a 3000 x 889 PNG), the Blancmail
+    // logo in ink and white (each as SVG and a 3000 x 1068 PNG), the Sunrise
+    // mark as a transparent SVG and as gold and black PNGs.
     const downloads = page.locator('.media-kit figcaption a[download]');
-    assert.equal(await downloads.count(), 15);
+    assert.equal(await downloads.count(), 13);
     assert.equal(await page.getByRole('link', { name: 'Transparent SVG' }).getAttribute('href'), '/press/blanc-sunrise-mark.svg');
     for (const link of await downloads.all()) {
       const href = await link.getAttribute('href');
@@ -116,7 +115,7 @@ test('feature hub reaches all sixteen guides and media kit downloads serve their
       }
       assert.equal(bytes.subarray(1, 4).toString(), 'PNG', href);
       const size = [bytes.readUInt32BE(16), bytes.readUInt32BE(20)].join('x');
-      assert.ok(['2560x1600', '3000x864', '3000x580', '4096x4096', '1024x1024'].includes(size), `${href}: ${size}`);
+      assert.ok(['2560x1600', '3000x889', '3000x1068', '4096x4096'].includes(size), `${href}: ${size}`);
     }
     // After the checksums, the kit links the current fact sheet ahead of the
     // dated 1.0 announcement.

@@ -6,6 +6,7 @@
 // clock at its real size. The iPhone's glass clock, placed from the clock's
 // box on screen, is never drawn from a smaller or easing clock.
 import test from 'node:test';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -56,4 +57,36 @@ test('the Android copy carries the same page', () => {
   const android = path.resolve(island, '../android/pages/start');
   assert.equal(fs.readFileSync(path.join(android, 'newtab.js'), 'utf8'), js);
   assert.equal(fs.readFileSync(path.join(android, 'newtab-prototype.css'), 'utf8'), css);
+});
+
+test('the clock adapter reads old preferences as Allo and writes only supported faces', async () => {
+  const context = vm.createContext({});
+  context.window = context;
+  for (const file of ['space-identity.js', 'start-page-paint.js', 'clock-ink.js',
+    'shipping-clock-style.js', 'billboard-clock-adapter.js']) {
+    vm.runInContext(fs.readFileSync(path.join(island, 'pages', file), 'utf8'), context);
+  }
+  const model = context.BlancClockStyle;
+  const saved = {newtabClockWeight: 950, newtabClockHeight: 300};
+  const adapter = context.BlancBillboardClock.create({
+    model, read: () => saved, save: patch => Object.assign(saved, patch),
+  });
+  const html = fs.readFileSync(path.join(island, 'pages/newtab.html'), 'utf8');
+  assert.deepEqual([...html.matchAll(/data-clock-font-pick="(\w+)"/g)].map(m => m[1]), ['allo', 'flex']);
+  assert.deepEqual([...model.FONT_IDS], ['allo', 'flex']);
+  assert.match(js, /allo: \{ url: 'allo-variable-latin.woff2', stretch: 100 \}/);
+  for (const font of [undefined, 'instrument', 'inter', 'condensed', 'allo', 'unknown']) {
+    saved.newtabClockFont = font;
+    const clock = await adapter.data();
+    assert.equal(clock.font, 'allo');
+    assert.deepEqual([clock.weight, clock.height, clock.range.min, clock.heightRange.max], [900, 100, 100, 100]);
+  }
+  const flex = await adapter.setClock({font: 'flex'});
+  assert.deepEqual([flex.font, flex.weight, flex.height], ['flex', 950, 300]);
+  await adapter.setClock({font: 'invalid'});
+  assert.equal(saved.newtabClockFont, 'flex');
+  await adapter.setClock({font: 'instrument'});
+  assert.equal(saved.newtabClockFont, 'allo');
+  await adapter.setClock({font: 'allo', weight: 100});
+  assert.equal((await adapter.data()).weight, 100);
 });

@@ -1,14 +1,14 @@
 {
   "icons": {
     "AppIcon": {
-      "package": "9094298a93aee0336eecff422c2c21978bdb6d812db15222516f52224ead84f2",
-      "light": "39913585900b736ea279b4f879d8bfb517f56efc7175d412fbc42e71e679562d",
-      "dark": "96283d13a795ca40d5ffb4280047b563385658ce71544daeef64c6d968b5aaf5"
-    },
-    "Sunrise": {
       "package": "768dcac39b87aac1dac2d40c53a34cd2abebf2b10dcb31fae3ef3b2298c419ed",
       "light": "1c619663b59f72c2f62cf3c7b8928dc633219e2cf7c51f3f8ba244f6c67297af",
       "dark": "d99f6096021c17eac161c1fe0c415137c117b95ec5a1b3d69a304cc16f54631b"
+    },
+    "SunriseAmberGlass": {
+      "package": "9094298a93aee0336eecff422c2c21978bdb6d812db15222516f52224ead84f2",
+      "light": "39913585900b736ea279b4f879d8bfb517f56efc7175d412fbc42e71e679562d",
+      "dark": "96283d13a795ca40d5ffb4280047b563385658ce71544daeef64c6d968b5aaf5"
     },
     "SunriseBronze": {
       "package": "734e256d12432a9f644df1e5bc4e854444dc2976abe41f1929d2f6cc8a08b055",

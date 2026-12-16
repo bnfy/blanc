@@ -46,7 +46,8 @@ function main() {
     const previous = readText(appliedFile(home));
     const reason = skipReason({
       desktopLock: fs.existsSync(path.join(home, 'chromium-desktop/.blanc-checkout.lock')),
-      sisoRunning: competingBuild(run('ps', processListArgs())),
+      // Only a build in the shared tree, which the night changes; the second tree builds beside it.
+      sisoRunning: competingBuild(run('ps', processListArgs()), fs.existsSync(src) ? fs.realpathSync(src) : src),
       androidLock: fs.existsSync(path.join(home, 'chromium-android/.blanc-android.lock')),
       startedAt, unchangedSinceLastPass: lastPass?.sourceCommit === commit, appliedUnknown: !/^[a-f0-9]{40}$/.test(previous ?? ''),
     });

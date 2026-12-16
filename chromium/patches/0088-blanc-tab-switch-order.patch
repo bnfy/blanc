@@ -1,7 +1,8 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
+index 01e8fb8..82a3346 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -243,6 +243,7 @@
+@@ -238,6 +238,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
    (*s_allowlist)["blanc.webrtc.audio_buffer"] = settings_api::PrefType::kString;
  
    (*s_allowlist)["blanc.tabs.archive"] = settings_api::PrefType::kString;
@@ -10,9 +11,10 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
  
    // Miscellaneous
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
+index 15bcfd0..c524531 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2116,6 +2116,8 @@
+@@ -2221,6 +2221,8 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    registry->RegisterStringPref("blanc.vertical_tabs.text_size", "default");
    // Tab Archive's first-run offer (F52 spec D5); F52 itself is S3.
    registry->RegisterStringPref("blanc.tabs.archive", "off");
@@ -22,14 +24,13 @@ diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browse
    // reuseNewTab.
    registry->RegisterBooleanPref("blanc.tabs.reuse_new_tab", true);
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
+index c02730f..22c555b 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-@@ -157,6 +157,16 @@
-       <settings-dropdown-menu id="blancTabArchive" no-label-float
-           pref-key="blanc.tabs.archive" label="$i18n{blancTabArchive}"
+@@ -158,6 +158,16 @@ export function getHtml(this: SettingsAppearancePageElement) {
            .menuOptions="${this.blancTabArchiveOptions_}">
-+      </settings-dropdown-menu>
-+    </div>
+       </settings-dropdown-menu>
+     </div>
 +    <div class="cr-row" id="blancTabSwitchOrderRow">
 +      <div class="flex cr-padded-text" aria-hidden="true">
 +        <div>$i18n{blancTabSwitchOrder}</div>
@@ -38,13 +39,16 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.h
 +      <settings-dropdown-menu id="blancTabSwitchOrder" no-label-float
 +          pref-key="blanc.tabs.switch_order" label="$i18n{blancTabSwitchOrder}"
 +          .menuOptions="${this.blancTabSwitchOrderOptions_}">
-       </settings-dropdown-menu>
-     </div>
++      </settings-dropdown-menu>
++    </div>
      <settings-toggle-button id="blancReuseNewTab" class="hr"
+         pref-key="blanc.tabs.reuse_new_tab"
+         label="$i18n{blancReuseNewTab}"
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
+index 592a77f..4d6e768 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.ts
-@@ -156,6 +156,7 @@
+@@ -161,6 +161,7 @@ export class SettingsAppearancePageElement extends
        blancIslandAutoHideStyleOptions_: {type: Array},
        blancIslandSizeOptions_: {type: Array},
        blancTabArchiveOptions_: {type: Array},
@@ -52,7 +56,7 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
        blancGestures_: {type:Object},
        blancGestureComposer_: {type:Boolean},
        blancGesturePattern_: {type:String},
-@@ -310,6 +311,10 @@
+@@ -307,6 +308,10 @@ export class SettingsAppearancePageElement extends
      {value: '7d', name: loadTimeData.getString('blancTabArchive7d')},
      {value: '30d', name: loadTimeData.getString('blancTabArchive30d')},
    ];
@@ -64,9 +68,10 @@ diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.t
      {value: 'default', name: loadTimeData.getString('blancIslandSizeDefault')},
      {value: 'large', name: loadTimeData.getString('blancIslandSizeLarge')},
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
+index cf68ecc..2dc24b7 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -1564,12 +1564,15 @@
+@@ -1623,12 +1623,15 @@ bool CanResetZoom(content::WebContents* contents) {
  void SelectNextTab(BrowserWindowInterface* browser,
                     TabStripUserGestureDetails gesture_detail) {
    base::RecordAction(UserMetricsAction("SelectNextTab"));

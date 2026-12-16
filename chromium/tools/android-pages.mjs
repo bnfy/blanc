@@ -31,13 +31,24 @@ export const pinned = () => JSON.parse(fs.readFileSync(LIST, 'utf8'));
 const ADAPTER_DIR = path.join(chromium, 'blanc/android/pages-adapter');
 export const ADAPTER = path.join(ADAPTER_DIR, 'android-pages-adapter.js');
 
+// Calls only Blanc for Android answers. They stay out of bridges.json, which
+// Electron's preload and the iPhone share and would each have to implement.
+export const ANDROID_MEMBERS = [
+  // The Favorites page's Undo (folder manager, December 2026).
+  {name: 'bookmarks.undo', kind: 'invoke', hosts: ['bookmarks']},
+];
+
 // bridges.json's bowserPages members for the pages Android serves, each with
-// only those of its hosts (the iPhone's makeUserScript list, filtered).
+// only those of its hosts (the iPhone's makeUserScript list, filtered), then
+// Android's own.
 export function adapterMembers() {
   const bridges = JSON.parse(fs.readFileSync(path.join(chromium, '../browser-api/bridges.json'), 'utf8'));
-  return bridges.bowserPages.members
+  const shared = bridges.bowserPages.members
     .map(({name, kind, hosts}) => ({name, kind, hosts: hosts.filter(h => PAGES.includes(h))}))
     .filter(m => m.hosts.length);
+  for (const own of ANDROID_MEMBERS)
+    if (shared.some(m => m.name === own.name)) throw new Error(`${own.name} is in bridges.json; drop it from ANDROID_MEMBERS`);
+  return [...shared, ...ANDROID_MEMBERS];
 }
 
 const adapterSource = () => fs.readFileSync(path.join(ADAPTER_DIR, 'android-pages-adapter.template.js'), 'utf8')

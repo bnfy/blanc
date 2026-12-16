@@ -1,5 +1,5 @@
 {
-const __blancAllowed = new Set(["<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5\"/></svg>","<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"m5.2 2.75 5.6 5.6M9.9 3.65l2.45 2.45-2.1 2.1.35 2.25-1.05 1.05-2.3-2.3-3.5 3.5-.45-.45 3.5-3.5-2.3-2.3 1.05-1.05 2.25.35z\"/></svg>","<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 6.25h2L8 3.5v9L5 9.75H3zM10.25 6a3 3 0 0 1 0 4M11.75 4.5a5 5 0 0 1 0 7\"/></svg>","<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3 6.25h2L8 3.5v9L5 9.75H3zM10.25 6.25l3.5 3.5M13.75 6.25l-3.5 3.5\"/></svg>","<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"m6 3.75 4 4.25-4 4.25\"/></svg>","<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"3.75\" r=\"1.1\"/><circle cx=\"8\" cy=\"8\" r=\"1.1\"/><circle cx=\"8\" cy=\"12.25\" r=\"1.1\"/></svg>"]);
+const __blancAllowed = new Set(["<svg data-hl=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M5.84 1.75 L10.16 1.75 A0.73 0.73 0 0 1 10.72 2.91 L9.89 3.91 A0.65 0.65 0 0 0 9.75 4.31 L9.75 5.84 C9.75 6.34 9.81 6.48 10.18 6.81 L12.09 8.54 C12.50 8.91 12.57 9.06 12.57 9.61 L12.57 9.61 A0.65 0.65 0 0 1 11.91 10.25 L4.08 10.25 A0.65 0.65 0 0 1 3.43 9.61 L3.43 9.61 C3.43 9.06 3.49 8.91 3.90 8.54 L5.81 6.81 C6.18 6.48 6.25 6.34 6.25 5.84 L6.25 4.31 A0.65 0.65 0 0 0 6.10 3.91 L5.27 2.91 A0.73 0.73 0 0 1 5.84 1.75 Z\"/><path d=\"M8.25 10.25 L8.25 14.37\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3.14 5.75 L4.27 5.75 A0.68 0.68 0 0 0 4.73 5.58 L6.39 4.15 A1.1 1.1 0 0 1 8.25 4.98 L8.25 11.01 A1.1 1.1 0 0 1 6.39 11.84 L4.73 10.42 A0.68 0.68 0 0 0 4.27 10.25 L3.14 10.25 A1.36 1.36 0 0 1 1.75 8.9 L1.75 7.1 A1.36 1.36 0 0 1 3.14 5.75 Z\"/><path d=\"M10.75 5.52 A3.42 3.42 0 0 1 10.75 10.47 M12.76 3.51 A6.38 6.38 0 0 1 12.76 12.48\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3.14 5.75 L4.27 5.75 A0.66 0.66 0 0 0 4.73 5.58 L6.39 4.20 A1.06 1.06 0 0 1 8.25 5.00 L8.25 10.99 A1.06 1.06 0 0 1 6.39 11.79 L4.73 10.41 A0.66 0.66 0 0 0 4.27 10.25 L3.14 10.25 A1.32 1.32 0 0 1 1.75 8.9 L1.75 7.1 A1.32 1.32 0 0 1 3.14 5.75 Z\"/><path d=\"M10.89 5.97 L14.87 10.02 M14.87 5.97 L10.89 10.02\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74\"/></svg>","<svg data-hl=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><circle cx=\"7.78\" cy=\"2.94\" r=\"1.40\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"7.78\" cy=\"8.22\" r=\"1.40\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"7.78\" cy=\"13.5\" r=\"1.40\" fill=\"currentColor\" stroke=\"none\"/></svg>"]);
 const __blancMarkup = trustedTypes.createPolicy("blanc-static-vertical-tabs", {createHTML(value) { if (!__blancAllowed.has(value)) throw new TypeError('Unapproved static markup'); return value; }});
 // Vertical-tabs presentation for the trusted chrome document. Main remains
 // the sole owner of tab state; renderer.js feeds each tabs:updated payload to
@@ -62,12 +62,12 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-vertical-tabs", {c
   }
 
   const ICONS = {
-    close: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.75 4.75l6.5 6.5M11.25 4.75l-6.5 6.5"/></svg>',
-    pin: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5.2 2.75 5.6 5.6M9.9 3.65l2.45 2.45-2.1 2.1.35 2.25-1.05 1.05-2.3-2.3-3.5 3.5-.45-.45 3.5-3.5-2.3-2.3 1.05-1.05 2.25.35z"/></svg>',
-    audible: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.25h2L8 3.5v9L5 9.75H3zM10.25 6a3 3 0 0 1 0 4M11.75 4.5a5 5 0 0 1 0 7"/></svg>',
-    muted: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6.25h2L8 3.5v9L5 9.75H3zM10.25 6.25l3.5 3.5M13.75 6.25l-3.5 3.5"/></svg>',
-    caret: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.75 4 4.25-4 4.25"/></svg>',
-    more: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="3.75" r="1.1"/><circle cx="8" cy="8" r="1.1"/><circle cx="8" cy="12.25" r="1.1"/></svg>',
+    close: '<svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.84 3.84 L12.16 12.16 M12.16 3.84 L3.84 12.16"/></svg>',
+    pin: '<svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.84 1.75 L10.16 1.75 A0.73 0.73 0 0 1 10.72 2.91 L9.89 3.91 A0.65 0.65 0 0 0 9.75 4.31 L9.75 5.84 C9.75 6.34 9.81 6.48 10.18 6.81 L12.09 8.54 C12.50 8.91 12.57 9.06 12.57 9.61 L12.57 9.61 A0.65 0.65 0 0 1 11.91 10.25 L4.08 10.25 A0.65 0.65 0 0 1 3.43 9.61 L3.43 9.61 C3.43 9.06 3.49 8.91 3.90 8.54 L5.81 6.81 C6.18 6.48 6.25 6.34 6.25 5.84 L6.25 4.31 A0.65 0.65 0 0 0 6.10 3.91 L5.27 2.91 A0.73 0.73 0 0 1 5.84 1.75 Z"/><path d="M8.25 10.25 L8.25 14.37"/></svg>',
+    audible: '<svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.14 5.75 L4.27 5.75 A0.68 0.68 0 0 0 4.73 5.58 L6.39 4.15 A1.1 1.1 0 0 1 8.25 4.98 L8.25 11.01 A1.1 1.1 0 0 1 6.39 11.84 L4.73 10.42 A0.68 0.68 0 0 0 4.27 10.25 L3.14 10.25 A1.36 1.36 0 0 1 1.75 8.9 L1.75 7.1 A1.36 1.36 0 0 1 3.14 5.75 Z"/><path d="M10.75 5.52 A3.42 3.42 0 0 1 10.75 10.47 M12.76 3.51 A6.38 6.38 0 0 1 12.76 12.48"/></svg>',
+    muted: '<svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.14 5.75 L4.27 5.75 A0.66 0.66 0 0 0 4.73 5.58 L6.39 4.20 A1.06 1.06 0 0 1 8.25 5.00 L8.25 10.99 A1.06 1.06 0 0 1 6.39 11.79 L4.73 10.41 A0.66 0.66 0 0 0 4.27 10.25 L3.14 10.25 A1.32 1.32 0 0 1 1.75 8.9 L1.75 7.1 A1.32 1.32 0 0 1 3.14 5.75 Z"/><path d="M10.89 5.97 L14.87 10.02 M14.87 5.97 L10.89 10.02"/></svg>',
+    caret: '<svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.12 4.25 L8.69 6.82 C9.34 7.47 9.34 8.52 8.69 9.17 L6.12 11.74"/></svg>',
+    more: '<svg data-hl="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7.78" cy="2.94" r="1.40" fill="currentColor" stroke="none"/><circle cx="7.78" cy="8.22" r="1.40" fill="currentColor" stroke="none"/><circle cx="7.78" cy="13.5" r="1.40" fill="currentColor" stroke="none"/></svg>',
   };
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -369,6 +369,8 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-vertical-tabs", {c
     );
     if (active) primary.setAttribute('aria-current', 'page');
     if (document.documentElement.dataset.railPreviews !== 'on') primary.title = tab.pageTitle || title;
+    // A renamed pin drawn as a tile shows neither name, so its tooltip carries both (F46).
+    if (primary.title && tab.pinned && !tab.groupId && tab.pageTitle && tab.pageTitle !== title) primary.title = `${title} — ${tab.pageTitle}`;
     // A tab title is page data, not interface copy (pseudo-locale sweep): only
     // this button's title attribute and the title text below are exempt.
     if (tab.title) primary.dataset.i18nIgnore = 'title';
@@ -454,6 +456,7 @@ const __blancMarkup = trustedTypes.createPolicy("blanc-static-vertical-tabs", {c
     if (!tabs.length) return emptyZone(kind);
     const section = document.createElement('section');
     section.dataset.dragSection = kind;
+    if (kind === 'pinned' && !tabs.some((tab) => tab.splitId)) section.dataset.tiles = '';
     section.className = 'vertical-tabs-section';
     section.setAttribute('role', 'group');
     section.setAttribute('aria-label', label);

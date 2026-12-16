@@ -21,12 +21,14 @@ import {nextWindowsBuild, skipReason, judgeWindowsNight} from './desktop-nightly
 import {acquireHold, readHold, uploadUnderHold, deleteUnderHold, releaseHold, REPO} from '../../windows/draft-hold.mjs';
 import {CHROME_VERSION} from '../policy.mjs';
 import {linuxNight} from './linux-nightly.mjs';
+import {serverResult, downloadResults, lostResultsReason} from './night-transport.mjs';
 
 const WORKFLOW = 'chromium-windows-candidate.yml';
 const SERVER_EVIDENCE = '~/blanc-evidence/windows';
 // The pinned Chromium's first three numbers; the build is the last.
 const VERSION_PREFIX = `${CHROME_VERSION.split('.').slice(0, 3).join('.')}.`;
 const DEFAULT_DRAFT = 'fork-windows-candidate';
+class ResultsLost extends Error { constructor(runs, conclusion) { super('results lost'); this.runs = runs; this.reason = lostResultsReason(conclusion); } }
 
 export function parseRunId(result) {
   const match = /actions\/runs\/([0-9]+)/.exec(`${result.stdout}\n${result.stderr}`);
@@ -108,9 +110,8 @@ export function* windowsNight({io, paths, token, night: shared = {}}) {
     const base = {sourceCommit: commit, build, version};
 
     const server = ssh(`bash -s -- ${commit} ${build} ${stamp}`, {input: io.read(paths.bootstrap)});
-    let built;
-    try { built = JSON.parse(server.stdout.trim().split('\n').at(-1)); } catch { built = null; }
-    if (!built) return (result = record({...base, status: 'fail', reason: 'the build server gave no result'}));
+    const built = serverResult({first: server, ssh, exec, evidence: `${SERVER_EVIDENCE}/nightly-${stamp}`});
+    if (!built) return (result = record({...base, status: 'fail', reason: 'the build server gave no result', serverExit: server.status}));
     serverRan = built.status === 'built' || built.phase === 'build';
     if (built.status === 'busy') return (result = record({...base, status: 'skipped', reason: built.reason}));
     if (built.status !== 'built') return (result = record({...base, status: 'fail', reason: `server: ${built.reason ?? 'stopped'}`}));
@@ -141,7 +142,8 @@ export function* windowsNight({io, paths, token, night: shared = {}}) {
       if (conclusion === null) throw new Error(`Run ${id} did not complete.`);
       finished.add(id);
       const dir = path.join(night, 'runs', id);
-      exec('gh', ['run', 'download', id, '--repo', REPO, '--name', `chromium-windows-candidate-${id}`, '--dir', dir]);
+      if (!downloadResults({io, exec, args: ['run', 'download', id, '--repo', REPO, '--name', `chromium-windows-candidate-${id}`], dir}))
+        throw new ResultsLost(runs, conclusion);
       return {conclusion, dir};
     };
     const receipt = (dir, file) => { try { return readJSON(path.join(dir, file)); } catch { return null; } };
@@ -196,6 +198,9 @@ export function* windowsNight({io, paths, token, night: shared = {}}) {
     }
     return result;
   } catch (error) {
+    if (error instanceof ResultsLost)
+      return (result = record({sourceCommit: commit, build: shared.windowsBuild, version: `${VERSION_PREFIX}${shared.windowsBuild}`,
+        status: 'fail', reason: error.reason, runs: error.runs}));
     result = record({status: 'fail', reason: 'the night failed unexpectedly', sourceCommit: commit});
     throw error;
   } finally {

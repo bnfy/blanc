@@ -155,9 +155,9 @@ final class AppStoreScreenshotsUITests: XCTestCase {
     run("https://noddingoffapp.com")
     waitForSite("noddingoffapp.com")
     sleep(8)
-    // The menu shows Ad & tracker blocking on, in a private tab too.
+    // The menu shows blocking on, in a private tab too: it offers to allow ads.
     app.openIslandMenu()
-    XCTAssertTrue(app.buttons["Ad & tracker blocking"].waitForExistence(timeout: 5))
+    XCTAssertTrue(app.buttons["Allow Ads on noddingoffapp.com"].waitForExistence(timeout: 5))
     try shoot("6-private", settle: 2)
   }
 }

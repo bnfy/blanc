@@ -2854,7 +2854,8 @@
     function renderDiagnostics(value) {
       const count = Number.isInteger(value?.count) ? value.count : 0;
       summary.textContent = count === 0 ? t('settings.diagnostics.none') : t('settings.diagnostics.count', { count });
-      clearButton.disabled = count === 0;
+      const stored = Number.isInteger(value?.stored) ? value.stored : count;
+      clearButton.disabled = stored === 0;
     }
 
     exportButton.addEventListener('click', async () => {

@@ -16,3 +16,13 @@ gate_wants() {
 # emulator gate calls this before its checks. See support/accessibility-on.sh.
 GATE_LIB_DIR="$(dirname "${BASH_SOURCE[0]}")"
 gate_accessibility_on() { bash "$GATE_LIB_DIR/support/accessibility-on.sh"; }
+
+# A gate checks the APK's own pages: drop pages pushed by chromium/tools/android-pages-push.mjs and
+# its --blanc-pages-dir switch, so a leftover push can't stand in for the build. Every gate sources
+# this file, so it runs at each gate's start; without a device it does nothing.
+gate_clear_pushed_pages() {
+  local adb=adb
+  command -v adb >/dev/null || adb="$HOME/chromium-android/src/third_party/android_sdk/public/platform-tools/adb"
+  "$adb" shell 'rm -rf /data/local/tmp/blanc-pages; f=/data/local/tmp/chrome-command-line; if [ -f $f ]; then sed -i "s# *--blanc-pages-dir=[^ ]*##" $f; fi' >/dev/null 2>&1 || true
+}
+gate_clear_pushed_pages

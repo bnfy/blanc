@@ -22,6 +22,19 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
   // The Electron profile importer (profile_import.inc), from Settings. The
   // released app's own folder is the source: the page sends no path. The
   // reply is counts and codes only.
+  void HandleImportLaunchAction(const base::ListValue& args) {
+    if (!Begin(args, 0)) return;
+    using Action = blanc::browser_api::ImportLaunchAction;
+    auto action = std::exchange(PendingImportAction(), Action::kQuiet);
+    ResolveJavascriptCallback(args[0], base::Value(action == Action::kStart ? "start" :
+        action == Action::kAskToQuit ? "running" : ""));
+  }
+  void HandleImportDecline(const base::ListValue& args) {
+    if (!Begin(args, 0)) return;
+    if (ReplacementImportEnabled() && ReadImportLaunchState() == ImportLaunchState::kPending)
+      SetImportLaunchState("declined");
+    ResolveJavascriptCallback(args[0], base::Value(true));
+  }
   void HandleProfileImport(const base::ListValue& args) {
     if (!Begin(args, 0)) return;
     auto* personal = g_browser_process->profile_manager()->GetProfileByPath(
@@ -30,7 +43,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
       ResolveJavascriptCallback(args[0], base::Value(base::DictValue().Set("ok", false).Set("error", "failed")));
       return;
     }
-    base::ThreadPool::PostTaskAndReplyWithResult(FROM_HERE, {base::MayBlock()}, base::BindOnce(&FindImportSource),
+    ProbeImportSource(
         base::BindOnce([](base::WeakPtr<ChromiumSettingsHandler> self, base::WeakPtr<Profile> personal,
                           base::Value callback, ImportSourceState source) {
           if (!self || !self->IsJavascriptAllowed()) return;
@@ -42,8 +55,19 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
           if (source.path.empty()) { fail("no-source"); return; }
           ProfileImport::Get()->Start(source.path, personal.get(),
               base::BindOnce([](base::WeakPtr<ChromiumSettingsHandler> self, base::Value callback, base::Value result) {
+                auto summary = ImportSummary(result);
+                if (ReplacementImportEnabled() && summary.FindBool("ok").value_or(false) &&
+                    summary.FindInt("failed") == 0 && *summary.FindString("sync") != "failed") {
+                  SetImportLaunchState("complete");
+                }
+                // Nothing to import after all: stop asking on later launches.
+                const auto* error = summary.FindString("error");
+                if (ReplacementImportEnabled() && error && *error == "no-source" &&
+                    ReadImportLaunchState() == ImportLaunchState::kPending) {
+                  SetImportLaunchState("no-source");
+                }
                 if (self && self->IsJavascriptAllowed()) {
-                  self->ResolveJavascriptCallback(callback, base::Value(ImportSummary(result)));
+                  self->ResolveJavascriptCallback(callback, base::Value(std::move(summary)));
                 }
               }, self, std::move(callback)));
         }, weak_factory_.GetWeakPtr(), personal->GetWeakPtr(), args[0].Clone()));
@@ -376,9 +400,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     // Shipping's Blocking status line: the switch and Blanc Blocker's health.
     state.Set("blockingEnabled", blanc::BlockingEnabled(profile_));
     state.Set("blockingHealth", blanc::BlockerHealth());
-    // Shipping's sheet look follows Surface style (S1.7).
-    state.Set("surfaceStyle",
-              prefs->GetString("blanc.appearance.surface_style") == "neutral" ? "neutral" : "sunrise");
+    state.Set("visualTheme", std::string(blanc::VisualThemeId(blanc::GetVisualTheme(prefs))));
     state.Set("theme", blanc::browser_api::ThemeOf(profile_));
     state.Set("pageZoom", BlancPagesZoom(*prefs));
 #if BUILDFLAG(IS_WIN)
@@ -519,12 +541,22 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
     }
     Resolve(args, base::DictValue().Set("result", "set"));
   }
-  // Instrument Sans, shipping's UI face, for chrome://settings: its bytes
-  // come from Blanc's bundled pages, loaded with the FontFace API.
+  // Blanc's UI face for chrome://settings, loaded with the FontFace API
+  // from Blanc's bundled pages.
   void HandleFont(const base::ListValue& args) {
     if (!Begin(args, 0)) return;
-    const auto bytes = blanc::island_resources::Find("pages/instrument-sans-latin-wdth-normal.woff2");
+    const auto bytes = blanc::island_resources::Find("pages/allo-variable-latin.woff2");
     ResolveJavascriptCallback(args[0], bytes ? base::Value(base::Base64Encode(*bytes)) : base::Value());
+  }
+  // The horizontal Blanc wordmark (H3) for About's header, light and dark,
+  // as base64 SVG from Blanc's bundled pages; null if either is missing.
+  void HandleWordmark(const base::ListValue& args) {
+    if (!Begin(args, 0)) return;
+    const auto light = blanc::island_resources::Find("pages/blanc-wordmark-horizontal-light.svg");
+    const auto dark = blanc::island_resources::Find("pages/blanc-wordmark-horizontal-dark.svg");
+    ResolveJavascriptCallback(args[0], light && dark
+        ? base::Value(base::DictValue().Set("light", base::Base64Encode(*light)).Set("dark", base::Base64Encode(*dark)))
+        : base::Value());
   }
   // Chromium's profile picker (V18): add, open and delete profiles there.
   void HandleProfilePicker(const base::ListValue& args) {
@@ -619,6 +651,8 @@ void ChromiumSettingsHandler::RegisterMessages() {
   bind("blancSetHardwareVideoDecoding", &ChromiumSettingsHandler::HandleSetHardwareVideoDecoding);
 #endif
   bind("blancSettingsGet", &ChromiumSettingsHandler::HandleGet);
+  bind("blancImportLaunchAction", &ChromiumSettingsHandler::HandleImportLaunchAction);
+  bind("blancImportDecline", &ChromiumSettingsHandler::HandleImportDecline);
   bind("blancProfileImport", &ChromiumSettingsHandler::HandleProfileImport);
   bind("blancTrustReceipt", &ChromiumSettingsHandler::HandleTrustReceipt);
   bind("blancDiagnosticsClear", &ChromiumSettingsHandler::HandleDiagnosticsClear);
@@ -645,6 +679,7 @@ void ChromiumSettingsHandler::RegisterMessages() {
   bind("blancSettingsWelcomeTour", &ChromiumSettingsHandler::HandleWelcomeTour);
   bind("blancSettingsPreviewNotice", &ChromiumSettingsHandler::HandlePreviewNotice);
   bind("blancSettingsFont", &ChromiumSettingsHandler::HandleFont);
+  bind("blancSettingsWordmark", &ChromiumSettingsHandler::HandleWordmark);
 }
 
 void ChromiumSettingsHandler::OnJavascriptAllowed() {
@@ -652,7 +687,7 @@ void ChromiumSettingsHandler::OnJavascriptAllowed() {
   if (sync_) sync_->AddObserver(this);
   prefs_.Init(profile_->GetPrefs());
   for (const char* pref : {blanc::browser_api::bangs::kCustomPref, "blanc.blocking.enabled",
-                           "blanc.blocking.exceptions", "blanc.appearance.surface_style",
+                           "blanc.blocking.exceptions", blanc::kVisualThemePref,
                            kDefaultFontSizePref, prefs::kBrowserColorScheme})
     prefs_.Add(pref, base::BindRepeating(&ChromiumSettingsHandler::Changed, base::Unretained(this)));
   local_.Init(g_browser_process->local_state());
@@ -672,7 +707,9 @@ void ChromiumSettingsHandler::OnJavascriptDisallowed() {
 }
 
 ChromiumSettingsHandler::ChromiumSettingsHandler(Profile* profile)
-    : profile_(profile->GetOriginalProfile()) {}
+    : profile_(profile->GetOriginalProfile()) {
+  blanc::MigrateVisualTheme(profile_->GetPrefs());
+}
 ChromiumSettingsHandler::~ChromiumSettingsHandler() { StopSyncObservation(); }
 void ChromiumSettingsHandler::OnSyncEvent(const std::string& event, const std::string& json) {
     if (!IsJavascriptAllowed() || !sync_ ||

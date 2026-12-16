@@ -33,7 +33,7 @@ for (const arch of ['x64', 'arm64']) {
     const scanned = [];
     const record = await f.archive((file, options) => {
       assert.deepEqual(options, {fingerprint});
-      assert.deepEqual(fs.readFileSync(file), fs.readFileSync(path.join(f.out, path.basename(file))));
+      assert.deepEqual(fs.readFileSync(file), fs.readFileSync(f.outPath(path.basename(file))));
       scanned.push(path.basename(file));
       return clean();
     });
@@ -46,7 +46,7 @@ for (const arch of ['x64', 'arm64']) {
     const candidate = JSON.parse(fs.readFileSync(path.join(unpacked, 'candidate.json')));
     assert.equal(candidate.id, candidateId(hash('chrome'), arch));
     assert.equal(candidate.arch, arch);
-    assert.deepEqual(candidate.packages, [f.deb, f.rpm].map(file => ({file, sha256: hash(fs.readFileSync(path.join(f.out, file)))})));
+    assert.deepEqual(candidate.packages, [f.deb, f.rpm].map(file => ({file, sha256: hash(fs.readFileSync(f.outPath(file)))})));
     for (const {file, sha256} of candidate.packages) {
       assert.equal(hash(fs.readFileSync(path.join(unpacked, 'packages', file))), sha256);
     }
@@ -68,7 +68,7 @@ test('either scanner finding or a missing package refuses the whole archive', as
       ? {ok: false, findings: ['fixture: unexpected repository key']} : clean()), /unexpected repository key/);
     assert.ok(!fs.existsSync(f.folder));
   }
-  fs.unlinkSync(path.join(f.out, f.rpm));
+  fs.unlinkSync(f.outPath(f.rpm));
   await assert.rejects(f.archive(clean), /aarch64\.rpm/);
   assert.ok(!fs.existsSync(f.folder));
 });
@@ -135,7 +135,7 @@ test('without the owner key the x64 runtime can be smoked and signing names the 
   const f = fixture(t, 'x64');
   const {repositoryFingerprint} = await import('../linux/package-candidate.mjs');
   f.inputs.fingerprint = repositoryFingerprint(path.join(f.dir, 'missing/blanc-repository.asc'));
-  for (const pkg of [f.deb, f.rpm]) fs.unlinkSync(path.join(f.out, pkg));
+  for (const pkg of [f.deb, f.rpm]) fs.unlinkSync(f.outPath(pkg));
   const record = await f.archive(() => assert.fail('runtime-only packaging scanned an installer'));
   assert.deepEqual(record.packages, []);
   const unpacked = path.join(f.dir, 'unpacked');
@@ -310,4 +310,12 @@ test('Linux native checks: a comma list of native and smoke checks, each into it
   for (const bad of ['', 'native-about.mjs,,x', '../native-a.mjs', 'runner.mjs', 'native-about.mjs,native-about.mjs']) {
     assert.throws(() => nativeCheckList(bad));
   }
+});
+
+test('a prototype is packaged from its unversioned build names, a beta from its versioned ones', async () => {
+  const {builtPackageName} = await import('../linux/candidate.mjs');
+  assert.equal(builtPackageName('blanc-prototype_160.0.8195.7-1_amd64.deb'), 'blanc-prototype_amd64.deb');
+  assert.equal(builtPackageName('blanc-prototype-160.0.8195.7-1.aarch64.rpm'), 'blanc-prototype.aarch64.rpm');
+  assert.equal(builtPackageName('blanc-beta-160.0.8195.926-1.x86_64.rpm', 'beta'), 'blanc-beta-160.0.8195.926-1.x86_64.rpm');
+  assert.throws(() => builtPackageName('blanc-prototype.x86_64.rpm'), /Not a versioned package name/);
 });

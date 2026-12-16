@@ -1,23 +1,8 @@
-diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
---- a/chrome/browser/ui/browser_live_tab_context.cc
-+++ b/chrome/browser/ui/browser_live_tab_context.cc
-@@ -477,6 +477,12 @@
-   CHECK(web_contents);
-   blanc_prototype::RestoreCustomTabName(web_contents, tab.extra_data);
- 
-+  // Blanc restores background rows without starting their renderers. Selecting
-+  // the tab later lets the ordinary visibility path load its controller.
-+  if (blanc_prototype::IsIslandWindow(browser) && !select) {
-+    return sessions::ContentLiveTab::GetOrCreateForWebContents(web_contents);
-+  }
-+
-   if (performance_manager::policies::CanScheduleLoadForRestoredTabs()) {
-     performance_manager::policies::ScheduleLoadForRestoredTabs({web_contents});
-   } else {
 diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/sessions/session_restore.cc
+index b81f93f..f26dec5 100644
 --- a/chrome/browser/sessions/session_restore.cc
 +++ b/chrome/browser/sessions/session_restore.cc
-@@ -639,6 +639,15 @@
+@@ -647,6 +647,15 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
                    [](RestoredTab& tab) { return tab.contents() == nullptr; });
  
      if (succeeded) {
@@ -33,7 +18,7 @@ diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/session
        // Sort the tabs in the order they should be restored, and start loading
        // them.
        std::stable_sort(restored_tabs.begin(), restored_tabs.end());
-@@ -1142,7 +1151,16 @@
+@@ -1151,7 +1160,16 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
      // base::Time) can be mapped onto the TimeTicks timeline WebContents wants.
      const base::Time now = base::Time::Now();
      const base::TimeTicks now_ticks = base::TimeTicks::Now();
@@ -51,7 +36,7 @@ diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/session
        const sessions::SessionTab& tab = *(window.tabs[i]);
  
        // Loads are scheduled for each restored tab unless the tab is going to
-@@ -1173,6 +1191,8 @@
+@@ -1182,6 +1200,8 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
              browser->GetTabStripModel()->GetIndexOfTab(tab));
        }
  
@@ -60,3 +45,20 @@ diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/session
        // The number of supported split tabs is 2. Do not attempt to restore
        // more than this to future proof it.
        if (tab_contents_list.size() == 2) {
+diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
+index 72fe242..dac4632 100644
+--- a/chrome/browser/ui/browser_live_tab_context.cc
++++ b/chrome/browser/ui/browser_live_tab_context.cc
+@@ -479,6 +479,12 @@ sessions::LiveTab* BrowserLiveTabContext::AddRestoredTab(
+   CHECK(web_contents);
+   blanc_prototype::RestoreCustomTabName(web_contents, tab.extra_data);
+ 
++  // Blanc restores background rows without starting their renderers. Selecting
++  // the tab later lets the ordinary visibility path load its controller.
++  if (blanc_prototype::IsIslandWindow(browser) && !select) {
++    return sessions::ContentLiveTab::GetOrCreateForWebContents(web_contents);
++  }
++
+   if (performance_manager::policies::CanScheduleLoadForRestoredTabs()) {
+     performance_manager::policies::ScheduleLoadForRestoredTabs({web_contents});
+   } else {
