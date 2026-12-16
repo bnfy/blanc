@@ -17,7 +17,7 @@ const bookmarks::BookmarkNode* EditableFavorite(bookmarks::BookmarkModel* model,
                                                 const std::string& id) {
   int64_t value = 0;
   if (!base::StringToInt64(id, &value)) return nullptr;
-  const auto* node = bookmarks::GetBookmarkNodeByID(model, value);
+  const auto* node = model->GetNodeById(value);
   if (!node || !node->is_url() || !IsFavoritable(node->url()) ||
       model->client()->IsNodeManaged(node) || !FavoriteStorageOtherRoot(model, node))
     return nullptr;

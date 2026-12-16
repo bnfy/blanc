@@ -597,7 +597,7 @@ class ChromiumSettingsHandler final : public settings::SettingsPageUIHandler,
   void HandleRelaunch(const base::ListValue& args) {
     if (!Begin(args, 0)) return;
     ResolveJavascriptCallback(args[0], base::Value(true));
-    chrome::AttemptRestart();
+    chrome::AttemptRestart(chrome::RestartReason::kConfigurationChanged);
   }
 
   // The built-in bang a code replaces, read from the bundled catalog the
