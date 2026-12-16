@@ -51,6 +51,17 @@ On December 13, 2026, the owner chose direct runners on the Mac Studio over the 
 - The runners start with launchd's PATH plus `/opt/homebrew/bin`. The jobs bring Node through `setup-node`.
 - To fall back to GitHub-hosted runners at once, delete `MAC_RUNNER_LABELS`.
 
+### One runner for the jobs that open Blanc windows (December 16, 2026)
+
+The three runners share `blanc-ci`'s one login session, so they share one screen and one keyboard focus. Two Electron test apps running at once take focus from each other. Blanc closes the uBO popup when its window loses focus, as it should, so a popup that opened in one job was closed while its test waited for it. `desktop (macos-15)` failed this way on two overlapping jobs on December 16, 2026 ("timed out waiting for popup for logger", and "… for outside click"). Since December 12, desktop jobs that ran alone on the Studio had passed 9 of 9, and those overlapping another had failed 3 of 6.
+
+- `blanc-studio-1` also carries the label `blanc-gui`, and the repository variable `MAC_GUI_RUNNER_LABELS` (`["self-hosted","macOS","ARM64","blanc-gui"]`) names it.
+- `desktop (macos-15)` (ublock-origin.yml) and the `workspace-regressions` and `favorites-import` macOS legs (parity-guards.yml) run there, so they queue behind each other instead of overlapping. `unit (macos-15)` and `xctest-ipad` open no Blanc window and keep all three runners. `test/unit/ci-self-hosted-mac.test.js` holds this.
+- Delete `MAC_GUI_RUNNER_LABELS` to spread those jobs over all three runners again: their `runs-on` falls back to `MAC_RUNNER_LABELS`.
+- `scripts/ci-studio-runners.sh install` gives `blanc-studio-1` the label when it registers it.
+- Those jobs wait for `blanc-studio-1` alone. If it is offline while the others are up (`scripts/ci-studio-runners.sh status` shows each runner), they queue until it returns: delete `MAC_GUI_RUNNER_LABELS` to let any runner take them.
+- Not yet known: whether the iPad Simulator (`xctest-ipad`, on any runner) can take focus the same way when Simulator comes to the front. No desktop job overlapped one between December 12 and 16, 2026. If a desktop failure ever does, route `xctest-ipad` to `blanc-gui` too.
+
 ## Recommended: one throwaway VM per job (Tart)
 
 Each job then starts from a clean macOS image and leaves nothing behind for the next one. That matters because pull request code runs here.
