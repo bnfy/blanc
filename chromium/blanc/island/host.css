@@ -211,6 +211,13 @@ svg[data-hl] { stroke-linecap: round; stroke-linejoin: round; }
 /* End Hairline weight. */
 
 /* Only these parts of the host document sit in front of Island glass. */
+/* The browser already paints flat bands behind the glass. A second copy
+   here cuts off the native shadow at the bottom of the strip. Keep the
+   wallpaper and the sliding strip when the browser hides its band. */
+:root[data-native-glass="on"]:not([data-band-backdrop], [data-strip-hidden]) #headerBackdrop {
+  background: transparent;
+  transition: none;
+}
 :root[data-native-glass="on"] #headerBackdrop { clip-path: var(--glass-band, none); }
 :root[data-native-glass="on"] {
   --glass-secondary: color-mix(in srgb, var(--ink) 55%, var(--secondary));

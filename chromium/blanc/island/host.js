@@ -3876,8 +3876,7 @@
     };
   }
 
-  // The window's opaque band (including its wallpaper copy) is between the
-  // glass and the controls. Cut through just the parts covered by glass.
+  // The wallpaper copy sits between the glass and the controls.
   function glassBandClip(surfaces) {
     const h = stripH();
     let path = `M0 0H${innerWidth}V${h}H0Z`;
@@ -3887,9 +3886,13 @@
       const r = Math.min(width, height) / 2, cx = x + width / 2, cy = y + height / 2;
       path += `M${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}Z`;
     }
-    for (const { x, y, width, height, radius: r } of surfaces) {
-      if (y >= h || y + height <= 0) continue;
-      const right = x + width, bottom = y + height;
+    // AppKit draws a rim outside the view. Clear the extra point plus
+    // half a point for antialiasing, without moving the glass itself.
+    const rim = 1.5;
+    for (const box of surfaces) {
+      const x = box.x - rim, y = box.y - rim, r = box.radius + rim;
+      const right = box.x + box.width + rim, bottom = box.y + box.height + rim;
+      if (y >= h || bottom <= 0) continue;
       const arc = `A${r} ${r} 0 0 1 `;
       path += `M${x + r} ${y}H${right - r}${arc}${right} ${y + r}V${bottom - r}${arc}${right - r} ${bottom}`;
       path += `H${x + r}${arc}${x} ${bottom - r}V${y + r}${arc}${x + r} ${y}Z`;
@@ -4000,6 +4003,7 @@
   function syncFloat() {
     const state = snapshot?.islandAutoHide;
     const root = document.documentElement;
+    root.toggleAttribute('data-strip-hidden', state?.stripHidden === true);
     root.toggleAttribute('data-strip-covered', state?.floating === true || (layout === 'vertical' && state?.stripHidden === true));
     root.style.setProperty('--rail-w', layout === 'vertical' ? `${effectiveRailWidth()}px` : '0px');
     const wanted = AutoHide.floatViewsWanted({ autoHide: state?.enabled === true, style: state?.style, platform: floatPlatform }).pill;

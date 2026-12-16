@@ -241,7 +241,7 @@ test('off stays silent, late frames inherit the opt-in and a live disable cancel
   h.turn();
   assert.deepEqual(h.last(), [{x: 52.5, y: 13, width: 400, height: 44, radius: 22}]);
   assert.equal(h.messages[0][1], 0x221c11);
-  assert.match(h.headerBackdrop.style['--glass-band'], /M74.5 13H430.5A22 22/);
+  assert.match(h.headerBackdrop.style['--glass-band'], /M74.5 11.5H430.5A23.5 23.5/);
   for (const n of [h.hostRoot, h.overlay.contentDocument.documentElement, h.pill, h.floating])
     assert.equal(n.dataset.nativeGlass, 'on');
   for (const n of [h.strip.contentDocument.documentElement, ...Object.values(h.excluded)])
@@ -269,6 +269,24 @@ test('off stays silent, late frames inherit the opt-in and a live disable cancel
   h.turn();
   assert.equal(h.messages.length, 3);
   assert.ok(!h.pill.hasAttribute('data-glass-solid'));
+});
+
+test('the band clears the native rim on both sides of the open panel', () => {
+  // AppKit paints outside the box. At 1x the edge is in columns 329
+  // and 950, just outside [330, 950). A box-sized cut loses both.
+  const h = harness();
+  Object.assign(h.panel, {visible: true, x: 305, y: 3, width: 620, height: 139.625, radius: 26});
+  h.setNativeGlass(true);
+  h.turn();
+  assert.deepEqual(h.last(), [{x: 330, y: 12, width: 620, height: 139.625, radius: 26}]);
+  const clip = h.headerBackdrop.style['--glass-band'];
+  assert.match(clip, /M356 10\.5H924A27\.5 27\.5 0 0 1 951\.5 38/);
+  assert.match(clip, /V38A27\.5 27\.5 0 0 1 356 10\.5Z/);
+  assert.ok(clip.includes('328.5 125.625V38'));
+  // Flat bands belong behind the shadow. Keep the wallpaper copy and
+  // the push animation when the browser has hidden its band.
+  assert.match(hostCss, /:root\[data-native-glass="on"\]:not\(\[data-band-backdrop\], \[data-strip-hidden\]\) #headerBackdrop\s*\{[^}]*background: transparent/);
+  assert.match(host, /toggleAttribute\('data-strip-hidden', state\?\.stripHidden === true\)/);
 });
 
 test('open, retract, attached cards and float transformations use current-frame boxes', () => {
