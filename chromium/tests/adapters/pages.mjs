@@ -473,7 +473,7 @@ export const pages={
      !!d.find('settings-blanc-sync-page[blanc-ready]'))}));
    // Shipping's logical section URL, derived from the native target's actual
    // location. The product still uses chrome://settings/sync (S4a decision).
-   return {visible:native.visible===true,ready:!!page?.ready,
+   return {visible:native.visible===true&&native.above===true,ready:!!page?.ready,
     url:page?.path==='/sync'?'blanc://settings/#group-sync':'blanc://settings/',kind:'sheet'};
   }
   const sheet=await sheetState(w);

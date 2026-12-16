@@ -1,5 +1,305 @@
 [
   {
+    "tag": "chromium-beta-2.0.0-beta.23",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.23",
+    "name": "Blanc Beta 2.0.0-beta.23",
+    "publishedAt": "2026-12-16T15:47:21.000Z",
+    "humanDate": "December 16, 2026",
+    "machineDate": "2026-12-16",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.23",
+    "anchor": "beta-mac-2-0-0-beta-23",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Changed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Liquid Glass is off again. The Island looks as it did before 2.0.0-beta.21."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Settings shows its page again. In 2.0.0-beta.21 and 2.0.0-beta.22 it opened as an empty card."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-2.0.0-beta.22",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.22",
+    "name": "Blanc Beta 2.0.0-beta.22",
+    "publishedAt": "2026-12-15T22:29:22.000Z",
+    "humanDate": "December 15, 2026",
+    "machineDate": "2026-12-15",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.22",
+    "anchor": "beta-mac-2-0-0-beta-22",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "With Liquid Glass on, the window's top corners are round again. In 2.0.0-beta.21 they were square."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tag": "chromium-beta-2.0.0-beta.21",
+    "product": "beta",
+    "platform": "mac",
+    "version": "2.0.0-beta.21",
+    "name": "Blanc Beta 2.0.0-beta.21",
+    "publishedAt": "2026-12-15T20:11:52.000Z",
+    "humanDate": "December 15, 2026",
+    "machineDate": "2026-12-15",
+    "url": "https://github.com/bnfy/blanc/releases/tag/chromium-beta-2.0.0-beta.21",
+    "anchor": "beta-mac-2-0-0-beta-21",
+    "compareUrl": null,
+    "sections": [
+      {
+        "heading": "New in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Liquid Glass."
+                  },
+                  {
+                    "type": "text",
+                    "value": " On macOS 26 and later, the Island is drawn in Apple's Liquid Glass, in Light and Dark. With Reduce transparency on, it stays solid."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "An Extensions dialog."
+                  },
+                  {
+                    "type": "text",
+                    "value": " The Island's Extensions button opens a dialog of your extensions: open one, turn it on or off, choose which sites it can read, allow it in private windows, reload one that stopped, or remove it. Discover finds more in the Chrome Web Store. A dot on the button marks an extension that needs your attention."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Downloads under the Island."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Chromium's download popup now opens under the Island's Downloads button, and the button clears by itself a few seconds after a download finishes."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Blanc Canvas follows your theme."
+                  },
+                  {
+                    "type": "text",
+                    "value": " Its toolbar and panels take the colors of the theme you chose, in Light and Dark."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Fixed in this beta",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "The Island's Extensions button takes your theme's colors instead of a fixed gray."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "text",
+                    "value": "Open tabs on the closed Island have a little more room between their icons."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Not in this beta yet",
+        "blocks": [
+          {
+            "type": "list",
+            "items": [
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Protected video"
+                  },
+                  {
+                    "type": "text",
+                    "value": " (such as Netflix or Spotify) doesn't play. Blanc Beta shows a notice offering to open the site in the regular Blanc."
+                  }
+                ],
+                "url": null
+              },
+              {
+                "spans": [
+                  {
+                    "type": "strong",
+                    "value": "Sync"
+                  },
+                  {
+                    "type": "text",
+                    "value": " is included but still being checked against the live service, so don't rely on it yet."
+                  }
+                ],
+                "url": null
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "tag": "chromium-beta-2.0.0-beta.20",
     "product": "beta",
     "platform": "mac",

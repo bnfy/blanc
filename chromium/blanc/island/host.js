@@ -252,6 +252,7 @@
   // icons with a Dark image, as shipping reapplies it.
   const darkScheme = matchMedia('(prefers-color-scheme: dark)');
   let bandColorSent = '';  // syncBandColor
+  let bandShade = 0;
   let dockIconKey = '';
   function syncDockIcon() {
     const key = snapshot?.appIcon ? `${snapshot.appIcon}:${darkScheme.matches}` : '';
@@ -430,13 +431,32 @@
     const fromLayer = rgb ? '#' + rgb.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('') : '';
     const next = fromLayer || hex(color) || hex(getComputedStyle(hostRoot).getPropertyValue('--canvas').trim())
       || (darkScheme.matches ? '#0e0e0e' : '#ffffff');
-    // Native glass takes its tone from the band behind it (setNativeGlass).
-    const [r, g, b] = [1, 3, 5].map(i => parseInt(next.slice(i, i + 2), 16));
-    const tone = 0.299 * r + 0.587 * g + 0.114 * b < 128 ? 'dark' : 'light';
-    if (hostRoot.dataset.bandTone !== tone) hostRoot.dataset.bandTone = tone;
     if (next === bandColorSent) return;
     bandColorSent = next;
+    const { tone, shade } = glassBandContrast(next);
+    bandShade = shade;
+    if (hostRoot.dataset.bandTone !== tone) hostRoot.dataset.bandTone = tone;
     request('bandColor', [next]).catch(() => {});
+  }
+
+  // The Mac's Regular material lifts dark colors. On the Studio, #555555
+  // became #696969 and white under Dark Aqua reached #b9b9b9. Allow .05
+  // for the lift in relative luminance, up to .50. Aim for .085 under
+  // light ink to leave room for secondary text as well as the address.
+  function glassBandContrast(hex) {
+    const [r, g, b] = [1, 3, 5].map(i => {
+      const s = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return s <= .04045 ? s / 12.92 : ((s + .055) / 1.055) ** 2.4;
+    });
+    const luminance = .2126 * r + .7152 * g + .0722 * b;
+    // Aqua lifts grays more than saturated colors. Keep the latter on
+    // dark glass until even secondary ink can use the lighter material.
+    const tone = luminance < .30 ? 'dark' : 'light';
+    const material = Math.min(.50, luminance + .05);
+    // Black over sRGB glass scales its channels. A square root gives
+    // a conservative approximation to the inverse transfer curve.
+    const shade = Math.max(0, 1 - Math.sqrt(.085 / material));
+    return { tone, shade };
   }
 
   let splitHeaderKey = '';
@@ -3757,6 +3777,7 @@
     const frames = [strip, floatPill, overlay];
     const header = document.getElementById('headerBackdrop');
     const extensions = document.getElementById('extensionsPanel');
+    const settingsControls = ['settingsSheetTabs', 'settingsSheetClose'].map(id => document.getElementById(id));
     const mark = node => {
       if (!node) return;
       if (enabled) node.dataset.nativeGlass = 'on';
@@ -3774,12 +3795,15 @@
       const cards = panel ? [panel, ...popovers] : [];
       pills.forEach(mark);
       if (cards.length) mark(overlay.contentDocument.documentElement);
-      const toned = [...pills, ...cards, extensions].filter(Boolean);
+      const toned = [...pills, ...cards, extensions, ...settingsControls].filter(Boolean);
       toned.forEach(node => node.removeAttribute('data-glass-dark'));
+      const shaded = [...pills, panel].filter(Boolean);
+      shaded.forEach(node => node.style.removeProperty('--glass-shade'));
       if (!enabled) return;
 
       let raf = 0;
       let last = '';
+      let lastShade = 0;
       const moving = [strip, floatPill.contentDocument?.getElementById('chrome'), ...cards].filter(Boolean);
       // A parent rAF can run BEFORE the overlay's morph step. Read once at
       // layout, after all frames' rAF writes but before paint. Re-observing
@@ -3795,10 +3819,11 @@
         if (raf) return;
         raf = requestAnimationFrame(() => { raf = 0; invalidate(); });
       }
-      for (const node of [...frames, extensions, ...pills, ...cards].filter(Boolean)) {
+      const watched = [...frames, ...toned, settingsSheet];
+      for (const node of watched) {
         sizes.observe(node, { box: 'border-box' });
       }
-      for (const node of [hostRoot, ...frames, extensions, ...pills, ...cards,
+      for (const node of [hostRoot, ...watched,
           overlay.contentDocument?.getElementById('panelAnchor'), overlay.contentDocument?.body,
           ...frames.map(frame => frame.contentDocument?.documentElement),
           strip.contentDocument?.getElementById('strip')].filter(Boolean)) {
@@ -3836,8 +3861,16 @@
           // A closing panel fades as it shrinks; its glass must fade with
           // it, or it lingers as an empty capsule. Whole surfaces send none.
           const opacity = Math.round(parseFloat(style.opacity) * 100) / 100;
-          surfaces.push({ x: box.x + (offset?.x ?? 0), y: box.y + (offset?.y ?? 0),
-            width: box.width, height: box.height, radius, ...(opacity < 1 && { opacity }) });
+          const surface = { x: box.x + (offset?.x ?? 0), y: box.y + (offset?.y ?? 0),
+            width: box.width, height: box.height, radius, ...(opacity < 1 && { opacity }) };
+          // Over the reserved strip the panel sees the browser's solid
+          // band. A floating Island must keep sampling the page throughout.
+          if (node === panel && bandColorSent && surface.y >= 0 && surface.y < stripH() &&
+              !hostRoot.hasAttribute('data-strip-covered') && !hostRoot.hasAttribute('data-strip-hidden')) {
+            surface.bandRGB = parseInt(bandColorSent.slice(1), 16);
+            surface.bandDepth = Math.min(stripH() - surface.y, box.height);
+          }
+          surfaces.push(surface);
         }
 
         // During both halves of the morph the panel replaces the pill. A
@@ -3850,6 +3883,9 @@
           if (!covered && (i || !hostRoot.hasAttribute('data-strip-covered'))) add(pill, frames[i]);
         }
         for (const card of popovers) add(card, overlay);
+        // Settings keeps the pill above it. Only its two floating controls
+        // get material, never the card or the native page inside it.
+        for (const control of settingsControls) add(control);
         if (moving.some(node => node.getAnimations().some(a => a.playState === 'running'))) schedule();
 
         const surface = getComputedStyle(hostRoot).getPropertyValue('--surface').trim();
@@ -3860,6 +3896,13 @@
         const islandDark = hostRoot.dataset.theme ? hostRoot.dataset.theme !== 'light' : !!darkScheme.matches;
         const dark = !islandDark && hostRoot.dataset.bandTone === 'dark';
         toned.forEach(node => node.toggleAttribute('data-glass-dark', dark));
+        // Keep the band and the native rim intact. Only the pill and the
+        // panel need this extra contrast, including in a dark Island.
+        const shade = islandDark || dark ? bandShade : 0;
+        if (shade !== lastShade) {
+          lastShade = shade;
+          shaded.forEach(node => node.style.setProperty('--glass-shade', String(shade)));
+        }
         const next = JSON.stringify([surfaces, tint, dark, innerWidth, stripH(), devicePixelRatio, glassButtons]);
         if (last === next) return;
         last = next;
@@ -3876,8 +3919,7 @@
     };
   }
 
-  // The window's opaque band (including its wallpaper copy) is between the
-  // glass and the controls. Cut through just the parts covered by glass.
+  // The wallpaper copy sits between the glass and the controls.
   function glassBandClip(surfaces) {
     const h = stripH();
     let path = `M0 0H${innerWidth}V${h}H0Z`;
@@ -3887,9 +3929,13 @@
       const r = Math.min(width, height) / 2, cx = x + width / 2, cy = y + height / 2;
       path += `M${cx - r} ${cy}A${r} ${r} 0 1 0 ${cx + r} ${cy}A${r} ${r} 0 1 0 ${cx - r} ${cy}Z`;
     }
-    for (const { x, y, width, height, radius: r } of surfaces) {
-      if (y >= h || y + height <= 0) continue;
-      const right = x + width, bottom = y + height;
+    // AppKit draws a rim outside the view. Clear the extra point plus
+    // half a point for antialiasing, without moving the glass itself.
+    const rim = 1.5;
+    for (const box of surfaces) {
+      const x = box.x - rim, y = box.y - rim, r = box.radius + rim;
+      const right = box.x + box.width + rim, bottom = box.y + box.height + rim;
+      if (y >= h || bottom <= 0) continue;
       const arc = `A${r} ${r} 0 0 1 `;
       path += `M${x + r} ${y}H${right - r}${arc}${right} ${y + r}V${bottom - r}${arc}${right - r} ${bottom}`;
       path += `H${x + r}${arc}${x} ${bottom - r}V${y + r}${arc}${x + r} ${y}Z`;
@@ -4000,6 +4046,7 @@
   function syncFloat() {
     const state = snapshot?.islandAutoHide;
     const root = document.documentElement;
+    root.toggleAttribute('data-strip-hidden', state?.stripHidden === true);
     root.toggleAttribute('data-strip-covered', state?.floating === true || (layout === 'vertical' && state?.stripHidden === true));
     root.style.setProperty('--rail-w', layout === 'vertical' ? `${effectiveRailWidth()}px` : '0px');
     const wanted = AutoHide.floatViewsWanted({ autoHide: state?.enabled === true, style: state?.style, platform: floatPlatform }).pill;

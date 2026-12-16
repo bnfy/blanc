@@ -5,13 +5,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {LINUX_DRAFTS, LOCK_ASSETS, readLinuxHold, acquireLinuxHold, releaseLinuxHold, uploadUnderLinuxHold, deleteUnderLinuxHold,
+import {LINUX_DRAFTS, LOCK_ASSETS, UPLOAD_ATTEMPTS, readLinuxHold, acquireLinuxHold, releaseLinuxHold, uploadUnderLinuxHold, deleteUnderLinuxHold,
   breakLinuxHold} from '../linux/draft-hold.mjs';
 
 const DRAFT = 'fork-linux-candidate';
 // A fake GitHub draft (as windows-draft-hold.test.mjs): uploads without
 // --clobber fail on an existing name.
-function fakeDraft({refuse = () => false} = {}) {
+function fakeDraft({refuse = () => false, failUpload = () => null} = {}) {
   const state = {assets: new Map(), next: 1, calls: []};
   const exec = (command, args) => {
     state.calls.push([command, ...args]);
@@ -23,6 +23,8 @@ function fakeDraft({refuse = () => false} = {}) {
     if (args[0] === 'release' && args[1] === 'upload') {
       const file = args[3], name = path.basename(file), clobber = args.includes('--clobber');
       if (refuse(name) || (state.assets.has(name) && !clobber)) return {status: 1, stdout: '', stderr: 'already exists'};
+      const failure = failUpload(name);
+      if (failure) return {status: 1, stdout: '', stderr: failure};
       const apiUrl = `https://api.github.com/repos/bnfy/blanc/releases/assets/${state.next++}`;
       state.assets.set(name, {name, apiUrl, body: fs.readFileSync(file, 'utf8')});
       return {status: 0, stdout: '', stderr: ''};
@@ -112,3 +114,33 @@ test('an unknown draft is refused', () => {
   assert.throws(() => acquireLinuxHold(io, 'nightly', 'n', 'fork-windows-candidate'), /Linux candidate draft/);
   assert.throws(() => readLinuxHold(io, 'something-else'), /Linux candidate draft/);
 });
+
+const PROTOTYPE = 'blanc-linux-arm64-nightly-prototype.tar.gz';
+const uploadsOf = (state, name) => state.calls.filter(c => c[2] === 'upload' && path.basename(c[4]) === name).length;
+
+test('an upload that fails is tried again under the hold', () => {
+  let failures = 2;
+  const {state, io} = fakeDraft({failUpload: name => name === PROTOTYPE && failures-- > 0 ? 'HTTP 502: Bad Gateway\n' : null});
+  const {owner} = acquireLinuxHold(io, 'nightly', 'n', DRAFT);
+  uploadUnderLinuxHold(io, owner, scratchFile('p'), PROTOTYPE, DRAFT);
+  assert.ok(state.assets.has(PROTOTYPE));
+  assert.equal(uploadsOf(state, PROTOTYPE), 3);
+  assert.ok(state.calls.some(c => c[0] === 'sleep'), 'it waits before trying again');
+});
+
+test('an upload that keeps failing throws with gh\'s own words, cleaned and bounded', () => {
+  assert.equal(UPLOAD_ATTEMPTS, 3);
+  const words = 'Post "https://uploads.github.com/x": write tcp 10.0.0.2:5555->140.82.1.1:443: write: connection reset by peer\u001b[0m\n';
+  const {state, io} = fakeDraft({failUpload: name => name === PROTOTYPE ? words + 'x'.repeat(2000) : null});
+  const {owner} = acquireLinuxHold(io, 'nightly', 'n', DRAFT);
+  let error = null;
+  try { uploadUnderLinuxHold(io, owner, scratchFile('p'), PROTOTYPE, DRAFT); } catch (caught) { error = caught; }
+  assert.ok(error, 'it throws');
+  assert.match(error.message, /Could not upload/);
+  assert.match(error.detail, /connection reset by peer/);
+  assert.match(error.detail, new RegExp(PROTOTYPE.replaceAll('.', '\\.')));
+  assert.doesNotMatch(error.detail, /[\u0000-\u001f\u007f]/);
+  assert.ok(error.detail.length <= 600, `detail is ${error.detail.length} characters`);
+  assert.equal(uploadsOf(state, PROTOTYPE), UPLOAD_ATTEMPTS);
+});
+

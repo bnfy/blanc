@@ -2,6 +2,7 @@
 #include "blanc/browser/ui/island_glass_mac.h"
 
 #import <AppKit/AppKit.h>
+#import <QuartzCore/QuartzCore.h>
 
 #include <algorithm>
 #include <cmath>
@@ -29,8 +30,79 @@ API_AVAILABLE(macos(26.0))
 }
 @end
 
+// Regular glass samples beyond the window, even through a fully opaque
+// browser band. A blue window above Blanc turned the top of the panel blue.
+// Render just the band portion of the same material against its real solid
+// background in a separate layer. Fade back to the live glass before the
+// page starts so the page still refracts as it scrolls.
+API_AVAILABLE(macos(26.0))
+@interface BlancIslandGlassBand : NSView
+- (void)setDepth:(CGFloat)depth radius:(CGFloat)radius color:(NSColor*)color;
+@end
+
+@implementation BlancIslandGlassBand {
+  NSView* _band;
+  BlancIslandGlassSurface* _material;
+  CGFloat _depth;
+}
+
+- (instancetype)initWithFrame:(NSRect)frame {
+  self = [super initWithFrame:frame];
+  if (!self) return nil;
+  _band = [[NSView alloc] initWithFrame:NSZeroRect];
+  _band.wantsLayer = YES;
+  _band.layer.masksToBounds = YES;
+  _band.layer.cornerCurve = kCACornerCurveContinuous;
+  _band.layer.maskedCorners = kCALayerMinXMaxYCorner | kCALayerMaxXMaxYCorner;
+  _band.layer.shouldRasterize = YES;
+  CAGradientLayer* fade = [CAGradientLayer layer];
+  fade.startPoint = CGPointMake(0.5, 1);
+  fade.endPoint = CGPointMake(0.5, 0);
+  fade.colors = @[ (__bridge id)NSColor.blackColor.CGColor,
+                   (__bridge id)NSColor.clearColor.CGColor ];
+  fade.locations = @[ @0.28, @0.95 ];
+  _band.layer.mask = fade;
+  [self addSubview:_band];
+  if (@available(macOS 26, *)) {
+    _material = [[BlancIslandGlassSurface alloc] initWithFrame:frame];
+    _material.style = NSGlassEffectViewStyleRegular;
+    [_band addSubview:_material];
+  }
+  return self;
+}
+
+- (void)setDepth:(CGFloat)depth radius:(CGFloat)radius color:(NSColor*)color {
+  _depth = depth;
+  _band.layer.backgroundColor = color.CGColor;
+  _band.layer.cornerRadius = radius;
+  _material.cornerRadius = radius;
+  self.needsLayout = YES;
+}
+
+- (void)viewDidChangeBackingProperties {
+  [super viewDidChangeBackingProperties];
+  self.needsLayout = YES;
+}
+
+- (void)layout {
+  [super layout];
+  const CGFloat height = NSHeight(self.bounds);
+  const CGFloat width = NSWidth(self.bounds);
+  const CGFloat depth = std::min(_depth, height);
+  _band.frame = NSMakeRect(0, height - depth, width, depth);
+  _band.layer.rasterizationScale = self.window.backingScaleFactor ?: 1;
+  _band.layer.mask.frame = _band.bounds;
+  // Keep the lower corners outside the cut, even during the opening morph.
+  _material.frame = NSMakeRect(0, depth - height, width, height);
+}
+@end
+
 namespace blanc {
 namespace {
+
+// The browser window's corners on macOS 26: BrowserNativeWidgetWindow's
+// -_getCachedWindowCornerRadius (components/remote_cocoa/app_shim).
+constexpr CGFloat kBrowserWindowCornerRadius = 20.0;
 
 class IslandGlass final : public IslandGlassMac {
  public:
@@ -58,6 +130,7 @@ class IslandGlass final : public IslandGlassMac {
                                        if (weak) weak->UpdateMouse();
                                        return event;
                                      }];
+    ClipCorners();
     Sync();
   }
 
@@ -71,6 +144,7 @@ class IslandGlass final : public IslandGlassMac {
 
   void Layout(bool page_fullscreen) override {
     page_fullscreen_ = page_fullscreen;
+    ClipCorners();
     Sync();
     UpdateMouse();
   }
@@ -142,6 +216,24 @@ class IslandGlass final : public IslandGlassMac {
               dark_ ? [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua]
                     : nil;
         }
+        const auto rgb = rect->FindInt("bandRGB");
+        const double depth = std::clamp(number("bandDepth"), 0.0, height);
+        if (rgb && *rgb >= 0 && *rgb <= 0xffffff && depth > 0) {
+          BlancIslandGlassBand* band = nil;
+          if ([effect.contentView isKindOfClass:[BlancIslandGlassBand class]])
+            band = static_cast<BlancIslandGlassBand*>(effect.contentView);
+          if (!band) {
+            band = [[BlancIslandGlassBand alloc] initWithFrame:effect.bounds];
+            effect.contentView = band;
+          }
+          NSColor* color = [NSColor colorWithSRGBRed:((*rgb >> 16) & 255) / 255.0
+                                               green:((*rgb >> 8) & 255) / 255.0
+                                                blue:(*rgb & 255) / 255.0
+                                               alpha:1];
+          [band setDepth:depth radius:radius color:color];
+        } else if (effect.contentView) {
+          effect.contentView = nil;
+        }
       }
       while (surfaces_.count > index) {
         [surfaces_.lastObject removeFromSuperview];
@@ -210,6 +302,24 @@ class IslandGlass final : public IslandGlassMac {
     tint_ = -1;
     color_ = nil;
     dark_ = false;
+  }
+
+  // This window lies over the whole browser view but is a window of its own,
+  // so macOS never rounds it with the browser window: the Island's band drew
+  // square top corners over the window's round ones (beta.21). Clip to the
+  // browser window's corners, and to none in full screen, where it has none.
+  void ClipCorners() {
+    NSWindow* window = window_;
+    NSView* content = window.contentView;
+    if (!content) return;
+    const bool full_screen =
+        (window.parentWindow.styleMask & NSWindowStyleMaskFullScreen) != 0;
+    const CGFloat radius = full_screen ? 0 : kBrowserWindowCornerRadius;
+    content.wantsLayer = YES;
+    CALayer* layer = content.layer;
+    if (layer.cornerRadius != radius) layer.cornerRadius = radius;
+    layer.cornerCurve = kCACornerCurveContinuous;
+    layer.masksToBounds = YES;
   }
 
   void Sync() {
