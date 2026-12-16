@@ -3345,7 +3345,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-darwin-arm64@0.35.6",
       "name": "@img/sharp-darwin-arm64",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3367,7 +3367,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -3398,7 +3398,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-darwin-x64@0.35.6",
       "name": "@img/sharp-darwin-x64",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3420,7 +3420,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -3451,7 +3451,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-freebsd-wasm32@0.35.6",
       "name": "@img/sharp-freebsd-wasm32",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3469,7 +3469,7 @@
       "properties": [
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -3500,7 +3500,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-arm64@1.3.5",
       "name": "@img/sharp-libvips-darwin-arm64",
       "version": "1.3.5",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3522,7 +3522,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -3553,7 +3553,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-libvips-darwin-x64@1.3.5",
       "name": "@img/sharp-libvips-darwin-x64",
       "version": "1.3.5",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3575,7 +3575,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -3606,7 +3606,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm@1.3.5",
       "name": "@img/sharp-libvips-linux-arm",
       "version": "1.3.5",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3628,7 +3628,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -3659,7 +3659,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-arm64@1.3.5",
       "name": "@img/sharp-libvips-linux-arm64",
       "version": "1.3.5",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3681,7 +3681,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -3712,7 +3712,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-ppc64@1.3.5",
       "name": "@img/sharp-libvips-linux-ppc64",
       "version": "1.3.5",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3734,7 +3734,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -3765,7 +3765,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-riscv64@1.3.5",
       "name": "@img/sharp-libvips-linux-riscv64",
       "version": "1.3.5",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3787,7 +3787,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -3818,7 +3818,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-s390x@1.3.5",
       "name": "@img/sharp-libvips-linux-s390x",
       "version": "1.3.5",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3840,7 +3840,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -3871,7 +3871,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-libvips-linux-x64@1.3.5",
       "name": "@img/sharp-libvips-linux-x64",
       "version": "1.3.5",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3893,7 +3893,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -3924,7 +3924,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-arm64@1.3.5",
       "name": "@img/sharp-libvips-linuxmusl-arm64",
       "version": "1.3.5",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3946,7 +3946,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -3977,7 +3977,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-libvips-linuxmusl-x64@1.3.5",
       "name": "@img/sharp-libvips-linuxmusl-x64",
       "version": "1.3.5",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -3999,7 +3999,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4030,7 +4030,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-linux-arm@0.35.6",
       "name": "@img/sharp-linux-arm",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4052,7 +4052,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4083,7 +4083,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-linux-arm64@0.35.6",
       "name": "@img/sharp-linux-arm64",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4105,7 +4105,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4136,7 +4136,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-linux-ppc64@0.35.6",
       "name": "@img/sharp-linux-ppc64",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4158,7 +4158,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4189,7 +4189,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-linux-riscv64@0.35.6",
       "name": "@img/sharp-linux-riscv64",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4211,7 +4211,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4242,7 +4242,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-linux-s390x@0.35.6",
       "name": "@img/sharp-linux-s390x",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4264,7 +4264,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4295,7 +4295,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-linux-x64@0.35.6",
       "name": "@img/sharp-linux-x64",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4317,7 +4317,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4348,7 +4348,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-arm64@0.35.6",
       "name": "@img/sharp-linuxmusl-arm64",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4370,7 +4370,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4401,7 +4401,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-linuxmusl-x64@0.35.6",
       "name": "@img/sharp-linuxmusl-x64",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4423,7 +4423,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4454,7 +4454,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-wasm32@0.35.6",
       "name": "@img/sharp-wasm32",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4470,7 +4470,7 @@
       "properties": [
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4497,7 +4497,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-webcontainers-wasm32@0.35.6",
       "name": "@img/sharp-webcontainers-wasm32",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4519,7 +4519,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4546,7 +4546,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-win32-arm64@0.35.6",
       "name": "@img/sharp-win32-arm64",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4566,7 +4566,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4597,7 +4597,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-win32-ia32@0.35.6",
       "name": "@img/sharp-win32-ia32",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4617,7 +4617,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -4648,7 +4648,7 @@
       "bom-ref": "pkg:npm/%40img/sharp-win32-x64@0.35.6",
       "name": "@img/sharp-win32-x64",
       "version": "0.35.6",
-      "scope": "required",
+      "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
@@ -4668,7 +4668,7 @@
         },
         {
           "name": "blanc:development",
-          "value": "false"
+          "value": "true"
         },
         {
           "name": "blanc:lockPath",
@@ -12525,14 +12525,14 @@
     },
     {
       "type": "library",
-      "bom-ref": "pkg:npm/three@0.186.1",
+      "bom-ref": "pkg:npm/three@0.187.0",
       "name": "three",
-      "version": "0.186.1",
+      "version": "0.187.0",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "6e515ea9be3dc110921941a3ee0b697e74861f2da5c0393de11854992d5cfe14dbcbbd24bc285b5a9909e0f9b5dfdd0bab3cef4e6ce05ca1cf11a7c9c026fc8c"
+          "content": "422bbb47e0a687c0acb59b18d6e24e4969d595fa3b66d34b57b985f0996d9372c1dc0b43bbd71166572744a90093c638cfa28ac37e73ed8ed4addee3598f1eb4"
         }
       ],
       "licenses": [
@@ -12542,7 +12542,7 @@
           }
         }
       ],
-      "purl": "pkg:npm/three@0.186.1",
+      "purl": "pkg:npm/three@0.187.0",
       "properties": [
         {
           "name": "blanc:development",
@@ -12564,7 +12564,7 @@
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/three/-/three-0.186.1.tgz"
+          "url": "https://registry.npmjs.org/three/-/three-0.187.0.tgz"
         }
       ]
     },
@@ -13881,7 +13881,7 @@
         "pkg:npm/%40fontsource-variable/inter@5.3.0",
         "pkg:npm/astro@7.3.5",
         "pkg:npm/sharp@0.35.6",
-        "pkg:npm/three@0.186.1"
+        "pkg:npm/three@0.187.0"
       ]
     },
     {
@@ -15364,7 +15364,7 @@
       ]
     },
     {
-      "ref": "pkg:npm/three@0.186.1",
+      "ref": "pkg:npm/three@0.187.0",
       "dependsOn": []
     },
     {
