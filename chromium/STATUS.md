@@ -21,6 +21,13 @@ hardware stays pending.
 
 ## Current work
 
+- **2026-12-16 — The Extensions button follows the Island's glass tone.**
+  The button and attention dot use the child widget's theme with a dark
+  color mode on dark glass. The WebUI keeps its own appearance. On the Mac
+  Studio at 1x over #111318, the puzzle piece went from 1.18:1 to 8.12:1
+  at rest, with 7.68:1 on hover and 5.86:1 dimmed. Patch 0124 still has
+  3 paths and 17 hunks. Liquid Glass remains off by default.
+
 - **2026-12-16 — Liquid Glass fixes for the open Island and Settings (glass still off by default).**
   The cool gray at the top of the open Island came from AppKit's Regular
   glass sampling colors outside the browser window, even over the opaque
@@ -31,8 +38,9 @@ hardware stays pending.
   the rim (`bcc979bce`). Settings' tabs and Close float on glass above the
   card, the owner's option 1 (`5c23dd174`). Checked on the Mac Studio
   (macOS 27.3, 1x) by pixels; not yet on the MacBook Neo (A18 Pro, 2x),
-  where the owner saw the edges. Still open: the Extensions icon on a dark
-  capsule (1.18:1) and the address text on mid-gray pages (3.29:1, 3.69:1).
+  where the owner saw the edges. That run also found low contrast for the
+  Extensions icon on a dark capsule (1.18:1) and the address text on
+  mid-gray pages (3.29:1, 3.69:1).
 
 - **2026-12-16 — Liquid Glass off by default again (owner decision).**
   The owner turned the Island's native glass back off for beta.23: "it's not

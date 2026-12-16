@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
-index bf8bc46..f82b65b 100644
+index bf8bc46..635bb93 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.cc
 @@ -5,6 +5,9 @@
@@ -22,16 +22,20 @@ index bf8bc46..f82b65b 100644
  #include "ui/views/accessibility/view_accessibility.h"
  #include "ui/native_theme/native_theme.h"
  #include "ui/views/animation/ink_drop.h"
-@@ -29,6 +35,8 @@
+@@ -29,6 +35,12 @@
  #include "ui/views/animation/flood_fill_ink_drop_ripple.h"
  #include "ui/views/controls/highlight_path_generator.h"
  #include "ui/views/controls/button/button_controller.h"
 +#include "ui/views/controls/dot_indicator.h"
 +#include "ui/views/view_class_properties.h"
++
++#if BUILDFLAG(IS_MAC)
++#include "blanc/browser/ui/island_glass_mac.h"
++#endif
  
  ExtensionsToolbarButton::ExtensionsToolbarButton(
      BrowserWindowInterface* browser,
-@@ -54,6 +62,14 @@ ExtensionsToolbarButton::ExtensionsToolbarButton(
+@@ -54,6 +66,14 @@ ExtensionsToolbarButton::ExtensionsToolbarButton(
        ExtensionsToolbarViewModel::ExtensionsToolbarButtonState::kDefault));
  
    if (blanc_prototype::IsIslandWindow(browser_)) {
@@ -46,7 +50,7 @@ index bf8bc46..f82b65b 100644
      // Match Blanc's 26px circular action hover while retaining the native anchor.
      views::InstallFixedSizeCircleHighlightPathGenerator(this, 13);
      views::InkDrop::Get(this)->SetCreateHighlightCallback(base::BindRepeating(
-@@ -110,6 +126,8 @@ ExtensionsToolbarButton::ExtensionsToolbarButton(
+@@ -110,6 +130,8 @@ ExtensionsToolbarButton::ExtensionsToolbarButton(
  }
  
  ExtensionsToolbarButton::~ExtensionsToolbarButton() {
@@ -55,7 +59,7 @@ index bf8bc46..f82b65b 100644
    if (extensions_menu_widget_) {
      extensions_menu_widget_->CloseNow();
    }
-@@ -140,6 +158,14 @@ void ExtensionsToolbarButton::OnBoundsChanged(
+@@ -140,6 +162,14 @@ void ExtensionsToolbarButton::OnBoundsChanged(
      return;
    }
    const int icon_size = GetIconSize();
@@ -70,16 +74,43 @@ index bf8bc46..f82b65b 100644
    gfx::Insets new_insets;
    if (icon_size < current_size.width()) {
      const int diff = current_size.width() - icon_size;
-@@ -154,6 +180,28 @@ void ExtensionsToolbarButton::OnBoundsChanged(
+@@ -154,6 +184,55 @@ void ExtensionsToolbarButton::OnBoundsChanged(
    SetLayoutInsets(new_insets);
  }
  
 +void ExtensionsToolbarButton::OnThemeChanged() {
 +  ToolbarChipButton::OnThemeChanged();
-+  if (!blanc_dot_ || !GetColorProvider())
++  UpdateBlancDotColor();
++}
++
++void ExtensionsToolbarButton::SetBlancGlassTone(std::optional<bool> dark) {
++  if (blanc_glass_dark_ == dark)
++    return;
++  blanc_glass_dark_ = dark;
++  if (!GetWidget())
++    return;
++  UpdateIcon();
++  UpdateBlancDotColor();
++}
++
++const ui::ColorProvider* ExtensionsToolbarButton::BlancColors() const {
++#if BUILDFLAG(IS_MAC)
++  if (blanc_glass_dark_.value_or(false)) {
++    if (const auto* colors = blanc_prototype::DarkIslandColors(GetWidget()))
++      return colors;
++  }
++#endif
++  return GetColorProvider();
++}
++
++void ExtensionsToolbarButton::UpdateBlancDotColor() {
++  if (!blanc_dot_)
++    return;
++  const ui::ColorProvider* colors = BlancColors();
++  if (!colors)
 +    return;
 +  // Solid and opaque: the Island draws the pill, so no ring could match it.
-+  const SkColor surface = GetColorProvider()->GetColor(ui::kColorSysSurface);
++  const SkColor surface = colors->GetColor(ui::kColorSysSurface);
 +  constexpr SkColor kAttentionAmber = 0xffe69a12;
 +  const auto amber = color_utils::BlendForMinContrast(
 +      kAttentionAmber, surface, std::nullopt, 3.3f);
@@ -99,7 +130,7 @@ index bf8bc46..f82b65b 100644
  void ExtensionsToolbarButton::UpdateState(
      ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state) {
    // this check can probably be removed since UpdateState() is called from
-@@ -162,6 +210,23 @@ void ExtensionsToolbarButton::UpdateState(
+@@ -162,6 +241,23 @@ void ExtensionsToolbarButton::UpdateState(
    CHECK(base::FeatureList::IsEnabled(
        extensions_features::kExtensionsMenuAccessControl));
  
@@ -123,7 +154,7 @@ index bf8bc46..f82b65b 100644
    SetVectorIcon(ExtensionsToolbarViewModel::GetToolbarButtonIcon(state));
    UpdateCachedTooltipText(state);
    GetViewAccessibility().SetName(
-@@ -226,10 +291,30 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
+@@ -226,10 +322,31 @@ bool ExtensionsToolbarButton::GetExtensionsMenuShowing() const {
  SkColor ExtensionsToolbarButton::GetForegroundColor(ButtonState state) const {
    if (!blanc_prototype::IsIslandWindow(browser_) || state == STATE_DISABLED)
      return ToolbarChipButton::GetForegroundColor(state);
@@ -132,11 +163,9 @@ index bf8bc46..f82b65b 100644
 -    return dark ? SkColorSetRGB(245, 245, 245) : SkColorSetRGB(17, 17, 17);
 -  return dark ? SkColorSetRGB(156, 156, 156) : SkColorSetRGB(107, 107, 107);
 +  // Blanc: the theme's colors, as the Island's own buttons draw them
-+  // (.pill-btn: the glyph ink, the accent on hover, the dim ink at 45% when
-+  // disabled). On macOS glass the button lives in the Island's own window,
-+  // where the Island deepens the accent (light only) and the dim ink toward
-+  // the ink (prototype.css, --glass-accent and --glass-secondary).
-+  const ui::ColorProvider* colors = GetColorProvider();
++  // (.pill-btn: the glyph ink and the accent on hover). In its own window
++  // the Island deepens the light accent toward the ink (--glass-accent).
++  const ui::ColorProvider* colors = BlancColors();
 +  if (!colors)
 +    return ToolbarChipButton::GetForegroundColor(state);
 +  const SkColor ink = colors->GetColor(ui::kColorSysOnSurface);
@@ -147,8 +176,11 @@ index bf8bc46..f82b65b 100644
 +               ? color_utils::AlphaBlend(ink, accent, SkAlpha{128})
 +               : accent;
 +  }
-+  // Dimmed like the pill's disabled buttons; hovering still shows it opens
-+  // the Extensions panel.
++  // Even with every extension blocked, the menu still opens. Disabled
++  // ink at 45% fell to 2.45:1 on dark glass. Use 65% of the theme ink on
++  // live material and keep the disabled treatment on solid surfaces.
++  if (blanc_dimmed_ && blanc_glass_dark_.has_value())
++    return SkColorSetA(ink, 166);
 +  if (blanc_dimmed_) {
 +    const SkColor dim = colors->GetColor(ui::kColorSysOnSurfaceSecondary);
 +    return SkColorSetA(
@@ -158,7 +190,7 @@ index bf8bc46..f82b65b 100644
  }
  
  int ExtensionsToolbarButton::GetIconSize() const {
-@@ -245,6 +330,28 @@ int ExtensionsToolbarButton::GetIconSize() const {
+@@ -245,6 +362,28 @@ int ExtensionsToolbarButton::GetIconSize() const {
  
  void ExtensionsToolbarButton::UpdateCachedTooltipText(
      ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state) {
@@ -188,18 +220,19 @@ index bf8bc46..f82b65b 100644
        ExtensionsToolbarViewModel::GetToolbarButtonTooltipText(state));
  }
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
-index 1d87900..ee593a8 100644
+index 1d87900..9ba53c7 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_button.h
-@@ -6,6 +6,7 @@
+@@ -6,6 +6,8 @@
  #define CHROME_BROWSER_UI_VIEWS_EXTENSIONS_EXTENSIONS_TOOLBAR_BUTTON_H_
  
  #include <memory>
++#include <optional>
 +#include <string>
  
  #include "base/memory/raw_ptr.h"
  #include "base/memory/weak_ptr.h"
-@@ -20,6 +21,12 @@
+@@ -20,6 +22,12 @@
  class BrowserWindowInterface;
  class ExtensionsToolbarDesktop;
  class ExtensionsMenuCoordinator;
@@ -212,15 +245,16 @@ index 1d87900..ee593a8 100644
  
  // Button in the toolbar that provides access to the corresponding extensions
  // menu.
-@@ -40,6 +47,7 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
+@@ -40,6 +48,8 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
    void ToggleExtensionsMenu();
  
    bool GetExtensionsMenuShowing() const;
 +  bool HasBlancAttention() const;
++  void SetBlancGlassTone(std::optional<bool> dark);
  
    void UpdateState(
        ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state);
-@@ -49,6 +57,7 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
+@@ -49,6 +59,7 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
        const views::SizeBounds& available_size) const override;
    gfx::Size GetMinimumSize() const override;
    void OnBoundsChanged(const gfx::Rect& previous_bounds) override;
@@ -228,13 +262,17 @@ index 1d87900..ee593a8 100644
  
    void UpdateCachedTooltipText(
        ExtensionsToolbarViewModel::ExtensionsToolbarButtonState state);
-@@ -60,6 +69,16 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
+@@ -60,6 +71,20 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
    int GetIconSize() const override;
    SkColor GetForegroundColor(ButtonState state) const override;
  
 +  // Blanc: no extension may run on the current page, so the Island dims the
 +  // button (UpdateState).
 +  bool blanc_dimmed_ = false;
++  // No value for solid chrome, including Reduce Transparency.
++  std::optional<bool> blanc_glass_dark_;
++  const ui::ColorProvider* BlancColors() const;
++  void UpdateBlancDotColor();
 +  void SetBlancAttention(std::u16string notice);
 +  // Direct child, owned by View. The watch stops before child teardown.
 +  raw_ptr<views::DotIndicator> blanc_dot_ = nullptr;
@@ -245,7 +283,7 @@ index 1d87900..ee593a8 100644
    // A lock to keep the button pressed when a popup is visible.
    std::unique_ptr<views::MenuButtonController::PressedLock> pressed_lock_;
  
-@@ -78,6 +97,8 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
+@@ -78,6 +103,8 @@ class ExtensionsToolbarButton : public ToolbarChipButton,
    // Observation over the menu widget.
    base::ScopedObservation<views::Widget, views::WidgetObserver>
        extension_menu_observation_{this};

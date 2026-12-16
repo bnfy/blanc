@@ -430,6 +430,8 @@ static_assert(BUILDFLAG(ENABLE_UPDATE_NOTIFICATIONS));
 #include "ui/base/webui/web_ui_util.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
+#include "ui/color/color_provider_key.h"
+#include "ui/color/color_provider_manager.h"
 #include "ui/gfx/image/image.h"
 #include "ui/gfx/image/image_skia_operations.h"
 #include "ui/gfx/color_utils.h"
@@ -2795,6 +2797,7 @@ void ConvertPointToIsland(const views::View* source, const views::View* island, 
 // Phase 4 spike: native Liquid Glass for the Island's own window (below).
 void CreateIslandGlass(Owner* owner);
 void SendGlassButtons(Owner* owner);
+void SetIslandGlassTone(Owner* owner, std::optional<bool> dark);
 // The key window follows focus between the Island's window and the browser's.
 void ActivateIslandWindow(Owner* owner);
 void ActivateBrowserWindow(Owner* owner);
@@ -7505,6 +7508,8 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
     CreateIslandGlass(owner);
   }
   void SendGlassState(bool enabled) {
+    if (!enabled)
+      SetIslandGlassTone(GetOwner(web_ui()->GetWebContents()), std::nullopt);
     if (!IsJavascriptAllowed() || !IsIslandHost()) return;
     web_ui()->CallJavascriptFunctionUnsafe("blancPrototypeEvent",
         base::Value("nativeGlass"), base::Value(enabled));
@@ -7588,6 +7593,7 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
 #if BUILDFLAG(IS_MAC)
       if (owner->glass && web_ui()->GetRenderFrameHost() ==
                               web_ui()->GetWebContents()->GetPrimaryMainFrame()) {
+        SetIslandGlassTone(owner, std::nullopt);
         owner->glass.reset();
       }
 #endif
@@ -13789,9 +13795,10 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
           content::HostZoomMap::GetZoomLevel(contents));
       gfx::Point origin;
       views::View::ConvertPointToWidget(owner->view, &origin);
+      const bool dark = args[2].GetBool();
+      SetIslandGlassTone(owner, dark);
       owner->glass->SetSurfaces(args[0].GetList(), args[1].GetInt(),
-                                args[2].GetBool(), zoom,
-                                origin.OffsetFromOrigin());
+                                dark, zoom, origin.OffsetFromOrigin());
       reply(true, base::Value());
       return;
     }
@@ -17265,6 +17272,17 @@ class IslandWindowDelegate : public views::WidgetDelegate {
   bool OnCloseRequested(views::Widget::ClosedReason) override { return false; }
 };
 
+// Keep the widget's inherited key intact. A widget-wide mode override also
+// changes prefers-color-scheme in the host that decides the glass tone.
+class IslandWidget : public views::Widget {
+ public:
+  const ui::ColorProvider* DarkColors() const {
+    auto key = GetColorProviderKey();
+    key.color_mode = ui::ColorProviderKey::ColorMode::kDark;
+    return ui::ColorProviderManager::Get().GetColorProviderFor(key);
+  }
+};
+
 class IslandWindow : public views::WidgetObserver {
  public:
   IslandWindow(views::Widget* browser, views::View* browser_view)
@@ -17279,13 +17297,13 @@ class IslandWindow : public views::WidgetObserver {
     // Until the glass's pointer watch runs, the page keeps every click.
     params.accept_events = false;
     params.name = "BlancIslandWindow";
-    widget_ = std::make_unique<views::Widget>();
+    widget_ = std::make_unique<IslandWidget>();
     widget_->Init(std::move(params));
     widget_->SetContentsView(std::make_unique<views::View>());
     observations_.AddObservation(browser);
     observations_.AddObservation(widget_.get());
   }
-  views::Widget* widget() { return widget_.get(); }
+  IslandWidget* widget() { return widget_.get(); }
   views::Widget* browser() { return browser_; }
 
   void OnWidgetDestroying(views::Widget* widget) override;
@@ -17304,7 +17322,7 @@ class IslandWindow : public views::WidgetObserver {
   raw_ptr<views::Widget> browser_;
   raw_ptr<views::View> browser_view_;
   IslandWindowDelegate delegate_;
-  std::unique_ptr<views::Widget> widget_;
+  std::unique_ptr<IslandWidget> widget_;
   std::unique_ptr<views::Widget::PaintAsActiveLock> paint_as_active_;
   base::ScopedMultiSourceObservation<views::Widget, views::WidgetObserver> observations_{this};
 };
@@ -17349,6 +17367,14 @@ IslandWindow* IslandWindowFor(Owner* owner) {
   for (auto& [browser, window] : IslandWindows())
     if (window->widget() == widget) return window.get();
   return nullptr;
+}
+
+void SetIslandGlassTone(Owner* owner, std::optional<bool> dark) {
+  auto* browser_view = owner && owner->view ? BrowserViewFor(owner) : nullptr;
+  auto* container = browser_view && browser_view->toolbar()
+      ? browser_view->toolbar()->extensions_container_for_testing() : nullptr;
+  if (auto* button = container ? container->GetExtensionsButton() : nullptr)
+    button->SetBlancGlassTone(dark);
 }
 
 void ActivateIslandWindow(Owner* owner) {
@@ -17413,6 +17439,14 @@ void CreateIslandGlass(Owner* owner) {
 }
 
 }  // namespace
+
+const ui::ColorProvider* DarkIslandColors(const views::Widget* widget) {
+  for (const auto& [browser, window] : IslandWindows()) {
+    if (window && window->widget() == widget)
+      return window->widget()->DarkColors();
+  }
+  return nullptr;
+}
 #endif
 
 views::View* IslandViewIn(const views::View* parent) {
