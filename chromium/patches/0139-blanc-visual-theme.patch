@@ -240,7 +240,17 @@ diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/
  
  function blancTokens(p: BlancPalette): Record<string, string> {
    return {
-@@ -229,9 +276,9 @@
+@@ -223,15 +270,18 @@
+     '--color-toggle-button-thumb-on': p.onAccent,
+     '--color-sys-tonal-container': p.accentDim,
+     '--color-sys-on-tonal-container': p.text,
+-    '--cr-hover-background-color': p.accentDim,
++    // Halfway from the card to the page, as the Island's --row-hover is.
++    // accentDim is nearly the page color, so a hovered row in a card read
++    // as a hole in it.
++    '--cr-hover-background-color': `color-mix(in srgb, ${p.bg} 50%, ${p.raised})`,
+     '--color-sys-divider': p.border,
+     '--color-sys-neutral-outline': p.border,
      '--color-sys-tonal-outline': p.border,
      '--cr-separator-line': `1px solid ${p.border}`,
      '--blanc-separator-color': p.border,
@@ -252,7 +262,7 @@ diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/
      // Dialogs are Blanc's cards too, not Chromium's cool gray in Dark.
      '--cr-dialog-background-color': p.raised,
      '--cr-dialog-border-radius': '14px',
-@@ -264,6 +311,7 @@
+@@ -264,6 +314,7 @@
      '--cr-centered-card-width-percentage': '1',
      '--cr-centered-card-min-width': '0',
      '--color-radio-button-foreground-checked': p.accent,
@@ -260,7 +270,7 @@ diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/
      '--blanc-raised': p.raised,
      '--blanc-accent-ring': p.accentDim,
      '--blanc-select-chevron':
-@@ -276,26 +324,26 @@
+@@ -276,26 +327,26 @@
    };
  }
  
@@ -294,7 +304,7 @@ diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/
    // Chromium sets its own system-ui stack on body, which every shadow tree
    // inherits, so the face and the body size go there too.
    document.body.style.fontFamily = root.style.fontFamily;
-@@ -309,7 +357,7 @@
+@@ -309,7 +360,7 @@
      return;
    }
    const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
@@ -303,7 +313,7 @@ diff --git a/chrome/browser/resources/settings/blanc_settings_proxy.ts b/chrome/
    document.fonts.add(await face.load());
  }
  
-@@ -321,15 +369,15 @@
+@@ -321,15 +372,15 @@
  }
  
  blancSettings.get().then(state => {
