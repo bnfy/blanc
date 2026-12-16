@@ -136,6 +136,7 @@
 #include "content/browser/renderer_host/initiator_navigation_state_impl.h"
 #include "content/browser/renderer_host/ipc_utils.h"
 #include "content/browser/renderer_host/local_network_access_util.h"
+#include "content/browser/renderer_host/media/document_media_stream_host_tracker.h"
 #include "content/browser/renderer_host/media/peer_connection_tracker_host.h"
 #include "content/browser/renderer_host/mixed_content_checker.h"
 #include "content/browser/renderer_host/navigation_controller_impl.h"
@@ -154,6 +155,7 @@
 #include "content/browser/renderer_host/render_process_host_impl.h"
 #include "content/browser/renderer_host/render_view_host_delegate.h"
 #include "content/browser/renderer_host/render_view_host_impl.h"
+#include "content/browser/renderer_host/render_widget_host_delegate.h"
 #include "content/browser/renderer_host/render_widget_host_factory.h"
 #include "content/browser/renderer_host/render_widget_host_impl.h"
 #include "content/browser/renderer_host/render_widget_host_view_base.h"
@@ -796,8 +798,9 @@ void StartDownload(
 network::mojom::TrustTokenOperationPolicyVerdict
 DetermineWhetherToForbidTrustTokenOperation(
     const network::PermissionsPolicy* permissions_policy,
-    network::mojom::TrustTokenOperationType operation) {
-  if (!permissions_policy) {
+    network::mojom::TrustTokenOperationType operation,
+    bool is_pdf) {
+  if (is_pdf || !permissions_policy) {
     return network::mojom::TrustTokenOperationPolicyVerdict::kForbid;
   }
 
@@ -834,6 +837,9 @@ network::mojom::TrustTokenOperationPolicyVerdict
 DetermineAfterCommitWhetherToForbidTrustTokenOperation(
     RenderFrameHostImpl& impl,
     const network::mojom::TrustTokenOperationType& operation) {
+  if (impl.GetSiteInstance()->IsPdf() || impl.GetProcess()->IsPdf()) {
+    return network::mojom::TrustTokenOperationPolicyVerdict::kForbid;
+  }
   switch (operation) {
     case network::mojom::TrustTokenOperationType::kRedemption:
     case network::mojom::TrustTokenOperationType::kSigning:
@@ -2144,25 +2150,7 @@ class RenderFrameHostImpl::SubresourceLoaderFactoriesConfig {
         frame.document_associated_data_->NetworkRestrictionsId();
 
     result.cookie_setting_overrides_ =
-        frame.document_associated_data_->cookie_setting_overrides();
-
-    // Determine if the frame's sandboxing policy contains the
-    // `allow-same-site-none-cookies` value and a CookieSettingOverride should
-    // be applied so SameSite=None cookies are included in requests from this
-    // context. See
-    // https://github.com/explainers-by-googlers/csp-sandbox-allow-same-site-none-cookies
-    if (frame.HasPolicyContainerHost() &&
-        IsOriginSandboxedWithAllowSameSiteNoneCookiesValue(
-            frame.active_sandbox_flags()) &&
-        frame.AncestorsAllowSameSiteNoneCookiesOverride(result.origin())) {
-      result.cookie_setting_overrides_.Put(
-          net::CookieSettingOverride::kAllowSameSiteNoneCookiesInSandbox);
-    }
-
-    if (frame.GetSiteInstance()->IsPrivileged()) {
-      result.cookie_setting_overrides_.Put(
-          net::CookieSettingOverride::kForceAllowCookies);
-    }
+        CookieSettingOverridesForLastCommittedNavigation(frame);
 
     result.renderer_accessible_http_cache_write_enabled_ =
         frame.document_associated_data_
@@ -2218,34 +2206,24 @@ class RenderFrameHostImpl::SubresourceLoaderFactoriesConfig {
           navigation_request.ComputePermissionsPolicyForCommit(result.origin());
       permissions_policy = pending_permissions_policy.get();
     }
+    const bool is_pdf =
+        navigation_request.IsPdf() ||
+        navigation_request.GetRenderFrameHost()->GetSiteInstance()->IsPdf() ||
+        navigation_request.GetRenderFrameHost()->GetProcess()->IsPdf();
     result.trust_token_redemption_policy_ =
         DetermineWhetherToForbidTrustTokenOperation(
             permissions_policy,
-            network::mojom::TrustTokenOperationType::kRedemption);
+            network::mojom::TrustTokenOperationType::kRedemption, is_pdf);
     result.trust_token_issuance_policy_ =
         DetermineWhetherToForbidTrustTokenOperation(
             permissions_policy,
-            network::mojom::TrustTokenOperationType::kIssuance);
+            network::mojom::TrustTokenOperationType::kIssuance, is_pdf);
 
-    // Determine if the frame's sandboxing policy contains the
-    // `allow-same-site-none-cookies` value and a CookieSettingOverride should
-    // be applied so SameSite=None cookies are included in requests from this
-    // context. See
-    // https://github.com/explainers-by-googlers/csp-sandbox-allow-same-site-none-cookies
-    if (!navigation_request.IsSameDocument() &&
-        IsOriginSandboxedWithAllowSameSiteNoneCookiesValue(
-            navigation_request.SandboxFlagsToCommit()) &&
-        frame->AncestorsAllowSameSiteNoneCookiesOverride(result.origin())) {
-      result.cookie_setting_overrides_.Put(
-          net::CookieSettingOverride::kAllowSameSiteNoneCookiesInSandbox);
-    }
-
-    if (navigation_request.GetRenderFrameHost()
-            ->GetSiteInstance()
-            ->IsPrivileged()) {
-      result.cookie_setting_overrides_.Put(
-          net::CookieSettingOverride::kForceAllowCookies);
-    }
+    result.cookie_setting_overrides_ = ComputeCookieSettingOverrides(
+        *frame, net::CookieSettingOverrides(), result.origin_,
+        navigation_request.IsSameDocument()
+            ? network::mojom::WebSandboxFlags::kNone
+            : navigation_request.SandboxFlagsToCommit());
 
     result.renderer_accessible_http_cache_write_enabled_ =
         !!navigation_request
@@ -2281,6 +2259,16 @@ class RenderFrameHostImpl::SubresourceLoaderFactoriesConfig {
         frame.FindLatestNavigationRequestThatIsStillCommitting();
     return navigation_request ? ForPendingNavigation(*navigation_request)
                               : ForLastCommittedNavigation(frame);
+  }
+
+  static net::CookieSettingOverrides
+  CookieSettingOverridesForLastCommittedNavigation(RenderFrameHostImpl& frame) {
+    return ComputeCookieSettingOverrides(
+        frame, frame.document_associated_data_->cookie_setting_overrides(),
+        frame.GetLastCommittedOrigin(),
+        frame.HasPolicyContainerHost()
+            ? frame.active_sandbox_flags()
+            : network::mojom::WebSandboxFlags::kNone);
   }
 
   ~SubresourceLoaderFactoriesConfig() = default;
@@ -2349,6 +2337,29 @@ class RenderFrameHostImpl::SubresourceLoaderFactoriesConfig {
   }
 
  private:
+  static net::CookieSettingOverrides ComputeCookieSettingOverrides(
+      RenderFrameHostImpl& frame,
+      net::CookieSettingOverrides overrides,
+      const url::Origin& origin,
+      network::mojom::WebSandboxFlags sandbox_flags) {
+    // Determine if the frame's sandboxing policy contains the
+    // `allow-same-site-none-cookies` value and a CookieSettingOverride should
+    // be applied so SameSite=None cookies are included in requests from this
+    // context. See
+    // https://github.com/explainers-by-googlers/csp-sandbox-allow-same-site-none-cookies
+    if (IsOriginSandboxedWithAllowSameSiteNoneCookiesValue(sandbox_flags) &&
+        frame.AncestorsAllowSameSiteNoneCookiesOverride(origin)) {
+      overrides.Put(
+          net::CookieSettingOverride::kAllowSameSiteNoneCookiesInSandbox);
+    }
+
+    if (frame.GetSiteInstance()->IsPrivileged()) {
+      overrides.Put(net::CookieSettingOverride::kForceAllowCookies);
+    }
+
+    return overrides;
+  }
+
   // Private constructor - please go through the static For... methods.
   SubresourceLoaderFactoriesConfig() = default;
 
@@ -3974,7 +3985,7 @@ bool RenderFrameHostImpl::IsSandboxed(network::mojom::WebSandboxFlags flags) {
   return static_cast<int>(active_sandbox_flags()) & static_cast<int>(flags);
 }
 
-blink::web_pref::WebPreferences
+const blink::web_pref::WebPreferences&
 RenderFrameHostImpl::GetOrCreateWebPreferences() {
   return delegate()->GetOrCreateWebPreferences();
 }
@@ -5369,9 +5380,13 @@ void RenderFrameHostImpl::RenderFrameDeleted() {
   render_frame_state_ = RenderFrameState::kDeleting;
   render_frame_scoped_weak_ptr_factory_.InvalidateWeakPtrs();
   // Document-associated data outlives a crashed RenderFrame (see
-  // https://crbug.com/1099237), but its unbounded surface must not.
+  // https://crbug.com/1099237), but its unbounded surface and its media
+  // capture hosts must not.
   if (UnboundedSurfaceHostImpl::GetForCurrentDocument(this)) {
     UnboundedSurfaceHostImpl::DeleteForCurrentDocument(this);
+  }
+  if (DocumentMediaStreamHostTracker::GetForCurrentDocument(this)) {
+    DocumentMediaStreamHostTracker::DeleteForCurrentDocument(this);
   }
 
   // If the current status is different than the new status, the delegate
@@ -6965,7 +6980,7 @@ void RenderFrameHostImpl::DidCommitProvisionalLoad(
   DidCommitNavigation(nullptr, std::move(params), std::move(interface_params));
 }
 
-void RenderFrameHostImpl::DidCommitPageActivation(
+bool RenderFrameHostImpl::DidCommitPageActivation(
     NavigationRequest* committing_navigation_request,
     mojom::DidCommitProvisionalLoadParamsPtr params) {
   TRACE_EVENT("navigation", "RenderFrameHostImpl::DidCommitPageActivation",
@@ -7029,14 +7044,19 @@ void RenderFrameHostImpl::DidCommitPageActivation(
 #endif
 
   base::WeakPtr<RenderFrameHostImpl> weak_ptr = GetWeakPtr();
-  DidCommitNavigationInternal(
+  bool committed = DidCommitNavigationInternal(
       std::move(owned_request), std::move(params),
       /*same_document_params=*/nullptr,
       /*did_commit_ipc_received_time=*/base::TimeTicks());
   if (!weak_ptr) {
     // This RFH may be deleted after DidCommitNavigationInternal due to a nested
     // message loop. All callers should handle this.
-    return;
+    return false;
+  }
+
+  if (!committed) {
+    // The commit was rejected. The caller discards the page.
+    return false;
   }
 
   // NOTE: Navigation metrics assume that not much work is done between
@@ -7097,6 +7117,7 @@ void RenderFrameHostImpl::DidCommitPageActivation(
   } else if (auto* view = GetView()) {
     view->ActivatedOrEvictedFromBackForwardCache();
   }
+  return true;
 }
 
 void RenderFrameHostImpl::StartLoadingForAsyncNavigationApiCommit() {
@@ -9396,12 +9417,22 @@ void RenderFrameHostImpl::DidHaveUserEdit() {
 void RenderFrameHostImpl::RegisterProtocolHandler(const std::string& scheme,
                                                   const GURL& url,
                                                   bool user_gesture) {
+  // Ignore requests from inactive documents.
+  if (IsInactiveAndDisallowActivation(
+          DisallowActivationReasonId::kRegisterProtocolHandler)) {
+    return;
+  }
   delegate_->RegisterProtocolHandler(this, scheme, url, user_gesture);
 }
 
 void RenderFrameHostImpl::UnregisterProtocolHandler(const std::string& scheme,
                                                     const GURL& url,
                                                     bool user_gesture) {
+  // Ignore requests from inactive documents.
+  if (IsInactiveAndDisallowActivation(
+          DisallowActivationReasonId::kUnregisterProtocolHandler)) {
+    return;
+  }
   delegate_->UnregisterProtocolHandler(this, scheme, url, user_gesture);
 }
 
@@ -10346,9 +10377,16 @@ void RenderFrameHostImpl::FocusedElementChanged(
 void RenderFrameHostImpl::TextSelectionChanged(const std::u16string& text,
                                                uint32_t offset,
                                                const gfx::Range& range,
-                                               bool has_selection) {
+                                               bool has_selection,
+                                               bool set_by_script) {
+  // `has_selection_` is updated even when inactive because the renderer
+  // doesn't resend the selection on activation. Selections in prerendered or
+  // bfcached pages aren't visible to the user though, so don't forward them.
   has_selection_ = has_selection;
-  GetRenderWidgetHost()->SelectionChanged(text, offset, range);
+  if (!IsActive()) {
+    return;
+  }
+  GetRenderWidgetHost()->SelectionChanged(text, offset, range, set_by_script);
 
   // The `text` parameter contains the surrounding text of the selection, and
   // `offset` is the offset of the surrounding text in the full text.
@@ -10682,6 +10720,13 @@ void RenderFrameHostImpl::ShowContextMenu(
   if (validated_params.selection_start_offset < 0) {
     bad_message::ReceivedBadMessage(
         GetProcess(), bad_message::RFH_NEGATIVE_SELECTION_START_OFFSET);
+    return;
+  }
+
+  // WebContents ignores a second request while a menu is open. Preserve the
+  // cached click location used by actions from the open menu.
+  auto* widget_delegate = frame_tree_->render_widget_delegate();
+  if (widget_delegate && widget_delegate->IsShowingContextMenuOnPage()) {
     return;
   }
 
@@ -12155,6 +12200,12 @@ void RenderFrameHostImpl::BeginNavigation(
       return;
     }
     RenderFrameHostImpl* parent = GetParent();
+    if (GetSiteInstance()->IsPdf() || GetProcess()->IsPdf() ||
+        parent->GetSiteInstance()->IsPdf() || parent->GetProcess()->IsPdf()) {
+      mojo::ReportBadMessage(
+          "RFHI: Private State Token params in PDF renderer nav");
+      return;
+    }
     bool is_right_operation_policy_enabled = false;
     const network::mojom::TrustTokenOperationType& operation =
         begin_params->trust_token_params->operation;
@@ -14990,20 +15041,25 @@ void RenderFrameHostImpl::UpdatePermissionsForNavigation(
   // citadel process lock checks, so this origin should to be safe to add.
   url::Origin origin_to_commit = request->GetOriginToCommit().value();
 
-  // Navigations that leave the SiteInstance unassigned (e.g., about:blank with
-  // no initiator, or other empty document schemes) commit in a process that
-  // isn't locked to a site. Such navigations must commit an opaque origin with
-  // no precursor (i.e., not inherited from the initiator), so that adding it
-  // below doesn't let the unlocked process claim to host origins derived from
-  // another site.
-  CHECK(GetSiteInstance()->HasSite() ||
-            !origin_to_commit.GetTupleOrPrecursorTupleIfOpaque().IsValid(),
+  // Unassigned SiteInstance navigations (e.g., about:blank with no initiator,
+  // or empty document schemes) and navigations in unused processes (including
+  // empty guest SiteInstances) must commit an opaque origin with no precursor.
+  // Skip AddCommittedOrigin() for unused processes: such origins aren't needed
+  // for access checks, and unused processes should have no committed origins.
+  const bool has_precursor =
+      origin_to_commit.GetTupleOrPrecursorTupleIfOpaque().IsValid();
+  CHECK(GetSiteInstance()->HasSite() || !has_precursor,
         base::NotFatalUntil::M162)
       << "Unexpected origin with precursor in an unassigned SiteInstance: "
       << origin_to_commit;
+  CHECK(!GetProcess()->IsUnused() || !has_precursor, base::NotFatalUntil::M162)
+      << "Unexpected origin with precursor in an unused process: "
+      << origin_to_commit;
 
-  ChildProcessSecurityPolicyImpl::GetInstance()->AddCommittedOrigin(
-      GetProcess()->GetDeprecatedID(), origin_to_commit);
+  if (!GetProcess()->IsUnused()) {
+    ChildProcessSecurityPolicyImpl::GetInstance()->AddCommittedOrigin(
+        GetProcess()->GetDeprecatedID(), origin_to_commit);
+  }
 }
 
 mojo::AssociatedRemote<mojom::NavigationClient>
@@ -15788,7 +15844,7 @@ void RenderFrameHostImpl::CreateCodeCacheHost(
 
 void RenderFrameHostImpl::CreateDedicatedWorkerHostFactory(
     mojo::PendingReceiver<blink::mojom::DedicatedWorkerHostFactory> receiver) {
-  if (GetSiteInstance()->IsPdf()) {
+  if (GetSiteInstance()->IsPdf() || GetProcess()->IsPdf()) {
     bad_message::ReceivedBadMessage(
         GetProcess(),
         bad_message::RFH_DEDICATED_WORKER_HOST_FACTORY_PDF_PROCESS_BLOCKED);
@@ -16041,6 +16097,18 @@ void RenderFrameHostImpl::BindRestrictedDeviceBoundSessionManager(
 
 void RenderFrameHostImpl::BindTrustTokenQueryAnswerer(
     mojo::PendingReceiver<network::mojom::TrustTokenQueryAnswerer> receiver) {
+  // Do not allow PDF renderers to access Private State Tokens, since they
+  // should never need to access origin-scoped data (see
+  // ChildProcessSecurityPolicyImpl::IsAccessAllowedForPdfProcess). Note that
+  // sandboxed frames with opaque origins are legitimately allowed to query
+  // Private State Tokens keyed by the top-frame origin, so
+  // CanAccessDataForOrigin() cannot be used here.
+  if (GetSiteInstance()->IsPdf() || GetProcess()->IsPdf()) {
+    mojo::ReportBadMessage(
+        "PDF renderers may not bind network.mojom.TrustTokenQueryAnswerer.");
+    return;
+  }
+
   auto top_frame_origin = ComputeTopFrameOrigin(GetLastCommittedOrigin());
 
   // A check at the callsite in the renderer ensures a correctly functioning
@@ -16060,7 +16128,7 @@ void RenderFrameHostImpl::BindTrustTokenQueryAnswerer(
   // bind request "is coming from a secure context"---but there's currently no
   // direct way to perform such a check in the browser.
   GetProcess()->GetStoragePartition()->CreateTrustTokenQueryAnswerer(
-      std::move(receiver), ComputeTopFrameOrigin(GetLastCommittedOrigin()));
+      std::move(receiver), top_frame_origin);
 }
 
 void RenderFrameHostImpl::GetAudioContextManager(
@@ -16789,7 +16857,7 @@ bool RenderFrameHostImpl::ValidateURLAndOrigin(
   // still pass this check.
   if (origin.scheme() == url::kFileScheme &&
       last_committed_origin_.scheme() == url::kFileScheme) {
-    auto prefs = GetOrCreateWebPreferences();
+    const auto& prefs = GetOrCreateWebPreferences();
     if (prefs.allow_universal_access_from_file_urls) {
       return true;
     }
@@ -17363,20 +17431,25 @@ bool RenderFrameHostImpl::DidCommitNavigationInternal(
     // Note that `params.origin` is safe to add since it's already been
     // validated in ValidateDidCommitParams() above prior to getting here.
     if (is_synchronous_about_blank_commit) {
-      // Navigations that leave the SiteInstance unassigned (e.g., about:blank
-      // with no initiator, or other empty document schemes) commit in a process
-      // that isn't locked to a site. Such navigations must commit an opaque
-      // origin with no precursor (i.e., not inherited from the initiator), so
-      // that adding it below doesn't let the unlocked process claim to host
-      // origins derived from another site.
-      CHECK(GetSiteInstance()->HasSite() ||
-                !params->origin.GetTupleOrPrecursorTupleIfOpaque().IsValid(),
+      // As in UpdatePermissionsForNavigation(), unassigned SiteInstances and
+      // unused processes (including empty guest SiteInstances) must commit an
+      // opaque origin with no precursor, and unused processes skip
+      // AddCommittedOrigin().
+      const bool has_precursor =
+          params->origin.GetTupleOrPrecursorTupleIfOpaque().IsValid();
+      CHECK(GetSiteInstance()->HasSite() || !has_precursor,
             base::NotFatalUntil::M162)
           << "Unexpected origin with precursor in an unassigned SiteInstance: "
           << params->origin;
+      CHECK(!GetProcess()->IsUnused() || !has_precursor,
+            base::NotFatalUntil::M162)
+          << "Unexpected origin with precursor in an unused process: "
+          << params->origin;
 
-      ChildProcessSecurityPolicyImpl::GetInstance()->AddCommittedOrigin(
-          GetProcess()->GetDeprecatedID(), params->origin);
+      if (!GetProcess()->IsUnused()) {
+        ChildProcessSecurityPolicyImpl::GetInstance()->AddCommittedOrigin(
+            GetProcess()->GetDeprecatedID(), params->origin);
+      }
     }
   }
 
@@ -20425,10 +20498,11 @@ void RenderFrameHostImpl::SetLifecycleState(LifecycleStateImpl new_state) {
     GetStoragePartition()->DecrementActiveDocumentCount(
         GetNetworkIsolationKey());
     // The document is kept alive (e.g. BackForwardCache, unload), but it must
-    // not keep an unbounded surface on screen.
+    // not keep an unbounded surface on screen or retain active media captures.
     if (UnboundedSurfaceHostImpl::GetForCurrentDocument(this)) {
       UnboundedSurfaceHostImpl::DeleteForCurrentDocument(this);
     }
+    DocumentMediaStreamHostTracker::OnDocumentBecameInactive(this);
   } else if (old_state != LifecycleStateImpl::kActive &&
              new_state == LifecycleStateImpl::kActive) {
     GetSiteInstance()->IncrementActiveDocumentCount(
@@ -20972,9 +21046,8 @@ net::CookieSettingOverrides RenderFrameHostImpl::GetCookieSettingOverrides() {
   // TODO(https://crbug.com/526542615): CHECK-exclusion: Convert to CHECK once
   // we are sure this isn't hit.
   DCHECK_NE(lifecycle_state(), LifecycleStateImpl::kPendingCommit);
-  auto subresource_loader_factories_config =
-      SubresourceLoaderFactoriesConfig::ForLastCommittedNavigation(*this);
-  return subresource_loader_factories_config.cookie_setting_overrides();
+  return SubresourceLoaderFactoriesConfig::
+      CookieSettingOverridesForLastCommittedNavigation(*this);
 }
 
 RenderFrameHostImpl::CookieChangeListener::CookieChangeListener(

@@ -10,7 +10,7 @@ Plan: `docs/superpowers/plans/2026-12-15-desktop-fork-chromium-161.md`, Stage 1 
 | --- | --- |
 | From | 160.0.8195.19 at `5a8465c2f0d8a642643ed08b19b7070c354b5cad` (the Mac Studio's and the build server's checkouts, and every public desktop beta) |
 | To (Stage 1) | **161.0.8212.2** at **`d4c01893454798a2089aac803822d6132e6f2a5a`**, the head of `refs/branch-heads/8212` on 2026-12-15 |
-| To (release) | the first 161 Chrome Beta, due Wednesday 2026-12-16, on the same branch; the pin moves to it with `refresh-upstream.py` before Stage 2 |
+| To (release) | **161.0.8219.4** at **`3dacba2955826493d51e29f0f3ef29a9812225af`**, the first 161 Chrome Beta (the same version and commit on Mac, Windows and Linux on chromiumdash on 2026-12-16), from branch 8219; the pin moved to it on 2026-12-16 (below) |
 
 Chrome 161 branched on 2026-12-14 (branch 8212); its first Beta is due 2026-12-16 and stable
 2027-01-19 (chromiumdash). By the owner's December 15 decisions the three desktop betas are due on
@@ -125,7 +125,7 @@ initializer list (a duplicate key would be a silent overwrite now), and the Linu
 
 ## Release and repository tooling
 
-- `release/policy.mjs` names 161.0.8212.2 at `d4c01893`; `pin-consistency.test.mjs` keeps it equal
+- `release/policy.mjs` names 161.0.8219.4 at `3dacba29` (161.0.8212.2 at `d4c01893` before Beta day); `pin-consistency.test.mjs` keeps it equal
   to `lanes/desktop.json`, and the release fixtures that model the current pin name it.
 - The L1 and L3 Linux plans' patch footprints were re-measured on 161 (0115: 18 files, 47 hunks;
   the queue through 0116: 262 files in 921 hunks).
@@ -139,3 +139,44 @@ re-records and large rebuilds of this calendar move. Still asked for:
 1. **The clang package change** (`llvmorg-24-init-22876-g87a9299d`-2 to -3): a toolchain change,
    downloaded by `gclient sync`. **Approved by the owner on 2026-12-15** (in chat).
 2. Signing and publishing each platform's first 161 beta, as always.
+
+## Beta day: 161.0.8219.4 (2026-12-16)
+
+The first 161 Chrome Beta is **161.0.8219.4** at `3dacba29`, built from branch 8219, not 8212, so
+the move from the Stage 1 pin was more than a context refresh: 100 of the 469 pinned files
+changed. Before it, `chromium/next` (`9378097aa`, 48 commits past the first merge) was merged into
+the branch; only 0124 had changed there (the Extensions button's glass tone), and its change was
+carried onto the 161 patch as a three-way interdiff from the 160 files.
+
+The series was replayed again from the 161.0.8212.2 commits onto the 161.0.8219.4 files. Six
+patches conflicted:
+
+- **0001 (baseline)**: 161 stopped requiring Google as the default search engine for the OS-wide
+  omnibox launcher; Blanc's `return false` stays. `tab_restore_service.h` gained
+  `raw_ptr.h` beside Blanc's `callback.h`.
+- **0037, 0119 (Settings)**: 161 added a `@keydown` handler on the Settings toolbar; Blanc's
+  narrow thresholds (600, then 0) stay.
+- **0052 (quiet tabs)**: 161's discard now fast-kills first and holds the old contents as a weak
+  pointer; Blanc's create-params line (the original browser context) sits after that check.
+- **0140 (Island window mouse)**: 161 replaced the Top Chrome URL checks with per-WebContents
+  `ChromeRenderWidgetHostViewMacDelegateOptions`. Blanc keeps its Island-host URL check beside the
+  option in all three places. Setting those options on the Island host instead would let this
+  patch go; not done here.
+- **0141 (print preview theme)**: 161 renamed `pluginController_` to `pluginController`.
+
+Two patches merged cleanly but would not compile against 161 and were fixed in their own commits:
+**0017** passes `old_contents.get()` to `InheritedSandboxFlags` (the weak pointer above), and
+**0137** calls `pluginController` (the rename above). They were found by listing every identifier
+161 removed from a pinned file and searching the patched file for it. **0113** was regenerated
+only so its hunk line numbers are exact again (`linux-identity.test.mjs` reads them).
+Fourteen patches were regenerated in all; the totals are unchanged (435 paths and 1133 hunks
+incremental, 468 and 1322 with the baseline), as are 0115's and 0116's Linux queue footprints.
+
+Toolchain at 161.0.8219.4 against 160.0.8195.19: clang is the same rebuilt package as at 8212
+(-3, approved by the owner on 2026-12-15); Rust, the macOS SDK, the Linux sysroots, `.gn` and the
+Windows toolchain hash and SDK (`3bfcb536c8`, 10.0.28000.0) are unchanged. Siso (`96f37400f55b`)
+and GN (`0bedf0d49f7c`) moved again, and `build/vs_toolchain.py` only learned to rebase
+`win_toolchain.json` paths under a virtual build path. No other approval is needed.
+
+`check-patches.py` passes for both lanes (476 patched desktop files, 71 Android); the source map is
+current; the fork unit suite passes 2149, 0 failing, 16 skipped.

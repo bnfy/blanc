@@ -35,6 +35,7 @@
 #include "base/strings/stringprintf.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/single_thread_task_runner.h"
+#include "base/time/time.h"
 #include "base/trace_event/trace_event.h"
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
@@ -124,6 +125,7 @@
 #include "chrome/browser/ui/tabs/organizer/organizer_panel_utils.h"
 #include "chrome/browser/ui/tabs/public/tab_dialog_manager.h"
 #include "chrome/browser/ui/tabs/saved_tab_groups/collaboration_messaging_tab_data.h"
+#include "chrome/browser/ui/tabs/tab_accessibility.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_group_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_api/tab_strip_service_feature.h"
@@ -213,7 +215,6 @@
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_combo_button.h"
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_flat_edge_button.h"
 #include "chrome/browser/ui/views/tabs/tab.h"
-#include "chrome/browser/ui/views/tabs/tab/tab_accessibility.h"
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
 #include "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h"
 #include "chrome/browser/ui/views/theme_copying_widget.h"
@@ -231,7 +232,6 @@
 #include "chrome/browser/ui/views/update_recommended_message_box.h"
 #include "chrome/browser/ui/views/user_education/browser_user_education_service.h"
 #include "chrome/browser/ui/views/web_apps/frame_toolbar/web_app_frame_toolbar_view.h"
-#include "chrome/browser/ui/waap/initial_web_ui_manager.h"
 #include "chrome/browser/ui/waap/initial_webui_window_metrics_manager.h"
 #include "chrome/browser/ui/web_applications/app_browser_controller.h"
 #include "chrome/browser/ui/webui/top_chrome/webui_contents_preload_manager.h"
@@ -1132,6 +1132,20 @@ ContentsWebView* BrowserView::contents_web_view_for_testing() {
   return static_cast<ContentsWebView*>(GetContentsView());
 }
 
+agents::AgentToolbarButtonsContainer*
+BrowserView::GetTabStripAgentToolbarButtonsContainer() {
+  return horizontal_tab_strip_region_view_
+             ? horizontal_tab_strip_region_view_
+                   ->GetAgentToolbarButtonsContainer()
+             : nullptr;
+}
+
+void BrowserView::UpdateAgentButtonsVisibility() {
+  if (toolbar_) {
+    toolbar_->UpdateAgentButtonsVisibility();
+  }
+}
+
 views::LabelButton* BrowserView::GetGlicButton() {
   auto* controller = tabs::VerticalTabStripStateController::From(browser_);
   if ((vertical_tab_strip_region_view_ && controller &&
@@ -1425,11 +1439,8 @@ void BrowserView::Show() {
     return;
   }
 
-  if (auto* manager = InitialWebUIManager::From(browser())) {
-    if (manager->RequestDeferShow(base::BindOnce(
-            &BrowserView::Show, weak_ptr_factory_.GetWeakPtr()))) {
-      return;
-    }
+  if (auto* manager = InitialWebUIWindowMetricsManager::From(browser())) {
+    manager->OnBrowserWindowShowRequested(base::TimeTicks::Now());
   }
 
 #if !BUILDFLAG(IS_WIN) && !BUILDFLAG(IS_CHROMEOS)
@@ -1510,11 +1521,8 @@ void BrowserView::ShowInactive() {
     return;
   }
 
-  if (auto* manager = InitialWebUIManager::From(browser())) {
-    if (manager->RequestDeferShow(base::BindOnce(
-            &BrowserView::ShowInactive, weak_ptr_factory_.GetWeakPtr()))) {
-      return;
-    }
+  if (auto* manager = InitialWebUIWindowMetricsManager::From(browser())) {
+    manager->OnBrowserWindowShowRequested(base::TimeTicks::Now());
   }
 
   // An inactive window can be the first window shown too. Such a window is
@@ -1578,11 +1586,8 @@ void BrowserView::Activate() {
     return;
   }
 
-  if (auto* manager = InitialWebUIManager::From(browser())) {
-    if (manager->RequestDeferShow(base::BindOnce(
-            &BrowserView::Activate, weak_ptr_factory_.GetWeakPtr()))) {
-      return;
-    }
+  if (auto* manager = InitialWebUIWindowMetricsManager::From(browser())) {
+    manager->OnBrowserWindowShowRequested(base::TimeTicks::Now());
   }
 
 #if BUILDFLAG(IS_LINUX)
@@ -2462,7 +2467,7 @@ bool BrowserView::IsExtensionLockedFullscreen() const {
 #if BUILDFLAG(IS_CHROMEOS)
   if (features::IsUseUnifiedLockedStateControllerEnabled()) {
     return chromeos::LockedStateController::From(browser_)
-        ->IsLockedFullscreen();
+        ->IsExtensionLockedFullscreen();
   }
   return platform_util::IsBrowserLockedFullscreen(browser_) &&
          !ash::boca::OnTaskLockedController::From(browser_)
@@ -4551,12 +4556,20 @@ bool BrowserView::ShouldDescendIntoChildForEventHandling(
            WidgetOwnedByAnchorContainsPoint(point_in_browser_view_coords);
   }
 
-  if (organizer_tray_ && organizer_tray_->GetVisible()) {
-    const gfx::Point point_in_tray_coords = views::View::ConvertPointToTarget(
-        GetWidget()->GetRootView(), organizer_tray_, location);
-    if (organizer_tray_->HitTestPoint(point_in_tray_coords) &&
-        organizer_tray_->IsPositionInWindowCaption(point_in_tray_coords)) {
-      return false;
+  if (vertical_tab_strip_region_view_ &&
+      vertical_tab_strip_region_view_->GetVisible()) {
+    gfx::Point point_in_vertical_tab_strip_coords(location);
+    if (ConvertedHitTest(GetWidget()->GetRootView(),
+                         vertical_tab_strip_region_view_,
+                         &point_in_vertical_tab_strip_coords) &&
+        vertical_tab_strip_region_view_->IsPositionInWindowCaption(
+            point_in_vertical_tab_strip_coords)) {
+      // Draggable regions should be ignored for clicks into any browser view's
+      // owned widgets, for example alerts, permission prompts or find bar.
+      gfx::Point point_in_browser_view_coords(location);
+      views::View::ConvertPointToTarget(GetWidget()->GetRootView(), this,
+                                        &point_in_browser_view_coords);
+      return WidgetOwnedByAnchorContainsPoint(point_in_browser_view_coords);
     }
   }
 

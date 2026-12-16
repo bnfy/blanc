@@ -311,7 +311,9 @@ export class Router {
   }
 
   getRoute(routeName: string): Route {
-    return this.routeDictionary_()[routeName];
+    const route = this.routeDictionary_()[routeName];
+    assert(route);
+    return route;
   }
 
   getRoutes(): SettingsRoutes {
@@ -384,12 +386,9 @@ export class Router {
     // Allow trailing slash in paths.
     const canonicalPath = path.replace(CANONICAL_PATH_REGEX, '$1$2');
 
-    // TODO(tommycli): Use Object.values once Closure compilation supports it.
-    const matchingKey =
-        Object.keys(this.routes_)
-            .find((key) => this.routeDictionary_()[key].path === canonicalPath);
-
-    return matchingKey ? this.routeDictionary_()[matchingKey] : null;
+    return Object.values(this.routeDictionary_())
+               .find(route => route.path === canonicalPath) ||
+        null;
   }
 
   /**
@@ -409,6 +408,7 @@ export class Router {
     // We can't call |setCurrentRoute()| for the following, as it would also
     // update |oldRoute| and |currentRoute|, which should not happen when
     // only the URL parameters are updated.
+    this.wasLastRouteChangePopstate_ = false;
     this.currentQueryParameters_ = params;
     new Set(this.routeObservers_).forEach((observer) => {
       observer.currentRouteChanged(this.currentRoute, this.currentRoute);

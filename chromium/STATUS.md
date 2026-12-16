@@ -28,7 +28,9 @@ hardware stays pending.
   (`check-patches.py` passes for both lanes; fork unit suite 2088/0/16). Toolchain: clang's
   package (-2 to -3, same LLVM), Siso and GN; no Rust, macOS SDK, Windows toolchain or sysroot
   change. Record: `chromium/reports/rebase-161-preflight.md`; ledger row open. The pin moves to
-  the first 161 Beta before the checkouts move.
+  the first 161 Beta before the checkouts move. On 2026-12-16 it moved to that Beta,
+  **161.0.8219.4** (`3dacba29`, branch 8219): six patches conflicted, 0017 and 0137 were fixed
+  for 161 renames, the same approved clang package, checks pass (unit suite 2149/0/16).
 
 - **2026-12-16 — Address contrast on Mac Liquid Glass.**
   The Island uses relative luminance to choose the glass tone. It shades

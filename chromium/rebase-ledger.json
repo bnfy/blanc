@@ -74,8 +74,8 @@
     },
     {
       "from": "160.0.8195.19",
-      "to": "161.0.8212.2",
-      "upstream": "d4c01893454798a2089aac803822d6132e6f2a5a",
+      "to": "161.0.8219.4",
+      "upstream": "3dacba2955826493d51e29f0f3ef29a9812225af",
       "startedAt": "2026-12-15T13:00:00Z",
       "finishedAt": null,
       "hours": null,
@@ -91,6 +91,7 @@
         "patches/0042-blanc-sync-settings.patch",
         "patches/0046-blanc-beta-identity.patch",
         "patches/0047-blanc-beta-sparkle.patch",
+        "patches/0052-blanc-quiet-private-and-page-state.patch",
         "patches/0058-blanc-certificate-bound.patch",
         "patches/0063-blanc-tab-archive.patch",
         "patches/0065-blanc-closed-tab-batches.patch",
@@ -104,11 +105,13 @@
         "patches/0119-blanc-settings-rail.patch",
         "patches/0124-blanc-extensions-icon-dim.patch",
         "patches/0139-blanc-visual-theme.patch",
+        "patches/0140-blanc-island-window-mouse.patch",
+        "patches/0141-blanc-print-preview-theme.patch",
         "patches/0143-blanc-page-visual-theme.patch",
         "patches/0144-blanc-island-tab-indicators.patch",
         "patches/baseline/0001-foundation-baseline.patch"
       ],
-      "notes": "Owner decisions of 2026-12-15 (docs/chromium-upgrade-schedule.md, bnfy/blanc#1996): the betas move to 161 by 2026-12-23, their last milestone move. Stage 1 (side branch chromium/rebase-161 from chromium/next 1ccc3fb8b, no build tree touched) ran on 2026-12-15 against the head of refs/branch-heads/8212 (161.0.8212.2), a day before 161's first Chrome Beta; the pin moves to that Beta before Stage 2. Every pinned file exists at 161 (469). The series was replayed with three-way merges: 27 patches conflicted, 37 were regenerated, 100 are unchanged. 161 turned the Settings allowlist into one initializer list (eleven patches' entries), retired the Settings web_component_files list, gated the About page's update imports, added a Windows ChromeContentBrowserClient constructor, side-panel zoom targets, a defaults.list cleanup in prerm (0115 removes it) and a remembered Linux keyring backend. Toolchain: clang package -2 to -3 (same LLVM), Siso and GN; no Rust, macOS SDK, Windows toolchain or sysroot change. check-patches passes for both lanes; fork unit suite 2088/0/16. Record: chromium/reports/rebase-161-preflight.md."
+      "notes": "Owner decisions of 2026-12-15 (docs/chromium-upgrade-schedule.md, bnfy/blanc#1996): the betas move to 161 by 2026-12-23, their last milestone move. Stage 1 (side branch chromium/rebase-161 from chromium/next 1ccc3fb8b, no build tree touched) ran on 2026-12-15 against the head of refs/branch-heads/8212 (161.0.8212.2), a day before 161's first Chrome Beta; the pin moves to that Beta before Stage 2. Every pinned file exists at 161 (469). The series was replayed with three-way merges: 27 patches conflicted, 37 were regenerated, 100 are unchanged. 161 turned the Settings allowlist into one initializer list (eleven patches' entries), retired the Settings web_component_files list, gated the About page's update imports, added a Windows ChromeContentBrowserClient constructor, side-panel zoom targets, a defaults.list cleanup in prerm (0115 removes it) and a remembered Linux keyring backend. Toolchain: clang package -2 to -3 (same LLVM), Siso and GN; no Rust, macOS SDK, Windows toolchain or sysroot change. check-patches passes for both lanes; fork unit suite 2088/0/16. Record: chromium/reports/rebase-161-preflight.md. Beta day (2026-12-16): the first 161 Chrome Beta is 161.0.8219.4 (3dacba29, branch 8219, the same on Mac, Windows and Linux), so the pin moved there from 161.0.8212.2 after merging chromium/next 9378097aa. 100 pinned files changed; six patches conflicted (0001, 0037, 0052, 0119, 0140, 0141, all listed above), 0017 and 0137 were fixed for a weak pointer and a renamed field that merged cleanly, and 14 patches were regenerated. Toolchain against 160.0.8195.19: the same clang package (-3, owner-approved 2026-12-15), Siso and GN; no Rust, SDK, Windows toolchain or sysroot change. check-patches passes for both lanes; fork unit suite 2149/0/16."
     }
   ]
 }

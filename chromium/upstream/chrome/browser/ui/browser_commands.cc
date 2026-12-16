@@ -221,6 +221,7 @@
 #include "ui/base/models/list_selection_model.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
+#include "ui/base/scoped_time.h"
 #include "ui/events/keycodes/keyboard_codes.h"
 #include "ui/views/focus/focus_manager.h"
 #include "ui/views/views_features.h"
@@ -241,7 +242,6 @@
 
 #if BUILDFLAG(ENABLE_PDF)
 #include "chrome/browser/pdf/pdf_extension_util.h"
-#include "pdf/pdf_features.h"
 #endif
 
 #if BUILDFLAG(ENABLE_PRINTING)
@@ -583,7 +583,8 @@ BrowserWindowInterface* CreateNewBrowser(BrowserWindowInterface* browser,
                                          bool user_gesture) {
   return waap::CreateBrowserWindowAndRecordCreationSource(
       BrowserWindowCreateParams(browser->GetProfile(), user_gesture),
-      waap::NewWindowCreationSource::kMoveTabsToNewWindow);
+      waap::NewWindowCreationSource::kMoveTabsToNewWindow,
+      ui::ScopedTime::GetCurrent(ui::kInputEventTime));
 }
 
 tabs::TabInterface* GetMruTab(BrowserWindowInterface* browser) {
@@ -2166,8 +2167,7 @@ void BookmarkCurrentTabInFolder(BrowserWindowInterface* browser,
   if (!BookmarkCurrentTabHelper(browser, model, &url, &title)) {
     return;
   }
-  const bookmarks::BookmarkNode* parent =
-      bookmarks::GetBookmarkNodeByID(model, folder_id);
+  const bookmarks::BookmarkNode* parent = model->GetNodeById(folder_id);
   if (parent) {
     bool was_bookmarked_by_user = bookmarks::IsBookmarkedByUser(model, url);
     model->AddNewURL(parent, 0, title, url);
@@ -2461,8 +2461,7 @@ void SavePage(BrowserWindowInterface* browser) {
     base::RecordAction(UserMetricsAction("PDF.SavePage"));
 #if BUILDFLAG(ENABLE_PDF)
     // The PDF viewer may handle the event by itself.
-    if (chrome_pdf::features::IsOopifPdfEnabled() &&
-        pdf_extension_util::MaybeDispatchSaveEvent(
+    if (pdf_extension_util::MaybeDispatchSaveEvent(
             current_tab->GetPrimaryMainFrame())) {
       return;
     }
@@ -2909,7 +2908,7 @@ void MaybeUpdateChrome(BrowserWindowInterface* browser) {
                               /*auto_update_enabled=*/false);
   } else {
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
-    chrome::AttemptRelaunch();
+    chrome::AttemptRelaunch(chrome::RestartReason::kMenuRelaunch);
 #else
     base::RecordAction(UserMetricsAction("UpdateChrome"));
     BrowserWindow::FromBrowser(browser)->ShowUpdateChromeDialog();

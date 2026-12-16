@@ -25,7 +25,6 @@
 #include "chrome/browser/ui/lens/lens_overlay_untrusted_ui.h"
 #include "chrome/browser/ui/lens/lens_side_panel_untrusted_ui.h"
 #include "chrome/browser/ui/ui_features.h"
-#include "chrome/browser/ui/views/side_panel/tabs_from_other_devices/tabs_from_other_devices_side_panel_coordinator.h"
 #include "chrome/browser/ui/webui/access_code_cast/access_code_cast.mojom.h"
 #include "chrome/browser/ui/webui/access_code_cast/access_code_cast_ui.h"
 #include "chrome/browser/ui/webui/agents_flyout/agents_flyout.mojom.h"
@@ -77,6 +76,7 @@
 #include "chrome/browser/ui/webui/password_manager/password_manager_ui.h"
 #include "chrome/browser/ui/webui/search_engine_choice/search_engine_choice.mojom.h"  // nogncheck crbug.com/40147906
 #include "chrome/browser/ui/webui/search_engine_choice/search_engine_choice_ui.h"
+#include "chrome/browser/ui/webui/settings/agents/mojom/agents.mojom.h"
 #include "chrome/browser/ui/webui/settings/search/mojom/settings_search.mojom.h"
 #include "chrome/browser/ui/webui/settings/settings_ui.h"
 #include "chrome/browser/ui/webui/side_panel/actor_task/actor_task.mojom.h"
@@ -91,6 +91,7 @@
 #include "chrome/browser/ui/webui/side_panel/read_anything/read_anything_untrusted_ui.h"
 #include "chrome/browser/ui/webui/side_panel/reading_list/reading_list.mojom.h"
 #include "chrome/browser/ui/webui/side_panel/reading_list/reading_list_ui.h"
+#include "chrome/browser/ui/webui/side_panel/tabs_from_other_devices/tabs_from_other_devices.mojom.h"
 #include "chrome/browser/ui/webui/side_panel/tabs_from_other_devices/tabs_from_other_devices_side_panel_ui.h"
 #include "chrome/browser/ui/webui/tab_search/tab_search.mojom.h"
 #include "chrome/browser/ui/webui/tab_search/tab_search_ui.h"
@@ -122,7 +123,6 @@
 #include "components/privacy_sandbox/privacy_sandbox_features.h"
 #include "components/search/ntp_features.h"
 #include "components/signin/public/base/signin_buildflags.h"
-#include "components/user_education/common/user_education_features.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/render_process_host.h"
 #include "content/public/browser/web_contents.h"
@@ -241,24 +241,13 @@ void PopulateChromeWebUIFrameBindersPartsDesktop(
         actor::ui::ActorOverlayUI>(map);
   }
 
-  if (user_education::features::GetNtpBrowserPromoType() !=
-      user_education::features::NtpBrowserPromoType::kNone) {
-    RegisterWebUIControllerInterfaceBinder<
-        ntp_promo::mojom::NtpPromoHandlerFactory, NewTabPageUI>(map);
-  }
+  RegisterWebUIControllerInterfaceBinder<
+      ntp_promo::mojom::NtpPromoHandlerFactory, NewTabPageUI>(map);
 
   RegisterWebUIControllerInterfaceBinder<history::mojom::PageHandler,
                                          HistoryUI>(map);
-  if (TabsFromOtherDevicesSidePanelCoordinator::IsSupported(
-          Profile::FromBrowserContext(
-              render_frame_host->GetBrowserContext()))) {
-    RegisterWebUIControllerInterfaceBinder<
-        history::mojom::ForeignSessionPageHandlerFactory, HistoryUI,
-        TabsFromOtherDevicesSidePanelUI>(map);
-  } else {
-    RegisterWebUIControllerInterfaceBinder<
-        history::mojom::ForeignSessionPageHandlerFactory, HistoryUI>(map);
-  }
+  RegisterWebUIControllerInterfaceBinder<
+      history::mojom::ForeignSessionPageHandlerFactory, HistoryUI>(map);
 
   RegisterWebUIControllerInterfaceBinder<
       infobar_internals::mojom::PageHandlerFactory, InfoBarInternalsUI>(map);
@@ -360,7 +349,8 @@ void PopulateChromeWebUIFrameBindersPartsDesktop(
   }
 
   if (base::FeatureList::IsEnabled(launchpad::features::kLaunchpad)) {
-    if (base::FeatureList::IsEnabled(ntp_features::kNtpLaunchpadWidget)) {
+    if (base::FeatureList::IsEnabled(ntp_features::kNtpWidgetPlatform) &&
+        ntp_features::kNtpWidgetPlatformLaunchpadParam.Get()) {
       RegisterWebUIControllerInterfaceBinder<
           launchpad::mojom::PageHandlerFactory, NewTabPageUI, ContextHubUI>(
           map);
@@ -592,6 +582,7 @@ void PopulateChromeWebUIFrameInterfaceBrokersTrustedPartsDesktop(
       .Add<customize_color_scheme_mode::mojom::
                CustomizeColorSchemeModeHandlerFactory>()
       .Add<help_bubble::mojom::HelpBubbleHandlerFactory>()
+      .Add<settings_agents::mojom::AgentsHandlerFactory>()
       .Add<settings_search::mojom::SettingsSearchHandlerFactory>();
 
   if (webui_browser::IsWebUIBrowserEnabled()) {
@@ -617,6 +608,12 @@ void PopulateChromeWebUIFrameInterfaceBrokersTrustedPartsDesktop(
   if (base::FeatureList::IsEnabled(features::kActorTaskUi)) {
     registry.ForWebUI<ActorTaskSidePanelUI>()
         .Add<actor_task::mojom::PageHandlerFactory>();
+  }
+
+  if (base::FeatureList::IsEnabled(features::kTabsFromOtherDevicesSidePanel)) {
+    registry.ForWebUI<TabsFromOtherDevicesSidePanelUI>()
+        .Add<history::mojom::ForeignSessionPageHandlerFactory>()
+        .Add<tabs_from_other_devices::mojom::PageHandlerFactory>();
   }
 
   // TODO(crbug.com/452983498): Migrate all remaining

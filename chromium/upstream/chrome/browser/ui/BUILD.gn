@@ -347,6 +347,7 @@ if (!is_android) {
       "//chrome/browser/ui/side_panel",
       "//chrome/browser/ui/side_panel:side_panel_views_dependent",
       "//chrome/browser/ui/signin",
+      "//chrome/browser/ui/tabs:tab_model",
       "//chrome/browser/ui/tabs/organizer",
       "//chrome/browser/ui/tabs/saved_tab_groups",
       "//chrome/browser/ui/toolbar/cast",
@@ -380,7 +381,6 @@ if (!is_android) {
       "//components/commerce/core:metrics",
       "//components/multistep_filter/core:features",
       "//components/omnibox/common:features",
-      "//components/profile_metrics",
       "//components/skills:features",
       "//components/spellcheck/browser",
       "//components/trusted_vault",
@@ -473,6 +473,7 @@ if (!is_android) {
     public = [ "browser_tabrestore.h" ]
     public_deps = [
       "//base",
+      "//chrome/browser/ui/tabs:pick_up_cuj_controller",
       "//components/sessions",
     ]
   }
@@ -579,10 +580,12 @@ if (!is_android) {
     deps = [
       ":browser_commands",
       ":browser_live_tab_context",
+      ":browser_tabrestore",
       "//base",
       "//chrome/browser/profiles:profile",
       "//chrome/browser/sessions",
       "//chrome/browser/ui/browser_window",
+      "//chrome/browser/ui/tabs:pick_up_cuj_controller",
       "//components/sessions",
     ]
   }
@@ -664,6 +667,7 @@ if (!is_android) {
       "//components/sessions",
       "//ui/actions",
       "//ui/base:types",
+      "//ui/base/mojom",
       "//ui/base/unowned_user_data",
     ]
   }
@@ -776,6 +780,7 @@ if (!is_android) {
       "//printing/buildflags",
       "//ui/actions",
       "//ui/base:types",
+      "//ui/base/mojom",
     ]
   }
 
@@ -928,7 +933,6 @@ if (!is_android) {
       "//content/public/browser",
       "//content/public/common",
       "//extensions/buildflags",
-      "//pdf:features",
       "//printing/buildflags",
       "//ui/actions",
       "//ui/base",
@@ -1050,13 +1054,15 @@ if (!is_android) {
 source_set("accelerator_table") {
   public = [ "accelerator_table.h" ]
   sources = [ "accelerator_table.cc" ]
-  public_deps = [ "//ui/actions:actions_headers" ]
+  public_deps = [
+    "//ui/actions:actions_headers",
+    "//ui/base",
+  ]
   deps = [
     "//build:branding_buildflags",
     "//chrome/app:command_ids",
     "//chrome/browser/ui/actions:command_id_to_action_id",
     "//printing/buildflags",
-    "//ui/base",
     "//ui/base:features",
     "//ui/events:event_constants",
     "//ui/events:events_base",
@@ -1756,6 +1762,7 @@ if (!is_android) {
       ":browser_actions",
       ":browser_command_controller",
       ":browser_commands",
+      ":browser_element_identifiers",
       ":browser_instant_controller",
       ":browser_manager_service",
       ":browser_tabrestore",
@@ -1801,10 +1808,12 @@ if (!is_android) {
       "//chrome/browser/ui/dialogs:browser_dialogs",
       "//chrome/browser/ui/exclusive_access",
       "//chrome/browser/ui/fullscreen",
+      "//chrome/browser/ui/interaction",
       "//chrome/browser/ui/performance_controls/test_support",
       "//chrome/browser/ui/search",
       "//chrome/browser/ui/signin",
       "//chrome/browser/ui/startup",
+      "//chrome/browser/ui/tabs:tab_enums",
       "//chrome/browser/ui/tabs:tab_strip",
       "//chrome/browser/ui/tabs/saved_tab_groups:test_support",
       "//chrome/browser/ui/views/frame:browser_view_header",
@@ -1836,6 +1845,7 @@ if (!is_android) {
       "//components/prefs",
       "//components/saved_tab_groups/public",
       "//components/sessions",
+      "//components/tab_groups",
       "//components/tabs:public",
       "//components/user_manager",
       "//components/zoom",

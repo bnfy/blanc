@@ -7,8 +7,8 @@ export const PRODUCT = 'Blanc Beta';
 export const TEAM = 'XYGUCY4498';
 export const CERT = '55283A84D3706D5A22386D5F002A0CD4845ECFD4';
 export const FEED_ROOT = 'https://blanc.day/updates/chromium-beta/';
-export const UPSTREAM = 'd4c01893454798a2089aac803822d6132e6f2a5a';
-export const CHROME_VERSION = '161.0.8212.2';
+export const UPSTREAM = '3dacba2955826493d51e29f0f3ef29a9812225af';
+export const CHROME_VERSION = '161.0.8219.4';
 export const SPARKLE = '2.10.1';
 // Release gates the owner waived in writing, by release; any other waiver is refused.
 // The reason travels with the release: in release.json's gateWaivers, or, for a waiver

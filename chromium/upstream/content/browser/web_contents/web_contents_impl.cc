@@ -39,6 +39,7 @@
 #include "base/metrics/histogram_macros.h"
 #include "base/metrics/user_metrics.h"
 #include "base/no_destructor.h"
+#include "base/notimplemented.h"
 #include "base/numerics/clamped_math.h"
 #include "base/observer_list.h"
 #include "base/process/process.h"
@@ -290,6 +291,11 @@
 namespace content {
 
 namespace {
+
+// Killswitch for forbidding synchronous WebContents destruction while canceling
+// dialogs.
+BASE_FEATURE(kPreventWebContentsDestructionDuringDialogCancel,
+             base::FEATURE_ENABLED_BY_DEFAULT);
 
 // These values are persisted to logs. Entries should not be renumbered and
 // numeric values should never be reused.
@@ -2221,6 +2227,13 @@ RenderViewHostImpl* WebContentsImpl::GetRenderViewHost() {
 void WebContentsImpl::CancelActiveAndPendingDialogs() {
   OPTIONAL_TRACE_EVENT0("content",
                         "WebContentsImpl::CancelActiveAndPendingDialogs");
+  // Callers keep using `this` after canceling dialogs (including guest
+  // dialogs), so `this` must not be destroyed synchronously here.
+  std::optional<base::AutoReset<bool>> scope;
+  if (base::FeatureList::IsEnabled(
+          kPreventWebContentsDestructionDuringDialogCancel)) {
+    scope.emplace(&prevent_destruction_, true);
+  }
   CancelDialogManagerDialogs(/*reset_state=*/false);
   if (browser_plugin_embedder_) {
     browser_plugin_embedder_->CancelGuestDialogs();
@@ -7090,8 +7103,19 @@ void WebContentsImpl::SelectAroundCaret(
     blink::mojom::SelectionGranularity granularity,
     bool should_show_handle,
     bool should_show_context_menu) {
+  SelectAroundCaretForWidget(
+      GetFocusedRenderWidgetHost(GetPrimaryMainFrame()->GetRenderWidgetHost()),
+      granularity, should_show_handle, should_show_context_menu);
+}
+
+void WebContentsImpl::SelectAroundCaretForWidget(
+    RenderWidgetHostImpl* widget_host,
+    blink::mojom::SelectionGranularity granularity,
+    bool should_show_handle,
+    bool should_show_context_menu) {
   OPTIONAL_TRACE_EVENT0("content", "WebContentsImpl::SelectAroundCaret");
-  auto* input_handler = GetFocusedFrameWidgetInputHandler();
+  auto* input_handler =
+      widget_host ? widget_host->GetFrameWidgetInputHandler() : nullptr;
   if (!input_handler) {
     return;
   }
@@ -7152,8 +7176,9 @@ const std::optional<gfx::Rect> WebContentsImpl::GetTextSelectionBounds(
         // unclamped, because consumers such as ClipboardHistory rely on it to
         // describe the full extent of the selection even when that extent is
         // larger than the viewport. Callers of this method instead use the
-        // result to position UI, so clamp it to the outermost view here.
-        bounds.AdjustToFit(gfx::Rect(root_view->GetVisibleViewportSize()));
+        // result to position UI, so intersect it with the outermost view here
+        // (returning nullopt when the selection is scrolled offscreen).
+        bounds.Intersect(gfx::Rect(root_view->GetVisibleViewportSize()));
         if (!bounds.IsEmpty()) {
           gfx::Point origin = bounds.origin();
           origin += root_view->GetViewBounds().OffsetFromOrigin();
@@ -7408,8 +7433,14 @@ void WebContentsImpl::Redo() {
 }
 
 void WebContentsImpl::Cut() {
+  CutForWidget(
+      GetFocusedRenderWidgetHost(GetPrimaryMainFrame()->GetRenderWidgetHost()));
+}
+
+void WebContentsImpl::CutForWidget(RenderWidgetHostImpl* widget_host) {
   OPTIONAL_TRACE_EVENT0("content", "WebContentsImpl::Cut");
-  auto* input_handler = GetFocusedFrameWidgetInputHandler();
+  auto* input_handler =
+      widget_host ? widget_host->GetFrameWidgetInputHandler() : nullptr;
   if (!input_handler) {
     return;
   }
@@ -7420,8 +7451,14 @@ void WebContentsImpl::Cut() {
 }
 
 void WebContentsImpl::Copy() {
+  CopyForWidget(
+      GetFocusedRenderWidgetHost(GetPrimaryMainFrame()->GetRenderWidgetHost()));
+}
+
+void WebContentsImpl::CopyForWidget(RenderWidgetHostImpl* widget_host) {
   OPTIONAL_TRACE_EVENT0("content", "WebContentsImpl::Copy");
-  auto* input_handler = GetFocusedFrameWidgetInputHandler();
+  auto* input_handler =
+      widget_host ? widget_host->GetFrameWidgetInputHandler() : nullptr;
   if (!input_handler) {
     return;
   }
@@ -7460,8 +7497,14 @@ void WebContentsImpl::CenterSelection() {
 }
 
 void WebContentsImpl::Paste() {
+  PasteForWidget(
+      GetFocusedRenderWidgetHost(GetPrimaryMainFrame()->GetRenderWidgetHost()));
+}
+
+void WebContentsImpl::PasteForWidget(RenderWidgetHostImpl* widget_host) {
   OPTIONAL_TRACE_EVENT0("content", "WebContentsImpl::Paste");
-  auto* input_handler = GetFocusedFrameWidgetInputHandler();
+  auto* input_handler =
+      widget_host ? widget_host->GetFrameWidgetInputHandler() : nullptr;
   if (!input_handler) {
     return;
   }
@@ -7498,8 +7541,14 @@ void WebContentsImpl::Delete() {
 }
 
 void WebContentsImpl::SelectAll() {
+  SelectAllForWidget(
+      GetFocusedRenderWidgetHost(GetPrimaryMainFrame()->GetRenderWidgetHost()));
+}
+
+void WebContentsImpl::SelectAllForWidget(RenderWidgetHostImpl* widget_host) {
   OPTIONAL_TRACE_EVENT0("content", "WebContentsImpl::SelectAll");
-  auto* input_handler = GetFocusedFrameWidgetInputHandler();
+  auto* input_handler =
+      widget_host ? widget_host->GetFrameWidgetInputHandler() : nullptr;
   if (!input_handler) {
     return;
   }
@@ -9951,7 +10000,7 @@ bool WebContentsImpl::ShowContextMenu(
                         "render_frame_host", render_frame_host);
   // If a renderer fires off a second command to show a context menu before the
   // first context menu is closed, just ignore it. https://crbug.com/707534
-  if (showing_context_menu_) {
+  if (IsShowingContextMenuOnPage()) {
     return false;
   }
 
@@ -9987,10 +10036,7 @@ bool WebContentsImpl::ShowContextMenu(
   bool had_out_of_bounds_coords = false;
   gfx::Point clamped_screen_point = screen_point;
   if (!allowed_bounds.IsEmpty()) {
-    had_out_of_bounds_coords = screen_point.x() < allowed_bounds.x() ||
-                               screen_point.y() < allowed_bounds.y() ||
-                               screen_point.x() > allowed_bounds.right() ||
-                               screen_point.y() > allowed_bounds.bottom();
+    had_out_of_bounds_coords = !allowed_bounds.Contains(screen_point);
     clamped_screen_point.set_x(std::clamp(screen_point.x(), allowed_bounds.x(),
                                           allowed_bounds.right()));
     clamped_screen_point.set_y(std::clamp(screen_point.y(), allowed_bounds.y(),
@@ -11582,8 +11628,8 @@ void WebContentsImpl::UpdateFocusedViewForTextInputManager() {
   }
   // Avoid lazily creating TextInputManager in GetTextInputManager() if none
   // exists yet.
-  if (!text_input_manager_ || IsBeingDestroyed() ||
-      focused_view_update_scheduled_) {
+  if ((!text_input_manager_ && !GetRenderWidgetHostView()) ||
+      IsBeingDestroyed() || focused_view_update_scheduled_) {
     return;
   }
   focused_view_update_scheduled_ = true;
@@ -11600,26 +11646,35 @@ void WebContentsImpl::HandleFocusedViewUpdateForTextInputManager() {
     UpdateFocusedViewForTextInputManager();
     return;
   }
-  if (!text_input_manager_ || IsBeingDestroyed()) {
+  if (IsBeingDestroyed()) {
     return;
   }
-  TextInputManager* manager = GetTextInputManager();
-  if (!manager) {
-    return;
-  }
-  FrameTree* focused_frame_tree = GetFocusedFrameTree();
-  RenderWidgetHostViewBase* focused_view = nullptr;
-  if (focused_frame_tree) {
-    FrameTreeNode* focused_node = focused_frame_tree->GetFocusedFrame();
-    RenderFrameHostImpl* focused_rfh =
-        focused_node ? focused_node->current_frame_host()
-                     : focused_frame_tree->root()->current_frame_host();
-    if (focused_rfh) {
-      focused_view =
-          static_cast<RenderWidgetHostViewBase*>(focused_rfh->GetView());
+  base::WeakPtr<WebContentsImpl> weak_this = weak_factory_.GetWeakPtr();
+  if (text_input_manager_) {
+    TextInputManager* manager = GetTextInputManager();
+    if (manager) {
+      FrameTree* focused_frame_tree = GetFocusedFrameTree();
+      RenderWidgetHostViewBase* focused_view = nullptr;
+      if (focused_frame_tree) {
+        FrameTreeNode* focused_node = focused_frame_tree->GetFocusedFrame();
+        RenderFrameHostImpl* focused_rfh =
+            focused_node ? focused_node->current_frame_host()
+                         : focused_frame_tree->root()->current_frame_host();
+        if (focused_rfh) {
+          focused_view =
+              static_cast<RenderWidgetHostViewBase*>(focused_rfh->GetView());
+        }
+      }
+      manager->SyncActiveViewWithFocus(focused_view);
     }
   }
-  manager->SyncActiveViewWithFocus(focused_view);
+  if (!weak_this || IsBeingDestroyed()) {
+    return;
+  }
+  if (auto* root_view =
+          static_cast<RenderWidgetHostViewBase*>(GetRenderWidgetHostView())) {
+    root_view->OnFocusedWidgetChanged();
+  }
 }
 
 FrameTree* WebContentsImpl::GetOwnedDocumentPictureInPictureFrameTree() {
@@ -11953,6 +12008,15 @@ void WebContentsImpl::CancelDialogManagerDialogs(bool reset_state) {
   }
   if (!delegate_) {
     return;
+  }
+  // Callers (e.g. RenderFrameHostManager::CommitPending(),
+  // DidNavigateAnyFramePostCommit(), RenderViewTerminated()) keep using `this`
+  // and its FrameTree after canceling dialogs, so `this` must not be destroyed
+  // synchronously while calling out to the dialog manager.
+  std::optional<base::AutoReset<bool>> scope;
+  if (base::FeatureList::IsEnabled(
+          kPreventWebContentsDestructionDuringDialogCancel)) {
+    scope.emplace(&prevent_destruction_, true);
   }
   JavaScriptDialogManager* dialog_manager =
       delegate_->GetJavaScriptDialogManager(this);
@@ -13248,6 +13312,15 @@ void WebContentsImpl::ShowInsecureLocalhostWarningIfNeeded(PageImpl& page) {
 }
 
 bool WebContentsImpl::IsShowingContextMenuOnPage() const {
+#if BUILDFLAG(IS_ANDROID)
+  // WebContentsViewChildFrame forwards Android context menus to its embedder.
+  const WebContentsImpl* parent =
+      surface_embed_connector_ ? surface_embed_connector_->parent_web_contents()
+                               : node_.outer_web_contents();
+  if (parent) {
+    return showing_context_menu_ || parent->IsShowingContextMenuOnPage();
+  }
+#endif
   return showing_context_menu_;
 }
 

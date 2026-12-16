@@ -354,9 +354,6 @@ source_set("file_select_helper") {
   public = [ "file_select_helper.h" ]
   public_deps = [
     "//base",
-    "//chrome/browser/enterprise",
-    "//components/enterprise/buildflags",
-    "//components/enterprise/common:files_scan_data",
     "//content/public/browser",
     "//net",
     "//third_party/blink/public/mojom:mojom_platform_headers",
@@ -444,16 +441,6 @@ source_set("net_benchmarking") {
     "//chrome/common:mojo_bindings",
     "//content/public/common",
     "//mojo/public/cpp/bindings",
-  ]
-}
-
-source_set("process_resource_usage") {
-  public = [ "process_resource_usage.h" ]
-  public_deps = [
-    "//base",
-    "//chrome/common:mojo_bindings",
-    "//mojo/public/cpp/bindings",
-    "//third_party/blink/public/common:headers",
   ]
 }
 
@@ -581,6 +568,7 @@ if (!is_android) {
       "//chrome/browser/ui/webui/search_engine_choice",
       "//chrome/browser/ui/webui/search_engine_choice:mojo_bindings",
       "//chrome/browser/ui/webui/settings",
+      "//chrome/browser/ui/webui/settings/agents/mojom",
       "//chrome/browser/ui/webui/settings/search/mojom",
       "//chrome/browser/ui/webui/side_panel/actor_task",
       "//chrome/browser/ui/webui/side_panel/bookmarks",
@@ -593,6 +581,7 @@ if (!is_android) {
       "//chrome/browser/ui/webui/side_panel/reading_list",
       "//chrome/browser/ui/webui/side_panel/reading_list:mojo_bindings",
       "//chrome/browser/ui/webui/side_panel/tabs_from_other_devices",
+      "//chrome/browser/ui/webui/side_panel/tabs_from_other_devices:mojo_bindings",
       "//chrome/browser/ui/webui/tab_search",
       "//chrome/browser/ui/webui/tab_search:mojo_bindings",
       "//chrome/browser/ui/webui/user_education_internals",
@@ -625,7 +614,6 @@ if (!is_android) {
       "//components/search",
       "//components/signin/public/base:signin_buildflags",
       "//components/sync/base:features",
-      "//components/user_education/common:features",
       "//content/public/browser",
       "//mojo/public/cpp/bindings",
       "//ui/webui",
@@ -749,6 +737,7 @@ if (is_mac) {
 
   source_set("global_keyboard_shortcuts_mac") {
     public = [ "global_keyboard_shortcuts_mac.h" ]
+    public_deps = [ "//ui/base" ]
   }
 
   source_set("shutdown_watchdog_mac") {
@@ -846,6 +835,7 @@ if (is_chromeos) {
       "//ash/webui/scanning",
       "//ash/webui/scanning/mojom",
       "//ash/webui/shimless_rma",
+      "//ash/webui/shimless_rma/mojom",
       "//ash/webui/shortcut_customization_ui",
       "//ash/webui/shortcut_customization_ui/mojom",
       "//ash/webui/status_area_internals",
@@ -1032,7 +1022,6 @@ source_set("core") {
     "memory_details.cc",
     "net_benchmarking.cc",
     "platform_util_internal.cc",
-    "process_resource_usage.cc",
     "process_singleton_internal.cc",
     "renderer_preferences_util.cc",
     "resources_util.cc",
@@ -1086,7 +1075,6 @@ source_set("core") {
     ":net_benchmarking",
     ":platform_util_internal",
     ":primitives",
-    ":process_resource_usage",
     ":process_singleton",
     ":process_singleton_internal",
     ":renderer_preferences_util",
@@ -1170,6 +1158,7 @@ source_set("core") {
     "//chrome/browser/notifications/scheduler/public",
     "//chrome/browser/omnibox",
     "//chrome/browser/optimization_guide",
+    "//chrome/browser/page_content_sharing:features",
     "//chrome/browser/page_info",
     "//chrome/browser/password_manager",
     "//chrome/browser/payments",
@@ -1333,6 +1322,7 @@ source_set("core") {
     "//components/embedder_support:user_agent",
     "//components/enterprise",
     "//components/enterprise/connectors:mojom",
+    "//components/enterprise/connectors/core",
     "//components/enterprise/data_controls/content/browser",
     "//components/enterprise/data_controls/core/browser:features",
     "//components/enterprise/net",
@@ -1348,7 +1338,6 @@ source_set("core") {
     "//components/heavy_ad_intervention",
     "//components/history/content/browser",
     "//components/history_clusters/core",
-    "//components/history_clusters/history_clusters_internals/webui",
     "//components/input",
     "//components/javascript_dialogs",
     "//components/language/content/browser",
@@ -1989,6 +1978,7 @@ source_set("core") {
     deps += [
       ":cloud_identifier_util_ash",
       "//ash/webui/camera_app_ui",
+      "//ash/webui/file_manager:constants",
       "//ash/webui/help_app_ui",
       "//ash/webui/media_app_ui",
       "//ash/webui/print_management:url_constants",
@@ -2086,11 +2076,11 @@ source_set("core") {
 
   if (enable_screen_ai_service) {
     deps += [
-      "//chrome/browser/screen_ai:main_content_extraction_service_handler",
-      "//chrome/browser/screen_ai:ocr_service_handler",
       "//chrome/browser/screen_ai:screen_ai_downloader",
       "//chrome/browser/screen_ai:screen_ai_install_state",
       "//chrome/browser/text_detection",
+      "//components/accessibility/main_content_extraction",
+      "//components/accessibility/ocr",
       "//services/shape_detection/public/mojom",
     ]
   }
@@ -2952,9 +2942,9 @@ source_set("browser") {
       # bridge itself no-ops when not Desktop Android.
       "//chrome/browser/ui/android/ai_overlay_dialog",
       "//chrome/browser/ui/android/ai_overlay_dialog:jni_headers",
-      "//chrome/browser/ui/android/enterprise_signals_disclaimer",
       "//chrome/browser/ui/android/hats",
       "//chrome/browser/ui/android/hats:impl",
+      "//chrome/browser/ui/android/interaction",
       "//chrome/browser/ui/android/tab_model",
       "//chrome/browser/ui/android/tab_model:impl",
       "//chrome/browser/ui/bookmarks/controllers/android",
@@ -3082,6 +3072,8 @@ source_set("browser") {
       "//chrome/browser/smart_card",
       "//chrome/browser/support_tool",
       "//chrome/browser/support_tool:impl",
+      "//chrome/browser/text_selection/browser",
+      "//chrome/browser/text_selection/browser:impl",
       "//chrome/browser/ui:accelerator_table",
       "//chrome/browser/ui:browser_actions",
       "//chrome/browser/ui:browser_command_controller",
@@ -3379,8 +3371,8 @@ source_set("browser") {
   }
   if (enable_screen_ai_service) {
     deps += [
-      "//chrome/browser/screen_ai:main_content_extraction_service_handler",
-      "//chrome/browser/screen_ai:ocr_service_handler",
+      "//components/accessibility/main_content_extraction",
+      "//components/accessibility/ocr",
     ]
   }
   if (!is_android || enable_webui_ntp) {
@@ -5045,6 +5037,7 @@ source_set("core_unit_tests") {
     "renderer_preferences_util_unittest.cc",
     "resources_util_unittest.cc",
     "services_unittest.cc",
+    "startup_data_unittest.cc",
   ]
 
   deps = [
@@ -5063,10 +5056,12 @@ source_set("core_unit_tests") {
     ":process_singleton",
     ":renderer_preferences_util",
     ":resources_util",
+    ":startup_data",
     "//base/test:test_support",
     "//chrome/browser/content_settings",
     "//chrome/browser/content_settings:content_settings_factory",
     "//chrome/browser/devtools",
+    "//chrome/browser/enterprise",
     "//chrome/browser/enterprise/connectors/test:test_support",
     "//chrome/browser/lifetime",
     "//chrome/browser/media/prefs",
@@ -5084,6 +5079,7 @@ source_set("core_unit_tests") {
     "//chrome/test:test_support",
     "//chrome/test/base:chrome_render_view_host_test_harness",
     "//chrome/test/base:testing_browser_process",
+    "//components/enterprise/buildflags",
     "//components/enterprise/connectors/core",
     "//components/enterprise/net/core:test_support",
     "//components/media_device_salt",
@@ -5133,12 +5129,15 @@ source_set("core_unit_tests") {
       deps += [ "//chrome/browser/android/guest_view" ]
     }
   } else {
+    sources += [ "l10n_util_unittest.cc" ]
     deps +=
         [ "//chrome/browser/web_applications:web_applications_test_support" ]
   }
 
   if (is_win || is_mac || is_linux) {
+    sources += [ "platform_util_unittest.cc" ]
     deps += [
+      ":platform_util_internal",
       "//chrome/browser/child_module",
       "//chrome/common/child_module",
     ]
@@ -5223,7 +5222,6 @@ source_set("core_unit_tests") {
       "//ash/webui/help_app_ui",
       "//ash/webui/media_app_ui",
       "//ash/webui/recorder_app_ui",
-      "//chrome/browser/ash/fusebox",
       "//chrome/browser/ash/system_web_apps/apps",
       "//chrome/browser/ash/system_web_apps/apps/help_app",
       "//chrome/browser/ash/system_web_apps/apps/media_app",
@@ -5309,7 +5307,6 @@ if (!is_android) {
       "fast_shutdown_browsertest.cc",
       "file_select_helper_browsertest.cc",
       "iframe_browsertest.cc",
-      "l10n_util_browsertest.cc",
       "locale_tests_browsertest.cc",
       "no_best_effort_tasks_during_startup_browsertest.cc",
       "performance_timeline_browsertest.cc",
@@ -5335,6 +5332,7 @@ if (!is_android) {
       "//chrome/browser/content_settings",
       "//chrome/browser/custom_handlers",
       "//chrome/browser/devtools:test_support",
+      "//chrome/browser/enterprise",
       "//chrome/browser/enterprise/connectors/test:test_support",
       "//chrome/browser/extensions:test_support",
       "//chrome/browser/glic/test_support",
@@ -5362,6 +5360,7 @@ if (!is_android) {
       "//chrome/test/base:testing_browser_process",
       "//chrome/test/base:ui_test_utils",
       "//components/embedder_support",
+      "//components/enterprise/buildflags",
       "//components/enterprise/data_controls/core/browser:test_support",
       "//components/enterprise/isolated_mode:test_support",
       "//components/guest_view/browser",
@@ -5437,13 +5436,17 @@ if (!is_android) {
         "//chrome/browser/ui/profiles:test_support",
         "//chrome/browser/ui/search:test_support_ui",
         "//chrome/browser/ui/startup",
+        "//chrome/browser/ui/waap:window_metrics_manager",
         "//chrome/test/base:test_utils_mac",
         "//ui/events:test_support",
       ]
     }
 
     if (is_chromeos) {
-      sources += [ "browser_process_platform_part_ash_browsertest.cc" ]
+      sources += [
+        "browser_process_platform_part_ash_browsertest.cc",
+        "platform_util_browsertest.cc",
+      ]
       deps += [
         ":browser_process_platform_part",
         "//chrome/browser/ash/app_mode",
@@ -5452,16 +5455,12 @@ if (!is_android) {
         "//chrome/browser/prefs:util",
         "//chrome/browser/ui/profiles:test_support",
         "//chrome/browser/ui/startup",
+        "//chrome/test/base:testing_profile",
       ]
     }
 
     if (!is_chromeos) {
       sources += [ "chrome_multiprofile_startup_browsertest.cc" ]
-    }
-
-    if (toolkit_views) {
-      sources += [ "platform_util_browsertest.cc" ]
-      deps += [ "//chrome/test/base:testing_profile" ]
     }
   }
 

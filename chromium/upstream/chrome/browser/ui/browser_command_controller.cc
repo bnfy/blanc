@@ -1501,8 +1501,9 @@ void BrowserCommandController::UpdateCommandsForLockedFullscreenMode() {
   bool is_locked_fullscreen =
       platform_util::IsBrowserLockedFullscreen(browser_);
   // Sanity check to make sure this function is called only on state change.
-  CHECK_NE(is_locked_fullscreen, is_locked_fullscreen_,
-           base::NotFatalUntil::M162);
+  // TODO(crbug.com/587953336): CHECK-exclusion: Convert to a CHECK once we are
+  // confident it won't be triggered.
+  DCHECK_NE(is_locked_fullscreen, is_locked_fullscreen_);
   if (is_locked_fullscreen == is_locked_fullscreen_) {
     return;
   }
@@ -1525,6 +1526,9 @@ void BrowserCommandController::UpdateCommandsForLockedFullscreenMode() {
     if (IsLockedForOnTask(browser_)) {
       UpdateTabSwitchingCommandState();
       UpdateCommandsForFind();
+    }
+    if (auto* browser_window = window()) {
+      browser_window->CloseTabSearchBubble();
     }
     if (auto* const action = FindAction(kActionSidePanelShowGlic, browser_)) {
       action->SetVisible(false);

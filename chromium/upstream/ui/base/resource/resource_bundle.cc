@@ -336,23 +336,19 @@ ResourceBundle::SharedInstanceSwapperForTesting::
     : SharedInstanceSwapperForTesting(/*instance=*/nullptr) {}
 
 ResourceBundle::SharedInstanceSwapperForTesting::
-    SharedInstanceSwapperForTesting(ResourceBundle* instance) {
-  instance_ = SwapSharedInstanceForTesting(instance  // IN-TEST
+    SharedInstanceSwapperForTesting(ResourceBundle* instance)
+    : instance_(std::exchange(g_shared_instance_, instance)) {
 #if BUILDFLAG(IS_ANDROID)
-                                           ,
-                                           {}, &android_locale_packs_
+  SwapAndroidLocalePacks();
 #endif  // BUILDFLAG(IS_ANDROID)
-  );
 }
 
 ResourceBundle::SharedInstanceSwapperForTesting::
     ~SharedInstanceSwapperForTesting() {
-  SwapSharedInstanceForTesting(instance_  // IN-TEST
 #if BUILDFLAG(IS_ANDROID)
-                               ,
-                               android_locale_packs_, nullptr
+  SwapAndroidLocalePacks();
 #endif  // BUILDFLAG(IS_ANDROID)
-  );
+  g_shared_instance_ = instance_;
 }
 
 // static
@@ -436,27 +432,6 @@ void ResourceBundle::CleanupSharedInstance() {
 #if BUILDFLAG(IS_ANDROID)
   UnloadAndroidLocaleResources();
 #endif  // BUILDFLAG(IS_ANDROID)
-}
-
-// static
-ResourceBundle* ResourceBundle::SwapSharedInstanceForTesting(
-    ResourceBundle* instance
-#if BUILDFLAG(IS_ANDROID)
-    ,
-    const std::vector<ResourceBundle::FdAndRegion>& new_android_locale_packs,
-    std::vector<ResourceBundle::FdAndRegion>* old_android_locale_packs
-#endif  // BUILDFLAG(IS_ANDROID)
-) {
-#if BUILDFLAG(IS_ANDROID)
-  const std::vector<ResourceBundle::FdAndRegion> tmp =
-      SwapAndroidGlobalsForTesting(new_android_locale_packs);  // IN-TEST
-  if (old_android_locale_packs != nullptr) {
-    *old_android_locale_packs = tmp;
-  }
-#endif  // BUILDFLAG(IS_ANDROID)
-  ResourceBundle* ret = g_shared_instance_;
-  g_shared_instance_ = instance;
-  return ret;
 }
 
 // static
@@ -599,14 +574,8 @@ bool ResourceBundle::LoadLocaleResources(
   // The locale to load, or an empty string if none could be resolved.
   const std::string_view app_locale =
       locale ? locale->tag_string() : std::string_view();
-  base::FilePath locale_file_path = GetOverriddenPakPath();
+  const base::FilePath locale_file_path = GetLocaleFilePath(app_locale);
   if (locale_file_path.empty()) {
-    locale_file_path = GetLocaleFilePath(app_locale);
-  }
-
-  if (locale_file_path.empty()) {
-    // locale.pak was provided by neither GetOverriddenPakPath() nor
-    // GetLocaleFilePath().
     if (crash_on_failure) {
       // Store the locale string in a crash key in case the caller subsequently
       // crashes the process; see https://crbug.com/40688225.
@@ -694,18 +663,10 @@ void ResourceBundle::UnloadLocaleResources() {
 #endif  // BUILDFLAG(IS_ANDROID)
 }
 
-void ResourceBundle::OverrideLocalePakForTest(const base::FilePath& pak_path) {
-  overridden_pak_path_ = pak_path;
-}
-
 void ResourceBundle::OverrideLocaleStringResource(
     int resource_id,
     const std::u16string& string) {
   overridden_locale_strings_[resource_id] = string;
-}
-
-const base::FilePath& ResourceBundle::GetOverriddenPakPath() const {
-  return overridden_pak_path_;
 }
 
 std::u16string ResourceBundle::MaybeMangleLocalizedString(

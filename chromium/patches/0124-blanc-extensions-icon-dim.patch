@@ -293,10 +293,10 @@ index d045348..0aa37c5 100644
  
  #endif  // CHROME_BROWSER_UI_VIEWS_EXTENSIONS_EXTENSIONS_TOOLBAR_BUTTON_H_
 diff --git a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
-index 9b35911..7e8b085 100644
+index 575dcf2..ed2a6c7 100644
 --- a/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_toolbar_desktop.cc
-@@ -1204,6 +1204,11 @@ void ExtensionsToolbarDesktop::SetExtensionIconVisibility(
+@@ -1238,6 +1238,11 @@ void ExtensionsToolbarDesktop::SetExtensionIconVisibility(
  }
  
  void ExtensionsToolbarDesktop::UpdateContainerVisibility() {

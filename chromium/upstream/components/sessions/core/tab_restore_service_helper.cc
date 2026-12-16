@@ -177,6 +177,28 @@ std::map<tab_groups::TabGroupId, std::vector<LiveTab*>> CollectContextGroupTabs(
   return context_group_tabs;
 }
 
+// Appends the LiveTabs belonging to `saved_group_id` in `context` to
+// `live_tabs` (for saved groups that bypassed AddRestoredTab).
+void AppendSavedGroupLiveTabs(LiveTabContext* context,
+                              const std::optional<base::Uuid>& saved_group_id,
+                              std::vector<base::WeakPtr<LiveTab>>& live_tabs) {
+  if (!context || !saved_group_id.has_value()) {
+    return;
+  }
+  std::optional<tab_groups::TabGroupId> local_group =
+      context->GetGroupIdForSavedGroup(*saved_group_id);
+  if (!local_group.has_value()) {
+    return;
+  }
+  for (int i = 0; i < context->GetTabCount(); ++i) {
+    if (context->GetTabGroupForTab(i) == *local_group) {
+      if (LiveTab* live_tab = context->GetLiveTabAt(i)) {
+        live_tabs.push_back(live_tab->GetWeakPtr());
+      }
+    }
+  }
+}
+
 // Maps each tab in `expected_tabs` to its restored LiveTab for a saved group
 // that bypassed AddRestoredTab, when the restored group size matches.
 template <typename TabPtr>
@@ -811,14 +833,11 @@ const TabRestoreService::Entries& TabRestoreServiceHelper::entries() const {
   return entries_;
 }
 
-std::vector<LiveTab*> TabRestoreServiceHelper::RestoreMostRecentEntry(
-    LiveTabContext* context) {
-  if (entries_.empty()) {
-    return std::vector<LiveTab*>();
+void TabRestoreServiceHelper::RestoreMostRecentEntry(LiveTabContext* context) {
+  if (!entries_.empty()) {
+    RestoreEntryById(context, entries_.front()->id,
+                     ui::mojom::WindowOpenDisposition::kUnknown);
   }
-  return RestoreEntryById(context, entries_.front()->id,
-                          ui::mojom::WindowOpenDisposition::kUnknown)
-      .value();
 }
 
 void TabRestoreServiceHelper::RemoveEntryById(SessionID id) {
@@ -923,6 +942,7 @@ LiveTabContext* TabRestoreServiceHelper::RestoreTabOrGroupFromWindow(
 
       // Restore the grouped tabs that belong to `group_id`.
       LiveTabContext* destination = nullptr;
+      const size_t initial_live_tab_count = live_tabs->size();
       for (size_t tab_i = 0; tab_i < window.tabs.size();) {
         const Tab& tab = *window.tabs[tab_i];
         if (!tab.group.has_value() || tab.group.value() != group_id) {
@@ -940,6 +960,10 @@ LiveTabContext* TabRestoreServiceHelper::RestoreTabOrGroupFromWindow(
         }
 
         window.tabs.erase(window.tabs.begin() + tab_i);
+      }
+
+      if (live_tabs->size() == initial_live_tab_count) {
+        AppendSavedGroupLiveTabs(context, group->saved_group_id, *live_tabs);
       }
 
       // Clean up.
@@ -1055,13 +1079,13 @@ TabRestoreServiceHelper::CreateLocalSavedGroupIDMapping(
   return group_mapping;
 }
 
-std::optional<std::vector<LiveTab*>> TabRestoreServiceHelper::RestoreEntryById(
+TabRestoreService::RestoreResult TabRestoreServiceHelper::RestoreEntryById(
     LiveTabContext* context,
     SessionID id,
     ui::mojom::WindowOpenDisposition disposition) {
   auto entry_iterator = GetEntryIteratorById(id);
   if (entry_iterator == entries_.end()) {
-    return std::nullopt;
+    return {};
   }
 
   if (observer_) {
@@ -1150,6 +1174,7 @@ std::optional<std::vector<LiveTab*>> TabRestoreServiceHelper::RestoreEntryById(
           std::map<split_tabs::SplitTabId, std::vector<raw_ptr<Tab>>>
               window_split_tabs;
           std::map<tab_groups::TabGroupId, std::vector<Tab*>> tabs_by_group;
+          std::map<tab_groups::TabGroupId, bool> group_had_direct_restore;
 
           for (const auto& tab : window.tabs) {
             const bool select_tab = tab->id == selected_tab_id;
@@ -1163,6 +1188,9 @@ std::optional<std::vector<LiveTab*>> TabRestoreServiceHelper::RestoreEntryById(
                       .virtual_url());
               live_tabs.push_back(restored_tab->GetWeakPtr());
               restored_tab_map[tab->id] = restored_tab;
+              if (tab->group.has_value()) {
+                group_had_direct_restore[tab->group.value()] = true;
+              }
             }
 
             if (tab->split_id.has_value()) {
@@ -1170,6 +1198,13 @@ std::optional<std::vector<LiveTab*>> TabRestoreServiceHelper::RestoreEntryById(
             }
             if (tab->group.has_value()) {
               tabs_by_group[tab->group.value()].push_back(tab.get());
+            }
+          }
+
+          for (const auto& [group_id, group_ptr] : window.tab_groups) {
+            if (!group_had_direct_restore[group_id]) {
+              AppendSavedGroupLiveTabs(context, group_ptr->saved_group_id,
+                                       live_tabs);
             }
           }
 
@@ -1284,6 +1319,7 @@ std::optional<std::vector<LiveTab*>> TabRestoreServiceHelper::RestoreEntryById(
             MapSavedGroupTabsFromContext(
                 context, group.saved_group_id, group.tabs,
                 CollectContextGroupTabs(context), restored_tab_map);
+            AppendSavedGroupLiveTabs(context, group.saved_group_id, live_tabs);
           }
 
           ReconstructSplits(context, reconstruct_split_tabs, restored_tab_map);
@@ -1379,11 +1415,12 @@ std::optional<std::vector<LiveTab*>> TabRestoreServiceHelper::RestoreEntryById(
 
   NotifyEntriesChanged();
 
-  std::vector<LiveTab*> result;
-  result.reserve(live_tabs.size());
+  TabRestoreService::RestoreResult result{
+      .status = TabRestoreService::RestoreResult::Status::kRestored};
+  result.restored_tabs.reserve(live_tabs.size());
   for (const base::WeakPtr<LiveTab>& weak_tab : live_tabs) {
     if (weak_tab) {
-      result.push_back(weak_tab.get());
+      result.restored_tabs.push_back(weak_tab.get());
     }
   }
   return result;
@@ -1468,6 +1505,9 @@ void TabRestoreServiceHelper::PruneEntries() {
 
 TabRestoreService::Entries::iterator
 TabRestoreServiceHelper::GetEntryIteratorById(SessionID id) {
+  if (!id.is_valid()) {
+    return entries_.end();
+  }
   return std::ranges::find_if(entries_, [id](const auto& entry) {
     return EntryContainsId(*entry, id);
   });

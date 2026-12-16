@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index d958f4c..3880c23 100644
+index ccce0fa..fb90293 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -258,6 +258,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -259,6 +259,7 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        {"blanc.island.search_priority_results",
         settings_api::PrefType::kBoolean},
        {"blanc.appearance.surface_style", settings_api::PrefType::kString},
@@ -11,10 +11,10 @@ index d958f4c..3880c23 100644
        // Miscellaneous
        {::embedder_support::kAlternateErrorPagesEnabled,
 diff --git a/chrome/browser/prefs/browser_prefs.cc b/chrome/browser/prefs/browser_prefs.cc
-index e851430..6907a99 100644
+index ec70a82..ebd73b2 100644
 --- a/chrome/browser/prefs/browser_prefs.cc
 +++ b/chrome/browser/prefs/browser_prefs.cc
-@@ -2285,6 +2285,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
+@@ -2345,6 +2345,9 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry,
    registry->RegisterBooleanPref("blanc.island.search_priority_results", false);
    // Blanc's own pages: Sunrise or Neutral (S1.7).
    registry->RegisterStringPref("blanc.appearance.surface_style", "sunrise");
@@ -25,10 +25,10 @@ index e851430..6907a99 100644
  #if __has_include("blanc/browser/ui/blanc_prototype_ui.h")
    registry->RegisterStringPref("blanc.prototype.preference_write", "");
 diff --git a/chrome/browser/renderer_preferences_util.cc b/chrome/browser/renderer_preferences_util.cc
-index a26b270..5c105c4 100644
+index b2f347c..98a516d 100644
 --- a/chrome/browser/renderer_preferences_util.cc
 +++ b/chrome/browser/renderer_preferences_util.cc
-@@ -203,6 +203,15 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
+@@ -211,6 +211,15 @@ void UpdateFromSystemSettings(blink::RendererPreferences* prefs,
                   &prefs->webrtc_udp_min_port, &prefs->webrtc_udp_max_port);
    prefs->webrtc_local_ips_allowed_urls = GetLocalIpsAllowedUrls(
        pref_service->GetList(prefs::kWebRtcLocalIpsAllowedUrls));
@@ -111,10 +111,10 @@ index a390b40..8878ef6 100644
    private blancHealthTimer_: number|null = null;
    private blancOnVisible_ = () => {
 diff --git a/chrome/browser/ui/prefs/pref_watcher.cc b/chrome/browser/ui/prefs/pref_watcher.cc
-index 38addc7..0961346 100644
+index b2b0c67..768f944 100644
 --- a/chrome/browser/ui/prefs/pref_watcher.cc
 +++ b/chrome/browser/ui/prefs/pref_watcher.cc
-@@ -151,6 +151,9 @@ PrefWatcher::PrefWatcher(Profile* profile) : profile_(profile) {
+@@ -153,6 +153,9 @@ PrefWatcher::PrefWatcher(Profile* profile) : profile_(profile) {
        renderer_callback);
    profile_pref_change_registrar_.Add(prefs::kWebRTCUDPPortRange,
                                       renderer_callback);
@@ -125,11 +125,11 @@ index 38addc7..0961346 100644
                                       renderer_callback);
    profile_pref_change_registrar_.Add(prefs::kEnableDoNotTrack,
 diff --git a/third_party/blink/common/renderer_preferences/renderer_preferences_mojom_traits.cc b/third_party/blink/common/renderer_preferences/renderer_preferences_mojom_traits.cc
-index 5f8f7be..12ea77d 100644
+index d3f6971..b6b3e38 100644
 --- a/third_party/blink/common/renderer_preferences/renderer_preferences_mojom_traits.cc
 +++ b/third_party/blink/common/renderer_preferences/renderer_preferences_mojom_traits.cc
-@@ -67,6 +67,8 @@ bool StructTraits<blink::mojom::RendererPreferencesDataView,
-       data.webrtc_post_quantum_key_agreement();
+@@ -69,6 +69,8 @@ bool StructTraits<blink::mojom::RendererPreferencesDataView,
+       data.webrtc_rtp_header_encryption_enabled();
    out->webrtc_udp_min_port = data.webrtc_udp_min_port();
    out->webrtc_udp_max_port = data.webrtc_udp_max_port();
 +  out->blanc_webrtc_audio_jitter_buffer_target_ms =
@@ -138,10 +138,10 @@ index 5f8f7be..12ea77d 100644
    if (!data.ReadWebrtcLocalIpsAllowedUrls(&out->webrtc_local_ips_allowed_urls))
      return false;
 diff --git a/third_party/blink/public/common/renderer_preferences/renderer_preferences.h b/third_party/blink/public/common/renderer_preferences/renderer_preferences.h
-index 69d82d5..649f711 100644
+index 364f7f8..3927edf 100644
 --- a/third_party/blink/public/common/renderer_preferences/renderer_preferences.h
 +++ b/third_party/blink/public/common/renderer_preferences/renderer_preferences.h
-@@ -64,6 +64,8 @@ struct BLINK_COMMON_EXPORT RendererPreferences {
+@@ -65,6 +65,8 @@ struct BLINK_COMMON_EXPORT RendererPreferences {
    uint16_t webrtc_udp_min_port{0};
    uint16_t webrtc_udp_max_port{0};
    std::vector<std::string> webrtc_local_ips_allowed_urls;
@@ -151,10 +151,10 @@ index 69d82d5..649f711 100644
    std::string accept_languages;
    bool send_subresource_notification{false};
 diff --git a/third_party/blink/public/common/renderer_preferences/renderer_preferences_mojom_traits.h b/third_party/blink/public/common/renderer_preferences/renderer_preferences_mojom_traits.h
-index 12fbc39..9563552 100644
+index 4d1d79a..f5230ba 100644
 --- a/third_party/blink/public/common/renderer_preferences/renderer_preferences_mojom_traits.h
 +++ b/third_party/blink/public/common/renderer_preferences/renderer_preferences_mojom_traits.h
-@@ -163,6 +163,11 @@ struct BLINK_COMMON_EXPORT
+@@ -168,6 +168,11 @@ struct BLINK_COMMON_EXPORT
      return data.webrtc_udp_max_port;
    }
  
@@ -167,10 +167,10 @@ index 12fbc39..9563552 100644
        const ::blink::RendererPreferences& data) {
      return data.webrtc_local_ips_allowed_urls;
 diff --git a/third_party/blink/public/mojom/renderer_preferences.mojom b/third_party/blink/public/mojom/renderer_preferences.mojom
-index 2eb11ec..3a0f112 100644
+index 62719ee..53b9f76 100644
 --- a/third_party/blink/public/mojom/renderer_preferences.mojom
 +++ b/third_party/blink/public/mojom/renderer_preferences.mojom
-@@ -117,6 +117,10 @@ struct RendererPreferences {
+@@ -121,6 +121,10 @@ struct RendererPreferences {
    // of using mDNS hostnames for ICE candidates.
    array<string> webrtc_local_ips_allowed_urls;
  

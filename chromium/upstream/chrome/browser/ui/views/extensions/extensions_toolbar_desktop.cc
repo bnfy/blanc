@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include "base/containers/span.h"
@@ -73,6 +74,7 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/image_model.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/views/bubble/bubble_anchor.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
 #include "ui/views/interaction/element_tracker_views.h"
 #include "ui/views/layout/animating_layout_manager.h"
@@ -295,6 +297,8 @@ ExtensionsToolbarDesktop::~ExtensionsToolbarDesktop() {
   manage_site_access_menu_close_pin_.reset();
   CancelManageSiteAccessTutorialIfRunning();
 
+  extensions_button_ = nullptr;
+  request_access_button_ = nullptr;
   close_side_panel_button_ = nullptr;
 
   // The child views hold pointers to the |actions_|, and thus need to be
@@ -782,7 +786,40 @@ bool ExtensionsToolbarDesktop::IsFocusOnExtensionAction() const {
 void ExtensionsToolbarDesktop::UpdateHoverCard(
     ToolbarActionView* action_view,
     ToolbarActionHoverCardUpdateType update_type) {
-  action_hover_card_controller_->UpdateHoverCard(action_view, update_type);
+  action_hover_card_controller_->UpdateHoverCard(
+      action_view ? std::make_optional(action_view->view_model()->GetId())
+                  : std::nullopt,
+      update_type);
+}
+
+views::Widget* ExtensionsToolbarDesktop::GetHoverCardParentWidget() {
+  return GetWidget();
+}
+
+content::WebContents* ExtensionsToolbarDesktop::GetHoverCardWebContents() {
+  return GetCurrentWebContents();
+}
+
+ToolbarActionViewModel* ExtensionsToolbarDesktop::GetHoverCardActionViewModel(
+    const ToolbarActionsModel::ActionId& action_id) {
+  return toolbar_view_model_->GetActionModelForId(action_id);
+}
+
+views::BubbleAnchor ExtensionsToolbarDesktop::GetHoverCardAnchor(
+    const ToolbarActionsModel::ActionId& action_id) const {
+  auto it = icons_.find(action_id);
+  return it != icons_.end() ? views::BubbleAnchor(it->second)
+                            : views::BubbleAnchor();
+}
+
+bool ExtensionsToolbarDesktop::IsHoverCardActionFocused(
+    const ToolbarActionsModel::ActionId& action_id) const {
+  auto it = icons_.find(action_id);
+  return it != icons_.end() && it->second->HasFocus();
+}
+
+bool ExtensionsToolbarDesktop::IsExtensionsContainerFocused() const {
+  return GetFocusManager() && Contains(GetFocusManager()->GetFocusedView());
 }
 
 void ExtensionsToolbarDesktop::OnContextMenuShown(
@@ -924,12 +961,9 @@ void ExtensionsToolbarDesktop::OnActionUpdated(
     }
     // Only update hover card if it's currently showing for action, otherwise it
     // would mistakenly show the hover card.
-    if (ToolbarActionView* action_view = GetViewForId(id);
-        action_view &&
-        action_hover_card_controller_->IsHoverCardShowingForAction(
-            action_view)) {
+    if (action_hover_card_controller_->IsHoverCardShowingForAction(id)) {
       action_hover_card_controller_->UpdateHoverCard(
-          action_view, ToolbarActionHoverCardUpdateType::kToolbarActionUpdated);
+          id, ToolbarActionHoverCardUpdateType::kToolbarActionUpdated);
       if (!weak_this) {
         return;
       }

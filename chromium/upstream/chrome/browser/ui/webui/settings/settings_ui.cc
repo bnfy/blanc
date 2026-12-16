@@ -13,11 +13,13 @@
 #include <vector>
 
 #include "base/feature_list.h"
+#include "base/functional/bind.h"
 #include "base/memory/ptr_util.h"
 #include "base/strings/strcat.h"
 #include "base/values.h"
 #include "build/branding_buildflags.h"
 #include "build/build_config.h"
+#include "chrome/browser/agents/agent_service_factory.h"
 #include "chrome/browser/browser_features.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/commerce/shopping_service_factory.h"
@@ -62,7 +64,7 @@
 #include "chrome/browser/ui/webui/sanitized_image/sanitized_image_source.h"
 #include "chrome/browser/ui/webui/settings/about_handler.h"
 #include "chrome/browser/ui/webui/settings/accessibility_main_handler.h"
-#include "chrome/browser/ui/webui/settings/agents_settings_handler.h"
+#include "chrome/browser/ui/webui/settings/agents_handler.h"
 #include "chrome/browser/ui/webui/settings/appearance_handler.h"
 #include "chrome/browser/ui/webui/settings/browser_lifetime_handler.h"
 #include "chrome/browser/ui/webui/settings/device_tab_visibility_handler.h"
@@ -199,6 +201,7 @@
 #include "chrome/browser/ui/webui/settings/settings_default_browser_handler.h"
 #include "chrome/browser/ui/webui/settings/settings_manage_profile_handler.h"
 #include "chrome/browser/ui/webui/settings/system_handler.h"
+#include "chrome/browser/ui/webui/whats_new/whats_new_util.h"
 #include "components/language/core/common/language_experiments.h"
 #endif  // BUILDFLAG(IS_CHROMEOS)
 
@@ -227,6 +230,10 @@ std::string_view GetAiSettingsSection(
   return enablement.ShouldShowSettingsPage()
              ? glic::GetGlicProviderSpec(profile).GetSettingsSectionId()
              : "";
+}
+
+bool IsAgentsSettingsEnabled(Profile* profile) {
+  return agents::AgentServiceFactory::GetForProfile(profile) != nullptr;
 }
 
 }  // namespace
@@ -538,6 +545,11 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
   html_source->AddBoolean("enableLocalNetworkAccessSetting",
                           settings_utils::IsLocalNetworkAccessSettingEnabled());
 
+  html_source->AddBoolean(
+      "siteDetailsHighlightConfiguredPermissions",
+      base::FeatureList::IsEnabled(
+          features::kSiteDetailsHighlightConfiguredPermissions));
+
   // Autofill
   const auto& autofill_client =
       *autofill::ContentAutofillClient::FromWebContents(
@@ -676,9 +688,6 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
 
   html_source->AddString("aiSettingsSection", ai_settings_section);
   html_source->AddBoolean("glicDisallowedByAdmin", glic_disallowed_by_admin);
-  html_source->AddBoolean(
-      "showGeicDevicePolicyToggle",
-      glic::GetGlicProviderSpec(profile).CanSwitchBetweenGeminiProviders());
 
   html_source->AddBoolean(
       "showAutofillAiControl",
@@ -748,12 +757,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
   show_ai_features_section = true;
 #endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
 
-  const bool show_agents_settings =
-      base::FeatureList::IsEnabled(features::kAgents) &&
-      profile->IsRegularProfile();
-  if (show_agents_settings) {
-    AddSettingsPageUIHandler(std::make_unique<AgentsSettingsHandler>(profile));
-  }
+  const bool show_agents_settings = IsAgentsSettingsEnabled(profile);
   html_source->AddBoolean("showAgentsSettings", show_agents_settings);
   show_ai_features_section |= show_agents_settings;
 
@@ -766,13 +770,9 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
   html_source->AddBoolean("showAiPageAiFeatureSection",
                           show_ai_features_section);
 
-  bool show_batch_upload_promo =
-      SyncServiceFactory::GetForProfile(profile) != nullptr;
-#if BUILDFLAG(ENABLE_DICE_SUPPORT)
-  show_batch_upload_promo &=
-      base::FeatureList::IsEnabled(syncer::kUnoPhase2FollowUp);
-#endif
-  html_source->AddBoolean("showBatchUploadPromo", show_batch_upload_promo);
+  html_source->AddBoolean(
+      "showBatchUploadPromo",
+      SyncServiceFactory::GetForProfile(profile) != nullptr);
 
   html_source->AddBoolean(
       "searchSettingsUpdate",
@@ -784,6 +784,9 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
   html_source->AddString(
       "settingsRefresh2026",
       features::IsSettingsRefresh2026Enabled() ? "settings-refresh-2026" : "");
+#if !BUILDFLAG(IS_CHROMEOS)
+  html_source->AddBoolean("showWhatsNewChip", whats_new::IsEnabled());
+#endif
   html_source->AddBoolean("enableSettingsSearch2026",
                           features::IsSettingsSearch2026Enabled());
 
@@ -991,6 +994,42 @@ void SettingsUI::BindInterface(
   }
   customize_color_scheme_mode_handler_factory_receiver_.Bind(
       std::move(pending_receiver));
+}
+
+void SettingsUI::BindInterface(
+    mojo::PendingReceiver<settings_agents::mojom::AgentsHandlerFactory>
+        pending_receiver) {
+  if (!IsAgentsSettingsEnabled(Profile::FromWebUI(web_ui()))) {
+    return;
+  }
+  agents_handler_.reset();
+  agents_handler_factory_receiver_.reset();
+  agents_handler_factory_receiver_.Bind(std::move(pending_receiver));
+}
+
+void SettingsUI::CreateAgentsHandler(
+    mojo::PendingRemote<settings_agents::mojom::AgentsPage> page,
+    mojo::PendingReceiver<settings_agents::mojom::AgentsHandler> handler) {
+  Profile* profile = Profile::FromWebUI(web_ui());
+  if (!IsAgentsSettingsEnabled(profile)) {
+    return;
+  }
+  if (agents_handler_) {
+    agents_handler_factory_receiver_.ReportBadMessage(
+        "CreateAgentsHandler called more than once.");
+    return;
+  }
+  agents_handler_ = std::make_unique<AgentsHandler>(
+      std::move(handler), std::move(page), profile, web_ui());
+  // `base::Unretained(this)` is safe because `agents_handler_` (and its
+  // `mojo::Receiver`) is owned by `SettingsUI`, so the disconnect callback
+  // cannot run after `this` is destroyed.
+  agents_handler_->SetDisconnectHandler(base::BindOnce(
+      &SettingsUI::OnAgentsHandlerDisconnected, base::Unretained(this)));
+}
+
+void SettingsUI::OnAgentsHandlerDisconnected() {
+  agents_handler_.reset();
 }
 
 void SettingsUI::BindInterface(

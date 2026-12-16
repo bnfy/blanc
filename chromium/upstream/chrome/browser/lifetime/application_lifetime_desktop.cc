@@ -95,6 +95,11 @@ base::RepeatingCallbackList<void(bool)>& GetClosingAllBrowsersCallbackList() {
   return *callback_list;
 }
 
+base::OnceCallbackList<void()>& GetSessionEndingCallbackList() {
+  static base::NoDestructor<base::OnceCallbackList<void()>> callback_list;
+  return *callback_list;
+}
+
 // Saves the number of tabs and windows per profile to prefs before restart.
 void SavePreRestartTabWindowCounts() {
   if (!base::FeatureList::IsEnabled(features::kRecordTabWindowDiffOnRestart)) {
@@ -284,7 +289,8 @@ using IgnoreUnloadHandlers =
     base::StrongAlias<class IgnoreUnloadHandlersTag, bool>;
 
 void AttemptRestartInternal(IgnoreUnloadHandlers ignore_unload_handlers,
-                            RelaunchMode mode) {
+                            RelaunchMode mode,
+                            RestartReason reason) {
   // TODO(beng): Can this use ProfileManager::GetLoadedProfiles instead?
   // TODO(crbug.com/40180622): Unset SaveSessionState if the restart fails.
   ForEachCurrentBrowserWindowInterfaceOrderedByActivation(
@@ -304,10 +310,13 @@ void AttemptRestartInternal(IgnoreUnloadHandlers ignore_unload_handlers,
   SavePreRestartTabWindowCounts();
 #endif
 
+  browser_shutdown::SetPendingRestartReason(reason);
   PrefService* pref_service = g_browser_process->local_state();
   pref_service->SetBoolean(prefs::kWasRestarted, true);
   if (mode == RelaunchMode::kBackground) {
     pref_service->SetBoolean(prefs::kRestartInBackgroundOnShutdown, true);
+  } else {
+    pref_service->ClearPref(prefs::kRestartInBackgroundOnShutdown);
   }
   KeepAliveRegistry::GetInstance()->SetRestarting();
 
@@ -405,17 +414,19 @@ void CloseAllBrowsers() {
   browser_close_manager->StartClosingBrowsers();
 }
 
-void AttemptRestart() {
-  AttemptRestartInternal(IgnoreUnloadHandlers(false), RelaunchMode::kNormal);
+void AttemptRestart(RestartReason reason) {
+  AttemptRestartInternal(IgnoreUnloadHandlers(false), RelaunchMode::kNormal,
+                         reason);
 }
 
-void AttemptRestartWithMode(RelaunchMode mode) {
-  AttemptRestartInternal(IgnoreUnloadHandlers(false), mode);
+void AttemptRestartWithMode(RelaunchMode mode, RestartReason reason) {
+  AttemptRestartInternal(IgnoreUnloadHandlers(false), mode, reason);
 }
 
 #if !BUILDFLAG(IS_CHROMEOS)
-void RelaunchIgnoreUnloadHandlers() {
-  AttemptRestartInternal(IgnoreUnloadHandlers(true), RelaunchMode::kNormal);
+void RelaunchIgnoreUnloadHandlers(RestartReason reason) {
+  AttemptRestartInternal(IgnoreUnloadHandlers(true), RelaunchMode::kNormal,
+                         reason);
 }
 #endif  // !BUILDFLAG(IS_CHROMEOS)
 
@@ -507,6 +518,7 @@ void SessionEnding() {
 
   browser_shutdown::OnShutdownStarting(
       browser_shutdown::ShutdownType::kEndSession);
+  browser_shutdown::OnSessionEnding();
 
   // In a clean shutdown, browser_shutdown::OnShutdownStarting sets
   // g_shutdown_type, and browser_shutdown::ShutdownPreThreadsStop calls
@@ -534,6 +546,11 @@ void SessionEnding() {
     ChromeProcessSingleton::GetInstance()->Cleanup();
   }
 #endif
+
+  // Run any final session-ending cleanup callbacks right before terminating
+  // the process, since `TerminateCurrentProcessImmediately()` skips C++
+  // destructors.
+  GetSessionEndingCallbackList().Notify();
 
 #if BUILDFLAG(IS_WIN)
   base::win::SetShouldCrashOnProcessDetach(false);
@@ -571,6 +588,15 @@ base::CallbackListSubscription AddClosingAllBrowsersCallback(
     base::RepeatingCallback<void(bool)> closing_all_browsers_callback) {
   return GetClosingAllBrowsersCallbackList().Add(
       std::move(closing_all_browsers_callback));
+}
+
+base::CallbackListSubscription AddSessionEndingCallback(
+    base::OnceClosure session_ending_callback) {
+  return GetSessionEndingCallbackList().Add(std::move(session_ending_callback));
+}
+
+void NotifySessionEndingCallbacksForTesting() {
+  GetSessionEndingCallbackList().Notify();
 }
 
 void MarkAsCleanShutdown() {

@@ -106,7 +106,7 @@ index 866ba6d..133d072 100644
 +  display: none;
 +}
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.ts
-index 1323457..da607bc 100644
+index be7a951..1b9c42d 100644
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.ts
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.ts
 @@ -20,6 +20,7 @@ import type {CrMenuSelectorElement} from 'chrome://resources/cr_elements/cr_menu
@@ -178,23 +178,23 @@ index a73e4d6..8d52ff7 100644
 +  width: 0;
 +}
 diff --git a/chrome/browser/resources/settings/settings_ui/settings_ui.html.ts b/chrome/browser/resources/settings/settings_ui/settings_ui.html.ts
-index 6d47cbe..a1113f8 100644
+index 82906bb..ab2e526 100644
 --- a/chrome/browser/resources/settings/settings_ui/settings_ui.html.ts
 +++ b/chrome/browser/resources/settings/settings_ui/settings_ui.html.ts
 @@ -16,7 +16,7 @@ export function getHtml(this: SettingsUiElement) {
      menu-label="$i18n{menuButtonLabel}"
      @search-changed="${this.onSearchChanged_}" role="banner"
-     ?narrow="${this.narrow_}" @narrow-changed="${this.onToolbarNarrowChanged_}"
--    narrow-threshold="600" ?show-menu="${this.getLeftMenuHidden_()}">
-+    narrow-threshold="0" ?show-menu="${this.getLeftMenuHidden_()}">
+     @keydown="${this.onToolbarKeydown_}" ?narrow="${this.narrow_}"
+-    @narrow-changed="${this.onToolbarNarrowChanged_}" narrow-threshold="600"
++    @narrow-changed="${this.onToolbarNarrowChanged_}" narrow-threshold="0"
+     ?show-menu="${this.getLeftMenuHidden_()}">
  </cr-toolbar>
  ${this.isSettingsSearch2026Enabled_ ? html`
-   <settings-search-dropdown .query="${this.lastSearchQuery_}"
 diff --git a/chrome/browser/resources/settings/settings_ui/settings_ui.ts b/chrome/browser/resources/settings/settings_ui/settings_ui.ts
-index 95bb7a6..59c28fe 100644
+index c4cd257..6ffa883 100644
 --- a/chrome/browser/resources/settings/settings_ui/settings_ui.ts
 +++ b/chrome/browser/resources/settings/settings_ui/settings_ui.ts
-@@ -80,6 +80,7 @@ export class SettingsUiElement extends SettingsUiElementBase {
+@@ -81,6 +81,7 @@ export class SettingsUiElement extends SettingsUiElementBase {
        narrow_: {type: Boolean},
        lastSearchQuery_: {type: String},
        isSettingsRefresh2026_: {type: Boolean},
@@ -202,7 +202,7 @@ index 95bb7a6..59c28fe 100644
      };
    }
  
-@@ -91,6 +92,15 @@ export class SettingsUiElement extends SettingsUiElementBase {
+@@ -92,6 +93,15 @@ export class SettingsUiElement extends SettingsUiElementBase {
    protected readonly isSettingsSearch2026Enabled_: boolean =
        loadTimeData.getBoolean('enableSettingsSearch2026');
  
@@ -218,7 +218,7 @@ index 95bb7a6..59c28fe 100644
    private activeTimer_: ActiveTimer|null = null;
  
    // Whether the current navigation comes from selecting a search result.
-@@ -116,6 +126,8 @@ export class SettingsUiElement extends SettingsUiElementBase {
+@@ -117,6 +127,8 @@ export class SettingsUiElement extends SettingsUiElementBase {
        ColorChangeUpdater.forDocument().start();
      }
      document.documentElement.classList.remove('loading');
@@ -227,7 +227,7 @@ index 95bb7a6..59c28fe 100644
  
      // Preload bold Roboto so it doesn't load and flicker the first time used.
      document.fonts.load('bold 12px Roboto');
-@@ -132,6 +144,7 @@ export class SettingsUiElement extends SettingsUiElementBase {
+@@ -133,6 +145,7 @@ export class SettingsUiElement extends SettingsUiElementBase {
  
    override disconnectedCallback() {
      super.disconnectedCallback();
@@ -235,7 +235,7 @@ index 95bb7a6..59c28fe 100644
  
      Router.getInstance().resetRouteForTesting();
      resetGlobalScrollTargetForTesting();
-@@ -339,7 +352,7 @@ export class SettingsUiElement extends SettingsUiElementBase {
+@@ -381,7 +394,7 @@ export class SettingsUiElement extends SettingsUiElementBase {
    }
  
    protected getLeftMenuCollapsed_(): boolean {
@@ -245,10 +245,10 @@ index 95bb7a6..59c28fe 100644
  
    protected onToolbarNarrowChanged_(e: CustomEvent<{value: boolean}>) {
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
-index 6a4c0f5..332b8fd 100644
+index 3a277e3..1398b08 100644
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -281,7 +281,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
+@@ -288,7 +288,7 @@ SettingsUI::SettingsUI(content::WebUI* web_ui)
    html_source->AddString("blancSyncTitle", u"Sync");
    html_source->AddString("blancSyncOffTitle", u"Sync your Blanc");
    html_source->AddString("blancSyncTurnOn", u"Turn on Sync");
