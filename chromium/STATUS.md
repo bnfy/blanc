@@ -31,7 +31,10 @@ hardware stays pending.
   with an image or the launch Sunrise while glass is on; plain colors use the
   existing solid band (`fba307329`). On the Mac Studio (1x) the shadow's
   alpha matched above and below the strip's edge at all 30 distances
-  checked, on plain, gradient and photo wallpapers; not yet checked at 2x.
+  checked, on plain, gradient and photo wallpapers. The owner confirmed on
+  the MacBook Pro (macOS 27.4, 2x) on December 16 that a dev build of
+  `51e9f697c` with glass on resolved the visual glass issues; the MacBook Neo,
+  where the smudged edges were seen, is still unchecked.
 
 - **2026-12-16 — Address contrast on Mac Liquid Glass.**
   The Island uses relative luminance to choose the glass tone. It shades

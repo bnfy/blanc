@@ -145,9 +145,11 @@ December 16, 2026, once a Mac night passed with the Liquid Glass fixes
     pages was confirmed in pixels. The same day the Extensions icon on dark
     glass (1.18:1, now 8.12:1) and the address text on mid-gray pages
     (3.29:1 and 3.69:1, now 7.76:1 and 7.44:1) were fixed, measured on flat
-    pages at 1x on the Mac Studio. Still open for Liquid Glass: a check on
-    the MacBook Neo (A18 Pro, 2x), where the smudged edges were seen, and
-    photos or moving pages under the Island.
+    pages at 1x on the Mac Studio. The Start Page's band now lets the glass
+    shadow continue (`fba307329`), and the owner confirmed the visual issues
+    resolved on the MacBook Pro (macOS 27.4, 2x) the same day. Still open for
+    Liquid Glass: a check on the MacBook Neo (A18 Pro, 2x), where the
+    smudged edges were seen, and photos or moving pages under the Island.
 - **Blanc Player**, the Electron build as the protected-video companion, is
   merged with its identity (#1816) and reduced role (#1828), with private
   candidates only. Its first release is still ahead, and with it the switch
