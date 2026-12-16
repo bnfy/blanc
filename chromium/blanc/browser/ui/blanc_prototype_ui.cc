@@ -1000,12 +1000,12 @@ base::DictValue FavoriteRecord(bookmarks::BookmarkModel* model,
 void CollectFavorites(bookmarks::BookmarkModel* model,
                       const bookmarks::BookmarkNode* node,
                       base::ListValue& items, bool include_favicons) {
-  for (const auto& child : node->children()) {
+  for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(node)) {
     if (items.size() >= kFavoritesLimit) return;
     if (child->is_folder()) {
-      CollectFavorites(model, child.get(), items, include_favicons);
+      CollectFavorites(model, child, items, include_favicons);
     } else if (child->is_url() && IsFavoritable(child->url())) {
-      items.Append(FavoriteRecord(model, child.get(), include_favicons));
+      items.Append(FavoriteRecord(model, child, include_favicons));
     }
   }
 }
@@ -9081,9 +9081,9 @@ class Handler : public content::WebUIMessageHandler, public extensions::Extensio
               .Append(base::UTF16ToUTF8(node->GetTitle()))
               .Append(folder ? base::Value(base::UTF16ToUTF8(folder->GetTitle())) : base::Value()));
         };
-        for (const auto& child : root->children()) {
-          if (child->is_url()) { add(child.get(), nullptr); continue; }
-          for (const auto& inner : child->children()) if (inner->is_url()) add(inner.get(), child.get());
+        for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(root)) {
+          if (child->is_url()) { add(child, nullptr); continue; }
+          for (const bookmarks::BookmarkNode* inner : blanc::favorites::ChildNodes(child)) if (inner->is_url()) add(inner, child);
         }
         std::ranges::stable_sort(ordered, {}, [](const auto& row) { return row.first; });
         for (auto& row : ordered) rows.Append(std::move(row.second));

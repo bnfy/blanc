@@ -140,10 +140,10 @@ std::string FavoriteKeyFor(const bookmarks::BookmarkNode* node) {
 // The longest " › a › b" a folder's sub-folders add to its own path.
 size_t LongestBelow(const bookmarks::BookmarkNode* folder) {
   size_t longest = 0;
-  for (const auto& child : folder->children()) {
+  for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(folder)) {
     if (!child->is_folder()) continue;
     longest = std::max(longest, std::char_traits<char16_t>::length(fav::kPathSeparator) +
-                                    SegmentName(child.get()).size() + LongestBelow(child.get()));
+                                    SegmentName(child).size() + LongestBelow(child));
   }
   return longest;
 }
@@ -188,14 +188,14 @@ base::DictValue FolderEntry(bookmarks::BookmarkModel* model, const bookmarks::Bo
 base::DictValue FolderTree(bookmarks::BookmarkModel* model, const bookmarks::BookmarkNode* node,
                            const fav::FolderPath& path, FaviconCache& icons) {
   base::ListValue children;
-  for (const auto& child : node->children()) {
+  for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(node)) {
     if (child->is_folder()) {
-      if (!model->client()->IsNodeManaged(child.get()))
-        children.Append(FolderEntry(model, child.get(), path, icons));
+      if (!model->client()->IsNodeManaged(child))
+        children.Append(FolderEntry(model, child, path, icons));
     } else if (child->is_url() && IsFavoritable(child->url())) {
-      auto item = FavoriteRecord(model, child.get(), /*include_favicons=*/false);
-      item.Set("favicon", icons.Get(model, child.get()));
-      const std::string key = FavoriteKeyFor(child.get());
+      auto item = FavoriteRecord(model, child, /*include_favicons=*/false);
+      item.Set("favicon", icons.Get(model, child));
+      const std::string key = FavoriteKeyFor(child);
       // The folder the page shows it in (as FavoriteRecord's, unless the
       // path is too long to store), so an edit never moves it.
       item.Set("folder", path.empty() ? base::Value() : base::Value(Joined(path)));
@@ -300,7 +300,7 @@ base::DictValue RemoveFolder(bookmarks::BookmarkModel* model, const base::Value&
   if (!EditableFolder(model, folder)) return Refused("invalid");
   const auto* parent = folder->parent();
   size_t index = *parent->GetIndexOf(folder);
-  while (!folder->children().empty()) model->Move(folder->children().front().get(), parent, index++);
+  while (!folder->children().empty()) model->Move(blanc::favorites::ChildNode(folder->children().front()), parent, index++);
   model->Remove(folder, bookmarks::metrics::BookmarkEditSource::kUser, FROM_HERE);
   fav::NormalizeFavoriteFolders(model);
   return Ok();
@@ -344,10 +344,10 @@ base::DictValue Reorder(bookmarks::BookmarkModel* model, const base::Value& path
   const auto* folder = Resolve(model, path);
   if (!folder) return Refused("missing");
   std::map<std::string, const bookmarks::BookmarkNode*> by_key;
-  for (const auto& child : folder->children()) {
-    if (model->client()->IsNodeManaged(child.get())) continue;
-    const std::string key = child->is_folder() ? FolderKeyFor(SegmentName(child.get())) : FavoriteKeyFor(child.get());
-    by_key.emplace(key, child.get());
+  for (const bookmarks::BookmarkNode* child : blanc::favorites::ChildNodes(folder)) {
+    if (model->client()->IsNodeManaged(child)) continue;
+    const std::string key = child->is_folder() ? FolderKeyFor(SegmentName(child)) : FavoriteKeyFor(child);
+    by_key.emplace(key, child);
   }
   std::vector<const bookmarks::BookmarkNode*> listed;
   for (const auto& key : keys.GetList()) {
